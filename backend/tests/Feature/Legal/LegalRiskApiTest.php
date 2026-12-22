@@ -1006,6 +1006,215 @@ final class LegalRiskApiTest extends TestCase
         self::assertContains('a_proposal_says_what_it_read', $uncited->json('problems'));
     }
 
+    #[Test]
+    public function the_forecast_publishes_everything_that_decided_it(): void
+    {
+        /*
+         * R21.21's five, all in one payload: the input series, the chosen method, the competing
+         * methods with their backtest errors, the rule versions, and the label. A forecast of legal
+         * exposure is the most misreadable figure in this platform — read loosely it says "you will
+         * owe this" — so what makes it publishable is that a reader can see it is arithmetic over
+         * recorded figures and judge how much to trust it.
+         */
+        $this->seedCurrency();
+        $version = $this->citedRuleVersion();
+
+        foreach (['2026-07-05', '2026-08-05', '2026-09-05', '2026-10-05', '2026-11-05'] as $index => $date) {
+            $this->risk([
+                'detected_on' => $date,
+                'penalty_amount' => (string) (400 + ($index * 100)).'.000',
+                'penalty_currency' => 'KWD',
+                'penalty_basis' => RiskVocabulary::ESTIMATED_FROM_A_RULE,
+                'legal_rule_version_id' => $version,
+            ]);
+        }
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->forecastUrl().'?from=2026-01-01&to=2026-12-31&horizon=3');
+
+        $response->assertOk();
+
+        // The series it was fitted to, month by month.
+        self::assertSame(5, $response->json('data.observations'));
+        self::assertArrayHasKey('2026-07', $response->json('data.series'));
+
+        // The method, and every method that lost with the error it scored.
+        self::assertTrue($response->json('data.projection.available'));
+        self::assertNotNull($response->json('data.projection.method'));
+        self::assertNotSame([], $response->json('data.projection.considered'));
+
+        foreach ($response->json('data.projection.considered') as $candidate) {
+            self::assertArrayHasKey('method', $candidate);
+            self::assertArrayHasKey('accuracy', $candidate);
+        }
+
+        // The rule versions the amounts rest on, which is what makes the figure checkable.
+        self::assertSame([$version], $response->json('data.rule_versions'));
+
+        // And the label: the weakest stratum there is, with the caveat in both languages.
+        self::assertSame('assumed', $response->json('data.stratum'));
+        self::assertStringContainsString('not a probability of legal fault', (string) $response->json('data.caveat'));
+        self::assertNotSame('', trim((string) $response->json('data.caveat_ar')));
+    }
+
+    #[Test]
+    public function the_forecast_carries_no_probability_of_liability(): void
+    {
+        /*
+         * §21 asks for the figure to be labelled an estimate *rather than* a probability of legal
+         * fault, and the difference is not wording: a percentage beside a legal risk reads as a
+         * chance of losing, and nothing in this platform measures that. This reads the whole body
+         * for the words that would say otherwise.
+         */
+        $this->seedCurrency();
+
+        foreach (['2026-08-05', '2026-09-05', '2026-10-05', '2026-11-05'] as $date) {
+            $this->risk([
+                'detected_on' => $date,
+                'penalty_amount' => '500.000',
+                'penalty_currency' => 'KWD',
+                'penalty_basis' => RiskVocabulary::ESTIMATED_FROM_A_RULE,
+            ]);
+        }
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->forecastUrl().'?from=2026-01-01&to=2026-12-31');
+
+        $response->assertOk();
+
+        /*
+         * Walked key by key rather than searched as text, which is the distinction the requirement
+         * turns on: the caveat SAYS "not a probability of legal fault", and a test that banned the
+         * word would ban the sentence that does the work. What must not exist is a FIELD holding
+         * one — a number a client could put a per-cent sign after.
+         */
+        $keys = [];
+        $walk = static function (mixed $node, string $path) use (&$walk, &$keys): void {
+            if (! is_array($node)) {
+                return;
+            }
+
+            foreach ($node as $key => $value) {
+                $here = is_string($key) ? trim($path.'.'.$key, '.') : $path;
+
+                if (is_string($key)) {
+                    $keys[] = $key;
+                }
+
+                $walk($value, $here);
+            }
+        };
+
+        $walk($response->json(), '');
+
+        foreach ($keys as $key) {
+            foreach (['probability', 'chance', 'odds', 'likely', 'confidence'] as $forbidden) {
+                self::assertStringNotContainsStringIgnoringCase(
+                    $forbidden,
+                    $key,
+                    'the forecast publishes a field called "'.$key.'", which a client would render as a chance of losing',
+                );
+            }
+        }
+
+        // And the word appears in the payload only where it is being denied.
+        $body = (string) $response->getContent();
+
+        self::assertSame(
+            1,
+            substr_count(mb_strtolower($body), 'probability'),
+            'the only place "probability" belongs is the sentence saying this is not one',
+        );
+        self::assertStringContainsString('not a probability of legal fault', (string) $response->json('data.caveat'));
+    }
+
+    #[Test]
+    public function an_imposed_penalty_is_not_projected(): void
+    {
+        /*
+         * The separation `CashFlowEngine` keeps, applied here: an amount an authority has already
+         * imposed is a liability with a date, not a thing to project. In the series it would be
+         * counted twice — once in the projection and once in the imposed total — by any owner who
+         * added the two figures on the screen.
+         */
+        $this->seedCurrency();
+
+        foreach (['2026-08-05', '2026-09-05', '2026-10-05'] as $date) {
+            $this->risk([
+                'detected_on' => $date,
+                'penalty_amount' => '9000.000',
+                'penalty_currency' => 'KWD',
+                'penalty_basis' => RiskVocabulary::IMPOSED,
+            ]);
+        }
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->forecastUrl().'?from=2026-01-01&to=2026-12-31');
+
+        $response->assertOk();
+
+        self::assertSame(0, $response->json('data.observations'));
+        self::assertSame(0, $response->json('data.contributions'));
+        self::assertFalse($response->json('data.projection.available'));
+        self::assertStringNotContainsString('9000', $response->getContent() ?: '');
+    }
+
+    #[Test]
+    public function a_month_holding_a_band_contributes_its_floor_and_says_so(): void
+    {
+        // A series is one number per bucket and the honest one is the floor: a forecaster handed
+        // midpoints would be fitting a trend through figures nobody computed.
+        $this->seedCurrency();
+
+        $this->risk([
+            'detected_on' => '2026-09-05',
+            'penalty_low' => '1000.000',
+            'penalty_high' => '5000.000',
+            'penalty_currency' => 'KWD',
+            'penalty_basis' => RiskVocabulary::ESTIMATED_FROM_A_RULE,
+        ]);
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->forecastUrl().'?from=2026-01-01&to=2026-12-31');
+
+        $response->assertOk();
+
+        self::assertSame(['2026-09'], $response->json('data.banded_buckets'));
+
+        // The stored precision, as the register holds it. Not the midpoint, which is the point.
+        self::assertSame('1000.000000', $response->json('data.series.2026-09'));
+        self::assertStringNotContainsString('3000', $response->getContent() ?: '');
+    }
+
+    #[Test]
+    public function the_forecast_is_withheld_entire_without_the_exposure_grant(): void
+    {
+        // Every number in a projection is money, so there is nothing in it to publish in part.
+        $this->seedCurrency();
+
+        $this->risk([
+            'detected_on' => '2026-09-05',
+            'penalty_amount' => '500.000',
+            'penalty_currency' => 'KWD',
+            'penalty_basis' => RiskVocabulary::ESTIMATED_FROM_A_RULE,
+        ]);
+
+        $response = $this->actingAs($this->readerWith([
+            Permissions::LEGAL_VIEW,
+            Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
+        ]))->getJson($this->forecastUrl().'?from=2026-01-01&to=2026-12-31');
+
+        $response->assertOk();
+
+        self::assertNull($response->json('data.projection'));
+        self::assertNull($response->json('data.series'));
+        self::assertTrue($response->json('data.exposure_withheld'));
+        self::assertStringNotContainsString('500.000', $response->getContent() ?: '');
+
+        // The shape is still there, so a screen says "not yours to see" rather than going blank.
+        self::assertSame(1, $response->json('data.observations'));
+    }
+
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
 
     private function url(): string
@@ -1016,6 +1225,11 @@ final class LegalRiskApiTest extends TestCase
     private function heatmapUrl(): string
     {
         return '/api/v1/legal/entities/'.$this->entity()->id.'/risk-heatmap';
+    }
+
+    private function forecastUrl(): string
+    {
+        return '/api/v1/legal/entities/'.$this->entity()->id.'/penalty-forecast';
     }
 
     private function exposureUrl(): string

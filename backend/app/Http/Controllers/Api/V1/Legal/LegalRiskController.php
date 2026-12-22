@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Intelligence\CashFlow\Stratum;
+use App\Domain\Intelligence\Forecast\ForecastEngine;
+use App\Domain\Intelligence\Forecast\Series;
+use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskHeatmap;
@@ -80,6 +84,16 @@ final class LegalRiskController extends Controller
         private readonly PenaltyExposure $exposure,
         private readonly RiskHeatmap $heatmap,
         private readonly TaskBoard $tasks,
+
+        /*
+         * §21's forecaster, and the one dependency this controller holds that neither module could.
+         * `ARCHITECTURE.md` §2 gives Legal `Access`, `Approvals` and `Money`, and gives Intelligence
+         * no Legal — so a class under `app/Domain/Legal` that imported this would fail
+         * `ModuleBoundaryTest`, and so would the reverse. A controller may compose them, which is
+         * what this is: the series is built by the register, the projecting by the engine, and
+         * nothing here computes either.
+         */
+        private readonly ForecastEngine $forecasts,
     ) {}
 
     /**
@@ -487,6 +501,119 @@ final class LegalRiskController extends Controller
 
         return response()->json([
             'data' => $this->presentAction($fresh, $this->disclosure($request)),
+        ]);
+    }
+
+    /**
+     * Where penalty exposure is heading, with everything that decided the answer — R21.21.
+     *
+     * *"Publish the input series, the chosen method, the competing methods with their backtest
+     * errors and the rule versions used, and label the result an estimate rather than a probability
+     * of legal fault."*
+     *
+     * ## Why every one of those five is in the payload
+     *
+     * A forecast of legal exposure is the single most misreadable figure in this platform. Read
+     * loosely it says "you will owe this"; read as a probability it says "you are this likely to be
+     * at fault". It is neither. So the response carries the series it was fitted to, the method
+     * chosen, every method considered with the error it scored in backtesting, and the rule
+     * versions the amounts came from — which together let a reader see that it is arithmetic over
+     * recorded figures, and judge how much to trust it.
+     *
+     * The method is chosen by backtesting every candidate over the same held-out windows and taking
+     * the smallest error. Nothing is fitted iteratively and nothing is random, which is what
+     * explainable has to mean here: run it twice on the same register and the same method wins.
+     *
+     * ## What is not in it, on purpose
+     *
+     * No probability of liability, of any kind. §21 asks for the figure to be labelled an estimate
+     * *rather than* a probability of legal fault, and the difference is not a matter of wording: a
+     * percentage beside a legal risk reads as a chance of losing, and nothing in this platform
+     * measures that. The figure is tagged {@see Stratum::ASSUMED} — the weakest stratum there is —
+     * and the caveat says what a projection is not, in both languages.
+     *
+     * Imposed penalties are not projected either. `CashFlowEngine` keeps the same separation: an
+     * amount an authority has already imposed is a liability with a date, and projecting it would
+     * put it in the forecast and in the imposed total at once.
+     */
+    public function forecast(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $data = $request->validate([
+            'from' => ['required', 'date'],
+            'to' => ['required', 'date', 'after_or_equal:from'],
+            'horizon' => ['sometimes', 'integer', 'between:1,12'],
+            'jurisdiction_id' => ['sometimes', 'integer'],
+        ]);
+
+        $disclosure = $this->disclosure($request);
+        $horizon = (int) ($data['horizon'] ?? 3);
+
+        $series = $this->exposure->seriesFor(
+            $entity,
+            (string) $data['from'],
+            (string) $data['to'],
+            isset($data['jurisdiction_id']) ? (int) $data['jurisdiction_id'] : null,
+        );
+
+        $projection = $this->forecasts->project(
+            Series::of($series['buckets']),
+            Grain::MONTH,
+            $horizon,
+
+            // Floored at nought: an exposure cannot be negative, and a trend fitted through two
+            // quiet months would otherwise project the authorities owing the business money.
+            nonNegative: true,
+        );
+
+        return response()->json([
+            'data' => [
+                'legal_entity_id' => (int) $entity->id,
+                'from' => (string) $data['from'],
+                'to' => (string) $data['to'],
+                'horizon' => $horizon,
+
+                /*
+                 * The whole projection, which already publishes the chosen method, every candidate
+                 * with its backtest error, the per-step bands and a bilingual caveat — withheld
+                 * entire without the exposure grant, because every number in it is money.
+                 */
+                'projection' => $disclosure->exposure ? $projection : null,
+                'exposure_withheld' => ! $disclosure->exposure,
+
+                // R21.21's "input series", so a reader can see what was fitted rather than trust it.
+                'series' => $disclosure->exposure ? $series['buckets'] : null,
+                'observations' => count($series['buckets']),
+                'contributions' => $series['contributions'],
+
+                /*
+                 * A month holding a band contributed its LOW bound — a series is one number per
+                 * bucket and the honest one is the floor — and the months that did are named, so a
+                 * reader knows the line is a floor there rather than a figure.
+                 */
+                'banded_buckets' => $series['banded_buckets'],
+                'unpriceable' => $series['unpriceable'],
+
+                // R21.21's "rule versions used". Not a courtesy: it is what makes the figure
+                // checkable, and what shows a later reader which law it was computed under.
+                'rule_versions' => $series['rule_versions'],
+
+                // The weakest stratum there is. Nothing downstream may read this as a measurement.
+                'stratum' => Stratum::ASSUMED,
+
+                'caveat' => 'A projection of potential penalty exposure is arithmetic over the '
+                    .'penalties already recorded, extended forward. It is not a forecast of what '
+                    .'will be imposed, not a probability of legal fault, and not a liability.',
+                'caveat_ar' => 'توقُّع التعرُّض المحتمل للغرامات حسابٌ على الغرامات المسجَّلة بالفعل '
+                    .'ممتدٌّ إلى الأمام. وهو ليس تنبؤاً بما سيُفرض، ولا احتمالاً للمخالفة، ولا التزاماً.',
+            ],
+            'meta' => [
+                'may_read_financial_exposure' => $disclosure->exposure,
+                'note' => 'Penalties an authority has already imposed are excluded from the series '
+                    .'and reported on their own, so that a projection and a liability are never '
+                    .'added together.',
+                'note_ar' => 'الغرامات التي فرضتها جهة بالفعل مستبعَدة من السلسلة وتُعرض وحدها، كي '
+                    .'لا يُجمع التوقُّع مع الالتزام أبداً.',
+            ],
         ]);
     }
 

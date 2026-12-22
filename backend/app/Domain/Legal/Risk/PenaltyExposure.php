@@ -189,6 +189,101 @@ final class PenaltyExposure
     }
 
     /**
+     * The exposure month by month, as a series a forecaster can read — R21.21.
+     *
+     * Returns the bucket-to-amount map and the rule versions the amounts rest on, and nothing else:
+     * the projecting is done by `ForecastEngine`, which lives in a module this one may not depend
+     * on, so a controller composes the two. What is built here is the part that is a question about
+     * the register — which risks, over which months, at what figure — and that is a query.
+     *
+     * ## What is deliberately left out of the series
+     *
+     * **Imposed penalties.** `CashFlowEngine` keeps the same separation and for the same reason: an
+     * amount an authority has already imposed is a liability with a date, not a thing to project.
+     * Projecting it would put it in the forecast AND in the imposed total, and an owner adding the
+     * two would count it twice.
+     *
+     * **A model's proposals, and closed risks**, on the same terms as every other figure here.
+     *
+     * **A band's upper end.** A month that holds a band contributes its LOW bound and says so in
+     * `banded_buckets`, because a series is one number per bucket and the honest one to project
+     * from is the floor. A forecaster handed midpoints would be fitting a trend through figures
+     * nobody computed.
+     *
+     * @return array{buckets: array<string, string>, rule_versions: list<int>, banded_buckets: list<string>, contributions: int, unpriceable: int}
+     */
+    public function seriesFor(LegalEntity $entity, string $from, string $to, ?int $jurisdictionId = null): array
+    {
+        $currency = EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
+        $converter = $this->converter ?? CurrencyConverter::make();
+
+        $buckets = [];
+        $ruleVersions = [];
+        $banded = [];
+        $contributions = 0;
+        $unpriceable = 0;
+
+        foreach ($this->risks($entity, $from, $to, $jurisdictionId) as $risk) {
+            if ($risk->isProposal() || $risk->isClosed() || $risk->isImposedPenalty()) {
+                continue;
+            }
+
+            if ((string) $risk->penalty_basis === RiskVocabulary::AGREED) {
+                continue;
+            }
+
+            $bounds = $risk->penaltyBounds();
+
+            if ($bounds === null || $currency === null || ! is_string($risk->penalty_currency)) {
+                continue;
+            }
+
+            $bucket = $risk->detected_on?->format('Y-m');
+
+            if ($bucket === null) {
+                continue;
+            }
+
+            try {
+                $priced = $converter->convertRaw(
+                    $bounds[0],
+                    strtoupper($risk->penalty_currency),
+                    $currency,
+                    $risk->detected_on,
+                );
+            } catch (\Throwable) {
+                // Counted, not dropped: a series missing an unknown number of months is a trend
+                // through a hole, and the hole is what the reader needs to be told about.
+                $unpriceable++;
+
+                continue;
+            }
+
+            $buckets[$bucket] = (string) ($priced->amount->plus($buckets[$bucket] ?? '0'));
+            $contributions++;
+
+            if ($risk->isPenaltyBand() && ! in_array($bucket, $banded, true)) {
+                $banded[] = $bucket;
+            }
+
+            if ($risk->legal_rule_version_id !== null) {
+                $ruleVersions[(int) $risk->legal_rule_version_id] = true;
+            }
+        }
+
+        ksort($buckets);
+        sort($banded);
+
+        return [
+            'buckets' => $buckets,
+            'rule_versions' => array_map(intval(...), array_keys($ruleVersions)),
+            'banded_buckets' => $banded,
+            'contributions' => $contributions,
+            'unpriceable' => $unpriceable,
+        ];
+    }
+
+    /**
      * The risks in scope.
      *
      * `LegalEntityScope` is on the model, so this adds the period and the optional jurisdiction and

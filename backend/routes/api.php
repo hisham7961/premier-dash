@@ -1103,6 +1103,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('risk-heatmap');
 
                     /*
+                    | R21.21's explainable projection. The one route in this module that composes
+                    | two domains — the series comes from the register and the projecting from the
+                    | forecast engine, and §2 lets neither module import the other — so the
+                    | composition is the controller's, which is where it is allowed to be.
+                    */
+                    Route::get('{entity}/penalty-forecast', [LegalRiskController::class, 'forecast'])
+                        ->whereNumber('entity')->name('penalty-forecast');
+
+                    /*
                     | §21's case file. The same two gates as the register, applied in the
                     | presenter: the counterparty and the words need
                     | `legal.view_sensitive_parties`, and the penalty on every risk in the chain

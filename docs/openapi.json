@@ -13578,6 +13578,64 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{entity}/penalty-forecast": {
+            "get": {
+                "operationId": "legalEntitiesPenaltyForecast",
+                "summary": "Where potential penalty exposure is heading, with everything that decided the answer: the input series it was fitted to, the method chosen, every method considered with the error it scored in backtesting, the per-step bands, and the rule versions the amounts came from. The method is chosen by backtesting each candidate over the same held-out windows and taking the smallest error — nothing is fitted iteratively and nothing is random, so running it twice on the same register picks the same method, which is what explainable has to mean. It carries no probability of liability of any kind: a percentage beside a legal risk reads as a chance of losing, and nothing in this platform measures that. The figure is tagged with the weakest stratum there is and the caveat says, in both languages, that it is arithmetic over the penalties already recorded extended forward — not a forecast of what will be imposed, not a probability of fault, and not a liability. Penalties an authority has already imposed are excluded from the series and reported on their own, so a projection and a liability are never added together. A month holding a band contributed its lower bound, and those months are named, because a series is one number per bucket and the honest one is the floor. Every figure needs legal.view_financial_exposure.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/risk-heatmap": {
             "get": {
                 "operationId": "legalEntitiesRiskHeatmap",
