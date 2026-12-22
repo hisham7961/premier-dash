@@ -27,7 +27,7 @@ const words = computed(() => valueWords(props.field, value.value, { t, locale: l
 </script>
 
 <template>
-  <span v-if="line?.withheld" class="quiet">{{ t(field.type === 'amount' ? 'legal.compliance.amountWithheld' : 'legal.compliance.nameWithheld') }}</span>
+  <span v-if="line?.withheld" class="quiet">{{ t('legal.compliance.withheld') }}</span>
   <span v-else-if="none && line?.erased" class="quiet">{{ t('legal.compliance.erased') }}</span>
   <span v-else-if="none" class="quiet">{{ t('legal.compliance.notRecorded') }}</span>
   <MoneyText v-else-if="field.type === 'amount'" :value="value.amount" :currency="value.currency" />

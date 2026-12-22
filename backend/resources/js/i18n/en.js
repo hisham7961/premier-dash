@@ -207,7 +207,7 @@ export default {
             ownedBy: 'Responsible: {name}',
             notRecorded: 'Not recorded',
             nameWithheld: 'Name withheld',
-            amountWithheld: 'Amount withheld',
+            withheld: 'Withheld',
             erased: 'Erased when its retention ended',
             closed: 'You do not have the permission this needs.',
             saved: 'Saved.',
