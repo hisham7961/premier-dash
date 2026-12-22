@@ -65,8 +65,8 @@ return [
             'hearing' => ['ahead' => 'جلسة تُعقد :when'],
         ],
         'letter' => ['answer_by' => [
-            'ahead' => 'آخر يوم للرد على خطاب يحل :when',
-            'passed' => 'انقضى آخر يوم للرد على خطاب',
+            'ahead' => 'آخر يوم للرد على رسالة يحل :when',
+            'passed' => 'انقضى آخر يوم للرد على رسالة',
         ]],
         'task' => ['aimed_for' => [
             'ahead' => 'مهمة يحل تاريخها المستهدف :when',
@@ -241,8 +241,16 @@ return [
         'official_gazette' => 'جريدة رسمية',
         'government_api' => 'خدمة بيانات حكومية',
         'legal_pdf' => 'نص قانوني في ملف',
+        'other_official' => 'موقع رسمي آخر',
         'user_supplied' => 'نص أحضره شخص',
         'expert_rule' => 'رأي خبير',
+    ],
+
+    // How the text of a source gets here.
+    'source_access' => [
+        'by_hand' => 'يُحضر نصَّه شخص.',
+        'network' => 'يُقرأ في عنوانه.',
+        'credentials' => 'هذه خدمة بيانات حكومية لا تجيب إلا ببيانات دخول، ولا توجد هنا، فيُحضر نصَّها شخص.',
     ],
 
     'trust_tier' => [
@@ -340,6 +348,7 @@ return [
     // Why somebody is asked to bring a text themselves.
     'why_asked' => [
         'not_authorised' => 'لم يسمح أحد بقراءة هذا المصدر آليًا.',
+        'needs_credentials' => 'هذه خدمة بيانات حكومية، ولا توجد هنا بيانات دخول لقراءتها.',
         'host_not_allowed' => 'عنوان هذا المصدر ليس في قائمة العناوين المسموح بقراءتها.',
         'host_moved' => 'انتقل المصدر إلى عنوان لم يسمح به أحد.',
         'not_encrypted' => 'العنوان غير آمن، فلا يُقرأ.',
@@ -449,6 +458,7 @@ return [
         'rule_change' => 'بدأ العمل بقاعدة أو سُحبت',
         'source_change' => 'اعتُمد تغيير في القانون',
         'fact_change' => 'سُجّلت حقيقة عن الكيان',
+        'days_off_change' => 'سُجّلت أيام العطل في أحد الأماكن',
         'asked' => 'طلبه أحدهم',
     ],
 
@@ -534,9 +544,9 @@ return [
         'duty' => 'التزام',
         'risk' => 'خطر',
         'case' => 'قضية',
-        'letter' => 'خطاب',
+        'letter' => 'رسالة',
         'registration' => 'تسجيل أو ترخيص',
-        'document' => 'وثيقة',
+        'document' => 'مستند',
         'evidence' => 'دليل',
         'act' => 'قرار للشركة',
         'rule' => 'قاعدة',
@@ -579,14 +589,15 @@ return [
         'a_rule_only_a_machine_checked' => 'محسوب من قاعدة معتمدة لم يُراجَع نصها إلا آليًا.',
         'nobody_checked_its_text' => 'محسوب من قاعدة لم يراجع أحد نصها.',
         'nobody_knows_if_it_applies' => 'لا يعرف أحد بعد هل ينطبق هذا الالتزام.',
+        'it_may_move_off_a_day_off' => 'تنقله قاعدته إذا وقع في يوم عطلة، ولم يسجّل أحد أيام العطل هناك، فقد يتغيّر.',
         'nobody_recorded_a_date' => 'لم يسجّل أحد تاريخًا.',
         'no_last_day_is_on_record' => 'لا يوم أخير مسجَّل، فقد تنتهي صلاحيته دون أن ينتبه أحد.',
         'a_person_checked_it' => 'راجعه شخص.',
-        'read_from_the_document' => 'مقروء من الوثيقة نفسها.',
+        'read_from_the_document' => 'مقروء من المستند نفسه.',
         'its_date_is_only_a_suggestion' => 'اقترح المساعد تاريخًا ولم يؤكده أحد.',
-        'nobody_checked_the_date_in_the_letter' => 'قُرئ التاريخ من الخطاب ولم يراجعه أحد.',
-        'nobody_read_the_letter_for_a_date' => 'لم يقرأ أحد هذا الخطاب بحثًا عن موعد للرد.',
-        'the_letter_states_no_date' => 'لا يذكر الخطاب موعدًا للرد.',
+        'nobody_checked_the_date_in_the_letter' => 'قُرئ التاريخ من الرسالة ولم يراجعه أحد.',
+        'nobody_read_the_letter_for_a_date' => 'لم يقرأ أحد هذه الرسالة بحثًا عن موعد للرد.',
+        'the_letter_states_no_date' => 'لا تذكر الرسالة موعدًا للرد.',
         'the_books_own_calendar' => 'آخر يوم في هذه الفترة المحاسبية.',
         'the_team_chose_it' => 'موعد اخترتموه أنتم، وتجاوزه لا يخالف قاعدة.',
         'an_approval_is_good_for_a_time' => 'أُعطيت الموافقة ولم تُستخدم، وبعد هذا اليوم يجب طلبها من جديد.',
@@ -600,6 +611,14 @@ return [
         'weekend' => 'عطلة أسبوعية',
         'holiday' => 'عطلة رسمية',
         'unknown' => 'لم يسجّل أحد هل هو يوم عمل.',
+    ],
+
+    // What a day off does to a date that a rule worked out.
+    'day_off' => [
+        'moved_on' => 'كان سيقع في يوم عطلة هناك، والقاعدة التي تحدد موعده تؤخّره إلى يوم العمل التالي.',
+        'moved_back' => 'كان سيقع في يوم عطلة هناك، والقاعدة التي تحدد موعده تقدّمه إلى يوم العمل السابق.',
+        'stays' => 'هذا يوم عطلة هناك، ولا تقول القاعدة التي تحدد موعده هل يتغيّر، فبقي كما هو.',
+        'may_move' => 'القاعدة التي تحدد موعده تنقله إذا وقع في يوم عطلة، ولم يسجّل أحد أيام العطل هناك، فقد يتغيّر.',
     ],
 
     'registration' => [
@@ -649,7 +668,7 @@ return [
         'registration_renewal' => 'تجديد تسجيل',
         'risk_corrective_action' => 'معالجة خطر',
         'recall_action' => 'إجراء في سحب منتج',
-        'correspondence_action' => 'إجراء بشأن خطاب من جهة رسمية',
+        'correspondence_action' => 'إجراء بشأن رسالة من جهة رسمية',
         'audit_remediation' => 'معالجة ما وجده التدقيق',
         'audit_review' => 'مراجعة ما وجده التدقيق',
         'compliance_review' => 'مراجعة سجل امتثال',
@@ -798,6 +817,7 @@ return [
         'supersedes_another_source' => 'يحلّ محل نسخة من مصدر آخر.',
         'the_person_may_not_decide_a_change' => 'لا يملك هذا الشخص صلاحية البتّ في تغيير نص رسمي، فلا يُسند إليه.',
         'no_host_to_fetch' => 'لا عنوان لهذا المصدر، فلا يمكن قراءته تلقائيًا.',
+        'needs_credentials' => 'هذه خدمة بيانات حكومية لا تجيب إلا ببيانات دخول، ولا توجد هنا، فلا تُقرأ تلقائيًا.',
         'source_not_accepted' => 'لم يعتمد أحد هذا المصدر بعد، فلا يُقرأ منه شيء.',
         'not_a_draft' => 'لم يعد هذا الإصدار مسودة، فلا يمكن تغييره. سجّل إصدارًا جديدًا.',
         'not_awaiting_acceptance' => 'هذا الإصدار لا ينتظر اعتمادًا.',

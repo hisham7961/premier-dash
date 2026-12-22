@@ -5,6 +5,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import UiButton from '../UiButton.vue';
 import UiInput from '../UiInput.vue';
+import { UNCHOSEN } from '../../lib/formFields.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -14,7 +15,7 @@ const props = defineProps({
     /** What it may open with, by name: `[{ value, label }]`. */
     known: { type: Array, default: () => [] },
 });
-const picked = defineModel({ type: [String, Number], default: '' });
+const picked = defineModel({ type: [String, Number, Symbol], default: '' });
 
 const { t } = useI18n();
 const typed = ref('');
@@ -24,10 +25,12 @@ const chosen = ref(null);
 let timer = null;
 let asked = 0;
 
+const isPicked = computed(() => !['', null, UNCHOSEN].includes(picked.value));
 const name = computed(() => chosen.value?.label ?? props.known.find((one) => one.value === picked.value)?.label ?? String(picked.value));
 
 function type(words) {
     typed.value = words;
+    picked.value = words.trim() === '' ? '' : UNCHOSEN;
     clearTimeout(timer);
     const mine = ++asked;
     if (words.trim() === '') { found.value = null; return; }
@@ -54,7 +57,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-  <div v-if="picked !== '' && picked !== null" class="picked">
+  <div v-if="isPicked" class="picked">
     <bdi class="picked__name">{{ name }}</bdi>
     <UiButton size="sm" variant="ghost" @click="letGo">{{ t('legal.form.change') }}</UiButton>
   </div>

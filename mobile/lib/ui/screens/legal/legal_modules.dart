@@ -152,6 +152,10 @@ const legalWebOnly = <String, String>{
       'How many people a decision needs, how often each subject is looked at and whether paid '
       'research is on are set for everybody and seldom. They sit with the rest of the '
       'administration, and what they lead to is on this app: the approvals and the monitoring.',
+  'onboarding':
+      'Entering a company from nothing goes part by part with its documents at hand, and so do '
+      'forming or closing one, writing its decisions down and taking in its books. This app shows '
+      'every part of a company, names what it lacks and takes single changes to it.',
 };
 
 /// What this reader can open, group by group.

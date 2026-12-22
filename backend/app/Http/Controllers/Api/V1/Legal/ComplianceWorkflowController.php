@@ -260,8 +260,7 @@ class ComplianceWorkflowController extends Controller
         [$subject, $row, $en, $ar] = match (true) {
             $run->record !== null => ['record', $run->record, $run->record->label, $run->record->label_ar],
             $run->requirement !== null => ['requirement', $run->requirement, $run->requirement->title, $run->requirement->title_ar],
-            // One entered by hand has no rule, and its key is all there is to call it by.
-            $run->obligation !== null => ['obligation', $run->obligation, $run->obligation->rule->title ?? $run->obligation->obligation_key, $run->obligation->rule?->title_ar],
+            $run->obligation !== null => ['obligation', $run->obligation, ...array_values($run->obligation->called())],
             default => [null, null, null, null],
         };
 

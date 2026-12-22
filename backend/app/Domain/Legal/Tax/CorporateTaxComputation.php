@@ -59,8 +59,11 @@ final class CorporateTaxComputation
         private readonly CreditLines $credits = new CreditLines,
     ) {}
 
-    /** @param  Metric  $profit  the period's net profit, as the finance figures state it */
-    public function of(Company $book, LegalEntity $entity, string $from, string $to, Metric $profit): TaxComputation
+    /**
+     * @param  Metric  $profit  the period's net profit, as the finance figures state it
+     * @param  SupposedRelief|null  $supposing  a relief to be taken another way, to see what it is worth
+     */
+    public function of(Company $book, LegalEntity $entity, string $from, string $to, Metric $profit, ?SupposedRelief $supposing = null): TaxComputation
     {
         $currency = strtoupper((string) $book->currency_code);
 
@@ -87,7 +90,7 @@ final class CorporateTaxComputation
         foreach ($places->taxing as $at => $place) {
             $inPlace = $this->inPlace(
                 $book, $entity, (int) $place->id, $from, $to, $currency, $places->shareOf($profit, $place),
-                $at === 0 ? array_values(array_diff($places->ids(), [(int) $place->id])) : null,
+                $at === 0 ? array_values(array_diff($places->ids(), [(int) $place->id])) : null, $supposing,
             );
             $name = [(string) $place->name, (string) ($place->name_ar ?? $place->name)];
 
@@ -122,7 +125,7 @@ final class CorporateTaxComputation
      * @param  list<int>|null  $elsewhere
      * @return list<TaxComputationLine>
      */
-    private function inPlace(Company $book, LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $profit, ?array $elsewhere): array
+    private function inPlace(Company $book, LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $profit, ?array $elsewhere, ?SupposedRelief $supposing): array
     {
         $accounting = new TaxComputationLine(
             self::ACCOUNTING_PROFIT, TaxComputationLine::LINE, 'Net profit in the books', 'صافي الربح في الدفاتر', $profit,
@@ -141,7 +144,7 @@ final class CorporateTaxComputation
             'The adjusted profit less the losses set against it.', 'الربح المعدَّل ناقص الخسائر المقابَلة به.',
         );
 
-        $charge = $this->charge($entity, $jurisdiction, $from, $to, $currency, $taxable);
+        $charge = $this->charge($entity, $jurisdiction, $from, $to, $currency, $taxable, $supposing);
         [$credits, $counted] = $this->credits->against(
             $entity, TaxType::CORPORATE_INCOME, $from, $to, $charge->amount?->money()?->currency ?? $currency, $charge->amount ?? $taxable,
             $jurisdiction, $elsewhere,
@@ -322,7 +325,7 @@ final class CorporateTaxComputation
         );
     }
 
-    private function charge(LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $taxable): TaxComputationLine
+    private function charge(LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $taxable, ?SupposedRelief $supposing): TaxComputationLine
     {
         $line = static fn (Metric $amount, ?array $rate = null, ?string $how = null, ?string $howAr = null, ?TaxWorking $working = null): TaxComputationLine => new TaxComputationLine(
             self::CHARGE, TaxComputationLine::LINE, 'Tax on the taxable profit', 'الضريبة على الربح الخاضع لها', $amount,
@@ -334,7 +337,7 @@ final class CorporateTaxComputation
         $rate = $this->rateChangedInside($jurisdiction, $from, $to) ?? $this->rates->one($entity, $jurisdiction, $to, TaxType::CORPORATE_INCOME, null, [
             'Approved rules state a tax on profit here and none of them covers this entity.',
             'تنصّ القواعد المعتمدة هنا على ضريبة على الأرباح ولا تنطبق أيٌّ منها على هذا الكيان.',
-        ]);
+        ], $supposing);
 
         if ($rate instanceof Metric) {
             return $line($rate);

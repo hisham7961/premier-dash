@@ -83,6 +83,14 @@ final class LegalCalendarTest extends TestCase
         return $this->approvedRule($this->place, RuleOutcome::DUE_DATE, ['anchor' => 'period_end', 'offset_days' => 30], key: 'vat.due', packCode: 'KW.vat', publish: $isLast);
     }
 
+    /** An accepted text cannot be rewritten through the front door, which is not what these tests ask. */
+    private function everyTextIs(string $checked): void
+    {
+        DB::statement('alter table legal_source_versions disable trigger all');
+        DB::table('legal_source_versions')->update(['verification_state' => $checked]);
+        DB::statement('alter table legal_source_versions enable trigger all');
+    }
+
     /** @return array<string, mixed> */
     private function calendar(User $reader, string $query = ''): array
     {
@@ -252,20 +260,13 @@ final class LegalCalendarTest extends TestCase
         $rule = $this->rule();
         $this->duty($this->entity, $this->place, $rule, '2027-01-10');
         $standing = fn (): array => self::keyed($this->calendar($this->reader())['data']['entries'])['duty falls_due'];
-        $cited = DB::table('legal_rule_version_sources')->where('legal_rule_version_id', $rule->id)->value('legal_source_version_id');
-        $source = DB::table('legal_source_versions')->where('id', $cited)->value('legal_source_id');
-        // An accepted text cannot be rewritten through the front door, which is not what is asked here.
-        $checked = static function (string $as) use ($cited): void {
-            DB::statement('alter table legal_source_versions disable trigger all');
-            DB::table('legal_source_versions')->where('id', $cited)->update(['verification_state' => $as]);
-            DB::statement('alter table legal_source_versions enable trigger all');
-        };
+        $source = DB::table('legal_source_versions')->value('legal_source_id');
 
-        $checked('human_verified');
+        $this->everyTextIs('human_verified');
         self::assertSame('confirmed', $standing()['standing']['code']);
         self::assertSame((int) $rule->id, $standing()['rule_version_id']);
 
-        $checked('unverified');
+        $this->everyTextIs('unverified');
         self::assertSame(['uncertain', 'nobody_checked_its_text'], [$standing()['standing']['code'], $standing()['because']['code']]);
 
         // The day is still shown. What changes is what is said of it.
@@ -273,7 +274,7 @@ final class LegalCalendarTest extends TestCase
             'fetch_allowed' => true, 'fetch_host' => 'tax.example.gov', 'monitoring_state' => 'healthy', 'staleness_days' => 7,
             'last_succeeded_at' => now()->subDays(30), 'last_checked_at' => now()->subDays(30),
         ]);
-        $checked('human_verified');
+        $this->everyTextIs('human_verified');
         $late = $standing();
         self::assertSame(['2027-01-10', 'uncertain', 'its_source_was_not_read_in_time'], [$late['on'], $late['standing']['code'], $late['because']['code']]);
         self::assertSame(1, $this->calendar($this->reader())['meta']['counts']['uncertain']);
@@ -401,6 +402,48 @@ final class LegalCalendarTest extends TestCase
         self::assertSame('2027-01-03', $after['data']['holidays'][0]['on']);
         self::assertSame('2027-01-03', $duty->refresh()->due_on->toDateString());
         self::assertFalse(collect($after['meta']['working_days'])->firstWhere('year', 2027)['is_complete']);
+    }
+
+    #[Test]
+    public function a_date_kept_on_a_day_off_asks_for_a_look_and_a_moved_one_names_the_version_that_moved_it(): void
+    {
+        $curator = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_JURISDICTIONS]);
+        $says_nothing = $this->rule(isLast: false);
+        $moves_it = $this->approvedRule(
+            $this->place, RuleOutcome::DUE_DATE, ['anchor' => 'period_end', 'offset_days' => 30, 'on_a_day_off' => RuleOutcome::NEXT_WORKING_DAY],
+            key: 'vat.due.moved', packCode: 'KW.vat',
+        );
+        $this->everyTextIs('human_verified');
+        $kept = $this->duty($this->entity, $this->place, $says_nothing, '2027-01-03');
+        $moved = $this->duty($this->entity, $this->place, $moves_it, '2027-01-04', ['due_moved_from' => '2027-01-03']);
+        $open = $this->duty($this->entity, $this->place, $moves_it, '2027-02-10');
+        $byDuty = fn (): array => array_column($this->calendar($this->reader())['data']['entries'], null, 'id');
+
+        // Nobody has recorded the days off: a date the rule would move may still move, and says so.
+        $before = $byDuty();
+        self::assertSame(['may_move', false], [$before[$open->id]['day_off']['code'], $before[$open->id]['day_off']['needs_a_look']]);
+        self::assertSame(['uncertain', 'it_may_move_off_a_day_off'], [$before[$open->id]['standing']['code'], $before[$open->id]['because']['code']]);
+        self::assertNull($before[$kept->id]['day_off'], 'nothing is known of the day, and nothing in the rule depends on it');
+
+        $on = '/api/v1/legal/jurisdictions/'.$this->place->id;
+        $this->actingAs($curator)->putJson($on.'/weekend', ['days' => [5, 6], 'source_reference' => 'Fixture decree'])->assertOk();
+        $this->actingAs($curator)->putJson($on.'/holidays/2027', [
+            'is_complete' => true, 'source_reference' => 'Fixture decree', 'days' => [['on' => '2027-01-03', 'name' => 'Fixture day', 'name_ar' => 'يوم اختباري']],
+        ])->assertOk();
+
+        $after = $byDuty();
+        self::assertSame(['2027-01-03', 'stays', true, null], [$after[$kept->id]['on'], $after[$kept->id]['day_off']['code'], $after[$kept->id]['day_off']['needs_a_look'], $after[$kept->id]['moved_from']]);
+        self::assertSame((int) $says_nothing->id, $after[$kept->id]['rule_version_id']);
+        self::assertSame(['2027-01-04', 'moved_on', false, '2027-01-03'], [$after[$moved->id]['on'], $after[$moved->id]['day_off']['code'], $after[$moved->id]['day_off']['needs_a_look'], $after[$moved->id]['moved_from']]);
+        self::assertSame((int) $moves_it->id, $after[$moved->id]['rule_version_id']);
+        self::assertNull($after[$open->id]['day_off'], 'a working day needs no word about days off');
+
+        // The duty's own page says the same, and names the day it was moved from.
+        $this->actingAs($this->reader())->getJson("/api/v1/legal/obligations/{$moved->id}")->assertOk()
+            ->assertJsonPath('data.due_day.says.code', 'moved_on')->assertJsonPath('data.due_day.moved_from.on', '2027-01-03')
+            ->assertJsonPath('data.due_day.moved_from.day.holiday.name', 'Fixture day')->assertJsonPath('data.due_by_version.id', (int) $moves_it->id);
+        $this->actingAs($this->reader())->getJson("/api/v1/legal/obligations/{$kept->id}")->assertOk()
+            ->assertJsonPath('data.due_day.day.code', 'holiday')->assertJsonPath('data.due_day.says.code', 'stays')->assertJsonPath('data.due_day.moved_from', null);
     }
 
     #[Test]

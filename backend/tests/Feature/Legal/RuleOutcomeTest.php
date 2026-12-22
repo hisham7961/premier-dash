@@ -82,6 +82,7 @@ final class RuleOutcomeTest extends TestCase
             'anchor' => 'financial_year_end',
             'offset_months' => 9,
             'day_of_month' => 28,
+            'on_a_day_off' => RuleOutcome::NEXT_WORKING_DAY,
         ]];
 
         yield 'a daily penalty with a cap' => [RuleOutcome::PENALTY, [
@@ -359,6 +360,12 @@ final class RuleOutcomeTest extends TestCase
         self::assertContains(
             'malformed:anchor',
             RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, ['anchor' => 'whenever', 'offset_days' => 28]),
+        );
+
+        // What a day off does to a date is one of two things a law can say, and never a guess.
+        self::assertContains(
+            'malformed:on_a_day_off',
+            RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, ['anchor' => 'period_end', 'offset_days' => 28, 'on_a_day_off' => 'nearest_working_day']),
         );
     }
 

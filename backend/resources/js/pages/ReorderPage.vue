@@ -32,6 +32,7 @@ import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { formatDate } from '../lib/format.js';
+import { reasonOf } from '../lib/refusals.js';
 
 const { t, locale } = useI18n();
 const filters = useFilterStore();
@@ -125,7 +126,7 @@ async function decide(row, decision) {
         ui.toast(t(`reorder.recorded.${decision}`), 'success');
         await list.load();
     } catch (cause) {
-        ui.toast(cause?.body?.message ?? t('reorder.decisionFailed'), 'danger');
+        ui.toast(reasonOf(cause, t('reorder.decisionFailed')), 'danger');
     } finally {
         saving.value = null;
     }

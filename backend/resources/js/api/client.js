@@ -19,8 +19,19 @@ const BASE = window.__PREMIER__?.apiBase ?? '/api/v1';
  */
 let requestLocale = null;
 
-export function setRequestLocale(locale) {
+/* What it is called when the server was not reached, or answered with nothing a reader can use. */
+let failureWords = { unreached: 'network_unreachable', unreadable: 'unreadable_answer' };
+
+export function setRequestLocale(locale, words = failureWords) {
     requestLocale = locale || null;
+    failureWords = words;
+}
+
+/** Why a request failed, as a sentence in the language on screen. */
+function sentenceOf(status, payload) {
+    if (status === 0) return failureWords.unreached;
+
+    return (requestLocale === 'ar' && payload?.message_ar) || payload?.message || failureWords.unreadable;
 }
 
 /*
@@ -48,10 +59,10 @@ export function scopedParams(path, params, body) {
 const TOKEN_KEY = 'premier.token';
 const TOKEN_EXPIRY_KEY = 'premier.token_expires_at';
 
-/** Thrown for every non-2xx response, carrying the API's own error shape. */
+/** Thrown for every non-2xx response, carrying the API's own error shape. Its message is for the reader. */
 export class ApiError extends Error {
     constructor(status, payload) {
-        super(payload?.message || `Request failed with status ${status}`);
+        super(sentenceOf(status, payload));
         this.name = 'ApiError';
         this.status = status;
         this.error = payload?.error ?? null;
@@ -188,7 +199,7 @@ async function request(method, path, { body = null, params = null, signal = null
     } catch (cause) {
         if (cause?.name === 'AbortError') throw cause;
         // A network failure is not a server error: the UI says "no connection", not "500".
-        throw new ApiError(0, { error: 'network', message: 'network_unreachable' });
+        throw new ApiError(0, { error: 'network' });
     }
 
     if (response.ok) passOnAdvice(response);
@@ -231,7 +242,8 @@ async function safeJson(response) {
     try {
         return JSON.parse(text);
     } catch {
-        return { message: text.slice(0, 200) };
+        // A page some server in between wrote for a browser. None of it is for the reader.
+        return null;
     }
 }
 

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Calendar\HolidayLists;
+use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
 use App\Models\Jurisdiction;
@@ -19,7 +20,7 @@ class LegalHolidayController extends Controller
 {
     use SaysWhyRefused;
 
-    public function __construct(private readonly HolidayLists $lists) {}
+    public function __construct(private readonly HolidayLists $lists, private readonly ReEvaluation $again) {}
 
     public function index(Request $request, Jurisdiction $jurisdiction): JsonResponse
     {
@@ -52,7 +53,7 @@ class LegalHolidayController extends Controller
             $request->user(),
         );
 
-        return $list === null ? $this->refused($problems) : response()->json($this->answer($jurisdiction, $year));
+        return $list === null ? $this->refused($problems) : $this->recorded($request, $jurisdiction, $year);
     }
 
     public function weekend(Request $request, Jurisdiction $jurisdiction): JsonResponse
@@ -67,7 +68,16 @@ class LegalHolidayController extends Controller
 
         return $problems !== []
             ? $this->refused($problems)
-            : response()->json($this->answer($jurisdiction->refresh(), BusinessTime::today()->year));
+            : $this->recorded($request, $jurisdiction->refresh(), BusinessTime::today()->year);
+    }
+
+    /** What is on record now, and how many entities have their dates worked out again because of it. */
+    private function recorded(Request $request, Jurisdiction $jurisdiction, int $year): JsonResponse
+    {
+        $answer = $this->answer($jurisdiction, $year);
+        $answer['meta']['entities_asked_again'] = $this->again->afterDaysOff($jurisdiction, $request->user());
+
+        return response()->json($answer);
     }
 
     /** @return array<string, mixed> */

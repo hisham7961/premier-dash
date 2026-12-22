@@ -26,6 +26,7 @@ import UiButton from '../components/UiButton.vue';
 import UiIcon from '../components/UiIcon.vue';
 import { ai, conversations as api } from '../api/endpoints.js';
 import { saveResponse } from '../lib/download.js';
+import { reasonOf } from '../lib/refusals.js';
 import { canRecord, canSpeak, elapsed, record, recordingName, speak, spokenText, stopSpeaking } from '../lib/voice.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
@@ -256,10 +257,7 @@ async function stopListening() {
         transcribed.value = true;
         heardAs.value = reported && !reported.startsWith(wanted) ? body.data.language : null;
     } catch (error) {
-        ui.toast(
-            error?.body?.errors?.recording?.[0] ?? error?.body?.message ?? t('assistant.speakFailed'),
-            'warning',
-        );
+        ui.toast(reasonOf(error, t('assistant.speakFailed'), 'recording'), 'warning');
     } finally {
         transcribing.value = false;
     }
@@ -344,10 +342,7 @@ async function upload(chosen) {
             // The server's own sentence, which says what was wrong and what to do: "macro-enabled
             // files are not accepted — save it as .xlsx". A generic "upload failed" would throw
             // that away.
-            ui.toast(
-                error?.body?.errors?.file?.[0] ?? error?.body?.message ?? t('assistant.attachFailed'),
-                'danger',
-            );
+            ui.toast(reasonOf(error, t('assistant.attachFailed'), 'file'), 'danger');
         }
     }
 
@@ -511,7 +506,7 @@ async function ask() {
     } catch (error) {
         messages.value = messages.value.filter((m) => m.id !== 'pending');
         question.value = asked;
-        ui.toast(error?.body?.message ?? t('assistant.failed'), 'danger');
+        ui.toast(reasonOf(error, t('assistant.failed')), 'danger');
     } finally {
         sending.value = false;
     }

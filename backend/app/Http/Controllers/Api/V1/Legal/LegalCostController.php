@@ -205,12 +205,10 @@ class LegalCostController extends Controller
             'reference' => $cost->reference,
             'description' => $cost->description,
             'description_ar' => $cost->description_ar,
-            // An obligation is named by the rule it comes from. One entered by hand has no rule, and
-            // its key is all there is to call it by.
             'obligation' => $cost->obligation === null ? null : [
                 'id' => (int) $cost->obligation->id,
-                'title' => $cost->obligation->rule->title ?? $cost->obligation->obligation_key,
-                'title_ar' => $cost->obligation->rule->title_ar ?? $cost->obligation->rule->title ?? $cost->obligation->obligation_key,
+                'title' => $cost->obligation->called()['en'],
+                'title_ar' => $cost->obligation->called()['ar'],
             ],
             'legal_case' => $cost->legalCase === null ? null : [
                 'id' => (int) $cost->legalCase->id,

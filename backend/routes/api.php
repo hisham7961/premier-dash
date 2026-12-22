@@ -127,6 +127,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxAdjustmentController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxAlternativesController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxBookEntryController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLatenessController;
@@ -2828,6 +2829,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('entity')
                     ->middleware('permission:legal.view_financial_exposure')
                     ->name('entities.tax-settlements.index');
+                // What approved reliefs and treaties offer in place of the ordinary tax, for review.
+                Route::get('entities/{entity}/tax-alternatives', [LegalTaxAlternativesController::class, 'index'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('entities.tax-alternatives');
                 // What a late return or a late payment could cost, from approved penalty rules.
                 Route::get('entities/{entity}/tax-lateness', [LegalTaxLatenessController::class, 'show'])
                     ->whereNumber('entity')

@@ -12,6 +12,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Notices\NoticeVocabulary as Words;
+use App\Domain\Support\KeyedDigest;
 use App\Models\Approval;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
@@ -19,7 +20,6 @@ use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -197,7 +197,7 @@ final readonly class ComplianceNotices
         }
 
         return DB::transaction(function () use ($notice, $input, $by, $at, $proof, $before): array {
-            [$consumed, $refused] = $this->approvals->consume((int) $notice->approval_id, $by, self::payloadFor($notice), 'notice:'.$notice->id);
+            [$consumed, $refused] = $this->approvals->consume((int) $notice->approval_id, $by, self::payloadFor($notice, (array) $notice->approval?->payload), 'notice:'.$notice->id);
 
             if ($consumed === null || $refused !== []) {
                 return [null, $refused];
@@ -276,12 +276,11 @@ final readonly class ComplianceNotices
      * Keyed digests and not the words. The approvals list is read by people who may not see a name,
      * so whoever decides reads the text on the notice itself.
      *
+     * @param  array<array-key, mixed>  $asked  What an approval was asked about, to compare this with
      * @return array<string, mixed>
      */
-    public static function payloadFor(ComplianceNotice $notice): array
+    public static function payloadFor(ComplianceNotice $notice, array $asked = []): array
     {
-        $key = (string) Config::get('app.key');
-
         return [
             'notice_id' => (int) $notice->id,
             'record_id' => (int) $notice->compliance_record_id,
@@ -289,15 +288,15 @@ final readonly class ComplianceNotices
             'language' => (string) $notice->language,
             'jurisdiction_id' => $notice->jurisdiction_id === null ? null : (int) $notice->jurisdiction_id,
             'authority_id' => $notice->authority_id === null ? null : (int) $notice->authority_id,
-            'recipient' => hash_hmac('sha256', (string) $notice->recipient, $key),
-            'text' => hash_hmac('sha256', (string) $notice->body, $key),
+            'recipient' => KeyedDigest::again((string) $notice->recipient, $asked['recipient'] ?? null),
+            'text' => KeyedDigest::again((string) $notice->body, $asked['text'] ?? null),
         ];
     }
 
     private static function describes(Approval $approval, ComplianceNotice $notice): bool
     {
         $asked = is_array($approval->payload) ? $approval->payload : [];
-        $now = self::payloadFor($notice);
+        $now = self::payloadFor($notice, $asked);
         ksort($asked);
         ksort($now);
 

@@ -238,6 +238,8 @@ class _Dates extends StatelessWidget {
     List<String> reasons(List<Json> shown) => [
       for (final (:words, :count) in whyNotCertain(shown))
         strings.plural('legal.calendar.because', count, {'why': saidOf(strings, words)}),
+      if (leftThere(shown) case final left when left > 0)
+        strings.plural('legal.calendar.leftThere', left),
     ];
 
     return Column(
@@ -530,10 +532,29 @@ class _Entry extends StatelessWidget {
             strings('legal.calendar.heldBy', {'name': named(mapOf(entry['holder'])['name'])}),
             style: small,
           ),
-        if (day == 'weekend' || day == 'holiday')
-          Text(
-            strings(day == 'weekend' ? 'legal.calendar.onWeekend' : 'legal.calendar.onHoliday'),
+        if (entry['moved_from'] case final String from)
+          ProseText(
+            strings('legal.calendar.movedFrom', {'date': isolated(formatsOf(context).date(from))}),
             style: small,
+          )
+        else if (day == 'weekend' || day == 'holiday')
+          Wrap(
+            spacing: 10,
+            children: [
+              Text(
+                strings(day == 'weekend' ? 'legal.calendar.onWeekend' : 'legal.calendar.onHoliday'),
+                style: small,
+              ),
+              // Its rule does not say whether the date moves, which is why somebody has to.
+              if (mapOf(entry['day_off'])['needs_a_look'] == true)
+                Text(
+                  strings('legal.calendar.needsALook'),
+                  style: small?.copyWith(
+                    color: toneColor(context, Urgency.warning),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
           ),
       ],
     );

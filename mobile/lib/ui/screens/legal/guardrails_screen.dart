@@ -173,6 +173,7 @@ class _Now extends StatelessWidget {
           : () => openPage<void>(
               context,
               WhyScreen(
+                desk: desk,
                 words: words,
                 operation: '${one['operation']}',
                 answer: answer,

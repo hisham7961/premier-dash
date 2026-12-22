@@ -29,7 +29,8 @@ const NEXT = { proposed: ['accepted', 'rejected'], accepted: ['retired'], reject
 
 const rows = computed(() => {
     const { source } = props;
-    const { fetch_allowed: allowed, fetch_host: host } = source;
+    const { fetch_allowed: allowed, fetch_host: host, access } = source;
+    const locked = access.code === 'credentials';
 
     return [
         {
@@ -42,9 +43,9 @@ const rows = computed(() => {
         host && {
             key: 'network',
             label: t('legal.source.network'),
-            value: allowed ? t('legal.source.networkAllowed', { host: asWritten(host) }) : t('legal.source.networkClosed'),
-            // Reading a source nobody accepted is refused, so it is not offered.
-            acts: auth.can('legal.manage_settings') && (allowed || source.is_citable) ? [{ key: allowed ? 'stop' : 'allow', label: t(`legal.source.${allowed ? 'stop' : 'allow'}`) }] : [],
+            value: locked ? said(access, locale.value) : allowed ? t('legal.source.networkAllowed', { host: asWritten(host) }) : t('legal.source.networkClosed'),
+            // What would be refused is not offered: a source nobody accepted, a service without credentials.
+            acts: auth.can('legal.manage_settings') && !locked && (allowed || source.is_citable) ? [{ key: allowed ? 'stop' : 'allow', label: t(`legal.source.${allowed ? 'stop' : 'allow'}`) }] : [],
         },
         {
             key: 'reader',

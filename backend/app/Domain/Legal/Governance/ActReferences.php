@@ -45,6 +45,7 @@ final class ActReferences
             // Who could sign on a day cannot be answered by a mandate that never says since when.
             ...(in_array($kind, self::AUTHORITIES, true) && ! $given('operative_from') ? ['missing:operative_from'] : []),
             ...($kind === GovernanceActKind::AUTHORITY_REVOCATION ? self::revocationProblems($entityId, $attributes, $given) : []),
+            ...($kind === GovernanceActKind::LIFECYCLE_TRANSITION ? self::moveProblems($particulars) : []),
         ];
     }
 
@@ -186,6 +187,17 @@ final class ActReferences
             ...($ended !== null && ! in_array((string) $ended->kind, self::AUTHORITIES, true) ? ['not_an_authority:supersedes_act_id'] : []),
             ...($given('operative_from') || $given('decided_on') ? [] : ['missing:operative_from']),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $particulars
+     * @return list<string>
+     */
+    private static function moveProblems(array $particulars): array
+    {
+        $from = $particulars['from_status'] ?? null;
+
+        return is_string($from) && $from === ($particulars['to_status'] ?? null) ? ['it_already_stands_so:to_status'] : [];
     }
 
     private static function day(mixed $given): ?string

@@ -1,436 +1,625 @@
-/// The governance register on a handset — V4 §18.
-///
-/// Two kinds of fact share this screen and the whole of its job is keeping them apart: what a
-/// body decided, and what an authority did about it. §18 says in capitals that the first does not
-/// legally incorporate, authorize, transfer ownership or dissolve a company.
-///
-/// Every test here asks whether one of five things still holds.
-///
-/// **A recorded act does not read as registered**, and in Arabic above all. «مسجَّل» is precisely
-/// the word for registered with an authority, so §18's separation would hold in English and
-/// vanish in the default locale with every other test green.
-///
-/// **An act with no proof says no authority record is held here**, never "not registered". One is
-/// a fact about this platform's filing cabinet and the other about the registry.
-///
-/// **`requirement: unknown` is never shown as a negative.** Nobody has looked, which is not the
-/// same as no.
-///
-/// **`operative_from` is the instrument's own term**, never "in effect from". M5d deliberately
-/// gave the act no effective-from column, and a date under that heading rebuilds it where no
-/// CHECK can object.
-///
-/// **A sensitive act's words are withheld and its shape is not.** The kind and the dates say a
-/// share transfer was recorded, which is what `sensitive` already says.
+/// How a company is governed, on a handset. What a body decided and what an authority did about it
+/// are two things, and no word on these pages lets the first stand for the second.
 library;
 
-import 'dart:convert';
-
-import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
-import 'package:premier_dashboard/core/env.dart';
-import 'package:premier_dashboard/core/secure_store.dart';
-import 'package:premier_dashboard/l10n/strings.dart';
-import 'package:premier_dashboard/state/app_state.dart';
-import 'package:premier_dashboard/theme/app_theme.dart';
-import 'package:premier_dashboard/ui/screens/legal/governance_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:material_ui/material_ui.dart' show ExpansionTile;
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
-class _FakeStore extends SecureStore {
-  @override
-  Future<String?> readToken() async => 'fixture-token';
+import 'layout_fit.dart';
+import 'legal_company.dart';
+import 'legal_screen.dart';
 
-  @override
-  Future<void> writeToken(String token) async {}
-
-  @override
-  Future<void> clearToken() async {}
-
-  @override
-  Future<String?> readDeviceId() async => 'fixture-device';
-
-  @override
-  Future<void> writeDeviceId(String id) async {}
-}
-
-/// One act, with only the keys a case cares about replaced.
-Map<String, dynamic> _act({
-  int id = 1,
-  String kind = 'resolution_other',
-  String state = 'recorded',
-  String? title = 'A resolution of the board',
-  String? titleAr = 'قرار من مجلس الإدارة',
-  bool masked = false,
-  String? decidedOn = '2026-03-04',
-  String? body = 'board',
-  String? from,
-  String? to,
-  String requirement = 'unknown',
-  List<Map<String, dynamic>> proofs = const [],
-}) => {
-  'id': id,
-  'kind': kind,
-  'sensitive': masked,
-  'masked': masked,
-  'title': masked ? null : title,
-  'title_ar': masked ? null : titleAr,
-  'particulars': masked ? null : <String, dynamic>{},
-  'record_state': state,
-  'decided_by_body': body,
-  'body_detail': null,
-  'decision_mode': 'meeting',
-  'decided_on': decidedOn,
-  'decided_on_is_unknown': decidedOn == null,
-  'operative_from': from,
-  'operative_to': to,
-  'minute_reference': null,
-  'subject_type': null,
-  'subject_id': null,
-  'content_digest': '0',
-  'approval_id': state == 'recorded' ? 41 : null,
-  'recorded_at': null,
-  'settled_reason': null,
-  'settled_at': null,
-  'default_requirement': requirement,
-  'may_cause': <dynamic>[],
-  'registrations': proofs,
-};
-
-Map<String, dynamic> _certificate({bool standing = true}) => {
-  'id': 7,
-  'legal_governance_act_id': 1,
-  'outcome': 'registered',
-  'standing': standing,
-  'requirement': 'required',
-  'external_party': 'Department of Economic Development',
-  'filed_on': '2026-03-10',
-  'registered_on': '2026-03-18',
-  'authority_reference': 'CR-2026-88421',
-  'instrument_kind': 'certificate',
-  'withdrawn_at': standing ? null : '2026-06-01T09:00:00+00:00',
-  'withdrawal_reason': standing ? null : 'Transcribed from the wrong filing.',
-};
-
-Map<String, dynamic> _standing({
-  bool supported = true,
-  List<String> problems = const [],
-  Map<String, dynamic>? lifecycle,
-}) => {
-  'data': {
-    'existence': {
-      'ready': supported,
-      'supported': supported,
-      'act_id': 1,
-      'proof_id': supported ? 7 : null,
-      'problems': problems,
-    },
-    'lifecycle':
-        lifecycle ??
-        {
-          'dissolved': {
-            'ready': false,
-            'act_id': null,
-            'problems': ['a_dissolution_needs_the_registrar_and_not_only_the_board'],
-          },
-        },
-  },
-  'meta': <String, dynamic>{},
-};
-
-class _Client extends http.BaseClient {
-  _Client(this.acts, this.standing, {this.entities = const [1]});
-
-  final Map<String, dynamic> acts;
-  final Map<String, dynamic> standing;
-  final List<int> entities;
-  final paths = <String>[];
-  final queries = <String, Map<String, String>>{};
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final path = request.url.path.replaceFirst('/api/v1', '');
-    paths.add(path);
-    queries[path] = request.url.queryParameters;
-
-    final body = switch (path) {
-      '/auth/me' => {
-        'data': {
-          'id': 1,
-          'name': 'Owner',
-          'email': 'owner@example.test',
-          'locale': 'ar',
-          'permissions': const ['legal.view'],
-          'companies': <dynamic>[],
-        },
-      },
-      '/companies' => {'data': <dynamic>[]},
-      '/legal/entities' => {
-        'data': [
-          for (final id in entities)
-            {
-              'id': 10 + id,
-              'name': 'Northbridge Trading FZ-LLC',
-              'name_ar': 'نورثبريدج للتجارة',
-              'country_code': 'AE',
-            },
-        ],
-      },
-      _ =>
-        path.endsWith('/governance-standing')
-            ? standing
-            : path.endsWith('/governance-acts')
-            ? acts
-            : {'data': <dynamic>[], 'meta': <String, dynamic>{}},
-    };
-
-    return http.StreamedResponse(
-      Stream.value(utf8.encode(jsonEncode(body))),
-      200,
-      headers: {
-        'content-type': 'application/json',
-        contractHeader.toLowerCase(): '${Env.contract}',
-      },
-      request: request,
-    );
-  }
-}
-
-String plain(String value) => value.replaceAll('\u2066', '').replaceAll('\u2069', '');
-
-Iterable<String> _texts(WidgetTester tester) => tester
-    .widgetList<Text>(find.byType(Text))
-    .map((widget) => plain(widget.data ?? widget.textSpan?.toPlainText() ?? ''));
-
-bool hasText(WidgetTester tester, String needle) =>
-    _texts(tester).any((text) => text.contains(needle));
+const _at = '/legal/entities/1';
 
 void main() {
-  Future<_Client> open(
+  Future<LegalScreen> open(
     WidgetTester tester,
-    List<Map<String, dynamic>> rows, {
+    Map<String, Object> answers, {
+    Json company = const {},
+    List<String> then = const [],
     String locale = 'en',
-    Map<String, dynamic>? standing,
-  }) async {
-    SharedPreferences.setMockInitialValues({
-      'premier.server_base': 'https://fixtures.test/api/v1',
-      'premier.locale': locale,
+    double textScale = 1,
+    Brightness brightness = Brightness.light,
+    List<String> permissions = writer,
+  }) => openCompany(
+    tester,
+    answers,
+    module: LegalModule.governance,
+    company: company,
+    then: then,
+    locale: locale,
+    textScale: textScale,
+    brightness: brightness,
+    permissions: permissions,
+  );
+
+  final registered = actOf({
+    'id': 72,
+    'kind': 'constitutional_amendment',
+    'title': 'Move the registered address',
+    'title_ar': 'تغيير العنوان المسجَّل',
+    'effect': {
+      'state': 'registered',
+      ...said('An authority has registered this.', 'سجلته جهة رسمية.'),
+    },
+    'registrations': [proofOf()],
+  });
+
+  group('What a decision is said to be', () {
+    testWidgets('one on record here is not called registered', (tester) async {
+      final page = await open(tester, recordOf(acts: [actOf()]));
+      page.inOrder(['Decisions', 'Appoint a representative', 'On record here']);
+
+      await page.tap('Appoint a representative');
+      expect(page.says('This is our own record of a decision'), isTrue);
+      expect(page.lines.join(' '), isNot(contains('Registered')));
+      expect(page.says('Not registered'), isFalse, reason: 'nobody expects it to be');
     });
 
-    final client = _Client({'data': rows, 'meta': <String, dynamic>{}}, standing ?? _standing());
-    final auth = AuthController(store: _FakeStore(), httpClient: client);
-    await auth.bootstrap(biometricRequired: false);
+    testWidgets('and in Arabic it does not carry the word for registered', (tester) async {
+      final page = await open(tester, recordOf(acts: [actOf()]), locale: 'ar');
+      page.inOrder(['القرارات', 'تعيين ممثل', 'مدوَّن هنا']);
 
-    tester.view.physicalSize = const Size(900, 4800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        locale: Locale(locale),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          Strings.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        home: GovernanceScreen(auth: auth, filters: FiltersController()),
-      ),
-    );
-
-    for (var i = 0; i < 14; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
-    }
-
-    return client;
-  }
-
-  testWidgets('a recorded act is not described as registered', (tester) async {
-    await open(tester, [_act()]);
-
-    expect(hasText(tester, 'Recorded on this platform'), isTrue);
-    expect(
-      hasText(tester, 'Registered on'),
-      isFalse,
-      reason: 'a record of a decision read as an authority having acted',
-    );
-  });
-
-  testWidgets('and in Arabic it is not the word for registered with an authority', (tester) async {
-    await open(tester, [_act()], locale: 'ar');
-
-    expect(hasText(tester, 'مُدوَّن في هذه المنصة'), isTrue);
-
-    // The whole hazard in one assertion: «مسجَّل» is the word for registered with an authority,
-    // so a recorded act carrying it collapses §18's separation in the default locale.
-    final stateWords = _texts(tester).where((text) => text.contains('مسجَّل')).toList();
-
-    expect(
-      stateWords.every((text) => text.contains('مسجَّل لدى')),
-      isTrue,
-      reason: 'the only «مسجَّل» on this screen belongs to the proof: $stateWords',
-    );
-  });
-
-  testWidgets('an act with no proof says no authority record is held, not "not registered"', (
-    tester,
-  ) async {
-    await open(tester, [_act()]);
-
-    expect(hasText(tester, 'No authority record is held here'), isTrue);
-    expect(hasText(tester, 'Not registered'), isFalse);
-  });
-
-  testWidgets('and an act with one names the counterpart', (tester) async {
-    await open(tester, [
-      _act(requirement: 'required', proofs: [_certificate()]),
-    ]);
-
-    expect(hasText(tester, 'Registered with Department of Economic Development'), isTrue);
-    expect(hasText(tester, 'Registration is required'), isTrue);
-  });
-
-  testWidgets('a withdrawn proof is not a standing one', (tester) async {
-    await open(tester, [
-      _act(proofs: [_certificate(standing: false)]),
-    ]);
-
-    expect(hasText(tester, 'The authority record held here has been withdrawn'), isTrue);
-    expect(hasText(tester, 'Registered with'), isFalse);
-  });
-
-  testWidgets('an unknown requirement is never shown as a negative', (tester) async {
-    await open(tester, [_act()]);
-
-    expect(hasText(tester, 'Nobody has determined whether this needs registering'), isTrue);
-    expect(
-      hasText(tester, 'Registration is not required'),
-      isFalse,
-      reason: 'nobody has looked, which is not the same as no',
-    );
-  });
-
-  testWidgets('a mandate term is labelled as the instrument\'s own, not as effect', (tester) async {
-    await open(tester, [
-      _act(kind: 'delegation_of_authority', from: '2026-06-01', to: '2027-05-31'),
-    ]);
-
-    // Matched without the apostrophe: the string uses a typographic one, and a test that pins
-    // the glyph fails on a typographer's correction rather than on a change of meaning.
-    expect(hasText(tester, 'own term'), isTrue);
-    expect(
-      hasText(tester, 'In effect from'),
-      isFalse,
-      reason: 'the act carries no effective-from column, deliberately',
-    );
-  });
-
-  testWidgets('a sensitive act withholds its words and keeps its shape', (tester) async {
-    await open(tester, [_act(kind: 'share_transfer', masked: true, decidedOn: '2026-05-12')]);
-
-    expect(hasText(tester, 'The title names parties you may not read.'), isTrue);
-    // The shape is still readable: withholding it would make the register private by being
-    // unreadable, which is a different thing from masking.
-    expect(hasText(tester, 'Share transfer'), isTrue);
-    expect(hasText(tester, '12 May 2026'), isTrue);
-  });
-
-  testWidgets('every kind and state is a sentence rather than a machine key', (tester) async {
-    await open(tester, [
-      _act(kind: 'incorporation', state: 'recorded'),
-      _act(id: 2, kind: 'share_transfer', state: 'drafted', masked: true),
-      _act(id: 3, kind: 'name_change', state: 'superseded'),
-    ]);
-
-    for (final key in ['incorporation', 'share_transfer', 'name_change', 'drafted', 'superseded']) {
-      expect(hasText(tester, key), isFalse, reason: '"$key" reached the screen as a machine key');
-    }
-
-    expect(hasText(tester, 'Incorporation'), isTrue);
-    expect(hasText(tester, 'Superseded'), isTrue);
-  });
-
-  testWidgets('a company with nothing behind its existence says so, and why', (tester) async {
-    await open(tester, [
-      _act(),
-    ], standing: _standing(supported: false, problems: ['no_authority_has_registered_it']));
-
-    expect(hasText(tester, 'Nothing held here stands behind this company'), isTrue);
-    expect(hasText(tester, 'No authority record is held for the incorporation act.'), isTrue);
-  });
-
-  testWidgets('a dissolution is shown as needing the registrar and not only the board', (
-    tester,
-  ) async {
-    await open(tester, [_act()]);
-
-    expect(hasText(tester, 'Moves this company could make'), isTrue);
-    expect(hasText(tester, 'A dissolution needs the registrar'), isTrue);
-  });
-
-  testWidgets('what it asks the server is the register and the standing, and no company', (
-    tester,
-  ) async {
-    final client = await open(tester, [_act()]);
-
-    expect(client.paths.any((path) => path.endsWith('/governance-acts')), isTrue);
-    expect(client.paths.any((path) => path.endsWith('/governance-standing')), isTrue);
-
-    // Which entities a reader reaches is the server's answer, so no company selection is sent.
-    final acts = client.queries.entries
-        .firstWhere((entry) => entry.key.endsWith('/governance-acts'))
-        .value;
-
-    expect(acts.containsKey('companies'), isFalse);
-  });
-
-  testWidgets('with no legal entity it is a different screen, not an empty register', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({
-      'premier.server_base': 'https://fixtures.test/api/v1',
-      'premier.locale': 'en',
+      await page.tap('تعيين ممثل');
+      expect(page.says('هذا تدويننا لقرار'), isTrue);
+      // The word for registered with an authority, on a decision none has registered.
+      expect(page.lines.where((line) => line.contains('مسجَّل')), isEmpty);
     });
 
-    final client = _Client(
-      {'data': <dynamic>[], 'meta': <String, dynamic>{}},
-      _standing(),
-      entities: const [],
-    );
-    final auth = AuthController(store: _FakeStore(), httpClient: client);
-    await auth.bootstrap(biometricRequired: false);
+    testWidgets('one that waits for the registrar says that it waits', (tester) async {
+      final page = await open(
+        tester,
+        recordOf(
+          acts: [
+            actOf({
+              'effect': {'state': 'awaiting_registration', ...said('It has no effect in law yet.')},
+            }),
+          ],
+        ),
+      );
 
-    tester.view.physicalSize = const Size(900, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+      page.inOrder(['Appoint a representative', 'Not registered yet']);
+    });
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        locale: const Locale('en'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          Strings.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        home: GovernanceScreen(auth: auth, filters: FiltersController()),
+    testWidgets('one an authority registered names the authority and its proof', (tester) async {
+      final page = await open(tester, recordOf(acts: [registered]));
+      page.inOrder(['Move the registered address', 'Registered by the authority']);
+
+      await page.tap('Move the registered address');
+      page.inOrder(['What the authority did', 'Registered with Example Registry', '2 Jun 2026']);
+      await page.tap('Registered with Example Registry');
+      page.inOrder(['Filed on', '20 May 2026', 'Its number there', 'EXAMPLE-REF-1']);
+    });
+
+    testWidgets('a proof that was taken back does not stand', (tester) async {
+      final page = await open(
+        tester,
+        recordOf(
+          acts: [
+            actOf({
+              'registrations': [
+                proofOf({
+                  'withdrawn_at': '2026-07-01T09:00:00Z',
+                  'withdrawal_reason': 'Copied from another filing',
+                }),
+              ],
+            }),
+          ],
+        ),
+        then: ['Appoint a representative'],
+      );
+
+      expect(page.says('Nothing an authority did about it is on record here.'), isTrue);
+      expect(page.says('Registered with'), isFalse);
+
+      await page.tap('1 earlier record');
+      page.inOrder(['Registered with Example Registry', 'Taken back']);
+    });
+
+    testWidgets('a duty to register that nobody has settled is not a no', (tester) async {
+      Future<LegalScreen> read(String requirement) => open(
+        tester,
+        recordOf(
+          acts: [
+            actOf({
+              'registrations': [
+                proofOf({'outcome': 'filed', 'registered_on': null, 'requirement': requirement}),
+              ],
+            }),
+          ],
+        ),
+        then: ['Appoint a representative', 'Filed, no answer yet'],
+      );
+
+      final unknown = await read('unknown');
+      expect(unknown.says('Nobody has established whether it has to be registered'), isTrue);
+      expect(unknown.says('does not have to be registered'), isFalse);
+      expect((await read('required')).says('It has to be registered'), isTrue);
+    });
+
+    testWidgets('a term is the decision\u2019s own and not an effect in law', (tester) async {
+      final page = await open(
+        tester,
+        recordOf(
+          acts: [
+            actOf({
+              'kind': 'delegation_of_authority',
+              'operative_from': '2026-06-01',
+              'operative_to': '2027-05-31',
+            }),
+          ],
+        ),
+        then: ['Appoint a representative'],
+      );
+
+      page.inOrder(['Its term begins', '1 Jun 2026', 'Its term ends', '31 May 2027']);
+      expect(page.lines.join(' '), isNot(matches(RegExp('in force|in effect'))));
+    });
+
+    testWidgets('one that takes an authority back names it, and each opens the other', (
+      tester,
+    ) async {
+      final given = actOf({
+        'id': 81,
+        'kind': 'signatory_authority',
+        'title': 'Signs for the branch',
+        'operative_from': '2024-01-10',
+        'operative_to': '2026-12-31',
+      });
+      final back = actOf({
+        'id': 82,
+        'kind': 'authority_revocation',
+        'title': 'No longer signs',
+        'operative_from': '2024-06-15',
+        'supersedes': given,
+      });
+      final page = await open(
+        tester,
+        recordOf(
+          acts: [
+            back,
+            {...given, 'ended_by': back},
+          ],
+        ),
+        then: ['No longer signs'],
+      );
+      page.inOrder(['First day without it', '15 Jun 2024', 'Takes back', 'Signs for the branch']);
+      expect(page.says('Its term begins'), isFalse, reason: 'what ends one has no term');
+
+      await page.tap('Signs for the branch');
+      page.inOrder(['Its term begins', 'Its term ends', 'Taken back by', 'No longer signs']);
+    });
+
+    testWidgets('every kind, body and state is a word and never a key', (tester) async {
+      final kinds = [
+        ('incorporation', 'recorded', 'On record here'),
+        ('share_transfer', 'drafted', 'Draft'),
+        ('name_change', 'superseded', 'Replaced'),
+      ];
+      final page = await open(
+        tester,
+        recordOf(
+          acts: [
+            for (final (index, (kind, state, word)) in kinds.indexed)
+              actOf({
+                'id': index + 1,
+                'kind': kind,
+                'title': 'Decision ${index + 1}',
+                'record_state': state,
+                'stage': {'key': state, ...called(word)},
+              }),
+          ],
+        ),
+      );
+
+      page.inOrder(['Formation of the company', 'Transfer of shares', 'Change of name']);
+      for (final (kind, _, word) in kinds) {
+        expect(page.says(word), isTrue);
+        expect(page.says(kind), isFalse);
+      }
+      expect(page.lines.where((line) => line.contains('_') || line.contains('legal.')), isEmpty);
+
+      await page.tap('Decision 1');
+      page.inOrder(['Decided by', 'The board', 'How it was decided', 'At a meeting']);
+    });
+
+    testWidgets('one that names people keeps its shape and gives up no word of them', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        recordOf(
+          acts: [
+            actOf({
+              'kind': 'share_transfer',
+              'sensitive': true,
+              'masked': true,
+              'title': null,
+              'title_ar': null,
+            }),
+          ],
+        ),
+      );
+      page.inOrder(['Title withheld', 'On record here', 'Transfer of shares, 12 May 2026']);
+
+      await page.tap('Title withheld');
+      expect(page.says('Its details are withheld.'), isTrue);
+      page.inOrder(['Decided on', '12 May 2026']);
+    });
+  });
+
+  group('What a decision says', () {
+    testWidgets('its details carry their currency, and its changes the name of what they change', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        recordOf(
+          facts: [
+            holding('Owner One', '60', {'id': 501}),
+          ],
+          acts: [
+            actOf({
+              'details': [
+                fieldOf('declared_amount', 'Amount declared', 'amount', {'value': '12500.75'}),
+                fieldOf('currency', 'Currency', 'currency', {'value': 'KWD'}),
+                fieldOf('changes', 'What it changes', 'changes', {
+                  'choices': [
+                    {'key': 'name', ...called('The name')},
+                  ],
+                  'value': [
+                    {'field': 'name', 'to': 'Example Trading'},
+                  ],
+                }),
+              ],
+              'meeting': {
+                'held_on': '2026-05-12',
+                'notice_on': null,
+                'notice_days': null,
+                'represented': {'percentage': '60.000000', 'because': null},
+                'quorum': {
+                  ...said('Whether there was a quorum is not known'),
+                  'because': said('No approved rule says how many it takes.'),
+                },
+                'notice': {
+                  ...said('Whether notice was given in time is not known'),
+                  'because': said('No approved rule says how much notice is needed.'),
+                },
+                'attendance': [
+                  {
+                    'name': null,
+                    'holding': holding('Owner One', '60', {'id': 501}),
+                    'percentage': '60.000000',
+                    'represented_by': 'Example Attorney',
+                  },
+                ],
+              },
+            }),
+          ],
+        ),
+        then: ['Appoint a representative'],
+      );
+
+      page.inOrder(['Amount declared', '12,500.75 KWD', 'What it changes']);
+      expect(page.says('The name: Example Trading'), isTrue);
+      expect(page.lines, isNot(contains('Currency')));
+      page.inOrder(['Shares represented', '60%', 'Were enough shares present?']);
+      page.inOrder([
+        'Whether there was a quorum is not known',
+        'No approved rule says how many it takes.',
+      ]);
+      page.inOrder(['Present', 'Owner One', '60%', 'represented by Example Attorney']);
+    });
+
+    testWidgets('what it replaced opens on its own page', (tester) async {
+      final page = await open(
+        tester,
+        recordOf(
+          acts: [
+            actOf({
+              'supersedes': {'id': 72, ...registered}..remove('registrations'),
+            }),
+            registered,
+          ],
+        ),
+        then: ['Appoint a representative'],
+      );
+      page.inOrder(['Connected with it', 'Replaces', 'Move the registered address']);
+
+      await page.tap('Move the registered address');
+      expect(page.says('An authority has registered this.'), isTrue);
+    });
+  });
+
+  group('Where the company stands', () {
+    const noMove = 'no_lifecycle_act_for_this_move';
+    Json held(List<String> problems) => {'ready': false, 'act_id': null, 'problems': problems};
+
+    testWidgets('one with nothing behind its existence says so, and why', (tester) async {
+      final page = await open(
+        tester,
+        recordOf(standing: standingOf(problems: ['no_authority_has_registered_it'])),
+      );
+
+      page.inOrder([
+        'The proof that it was formed is not on record',
+        'No authority is on record as having registered it.',
+      ]);
+    });
+
+    testWidgets('one reason that holds for every change of standing is said once', (tester) async {
+      final page = await open(
+        tester,
+        recordOf(
+          standing: standingOf(
+            moves: {
+              for (final status in ['active', 'dormant', 'suspended', 'liquidating', 'dissolved'])
+                status: held([noMove]),
+            },
+          ),
+        ),
+      );
+
+      expect(page.times('No decision on record names such a change.'), 1);
+      expect(page.says('Dormant'), isFalse);
+    });
+
+    testWidgets('two reasons are each said of what they hold for', (tester) async {
+      final page = await open(
+        tester,
+        recordOf(
+          standing: standingOf(
+            moves: {
+              'dormant': held([noMove]),
+              'suspended': held([noMove]),
+              'dissolved': held(['a_dissolution_needs_the_registrar_and_not_only_the_board']),
+              'liquidating': {'ready': true, 'act_id': 3, 'problems': <String>[]},
+            },
+          ),
+        ),
+      );
+
+      page.inOrder([
+        'Changes of standing it could make',
+        'In liquidation',
+        'A decision on record names this.',
+        'Dormant and Suspended',
+        'No decision on record names such a change.',
+        'Dissolved',
+        'A company is dissolved when the registrar strikes it off',
+      ]);
+    });
+
+    testWidgets('one nobody has formed has no standing to change', (tester) async {
+      final planned = {'kind': 'planned', 'source': 'planned', 'company_links': <Json>[]};
+      final page = await open(
+        tester,
+        recordOf(
+          company: planned,
+          standing: standingOf(
+            problems: ['no_incorporation_act'],
+            moves: {
+              'dormant': held([noMove]),
+            },
+          ),
+        ),
+        company: planned,
+      );
+
+      expect(page.says('Changes of standing'), isFalse);
+      expect(page.says('Active'), isFalse);
+      expect(page.says('Not formed yet'), isTrue);
+    });
+  });
+
+  group('Who owns it, who may sign and what it is licensed for', () {
+    final owners = [holding('Owner One', '60.000000'), holding('Owner Two', '25.000000')];
+    final signer = {
+      'act_id': 71,
+      'kind': 'signatory_authority',
+      'holder': 'Example Director',
+      'role': 'Managing director',
+      'scope': 'All contracts',
+      'signs': 'jointly',
+      'signs_name': called('Together with somebody else'),
+      'jointly_with': 'Example Chair',
+      'limit': {'amount': '5000', 'currency': 'KWD'},
+      'from': '2024-01-15',
+      'to': null,
+      'delegator': null,
+      'state': 'in_force',
+      'state_name': called('In force'),
+      'ended_because': null,
+      'masked': false,
+    };
+
+    testWidgets('each owner carries a per-cent sign, and what is not known is said', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        recordOf(
+          ownership: {
+            'state': 'incomplete',
+            'classes': [classOf('incomplete', '85', '15', owners)],
+          },
+        ),
+      );
+
+      expect(page.says('85% of the company is recorded. Who holds the other 15%'), isTrue);
+      page.inOrder(['Owner One', '60%', 'Owner Two', '25%']);
+      expect(page.lines, isNot(contains('60')));
+    });
+
+    testWidgets('who may sign says how, up to what, and opens nothing here', (tester) async {
+      final page = await open(tester, recordOf(authorities: [signer]), then: ['Example Director']);
+
+      expect(page.says('It gives nobody access to this platform.'), isTrue);
+      page.inOrder(['Covers', 'All contracts', 'Signs', 'Together with somebody else']);
+      page.inOrder(['Together with', 'Example Chair', 'Up to', '5,000 KWD']);
+    });
+
+    testWidgets('a licence says the day it ends, and one that is over is not listed', (
+      tester,
+    ) async {
+      Json held(String name, String on, String state) => factOf(
+        'licence',
+        {'label': name, 'expires_on': on},
+        {
+          'state': state,
+          'expiry': {'on': on, 'state': 'current'},
+        },
+      );
+      final page = await open(
+        tester,
+        recordOf(
+          kinds: [licence],
+          facts: [
+            held('Trade licence', '2099-01-31', 'in_force'),
+            held('Old licence', '2020-01-31', 'ended'),
+          ],
+        ),
+      );
+
+      page.inOrder(['Licences and certificates', 'Trade licence', 'Valid until 31 Jan 2099']);
+      expect(page.says('Old licence'), isFalse);
+    });
+
+    testWidgets('withheld owners and signatories keep their place', (tester) async {
+      final page = await open(
+        tester,
+        recordOf(
+          ownership: {'withheld': true, 'state': 'withheld'},
+          authorities: [
+            {...signer, 'holder': null, 'role': null, 'scope': null, 'masked': true},
+          ],
+        ),
+      );
+
+      expect(page.says('Who owns it is withheld.'), isTrue);
+      page.inOrder(['Who may sign for it', 'Name withheld', 'May sign', 'In force']);
+    });
+  });
+
+  group('What the page asks and offers', () {
+    testWidgets('nothing is written from here, whatever its reader may do', (tester) async {
+      final page = await open(tester, recordOf(acts: [registered]));
+      expect(
+        {for (final one in page.asked) one.path},
+        {
+          '/legal/entities',
+          '$_at/governance-standing',
+          '$_at/ownership',
+          '$_at/authorities',
+          '$_at/facts',
+          '/legal/fact-keys',
+          '$_at/governance-acts',
+        },
+      );
+      expect(page.asked.expand((one) => one.query.keys), isNot(contains('companies')));
+
+      await page.tap('Move the registered address');
+      expect(page.asked.map((one) => one.method).toSet(), {'GET'});
+      for (final act in ['Change', 'Add', 'Mark as checked', 'Set aside', 'Save']) {
+        expect(page.lines, isNot(contains(act)));
+      }
+    });
+
+    testWidgets('one part that is refused says so, and the others stand', (tester) async {
+      final page = await open(tester, {
+        ...recordOf(acts: [registered]),
+        '$_at/ownership': 403,
+      });
+
+      expect(page.says('Not permitted'), isTrue);
+      expect(page.says('Nobody has recorded who owns this company.'), isFalse);
+      expect(page.says('Move the registered address'), isTrue);
+    });
+
+    testWidgets('with no legal entity it is a page that says so, and asks for no register', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.governance,
+        answers: const {},
+        entities: const {
+          'data': <Json>[],
+          'meta': {'registered': 0, 'planned': 0},
+        },
+      );
+
+      expect(page.says('No legal entity'), isTrue);
+      expect(page.asked.map((one) => one.path), everyElement('/legal/entities'));
+    });
+  });
+
+  group('In both languages and both themes', () {
+    final everything = recordOf(
+      standing: standingOf(
+        problems: ['no_incorporation_act'],
+        moves: {
+          'dormant': {
+            'ready': false,
+            'act_id': null,
+            'problems': ['no_lifecycle_act_for_this_move'],
+          },
+        },
       ),
+      ownership: {
+        'state': 'incomplete',
+        'classes': [
+          classOf('incomplete', '60.5', '39.5', [
+            holding('Example Holding Company for General Trading', '60.5'),
+          ]),
+        ],
+      },
+      acts: [actOf(), registered],
     );
 
-    for (var i = 0; i < 14; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
+    testWidgets('in Arabic no figure is turned round and no English is left', (tester) async {
+      final page = await open(tester, everything, locale: 'ar');
+
+      expect(page.says('المدوَّن 60.5% من الشركة'), isTrue);
+      expect(page.driftingFigures(), isEmpty);
+      // What is left in English is a name somebody wrote in English.
+      final english = page.lines.where((line) => RegExp('[a-z]{4,}').hasMatch(line));
+      expect(english, everyElement(anyOf(contains('Example Holding'), contains('First Trading'))));
+
+      await page.tap('تغيير العنوان المسجَّل');
+      expect(page.says('مسجَّل لدى Example Registry'), isTrue);
+      expect(page.driftingFigures(), isEmpty);
+    });
+
+    for (final (locale, title) in const [
+      ('ar', 'تغيير العنوان المسجَّل'),
+      ('en', 'Move the registered address'),
+    ]) {
+      testWidgets('nothing is cut at one and a half times the text size ($locale)', (tester) async {
+        for (final then in [
+          <String>[],
+          [title],
+        ]) {
+          final page = await open(tester, everything, locale: locale, textScale: 1.5, then: then);
+          for (final row in find.byType(ExpansionTile).evaluate().toList()) {
+            await tester.tap(find.byWidget(row.widget));
+          }
+          await page.settle();
+
+          expect(tester.takeException(), isNull, reason: '$then');
+          expect(clippedIn(tester, find.byType(Navigator)), isEmpty, reason: '$then');
+        }
+      });
     }
 
-    expect(find.text('No legal entity for these companies'), findsOneWidget);
-    expect(
-      client.paths.any((path) => path.endsWith('/governance-acts')),
-      isFalse,
-      reason: 'the register was fetched for an entity that does not exist',
-    );
+    testWidgets('a dark page says the same as a light one', (tester) async {
+      final light = await open(tester, everything);
+      final dark = await open(tester, everything, brightness: Brightness.dark);
+
+      expect(dark.lines, light.lines);
+      expect(dark.lines, isNotEmpty);
+    });
   });
 }

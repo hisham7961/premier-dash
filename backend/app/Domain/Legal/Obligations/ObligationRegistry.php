@@ -82,6 +82,7 @@ final class ObligationRegistry
         'applicability_reason',
         'determined_rule_version_id',
         'due_on',
+        'due_moved_from',
         'due_timezone',
         'due_basis',
         'due_rule_version_id',

@@ -343,6 +343,7 @@ class Task extends Model
     public function scopeWithSubjectNamed(Builder $query): Builder
     {
         return $query->with(['subject' => static fn (MorphTo $subject): MorphTo => $subject->morphWith([
+            LegalAuditRemediationRequest::class => ['finding'],
             LegalSourceChange::class => ['source'],
             LegalObligation::class => ['rule'],
         ])]);

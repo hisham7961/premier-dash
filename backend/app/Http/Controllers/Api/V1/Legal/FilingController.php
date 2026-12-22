@@ -112,8 +112,8 @@ class FilingController extends Controller
             'books_not_shown' => $this->booksNotShown((int) $entity->id),
             'obligations' => $obligations->map(static fn (LegalObligation $obligation): array => [
                 'id' => (int) $obligation->id,
-                'title' => $obligation->rule?->titleIn('en') ?? $obligation->obligation_key,
-                'title_ar' => $obligation->rule?->titleIn('ar') ?? $obligation->obligation_key,
+                'title' => $obligation->called()['en'],
+                'title_ar' => $obligation->called()['ar'],
                 'jurisdiction' => $obligation->jurisdiction?->name,
                 'jurisdiction_ar' => $obligation->jurisdiction?->name_ar ?? $obligation->jurisdiction?->name,
                 'applicability' => $obligation->applicability,

@@ -394,7 +394,26 @@ final class FactRegister
             }
         }
 
-        return $problems;
+        return $problems === [] ? self::placeProblems($value) : $problems;
+    }
+
+    /**
+     * A place inside a country, and that country: they have to be the same one.
+     *
+     * @param  array<string, mixed>  $value
+     * @return list<string>
+     */
+    private static function placeProblems(array $value): array
+    {
+        if (($value['country'] ?? null) === null || ($value['jurisdiction_code'] ?? null) === null) {
+            return [];
+        }
+
+        $country = Jurisdiction::query()->where('code', $value['jurisdiction_code'])->value('country_code');
+
+        return $country === null || strtoupper((string) $country) === strtoupper((string) $value['country'])
+            ? []
+            : ['not_in_that_country:jurisdiction_code'];
     }
 
     /**
@@ -549,7 +568,7 @@ final class FactRegister
         $problems = [];
 
         if ($entity->functional_currency === null) {
-            $problems[] = 'missing:functional_currency';
+            $problems[] = 'the_currency_of_its_books_is_not_recorded';
         } elseif ($value['currency'] !== $entity->functional_currency) {
             $problems[] = 'not_the_functional_currency:currency';
         }

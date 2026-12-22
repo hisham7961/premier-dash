@@ -991,6 +991,40 @@ void main() {
     expect((await open(['finance.view', 'legal.view'], state: 'draft')).says(words), isFalse);
   });
 
+  testWidgets('a supply leads back to the document it was read from, for who may open the books', (
+    tester,
+  ) async {
+    Future<LegalScreen> open(List<String> permissions) => _open(
+      tester,
+      (auth, _) => CrossingScreen(auth: auth, entity: 1, about: 'documents', id: 41),
+      {
+        '$_crossings/documents/41': _supply(),
+        '/invoices/41': {
+          'data': {
+            'id': 41,
+            'number': 'INV/SYN/41',
+            'company_id': 1,
+            'state': 'posted',
+            'payment_state': 'paid',
+            'items': <Json>[],
+            'currency': 'KWD',
+            'currency_decimals': 3,
+          },
+        },
+      },
+      permissions: permissions,
+    );
+    const words = 'The document as the books hold it';
+
+    final page = await open(['legal.view', 'finance.view', 'sales.view']);
+    await page.tap(words);
+    expect(page.asked.last.path, '/invoices/41');
+    // It does not lead round to where the reader has just come from.
+    expect(page.says('What crossed a border'), isFalse);
+
+    expect((await open(['legal.view'])).says(words), isFalse);
+  });
+
   // ─── What is sold ───
 
   testWidgets('the type in the books is not what something is for tax', (tester) async {

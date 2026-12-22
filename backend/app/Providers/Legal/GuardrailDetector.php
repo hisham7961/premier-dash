@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Notifications\Detectors;
+namespace App\Providers\Legal;
 
+use App\Domain\Legal\RecordPage;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
+use App\Domain\Notifications\Detectors\Detector;
+use App\Domain\Notifications\Detectors\ReadsTheMirror;
+use App\Domain\Notifications\Detectors\ReportsTruncation;
 use App\Domain\Notifications\NotificationTypes;
 use App\Models\LegalGuardrailDecision;
 use App\Models\Scopes\GuardrailScope;
@@ -106,7 +110,7 @@ final class GuardrailDetector implements Detector, ReportsTruncation
                 'effect' => (string) $decision->effect,
             ],
             // What waits opens where it is answered, and a day's news on the page it is counted on.
-            deepLink: ($waits ? "/legal/guardrails/decisions/{$decision->id}" : '/legal/guardrails').($entity === null ? '' : '?entity='.$entity),
+            deepLink: ($waits ? RecordPage::about($decision) : '/legal/guardrails').($entity === null ? '' : '?entity='.$entity),
             occurredAt: $at,
             // Null for a company nobody has matched to a legal person yet: then the company decides.
             legalEntityId: $entity,

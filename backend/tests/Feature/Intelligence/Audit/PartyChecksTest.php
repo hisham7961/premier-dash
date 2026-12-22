@@ -11,6 +11,7 @@ use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -101,6 +102,41 @@ final class PartyChecksTest extends AuditTestCase
         $this->books->invoice('INV/1', '2026-02-20', ['partner' => 1001]);
 
         self::assertSame(CheckResult::NOT_CLASSIFIED, $this->examine('related_party_transactions')->code);
+    }
+
+    /** The register names the contact itself, so neither a number nor a likeness of names is needed. */
+    #[Test]
+    public function a_party_on_the_register_is_found_through_the_contact_somebody_chose(): void
+    {
+        $related = $this->books->partner('Fixture Holding', ['vat' => null]);
+        $branch = $this->books->partner('Fixture Holding, warehouse', ['commercial_partner_odoo_id' => $related, 'removed_at' => '2026-06-01 00:00:00']);
+        $this->register($related, CrossBorderVocabulary::CONTROL, '2026-02-01', '2026-03-31');
+        $this->register($related, CrossBorderVocabulary::COMMON_KEY_MANAGEMENT, '2026-04-01');
+        // Corrected since, proposed by a model, over before the period began, or in somebody else's account.
+        $this->register($this->books->partner('Fixture corrected'), CrossBorderVocabulary::CONTROL, '2026-01-01', with: ['superseded_by_id' => $this->register($related, CrossBorderVocabulary::CONTROL, '2027-01-01')]);
+        $this->register($this->books->partner('Fixture proposed'), CrossBorderVocabulary::CONTROL, '2026-01-01', with: ['provenance' => LegalFactKey::AI_PROPOSED]);
+        $this->register($this->books->partner('Fixture former'), CrossBorderVocabulary::CONTROL, '2025-01-01', '2025-12-31');
+        $this->register((new MirroredBooks($this->other, (int) $related))->partner('Beta Holding'), CrossBorderVocabulary::CONTROL, '2026-01-01', connection: (int) $this->other->odoo_connection_id);
+
+        foreach (['INV/1' => '2026-01-31', 'INV/2' => '2026-02-01', 'INV/3' => '2026-04-01'] as $number => $day) {
+            $this->books->invoice($number, $day, ['partner' => $related]);
+        }
+
+        $this->books->payment('PAY/1', '2026-05-05', '100.000', ['partner' => $branch]);
+
+        foreach (DB::table('partners')->whereIn('name', ['Fixture corrected', 'Fixture proposed', 'Fixture former'])->pluck('odoo_id') as $place => $contact) {
+            $this->books->invoice('INV/9'.$place, '2026-02-20', ['partner' => (int) $contact]);
+        }
+
+        $result = $this->examine('related_party_transactions', limit: 10);
+        $shown = array_map(static fn (array $row): array => [$row['values'][0]['value'], $row['values'][0]['value_ar']], array_column($result->evidence, null, 'reference'));
+
+        self::assertEquals([
+            'INV/2' => ['Control', 'سيطرة'],
+            'INV/3' => ['The same people run both', 'الإدارة العليا نفسها'],
+            'PAY/1' => ['The same people run both', 'الإدارة العليا نفسها'],
+        ], $shown);
+        self::assertSame([1], array_column($result->unjudged, 'count'), 'The one in another account is on record and cannot be found in this one.');
     }
 
     /** An entity nobody has confirmed belongs to this company says nothing about its related parties. */
@@ -329,8 +365,37 @@ final class PartyChecksTest extends AuditTestCase
         return [$sister->partner('Fixture Home', ['vat' => 'kw500']), $this->books->partner('Fixture Sister', ['vat' => 'ae 700']), $sister];
     }
 
+    /** @param  array<string, mixed>  $with */
+    private function register(int $contact, string $basis, string $from, ?string $until = null, array $with = [], ?int $connection = null): int
+    {
+        return (int) DB::table('related_parties')->insertGetId([
+            'legal_entity_id' => $this->entity('verified')->id,
+            'name' => 'Fixture Holding',
+            'partner_id' => DB::table('partners')->where('odoo_connection_id', $connection ?? $this->home->odoo_connection_id)->where('odoo_id', $contact)->value('id'),
+            'basis' => $basis,
+            'provenance' => LegalFactKey::ASSERTED,
+            'effective_from' => $from,
+            'effective_to' => $until,
+            'recorded_at' => now(),
+            ...$with,
+        ]);
+    }
+
     /** @param  array<string, string>  $value */
     private function relate(array $value, string $from, ?string $until = null, string $provenance = LegalFactKey::ASSERTED, string $link = 'verified'): void
+    {
+        DB::table('legal_entity_facts')->insert([
+            'legal_entity_id' => $this->entity($link)->id,
+            'fact_key' => LegalFactKey::RELATED_PARTY,
+            'value' => json_encode(['name' => 'Fixture Holding', ...$value]),
+            'provenance' => $provenance,
+            'effective_from' => $from,
+            'effective_to' => $until,
+        ]);
+    }
+
+    /** The entity the books belong to, by a link in this state. */
+    private function entity(string $link): LegalEntity
     {
         $entity = LegalEntity::query()->withoutGlobalScopes()->firstOrCreate(['name' => 'Fixture Entity'], ['name_ar' => 'كيان اختباري', 'country_code' => 'KW']);
 
@@ -340,13 +405,7 @@ final class PartyChecksTest extends AuditTestCase
                 'verified_by' => $this->userWith([])->id, 'verified_at' => now(),
             ])],
         );
-        DB::table('legal_entity_facts')->insert([
-            'legal_entity_id' => $entity->id,
-            'fact_key' => LegalFactKey::RELATED_PARTY,
-            'value' => json_encode(['name' => 'Fixture Holding', ...$value]),
-            'provenance' => $provenance,
-            'effective_from' => $from,
-            'effective_to' => $until,
-        ]);
+
+        return $entity;
     }
 }

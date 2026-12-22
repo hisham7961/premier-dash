@@ -170,7 +170,7 @@ async function move(row, nextState) {
         await load();
         if (openGroup.value === row.id) await openFault(row);
     } catch (error) {
-        problem.value = error?.body?.problems?.[0] ?? 'request_failed';
+        problem.value = error?.payload?.problems?.[0] ?? 'request_failed';
     } finally {
         moving.value = null;
     }

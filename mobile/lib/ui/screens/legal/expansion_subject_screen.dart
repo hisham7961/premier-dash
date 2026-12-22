@@ -105,7 +105,7 @@ class ExpansionSubjectScreen extends StatelessWidget {
                             ],
                             done: (_) async {
                               sayDone(context, strings('legal.expansion.form.recorded'));
-                              await (SectionedPage.refresh(context), onRecorded()).wait;
+                              await Future.wait([SectionedPage.refresh(context), onRecorded()]);
                             },
                           )
                         : null,

@@ -12,8 +12,7 @@ import '../../../models/papers.dart';
 import 'act_sheet.dart';
 import 'choosing.dart' show yesNoAsk;
 import 'common_asks.dart' show today;
-import 'form_asks.dart' show sheetOf;
-import 'form_asks.dart' show bothAsks;
+import 'form_asks.dart' show bothAsks, sheetOf;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart';
 

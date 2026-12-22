@@ -1,0 +1,248 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Platform;
+
+use App\Models\AiAttachment;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Encryption\Encrypter;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Everything the platform encrypts before it stores it, and how it is brought under a new key.
+ *
+ * After `APP_KEY` changes, whatever was stored before still opens for as long as the old key is
+ * listed in `APP_PREVIOUS_KEYS`. This closes it again under the new one, after which the old key
+ * can be taken off the server.
+ *
+ * It reads the rows of every company, because a key belongs to none of them. A value is opened only
+ * to be closed again, and nothing leaves here but how many there were.
+ */
+final class EncryptedAtRest
+{
+    /**
+     * Columns whose whole value is one sealed text.
+     *
+     * @var array<string, list<string>>
+     */
+    public const COLUMNS = [
+        'compliance_notices' => ['recipient', 'body'],
+        'compliance_records' => ['personal_data'],
+        'compliance_requirements' => ['counterparty'],
+        'legal_obligation_contributions' => ['inputs_sealed'],
+        'odoo_connections' => ['api_key_encrypted'],
+        'platform_integrations' => ['secret_encrypted'],
+        'product_adverse_events' => ['reporter_name', 'reporter_contact', 'patient_description', 'narrative', 'assessment'],
+        'users' => ['two_factor_secret', 'two_factor_recovery_codes'],
+    ];
+
+    /** The settings marked secret, whose value is sealed inside a document. */
+    public const SETTINGS = 'app_settings';
+
+    /** The original files, on the disk. */
+    public const FILES = 'ai_attachments';
+
+    /**
+     * What was read when something was decided. The database never lets it be changed, so it stays
+     * under the key it was written with. Without that key the decision stands and can no longer be
+     * worked out again.
+     *
+     * @var array<string, list<string>>
+     */
+    public const KEPT_AS_WRITTEN = ['legal_obligation_evaluations' => ['inputs_sealed']];
+
+    /** Under the key in use already. */
+    public const CURRENT = 'current';
+
+    /** Under an older key that is still listed. */
+    public const OLDER = 'older';
+
+    /** Opened by no key this application holds, or not the file that was recorded. Left as it is. */
+    public const UNREADABLE = 'unreadable';
+
+    /** Read, and could not be written again. Left as it is. */
+    public const UNWRITTEN = 'unwritten';
+
+    private readonly Encrypter $current;
+
+    public function __construct()
+    {
+        // Without the previous keys, so that opening something with it says which key it is under.
+        $this->current = new Encrypter(Crypt::getKey(), (string) config('app.cipher'));
+    }
+
+    /**
+     * What is under which key, by the table it is in.
+     *
+     * With `$write`, whatever was under an older key is under the one in use afterwards. It can be
+     * stopped at any moment and started again: each row and each file is finished by itself.
+     *
+     * @return array<string, array{current: int, older: int, unreadable: int, unwritten: int}>
+     */
+    public function run(bool $write): array
+    {
+        $found = [];
+
+        foreach (self::COLUMNS as $table => $columns) {
+            $found[$table] = $this->rows($table, $columns, fn (int $id): array => $this->row($table, $columns, $id, $write));
+        }
+
+        $found[self::SETTINGS] = $this->rows(self::SETTINGS, ['value'], fn (int $id): array => $this->setting($id, $write));
+        $found[self::FILES] = $this->rows(self::FILES, ['path'], fn (int $id): array => $this->file($id, $write));
+
+        return $found;
+    }
+
+    /**
+     * How much of what is kept as it was written is under which key.
+     *
+     * @return array<string, array{current: int, older: int, unreadable: int, unwritten: int}>
+     */
+    public function keptAsWritten(): array
+    {
+        $found = [];
+
+        foreach (self::KEPT_AS_WRITTEN as $table => $columns) {
+            $found[$table] = $this->rows($table, $columns, fn (int $id): array => $this->row($table, $columns, $id, false));
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  list<string>  $columns
+     * @param  callable(int): list<string>  $each
+     * @return array{current: int, older: int, unreadable: int, unwritten: int}
+     */
+    private function rows(string $table, array $columns, callable $each): array
+    {
+        $found = [self::CURRENT => 0, self::OLDER => 0, self::UNREADABLE => 0, self::UNWRITTEN => 0];
+
+        DB::table($table)->select('id')
+            ->where(static function ($query) use ($columns): void {
+                array_map($query->orWhereNotNull(...), $columns);
+            })
+            ->chunkById(200, static function ($rows) use (&$found, $each): void {
+                foreach ($rows as $row) {
+                    foreach ($each((int) $row->id) as $outcome) {
+                        $found[$outcome]++;
+                    }
+                }
+            });
+
+        return $found;
+    }
+
+    /**
+     * One row, held while it is read and written so that a change somebody is making is not undone.
+     *
+     * Written beside the model, because the record has not changed: not its history, nor the hour it
+     * was last touched.
+     *
+     * @param  list<string>  $columns
+     * @return list<string>
+     */
+    private function row(string $table, array $columns, int $id, bool $write): array
+    {
+        return DB::transaction(function () use ($table, $columns, $id, $write): array {
+            $row = (array) DB::table($table)->where('id', $id)->lockForUpdate()->first($columns);
+            $outcomes = [];
+            $sealed = [];
+
+            foreach (array_filter($row, static fn (mixed $value): bool => $value !== null && $value !== '') as $column => $value) {
+                [$outcomes[], $again] = $this->sealedAgain((string) $value);
+
+                if ($again !== null) {
+                    $sealed[$column] = $again;
+                }
+            }
+
+            if ($write && $sealed !== []) {
+                DB::table($table)->where('id', $id)->update($sealed);
+            }
+
+            return $outcomes;
+        });
+    }
+
+    /** @return list<string> */
+    private function setting(int $id, bool $write): array
+    {
+        return DB::transaction(function () use ($id, $write): array {
+            $row = DB::table(self::SETTINGS)->where('id', $id)->lockForUpdate()->first(['value', 'is_secret']);
+            $value = json_decode((string) $row?->value, true);
+
+            if (! $row?->is_secret || ! is_string($value['v'] ?? null)) {
+                return [];
+            }
+
+            [$outcome, $again] = $this->sealedAgain($value['v']);
+
+            if ($write && $again !== null) {
+                DB::table(self::SETTINGS)->where('id', $id)->update(['value' => json_encode(['v' => $again] + $value, JSON_THROW_ON_ERROR)]);
+            }
+
+            return [$outcome];
+        });
+    }
+
+    /**
+     * One stored original.
+     *
+     * The row is held for as long as this takes, so a file whose time to go comes meanwhile is not
+     * put back. What is written is written beside the file, read back, and then renamed over it, so
+     * the only copy there is is at every moment a whole one.
+     *
+     * @return list<string>
+     */
+    private function file(int $id, bool $write): array
+    {
+        return DB::transaction(function () use ($id, $write): array {
+            $file = DB::table(self::FILES)->where('id', $id)->lockForUpdate()->first(['path', 'sha256', 'encryption']);
+
+            if ($file?->path === null || $file->encryption !== AiAttachment::SEALED_WITH_APP_KEY) {
+                return [];
+            }
+
+            $disk = Storage::disk((new AiAttachment)->disk());
+            $stored = $disk->get($file->path);
+            [$outcome, $again, $plain] = $stored === null ? [self::UNREADABLE, null, null] : $this->sealedAgain($stored);
+
+            if ($plain !== null && ! hash_equals((string) $file->sha256, hash('sha256', $plain))) {
+                return [self::UNREADABLE];
+            }
+
+            if ($write && $again !== null) {
+                $beside = $file->path.'.new';
+                $disk->put($beside, $again, 'private');
+
+                if ($disk->get($beside) !== $again || ! $disk->move($beside, $file->path)) {
+                    $disk->delete($beside);
+
+                    return [self::UNWRITTEN];
+                }
+            }
+
+            return [$outcome];
+        });
+    }
+
+    /** @return array{0: string, 1: ?string, 2: ?string} what it was under, the same thing under the key in use where it was not, and what it says */
+    private function sealedAgain(string $sealed): array
+    {
+        try {
+            return [self::CURRENT, null, $this->current->decryptString($sealed)];
+        } catch (DecryptException) {
+            try {
+                $plain = Crypt::decryptString($sealed);
+            } catch (DecryptException) {
+                return [self::UNREADABLE, null, null];
+            }
+
+            return [self::OLDER, $this->current->encryptString($plain), $plain];
+        }
+    }
+}
