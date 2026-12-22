@@ -89,7 +89,9 @@ final class RouteGroupPermissionTest extends TestCase
             'api.v1.legal.packs.merge-reviews.decision', 'api.v1.legal.packs.rules.versions.activation', 'api.v1.legal.sources.coverage.certification',
             'api.v1.legal.filings.external-approval.request',
         ],
-        'Asks for it itself, once nothing else is missing. Nobody types a password to be told that sending is off' => ['api.v1.legal.filings.submit'],
+        'Asks for it itself, once nothing else is missing. Nobody types a password to be told that sending is off' => [
+            'api.v1.legal.filings.submit', 'api.v1.legal.entities.outward.attempts.try',
+        ],
         'Reads what became of something that was already handed over' => ['api.v1.legal.filings.submissions.check'],
         'Says no, or that something was read. Nothing comes into force' => [
             'api.v1.legal.sources.review', 'api.v1.legal.sources.versions.reject', 'api.v1.legal.packs.merge-reviews.reject',
@@ -97,7 +99,9 @@ final class RouteGroupPermissionTest extends TestCase
             'api.v1.legal.obligations.overrides.reject', 'api.v1.legal.changes.recommendations.reject', 'api.v1.legal.restatements.answer',
         ],
         'Writes a draft of a rule. Putting the draft in force is another act, and that one asks' => ['api.v1.legal.changes.recommendations.accept'],
-        'Takes back what was allowed. It only narrows what may be read' => ['api.v1.legal.mailboxes.withdraw', 'api.v1.legal.intercompany-links.revoke'],
+        'Takes back what was allowed. It only narrows what may be read or done' => [
+            'api.v1.legal.mailboxes.withdraw', 'api.v1.legal.intercompany-links.revoke', 'api.v1.legal.entities.officer.leave.end',
+        ],
         'Puts a name against a rule. The activation that needs the name asks for the password' => ['api.v1.legal.packs.rules.versions.responsibility'],
         'Puts a waiting operation on a work list. Nothing is released' => ['api.v1.legal.guardrails.decisions.escalate'],
         'Tries a policy on what already happened. Nothing is written' => ['api.v1.legal.guardrails.dry-run'],

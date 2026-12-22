@@ -11,6 +11,7 @@ use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
+use App\Http\Support\OfficerTrace;
 use App\Models\Task;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -54,8 +55,15 @@ final class LegalInboxController extends Controller
             'jurisdiction' => isset($asked['jurisdiction_id']) ? (int) $asked['jurisdiction_id'] : null,
         ]);
 
+        // Work a run put on somebody's list says so, and which run it was.
+        $made = OfficerTrace::ofMany('task', array_map(intval(...), array_column(array_filter(
+            $inbox['items'], static fn (array $item): bool => $item['kind'] === Inbox::TASK,
+        ), 'id')));
+
         return response()->json([
-            'data' => $inbox['items'],
+            'data' => array_map(static fn (array $item): array => $item + [
+                'from_the_officer' => $item['kind'] === Inbox::TASK ? ($made[(int) $item['id']] ?? null) : null,
+            ], $inbox['items']),
             'meta' => [
                 'counts' => $inbox['counts'],
                 'elsewhere' => $inbox['elsewhere'],

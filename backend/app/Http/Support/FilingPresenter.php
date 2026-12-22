@@ -149,6 +149,7 @@ final class FilingPresenter
                 ->all(),
             'versions' => self::versions($filing),
             'may' => self::may($filing, $readiness, $reads, $approved !== [], $reader),
+            'from_the_officer' => OfficerTrace::of('filing', (int) $filing->id),
         ];
     }
 
