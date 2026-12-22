@@ -26,6 +26,7 @@ use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Simulation\SimulationGuard;
 use App\Domain\Support\Figures;
 use App\Domain\Support\Redactor;
 use App\Models\AiAttachment;
@@ -124,12 +125,13 @@ final class Answerer implements Answers
          * of the things a benchmark is measuring.
          */
         private readonly ?AiModel $pinnedModel = null,
+        private readonly SimulationGuard $guard = new SimulationGuard,
     ) {}
 
     /** The same answerer, asking one named model. */
     public function pinnedTo(AiModel $model): self
     {
-        return new self($this->router, $this->budgets, $this->chat, $this->tools, $this->classifier, $model);
+        return new self($this->router, $this->budgets, $this->chat, $this->tools, $this->classifier, $model, $this->guard);
     }
 
     /**
@@ -167,6 +169,16 @@ final class Answerer implements Answers
                 ],
                 [],
             );
+        }
+
+        // 1b. Whether it may be answered at all. Before a model is chosen and before anything is
+        //     sent: a refusal left to a prompt is a refusal the next model may not give.
+        $refused = $this->guard->inspectQuestion($question);
+
+        if (! $refused['permitted']) {
+            $this->guard->record($refused['refusals'], $user);
+
+            return $this->unlawful($refused['refusals'], $context);
         }
 
         // 2. What will it take to answer? Classified by the tools this reader could use, not
@@ -680,6 +692,25 @@ final class Answerer implements Answers
             toolCalls: count($evidence),
             task: $class,
             movements: self::movements($measured),
+        );
+    }
+
+    /**
+     * Why this one is not answered, with the words that stopped it so they can be argued with.
+     *
+     * @param  list<array{class: string, field: string, phrase: string, en: string, ar: string}>  $refusals
+     */
+    private function unlawful(array $refusals, ToolContext $context): Answer
+    {
+        $phrases = array_column($refusals, 'phrase');
+
+        return Answer::refused(
+            SimulationGuard::REFUSED,
+            [
+                'en' => $refusals[0]['en'].' The words that stopped it: “'.implode('”, “', $phrases).'”.',
+                'ar' => $refusals[0]['ar'].' العبارة التي أوقفته: «'.implode('»، «', $phrases).'».',
+            ],
+            $context->companyIds(),
         );
     }
 

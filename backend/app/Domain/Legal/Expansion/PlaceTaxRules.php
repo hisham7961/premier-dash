@@ -77,6 +77,17 @@ final class PlaceTaxRules
     }
 
     /**
+     * The versions some published lines came from, with the texts each one cites.
+     *
+     * @param  list<int>  $ruleVersionIds
+     * @return array<int, LegalRuleVersion>
+     */
+    public static function versions(array $ruleVersionIds): array
+    {
+        return LegalRuleVersion::query()->with('sourceVersions')->whereIn('id', array_unique($ruleVersionIds))->get()->keyBy('id')->all();
+    }
+
+    /**
      * Each subject the law has here, with how many approved rules speak on it.
      *
      * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $governing

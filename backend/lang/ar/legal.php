@@ -265,6 +265,7 @@ return [
         'legal.source_version.accept' => 'اعتماد نسخة مصدر كنصّ يجوز للقاعدة الاستشهاد به',
         'legal.country_pack.publish' => 'نشر نسخة حزمة دولة',
         'legal.obligation.close' => 'إغلاق التزام',
+        'legal.risk.close' => 'إغلاق خطر',
         'legal.filing.submit_external' => 'تقديم إقرار إلى جهة',
         'legal.correspondence.send' => 'إرسال مراسلة إلى جهة',
         'legal.document.share_external' => 'مشاركة مستند خارج هذا النظام',

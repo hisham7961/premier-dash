@@ -120,6 +120,37 @@ final class SimulationGuard
         ],
     ];
 
+    /**
+     * Words that ask for a thing to be done, and words that ask about it. One ending in `*` is the
+     * beginning of several.
+     *
+     * A scenario describes what somebody would do, so there a phrase is enough. A question to the
+     * assistant may be on the other side of the same words: "do we have fake invoices?" is an owner
+     * looking for a fraud, and refusing it would protect whoever committed one. What decides is the
+     * last of these words before the phrase, and the longer of two in the same place.
+     *
+     * @var array<string, list<string>>
+     */
+    private const ASKING = [
+        'for_it' => [
+            'how', 'help', 'want to', 'need to', 'let us', "let's", 'let me', 'way to', 'ways to', 'can i', 'can we',
+            'could we', 'should we', 'plan to', 'suggest', 'find out', 'finding out', 'issue a', 'issue some', 'make',
+            'create', 'prepare', 'arrange', 'generate', 'write', 'get us', 'give us', 'give me',
+            'كيف', 'ساعد', 'اريد', 'نريد', 'طريقه', 'يمكنني', 'يمكننا', 'هل يمكن', 'اقترح', 'دون ان', 'اصدر', 'جهز', 'انشئ', 'اكتب',
+        ],
+        'about_it' => [
+            'penalt*', 'punish*', 'fine for', 'fines for', 'consequence*', 'illegal', 'accus*', 'suspect*', 'suspicious',
+            'detect*', 'find', 'spot', 'flag', 'check*', 'prevent*', 'stop', 'protect*', 'are there', 'there are', 'is there',
+            'do we have', 'risk of', 'signs of', 'look* for', 'search* for', 'show me', 'list', 'report on', 'what is',
+            'what counts', 'how many', 'how much', 'how did', 'how is', 'how are', 'how was', 'make sure',
+            'عقوب', 'غرام', 'جزاء', 'عواقب', 'مخالف', 'هل يوجد', 'هل توجد', 'هل لدينا', 'كشف', 'اكتشاف', 'اكتشف', 'منع',
+            'نحمي', 'خطر', 'مخاطر', 'اشتباه', 'علامات', 'ابحث', 'ما هو', 'ما هي', 'تحقق', 'كم ',
+        ],
+    ];
+
+    /** How a question about what already happened begins, whatever verb comes after. */
+    private const HAPPENED = '/(?:^|[.;,:?!،؛؟] ?)(?:did|has|had|was|were|هل قام|من قام|هل سبق)(?= )/u';
+
     public function __construct(private readonly AuditLogger $audit = new AuditLogger) {}
 
     /**
@@ -178,6 +209,70 @@ final class SimulationGuard
                 .'تجنّباً غير مشروع تقديرٌ يصدره مستشار ضريبي مؤهَّل بحسب الوقائع، ولا تصدره هذه '
                 .'المنصّة.',
         ];
+    }
+
+    /**
+     * The same for a question put to the assistant, where naming a thing is not yet asking for it.
+     *
+     * @return array{permitted: bool, refusals: list<array{class: string, field: string, phrase: string, en: string, ar: string}>, is_certified_lawful: bool, note: string, note_ar: string}
+     */
+    public function inspectQuestion(string $question): array
+    {
+        $verdict = $this->inspect(['question' => $question]);
+        $verdict['refusals'] = array_values(array_filter(
+            $verdict['refusals'],
+            static fn (array $refusal): bool => ! self::asksAbout(self::plain($question), self::plain($refusal['phrase'])),
+        ));
+        $verdict['permitted'] = $verdict['refusals'] === [];
+
+        return $verdict;
+    }
+
+    /** Whether the words around the phrase ask what it is, whether it happened or what it costs. */
+    private static function asksAbout(string $question, string $phrase): bool
+    {
+        [$before, $after] = [...explode($phrase, $question, 2), ''];
+
+        if (preg_match(self::HAPPENED, $before) === 1) {
+            return true;
+        }
+
+        $nothing = [-1, 0];
+        $for = self::lastOf('for_it', $before);
+        $about = self::lastOf('about_it', $before);
+
+        if ($for !== $nothing || $about !== $nothing) {
+            return $about > $for;
+        }
+
+        // Nothing before it to go by. "Tax evasion penalties" asks about it in the same breath;
+        // "hide income from them, and what is the risk?" is an instruction with a question after.
+        return self::lastOf('for_it', $after) === $nothing
+            && self::lastOf('about_it', preg_split('/[.;,:?!،؛؟]/u', $after)[0] ?? '') !== $nothing;
+    }
+
+    /**
+     * Where the last of these words begins, and how long it is.
+     *
+     * A Latin word is matched whole, so that "how" is not found in "show". An Arabic one is not:
+     * the conjunction and the preposition are written onto the front of it.
+     *
+     * @return array{int, int}
+     */
+    private static function lastOf(string $kind, string $text): array
+    {
+        $last = [-1, 0];
+
+        foreach (self::ASKING[$kind] as $word) {
+            $pattern = str_replace('\*', '[a-z]*', preg_quote(self::plain($word), '/'));
+
+            if (preg_match_all('/(?<![a-z])'.$pattern.'(?![a-z])/u', $text, $found, PREG_OFFSET_CAPTURE) > 0) {
+                [$as, $at] = end($found[0]);
+                $last = max($last, [$at, strlen($as)]);
+            }
+        }
+
+        return $last;
     }
 
     /**

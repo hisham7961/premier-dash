@@ -20,6 +20,7 @@ use App\Domain\Ai\Tools\Definitions\CashFlowTool;
 use App\Domain\Ai\Tools\Definitions\DataQualityTool;
 use App\Domain\Ai\Tools\Definitions\ForecastTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
+use App\Domain\Ai\Tools\Definitions\LegalExpansionTool;
 use App\Domain\Ai\Tools\Definitions\LegalObligationsTool;
 use App\Domain\Ai\Tools\Definitions\LegalRemediationTool;
 use App\Domain\Ai\Tools\Definitions\LegalStandingTool;
@@ -144,13 +145,14 @@ class AppServiceProvider extends ServiceProvider
             app(ReorderTool::class),
             new CashFlowTool,
             app(ScenarioTool::class),
-            // V4 §27's legal officer reads the legal module's own engines through these three and
+            // V4 §27's legal officer reads the legal module's own engines through these four and
             // writes nothing: `AiTool` has one execution method and it returns a `ToolResult`, so
             // the owner's autonomy level 3 — the officer proposes, a person decides — is enforced
             // by the interface rather than by each tool's good behaviour.
             app(LegalStandingTool::class),
             app(LegalObligationsTool::class),
             app(LegalRemediationTool::class),
+            app(LegalExpansionTool::class),
         ]));
     }
 
