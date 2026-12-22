@@ -273,6 +273,60 @@ final class DrilldownRegistry
                     'company' => 'company_id',
                 ],
             ),
+
+            /*
+             * The records of the Legal Center, which the legal reports open into row by row. They
+             * are this platform's own and not the mirror's, so no metric counts them and no
+             * dimension narrows them. None has a period to carry: a register says how things stand
+             * now, and a duty that fell due last month and is still open belongs in it.
+             */
+            new DrilldownTarget(
+                id: 'legal-obligations',
+                label: 'Legal duties',
+                labelAr: 'الالتزامات القانونية',
+                route: 'api.v1.legal.obligations.index',
+                detailRoute: 'api.v1.legal.obligations.show',
+                permission: Permissions::LEGAL_VIEW,
+                ranged: false,
+            ),
+            new DrilldownTarget(
+                id: 'legal-documents',
+                label: 'Legal papers',
+                labelAr: 'المستندات القانونية',
+                route: 'api.v1.legal.entities.documents.index',
+                detailRoute: 'api.v1.legal.entities.documents.show',
+                permission: Permissions::LEGAL_VIEW,
+                ranged: false,
+                under: 'entity',
+            ),
+            new DrilldownTarget(
+                id: 'legal-rule-versions',
+                label: 'Rules',
+                labelAr: 'القواعد',
+                route: 'api.v1.legal.rules.in-force',
+                detailRoute: 'api.v1.legal.rule-versions.show',
+                permission: Permissions::LEGAL_VIEW,
+                ranged: false,
+            ),
+            new DrilldownTarget(
+                id: 'legal-cases',
+                label: 'Cases',
+                labelAr: 'القضايا',
+                route: 'api.v1.legal.entities.cases.index',
+                detailRoute: 'api.v1.legal.entities.cases.show',
+                permission: Permissions::LEGAL_VIEW,
+                ranged: false,
+                under: 'entity',
+            ),
+            new DrilldownTarget(
+                id: 'legal-filings',
+                label: 'Filings',
+                labelAr: 'الإقرارات',
+                route: 'api.v1.legal.filings.index',
+                detailRoute: 'api.v1.legal.filings.show',
+                permission: Permissions::LEGAL_VIEW,
+                ranged: false,
+            ),
         ];
 
         $keyed = [];

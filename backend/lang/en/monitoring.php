@@ -139,6 +139,7 @@ return [
         'nothing_shows_it_was_met_yet' => 'The duty applies and nothing accepted shows yet that it was met.',
         'nothing_shows_it_was_met_and_no_date_is_known' => 'The duty applies, nothing accepted shows that it was met, and no due date is known.',
         'an_approved_override' => 'A person replaced the worked-out status, with a reason and an approval.',
+        'nobody_has_worked_it_out_yet' => 'Its status has not been worked out from its rule and its evidence yet.',
     ],
 
     'rule_standing' => [
