@@ -35,7 +35,7 @@ use stdClass;
  *
  * Nothing is stored and nothing is written to the books.
  *
- * @phpstan-type Line array{document: array<string, mixed>, supplier: array{id: int|null, name: string|null, country: string|null}, paid_for: string|null, amount: string, code: string, base: Metric, state: string, settled: array<string, mixed>|null, domestic_rate: string|null, treaty: array<string, mixed>|null, why: array{0: string, 1: string}|null, meta: array<string, mixed>, working: TaxWorking|Metric|null, withheld: Metric, from: string, to: string}
+ * @phpstan-type Line array{document: array<string, mixed>, supplier: array{id: int|null, name: string|null, country: string|null}, paid_for: string|null, amount: string, code: string, base: Metric, state: string, settled: array<string, mixed>|null, domestic_rate: string|null, treaty: array<string, mixed>|null, why: array{0: string, 1: string}|null, meta: array<string, mixed>, company_id?: int, working: TaxWorking|Metric|null, withheld: Metric, from: string, to: string}
  */
 final readonly class WithholdingSchedule
 {
@@ -400,13 +400,43 @@ final readonly class WithholdingSchedule
             'settled' => $settled,
             'domestic_rate' => $settled['rate'],
             'treaty' => $treaty,
-            'working' => $in instanceof Metric ? $in : TaxWorking::at(
-                [['amount' => $line['amount'], 'code' => $line['code'], 'date' => $date, 'company_id' => (int) $row->company_id]],
-                ['kind' => 'supplier_documents', 'count' => 1, 'ids' => [(int) $row->id]],
-                $in,
+            'company_id' => (int) $row->company_id,
+            'working' => $in instanceof Metric ? $in : self::workedAt(
+                [...$line, 'company_id' => (int) $row->company_id], $in,
                 ($treaty['rate'] ?? null) === null ? $settled : [...$settled, 'rate' => $rate, 'relief' => self::asARelief($treaty, $settled)],
             ),
         ];
+    }
+
+    /**
+     * What one document comes to at a percentage other than the one it was given.
+     *
+     * @param  Line  $line
+     */
+    public function taxAt(array $line, string $rate): Metric
+    {
+        $worked = $this->currency instanceof TaxCurrency && $line['settled'] !== null
+            ? self::workedAt($line, $this->currency, [...$line['settled'], 'rate' => $rate]) : null;
+
+        return match (true) {
+            $worked instanceof TaxWorking => Metric::ok($worked->tax),
+            $worked instanceof Metric => $worked,
+            $this->currency instanceof Metric => $this->currency,
+            default => Metric::unavailable(Unavailable::RATE_NOT_SETTLED),
+        };
+    }
+
+    /**
+     * @param  Line  $line
+     * @param  array<string, mixed>  $settled
+     */
+    private static function workedAt(array $line, TaxCurrency $in, array $settled): TaxWorking|Metric
+    {
+        return TaxWorking::at(
+            [['amount' => $line['amount'], 'code' => $line['code'], 'date' => $line['document']['date'], 'company_id' => $line['company_id']]],
+            ['kind' => 'supplier_documents', 'count' => 1, 'ids' => [$line['document']['id']]],
+            $in, $settled,
+        );
     }
 
     /**

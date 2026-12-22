@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Simulation\LawfulPlanning;
 use App\Domain\Legal\Tax\CorporateTaxComputation as Tax;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\RateTerms;
@@ -237,6 +238,52 @@ final class ProfitTaxByPlaceTest extends TestCase
         self::assertSame('480.000', $this->amount($this->worked(), Tax::DUE));
     }
 
+    /**
+     * Four in every hundred of 12,000 is 480, and a credit of 100 comes off it. So the relief would
+     * save the business 380 and not 480: the credit would have nothing left to come off.
+     */
+    #[Test]
+    public function what_a_relief_from_the_tax_on_profit_is_worth_is_read_off_the_tax_itself(): void
+    {
+        $this->profitTax($this->state, '4', publish: false);
+        $relief = $this->approvedRule($this->state, RuleOutcome::EXEMPTION, [
+            'scope' => 'Small businesses', 'full' => true, 'treatment' => TaxRelief::EXEMPT, 'tax' => TaxType::CORPORATE_INCOME,
+        ], key: 'profit.small', packCode: 'FIX.ZZ-N', topic: 'corporate_tax',
+            expression: ['any' => [
+                ['compare' => ['input' => 'staff', 'op' => '<', 'value' => 5]],
+                ['compare' => ['input' => 'staff', 'op' => '=', 'value' => 77]],
+            ]],
+            inputs: ['staff' => ['type' => RuleInputs::INTEGER, 'source' => RuleInputs::FROM_FACT, 'fact_key' => LegalFactKey::EMPLOYEE_COUNT]]);
+        $this->carried(self::CREDITS, '100', [
+            'jurisdiction_id' => (int) $this->state->id, 'tax_type' => TaxType::CORPORATE_INCOME,
+            'period_from' => self::FROM, 'period_to' => self::TO, 'currency_code' => 'KWD', 'eligibility' => 'eligible',
+        ]);
+
+        $open = $this->alternative($this->owner);
+        self::assertSame([LawfulPlanning::NOT_ESTABLISHED, null, '380.000', 'estimated', LawfulPlanning::NOT_RECORDED], [
+            $open['standing'], $open['takes_off'], $open['would_take_off']['value'], $open['would_take_off']['state'], $open['conditions'][0]['record'],
+        ]);
+        self::assertSame(['Northshire', (int) $relief->id, null], [$open['place']['name'], $open['rule']['rule_version_id'], $open['covers']]);
+
+        // Either branch is enough, so the one that does not hold is not what the reader is told about.
+        $this->headcount(3);
+        $shown = $this->alternative($this->owner);
+        self::assertSame([LawfulPlanning::RECORD_MEETS_IT, '380.000', null, LawfulPlanning::MEETS], [
+            $shown['standing'], $shown['takes_off']['value'], $shown['would_take_off'], $shown['conditions'][0]['record'],
+        ]);
+
+        $this->headcount(9);
+        $not = $this->alternative($this->owner);
+        self::assertSame([LawfulPlanning::RECORD_DOES_NOT_MEET_IT, null, null, LawfulPlanning::DOES_NOT_MEET], [
+            $not['standing'], $not['takes_off'], $not['would_take_off'], $not['conditions'][0]['record'],
+        ]);
+
+        // The profit can be read back out of the figure, so it costs what the profit costs.
+        $this->headcount(3);
+        $clerk = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->company->id]);
+        self::assertSame(Unavailable::NOT_PERMITTED, $this->alternative($clerk)['takes_off']['reason']);
+    }
+
     #[Test]
     public function a_tax_of_another_currency_is_worked_out_in_it_at_the_end_of_the_period(): void
     {
@@ -386,6 +433,16 @@ final class ProfitTaxByPlaceTest extends TestCase
         return $this->actingAs($reader, 'sanctum')
             ->getJson('/api/v1/legal/entities/'.$this->entity->id.'/other-taxes?from='.self::FROM.'&to='.self::TO)
             ->assertOk()->json('data.taxes.'.TaxType::CORPORATE_INCOME);
+    }
+
+    /** @return array<string, mixed> the one relief from the tax on profit there is */
+    private function alternative(User $reader): array
+    {
+        $this->app['auth']->forgetGuards();
+
+        return collect($this->actingAs($reader, 'sanctum')
+            ->getJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-alternatives?company_id='.$this->company->id.'&from='.self::FROM.'&to='.self::TO)
+            ->assertOk()->json('data.alternatives'))->where('kind', 'profit')->sole();
     }
 
     private function worked(): TaxComputation
