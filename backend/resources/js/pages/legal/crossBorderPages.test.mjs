@@ -298,6 +298,21 @@ test('a side that is not open is said once, and nothing of it is shown', async (
     assert.doesNotMatch(text, /Difference|Not found|do not agree/);
 });
 
+test('a side that is open and names nobody is not known, and is not a side with nothing', async () => {
+    const sold = flow('sold', { ours: books('4980.000', 2), theirs: null, differences: null, total: 1, rows: [{ ours: entry(51, 'INV/SYN/51', '4980.000'), theirs: null, basis: null, link_id: null, why: [] }] });
+    const text = await read('/related-parties/6', {
+        [PARTY]: register(),
+        [`${PARTY}/6/ledgers`]: ledgers({
+            not_known: [{ side: 'theirs', key: 'nobody_is_named', text: 'Nothing in their books names this entity.', text_ar: 'لا يُسمّي أي قيد في دفاترهم هذا الكيان.' }],
+            flows: [sold, flow('bought'), flow('received'), flow('paid')],
+        }),
+    });
+
+    inOrder(text, 'The two ledgers', 'Sold to them', '4,980.000', 'Not known');
+    assert.match(text, /Nothing in their books names this entity\./);
+    assert.doesNotMatch(text, /Nothing recorded/);
+});
+
 test('a party is related because somebody declared it, with what is known of it and what was checked', async () => {
     const unchecked = party({ provenance: 'asserted', is_confirmed: false });
     const text = await read('/related-parties', { [PARTY]: register([unchecked]), [`${PARTY}/transactions`]: { data: [], meta: { total: 0, per_page: 25, current_page: 1, last_page: 1, ...note } }, '/legal/intercompany-links': { data: [], meta: note } });
@@ -514,10 +529,20 @@ test('a pair of countries nobody looked at is not a pair without a treaty', asyn
     assert.match(text, /No treaty is on record\. Each one is entered from its official text and approved before any rate is used\./);
 });
 
-test('a rate is read with its article and its conditions, from a version that says how far it has come', async () => {
-    const text = await read('/treaties', looked('in_force', treaty(version(), version({ id: 3, version_label: '2027', state: 'draft', source: null }))));
+test('an entity in a part of a country is looked at from the whole of it, which is what a treaty binds', async () => {
+    const dubai = { id: 3, code: 'AE-DU', level: 'emirate', country_code: 'AE', name: 'Dubai', name_ar: 'دبي' };
+    const answers = { ...looked('none_on_record', treaty(version())), '/legal/entities': legalEntities({ jurisdiction: dubai }), '/legal/jurisdictions': { data: [KUWAIT, EMIRATES, { ...dubai, parent: EMIRATES }] } };
 
-    inOrder(text, 'Example treaty', 'In force', '2020', 'Example gazette', 'Tax paid abroad is credited (article 23)', 'Dividend', '5%', 'article 10', 'if at least 25% is held', 'if the income is the recipient’s own', '2027', 'A draft', 'No text cited');
+    await read('/treaties', answers, {}, (page) => {
+        const asked = page.asked.filter(({ path }) => path === '/legal/treaties/coverage').map(({ query }) => query.get('jurisdiction_id'));
+        assert.deepEqual(asked, ['2']);
+    });
+});
+
+test('a rate is read with its article and its conditions, from a version that says how far it has come', async () => {
+    const text = await read('/treaties', looked('in_force', treaty(version(), version({ id: 3, version_label: '2199', state: 'draft', effective_from: '2199-01-01', source: null }))));
+
+    inOrder(text, 'Example treaty', 'In force', '2020', 'Since Jan 01, 2020', 'Example gazette', 'Tax paid abroad is credited (article 23)', 'Dividend', '5%', 'article 10', 'if at least 25% is held', 'if the income is the recipient’s own', '2199', 'A draft', 'From Jan 01, 2199', 'No text cited');
 });
 
 test('a version is checked, approved by somebody else and put in force, one step at a time', async () => {

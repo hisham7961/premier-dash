@@ -188,6 +188,17 @@ final class ProductClaimsTest extends TestCase
     }
 
     #[Test]
+    public function a_claim_made_in_one_language_is_recorded_in_it_and_shown_to_everybody(): void
+    {
+        $body = ['legal_entity_id' => $this->entity->id, 'company_id' => $this->company->id];
+        $arabic = 'ينقّي البشرة في يوم';
+
+        $this->ask($this->clerk, 'POST', "products/{$this->product->id}/claims", [...$body, 'text_ar' => $arabic])
+            ->assertCreated()->assertJsonPath('data.text', $arabic)->assertJsonPath('data.text_ar', $arabic);
+        $this->ask($this->clerk, 'POST', "products/{$this->product->id}/claims", $body)->assertUnprocessable();
+    }
+
+    #[Test]
     public function a_retired_claim_keeps_its_verdicts_and_takes_no_new_ones(): void
     {
         $version = $this->claimRule(true, 'permitted');

@@ -207,7 +207,7 @@ final class LegalProductFileController extends Controller
         [$restriction, $problems] = $safety->restrictImport($profile, $request->validate([
             'kind' => ['required', 'string', 'max:32'],
             'legal_rule_version_id' => ['required', 'integer'],
-            'summary' => ['required', 'string', 'max:500'],
+            'summary' => ['required_without:summary_ar', 'nullable', 'string', 'max:500'],
             'summary_ar' => ['sometimes', 'nullable', 'string', 'max:500'],
             'quota_quantity' => ['sometimes', 'nullable', 'string', 'regex:/^\d{1,14}(\.\d{1,6})?$/'],
             'quota_unit' => ['sometimes', 'nullable', 'string', 'max:48'],

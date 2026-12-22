@@ -8,10 +8,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
-import 'duty_screen.dart';
-import 'inbox_screen.dart';
 import 'legal_modules.dart';
-import 'paper_pieces.dart';
+import 'legal_records.dart';
 
 /// Opens the page a link names, on the entity it names. Null where this phone has no such page or
 /// the reader may not open it, so the caller can draw no tap target at all.
@@ -26,12 +24,13 @@ VoidCallback? legalLink(
   if (address == null || address.hasScheme) return null;
   if (!'${address.path}/'.startsWith('/legal/')) return null;
 
-  final named = _namedAt(address, auth, filters);
-  final module = LegalModule.at(address.path) ?? otherwise;
-  if (named == null && module == null) return null;
-
-  final needed = named == null ? module!.permissions : const ['legal.view'];
-  if (!needed.every((permission) => auth.user?.can(permission) ?? false)) return null;
+  final record = legalRecord(address, auth, filters);
+  // A record is open to whoever may open the page it is listed on.
+  final module = record == null
+      ? LegalModule.at(address.path) ?? otherwise
+      : LegalModule.values.where((page) => '${address.path}/'.startsWith('${page.address}/')).last;
+  if (module == null) return null;
+  if (!module.permissions.every((permission) => auth.user?.can(permission) ?? false)) return null;
 
   final entity = int.tryParse(address.queryParameters['entity'] ?? '');
 
@@ -39,30 +38,6 @@ VoidCallback? legalLink(
     // Before the page is built, so that it never opens on another entity first.
     if (entity != null) filters.legal.chooseEntity(entity);
     Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => named ?? module!.screen(auth, filters)));
-  };
-}
-
-/// The page of one record, or a list on the row a link was about, where the address names one and
-/// this phone has a page for its kind.
-Widget? _namedAt(Uri address, AuthController auth, FiltersController filters) {
-  final task = int.tryParse(address.queryParameters['task'] ?? '');
-  if (address.path == LegalModule.inbox.address && task != null) {
-    return InboxScreen(auth: auth, filters: filters, task: task);
-  }
-
-  final named = RegExp(r'^(/legal/.+)/(\d+)$').firstMatch(address.path);
-  if (named == null) return null;
-
-  final id = int.parse(named[2]!);
-  final desk = Desk(
-    auth: auth,
-    filters: filters,
-    entity: {'id': int.tryParse(address.queryParameters['entity'] ?? '')},
-  );
-
-  return switch (named[1]) {
-    '/legal/status' => DutyScreen(desk: desk, id: id),
-    _ => null,
+        .push(MaterialPageRoute<void>(builder: (_) => record ?? module.screen(auth, filters)));
   };
 }

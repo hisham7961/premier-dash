@@ -38,7 +38,7 @@ return static function (LegalDemoWorld $world): void {
          * written one first. Its rules are then what the screens show.
          */
         $packs = function (Jurisdiction $place, string $topic, array $rules): array {
-            if (CountryPack::query()->where('jurisdiction_id', $place->id)->where('topic', $topic)->exists()) {
+            if (CountryPack::query()->where('jurisdiction_id', $place->id)->where('topic', $topic)->whereRelation('versions', 'status', 'active')->exists()) {
                 return [];
             }
 
@@ -351,10 +351,10 @@ return static function (LegalDemoWorld $world): void {
             ...$question, 'title' => 'A distribution company for the Levant', 'title_ar' => 'شركة توزيع لبلاد الشام',
             'legal_entity_id' => $this->entities['planned']->id, 'jurisdiction_ids' => [$oman->id, $iraq->id],
         ]);
-        $this->call($this->owner, 'POST', "/legal/entities/{$trading}/facts", ['fact_key' => 'employee_count', 'value' => ['count' => 14], 'provenance' => 'observed', 'effective_from' => $day(-200)]);
+        $this->call($this->owner, 'POST', "/legal/entities/{$trading->id}/facts", ['fact_key' => 'employee_count', 'value' => ['count' => 14], 'provenance' => 'observed', 'effective_from' => $day(-200)]);
         $this->call($this->owner, 'POST', '/legal/expansion-studies', [
             ...$question, 'title' => 'Moving the trading company\'s warehouse to Dubai', 'title_ar' => 'نقل مستودع شركة التجارة إلى دبي',
-            'legal_entity_id' => $trading, 'jurisdiction_ids' => [$this->kuwait->id, $this->dubai->id],
+            'legal_entity_id' => $trading->id, 'jurisdiction_ids' => [$this->kuwait->id, $this->dubai->id],
         ]);
 
         // ── Planning scenarios ──────────────────────────────────────────────────────────────

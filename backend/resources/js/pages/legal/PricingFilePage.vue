@@ -54,11 +54,12 @@ const title = computed(() => (paper.value
     : t('legal.crossBorder.tabs.pricing')));
 
 const signed = computed(() => {
-    const { approved_by: approvedBy, approved_at: approvedAt, drafted_by: draftedBy, drafted_at: draftedAt } = paper.value;
-
-    return approvedBy
+    const { approved_by: approvedBy, approved_at: approvedAt, drafted_by: draftedBy, drafted_at: draftedAt, version } = paper.value;
+    const by = approvedBy
         ? word('approvedBy', { who: asWritten(approvedBy), on: formatDate(approvedAt, locale.value) })
         : word('draftedBy', { who: asWritten(draftedBy), on: formatDate(draftedAt, locale.value) });
+
+    return `${word('version', { n: formatNumber(version, { locale: locale.value }) })}. ${by}`;
 });
 const notes = computed(() => [
     paper.value.has_drifted ? word('drifted') : null,
@@ -69,7 +70,6 @@ const notes = computed(() => [
 const facts = computed(() => [
     { key: 'about', label: word('about'), value: paper.value.arrangement?.title ?? word('onDealings') },
     { key: 'period', label: word('period'), value: formatDateRange(paper.value.period_from, paper.value.period_to, locale.value) },
-    { key: 'version', label: word('versions'), value: word('version', { n: formatNumber(paper.value.version, { locale: locale.value }) }) },
 ]);
 
 const stated = (value) => value ?? word('notStated');

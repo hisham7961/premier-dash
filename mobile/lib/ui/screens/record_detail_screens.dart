@@ -22,6 +22,8 @@ import '../widgets/metrics.dart';
 import '../widgets/performance.dart';
 import 'ask_sheet.dart';
 import 'filter_sheet.dart';
+import 'legal/crossing_link.dart';
+import 'legal/product_markets_card.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 
@@ -315,6 +317,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         const SizedBox(height: 14),
         _ledgerItems(context, (data['ledger_items'] as Map).cast<String, dynamic>()),
       ],
+      if (widget.filters case final filters? when widget.auth.user?.can('legal.view') ?? false)
+        CrossingLink(auth: widget.auth, filters: filters, invoice: data),
     ];
   }
 
@@ -581,6 +585,12 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           ],
         ),
       ),
+      // Whether it may be sold somewhere belongs beside how it sells. Only for those who can open
+      // the file behind it.
+      if (widget.filters case final filters? when widget.auth.user?.can('legal.view') ?? false) ...[
+        const SizedBox(height: 14),
+        ProductMarketsCard(auth: widget.auth, filters: filters, product: widget.id),
+      ],
     ];
   }
 
