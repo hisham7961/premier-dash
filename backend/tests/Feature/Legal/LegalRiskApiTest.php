@@ -789,9 +789,9 @@ final class LegalRiskApiTest extends TestCase
     #[Test]
     public function the_history_of_another_entitys_risk_is_not_reachable(): void
     {
-        // `audit_logs` carries no legal_entity_id of its own, so the only thing standing between a
-        // reader and any entity's trail is that the risk is resolved through its scoped model
-        // first. This is the case that proves it.
+        // The entries are found by the risk's number, so what stands between a reader and any
+        // entity's trail is that the risk is resolved through its scoped model first. This is the
+        // case that proves it.
         $this->risk();
 
         /** @var LegalEntity $theirs */

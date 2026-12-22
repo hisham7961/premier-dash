@@ -287,3 +287,48 @@ What to expect of it:
 
 The restore is written to the audit log with the owner's name, the database it came from and how
 many rows of each table came back.
+
+---
+
+## 7. When the audit log says that something in it was changed
+
+Every night the platform reads its whole audit log and checks each entry against the mark made when
+it was written. When something does not add up, the owner is told, the audit page says so, and the
+security log has the numbers.
+
+**Do nothing to the table first.** Whatever is there is the evidence. Take a backup of the database
+as it is, and then ask again:
+
+```bash
+cd /var/www/premier
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+
+scripts/backup.sh infrastructure/backups
+
+# The newest seal the security log knows of. That log is a file and not a table, so it also shows an
+# audit log that was cut short together with its seals.
+compose run --rm php sh -c "grep -ho 'last_seal\":\"[^\"]*' storage/logs/security-*.log | tail -1"
+
+# What stands after the quotation mark, a number and a mark with = between them, goes here.
+compose run --rm php php artisan premier:check-audit-trail --last-seal='<that-seal>'
+```
+
+It answers 0 when the log is whole and 1 when it is not, and names the first entries to look at:
+
+| What it says | What it means |
+|---|---|
+| Changed since they were written | The entry is there and does not say what it said |
+| Sealed and no longer there | The entry was removed after its batch was sealed |
+| Not written by this application | A row was put in the table by something else |
+| Seals that do not add up | The seals themselves were touched |
+| Marked with a key no longer held | Nothing was found, and nothing can be said about these: see below |
+
+To see what an entry said before, restore the last backup from before the alert beside the database
+in use (§6 keeps one) and compare the entry with that number in the two. Then find out who had the
+database open. **Do not correct the log.** The check will go on reporting it, which is right: it
+happened.
+
+**When the key was replaced or lost.** Entries are read with the key they were marked with. To
+replace `AUDIT_SEAL_KEY`, move the old one to `AUDIT_PREVIOUS_SEAL_KEYS` first. If the old one is
+gone, the entries it marked stay readable and can no longer be checked, and the platform says that
+instead of calling them good.

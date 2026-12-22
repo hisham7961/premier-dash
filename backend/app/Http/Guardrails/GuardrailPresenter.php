@@ -82,6 +82,7 @@ final class GuardrailPresenter
             'operation' => (string) $decision->operation,
             'subject' => (string) $decision->subject_key,
             'summary' => $decision->request_summary ?? [],
+            'what' => WhatItWasAbout::named((string) $decision->operation, $decision->request_summary ?? []),
             'made_by' => (string) $decision->made_by,
             'actor' => self::person($decision->actor),
             'effect' => (string) $decision->effect,

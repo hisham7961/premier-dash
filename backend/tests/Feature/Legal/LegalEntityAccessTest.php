@@ -273,9 +273,10 @@ final class LegalEntityAccessTest extends TestCase
         }
 
         // The definition itself, the first grant of a legal person that did not exist a moment ago,
-        // the model whose table it is, and the act that ends one, which finds it by its number.
+        // the model whose table it is, the act that ends one, which finds it by its number, and the
+        // restore, which names the table to say that it is not taken from a backup.
         self::assertEqualsCanonicalizing(
-            ['StandingGrant.php', 'LegalEntityDirectory.php', 'UserLegalEntityAccess.php', 'LegalEntityAccessController.php'],
+            ['StandingGrant.php', 'LegalEntityDirectory.php', 'UserLegalEntityAccess.php', 'LegalEntityAccessController.php', 'EntityRestore.php'],
             array_values(array_unique($readers)),
         );
     }
@@ -316,7 +317,7 @@ final class LegalEntityAccessTest extends TestCase
         foreach (['en', 'ar'] as $locale) {
             $answer = $this->withHeader('X-Locale', $locale)->give($by, $entity, $asked)->assertUnprocessable();
             self::assertContains($problem, $answer->json('problems') ?? [], json_encode($answer->json(), JSON_UNESCAPED_UNICODE));
-            self::assertSame(trans("legal_access.problem.{$problem}", [], $locale), collect($answer->json('explanations'))->firstWhere('key', $problem)[$locale]);
+            self::assertSame(trans("legal_access.problem.{$problem}", [], $locale), collect($answer->json('details'))->firstWhere('key', $problem)[$locale]);
             self::assertStringContainsString(trans("legal_access.problem.{$problem}", [], $locale), $answer->json('message'));
         }
     }

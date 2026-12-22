@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\Guardrails\EntityStanding;
@@ -15,10 +16,14 @@ use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\PolicyRegistry;
 use App\Domain\Legal\Guardrails\PolicyState;
 use App\Domain\Legal\Guardrails\ReadsFindings;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Http\Guardrails\WhatItWasAbout;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\ApprovalEvent;
 use App\Models\AuditLog;
+use App\Models\LegalEntity;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalGuardrailPolicy;
 use App\Models\LegalGuardrailPolicyVersion;
@@ -31,6 +36,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -163,6 +169,7 @@ final class GuardrailApiTest extends TestCase
 
         $list = $this->actingAs($this->officer())->getJson(self::API.'guardrails/holds')->assertOk();
         self::assertSame([$first['decision_id'], $second['decision_id']], $list->json('data.*.id'));
+        self::assertSame(['Sales by product', 'المبيعات حسب المنتج'], array_values($list->json('data.1.what')), 'and says which report');
         self::assertSame($first['release']['approval_id'], $list->json('data.0.asked.approval_id'));
         self::assertTrue($list->json('data.0.may.release'));
         self::assertTrue($list->json('data.0.may.override'));
@@ -179,6 +186,56 @@ final class GuardrailApiTest extends TestCase
             'seen_digest' => $list->json('data.0.asked.seen_digest'),
         ])->assertOk();
         self::assertSame([$second['decision_id']], $this->actingAs($this->officer())->getJson(self::API.'guardrails/holds')->json('data.*.id'));
+    }
+
+    /**
+     * "Held" is no use without what was held. Every file a guard covers has a name in both
+     * languages, whether a report defines it or a screen does, and so has every approval.
+     */
+    #[Test]
+    public function what_an_operation_was_about_is_named_in_both_languages(): void
+    {
+        $subjects = [];
+
+        foreach (Route::getRoutes() as $route) {
+            foreach ($route->gatherMiddleware() as $middleware) {
+                if (is_string($middleware) && preg_match('/^guardrail:export\.produce,(\w+)$/', $middleware, $found) === 1 && $found[1] !== 'report') {
+                    $subjects[] = $found[1];
+                }
+            }
+        }
+
+        self::assertEqualsCanonicalizing(array_unique($subjects), array_keys((array) trans('guardrails.view', [], 'en')));
+
+        foreach ([...$subjects, ...ReportCatalogue::ids()] as $report) {
+            $this->assertNamed(WhatItWasAbout::named(GuardedOperation::EXPORT, ['report' => $report]), $report);
+        }
+
+        foreach (ApprovalOperation::keys() as $operation) {
+            $this->assertNamed(WhatItWasAbout::named(GuardedOperation::APPROVAL, ['approved_operation' => $operation]), $operation);
+        }
+
+        foreach ([ClosingLifecycle::IN_REVIEW, ClosingLifecycle::APPROVED] as $state) {
+            $moved = WhatItWasAbout::named(GuardedOperation::CLOSING, ['closing_period' => '2026-01', 'state' => $state]);
+            $this->assertNamed($moved, $state);
+            self::assertStringStartsWith('2026-01', $moved['ar']);
+        }
+
+        self::assertSame(['en' => '2026-01', 'ar' => '2026-01'], WhatItWasAbout::named(GuardedOperation::REOPENING, ['closing_period' => '2026-01']));
+        self::assertSame(['en' => 'Letter 7001', 'ar' => 'المراسلة رقم 7001'], WhatItWasAbout::named(GuardedOperation::DRAFT, ['draft' => 'correspondence:7001']));
+
+        // Nothing is made up about what cannot be named.
+        self::assertNull(WhatItWasAbout::named(GuardedOperation::EXPORT, ['report' => 'a_report_that_has_gone']));
+        self::assertNull(WhatItWasAbout::named(GuardedOperation::TOOL_CALL, ['tool' => 'tax_position']));
+        self::assertNull(WhatItWasAbout::named(GuardedOperation::CLOSING, []));
+    }
+
+    /** @param  array{en: string, ar: string}|null  $what */
+    private function assertNamed(?array $what, string $of): void
+    {
+        self::assertNotNull($what, "{$of} has no name");
+        self::assertNotSame('', trim($what['en']), "{$of} has no English name");
+        self::assertMatchesRegularExpression('/[\x{0600}-\x{06FF}]/u', $what['ar'], "{$of} has no Arabic name");
     }
 
     #[Test]
@@ -315,6 +372,10 @@ final class GuardrailApiTest extends TestCase
     public function the_form_says_of_each_rule_whether_anything_may_be_refused_over_it(): void
     {
         $rule = $this->ruleInForce();
+        $this->licensedFor($this->entity, ['label' => 'Wholesale of tea', 'code' => '46.30']);
+        $this->licensedFor($this->entity, ['label' => 'Wholesale of tea, recorded again', 'code' => '46.30']);
+        $this->licensedFor($this->entity, ['label' => 'Something with no code']);
+        $this->licensedFor($this->otherEntity, ['label' => 'Somebody else’s trade', 'code' => '01.27']);
         $writer = $this->staff([Permissions::LEGAL_MANAGE_SETTINGS]);
 
         $form = $this->actingAs($writer)->getJson(self::API.'guardrails/policy-form')->assertOk();
@@ -324,6 +385,7 @@ final class GuardrailApiTest extends TestCase
         self::assertSame([(int) $this->entity->id], $form->json('data.entities.*.id'), 'only what this person holds');
         self::assertSame([(int) $this->company->id], $form->json('data.companies.*.id'));
         self::assertFalse($form->json('data.group'), 'a policy for the group is for somebody who holds all of it');
+        self::assertSame([['code' => '46.30', 'label' => 'Wholesale of tea']], $form->json('data.activities'), 'an activity with no code cannot be matched on, and another company\'s is not offered');
         self::assertTrue($this->actingAs($this->owner)->getJson(self::API.'guardrails/policy-form')->json('data.group'));
     }
 
@@ -718,6 +780,15 @@ final class GuardrailApiTest extends TestCase
         return $this->actingAs($by)->postJson('/api/v1/exports', [
             'report' => $report, 'format' => 'csv', 'range' => 'custom',
             'from' => '2026-06-01', 'to' => '2026-06-30', 'mode' => 'sync',
+        ]);
+    }
+
+    /** @param  array<string, string>  $licence */
+    private function licensedFor(LegalEntity $entity, array $licence): void
+    {
+        DB::table('legal_entity_facts')->insert([
+            'legal_entity_id' => $entity->id, 'fact_key' => LegalFactKey::LICENSED_ACTIVITY, 'value' => json_encode($licence), 'provenance' => LegalFactKey::ASSERTED,
+            'effective_from' => '2026-01-01', 'recorded_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
     }
 

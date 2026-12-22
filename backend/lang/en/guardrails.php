@@ -99,6 +99,23 @@ return [
     'remediation_title' => 'Put right the record behind a wrong decision',
     'remediation_detail' => 'A guardrail decision was corrected: :reason',
 
+    /* Files made from a screen and not from a report. */
+    'view' => [
+        'ad_hoc' => 'A view put together on the spot',
+        'reorder' => 'What to order again',
+        'what_if_scenarios' => 'What-if scenarios',
+        'budget_variance' => 'Budget against actual',
+        'reconciliation' => 'Reconciliation with Odoo',
+    ],
+
+    'what' => [
+        'letter' => 'Letter :number',
+        'closing' => [
+            'in_review' => ':period, on to review',
+            'approved' => ':period, on to approval',
+        ],
+    ],
+
     'operation' => [
         'export.produce' => 'Producing a file from a report',
         'approval.grant' => 'Granting an approval',

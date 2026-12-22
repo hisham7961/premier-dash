@@ -94,6 +94,23 @@ return [
     'remediation_title' => 'تصحيح السجل الذي أدّى إلى قرار خاطئ',
     'remediation_detail' => 'صُحِّح قرار من قرارات الضوابط: :reason',
 
+    /* ملفات تُستخرج من شاشة لا من تقرير. */
+    'view' => [
+        'ad_hoc' => 'عرض أُعدّ لحظة الطلب',
+        'reorder' => 'ما يلزم إعادة طلبه',
+        'what_if_scenarios' => 'سيناريوهات ماذا لو',
+        'budget_variance' => 'الميزانية مقابل الفعلي',
+        'reconciliation' => 'المطابقة مع Odoo',
+    ],
+
+    'what' => [
+        'letter' => 'المراسلة رقم :number',
+        'closing' => [
+            'in_review' => ':period، إلى المراجعة',
+            'approved' => ':period، إلى الاعتماد',
+        ],
+    ],
+
     'operation' => [
         'export.produce' => 'إخراج ملف من تقرير',
         'approval.grant' => 'منح اعتماد',

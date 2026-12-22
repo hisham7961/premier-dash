@@ -186,7 +186,7 @@ final class LegalEntityAccessController extends Controller
             'error' => 'unprocessable',
             'message' => implode(' ', array_map(static fn (string $problem): string => (string) __("legal_access.problem.{$problem}"), $problems)),
             'problems' => $problems,
-            'explanations' => array_map(static fn (string $problem): array => ['key' => $problem] + self::words('problem', $problem), $problems),
+            'details' => array_map(static fn (string $problem): array => ['key' => $problem] + self::words('problem', $problem), $problems),
         ], 422);
     }
 }
