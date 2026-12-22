@@ -389,6 +389,39 @@ final class ClosingReadiness
     }
 
     /**
+     * How much of what a person has to do is still open in each period: steps nobody has recorded as
+     * done, and information that was asked for and has not come. Only what holds the close, and
+     * without running the checks on the ledger, so a list of periods can say it.
+     *
+     * @param  iterable<ClosingPeriod>  $periods
+     * @return array<int, array{steps: int, missing: int}> by period
+     */
+    public function openWork(iterable $periods): array
+    {
+        $periods = collect($periods);
+        $ids = $periods->pluck('id')->all();
+
+        $done = ClosingChecklistItem::query()
+            ->whereIn('closing_period_id', $ids)
+            ->get(['closing_period_id', 'item_key'])
+            ->groupBy('closing_period_id');
+        $missing = ClosingBlocker::query()
+            ->whereIn('closing_period_id', $ids)
+            ->where('status', '=', ClosingBlocker::OPEN)
+            ->where('blocking', '=', true)
+            ->get(['closing_period_id'])
+            ->countBy('closing_period_id');
+
+        return $periods->mapWithKeys(static fn (ClosingPeriod $period): array => [(int) $period->id => [
+            'steps' => count(array_filter(
+                array_diff_key(ChecklistRegistry::forScope((string) $period->scope), ($done->get($period->id) ?? collect())->keyBy('item_key')->all()),
+                static fn (ChecklistItem $item): bool => $item->blocking,
+            )),
+            'missing' => (int) ($missing[$period->id] ?? 0),
+        ]])->all();
+    }
+
+    /**
      * Every blocking checklist item with no completion recorded.
      *
      * @param  array<string, mixed>  $checklist

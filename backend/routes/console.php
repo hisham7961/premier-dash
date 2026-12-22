@@ -175,6 +175,15 @@ Schedule::command('notifications:escalate')
     ->onOneServer()
     ->description('Raise again, one level up, the legal notices nobody has answered');
 
+// Beside the deadlines and after them: the day a filing is due and the close it is made from.
+Schedule::command('notifications:evaluate --type=legal_closing_unfinished')
+    ->dailyAt('07:08')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-closing-unfinished')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Say that a filing is due soon and its closing is not finished');
+
 // `budget_overspent` had a detector, a catalogue entry and a paragraph in the documentation, and
 // no line here, so it was never once evaluated. `NotificationScheduleTest` now fails on the next one.
 Schedule::command('notifications:evaluate --type=daily_summary --type=target_reached '

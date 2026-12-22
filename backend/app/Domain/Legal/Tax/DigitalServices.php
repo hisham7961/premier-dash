@@ -54,7 +54,7 @@ final readonly class DigitalServices
      */
     public function of(LegalEntity $entity, array $companies, string $from, string $to, ?string $currency): array
     {
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
 
         if ($refused !== null) {
             return ['base' => $refused, 'estimated' => $refused, 'places' => [], 'waiting_for' => [], 'rules' => [], 'ambiguous' => []];

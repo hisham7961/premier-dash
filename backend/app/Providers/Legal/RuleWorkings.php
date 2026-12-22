@@ -46,6 +46,13 @@ final readonly class RuleWorkings
             return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', $books->problem['en'], $books->problem['ar']);
         }
 
+        // The ledger and the documents are read apart, and a return is worked out from the documents.
+        $documents = $kind === CorporateTaxComputation::KIND ? null : EntityBooks::whyNotReadBackTo([(int) $book->id], $from);
+
+        if ($documents !== null) {
+            return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', (string) $documents->detail, (string) $documents->detailAr);
+        }
+
         $entity = EntityBooks::entityOf($book);
 
         if (! $entity instanceof LegalEntity) {
