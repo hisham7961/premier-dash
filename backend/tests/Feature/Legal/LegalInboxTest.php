@@ -139,6 +139,31 @@ final class LegalInboxTest extends TestCase
         self::assertSame(0, $this->inbox($this->person())['meta']['counts']['total']);
     }
 
+    /** It is theirs to do whoever it names, so it is listed. What it says is for who may know. */
+    #[Test]
+    public function work_that_can_name_somebody_is_listed_and_dated_with_its_words_withheld(): void
+    {
+        $manager = $this->person([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $readers = [[$this->person(), false], [$this->person([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]), true]];
+
+        foreach (Task::NAMES_PARTIES as $month => $kind) {
+            foreach ($readers as $day => [$holder]) {
+                $this->given($this->owedOn('2027-0'.($month + 1).'-1'.$day), $holder, $manager, 'Write to Saffron', '2026-12-2'.($month + 2), $kind);
+            }
+        }
+
+        foreach ($readers as [$reader, $may]) {
+            $listed = $this->inbox($reader)['data'];
+            $dated = $this->getJson('/api/v1/legal/calendar?from=2026-12-01&to=2026-12-31&kinds[]=task')->assertOk()->json('data.entries');
+
+            self::assertSame([3, 6], [count($listed), count($dated)]);
+
+            foreach ([...$listed, ...$dated] as $item) {
+                self::assertSame([! $may, $may ? 'Write to Saffron' : null], [$item['is_title_withheld'], $item['title']['en'] ?? null], $item['link']);
+            }
+        }
+    }
+
     #[Test]
     public function their_own_request_waits_for_somebody_else_only_where_a_second_person_is_asked_for(): void
     {

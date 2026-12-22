@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,6 +31,9 @@ use Tests\TestCase;
  */
 final class ApprovalContractTest extends TestCase
 {
+    // It reads what the database allows, so the database has to be there however the test is run.
+    use RefreshDatabase;
+
     #[Test]
     public function every_operation_names_a_permission_that_exists(): void
     {

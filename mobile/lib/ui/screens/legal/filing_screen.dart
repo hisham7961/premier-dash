@@ -138,7 +138,12 @@ class _Standing extends StatelessWidget {
         if (one['amended_by_id'] case final later?)
           LinkText(said('why.openLater'), onTap: () => RecordPage.of(context).take({'id': later})),
         if (due != null)
-          Fact(said('due'), day(due), note: filed ? null : daysAway(strings, due).text),
+          Fact(
+            said('due'),
+            day(due),
+            note: filed ? null : daysAway(strings, due).text,
+            tone: filed ? null : daysAway(strings, due).tone,
+          ),
         Fact(
           said('authority'),
           isolated(inLanguage(strings, one['authority'], one['authority_ar']) ?? ''),

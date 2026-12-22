@@ -93,7 +93,7 @@ final class Exchange
 
         $moves = LegalCorrespondenceEvent::query()
             ->whereIn('legal_correspondence_id', $ids)
-            ->with('actedBy:id,name')
+            ->with(['actedBy:id,name', 'proofDocument:id,legal_entity_id'])
             ->orderBy('id')
             ->get()
             ->map(static fn (LegalCorrespondenceEvent $event): array => self::entry('moved', (int) $event->legal_correspondence_id, $event->acted_at, $event->actedBy?->name) + [
@@ -101,7 +101,8 @@ final class Exchange
                 'to' => (string) $event->to_state,
                 'approval_id' => $event->approval_id === null ? null : (int) $event->approval_id,
                 'proof_kind' => $event->proof_document_id !== null ? 'document' : ($event->hasProof() ? 'reference' : null),
-                'proof_document_id' => $event->proof_document_id === null ? null : (int) $event->proof_document_id,
+                // A paper proves it all the same, for a reader who is not told which.
+                'proof_document_id' => $event->proofDocument === null ? null : (int) $event->proofDocument->id,
                 'proof_received_on' => $event->proof_received_on?->toDateString(),
                 'words' => array_filter([
                     'note' => $event->note,

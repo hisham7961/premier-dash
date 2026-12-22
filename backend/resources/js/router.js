@@ -382,6 +382,13 @@ export const routes = [
                 meta: { permission: 'legal.view' },
             },
             /*
+             * What is owed and paid, and the registers beside the books. The server says who may read
+             * a register: `legal.view_financial_exposure` for the three, `finance.view_tax` for what
+             * is on record.
+             */
+            { path: '/legal/tax-ledger', name: 'legal.taxLedger', component: () => import('./pages/legal/TaxLedgerPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-ledger/:register(credits|provisions|results)', name: 'legal.taxLedger.register', component: () => import('./pages/legal/TaxLedgerRegisterPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
+            /*
              * The companies, and each one's own page. `legal.view` opens both, like every other read in
              * the module: the server withholds a protected value inside them by the reader's own
              * permission, and gates every write by itself.

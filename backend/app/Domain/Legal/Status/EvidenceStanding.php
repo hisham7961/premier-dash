@@ -59,7 +59,7 @@ final class EvidenceStanding
     private static function ofAccepted(LegalObligationEvidence $evidence, LegalObligation $obligation, string $today): string
     {
         if ($evidence->sha256 !== null) {
-            $file = self::digestOf($evidence->document);
+            $file = self::digestOf($evidence->file);
 
             if ($file === null) {
                 return self::FILE_GONE;

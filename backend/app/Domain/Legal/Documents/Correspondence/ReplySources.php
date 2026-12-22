@@ -40,6 +40,8 @@ final class ReplySources
         return LegalDocument::query()
             ->where('legal_entity_id', $reply->legal_entity_id)
             ->where('state', LegalDocument::ACTIVE)
+            // A reply is written to be sent, and what a privileged paper says is not for sending.
+            ->whereNull('privileged_at')
             ->where(static fn (Builder $either): Builder => $either
                 ->whereNull('ai_attachment_id')
                 ->orWhereHas('attachment', static fn (Builder $files): Builder => $files->stillReadableWith($reached)))

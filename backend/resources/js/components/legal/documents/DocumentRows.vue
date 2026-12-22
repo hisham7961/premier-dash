@@ -34,7 +34,7 @@ const open = (row) => (row.withheld
 const kindOf = (row) => kindText(row, words.label('documents', 'category_labels', row.classification), t);
 
 /** A file that was read and has nothing else to say for itself. */
-const usual = (row) => fileKey(row) === 'extracted' && !row.legal_hold && !row.content_flags?.length && row.state === 'active';
+const usual = (row) => fileKey(row) === 'extracted' && !row.is_privileged && !row.legal_hold && !row.content_flags?.length && row.state === 'active';
 const foundIn = (row) => t('legal.document.matched', {
     places: formatList(row.matched_in.map((place) => t(`legal.document.matchedIn.${place}`)), locale.value),
 });
@@ -74,6 +74,7 @@ const mayEnd = (row) => row.expiry?.expires_on || (words.read('documents')?.expi
       <div v-else class="stack" :class="{ usual: usual(row) }">
         <StatusChip v-if="row.extraction_state === 'quarantined'" tone="danger" :label="t('legal.document.file.quarantined')" />
         <div v-else :class="{ quiet: fileKey(row) === 'extracted' }">{{ t(`legal.document.file.${fileKey(row)}`) }}</div>
+        <StatusChip v-if="row.is_privileged" tone="info" :label="t('legal.document.privileged.chip')" />
         <StatusChip v-if="row.legal_hold" tone="info" :label="t('legal.document.file.held')" />
         <StatusChip v-if="row.content_flags?.length" tone="warning" :label="t('legal.document.file.instructions')" />
         <StatusChip v-if="row.state !== 'active'" :label="t(`legal.document.state.${row.state}`)" />

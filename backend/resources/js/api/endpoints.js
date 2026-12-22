@@ -1364,6 +1364,51 @@ export const customReports = {
     export: (report) => api.post(`/legal/custom-reports/${report}/export`, {}),
 };
 
+/*
+ * Tax beside the books: what is owed and what was paid, and the registers of credits, provisions
+ * and results. A register is `credits`, `provisions` or `period-results`.
+ */
+const taxEntry = (register, entry, step) => `/legal/tax-${register}/${entry}/${step}`;
+
+export const taxLedger = {
+    settlements: (entity, params, signal) => api.get(under(entity, 'tax-settlements'), { params, signal }),
+    lateness: (entity, params, signal) => api.get(under(entity, 'tax-lateness'), { params, signal }),
+    pay: (entity, body) => api.post(under(entity, 'tax-payments'), body),
+    takeBackPayment: (payment, reason) => api.delete(`/legal/tax-payments/${payment}`, { body: { reason } }),
+    addPaper: (payment, document) => api.post(`/legal/tax-payments/${payment}/document`, { document_id: document }),
+    claim: (entity, body) => api.post(under(entity, 'tax-refund-claims'), body),
+    addStep: (claim, body) => api.post(`/legal/tax-refund-claims/${claim}/steps`, body),
+    nameEntry: (entity, body) => api.post(under(entity, 'tax-book-entries'), body),
+    forgetEntry: (entry, reason) => api.delete(`/legal/tax-book-entries/${entry}`, { body: { reason } }),
+
+    register: (entity, register, signal) => api.get(under(entity, `tax-${register}`), { signal }),
+    propose: (entity, register, body) => api.post(under(entity, `tax-${register}`), body),
+    revise: (register, entry, body) => api.post(taxEntry(register, entry, 'supersede'), body),
+    /** `step` is approval, approve, reject, withdraw, release-approval or release. */
+    step: (register, entry, step, body = {}) => api.post(taxEntry(register, entry, step), body),
+    losses: (entity, params, signal) => api.get(under(entity, 'tax-loss-schedule'), { params, signal }),
+};
+
+/** Which taxes an entity is registered for, which matters have a rule behind them, and where it stands abroad. */
+export const taxRegister = {
+    all: (entity, signal) => api.get(under(entity, 'tax-registrations'), { signal }),
+    ask: (entity, body) => api.post(under(entity, 'tax-standing'), body),
+    askConclusion: (entity, answer, body) => api.post(under(entity, `tax-standing/${answer}/conclusion-request`), body),
+    conclude: (entity, answer, body) => api.post(under(entity, `tax-standing/${answer}/conclusion`), body),
+};
+
+/** How a tax figure was reached, what stands beside it, and what the law would allow instead. */
+export const taxFigures = {
+    reconciliation: (entity, params, signal) => api.get(under(entity, 'tax-reconciliation'), { params, signal }),
+    working: (entity, params, signal) => api.get(under(entity, 'tax-working'), { params, signal }),
+    kept: (entity, params, signal) => api.get(under(entity, 'tax-workings'), { params, signal }),
+    keep: (entity, body) => api.post(under(entity, 'tax-workings'), body),
+    opened: (working, signal) => api.get(`/legal/tax-workings/${working}`, { signal }),
+    makeWorkpaper: (working, body) => api.post(`/legal/tax-workings/${working}/workpaper`, body),
+    alternatives: (entity, params, signal) => api.get(under(entity, 'tax-alternatives'), { params, signal }),
+    withholding: (entity, params, signal) => api.get(under(entity, 'tax-withholding'), { params, signal }),
+};
+
 /** What the tax on profit adds back or leaves out, from one set of books. */
 export const taxAdjustments = {
     list: (entity, params, signal) => api.get(`/legal/entities/${entity}/tax-adjustments`, { params, signal }),

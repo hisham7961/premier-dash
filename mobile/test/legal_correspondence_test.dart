@@ -594,6 +594,36 @@ void main() {
     });
   });
 
+  testWidgets('an item whose document cannot go with the letter says why where it may', (
+    tester,
+  ) async {
+    Json found(Json? document) => letter({
+      'requirements': [
+        requirement({'state': 'satisfied', 'document': document}),
+      ],
+    });
+
+    final counsel = await _open(
+      tester,
+      _theirs,
+      found({
+        'id': 4,
+        'title': 'Advice of counsel',
+        'title_ar': 'رأي المستشار',
+        'is_privileged': true,
+      }),
+    );
+    expect(
+      counsel.says('The document chosen for it is privileged, so it does not go with the letter.'),
+      isTrue,
+    );
+
+    // Somebody who is not told about the paper is not told that it is privileged either.
+    final clerk = await _open(tester, _theirs, found(null));
+    expect(clerk.says('The document chosen for it can no longer go with the letter.'), isTrue);
+    expect(clerk.says('privileged'), isFalse);
+  });
+
   testWidgets('an answer is prepared from the foot of the page, and opened', (tester) async {
     final page = await _open(
       tester,

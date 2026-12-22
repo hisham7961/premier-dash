@@ -500,6 +500,33 @@ final class BooksAuditApiTest extends AuditTestCase
         self::assertSame((int) $this->home->id, AuditLog::query()->where('action', 'legal.audit.remediation_requested')->sole()->company_id);
     }
 
+    /** It is on somebody's list and in the calendar, and in neither does it say who it is about to who may not know. */
+    #[Test]
+    public function the_task_leads_back_to_its_finding_and_keeps_its_words(): void
+    {
+        $this->offBalance('OFF/1');
+        $this->look();
+        $row = $this->found('entries_balance');
+        [$clerk, $manager] = [$this->reader(), $this->reader([Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES])];
+
+        foreach ([$clerk, $manager] as $place => $person) {
+            $this->actingAs($this->reader(manage: true))->postJson($this->url('/findings/'.$row->id.'/remediation-requests'), [
+                'note' => 'Ask Fixture Person', 'assign_to' => $person->id, 'target_on' => '2026-08-0'.($place + 1),
+            ])->assertCreated();
+        }
+
+        foreach ([[$clerk, null], [$manager, 'Ask Fixture Person']] as [$person, $words]) {
+            $this->actingAs($person);
+            $listed = $this->getJson('/api/v1/legal/inbox')->assertOk()->json('data');
+            $dated = $this->getJson('/api/v1/legal/calendar?from=2026-07-15&to=2026-08-31&kinds[]=task')->assertOk()->json('data.entries');
+
+            self::assertSame([$words], array_map(static fn (array $item): ?string => $item['title']['en'] ?? null, $listed));
+            self::assertSame(['/legal/audit/findings/'.$row->id.'?entity='.$this->entity->id], array_unique(array_column([...$listed, ...$dated], 'link')));
+            self::assertCount(2, $dated);
+            self::assertSame($words !== null, str_contains(self::written([$listed, $dated]), 'Fixture Person'));
+        }
+    }
+
     #[Test]
     public function an_explanation_stands_for_the_amount_it_was_written_about(): void
     {

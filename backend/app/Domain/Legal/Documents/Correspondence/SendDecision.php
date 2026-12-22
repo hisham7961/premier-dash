@@ -50,7 +50,7 @@ final class SendDecision implements DecisionRule
             return [];
         }
 
-        $stands = in_array((string) $letter->state, [CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::APPROVED], true)
+        $stands = in_array((string) $letter->state, CorrespondenceVocabulary::NOT_SENT, true)
             && hash_equals((string) $request->payload_digest, ApprovalDigest::of($this->letters->payloadFor($letter)));
 
         // What the decider was shown is still what the request says. The letter is not.

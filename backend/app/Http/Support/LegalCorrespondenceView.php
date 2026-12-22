@@ -12,6 +12,7 @@ use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Documents\Correspondence\Exchange;
 use App\Domain\Legal\Documents\Correspondence\NoticeReading;
 use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
+use App\Domain\Legal\Documents\Correspondence\StatementSupport;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentDisclosure;
@@ -32,6 +33,7 @@ use App\Models\Task;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 
@@ -140,7 +142,8 @@ final class LegalCorrespondenceView
             'severity_inputs' => $letter->severity_inputs,
 
             'state' => (string) $letter->state,
-            'legal_document_id' => $letter->legal_document_id === null ? null : (int) $letter->legal_document_id,
+            // Null for a paper this reader is not told about, as it is where there is none.
+            'legal_document_id' => $letter->document === null ? null : (int) $letter->document->id,
             'replies_to_id' => $letter->replies_to_id === null ? null : (int) $letter->replies_to_id,
         ];
     }
@@ -152,7 +155,11 @@ final class LegalCorrespondenceView
      */
     public function detail(LegalCorrespondence $letter, User $reader): array
     {
-        $letter->load([...self::RELATIONS, 'requirements.document.attachment', 'requirements.decider:id,name']);
+        $letter->load([
+            ...self::RELATIONS, 'requirements.decider:id,name',
+            'requirements.document' => static fn (Relation $found): Relation => $found->with(LegalDocumentView::RELATIONS),
+        ]);
+        $gone = (new Collection($letter->isOutgoing() ? $this->letters->papersWith($letter) : []))->load(LegalDocumentView::RELATIONS);
         $disclosure = DocumentDisclosure::visibleTo($reader);
         $letters = $this->exchange->lettersWith($letter);
         $reached = $letters->filter($this->letters->reaches(...))->values();
@@ -165,9 +172,7 @@ final class LegalCorrespondenceView
             'checklist' => Checklist::standing($letter->requirements),
             'draft' => $this->draft($letter, $reader),
             'approval' => $this->approval($letter, $reader, $disclosure),
-            'enclosures' => $letter->isOutgoing()
-                ? array_map(fn (LegalDocument $document): array => $this->documents->row($document, $reader), $this->letters->enclosures($letter))
-                : [],
+            'enclosures' => $gone->map(fn (LegalDocument $document): array => $this->documents->row($document, $reader))->all(),
             'tasks' => $this->tasks($letter, $disclosure),
             'evidence' => $this->evidence($letter, $reader),
             'letters' => $letters->map(fn (LegalCorrespondence $one): array => $this->mention($one, $disclosure))->all(),
@@ -193,9 +198,14 @@ final class LegalCorrespondenceView
      *
      * @return array<string, mixed>
      */
-    public function version(LegalCorrespondenceDraft $draft, User $reader): array
+    public function version(LegalCorrespondence $letter, LegalCorrespondenceDraft $draft, User $reader): array
     {
         $visible = DocumentDisclosure::visibleTo($reader)->parties;
+        // What left is told as it left. What is still here is told as it stands.
+        $paragraphs = (array) $draft->paragraphs;
+        $paragraphs = in_array((string) $letter->state, CorrespondenceVocabulary::NOT_SENT, true)
+            ? StatementSupport::whileItIsHere($paragraphs)
+            : $paragraphs;
 
         return [
             'version' => (int) $draft->version,
@@ -203,11 +213,11 @@ final class LegalCorrespondenceView
             'author' => $draft->author?->name,
             'authored_at' => $draft->authored_at?->toIso8601String(),
             'text_sha256' => (string) $draft->text_sha256,
-            'unsupported' => (int) $draft->unsupported,
+            'unsupported' => StatementSupport::unsupportedAmong($paragraphs),
             'gaps' => (int) $draft->gaps,
             'masked' => ! $visible,
             // Every word of a reply is about the business and the authority. All of it or none.
-            'paragraphs' => $visible ? $this->paragraphs((array) $draft->paragraphs) : [],
+            'paragraphs' => $visible ? $this->paragraphs($paragraphs) : [],
         ];
     }
 
@@ -368,7 +378,7 @@ final class LegalCorrespondenceView
             return null;
         }
 
-        return $this->version($latest, $reader) + [
+        return $this->version($letter, $latest, $reader) + [
             'versions' => $versions->map(static fn (LegalCorrespondenceDraft $draft): array => [
                 'version' => (int) $draft->version,
                 'method' => (string) $draft->method,
@@ -397,7 +407,9 @@ final class LegalCorrespondenceView
 
                 return match (true) {
                     ! isset($source['document_id']) => $source,
-                    $document === null || ! $this->documents->reaches($document) => ['kind' => $source['kind'], 'document_id' => $source['document_id'], 'withheld' => true],
+                    // Not among the documents this reader is told of, so not by its number either.
+                    $document === null => ['kind' => $source['kind'], 'withheld' => true],
+                    ! $this->documents->reaches($document) => ['kind' => $source['kind'], 'document_id' => $source['document_id'], 'withheld' => true],
                     default => $source + ['title' => (string) $document->title, 'title_ar' => (string) $document->title_ar],
                 };
             }, $paragraph['rests_on'] ?? []);
@@ -453,7 +465,7 @@ final class LegalCorrespondenceView
     private function tasks(LegalCorrespondence $letter, DocumentDisclosure $disclosure): array
     {
         return $letter->tasks()
-            ->with('assignee:id,name')
+            ->with(['assignee:id,name', 'completionDocument:id,legal_entity_id'])
             ->get()
             ->map(static function (Task $task) use ($letter, $disclosure): array {
                 // The letter in hand is the subject, so the deadline is read from it.
@@ -475,7 +487,7 @@ final class LegalCorrespondenceView
                     'target_misses_the_deadline' => $task->targetMissesTheDeadline(),
                     'completed_at' => $task->completed_at?->toIso8601String(),
                     'completion_note' => $disclosure->parties ? $task->completion_note : null,
-                    'completion_document_id' => $task->completion_document_id === null ? null : (int) $task->completion_document_id,
+                    'completion_document_id' => $task->completionDocument === null ? null : (int) $task->completionDocument->id,
                 ];
             })
             ->all();
@@ -512,11 +524,14 @@ final class LegalCorrespondenceView
         $add($letter->legal_document_id === null ? null : (int) $letter->legal_document_id, 'letter');
         $letter->events()->whereNotNull('proof_document_id')->pluck('proof_document_id')->each(static fn (mixed $id) => $add((int) $id, 'proof'));
 
-        foreach ($letter->isOutgoing() ? $this->letters->enclosures($letter) : [] as $document) {
+        foreach ($letter->isOutgoing() ? $this->letters->papersWith($letter) : [] as $document) {
             $add((int) $document->id, (int) $document->id === (int) $letter->legal_document_id ? 'letter' : 'enclosure');
         }
 
-        $letter->requirements()->whereNotNull('legal_document_id')->pluck('legal_document_id')->each(static fn (mixed $id) => $add((int) $id, 'enclosure'));
+        if (! $letter->isOutgoing()) {
+            $letter->requirements()->whereNotNull('legal_document_id')->pluck('legal_document_id')->each(static fn (mixed $id) => $add((int) $id, 'enclosure'));
+        }
+
         $letter->tasks()->whereNotNull('completion_document_id')->pluck('completion_document_id')->each(static fn (mixed $id) => $add((int) $id, 'work'));
 
         foreach ($this->links->documentsFor('correspondence', (int) $letter->id) as $document) {

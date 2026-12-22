@@ -14,7 +14,6 @@ import '../../../models/json.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
-import '../../widgets/states.dart';
 import 'audit_pieces.dart';
 
 class AuditFindingScreen extends StatelessWidget {
@@ -27,17 +26,16 @@ class AuditFindingScreen extends StatelessWidget {
   final VoidCallback? onChanged;
 
   @override
-  Widget build(BuildContext context) => AuditPage(
+  Widget build(BuildContext context) => AuditRecordPage(
     title: Strings.of(context)('legal.audit.finding.one'),
-    child: AsyncSection<Map<String, dynamic>>(
-      rows: 8,
-      load: () => books.calls.finding(id),
-      builder: (context, answer) => _Finding(
-        books: books,
-        finding: mapOf(answer['data']),
-        meta: mapOf(answer['meta']),
-        onChanged: onChanged,
-      ),
+    kind: 'finding',
+    rows: 8,
+    load: () => books.calls.finding(id),
+    builder: (context, answer) => _Finding(
+      books: books,
+      finding: mapOf(answer['data']),
+      meta: mapOf(answer['meta']),
+      onChanged: onChanged,
     ),
   );
 }

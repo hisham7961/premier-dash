@@ -129,9 +129,9 @@ final class Inbox
         $items = [];
 
         foreach (Task::query()->live()->assignedTo((int) $reader->id)->withSubjectNamed()->with('assigner:id,name')->get() as $task) {
-            // A corrective action says who the dispute is with. It is still theirs to do, so it is
-            // listed with its words withheld and not left out.
-            $withheld = $task->kind === Task::RISK_CORRECTIVE_ACTION && ! $named;
+            // Some work says who a dispute is with, or whose bill it is about. It is still theirs to
+            // do, so it is listed with its words withheld and not left out.
+            $withheld = in_array($task->kind, Task::NAMES_PARTIES, true) && ! $named;
             $target = $task->target_on?->toDateString();
             $statutory = $task->statutoryDueOn();
             $duty = $task->subject instanceof LegalObligation ? $task->subject : null;

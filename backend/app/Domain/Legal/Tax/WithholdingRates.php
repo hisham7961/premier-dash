@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -35,11 +36,13 @@ final class WithholdingRates
     /** @var array<string, Asked> what was answered, so that a thousand documents ask once */
     private array $asked = [];
 
+    /** @param  list<int>  $places  the entity's own, and what it is part of */
     private function __construct(
         private readonly LegalEntity $entity,
         private readonly string $home,
         public readonly RatesInForce $rates,
         private readonly RatesForEntity $rules,
+        private readonly array $places,
     ) {}
 
     public static function over(RulesInForce $rules, LegalEntity $entity, string $from, string $to): self
@@ -49,6 +52,7 @@ final class WithholdingRates
             strtoupper(trim((string) $entity->country_code)),
             RatesInForce::over($rules, $entity, TaxType::WITHHOLDING, $from, $to),
             new RatesForEntity($rules),
+            LawOfAPlace::reaching((int) $entity->jurisdiction_id),
         );
     }
 
@@ -150,7 +154,7 @@ final class WithholdingRates
             ]);
         }
 
-        $relief = $this->rules->reliefOn($this->entity, (int) $this->entity->jurisdiction_id, $stretch['to'], TaxType::WITHHOLDING, $record);
+        $relief = $this->rules->reliefOn($this->entity, $this->places, $stretch['to'], TaxType::WITHHOLDING, $record);
 
         if ($relief instanceof Metric) {
             return self::open([(string) $relief->detail, (string) ($relief->detailAr ?? $relief->detail)], $relief->meta);

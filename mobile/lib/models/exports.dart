@@ -14,6 +14,9 @@ class ReportKind {
     this.description,
     this.descriptionAr,
     this.includesSensitiveColumns,
+    this.available = true,
+    this.reason,
+    this.reasonAr,
   });
 
   final String key;
@@ -31,10 +34,17 @@ class ReportKind {
   /// worth saying on the screen rather than leaving a reader to wonder.
   final bool? includesSensitiveColumns;
 
+  /// False when the records it reads were never imported. It is still listed, with the reason.
+  final bool available;
+  final String? reason;
+  final String? reasonAr;
+
   String title(bool arabic) => arabic && nameAr.isNotEmpty ? nameAr : name;
 
   String? summary(bool arabic) =>
       arabic && (descriptionAr?.isNotEmpty ?? false) ? descriptionAr : description;
+
+  String? why(bool arabic) => (arabic ? reasonAr : null) ?? reason;
 
   factory ReportKind.from(Map<String, dynamic> map) => ReportKind(
     key: '${map['key']}',
@@ -44,6 +54,9 @@ class ReportKind {
     description: map['description'] as String?,
     descriptionAr: map['description_ar'] as String?,
     includesSensitiveColumns: map['includes_sensitive_columns'] as bool?,
+    available: map['available'] != false,
+    reason: map['unavailable_reason'] as String?,
+    reasonAr: map['unavailable_reason_ar'] as String?,
   );
 }
 
@@ -54,6 +67,11 @@ class ExportRecord {
     required this.report,
     required this.format,
     required this.status,
+    this.name,
+    this.nameAr,
+    this.kind,
+    this.kindAr,
+    this.held = false,
     this.rowCount,
     this.progressRows,
     this.cancelRequested = false,
@@ -69,6 +87,18 @@ class ExportRecord {
   final String report;
   final String format;
   final String status;
+
+  /// What the file is called, as the server names it: a file made from a view or kept with a closed
+  /// period has no report of its own to be named after.
+  final String? name;
+  final String? nameAr;
+
+  /// What kind of document it is, where that is something other than a report for the team.
+  final String? kind;
+  final String? kindAr;
+
+  /// Kept without a time limit, because a closed period or a filing rests on it.
+  final bool held;
   final int? rowCount;
 
   /// How many rows the worker has written so far, while it is still writing them.
@@ -112,14 +142,31 @@ class ExportRecord {
   bool get hasExpired => expiresAt != null && expiresAt!.isBefore(DateTime.now().toUtc());
   bool get isDownloadable => status == 'completed' && downloadToken != null && !hasExpired;
 
-  /// What the file should be called once it is on the handset.
-  String get filename => '$report-${createdAt?.toIso8601String().split('T').first ?? id}.$format';
+  String title(bool arabic) =>
+      (arabic ? nameAr : null) ?? name ?? report.replaceAll(RegExp('[_.]'), ' ');
+
+  String? kindSaid(bool arabic) => (arabic ? kindAr : null) ?? kind;
+
+  /// What the file should be called once it is on the handset. A page with facts in it opens as the
+  /// page it is.
+  String get filename =>
+      '$report-${createdAt?.toIso8601String().split('T').first ?? id}'
+      '.${format == 'ixbrl' ? 'xhtml' : format}';
 
   factory ExportRecord.from(Map<String, dynamic> map) => ExportRecord(
     id: map['id'] as int,
     report: '${map['report'] ?? ''}',
     format: '${map['format'] ?? 'csv'}',
     status: '${map['status'] ?? 'queued'}',
+    name: map['name'] as String?,
+    nameAr: map['name_ar'] as String?,
+    kind: map['artifact_class'] == 'management_report'
+        ? null
+        : map['artifact_class_label'] as String?,
+    kindAr: map['artifact_class'] == 'management_report'
+        ? null
+        : map['artifact_class_label_ar'] as String?,
+    held: map['held'] == true,
     rowCount: map['row_count'] as int?,
     progressRows: map['progress_rows'] as int?,
     cancelRequested: map['cancel_requested'] == true,

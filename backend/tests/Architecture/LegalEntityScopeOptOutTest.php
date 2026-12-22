@@ -567,6 +567,35 @@ final class LegalEntityScopeOptOutTest extends TestCase
         }
     }
 
+    /**
+     * A privileged paper is in view for keeping its file and for weighing what rests on it. Whatever tells or
+     * shows somebody something reads through the marker, or a notice would name a paper its reader must not
+     * know of.
+     */
+    #[Test]
+    public function every_place_that_sees_past_the_privilege_marker_is_named_here(): void
+    {
+        $found = [];
+
+        foreach (['->runUpkeepOf(', 'withoutGlobalScope(PrivilegeScope::class)'] as $way) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)) as $file) {
+                if ($file->getExtension() === 'php' && str_contains((string) file_get_contents($file->getPathname()), $way)) {
+                    $found[$way][] = str_replace(app_path().'/', '', $file->getPathname());
+                }
+            }
+        }
+
+        self::assertSame([
+            // Removing a file at the end of its retention, and reading one again because somebody asked.
+            '->runUpkeepOf(' => ['Console/Commands/PruneLegalDocuments.php', 'Jobs/ReadLegalDocument.php'],
+            // Whether a statement rests on a paper marked since, what a new version inherits, and whether the file
+            // a status rests on is still the one that was accepted. None of them names the paper to anybody.
+            'withoutGlobalScope(PrivilegeScope::class)' => [
+                'Domain/Legal/Documents/Correspondence/StatementSupport.php', 'Domain/Legal/Documents/DocumentPrivilege.php', 'Models/LegalObligationEvidence.php',
+            ],
+        ], array_map(static fn (array $files): array => collect($files)->sort()->values()->all(), $found));
+    }
+
     #[Test]
     public function the_contexts_docblock_points_at_this_test_rather_than_one_that_never_existed(): void
     {

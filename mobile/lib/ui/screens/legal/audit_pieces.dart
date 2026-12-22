@@ -73,6 +73,69 @@ class AuditPage extends StatelessWidget {
   );
 }
 
+/// A page about one thing: a check, a finding or a comparison.
+///
+/// A link can be older than what it names. What is gone, or was never this reader's, is said to be
+/// so, and is not shown as a fault that another try would mend.
+class AuditRecordPage extends StatelessWidget {
+  const AuditRecordPage({
+    super.key,
+    required this.title,
+    required this.kind,
+    required this.load,
+    required this.builder,
+    this.rows = 6,
+    this.panel = false,
+  });
+
+  final String title;
+
+  /// Whose words say that it is not here.
+  final String kind;
+  final Future<Map<String, dynamic>> Function() load;
+  final Widget Function(BuildContext context, Map<String, dynamic> answer) builder;
+  final int rows;
+  final bool panel;
+
+  /// What the server answers, which is never empty, or an empty answer where there is no such thing.
+  Future<Map<String, dynamic>> _read() async {
+    try {
+      return await load();
+    } on ApiException catch (cause) {
+      if (cause.status != 404) rethrow;
+
+      return const {};
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AuditPage(
+    title: title,
+    child: AsyncSection<Map<String, dynamic>>(
+      rows: rows,
+      panel: panel,
+      load: _read,
+      builder: (context, answer) => answer.isEmpty ? AuditNotHere(kind) : builder(context, answer),
+    ),
+  );
+}
+
+class AuditNotHere extends StatelessWidget {
+  const AuditNotHere(this.kind, {super.key});
+
+  final String kind;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 28),
+    child: StateBlock(
+      state: LoadState.empty,
+      title: Strings.of(context)('legal.audit.$kind.notHere'),
+      body: Strings.of(context)('legal.audit.$kind.notHereBody'),
+    ),
+  );
+}
+
 /// These are checks. Said on every page of the audit, in sight and not behind a disclosure.
 class AuditStanding extends StatelessWidget {
   const AuditStanding({super.key});
