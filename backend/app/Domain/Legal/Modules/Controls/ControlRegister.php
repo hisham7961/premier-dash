@@ -268,7 +268,7 @@ final readonly class ControlRegister
         $problems = array_values(array_filter([
             $exception->isOpen() ? null : 'already_closed',
             (int) $exception->tested_by === (int) $by->id ? 'tester_cannot_close' : null,
-            $document === null ? 'required:remediation_evidence' : null,
+            $document === null ? 'unknown:remediation_document_id' : null,
         ]));
 
         if ($problems !== [] || $document === null) {

@@ -825,6 +825,58 @@ void main() {
       expect(page.asked.last.query, isNot(contains('entities[]')));
     });
 
+    testWidgets('on the papers relied on says what each was relied on for', (tester) async {
+      const mandate = {'en': 'Bank mandate', 'ar': 'تفويض البنك'};
+      const payment = {'en': 'Two people release a payment', 'ar': 'شخصان لإطلاق كل دفعة'};
+      const area = {'en': 'Internal controls', 'ar': 'الضوابط الداخلية'};
+      Json column(String key, String label) => {
+        'key': key,
+        'type': 'text',
+        'label': label,
+        'label_ar': label,
+      };
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_reports'),
+        permissions: writer,
+        answers: panelOf(_reports, {
+          ..._reportAnswers,
+          '$of/compliance-reports/requirements': {
+            'data': {
+              'dataset': 'requirements',
+              'columns': [
+                column('document', 'Document'),
+                column('supports', 'What it supports'),
+                column('supports_a', 'Relied on for'),
+                column('module', 'Area'),
+              ],
+              'rows': [
+                [
+                  mandate,
+                  payment,
+                  {'en': 'A test of a control', 'ar': 'اختبار ضابط'},
+                  area,
+                ],
+                [
+                  mandate,
+                  payment,
+                  {'en': 'A failure put right', 'ar': 'معالجة إخفاق'},
+                  area,
+                ],
+              ],
+            },
+            'meta': {'total': 2, 'withheld': 0, 'undated': 0},
+          },
+        }),
+      );
+
+      // The same paper about the same control: only this tells one line from the other.
+      const about = 'Two people release a payment';
+      expect(page.says('$about, A test of a control, Internal controls'), isTrue);
+      expect(page.says('$about, A failure put right, Internal controls'), isTrue);
+    });
+
     testWidgets('is kept as a question and taken as a file by whoever may', (tester) async {
       final page = await openLegalScreen(
         tester,

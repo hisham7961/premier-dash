@@ -82,7 +82,7 @@ final class ProblemWords
         'list_key' => ['List name', 'اسم القائمة'],
         'control_key' => ['Short name', 'الاسم المختصر'],
         'examined' => ['What was looked at', 'ما جرى الاطلاع عليه'],
-        'remediation_evidence' => ['Proof it was put right', 'ما يثبت المعالجة'],
+        'remediation_document_id' => ['Proof it was put right', 'ما يثبت المعالجة'],
         'remediation_plan' => ['How it will be put right', 'خطة المعالجة'],
         'target_date' => ['Target date', 'التاريخ المستهدف'],
         'legal_risk_id' => ['Risk', 'المخاطرة'],
