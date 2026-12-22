@@ -1,0 +1,332 @@
+/*
+ * Writing a rule: the boxes for each part of it, and the rule those boxes make.
+ *
+ * Every choice comes from the server's own grammar (`GET /legal/rule-grammar`), so nothing can be
+ * asked for here that a rule cannot hold. Nobody types the rule itself.
+ */
+import { countryOptions } from './countries.js';
+import { openWith } from './formFields.js';
+import { offered } from './legalLaw.js';
+import { said } from './legalDuty.js';
+
+const CURRENCY = 'currency';
+const LISTS = ['set', 'ordered_set'];
+const WORDS = ['string', 'country_code'];
+
+/** A figure counted in money names its currency, which is typed beside it. */
+const inMoney = (unit) => String(unit ?? '').startsWith('currency:');
+const unitHeld = (key, unit) => (inMoney(unit) ? { [key]: CURRENCY, [`${key}_currency`]: unit.slice('currency:'.length) } : unit ? { [key]: unit } : {});
+const unitOf = (key, body) => (body[key] === CURRENCY ? `currency:${String(body[`${key}_currency`] ?? '').toUpperCase()}` : body[key]);
+
+function unitFields(key, { label, offers, required, start, when = () => true }, { t, locale }) {
+    return [
+        { key, type: 'choice', label, options: [{ value: CURRENCY, label: t('legal.law.money') }, ...offered(offers.units, locale)], required, start, when },
+        { key: `${key}_currency`, type: 'text', label: t('legal.place.currency'), hint: t('legal.place.currencyHint'), required: true, when: (values) => when(values) && values[key] === CURRENCY },
+    ];
+}
+
+/* ── What it gives ─────────────────────────────────────────────────────────────────────── */
+
+const NUMBERS = ['decimal', 'integer', 'years', 'period_days', 'day'];
+const WHOLE = ['integer', 'years', 'period_days', 'day', 'month'];
+
+const months = (locale) => Array.from({ length: 12 }, (_, at) => ({
+    value: String(at + 1),
+    label: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, at, 1))),
+}));
+
+/**
+ * The boxes for what one kind of rule states where it applies.
+ *
+ * @param {object} kind one of the grammar's `kinds`
+ * @param {Array<{key: string, kind: {code: string}}>} rules the rules already in this version, which one rule can name
+ */
+export function outcomeFields(kind, offers, rules, { t, locale }) {
+    return kind.fields.flatMap(({ field: key, type, required, label, hint, in_both_languages: both, list }) => {
+        const field = { key, label: said(label, locale), hint: hint ? said(hint, locale) : undefined, required };
+
+        if (type === 'unit') return unitFields(key, { label: field.label, offers, required }, { t, locale });
+        if (type === 'boolean') return [{ ...field, type: 'yes_no' }];
+        if (type === 'month') return [{ ...field, type: 'choice', options: months(locale) }];
+        if (type === 'rule_key') return [{ ...field, type: 'choice', options: rules.filter((rule) => rule.kind.code === 'due_date').map((rule) => ({ value: rule.key, label: said({ en: rule.title, ar: rule.title_ar }, locale) })) }];
+        if (list === 'answers') return [{ ...field, type: 'choice', options: ({ question }) => offered(offers.answers[question], locale) }];
+        if (list === 'demands') return [{ ...field, type: 'choice', options: ({ subject }) => offered(offers.demands[subject], locale) }];
+        if (list === 'taxable_base') return [{ ...field, type: 'choice', options: ({ tax }) => offered(offers.lists[list].filter(({ taxes }) => !tax || taxes.includes(tax)), locale) }];
+        if (list) return [{ ...field, type: 'choice', options: offered(offers.lists[list], locale) }];
+        if (NUMBERS.includes(type)) return [{ ...field, type: 'number' }];
+
+        return [{ ...field, type: both ? 'both' : 'text' }];
+    });
+}
+
+/** What is on record, as those boxes show it. */
+export function outcomeHeld(kind, outcome = {}) {
+    return Object.assign({}, outcome, ...kind.fields.map(({ field, type }) => {
+        if (type === 'unit') return unitHeld(field, outcome[field]);
+
+        return outcome[field] !== undefined && WHOLE.includes(type) ? { [field]: String(outcome[field]) } : {};
+    }));
+}
+
+/** And what they say, as the rule holds it. */
+export function outcomeOf(kind, body) {
+    const outcome = {};
+
+    for (const { field, type } of kind.fields) {
+        const given = type === 'unit' ? unitOf(field, body) : body[field];
+        if (given !== undefined && given !== null) outcome[field] = WHOLE.includes(type) && /^-?\d+$/.test(given) ? Number(given) : given;
+        if (body[`${field}_ar`]) outcome[`${field}_ar`] = body[`${field}_ar`];
+    }
+
+    return outcome;
+}
+
+/* ── What it looks at ──────────────────────────────────────────────────────────────────── */
+
+const recordOf = (offers, source, code) => (offers.records[source] ?? []).find((one) => one.code === code);
+const KEYS = { fact: 'fact_key', derived: 'derived_key', sale: 'sale_key', record: 'record_key' };
+
+/** What kind of answer it can give: a record says it itself, and a question put to somebody says what is wanted. */
+function typesOf(offers, { source, ...values }) {
+    if (source === 'fact') return recordOf(offers, 'fact', values.fact_key)?.types ?? [];
+
+    return source === 'supplied' ? offers.types : [];
+}
+
+/** Whether several values of it can be read at once. */
+const mayBeMany = (offers, { source, type, ...values }) => WORDS.includes(type)
+    && (source === 'supplied' || (source === 'fact' && recordOf(offers, 'fact', values.fact_key)?.many === true));
+
+/** The boxes that say what a rule looks at. */
+export function inputFields(offers, { t, locale }) {
+    const context = { t, locale };
+    const from = (source) => ({ key: KEYS[source], type: 'choice', label: t('legal.law.what'), required: true, options: offered(offers.records[source], locale), when: (values) => values.source === source });
+    const needsUnit = (values) => (values.source === 'derived'
+        ? recordOf(offers, 'derived', values.derived_key)?.unit === null
+        : ['fact', 'supplied'].includes(values.source) && values.type === 'decimal');
+
+    return [
+        { key: 'source', type: 'choice', label: t('legal.law.takenFrom'), options: offered(offers.sources, locale), required: true },
+        ...Object.keys(KEYS).map(from),
+        { key: 'label', type: 'both', label: t('legal.law.question'), hint: t('legal.law.questionHint'), required: true, when: ({ source }) => source === 'supplied' },
+        { key: 'type', type: 'choice', label: t('legal.law.kindOfAnswer'), required: true, options: (values) => offered(typesOf(offers, values), locale), when: ({ source }) => ['fact', 'supplied'].includes(source) },
+        { key: 'period', type: 'choice', label: t('legal.law.over'), required: true, options: offered(offers.windows, locale), when: (values) => values.source === 'derived' && recordOf(offers, 'derived', values.derived_key)?.over === true },
+        ...unitFields('unit', { label: t('legal.law.countedIn'), offers, required: true, when: needsUnit }, context),
+        { key: 'reads', type: 'choice', label: t('legal.law.howMany'), start: 'one', options: offered(offers.readings, locale), when: (values) => mayBeMany(offers, values) },
+        ...unitFields('order_unit', { label: t('legal.law.orderIn'), offers, required: true, when: (values) => mayBeMany(offers, values) && values.reads === 'ordered_set' }, context),
+        { key: 'values', type: 'words', label: t('legal.law.closedList'), hint: t('legal.law.closedListHint'), options: [], when: ({ source, type }) => source === 'supplied' && type === 'string' },
+    ];
+}
+
+export const inputHeld = (input = {}) => ({ ...input, ...unitHeld('unit', input.unit), ...unitHeld('order_unit', input.order_unit) });
+
+/** What those boxes declare. A record on a sale or an item has one kind of answer, and it is not asked for. */
+export function inputOf(offers, body) {
+    const { source } = body;
+    const record = recordOf(offers, source, body[KEYS[source]]);
+    const type = record?.type ?? body.type;
+    const unit = type === 'decimal' ? record?.unit ?? unitOf('unit', body) : undefined;
+    const reads = LISTS.includes(body.reads) ? body.reads : undefined;
+
+    return Object.fromEntries(Object.entries({
+        source,
+        type,
+        [KEYS[source] ?? 'label']: KEYS[source] ? body[KEYS[source]] : body.label,
+        label_ar: source === 'supplied' ? body.label_ar : undefined,
+        unit,
+        period: source === 'derived' ? body.period : undefined,
+        values: body.values?.length > 0 ? body.values : undefined,
+        reads,
+        order_unit: reads === 'ordered_set' ? unitOf('order_unit', body) : undefined,
+    }).filter(([, value]) => value !== undefined && value !== null));
+}
+
+/** A name for it that no other has: the rule refers to it by this, and nobody reads it. */
+export function nameFor(input, taken) {
+    const words = input[KEYS[input.source]] ? `${input[KEYS[input.source]]}_${input.type}` : input.label;
+    const plain = String(words).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^[^a-z]+|_+$/g, '').slice(0, 48) || 'answer';
+    let name = plain.length < 2 ? `${plain}_1` : plain;
+    for (let n = 2; taken.includes(name); n += 1) name = `${plain}_${n}`;
+
+    return name;
+}
+
+/** One of them as the server words it on the rule's own page. */
+export function readOf(name, input, offers) {
+    const find = (list, code) => list.find((one) => one.code === code) ?? { code, en: String(code ?? ''), ar: String(code ?? '') };
+    const record = recordOf(offers, input.source, input[KEYS[input.source]]);
+    const typed = record?.types?.find(({ code }) => code === input.type) ?? record;
+    const window = input.period ? find(offers.windows, input.period) : null;
+    const label = input.label ? { en: input.label, ar: input.label_ar || input.label } : typed ?? { en: name, ar: name };
+    const unitName = (unit) => (unit === undefined ? null : inMoney(unit) ? { en: unit.slice(9), ar: unit.slice(9) } : find(offers.units, unit));
+
+    return {
+        name,
+        label: window ? { en: `${label.en}, ${window.en.toLowerCase()}`, ar: `${label.ar}، ${window.ar}` } : { en: label.en, ar: label.ar },
+        type: find(offers.types, input.type),
+        source: find(offers.sources, input.source),
+        reads: find(offers.readings, input.reads ?? 'one'),
+        unit: input.unit ?? null,
+        unit_name: unitName(input.unit),
+        order_unit: input.order_unit ?? null,
+        order_unit_name: unitName(input.order_unit),
+        values: record?.values?.length > 0 ? record.values : (input.values ?? []).map((value) => ({ code: value, en: value, ar: value })),
+        may_be_whole: input.source === 'supplied',
+        is_protected: record?.protected === true,
+    };
+}
+
+/* ── Whom it reaches ───────────────────────────────────────────────────────────────────── */
+
+const ONE = ['compare', 'in', 'known'];
+const MANY = { set: ['any_in', 'all_in', 'known'], ordered_set: ['any_ranked_in', 'all_ranked_in', 'any_in', 'all_in', 'known'] };
+const RANKED = ['any_ranked_in', 'all_ranked_in'];
+const HAS_LIST = ['in', 'any_in', 'all_in', ...RANKED];
+const HAS_ORDER = ['decimal', 'integer', 'date'];
+
+/** The boxes of one condition: what it looks at, how it is compared and with what. */
+export function leafFields(reads, offers, { t, locale }) {
+    const of = (values) => reads.find(({ name }) => name === values.input);
+    const typeOf = (values) => of(values)?.type.code;
+    const compares = (values) => values.op === 'compare';
+    const choicesOf = (values) => (typeOf(values) === 'country_code' ? countryOptions(locale) : offered(of(values)?.values, locale));
+    const isListed = (values) => choicesOf(values).length > 0;
+    const value = (kind, when) => ({ key: `value_${kind}`, label: t('legal.law.value'), required: true, when: (values) => compares(values) && when(values) });
+    const comparisons = (values) => {
+        const all = typeOf(values) === 'date' ? offers.comparisons_of_days : offers.comparisons;
+
+        return HAS_ORDER.includes(typeOf(values)) ? all : all.filter(({ code }) => ['=', '!='].includes(code));
+    };
+    const operators = (values) => {
+        const reading = of(values)?.reads.code ?? 'one';
+
+        return offers.operators.filter(({ code }) => (MANY[reading] ?? ONE).includes(code)
+            // A figure or a day is compared, and a list of them asks for nothing a comparison does not.
+            && !(code === 'in' && !WORDS.includes(typeOf(values))));
+    };
+
+    return [
+        { key: 'input', type: 'choice', label: t('legal.law.what'), options: reads.map(({ name, label }) => ({ value: name, label: said(label, locale) })), required: true },
+        { key: 'op', type: 'choice', label: t('legal.law.how'), options: (values) => offered(operators(values), locale), required: true, start: 'compare', when: (values) => of(values) !== undefined },
+        { key: 'comparison', type: 'choice', label: t('legal.law.comparison'), options: (values) => offered(comparisons(values), locale), required: true, start: '=', when: (values) => of(values) !== undefined && compares(values) },
+        { ...value('number', (values) => ['decimal', 'integer'].includes(typeOf(values))), type: 'number' },
+        { ...value('date', (values) => typeOf(values) === 'date'), type: 'date' },
+        { ...value('yes', (values) => typeOf(values) === 'boolean'), type: 'yes_no' },
+        { ...value('choice', (values) => WORDS.includes(typeOf(values)) && isListed(values)), type: 'choice', options: choicesOf },
+        { ...value('text', (values) => typeOf(values) === 'string' && !isListed(values)), type: 'text' },
+        { key: 'from', type: 'choice', label: t('legal.law.whichEnd'), options: offered(offers.order_ends, locale), required: true, when: ({ op }) => RANKED.includes(op) },
+        { key: 'take', type: 'number', label: t('legal.law.howManyOfThem'), required: true, when: ({ op }) => RANKED.includes(op) },
+        { key: 'values', type: 'words', label: t('legal.law.list'), hint: t('legal.law.listHint'), options: [...countryOptions(locale)], required: true, when: (values) => HAS_LIST.includes(values.op) && typeOf(values) === 'country_code' },
+        { key: 'words', type: 'words', label: t('legal.law.list'), hint: t('legal.law.listHint'), options: reads.flatMap(({ values }) => offered(values, locale)), required: true, when: (values) => HAS_LIST.includes(values.op) && typeOf(values) === 'string' },
+    ];
+}
+
+const OF_TYPE = { decimal: 'number', integer: 'number', date: 'date', boolean: 'yes' };
+
+function leafHeld(expression, inputs) {
+    const [op] = Object.keys(expression);
+    const held = expression[op];
+    const type = inputs[held.input]?.type;
+    const boxes = { input: held.input, op };
+
+    if (op === 'compare') return { ...boxes, comparison: held.op, [`value_${OF_TYPE[type] ?? 'choice'}`]: held.value, ...(OF_TYPE[type] ? {} : { value_text: held.value }) };
+    if (op === 'known') return boxes;
+
+    return { ...boxes, from: held.from, take: held.take, [type === 'country_code' ? 'values' : 'words']: held.values };
+}
+
+/** One condition as its boxes say it. */
+export function leafOf(body, reads) {
+    const { input, op } = body;
+    const type = reads.find(({ name }) => name === input)?.type.code;
+
+    if (op === 'compare') {
+        const given = body[`value_${OF_TYPE[type]}`] ?? body.value_choice ?? body.value_text;
+
+        return { compare: { input, op: body.comparison, value: type === 'integer' && /^-?\d+$/.test(given) ? Number(given) : given } };
+    }
+    if (op === 'known') return { known: { input } };
+
+    const values = body.values ?? body.words;
+
+    return { [op]: RANKED.includes(op) ? { input, from: body.from, take: /^\d+$/.test(body.take ?? '') ? Number(body.take) : body.take, values } : { input, values } };
+}
+
+const GROUPS = ['all', 'any'];
+let made = 0;
+const key = () => { made += 1; return made; };
+
+/** A condition with nothing in it yet, and a group of them. */
+export const emptyLeaf = () => ({ key: key(), leaf: true, not: false, held: {} });
+export const emptyGroup = (op = 'any') => ({ key: key(), op, not: false, parts: [] });
+
+/** A stored condition as something that can be edited. */
+export function nodeOf(expression, inputs) {
+    const [op] = Object.keys(expression ?? { always: true });
+
+    if (op === 'always') return emptyGroup('all');
+    if (op === 'not') {
+        const node = nodeOf(expression.not, inputs);
+
+        return { ...node, not: !node.not };
+    }
+    if (GROUPS.includes(op)) return { ...emptyGroup(op), parts: expression[op].map((part) => nodeOf(part, inputs)) };
+
+    return { ...emptyLeaf(), held: leafHeld(expression, inputs) };
+}
+
+/** The outermost one is always a group, so that something can be added beside whatever it holds. */
+export function rootOf(expression, inputs) {
+    const node = nodeOf(expression, inputs);
+
+    return node.leaf || node.not ? { ...emptyGroup('all'), parts: [node] } : node;
+}
+
+/**
+ * The condition that was put together. A group of one is that one, and nothing at all is everybody.
+ *
+ * @param {(node: object) => object} said what the boxes of a condition say, as `sendable()` gives it
+ */
+export function conditionOf(node, reads, bodyOf) {
+    const inner = () => {
+        if (node.leaf) return leafOf(bodyOf(node), reads);
+        const parts = node.parts.map((part) => conditionOf(part, reads, bodyOf));
+
+        return parts.length === 0 ? { always: true } : parts.length === 1 ? parts[0] : { [node.op]: parts };
+    };
+
+    return node.not ? { not: inner() } : inner();
+}
+
+/** The boxes of every condition in it, filled with what each holds. */
+export function opened(node, fields) {
+    if (node.leaf) return { ...node, values: openWith(fields, node.held) };
+
+    return { ...node, parts: node.parts.map((part) => opened(part, fields)) };
+}
+
+/** Every input that some condition looks at, by name. */
+export const inputsIn = (node, bodyOf) => (node.leaf ? [bodyOf(node).input].filter(Boolean) : node.parts.flatMap((part) => inputsIn(part, bodyOf)));
+
+/* ── The cases ─────────────────────────────────────────────────────────────────────────── */
+
+/** What a case can say it comes to, beside whether the rule applies: a last day, or the tax on an amount. */
+export function resultFields(kind, outcome, { t }) {
+    const applies = (values) => values.expects === 'yes';
+
+    if (kind.code === 'due_date') {
+        return [
+            { key: 'gives_from', type: 'date', label: t('legal.law.countedFrom'), hint: t('legal.law.resultHint'), when: applies },
+            { key: 'gives_date', type: 'date', label: t('legal.law.lastDay'), when: applies },
+        ];
+    }
+
+    return kind.code === 'rate' && outcome.unit === 'percent' ? [
+        { key: 'gives_of', type: 'number', label: t('legal.law.taxOn'), hint: t('legal.law.resultHint'), when: applies },
+        { key: 'gives_comes_to', type: 'number', label: t('legal.law.taxComesTo'), when: applies },
+    ] : [];
+}
+
+const RESULTS = { gives_from: 'from', gives_date: 'date', gives_of: 'of', gives_comes_to: 'comes_to' };
+export const resultOf = (body) => Object.fromEntries(Object.entries(RESULTS).filter(([box]) => body[box]).map(([box, name]) => [name, body[box]]));
+export const resultHeld = (gives = {}) => Object.fromEntries(Object.entries(RESULTS).filter(([, name]) => gives?.[name]).map(([box, name]) => [box, gives[name]]));

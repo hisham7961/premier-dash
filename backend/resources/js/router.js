@@ -329,6 +329,43 @@ export const routes = [
                 component: () => import('./pages/legal/SettingsPage.vue'),
                 meta: { permission: ['legal.view', 'legal.manage_settings'] },
             },
+            /* Each country's law: the places, one of them, the rules, one subject of a place and one rule. */
+            {
+                path: '/legal/jurisdictions',
+                name: 'legal.jurisdictions',
+                component: () => import('./pages/legal/JurisdictionsPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/jurisdictions/:place(\\d+)',
+                name: 'legal.jurisdiction',
+                component: () => import('./pages/legal/JurisdictionPage.vue'),
+                meta: { permission: 'legal.view', within: 'legal.jurisdictions', label: 'legal.trail.place' },
+            },
+            {
+                path: '/legal/rules',
+                name: 'legal.rules',
+                component: () => import('./pages/legal/RulesPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/rules/packs/:pack(\\d+)',
+                name: 'legal.pack',
+                component: () => import('./pages/legal/PackPage.vue'),
+                meta: { permission: 'legal.view', within: 'legal.rules', label: 'legal.trail.pack' },
+            },
+            {
+                path: '/legal/rules/packs/:pack(\\d+)/write',
+                name: 'legal.rule.write',
+                component: () => import('./pages/legal/WriteRulePage.vue'),
+                meta: { permission: ['legal.view', 'legal.manage_jurisdictions'], within: 'legal.pack', label: 'legal.trail.ruleForm', passing: true },
+            },
+            {
+                path: '/legal/rules/versions/:version(\\d+)',
+                name: 'legal.rule',
+                component: () => import('./pages/legal/RuleVersionPage.vue'),
+                meta: { permission: 'legal.view', within: 'legal.rules', label: 'legal.trail.rule' },
+            },
             /* Where the law is published, one source, and one text that changed. */
             {
                 path: '/legal/sources',

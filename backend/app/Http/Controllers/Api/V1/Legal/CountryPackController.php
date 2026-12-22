@@ -6,12 +6,14 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Capabilities\PlaceSupport;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Packs\PackDryRuns;
 use App\Domain\Legal\Packs\PackSheet;
 use App\Domain\Legal\Packs\PathToForce;
 use App\Domain\Legal\Packs\PlaceCoverage;
+use App\Domain\Legal\Rules\LawOnADay;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Http\Controllers\Controller;
@@ -75,7 +77,12 @@ class CountryPackController extends Controller
             ->withCount('versions');
 
         if ($request->integer('jurisdiction_id') > 0) {
-            $query->where('jurisdiction_id', $request->integer('jurisdiction_id'));
+            $query->whereIn('jurisdiction_id', Jurisdiction::idsWithin($request->integer('jurisdiction_id')));
+        }
+
+        // A pack nobody has written a version of says nothing, and a place can hold many.
+        if ($request->boolean('begun')) {
+            $query->whereHas('versions');
         }
 
         if ($request->string('topic')->isNotEmpty()) {
@@ -88,10 +95,11 @@ class CountryPackController extends Controller
             $query->real();
         }
 
-        $packs = $query->orderBy('topic')->orderBy('code')->get();
+        $packs = $query->with('versions')->orderBy('topic')->orderBy('code')->get();
+        $on = BusinessTime::today()->toDateString();
 
         return response()->json([
-            'data' => $packs->map(fn (CountryPack $pack): array => $this->present($pack))->all(),
+            'data' => $packs->map(fn (CountryPack $pack): array => $this->present($pack) + self::standing($pack, $on))->all(),
             'meta' => [
                 'topics' => CountryPack::TOPICS,
                 'note' => __('legal.country_pack_coverage_is_derived'),
@@ -116,7 +124,7 @@ class CountryPackController extends Controller
             ->withCount('ruleVersions')
             ->orderByDesc('id')
             ->get();
-        $standing = PlaceCoverage::standingOf($row, BusinessTime::today()->toDateString());
+        $standing = LawOnADay::of($row, BusinessTime::today()->toDateString())->standing;
 
         return response()->json([
             'data' => $this->present($row) + [
@@ -390,7 +398,7 @@ class CountryPackController extends Controller
      * pack at all — §4 again: a topic nobody has researched must read as unknown rather than be
      * absent from a list a reader could mistake for complete.
      */
-    public function coverage(int $jurisdiction): JsonResponse
+    public function coverage(Request $request, int $jurisdiction, PlaceSupport $support): JsonResponse
     {
         $row = Jurisdiction::query()->whereKey($jurisdiction)->first();
 
@@ -398,7 +406,8 @@ class CountryPackController extends Controller
             return response()->json(['message' => __('legal.jurisdiction_not_found')], 404);
         }
 
-        $on = BusinessTime::today()->toDateString();
+        $asked = $request->validate(['as_of' => ['sometimes', 'nullable', 'date_format:Y-m-d']]);
+        $on = $asked['as_of'] ?? BusinessTime::today()->toDateString();
 
         return response()->json([
             'data' => [
@@ -411,6 +420,7 @@ class CountryPackController extends Controller
                     'has_coverage' => $row->hasCoverage(),
                 ],
                 'on' => $on,
+                'support' => PlaceSupport::worded($support->ofAll()[(int) $row->id]['level']),
                 ...PlaceCoverage::of($row, $on),
             ],
             'meta' => ['note' => __('legal.country_pack_coverage_is_derived')],
@@ -450,6 +460,27 @@ class CountryPackController extends Controller
                     'coverage_status' => $pack->jurisdiction->coverage_status,
                 ]
                 : null,
+        ];
+    }
+
+    /**
+     * Which of its versions governs today, or how far the subject has got.
+     *
+     * @return array<string, mixed>
+     */
+    private static function standing(CountryPack $pack, string $on): array
+    {
+        $law = LawOnADay::of($pack, $on);
+        $of = $law->version ?? $law->nearest;
+
+        return [
+            'topic_name' => RuleCitation::topics()[$pack->topic] ?? null,
+            'standing' => PlaceCoverage::worded($law->standing),
+            'version' => $of === null ? null : [
+                ...$of->only(['id', 'version_label']),
+                'effective_from' => $of->effective_from?->toDateString(),
+                'effective_to' => $of->effective_to?->toDateString(),
+            ],
         ];
     }
 

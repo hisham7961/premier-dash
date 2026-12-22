@@ -56,6 +56,34 @@ return [
         'added_not_certified' => 'مُدرَج في القائمة، ولا شيء من قانونه سارٍ هنا.',
     ],
 
+    'level' => [
+        'country' => 'دولة',
+        'federal' => 'المستوى الاتحادي',
+        'state' => 'ولاية',
+        'province' => 'مقاطعة',
+        'emirate' => 'إمارة',
+        'governorate' => 'محافظة',
+        'region' => 'منطقة',
+        'free_zone' => 'منطقة حرة',
+        'municipality' => 'مدينة أو بلدية',
+        'local' => 'نطاق محلي',
+        'economic_bloc' => 'تكتل دول',
+    ],
+
+    'authority' => [
+        'tax' => 'سلطة ضريبية',
+        'registrar' => 'سجل الشركات',
+        'ministry' => 'وزارة',
+        'customs' => 'الجمارك',
+        'labor' => 'جهة العمل',
+        'regulator' => 'هيئة تنظيمية',
+        'court' => 'محكمة',
+        'municipality' => 'بلدية',
+        'central_bank' => 'البنك المركزي',
+        'statistics' => 'جهاز الإحصاء',
+        'other' => 'جهة أخرى',
+    ],
+
     'step' => [
         'written' => 'كُتبت',
         'claimed' => 'يتحمّل مسؤوليتها شخص',
@@ -100,6 +128,14 @@ return [
         'human' => 'كتبها شخص',
         'ai_proposed' => 'اقترحها نموذج آلي',
         'imported' => 'وردت من ملف',
+    ],
+
+    'unit' => [
+        'percent' => 'بالمئة',
+        'days' => 'أيام',
+        'months' => 'أشهر',
+        'years' => 'سنوات',
+        'count' => 'عددًا',
     ],
 
     'type' => [

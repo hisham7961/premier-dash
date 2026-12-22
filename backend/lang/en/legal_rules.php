@@ -67,6 +67,34 @@ return [
         'added_not_certified' => 'On the list. None of its law is in force here.',
     ],
 
+    'level' => [
+        'country' => 'Country',
+        'federal' => 'Federal level',
+        'state' => 'State',
+        'province' => 'Province',
+        'emirate' => 'Emirate',
+        'governorate' => 'Governorate',
+        'region' => 'Region',
+        'free_zone' => 'Free zone',
+        'municipality' => 'City or municipality',
+        'local' => 'Local district',
+        'economic_bloc' => 'Group of countries',
+    ],
+
+    'authority' => [
+        'tax' => 'Tax authority',
+        'registrar' => 'Register of companies',
+        'ministry' => 'Ministry',
+        'customs' => 'Customs',
+        'labor' => 'Labour authority',
+        'regulator' => 'Regulator',
+        'court' => 'Court',
+        'municipality' => 'Municipality',
+        'central_bank' => 'Central bank',
+        'statistics' => 'Statistics office',
+        'other' => 'Another authority',
+    ],
+
     'step' => [
         'written' => 'Written',
         'claimed' => 'Somebody answers for it',
@@ -114,6 +142,14 @@ return [
     ],
 
     // The kinds of answer a question may have.
+    'unit' => [
+        'percent' => 'Percent',
+        'days' => 'Days',
+        'months' => 'Months',
+        'years' => 'Years',
+        'count' => 'How many',
+    ],
+
     'type' => [
         'decimal' => 'A figure',
         'integer' => 'A whole number',

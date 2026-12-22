@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Packs;
 
 use App\Domain\Legal\Monitoring\RuleProvenance;
+use App\Domain\Legal\Rules\LawOnADay;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Models\CountryPack;
@@ -24,39 +25,14 @@ use Illuminate\Support\Collection;
  */
 final class PlaceCoverage
 {
-    /** Nobody has recorded anything about the subject. */
-    public const NOTHING = 'nothing';
-
-    public const IN_FORCE = 'in_force';
-
-    /** Approved, and it applies from a day still to come. */
-    public const STARTS_LATER = 'starts_later';
-
-    /** Its last version was withdrawn or came to its end, and nothing took its place. */
-    public const NO_LONGER = 'no_longer';
-
-    public const REVIEWED = 'reviewed';
-
-    public const VERIFIED = 'verified';
-
-    public const DRAFTED = 'drafted';
-
-    public const RESEARCHED = 'researched';
-
-    /** Somebody looked, and the law could not be obtained. */
-    public const UNAVAILABLE = 'unavailable';
-
-    /** Somebody looked, and it is written in a way this platform cannot hold. */
-    public const UNSUPPORTED = 'unsupported';
-
     /** @var list<string> */
     public const STANDINGS = [
-        self::IN_FORCE, self::STARTS_LATER, self::REVIEWED, self::VERIFIED, self::DRAFTED, self::RESEARCHED,
-        self::NO_LONGER, self::UNAVAILABLE, self::UNSUPPORTED, self::NOTHING,
+        LawOnADay::IN_FORCE, LawOnADay::STARTS_LATER, LawOnADay::REVIEWED, LawOnADay::VERIFIED, LawOnADay::DRAFTED, LawOnADay::RESEARCHED,
+        LawOnADay::NO_LONGER, LawOnADay::UNAVAILABLE, LawOnADay::UNSUPPORTED, LawOnADay::NOTHING,
     ];
 
     /** Work somebody has begun and nobody has finished. */
-    private const IN_PREPARATION = [self::REVIEWED, self::VERIFIED, self::DRAFTED, self::RESEARCHED];
+    private const IN_PREPARATION = [LawOnADay::REVIEWED, LawOnADay::VERIFIED, LawOnADay::DRAFTED, LawOnADay::RESEARCHED];
 
     /**
      * Every place, with how many of its subjects stand where.
@@ -73,7 +49,7 @@ final class PlaceCoverage
             $own = $packs->get($id, collect())->groupBy('topic');
 
             foreach (CountryPack::TOPICS as $topic) {
-                $counts[self::standingOf($own->get($topic)?->first(), $on)]++;
+                $counts[LawOnADay::of($own->get($topic)?->first(), $on)->standing]++;
             }
 
             $places[(int) $id] = self::counted($counts);
@@ -110,9 +86,12 @@ final class PlaceCoverage
             $real = $of->first(static fn (CountryPack $pack): bool => ! $pack->isSynthetic());
             // A pack made to try things out is shown where there is no other, and says what it is.
             $pack = $real ?? $of->first();
-            $standing = self::standingOf($real, $on);
+            $standing = LawOnADay::of($real, $on)->standing;
             $counts[$standing]++;
-            $live = self::live($pack);
+            $law = LawOnADay::of($pack, $on);
+            // The version that governs the day. Where none does, the one to speak of: it starts
+            // later, or it was the last there was.
+            $live = $law->version ?? $law->nearest;
             $own = $pack === null ? collect() : $versions->get((int) $pack->id, collect());
             $reads = self::sourcesOf($own, $live, $trust);
 
@@ -127,8 +106,8 @@ final class PlaceCoverage
                 'version_label' => $live?->version_label,
                 'effective_from' => $live?->effective_from?->toDateString(),
                 'effective_to' => $live?->effective_to?->toDateString(),
-                // No active version is not a figure of zero. Nothing is held for this topic.
-                'has_content' => $live !== null && $real !== null,
+                // No version in force is not a figure of zero. Nothing is held for this topic.
+                'has_content' => $law->isInForce() && $real !== null,
                 'waiting' => self::waiting($real, $live),
                 'rules' => self::rulesByStatus($own, $published),
                 'proposed_by_a_model' => $own->where('provenance', LegalRuleVersion::AI_PROPOSED)
@@ -140,38 +119,10 @@ final class PlaceCoverage
         return ['summary' => self::counted($counts), 'topics' => $topics];
     }
 
-    /** Where the pack of one subject has got to. */
-    public static function standingOf(?CountryPack $pack, string $on): string
-    {
-        $live = self::live($pack);
-
-        if ($live !== null) {
-            return match (true) {
-                $live->spokeOn($on) => self::IN_FORCE,
-                $live->effective_from !== null && $live->effective_from->toDateString() > $on => self::STARTS_LATER,
-                default => self::NO_LONGER,
-            };
-        }
-
-        $versions = $pack === null ? collect() : $pack->versions;
-        $open = $versions->sortByDesc('id')->first(static fn (CountryPackVersion $version): bool => ! $version->isReadable());
-
-        if ($open === null) {
-            return $versions->isEmpty() ? self::NOTHING : self::NO_LONGER;
-        }
-
-        return $open->status === CountryPackVersion::DRAFT ? self::DRAFTED : $open->status;
-    }
-
     /** @return array{code: string, en: string, ar: string} */
     public static function worded(string $standing): array
     {
         return ['code' => $standing, ...RuleWords::say('standing.'.$standing)];
-    }
-
-    private static function live(?CountryPack $pack): ?CountryPackVersion
-    {
-        return $pack?->versions->first(static fn (CountryPackVersion $version): bool => $version->isActive());
     }
 
     /**
@@ -180,14 +131,14 @@ final class PlaceCoverage
      */
     private static function counted(array $counts): array
     {
-        $inForce = $counts[self::IN_FORCE];
+        $inForce = $counts[LawOnADay::IN_FORCE];
         $code = $inForce > 0 ? 'some_in_force' : 'added_not_certified';
 
         return [
             'topics' => $counts,
             'in_force' => $inForce,
             'in_preparation' => array_sum(array_intersect_key($counts, array_flip(self::IN_PREPARATION))),
-            'nothing' => $counts[self::NOTHING],
+            'nothing' => $counts[LawOnADay::NOTHING],
             'of' => count(CountryPack::TOPICS),
             'summary' => ['code' => $code, ...RuleWords::counted('place.'.$code, $inForce)],
         ];

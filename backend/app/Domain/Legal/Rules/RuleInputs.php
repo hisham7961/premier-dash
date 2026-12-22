@@ -77,6 +77,9 @@ final class RuleInputs
     /** Types an ordered comparison means something on. */
     private const ORDERED = [self::DECIMAL, self::INTEGER, self::DATE];
 
+    /** What a figure can be counted in, beside a currency (`currency:USD`). */
+    public const UNITS = ['percent', 'days', 'months', 'years', 'count'];
+
     /** Where an input's evidence comes from. */
     public const FROM_FACT = 'fact';
 
@@ -457,7 +460,7 @@ final class RuleInputs
      */
     public static function problemsWithUnit(string $unit): array
     {
-        if (in_array($unit, ['percent', 'days', 'months', 'years', 'count'], true)) {
+        if (in_array($unit, self::UNITS, true)) {
             return [];
         }
 

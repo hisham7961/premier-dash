@@ -26,14 +26,16 @@ import { counted } from '../../lib/legalDuty.js';
 import { sourceBody, sourceFields } from '../../lib/legalSources.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
 import { useAuthStore } from '../../stores/auth.js';
-import { useCompanyResource } from '../../composables/useLegalScope.js';
+import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 
-const list = useCompanyResource((signal) => api.all(signal));
-const signed = useCompanyResource((signal) => api.places(signal));
+const { view, viewed } = useLegalView(['place']);
+const asked = () => JSON.stringify(view.value);
+const list = useCompanyResource((signal) => api.all(view.value, signal), asked);
+const signed = useCompanyResource((signal) => api.places(view.value, signal), asked);
 
 const sources = computed(() => list.data.value?.data ?? []);
 const worded = computed(() => list.data.value?.meta.worded ?? {});
@@ -69,7 +71,7 @@ function changed() {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.source.title')" :subtitle="t('legal.source.subtitle')">
+  <LegalPage :title="t('legal.source.title')" :subtitle="t('legal.source.subtitle')" :follows="['place']">
     <template v-if="mayKeep && known.length > 0" #actions>
       <UiButton variant="secondary" @click="adding = true">{{ t('legal.source.add') }}</UiButton>
     </template>
@@ -78,14 +80,14 @@ function changed() {
       <LeadFigure v-if="sources.length > 0" :label="t('legal.source.waiting')" :metric="counted(waiting)" kind="count">
         <ul class="lines figures"><li v-for="line in lines" :key="line">{{ line }}</li></ul>
       </LeadFigure>
-      <StateBlock v-else state="empty" :title="t('legal.source.none')" :body="t(known.length > 0 ? 'legal.source.noneBody' : 'legal.source.noPlaceBody')" :retryable="false" />
+      <StateBlock v-else state="empty" :title="t(viewed ? 'legal.source.noneMatch' : 'legal.source.none')" :body="t(viewed ? 'legal.view.nothing' : known.length > 0 ? 'legal.source.noneBody' : 'legal.source.noPlaceBody')" :retryable="false" />
     </ResourceState>
 
     <template v-if="sources.length > 0">
-      <ChangeFeed :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
-      <TextsAskedFor :may-bring="mayKeep" @changed="changed" />
-      <DisagreeingRules />
-      <SettledEarlier :may-answer="auth.can('legal.approve_actions')" />
+      <ChangeFeed :within="view" :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
+      <TextsAskedFor :within="view" :may-bring="mayKeep" @changed="changed" />
+      <DisagreeingRules :within="view" />
+      <SettledEarlier :within="view" :may-answer="auth.can('legal.approve_actions')" />
     </template>
 
     <!-- Where neither may be read, or neither answers, the reader is told once. -->

@@ -14,6 +14,7 @@ use App\Domain\Legal\SourceRegistry;
 use App\Domain\Legal\Worded;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
+use App\Models\Jurisdiction;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
@@ -66,6 +67,10 @@ class LegalSourceController extends Controller
 
         if ($request->string('country')->isNotEmpty()) {
             $query->where('country_code', mb_strtoupper($request->string('country')->value()));
+        }
+
+        if ($request->integer('jurisdiction_id') > 0) {
+            $query->whereIn('jurisdiction_id', Jurisdiction::idsWithin($request->integer('jurisdiction_id')));
         }
 
         if ($request->string('kind')->isNotEmpty()) {

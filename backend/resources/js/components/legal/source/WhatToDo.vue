@@ -49,7 +49,6 @@ const day = (value) => formatDate(value, locale.value);
 const history = (step) => inOneLine([
     step.proposed_by && t('legal.change.proposedBy', { name: asWritten(step.proposed_by) }),
     step.decided_by && t('legal.change.decidedOn', { name: asWritten(step.decided_by), date: day(step.decided_at) }),
-    step.drafted && t('legal.change.drafted', { name: asWritten(step.drafted.version_label) }),
 ], locale.value);
 
 /** A text once recorded is done, whoever recorded it. */
@@ -102,6 +101,9 @@ const form = computed(() => {
           <p v-if="step.what" class="steps__own"><bdi>{{ step.what }}</bdi></p>
           <p v-if="wants(step)" class="steps__own">{{ isolateFigures(wants(step)) }}</p>
           <p v-if="history(step)" class="steps__quiet">{{ isolateFigures(history(step)) }}</p>
+          <p v-if="step.drafted" class="steps__quiet">
+            <router-link :to="{ name: 'legal.rule', params: { version: step.drafted.id } }">{{ isolateFigures(t('legal.change.drafted', { name: asWritten(step.drafted.version_label) })) }}</router-link>
+          </p>
           <p v-if="step.decision_note" class="steps__quiet"><bdi>{{ step.decision_note }}</bdi></p>
           <p v-if="isText(step) && alive && !recorded && !change.read_at" class="steps__quiet">{{ t('legal.change.afterReading') }}</p>
           <p v-if="isText(step) && recorded" class="steps__quiet">
