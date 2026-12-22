@@ -51,7 +51,7 @@ const columns = computed(() => [
     props.counts === 'standing'
         ? { key: 'open', label: t('legal.audit.col.open'), numeric: true }
         // The cells are sentences, `300 or more`, and stand under their heading all the same.
-        : { key: 'affected', label: t('legal.audit.col.records'), numeric: true, sentence: true, align: 'end' },
+        : { key: 'affected', label: t('legal.audit.col.findings'), numeric: true, sentence: true, align: 'end' },
 ]);
 
 const many = (key, count) => count > 0 && tn(`legal.audit.${key}`, count, { n: number(count) });
@@ -107,7 +107,7 @@ const quiet = computed(() => [
       <ul class="quiet__names">
         <li v-for="check in one.checks" :key="check.check">
           {{ titled(check) }}
-          <span v-if="one.key === 'clean' && check.examined !== null">{{ isolateFigures(tn('legal.audit.examined', check.examined, { n: number(check.examined) })) }}</span>
+          <span v-if="one.key === 'clean' && check.examined !== null">{{ isolateFigures(t('legal.audit.examined', { n: number(check.examined) })) }}</span>
         </li>
       </ul>
     </ExplainNotes>

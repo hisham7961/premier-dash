@@ -58,7 +58,7 @@ const saidOnce = computed(() => (named.value ? saidByAll(rows.value, said) : nul
 const naming = computed(() => {
     if (months.value) return 'legal.audit.col.month';
 
-    return named.value ? 'legal.audit.finding.record' : 'legal.audit.col.note';
+    return named.value ? 'legal.audit.finding.record' : 'legal.audit.finding.one';
 });
 
 const columns = computed(() => [

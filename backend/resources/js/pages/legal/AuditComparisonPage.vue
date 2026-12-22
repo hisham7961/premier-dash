@@ -98,7 +98,7 @@ const overAll = computed(() => [
 
 const columns = computed(() => [
     { key: 'period', label: t('legal.audit.col.period'), primary: true },
-    ...(saidOnce.value === null ? [{ key: 'type', label: t('legal.audit.col.note'), prose: true }] : []),
+    ...(saidOnce.value === null ? [{ key: 'type', label: t('legal.audit.finding.one'), prose: true }] : []),
     ...(withheld.value === null
         ? [['recorded', 'tax_recorded'], ['byRule', 'tax_estimated'], ['difference', 'difference']]
             .filter(([, figure]) => findings.value.some((row) => row.figures?.[figure] !== undefined))

@@ -849,7 +849,7 @@ void main() {
       expect(
         screen.lines,
         contains(
-          '2 records were found in this period. 2 records looked at. '
+          '2 findings in this period. 2 looked at. '
           'In each of these: The two differ.',
         ),
       );

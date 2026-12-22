@@ -263,6 +263,7 @@ test('what every record of a check says is said once over them, and a finding ab
 
     const nameless = await opened([1, 2].map((id) => line(id, { ...note, kind: 'tax_setting', reference: '', date: null, amount: null, link: null })));
     assert.doesNotMatch(nameless, /In each of these|\nRecord\n/);
+    assert.match(nameless, /What was found\n[\s\S]*\nFinding\nFirst found\n/, 'the column does not say again what stands over the table');
     assert.equal(times(nameless, note.note), 2, 'nothing else tells one row from the other');
 });
 
@@ -312,7 +313,7 @@ test('the same check answers about other days, with its figures month by month',
         assert.deepEqual([query.get('company_id'), query.get('from'), query.get('to')], ['1', '2026-01-01', '2026-02-28']);
     });
 
-    assert.match(text, /2 records were found in this period\. 2 records looked at\. In each of these: The two differ\./);
+    assert.match(text, /2 findings in this period\. 2 looked at\. In each of these: The two differ\./);
     assert.equal(times(text, 'The two differ.'), 1);
     assert.equal(times(text, 'Feb 2026'), 1, 'a month in the table is not listed under it again');
     assert.match(text, /Feb 2026\n1,250\.500 ?KWD\n—/);
@@ -488,7 +489,7 @@ test('one year opens on what every check said about it', async () => {
 
     assert.match(text, /^The year 2025$/m, 'a title of figures alone would stand at the wrong side of an Arabic page');
     assert.match(text, /3 of 7 checks could be made in the books of First Trading/);
-    assert.match(text, /Records\n/);
+    assert.match(text, /What was checked\nUrgency\nFindings\n/);
     assert.match(await read('/legal/audit/years/2011', answers), /This year has not been looked at/);
 });
 

@@ -812,7 +812,7 @@ class AuditOutcomes extends StatelessWidget {
                         ),
                   ] else
                     Counted(
-                      strings('legal.audit.col.records'),
+                      strings('legal.audit.col.findings'),
                       check['capped'] == true
                           ? strings('legal.audit.atLeast', {'n': number(check['affected'])})
                           : number(check['affected']),
