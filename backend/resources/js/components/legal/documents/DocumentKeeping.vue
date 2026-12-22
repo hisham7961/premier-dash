@@ -28,7 +28,7 @@ const day = (value) => formatDate(value, locale.value);
 const lines = computed(() => {
     const paper = props.document;
     const until = paper.retain_until
-        ? t(`legal.document.keep.${paper.legal_hold && paper.removal_due ? 'overdue' : 'until'}`, { date: day(paper.retain_until) })
+        ? t(`legal.document.keep.${paper.removal_waits_for ? `waits.${paper.removal_waits_for}` : 'until'}`, { date: day(paper.retain_until) })
         : t('legal.document.keep.none');
 
     return [
@@ -57,7 +57,7 @@ const reason = ref('');
 const asks = computed(() => ({
     hold: { title: 'legal.document.keep.hold', act: 'hold', payload: () => ({ legal_hold: true, reason: reason.value.trim() }) },
     // Lifting it can cost the file the same night, which has to be said before and not after.
-    lift: { title: 'legal.document.keep.lift', body: props.document.removal_due ? isolateFigures(t('legal.document.keep.liftBody', { date: day(props.document.retain_until) })) : null, act: 'hold', payload: () => ({ legal_hold: false, reason: reason.value.trim() }) },
+    lift: { title: 'legal.document.keep.lift', body: props.document.removal_waits_for === 'hold' ? isolateFigures(t('legal.document.keep.liftBody', { date: day(props.document.retain_until) })) : null, act: 'hold', payload: () => ({ legal_hold: false, reason: reason.value.trim() }) },
     retire: { title: 'legal.document.keep.retire', body: t('legal.document.keep.retireBody'), act: 'retirement', payload: () => ({ reason: reason.value.trim() }) },
 }));
 const ask = computed(() => asks.value[asking.value] ?? null);

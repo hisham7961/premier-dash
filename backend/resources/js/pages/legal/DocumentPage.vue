@@ -26,7 +26,7 @@ import { legal as api } from '../../api/endpoints.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { saveResponse } from '../../lib/download.js';
-import { named, titleOf } from '../../lib/legalWords.js';
+import { FILE_NOTE, named, titleOf } from '../../lib/legalWords.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -63,9 +63,6 @@ const ends = computed(() => paper.value.expires_on !== null
 
 /** Whether anything was read off it. A paper that gave nothing is its details, across the page. */
 const says = computed(() => paper.value.values.length > 0 || paper.value.clauses.length > 0);
-
-/** How a file nobody can read is announced. One whose time ended is as it should be. */
-const FILE_NOTE = { quarantined: { tone: 'danger' }, removed: { tone: 'info', icon: 'i' } };
 
 const newest = computed(() => paper.value.version_chain.at(-1));
 /** Who took it out of use, and why. */

@@ -11,6 +11,7 @@ use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Models\AiAttachment;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
 use App\Models\User;
@@ -523,7 +524,7 @@ final class DocumentRegister
             // stops it or waits and finds the file already gone. It cannot be placed on a file in
             // the middle of being removed.
             $held = LegalDocument::query()->whereKey($document->id)->lockForUpdate()->first();
-            $problems = $held === null ? ['unknown:document'] : self::whyNotYet($held, $asOf);
+            $problems = $held === null ? ['unknown:document'] : self::whyKept($held, $asOf);
 
             if ($problems !== [] || $held->bytes_discarded_at !== null) {
                 return [$problems, false];
@@ -569,12 +570,15 @@ final class DocumentRegister
      *
      * @return list<string>
      */
-    private static function whyNotYet(LegalDocument $document, CarbonImmutable $asOf): array
+    public static function whyKept(LegalDocument $document, ?CarbonImmutable $asOf = null): array
     {
+        $asOf ??= CarbonImmutable::now();
+
         return match (true) {
             $document->legal_hold === true => ['hold:set'],
             $document->retain_until === null => ['retention:not_set'],
             ! self::retentionHasEnded($document, $asOf) => ['retention:not_reached'],
+            self::letterIsOpen($document) => ['retention:letter_open'],
             default => [],
         };
     }
@@ -587,13 +591,29 @@ final class DocumentRegister
     }
 
     /**
-     * Whether the next purge would take the file if no hold stood in its way.
-     *
-     * Somebody about to lift a hold has to know it: the file goes that same night.
+     * Whether a letter with something left to do rests on this paper. Whoever set its last day could
+     * not know the letter would still be open, and what an authority asked for, what shows when it
+     * arrived and what our answer cites are the last things to lose before the answer has gone.
      */
-    public static function removalIsDue(LegalDocument $document): bool
+    private static function letterIsOpen(LegalDocument $document): bool
     {
-        return $document->bytes_discarded_at === null && self::retentionHasEnded($document, CarbonImmutable::now());
+        return LegalCorrespondence::query()->stillOpen()->restingOn((int) $document->id)->exists();
+    }
+
+    /**
+     * What a file whose last day has passed is waiting for: a `letter` to be finished with, a `hold`
+     * to be lifted, or only the next `purge`. Null while its day has not passed, and once it is gone.
+     *
+     * Somebody about to lift the hold or close the letter has to know it: the file goes that night.
+     */
+    public static function removalWaitsFor(LegalDocument $document): ?string
+    {
+        return match (true) {
+            $document->bytes_discarded_at !== null, ! self::retentionHasEnded($document, CarbonImmutable::now()) => null,
+            self::letterIsOpen($document) => 'letter',
+            $document->legal_hold === true => 'hold',
+            default => 'purge',
+        };
     }
 
     /**

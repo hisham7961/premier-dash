@@ -146,7 +146,7 @@ Json paperRow([Json over = const {}]) => {
   'legal_hold_reason_withheld': false,
   'legal_hold_at': null,
   'retain_until': null,
-  'removal_due': false,
+  'removal_waits_for': null,
   'bytes_discarded_at': null,
   'bytes_available': true,
   'may_download': true,

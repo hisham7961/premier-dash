@@ -270,7 +270,7 @@ test('a hold and a removal date are for whoever keeps the rules, and a reader se
 });
 
 test('lifting a hold says first that the file goes the same night', async () => {
-    const held = (over = {}) => paper({ legal_hold: true, legal_hold_reason: 'A dispute.', legal_hold_at: '2026-12-01T09:00:00+00:00', legal_hold_by: 'Owner', retain_until: '2026-12-20', removal_due: true, ...over });
+    const held = (over = {}) => paper({ legal_hold: true, legal_hold_reason: 'A dispute.', legal_hold_at: '2026-12-01T09:00:00+00:00', legal_hold_by: 'Owner', retain_until: '2026-12-20', removal_waits_for: 'hold', ...over });
 
     await record(held(), {}, async (page) => {
         assert.match(page.text(), /Its time ended on Dec 20, 2026\. Once the hold is lifted, the file is removed that night and this record stays\./);
@@ -280,12 +280,18 @@ test('lifting a hold says first that the file goes the same night', async () => 
         assert.match(page.text(), /Its time ended on Dec 20, 2026, so the file is removed tonight\. To keep it, set a later date first\./);
     });
 
-    await record(held({ retain_until: '2027-12-20', removal_due: false }), {}, async (page) => {
-        assert.match(page.text(), /Kept until Dec 20, 2027\./);
+    // Neither while its day is ahead, nor while something else keeps it, does lifting the hold cost the file.
+    for (const [kept, said] of [[{ retain_until: '2027-12-20', removal_waits_for: null }, /Kept until Dec 20, 2027\./],
+        [{ removal_waits_for: 'letter' }, /Its time ended on Dec 20, 2026\. The file stays while a letter that needs it is still open\./]]) {
+        await record(held(kept), {}, async (page) => {
+            assert.match(page.text(), said);
 
-        await page.click('Lift the legal hold');
-        assert.ok(!page.text().includes('tonight'));
-    });
+            await page.click('Lift the legal hold');
+            assert.ok(!page.text().includes('tonight'));
+        });
+    }
+
+    assert.match(await record(held({ legal_hold: false, removal_waits_for: 'purge' })), /Its time ended on Dec 20, 2026\. The file is removed tonight and this record stays\./);
 });
 
 test('a paper says what it was held for before, and who took it out of use', async () => {

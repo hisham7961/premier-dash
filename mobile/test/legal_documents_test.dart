@@ -634,7 +634,7 @@ void main() {
       'legal_hold_at': '2026-12-01T09:00:00+00:00',
       'legal_hold_by': 'Owner',
       'retain_until': '2026-12-20',
-      'removal_due': true,
+      'removal_waits_for': 'hold',
       ...over,
     });
 
@@ -655,11 +655,29 @@ void main() {
       isTrue,
     );
 
-    final ahead = await _paper(tester, held({'retain_until': '2027-12-20', 'removal_due': false}));
-    await ahead.tap('How long the file is kept');
-    expect(ahead.says('Kept until 20 Dec 2027.'), isTrue);
-    await ahead.tap('Lift the legal hold');
-    expect(ahead.says('tonight'), isFalse);
+    // Neither while its day is ahead, nor while something else keeps it, does lifting the hold cost
+    // the file.
+    for (final (kept, said) in const [
+      ({'retain_until': '2027-12-20', 'removal_waits_for': null}, 'Kept until 20 Dec 2027.'),
+      (
+        {'removal_waits_for': 'letter'},
+        'Its time ended on 20 Dec 2026. The file stays while a letter that needs it is still open.',
+      ),
+    ]) {
+      final page = await _paper(tester, held(kept));
+      await page.tap('How long the file is kept');
+      expect(page.says(said), isTrue);
+      await page.tap('Lift the legal hold');
+      expect(page.says('tonight'), isFalse);
+    }
+
+    final page = await _paper(tester, held({'legal_hold': false, 'removal_waits_for': 'purge'}));
+    expect(
+      page.says(
+        'Its time ended on 20 Dec 2026. The file is removed tonight and this record stays.',
+      ),
+      isTrue,
+    );
   });
 
   testWidgets('a hold is lifted with a reason, by whoever keeps the rules', (tester) async {

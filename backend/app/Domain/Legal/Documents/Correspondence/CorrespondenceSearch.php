@@ -89,7 +89,7 @@ final class CorrespondenceSearch
             'overdue' => ResponseDeadline::standing($letters(), ResponseDeadline::OVERDUE)->count(),
             'due_soon' => $this->within(ResponseDeadline::standing($letters(), ResponseDeadline::DUE), self::SOON_DAYS)->count(),
             'deadline_not_settled' => $this->deadlineOpen($letters())->count(),
-            'replies_in_preparation' => $this->beingWritten($letters())->count(),
+            'replies_in_preparation' => $letters()->beingWritten()->count(),
         ];
     }
 
@@ -191,7 +191,7 @@ final class CorrespondenceSearch
         }
 
         if (($filters['in_preparation'] ?? false) === true) {
-            $this->beingWritten($query);
+            $query->beingWritten();
         }
 
         if (isset($filters['deadline'])) {
@@ -233,19 +233,6 @@ final class CorrespondenceSearch
     private function deadlineOpen(Builder $query): Builder
     {
         return $query->unanswered()->whereNull('response_due_reviewed_at');
-    }
-
-    /**
-     * A letter of ours that has not left yet.
-     *
-     * @param  Builder<LegalCorrespondence>  $query
-     * @return Builder<LegalCorrespondence>
-     */
-    private function beingWritten(Builder $query): Builder
-    {
-        return $query
-            ->where('legal_correspondence.direction', CorrespondenceVocabulary::OUTGOING)
-            ->whereIn('legal_correspondence.state', [CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::APPROVED]);
     }
 
     /**

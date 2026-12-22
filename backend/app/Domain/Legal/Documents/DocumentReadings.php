@@ -12,6 +12,8 @@ use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Legal\LegalFactKey;
+use App\Models\LegalCorrespondence;
+use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
@@ -330,6 +332,17 @@ final class DocumentReadings
         $found = LegalDocumentFinding::query()->where('legal_document_id', $document->id)->where('found', true);
         (clone $found)->awaitingReview()->delete();
         $found->update(['quote' => null, 'discarded_at' => $now]);
+
+        // The same lines, copied into the letter this is the text of: what it asks for, unless
+        // somebody confirmed it there, and the words an item on its list was taken from.
+        $letters = LegalCorrespondence::query()->where('legal_document_id', $document->id);
+        LegalCorrespondenceRequirement::query()
+            ->whereIn('legal_correspondence_id', (clone $letters)->select('id'))
+            ->whereNotNull('quote')
+            ->update(['quote' => null]);
+        $letters->whereNotNull('requested_action_confidence')
+            ->whereNull('requested_action_reviewed_at')
+            ->update(['requested_action' => null, 'requested_action_citation' => null, 'requested_action_confidence' => null]);
 
         $this->proposeExpiry($document);
     }

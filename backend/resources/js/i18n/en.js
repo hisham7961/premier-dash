@@ -1100,7 +1100,11 @@ export default {
                 clear: 'Remove the date',
                 retire: 'Take it out of use',
                 retireBody: 'Nothing is removed. It no longer counts as a current document.',
-                overdue: 'Its time ended on {date}. Once the hold is lifted, the file is removed that night and this record stays.',
+                waits: {
+                    hold: 'Its time ended on {date}. Once the hold is lifted, the file is removed that night and this record stays.',
+                    letter: 'Its time ended on {date}. The file stays while a letter that needs it is still open.',
+                    purge: 'Its time ended on {date}. The file is removed tonight and this record stays.',
+                },
                 liftBody: 'Its time ended on {date}, so the file is removed tonight. To keep it, set a later date first.',
                 reason: 'Reason',
                 heldByOnly: 'Placed by {who}. The reason is withheld from you.',
@@ -1294,6 +1298,7 @@ export default {
                 late: 'Days late',
                 title: 'Day to answer by',
                 by: 'Answer by {date}',
+                was: 'It had to be answered by {date}.',
                 zone: 'The day ends on {zone} time.',
                 counted: 'Counted as {period} {from}.',
                 countedFrom: 'Counted as {period} {from}, {date}.',
@@ -1513,6 +1518,8 @@ export default {
             evidence: {
                 title: 'Papers in this file',
                 none: 'No paper is kept with this letter.',
+                kept: 'A file whose time ended stays while a letter that needs it is still open.',
+                ended: 'Its time ended on {date}.',
                 as: {
                     letter: 'The letter',
                     proof: 'Proof',
@@ -1577,6 +1584,7 @@ export default {
             recorded: 'Recorded by {who}, {when}.',
             answers: 'It answers',
             unread: 'The letter is kept, but its words could not be read. Read it yourself, and set what it asks for and by when.',
+            removed: 'Its paper was removed when its time ended. What is recorded about the letter stays.',
             commands: 'Some of its words are written as orders to an assistant. They are shown as part of the letter and nothing here follows them.',
             openOne: 'Open the letter',
         },

@@ -148,12 +148,7 @@ class _Paper {
         ),
       if (file != null && file!['readable'] != true)
         NoteBox(
-          // One whose time ended is as it should be.
-          tone: switch (state) {
-            'quarantined' => Urgency.danger,
-            'removed' => Urgency.info,
-            _ => Urgency.warning,
-          },
+          tone: fileTone('$state'),
           title: _w('file.$state'),
           lines: [if (file!['sentence'] != null) '${file!['sentence']}'],
         ),
@@ -581,11 +576,11 @@ class _Paper {
   ({String title, String? said, List<Widget> children}) _keeping() {
     final held = paper['legal_hold'] == true;
     final until = paper['retain_until'];
-    final due = paper['removal_due'] == true;
+    final waits = paper['removal_waits_for'];
     final kept = _gone
         ? _w('keep.removed', {'date': _day(paper['bytes_discarded_at'])})
         : until != null
-        ? _w(held && due ? 'keep.overdue' : 'keep.until', {'date': _day(until)})
+        ? _w(waits != null ? 'keep.waits.$waits' : 'keep.until', {'date': _day(until)})
         : _w('keep.none');
 
     FormSheet why(String act, {String? body, required Json Function(String reason) payload}) =>
@@ -620,7 +615,7 @@ class _Paper {
                 () => why(
                   held ? 'lift' : 'hold',
                   // Lifting it can cost the file the same night, which has to be said before.
-                  body: held && due ? _w('keep.liftBody', {'date': _day(until)}) : null,
+                  body: waits == 'hold' ? _w('keep.liftBody', {'date': _day(until)}) : null,
                   payload: (reason) => {'legal_hold': !held, 'reason': reason},
                 ),
               ),

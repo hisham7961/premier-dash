@@ -505,7 +505,11 @@ const Map<String, String> _en = {
   'legal.document.keep.retire': 'Take it out of use',
   'legal.document.keep.retireBody':
       'Nothing is removed. It no longer counts as a current document.',
-  'legal.document.keep.overdue': 'Its time ended on {date}. Once the hold is lifted, the file is removed that night and this record stays.',
+  'legal.document.keep.waits.hold': 'Its time ended on {date}. Once the hold is lifted, the file is removed that night and this record stays.',
+  'legal.document.keep.waits.letter':
+      'Its time ended on {date}. The file stays while a letter that needs it is still open.',
+  'legal.document.keep.waits.purge':
+      'Its time ended on {date}. The file is removed tonight and this record stays.',
   'legal.document.keep.liftBody': 'Its time ended on {date}, so the file is removed tonight. To keep it, set a later date first.',
   'legal.document.keep.reason': 'Reason',
   'legal.document.keep.heldByOnly': 'Placed by {who}. The reason is withheld from you.',
@@ -664,6 +668,7 @@ const Map<String, String> _en = {
   'legal.letter.deadline.late': 'Days late',
   'legal.letter.deadline.title': 'Day to answer by',
   'legal.letter.deadline.by': 'Answer by {date}',
+  'legal.letter.deadline.was': 'It had to be answered by {date}.',
   'legal.letter.deadline.zone': 'The day ends on {zone} time.',
   'legal.letter.deadline.counted': 'Counted as {period} {from}.',
   'legal.letter.deadline.countedFrom': 'Counted as {period} {from}, {date}.',
@@ -855,6 +860,9 @@ const Map<String, String> _en = {
   'legal.letter.tasks.finishPaper': 'Show it with a document',
   'legal.letter.evidence.title': 'Papers in this file',
   'legal.letter.evidence.none': 'No paper is kept with this letter.',
+  'legal.letter.evidence.kept':
+      'A file whose time ended stays while a letter that needs it is still open.',
+  'legal.letter.evidence.ended': 'Its time ended on {date}.',
   'legal.letter.evidence.as.letter': 'The letter',
   'legal.letter.evidence.as.proof': 'Proof',
   'legal.letter.evidence.as.enclosure': 'Enclosure',
@@ -909,6 +917,8 @@ const Map<String, String> _en = {
   'legal.letter.recorded': 'Recorded by {who}, {when}.',
   'legal.letter.answers': 'It answers',
   'legal.letter.unread': 'The letter is kept, but its words could not be read. Read it yourself, and set what it asks for and by when.',
+  'legal.letter.removed':
+      'Its paper was removed when its time ended. What is recorded about the letter stays.',
   'legal.letter.commands': 'Some of its words are written as orders to an assistant. They are shown as part of the letter and nothing here follows them.',
   'legal.letter.openOne': 'Open the letter',
   'legal.problem.unknown': 'This could not be done. Try again, and check what is on screen first.',
@@ -1037,6 +1047,7 @@ const Map<String, String> _en = {
   'legal.approval.event.refused': 'Turned down',
   'legal.frame.needed': 'This is needed first.',
   'legal.letter.write.arrange': 'Move or remove: {paragraph}',
+  'legal.document.keep.overdue': 'Its time ended on {date}. Once the hold is lifted, the file is removed that night and this record stays.',
   'legal.approval.title': 'Approvals',
   'legal.approval.status': 'Show',
   'legal.approval.waiting': '{n} waiting',
@@ -4369,8 +4380,12 @@ const Map<String, String> _ar = {
   'legal.document.keep.clear': 'إلغاء الموعد',
   'legal.document.keep.retire': 'إخراجه من الاستعمال',
   'legal.document.keep.retireBody': 'لا يُزال شيء، ولا يُعد بعدها مستنداً سارياً.',
-  'legal.document.keep.overdue':
+  'legal.document.keep.waits.hold':
       'انتهت مدة حفظه في {date}. إذا رُفع الحجز أُزيل الملف في الليلة نفسها وبقي هذا السجل.',
+  'legal.document.keep.waits.letter':
+      'انتهت مدة حفظه في {date}، ويبقى الملف ما دامت رسالة تحتاج إليه مفتوحة.',
+  'legal.document.keep.waits.purge':
+      'انتهت مدة حفظه في {date}، ويُزال الملف الليلة ويبقى هذا السجل.',
   'legal.document.keep.liftBody':
       'انتهت مدة حفظه في {date}، فيُزال الملف الليلة. وللإبقاء عليه حدِّد موعداً لاحقاً أولاً.',
   'legal.document.keep.reason': 'السبب',
@@ -4536,6 +4551,7 @@ const Map<String, String> _ar = {
   'legal.letter.deadline.late': 'أيام التأخر',
   'legal.letter.deadline.title': 'موعد الرد',
   'legal.letter.deadline.by': 'يُرد عليها قبل نهاية يوم {date}',
+  'legal.letter.deadline.was': 'كان يجب الرد عليها قبل نهاية يوم {date}.',
   'legal.letter.deadline.zone': 'ينتهي اليوم بتوقيت {zone}.',
   'legal.letter.deadline.counted': 'حُسب على أنه {period} {from}.',
   'legal.letter.deadline.countedFrom': 'حُسب على أنه {period} {from}، {date}.',
@@ -4731,6 +4747,8 @@ const Map<String, String> _ar = {
   'legal.letter.tasks.finishPaper': 'إثباتها بمستند',
   'legal.letter.evidence.title': 'مستندات هذا الملف',
   'legal.letter.evidence.none': 'لا يوجد مستند محفوظ مع هذه الرسالة.',
+  'legal.letter.evidence.kept': 'يبقى الملف الذي انتهت مدة حفظه ما دامت رسالة تحتاج إليه مفتوحة.',
+  'legal.letter.evidence.ended': 'انتهت مدة حفظه في {date}.',
   'legal.letter.evidence.as.letter': 'الرسالة',
   'legal.letter.evidence.as.proof': 'إثبات',
   'legal.letter.evidence.as.enclosure': 'مرفق',
@@ -4787,6 +4805,7 @@ const Map<String, String> _ar = {
   'legal.letter.answers': 'هذا رد على',
   'legal.letter.unread':
       'الرسالة محفوظة لكن تعذّرت قراءة نصها. اقرأها بنفسك، وحدّد ما تطلبه وموعد الرد.',
+  'legal.letter.removed': 'أُزيلت ورقتها بانتهاء مدة حفظها، وبقي ما دُوِّن عن الرسالة.',
   'legal.letter.commands':
       'كُتب بعض نصها على هيئة أوامر لمساعد آلي. تُعرض كجزء من الرسالة ولا يُنفَّذ أي منها.',
   'legal.letter.openOne': 'فتح الرسالة',
@@ -4907,6 +4926,8 @@ const Map<String, String> _ar = {
   'legal.approval.event.refused': 'رُدّ',
   'legal.frame.needed': 'هذا مطلوب أولاً.',
   'legal.letter.write.arrange': 'نقل أو حذف: {paragraph}',
+  'legal.document.keep.overdue':
+      'انتهت مدة حفظه في {date}. إذا رُفع الحجز أُزيل الملف في الليلة نفسها وبقي هذا السجل.',
   'legal.approval.title': 'الموافقات',
   'legal.approval.status': 'اعرض',
   'legal.approval.waiting': '{n} بانتظار القرار',

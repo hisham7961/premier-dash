@@ -155,8 +155,8 @@ final readonly class DocumentDisclosure
             'legal_hold_reason_withheld' => ! $this->parties && $document->legal_hold_reason !== null,
             'legal_hold_at' => $document->legal_hold_at?->toIso8601String(),
             'retain_until' => $document->retain_until?->toDateString(),
-            // Its day has passed and the file is still here: the next purge takes it unless a hold stands.
-            'removal_due' => DocumentRegister::removalIsDue($document),
+            // What keeps a file whose day has passed: a letter, a hold, or nothing but the next purge.
+            'removal_waits_for' => DocumentRegister::removalWaitsFor($document),
             'bytes_discarded_at' => $document->bytes_discarded_at?->toIso8601String(),
             'bytes_available' => ! $document->bytesAreGone(),
             'may_download' => $this->files && $attachment !== null && ! $attachment->isQuarantined() && ! $document->bytesAreGone(),

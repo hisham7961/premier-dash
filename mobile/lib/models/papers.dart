@@ -85,6 +85,13 @@ String? viewOf(Map<String, Map<String, String>> views, Map<String, String> filte
 String fileKey(Json row) =>
     row['bytes_discarded_at'] != null ? 'removed' : '${row['extraction_state'] ?? 'none'}';
 
+/// How a file nobody can read is announced. One whose time ended is as it should be.
+Urgency fileTone(String key) => switch (key) {
+  'quarantined' => Urgency.danger,
+  'removed' => Urgency.info,
+  _ => Urgency.warning,
+};
+
 /// Whether nobody can read its file, so that its words are missing wherever they would be used.
 bool isUnread(Json row) => !const {'extracted', 'none', 'withheld'}.contains(fileKey(row));
 

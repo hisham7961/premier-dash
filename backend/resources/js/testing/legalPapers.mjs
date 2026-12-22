@@ -58,7 +58,7 @@ export const paperRow = (over = {}) => ({
     issued_on: '2026-01-31', expires_on: '2027-01-31', expiry_provenance: 'verified', expiry_is_authoritative: true,
     version: 1, supersedes_id: null, superseded_by_id: null, state: 'active',
     legal_hold: false, legal_hold_reason: null, legal_hold_reason_withheld: false, legal_hold_at: null, retain_until: null,
-    removal_due: false, bytes_discarded_at: null, bytes_available: true, may_download: true,
+    removal_waits_for: null, bytes_discarded_at: null, bytes_available: true, may_download: true,
     sha256: 'ab'.repeat(32), original_name: 'licence.pdf', bytes: 1400000,
     extraction_state: 'extracted', scan_state: 'not_scanned', encrypted_at_rest: true, content_flags: [],
     jurisdiction: PLACE, authority: AUTHORITY, expiry: ends('2027-01-31', 40), to_check: 0,

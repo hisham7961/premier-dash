@@ -202,7 +202,7 @@ void main() {
     );
 
     expect(page.reads(['Our reply', 'Information request, From us, Sent']), isTrue);
-    expect(page.reads(['Old request', 'Information request, Received']), isTrue);
+    expect(page.reads(['Old request', 'Information request, Answered']), isTrue);
     expect(page.says('High'), isFalse);
     expect(page.says('1 Dec 2026'), isFalse);
   });
@@ -629,6 +629,48 @@ void main() {
     expect(page.last('$_theirs/state').body, {'to': 'closed'});
   });
 
+  testWidgets(
+    'a letter that is finished with says the day it had only where somebody confirmed it',
+    (tester) async {
+      const counted = {
+        'counted': {
+          'days': 21,
+          'day_type': 'unstated',
+          'runs_from': 'receipt',
+          'from': '2026-12-19',
+        },
+      };
+      final answered = await _open(
+        tester,
+        _theirs,
+        letter({'answered': true, 'deadline': due('2027-01-09', null, 'answered', counted)}),
+      );
+
+      expect(
+        answered.reads(['Day to answer by', 'Answered', 'It had to be answered by 9 Jan 2027.']),
+        isTrue,
+      );
+      expect(
+        answered.says('Counted as 21 days from the day it was received, 19 Dec 2026.'),
+        isTrue,
+      );
+
+      final closed = await _open(
+        tester,
+        _theirs,
+        letter({
+          'state': 'closed',
+          'response_due_reviewed_at': null,
+          'deadline': due('2027-01-09', null, 'closed', counted),
+        }),
+      );
+      expect(closed.reads(['Day to answer by', 'Closed']), isTrue);
+      for (final unsaid in const ['9 Jan 2027', 'Counted as', 'The day ends on']) {
+        expect(closed.says(unsaid), isFalse, reason: unsaid);
+      }
+    },
+  );
+
   testWidgets('a task is given to somebody by name, and finished with what was done', (
     tester,
   ) async {
@@ -738,6 +780,70 @@ void main() {
       isTrue,
     );
     expect(page.reads(['Has text written to an assistant', 'nothing here follows them']), isTrue);
+  });
+
+  testWidgets('a letter whose paper was removed says so, and sends nobody to read it', (
+    tester,
+  ) async {
+    const gone = {
+      'bytes_discarded_at': '2026-12-20T23:35:00+00:00',
+      'may_download': false,
+      'content_flags': ['instruction'],
+    };
+    final page = await _open(
+      tester,
+      _theirs,
+      letter({
+        'paper': theirPaper(gone),
+        'evidence': [
+          {
+            ...paperRow({'id': 12, ...gone}),
+            'held_as': ['letter'],
+          },
+        ],
+      }),
+    );
+
+    expect(
+      page.reads([
+        'File removed',
+        'Its paper was removed when its time ended. What is recorded about the letter stays.',
+      ]),
+      isTrue,
+    );
+    expect(page.reads(['The letter', 'File removed']), isTrue);
+    for (final untrue in const [
+      'Read it yourself',
+      'Has text written to an assistant',
+      'stays while a letter',
+    ]) {
+      expect(page.says(untrue), isFalse, reason: untrue);
+    }
+  });
+
+  testWidgets('a paper whose time ended is said to stay for as long as its letter is open', (
+    tester,
+  ) async {
+    const why = 'A file whose time ended stays while a letter that needs it is still open.';
+    Json kept(String? waits) => letter({
+      'evidence': [
+        for (final (id, purpose) in const [(12, 'letter'), (13, 'enclosure')])
+          {
+            ...paperRow({'id': id, 'retain_until': '2026-12-20', 'removal_waits_for': waits}),
+            'held_as': [purpose],
+          },
+      ],
+    });
+
+    final open = await _open(tester, _theirs, kept('letter'));
+    for (final purpose in const ['The letter', 'Enclosure']) {
+      expect(open.reads([purpose, 'Its time ended on 20 Dec 2026.']), isTrue, reason: purpose);
+    }
+    expect(open.times(why), 1, reason: 'it is the same for both, and given once');
+
+    final ahead = await _open(tester, _theirs, kept(null));
+    expect(ahead.says('Its time ended'), isFalse);
+    expect(ahead.says(why), isFalse);
   });
 
   testWidgets('who may not see names reads the day and the places, and is offered nothing', (

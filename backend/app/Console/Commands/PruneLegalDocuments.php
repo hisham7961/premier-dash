@@ -17,8 +17,9 @@ use Illuminate\Console\Command;
  * with no such day is kept, because nothing here decides how long a law requires anything.
  *
  * What goes is the file and every word copied out of it. What stays is the record: what kind of
- * paper it was, its versions, its hash, what a person confirmed from it and who opened it. A
- * document under a legal hold keeps everything, whatever its day says.
+ * paper it was, its versions, its hash, what a person confirmed from it, who opened it, and a line
+ * one of our own letters cites. A document under a legal hold keeps everything, whatever its day
+ * says, and so does one that a letter still open rests on.
  */
 final class PruneLegalDocuments extends Command
 {
@@ -37,20 +38,21 @@ final class PruneLegalDocuments extends Command
             ->pluck('legal_entity_id')
             ->all());
 
-        [$removed, $held] = [0, 0];
+        $counted = ['removed' => 0, 'hold:set' => 0, 'retention:letter_open' => 0];
 
         foreach ($entities as $legalEntityId) {
-            [$gone, $kept] = $this->prune($register, $context, (int) $legalEntityId);
-            $removed += $gone;
-            $held += $kept;
+            foreach ($this->prune($register, $context, (int) $legalEntityId) as $outcome) {
+                $counted[$outcome]++;
+            }
         }
 
         $this->info(sprintf(
-            '%s%d file(s) past their retention %s; %d kept by a legal hold.',
+            '%s%d file(s) past their retention %s; %d kept by a legal hold, %d for a letter still open.',
             $this->option('dry-run') ? '[dry-run] ' : '',
-            $removed,
+            $counted['removed'],
             $this->option('dry-run') ? 'would be removed' : 'removed',
-            $held,
+            $counted['hold:set'],
+            $counted['retention:letter_open'],
         ));
 
         return self::SUCCESS;
@@ -62,7 +64,7 @@ final class PruneLegalDocuments extends Command
      * The hold is asked again by the register as it removes each one, with the row locked, so a
      * hold placed after this list was read still stops it.
      *
-     * @return array{0: int, 1: int} how many went, and how many a hold kept
+     * @return list<'removed'|'hold:set'|'retention:letter_open'> what became of each
      */
     private function prune(DocumentRegister $register, LegalEntityContext $context, int $legalEntityId): array
     {
@@ -75,25 +77,20 @@ final class PruneLegalDocuments extends Command
                 ->orderBy('id')
                 ->get();
 
-            if ($this->option('dry-run')) {
-                return [$due->where('legal_hold', false)->count(), $due->where('legal_hold', true)->count()];
-            }
-
-            [$gone, $kept] = [0, 0];
+            $outcomes = [];
 
             foreach ($due as $document) {
-                [$pruned, $problems] = $register->discardBytes($document);
+                $why = $this->option('dry-run') ? DocumentRegister::whyKept($document) : $register->discardBytes($document)[1];
+                $outcome = $why[0] ?? 'removed';
 
-                if ($pruned !== null) {
-                    $gone++;
-                } elseif ($problems === ['hold:set']) {
-                    $kept++;
+                if (in_array($outcome, ['removed', 'hold:set', 'retention:letter_open'], true)) {
+                    $outcomes[] = $outcome;
                 } else {
-                    $this->warn('Document '.$document->id.' was not pruned: '.implode(' ', $problems));
+                    $this->warn('Document '.$document->id.' was not pruned: '.implode(' ', $why));
                 }
             }
 
-            return [$gone, $kept];
+            return $outcomes;
         });
     }
 }

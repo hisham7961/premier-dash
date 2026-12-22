@@ -217,7 +217,7 @@ final class DocumentCustodyTest extends TestCase
         [$expired, $held, $kept] = $this->threeWithRetention();
 
         $this->artisan('premier:prune-legal-documents')
-            ->expectsOutputToContain('1 file(s) past their retention removed; 1 kept by a legal hold.')
+            ->expectsOutputToContain('1 file(s) past their retention removed; 1 kept by a legal hold, 0 for a letter still open.')
             ->assertSuccessful();
 
         $gone = $this->reload($expired);
@@ -285,13 +285,13 @@ final class DocumentCustodyTest extends TestCase
         self::assertSame(['removed', false, null, []], [$gone['file']['state'], $gone['file']['readable'], $gone['file']['scan'], $gone['file']['warnings']]);
         self::assertStringContainsString('went with it', $gone['file']['sentence']);
         self::assertNull($gone['encrypted_at_rest'], 'nothing is stored, sealed or otherwise');
-        self::assertFalse($gone['removal_due']);
+        self::assertNull($gone['removal_waits_for']);
         self::assertSame([null, null], [$gone['expires_on'], $gone['expiry_provenance']], 'an end date nobody confirmed went with the page it was on');
 
         $here = $this->actingAs($this->clerk())->getJson($this->documentsUrl().'/'.$held)->assertOk()->json('data');
         self::assertSame(['extracted', true, 'not_scanned'], [$here['file']['state'], $here['file']['readable'], $here['file']['scan']['state']]);
         self::assertTrue($here['encrypted_at_rest']);
-        self::assertTrue($here['removal_due'], 'its day has passed, and only the hold keeps it');
+        self::assertSame('hold', $here['removal_waits_for'], 'its day has passed, and only the hold keeps it');
         self::assertSame(['2028-01-31', 'ai_proposed'], [$here['expires_on'], $here['expiry_provenance']]);
     }
 
@@ -318,7 +318,7 @@ final class DocumentCustodyTest extends TestCase
         [$expired] = $this->threeWithRetention();
 
         $this->artisan('premier:prune-legal-documents', ['--dry-run' => true])
-            ->expectsOutputToContain('[dry-run] 1 file(s) past their retention would be removed; 1 kept by a legal hold.')
+            ->expectsOutputToContain('[dry-run] 1 file(s) past their retention would be removed; 1 kept by a legal hold, 0 for a letter still open.')
             ->assertSuccessful();
 
         self::assertNotNull($this->reload($expired)->attachment->path);
