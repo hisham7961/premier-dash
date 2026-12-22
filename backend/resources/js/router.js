@@ -420,10 +420,9 @@ export const routes = [
                 component: () => import('./pages/legal/OnboardingStepsPage.vue'),
                 meta: { permission: ['legal.view', 'legal.manage_entities'] },
             },
-            { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), beforeEnter: openingRecord('legal.risk', 'risk'), meta: { permission: 'legal.view' } },
             // Either of two permissions opens it, which the server decides and a list of keys cannot say.
             { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), beforeEnter: openingRecord('legal.risk', 'risk'), meta: { permission: 'legal.view' } },
             { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/cases', name: 'legal.cases', component: () => import('./pages/legal/CasesPage.vue'), beforeEnter: openingRecord('legal.case', 'case'), meta: { permission: 'legal.view' } },
             { path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view' } },
