@@ -19,7 +19,7 @@ import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { cases as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { useEntityResource } from '../../composables/useLegalScope.js';
+import { useEntityResource, useLegalView } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { formatDate } from '../../lib/format.js';
 import { CASE_TYPES, FORUMS, SIDES, STAGES, stageTone } from '../../lib/legalCase.js';
@@ -33,7 +33,8 @@ const mayWrite = computed(() => useAuthStore().can('legal.manage_obligations'));
 
 /* ── What has to be answered first, whatever is chosen below ───────────────────────────── */
 
-const waiting = useEntityResource((entity, signal) => api.list(entity, { open: true }, signal));
+const { view, viewed } = useLegalView(['place']);
+const waiting = useEntityResource((entity, signal) => api.list(entity, { ...view.value, open: true }, signal), () => JSON.stringify(view.value));
 const count = computed(() => waiting.data.value?.meta ?? {});
 /** The server lists open cases by the day each has to be answered. */
 const first = computed(() => waiting.data.value?.data.find(({ action_deadline: day }) => day !== null) ?? null);
@@ -60,6 +61,7 @@ const list = useLegalList(
         ...(passed ? { overdue: true } : {}),
     }, signal),
     ['show', 'type', 'stage', 'posture', 'forum', 'passed'],
+    ['place'],
 );
 const { filters, meta, rows } = list;
 
@@ -98,7 +100,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
 </script>
 
 <template>
-  <LegalPage :title="t('legal.case.title')" :subtitle="t('legal.case.subtitle')" entity>
+  <LegalPage :title="t('legal.case.title')" :subtitle="t('legal.case.subtitle')" entity :follows="['place']">
     <template v-if="mayWrite" #actions>
       <UiButton variant="primary" @click="opening = true">{{ t('legal.case.open') }}</UiButton>
     </template>
@@ -132,7 +134,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
         </template>
       </FilterBar>
       <ResourceState :resource="list.resource">
-        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed ? 'legal.case.noneMatch' : 'legal.case.noneRecorded')" :retryable="false" />
+        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || viewed ? 'legal.case.noneMatch' : 'legal.case.noneRecorded')" :retryable="false" />
         <div v-else class="framed">
           <DataTable :columns="columns" :rows="rows" :row-to="(row) => ({ name: 'legal.case', params: { case: row.id } })">
             <template #cell-title="{ row }">

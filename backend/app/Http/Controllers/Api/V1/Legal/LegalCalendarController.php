@@ -36,6 +36,7 @@ final class LegalCalendarController extends Controller
             'kinds' => ['sometimes', 'array'],
             'kinds.*' => ['string', Rule::in($calendar->kinds())],
             'with_settled' => ['sometimes', 'boolean'],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
         ]);
 
         $from = isset($asked['from']) ? CarbonImmutable::parse($asked['from']) : CarbonImmutable::parse(BusinessTime::today()->toDateString());
@@ -63,6 +64,7 @@ final class LegalCalendarController extends Controller
             isset($asked['kinds']) && $asked['kinds'] !== [] ? array_values($asked['kinds']) : null,
             $request->boolean('with_settled'),
             $request->user()->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
+            isset($asked['jurisdiction_id']) ? (int) $asked['jurisdiction_id'] : null,
         ));
     }
 }

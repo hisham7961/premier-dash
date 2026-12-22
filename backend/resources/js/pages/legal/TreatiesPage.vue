@@ -5,7 +5,7 @@
  * A pair with nothing on record is one nobody has looked at. The page never says that two countries
  * have no treaty, and a treaty that is recorded and not yet in force is told apart from both.
  */
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FindingRows from '../../components/legal/FindingRows.vue';
@@ -24,7 +24,9 @@ import { crossBorder as api, legalChoices } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useCompanyResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useTreatyActs } from '../../components/legal/crossBorder/useTreatyActs.js';
+import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
+import { useLegalPlaceStore } from '../../stores/legalPlaces.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { counted } from '../../lib/legalRisk.js';
@@ -44,8 +46,10 @@ const countries = computed(() => (places.data.value?.data ?? []).filter((place) 
 /* An entity can sit in a part of a country, and a treaty binds the whole of it. */
 const { entity } = useLegalEntity();
 const home = computed(() => countries.value.find((place) => place.country_code === entity.value?.jurisdiction?.country_code)?.id ?? null);
-const chosen = ref(null);
-const from = computed(() => chosen.value ?? home.value);
+const selection = useFilterStore();
+const directory = useLegalPlaceStore();
+directory.ensure();
+const from = computed(() => directory.countryOf(selection.jurisdiction)?.id ?? home.value);
 
 const coverage = useCompanyResource((signal) => (from.value === null ? null : api.treatyCoverage({ jurisdiction_id: from.value }, signal)), () => from.value);
 const register = useCompanyResource((signal) => api.treaties({}, signal));
@@ -86,7 +90,7 @@ const recorded = computed(() => treaties.value.map((treaty) => {
 
     <FilterBar>
       <UiField :label="t('legal.crossBorder.treaty.seenFrom')" for-id="treaties-from">
-        <UiSelect id="treaties-from" :model-value="from ?? ''" :options="options" @update:model-value="chosen = Number($event)" />
+        <UiSelect id="treaties-from" :model-value="from ?? ''" :options="options" @update:model-value="selection.setLegalView({ jurisdiction: Number($event) })" />
       </UiField>
     </FilterBar>
 

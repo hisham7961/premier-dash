@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Controller;
+use App\Models\Jurisdiction;
 use App\Models\LegalObligation;
 use App\Models\Task;
 use App\Models\User;
@@ -85,7 +86,7 @@ class LegalTaskController extends Controller
         }
 
         if ($request->filled('jurisdiction_id')) {
-            $query->where('jurisdiction_id', (int) $request->integer('jurisdiction_id'));
+            $query->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $request->integer('jurisdiction_id')));
         }
 
         $rows = $query

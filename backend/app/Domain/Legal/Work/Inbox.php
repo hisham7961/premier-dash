@@ -16,6 +16,7 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
 use App\Models\Approval;
 use App\Models\Company;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
@@ -76,7 +77,7 @@ final class Inbox
     ) {}
 
     /**
-     * @param  array{kind?: ?string, due?: ?string, state?: ?string, entity?: ?int, company?: ?int}  $only
+     * @param  array{kind?: ?string, due?: ?string, state?: ?string, entity?: ?int, company?: ?int, jurisdiction?: ?int}  $only
      * @return array{items: list<array<string, mixed>>, counts: array<string, int>, elsewhere: int}
      */
     public function of(User $reader, array $only = []): array
@@ -86,13 +87,15 @@ final class Inbox
         $company = $only['company'] ?? null;
         $entity = $only['entity'] ?? null;
         $ofTheCompany = $company === null ? [] : $this->holding($company);
+        $within = ($only['jurisdiction'] ?? null) === null ? null : Jurisdiction::idsWithin((int) $only['jurisdiction']);
 
         $all = array_values(array_filter(
             array_map(
                 fn (array $item): array => [...$item, 'due' => $this->dueState($item['on'], $item['entity_id'])],
                 [...$this->tasks($reader), ...$this->decisions($reader), ...$this->escalations($reader)],
             ),
-            static fn (array $item): bool => ($entity === null || $item['entity_id'] === $entity)
+            fn (array $item): bool => ($entity === null || $item['entity_id'] === $entity)
+                && ($within === null || in_array($this->placeOf($item), $within, true))
                 && ($company === null || $item['company_id'] === $company
                     || ($item['company_id'] === null && in_array($item['entity_id'], $ofTheCompany, true))),
         ));
@@ -157,6 +160,7 @@ final class Inbox
                 'from' => $task->assigner?->only(['id', 'name']),
                 'entity_id' => $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
                 'company_id' => $task->company_id === null ? null : (int) $task->company_id,
+                'place_id' => $task->jurisdiction_id,
                 'link' => RecordPage::about($task->subject),
             ];
         }
@@ -200,6 +204,7 @@ final class Inbox
                 'from' => $request->requester?->only(['id', 'name']),
                 'entity_id' => $request->legal_entity_id === null ? null : (int) $request->legal_entity_id,
                 'company_id' => $request->company_id === null ? null : (int) $request->company_id,
+                'place_id' => $request->jurisdiction_id,
                 'link' => '/legal/approvals?request='.$request->id,
             ];
         }
@@ -240,6 +245,7 @@ final class Inbox
                 'from' => $escalation->raiser?->only(['id', 'name']),
                 'entity_id' => (int) $escalation->legal_entity_id,
                 'company_id' => null,
+                'place_id' => $duty?->jurisdiction_id,
                 'link' => RecordPage::about($duty),
             ];
         }
@@ -309,6 +315,18 @@ final class Inbox
                 'link' => RecordPage::of($item['link'], $item['entity_id']),
             ];
         }, $items);
+    }
+
+    /**
+     * Where a piece of work belongs: the place it names, else where its entity is registered.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    private function placeOf(array $item): ?int
+    {
+        $place = $item['place_id'] ?? ($item['entity_id'] === null ? null : ($this->entities[$item['entity_id']] ?? null)?->jurisdiction_id);
+
+        return $place === null ? null : (int) $place;
     }
 
     /** Late by the day it is where the entity answers to the law. */

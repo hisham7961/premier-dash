@@ -23,7 +23,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import UiButton from '../../components/UiButton.vue';
 import { industries as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useEntityResource, useLegalEntity, useLegalView } from '../../composables/useLegalScope.js';
 import { useIndustryActs } from '../../components/legal/industries/useIndustryActs.js';
 import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -39,7 +39,8 @@ const auth = useAuthStore();
 const mayWrite = computed(() => auth.can('legal.manage_entities'));
 
 const { entityId } = useLegalEntity();
-const resource = useEntityResource((entity, signal) => api.scope(entity, {}, signal));
+const { view, viewed } = useLegalView(['place', 'activity', 'day']);
+const resource = useEntityResource((entity, signal) => api.scope(entity, view.value, signal), () => JSON.stringify(view.value));
 const scope = computed(() => resource.data.value?.data ?? null);
 const listed = computed(() => resource.data.value?.meta.activities ?? []);
 
@@ -99,7 +100,7 @@ const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard
 </script>
 
 <template>
-  <LegalPage :title="t('legal.industries.title')" :subtitle="t('legal.industries.subtitle')" entity>
+  <LegalPage :title="t('legal.industries.title')" :subtitle="t('legal.industries.subtitle')" entity :follows="['place', 'activity', 'day']">
     <IndustryTabs />
 
     <ResourceState :resource="resource" :rows="6">
@@ -115,7 +116,7 @@ const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard
           <UiButton v-if="mayWrite && scope.activities.length > 0" size="sm" @click="acts.activity()">{{ t('legal.industries.record') }}</UiButton>
         </template>
         <ActivityRows v-if="scope.activities.length > 0" :scope="scope" :may-write="mayWrite" @record="acts.activity" @confirm="acts.confirm" @end="acts.end" />
-        <NothingYet v-else :text="t('legal.industries.doesNothing')">
+        <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : 'legal.industries.doesNothing')">
           <UiButton v-if="mayWrite" size="sm" @click="acts.activity()">{{ t('legal.industries.record') }}</UiButton>
         </NothingYet>
         <NothingYet
@@ -130,7 +131,7 @@ const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard
           <section v-for="group in groups" :key="group.key">
             <h3>{{ t(`legal.industries.group.${group.key}`) }}</h3>
             <RequirementRows v-if="group.rows.length > 0" :requirements="group.rows" :activities="listed" />
-            <NothingYet v-else :text="t(`legal.industries.groupEmpty.${group.key}`)" />
+            <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : `legal.industries.groupEmpty.${group.key}`)" />
           </section>
         </div>
       </PageSection>

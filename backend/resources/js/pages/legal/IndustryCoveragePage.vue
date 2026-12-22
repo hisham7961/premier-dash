@@ -5,8 +5,7 @@
  * It exists for the rows with nothing in them. A country nobody has read the rules of is listed like
  * the others and says so, because an absence nobody shows is the one somebody relies on.
  */
-import { computed } from 'vue';
-import FilterBar from '../../components/legal/FilterBar.vue';
+import { computed, watch } from 'vue';
 import FindingRows from '../../components/legal/FindingRows.vue';
 import IndustryTabs from '../../components/legal/industries/IndustryTabs.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
@@ -17,10 +16,9 @@ import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
-import UiField from '../../components/UiField.vue';
-import UiSelect from '../../components/UiSelect.vue';
 import { industries as api } from '../../api/endpoints.js';
-import { useCompanyResource } from '../../composables/useLegalScope.js';
+import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
+import { useFilterStore } from '../../stores/filters.js';
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -31,22 +29,21 @@ import { COVERAGE_TONES } from '../../lib/legalIndustries.js';
 
 const { t, tn, locale } = useI18n();
 
-const { query, setPage, setPerPage, setFilter } = useListQuery({
-    defaults: { activity: null, per_page: 50 },
+const { query, setPage, setPerPage } = useListQuery({
+    defaults: { per_page: 50 },
     onChange: () => resource.load(),
 });
-const resource = useCompanyResource((signal) => api.coverage({ page: query.page, per_page: query.per_page }, signal));
+// Every activity comes with every country, so which one is read is decided here and not asked for.
+const selection = useFilterStore();
+const { view } = useLegalView(['place', 'day']);
+const resource = useCompanyResource((signal) => api.coverage({ ...view.value, page: query.page, per_page: query.per_page }, signal), () => JSON.stringify(view.value));
+watch(view, () => { if (query.page > 1) setPage(1); });
 
 const meta = computed(() => resource.data.value?.meta ?? null);
 const places = computed(() => resource.data.value?.data ?? []);
 const activities = computed(() => meta.value?.activities ?? []);
-const chosen = computed(() => activities.value.find((one) => one.code === query.activity) ?? null);
+const chosen = computed(() => activities.value.find((one) => one.code === selection.activity) ?? null);
 const nameOf = (one) => inLocale(one, 'label', locale.value);
-
-const options = computed(() => [
-    { value: '', label: t('legal.industries.coverage.anyActivity') },
-    ...activities.value.map((one) => ({ value: one.code, label: nameOf(one) })),
-]);
 
 const approved = (place) => Object.values(place.activities).filter((one) => one.coverage === 'rules_approved').length;
 const covered = computed(() => places.value.filter((place) => (chosen.value
@@ -78,7 +75,7 @@ const forAll = computed(() => places.value.map((place) => ({
 </script>
 
 <template>
-  <LegalPage :title="t('legal.industries.title')" :subtitle="t('legal.industries.subtitle')">
+  <LegalPage :title="t('legal.industries.title')" :subtitle="t('legal.industries.subtitle')" :follows="['place', 'activity', 'day']">
     <IndustryTabs />
 
     <ResourceState :resource="resource" :rows="6">
@@ -92,12 +89,6 @@ const forAll = computed(() => places.value.map((place) => ({
       </LeadFigure>
 
       <PageSection :title="t('legal.industries.coverage.title')" :subtitle="t('legal.industries.coverage.note')">
-        <FilterBar class="filters">
-          <UiField class="one" :label="t('legal.industries.coverage.activity')" for-id="coverage-activity">
-            <UiSelect id="coverage-activity" :model-value="query.activity ?? ''" :options="options" @update:model-value="setFilter('activity', $event || null)" />
-          </UiField>
-        </FilterBar>
-
         <NothingYet v-if="places.length === 0" :text="t('legal.industries.coverage.none')" />
         <FindingRows v-else-if="chosen" :rows="forOne" />
         <OpeningRows v-else :rows="forAll">
@@ -119,8 +110,6 @@ const forAll = computed(() => places.value.map((place) => ({
 
 <style scoped>
 .scope { margin: 0 0 6px; }
-.filters { margin-block-end: 12px; }
-.one { max-width: 24rem; }
 .lines { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
 .lines li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding-block: 7px; }
 .lines li + li { border-block-start: 1px solid var(--border); }

@@ -35,13 +35,13 @@ const { t, tn, locale } = useI18n();
 const OWN = 'own';
 
 /** What the filters ask of the server. A span is counted from today, which is the server's to say. */
-function question({ span, from, to, entity, kind, settled }) {
+function question({ span, from, to, entity, kind, settled, ...view }) {
     const days = span === OWN ? { from, to } : span ? { to: daysFrom(toApiDate(new Date()), Number(span)) } : {};
 
-    return { ...days, entity, kinds: kind ? [kind] : undefined, with_settled: settled ? true : undefined };
+    return { ...view, ...days, entity, kinds: kind ? [kind] : undefined, with_settled: settled ? true : undefined };
 }
 
-const list = useAcrossEntities((params, signal) => api.dates(question(params), signal), ['entity', 'kind', 'span', 'from', 'to', 'settled']);
+const list = useAcrossEntities((params, signal) => api.dates(question(params), signal), ['entity', 'kind', 'span', 'from', 'to', 'settled'], ['place']);
 const { filters, answer } = list;
 
 const meta = computed(() => answer.value?.meta);
@@ -82,7 +82,7 @@ const chooseSpan = (span) => list.set(span === OWN
 </script>
 
 <template>
-  <LegalPage :title="t('legal.calendar.title')" :subtitle="t('legal.calendar.subtitle')">
+  <LegalPage :title="t('legal.calendar.title')" :subtitle="t('legal.calendar.subtitle')" :follows="['place']">
     <LeadFigure v-if="answer" :label="t('legal.calendar.missed')" :metric="counted(meta.counts.missed)" kind="count">
       <ul class="covers figures"><li v-for="line in covers" :key="line">{{ line }}</li></ul>
     </LeadFigure>
