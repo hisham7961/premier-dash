@@ -26,6 +26,7 @@ trait SendsExportedFiles
             return response()->json([
                 'error' => 'file_missing',
                 'message' => 'The file is no longer in storage. Run the report again.',
+                'message_ar' => 'لم يعد الملف محفوظاً. شغّل التقرير من جديد.',
             ], 410);
         }
 
@@ -39,8 +40,16 @@ trait SendsExportedFiles
                 'xml' => 'application/xml; charset=utf-8',
                 'json' => 'application/json; charset=utf-8',
                 'zip' => 'application/zip',
+                'xbrl' => 'application/xml; charset=utf-8',
+                'ixbrl' => 'application/xhtml+xml; charset=utf-8',
                 default => 'application/octet-stream',
             },
         ]);
+    }
+
+    /** What the file is called after its name. A page with facts in it opens as the page it is. */
+    private static function extensionOf(ReportExport $export): string
+    {
+        return $export->format === 'ixbrl' ? 'xhtml' : (string) $export->format;
     }
 }

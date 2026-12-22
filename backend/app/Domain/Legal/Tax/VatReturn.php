@@ -97,7 +97,7 @@ final class VatReturn
         return new TaxComputation(self::KIND, $from, $to, $currency, [
             TaxComputationLine::heading('sales', 'Tax on sales', 'الضريبة على المبيعات'),
             ...$sales,
-            new TaxComputationLine(self::OUTPUT_TAX, TaxComputationLine::TOTAL, 'Output tax', 'ضريبة المخرجات', $output),
+            new TaxComputationLine(self::OUTPUT_TAX, TaxComputationLine::TOTAL, 'Output tax', 'ضريبة المخرجات', $output, $position['figures']['sales_base']),
             TaxComputationLine::heading('purchases', 'Tax on purchases', 'الضريبة على المشتريات'),
             ...$purchases,
             new TaxComputationLine(self::INPUT_TAX, TaxComputationLine::TOTAL, 'Input tax that may be recovered', 'ضريبة المدخلات القابلة للاسترداد', $input),

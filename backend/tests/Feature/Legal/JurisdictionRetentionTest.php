@@ -216,6 +216,17 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_entity_registrations.authority_id -> legal_authorities' => 'SET NULL',
             'legal_entity_registrations.jurisdiction_id -> jurisdictions' => 'SET NULL',
 
+            /*
+             * A filing, and what it is filled in on. Restricted on both: a filing is one duty, under
+             * one country's law, handed to one authority, and a form or a taxonomy is that
+             * authority's own publication. Detached from either, none of them says anything.
+             */
+            'legal_filing_endpoints.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_filings.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_filings.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_form_definitions.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_form_definitions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             // §18's proof that an authority registered a governance act. SET NULL like every other
             // reference here and deliberately **not** RESTRICT, which the first draft of that
             // migration used: the counterpart's own name is transcribed into `external_party` and a
@@ -261,6 +272,8 @@ final class JurisdictionRetentionTest extends TestCase
              * a marketable status for nowhere, which is the one shape §16 exists to prevent — the
              * same product reading as registered in a country the installation no longer knows.
              */
+            'legal_taxonomies.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_taxonomies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'product_compliance_profiles.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // And its documents detach from a removed regulator rather than going with it: an
@@ -312,6 +325,10 @@ final class JurisdictionRetentionTest extends TestCase
                 'product_documents' => 0,
                 'documents' => 0,
                 'correspondence' => 0,
+                'filings' => 0,
+                'forms' => 0,
+                'taxonomies' => 0,
+                'connections' => 0,
                 'sources' => 0,
                 'total' => 0,
             ],

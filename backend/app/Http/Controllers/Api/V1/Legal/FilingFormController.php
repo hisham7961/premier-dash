@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Legal\Filings\FilingFacts;
+use App\Domain\Legal\Filings\FilingFigures;
+use App\Domain\Legal\Filings\FormField;
+use App\Domain\Legal\Filings\PublishedLibrary;
+use App\Http\Controllers\Concerns\AnswersForFilings;
+use App\Http\Controllers\Controller;
+use App\Http\Support\ReferencePresenter;
+use App\Models\LegalFormDefinition;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+/**
+ * The forms authorities publish, as somebody described them here: which there are, which version is
+ * for which periods, and where each field is filled from.
+ *
+ * No form is shipped. One that nobody has described is not in the list, and nothing here stands in
+ * for it.
+ */
+class FilingFormController extends Controller
+{
+    use AnswersForFilings;
+
+    private const RELATIONS = ['authority', 'jurisdiction', 'approval.decider'];
+
+    public function __construct(
+        private readonly PublishedLibrary $library,
+        private readonly FilingFigures $figures,
+    ) {}
+
+    /** Which versions of which forms there are, for one authority or for all. */
+    public function index(Request $request): JsonResponse
+    {
+        $asked = $request->validate(['authority_id' => ['sometimes', 'integer']]);
+
+        return response()->json([
+            'data' => LegalFormDefinition::query()
+                ->with(self::RELATIONS)
+                ->when($asked['authority_id'] ?? null, static fn ($query, $authority) => $query->where('authority_id', '=', (int) $authority))
+                ->orderBy('authority_id')->orderBy('code')->orderByDesc('effective_from')->orderByDesc('id')
+                ->get()
+                ->map(static fn (LegalFormDefinition $form): array => [...ReferencePresenter::row($form), 'field_count' => count($form->fields)])
+                ->all(),
+            'meta' => ['sources' => FormField::SOURCES, 'types' => FormField::TYPES],
+        ]);
+    }
+
+    /** What a field may be filled from. Names of things and no figures. */
+    public function vocabulary(): JsonResponse
+    {
+        $listed = static fn (array $catalogue): array => array_map(
+            static fn (string $key, array $said): array => ['key' => $key, ...$said],
+            array_keys($catalogue),
+            array_values($catalogue),
+        );
+
+        return response()->json(['data' => [
+            'figures' => $listed($this->figures->catalogue()),
+            'facts' => $listed(FilingFacts::catalogue()),
+            'sources' => FormField::SOURCES,
+            'types' => FormField::TYPES,
+        ]]);
+    }
+
+    public function show(LegalFormDefinition $form): JsonResponse
+    {
+        return $this->answer($form);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'authority_id' => ['required', 'integer'],
+            'code' => ['required', 'string', 'max:64'],
+            'version' => ['required', 'string', 'max:32'],
+            ...self::described('required'),
+        ]);
+
+        [$form, $problems] = $this->library->describe(LegalFormDefinition::class, ['fields' => [], ...$data], self::reader($request));
+
+        return $form instanceof LegalFormDefinition
+            ? response()->json(['data' => $this->presented($form)], 201)
+            : self::refused($problems);
+    }
+
+    public function update(Request $request, LegalFormDefinition $form): JsonResponse
+    {
+        $problems = $this->library->change($form, $request->validate(self::described('sometimes')), self::reader($request));
+
+        return $problems === [] ? $this->answer($form) : self::refused($problems);
+    }
+
+    public function destroy(Request $request, LegalFormDefinition $form): JsonResponse|Response
+    {
+        $problems = $this->library->remove($form, self::reader($request));
+
+        return $problems === [] ? response()->noContent() : self::refused($problems);
+    }
+
+    /** Ask for the whole of it to be approved. It is decided with everything else that waits for a decision. */
+    public function requestApproval(Request $request, LegalFormDefinition $form): JsonResponse
+    {
+        [$approval, $problems] = $this->library->requestApproval($form, self::reader($request));
+
+        return $approval === null ? self::refused($problems) : response()->json(['data' => $this->presented($form)], 201);
+    }
+
+    public function retire(Request $request, LegalFormDefinition $form): JsonResponse
+    {
+        $problems = $this->library->retire($form, self::reader($request));
+
+        return $problems === [] ? $this->answer($form) : self::refused($problems);
+    }
+
+    /** @return array<string, list<mixed>> */
+    private static function described(string $presence): array
+    {
+        return [
+            'title' => [$presence, 'string', 'max:255'],
+            'title_ar' => [$presence, 'string', 'max:255'],
+            'published_at' => [$presence, 'string', 'max:2000'],
+            'effective_from' => [$presence, 'date_format:Y-m-d'],
+            'effective_to' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'fields' => ['sometimes', 'array', 'max:300'],
+            'fields.*' => ['array:key,label,label_ar,section,section_ar,type,source,from,required'],
+            'fields.*.key' => ['required', 'string', 'max:64'],
+            'fields.*.label' => ['present', 'nullable', 'string', 'max:255'],
+            'fields.*.label_ar' => ['present', 'nullable', 'string', 'max:255'],
+            'fields.*.required' => ['sometimes', 'boolean'],
+        ];
+    }
+
+    private function answer(LegalFormDefinition $form): JsonResponse
+    {
+        return response()->json(['data' => $this->presented($form)]);
+    }
+
+    /** @return array<string, mixed> */
+    private function presented(LegalFormDefinition $form): array
+    {
+        $form = ($form->fresh() ?? $form)->load(self::RELATIONS);
+
+        return [...ReferencePresenter::row($form), 'field_count' => count($form->fields), 'fields' => $form->fields];
+    }
+}

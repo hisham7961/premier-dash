@@ -55,13 +55,16 @@ final class ReportDefinition implements JsonSerializable
     public const VISUALISATIONS = ['table', 'bar', 'line', 'area', 'donut'];
 
     /** What the export engine can write. A report offers the ones that suit it. */
-    public const FORMATS = [...self::DATA_FORMATS, 'zip'];
+    public const FORMATS = [...self::DATA_FORMATS, 'zip', ...self::TAXONOMY_FORMATS];
 
     /** Any table can be saved as these, a view somebody built on screen included. */
     public const TABLE_FORMATS = ['csv', 'xlsx', 'pdf'];
 
     /** And these, for a report whose columns are declared, which is what the file is checked against. */
     public const DATA_FORMATS = [...self::TABLE_FORMATS, 'xml', 'json'];
+
+    /** And these only for a filing, because they need every figure to have a name in a taxonomy. */
+    public const TAXONOMY_FORMATS = ['xbrl', 'ixbrl'];
 
     /**
      * @param  list<string>  $metrics  Analysis kind: the figures, by registry identifier.

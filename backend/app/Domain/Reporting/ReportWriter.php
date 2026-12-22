@@ -7,6 +7,8 @@ namespace App\Domain\Reporting;
 use App\Domain\Intelligence\ValueType;
 use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Reporting\Files\ReportShape;
+use App\Domain\Reporting\Files\XbrlDocument;
+use App\Domain\Reporting\Files\XbrlFacts;
 use App\Domain\Support\ArtifactClass;
 use Generator;
 use OpenSpout\Common\Entity\Row;
@@ -33,7 +35,8 @@ use ZipArchive;
  * calculated. The person reading it can convert a column if they want to.
  *
  * XML and JSON are for a program, so they are written to a shape the report declares and read back
- * against it before the file counts as made. A zip is a package: its rows are whole tables.
+ * against it before the file counts as made. A zip is a package: its rows are whole tables. XBRL is
+ * written from named facts, and a document without them cannot be asked for.
  */
 final class ReportWriter
 {
@@ -61,6 +64,7 @@ final class ReportWriter
             'xml' => $this->xml($absolutePath, $title, $rows, $meta),
             'json' => $this->json($absolutePath, $title, $rows, $meta),
             'zip' => $this->package($absolutePath, $title, $rows, $meta),
+            'xbrl', 'ixbrl' => $this->taxonomyDocument($format, $absolutePath, $title, $headers, $rows, $meta),
             default => throw new \InvalidArgumentException("Unsupported format '{$format}'."),
         };
     }
@@ -114,7 +118,7 @@ final class ReportWriter
 
         $writer = new XlsxWriter($options);
         $writer->openToFile($path);
-        $writer->getCurrentSheet()->setName(mb_substr($title, 0, 31));
+        $writer->getCurrentSheet()->setName(self::sheetName($title));
 
         $headerStyle = (new Style)
             ->setFontBold()
@@ -143,6 +147,14 @@ final class ReportWriter
         $writer->close();
 
         return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
+    }
+
+    /** The title without what a spreadsheet does not allow in the name of a sheet. */
+    private static function sheetName(string $title): string
+    {
+        $name = trim((string) preg_replace('~[\\\\/?*:\[\]\s]+~u', ' ', $title), " '");
+
+        return $name === '' ? 'Report' : rtrim(mb_substr($name, 0, 31), " '");
     }
 
     /**
@@ -240,6 +252,32 @@ final class ReportWriter
                 'Chromium reported success but wrote no PDF. '.self::$lastEmptyRender,
             ));
         }
+    }
+
+    /**
+     * An XBRL instance, or the page a person can read with the same facts marked up in it.
+     *
+     * Whoever asks supplies the facts. This says nothing about whether they are the right ones.
+     *
+     * @param  list<string>  $headers
+     * @param  Generator<int, list<string|int|null>>  $rows
+     * @param  array<string, mixed>  $meta
+     * @return array{path: string, bytes: int, rows: int}
+     */
+    private function taxonomyDocument(string $format, string $path, string $title, array $headers, Generator $rows, array $meta): array
+    {
+        $facts = $meta['facts'] ?? null;
+
+        if (! $facts instanceof XbrlFacts || $facts->facts === []) {
+            throw new \InvalidArgumentException('XBRL is written from facts with a name in a taxonomy, and this document has none.');
+        }
+
+        $about = $this->provenance($meta);
+        $count = $format === 'xbrl'
+            ? XbrlDocument::instance($path, $facts, [$title, ...$about])
+            : XbrlDocument::inline($path, $facts, $title, $headers, array_values((array) ($meta['column_types'] ?? [])), $rows, $about, self::languageOf($meta) === 'ar');
+
+        return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
     }
 
     /**
@@ -1044,9 +1082,14 @@ final class ReportWriter
         // only looks at page one is exactly the reader who needs them.
         $notes = self::noteLines([...self::standing($meta), ...(array) ($meta['notes'] ?? [])]);
 
+        // And on every page after it, because a page is printed and handed over on its own. One of
+        // a few fixed phrases with nothing in it to escape.
+        $standing = isset($meta['artifact_class']) ? (ArtifactClass::label((string) $meta['artifact_class'])[self::languageOf($meta)] ?? '') : '';
+        $language = self::languageOf($meta);
+
         return <<<HTML
         <!DOCTYPE html>
-        <html lang="{$dir}" dir="{$dir}">
+        <html lang="{$language}" dir="{$dir}">
         <head>
         <meta charset="utf-8">
         <title>{$heading}</title>
@@ -1057,6 +1100,11 @@ final class ReportWriter
               content: "{$pageWord} " counter(page) " {$ofWord} " counter(pages);
               font-family: "Noto Sans Arabic", "DejaVu Sans", sans-serif;
               font-size: 7.5pt; color: #5b6176;
+            }
+            @top-center {
+              content: "{$standing}";
+              font-family: "Noto Sans Arabic", "DejaVu Sans", sans-serif;
+              font-size: 7.5pt; font-weight: 600; color: #5b6176;
             }
           }
           * { box-sizing: border-box; }
@@ -1215,7 +1263,8 @@ final class ReportWriter
      */
     private static function isolated(string $value, string $class): string
     {
-        return str_contains($class, 'num')
+        // A number in a column of words is still a number.
+        return str_contains($class, 'num') || preg_match('/^[-+]?\d[\d,.]*%?$/', $value) === 1
             ? '<bdi dir="ltr">'.e($value).'</bdi>'
             : '<bdi>'.e($value).'</bdi>';
     }

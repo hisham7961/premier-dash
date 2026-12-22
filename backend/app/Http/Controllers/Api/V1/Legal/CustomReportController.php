@@ -147,12 +147,12 @@ class CustomReportController extends Controller
         $problems = $asked->problemsFor($user);
 
         if ($problems !== []) {
-            return response()->json(['error' => 'unrunnable', 'problems' => $problems], 422);
+            return self::refused('unrunnable', $problems);
         }
 
         if ($asked->format === 'pdf' && ReportWriter::browser() === null) {
             // @redaction-exempt — a fixed sentence about this server, carrying no input.
-            return response()->json(['error' => 'pdf_unavailable', 'message' => (new MissingPdfBrowser)->getMessage()], 503);
+            return response()->json(MissingPdfBrowser::answer(), 503);
         }
 
         $context = $this->context($asked);
@@ -245,8 +245,18 @@ class CustomReportController extends Controller
                 'definition' => $asked->toArray(),
                 'definition_version' => CustomReport::VERSION,
             ],
-            $problems === [] ? null : response()->json(['error' => 'unprocessable', 'problems' => $problems], 422),
+            $problems === [] ? null : self::refused('unprocessable', $problems),
         ];
+    }
+
+    /** @param  list<array{code: string, message: string, message_ar: string}>  $problems */
+    private static function refused(string $error, array $problems): JsonResponse
+    {
+        return response()->json([
+            'error' => $error,
+            'problems' => array_column($problems, 'code'),
+            'details' => array_map(static fn (array $one): array => ['code' => $one['code'], 'en' => $one['message'], 'ar' => $one['message_ar']], $problems),
+        ], 422);
     }
 
     /** @return array<string, mixed> */

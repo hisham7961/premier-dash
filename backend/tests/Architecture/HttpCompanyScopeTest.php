@@ -158,6 +158,8 @@ final class HttpCompanyScopeTest extends TestCase
      * That is right for the state a closing approval is bound to, which has to be the same for every
      * reader, and it is a way past the grant for anything else. A request never needs it: whoever
      * calls it has to decide what the reader may be shown, and that decision belongs in the domain.
+     *
+     * `LegalEntityContext::runOver()` is the same thing for legal entities, and is held to this list too.
      */
     #[Test]
     public function the_http_layer_never_answers_on_nobodys_behalf(): void
@@ -184,6 +186,8 @@ final class HttpCompanyScopeTest extends TestCase
             'Providers/Legal/BooksSnapshot.php',
             // Answers nobody: it compares a signed close with its figures and moves it to review.
             'Jobs/RecheckApprovedClose.php',
+            // The same for one filing, over the one company and the one entity it is of.
+            'Jobs/RecheckFiling.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');

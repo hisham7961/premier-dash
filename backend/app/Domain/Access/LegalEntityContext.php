@@ -370,6 +370,33 @@ final class LegalEntityContext
         }
     }
 
+    /**
+     * Run something over exactly these entities on nobody's behalf, and put the scope back.
+     *
+     * The twin of `CompanyContext::runOver()`, for work a schedule started: the entity is the
+     * record's own, so what is read is that entity's rows and nobody else's. Nothing in the HTTP
+     * layer may call it. `HttpCompanyScopeTest` lists what does.
+     *
+     * @param  list<int>  $entityIds
+     */
+    public function runOver(array $entityIds, callable $callback): mixed
+    {
+        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds];
+
+        try {
+            $this->user = null;
+            $this->entityIds = array_values(array_unique(array_map(intval(...), $entityIds)));
+            $this->combined = count($this->entityIds) > 1;
+            $this->unscoped = false;
+            $this->grantedIds = $this->entityIds;
+            $this->connectionIds = null;
+
+            return $callback();
+        } finally {
+            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds] = $before;
+        }
+    }
+
     public function isUnscoped(): bool
     {
         return $this->unscoped;

@@ -314,7 +314,8 @@ final class FilingDraftTest extends TestCase
         self::assertSame([], $provenance['rule_packs']);
         self::assertNull($provenance['taxonomy_version']);
         self::assertStringContainsString('No published rule pack was used', $provenance['version_note']);
-        self::assertStringContainsString('not mapped to an official reporting taxonomy', $provenance['version_note']);
+        self::assertStringContainsString('not mapped to an official reporting taxonomy', $provenance['taxonomy_note']);
+        self::assertNotSame('', trim((string) $provenance['taxonomy_note_ar']));
         self::assertNotSame('', trim((string) $provenance['version_note_ar']));
     }
 
@@ -372,8 +373,14 @@ final class FilingDraftTest extends TestCase
         ))[0];
 
         self::assertNotSame('', trim($row[2]));
-        self::assertSame(Metric::UNAVAILABLE, $row[1]);
+        self::assertSame('Unavailable', $row[1]);
         self::assertStringNotContainsString('0.000', $row[2]);
+
+        // The state is a word in the language of the file, not the name the program knows it by.
+        $arabic = (new FilingDraft)->writerPayload($draft, 'ar');
+        self::assertNotNull($arabic);
+        self::assertContains('غير متاح', array_column($arabic['rows'], 1));
+        self::assertNotContains(Metric::OK, array_column($arabic['rows'], 1));
     }
 
     /**

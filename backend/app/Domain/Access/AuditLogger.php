@@ -77,6 +77,16 @@ class AuditLogger
         'legal.closing_period_reopened',
         'legal.closing_document_downloaded',
         'legal.closing_package_downloaded',
+
+        // What was said to an authority in the owner's name: signed, refused, taken out of here,
+        // handed in and answered. And an address this platform was allowed to talk to.
+        'legal.filing_approved',
+        'legal.filing_approval_refused',
+        'legal.filing_document_downloaded',
+        'legal.filing_submission_recorded',
+        'legal.filing_outcome_recorded',
+        'legal.filing_sending_failed',
+        'legal.filing_address_allowed',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}

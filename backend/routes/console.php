@@ -242,6 +242,15 @@ Schedule::command('premier:recheck-closes')
     ->onOneServer()
     ->description('Return a signed close to review where its figures have moved since');
 
+// The same for a filing that was reviewed or approved. After the closes, because one that no longer
+// stands takes the filing on top of it with it.
+Schedule::command('premier:recheck-filings')
+    ->hourlyAt(31)
+    ->name('legal-filing-recheck')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Return a reviewed or approved filing to draft where what it rests on has moved since');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

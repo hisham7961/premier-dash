@@ -218,6 +218,28 @@ final class ApprovalOperation
     public const CLOSING_APPROVE = 'legal.closing_period.approve';
 
     /**
+     * A filing's two stages, which are two for the reason a close has two: having read a document
+     * and answering for it are different claims.
+     *
+     * Both are bound to the bytes of one file. Making the document again, or a figure moving under
+     * it, leaves the signature on the file it was given for. Neither sends anything to anybody:
+     * that is `FILING_SUBMIT_EXTERNAL`, which is asked for separately and spent once.
+     */
+    public const FILING_REVIEW = 'legal.filing.review';
+
+    public const FILING_APPROVE = 'legal.filing.approve';
+
+    /**
+     * Take a description of an authority's form, or of its taxonomy, as the one filings are made on.
+     *
+     * A field described wrongly puts the right figure in the wrong box on every filing made from it,
+     * so it costs what taking a source's text as authoritative costs.
+     */
+    public const FILING_FORM_ADOPT = 'legal.filing_form.adopt';
+
+    public const TAXONOMY_ADOPT = 'legal.taxonomy.adopt';
+
+    /**
      * Every operation, with the four properties above.
      *
      * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool, fresh_password?: bool}>
@@ -410,6 +432,37 @@ final class ApprovalOperation
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
                 'fresh_password' => true,
+            ],
+
+            self::FILING_REVIEW => [
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+                'fresh_password' => true,
+            ],
+            self::FILING_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+                'fresh_password' => true,
+            ],
+            self::FILING_FORM_ADOPT => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+            self::TAXONOMY_ADOPT => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
             ],
 
             /*

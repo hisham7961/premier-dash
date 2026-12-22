@@ -338,6 +338,10 @@ return [
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
         'legal.closing_period.approve' => 'Approve a closing period',
+        'legal.filing.review' => 'Record a review of a filing',
+        'legal.filing.approve' => 'Approve a filing',
+        'legal.filing_form.adopt' => 'Take a description of an authority’s form into use',
+        'legal.taxonomy.adopt' => 'Take a reporting taxonomy into use',
         'legal.planning_scenario.approve' => 'Approve a planning scenario as a basis for planning',
     ],
     'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',

@@ -293,6 +293,27 @@ final class Unavailable
     public const NOBODY_RECORDED_IT = 'nobody_recorded_it';
 
     /**
+     * Why a figure is not there, said once.
+     *
+     * {@see self::describe()} puts the general sentence before the particular one. In a cell that is
+     * the same thing twice for some reasons, so for those only the particular one is used.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public static function because(Metric $figure): array
+    {
+        // The general sentence of these says nothing that the particular one beside it does not.
+        $saidByItsDetail = in_array($figure->reason, [
+            self::DATA_NOT_AVAILABLE, self::NO_RATE_RULE_IN_FORCE, self::RATE_NOT_SETTLED,
+            self::RULES_DO_NOT_SETTLE_IT, self::WORKED_OUT_FROM_AN_UNKNOWN, self::NOBODY_RECORDED_IT,
+        ], true);
+
+        return $saidByItsDetail && $figure->detail !== null && $figure->detailAr !== null
+            ? ['en' => $figure->detail, 'ar' => $figure->detailAr]
+            : self::describe((string) $figure->reason, $figure->detail, $figure->detailAr);
+    }
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *

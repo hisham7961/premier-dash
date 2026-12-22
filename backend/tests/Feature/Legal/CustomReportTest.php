@@ -86,7 +86,7 @@ class CustomReportTest extends TestCase
 
         // Nor can it be saved again with the figure still in it.
         $this->putJson("/api/v1/legal/custom-reports/{$id}", ['name' => 'Levies', 'figures' => $definition['figures']])
-            ->assertUnprocessable()->assertJsonPath('problems.0.message', $answer->json('meta.report.problems.0.message'));
+            ->assertUnprocessable()->assertJsonPath('details.0.en', $answer->json('meta.report.problems.0.message'));
     }
 
     #[Test]
@@ -135,7 +135,7 @@ class CustomReportTest extends TestCase
             'unknown_format' => ['figures' => ['tax_collected'], 'format' => 'xml'],
         ] as $code => $input) {
             $this->postJson('/api/v1/legal/custom-reports', ['name' => 'Levies', ...$input])
-                ->assertUnprocessable()->assertJsonPath('problems.0.code', $code);
+                ->assertUnprocessable()->assertJsonPath('problems.0', $code);
         }
 
         self::assertSame(0, SavedAnalysis::query()->count());

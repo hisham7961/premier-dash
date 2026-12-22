@@ -1,0 +1,232 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Filings\FilingAuthorities;
+use App\Domain\Legal\Filings\FilingReadiness;
+use App\Domain\Legal\Filings\FilingRegister;
+use App\Domain\Legal\Filings\SubmissionGate;
+use App\Http\Controllers\Concerns\AnswersForFilings;
+use App\Http\Controllers\Controller;
+use App\Http\Support\FilingPresenter;
+use App\Models\Company;
+use App\Models\LegalAuthority;
+use App\Models\LegalEntity;
+use App\Models\LegalFiling;
+use App\Models\LegalFormDefinition;
+use App\Models\LegalObligation;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * The filing register: what is being filed, for whom, with which authority, and where it stands.
+ *
+ * Both scopes are the model's own. A filing of a company or an entity this reader does not reach was
+ * never in the query, so its address answers 404.
+ */
+class FilingController extends Controller
+{
+    use AnswersForFilings;
+
+    public function __construct(
+        private readonly FilingRegister $register,
+        private readonly FilingPresenter $presenter,
+        private readonly CompanyContext $companies,
+    ) {}
+
+    /** The register, latest period first. The original and every amendment of it have a row each. */
+    public function index(Request $request): JsonResponse
+    {
+        $asked = $request->validate([
+            'legal_entity_id' => ['sometimes', 'integer'],
+            'status' => ['sometimes', Rule::in(LegalFiling::STATUSES)],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+        ]);
+
+        $rows = LegalFiling::query()
+            ->with(FilingPresenter::RELATIONS)
+            ->when($asked['legal_entity_id'] ?? null, static fn ($query, $entity) => $query->where('legal_entity_id', '=', (int) $entity))
+            ->when($asked['status'] ?? null, static fn ($query, $status) => $query->where('status', '=', $status))
+            ->orderByDesc('period_to')
+            ->orderByDesc('id')
+            ->paginate((int) ($asked['per_page'] ?? 50));
+
+        return response()->json([
+            'data' => array_map(FilingPresenter::summary(...), $rows->items()),
+            'meta' => [
+                'total' => $rows->total(),
+                'per_page' => $rows->perPage(),
+                'current_page' => $rows->currentPage(),
+                'last_page' => $rows->lastPage(),
+                'statuses' => array_map(
+                    static fn (string $status): array => ['key' => $status, 'label' => LegalFiling::describe($status)['en'], 'label_ar' => LegalFiling::describe($status)['ar']],
+                    LegalFiling::STATUSES,
+                ),
+                // The entity's books that are the reader's to see and are not among those chosen.
+                'books_not_shown' => isset($asked['legal_entity_id']) ? $this->booksNotShown((int) $asked['legal_entity_id']) : [],
+                'sending_is_open' => SubmissionGate::isOpen(),
+                'disclaimer' => FilingReadiness::disclaimer(),
+            ],
+        ]);
+    }
+
+    /** What a filing of this entity may be opened for, with whom, on which form and for which books. */
+    public function options(LegalEntity $entity): JsonResponse
+    {
+        $open = LegalFiling::query()
+            ->where('legal_entity_id', '=', $entity->id)
+            ->where('version', '=', 1)
+            ->get()
+            ->groupBy('legal_obligation_id');
+
+        $obligations = LegalObligation::query()
+            ->where('legal_entity_id', '=', $entity->id)
+            ->where('applicability', '<>', 'no')
+            ->with(['rule', 'jurisdiction', 'determinedByVersion'])
+            ->orderByRaw('due_on is null, due_on asc')
+            ->orderBy('id')
+            ->limit(200)
+            ->get();
+
+        $forms = LegalFormDefinition::query()->approved()->orderBy('code')->orderByDesc('effective_from')->get()->groupBy('authority_id');
+        $books = EntityBooks::verifiedCompanies($entity);
+        $authorities = FilingAuthorities::read();
+
+        return response()->json(['data' => [
+            'planned' => $entity->isPlanned(),
+            'books' => Company::query()
+                ->whereIn('id', array_values(array_intersect($books, $this->companies->ids())))
+                ->orderBy('id')
+                ->get()
+                ->map(static fn (Company $company): array => ['id' => (int) $company->id, 'name' => $company->displayName()])
+                ->all(),
+            'books_not_shown' => $this->booksNotShown((int) $entity->id),
+            'obligations' => $obligations->map(static fn (LegalObligation $obligation): array => [
+                'id' => (int) $obligation->id,
+                'title' => $obligation->rule?->titleIn('en') ?? $obligation->obligation_key,
+                'title_ar' => $obligation->rule?->titleIn('ar') ?? $obligation->obligation_key,
+                'jurisdiction' => $obligation->jurisdiction?->name,
+                'jurisdiction_ar' => $obligation->jurisdiction?->name_ar ?? $obligation->jurisdiction?->name,
+                'applicability' => $obligation->applicability,
+                'period_from' => $obligation->period_start?->toDateString(),
+                'period_to' => $obligation->period_end?->toDateString(),
+                'due_on' => $obligation->due_on?->toDateString(),
+                // What the rule calls the form, whether or not anybody has described it here.
+                'form_code' => $obligation->determinedByVersion?->outcome['form'] ?? null,
+                'authorities' => array_map(static fn (LegalAuthority $authority): array => [
+                    'id' => (int) $authority->id,
+                    'name' => $authority->name,
+                    'name_ar' => $authority->name_ar ?? $authority->name,
+                    'forms' => ($forms->get($authority->id) ?? collect())
+                        ->filter(static fn (LegalFormDefinition $form): bool => $obligation->period_end === null || $form->isFor($obligation->period_end->toDateString()))
+                        ->map(static fn (LegalFormDefinition $form): array => [
+                            'id' => (int) $form->id, 'code' => $form->code, 'version' => $form->version,
+                            'title' => $form->title, 'title_ar' => $form->title_ar,
+                            'effective_from' => $form->effective_from->toDateString(),
+                            'effective_to' => $form->effective_to?->toDateString(),
+                        ])->values()->all(),
+                ], $authorities->of((int) $obligation->jurisdiction_id)),
+                'filings' => ($open->get($obligation->id) ?? collect())
+                    ->map(static fn (LegalFiling $filing): array => ['id' => (int) $filing->id, 'company_id' => (int) $filing->company_id])
+                    ->values()->all(),
+            ])->all(),
+        ]]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'legal_obligation_id' => ['required', 'integer'],
+            'authority_id' => ['required', 'integer'],
+            'company_id' => ['sometimes', 'nullable', 'integer'],
+            'form_definition_id' => ['sometimes', 'nullable', 'integer'],
+            'form_code' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'period_from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'period_to' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+        ]);
+
+        [$filing, $problems] = $this->register->open($data, self::reader($request));
+
+        return $filing === null
+            ? self::refused($problems)
+            : response()->json(['data' => $this->presenter->whole($filing->fresh() ?? $filing, self::reader($request))], 201);
+    }
+
+    public function show(Request $request, LegalFiling $filing): JsonResponse
+    {
+        return $this->answer($request, $filing);
+    }
+
+    /** Fill it in on another version of the authority's form, or on none. */
+    public function update(Request $request, LegalFiling $filing): JsonResponse
+    {
+        $data = $request->validate(['form_definition_id' => ['present', 'nullable', 'integer']]);
+        $form = null;
+
+        if ($data['form_definition_id'] !== null) {
+            $form = LegalFormDefinition::query()->find((int) $data['form_definition_id']);
+
+            if ($form === null) {
+                return self::refused(['unknown:form']);
+            }
+        }
+
+        $problems = $this->register->useForm($filing, $form, self::reader($request));
+
+        return $problems === [] ? $this->answer($request, $filing) : self::refused($problems);
+    }
+
+    /** What nothing here can work out, typed in by a person. */
+    public function answers(Request $request, LegalFiling $filing): JsonResponse
+    {
+        $data = $request->validate([
+            'answers' => ['required', 'array', 'max:300'],
+            'answers.*' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $problems = $this->register->answer($filing, $data['answers'], self::reader($request));
+
+        return $problems === [] ? $this->answer($request, $filing) : self::refused($problems);
+    }
+
+    /** Another version of a filing that has been handed in. The earlier one stays as it is. */
+    public function amend(Request $request, LegalFiling $filing): JsonResponse
+    {
+        $data = $request->validate(['reason' => ['required', 'string', 'max:2000']]);
+        [$next, $problems] = $this->register->amend($filing, (string) $data['reason'], self::reader($request));
+
+        return $next === null
+            ? self::refused($problems)
+            : response()->json(['data' => $this->presenter->whole($next->fresh() ?? $next, self::reader($request))], 201);
+    }
+
+    private function answer(Request $request, LegalFiling $filing): JsonResponse
+    {
+        return response()->json(['data' => $this->presenter->whole($filing->fresh() ?? $filing, self::reader($request))]);
+    }
+
+    /** @return list<string> the names of the books */
+    private function booksNotShown(int $entityId): array
+    {
+        $entity = LegalEntity::query()->find($entityId);
+
+        if ($entity === null) {
+            return [];
+        }
+
+        $hidden = array_diff(array_intersect(EntityBooks::verifiedCompanies($entity), $this->companies->grantedIds()), $this->companies->ids());
+
+        return Company::query()
+            ->whereIn('id', array_values($hidden))
+            ->orderBy('id')
+            ->get()
+            ->map(static fn (Company $company): string => $company->displayName())
+            ->values()
+            ->all();
+    }
+}

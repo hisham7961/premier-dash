@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Tax\TaxAdjustments;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
@@ -99,11 +100,12 @@ class LegalTaxAdjustmentController extends Controller
         [$row, $problems] = $this->adjustments->record($entity, $input, $request->user());
 
         if (! $row instanceof LegalTaxAdjustment) {
-            $arabic = app()->getLocale() === 'ar';
+            $said = ProblemSentences::explain(self::PROBLEMS, ['This could not be recorded as it was given.', 'تعذّر تسجيل هذا بالصورة المذكورة.'], $problems);
 
             return response()->json([
-                'message' => implode(' ', array_map(static fn (string $problem): string => self::PROBLEMS[$problem][$arabic ? 1 : 0], $problems)),
+                'message' => implode(' ', array_column($said, app()->getLocale() === 'ar' ? 'ar' : 'en')),
                 'problems' => $problems,
+                'details' => $said,
             ], 422);
         }
 
