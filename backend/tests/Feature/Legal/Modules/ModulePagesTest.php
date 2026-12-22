@@ -758,7 +758,7 @@ final class ModulePagesTest extends TestCase
 
         $people = $this->actingAs($this->manager())->getJson('/api/v1/legal/tasks/people?kind=compliance_review&entity='.$this->entity()->id)->assertOk();
         self::assertSame([$this->manager()->id], array_column($people->json('data'), 'id'));
-        self::assertSame(['id', 'name'], array_keys($people->json('data.0')));
+        self::assertSame(['id', 'name', 'sign_in'], array_keys($people->json('data.0')));
 
         foreach ([$stranger, $blind] as $outsider) {
             $this->recording('permit', 'Fixture permit', ['permit_type' => 'import_permit'], ['owner_user_id' => $outsider->id])

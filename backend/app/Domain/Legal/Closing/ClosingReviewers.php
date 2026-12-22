@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Closing;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\ClosingPeriod;
 use App\Models\User;
 
@@ -51,13 +52,13 @@ final class ClosingReviewers
     /**
      * Everybody who could be named, for the person choosing.
      *
-     * @return list<array{id: int, name: string, sign_in: string}>
+     * @return list<array{id: int, name: string, sign_in: ?string}>
      */
     public function candidates(ClosingPeriod $period): array
     {
         $company = (int) $period->company_id;
 
-        return User::query()
+        return WorkHolder::listed(User::query()
             ->where('is_active', true)
             ->where(static fn ($q) => $q
                 ->where('is_owner', true)
@@ -65,14 +66,7 @@ final class ClosingReviewers
             ->with(['role', 'permissionOverrides'])
             ->orderBy('name')
             ->get()
-            ->filter(static fn (User $person): bool => self::canReview($person, $company))
-            ->map(static fn (User $person): array => [
-                'id' => (int) $person->id,
-                'name' => (string) $person->name,
-                'sign_in' => $person->signInLabel(),
-            ])
-            ->values()
-            ->all();
+            ->filter(static fn (User $person): bool => self::canReview($person, $company)));
     }
 
     /**

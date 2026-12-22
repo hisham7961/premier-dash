@@ -141,7 +141,7 @@ final class WhoCanBeGivenWorkTest extends TestCase
         $answer = $this->actingAs($this->manager)->getJson(self::at($asked))->assertOk();
 
         self::assertEqualsCanonicalizing(array_map(intval(...), $people), $answer->json('data.*.id'));
-        self::assertSame(['id', 'name'], array_keys($answer->json('data.0')));
+        self::assertSame(['id', 'name', 'sign_in'], array_keys($answer->json('data.0')));
     }
 
     /** @param  array<string, int|string>  $asked */
