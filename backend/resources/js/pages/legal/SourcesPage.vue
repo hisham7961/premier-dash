@@ -38,6 +38,7 @@ const signed = useCompanyResource((signal) => api.places(signal));
 const sources = computed(() => list.data.value?.data ?? []);
 const worded = computed(() => list.data.value?.meta.worded ?? {});
 const places = computed(() => signed.data.value?.data ?? []);
+const levels = computed(() => signed.data.value?.meta?.support_levels ?? []);
 
 const mayKeep = computed(() => auth.can('legal.manage_jurisdictions'));
 const mayDecide = computed(() => auth.can('legal.approve_rules'));
@@ -89,7 +90,7 @@ function changed() {
 
     <!-- Where neither may be read, or neither answers, the reader is told once. -->
     <ResourceState v-if="!(list.blocked.value && signed.blocked.value)" :resource="signed" :rows="3">
-      <PlacesSigned v-if="places.length > 0" :places="places" :may-sign="mayDecide" @changed="signed.load()" />
+      <PlacesSigned v-if="places.length > 0" :places="places" :levels="levels" :may-sign="mayDecide" @changed="signed.load()" />
     </ResourceState>
 
     <PageSection v-if="sources.length > 0" :title="t('legal.source.list')"><SourceTable :sources="sources" :worded="worded" /></PageSection>

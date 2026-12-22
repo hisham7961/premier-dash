@@ -55,6 +55,10 @@ class ApiException implements Exception {
 
   bool get isUnauthenticated => status == 401;
   bool get isForbidden => status == 403;
+
+  /// The reader may open it, and the part of the center it is in is turned off. Nothing about their
+  /// account would change the answer, so it is not said as a refusal.
+  bool get isTurnedOff => status == 403 && code == 'not_turned_on';
   bool get isValidation => status == 422;
 
   /// The token is good; its holder has not proved who they are lately.

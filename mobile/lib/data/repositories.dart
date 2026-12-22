@@ -1399,6 +1399,9 @@ class LegalRepository {
           },
   );
 
+  /// The parts of the center and what each needs from outside before it can be relied on.
+  Future<Map<String, dynamic>> parts() => _api.get('/legal/modules');
+
   /// One entity's identity: §5's facts, registrations, establishments and ownership arithmetic.
   ///
   /// Sensitive facts come back masked rather than omitted for a reader without

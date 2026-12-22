@@ -26,6 +26,10 @@ class LegalScope extends ChangeNotifier {
   Map<String, dynamic>? directoryFor(Set<int> companies) =>
       setEquals(companies, _directoryOf) ? _directory : null;
 
+  /// `GET /legal/modules`: what each part of the center needs from outside. The same for every
+  /// company, so it is asked for once.
+  Map<String, dynamic>? parts;
+
   void remember(Set<int> companies, Map<String, dynamic> directory) {
     _directory = directory;
     _directoryOf = {...companies};
@@ -104,6 +108,7 @@ class LegalScope extends ChangeNotifier {
     _booksOf = null;
     _directory = null;
     _directoryOf = const {};
+    parts = null;
     notifyListeners();
   }
 }

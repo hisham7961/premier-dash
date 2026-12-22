@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Modules\Cost\LegalCostLedger;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
@@ -23,6 +25,7 @@ use App\Models\Task;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -82,7 +85,11 @@ final readonly class ControlTower
     /** How many months back the recorded legal cost figures are read over. */
     public const COST_WINDOW_MONTHS = 12;
 
-    public function __construct(private LegalCostLedger $costs = new LegalCostLedger) {}
+    public function __construct(
+        private CapabilityStates $states,
+        private LegalEntityContext $entities,
+        private LegalCostLedger $costs = new LegalCostLedger,
+    ) {}
 
     /**
      * Every figure §4 asks for, with the ones that cannot yet be measured saying so.
@@ -162,8 +169,8 @@ final readonly class ControlTower
                 'tasks_open' => Metric::ok((int) Task::query()->live()->count()),
                 'tasks_blocked' => Metric::ok((int) Task::query()->where('state', Task::BLOCKED)->count()),
                 'approvals_pending' => $this->pendingApprovals(),
-                'source_changes_to_review' => $this->sourceChanges(),
-                'cross_border_to_review' => $this->crossBorderToReview(),
+                'source_changes_to_review' => $this->keptBy('monitoring', $entityIds, $this->sourceChanges(...)),
+                'cross_border_to_review' => $this->keptBy('crossBorder', $entityIds, $this->crossBorderToReview(...)),
                 'estimated_tax_liability' => $this->money(
                     $maySeeFinancialExposure,
                     'The tax engine reads rates and bases from reviewed rules, and no pack carries them yet.',
@@ -177,29 +184,29 @@ final readonly class ControlTower
                 // R4.10. Its own figure, beside the obligation breaches rather than folded into
                 // them: a breach is a duty unmet and a critical risk is an exposure somebody
                 // judged, and the count that merged the two would answer neither question.
-                'critical_legal_risks' => $this->criticalRisks(),
+                'critical_legal_risks' => $this->keptBy('risks', $entityIds, $this->criticalRisks(...)),
                 // ── R4.18's three keys ──
                 //
                 // Three, and never a total. The two recorded figures are money that is real — one
                 // spent, one owed — and the third is a projection with its own state and basis.
                 // Nothing in this class adds them, and the response keys them separately so that a
                 // client cannot do it either without writing the addition itself.
-                'legal_cost_incurred' => $this->recordedCost(
+                'legal_cost_incurred' => $this->keptBy('cases', $entityIds, fn (array $ids): Metric => $this->recordedCost(
                     $maySeeFinancialExposure,
                     LegalCostVocabulary::INCURRED,
-                    $entityIds,
+                    $ids,
                     $asOf,
-                ),
-                'legal_cost_committed' => $this->recordedCost(
+                )),
+                'legal_cost_committed' => $this->keptBy('cases', $entityIds, fn (array $ids): Metric => $this->recordedCost(
                     $maySeeFinancialExposure,
                     LegalCostVocabulary::COMMITTED,
-                    $entityIds,
+                    $ids,
                     $asOf,
-                ),
-                'legal_cost_forecast' => $this->legalCostForecast(
+                )),
+                'legal_cost_forecast' => $this->keptBy('cases', $entityIds, fn (): Metric => $this->legalCostForecast(
                     $maySeeFinancialExposure,
                     $legalCostForecast,
-                ),
+                )),
                 'cases_open' => $this->notYetMeasured(
                     'Legal cases are not recorded in this platform yet.',
                     'القضايا القانونية غير مسجلة في هذه المنصة بعد.',
@@ -219,6 +226,27 @@ final readonly class ControlTower
     }
 
     // ------------------------------------------------------------------ figures
+
+    /**
+     * A figure that one part of the centre keeps: over the entities the part is on for, and none at
+     * all where it is on for none of them. A nought there would say that somebody had looked.
+     *
+     * @param  list<int>  $entityIds
+     * @param  Closure(list<int>): Metric  $figure
+     */
+    private function keptBy(string $part, array $entityIds, Closure $figure): Metric
+    {
+        $awake = $this->states->awake($part, $entityIds);
+
+        if ($awake === [] && $entityIds !== []) {
+            return $this->notYetMeasured(...array_map(
+                static fn (string $locale): string => (string) __('legal_modules.not_turned_on', ['part' => __('legal_modules.name.'.$part, locale: $locale)], $locale),
+                ['en', 'ar'],
+            ));
+        }
+
+        return $this->entities->runWithout(array_values(array_diff($entityIds, $awake)), static fn (): Metric => $figure($awake));
+    }
 
     /**
      * @param  list<Jurisdiction>  $jurisdictions
@@ -472,12 +500,13 @@ final readonly class ControlTower
         }
 
         $from = $asOf->subMonths(self::COST_WINDOW_MONTHS)->startOfMonth();
+        $asleep = array_values(array_diff($entityIds, $this->states->awake('cases', $entityIds)));
 
-        return [
+        return $this->entities->runWithout($asleep, fn (): array => [
             'currency' => $currency,
             'history' => $this->costs->monthlyIncurredHistory($currency, $from, $asOf),
             'months_without_a_rate' => $this->costs->monthsWithoutARate($currency, $from, $asOf),
-        ];
+        ]);
     }
 
     /**

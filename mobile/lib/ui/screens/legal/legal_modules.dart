@@ -152,23 +152,29 @@ const legalWebOnly = <String, String>{
       'Tax settings decide which Odoo taxes count and how they are read. They sit with the rest '
       'of the administration of figures, which this app shows and does not change.',
   'settings':
-      'How many people a decision needs, how often each subject is looked at and whether paid '
-      'research is on are set for everybody and seldom. They sit with the rest of the '
-      'administration, and what they lead to is on this app: the approvals and the monitoring.',
+      'How many people a decision needs, how often each subject is looked at, whether paid '
+      'research is on and which parts are turned on are set for everybody and seldom. They sit '
+      'with the rest of the administration, and what they lead to is on this app: the approvals, '
+      'the monitoring, and a menu without the parts that are off.',
   'onboarding':
       'Entering a company from nothing goes part by part with its documents at hand, and so do '
       'forming or closing one, writing its decisions down and taking in its books. This app shows '
       'every part of a company, names what it lacks and takes single changes to it.',
 };
 
-/// What this reader can open, group by group.
-Map<LegalGroup, List<LegalModule>> legalNavigation(bool Function(String permission) can) {
+/// What this reader can open, group by group, without the pages that are turned [off] for every
+/// company they can open.
+Map<LegalGroup, List<LegalModule>> legalNavigation(
+  bool Function(String permission) can, {
+  List<String> off = const [],
+}) {
   final groups = <LegalGroup, List<LegalModule>>{};
 
   for (final group in LegalGroup.values) {
     final pages = [
       for (final module in LegalModule.values)
-        if (module.group == group && module.permissions.every(can)) module,
+        if (module.group == group && !off.contains(module.name) && module.permissions.every(can))
+          module,
     ];
     if (pages.isNotEmpty) groups[group] = pages;
   }

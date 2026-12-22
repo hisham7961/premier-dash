@@ -441,3 +441,9 @@ fill a disk in a week.
 No load balancer, no read replica, no Kubernetes, no autoscaling, no CDN, no APM agent, no
 feature flag service. This is a private dashboard for one business. Every one of those would
 be infrastructure to maintain in exchange for a problem this system does not have.
+
+The parts of the Legal & Compliance Center can still be turned off, for everybody, for a place or
+for one company. That is a setting inside the application (Center settings, Parts of the center),
+kept in its own database with a trail of who changed it, and it needs nothing deployed. All of them
+are on when the application is installed. Turning one off hides its page, answers its addresses with
+403 `not_turned_on` and stops what it does by itself. Nothing recorded in it is removed.

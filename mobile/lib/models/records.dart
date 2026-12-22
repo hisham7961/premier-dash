@@ -674,6 +674,7 @@ class SessionUser {
     this.locale,
     this.roleName,
     this.roleNameAr,
+    this.partsOff = const [],
   });
 
   final int id;
@@ -725,6 +726,10 @@ class SessionUser {
   /// Arabic screen, so the owner is not labelled "Owner" in the middle of an Arabic page.
   final String? roleNameAr;
 
+  /// The parts of the Legal & Compliance Center that are turned off for every company this reader
+  /// can open, by the names `LegalModule` has for them.
+  final List<String> partsOff;
+
   bool can(String permission) => permissions.contains(permission) || permissions.contains('*');
 
   /// `/auth/me` answers `{user, server_time, demo_mode}`, and `/auth/login` answers
@@ -761,6 +766,7 @@ class SessionUser {
       locale: (mapOf(user['preferences'])['locale'] ?? user['locale']) as String?,
       roleName: mapOf(user['role'])['name'] as String?,
       roleNameAr: mapOf(user['role'])['name_ar'] as String?,
+      partsOff: [for (final part in listOf(user['legal_parts_off'])) '$part'],
     );
   }
 }

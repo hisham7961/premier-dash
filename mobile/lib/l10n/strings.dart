@@ -1000,6 +1000,9 @@ const Map<String, String> _en = {
   'legal.frame.companiesExcludedOne': '1 left out: linked and not yet verified',
   'legal.frame.noEntity': 'No legal entity for these companies',
   'legal.frame.noEntityBody': 'An entity is recorded on the web dashboard. You can also choose other companies at the top of the page.',
+  'legal.needs.title': 'What this page needs from outside',
+  'legal.needs.who': 'From: {who}',
+  'legal.needs.untilThen': 'Until then: {what}',
   'legal.frame.outOfReach': 'This link is about a company you cannot open',
   'legal.frame.outOfReachBody':
       'It may not be among the companies you were given, or it is no longer on record.',
@@ -4979,6 +4982,9 @@ const Map<String, String> _en = {
   'state.offline': 'No connection',
   'state.offlineBody':
       'The phone cannot reach the server. The figures below, if any, are the last ones loaded.',
+  'state.off': 'Not turned on',
+  'state.offBody':
+      'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
   // Drawn over figures that are real and are the previous answer: the refresh did not
@@ -9584,6 +9590,9 @@ const Map<String, String> _ar = {
   'legal.frame.noEntity': 'لا كيان قانوني لهذه الشركات',
   'legal.frame.noEntityBody':
       'يُسجَّل الكيان من لوحة التحكم على الويب، ويمكنك اختيار شركات أخرى من أعلى الصفحة.',
+  'legal.needs.title': 'ما تحتاجه هذه الصفحة من خارج المنصة',
+  'legal.needs.who': 'ممن: {who}',
+  'legal.needs.untilThen': 'إلى ذلك الحين: {what}',
   'legal.frame.outOfReach': 'هذا الرابط عن شركة لا يمكنك فتحها',
   'legal.frame.outOfReachBody': 'قد لا تكون من الشركات المتاحة لك، أو لم تعد مسجَّلة هنا.',
   'legal.modules.documents': 'المستندات',
@@ -13720,6 +13729,9 @@ const Map<String, String> _ar = {
   'state.offline': 'لا اتصال',
   'state.offlineBody':
       'لا يستطيع الجهاز الوصول إلى الخادم. ما يظهر أدناه، إن وُجد، هو آخر ما حُمّل.',
+  'state.off': 'غير مفعَّل',
+  'state.offBody':
+      'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
   'state.notRefreshed': 'لم يجرِ تحديث هذه الأرقام',
