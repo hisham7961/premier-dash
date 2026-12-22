@@ -26,6 +26,8 @@ return [
         'out_of_range' => 'This is outside what is possible.',
         'too_precise' => 'This has more decimal places than are kept.',
         'not_an_amount' => 'This is not an amount.',
+        'not_a_number' => 'This is not a number.',
+        'not_a_whole_number' => 'This has to be a whole number.',
         'not_a_reference' => 'This does not point at a record.',
         'not_a_country_code' => 'This is not a country.',
         'not_a_currency_code' => 'This is not a currency.',

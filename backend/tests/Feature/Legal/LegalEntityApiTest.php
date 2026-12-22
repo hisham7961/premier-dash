@@ -606,6 +606,15 @@ final class LegalEntityApiTest extends TestCase
             'effective_from' => '2026-01-01',
         ])->assertStatus(422)
             ->assertJsonPath('problems', ['out_of_range:percentage']);
+
+        // A word is not a number that is too large, and neither is half a person.
+        $said = fn (string $key, array $value): string => (string) $this->actingAs($manager)->postJson('/api/v1/legal/entities/'.$entity->id.'/facts', [
+            'fact_key' => $key, 'value' => $value, 'effective_from' => '2026-01-01',
+        ])->assertStatus(422)->json('reasons.0.text');
+
+        $this->assertSame('This is not a number.', $said(LegalFactKey::SHAREHOLDER, ['name' => 'Somebody', 'percentage' => 'a third']));
+        $this->assertSame('This has to be a whole number.', $said(LegalFactKey::EMPLOYEE_COUNT, ['count' => 'about ten']));
+        $this->assertSame('This has to be a whole number.', $said(LegalFactKey::EMPLOYEE_COUNT, ['count' => '10.5']));
     }
 
     #[Test]

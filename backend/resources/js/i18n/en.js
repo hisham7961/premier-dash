@@ -1189,6 +1189,7 @@ export default {
                 minutes: 'Number in the minutes',
                 from: 'Its term begins',
                 to: 'Its term ends',
+                endsFrom: 'First day without it',
             },
             mode: {
                 meeting: 'At a meeting',
@@ -1198,6 +1199,8 @@ export default {
                 not_a_decision: 'It is a record and not a decision',
             },
             write: 'Write down a decision',
+            whichAuthority: 'Which authority it takes back',
+            endAuthority: 'Take this authority back',
             writeBody: 'It stays a draft until a second person agrees to put it on record.',
             saveDraft: 'Save the draft',
             saved: 'Draft saved',

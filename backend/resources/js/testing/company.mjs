@@ -96,6 +96,7 @@ export const decisionKinds = () => ({
         decides('capital_change', true, ['share_capital'], [['direction', 'What changes', 'choice', [['increase', 'Increase']]], ['currency', 'Currency', 'currency']], [['new_amount', 'New amount', 'amount']]),
         decides('shareholder_meeting', true, [], [['business', 'What was decided', 'long_text']], [['agenda', 'Agenda', 'lines']]),
         decides('signatory_authority', true, [], [['scope', 'What it covers', 'long_text']], [['signs', 'Signs alone or together', 'choice', [['alone', 'Alone'], ['jointly', 'Together']]]]),
+        decides('authority_revocation', true, [], [['what_was_revoked', 'What was revoked', 'long_text']]),
         decides('expansion_decision', false, [], [['target_jurisdiction', 'Place chosen', 'jurisdiction']]),
     ],
     meta: {

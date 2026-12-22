@@ -20,6 +20,8 @@ return [
         'out_of_range' => 'هذا خارج الحدود الممكنة.',
         'too_precise' => 'المنازل العشرية أكثر مما يُحفظ.',
         'not_an_amount' => 'هذا ليس مبلغا.',
+        'not_a_number' => 'هذا ليس رقما.',
+        'not_a_whole_number' => 'يجب أن يكون هذا عددا صحيحا.',
         'not_a_reference' => 'هذا لا يشير إلى سجل.',
         'not_a_country_code' => 'هذه ليست دولة.',
         'not_a_currency_code' => 'هذه ليست عملة.',

@@ -1257,6 +1257,7 @@ export default {
                 minutes: 'رقمه في المحضر',
                 from: 'بداية مدته',
                 to: 'نهاية مدته',
+                endsFrom: 'أول يوم بدونها',
             },
             mode: {
                 meeting: 'في اجتماع',
@@ -1266,6 +1267,8 @@ export default {
                 not_a_decision: 'هو تدوين وليس قراراً',
             },
             write: 'كتابة قرار',
+            whichAuthority: 'الصلاحية التي يسحبها',
+            endAuthority: 'سحب هذه الصلاحية',
             writeBody: 'يبقى مسودة حتى يوافق شخص ثانٍ على تدوينه.',
             saveDraft: 'حفظ المسودة',
             saved: 'حُفظت المسودة',
