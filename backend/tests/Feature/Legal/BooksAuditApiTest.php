@@ -220,10 +220,7 @@ final class BooksAuditApiTest extends AuditTestCase
     #[Test]
     public function what_lies_between_two_companies_is_shown_to_who_may_open_both(): void
     {
-        $this->home->forceFill(['vat' => 'KW-500'])->save();
-        $this->sister->forceFill(['vat' => 'AE-700'])->save();
-        (new MirroredBooks($this->sister, 50000))->readEverything()->partner('Fixture Home', ['vat' => 'KW-500']);
-        $this->books->invoice('INV/1', '2026-03-10', ['partner' => $this->books->partner('Fixture Sister', ['vat' => 'AE-700'])]);
+        $this->saleToTheSister('INV/1');
         $sweep = $this->look();
         $row = $this->found('intercompany_mirrors');
 
@@ -866,6 +863,35 @@ final class BooksAuditApiTest extends AuditTestCase
         self::assertStringContainsString('right to see parties are not in this file', $file);
     }
 
+    /** Whether two companies may be shown together is asked at every reading, and a file cannot ask. */
+    #[Test]
+    public function the_file_leaves_out_what_lies_between_two_companies_and_says_so(): void
+    {
+        $this->saleToTheSister('INV/1');
+        $this->offBalance('OFF/1');
+        $this->look();
+        self::assertSame('INV/1', $this->found('intercompany_mirrors')?->reference);
+
+        $file = function (User $reader): string {
+            $made = $this->actingAs($reader)->postJson($this->url('/export'), ['company_id' => $this->home->id, 'format' => 'csv'])->assertCreated();
+
+            return $this->get('/api/v1/exports/download/'.ReportExport::query()->findOrFail($made->json('data.id'))->download_token)->streamedContent();
+        };
+        $said = 'between this company and another of yours is not in this file';
+        $title = app(BooksAudit::class)->check('intercompany_mirrors')->title()['en'];
+
+        $both = $file($this->reader([Permissions::FINANCE_VIEW, Permissions::REPORTS_EXPORT], [$this->home, $this->sister]));
+        self::assertStringContainsString('OFF/1', $both);
+        self::assertStringContainsString($said, $both);
+        self::assertStringNotContainsString($title, $both);
+
+        // And to somebody who holds one of the two it does not say that there is another.
+        $one = $file($this->reader([Permissions::FINANCE_VIEW, Permissions::REPORTS_EXPORT]));
+        self::assertStringContainsString('OFF/1', $one);
+        self::assertStringNotContainsString($said, $one);
+        self::assertStringNotContainsString($title, $one);
+    }
+
     #[Test]
     public function a_file_is_refused_once_what_it_relied_on_is_taken_away(): void
     {
@@ -981,6 +1007,16 @@ final class BooksAuditApiTest extends AuditTestCase
     {
         return BooksAuditFinding::query()->withoutCompanyScope()
             ->where('company_id', ($company ?? $this->home)->id)->where('check_key', $check)->orderBy('id')->first();
+    }
+
+    /** A sale to a company whose books are of the same entity, which has not booked it. */
+    private function saleToTheSister(string $name): void
+    {
+        $this->home->forceFill(['vat' => 'KW-500'])->save();
+        $this->sister->forceFill(['vat' => 'AE-700'])->save();
+        $this->ofOneEntity($this->entity, $this->sister);
+        (new MirroredBooks($this->sister, 50000))->readEverything()->partner('Fixture Home', ['vat' => 'KW-500']);
+        $this->books->invoice($name, '2026-03-10', ['partner' => $this->books->partner('Fixture Sister', ['vat' => 'AE-700'])]);
     }
 
     private function offBalance(string $name, string $on = '2026-03-10', ?MirroredBooks $books = null): void

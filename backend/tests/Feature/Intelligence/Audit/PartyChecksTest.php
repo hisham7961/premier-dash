@@ -228,10 +228,18 @@ final class PartyChecksTest extends AuditTestCase
     #[Test]
     public function companies_in_two_accounts_or_with_one_number_between_them_are_not_compared(): void
     {
+        [, $theirs] = $this->twoCompanies();
+        $this->ofOneEntity($this->entity('verified'), $this->other);
+        $this->books->invoice('INV/1', '2026-02-05', ['partner' => $theirs]);
         self::assertSame(CheckResult::NEEDS_ANOTHER_COMPANY, $this->examine('intercompany_mirrors', [$this->home, $this->other])->code);
+        self::assertSame(CheckResult::FOUND, $this->examine('intercompany_mirrors', [$this->home, $this->sister])->status);
 
-        $this->home->forceFill(['vat' => 'KW1'])->save();
-        $this->sister->forceFill(['vat' => 'kw-1'])->save();
+        // A third company in the account has the sister's number, whether or not anybody asks about it.
+        $third = (new Company)->forceFill([
+            'odoo_connection_id' => $this->home->odoo_connection_id, 'odoo_id' => 77, 'name' => 'Fixture Branch', 'vat' => 'ae/700',
+            'currency_code' => 'AED', 'country_code' => 'AE', 'is_active' => true, 'sequence' => 9,
+        ]);
+        $third->save();
         self::assertSame(CheckResult::NOT_CLASSIFIED, $this->examine('intercompany_mirrors', [$this->home, $this->sister])->code);
     }
 
@@ -352,7 +360,7 @@ final class PartyChecksTest extends AuditTestCase
     }
 
     /**
-     * Each company's number on the other's contacts.
+     * Two companies of one legal entity, with each one's number on the other's contacts.
      *
      * @return array{0: int, 1: int, 2: MirroredBooks} our contact in their books, theirs in ours, their books
      */
@@ -360,6 +368,7 @@ final class PartyChecksTest extends AuditTestCase
     {
         $this->home->forceFill(['vat' => 'KW-500'])->save();
         $this->sister->forceFill(['vat' => 'AE-700'])->save();
+        $this->ofOneEntity($this->entity('verified'), $this->sister);
         $sister = (new MirroredBooks($this->sister, 5000))->readEverything();
 
         return [$sister->partner('Fixture Home', ['vat' => 'kw500']), $this->books->partner('Fixture Sister', ['vat' => 'ae 700']), $sister];
