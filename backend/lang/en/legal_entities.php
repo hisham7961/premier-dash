@@ -57,6 +57,7 @@ return [
         'more_than_they_hold' => 'That is more than they hold.',
         'the_same_holder' => 'The one giving and the one receiving are the same.',
         'another_class' => 'That holding is in another class of shares.',
+        'the_currency_of_its_books_is_not_recorded' => 'Record the currency of its books first. Its capital is held in that currency.',
         'not_the_functional_currency' => 'Capital is recorded in the currency the company keeps its accounts in.',
         'more_than_was_authorised' => 'More was issued than was authorised.',
         'more_than_was_issued' => 'More was paid up than was issued.',

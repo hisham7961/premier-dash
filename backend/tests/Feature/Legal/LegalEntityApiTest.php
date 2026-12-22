@@ -626,6 +626,14 @@ final class LegalEntityApiTest extends TestCase
         $this->assertFalse($keys[LegalFactKey::MARKET]['sensitive']);
         $this->assertSame(['name', 'percentage'], $keys[LegalFactKey::SHAREHOLDER]['required']);
 
+        // A form asks for a record's own fields beside what every record is told, so no two share a name.
+        $told = [
+            'fact_key', 'value', 'effective_from', 'effective_to', 'provenance', 'source_note', 'evidence_document_id',
+            'caused_by_act_id', 'supersedes', 'correction', 'reason', 'how_differs', 'held_since',
+        ];
+        $fields = collect($body['data'])->flatMap(static fn (array $kind): array => array_column($kind['fields'], 'key'));
+        $this->assertSame([], $fields->intersect($told)->values()->all());
+
         // The client must be able to tell which provenances an engine will actually read, so that
         // a screen can mark a proposal as not counted rather than showing it beside a fact.
         $this->assertSame(LegalFactKey::AUTHORITATIVE, $body['meta']['authoritative']);

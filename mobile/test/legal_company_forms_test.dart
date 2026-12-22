@@ -221,6 +221,36 @@ void main() {
       expect(body, isNot(contains('how')));
     });
 
+    testWidgets('does not mistake a day the record holds for the day it changed', (tester) async {
+      Future<Json> sent(List<String> then, Future<void> Function(LegalScreen) more) async {
+        final page = await open(
+          tester,
+          'activities',
+          kinds: [market],
+          facts: [
+            factOf('market', {'country': 'KW', 'since': '2019-05-01'}),
+          ],
+          more: {facts: taken},
+          then: ['Kuwait', 'Change', ...then],
+        );
+        await more(page);
+        await page.tap('Save');
+
+        return page.sent('$_at/facts')! as Json;
+      }
+
+      final changed = await sent([], (page) => page.day('Changed on', '05/01/2026'));
+      expect(changed['value'], {'country': 'KW', 'since': '2019-05-01'});
+      expect(changed['effective_from'], '2026-05-01');
+
+      final mended = await sent([
+        'It changed',
+        'It was written down wrong',
+      ], (page) => page.enter('What was wrong', 'It began earlier'));
+      expect(mended['value'], {'country': 'KW', 'since': '2019-05-01'});
+      expect(mended['effective_from'], '2024-01-01', reason: 'the day it was already true from');
+    });
+
     testWidgets('that takes a value away tells the server so', (tester) async {
       final page = await open(
         tester,

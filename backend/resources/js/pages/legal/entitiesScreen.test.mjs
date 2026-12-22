@@ -372,6 +372,32 @@ test('a change keeps the earlier record, and a mistake says that it never held a
     });
 });
 
+test('a day the record itself holds is not mistaken for the day it changed', async () => {
+    const held = fact('market', { country: 'KW', since: '2019-05-01' });
+    const answers = recordOf({ facts: [held], 'POST /legal/entities/1/facts': { data: held } });
+
+    await visit('/legal/entities/1/activities', answers, {}, async (page) => {
+        const change = async () => {
+            const within = page.all('details').find((piece) => piece.text().includes('Kuwait'));
+            await page.fire(within.all('button').find((button) => button.text() === 'Change'), 'click');
+        };
+
+        await change();
+        await page.fill('Changed on', '2026-08-01');
+        await press(page, 'Save');
+
+        await change();
+        await page.fill('What happened', 'wrong');
+        await page.fill('What was wrong', 'It began earlier');
+        await page.fill('True since', '2023-12-01');
+        await press(page, 'Save');
+
+        const [changed, mended] = written(page).map(([, body]) => body);
+        assert.deepEqual([changed.value, changed.effective_from], [held.value, '2026-08-01']);
+        assert.deepEqual([mended.value, mended.effective_from], [held.value, '2023-12-01']);
+    });
+});
+
 test('somebody who only reads is offered nothing to write', async () => {
     const facts = [fact('registered_address', { address: 'Example Street 1' })];
     const answers = recordOf({ facts, '/establishments': { data: [place()], meta: { warehouses: [] } }, '/registrations': { data: [registration()] } });

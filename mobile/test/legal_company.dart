@@ -144,6 +144,11 @@ final licence = kindOf('licence', 'Licences', 'licences', [
   fieldOf('expires_on', 'Runs out on', 'date'),
 ]);
 
+final market = kindOf('market', 'Markets it sells in', 'activities', [
+  fieldOf('country', 'Country', 'country', {'required': true}),
+  fieldOf('since', 'Since', 'date'),
+]);
+
 /// What `/legal/fact-keys` answers.
 Json catalogueOf([List<Json> kinds = const []]) => {
   'data': kinds,

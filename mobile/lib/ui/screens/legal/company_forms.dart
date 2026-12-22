@@ -662,13 +662,16 @@ class RecordForms {
   ///
   /// "It changed" keeps the earlier record for the days it held. "It was written down wrong" says it
   /// never held, and has to say why.
+  ///
+  /// These boxes stand among the record's own, so [_how] and [_since] are names no record uses: a
+  /// market has a day of its own called `since`.
   static List<Box> _howItDiffers(Strings strings, String date) {
     bool Function(Json) how(String said) =>
-        (answers) => (answers['how'] as Choice?)?.key == said;
+        (answers) => (answers[_how] as Choice?)?.key == said;
 
     return [
       Box.choice(
-        'how',
+        _how,
         strings('legal.record.how.label'),
         required: true,
         choices: [
@@ -678,7 +681,7 @@ class RecordForms {
       ),
       Box.day(date, strings('legal.record.changedOn'), required: true, when: how('changed')),
       Box.day(
-        'since',
+        _since,
         strings('legal.record.trueFrom'),
         required: true,
         when: how('wrong'),
@@ -688,9 +691,12 @@ class RecordForms {
     ];
   }
 
+  static const _how = 'how_differs';
+  static const _since = 'held_since';
+
   /// The answers of [_howItDiffers] as the server reads them.
   static Json _asChange(Json said) =>
-      {...said, if (said['how'] == 'wrong') 'correction': true}..remove('how');
+      {...said, if (said[_how] == 'wrong') 'correction': true}..remove(_how);
 
   // ─── Facts ───
 
@@ -750,8 +756,8 @@ class RecordForms {
           held: {
             for (final MapEntry(key: name, value: held) in value.entries)
               name: _called(strings, held, names[name]),
-            'how': 'changed',
-            'since': fact['effective_from'],
+            _how: 'changed',
+            _since: fact['effective_from'],
           },
           send: (said) => desk.record.writeFact({
             // A change that left out what no box shows would take it away.
@@ -870,7 +876,7 @@ class RecordForms {
         ..._placeBoxes(strings, offered, warehouses),
         ..._behind(strings, offered, _decided('establishment')),
       ],
-      held: {..._heldOf(place), 'how': 'changed', 'since': place['opened_on']},
+      held: {..._heldOf(place), _how: 'changed', _since: place['opened_on']},
       send: (said) => desk.record.changePlace(idOf(place['id']), _asChange(said)),
     ),
   );
@@ -975,8 +981,8 @@ class RecordForms {
       held: {
         ..._heldOf(registration),
         'authority_id': _called(strings, registration['authority_id'], registration['authority']),
-        'how': 'changed',
-        'since': registration['effective_from'],
+        _how: 'changed',
+        _since: registration['effective_from'],
       },
       send: (said) => desk.record.changeRegistration(idOf(registration['id']), _asChange(said)),
     ),
@@ -1067,7 +1073,7 @@ class RecordForms {
         _source(strings),
         ..._decision(strings, offered, _decided('particulars')),
       ],
-      held: {..._said(company), 'how': 'changed', 'since': company['formation_date']},
+      held: {..._said(company), _how: 'changed', _since: company['formation_date']},
       send: (said) => desk.record.changeParticulars(_asChange(said)),
     ),
   );

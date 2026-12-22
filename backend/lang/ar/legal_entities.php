@@ -48,6 +48,7 @@ return [
         'more_than_they_hold' => 'هذا أكثر مما يملكه.',
         'the_same_holder' => 'المتنازل والمتلقي شخص واحد.',
         'another_class' => 'تلك الحصة من فئة أسهم أخرى.',
+        'the_currency_of_its_books_is_not_recorded' => 'دوّن أولا عملة دفاتر الشركة، فرأس مالها يُدوَّن بها.',
         'not_the_functional_currency' => 'يُدوَّن رأس المال بالعملة التي تمسك بها الشركة حساباتها.',
         'more_than_was_authorised' => 'المُصدَر أكثر من المصرَّح به.',
         'more_than_was_issued' => 'المدفوع أكثر من المُصدَر.',
