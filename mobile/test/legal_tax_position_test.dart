@@ -12,453 +12,377 @@
 /// present and refused, not a shorter screen — because a figure that vanishes reads as a figure
 /// that is nought.
 ///
-/// **A gap is a sentence, not a blank.** A shape of sale no rate was settled on says which of the
+/// **A gap is a sentence, not a blank.** A kind of sale no rate was settled on says which of the
 /// three ways it was and what the rules could not answer.
 ///
 /// **The period is a filing period.** A quarter or a year, never an analytics preset, and the
 /// year is an identifier rather than a quantity.
 library;
 
-import 'dart:convert';
-
-import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
-import 'package:premier_dashboard/core/env.dart';
-import 'package:premier_dashboard/core/secure_store.dart';
-import 'package:premier_dashboard/l10n/strings.dart';
-import 'package:premier_dashboard/state/app_state.dart';
-import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/tax_position_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-class _FakeStore extends SecureStore {
-  @override
-  Future<String?> readToken() async => 'fixture-token';
+import 'layout_fit.dart';
+import 'legal_screen.dart';
 
-  @override
-  Future<void> writeToken(String token) async {}
+Map<String, dynamic> _withheld(String permission) => unavailable(
+  'not_permitted',
+  'This figure needs the $permission permission.',
+  'يتطلب هذا الرقم صلاحية $permission.',
+);
 
-  @override
-  Future<void> clearToken() async {}
-
-  @override
-  Future<String?> readDeviceId() async => 'fixture-device';
-
-  @override
-  Future<void> writeDeviceId(String id) async {}
-}
-
-Map<String, dynamic> _money(String value) => {
-  'state': 'ok',
-  'value': value,
-  'currency': 'KWD',
-  'decimals': 3,
+Map<String, dynamic> _rate(String key, String title, String titleAr, String rate, [String? to]) => {
+  'rule_key': key,
+  'rule_version_id': 4711,
+  'title': title,
+  'title_ar': titleAr,
+  'pack_version': '2026.01',
+  'rate': rate,
+  'from': '2026-10-01',
+  'to': to ?? '2026-12-31',
 };
 
-Map<String, dynamic> _withheld(String permission) => {
-  'state': 'unavailable',
-  'value': null,
-  'reason': 'not_permitted',
-  'detail': 'This figure needs the $permission permission.',
-  'detail_ar': 'يتطلب هذا الرقم صلاحية $permission.',
-  'meta': {'permission': permission},
-};
+final _standard = _rate('vat.standard', 'Standard rate', 'النسبة الأساسية', '5');
+final _reduced = _rate('vat.reduced.food', 'Food', 'الأغذية', '2.5');
 
-Map<String, dynamic> _estimate(String value, String basis, String basisAr) => {
-  'state': 'estimated',
-  'value': value,
-  'currency': 'KWD',
-  'decimals': 3,
-  'basis': basis,
-  'basis_ar': basisAr,
-  'meta': {'shapes_covered': 1, 'shapes_in_period': 2, 'covers_the_whole_period': false},
-};
-
-Map<String, dynamic> _shape({
+Map<String, dynamic> _kind({
   required String state,
-  required Map<String, dynamic> attributes,
-  String? ruleKey,
+  Map<String, dynamic> attributes = const {},
+  Map<String, dynamic>? base,
   String? rate,
+  int lines = 12,
   String? reason,
   String? reasonAr,
   List<String> agreedWith = const [],
-  int lines = 12,
-  String base = '1000.000',
+  String from = '2026-10-01',
+  String to = '2026-12-31',
 }) => {
   'attributes': attributes,
   'lines': lines,
-  'base': _money(base),
+  'base': base ?? money('1000.000'),
   'state': state,
-  'rule_key': ruleKey,
-  'rule_version_id': ruleKey == null ? null : 318,
   'rate': rate,
+  'from': from,
+  'to': to,
   'agreed_with': agreedWith,
-  'gaps': const <String, dynamic>{},
   'reason': reason,
   'reason_ar': reasonAr,
 };
 
-Map<String, dynamic> _position({bool mayReadRecorded = true, bool mayReadModelled = true}) => {
-  'data': {
-    'entity': {'id': 11, 'name': 'Northbridge Trading FZ-LLC', 'country_code': 'AE'},
-    'period': {'from': '2026-10-01', 'to': '2026-12-31'},
-    'currency': 'KWD',
-    'figures': {
-      'tax_collected': mayReadRecorded ? _money('18450.500') : _withheld('finance.view_tax'),
-      'tax_paid': mayReadRecorded ? _money('6120.250') : _withheld('finance.view_tax'),
-      'tax_net': mayReadRecorded ? _money('12330.250') : _withheld('finance.view_tax'),
-      'taxable_base': mayReadRecorded ? _money('369010.000') : _withheld('finance.view_tax'),
-      'sales_base': mayReadRecorded ? _money('412880.000') : _withheld('finance.view_tax'),
-      'base_at_a_decided_rate': mayReadRecorded
-          ? _money('369010.000')
-          : _withheld('finance.view_tax'),
-      'base_without_a_decided_rate': mayReadRecorded
-          ? _money('43870.000')
-          : _withheld('finance.view_tax'),
-      'tax_estimated': mayReadModelled
-          ? _estimate(
-              '18450.500',
-              'Each of this period’s sales at the rate the rule approved for it, over 1 of the 2 '
-                  'shapes of sale in the period. No rate was settled on the rest.',
-              'كل مبيعات هذه الفترة بالنسبة التي اعتمدتها القاعدة لها، على ١ من أصل ٢ من أشكال '
-                  'البيع في الفترة. ولم تُحدَّد نسبة لما تبقّى.',
-            )
-          : _withheld('legal.view_financial_exposure'),
-      'estimate_difference': mayReadModelled
+Map<String, dynamic> _position({
+  bool mayReadRecorded = true,
+  bool mayReadModelled = true,
+  Map<String, dynamic> figures = const {},
+  Map<String, dynamic> basis = const {},
+  List<Map<String, dynamic>>? kinds,
+}) {
+  Map<String, dynamic> recorded(String value) =>
+      mayReadRecorded ? money(value) : _withheld('finance.view_tax');
+
+  return {
+    'data': {
+      'figures': {
+        'tax_collected': recorded('18450.500'),
+        'tax_paid': recorded('6120.250'),
+        'tax_net': recorded('12330.250'),
+        'taxable_base': recorded('369010.000'),
+        'sales_base': recorded('412880.000'),
+        'base_at_a_decided_rate': recorded('369010.000'),
+        'base_without_a_decided_rate': recorded('43870.000'),
+        'tax_estimated': mayReadModelled
+            ? estimate(
+                '18450.500',
+                basis: 'Each sale at the rate its rule approved, over 1 of the 2 kinds of sale.',
+                basisAr: 'كل بيع بالنسبة التي اعتمدتها قاعدته، على 1 من أصل 2 من أنواع البيع.',
+              )
+            : _withheld('legal.view_financial_exposure'),
+        'estimate_difference': mayReadModelled
+            ? unavailable(
+                'rate_not_settled',
+                'No rate was settled on 1 of this period’s 2 kinds of sale.',
+                'لم تُحدَّد نسبة لنوع واحد من نوعَي البيع في هذه الفترة.',
+              )
+            : _withheld('legal.view_financial_exposure'),
+        ...figures,
+      },
+      'basis': {
+        'companies_counted': 3,
+        'companies_excluded_unverified': 1,
+        'rates_in_force': [_standard, _reduced],
+        'rate_changed_on': <String>[],
+        'rules_ambiguous': <dynamic>[],
+        'sale_attributes_read': ['product_category'],
+        'sale_shapes': 2,
+        'sale_shapes_decided': 1,
+        'sale_shapes_undecided': 1,
+        'sale_shapes_decided_without_a_value': 0,
+        ...basis,
+      },
+      'classification': mayReadRecorded
           ? {
-              'state': 'unavailable',
-              'value': null,
-              'reason': 'rate_not_settled',
-              'detail': 'No rate was settled on 1 of this period’s 2 shapes of sale.',
-              'detail_ar': 'لم تُحدَّد نسبة لـ١ من أصل ٢ من أشكال البيع في هذه الفترة.',
-              'meta': const <String, dynamic>{},
+              'state': 'ok',
+              'shapes':
+                  kinds ??
+                  [
+                    _kind(
+                      state: 'decided',
+                      attributes: {'product_category': 'All / Saleable / Hardware'},
+                      rate: '5',
+                      agreedWith: ['vat.zero.medical'],
+                      base: money('369010.000'),
+                      lines: 1284,
+                    ),
+                    _kind(
+                      state: 'not_settled',
+                      attributes: {'product_category': null},
+                      base: money('43870.000'),
+                      lines: 37,
+                      reason: 'At least one rule could not be answered about these goods.',
+                      reasonAr: 'تعذّرت الإجابة على قاعدة واحدة على الأقل عن هذه السلع.',
+                    ),
+                  ],
             }
-          : _withheld('legal.view_financial_exposure'),
-    },
-    'basis': {
-      'companies_counted': 3,
-      'companies_excluded_unverified': 1,
-      'rates_in_force': [
-        {'rule_key': 'vat.standard', 'rule_version_id': 318, 'rate': '5'},
-        {'rule_key': 'vat.reduced.food', 'rule_version_id': 320, 'rate': '2.5'},
-      ],
-      'sale_attributes_read': ['product_category'],
-      'sale_shapes': 2,
-      'sale_shapes_decided': 1,
-      'sale_shapes_undecided': 1,
-      'undecided_by_reason': {'not_settled': 1},
-    },
-    'classification': mayReadRecorded
-        ? {
-            'state': 'ok',
-            'reason': null,
-            'reason_ar': null,
-            'shapes': [
-              _shape(
-                state: 'decided',
-                attributes: {'product_category': 'All / Saleable / Hardware'},
-                ruleKey: 'vat.standard',
-                rate: '5',
-                agreedWith: const ['vat.zero.medical'],
-                base: '369010.000',
-                lines: 1284,
-              ),
-              _shape(
-                state: 'not_settled',
-                attributes: const {'product_category': null},
-                base: '43870.000',
-                lines: 37,
-                reason:
-                    'No approved rate could be settled for these goods: at least one rule could '
-                    'not be answered from what is recorded about them.',
-                reasonAr:
-                    'تعذّر تحديد نسبة معتمدة لهذه السلع: تعذّرت الإجابة على قاعدة واحدة على الأقل '
-                    'مما هو مسجَّل عنها.',
-              ),
-            ],
-          }
-        : {
-            'state': 'not_permitted',
-            'reason': 'Seeing which goods fell under which rate needs permission to view tax.',
-            'reason_ar': 'يتطلب عرض السلع التي خضعت لكل نسبة صلاحية عرض الضريبة.',
-            'shapes': const <dynamic>[],
-          },
-  },
-  'meta': {
-    'recorded_note': 'The recorded figures are tax Odoo posted on documents in this period.',
-    'estimate_note': 'It is this platform’s arithmetic over approved rules, not a return.',
-    'base_note': 'There are two bases and they are not the same figure.',
-    'max_shapes': 2000,
-    'may_read_recorded': mayReadRecorded,
-    'may_read_modelled': mayReadModelled,
-  },
-};
-
-class _Client extends http.BaseClient {
-  _Client(this.position, {this.entities = const [1]});
-
-  final Map<String, dynamic> position;
-
-  /// How many entities the directory answers with. Empty is a different screen.
-  final List<int> entities;
-
-  final paths = <String>[];
-  final queries = <String, Map<String, String>>{};
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final path = request.url.path.replaceFirst('/api/v1', '');
-    paths.add(path);
-    queries[path] = request.url.queryParameters;
-
-    final body = switch (path) {
-      '/auth/me' => {
-        'data': {
-          'id': 1,
-          'name': 'Owner',
-          'email': 'owner@example.test',
-          'locale': 'ar',
-          'permissions': const ['legal.view'],
-          'companies': <dynamic>[],
-        },
-      },
-      '/companies' => {'data': <dynamic>[]},
-      '/legal/entities' => {
-        'data': [
-          for (final id in entities)
-            {
-              'id': 10 + id,
-              'name': 'Northbridge Trading FZ-LLC',
-              'name_ar': 'نورثبريدج للتجارة',
-              'country_code': 'AE',
+          : {
+              'state': 'not_permitted',
+              'reason': 'Seeing which goods fell under which rate needs permission to view tax.',
+              'reason_ar': 'يتطلب عرض السلع التي خضعت لكل نسبة صلاحية عرض الضريبة.',
+              'shapes': <dynamic>[],
             },
-        ],
-      },
-      _ =>
-        path.endsWith('/tax-position')
-            ? position
-            : {'data': <dynamic>[], 'meta': <String, dynamic>{}},
-    };
-
-    return http.StreamedResponse(
-      Stream.value(utf8.encode(jsonEncode(body))),
-      200,
-      headers: {
-        'content-type': 'application/json',
-        contractHeader.toLowerCase(): '${Env.contract}',
-      },
-      request: request,
-    );
-  }
+    },
+    'meta': {
+      'recorded_note': 'The recorded figures are tax Odoo posted on documents in this period.',
+      'estimate_note': 'It is this platform’s arithmetic over approved rules, not a return.',
+      'base_note': 'There are two bases and they are not the same figure.',
+    },
+  };
 }
 
-/// Text as a reader sees it, with the bidirectional isolates stripped.
-///
-/// `isolateFiguresInProse` wraps every figure in U+2066/U+2069 so a sign cannot travel to the far
-/// end of an Arabic line. They are invisible on screen and are not part of the sentence, so a
-/// test that matches on the raw string is matching on something nobody reads.
-String plain(String value) => value.replaceAll('\u2066', '').replaceAll('\u2069', '');
-
-/// Every string on the screen, as a reader sees it.
-///
-/// `data` **and** `textSpan`: `MoneyText` composes an amount and its currency code as two spans
-/// so the code can be set quieter, and a helper reading only `data` finds nothing where the
-/// figure is — which looks exactly like a screen that failed to draw it.
-Iterable<String> _texts(WidgetTester tester) => tester
-    .widgetList<Text>(find.byType(Text))
-    .map((widget) => plain(widget.data ?? widget.textSpan?.toPlainText() ?? ''));
-
-bool hasText(WidgetTester tester, String needle) =>
-    _texts(tester).any((text) => text.contains(needle));
-
 void main() {
-  Future<_Client> open(
+  Future<LegalScreen> open(
     WidgetTester tester,
     Map<String, dynamic> position, {
     String locale = 'en',
-    List<int> entities = const [1],
-  }) async {
-    SharedPreferences.setMockInitialValues({
-      'premier.server_base': 'https://fixtures.test/api/v1',
-      'premier.locale': locale,
-    });
-
-    final client = _Client(position, entities: entities);
-    final auth = AuthController(store: _FakeStore(), httpClient: client);
-    await auth.bootstrap(biometricRequired: false);
-
-    tester.view.physicalSize = const Size(900, 4800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        locale: Locale(locale),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          Strings.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        // A fixed date, not the clock: a test states the period it means rather than depending on
-        // the day it runs.
-        home: TaxPositionScreen(
-          auth: auth,
-          filters: FiltersController(),
-          now: DateTime.utc(2026, 11, 15),
-        ),
-      ),
-    );
-
-    for (var i = 0; i < 14; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
-    }
-
-    return client;
-  }
+    Map<String, dynamic>? entities,
+    double textScale = 1,
+    Brightness brightness = Brightness.light,
+  }) => openLegalScreen(
+    tester,
+    LegalModule.taxPosition,
+    answers: {'/legal/entities/1/tax-position': position},
+    // A test states the period it means and does not depend on the day it runs.
+    page: (auth, filters) =>
+        TaxPositionScreen(auth: auth, filters: filters, now: DateTime.utc(2026, 11, 15)),
+    locale: locale,
+    entities: entities,
+    textScale: textScale,
+    brightness: brightness,
+  );
 
   group('The tax position', () {
     testWidgets('leads with what the books recorded, in full and with its currency', (
       tester,
     ) async {
-      await open(tester, _position());
+      final page = await open(tester, _position());
 
-      // The net is the one large figure because it is the measurement. Written in full — a tax
-      // figure is one somebody copies onto a return, and `12.3K` is not a number you can copy.
-      expect(hasText(tester, '12,330.250'), isTrue);
-      expect(hasText(tester, 'KWD'), isTrue);
-      expect(find.text('Net tax on record'), findsOneWidget);
-      expect(hasText(tester, '18,450.500'), isTrue);
+      // Written in full: a tax figure is one somebody copies onto a return, and `12.3K` is not a
+      // number you can copy.
+      final lead = page.lines.indexOf('Net tax on record');
+      expect(page.lines.sublist(lead, lead + 2), ['Net tax on record', '12,330.250 KWD']);
+      expect(page.says('18,450.500 KWD'), isTrue);
     });
 
     testWidgets('an estimate is badged and says how much of the period it covers', (tester) async {
-      await open(tester, _position());
+      final page = await open(tester, _position());
 
-      // Twice: once as the tile's label and once beside the sentence that qualifies it.
-      expect(find.text('Estimated tax'), findsWidgets);
-
-      // The basis, not a phrase composed by the client: the server's sentence names the coverage,
-      // and dropping it would present an estimate over half a period as an estimate of all of it.
-      expect(hasText(tester, 'over 1 of the 2 shapes of sale'), isTrue);
+      expect(page.lines, contains('Estimate'));
+      // The server's sentence names the coverage, and dropping it would present an estimate over
+      // half a period as an estimate of all of it.
+      expect(page.times('over 1 of the 2 kinds of sale'), 1);
     });
 
     testWidgets('a difference no rate was settled for is withheld with its reason', (tester) async {
-      await open(tester, _position());
+      final page = await open(tester, _position());
 
-      expect(find.text('Estimate less record'), findsWidgets);
-      expect(hasText(tester, 'No rate was settled on 1 of this period'), isTrue);
+      expect(page.says('Estimate less record'), isTrue);
+      expect(page.times('No rate was settled on 1 of this period'), 1);
+    });
+
+    testWidgets('one missing exchange rate is one sentence, and nothing it touches is a nought', (
+      tester,
+    ) async {
+      final noRate = unavailable(
+        'missing_exchange_rate',
+        'Missing USD exchange rate on 2026-10-04.',
+      );
+      final page = await open(
+        tester,
+        _position(figures: {'tax_paid': noRate, 'taxable_base': noRate, 'sales_base': noRate}),
+      );
+
+      expect(page.times('Missing USD exchange rate on 2026-10-04.'), 1);
+      expect(page.lines.where((line) => line.startsWith('0.000')), isEmpty);
     });
 
     testWidgets('every rate in force is named, whether or not it answered', (tester) async {
-      await open(tester, _position());
+      final page = await open(tester, _position());
 
-      // §33 asks an approved rule version's calculations to be reproducible, so a reader checking
-      // a period needs the versions of every rule that was asked — not only the one that won.
-      expect(find.text('vat.standard'), findsWidgets);
-      expect(find.text('vat.reduced.food'), findsOneWidget);
-      expect(hasText(tester, 'v318'), isTrue);
-      expect(hasText(tester, 'v320'), isTrue);
+      // A calculation is reproducible only from every rule that was asked, and not only from the
+      // one that won: its name, its dates and the pack it was published in.
+      for (final (name, rate) in [('Standard rate', '5%'), ('Food', '2.5%')]) {
+        expect(page.lines, containsAllInOrder([name, rate, '1 Oct 2026 – 31 Dec 2026']));
+      }
+      expect(page.times('From rule pack 2026.01'), 2);
+      expect(page.says('4711'), isFalse, reason: 'the number of a row says nothing to a reader');
     });
 
-    testWidgets('a shape no rate was settled on says so and names the attribute', (tester) async {
-      await open(tester, _position());
+    testWidgets('a rate that changed is dated, and so is each kind of sale either side of it', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        _position(
+          basis: {
+            'rates_in_force': [_rate('vat.standard', 'Standard rate', '', '5', '2026-10-31')],
+            'rate_changed_on': ['2026-11-01'],
+          },
+          kinds: [
+            _kind(state: 'decided', rate: '5', to: '2026-10-31'),
+            _kind(state: 'decided', rate: '7.5', from: '2026-11-01'),
+          ],
+        ),
+      );
 
-      expect(find.text('Not settled'), findsOneWidget);
-      expect(find.text('Rate decided'), findsOneWidget);
+      expect(page.says('The rate changed on 1 Nov 2026.'), isTrue);
+      expect(page.times('1 Oct 2026 – 31 Oct 2026'), 2, reason: 'the rate, and the sales under it');
+      expect(page.times('1 Nov 2026 – 31 Dec 2026'), 1);
+    });
 
+    testWidgets('two versions of one rule are named as unsettled', (tester) async {
+      final page = await open(
+        tester,
+        _position(
+          basis: {
+            'rules_ambiguous': [
+              {
+                'rule_key': 'vat.reduced',
+                'version_ids': [1, 2],
+              },
+            ],
+          },
+        ),
+      );
+
+      expect(page.says('Not settled: vat.reduced'), isTrue);
+    });
+
+    testWidgets('a kind of sale no rate was settled on says so and names the attribute', (
+      tester,
+    ) async {
+      final page = await open(tester, _position());
+
+      expect(page.times('Not settled'), 1);
       // A product nobody classified reads "Not recorded", never an empty cell: a blank where an
       // attribute should be is indistinguishable from an attribute whose value is empty.
-      expect(find.text('Not recorded'), findsOneWidget);
-      expect(hasText(tester, 'at least one rule could not be answered'), isTrue);
+      expect(page.says('Product category  Not recorded'), isTrue);
+      expect(page.times('At least one rule could not be answered'), 1);
+      expect(page.says('Lines: 1,284'), isTrue);
     });
 
     testWidgets('several rules agreeing are named beside the one that was recorded', (
       tester,
     ) async {
-      await open(tester, _position());
+      final page = await open(tester, _position());
 
-      expect(hasText(tester, 'vat.zero.medical'), isTrue);
+      expect(page.says('Also covered, at the same rate, by vat.zero.medical.'), isTrue);
     });
 
     testWidgets('the denominator is published: how many companies, how many kinds of sale', (
       tester,
     ) async {
-      await open(tester, _position());
+      final page = await open(tester, _position(basis: {'sale_shapes_decided_without_a_value': 1}));
 
-      expect(hasText(tester, '3 companies counted'), isTrue);
-      expect(hasText(tester, '1 excluded'), isTrue);
-      expect(hasText(tester, '1 of 2 kinds of sale placed'), isTrue);
+      expect(page.lines, contains('3 companies counted'));
+      expect(page.says('1 left out: linked and not yet verified'), isTrue);
+      expect(page.says('A rate is settled for 1 of 2 kinds of sale'), isTrue);
+      expect(page.says('Kinds of sale with no known value: 1'), isTrue);
     });
 
     testWidgets('the period is a filing period and the year is not a quantity', (tester) async {
-      await open(tester, _position());
+      final page = await open(tester, _position());
 
-      // Q4 2026, from a fixed clock. "2,026" would be a year grouped as though somebody might
-      // add it up.
-      expect(hasText(tester, 'Q4 2026'), isTrue);
-      expect(hasText(tester, '2,026'), isFalse);
+      expect(page.says('Q4 2026'), isTrue);
+      expect(page.says('2,026'), isFalse);
     });
 
     testWidgets('it asks for exactly the period it shows, and sends no company selection', (
       tester,
     ) async {
-      final client = await open(tester, _position());
+      final page = await open(tester, _position());
 
-      final query = client.queries['/legal/entities/11/tax-position'];
-
-      expect(query, isNotNull);
-      expect(query!['from'], '2026-10-01');
-      expect(query['to'], '2026-12-31');
-      expect(query.containsKey('companies'), isFalse);
+      expect(page.asked.last.query, {'from': '2026-10-01', 'to': '2026-12-31'});
     });
   });
 
   group('What a reader may not see', () {
     testWidgets('is named rather than dropped, with the grant that would open it', (tester) async {
-      await open(tester, _position(mayReadRecorded: false));
+      final page = await open(tester, _position(mayReadRecorded: false));
 
-      // Present and refused. A figure that vanishes from the screen reads as a figure that is
-      // nought, which is the mistake §4 forbids about coverage and is no better about tax.
-      expect(find.text('Tax collected'), findsWidgets);
-      expect(find.text('Taxable base'), findsWidgets);
-      expect(hasText(tester, 'finance.view_tax'), isTrue);
+      expect(page.lines, containsAll(['Tax collected', 'Taxable base']));
+      expect(page.says('finance.view_tax'), isTrue);
 
-      // And the decomposition of the ledger goes with them, with the server's own sentence.
-      expect(hasText(tester, 'needs permission to view tax'), isTrue);
-      expect(find.text('Rate decided'), findsNothing);
+      // And the decomposition of the ledger goes with them, in the server's own sentence. It is
+      // not an empty period.
+      expect(page.says('needs permission to view tax'), isTrue);
+      expect(page.says('No posted sales in this period.'), isFalse);
     });
 
     testWidgets('the estimate alone can be withheld, leaving the record readable', (tester) async {
-      await open(tester, _position(mayReadModelled: false));
+      final page = await open(tester, _position(mayReadModelled: false));
 
-      expect(hasText(tester, '18,450.500'), isTrue);
-      expect(hasText(tester, 'legal.view_financial_exposure'), isTrue);
+      expect(page.says('18,450.500 KWD'), isTrue);
+      expect(page.times('legal.view_financial_exposure'), 1, reason: 'two figures, one refusal');
     });
   });
 
   group('In Arabic', () {
-    testWidgets('the denominator is one Arabic sentence with its figures in place', (tester) async {
-      await open(tester, _position(), locale: 'ar');
+    testWidgets('every sentence is Arabic, with its figures in place', (tester) async {
+      final page = await open(tester, _position(), locale: 'ar');
 
-      expect(hasText(tester, 'شركة محتسبة'), isTrue);
-      expect(hasText(tester, 'الربع 4 2026'), isTrue);
+      expect(page.says('الربع 4 2026'), isTrue);
+      expect(page.says('النسبة الأساسية'), isTrue);
+      expect(page.says('تعذّرت الإجابة على قاعدة واحدة على الأقل عن هذه السلع.'), isTrue);
+      expect(page.driftingFigures(), isEmpty);
 
-      // The server's Arabic reason, not the English one falling through.
-      expect(hasText(tester, 'تعذّر تحديد نسبة معتمدة لهذه السلع'), isTrue);
+      final outside = page.lines.where((line) => !line.contains('vat.')).join('\n');
+      for (final english in ['Not available', 'Estimate', 'Standard', 'settled', 'counted']) {
+        expect(outside, isNot(contains(english)));
+      }
+    });
+
+    testWidgets('nothing is cut on a phone at one and a half times the text size', (tester) async {
+      for (final locale in ['ar', 'en']) {
+        await open(
+          tester,
+          _position(),
+          locale: locale,
+          textScale: 1.5,
+          brightness: Brightness.dark,
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(clippedIn(tester, find.byType(TaxPositionScreen)), isEmpty);
+      }
     });
   });
 
   group('With no legal entity', () {
     testWidgets('it is a different screen, not a position of nought', (tester) async {
-      await open(tester, _position(), entities: const []);
+      final page = await open(tester, _position(), entities: legalEntities(const []));
 
-      expect(find.text('No legal entity for these companies'), findsOneWidget);
-      expect(find.text('Net tax on record'), findsNothing);
+      expect(page.lines, contains('No legal entity for these companies'));
+      expect(page.lines, isNot(contains('Net tax on record')));
     });
   });
 }

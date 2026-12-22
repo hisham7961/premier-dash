@@ -23,6 +23,7 @@ import { legal as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { figureNotes } from '../../lib/figureNotes.js';
 import { formatBucket, formatDateRange } from '../../lib/format.js';
 import { formatPercent } from '../../lib/money.js';
 import { limitRows, nearestLimit } from '../../lib/thresholds.js';
@@ -44,6 +45,8 @@ const TONES = { crossed: 'warning', under: 'neutral', unknown: 'neutral' };
 const inThisLanguage = (english, arabic) => (locale.value === 'ar' ? (arabic ?? english) : english);
 const titleOf = (row) => inThisLanguage(row.title, row.title_ar) ?? row.rule_key;
 const reasonFor = (row) => inThisLanguage(row.reason, row.reason_ar);
+/** The server words one refusal for the figure and for the limit; the figure has said it already. */
+const saidByFigure = (row) => figureNotes([{ label: '', metric: row.figure }], { t, locale: locale.value }).length > 0;
 const shareOf = (row) => formatPercent(row.share, { locale: locale.value, decimals: 1 });
 
 /** What is measured and over which window, in the server's own name for the figure. */
@@ -104,7 +107,8 @@ const method = computed(() => {
               <ProgressBar :percent="nearest.share" :tone="nearest.over ? 'warning' : 'brand'" :label="t('legal.threshold.used')" />
               <p class="used__share">{{ isolateFigures(t('legal.threshold.shareUsed', { share: shareOf(nearest) })) }}</p>
             </div>
-            <p v-if="outlook(nearest)" class="outlook">
+            <p v-if="['error', 'offline'].includes(forecast.state.value)" class="outlook">{{ t('legal.threshold.outlookFailed') }}</p>
+            <p v-else-if="outlook(nearest)" class="outlook">
               {{ isolateFigures(outlook(nearest)) }}
               <span v-if="nearest.projected.crossing" class="outlook__tag">{{ t('metric.estimate') }}</span>
             </p>
@@ -129,7 +133,7 @@ const method = computed(() => {
             <dd><bdi>{{ nearest.pack_version }}</bdi></dd>
           </dl>
           <p v-if="nearest.crossed" class="limit__line">{{ meta.crossing_note }}</p>
-          <p v-else-if="reasonFor(nearest)" class="limit__line">{{ reasonFor(nearest) }}</p>
+          <p v-else-if="reasonFor(nearest) && !saidByFigure(nearest)" class="limit__line">{{ reasonFor(nearest) }}</p>
         </LeadFigure>
 
         <PageSection v-if="others.length > 0" :title="t('legal.threshold.others')" framed>

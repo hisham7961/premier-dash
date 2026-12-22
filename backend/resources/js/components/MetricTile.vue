@@ -1,12 +1,16 @@
 <script setup>
 /*
- * One figure in the 2×2 grid: circular icon badge, value, series dot, label — the
- * composition from the reference material, with our own identity.
+ * One figure: what it is, then how much, then what it does not cover.
+ *
+ * The name comes first, as it does on the handset and in every other figure on this client. It
+ * used to follow the figure, which read well for an amount and badly for a missing one: a reader
+ * met three lines about an exchange rate before learning which figure they were about.
  */
 import { computed } from 'vue';
 import MoneyText from './MoneyText.vue';
 import UiIcon from './UiIcon.vue';
 import ChangeBadge from './ChangeBadge.vue';
+import { isolateFigures } from './figureText.js';
 import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
@@ -33,7 +37,7 @@ const props = defineProps({
     accent: { type: String, default: 'brand' },
     inverted: { type: Boolean, default: false },
     compact: { type: Boolean, default: false },
-    /** One short line under the label, for what the figure does not cover. */
+    /** One short line under the figure, for what it does not cover. */
     note: { type: String, default: null },
     to: { type: [String, Object], default: null },
 });
@@ -78,15 +82,6 @@ const plainValue = computed(() => {
             />
         </div>
 
-        <p v-if="available" class="t-metric tile__value">
-            <!-- Keyed on the figure: a changed amount fades in, and is never counted up to. -->
-            <span :key="figureKey" class="figure-swap">
-                <MoneyText v-if="kind === 'money'" :metric="metric" :compact="compact" />
-                <span v-else class="num">{{ plainValue }}</span>
-            </span>
-        </p>
-        <p v-else class="tile__unavailable t-body-sm">{{ reason }}</p>
-
         <!--
             The label, and nothing beside it. A coloured dot here repeated the accent the icon
             already carries and stood for no state of its own, which is the mark of a generated
@@ -94,7 +89,16 @@ const plainValue = computed(() => {
         -->
         <p class="t-body-sm tile__label">{{ label }}</p>
 
-        <p v-if="note" class="tile__note">{{ note }}</p>
+        <p v-if="available" class="t-metric tile__value">
+            <!-- Keyed on the figure: a changed amount fades in, and is never counted up to. -->
+            <span :key="figureKey" class="figure-swap">
+                <MoneyText v-if="kind === 'money'" :metric="metric" :compact="compact" />
+                <span v-else class="num">{{ plainValue }}</span>
+            </span>
+        </p>
+        <p v-else class="tile__unavailable t-body-sm">{{ isolateFigures(reason) }}</p>
+
+        <p v-if="note" class="tile__note">{{ isolateFigures(note) }}</p>
     </component>
 </template>
 
@@ -149,9 +153,6 @@ const plainValue = computed(() => {
 .tile__unavailable {
     margin: 0;
     color: var(--text-subtle);
-    min-height: 30px;
-    display: flex;
-    align-items: center;
 }
 .tile__label {
     margin: 0;

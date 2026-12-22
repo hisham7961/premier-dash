@@ -1,6 +1,8 @@
 /// Tiles, banners and charts — the parts that put a figure in front of a reader.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,41 +17,108 @@ import 'metric_hint.dart';
 import 'motion.dart';
 import 'primitives.dart';
 
-/// A metric printed inline as money, or as the reason there is no money to print.
+/// What a metric counts, which decides how it is written.
+enum MetricKind { money, count, percent }
+
+/// One metric as a figure: a list row's, a pair's, or the one a page leads with.
 ///
-/// The list rows use this: a customer's revenue, a supplier's open payable. Same rule as
-/// [MetricTile] — an unavailable figure reads as unavailable, never as a zero.
+/// An estimate carries its mark, a figure known only between two bounds shows both, and one there
+/// is not says so in two words. Why there is none is for the region around it to say
+/// (`figures.dart`).
 class MetricText extends StatelessWidget {
-  const MetricText(this.metric, {super.key, this.strong = false});
+  const MetricText(
+    this.metric, {
+    super.key,
+    this.strong = false,
+    this.kind = MetricKind.money,
+    this.signed = false,
+    this.style,
+  });
 
   final Metric metric;
   final bool strong;
+  final MetricKind kind;
+  final bool signed;
+
+  /// A row's own type where nothing is said.
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
-    final style = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(fontSize: 14, fontWeight: strong ? FontWeight.w700 : FontWeight.w500);
+    final type =
+        style ??
+        Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(fontSize: 14, fontWeight: strong ? FontWeight.w700 : FontWeight.w500);
+
+    if (metric.isRange) {
+      return Text(
+        strings('metric.rangeSpan', {'low': _bound(metric.low), 'high': _bound(metric.high)}),
+        style: type,
+      );
+    }
 
     if (!metric.isAvailable) {
       return Text(
         strings('metric.unavailable'),
-        style: style?.copyWith(color: colors.muted, fontSize: 12),
+        style: type?.copyWith(
+          color: colors.muted,
+          fontSize: math.max(12, (type.fontSize ?? 14) * 0.8),
+        ),
       );
     }
 
     // Keyed on the figure itself: switching company or moving the period is exactly when a
     // number has to be SEEN to change, and a cross-fade shows that without ever drawing an
     // amount between the old one and the new one.
-    return FigureFade(
+    final figure = FigureFade(
       value: '${metric.raw}',
-      child: MoneyText(
-        metric.raw,
-        currency: metric.currency,
-        decimals: metric.displayDecimals ?? 3,
-        style: style,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: switch (kind) {
+          MetricKind.count => Text(
+            Formats(strings.locale.languageCode).count(metric.count),
+            style: type?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+          MetricKind.percent => MoneyText(
+            metric.raw,
+            percent: true,
+            decimals: metric.displayDecimals,
+            signed: signed,
+            style: type,
+          ),
+          MetricKind.money => MoneyText(
+            metric.raw,
+            currency: metric.currency,
+            decimals: metric.displayDecimals ?? 3,
+            signed: signed,
+            style: type,
+          ),
+        },
       ),
+    );
+
+    if (!metric.isEstimate) return figure;
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [figure, StatusChip(strings('metric.estimate'))],
+    );
+  }
+
+  /// One end of a band, in a sentence, so it is a run of its own.
+  String _bound(Object? value) {
+    final amount = Decimal.tryParse(value);
+    if (amount == null) return '—';
+
+    return figureRun(
+      const MoneyFormat().format(amount, decimals: metric.displayDecimals),
+      currency: kind == MetricKind.money ? metric.currency : null,
+      percent: kind == MetricKind.percent,
     );
   }
 }
@@ -183,7 +252,7 @@ class MetricTile extends StatelessWidget {
               if (basisNote != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(
+                  child: ProseText(
                     basisNote,
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
                   ),
@@ -251,15 +320,15 @@ class MetricTile extends StatelessWidget {
           strings(key),
           style: Theme.of(context).textTheme.titleMedium?.copyWith(color: colors.subtle),
         ),
+        // Whole, however narrow the tile: cut at two lines, a reason stopped before the part
+        // that says what would put it right.
         if (why != null)
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Text(
+            child: ProseText(
               why,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: colors.subtle, fontSize: 11),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
       ],
@@ -317,7 +386,7 @@ class FreshnessBanners extends StatelessWidget {
 
     if (freshness.demo) {
       banners.add(
-        _Banner(
+        Notice(
           tone: PremierColors.of(context).warning,
           icon: Icons.science_outlined,
           title: strings('freshness.demoTitle'),
@@ -331,7 +400,7 @@ class FreshnessBanners extends StatelessWidget {
       // from "two of them" and must never be written as "0 data sets".
       final count = freshness.neverSyncedCount;
       banners.add(
-        _Banner(
+        Notice(
           tone: PremierColors.of(context).negative,
           icon: Icons.visibility_off_outlined,
           title: strings('freshness.neverSyncedTitle'),
@@ -343,7 +412,7 @@ class FreshnessBanners extends StatelessWidget {
     }
     if (freshness.isFailing) {
       banners.add(
-        _Banner(
+        Notice(
           tone: PremierColors.of(context).negative,
           icon: Icons.sync_problem_rounded,
           title: strings('freshness.failingTitle'),
@@ -361,7 +430,7 @@ class FreshnessBanners extends StatelessWidget {
     if (freshness.staleModels.isNotEmpty ||
         (freshness.state == 'stale' && !freshness.isFailing && !freshness.isNeverSynced)) {
       banners.add(
-        _Banner(
+        Notice(
           tone: PremierColors.of(context).info,
           icon: Icons.schedule_rounded,
           title: strings('freshness.staleTitle'),
@@ -392,8 +461,15 @@ class FreshnessBanners extends StatelessWidget {
   }
 }
 
-class _Banner extends StatelessWidget {
-  const _Banner({required this.tone, required this.icon, required this.title, required this.body});
+/// Something a reader has to know before they read what is under it: a word, a shape and a colour.
+class Notice extends StatelessWidget {
+  const Notice({
+    super.key,
+    required this.tone,
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
 
   final Color tone;
   final IconData icon;

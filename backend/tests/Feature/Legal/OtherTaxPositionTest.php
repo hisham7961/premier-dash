@@ -209,8 +209,27 @@ final class OtherTaxPositionTest extends TestCase
         $excluded = $withholding['excluded_for_unknown_residence'];
         self::assertNotNull($excluded);
         self::assertSame(2, $excluded['documents']);
-        self::assertSame('800.000', $excluded['amount']);
+        self::assertSame('800.000', $excluded['amount']->decimal());
         self::assertStringContainsString('cannot say whether they are resident', $excluded['reason']);
+    }
+
+    /** The count stands while the amount cannot, and the amount says which rate it is missing. */
+    #[Test]
+    public function suppliers_left_out_in_a_currency_with_no_rate_are_still_counted(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        $unknown = $this->aCustomer($this->connectionId, $this->companyId, country: null);
+        $this->aSale($this->connectionId, $this->companyId, 'in_invoice', '750.000', on: ['customer' => $unknown]);
+        DB::table('invoices')->update(['company_currency_code' => 'XAF']);
+
+        $excluded = $this->other($entity)['taxes'][TaxType::WITHHOLDING]['excluded_for_unknown_residence'];
+
+        self::assertSame(1, $excluded['documents']);
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $excluded['amount']->reason);
+        self::assertStringContainsString('XAF', (string) $excluded['amount']->detail);
+        self::assertStringContainsString('XAF', (string) $excluded['amount']->detailAr);
     }
 
     /**
@@ -755,7 +774,7 @@ final class OtherTaxPositionTest extends TestCase
         self::assertSame('10', $withholding['estimated']->meta['parts'][0]['rate']);
         self::assertArrayNotHasKey('base', $withholding['estimated']->meta['parts'][0]);
         self::assertSame(1, $withholding['excluded_for_unknown_residence']['documents']);
-        self::assertNull($withholding['excluded_for_unknown_residence']['amount']);
+        self::assertSame(Unavailable::NOT_PERMITTED, $withholding['excluded_for_unknown_residence']['amount']->reason);
         self::assertStringNotContainsString('750', (string) json_encode($withholding));
         self::assertStringNotContainsString('1000', (string) json_encode($withholding));
     }
