@@ -195,6 +195,7 @@ final class ComparisonMatrixTest extends TestCase
         self::assertFalse($cell['figure']->isAvailable());
         self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $cell['figure']->reason);
         self::assertStringContainsString('XOF', (string) $cell['figure']->detail);
+        self::assertSame('XOF', $cell['native_figure']->value->currency, 'what the schedule says is still read');
         self::assertNotSame('', trim((string) $cell['figure']->detailAr));
 
         // And again on the envelope's own key, for a client that reads the cell rather than the

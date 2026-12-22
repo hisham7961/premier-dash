@@ -12,6 +12,7 @@ use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Domain\Money\CurrencyConverter;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
@@ -313,6 +314,27 @@ final class PenaltyExposureTest extends TestCase
         );
         $withheld = $this->exposure(new RiskDisclosure(exposure: false, parties: true));
         self::assertSame([null, null], array_column($withheld['excluded']['mutually_exclusive'][0]['alternatives'], 'penalty'));
+    }
+
+    /** Odoo keeps a rate per company. One asked for on nobody's behalf is not found, and the total refused. */
+    #[Test]
+    public function a_penalty_in_another_currency_is_priced_at_the_rates_of_the_entitys_own_company(): void
+    {
+        $this->linkCompanies(['KWD']);
+        $this->penalty('100.000');
+        $this->penalty('400.00', currency: 'USD');
+
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $this->exposure()['potential']->reason);
+
+        DB::table('currency_rates')->insert([
+            'odoo_connection_id' => DB::table('odoo_connections')->value('id'),
+            'company_id' => DB::table('legal_entity_companies')->value('company_id'),
+            'currency_code' => 'USD', 'base_currency_code' => 'KWD', 'rate_date' => '2026-10-25',
+            'rate' => '4', 'inverse_rate' => '0.25', 'source' => 'test', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        app()->forgetInstance(CurrencyConverter::class);
+
+        self::assertSame('200.000', $this->exposure()['potential']->decimal());
     }
 
     #[Test]

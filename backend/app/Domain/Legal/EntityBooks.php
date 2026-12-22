@@ -94,6 +94,27 @@ final class EntityBooks
     }
 
     /**
+     * Whose exchange rates turn an amount into `$currency`, or null where there is no company.
+     *
+     * Odoo keeps its rates per company, so a rate asked for on nobody's behalf is found only on a
+     * database that shares them. A company keeping its books in that currency comes first: its
+     * rates are stated against it.
+     *
+     * @param  list<int>  $companies
+     */
+    public static function ratesOf(array $companies, string $currency): ?int
+    {
+        $id = DB::table('companies')
+            ->whereIn('id', $companies)
+            ->orderByRaw('case when upper(currency_code) = ? then 0 else 1 end', [strtoupper($currency)])
+            ->orderBy('sequence')
+            ->orderBy('id')
+            ->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
      * Why no figure of this entity's can be stated at all, or null where they can.
      *
      * Said on every figure it applies to. A nought in one of them would be read as a period with

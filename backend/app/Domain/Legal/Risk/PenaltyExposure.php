@@ -88,6 +88,9 @@ use Illuminate\Support\Collection;
  */
 final class PenaltyExposure
 {
+    /** The entity's company whose exchange rates price a penalty stated in another currency. */
+    private ?int $ratesOf = null;
+
     public function __construct(private readonly ?CurrencyConverter $converter = null) {}
 
     /**
@@ -108,6 +111,7 @@ final class PenaltyExposure
         // entity's own functional currency, else the one its verified companies agree on.
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
+        $this->ratesOf = $currency === null ? null : EntityBooks::ratesOf($companies, $currency);
 
         $risks = $this->risks($entity, $from, $to, $jurisdictionId);
 
@@ -232,7 +236,9 @@ final class PenaltyExposure
      */
     public function seriesFor(LegalEntity $entity, string $from, string $to, ?int $jurisdictionId = null): array
     {
-        $currency = EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $currency = EntityBooks::currencyFor($entity, $companies);
+        $this->ratesOf = $currency === null ? null : EntityBooks::ratesOf($companies, $currency);
         $risks = $this->risks($entity, $from, $to, $jurisdictionId);
 
         $priceable = $risks->filter(static fn (LegalRisk $r): bool => $r->hasPenalty()
@@ -283,6 +289,7 @@ final class PenaltyExposure
                     (string) $contribution['currency'],
                     $currency,
                     CarbonImmutable::parse((string) $contribution['date']),
+                    $this->ratesOf,
                 );
             } catch (\Throwable) {
                 // Counted, not dropped: a series missing an unknown number of months is a trend
@@ -621,6 +628,7 @@ final class PenaltyExposure
                     strtoupper($risk->penalty_currency),
                     $currency,
                     $risk->detected_on ?? CarbonImmutable::now(),
+                    $this->ratesOf,
                 );
             } catch (\Throwable) {
                 return $decided[0];
@@ -674,6 +682,7 @@ final class PenaltyExposure
                         (string) $contribution['currency'],
                         $currency,
                         $on,
+                        $this->ratesOf,
                     );
                 } catch (\Throwable) {
                     /*
@@ -821,8 +830,8 @@ final class PenaltyExposure
         foreach ($contributions as $contribution) {
             $on = CarbonImmutable::parse((string) $contribution['date']);
 
-            $low->add((string) $contribution['low'], (string) $contribution['currency'], $on);
-            $high->add((string) $contribution['high'], (string) $contribution['currency'], $on);
+            $low->add((string) $contribution['low'], (string) $contribution['currency'], $on, $this->ratesOf);
+            $high->add((string) $contribution['high'], (string) $contribution['currency'], $on, $this->ratesOf);
 
             if (($contribution['band'] ?? false) === true) {
                 $bands++;

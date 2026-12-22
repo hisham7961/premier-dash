@@ -11,6 +11,7 @@ use App\Domain\Legal\Expansion\ExpansionStudyVersion;
 use App\Domain\Legal\Expansion\StudyChoices;
 use App\Domain\Legal\Expansion\StudyLibrary;
 use App\Domain\Legal\Expansion\StudyProblems;
+use App\Domain\Legal\Expansion\StudyRates;
 use App\Domain\Legal\Expansion\StudyRecommendations;
 use App\Domain\Legal\Modules\Records\Places;
 use App\Http\Controllers\Controller;
@@ -40,6 +41,7 @@ final class ExpansionStudyController extends Controller
     public function __construct(
         private readonly StudyLibrary $studies,
         private readonly ComparisonMatrix $matrix,
+        private readonly StudyRates $rates,
         private readonly StudyRecommendations $recommendations,
     ) {}
 
@@ -183,6 +185,7 @@ final class ExpansionStudyController extends Controller
                 $replay['jurisdictions'],
                 $replay['profile'],
                 $this->user($request),
+                $this->rates->companyFor($row),
             ),
         ]);
     }

@@ -30,7 +30,7 @@ final class ExpansionReading
         ],
     ];
 
-    public function __construct(private readonly ComparisonMatrix $matrix) {}
+    public function __construct(private readonly ComparisonMatrix $matrix, private readonly StudyRates $rates) {}
 
     /**
      * What is on record about some places, whoever is asking to go there.
@@ -42,7 +42,7 @@ final class ExpansionReading
     {
         $question = new ExpansionStudy(['reporting_currency' => $currency]);
 
-        return $this->told($this->matrix->for($question, $jurisdictionIds, ExpansionProfile::fromArray([]), $reader), false);
+        return $this->told($this->matrix->for($question, $jurisdictionIds, ExpansionProfile::fromArray([]), $reader, $this->rates->companyFor($question)), false);
     }
 
     /**
@@ -53,7 +53,7 @@ final class ExpansionReading
      */
     public function study(ExpansionStudy $study, array $jurisdictionIds, ExpansionProfile $profile, ?User $reader): array
     {
-        return $this->told($this->matrix->for($study, $jurisdictionIds, $profile, $reader), true);
+        return $this->told($this->matrix->for($study, $jurisdictionIds, $profile, $reader, $this->rates->companyFor($study)), true);
     }
 
     /** @return list<array{code: string, name: string, name_ar: string}> */
