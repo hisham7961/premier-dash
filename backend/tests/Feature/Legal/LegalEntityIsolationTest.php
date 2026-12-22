@@ -21,6 +21,9 @@ use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
 use App\Domain\Legal\Modules\Sanctions\SanctionsVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Models\Approval;
+use App\Models\ClosingBlocker;
+use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\ComplianceControl;
 use App\Models\ComplianceControlException;
@@ -33,8 +36,11 @@ use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
+use App\Models\LegalAuthority;
 use App\Models\LegalCase;
+use App\Models\LegalCaseRisk;
 use App\Models\LegalCorrespondence;
+use App\Models\LegalCorrespondenceEvent;
 use App\Models\LegalCost;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
@@ -44,6 +50,10 @@ use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalGuardrailDecision;
+use App\Models\LegalGuardrailPolicy;
+use App\Models\LegalGuardrailPolicyVersion;
+use App\Models\LegalGuardrailRelease;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
@@ -51,7 +61,11 @@ use App\Models\LegalObligationException;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
+use App\Models\LegalRuleMergeReview;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalSource;
+use App\Models\LegalSourceCheck;
+use App\Models\LegalSourceVersion;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
@@ -61,10 +75,15 @@ use App\Models\ProductComplianceRecord;
 use App\Models\SanctionsListVersion;
 use App\Models\SanctionsPotentialMatch;
 use App\Models\SanctionsScreeningRun;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -108,6 +127,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
+        yield 'what a case concerns' => [LegalCaseRisk::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
         yield 'tax provision' => [LegalTaxProvision::class, 'legal_entity_id'];
@@ -126,6 +146,7 @@ final class LegalEntityIsolationTest extends TestCase
         // scoping it would add a second filter over rows the first one already decided.
         yield 'legal document' => [LegalDocument::class, 'legal_entity_id'];
         yield 'correspondence' => [LegalCorrespondence::class, 'legal_entity_id'];
+        yield 'a move in the correspondence' => [LegalCorrespondenceEvent::class, 'legal_entity_id'];
 
         yield 'screening run' => [SanctionsScreeningRun::class, 'legal_entity_id'];
         yield 'potential match' => [SanctionsPotentialMatch::class, 'legal_entity_id'];
@@ -187,7 +208,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->obligationContributionFor($obligation);
         $this->obligationExceptionFor($obligation);
         $this->riskEvidenceFor($this->riskFor($entity));
-        $this->caseFor($entity);
+        $this->caseRiskFor($this->caseFor($entity), $this->riskFor($entity));
         $this->governanceProofFor($entity);
         $this->provisionFor($entity);
         $this->taxCreditFor($entity);
@@ -195,7 +216,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->auditSweepFor($entity);
         $this->productComplianceFileFor($entity, $first);
         $this->documentFor($entity);
-        $this->correspondenceFor($entity);
+        $this->correspondenceEventFor($this->correspondenceFor($entity));
         $this->potentialMatchFor($this->screeningRunFor($entity));
         $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
         $this->legalCostFor($entity);
@@ -228,7 +249,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->obligationContributionFor($obligation);
             $this->obligationExceptionFor($obligation);
             $this->riskEvidenceFor($this->riskFor($entity));
-            $this->caseFor($entity);
+            $this->caseRiskFor($this->caseFor($entity), $this->riskFor($entity));
             $this->governanceProofFor($entity);
             $this->provisionFor($entity);
             $this->taxCreditFor($entity);
@@ -236,7 +257,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->auditSweepFor($entity);
             $this->productComplianceFileFor($entity, $entity->is($mine) ? $first : $second);
             $this->documentFor($entity);
-            $this->correspondenceFor($entity);
+            $this->correspondenceEventFor($this->correspondenceFor($entity));
             $this->potentialMatchFor($this->screeningRunFor($entity));
             $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
             $this->legalCostFor($entity);
@@ -687,6 +708,236 @@ final class LegalEntityIsolationTest extends TestCase
             'A Person',
             LegalEntityFact::query()->authoritative()->first()?->value['name'],
         );
+    }
+
+    /**
+     * What a legal route may open by its number without asking whose it is: the law itself, which is
+     * public and the same for every reader.
+     *
+     * @var list<class-string>
+     */
+    private const PUBLIC_KNOWLEDGE = [
+        CountryPack::class, CountryPackVersion::class, Jurisdiction::class, LegalAuthority::class,
+        LegalRule::class, LegalRuleMergeReview::class, LegalRuleVersion::class,
+        LegalSource::class, LegalSourceCheck::class, LegalSourceVersion::class,
+    ];
+
+    /** What an action that takes the bare number looks up with it. */
+    private const LOOKED_UP_BY_HAND = [
+        'jurisdiction' => Jurisdiction::class, 'authority' => LegalAuthority::class, 'source' => LegalSource::class, 'check' => LegalSourceCheck::class,
+        'sourceVersion' => LegalSourceVersion::class, 'pack' => CountryPack::class, 'review' => LegalRuleMergeReview::class, 'rule' => LegalRule::class,
+        'version' => LegalRuleVersion::class, 'entity' => LegalEntity::class, 'legalEntity' => LegalEntity::class, 'link' => LegalEntityCompany::class,
+        'obligation' => LegalObligation::class, 'task' => Task::class,
+    ];
+
+    /**
+     * Every legal route that opens something by its number, walked up to by somebody who holds every
+     * permission there is and not that company.
+     *
+     * The answer has to be the one a number nobody ever used gets, word for word. A different
+     * refusal, or a validation message, is a way of counting another company's records. The second
+     * walk uses the reader's own legal person in the address and somebody else's record under it,
+     * which is the shape a check on the parent alone lets through.
+     *
+     * The routes are read from the router, so a new one is walked up to on the day it is added. One
+     * that opens a kind of record this has none of fails and says so.
+     */
+    #[Test]
+    public function every_legal_route_answers_for_somebody_elses_record_as_for_one_that_never_was(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+        $mine = $this->entityLinkedTo($first);
+        $theirs = $this->entityLinkedTo($second);
+        $record = $this->strangersRecords($theirs, $second);
+
+        // Three hundred requests in a few seconds is what the limit is for, and not what is asked here.
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $reader = $this->userWithEverything([$first->id]);
+        $walked = 0;
+
+        foreach ($this->routesByNumber($record) as [$route, $private]) {
+            foreach (array_diff($route->methods(), ['HEAD']) as $verb) {
+                $never = array_map(static fn (): int => 2_000_000_000, $private);
+                $walks = [[$private, $never]];
+
+                if (isset($private['entity']) && count($private) > 1) {
+                    $own = ['entity' => (int) $mine->id];
+                    $walks[] = [$own + $private, $own + $never];
+                }
+
+                foreach ($walks as [$somebodyElses, $nobodys]) {
+                    $answer = $this->actingAs($reader)->json($verb, self::address($route, $somebodyElses), []);
+                    $blank = $this->actingAs($reader)->json($verb, self::address($route, $nobodys), []);
+
+                    self::assertSame(404, $answer->status(), $verb.' '.self::address($route, $somebodyElses).' answered '.$answer->status().' '.mb_substr((string) $answer->getContent(), 0, 200));
+                    self::assertSame($blank->json(), $answer->json(), $verb.' '.$route->uri().' tells somebody else\'s record from one that is not there');
+                    $walked++;
+                }
+            }
+        }
+
+        self::assertGreaterThan(120, $walked);
+    }
+
+    /**
+     * The same walk by somebody who may read both legal persons, with one's record under the other's
+     * address.
+     *
+     * Nothing leaks here. What goes wrong is quieter: a case closed, a document held or a resolution
+     * recorded on the file of one company while the address, the trail and the reader say another.
+     */
+    #[Test]
+    public function a_record_is_never_opened_under_another_legal_persons_address(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+        $one = $this->entityLinkedTo($first);
+        $other = $this->entityLinkedTo($second);
+        $record = $this->strangersRecords($other, $second);
+
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $reader = $this->userWithEverything([$first->id, $second->id]);
+        $this->actingAs($reader)->getJson('/api/v1/legal/entities/'.$other->id.'?companies=all')->assertOk();
+        $walked = 0;
+
+        foreach ($this->routesByNumber($record) as [$route, $private]) {
+            if (! isset($private['entity']) || count($private) < 2) {
+                continue;
+            }
+
+            foreach (array_diff($route->methods(), ['HEAD']) as $verb) {
+                $answer = $this->actingAs($reader)->json($verb, self::address($route, ['entity' => (int) $one->id] + $private).'?companies=all', []);
+
+                self::assertSame(404, $answer->status(), $verb.' '.$route->uri().' answered '.$answer->status().' '.mb_substr((string) $answer->getContent(), 0, 200));
+                $walked++;
+            }
+        }
+
+        self::assertGreaterThan(25, $walked);
+    }
+
+    /**
+     * The legal routes that open something private by its number, each with the numbers to walk up
+     * to it with.
+     *
+     * @param  array<string, int>  $record
+     * @return list<array{0: RoutingRoute, 1: array<string, int>}>
+     */
+    private function routesByNumber(array $record): array
+    {
+        $found = [];
+
+        foreach (Route::getRoutes() as $route) {
+            if (! str_starts_with($route->uri(), 'api/v1/legal/') || $route->parameterNames() === []) {
+                continue;
+            }
+
+            [$class, $method] = explode('@', $route->getActionName());
+            $signature = [];
+
+            foreach ((new \ReflectionMethod($class, $method))->getParameters() as $parameter) {
+                $type = $parameter->getType();
+                $signature[$parameter->getName()] = $type instanceof \ReflectionNamedType && ! $type->isBuiltin() ? $type->getName() : null;
+            }
+
+            $private = [];
+
+            foreach ($route->parameterNames() as $name) {
+                self::assertArrayHasKey($name, $signature, $route->uri().' has a number in its address that its action never looks at');
+                $kind = $signature[$name] ?? self::LOOKED_UP_BY_HAND[$name] ?? $name;
+
+                if (in_array($kind, self::PUBLIC_KNOWLEDGE, true)) {
+                    continue;
+                }
+
+                self::assertArrayHasKey($kind, $record, $route->uri().' opens a '.$kind.' and this test has none of another company\'s to offer it. Add one to strangersRecords(), or to PUBLIC_KNOWLEDGE if it belongs to nobody.');
+                $private[$name] = $record[$kind];
+            }
+
+            if ($private !== []) {
+                $found[] = [$route, $private];
+            }
+        }
+
+        return $found;
+    }
+
+    /** @param  array<string, int>  $numbers */
+    private static function address(RoutingRoute $route, array $numbers): string
+    {
+        return '/'.preg_replace_callback('/\{(\w+)\??\}/', static fn (array $found): string => (string) ($numbers[$found[1]] ?? 1), $route->uri());
+    }
+
+    /**
+     * One of everything a legal route opens, all of it that company's.
+     *
+     * Written straight to the tables. What is being asked is whether a reader can reach the row, and
+     * a writer with rules of its own would only make a refusal harder to read.
+     *
+     * @return array<string, int>
+     */
+    private function strangersRecords(LegalEntity $entity, Company $company): array
+    {
+        $owned = ['legal_entity_id' => $entity->id, 'created_at' => now(), 'updated_at' => now()];
+        $books = ['company_id' => $company->id, 'created_at' => now(), 'updated_at' => now()];
+        $digest = str_repeat('a', 64);
+        $proof = $this->governanceProofFor($entity);
+        $finding = $this->auditSweepFor($entity);
+
+        $period = DB::table('legal_closing_periods')->insertGetId($books + [
+            'scope' => 'month', 'period_start' => '2026-01-01', 'period_end' => '2026-01-31', 'label' => '2026-01', 'opened_at' => now(),
+        ]);
+        $policy = DB::table('legal_guardrail_policies')->insertGetId($owned + ['scope_kind' => 'legal_entity']);
+        $decision = DB::table('legal_guardrail_decisions')->insertGetId([
+            'legal_entity_id' => $entity->id, 'scope_kind' => 'legal_entity', 'attempt_key' => (string) Str::uuid(), 'operation' => 'export.produce',
+            'subject_key' => 'report:x', 'made_by' => 'person', 'finding' => 'none', 'posture' => 'observe', 'effect' => 'proceeded',
+            'reason_en' => 'Fixture', 'reason_ar' => 'تجربة', 'request_summary' => '{}', 'trace' => '{}', 'request_digest' => $digest,
+            'findings_digest' => $digest, 'decided_at' => now(),
+        ]);
+
+        return [
+            LegalEntity::class => (int) $entity->id,
+            LegalEntityCompany::class => (int) LegalEntityCompany::query()->withoutLegalEntityScope()->where('legal_entity_id', $entity->id)->value('id'),
+            LegalDocument::class => (int) $this->documentFor($entity)->id,
+            LegalCorrespondence::class => (int) $this->correspondenceFor($entity)->id,
+            LegalGovernanceActRegistration::class => (int) $proof->id,
+            LegalGovernanceAct::class => (int) $proof->legal_governance_act_id,
+            LegalRisk::class => (int) $this->riskFor($entity)->id,
+            LegalCase::class => (int) $this->caseFor($entity)->id,
+            LegalAuditFinding::class => (int) $finding->id,
+            LegalAuditRun::class => (int) $finding->legal_audit_run_id,
+            LegalObligation::class => (int) $this->obligationFor($entity)->id,
+            LegalTaxProvision::class => (int) $this->provisionFor($entity)->id,
+            LegalTaxCredit::class => (int) $this->taxCreditFor($entity)->id,
+            LegalTaxPeriodResult::class => (int) $this->taxPeriodResultFor($entity)->id,
+            Approval::class => DB::table('approvals')->insertGetId($owned + [
+                'operation' => ApprovalOperation::GUARDRAIL_RELEASE, 'scope_kind' => 'legal_entity', 'payload' => '{}', 'payload_digest' => $digest,
+            ]),
+            Task::class => DB::table('tasks')->insertGetId($owned + ['kind' => 'general', 'scope_kind' => 'legal_entity', 'title' => 'Fixture']),
+            ClosingPeriod::class => $period,
+            ClosingBlocker::class => DB::table('legal_closing_blockers')->insertGetId($books + [
+                'closing_period_id' => $period, 'subject' => 'Fixture', 'subject_ar' => 'تجربة', 'affects' => 'Fixture', 'affects_ar' => 'تجربة', 'raised_at' => now(),
+            ]),
+            'item' => 1,
+            LegalGuardrailPolicy::class => $policy,
+            LegalGuardrailPolicyVersion::class => DB::table('legal_guardrail_policy_versions')->insertGetId([
+                'legal_guardrail_policy_id' => $policy, 'version_number' => 1, 'title' => 'Fixture', 'title_ar' => 'تجربة', 'rationale' => 'Fixture',
+                'on_outage' => 'proceed', 'on_stale_rule' => 'proceed', 'on_integration_unavailable' => 'proceed', 'on_missing_evidence' => 'proceed',
+                'definition_version' => 1, 'definition_digest' => $digest, 'proposed_at' => now(),
+            ]),
+            LegalGuardrailDecision::class => $decision,
+            LegalGuardrailRelease::class => DB::table('legal_guardrail_releases')->insertGetId([
+                'legal_entity_id' => $entity->id, 'legal_guardrail_decision_id' => $decision, 'scope_kind' => 'legal_entity', 'kind' => 'correction', 'operation' => 'export.produce',
+                'subject_key' => 'report:x', 'findings_digest' => $digest, 'reason' => 'Fixture', 'granted_at' => now(), 'expires_at' => now()->addDay(),
+            ]),
+            'study' => DB::table('expansion_studies')->insertGetId($owned + [
+                'title' => 'Fixture', 'title_ar' => 'تجربة', 'definition_version' => 1, 'reporting_currency' => 'KWD', 'jurisdiction_ids' => '[1,2]', 'recorded_at' => now(),
+            ]),
+            'scenario' => DB::table('what_if_scenarios')->insertGetId($owned + [
+                'user_id' => $this->linkVerifier()->id, 'name' => 'Fixture', 'definition' => '{}', 'legal_scenario_type' => 'growth', 'legal_definition' => '{}', 'legal_definition_version' => 1,
+            ]),
+        ];
     }
 
     /** A verified link from one legal entity to one company, with an entity created for it. */
@@ -1207,6 +1458,32 @@ final class LegalEntityIsolationTest extends TestCase
             'description' => 'Written by the isolation fixture.',
             'description_ar' => 'كتبه تثبيت العزل التجريبي.',
             'recorded_at' => now(),
+        ]);
+    }
+
+    /** What that case concerns. The entity is copied from the case, as every child here copies its parent's. */
+    private function caseRiskFor(LegalCase $case, LegalRisk $risk): LegalCaseRisk
+    {
+        return LegalCaseRisk::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $case->legal_entity_id,
+            'legal_case_id' => $case->id,
+            'legal_risk_id' => $risk->id,
+            'link' => CaseVocabulary::CONTESTS_PENALTY,
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** The first thing that happened to that letter. */
+    private function correspondenceEventFor(LegalCorrespondence $thread): LegalCorrespondenceEvent
+    {
+        return LegalCorrespondenceEvent::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $thread->legal_entity_id,
+            'legal_correspondence_id' => $thread->id,
+            'to_state' => CorrespondenceVocabulary::RECEIVED,
+            'acted_at' => now(),
+            'proof_reference' => 'ISO-'.$thread->id,
+            'proof_party' => 'Written by the isolation fixture',
+            'proof_received_on' => '2026-12-01',
         ]);
     }
 

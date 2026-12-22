@@ -1067,13 +1067,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | ONE prefix, because §35 is binding on this point: "Single legal main-menu entry; one
         | unified legal workspace; multiple internal domain modules." Everything V4 adds hangs
         | below `legal/`, and nothing legal is reachable anywhere else. A route added outside this
-        | group is the beginning of the scattered sidebar §3 forbids, and `LegalRouteShapeTest`
-        | fails when one appears.
+        | group is the beginning of the scattered sidebar §3 forbids, and `LegalBoundaryTest` fails
+        | when one appears. `RouteGroupPermissionTest` knocks on every door in it.
         |
         | Gated twice, the way `admin` is: `legal.view` to reach the centre at all, then the
         | specific authority for the thing being changed. Reads cost `legal.view`; writes cost a
-        | manage key; the two approval keys are not used yet and arrive with the rules in M2 and
-        | the external actions in M7.
+        | manage key; putting a rule in force and letting something leave each cost an approval key.
         |
         | `reauth` sits on the acts that change who reaches what, not on the lists — SEC-03's rule,
         | applied to the same question one level up. Verifying a link makes another company's
@@ -1460,13 +1459,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                                 Route::post('{act}/recording', [GovernanceActController::class, 'requestRecording'])
                                     ->whereNumber('act')->name('recording');
+                                // Writes who owns, directs and signs for the legal person. The
+                                // approval it uses was given with a password, and so is this.
                                 Route::post('{act}/record', [GovernanceActController::class, 'record'])
-                                    ->whereNumber('act')->name('record');
+                                    ->whereNumber('act')->middleware('reauth')->name('record');
 
                                 Route::post('{act}/withdrawal', [GovernanceActController::class, 'requestWithdrawal'])
                                     ->whereNumber('act')->name('withdrawal');
                                 Route::post('{act}/withdraw', [GovernanceActController::class, 'withdraw'])
-                                    ->whereNumber('act')->name('withdraw');
+                                    ->whereNumber('act')->middleware('reauth')->name('withdraw');
 
                                 Route::post('{act}/supersession', [GovernanceActController::class, 'supersede'])
                                     ->whereNumber('act')->name('supersede');
@@ -2027,7 +2028,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ] as [$step, $action, $permission]) {
                         Route::post($register.'/{'.$entry.'}/'.$step, [$controller, $action])
                             ->whereNumber($entry)
-                            ->middleware('permission:'.$permission)
+                            // Approving signs a figure into the books this centre keeps, so it asks for the
+                            // password again, as every act that puts something in force does.
+                            ->middleware(['permission:'.$permission, ...($step === 'approve' ? ['reauth'] : [])])
                             ->name($register.'.'.$step);
                     }
                 }
