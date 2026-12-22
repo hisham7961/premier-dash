@@ -233,12 +233,6 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The schedule has to choose which entities to look at and there is no caller to '
                 .'scope the choice to. It reads ids alone and queues one job for each.',
         ],
-        'Domain/Legal/Work/Inbox.php::elsewhere' => [
-            'kinds' => ['enumerates'],
-            'why' => 'Choosing one company narrows every legal page to it, and a person\'s own list would '
-                .'then read as empty while work for another of their entities waits. This counts only what '
-                .'is assigned to the reader, only in entities they are granted, and answers a number.',
-        ],
         'Console/Commands/OpenStandingTasks.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The hourly choice of which recurring work is due, made by a schedule that has no '
@@ -613,6 +607,31 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 'Domain/Legal/Calendar/Dates/DocumentDates.php', 'Domain/Legal/Documents/Correspondence/StatementSupport.php', 'Domain/Legal/Documents/DocumentPrivilege.php', 'Models/LegalObligationEvidence.php',
             ],
         ], array_map(static fn (array $files): array => collect($files)->sort()->values()->all(), $found));
+    }
+
+    /**
+     * Reading over everything a person may open, whichever companies they chose, is for a number about
+     * the person. A figure read that way would be out of the books of several companies, added up
+     * without anybody having asked for them together.
+     */
+    #[Test]
+    public function only_the_count_of_a_readers_own_work_is_read_over_all_they_may_open(): void
+    {
+        $callers = [];
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getExtension() === 'php' && str_contains((string) file_get_contents($file->getPathname()), '->runOverGranted(')) {
+                $callers[] = str_replace(app_path().'/', '', $file->getPathname());
+            }
+        }
+
+        self::assertSame(['Domain/Legal/Work/Inbox.php'], $callers);
+        self::assertStringContainsString(
+            'return $reader->hasPermission(Permissions::LEGAL_VIEW)
+            ? $this->context->runOverGranted($reader, fn (): int => count($this->all($reader)))
+            : 0;',
+            (string) file_get_contents(app_path('Domain/Legal/Work/Inbox.php')),
+        );
     }
 
     #[Test]

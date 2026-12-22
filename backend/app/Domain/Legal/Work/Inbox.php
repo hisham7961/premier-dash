@@ -10,6 +10,8 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
+use App\Domain\Legal\Capabilities\PagesOfParts;
+use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\RecordPage;
@@ -20,7 +22,6 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
-use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -30,7 +31,8 @@ use Carbon\CarbonImmutable;
  * they were asked to step in on.
  *
  * It lists what is already on record elsewhere and keeps nothing. Finishing a task, deciding a
- * request and answering an escalation each happen where they always did.
+ * request and answering an escalation each happen where they always did. What belongs to a part of
+ * the centre that is turned off is not listed: its pages are not there, and it comes back with them.
  */
 final class Inbox
 {
@@ -73,12 +75,14 @@ final class Inbox
     public function __construct(
         private readonly LegalEntityContext $context,
         private readonly ApprovalGate $gate,
+        private readonly CorrespondenceThread $letters,
+        private readonly PagesOfParts $pages,
         private readonly EntityClock $clock = new EntityClock,
     ) {}
 
     /**
      * @param  array{kind?: ?string, due?: ?string, state?: ?string, entity?: ?int, company?: ?int, jurisdiction?: ?int}  $only
-     * @return array{items: list<array<string, mixed>>, counts: array<string, int>, elsewhere: int}
+     * @return array{items: list<array<string, mixed>>, counts: array<string, int>, in_view: int}
      */
     public function of(User $reader, array $only = []): array
     {
@@ -88,12 +92,10 @@ final class Inbox
         $entity = $only['entity'] ?? null;
         $ofTheCompany = $company === null ? [] : $this->holding($company);
         $within = ($only['jurisdiction'] ?? null) === null ? null : Jurisdiction::idsWithin((int) $only['jurisdiction']);
+        $inView = $this->all($reader);
 
         $all = array_values(array_filter(
-            array_map(
-                fn (array $item): array => [...$item, 'due' => $this->dueState($item['on'], $item['entity_id'])],
-                [...$this->tasks($reader), ...$this->decisions($reader), ...$this->escalations($reader)],
-            ),
+            array_map(fn (array $item): array => [...$item, 'due' => $this->dueState($item['on'], $item['entity_id'])], $inView),
             fn (array $item): bool => ($entity === null || $item['entity_id'] === $entity)
                 && ($within === null || in_array($this->placeOf($item), $within, true))
                 && ($company === null || $item['company_id'] === $company
@@ -121,8 +123,31 @@ final class Inbox
         return [
             'items' => $this->worded(array_slice($items, 0, self::LIMIT)),
             'counts' => $counts,
-            'elsewhere' => $this->elsewhere($reader),
+            // Before anything narrowed it. What waits beyond that is in companies nobody chose.
+            'in_view' => count($inView),
         ];
+    }
+
+    /**
+     * How much waits for this reader in all they may open, whichever companies they are looking at.
+     *
+     * For the one entry of the menu, which stands beside every page. It is counted from the rows the
+     * list is made of, so the two cannot disagree.
+     */
+    public function waiting(User $reader): int
+    {
+        return $reader->hasPermission(Permissions::LEGAL_VIEW)
+            ? $this->context->runOverGranted($reader, fn (): int => count($this->all($reader)))
+            : 0;
+    }
+
+    /** @return list<array<string, mixed>> what waits in the entities in view, before anything narrows it */
+    private function all(User $reader): array
+    {
+        return array_values(array_filter(
+            [...$this->tasks($reader), ...$this->decisions($reader), ...$this->escalations($reader)],
+            fn (array $item): bool => $this->pages->isOpen($item['record'] ?? $item['link'], $item['entity_id'], $item['company_id']),
+        ));
     }
 
     /** @return list<array<string, mixed>> */
@@ -176,15 +201,14 @@ final class Inbox
     private function decisions(User $reader): array
     {
         $items = [];
+        $pending = Approval::query()->pending()->with('requester:id,name')->orderBy('id')->get();
+        $withheld = $this->letters->withheldAmong($pending);
+        $mine = $pending->filter(fn (Approval $request): bool => $this->gate->mayDecideThis($reader, $request)
+            && ! in_array((int) $request->id, $withheld, true)
+            && ! ((int) $request->requested_by === (int) $reader->id && ApprovalOperation::needsASecondPerson((string) $request->operation)));
+        $pages = RequestedRecords::pagesOf($mine);
 
-        foreach (Approval::query()->pending()->with('requester:id,name')->orderBy('id')->get() as $request) {
-            $own = (int) $request->requested_by === (int) $reader->id;
-
-            if (! $this->gate->mayDecide($reader, (string) $request->operation)
-                || ($own && ApprovalOperation::needsASecondPerson((string) $request->operation))) {
-                continue;
-            }
-
+        foreach ($mine as $request) {
             $items[] = [
                 'kind' => self::DECISION,
                 'id' => (int) $request->id,
@@ -205,7 +229,9 @@ final class Inbox
                 'entity_id' => $request->legal_entity_id === null ? null : (int) $request->legal_entity_id,
                 'company_id' => $request->company_id === null ? null : (int) $request->company_id,
                 'place_id' => $request->jurisdiction_id,
+                // It is decided where the whole of it can be read. What it is about is a page of its own.
                 'link' => '/legal/approvals?request='.$request->id,
+                'record' => $pages[(int) $request->id],
             ];
         }
 
@@ -254,26 +280,6 @@ final class Inbox
     }
 
     /**
-     * How much of this reader's own work belongs to entities they reach and are not looking at.
-     *
-     * Choosing one company narrows every legal page to it. On a list of a person's own work that
-     * would read as having nothing to do, so the rest is counted and nothing else is said of it.
-     */
-    private function elsewhere(User $reader): int
-    {
-        $unseen = array_values(array_diff(LegalEntityContext::grantedTo($reader), $this->context->ids()));
-
-        if ($unseen === []) {
-            return 0;
-        }
-
-        return $this->context->runUnscoped(static fn (): int => Task::query()->withoutGlobalScope(TaskScope::class)
-            ->live()->assignedTo((int) $reader->id)->whereIn('legal_entity_id', $unseen)->count()
-            + LegalObligationEscalation::query()
-                ->where('raised_to', $reader->id)->whereNull('answered_at')->whereIn('legal_entity_id', $unseen)->count());
-    }
-
-    /**
      * @param  list<array<string, mixed>>  $items
      * @return list<array<string, mixed>>
      */
@@ -298,6 +304,8 @@ final class Inbox
                 // Whether its holder may say here that it is done, or has to on the page it leads to.
                 'closes_here' => $item['closes_here'],
                 'detail' => $item['detail'],
+                // What a request for a decision is about, beside the request itself.
+                'record' => $item['record'] ?? null,
                 'state' => Worded::of('work_state', $item['state']),
                 'blocked_reason' => $item['blocked_reason'],
                 'due' => Worded::of('due_state', $item['due']),

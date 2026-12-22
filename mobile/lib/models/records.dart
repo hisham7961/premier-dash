@@ -675,6 +675,7 @@ class SessionUser {
     this.roleName,
     this.roleNameAr,
     this.partsOff = const [],
+    this.legalWaiting,
   });
 
   final int id;
@@ -730,6 +731,10 @@ class SessionUser {
   /// can open, by the names `LegalModule` has for them.
   final List<String> partsOff;
 
+  /// How much waits for this reader in the Legal & Compliance Center, in every company they may
+  /// open. Null where the center is not theirs or the server could not say.
+  final int? legalWaiting;
+
   bool can(String permission) => permissions.contains(permission) || permissions.contains('*');
 
   /// `/auth/me` answers `{user, server_time, demo_mode}`, and `/auth/login` answers
@@ -767,6 +772,7 @@ class SessionUser {
       roleName: mapOf(user['role'])['name'] as String?,
       roleNameAr: mapOf(user['role'])['name_ar'] as String?,
       partsOff: [for (final part in listOf(user['legal_parts_off'])) '$part'],
+      legalWaiting: (user['legal_waiting'] as num?)?.toInt(),
     );
   }
 }

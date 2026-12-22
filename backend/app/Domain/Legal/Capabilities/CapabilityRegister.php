@@ -107,6 +107,17 @@ final class CapabilityRegister
         return null;
     }
 
+    /**
+     * The notices that are about the centre, without those of the parts named.
+     *
+     * @param  list<string>  $without  parts, as `CapabilityStates::offForReader()` gives them
+     * @return list<string>
+     */
+    public static function notices(array $without = []): array
+    {
+        return array_merge(...array_column(array_diff_key(self::all(), array_flip($without)), 'notices'));
+    }
+
     /** @return list<Capability> */
     private static function declared(): array
     {

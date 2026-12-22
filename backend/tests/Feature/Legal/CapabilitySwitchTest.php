@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Notifications\PartsAtRest;
 use App\Jobs\WatchLegalEntity;
+use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -85,17 +88,33 @@ final class CapabilitySwitchTest extends TestCase
     #[Test]
     public function what_was_recorded_stays_and_is_there_again(): void
     {
-        LegalRisk::query()->withoutLegalEntityScope()->create([
-            'legal_entity_id' => $this->entity->id, 'title' => 'Synthetic risk', 'title_ar' => 'مخاطرة مخترعة',
-            'description' => 'Invented for a test.', 'description_ar' => 'مخترعة لاختبار.',
-            'severity' => 'high', 'likelihood' => 'possible', 'provenance' => 'asserted', 'detected_on' => '2026-12-01', 'recorded_at' => now(),
-        ]);
+        $this->risk();
 
         $this->turn('risks', ['on' => false])->assertOk();
         self::assertSame(1, LegalRisk::query()->withoutLegalEntityScope()->count());
 
         $this->turn('risks', ['on' => null])->assertOk();
         $this->ask($this->both, 'GET', $this->risksOf($this->entity))->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    /** Its pages are not there, so a list may not send anybody to one, and the menu does not count it. */
+    #[Test]
+    public function what_waits_in_a_part_that_is_off_waits_for_nobody_until_it_is_on_again(): void
+    {
+        $decider = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS], [(int) $this->company->id]);
+        DB::table('approvals')->insert([
+            'operation' => ApprovalOperation::STATUS_OVERRIDE, 'scope_kind' => 'legal_entity', 'legal_entity_id' => $this->entity->id,
+            'subject_type' => LegalRisk::class, 'subject_id' => $this->risk()->id,
+            'status' => Approval::PENDING, 'payload' => '{"why":"fixture"}', 'payload_digest' => str_repeat('a', 64),
+            'requested_by' => $this->manager->id, 'requested_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $waiting = fn (): int => $this->ask($decider, 'GET', 'inbox')->assertOk()->json('meta.waiting');
+
+        self::assertSame(1, $waiting());
+        $this->turn('risks', ['on' => false])->assertOk();
+        self::assertSame(0, $waiting());
+        $this->turn('risks', ['on' => null])->assertOk();
+        self::assertSame(1, $waiting());
     }
 
     #[Test]
@@ -151,6 +170,15 @@ final class CapabilitySwitchTest extends TestCase
     private function turn(string $part, array $body): TestResponse
     {
         return $this->callAs($this->manager, 'PUT', '/api/v1/legal/modules/'.$part, $body);
+    }
+
+    private function risk(): LegalRisk
+    {
+        return LegalRisk::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'title' => 'Synthetic risk', 'title_ar' => 'مخاطرة مخترعة',
+            'description' => 'Invented for a test.', 'description_ar' => 'مخترعة لاختبار.',
+            'severity' => 'high', 'likelihood' => 'possible', 'provenance' => 'asserted', 'detected_on' => '2026-12-01', 'recorded_at' => now(),
+        ]);
     }
 
     private function risksOf(LegalEntity $entity): string

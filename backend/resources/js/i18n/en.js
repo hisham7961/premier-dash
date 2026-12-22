@@ -144,6 +144,7 @@ export default {
         adminReconciliation: 'Source reconciliation',
         adminAccounts: 'Account categories',
         legal: 'Legal & Compliance',
+        waiting: { one: '1 waits for you', other: '{n} wait for you' },
         groupAnalytics: 'Overview',
         groupRecords: 'Records',
         groupPlanning: 'Planning',
@@ -3677,6 +3678,7 @@ export default {
         },
         approval: {
             record: 'Record {id}',
+            openRecord: 'Open the record',
             title: 'Approvals',
             subtitle: 'What is waiting for a decision, and what the decision was.',
             status: 'Show',
@@ -5539,6 +5541,7 @@ export default {
             anyState: 'Any state',
             company: 'Company',
             everyCompany: 'Every selected company',
+            alerts: { title: 'Alerts', all: 'All notifications' },
             none: 'Nothing waits for you',
             noneHere: 'Nothing waits for you in the selected companies',
             noneBody: 'Work given to you, decisions you may take and requests to step in are listed here.',

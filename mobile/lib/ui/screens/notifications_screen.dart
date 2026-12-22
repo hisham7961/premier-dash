@@ -12,12 +12,9 @@ import '../../models/papers.dart';
 import '../../models/records.dart' as api;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
-import '../widgets/primitives.dart';
 import 'legal/act_sheet.dart';
-import 'legal/legal_links.dart';
-import 'legal/paper_pieces.dart';
 import 'list_screens.dart';
-import 'record_detail_screens.dart';
+import 'notice_pieces.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key, required this.auth, this.filters});
@@ -64,30 +61,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
-  /// Opening one is reading it. Whether that was kept must not hold the reader back.
-  void _open(Json row, VoidCallback follow) {
-    final strings = Strings.of(context);
-    final id = idOf(row['id']);
-
+  void _open(Json row, Future<void> Function() follow) {
     if (row['read_at'] == null) {
-      widget.auth.notifications.markRead(ids: [id]).ignore();
+      final id = idOf(row['id']);
       setState(() {
         _since[id] = {...?_since[id], 'read_at': DateTime.now().toIso8601String()};
         _unread -= 1;
       });
     }
 
-    final company = widget.filters?.bringIntoView([
-      for (final one in listOf(row['companies'])) idOf(one),
-    ]);
-    if (company != null) {
-      sayDone(
-        context,
-        strings('notifications.nowShowing', {'company': named(company.displayName)}),
-      );
-    }
-
-    follow();
+    openNotice(context, row, follow, auth: widget.auth, filters: widget.filters);
   }
 
   /// It answers every notice this person had of the same matter, so all of them say so.
@@ -129,7 +112,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             : null,
         itemBuilder: (context, sent) {
           final row = {...sent, ...?_since[sent['id']]};
-          final follow = _follow(context, row);
+          final follow = followNotice(context, row, auth: widget.auth, filters: widget.filters);
 
           return _Notice(
             row,
@@ -141,135 +124,44 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       ),
     );
   }
-
-  /// Where this notice leads, or null where this app has no page for it.
-  ///
-  /// Beside the legal center's pages, only the links that name a record are honoured. A link to a
-  /// section opens nothing, because pushing a whole tab over the list is not what tapping a notice
-  /// means, and one that cannot go anywhere draws no tap target at all.
-  VoidCallback? _follow(BuildContext context, Json row) {
-    final address = '${row['deep_link'] ?? ''}';
-    final filters = widget.filters;
-
-    if (filters != null) {
-      final legal = legalLink(context, address, auth: widget.auth, filters: filters);
-      if (legal != null) return legal;
-    }
-
-    final record = RegExp(r'^/(orders|invoices|products)/(\d+)$').firstMatch(address);
-    if (record == null) return null;
-
-    final id = int.parse(record[2]!);
-    final title = _say(Strings.of(context), row, 'title');
-    final auth = widget.auth;
-
-    return () => openPage<void>(context, switch (record[1]) {
-      'orders' => RecordDetailScreen.order(auth: auth, id: id, title: title, filters: filters),
-      'invoices' => RecordDetailScreen.invoice(auth: auth, id: id, title: title, filters: filters),
-      _ => RecordDetailScreen.product(auth: auth, id: id, title: title, filters: filters),
-    });
-  }
 }
 
-/// The words of a notice in the language on screen, whichever one the server answered in.
-String _say(Strings strings, Json row, String field) =>
-    inLanguage(strings, row['${field}_en'], row['${field}_ar']) ?? '${row[field] ?? ''}';
-
-/// One notice: what it says, how serious it is, when it was written, and who has taken it on.
-///
-/// Tappable where it leads somewhere this app can open, and a plain card where it does not. The
-/// whole card is the target rather than a mark in its corner: on a phone the thing the thumb
-/// reaches for is the thing being read.
+/// One notice of the list: tappable where it leads somewhere this app can open, and a plain card
+/// where it does not. The whole card is the target rather than a mark in its corner: on a phone the
+/// thing the thumb reaches for is the thing being read.
 class _Notice extends StatelessWidget {
   const _Notice(this.row, {required this.onOpen, required this.takeOn, required this.onTaken});
 
   final Json row;
   final VoidCallback? onOpen;
-
-  /// Reading a notice is not answering it. A matter that waits for somebody says so until one of
-  /// those who were told takes it on, and then says who.
   final Future<Json> Function() takeOn;
   final Future<void> Function(Object answer) onTaken;
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
-    final formats = formatsOf(context);
-    final unread = row['read_at'] == null;
-    final severity = '${row['severity'] ?? 'info'}';
-    final data = mapOf(row['data']);
-
-    final content = Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 10,
-            children: [
-              Expanded(
-                child: Text(
-                  _say(strings, row, 'title'),
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-              ),
-              StatusChip(
-                strings('notifications.severity.$severity'),
-                tone: switch (severity) {
-                  'danger' => colors.negative,
-                  'warning' => colors.warning,
-                  'success' => colors.positive,
-                  _ => colors.info,
-                },
-              ),
-            ],
-          ),
-          ProseText(_say(strings, row, 'body'), style: text.bodyMedium),
-          // An alert whose limit could not be applied says so on its own face: held back in
-          // silence, it would read as nothing having happened.
-          if (data['threshold_applied'] == false && '${data['threshold_note'] ?? ''}'.isNotEmpty)
-            NoteBox(tone: Urgency.warning, lines: ['${data['threshold_note']}']),
-          if (((row['level'] as num?) ?? 1) > 1)
-            ProseText(strings('notifications.raised'), style: text.bodySmall),
-          if (row['acknowledged_by'] case final who?)
-            ProseText(
-              strings('notifications.takenOn', {
-                'name': named(who),
-                'date': isolated(formats.dateTime(row['acknowledged_at'] as String?)),
-              }),
-              style: text.bodySmall,
-            ),
-          if (row['needs_answer'] == true)
-            ActRow([RecordAct(strings('notifications.takeOn'), takeOn)], done: onTaken),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  together(strings, [
-                    if (unread) strings('notifications.isUnread'),
-                    isolated(formats.dateTime('${row['created_at']}')),
-                  ]),
-                  style: text.bodySmall?.copyWith(color: colors.subtle),
-                ),
-              ),
-              if (onOpen != null) Icon(Icons.chevron_right_rounded, size: 18, color: colors.subtle),
-            ],
-          ),
-        ],
-      ),
-    );
-
-    if (onOpen == null) return Card(child: content);
+    final words = NoticeWords(row, takeOn: takeOn, onTaken: onTaken);
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: onOpen, child: content),
+      child: onOpen == null
+          ? Padding(padding: const EdgeInsets.all(14), child: words)
+          : InkWell(
+              onTap: onOpen,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 8, 14),
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    Expanded(child: words),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: PremierColors.of(context).subtle,
+                    ),
+                  ],
+                ),
+              ),
+            ),
     );
   }
 }

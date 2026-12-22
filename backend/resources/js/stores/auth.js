@@ -14,6 +14,9 @@ import { remainingMs } from '../lib/session.js';
 import { resetReaderScopedStores } from './readerScoped.js';
 import { useFilterStore } from './filters.js';
 
+/** How old the number beside the legal center may grow before the way to another page asks for it again. */
+const WAITING_KEEPS_MS = 15 * 60_000;
+
 export const useAuthStore = defineStore('auth', {
     /*
      * The one store sign-out must not reset generically: `forceSignOut()` has just written
@@ -41,6 +44,9 @@ export const useAuthStore = defineStore('auth', {
         endsAt: null,
         now: Date.now(),
         endedReason: null,
+
+        /** When it was last heard how much waits in the legal center. */
+        waitingHeardAt: Date.now(),
     }),
 
     getters: {
@@ -51,6 +57,8 @@ export const useAuthStore = defineStore('auth', {
         twoFactorEnabled: (state) => Boolean(state.user?.security?.two_factor_enabled),
         companies: (state) => state.user?.companies ?? [],
         reportingCurrency: (state) => state.user?.preferences?.reporting_currency ?? 'KWD',
+        /** How much waits for this reader in the legal center, in every company they may open. */
+        legalWaiting: (state) => state.user?.legal_waiting ?? null,
         can: (state) => (permission) => {
             if (!state.user) return false;
             if (state.user.is_owner) return true;
@@ -91,9 +99,30 @@ export const useAuthStore = defineStore('auth', {
             this.demoMode = Boolean(payload.demo_mode);
             this.serverTime = payload.server_time;
             this.status = 'authenticated';
+            this.waitingHeardAt = Date.now();
             if (this.user?.preferences?.locale) setLocale(this.user.preferences.locale);
             this.confineSelection();
             return this.user;
+        },
+
+        /** The pages that list what waits are told how much it is, so the menu takes it from them. */
+        heardWaiting(count) {
+            if (!this.user || !Number.isInteger(count)) return;
+            this.user.legal_waiting = count;
+            this.waitingHeardAt = Date.now();
+        },
+
+        /**
+         * A tab can stay open all day, and the number beside the menu grows old in it.
+         *
+         * Only that number is taken from the answer: the reader's language and companies are not
+         * to move under them because they went to another page.
+         */
+        async recountWaiting() {
+            if (!this.isAuthenticated || !this.can('legal.view') || Date.now() - this.waitingHeardAt < WAITING_KEEPS_MS) return;
+            this.waitingHeardAt = Date.now();
+            const payload = await authApi.me().catch(() => null);
+            if (payload?.user?.id === this.user?.id) this.heardWaiting(payload?.user?.legal_waiting);
         },
 
         async signIn({ email, password, deviceName }) {
@@ -127,6 +156,7 @@ export const useAuthStore = defineStore('auth', {
             setToken(payload.token, payload.expires_at ?? null);
             this.user = payload.user;
             this.status = 'authenticated';
+            this.waitingHeardAt = Date.now();
             this.endsAt = payload.expires_at ?? null;
             this.endedReason = null;
             this.now = Date.now();
