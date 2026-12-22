@@ -144,7 +144,7 @@ final class NotificationRuleController extends Controller
         // Unsaid stays unsaid. Writing today's defaults into the row would freeze them, and a push
         // service connected next month would never reach the people who had saved a rule before it.
         $rule->channels = $data['channels'] ?? null;
-        $rule->max_per_day = $data['max_per_day'] ?? 20;
+        $rule->max_per_day = $data['max_per_day'] ?? 50;
 
         if (array_key_exists('threshold_currency', $data) && $data['threshold_currency'] !== null) {
             $rule->threshold_currency = mb_strtoupper($data['threshold_currency']);
