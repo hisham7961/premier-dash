@@ -24,7 +24,7 @@ import { useLegalList } from '../../composables/useLegalList.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
-import { inLanguage, recordName, saidByAll, SEVERITY_TONES } from '../../lib/legalAudit.js';
+import { inLanguage, knownByNumber, recordName, saidByAll, SEVERITY_TONES } from '../../lib/legalAudit.js';
 
 const STATES = ['open', 'explained', 'gone'];
 
@@ -104,7 +104,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
         <DataTable v-else :columns="columns" :rows="rows" :row-to="findingPage">
           <template #cell-record="{ row }">
             <span class="one">
-              <router-link :to="findingPage(row)" class="one__name" :class="{ mono: called(row) !== null && row.kind !== 'month' }" @click.stop>
+              <router-link :to="findingPage(row)" class="one__name" :class="{ mono: knownByNumber(row) }" @click.stop>
                 <bdi>{{ called(row) ?? isolateFigures(said(row) ?? '—') }}</bdi>
               </router-link>
               <StatusChip v-if="row.new" tone="info" :label="t('legal.audit.state.new')" />

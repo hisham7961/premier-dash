@@ -447,9 +447,7 @@ final class BooksSweepTest extends AuditTestCase
         $finding = $this->of('unclassified_expenses')->sole();
 
         self::assertSame(['300.000000', ['2024-02', '2025-08', '2026-03']], [$finding->amount, $finding->affected_periods]);
-        self::assertSame([['label' => 'From', 'value' => '2026-01-01'], ['label' => 'To', 'value' => '2026-07-15']], array_map(
-            static fn (array $fact): array => ['label' => $fact['label'], 'value' => $fact['value']], array_slice($finding->evidence['values'], 3),
-        ));
+        self::assertSame(['From' => '2026-01-01', 'To' => '2026-07-15'], self::daysOf($finding));
 
         // Whoever opens an earlier year finds it there too.
         foreach (['2024' => 1, '2025' => 1, '2026' => 1, '2023' => 0] as $year => $times) {
@@ -503,7 +501,7 @@ final class BooksSweepTest extends AuditTestCase
         $finding = $this->of('unclassified_expenses')->sole();
 
         self::assertSame('300.000000', $finding->amount);
-        self::assertSame(['2025-08-01', '2026-08-01'], [$finding->evidence['values'][3]['value'], $finding->evidence['values'][4]['value']]);
+        self::assertSame(['From' => '2025-08-01', 'To' => '2026-08-01'], self::daysOf($finding));
     }
 
     /**
@@ -801,6 +799,16 @@ final class BooksSweepTest extends AuditTestCase
     private function newIn(BooksAuditSweep $sweep): array
     {
         return $this->findings()->newIn($this->fresh($sweep))->where('check_key', 'payment_status_agreement')->orderBy('reference')->pluck('reference')->all();
+    }
+
+    /**
+     * The days the amount of a finding was added up over.
+     *
+     * @return array<string, string>
+     */
+    private static function daysOf(BooksAuditFinding $finding): array
+    {
+        return array_intersect_key(array_column($finding->evidence['values'], 'value', 'label'), ['From' => 0, 'To' => 0]);
     }
 
     private function fresh(BooksAuditSweep $sweep): ?BooksAuditSweep

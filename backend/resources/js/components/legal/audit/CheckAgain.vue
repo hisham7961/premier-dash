@@ -95,7 +95,7 @@ const verdict = computed(() => {
       <FigureRows v-if="table" :table="table" />
       <ul v-if="listed.length > 0" class="records">
         <li v-for="(row, index) in listed" :key="index">
-          <RecordLink v-if="recordName(row, locale)" :reference="recordName(row, locale)" :link="row.link" :company-id="companyId" />
+          <RecordLink v-if="recordName(row, locale)" :reference="recordName(row, locale)" :kind="row.kind" :link="row.link" :company-id="companyId" />
           <span>{{ isolateFigures(beside(row)) }}</span>
         </li>
       </ul>

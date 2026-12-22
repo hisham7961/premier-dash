@@ -76,7 +76,7 @@ final class DeductionLawTest extends AuditTestCase
         $result = $this->examine('deduction_candidates');
 
         self::assertSame(['candidate_with_a_bill' => 1], $this->conditions($result));
-        self::assertSame([['620000', '300.000000']], array_map(static fn (array $row): array => [$row['reference'], $row['amount']], $result->evidence));
+        self::assertSame([['620000 Fixture rent', '300.000000']], array_map(static fn (array $row): array => [$row['reference'], $row['amount']], $result->evidence));
         self::assertSame([(int) $rule->id], $result->evidence[0]['rule_version_ids']);
         self::assertSame([
             'Needs review',
@@ -105,7 +105,7 @@ final class DeductionLawTest extends AuditTestCase
 
         $result = $this->examine('deduction_candidates');
 
-        self::assertSame([['620000', '70.000000', ['2026-03']]], self::told($result));
+        self::assertSame([['620000 Fixture rent', '70.000000', ['2026-03']]], self::told($result));
         self::assertSame(['Counted from', '2026-03-01'], [$result->evidence[0]['values'][7]['label'], $result->evidence[0]['values'][7]['value']]);
         self::assertSame([31 + 28], array_column($result->unjudged, 'count'), 'And how many days had no rule is said.');
     }
@@ -124,7 +124,7 @@ final class DeductionLawTest extends AuditTestCase
         $this->books->bill('BILL/2', '2026-05-10', ['untaxed' => '70.000', 'account' => $this->rent]);
         $both = $this->examine('deduction_candidates');
 
-        self::assertSame([['620000', '370.000000', ['2026-02', '2026-05']]], self::told($both));
+        self::assertSame([['620000 Fixture rent', '370.000000', ['2026-02', '2026-05']]], self::told($both));
         self::assertSame([(int) $old->id, (int) $new->id], $both->evidence[0]['rule_version_ids']);
         self::assertSame(
             [
@@ -150,7 +150,7 @@ final class DeductionLawTest extends AuditTestCase
         $part = $this->place('AE-DU', 'emirate', 'AE', $elsewhere);
         $this->entity->forceFill(['jurisdiction_id' => $part->id])->save();
 
-        self::assertSame(['620000'], $this->references($this->examine('deduction_candidates')));
+        self::assertSame(['620000 Fixture rent'], $this->references($this->examine('deduction_candidates')));
     }
 
     #[Test]
@@ -220,7 +220,7 @@ final class DeductionLawTest extends AuditTestCase
         $this->staffOf(12, '2026-04-01');
         $result = $this->examine('deduction_candidates');
 
-        self::assertSame([['620000', '70.000000', ['2026-04']]], self::told($result));
+        self::assertSame([['620000 Fixture rent', '70.000000', ['2026-04']]], self::told($result));
         self::assertSame([(int) $rule->id], $result->evidence[0]['rule_version_ids']);
         self::assertSame(['Counted from', '2026-04-01'], [$result->evidence[0]['values'][7]['label'], $result->evidence[0]['values'][7]['value']]);
         self::assertSame([31 + 28 + 31], array_column($result->unjudged, 'count'), 'Three months it did not meet it, and none left open.');
@@ -250,7 +250,7 @@ final class DeductionLawTest extends AuditTestCase
 
         $result = $this->examine('deduction_candidates');
 
-        self::assertSame(['620000'], $this->references($result));
+        self::assertSame(['620000 Fixture rent'], $this->references($result));
         self::assertSame([1, 1], array_column($result->unjudged, 'count'), 'An account no settled rule speaks about, and the rule left open.');
         self::assertStringContainsString($open->rule->title, $result->unjudged[1]['en']);
     }
@@ -293,7 +293,7 @@ final class DeductionLawTest extends AuditTestCase
         $found = BooksAuditFinding::query()->withoutCompanyScope()->where('check_key', 'deduction_candidates')->get();
 
         self::assertSame(
-            [[(int) $this->home->id, '620000', '300.000000']],
+            [[(int) $this->home->id, '620000 Fixture rent', '300.000000']],
             $found->map(static fn (BooksAuditFinding $one): array => [(int) $one->company_id, $one->reference, $one->amount])->all(),
         );
     }
