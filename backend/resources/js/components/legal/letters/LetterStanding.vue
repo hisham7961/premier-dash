@@ -24,6 +24,13 @@ const moment = (value) => formatDateTime(value, locale.value);
 /** The latest thing that happened to this letter itself. */
 const last = computed(() => props.letter.timeline.filter((event) => event.kind === 'moved' && event.correspondence_id === props.letter.id && event.to === props.letter.state).at(-1));
 
+/** Approved once, and changed or run out since: whoever reads only this panel must not send it. */
+const held = computed(() => {
+    const { approval, state: at } = props.letter;
+
+    return at === 'approved' && Boolean(approval) && (!approval.covers_this_letter || approval.has_lapsed);
+});
+
 const lines = computed(() => {
     const { approval, state: at } = props.letter;
 
@@ -32,7 +39,7 @@ const lines = computed(() => {
             ? t('legal.letter.approval.waiting', { who: named(approval.requested_by), when: moment(approval.requested_at) })
             : t('legal.letter.send.needsApproval')];
     }
-    if (at === 'approved') return [t('legal.letter.send.body')];
+    if (at === 'approved') return [t(`legal.letter.send.${held.value ? 'hold' : 'body'}`)];
 
     return [last.value && t('legal.letter.recorded', { who: named(last.value.by), when: moment(last.value.at) })].filter(Boolean);
 });
@@ -45,7 +52,7 @@ const due = computed(() => waiting.value && answerBy(waiting.value.deadline, { t
 <template>
   <LeadFigure :label="t('legal.letter.stands')" :statement="state">
     <template #answer>
-      <p v-for="line in lines" :key="line" class="line">{{ isolateFigures(line) }}</p>
+      <p v-for="line in lines" :key="line" class="line" :class="{ 'tone--warning': held }">{{ isolateFigures(line) }}</p>
     </template>
     <template v-if="theirs || due" #default>
       <template v-if="due">

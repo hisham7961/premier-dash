@@ -4208,8 +4208,8 @@ export default {
                 readOnly: 'You are reading version {n}. The latest is version {latest}.',
                 latest: 'Back to the latest',
                 unsupported: {
-                    one: '{n} statement rests on nothing on file',
-                    other: '{n} statements rest on nothing on file',
+                    one: '{n} statement has no valid source',
+                    other: '{n} statements have no valid source',
                 },
                 gaps: {
                     one: '{n} place is still to be written',
@@ -4222,7 +4222,7 @@ export default {
                 gapPlain: 'Still to be written',
                 restsOn: 'Rests on',
                 supported: 'Its source holds it',
-                unsupportedMark: 'Nothing on file supports this',
+                unsupportedMark: 'No valid source',
                 why: {
                     no_source: 'It names no source.',
                     passage_not_found: 'The passage it quotes is not in the document.',
@@ -4318,6 +4318,7 @@ export default {
                 body: 'This platform does not send letters. Send it yourself, then record that you did, with the receipt.',
                 record: 'Record that it was sent',
                 needsApproval: 'It can be recorded as sent once it has been approved.',
+                hold: 'Do not send it. The approval no longer covers it.',
             },
             move: {
                 title: 'Record what happened',

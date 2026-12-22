@@ -25,6 +25,15 @@ import 'paper_pieces.dart';
 class LetterStanding extends LetterPart {
   const LetterStanding(super.open, {super.key});
 
+  /// Approved once, and changed or run out since: whoever reads only this must not send it.
+  bool get _held {
+    final approval = mapOrNull(letter['approval']);
+
+    return letter['state'] == 'approved' &&
+        approval != null &&
+        (approval['covers_this_letter'] != true || approval['has_lapsed'] == true);
+  }
+
   String? _why(BuildContext context) {
     final approval = mapOrNull(letter['approval']);
 
@@ -37,7 +46,7 @@ class LetterStanding extends LetterPart {
               })
             : w(context, 'send.needsApproval');
       case 'approved':
-        return w(context, 'send.body');
+        return w(context, _held ? 'send.hold' : 'send.body');
     }
 
     final last = rowsOf(letter['timeline'])
@@ -70,7 +79,8 @@ class LetterStanding extends LetterPart {
       label: w(context, 'stands'),
       statement: open.words.state(strings, letter['state']),
       answer: [
-        if (_why(context) case final why?) ProseText(why, style: theme.textTheme.bodyMedium),
+        if (_why(context) case final why?)
+          SaidText((text: why, tone: _held ? Urgency.warning : null)),
       ],
       scope: [
         if (waiting?['on'] != null)
