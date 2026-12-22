@@ -48,6 +48,7 @@ class EntityFactController extends EntityRecordController
 
         $rows = LegalEntityFact::query()
             ->where('legal_entity_id', $entity)
+            ->aboutTheEntity()
             ->when($key !== '', static fn ($query) => $query->ofKind($key))
             ->when(! $everything, static fn ($query) => $query->effectiveOn($asOf))
             ->orderBy('fact_key')->orderByDesc('effective_from')->orderByDesc('id')

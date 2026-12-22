@@ -277,10 +277,10 @@ final class FactRegister
         ));
     }
 
-    /** One of the entity's own facts, as the reader's scope reaches it. */
+    /** One of the entity's own facts, as the reader's scope reaches it. What a document says is decided with the document. */
     public function find(int $entityId, int $factId): ?LegalEntityFact
     {
-        return LegalEntityFact::query()->where('legal_entity_id', $entityId)->whereKey($factId)->first();
+        return LegalEntityFact::query()->where('legal_entity_id', $entityId)->aboutTheEntity()->whereKey($factId)->first();
     }
 
     /** Write the row. The caller has checked it, and holds the entity. */
