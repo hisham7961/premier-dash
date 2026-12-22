@@ -240,6 +240,7 @@ final class IndustryApiTest extends TestCase
             $body->json('data.markets.0.value.country'), $body->json('data.markets.0.effective_from'),
             $body->json('data.markets.0.effective_to'), $body->json('data.markets.0.is_confirmed'),
         ]);
+        self::assertSame((int) $abroad->id, $body->json('data.markets.0.jurisdiction_id'));
         self::assertSame([(int) $abroad->id, ['market'], ['cosmetics'], 'yes'], [
             $body->json('data.requirements.0.jurisdiction_id'), $body->json('data.requirements.0.reached_through'),
             $body->json('data.requirements.0.activities'), $body->json('data.requirements.0.applicability'),
@@ -258,6 +259,19 @@ final class IndustryApiTest extends TestCase
         $this->asked('GET', "entities/{$neighbour->id}")->assertNotFound();
         $this->asked('GET', "entities/{$neighbour->id}/activities")->assertNotFound();
         self::assertSame([(int) $this->entity()->id], array_unique(array_column($this->asked('GET', 'obligations')->json('data'), 'legal_entity_id')));
+    }
+
+    #[Test]
+    public function a_country_this_platform_holds_nothing_about_is_named_with_no_place_of_its_own(): void
+    {
+        $this->seedCompanies();
+        $this->ask('POST', 'activities', [
+            'kind' => LegalFactKey::SUPPLIER_COUNTRY, 'country' => 'VN', 'effective_from' => '2026-03-01', 'checked_against' => 'Supply contract SYN-4',
+        ])->assertCreated();
+
+        $body = $this->ask('GET', 'activities')->assertOk();
+        self::assertSame(['VN', null], [$body->json('data.markets.0.value.country'), $body->json('data.markets.0.jurisdiction_id')]);
+        self::assertSame(['AE'], array_column($body->json('data.jurisdictions'), 'code'));
     }
 
     #[Test]

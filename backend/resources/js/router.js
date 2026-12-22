@@ -485,6 +485,9 @@ export const routes = [
             { path: '/legal/products/reports', name: 'legal.product-reports', component: () => import('./pages/legal/ProductReportsPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/products/reports/:report(\\d+)', name: 'legal.product-report', component: () => import('./pages/legal/ProductReportPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/products/parties', name: 'legal.product-parties', component: () => import('./pages/legal/ProductPartiesPage.vue'), meta: { permission: 'legal.view' } },
+            // What a business does and what that asks of it, and which countries have been researched for it.
+            { path: '/legal/industries', name: 'legal.industries', component: () => import('./pages/legal/IndustriesPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/industries/coverage', name: 'legal.industry-coverage', component: () => import('./pages/legal/IndustryCoveragePage.vue'), meta: { permission: 'legal.view' } },
         ],
     },
 

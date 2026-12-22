@@ -26,6 +26,7 @@ use App\Models\LegalEntityFact;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 /**
  * What a legal entity does, what that brings with it, and which approved rule says so.
@@ -90,7 +91,7 @@ final class LegalIndustryController extends Controller
                         ),
                     ];
                 }, $activities),
-                'markets' => BusinessScope::markets($row, $asOf)->map(self::fact(...))->all(),
+                'markets' => self::dealings(BusinessScope::markets($row, $asOf)),
                 'requirements' => $requirements,
                 'counts' => ActivityRequirements::counts($requirements),
                 'jurisdictions' => self::jurisdictions($asked, $markets, $coverage),
@@ -186,6 +187,7 @@ final class LegalIndustryController extends Controller
         $data = $request->validate([
             'as_of' => ['sometimes', 'date_format:Y-m-d'],
             'jurisdiction_id' => ['sometimes', 'integer'],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ]);
 
         $asOf = CarbonImmutable::parse($data['as_of'] ?? 'now')->toDateString();
@@ -200,7 +202,7 @@ final class LegalIndustryController extends Controller
                     ->orWhereIn('id', CountryPack::query()->real()->select('jurisdiction_id')),
             )
             ->orderBy('name')
-            ->paginate(50, ['id', 'code', 'level', 'name', 'name_ar']);
+            ->paginate((int) ($data['per_page'] ?? 50), ['id', 'code', 'level', 'name', 'name_ar']);
 
         $ids = $places->getCollection()->modelKeys();
         $coverage = ActivityCoverage::of($ids, ActivityRegistry::keys(), $asOf);
@@ -214,6 +216,7 @@ final class LegalIndustryController extends Controller
                 'as_of' => $asOf,
                 'activities' => self::onTheList(),
                 'total' => $places->total(),
+                'per_page' => $places->perPage(),
                 'current_page' => $places->currentPage(),
                 'last_page' => $places->lastPage(),
                 'note' => __(self::CATALOGUE.'.approved_is_not_complete', locale: 'en'),
@@ -248,6 +251,27 @@ final class LegalIndustryController extends Controller
         ReevaluateAfterChange::ask($entity);
 
         return response()->json(['data' => self::fact($settled)]);
+    }
+
+    /**
+     * The countries it deals with, each beside this platform's own record of that country.
+     *
+     * A country the platform holds nothing about brings no requirement and stands in no list of
+     * places, so its own row is where a reader has to be told.
+     *
+     * @param  Collection<int, LegalEntityFact>  $markets
+     * @return list<array<string, mixed>>
+     */
+    private static function dealings(Collection $markets): array
+    {
+        $country = static fn (LegalEntityFact $fact): string => (string) ($fact->value['country'] ?? '');
+        $held = Jurisdiction::query()->where('level', 'country')
+            ->whereIn('country_code', $markets->map($country)->unique()->values()->all())
+            ->pluck('id', 'country_code');
+
+        return $markets->map(static fn (LegalEntityFact $fact): array => [
+            ...self::fact($fact), 'jurisdiction_id' => $held[$country($fact)] ?? null,
+        ])->values()->all();
     }
 
     /**
