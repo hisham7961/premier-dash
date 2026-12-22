@@ -37,3 +37,32 @@ export function refusalsOf(error, t, locale) {
 
     return [t(error?.status === 403 ? 'legal.frame.refusedForbidden' : 'legal.frame.refusedUnknown')];
 }
+
+/**
+ * Why each box of a form was not taken, by its key, and what is left to say about the whole of it.
+ *
+ * The server names the field after the reason (`missing:percentage`), or gives a line for each field.
+ * What is about a box that is not on show stays in `rest`, so that no reason is lost.
+ *
+ * @param {Array<object>} shown the fields on show; `as` is the server's name for one that has another
+ * @returns {{fields: Record<string, string>, rest: string[]}}
+ */
+export function refusedFields(error, shown, locale) {
+    const boxOf = (name) => shown.find(({ key, as, currency, type }) => [key, as, currency].includes(name)
+        || (String(type).startsWith('both') && name === `${key}_ar`))?.key;
+    const said = [
+        ...(error?.payload?.reasons ?? []).map(({ key, text, text_ar: textAr }) => [String(key).split(':').slice(1).join(':'), inLanguage(locale, text, textAr)]),
+        ...Object.entries(error?.errors ?? {}).flatMap(([key, lines]) => [lines].flat().map((line) => [key.split('.').at(-1), line])),
+    ].filter(([, sentence]) => sentence);
+
+    const fields = {};
+    const rest = new Set();
+
+    for (const [key, sentence] of said) {
+        const box = boxOf(key);
+        if (!box) rest.add(sentence);
+        else fields[box] = fields[box] ? `${fields[box]} ${sentence}` : sentence;
+    }
+
+    return { fields, rest: [...rest] };
+}

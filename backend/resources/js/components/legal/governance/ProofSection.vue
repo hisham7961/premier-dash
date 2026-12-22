@@ -1,0 +1,86 @@
+<script setup>
+/*
+ * What an authority did about a decision, each time somebody entered it, and what is still waiting
+ * for a second person. This, and not the decision, is what has effect in law.
+ */
+import { computed } from 'vue';
+import FactList from '../FactList.vue';
+import OpeningRows from '../OpeningRows.vue';
+import PageSection from '../../PageSection.vue';
+import UiButton from '../../UiButton.vue';
+import { formatDate } from '../../../lib/format.js';
+import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
+import { isolateFigures } from '../../figureText.js';
+import { useDecisionActs } from '../../../composables/useDecisionActs.js';
+import { useEntityRecord } from '../../../composables/useEntityRecord.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ act: { type: Object, required: true } });
+
+const { t, locale } = useI18n();
+const { may, dialog } = useEntityRecord();
+const { askToAttest, askToWithdrawProof, carryOut } = useDecisionActs();
+
+const TONES = { registered: 'positive', refused: 'danger', filed: 'info' };
+const date = (value) => (value ? formatDate(value, locale.value) : null);
+const said = (it) => [
+    { key: 'party', label: t('legal.decision.proof.party'), value: it.external_party },
+    { key: 'filed', label: t('legal.decision.proof.filed'), value: date(it.filed_on) },
+    { key: 'registered', label: t('legal.decision.proof.registered'), value: date(it.registered_on) },
+    { key: 'reference', label: t('legal.decision.proof.reference'), value: it.authority_reference },
+    { key: 'instrument', label: t('legal.decision.proof.instrument'), value: it.instrument_kind ? t(`legal.decision.instrument.${it.instrument_kind}`) : null },
+    { key: 'requirement', label: t('legal.decision.proof.requirement'), value: it.requirement ? t(`legal.governance.requirement.${it.requirement}`) : null, note: it.requirement_basis, sentence: true },
+];
+
+const rows = computed(() => props.act.registrations.map((proof) => ({
+    key: proof.id,
+    // Any answer can be taken back, so one that is only filed is not over because it proves nothing yet.
+    isOver: proof.withdrawn_at !== null,
+    // The authority is named in the sentence where it registered the decision, which is what a reader looks for.
+    name: proof.outcome === 'registered' ? t('legal.governance.registeredWithAuthority', { party: nameIn(proof.external_party) }) : t(`legal.decision.outcome.${proof.outcome}`),
+    about: [proof.outcome === 'registered' ? null : proof.external_party, date(proof.registered_on ?? proof.filed_on)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
+    state: proof.withdrawn_at === null ? null : t('legal.decision.proof.taken'),
+    tone: proof.withdrawn_at === null ? TONES[proof.outcome] ?? 'neutral' : 'neutral',
+    proof,
+    facts: [
+        ...said(proof),
+        { key: 'paper', label: t('legal.record.paper'), value: proof.evidence ? (proof.evidence.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale.value, proof.evidence.title, proof.evidence.title_ar)) : null },
+        { key: 'why', label: t('legal.record.whyOver'), value: proof.withdrawal_reason },
+    ],
+})));
+const requests = computed(() => props.act.requests.filter(({ does }) => does !== 'withdraw'));
+const canAsk = computed(() => may.write && props.act.record_state === 'recorded');
+</script>
+
+<template>
+  <PageSection :title="t('legal.decision.proof.section')" :subtitle="t('legal.decision.proof.sectionBody')">
+    <template v-if="canAsk" #actions>
+      <UiButton size="sm" :loading="dialog.opening.value === 'attest'" @click="askToAttest(act)">{{ t('legal.decision.proof.add') }}</UiButton>
+    </template>
+    <OpeningRows v-if="rows.length > 0" v-slot="{ row }" :rows="rows">
+      <FactList :facts="row.facts" />
+      <UiButton v-if="canAsk && !row.isOver" size="sm" variant="ghost" class="proof__back" @click="askToWithdrawProof(act, row.proof)">{{ t('legal.decision.back.proof') }}</UiButton>
+    </OpeningRows>
+    <p v-else class="proof__none">{{ t('legal.governance.noAuthorityRecord') }}</p>
+
+    <div v-for="request in requests" :key="request.approval_id" class="proof__asked">
+      <p class="proof__what">{{ t(`legal.decision.request.${request.does}`) }}</p>
+      <FactList v-if="request.says" :facts="[{ key: 'outcome', label: t('legal.decision.proof.outcome'), value: t(`legal.decision.outcome.${request.says.outcome}`) }, ...said(request.says)]" />
+      <p v-if="request.reason"><bdi>{{ request.reason }}</bdi></p>
+      <p>
+        {{ isolateFigures(t(request.status === 'pending' ? 'legal.shared.waits' : 'legal.shared.approved', { n: request.approval_id })) }}
+        <router-link v-if="request.status === 'pending'" to="/legal/approvals" class="proof__go">{{ t('legal.shared.openApprovals') }}</router-link>
+      </p>
+      <UiButton v-if="may.write && request.status === 'approved'" size="sm" variant="primary" @click="carryOut(act, request)">{{ t(`legal.decision.request.${request.does}`) }}</UiButton>
+    </div>
+  </PageSection>
+</template>
+
+<style scoped>
+.proof__back { margin-block-start: 8px; }
+.proof__none, .proof__asked { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.proof__asked { margin-block-start: 12px; border-style: solid; border-color: var(--border); }
+.proof__asked p { margin: 6px 0; }
+.proof__what { font-weight: 600; color: var(--text); }
+.proof__go { font-weight: 600; color: var(--brand-ink); }
+</style>

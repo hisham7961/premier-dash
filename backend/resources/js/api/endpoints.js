@@ -543,6 +543,82 @@ export const legal = {
     openTask: (obligation, payload) => api.post(`/legal/obligations/${obligation}/tasks`, payload),
 };
 
+/**
+ * One company's own record: who it is, who owns and runs it, where it works, what it was allowed to
+ * do, and how it is formed or closed. Every address names the company, so nothing typed about one
+ * can be saved to another.
+ */
+const recordOf = (entity, rest = '') => `/legal/entities/${entity}${rest}`;
+
+export const entityRecord = {
+    factKinds: (signal) => api.get('/legal/fact-keys', { signal }),
+    places: (signal) => api.get('/legal/jurisdictions', { signal }),
+    place: (id, signal) => api.get(`/legal/jurisdictions/${id}`, { signal }),
+    papers: (entity, params, signal) => api.get(recordOf(entity, '/documents'), { params, signal }),
+    people: (entity, signal) => api.get(recordOf(entity, '/lifecycle/people'), { signal }),
+
+    twin: (entity, signal) => api.get(recordOf(entity, '/twin'), { signal }),
+    timeline: (entity, params, signal) => api.get(recordOf(entity, '/timeline'), { params, signal }),
+    calendar: (entity, params, signal) => api.get(recordOf(entity, '/calendar'), { params, signal }),
+    footprint: (entity, signal) => api.get(recordOf(entity, '/footprint'), { signal }),
+    ownership: (entity, params, signal) => api.get(recordOf(entity, '/ownership'), { params, signal }),
+    capital: (entity, signal) => api.get(recordOf(entity, '/capital'), { signal }),
+    authorities: (entity, params, signal) => api.get(recordOf(entity, '/authorities'), { params, signal }),
+    successions: (entity, signal) => api.get(recordOf(entity, '/successions'), { signal }),
+    lifecycle: (entity, signal) => api.get(recordOf(entity, '/lifecycle'), { signal }),
+
+    changeParticulars: (entity, payload) => api.patch(recordOf(entity), payload),
+    linkCompany: (entity, payload) => api.post(recordOf(entity, '/companies'), payload),
+    confirmCompany: (entity, link) => api.post(recordOf(entity, `/companies/${link}/verify`), {}),
+    unlinkCompany: (entity, link, reason) => api.delete(recordOf(entity, `/companies/${link}`), { body: { reason } }),
+
+    facts: (entity, params, signal) => api.get(recordOf(entity, '/facts'), { params, signal }),
+    writeFact: (entity, payload) => api.post(recordOf(entity, '/facts'), payload),
+    factAct: (entity, fact, act, payload) => api.post(recordOf(entity, `/facts/${fact}/${act}`), payload),
+
+    establishments: (entity, params, signal) => api.get(recordOf(entity, '/establishments'), { params, signal }),
+    writeEstablishment: (entity, payload) => api.post(recordOf(entity, '/establishments'), payload),
+    changeEstablishment: (entity, place, payload) => api.patch(recordOf(entity, `/establishments/${place}`), payload),
+    establishmentAct: (entity, place, act, payload) => api.post(recordOf(entity, `/establishments/${place}/${act}`), payload),
+
+    registrations: (entity, params, signal) => api.get(recordOf(entity, '/registrations'), { params, signal }),
+    writeRegistration: (entity, payload) => api.post(recordOf(entity, '/registrations'), payload),
+    changeRegistration: (entity, registration, payload) => api.patch(recordOf(entity, `/registrations/${registration}`), payload),
+    checkRegistration: (entity, registration, payload) => api.post(recordOf(entity, `/registrations/${registration}/verify`), payload),
+
+    transfer: (entity, payload) => api.post(recordOf(entity, '/ownership/transfers'), payload),
+    succeed: (entity, payload) => api.post(recordOf(entity, '/successions'), payload),
+    withdrawSuccession: (entity, succession, payload) => api.post(recordOf(entity, `/successions/${succession}/withdraw`), payload),
+    ledTo: (entity, act, payload) => api.post(recordOf(entity, `/governance-acts/${act}/outcome`), payload),
+
+    openCase: (entity, payload) => api.post(recordOf(entity, '/lifecycle/cases'), payload),
+    giveUpCase: (entity, one, payload) => api.post(recordOf(entity, `/lifecycle/cases/${one}/give-up`), payload),
+    assignStage: (entity, stage, payload) => api.patch(recordOf(entity, `/lifecycle/stages/${stage}`), payload),
+    settleStage: (entity, stage, payload) => api.post(recordOf(entity, `/lifecycle/stages/${stage}/outcome`), payload),
+    promote: (entity, payload) => api.post(recordOf(entity, '/promotion'), payload),
+    askBank: (entity, payload) => api.post(recordOf(entity, '/bank-openings'), payload),
+    changeBankRequest: (entity, opening, payload) => api.patch(recordOf(entity, `/bank-openings/${opening}`), payload),
+    bankAnswered: (entity, opening, payload) => api.post(recordOf(entity, `/bank-openings/${opening}/answer`), payload),
+
+    books: (entity, signal) => api.get(recordOf(entity, '/books'), { signal }),
+    book: (entity, one, signal) => api.get(recordOf(entity, `/books/${one}`), { signal }),
+    readBooks(entity, { file, ...payload }) {
+        const form = new FormData();
+        form.append('file', file);
+        Object.entries(payload).filter(([, value]) => value !== undefined && value !== null && value !== '').forEach(([key, value]) => form.append(key, value));
+
+        return api.post(recordOf(entity, '/books'), form);
+    },
+    acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
+    closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
+
+    onboardings: (signal) => api.get('/legal/onboarding', { signal }),
+    begin: (payload) => api.post('/legal/onboarding', payload),
+    onboarding: (entity, signal) => api.get(recordOf(entity, '/onboarding'), { signal }),
+    sayOfPart: (entity, payload) => api.patch(recordOf(entity, '/onboarding'), payload),
+    finishOnboarding: (entity) => api.post(recordOf(entity, '/onboarding/finish'), {}),
+};
+
 /*
  * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
  *

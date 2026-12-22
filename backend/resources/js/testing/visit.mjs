@@ -38,8 +38,9 @@ export function inOrder(text, ...parts) {
 
 /** Press the button of the form that is open, where the page behind it has one that says the same. */
 export async function press(page, label) {
-    const found = page.all('button').filter((button) => button.text().trim() === label).at(-1);
-    if (!found) throw new Error(`nothing to press says "${label}"`);
+    const form = page.all('div').find((piece) => piece.props.role === 'dialog');
+    const found = form?.all('button').find((button) => button.text().trim() === label);
+    if (!found) throw new Error(form ? `the open form has nothing to press that says "${label}"` : 'no form is open');
     await page.fire(found, 'click');
 }
 

@@ -135,6 +135,8 @@ const PATHS = {
     // Three sliders: the settings of one thing, not of the application.
     sliders: ['M4 7.6h8.4', 'M16.4 7.6H20', 'M14.4 5.4v4.4', 'M4 16.4h4.4', 'M12.4 16.4H20', 'M10.4 14.2v4.4'],
     plus: ['M12 5.2v13.6', 'M5.2 12h13.6'],
+    // A tick on its own: a part somebody went through.
+    check: ['M5.4 12.6l4.4 4.4 8.8-9.8'],
     // One chevron, pointing the way the page reads. Rotated for the other direction and
     // mirrored in Arabic by whatever draws it — see `DashboardWidget.vue`.
     chevron: ['M9.6 5.2 16.4 12l-6.8 6.8'],

@@ -1,7 +1,8 @@
 /*
  * A form written as a list of fields: what it opens with, and what it sends.
  *
- * A field is `{ key, type, label, hint?, required?, wide?, options?, placeholder?, when? }`. Its
+ * A field is `{ key, type, label, hint?, required?, wide?, options?, placeholder?, when? }`. The
+ * options of a `choice` may be a function of what the other boxes hold. A field's
  * value is held as the text in its box until it is sent, and a box left empty is not sent at all:
  * the server tells "not said" from "none". One that opened with something and was emptied is sent
  * as none, or what it held would stay.
@@ -20,6 +21,7 @@
  * | `words` | any number of words, those in `options` suggested |
  * | `pick` | one record found by typing: `search(words)` asks the server; `options` names the one held |
  * | `rows` | the same few fields (`of`) over again, `add` being what the button says |
+ * | `file` | one file, of the kinds `accept` names |
  */
 const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
 
@@ -92,7 +94,7 @@ export function sendable(fields, values, held = {}) {
             const amount = plainNumber(value);
             put(field.key, amount);
             put(field.currency, amount === '' ? '' : String(values[field.currency] ?? '').trim().toUpperCase());
-        } else if (field.type === 'pick') put(field.key, value);
+        } else if (field.type === 'pick' || field.type === 'file') put(field.key, value);
         else words(field.key);
     }
 

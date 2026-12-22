@@ -1,6 +1,7 @@
 <script setup>
 /* The fields of a form, drawn from the list `lib/formFields.js` describes. */
 import { computed, useId } from 'vue';
+import FileField from './FileField.vue';
 import PickField from './PickField.vue';
 import PickSeveral from './PickSeveral.vue';
 import RowsField from './RowsField.vue';
@@ -12,7 +13,11 @@ import UiTextArea from '../UiTextArea.vue';
 import { shownFields } from '../../lib/formFields.js';
 import { useI18n } from '../../i18n/index.js';
 
-const props = defineProps({ fields: { type: Array, required: true } });
+const props = defineProps({
+    fields: { type: Array, required: true },
+    /** Why a box was not taken, by its key. */
+    errors: { type: Object, default: () => ({}) },
+});
 /** The values by key, from `openWith()`. */
 const values = defineModel({ type: Object, required: true });
 
@@ -22,10 +27,13 @@ const id = useId();
 const shown = computed(() => shownFields(props.fields, values.value));
 const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);
 
-const WIDE = ['long', 'both', 'bothLong', 'several', 'words', 'pick'];
+const WIDE = ['long', 'both', 'bothLong', 'several', 'words', 'pick', 'file'];
+/** These are not one box, so what is wrong with them is said beneath the whole. */
+const isGroup = (field) => ['both', 'bothLong', 'rows'].includes(field.type) || (field.type === 'several' && field.options.length <= TICKED);
 /** More than this is a list to choose from, not one to tick through. */
 const TICKED = 12;
 const idOf = (field) => `${id}-${field.key}`;
+const optionsOf = ({ options }) => (typeof options === 'function' ? options(values.value) : options);
 
 function tick(field, value, on) {
     const held = values.value[field.key];
@@ -70,6 +78,7 @@ function tick(field, value, on) {
         :class="{ fields__wide: field.wide || WIDE.includes(field.type) }"
         :label="field.label"
         :hint="field.hint"
+        :error="errors[field.key]"
         :for-id="idOf(field)"
         :required="Boolean(field.required)"
       >
@@ -81,12 +90,13 @@ function tick(field, value, on) {
           :options="field.options"
           :free="field.type === 'words'"
         />
+        <FileField v-else-if="field.type === 'file'" :id="idOf(field)" v-model="values[field.key]" :accept="field.accept" />
         <PickField v-else-if="field.type === 'pick'" :id="idOf(field)" v-model="values[field.key]" :search="field.search" :known="field.options" />
         <UiSelect
           v-else-if="field.type === 'choice' || field.type === 'yes_no'"
           :id="idOf(field)"
           v-model="values[field.key]"
-          :options="field.type === 'yes_no' ? yesNo : field.options"
+          :options="field.type === 'yes_no' ? yesNo : optionsOf(field)"
           :placeholder="field.placeholder ?? t('legal.frame.choose')"
         />
         <div v-else-if="field.type === 'money'" class="money">
@@ -113,6 +123,7 @@ function tick(field, value, on) {
           </datalist>
         </template>
       </UiField>
+      <p v-if="errors[field.key] && isGroup(field)" class="t-body-sm fields__wide fields__error" role="alert">{{ errors[field.key] }}</p>
     </template>
   </div>
 </template>
@@ -124,6 +135,7 @@ function tick(field, value, on) {
     gap: 16px;
 }
 .fields__wide { grid-column: 1 / -1; }
+.fields__error { margin: -10px 0 0; color: var(--danger-text); }
 .money { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: 8px; }
 .share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .share__sign { color: var(--text-muted); }

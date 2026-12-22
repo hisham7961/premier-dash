@@ -1,232 +1,347 @@
 /*
- * The legal entities screen, read as source.
+ * The register of companies and one company's record, opened and read.
  *
- * Nothing in this client's CI mounts a component — `pagesLoad.test.mjs` proves every page the
- * router names evaluates, and the renders in `tools/screens/` are run by hand — so what is held
- * here are the bindings whose loss would make this screen state something untrue. The reading
- * itself is under test in `lib/legalEntities.test.mjs`; these are the places the page could
- * contradict it.
- *
- * Five of them, and each has a specific false sentence behind it:
- *
- *   "5 entities", with a planned company folded into a registered count. §4 keeps a company that
- *   does not exist yet out of every compliance denominator.
- *
- *   "60.0000 per cent" shown to a reader the shareholder rows are masked for. The server derives
- *   that total from the masked percentages and gates it on nothing.
- *
- *   "Annual", for a registration whose filing cycle nobody has established.
- *
- *   "Not linked to a warehouse", for a place whose warehouse is merely out of scope.
- *
- *   A right-to-left layout written as a left-to-right one. Arabic is the default locale here, so
- *   a physical `left`/`right` in new CSS is a defect rather than a shortcut.
+ * What is held here are the places a page could say something untrue about a company: a planned one
+ * counted with those that exist, a share somebody may not see, a yearly return nobody promised, a
+ * warehouse called absent because it is out of reach, an empty record that reads as a full one.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { companies, fact, lack, masked, place, recordOf, refusal, registration, section, twin } from '../../testing/company.mjs';
+import { LEGAL_MODULES } from '../../lib/legalModules.js';
+import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
+import { money, unavailable } from '../../testing/legal.mjs';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const page = readFileSync(join(HERE, 'EntitiesPage.vue'), 'utf8');
-const router = readFileSync(join(HERE, '../../router.js'), 'utf8');
-const modules = readFileSync(join(HERE, '../../lib/legalModules.js'), 'utf8');
-const endpoints = readFileSync(join(HERE, '../../api/endpoints.js'), 'utf8');
-const en = readFileSync(join(HERE, '../../i18n/en.js'), 'utf8');
-const ar = readFileSync(join(HERE, '../../i18n/ar.js'), 'utf8');
+const READER = ['legal.view'];
+const lines = (text) => text.split('\n');
+/** The colour each word on a chip is given. */
+const tones = (page) => Object.fromEntries(page.all('span')
+    .map((piece) => [piece.text(), /chip--(\w+)/.exec([piece.props.class].flat().join(' '))?.[1]]).filter(([, tone]) => tone));
 
-const script = page.slice(0, page.indexOf('</script>'));
-const template = page.slice(page.indexOf('<template>'), page.indexOf('<style'));
-const styles = page.slice(page.indexOf('<style'));
+/* ── The register ────────────────────────────────────────────────────────────────────── */
 
-test('the screen is reached from the module strip and calls the shipped endpoints', () => {
-    assert.ok(endpoints.includes("api.get('/legal/entities'"), 'the directory endpoint moved');
-    assert.ok(endpoints.includes('api.get(`/legal/entities/${entity}`'), 'the detail endpoint moved');
+const unfinished = { data: { unfinished: [], companies: [] }, meta: { ways: [] } };
+const list = (...rows) => ({ '/legal/entities': companies(...rows), '/legal/onboarding': unfinished });
 
-    assert.ok(/path: '\/legal\/entities'/.test(router), 'the route is not declared');
-    assert.ok(/name: 'legal\.entities'/.test(router));
-    assert.ok(/EntitiesPage\.vue/.test(router));
+test('the register is one page of the one legal section, open to whoever may read it', async () => {
+    assert.equal(LEGAL_MODULES.filter(({ to }) => to === '/legal/entities').length, 1);
 
-    // §3: one main destination, modules inside it. A second top-level nav entry is what this
-    // assertion exists to catch.
-    assert.ok(modules.includes("to: '/legal/entities', key: 'entities'"));
+    const text = await visit('/legal/entities', list({ name: 'Example Trading' }), { permissions: READER }, (page) => {
+        assert.equal(page.where().name, 'legal.entities');
+        assert.ok(!page.asked.some(({ path }) => path === '/legal/onboarding'), 'what is half entered is for those who enter it');
+    });
+    assert.match(text, /Example Trading/);
+    assert.doesNotMatch(text, /Add a company/);
 });
 
-test('the route is guarded by legal.view and not by a narrower grant', () => {
-    /*
-     * The masking inside this screen is per fact and the server applies it: a reader without
-     * `legal.view_sensitive_parties` still has a register worth reading, so gating the route on
-     * that key would hide the whole thing to protect four fact kinds.
-     */
-    const route = router.slice(router.indexOf("path: '/legal/entities'"));
-    const meta = route.slice(0, route.indexOf('},'));
+test('companies that exist and companies that are planned are counted apart', async () => {
+    const answers = list({ name: 'Example One' }, { name: 'Example Two' }, { name: 'Example Planned', kind: 'planned', source: 'planned', company_links: [] });
+    const text = await visit('/legal/entities', answers);
 
-    assert.ok(meta.includes("permission: 'legal.view'"));
-    assert.ok(!meta.includes('sensitive'), 'the route gates on the masking grant');
+    inOrder(text, '2 registered companies', 'Example One', 'Example Two', '1 planned company', 'They do not exist yet.', 'Example Planned');
+    assert.doesNotMatch(text, /\b3\b/, 'no count adds the two together');
 });
 
-test('registered and planned are two counts and never one total', () => {
-    // §4: a planned entity inside a compliance denominator makes every coverage figure read low
-    // for a reason nobody on the screen can see.
-    assert.ok(template.includes("t('legal.entities.registeredCount')"));
-    assert.ok(template.includes("t('legal.entities.plannedCount')"));
+test('each source of figures has its own words, and a company with no ERP is not a fault', async () => {
+    const sources = {
+        odoo_linked: ['On Odoo', 'neutral'], multi_source: ['In several Odoo companies', 'info'], link_proposed: ['Odoo company to confirm', 'warning'],
+        standalone: ['Not on Odoo', 'neutral'], planned: ['Not formed yet', 'neutral'],
+    };
 
-    assert.ok(
-        !/counts\.(registered|planned)\s*[+]/.test(script + template),
-        'the two counts are added together somewhere',
-    );
-});
-
-test('a count the server did not send reads as a dash rather than as nought', () => {
-    assert.ok(template.includes("counts.registered ?? '—'"));
-    assert.ok(template.includes("counts.planned ?? '—'"));
-    assert.ok(!/counts\.\w+ \?\? 0/.test(template), 'an absent count falls back to nought');
-});
-
-test('the ownership total is printed in exactly one of the four states', () => {
-    /*
-     * `absent` and `withheld` each get their own sentence and neither reaches the figure. The
-     * withheld branch is the one that matters: the server computes `shareholding.total` from the
-     * same percentages it bullets out, so a screen that printed it whenever it arrived would hand
-     * a reader the value their own permissions withheld.
-     */
-    assert.ok(template.includes("ownership.state === 'absent'"));
-    assert.ok(template.includes("ownership.state === 'withheld'"));
-    assert.ok(template.includes("t('legal.entities.ownershipAbsent')"));
-    assert.ok(template.includes("t('legal.entities.ownershipWithheld')"));
-
-    const figure = template.slice(template.indexOf('ent-own__n'));
-
-    assert.ok(figure.includes('ownership.percent'), 'the figure is not drawn from the reading');
-
-    // And the figure is inside the v-else of those two branches, not beside them.
-    const absentAt = template.indexOf("ownership.state === 'absent'");
-    const figureAt = template.indexOf('ent-own__n');
-
-    assert.ok(absentAt < figureAt, 'the figure is drawn before the refusals are considered');
-});
-
-test('a filing cycle is never named annual, and an unknown one says so', () => {
-    assert.ok(script.includes("t('legal.entities.cycleUnknown')"));
-    assert.ok(script.includes("t('legal.entities.cycleDays', { n: days })"));
-
-    // §9: no implicit conversion of unknown to not applicable. The words that would do it.
-    for (const word of ['annual', 'annually', 'yearly']) {
-        assert.ok(
-            !new RegExp(`cycle[^\\n]*${word}`, 'i').test(script + template),
-            `the filing cycle falls back to ${word}`,
-        );
+    for (const [source, [said, tone]] of Object.entries(sources)) {
+        const company = { source, kind: source === 'planned' ? 'planned' : 'registered' };
+        const inArabic = await visit('/legal/entities/1/who', recordOf({ company }), { locale: 'ar' });
+        await visit('/legal/entities/1/who', recordOf({ company }), {}, (page) => assert.equal(tones(page)[said], tone, source));
+        assert.doesNotMatch(inArabic, new RegExp(`${said}|legal\\.entities`), 'it has its own words in Arabic');
+        if (source !== 'planned') assert.match(await visit('/legal/entities', list(company)), new RegExp(said));
     }
 });
 
-test('a place with no warehouse says nothing about it', () => {
-    /*
-     * Null means the place is not a warehouse OR its warehouse is outside this reader's company
-     * scope, and the payload cannot separate them — so the only honest rendering is the positive
-     * one, drawn when a warehouse is actually there.
-     */
-    assert.ok(template.includes('place.warehouseId !== null'));
-    assert.ok(!/warehouseId === null/.test(template), 'absence is given a sentence it cannot support');
-    assert.ok(!en.includes('warehouseNone'), 'a dictionary key exists for a state nothing can assert');
+test('companies on more than one Odoo server are never read as one total', async () => {
+    const read = (...connections) => {
+        const answer = companies({ name: 'One' }, { name: 'Two' });
+        answer.meta.scope.connection_ids = connections;
+
+        return visit('/legal/entities', { ...list(), '/legal/entities': answer });
+    };
+
+    assert.match(await read(1, 2), /read from 2 Odoo systems\. No figure adds one to another\./);
+    assert.doesNotMatch(await read(1), /Odoo systems/);
 });
 
-test('a masked fact keeps its rows and gains a word for the withholding', () => {
-    assert.ok(template.includes("t('legal.entities.withheld')"));
-    assert.ok(template.includes('fact.masked'));
+test('the search is asked of the server, and finding nothing is not the same as having nothing', async () => {
+    const answers = { ...list({ name: 'Example Trading' }), '/legal/entities': ({ query }) => (query.get('search') ? { data: [], meta: { registered: 0, planned: 0, scope: { entity_ids: [], connection_ids: [] } } } : companies({ name: 'Example Trading' })) };
 
-    // "There is no note" against "there is a note you may not read" — two different facts, and the
-    // screen has a sentence for each.
-    assert.ok(template.includes('fact.noteWithheld'));
-    assert.ok(template.includes("t('legal.entities.noteWithheld')"));
-
-    // And the fields are iterated rather than named, so «•••» prints wherever the server put it.
-    assert.ok(template.includes('v-for="row in fact.fields"'));
+    await visit('/legal/entities', answers, {}, async (page) => {
+        const box = page.all('input').find((piece) => piece.props.id === 'company-search');
+        Object.assign(box, { value: 'nobody', _value: 'nobody' });
+        await page.fire(box, 'input');
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        await page.settle();
+        assert.ok(page.asked.some(({ path, query }) => path === '/legal/entities' && query.get('search') === 'nobody'));
+        assert.doesNotMatch(page.text(), /Nobody has recorded a company/);
+    });
 });
 
-test('both of the two clocks are printed, under their own words', () => {
-    // §8: when it became true, and when somebody wrote it down. One under the other's label makes
-    // a late entry look like a late fact.
-    assert.ok(template.includes("t('legal.entities.trueSince'"));
-    assert.ok(template.includes("t('legal.entities.recordedOn'"));
-    assert.ok(template.includes("t('legal.entities.verifiedOn'"));
+/* ── One company ─────────────────────────────────────────────────────────────────────── */
+
+test('an old address still opens the company it named, and one out of reach says so', async () => {
+    await visit('/legal/entities?entity=1', recordOf(), {}, (page) => {
+        assert.deepEqual([page.where().name, page.where().params.entity], ['legal.entity', '1']);
+    });
+
+    const text = await visit('/legal/entities/9/who', { ...recordOf(), '/legal/entities/9/facts': { data: [] } }, {}, (page) => {
+        assert.equal(page.asked.filter(({ path }) => path === '/legal/entities').length, 2, 'somebody may have added it since the list was read');
+    });
+    assert.match(text, /This company is not among yours/);
 });
 
-test('an entity spanning two connections says figures are never combined', () => {
-    // The owner's standing rule, said where a reader would otherwise add two cards together.
-    assert.ok(script.includes('spansConnections'));
-    assert.ok(template.includes("t('legal.entities.manySources')"));
-    assert.ok(en.includes('never added across them'));
+test('ownership is unknown, withheld, partial or whole, and only what is recorded is totalled', async () => {
+    const owner = (name, percentage) => fact('shareholder', { name, percentage });
+    const register = (state, total, unknown, holders) => ({
+        data: { as_of: '2026-12-22', withheld: state === 'withheld', state, classes: holders.length === 0 ? [] : [{ class: null, state, total, unknown, holders }], chain: [], beneficial_owners: { state: 'unknown', owners: [] } },
+    });
+    const read = (answer, holders, options) => visit('/legal/entities/1/ownership', recordOf({ facts: holders, '/ownership': answer }), options);
+    const two = [owner('Example One', 60), owner('Example Two', 25)];
+
+    const nobody = await read(register('unknown', null, null, []), []);
+    assert.match(nobody, /Nobody has recorded who owns/);
+    assert.doesNotMatch(nobody, /\b0%/);
+
+    const part = await read(register('incomplete', '85', '15', two), two);
+    inOrder(part, '85% of the company is recorded. Who holds the other 15% is not known.', 'Example One', '60%');
+
+    const whole = await read(register('complete', '100', '0', [owner('Example One', 100)]), [owner('Example One', 100)]);
+    assert.doesNotMatch(whole, /not known/);
+
+    const hidden = await read(register('withheld', null, null, two.map(masked)), two.map(masked), { permissions: READER });
+    assert.match(hidden, /Who owns it is withheld/);
+    assert.doesNotMatch(hidden, /\d%/, 'a total would give away what the rows withhold');
+    assert.equal(times(hidden, 'Name withheld'), 2, 'how many there are is not what is withheld');
 });
 
-test('the four kinds of entity each have their own sentence, standalone included', () => {
-    /*
-     * "No ERP" and "an ERP nobody has linked yet" read the same and mean opposite things to an
-     * owner deciding whether a figure is missing or a company is quiet.
-     */
-    for (const source of ['odoo_linked', 'multi_source', 'link_proposed', 'standalone', 'planned']) {
-        assert.ok(en.includes(`${source}:`), `en has no word for ${source}`);
-        assert.ok(ar.includes(`${source}:`), `ar has no word for ${source}`);
+test('a protected record keeps its place and its dates and gives up nothing else', async () => {
+    const director = masked(fact('director', { name: 'Example Director', role: 'Chair' }, { source_note: null, source_note_masked: true, evidence: { id: 3, title: null, title_ar: null, title_masked: true } }));
+    const text = await visit('/legal/entities/1/people', recordOf({ facts: [director] }), { permissions: READER });
+
+    inOrder(text, 'Directors', 'Name withheld', 'Since Jan 01, 2024', 'Role', '•••', 'Written down', 'Test clerk, Feb 03, 2026', 'Source', 'Note withheld', 'Document', 'Title withheld');
+    assert.doesNotMatch(text, /Example Director|Chair/);
+});
+
+test('when something was true and when it was written down are two dates', async () => {
+    const text = await visit('/legal/entities/1/activities', recordOf({
+        facts: [fact('licence', { label: 'Example licence', expires_on: '2028-01-31' }, { expiry: { on: '2028-01-31', state: 'current' }, verified_at: '2026-03-04T08:00:00Z', verified_by: 'Test reviewer' })],
+    }));
+
+    inOrder(text, 'Example licence', 'Valid until Jan 31, 2028', 'Checked', 'Held true', 'Since Jan 01, 2024', 'Written down', 'Test clerk, Feb 03, 2026', 'Checked', 'Test reviewer, Mar 04, 2026');
+});
+
+test('a licence that ends soon, one that ended, and a record nobody checked are three different things', async () => {
+    const licence = (label, on, state) => fact('licence', { label, expires_on: on }, { expiry: { on, state } });
+    await visit('/legal/entities/1/activities', recordOf({
+        facts: [licence('Ends soon', '2027-01-11', 'current'), licence('Has ended', '2026-12-01', 'expired'), licence('Holds', '2028-06-01', 'current')],
+    }), {}, (page) => {
+        const said = tones(page);
+        assert.deepEqual([said['Ends in 20 days'], said.Expired, said['Not checked']], ['warning', 'danger', 'neutral']);
+    });
+});
+
+test('how often a return is due is never guessed', async () => {
+    const read = (row) => visit('/legal/entities/1/who', recordOf({ '/registrations': { data: [row] } }));
+
+    const unknown = await read(registration());
+    assert.match(unknown, /Nobody has said how often/);
+    assert.doesNotMatch(unknown, /annual|yearly/i);
+    assert.match(await read(registration({ filing_period_days: 90, filing_cycle: 'known' })), /Every 90 days/);
+});
+
+test('a warehouse out of reach is not called absent, and none is not mentioned', async () => {
+    const read = (over) => visit('/legal/entities/1/who', recordOf({ '/establishments': { data: [place(over)], meta: { warehouses: [] } } }));
+
+    assert.match(await read({ warehouse_id: 4, warehouse_withheld: true }), /Linked to a warehouse you have no access to/);
+    assert.match(await read({ warehouse_id: 4, warehouse: 'Example store' }), /Example store/);
+    assert.doesNotMatch(await read({}), /Warehouse in Odoo/);
+});
+
+test('what nobody recorded about a company is named, and what is not legal residence is not presumed', async () => {
+    const text = await visit('/legal/entities/1/who', recordOf({ company: { registration_number: 'EXAMPLE-1', functional_currency: 'KWD' } }));
+
+    inOrder(text, 'Registration number', 'EXAMPLE-1', 'Not recorded: Legal form, Tax number, Formed on, Tax resident in.');
+});
+
+/* ── The overview ────────────────────────────────────────────────────────────────────── */
+
+const overview = (answer, options, look) => visit('/legal/entities/1', recordOf({ '/twin': answer }), options, look);
+
+test('what is missing is named and counted, and a part nobody filled in reads as not known', async () => {
+    const answer = twin({
+        record: { not_recorded: 2, to_check: 1 },
+        sections: [
+            section('tax', 'Tax standing', 'unknown', { not_recorded: 2, findings: [lack('Tax classification', 'nothing_recorded', 'Nobody has recorded this.'), lack('Tax residency', 'nothing_recorded', 'Nobody has recorded this.')] }),
+            section('people', 'Who runs it', 'warning', { to_check: 1, findings: [lack('Directors', 'no_paper', 'Recorded with no paper behind it.', { state: 'warning' })] }),
+            section('identity', 'Who the company is', 'healthy', { on_record: 4 }),
+        ],
+    });
+
+    const text = await overview(answer, {}, (page) => {
+        const said = tones(page);
+        assert.deepEqual([said['Not known'], said['To check'], said['In order']], ['warning', 'info', 'positive']);
+    });
+    inOrder(text, '2 things are missing', 'One more is on record and nobody has checked it.', 'Tax standing', '2 not recorded', 'Tax classification, Tax residency', 'Nobody has recorded this.');
+    assert.doesNotMatch(text, /\d+\s?% (complete|compliant)/, 'a share of a list is not a measure of anything');
+});
+
+test('a figure that cannot be given says why, and one from no books at all is not a zero', async () => {
+    const figure = { key: 'turnover', window: 'fiscal_year', name: 'Turnover', name_ar: 'المبيعات', currency: 'KWD', metric: unavailable('missing_exchange_rate', 'Missing USD exchange rate on 2026-10-04.', 'سعر الدولار ناقص في 2026-10-04.'), from: '2026-01-01', to: '2026-12-22' };
+    const read = await overview(twin({ position: { figures: [figure], companies_counted: 1 } }));
+    inOrder(read, 'Turnover, this year', 'Not available', 'Missing USD exchange rate on 2026-10-04.');
+
+    const none = await overview(twin());
+    assert.match(none, /No confirmed Odoo company holds its books/);
+    assert.doesNotMatch(none, /0\.000/);
+});
+
+test('a duty nobody could settle is said, and no duty on record is not a clean bill', async () => {
+    const some = await overview(twin({ obligations: { on_record: 2, counts: { pending: 1, unknown: 1 }, next_due_on: '2027-01-30', unanswered: 1 } }));
+    inOrder(some, 'Still to do', '1', 'Not known', '1', 'Next one due', 'Jan 30, 2027', 'One rule could not be answered');
+
+    const none = await overview(twin());
+    assert.match(none, /No duty is on record\. That does not mean there is none\./);
+    assert.doesNotMatch(none, /\bMet\b|In order/);
+});
+
+test('the seven kinds of record stay seven, each named where there is none', async () => {
+    const text = await overview(twin({
+        records: {
+            branch: [{ id: 1, name: 'Example branch', name_ar: null }], establishment: [{ id: 2, name: 'Example store', name_ar: null, use: 'warehouse' }],
+            warehouse: [{ id: 3, name: 'Store in Odoo', stands_for: null }], tax_registration: [{ id: 4, kind: 'vat', where: { code: 'KW', name: 'Kuwait', name_ar: 'الكويت' } }],
+        },
+    }));
+
+    inOrder(text, 'Legal entity', 'Example Trading', 'Company in Odoo', 'None recorded', 'Branches', 'Example branch', 'Other places of work', 'Example store (Warehouse)', 'Warehouses in Odoo', 'Store in Odoo', 'Tax registrations', 'Value added tax Kuwait', 'Planned companies', 'None recorded');
+});
+
+test('a part of the page that is refused, that fails, or that is on its way is not an empty one', async () => {
+    const answer = (status) => () => new Response(JSON.stringify({ message: 'No.' }), { status });
+
+    const refused = await overview(answer(403));
+    assert.match(refused, /You do not have access|not allowed|permission/i);
+
+    await overview(answer(500), {}, (page) => {
+        assert.match(page.text(), /Try again/);
+        assert.doesNotMatch(page.text(), /None recorded/);
+    });
+
+    // The kinds of record could not be read, so nothing says that there are no directors.
+    const blind = await visit('/legal/entities/1/people', { ...recordOf(), '/legal/fact-keys': answer(500) });
+    assert.match(blind, /Try again/);
+    assert.doesNotMatch(blind, /None recorded/);
+});
+
+/* ── Money ───────────────────────────────────────────────────────────────────────────── */
+
+test('books kept outside Odoo keep their own currency and what could not be read is said by line', async () => {
+    const row = (over) => ({
+        id: 1, file_name: 'example-q1.csv', currency: 'KWD', covers_from: '2026-01-31', covers_to: '2026-03-31', state: 'accepted', state_name: { name: 'Taken in', name_ar: 'أُضيف' },
+        may_be_accepted: false, rows: { read: 6, new: 6, repeated: 0, refused: 0 }, source_note: null, document: null, read_by: 'Test clerk', read_at: '2026-04-01T08:00:00Z',
+        accepted_by: 'Test clerk', accepted_at: '2026-04-01T08:05:00Z', closed_by: null, closed_at: null, closing_reason: null, ...over,
+    });
+    const refused = row({ id: 2, file_name: 'example-q2.csv', state: 'read', state_name: { name: 'Read, not taken in', name_ar: 'قُرئ ولم يُضف' }, rows: { read: 2, new: 1, repeated: 0, refused: 1 }, accepted_by: null, accepted_at: null });
+    const answers = recordOf({
+        company: { source: 'standalone', company_links: [] },
+        '/books': { data: [refused, row()], meta: { source: { fact_id: 1, label: 'Example accountant', kind: null, since: '2026-01-01' }, columns: [], account_types: [], note: { text: 'Kept apart from Odoo.', text_ar: 'منفصلة عن أودو.' } } },
+        '/books/2': { data: { ...refused, problems: [{ line: 3, column: { key: 'date', name: 'Date', name_ar: 'التاريخ' }, text: 'Write the date as 2026-01-31.', text_ar: 'اكتب التاريخ هكذا.' }], totals: [{ currency: 'KWD', debit: '0', credit: '12500', balances: false }], lines: [] } },
+    });
+
+    const text = await visit('/legal/entities/1/money', answers);
+    inOrder(text, 'Books kept outside Odoo', 'Kept apart from Odoo.', 'example-q2.csv', 'Read, not taken in', 'Could not be read', '1 entry', '3', 'Date', 'Write the date as 2026-01-31.');
+    assert.doesNotMatch(text, /Take these entries in/, 'a file with a line nobody could read is not taken in');
+
+    const reader = await visit('/legal/entities/1/money', answers, { permissions: READER }, (page) => {
+        assert.ok(!page.asked.some(({ path }) => path.endsWith('/books')), 'the books of a company are financial figures');
+    });
+    assert.doesNotMatch(reader, /Books kept outside Odoo/);
+});
+
+/* ── Writing ─────────────────────────────────────────────────────────────────────────── */
+
+test('a record is written with the day it became true and where it came from, and a refusal lands under its box', async () => {
+    let answer = refusal(['too_much:percentage', 'With this the shares pass 100%.']);
+    const answers = recordOf({ 'POST /legal/entities/1/facts': () => answer });
+
+    await visit('/legal/entities/1/ownership', answers, {}, async (page) => {
+        await page.click('Add: Shareholders');
+        await page.fill('Name', 'Example Partner');
+        await page.fill('Percentage', '70');
+        await page.fill('True since', '2026-05-01');
+        await page.fill('Source', 'Share register, page 4');
+        await press(page, 'Add');
+
+        const alert = page.all('p').find((piece) => piece.props.role === 'alert' || /shares pass 100/.test(piece.text()));
+        assert.ok(alert, page.text());
+        assert.match(page.text(), /With this the shares pass 100%\./);
+        assert.ok(page.all('input').some((box) => box.value === 'Example Partner'), 'what was typed is still there');
+
+        answer = { data: fact('shareholder', { name: 'Example Partner', percentage: '40' }) };
+        await page.fill('Percentage', '40');
+        await press(page, 'Add');
+
+        const [, second] = written(page);
+        assert.deepEqual(second, ['POST /legal/entities/1/facts', {
+            fact_key: 'shareholder', value: { name: 'Example Partner', percentage: '40' }, effective_from: '2026-05-01', source_note: 'Share register, page 4',
+        }]);
+        assert.ok(page.asked.filter(({ path }) => path === '/legal/entities/1/facts').length >= 4, 'the page asks for the record again');
+    });
+});
+
+test('a change keeps the earlier record, and a mistake says that it never held and why', async () => {
+    const held = fact('registered_address', { address: 'Example Street 1' });
+    const answers = recordOf({ facts: [held], 'POST /legal/entities/1/facts': { data: held } });
+
+    await visit('/legal/entities/1/who', answers, {}, async (page) => {
+        const change = async () => {
+            const within = page.all('details').find((piece) => piece.text().includes('Example Street 1'));
+            await page.fire(within.all('button').find((button) => button.text() === 'Change'), 'click');
+        };
+
+        await change();
+        await page.fill('Address', 'Example Street 2');
+        await page.fill('Changed on', '2026-08-01');
+        await press(page, 'Save');
+
+        await change();
+        await page.fill('What happened', 'wrong');
+        await page.fill('Address', 'Example Street 11');
+        await page.fill('What was wrong', 'A digit was left out');
+        await press(page, 'Save');
+
+        const bodies = written(page).map(([, body]) => body);
+        assert.deepEqual(bodies[0], { fact_key: 'registered_address', value: { address: 'Example Street 2' }, effective_from: '2026-08-01', supersedes: held.id });
+        assert.deepEqual(bodies[1], {
+            fact_key: 'registered_address', value: { address: 'Example Street 11' }, effective_from: '2024-01-01', correction: true, reason: 'A digit was left out', supersedes: held.id,
+        });
+    });
+});
+
+test('somebody who only reads is offered nothing to write', async () => {
+    const facts = [fact('registered_address', { address: 'Example Street 1' })];
+    const answers = recordOf({ facts, '/establishments': { data: [place()], meta: { warehouses: [] } }, '/registrations': { data: [registration()] } });
+    const text = await visit('/legal/entities/1/who', answers, { permissions: READER });
+
+    for (const act of ['Add', 'Change', 'End this', 'Set aside', 'Mark as checked', 'Close this place', 'Separate', 'Fill in what is missing']) {
+        assert.ok(!lines(text).includes(act), `${act} is offered to a reader`);
     }
-
-    assert.ok(template.includes('legal.entities.sourceSays.'));
-
-    // A standalone entity is a normal thing for this register to hold, so it is not toned as a
-    // problem — an owner would otherwise hunt a connection that was never meant to exist.
-    assert.ok(script.includes("if (source === 'multi_source') return 'warning'"));
-    assert.ok(/return 'neutral'/.test(script));
 });
 
-test('an unrecorded field keeps its row and says it is unrecorded', () => {
-    // A dropped row reads as a field this platform does not hold, which an owner cannot tell from
-    // one they have simply not filled in.
-    assert.ok(template.includes("t('legal.entities.unknownValue')"));
-    assert.ok(template.includes('ent-fields__unknown'));
-    assert.ok(template.includes('v-for="field in identity"'));
-});
+test('no figure drifts out of an Arabic sentence', async () => {
+    const answers = recordOf({
+        company: { registration_number: 'EXAMPLE-1001', name_ar: 'شركة (مثال)' },
+        facts: [fact('shareholder', { name: 'Example One', percentage: '60.5' }), fact('share_capital', { amount: '100000', currency: 'KWD' })],
+        '/ownership': { data: { as_of: '2026-12-22', withheld: false, state: 'incomplete', classes: [{ class: null, state: 'incomplete', total: '60.5', unknown: '39.5', holders: [] }], chain: [], beneficial_owners: { state: 'unknown', owners: [] } } },
+        '/twin': twin({ position: { figures: [{ key: 'turnover', window: 'fiscal_year', name: 'Turnover', name_ar: 'المبيعات', currency: 'KWD', metric: money('-1250.500'), from: '2026-01-01', to: '2026-12-22' }], companies_counted: 1 } }),
+    });
 
-test('every new string is in both dictionaries and no Arabic figure runs loose in prose', () => {
-    assert.ok(en.includes("entities: 'Entities'"), 'the module strip has no English label');
-    assert.ok(ar.includes('الكيانات'), 'the module strip has no Arabic label');
-
-    // Counted nouns inside Arabic prose are bidi-isolated, or the digits land on the wrong side of
-    // the sentence they belong to.
-    assert.ok(script.includes('isolateFigures'));
-    assert.ok(template.includes("isolateFigures(t('legal.entities.manyConnections'"));
-});
-
-test('the layout is written in logical properties, not physical ones', () => {
-    const physical = styles.match(/(?<![-\w])(margin|padding|border)-(left|right)\s*:/g) ?? [];
-    assert.deepEqual(physical, [], `physical properties in a right-to-left-first layout: ${physical}`);
-
-    assert.ok(!/text-align:\s*(left|right)/.test(styles), 'text-align uses a physical side');
-    assert.ok(styles.includes('text-align: start'), 'the list rows do not align to the start');
-});
-
-test('nothing on this screen is a decoration the standard forbids', () => {
-    assert.ok(!/text-transform:\s*uppercase/.test(styles), 'an all-caps eyebrow');
-    assert.ok(!/linear-gradient/.test(styles), 'a gradient');
-    assert.ok(!/box-shadow/.test(styles), 'a shadow where a border would do');
-    assert.ok(!/→|&rarr;/.test(template), 'an arrow appended to a link');
-});
-
-test('a phone keeps every figure labelled when the header row is hidden', () => {
-    assert.match(styles, /@media \(max-width: 620px\)/);
-    assert.match(styles, /\.ent-table td\[data-label\]::before \{[^}]*content: attr\(data-label\)/);
-
-    for (const label of ['legal.entities.regNumber', 'legal.entities.regStatus', 'legal.entities.regCycle']) {
-        assert.ok(template.includes(`:data-label="t('${label}')"`), `${label} carries no narrow-layout label`);
+    for (const path of ['/legal/entities/1', '/legal/entities/1/ownership', '/legal/entities/1/who']) {
+        await visit(path, answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [], path));
     }
-
-    // And the master list stops being a column the reader scrolls past to reach the detail.
-    assert.match(styles, /@media \(max-width: 860px\)/);
-});
-
-test('the selected row is marked by more than a tint', () => {
-    // State as a word or a shape, never colour alone: a tint that reads as selected on white is
-    // invisible on #0B1120 and to a reader who cannot separate the two hues.
-    const on = styles.slice(styles.indexOf('.ent-list__row--on'));
-
-    assert.ok(on.includes('border-inline-start'), 'the selected row has no shape');
-    assert.ok(template.includes("row.id === selectedId ? 'true' : undefined"), 'aria-current is not set');
 });
