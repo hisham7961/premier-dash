@@ -19,7 +19,7 @@ const { t, locale } = useI18n();
     <div class="filters__row"><slot /></div>
     <details v-if="$slots.more" class="filters__more" :open="hidden > 0">
       <summary>
-        {{ t('legal.document.more') }}
+        {{ t('legal.frame.moreFilters') }}
         <span v-if="hidden > 0" class="filters__set num">{{ formatNumber(hidden, { locale }) }}</span>
       </summary>
       <div class="filters__row filters__row--more"><slot name="more" /></div>

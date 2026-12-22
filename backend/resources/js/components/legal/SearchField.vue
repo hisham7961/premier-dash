@@ -37,6 +37,6 @@ onBeforeUnmount(() => clearTimeout(timer));
 
 <template>
   <UiField :label="label" :for-id="id">
-    <UiInput :id="id" type="search" :model-value="typed" :placeholder="placeholder" autocomplete="off" @update:model-value="type" @keydown.enter="ask" />
+    <UiInput :id="id" type="search" :model-value="typed" :placeholder="placeholder" autocomplete="off" @update:model-value="type" @keydown.enter.prevent="ask" />
   </UiField>
 </template>

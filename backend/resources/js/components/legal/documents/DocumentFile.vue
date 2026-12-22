@@ -27,13 +27,12 @@ const facts = computed(() => {
     const { unit, n } = sizeOf(paper.bytes ?? 0);
 
     return [
-        { key: 'name', label: t('legal.document.about.name'), value: paper.masked ? t('legal.document.file.withheld') : paper.original_name, name: !paper.masked },
+        { key: 'name', label: t('legal.document.about.name'), value: paper.masked ? t('legal.document.file.withheld') : paper.original_name },
         { key: 'size', label: t('legal.document.about.size'), value: paper.bytes ? t(unit, { n: formatNumber(n, { locale: locale.value, decimals: Number.isInteger(n) ? 0 : 1 }) }) : null },
         { key: 'pages', label: t('legal.document.about.pages'), value: reading.value?.pages ? formatNumber(reading.value.pages, { locale: locale.value }) : null },
         {
-            key: 'reader', label: t('legal.document.about.readBy'),
+            key: 'reader', label: t('legal.document.about.readBy'), sentence: true,
             value: reading.value?.reader && t('legal.document.about.reader', {
-                // A program's name in Latin letters, which would otherwise turn an Arabic line around.
                 name: isolate(reading.value.recogniser ?? reading.value.reader),
                 version: reading.value.recogniser_version ?? reading.value.reader_version ?? '',
             }),

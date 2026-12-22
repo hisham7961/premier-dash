@@ -4,9 +4,9 @@ import { isolateFigures } from '../figureText.js';
 
 defineProps({
     /**
-     * `{ key, label, value, note?, name?, mono? }`. `name` is a name or a number from the record,
-     * which keeps its own direction; anything else is words of this page. A fact with no value is
-     * not drawn.
+     * `{ key, label, value, note?, sentence?, mono? }`. A value keeps its own direction, unless it
+     * is a `sentence` of this page: one that begins with a name in the other alphabet would be
+     * turned round by it. A fact with no value is not drawn.
      */
     facts: { type: Array, required: true },
 });
@@ -18,8 +18,8 @@ defineProps({
       <div v-if="fact.value !== null && fact.value !== undefined && fact.value !== ''" class="facts__row">
         <dt>{{ fact.label }}</dt>
         <dd>
-          <bdi v-if="fact.name || fact.mono" :class="{ mono: fact.mono }">{{ fact.value }}</bdi>
-          <template v-else>{{ isolateFigures(String(fact.value)) }}</template>
+          <template v-if="fact.sentence">{{ isolateFigures(String(fact.value)) }}</template>
+          <bdi v-else :class="{ mono: fact.mono }">{{ fact.mono ? fact.value : isolateFigures(String(fact.value)) }}</bdi>
           <div v-if="fact.note" class="facts__note">{{ fact.note }}</div>
         </dd>
       </div>

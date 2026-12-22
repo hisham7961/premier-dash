@@ -74,11 +74,14 @@ final class CompanyMailboxController extends Controller
     /** @return array<string, mixed> */
     private function present(CompanyMailbox $mailbox, Request $request): array
     {
+        $shown = DocumentDisclosure::visibleTo($request->user())->parties;
+
         return [
             'id' => (int) $mailbox->id,
             'company_id' => (int) $mailbox->company_id,
             'company' => $mailbox->company?->name,
-            'address' => DocumentDisclosure::visibleTo($request->user())->parties ? (string) $mailbox->address : DocumentDisclosure::MASK,
+            'address' => $shown ? (string) $mailbox->address : DocumentDisclosure::MASK,
+            'masked' => ! $shown,
             'state' => (string) $mailbox->state,
             'authorised_by' => $mailbox->authoriser?->name,
             'authorised_at' => $mailbox->authorised_at?->toIso8601String(),

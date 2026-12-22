@@ -101,26 +101,3 @@ export function placeOf({ cited_page: page, cited_line: line, cited_section: sec
 
     return section && place ? t('legal.document.place.section', { section, place }) : place;
 }
-
-/** One thing the server would not do, as a sentence: its exact key, then its family, then a general one. */
-export function problemText(problem, t) {
-    const key = String(problem);
-
-    return t(`legal.problem.${key}`, {}, '')
-        || t(`legal.problem.${key.split(':')[0]}`, {}, '')
-        || t('legal.problem.unknown');
-}
-
-/** Every reason a request was refused, for the person who made it. */
-export function refusalsOf(error, t) {
-    if (error?.status === 0) return [t('legal.problem.offline')];
-
-    const problems = error?.payload?.problems;
-    if (Array.isArray(problems) && problems.length > 0) return [...new Set(problems.map((problem) => problemText(problem, t)))];
-
-    // A field the server read and would not take. It answers in the reader's language already.
-    const fields = Object.values(error?.errors ?? {}).flat();
-    if (fields.length > 0) return fields;
-
-    return [t(error?.status === 403 ? 'legal.problem.forbidden' : 'legal.problem.unknown')];
-}

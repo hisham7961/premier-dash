@@ -344,7 +344,9 @@ final class CorrespondenceWorkTest extends TestCase
 
         $seen = $this->actingAs($this->onlooker())->getJson($url)->assertOk();
         self::assertStringNotContainsString('cedarline.example', (string) $seen->getContent());
+        self::assertTrue($seen->json('data.0.masked'));
         self::assertFalse($seen->json('meta.may_authorise'));
+        self::assertFalse($this->actingAs($this->clerk())->getJson($url)->json('data.0.masked'));
         $this->actingAs($this->onlooker())->postJson($url, ['company_id' => $this->cedarBooks->id, 'address' => 'z@cedarline.example'])->assertForbidden();
     }
 

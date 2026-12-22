@@ -29,15 +29,15 @@ const facts = computed(() => {
 
     return [
         { key: 'kind', label: t('legal.document.kind'), value: paper.classification_is_suggested ? t('legal.document.suggested', { kind: kind.value }) : kind.value },
-        { key: 'reference', label: t('legal.document.field.reference'), value: paper.masked && paper.reference ? t('legal.document.file.withheld') : paper.reference ?? NONE.value, name: !paper.masked && paper.reference !== null },
+        { key: 'reference', label: t('legal.document.field.reference'), value: paper.masked && paper.reference ? t('legal.document.file.withheld') : paper.reference ?? NONE.value },
         { key: 'issued', label: t('legal.document.field.issued'), value: paper.issued_on ? formatDate(paper.issued_on, locale.value) : NONE.value },
         {
             key: 'ends', label: t('legal.document.field.ends'),
             value: paper.expires_on ? formatDate(paper.expires_on, locale.value) : null,
             note: paper.expires_on ? t(`legal.document.provenance.${paper.expiry_provenance}`) : null,
         },
-        { key: 'country', label: t('legal.document.field.country'), value: nameOf(paper.jurisdiction, locale.value) ?? NONE.value, name: true },
-        { key: 'authority', label: t('legal.document.authority'), value: nameOf(paper.authority, locale.value) ?? t('legal.document.noAuthority'), name: true },
+        { key: 'country', label: t('legal.document.field.country'), value: nameOf(paper.jurisdiction, locale.value) ?? NONE.value },
+        { key: 'authority', label: t('legal.document.authority'), value: nameOf(paper.authority, locale.value) ?? t('legal.document.noAuthority') },
     ];
 });
 

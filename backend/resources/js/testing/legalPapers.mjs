@@ -121,3 +121,78 @@ export const aroundPapers = {
     '/legal/authorities': { data: [AUTHORITY] },
     '/legal/jurisdictions': { data: [{ ...PLACE, code: 'KW', level: 'country' }] },
 };
+
+/* ── Letters ──────────────────────────────────────────────────────────────────────────── */
+
+export const letterWords = () => ({
+    data: {
+        directions: ['incoming', 'outgoing'],
+        classifications: ['information_request', 'penalty_notice', 'other'],
+        classification_labels: {
+            information_request: both('Information request', 'طلب معلومات'),
+            penalty_notice: both('Penalty notice', 'إشعار غرامة'),
+            other: both('Other', 'أخرى'),
+        },
+        severities: ['critical', 'high', 'medium', 'low', 'none'],
+        severity_labels: {
+            critical: both('Critical', 'حرجة'), high: both('High', 'عالية'), medium: both('Medium', 'متوسطة'),
+            low: both('Low', 'منخفضة'), none: both('None', 'لا شيء'),
+        },
+        states: ['internal_draft', 'approved', 'sent', 'received', 'rejected', 'accepted', 'closed', 'withdrawn'],
+        state_labels: {
+            internal_draft: both('Internal draft', 'مسوّدة داخلية'), approved: both('Approved', 'مُعتمدة'), sent: both('Sent', 'مُرسلة'),
+            received: both('Received', 'مُستلمة'), rejected: both('Rejected', 'مرفوضة'), accepted: both('Accepted', 'مقبولة'),
+            closed: both('Closed', 'مغلقة'), withdrawn: both('Withdrawn', 'مسحوبة'),
+        },
+        external_states: ['sent', 'received', 'rejected', 'accepted'],
+        due_soon_days: 14,
+    },
+    meta: { transmission: 'blocked', note: 'This platform does not send official replies.', note_ar: 'لا ترسل هذه المنصة الردود الرسمية.' },
+});
+
+/** Where a letter stands in time: `due('2027-01-09', 18)`, or `due(null, null, 'not_read')`. */
+export const due = (on, days, position = days < 0 ? 'overdue' : 'due', over = {}) => ({
+    position, on, zone: on ? 'Asia/Kuwait' : null, counted: null,
+    days_remaining: days === null ? uncounted : { state: 'ok', value: days }, ...over,
+});
+
+/** A row of the inbox. */
+export const letterRow = (over = {}) => ({
+    id: 1, legal_entity_id: 1, company_id: null, jurisdiction_id: 1, authority_id: 2, jurisdiction: PLACE, authority: AUTHORITY,
+    direction: 'incoming', classification: 'information_request', subject: 'Audited statements', subject_ar: 'القوائم المدققة',
+    authority_reference: 'EX/2026/0412', masked: false, received_on: '2026-12-19', issued_on: '2026-12-16',
+    requested_action: 'Please provide the audited statements.', requested_action_ar: null,
+    requested_action_places: [{ page: 2, line: 1 }], requested_action_reviewed_at: '2026-12-20T09:00:00+00:00', demand_actionable: true,
+    response_due_state: 'computed_from_receipt', response_due_at: '2027-01-09T00:00:00+00:00', response_due_zone: 'Asia/Kuwait',
+    response_due_places: [{ page: 2, line: 3 }], response_due_reviewed_at: '2026-12-20T09:00:00+00:00', deadline_actionable: true,
+    deadline: due('2027-01-09', 18, 'due', { counted: { days: 21, day_type: 'unstated', runs_from: 'receipt', from: '2026-12-19' } }),
+    answered: false, stated_amount: null, stated_amount_withheld: false,
+    severity: 'low', severity_reason: 'Graded from the kind of letter.', severity_reason_ar: 'قُدِّرت من نوع الرسالة.',
+    state: 'received', legal_document_id: 12, replies_to_id: null, ...over,
+});
+
+const waiting = ({ id, legal_entity_id, authority, subject, subject_ar, masked, deadline, severity }) => (
+    { id, legal_entity_id, authority, subject, subject_ar, masked, deadline, severity });
+
+/** The inbox's answer. `next` is the letter to answer first. */
+export const letters = (rows, { summary = {}, next = null, ...meta } = {}) => ({
+    data: rows,
+    meta: {
+        legal_entity_id: 1, total: rows.length, per_page: 25, current_page: 1, last_page: 1,
+        withheld_count: 0, not_searched_count: 0, parties_visible: true, transmission: 'blocked',
+        summary: { total: rows.length, unanswered: rows.length, overdue: 0, due_soon: 0, deadline_not_settled: 0, replies_in_preparation: 0, ...summary },
+        next_to_answer: next && waiting(next),
+        ...meta,
+    },
+});
+
+export const mailboxes = (rows = [], over = {}) => ({
+    data: rows,
+    meta: {
+        connected: false, blocked_by: 'not_connected:mailbox', may_authorise: true,
+        note: 'No mail service is connected.', note_ar: 'لا توجد خدمة بريد مرتبطة.', ...over,
+    },
+});
+
+/** What every page about letters asks for besides its own. */
+export const aroundLetters = { ...aroundPapers, '/legal/correspondence-vocabulary': letterWords(), '/legal/mailboxes': mailboxes() };

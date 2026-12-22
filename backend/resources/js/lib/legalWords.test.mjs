@@ -4,13 +4,10 @@ import assert from 'node:assert/strict';
 // The formatting module reads the page's time zone as it loads.
 globalThis.window = {};
 
-const { answerBy, counted, daysTo, endsIn, inLanguage, placeOf, problemText, refusalsOf, titleOf, valueText, viewOf } = await import('./legalWords.js');
+const { answerBy, counted, daysTo, endsIn, inLanguage, placeOf, titleOf, valueText, viewOf } = await import('./legalWords.js');
 
 /** Says which sentence was asked for and with what, so a test reads the choice and not the wording. */
-const known = ['legal.problem.duplicate:file', 'legal.problem.integrity', 'legal.problem.unknown', 'legal.problem.offline', 'legal.problem.forbidden'];
-const t = (key, values = {}, fallback = key) => (key.startsWith('legal.problem.') && !known.includes(key)
-    ? fallback
-    : [key, ...Object.values(values)].join(' '));
+const t = (key, values = {}) => [key, ...Object.values(values)].join(' ');
 const tn = (key, count) => `${key} ${count}`;
 const say = { t, tn, locale: 'en' };
 const days = (value) => ({ state: 'ok', value: String(value) });
@@ -79,17 +76,4 @@ test('a value is said as what it is, and a place as far as it is known', () => {
     assert.equal(placeOf({ cited_page: 2, cited_line: 4, cited_section: '2.1' }, t), 'legal.document.place.section 2.1 legal.document.place.line 2 4');
     assert.equal(placeOf({ cited_page: null, cited_line: 4, cited_section: null }, t), 'legal.document.place.onlyLine 4');
     assert.equal(placeOf({ cited_page: null, cited_line: null, cited_section: '2.1' }, t), null);
-});
-
-test('a refusal is one sentence for each reason, and never the name the server uses for it', () => {
-    assert.equal(problemText('duplicate:file', t), 'legal.problem.duplicate:file');
-    assert.equal(problemText('integrity:bytes_discarded', t), 'legal.problem.integrity');
-    assert.equal(problemText('something_new', t), 'legal.problem.unknown');
-
-    const refused = (payload, status = 422, errors = {}) => refusalsOf({ status, payload, errors }, t);
-    assert.deepEqual(refused({ problems: ['duplicate:file', 'integrity:x', 'integrity:y'] }), ['legal.problem.duplicate:file', 'legal.problem.integrity']);
-    assert.deepEqual(refused({}, 422, { title: ['The title is too long.'] }), ['The title is too long.']);
-    assert.deepEqual(refused({}, 403), ['legal.problem.forbidden']);
-    assert.deepEqual(refused(null, 500), ['legal.problem.unknown']);
-    assert.deepEqual(refusalsOf({ status: 0 }, t), ['legal.problem.offline']);
 });
