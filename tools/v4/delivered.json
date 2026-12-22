@@ -1154,10 +1154,14 @@
   "state": "planned"
  },
  "R11.21": {
-  "state": "partial",
-  "evidence": "The foundation this row was blocked on has landed: backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php creates legal_rules and legal_rule_versions with effective_from / effective_to and a status, backend/app/Models/LegalRuleVersion.php carries the version identity, and backend/app/Domain/Legal/Rules/RulesInForce.php::forJurisdiction($jurisdiction, $on, $kinds) resolves which approved versions were in force on a given date — which is exactly the law-at-transaction-date resolution the row needs. The matrix's note for this row (\"Zero foundation: grep for rule_version/RuleVersion/rule_pack/effective_from returns nothing at all\") is now out of date.",
-  "remaining": "The requirement itself is unmet: there are no §11 historical findings to pin, nothing resolves the rule in force at each transaction's own date (RulesInForce is called with a period or as-of date, not per transaction), and no period without an approved rule version yields NOT_CHECKED.",
-  "landed": "reconciliation"
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Audit/HistoricalAudit.php judges each sale of a period under the approved versions that governed its own date, read through RulesInForce::stretchesOf(), and stores the identifiers of those versions with their dates under the finding's `rules` evidence. A period no approved version covers, one two approved versions both claim, one whose tax lines were not mirrored and one with a sale of unknown value are NOT_CHECKED with the reason of whichever side is missing.",
+  "tests": [
+   "the_same_period_run_again_after_the_law_moved_on_gives_the_same_findings_to_the_byte",
+   "a_period_missing_tax_lines_is_not_checked_and_says_which_step_to_run",
+   "a_period_with_a_sale_of_unknown_value_is_not_checked_and_blames_the_currency"
+  ],
+  "landed": "M4"
  },
  "R11.22": {
   "remaining": "The join is still missing — BooksAudit does not consult HistoricalCoverage (its only referrers remain QueryEngine, StockoutScanner, AnalyticsController and StatisticsController), so a period predating the mirror's earliest data is not disclosed as uncovered, and no audited period states how far back the data actually reaches.",
@@ -2468,16 +2472,28 @@
   "landed": "reconciliation"
  },
  "R35.3": {
-  "state": "partial",
-  "evidence": "All six /legal* records live in the single existing routes array in backend/resources/js/router.js, each declaring its own meta.permission (:279, :286, :301, :313, :325, :338), and there is exactly one router.beforeEach(permissionGuard) at :411.",
-  "remaining": "The routes are flat siblings, not children of one /legal parent record — router.js contains no `children:` key at all, so the nesting the requirement specifies is absent.",
-  "landed": "reconciliation"
+  "state": "tested",
+  "landed": "M9",
+  "evidence": "backend/resources/js/router.js declares one parent record at `/legal` (`pages/legal/LegalCenter.vue`) and it is the only record of the array with `children:`; every page of the center is a child of it with its own `meta.permission`, and one `router.beforeEach(permissionGuard)` guards the whole table. backend/resources/js/router.test.mjs flattens the children into the permission table, so a deep child is refused, allowed and checked against Permissions.php like any other route.",
+  "tests": [
+   "every gated route refuses a reader who holds none of its permissions",
+   "the owner reaches every gated route, holding no permission key at all",
+   "every declared permission is one the server catalogue defines",
+   "the guard the router installs is the one under test",
+   "every page the center lists is a route of the center, and every route of it is listed"
+  ]
  },
  "R35.4": {
-  "state": "partial",
-  "evidence": "The centre does render its own internal navigation from one source of truth: backend/resources/js/lib/legalModules.js holds LEGAL_MODULES and backend/resources/js/components/LegalModuleNav.vue draws it as RouterLinks filtered by auth.can(), hiding itself when one module survives — so adding a module needs no new navigation component.",
-  "remaining": "The list is a flat set of six modules with no functional grouping; none of §3's thirteen groups exists, and legalModules.js's own docblock records that modules are added as they are built.",
-  "landed": "reconciliation"
+  "state": "tested",
+  "landed": "M9",
+  "evidence": "backend/resources/js/lib/legalModules.js holds the thirteen groups of spec §3 in LEGAL_GROUPS and every page with its group in LEGAL_MODULES; backend/resources/js/components/legal/LegalNav.vue draws both from that one list, marks the group and the page being read, and leaves out a group with nothing this reader may open, so another page is a line in the list and no new component. The handset draws the same groups and pages from mobile/lib/ui/screens/legal/legal_modules.dart, held to the web's list by a test.",
+  "tests": [
+   "every page is in a group the center draws, and nothing is listed twice",
+   "every page and every group has a name in both languages",
+   "one page and one group are marked, and they are the ones being read",
+   "a reader is offered what they may open and nothing else",
+   "is the web’s, but for the pages that stay at a desk by name"
+  ]
  },
  "R35.6": {
   "state": "implemented",
@@ -2522,5 +2538,15 @@
   "evidence": "Both halves exist and are independent. Client: one guard, router.beforeEach(permissionGuard) at backend/resources/js/router.js:411, with every legal route declaring meta.permission; I EXECUTED backend/resources/js/router.test.mjs under `node --test` and all passed, including 'every gated route refuses a reader who holds none of its permissions', 'a reader is sent to the forbidden page, not to a page pretending to be missing' and 'the guard the router installs is the one under test'. Server: backend/routes/api.php gates the whole legal group, and backend/tests/Architecture/LegalBoundaryTest.php::every_route_in_the_centre_is_gated_by_legal_view (:190) walks Route::getRoutes() and fails if any api/v1/legal/* route lacks permission:legal.view, with an explicit non-vacuity assertion.",
   "remaining": "I could not execute the server-half test (another process held the test database), and the Node tests I did run cover only the client guard, so no single executed test would fail if the server half were removed.",
   "landed": "reconciliation"
+ },
+ "R35.20": {
+  "state": "tested",
+  "landed": "M9",
+  "evidence": "mobile/lib/ui/screens/shell_screen.dart offers one entry to the center, absent for a reader without `legal.view`; inside it mobile/lib/ui/screens/legal/legal_nav.dart is the center's own navigation. mobile/lib/ui/screens/legal/legal_page.dart asks for the page's permissions again before it asks the server for anything, because an alert, a task or a search hit opens a page the navigation never offered.",
+  "tests": [
+   "the compliance centre is absent without the permission that opens it",
+   "a page reached without its permission says so, and asks for nothing",
+   "offers a page only to somebody who may open it, and no empty group"
+  ]
  }
 }

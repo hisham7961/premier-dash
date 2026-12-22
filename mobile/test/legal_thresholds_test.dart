@@ -1,435 +1,390 @@
-/// Registration thresholds on a handset — V4 §10.
+/// Registration limits on a handset — V4 §10.
 ///
-/// Two kinds of fact share each row and they are not even the same disclosure: an approved limit
+/// Two kinds of fact share each limit and they are not even the same disclosure: an approved limit
 /// is public legal knowledge, and the figure beside it is this business's turnover. Every test
 /// here asks whether one of four things still holds.
 ///
 /// **The screen never says registered.** A figure over a limit means the figure is over the
 /// limit, and the sentence saying so is the server's rather than one composed here.
 ///
-/// **No date is given for when a limit will be reached**, and the absence is stated.
+/// **A projected month is an estimate**, marked as one, from a question of its own whose silence
+/// takes nothing from what the books measured.
 ///
-/// **A row with no comparison shows the limit and no bar.** One drawn at nought would say the
-/// business is comfortably clear of a limit nobody compared it against.
+/// **A limit with no comparison shows no bar.** One drawn at nought would say the business is
+/// comfortably clear of a limit nobody compared it against.
 ///
 /// **A withheld figure takes the crossing with it.** One bit saying a business is over 375,000 is
 /// the same disclosure in one character.
 library;
 
-import 'dart:convert';
-
-import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
-import 'package:premier_dashboard/core/env.dart';
-import 'package:premier_dashboard/core/secure_store.dart';
-import 'package:premier_dashboard/l10n/strings.dart';
-import 'package:premier_dashboard/state/app_state.dart';
-import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/thresholds_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-class _FakeStore extends SecureStore {
-  @override
-  Future<String?> readToken() async => 'fixture-token';
+import 'layout_fit.dart';
+import 'legal_screen.dart';
 
-  @override
-  Future<void> writeToken(String token) async {}
-
-  @override
-  Future<void> clearToken() async {}
-
-  @override
-  Future<String?> readDeviceId() async => 'fixture-device';
-
-  @override
-  Future<void> writeDeviceId(String id) async {}
-}
-
-Map<String, dynamic> _money(String value) => {
-  'state': 'ok',
-  'value': value,
-  'currency': 'KWD',
-  'decimals': 3,
-};
-
-Map<String, dynamic> _withheld() => {
-  'state': 'unavailable',
-  'value': null,
-  'reason': 'not_permitted',
-  'detail': 'This figure needs the finance.view permission.',
-  'detail_ar': 'يتطلب هذا الرقم صلاحية finance.view.',
-  'meta': {'permission': 'finance.view'},
-};
-
-Map<String, dynamic> _row({
-  required String key,
-  required String title,
-  required String amount,
-  String? measures = 'taxable_turnover',
-  Map<String, dynamic>? figure,
-  bool? crossed,
-  String? headroom,
-  String? reason,
-  String? reasonAr,
-  String? windowFrom = '2025-12-21',
-  int version = 411,
-}) => {
-  'rule_key': key,
-  'rule_version_id': version,
-  'title': title,
-  'title_ar': 'عنوان $version',
-  'amount': amount,
-  'unit': 'currency:KWD',
+Map<String, dynamic> _limit([Map<String, dynamic> over = const {}]) => {
+  'rule_key': 'vat.registration',
+  'rule_version_id': 411,
+  'pack_version': '2026.01',
+  'title': 'VAT registration',
+  'title_ar': 'التسجيل في ضريبة القيمة المضافة',
+  'amount': '375000',
   'currency': 'KWD',
   'decimals': 3,
   'measured_over': 'rolling_12_months',
-  'basis': null,
-  'measures': measures,
-  'window_from': windowFrom,
-  'window_to': '2026-12-21',
-  'figure': figure ?? _money('412880.000'),
-  'crossed': crossed,
-  'headroom': headroom,
-  'reason': reason,
-  'reason_ar': reasonAr,
+  'measures': 'taxable_turnover',
+  'window_from': '2025-12-23',
+  'window_to': '2026-12-22',
+  'figure': money('412880.000'),
+  'crossed': true,
+  'headroom': '-37880.000',
+  'reason': null,
+  'reason_ar': null,
+  ...over,
 };
 
-Map<String, dynamic> _figures() => {
-  'turnover': {
-    'customer': true,
-    'from_tax_rows': false,
-    'label': 'Turnover',
-    'label_ar': 'إجمالي المبيعات',
-  },
-  'taxable_turnover': {
-    'customer': true,
-    'from_tax_rows': true,
-    'label': 'Taxable turnover',
-    'label_ar': 'المبيعات الخاضعة للضريبة',
-  },
-};
+final _relief = _limit({
+  'rule_key': 'corporate.small_business',
+  'rule_version_id': 413,
+  'title': 'Small business relief',
+  'title_ar': 'إعفاء المنشآت الصغيرة',
+  'amount': '1000000',
+  'measures': 'turnover',
+  'figure': money('612300.000'),
+  'crossed': false,
+  'headroom': '387700.000',
+});
 
-Map<String, dynamic> _position({
-  List<Map<String, dynamic>>? thresholds,
-  bool mayReadFigures = true,
-}) => {
+Map<String, dynamic> _uncompared(Map<String, dynamic> figure, String reason, String reasonAr) =>
+    _limit({
+      'figure': figure,
+      'crossed': null,
+      'headroom': null,
+      'window_from': null,
+      'window_to': null,
+      'reason': reason,
+      'reason_ar': reasonAr,
+    });
+
+Map<String, dynamic> _position([
+  List<Map<String, dynamic>>? limits,
+  Map<String, dynamic> over = const {},
+]) => {
   'data': {
-    'entity': {'id': 11, 'name': 'Northbridge Trading FZ-LLC', 'country_code': 'AE'},
-    'as_of': '2026-12-21',
     'companies_counted': 3,
     'companies_excluded_unverified': 1,
-    'thresholds':
-        thresholds ??
-        [
-          _row(
-            key: 'vat.registration',
-            title: 'VAT registration',
-            amount: '375000',
-            crossed: true,
-            headroom: '-37880.000',
-          ),
-          _row(
-            key: 'corporate.small_business',
-            title: 'Small business relief',
-            amount: '1000000',
-            measures: 'turnover',
-            figure: _money('612300.000'),
-            crossed: false,
-            headroom: '387700.000',
-            version: 413,
-          ),
-        ],
+    'thresholds': limits ?? [_relief, _limit()],
+    'rules_ambiguous': <dynamic>[],
     'problem': null,
     'problem_ar': null,
+    ...over,
   },
   'meta': {
     'crossing_note': 'A figure over a limit means the figure is over the limit.',
-    'no_forecast_note': 'No date is given for when a limit will be reached.',
-    'may_read_figures': mayReadFigures,
-    'figures': _figures(),
+    'figures': {
+      'turnover': {'label': 'Turnover', 'label_ar': 'إجمالي المبيعات'},
+      'taxable_turnover': {'label': 'Taxable turnover', 'label_ar': 'المبيعات الخاضعة للضريبة'},
+    },
   },
 };
 
-class _Client extends http.BaseClient {
-  _Client(this.position, {this.entities = const [1]});
-
-  final Map<String, dynamic> position;
-  final List<int> entities;
-  final paths = <String>[];
-  final queries = <String, Map<String, String>>{};
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final path = request.url.path.replaceFirst('/api/v1', '');
-    paths.add(path);
-    queries[path] = request.url.queryParameters;
-
-    final body = switch (path) {
-      '/auth/me' => {
-        'data': {
-          'id': 1,
-          'name': 'Owner',
-          'email': 'owner@example.test',
-          'locale': 'ar',
-          'permissions': const ['legal.view'],
-          'companies': <dynamic>[],
+Map<String, dynamic> _forecast(Map<String, dynamic> row) => {
+  'data': {
+    'forecasts': [
+      {
+        'rule_version_id': 411,
+        'projection': {
+          'available': true,
+          'methodology': 'A mean of months.',
+          'methodology_ar': 'متوسط الأشهر.',
+          'caveat': 'It knows nothing of a won tender.',
+          'caveat_ar': 'لا يعرف شيئاً عن مناقصة فُزت بها.',
         },
+        'reason': null,
+        'reason_ar': null,
+        ...row,
       },
-      '/companies' => {'data': <dynamic>[]},
-      '/legal/entities' => {
-        'data': [
-          for (final id in entities)
-            {
-              'id': 10 + id,
-              'name': 'Northbridge Trading FZ-LLC',
-              'name_ar': 'نورثبريدج للتجارة',
-              'country_code': 'AE',
-            },
-        ],
-      },
-      _ =>
-        path.endsWith('/thresholds')
-            ? position
-            : {'data': <dynamic>[], 'meta': <String, dynamic>{}},
-    };
+    ],
+  },
+  'meta': {'estimate_note': 'A projected month is not a legal date.'},
+};
 
-    return http.StreamedResponse(
-      Stream.value(utf8.encode(jsonEncode(body))),
-      200,
-      headers: {
-        'content-type': 'application/json',
-        contractHeader.toLowerCase(): '${Env.contract}',
-      },
-      request: request,
-    );
-  }
-}
-
-/// Text as a reader sees it, with the bidirectional isolates stripped and spans flattened.
-String plain(String value) => value.replaceAll('\u2066', '').replaceAll('\u2069', '');
-
-Iterable<String> _texts(WidgetTester tester) => tester
-    .widgetList<Text>(find.byType(Text))
-    .map((widget) => plain(widget.data ?? widget.textSpan?.toPlainText() ?? ''));
-
-bool hasText(WidgetTester tester, String needle) =>
-    _texts(tester).any((text) => text.contains(needle));
+final _quiet = _forecast({
+  'crossing': {'crosses': false, 'months_examined': 12},
+});
 
 void main() {
-  Future<_Client> open(
+  Future<LegalScreen> open(
     WidgetTester tester,
     Map<String, dynamic> position, {
+    Object? forecast,
     String locale = 'en',
-    List<int> entities = const [1],
-  }) async {
-    SharedPreferences.setMockInitialValues({
-      'premier.server_base': 'https://fixtures.test/api/v1',
-      'premier.locale': locale,
-    });
+    Map<String, dynamic>? entities,
+    double textScale = 1,
+    Brightness brightness = Brightness.light,
+  }) => openLegalScreen(
+    tester,
+    LegalModule.thresholds,
+    answers: {
+      '/legal/entities/1/thresholds': position,
+      '/legal/entities/1/thresholds/forecast': forecast ?? _quiet,
+    },
+    locale: locale,
+    entities: entities,
+    textScale: textScale,
+    brightness: brightness,
+  );
 
-    final client = _Client(position, entities: entities);
-    final auth = AuthController(store: _FakeStore(), httpClient: client);
-    await auth.bootstrap(biometricRequired: false);
+  group('The nearest limit', () {
+    testWidgets('leads, with what this business has done against it', (tester) async {
+      final page = await open(tester, _position());
 
-    tester.view.physicalSize = const Size(900, 4800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        locale: Locale(locale),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          Strings.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        home: ThresholdsScreen(auth: auth, filters: FiltersController()),
-      ),
-    );
-
-    for (var i = 0; i < 14; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
-    }
-
-    return client;
-  }
-
-  group('A threshold row', () {
-    testWidgets('puts the limit beside what the business has done against it', (tester) async {
-      await open(tester, _position());
-
-      expect(hasText(tester, '375,000.000'), isTrue);
-      expect(hasText(tester, '412,880.000'), isTrue);
-      expect(find.text('At or over the limit'), findsOneWidget);
-      expect(find.text('Under the limit'), findsOneWidget);
-
-      // The bar's width is capped and the figure beside it is not. A bar that stops at the end
-      // and a percentage that stops with it would tell a reader they are *at* the limit when
-      // they are a tenth past it.
-      expect(hasText(tester, '110.1%'), isTrue);
-      expect(hasText(tester, '61.2%'), isTrue);
+      final lead = page.lines.indexOf('Taxable turnover, the last 12 months');
+      expect(page.lines.sublist(lead, lead + 3), [
+        'Taxable turnover, the last 12 months',
+        '412,880.000 KWD',
+        // The bar stops at its end and the figure beside it does not: one that stopped with it
+        // would say the business is *at* the limit when it is a tenth past it.
+        '110.1% of the limit',
+      ]);
+      expect(page.lines, containsAllInOrder(['VAT registration', 'Limit reached']));
+      expect(page.lines, containsAllInOrder(['Limit', '375,000.000 KWD']));
+      expect(page.lines, contains('From rule pack 2026.01'));
     });
 
     testWidgets('labels the gap by its sign rather than printing a negative room left', (
       tester,
     ) async {
-      await open(tester, _position());
-
       // "Room left: −37,880" reads as a subtraction a reader has to perform.
-      expect(find.text('Over by'), findsOneWidget);
-      expect(find.text('Room left'), findsOneWidget);
-      // U+2212, the typographic minus the money formatter draws — not the ASCII hyphen the
-      // server sends. The label is decided from the server's own string and the glyph is the
-      // formatter's, which is why both appear in this one assertion.
-      expect(hasText(tester, '\u221237,880.000'), isTrue);
+      final passed = await open(tester, _position([_limit()]));
+      expect(passed.lines, containsAllInOrder(['Passed by', '37,880.000 KWD']));
+      expect(passed.says('\u2212'), isFalse);
+
+      final under = await open(tester, _position([_relief]));
+      expect(under.lines, containsAllInOrder(['Room left', '387,700.000 KWD']));
+      expect(under.says('Passed by'), isFalse);
     });
 
     testWidgets('names the figure it is measured on from the server catalogue', (tester) async {
-      await open(tester, _position());
+      // So a figure this build has never heard of still has a name.
+      final page = await open(tester, _position());
 
-      // From `meta.figures`, so a figure this build has never heard of still has a name.
-      expect(find.text('Taxable turnover'), findsOneWidget);
-      expect(find.text('Turnover'), findsOneWidget);
-      expect(find.text('The last 12 months'), findsWidgets);
+      expect(page.says('Taxable turnover'), isTrue);
+      expect(page.lines, contains('Turnover, the last 12 months'));
     });
 
     testWidgets('prints the window as one run, in the reader’s own words for a date', (
       tester,
     ) async {
-      await open(tester, _position(), locale: 'ar');
+      final page = await open(tester, _position(), locale: 'ar');
 
       // One isolate around both dates. Isolating each separately leaves the order of the two to
       // the paragraph direction, and the window then reads from its end to its start.
-      expect(hasText(tester, '\u206821 ديسمبر 2025 – 21 ديسمبر 2026'), isTrue);
+      expect(find.textContaining('\u206823 ديسمبر 2025 – 22 ديسمبر 2026'), findsWidgets);
+      expect(page.driftingFigures(), isEmpty);
+    });
+
+    testWidgets('and the others are beneath it, each with its own state', (tester) async {
+      final page = await open(tester, _position());
+      final rest = page.lines.skip(page.lines.indexOf('Other limits')).toList();
+
+      expect(rest, containsAllInOrder(['Small business relief', 'Under the limit']));
+      expect(rest, containsAllInOrder(['612,300.000 KWD', 'Limit', '1,000,000.000 KWD']));
     });
   });
 
-  group('What the screen must never say', () {
-    testWidgets('is the server sentence about crossing, printed rather than composed', (
+  testWidgets('a figure over a limit is never called a duty to register', (tester) async {
+    final page = await open(tester, _position());
+
+    expect(page.says('means the figure is over the limit'), isTrue);
+    for (final forbidden in ['must register', 'You are registered', 'liable']) {
+      expect(page.says(forbidden), isFalse, reason: forbidden);
+    }
+  });
+
+  group('When it is projected to be reached', () {
+    testWidgets('is a month marked as an estimate', (tester) async {
+      final page = await open(
+        tester,
+        _position([
+          _limit({'figure': money('300000.000'), 'crossed': false, 'headroom': '75000.000'}),
+        ]),
+        forecast: _forecast({
+          'crossing': {'crosses': true, 'bucket': '2027-03', 'months_examined': 3},
+        }),
+      );
+
+      expect(
+        page.lines,
+        containsAllInOrder([
+          'At the pace of the past months it is reached in March 2027.',
+          'Estimate',
+        ]),
+      );
+    });
+
+    testWidgets('or a reason there is no month, which is not an estimate', (tester) async {
+      final page = await open(
+        tester,
+        _position([_limit()]),
+        forecast: _forecast({
+          'projection': {'available': false},
+          'crossing': null,
+          'reason': 'Eight months are needed and five are measured.',
+        }),
+      );
+
+      expect(page.says('Eight months are needed and five are measured.'), isTrue);
+      expect(page.lines, isNot(contains('Estimate')));
+    });
+
+    testWidgets('and what it does not know is there for whoever asks', (tester) async {
+      final page = await open(tester, _position());
+
+      expect(page.says('It knows nothing of a won tender.'), isFalse);
+      await page.tap('How these figures are worked out');
+      for (final note in [
+        '3 companies counted',
+        '1 left out: linked and not yet verified',
+        'A mean of months.',
+        'It knows nothing of a won tender.',
+        'A projected month is not a legal date.',
+      ]) {
+        expect(page.says(note), isTrue, reason: note);
+      }
+    });
+
+    testWidgets('takes nothing from the limits when it is refused or fails', (tester) async {
+      final refused = await open(tester, _position(), forecast: 403);
+      expect(refused.says('110.1% of the limit'), isTrue);
+      expect(refused.says('At the pace'), isFalse);
+      expect(refused.says('could not be loaded'), isFalse, reason: 'a refusal is not a failure');
+
+      final failed = await open(tester, _position(), forecast: 500);
+      expect(failed.says('110.1% of the limit'), isTrue);
+      expect(failed.lines, contains('The projection could not be loaded.'));
+    });
+  });
+
+  group('A limit with no comparison', () {
+    testWidgets('shows the limit, the reason once, and no bar', (tester) async {
+      const reason = 'This limit does not say which figure it is measured on.';
+      final page = await open(
+        tester,
+        _position([
+          _uncompared(
+            unavailable('data_not_available', reason),
+            reason,
+            'لا يحدّد رقماً يُقاس عليه.',
+          ),
+        ]),
+      );
+
+      expect(page.says('375,000.000 KWD'), isTrue);
+      expect(page.lines, contains('Not compared'));
+      expect(page.says('of the limit'), isFalse);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(page.times(reason), 1);
+    });
+
+    testWidgets('is what a reader without finance sees: neither the figure nor the crossing', (
       tester,
     ) async {
-      await open(tester, _position());
+      final page = await open(
+        tester,
+        _position([
+          _uncompared(
+            unavailable('not_permitted', 'This figure needs the finance.view permission.'),
+            'What this business has done against it needs permission to view finance.',
+            'ما حقّقته هذه المنشأة مقابله يتطلب صلاحية عرض المالية.',
+          ),
+        ]),
+        forecast: 403,
+      );
 
-      expect(hasText(tester, 'means the figure is over the limit'), isTrue);
-      expect(hasText(tester, 'No date is given'), isTrue);
+      expect(page.says('375,000.000 KWD'), isTrue, reason: 'the law itself is public');
+      expect(page.lines, contains('Not compared'));
+      expect(page.says('Limit reached'), isFalse);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(page.times('finance.view'), 1);
+    });
+  });
 
-      // Nowhere on the screen.
-      for (final forbidden in ['must register', 'You are registered', 'liable']) {
-        expect(hasText(tester, forbidden), isFalse, reason: forbidden);
+  testWidgets('no limit on record says which of the reasons it is', (tester) async {
+    final page = await open(
+      tester,
+      _position(const [], {
+        'problem': 'No approved rule states a registration limit.',
+        'problem_ar': 'لا قاعدة معتمدة تضع حدّاً للتسجيل.',
+      }),
+    );
+
+    expect(
+      page.lines,
+      containsAllInOrder([
+        'No registration limit on record',
+        'No approved rule states a registration limit.',
+      ]),
+    );
+  });
+
+  group('In Arabic', () {
+    testWidgets('every sentence is Arabic, with its figures in place', (tester) async {
+      final page = await open(tester, _position(), locale: 'ar');
+
+      for (final said in [
+        'المبيعات الخاضعة للضريبة',
+        'التسجيل في ضريبة القيمة المضافة',
+        'بُلغ الحدّ',
+        'إعفاء المنشآت الصغيرة',
+      ]) {
+        expect(page.says(said), isTrue, reason: said);
+      }
+      expect(page.driftingFigures(), isEmpty);
+      for (final english in ['Estimate', 'Limit', 'turnover', 'At the pace']) {
+        expect(page.says(english), isFalse, reason: english);
+      }
+    });
+
+    testWidgets('nothing is cut on a phone at one and a half times the text size', (tester) async {
+      for (final locale in ['ar', 'en']) {
+        await open(
+          tester,
+          _position(),
+          locale: locale,
+          textScale: 1.5,
+          brightness: Brightness.dark,
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(clippedIn(tester, find.byType(ThresholdsScreen)), isEmpty);
       }
     });
   });
 
-  group('A row with no comparison', () {
-    testWidgets('shows the limit, the reason once, and no bar', (tester) async {
-      await open(
-        tester,
-        _position(
-          thresholds: [
-            _row(
-              key: 'excise.registration',
-              title: 'Excise registration',
-              amount: '15000',
-              measures: null,
-              figure: {
-                'state': 'unavailable',
-                'value': null,
-                'reason': 'data_not_available',
-                'detail': 'This threshold does not say which figure it is measured on.',
-                'detail_ar': 'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه.',
-                'meta': const <String, dynamic>{},
-              },
-              crossed: null,
-              windowFrom: null,
-              reason: 'This threshold does not say which figure it is measured on.',
-              reasonAr: 'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه.',
-            ),
-          ],
-        ),
-      );
+  testWidgets('with no legal entity it is a different screen, not limits nobody is measured '
+      'against', (tester) async {
+    final page = await open(tester, _position(), entities: legalEntities(const []));
 
-      expect(hasText(tester, '15,000.000'), isTrue);
-      expect(find.text('Not compared'), findsOneWidget);
-
-      // A bar at nought would say the business is comfortably clear of a limit nobody compared
-      // it against.
-      expect(find.byType(LinearProgressIndicator), findsNothing);
-
-      // And the sentence once, not twice: the figure cell takes a dash because the row below
-      // already carries the words.
-      expect(_texts(tester).where((t) => t.contains('does not say which figure')).length, 1);
-    });
+    expect(page.lines, contains('No legal entity for these companies'));
+    expect(page.lines, isNot(contains('Limit')));
   });
 
-  group('A reader without finance', () {
-    testWidgets('sees the limit and neither the figure nor the crossing', (tester) async {
-      await open(
-        tester,
-        _position(
-          mayReadFigures: false,
-          thresholds: [
-            _row(
-              key: 'vat.registration',
-              title: 'VAT registration',
-              amount: '375000',
-              figure: _withheld(),
-              crossed: null,
-              headroom: null,
-              windowFrom: null,
-              reason:
-                  'The limit is shown; what this business has done against it needs '
-                  'permission to view finance.',
-              reasonAr: 'الحدّ معروض؛ أما ما حقّقته هذه المنشأة مقابله فيتطلب صلاحية عرض المالية.',
-            ),
-          ],
-        ),
-      );
+  testWidgets('it asks two questions, once each, with no period and no company selection', (
+    tester,
+  ) async {
+    final page = await open(tester, _position());
 
-      // The limit is public legal knowledge and is shown.
-      expect(hasText(tester, '375,000.000'), isTrue);
-
-      // The figure is not, and neither is the single bit derived from it.
-      expect(find.text('Not compared'), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsNothing);
-      expect(hasText(tester, '412,880'), isFalse);
-      expect(hasText(tester, 'needs permission to view finance'), isTrue);
-    });
-  });
-
-  group('In Arabic', () {
-    testWidgets('the denominator and the state are the reader own language', (tester) async {
-      await open(tester, _position(), locale: 'ar');
-
-      expect(hasText(tester, 'شركة محتسبة'), isTrue);
-      expect(find.text('بلغ الحدّ أو تجاوزه'), findsOneWidget);
-      expect(find.text('المبيعات الخاضعة للضريبة'), findsOneWidget);
-    });
-  });
-
-  group('With no legal entity', () {
-    testWidgets('it is a different screen, not a list of limits nobody is measured against', (
-      tester,
-    ) async {
-      await open(tester, _position(), entities: const []);
-
-      expect(find.text('No legal entity for these companies'), findsOneWidget);
-      expect(find.text('Limit'), findsNothing);
-    });
-  });
-
-  group('What it asks the server', () {
-    testWidgets('sends no period and no company selection', (tester) async {
-      final client = await open(tester, _position());
-
-      // A threshold has no period of its own: each rule states its window and the only question
-      // is as at when. Which companies count is the server's answer, not the reader's.
-      expect(client.queries['/legal/entities/11/thresholds'], isEmpty);
-    });
+    // Each rule states its own window, and which companies count is the server's answer.
+    expect(
+      [
+        for (final request in page.asked)
+          if (request.path.contains('thresholds')) (request.path, request.query.length),
+      ],
+      [('/legal/entities/1/thresholds', 0), ('/legal/entities/1/thresholds/forecast', 0)],
+    );
   });
 }

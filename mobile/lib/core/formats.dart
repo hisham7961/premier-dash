@@ -155,7 +155,8 @@ class Formats {
 
   static DateTime? _parse(String? iso) {
     if (iso == null || iso.isEmpty) return null;
-    final parsed = DateTime.tryParse(iso);
+    // A month arrives as `2027-03`, which `tryParse` does not take for a date.
+    final parsed = DateTime.tryParse(iso.length == 7 ? '$iso-01' : iso);
     if (parsed == null) return null;
     /*
      * Shift only what named a zone.

@@ -1403,13 +1403,11 @@ class LegalRepository {
     required String to,
   }) => _api.get('/legal/entities/$entityId/tax-position', query: {'from': from, 'to': to});
 
-  /// Withholding, payroll and customs over the same filing period — §10's other tax types.
+  /// Withholding, payroll, customs and corporate income over the same filing period.
   ///
   /// A separate call from the sales tax because it answers a different kind of question: the sales
-  /// tax has a figure Odoo posted to compare an estimate against and these three have none. Most
-  /// of what comes back is an honest unavailable with the reason named, and all three taxes are
-  /// present whether or not they can be measured — a tax missing from a payload reads as a tax
-  /// with nothing owed.
+  /// tax has a figure Odoo posted to compare an estimate against and these have none. Every tax is
+  /// present whether or not it can be measured.
   Future<Map<String, dynamic>> otherTaxes({
     required int entityId,
     required String from,
@@ -1469,6 +1467,10 @@ class LegalRepository {
   /// question is *as at when*, which is now — the same reason the Control Tower takes none.
   Future<Map<String, dynamic>> thresholds({required int entityId}) =>
       _api.get('/legal/entities/$entityId/thresholds');
+
+  /// When each of them is projected to be reached: an estimate, so a question of its own.
+  Future<Map<String, dynamic>> thresholdForecast({required int entityId}) =>
+      _api.get('/legal/entities/$entityId/thresholds/forecast');
 }
 
 class QualityRepository {

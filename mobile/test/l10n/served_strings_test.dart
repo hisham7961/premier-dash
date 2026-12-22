@@ -66,7 +66,10 @@ void main() {
   });
 
   test('replacing a served dictionary drops a translation the owner deleted', () {
-    ServedStrings.adopt('fa', {'nav.dashboard': 'داشبورد', 'nav.settings': 'تنظیمات'}, direction: 'rtl');
+    ServedStrings.adopt('fa', {
+      'nav.dashboard': 'داشبورد',
+      'nav.settings': 'تنظیمات',
+    }, direction: 'rtl');
 
     const strings = Strings(Locale('fa'));
 

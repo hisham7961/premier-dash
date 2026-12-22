@@ -112,6 +112,14 @@ class _LegalPageState extends State<LegalPage> {
 
   String get _companiesKey => (_companies.toList()..sort()).join(',');
 
+  /// Asked here as well as by the navigation, because a page is also opened from an alert, a task or
+  /// a search hit, and a role can be taken away while the page is on the screen.
+  bool get _permitted {
+    final reader = widget.auth.user;
+
+    return reader != null && widget.module.permissions.every(reader.can);
+  }
+
   Future<Map<String, dynamic>> _directory() async {
     final companies = {..._companies};
     final answer = await LegalRepository(widget.auth.api).entities();
@@ -125,17 +133,22 @@ class _LegalPageState extends State<LegalPage> {
     appBar: AppBar(
       title: ScreenTitle(widget.title),
       actions: [
-        ...widget.actions,
+        if (_permitted) ...widget.actions,
         ScopePill(filters: widget.filters, compact: true),
       ],
     ),
-    floatingActionButton: widget.floatingAction,
+    floatingActionButton: _permitted ? widget.floatingAction : null,
     body: SectionedPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           LegalNav(current: widget.module, auth: widget.auth, filters: widget.filters),
-          if (widget.entity)
+          if (!_permitted)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: StateBlock(state: LoadState.forbidden),
+            )
+          else if (widget.entity)
             AsyncSection<Map<String, dynamic>>(
               key: ValueKey(_companiesKey),
               initial: _scope.directoryFor(_companies),

@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue';
 import FigureValue from './FigureValue.vue';
+import { isolateFigures } from './figureText.js';
 import { figureNotes } from '../lib/figureNotes.js';
 import { isAvailable, isRange } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
@@ -35,7 +36,7 @@ const notes = computed(() => figureNotes(
       <p class="lead__value" :class="{ 'lead__value--none': !known }">
         <FigureValue :metric="metric" :kind="kind" />
       </p>
-      <p v-for="note in notes" :key="note.text" class="lead__note">{{ note.text }}</p>
+      <p v-for="note in notes" :key="note.text" class="lead__note">{{ isolateFigures(note.text) }}</p>
       <slot name="answer" />
     </div>
     <div v-if="$slots.default" class="lead__scope"><slot /></div>
