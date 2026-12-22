@@ -6,7 +6,7 @@ namespace App\Domain\Legal\Filings;
 
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingReadiness;
-use App\Domain\Legal\Closing\PeriodName;
+use App\Domain\Support\PeriodName;
 use App\Models\ClosingPeriod;
 use App\Models\User;
 use Carbon\CarbonImmutable;

@@ -239,7 +239,7 @@ one entry the coverage test excludes by name (`NOT_THE_SAME_THING`), and its cas
 exclusion honest: it names `pages/SuppliersPage.vue` as the one call site and fails if the label
 is ever substituted there, or disappears.
 
-Twelve further entries are reached only through a key the code builds at run time, so there is
+Eleven further entries are reached only through a key the code builds at run time, so there is
 no written label at the call site to wrap. Two of them — the order and the product search result
 groups — are nonetheless substituted, by mapping the id before it becomes a key; the rest are not,
 for the reason under the table:
@@ -250,7 +250,6 @@ for the reason under the table:
 | `metricGroup.customers`, `metricGroup.products` | `ExplorerPage.vue`, `DashboardBuilderPage.vue`, `CustomReportForm.vue` | a metric group id |
 | `insights.figure.customer`, `insights.figure.product` | `InsightsPage.vue` | a figure name chosen by the detector that measured it |
 | `search.groups.order`, `search.groups.customer`, `search.groups.product` | `SearchBox.vue` | a search result group's type — *the order and the product are mapped and substituted, the customer is not, see below* |
-| `exports.reports.products` | `ExportsPage.vue` | a report's key |
 | `admin.sync.steps.products` | `SyncPage.vue` | a sync step's key |
 | `permissions.group.products` | `PermissionCenterPage.vue`, `RolesPage.vue` | a permission group's name |
 
