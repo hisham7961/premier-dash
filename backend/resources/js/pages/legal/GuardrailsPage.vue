@@ -281,6 +281,7 @@ const any = (label) => ({ value: '', label });
     </ExplainNotes>
 
     <UiModal :open="explained !== null" :title="explained ? operation(explained.operation) : ''" size="lg" @close="explained = null">
+      <p v-if="explained && word('what_to_do', explained.answer.finding)" class="to-do">{{ word('what_to_do', explained.answer.finding) }}</p>
       <HowReached v-if="explained" :answer="explained.answer" :entity="explained.answer.entity" :companies="explained.answer.companies" />
     </UiModal>
     <AnswerDialog :decision="answering" @close="answering = null" @answered="answered" />
@@ -301,6 +302,7 @@ a.name:hover { color: var(--brand-ink); text-decoration: underline; }
 .quiet { color: var(--text-muted); }
 .link { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .cell { display: inline-block; }
+.to-do { margin: 0 0 16px; max-width: 52rem; font-size: 14.5px; line-height: 1.7; color: var(--text); }
 .would { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .filters { margin-block-end: 12px; }
 .filters :deep(.filters__row > :first-child) { grid-column: auto; }

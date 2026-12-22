@@ -11,7 +11,8 @@
 /// `SHOT_TOKENS`   the file `tools/screens/demo/legal.php` writes
 /// `SHOT_AS`       whose token of that file, `owner` unless said otherwise
 /// `SHOT_SCREENS`  names of `LegalModule`, comma separated; all of them unless said otherwise. One
-///                 that starts with a slash is the address of a record: `/legal/closing/3?view=tax`
+///                 that starts with a slash is an address: `/legal/closing/3?view=tax`, or
+///                 `/reports?report=balance_sheet&range=last_quarter&companies=all`, or `/exports`
 /// `SHOT_ENTITY`   a name under `entities` in the tokens file; the one the app chooses otherwise
 /// `SHOT_CORNERS`  `ar-light,en-dark` and so on; all four unless said otherwise
 /// `SHOT_SCALE`    the reader's text size, 1 unless said otherwise
@@ -36,8 +37,10 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/exports_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
+import 'package:premier_dashboard/ui/screens/reports_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fonts.dart';
@@ -51,6 +54,21 @@ Map<String, dynamic> _tokens() {
   if (file == null) throw StateError('SHOT_TOKENS names no file of tokens');
 
   return jsonDecode(File(file).readAsStringSync()) as Map<String, dynamic>;
+}
+
+/// The page an address names.
+Widget? _pageAt(Uri address, AuthController auth, FiltersController filters) {
+  final asked = address.queryParameters;
+  if (asked['companies'] == 'all') {
+    filters.setCompanies({for (final company in filters.available) company.id});
+  }
+  if (asked['range'] case final range?) filters.setPreset(range);
+
+  return switch (address.path) {
+    '/reports' => ReportsScreen(auth: auth, filters: filters, opening: asked['report']),
+    '/exports' => ExportsScreen(auth: auth, filters: filters),
+    _ => legalRecord(address, auth, filters),
+  };
 }
 
 class _Store extends SecureStore {
@@ -184,7 +202,7 @@ void main() {
               child: child!,
             ),
             home: name.startsWith('/')
-                ? legalRecord(Uri.parse(name), auth, filters)
+                ? _pageAt(Uri.parse(name), auth, filters)
                 : LegalModule.values.byName(name).screen(auth, filters),
           ),
         );
@@ -197,8 +215,12 @@ void main() {
 
         await settle();
         for (final text in (_env['SHOT_TAP'] ?? '').split('|').where((text) => text.isNotEmpty)) {
-          await tester.ensureVisible(find.textContaining(text).first);
-          await tester.tap(find.textContaining(text).first);
+          final said = find.textContaining(text);
+          // A sheet in front may hold the words of the page behind it, which cannot be pressed there.
+          final within = said.hitTestable();
+          final one = within.evaluate().isEmpty ? said.first : within.first;
+          await tester.ensureVisible(one);
+          await tester.tap(one);
           await settle();
         }
 

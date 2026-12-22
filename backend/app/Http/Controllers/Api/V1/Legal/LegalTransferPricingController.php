@@ -11,6 +11,7 @@ use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\Workpapers;
 use App\Domain\Legal\CrossBorder\WorkpaperView;
 use App\Domain\Reporting\MissingPdfBrowser;
+use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Domain\Reporting\TransferPricingView;
@@ -161,7 +162,7 @@ final class LegalTransferPricingController extends Controller
                 'legal_entity_id' => (int) $entity->id,
                 ...$restsOn,
             ],
-            ['locale' => app()->getLocale(), 'period' => $paper['period_from'].' - '.$paper['period_to'], 'generated' => $now->format('Y-m-d H:i'), 'synced' => null],
+            ['locale' => app()->getLocale(), 'period' => ReportMeta::period($paper['period_from'], $paper['period_to'], app()->getLocale()), 'generated' => $now->format('Y-m-d H:i'), 'synced' => null],
             static fn (string $locale): array => $view->build($paper, $locale === 'ar' ? ($entity->name_ar ?? $entity->name) : $entity->name, $locale),
         );
 

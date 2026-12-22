@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Guardrails\GroupAuthority;
@@ -16,6 +17,7 @@ use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -143,6 +145,56 @@ final class LegalEntityAccessTest extends TestCase
         // The database holds it as well: two at the same moment is refused whoever writes them.
         $this->expectException(QueryException::class);
         $this->grant(User::findBySignInIdentifier('advisor'), $this->linked);
+    }
+
+    /**
+     * The first page shows the legal persons of the company somebody has chosen. One whose company
+     * was left out of the dashboards or archived in Odoo can be chosen by nobody, and its deadlines
+     * are still theirs.
+     */
+    #[Test]
+    public function whatever_a_person_was_given_is_shown_by_one_of_the_choices_they_have(): void
+    {
+        $states = ['shown' => [], 'left out' => ['is_selected' => false], 'archived' => ['is_active' => false], 'both' => ['is_selected' => false, 'is_active' => false]];
+        $entities = [];
+
+        foreach ([['shown'], ['left out'], ['archived'], ['both'], ['shown', 'left out'], ['left out', 'archived']] as $links) {
+            $name = implode(' and ', $links);
+            $entities[$name] = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => $name, 'country_code' => 'KW']);
+
+            foreach ($links as $state) {
+                $company = Company::query()->create([...$this->first->only(['odoo_connection_id', 'currency_code', 'country_code']),
+                    'odoo_id' => 90 + Company::query()->count(), 'name' => $name.', '.$state, 'sequence' => 9, 'is_active' => true, 'is_selected' => true, ...$states[$state]]);
+                LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+                    'legal_entity_id' => $entities[$name]->id, 'company_id' => $company->id, 'odoo_connection_id' => $company->odoo_connection_id,
+                    'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->manager->id, 'verified_at' => now(),
+                ]);
+            }
+        }
+
+        $colleague = $this->userWith([], Company::query()->pluck('id')->all());
+        $adviser = $this->userWith([], [$this->first->id]);
+        $this->grant($adviser, $entities['left out']);
+
+        foreach (['the owner' => User::query()->where('is_owner', true)->firstOrFail(), 'a colleague' => $colleague, 'an adviser' => $adviser] as $who => $person) {
+            $given = LegalEntityContext::grantedTo($person);
+            $choices = app(CompanyContext::class)->resolve($person)->grantedIds();
+            $shown = [];
+
+            foreach ($choices as $company) {
+                app(CompanyContext::class)->resolve($person, [$company]);
+                $scope = app(LegalEntityContext::class)->resolve($person)->ids();
+                $shown = [...$shown, ...$scope];
+
+                foreach (DB::table('legal_entity_companies')->whereIn('company_id', array_diff($choices, [$company]))->pluck('legal_entity_id') as $elsewhere) {
+                    $here = DB::table('legal_entity_companies')->where(['legal_entity_id' => $elsewhere, 'company_id' => $company])->exists();
+                    self::assertSame($here && in_array((int) $elsewhere, $given, true), in_array((int) $elsewhere, $scope, true), "{$who} looks at one company and is shown the legal person of another");
+                }
+            }
+
+            self::assertNotSame([], $given, $who);
+            self::assertEqualsCanonicalizing($given, array_values(array_unique($shown)), "{$who} was given a legal person that no choice of theirs shows");
+        }
     }
 
     #[Test]

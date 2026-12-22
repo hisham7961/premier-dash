@@ -306,7 +306,9 @@ final class ClosingPackageTest extends TestCase
                 'file' => UploadedFile::fake()->createWithContent($name, "a,b\n1,2\n".$step), 'item_key' => $step,
             ], ['Accept' => 'application/json'])->assertCreated();
         }
-        AiAttachment::query()->where('original_name', 'count.csv')->sole()->forceFill(['scan_state' => 'quarantined'])->save();
+        AiAttachment::query()->where('original_name', 'count.csv')->sole()->forceFill([
+            'scan_state' => 'quarantined', 'scan_engine' => 'test-scanner', 'scanned_at' => now(), 'state' => 'quarantined', 'text' => null,
+        ])->save();
 
         $files = $this->opened($this->make($id, 'audit_package'));
 

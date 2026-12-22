@@ -58,7 +58,10 @@ class CustomReportScreen extends StatelessWidget {
             )
           : null,
       regions: (context, report, _) => [
-        RecordHead(title: '${report['name']}', lines: [report['description'] as String?]),
+        RecordHead(
+          title: '${report['name']}',
+          lines: [if (report['description'] case final about?) written('$about')],
+        ),
         if (report['may_be_run'] == true) ...[
           _About(report, desk: desk),
           _Rows(report),

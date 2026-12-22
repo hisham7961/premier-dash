@@ -24,8 +24,8 @@ use Illuminate\Database\Eloquent\Builder;
  * never carries a document's words at all; an assistant needs them to answer "what does this
  * certificate say", and gets them only where all of these hold: the reader asking reaches the
  * company the file arrived under and may see who is named in documents, a person has said what the
- * document is, that kind does not exist to name people or counterparties, and the file was not set
- * aside by a scanner. Anything else answers with the reason instead of the words.
+ * document is, that kind does not exist to name people or counterparties, it is not privileged, and
+ * the file was not set aside by a scanner. Anything else answers with the reason instead of the words.
  */
 final class DocumentReading
 {
@@ -36,6 +36,9 @@ final class DocumentReading
     public const COMPANY_NOT_REACHED = 'its_company_is_no_longer_reached';
 
     public const QUARANTINED = 'set_aside_by_a_scanner';
+
+    /** For whoever may open it, on its page. A model is somebody else, and telling it is telling them. */
+    public const PRIVILEGED = 'it_is_privileged';
 
     public const NAMES_NOT_PERMITTED = 'the_reader_may_not_see_who_is_named';
 
@@ -184,6 +187,7 @@ final class DocumentReading
         return match (true) {
             $file !== null && ! $file->stillReadableBy($this->companies->grantedIds()) => self::COMPANY_NOT_REACHED,
             $file !== null && $file->isQuarantined() => self::QUARANTINED,
+            $document->privileged_at !== null => self::PRIVILEGED,
             // Before the reasons somebody could settle: no answer about its kind brings the words back.
             $reading?->text_discarded_at !== null => self::WORDS_DISCARDED,
             in_array($document->classification, self::NEVER_QUOTED, true) => self::NAMES_PEOPLE,

@@ -133,7 +133,7 @@ export function useLifecycleActs() {
                 { key: 'formation_date', type: 'date', label: t('legal.record.particulars.formation_date'), start: proof?.registered_on ?? '', required: true },
                 { key: 'tax_identification_number', type: 'text', label: t('legal.record.particulars.tax_identification_number') },
                 { key: 'entity_form', type: 'text', label: t('legal.record.particulars.entity_form'), start: company.entity_form ?? '' },
-                ...(company.jurisdiction_id === null ? [{ key: 'jurisdiction_id', type: 'choice', label: t('legal.record.particulars.jurisdiction_id'), options: places() }] : []),
+                ...(company.jurisdiction_id === null ? [{ key: 'jurisdiction_id', type: 'choice', label: t('legal.record.particulars.within'), options: places(company.country_code) }] : []),
                 { key: 'source_note', type: 'text', label: t('legal.record.source'), wide: true },
             ],
             send: (sent) => api.promote(entityId.value, plainBody(sent)),

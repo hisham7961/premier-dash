@@ -66,7 +66,9 @@ final class NoticeReading
             $out['issued_on'] = $this->theOnly($facts, LegalFactKey::DOCUMENT_DATE, ['issued', 'dated'], 'date')?->value['date'] ?? null;
         }
 
-        if ($blank('requested_action')) {
+        // The letter is read by people who are not told that a privileged paper exists. The day to answer
+        // by goes on it all the same, and the words stay on the paper for those who may read it there.
+        if ($blank('requested_action') && $paper->privileged_at === null) {
             $out += $this->demand($reading);
         }
 

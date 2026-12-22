@@ -18,6 +18,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalCase;
 use App\Models\LegalEntity;
 use App\Models\LegalHoliday;
+use App\Models\LegalHolidayYear;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalRuleVersion;
@@ -159,7 +160,10 @@ final class LegalCalendarTest extends TestCase
             self::assertMatchesRegularExpression('/\p{Arabic}/u', $found[$key]['moment']['ar'].$found[$key]['because']['ar'], $key);
         }
 
-        self::assertSame(['duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'act', 'rule', 'change', 'closing', 'task', 'approval'], array_column($answer['meta']['kinds'], 'code'));
+        self::assertSame([
+            'duty', 'risk', 'case', 'letter', 'registration', 'register', 'requirement', 'document', 'evidence', 'act',
+            'rule', 'change', 'closing', 'control', 'workflow', 'task', 'approval',
+        ], array_column($answer['meta']['kinds'], 'code'));
         // Only its holder has a piece of work on their list, so whoever reads it here is led to the duty.
         self::assertSame('/legal/status/'.$duty->id.'?entity='.$this->entity->id, $found['task aimed_for']['link']);
         self::assertSame(array_column($answer['data']['entries'], 'on'), collect($answer['data']['entries'])->pluck('on')->sort()->values()->all());
@@ -465,7 +469,18 @@ final class LegalCalendarTest extends TestCase
         $this->actingAs($curator)->putJson($on.'/holidays/2027', ['is_complete' => true, 'source_reference' => 'Fixture decree', 'days' => [$day]])->assertOk();
         $kept = AuditLog::query()->where('action', 'legal.holidays_recorded')->sole();
         self::assertSame((int) $curator->id, (int) $kept->user_id);
-        self::assertSame('Fixture decree', $kept->context['source_reference'] ?? null);
+        self::assertSame(['source_reference'], $kept->context['fields'] ?? null);
+
+        // Where it was read is with the list, and the trail does not repeat what somebody typed.
+        self::assertSame('Fixture decree', LegalHolidayYear::query()->sole()->source_reference);
+        self::assertStringNotContainsString('Fixture decree', json_encode([$kept->changes, $kept->context], JSON_THROW_ON_ERROR));
+
+        $this->actingAs($curator)->putJson($on.'/weekend', ['days' => [5], 'source_reference' => 'Fixture order on the week'])->assertOk();
+        $week = AuditLog::query()->where('action', 'legal.weekend_recorded')->sole();
+        self::assertSame([5], $week->changes['weekend_days']['after'] ?? null);
+        self::assertSame(['weekend_reference'], $week->context['fields'] ?? null);
+        self::assertSame('Fixture order on the week', $this->place->fresh()?->weekend_reference);
+        self::assertStringNotContainsString('Fixture order on the week', json_encode([$week->changes, $week->context], JSON_THROW_ON_ERROR));
     }
 
     #[Test]

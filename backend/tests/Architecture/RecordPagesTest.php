@@ -116,9 +116,9 @@ final class RecordPagesTest extends TestCase
         return array_map(static function (string $path): string {
             // `/legal/entities/:entity(\\\\d+)/:part?`, as the file writes it.
             $path = str_replace('\\\\', '\\', $path);
-            $path = preg_replace('~/:\\w+\\?~', '(?:/[^/]+)?', $path);
+            $path = (string) preg_replace('~/:\\w+\\?~', '(?:/[^/]+)?', $path);
 
-            return '~^'.preg_replace(['~:\\w+\\(([^)]*)\\)~', '~:\\w+~'], ['(?:$1)', '[^/]+'], (string) $path).'$~';
+            return '~^'.preg_replace_callback('~:\\w+(?:\\(([^)]*)\\))?~', static fn (array $part): string => '(?:'.($part[1] ?? '[^/]+').')', $path).'$~';
         }, $found[1]);
     }
 

@@ -92,6 +92,7 @@ class LeadFigure extends StatelessWidget {
     this.metric = Metric.missing,
     this.kind = MetricKind.money,
     this.day,
+    this.verdict,
     this.statement,
     this.answer = const [],
     this.scope = const [],
@@ -104,7 +105,10 @@ class LeadFigure extends StatelessWidget {
   /// Where the answer is a day: by when something has to be done.
   final String? day;
 
-  /// Words where the answer is not a figure: that nobody has looked yet, or that nothing is waiting.
+  /// Where the answer is a sentence: what a decision would bring.
+  final String? verdict;
+
+  /// Words where there is no answer to give: nobody has looked yet, or nothing is waiting.
   final String? statement;
 
   /// What follows from the figure, directly under it.
@@ -127,6 +131,8 @@ class LeadFigure extends StatelessWidget {
         children: [
           if (day case final date?)
             Text(date, style: large)
+          else if (verdict case final words?)
+            ProseText(words, style: theme.textTheme.titleLarge)
           else if (statement case final words?)
             Text(
               words,
@@ -134,10 +140,11 @@ class LeadFigure extends StatelessWidget {
             )
           else ...[
             MetricText(metric, kind: kind, style: large),
-            for (final note in figureNotes([(label, metric)], strings, basis: true)) ...[
-              const SizedBox(height: 8),
-              ProseText(note.text, style: small),
-            ],
+            for (final note in figureNotes(
+              [(label, metric)],
+              strings,
+              basis: !SupposedFigures.areOver(context),
+            )) ...[const SizedBox(height: 8), ProseText(note.text, style: small)],
           ],
           for (final part in answer) ...[const SizedBox(height: 10), part],
           if (scope.isNotEmpty) ...[
@@ -167,6 +174,7 @@ class FigureStrip extends StatelessWidget {
     this.title,
     this.subtitle,
     this.basis = false,
+    this.reasons = true,
   });
 
   final List<Figure> figures;
@@ -176,6 +184,10 @@ class FigureStrip extends StatelessWidget {
   /// Say what each estimate rests on beneath the figures.
   final bool basis;
 
+  /// Say why a figure is missing. False where a page sets the same figures out for several things
+  /// and says each reason once for them all.
+  final bool reasons;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -183,7 +195,10 @@ class FigureStrip extends StatelessWidget {
     final colors = PremierColors.of(context);
     final small = theme.textTheme.bodySmall;
     final notes = figureNotes(
-      [for (final figure in figures) (figure.label, figure.metric)],
+      [
+        if (reasons)
+          for (final figure in figures) (figure.label, figure.metric),
+      ],
       strings,
       basis: basis,
     );

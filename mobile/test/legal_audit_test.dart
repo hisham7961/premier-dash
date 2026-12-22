@@ -1446,6 +1446,32 @@ void main() {
     });
   });
 
+  testWidgets('what an old link names is said not to be here, and is no fault', (tester) async {
+    final gone = <String, (String, Widget Function(AuditBooks))>{
+      'This check is not here': (
+        '$_books/findings',
+        (books) => AuditCheckScreen(books: books, check: 'payment_status'),
+      ),
+      'This finding is not here': (
+        '$_books/findings/9',
+        (books) => AuditFindingScreen(books: books, id: 9),
+      ),
+      'This comparison is not here': (
+        '$_periods/9',
+        (books) => AuditComparisonScreen(books: books, run: 9),
+      ),
+    };
+
+    for (final MapEntry(key: title, value: (at, page)) in gone.entries) {
+      final screen = await open(tester, {at: 404}, page: page);
+      expect(screen.lines, contains(title));
+      expect(screen.lines, isNot(contains('Try again')), reason: title);
+
+      final failed = await open(tester, {at: 500}, page: page);
+      expect(failed.lines, isNot(contains(title)), reason: 'a fault does not say that it is gone');
+    }
+  });
+
   group('Every page', () {
     final pages = <String, (Map<String, Object>, Widget Function(AuditBooks)?, String?)>{
       'what is open': ({_books: _now()}, null, null),

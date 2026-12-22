@@ -104,7 +104,7 @@ const add = (body) => api.actOnLetter(...here(), 'requirements', {
             <template v-else>{{ t('legal.document.nameWithheld') }}</template>
           </router-link>
         </p>
-        <p v-if="item.state === 'satisfied' && !item.is_answered" class="line line--stale">{{ t('legal.letter.checklist.stale') }}</p>
+        <p v-if="item.state === 'satisfied' && !item.is_answered" class="line line--stale">{{ t(`legal.letter.checklist.${item.document?.is_privileged ? 'privileged' : 'stale'}`) }}</p>
         <p v-if="item.note && !letter.masked" class="line"><bdi>{{ item.note }}</bdi></p>
         <p v-if="item.decided_by" class="line">{{ isolateFigures(t('legal.document.decided', { who: named(item.decided_by), when: formatDate(item.decided_at, locale) })) }}</p>
         <RefusalNote v-if="acting === item.id && !choosing" :reasons="refusals" />

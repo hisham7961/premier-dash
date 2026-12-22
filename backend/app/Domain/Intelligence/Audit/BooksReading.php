@@ -65,6 +65,9 @@ final class BooksReading
     /** @var array<int, int> which account each company's books are read from */
     private array $accounts = [];
 
+    /** @var array<int, list<int>> what may be set beside each company */
+    private array $joined = [];
+
     /** @param  list<int>  $granted  every company this reader may open */
     public function __construct(
         private readonly BooksAudit $audit,
@@ -85,7 +88,20 @@ final class BooksReading
             ->whereIn('check_key', $this->readable)
             ->where(fn (Builder $between): Builder => $between
                 ->whereNull('other_company_id')
-                ->orWhereIn('other_company_id', $this->granted));
+                ->orWhereIn('other_company_id', $this->beside($companyId)));
+    }
+
+    /**
+     * The companies whose books this reader may see beside this one's: open to them, and joined to it
+     * now. A link that was taken back since the run hides what the run found through it.
+     *
+     * @return list<int>
+     */
+    public function beside(int $companyId): array
+    {
+        return $this->joined[$companyId] ??= $this->audit->joinedTo(
+            $companyId, array_values(array_diff($this->granted, [$companyId])),
+        );
     }
 
     /**
@@ -367,7 +383,7 @@ final class BooksReading
     /** @return array<string, mixed> */
     private function outcome(LedgerCheck $check, BooksAuditUnit $unit, BooksAuditSweep $sweep): array
     {
-        $visible = array_values(array_intersect($sweep->besideCompanyIds(), $this->granted));
+        $visible = array_values(array_intersect($sweep->besideCompanyIds(), $this->beside((int) $unit->company_id)));
 
         // The counts of a check between two companies are about every pair of them. A reader who
         // cannot open all of them gets what their own pairs come to.

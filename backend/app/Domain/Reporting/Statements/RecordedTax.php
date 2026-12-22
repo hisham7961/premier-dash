@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\HistoricalCoverage;
 use App\Domain\Money\Money;
+use App\Domain\Support\PeriodName;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
 use App\Models\Invoice;
@@ -248,10 +249,10 @@ final class RecordedTax
 
         return Metric::estimated(
             Money::of($collected, $currency),
-            'Each invoice\'s tax, in the share of it that had been paid by '.$to.'.'
+            'Each invoice\'s tax, in the share of it that had been paid by '.PeriodName::day($to, 'en').'.'
                 .($unknown > 0 ? ' Documents with nothing owed on them in the ledger are left out: '.$unknown.'.' : ''),
             ['documents_left_out' => $unknown],
-            'ضريبة كل فاتورة بقدر ما سُدِّد منها حتى '.$to.'.'
+            'ضريبة كل فاتورة بقدر ما سُدِّد منها حتى '.PeriodName::day($to, 'ar').'.'
                 .($unknown > 0 ? ' واستُبعدت المستندات التي لا يظهر عليها مستحق في دفتر الأستاذ، وعددها '.$unknown.'.' : ''),
         );
     }

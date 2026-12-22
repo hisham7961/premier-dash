@@ -132,12 +132,12 @@ final class MonitoringRunController extends Controller
 
     public function answer(Request $request, int $restatement, Restatements $restatements): JsonResponse
     {
+        $row = LegalRestatement::query()->findOrFail($restatement);
+
         $data = $request->validate([
             'answer' => ['required', Rule::in(LegalRestatement::ANSWERS)],
             'note' => ['required', 'string', 'max:4000'],
         ]);
-
-        $row = LegalRestatement::query()->findOrFail($restatement);
 
         [$answered, $problems] = $restatements->answer($row, $request->user(), $data['answer'], $data['note']);
 

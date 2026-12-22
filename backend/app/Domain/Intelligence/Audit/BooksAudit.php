@@ -170,12 +170,15 @@ final class BooksAudit
     /** @var list<LedgerCheck> */
     private readonly array $checks;
 
+    private readonly LinkedCompanies $companies;
+
     public function __construct(Container $container)
     {
         $this->checks = array_map(
             static fn (string $class): LedgerCheck => $container->make($class),
             self::CHECKS,
         );
+        $this->companies = $container->make(LinkedCompanies::class);
     }
 
     /** @return list<LedgerCheck> */
@@ -219,6 +222,20 @@ final class BooksAudit
             static fn (LedgerCheck $check): string => $check->key(),
             array_filter($this->checks, static fn (LedgerCheck $check): bool => in_array($check::class, self::BETWEEN_COMPANIES, true)),
         ));
+    }
+
+    /**
+     * Those of these companies whose books may be set beside this one's as things stand now.
+     *
+     * What was found between two companies is shown only while they are among these, and only to
+     * somebody who may open both.
+     *
+     * @param  list<int>  $others
+     * @return list<int>
+     */
+    public function joinedTo(int $companyId, array $others): array
+    {
+        return $others === [] ? [] : $this->companies->joinedTo($companyId, $others);
     }
 
     /**

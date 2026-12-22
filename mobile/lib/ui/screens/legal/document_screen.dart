@@ -11,6 +11,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'case_screen.dart';
 import 'document_acts.dart';
 import 'document_rows.dart';
 import 'letter_screen.dart';
@@ -145,6 +146,28 @@ class _Paper {
             if (mapOrNull(paper['retirement']) case final told?)
               _told(told['reason_withheld'] == true ? 'retiredByOnly' : 'retiredBy', told),
           ],
+        ),
+      // Only ever answered to somebody who may read it.
+      if (mapOrNull(paper['privilege']) case final told?)
+        NoteBox(
+          tone: Urgency.info,
+          title: _w('privileged.title'),
+          lines: [
+            _w('privileged.by', {
+              'who': named(told['by']),
+              'date': _day(told['at']),
+              'reason': named(told['reason']),
+            }),
+          ],
+          action: told['legal_case_id'] == null
+              ? null
+              : LinkText(
+                  _w('privileged.openCase'),
+                  onTap: () => openPage<void>(
+                    context,
+                    CaseScreen(desk: desk, id: idOf(told['legal_case_id'])),
+                  ),
+                ),
         ),
       if (file != null && file!['readable'] != true)
         NoteBox(

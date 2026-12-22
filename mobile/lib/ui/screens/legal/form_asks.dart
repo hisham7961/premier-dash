@@ -10,8 +10,10 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'choosing.dart' show ReadySheet;
 
 /// The value that is sent, its name, and a line that tells it from the others where a name does not.
 typedef Choice = (String value, String name, String? detail);
@@ -39,6 +41,34 @@ String placeName(Strings strings, Json place) {
 List<Choice> placeChoices(Strings strings, Iterable<Json> places) =>
     [for (final place in places) ('${place['id']}', isolated(placeName(strings, place)), null)]
       ..sort((a, b) => a.$2.compareTo(b.$2));
+
+/// The places a plan can be about, those with reviewed rules first.
+List<Choice> placesOffered(Strings strings, Json offered) => [
+  for (final covered in [true, false])
+    ...placeChoices(strings, [
+      for (final place in rowsOf(offered['places']))
+        if ((place['is_covered'] == true) == covered) place,
+    ]).map(
+      (one) => covered ? one : (one.$1, one.$2, strings('legal.expansion.none.no_legal_coverage')),
+    ),
+];
+
+List<Choice> countriesOffered(Strings strings, Json offered) => [
+  for (final one in rowsOf(offered['countries']))
+    (
+      '${one['value']}',
+      isolated(inLanguage(strings, one['label'], one['label_ar']) ?? '${one['value']}'),
+      null,
+    ),
+];
+
+List<Choice> currenciesOffered(Json offered) => [
+  for (final code in listOf(offered['currencies'])) ('$code', isolated('$code'), null),
+];
+
+/// The words that offer something as it was written, where a list does not hold it.
+String Function(String written) orWritten(Strings strings) =>
+    (written) => strings('legal.form.addThis', {'name': written});
 
 /// Today where the business is, as the server writes a day.
 String today() => Formats.apiDate(DateTime.now());
@@ -184,6 +214,7 @@ FormAsk pickAsk(
   bool required = false,
   String? hint,
   String Function(String written)? other,
+  Future<List<Choice>> Function()? ask,
 }) => FormAsk.own(
   name,
   label,
@@ -194,6 +225,7 @@ FormAsk pickAsk(
     hint: hint,
     error: error,
     other: other,
+    ask: ask,
     onChanged: (values) => onChanged(values.isEmpty ? null : values),
   ),
   required: required,
@@ -214,6 +246,7 @@ class PickField extends StatelessWidget {
     this.hint,
     this.error,
     this.other,
+    this.ask,
   });
 
   final String label;
@@ -226,10 +259,16 @@ class PickField extends StatelessWidget {
   /// Where a value may be one the list does not hold: the words that offer what was written.
   final String Function(String written)? other;
 
+  /// Where what there is to choose from hangs on the rest of the form, and is asked for when
+  /// somebody opens it.
+  final Future<List<Choice>> Function()? ask;
+
   @override
   Widget build(BuildContext context) {
     final names = {for (final (value, name, _) in choices) value: name};
-    final open = choices.isNotEmpty || other != null;
+    final open = choices.isNotEmpty || other != null || ask != null;
+    Widget sheet(List<Choice> offered) =>
+        PickSheet(title: label, choices: offered, chosen: chosen, other: other);
 
     return PressField(
       label: label,
@@ -240,10 +279,10 @@ class PickField extends StatelessWidget {
       error: error,
       onTap: open
           ? () async {
-              final values = await showSheet<List<String>>(
-                context,
-                PickSheet(title: label, choices: choices, chosen: chosen, other: other),
-              );
+              final values = await showSheet<List<String>>(context, switch (ask) {
+                final load? => ReadySheet(load: load, builder: (_, offered) => sheet(offered)),
+                null => sheet(choices),
+              });
               if (values != null) onChanged(values);
             }
           : null,
@@ -258,14 +297,28 @@ class PickSheet extends StatefulWidget {
     super.key,
     required this.title,
     required this.choices,
-    required this.chosen,
+    this.chosen = const [],
     this.other,
+    this.note,
+    this.action,
+    this.least = 0,
+    this.most,
   });
 
   final String title;
   final List<Choice> choices;
   final List<String> chosen;
   final String Function(String written)? other;
+
+  /// What to choose, where the title does not say it.
+  final String? note;
+
+  /// What becomes of them, where they are not simply kept.
+  final String? action;
+
+  /// How few and how many can be chosen.
+  final int least;
+  final int? most;
 
   @override
   State<PickSheet> createState() => _PickSheetState();
@@ -314,6 +367,7 @@ class _PickSheetState extends State<PickSheet> {
       for (final one in all)
         if (one.$1.toLowerCase().contains(wanted) || one.$2.toLowerCase().contains(wanted)) one,
     ];
+    final full = widget.most != null && _chosen.length >= widget.most!;
     final fresh = typed.isNotEmpty && !all.any((one) => one.$1.toLowerCase() == wanted);
 
     return ConstrainedBox(
@@ -326,7 +380,14 @@ class _PickSheetState extends State<PickSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 0, 22, 10),
-              child: Text(widget.title, style: theme.textTheme.titleLarge),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 4,
+                children: [
+                  Text(widget.title, style: theme.textTheme.titleLarge),
+                  if (widget.note case final words?) Text(words, style: theme.textTheme.bodyMedium),
+                ],
+              ),
             ),
             if (widget.choices.length > _searchedFrom || widget.other != null)
               Padding(
@@ -335,7 +396,9 @@ class _PickSheetState extends State<PickSheet> {
                   controller: _written,
                   textDirection: typed.isEmpty ? null : directionOf(typed),
                   decoration: InputDecoration(
-                    labelText: strings('app.search'),
+                    labelText: strings(
+                      widget.other == null ? 'app.search' : 'legal.form.searchOrWrite',
+                    ),
                     prefixIcon: const Icon(Icons.search_rounded, size: 20),
                   ),
                 ),
@@ -360,13 +423,15 @@ class _PickSheetState extends State<PickSheet> {
                       subtitle: detail == null ? null : Text(detail),
                       dense: true,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                      onChanged: (_) => _press(value),
+                      onChanged: full && !_chosen.contains(value) ? null : (_) => _press(value),
                     ),
                   if (shown.isEmpty && !(fresh && widget.other != null))
                     Padding(
                       padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
                       child: Text(
-                        strings('legal.compliance.noMatch'),
+                        strings(
+                          all.isEmpty ? 'legal.form.nothingListed' : 'legal.compliance.noMatch',
+                        ),
                         style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
                       ),
                     ),
@@ -376,11 +441,13 @@ class _PickSheetState extends State<PickSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: FilledButton(
-                onPressed: () => Navigator.of(context).pop([
-                  for (final (value, _, _) in all)
-                    if (_chosen.contains(value)) value,
-                ]),
-                child: Text(strings('filters.apply')),
+                onPressed: _chosen.length < widget.least
+                    ? null
+                    : () => Navigator.of(context).pop([
+                        for (final (value, _, _) in all)
+                          if (_chosen.contains(value)) value,
+                      ]),
+                child: Text(widget.action ?? strings('filters.apply')),
               ),
             ),
           ],
@@ -403,6 +470,8 @@ FormAsk rowsAsk(
   String? Function(Json row)? detail,
   Json Function(Json answers)? row,
   Json Function(Json row)? held,
+  Json start = const {},
+  String? hint,
   bool required = false,
 }) => FormAsk.own(
   name,
@@ -416,6 +485,8 @@ FormAsk rowsAsk(
     detail: detail,
     row: row ?? _whole,
     held: held ?? _whole,
+    start: start,
+    hint: hint,
     error: error,
     onChanged: (rows) => onChanged(rows.isEmpty ? null : rows),
   ),
@@ -435,7 +506,9 @@ class RowsField extends StatelessWidget {
     required this.onChanged,
     required this.row,
     required this.held,
+    this.start = const {},
     this.detail,
+    this.hint,
     this.error,
   });
 
@@ -451,7 +524,11 @@ class RowsField extends StatelessWidget {
   /// What is kept of the answers, and the answers one that was kept began with.
   final Json Function(Json answers) row;
   final Json Function(Json row) held;
+
+  /// What a new one is answered with already.
+  final Json start;
   final ValueChanged<List<Json>> onChanged;
+  final String? hint;
   final String? error;
 
   Future<void> _write(BuildContext context, [int? at]) async {
@@ -461,7 +538,7 @@ class RowsField extends StatelessWidget {
       FormSheet(
         title: at == null ? add : label,
         action: strings(at == null ? 'legal.form.add' : 'app.save'),
-        held: at == null ? const {} : held(rows[at]),
+        held: at == null ? start : held(rows[at]),
         asks: of,
         send: (answers) async => row(answers),
       ),
@@ -484,6 +561,11 @@ class RowsField extends StatelessWidget {
         labelText: label,
         floatingLabelBehavior: FloatingLabelBehavior.always,
         contentPadding: const EdgeInsetsDirectional.fromSTEB(14, 14, 6, 6),
+        helperText: switch (hint) {
+          null => null,
+          final words => strings.isArabic ? isolateFiguresInProse(words) : words,
+        },
+        helperMaxLines: 6,
         errorText: error,
         errorMaxLines: 4,
       ),

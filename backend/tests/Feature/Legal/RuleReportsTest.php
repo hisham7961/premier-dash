@@ -63,6 +63,9 @@ final class RuleReportsTest extends TestCase
 
     private const TO = '2026-11-30';
 
+    /** Why an adjustment is made, as the person who recorded it wrote it. */
+    private const BASIS = 'From the fixture ledger, written for this test.';
+
     private Company $other;
 
     private User $owner;
@@ -99,8 +102,9 @@ final class RuleReportsTest extends TestCase
         $sales = $this->line($rows, 'All sales');
         self::assertSame(['900.000', '5', '45.000'], [$sales['base'], $sales['rate'], $sales['amount']]);
         self::assertSame((string) $rate->id, (string) $sales['rule_version']);
-        self::assertStringContainsString('900.000 KWD at 5% by rule vat.standard, version '.$rate->id, $sales['note']);
-        self::assertStringContainsString('900.000 KWD بنسبة 5% وفق القاعدة vat.standard', $sales['note_ar']);
+        // The base, the rate and the rule stand in columns of their own and are not read out again.
+        self::assertNull($sales['note']);
+        self::assertNull($sales['note_ar']);
 
         // 15 was charged by suppliers. The rule gives back two fifths of it and no more.
         $recovered = $this->line($rows, 'Recoverable');
@@ -174,8 +178,8 @@ final class RuleReportsTest extends TestCase
         );
 
         $rows = $this->report(RuleReports::VAT_RETURN);
-        $before = $this->line($rows, 'All sales, 2026-11-01 to 2026-11-15');
-        $after = $this->line($rows, 'All sales, 2026-11-16 to 2026-11-30');
+        $before = $this->line($rows, 'All sales, 1 to 15 November 2026');
+        $after = $this->line($rows, 'All sales, 16 to 30 November 2026');
 
         self::assertSame(['1000.000', '5', '50.000', (string) $first->id], [$before['base'], $before['rate'], $before['amount'], (string) $before['rule_version']]);
         // What was taken back on the 20th was taken back at the later rate.
@@ -213,7 +217,7 @@ final class RuleReportsTest extends TestCase
         // 45 less 15 less 10. The one nobody approved is not on the return at all.
         self::assertSame('10.000', $this->line($rows, 'Adjustments counted')['amount']);
         self::assertSame('20.000', $this->line($rows, 'Net payable')['amount']);
-        self::assertSame('Counted.', $this->line($rows, 'Credit '.$counted.', 2026-11-01 to 2026-11-30')['note']);
+        self::assertSame('Counted.', $this->line($rows, 'Credit '.$counted.', November 2026')['note']);
         self::assertStringNotContainsString('Credit '.$asked.',', (string) json_encode($rows));
     }
 
@@ -273,6 +277,7 @@ final class RuleReportsTest extends TestCase
         self::assertSame('Not applicable', $answer['data']['rows'][0]['line']);
         self::assertSame('لا ينطبق', $answer['data']['rows'][0]['line_ar']);
         self::assertStringContainsString('version '.$rate->id, $answer['data']['rows'][0]['note']);
+        self::assertStringNotContainsString('Not applicable', $answer['data']['rows'][0]['note'], 'the line has said it');
         self::assertNull($answer['data']['rows'][0]['amount']);
     }
 
@@ -295,6 +300,7 @@ final class RuleReportsTest extends TestCase
         self::assertSame('12000.000', $this->line($rows, 'Net profit in the books')['amount']);
         $added = $this->line($rows, 'Traffic fines');
         self::assertSame(['500.000', '100', '500.000', (string) $fines->id], [$added['base'], $added['rate'], $added['amount'], (string) $added['rule_version']]);
+        self::assertSame(self::BASIS, $added['note'], 'the basis somebody wrote, and nothing the columns say');
         $left = $this->line($rows, 'Dividend received');
         self::assertSame(['1000.000', '80', '-800.000', (string) $dividends->id], [$left['base'], $left['rate'], $left['amount'], (string) $left['rule_version']]);
         self::assertSame('11700.000', $this->line($rows, 'Profit before losses')['amount']);
@@ -406,7 +412,7 @@ final class RuleReportsTest extends TestCase
         $good = [
             'company_id' => $this->company->id, 'period_from' => '2026-01-01', 'period_to' => '2026-11-30',
             'direction' => 'left_out', 'name' => 'Dividend', 'rule_key' => 'corporate_income.dividends', 'amount' => '1.5',
-            'basis' => 'From the fixture ledger, written for this test.',
+            'basis' => self::BASIS,
         ];
         $send = fn (array $with, ?User $as = null) => $this->actingAs($as ?? $this->owner)
             ->postJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments', [...$good, ...$with]);
@@ -776,7 +782,7 @@ final class RuleReportsTest extends TestCase
         return (int) $this->actingAs($this->owner)->postJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments', [
             'company_id' => $this->company->id, 'period_from' => $from, 'period_to' => $to,
             'direction' => $direction, 'name' => $name, 'rule_key' => $rule, 'amount' => $amount,
-            'basis' => 'From the fixture ledger, written for this test.',
+            'basis' => self::BASIS,
         ])->assertCreated()->json('data.id');
     }
 

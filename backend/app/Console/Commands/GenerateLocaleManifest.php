@@ -126,18 +126,22 @@ final class GenerateLocaleManifest extends Command
      * execute it, and parsed with a tokeniser rather than one regular expression because a regular
      * expression cannot count nesting — which is the whole of the problem.
      *
+     * It walks bytes and not characters. Everything it looks for is ASCII, and no byte of another
+     * script is ever one of those, while asking for the n-th character counts from the beginning
+     * every time: over a dictionary of a megabyte that is minutes and not a moment.
+     *
      * @return list<string>
      */
     private function keysIn(string $source): array
     {
         $keys = [];
         $path = [];
-        $length = mb_strlen($source);
+        $length = strlen($source);
         $i = 0;
         $pendingKey = null;
 
         while ($i < $length) {
-            $char = mb_substr($source, $i, 1);
+            $char = $source[$i];
 
             if ($char === "'" || $char === '"' || $char === '`') {
                 $end = $this->endOfString($source, $i, $char, $length);
@@ -149,14 +153,14 @@ final class GenerateLocaleManifest extends Command
                  * real keys and the owner must be able to translate them, so the string is checked
                  * for a following colon before it is skipped.
                  */
-                $after = ltrim(mb_substr($source, $end, 8));
+                $after = ltrim(substr($source, $end, 8));
 
                 if (str_starts_with($after, ':')) {
-                    $literal = mb_substr($source, $i + 1, $end - $i - 2);
-                    $colon = mb_strpos($source, ':', $end);
+                    $literal = substr($source, $i + 1, $end - $i - 2);
+                    $colon = strpos($source, ':', $end);
                     $i = $colon === false ? $end : $colon + 1;
 
-                    $next = ltrim(mb_substr($source, $i, 8));
+                    $next = ltrim(substr($source, $i, 8));
 
                     if (str_starts_with($next, '{')) {
                         $pendingKey = $literal;
@@ -176,15 +180,15 @@ final class GenerateLocaleManifest extends Command
             }
 
             // And comments, for the same reason.
-            if ($char === '/' && mb_substr($source, $i + 1, 1) === '/') {
-                $newline = mb_strpos($source, "\n", $i);
+            if ($char === '/' && substr($source, $i + 1, 1) === '/') {
+                $newline = strpos($source, "\n", $i);
                 $i = $newline === false ? $length : $newline + 1;
 
                 continue;
             }
 
-            if ($char === '/' && mb_substr($source, $i + 1, 1) === '*') {
-                $end = mb_strpos($source, '*/', $i);
+            if ($char === '/' && substr($source, $i + 1, 1) === '*') {
+                $end = strpos($source, '*/', $i);
                 $i = $end === false ? $length : $end + 2;
 
                 continue;
@@ -216,13 +220,13 @@ final class GenerateLocaleManifest extends Command
              * that skipped them would leave seven keys the owner could not translate while every
              * date on the screen stayed in English.
              */
-            if (preg_match('/^([A-Za-z_$][A-Za-z0-9_$]*|[0-9]+)\s*:/u', mb_substr($source, $i, 120), $m) === 1) {
+            if (preg_match('/\G([A-Za-z_$][A-Za-z0-9_$]*|[0-9]+)\s*:/', $source, $m, 0, $i) === 1) {
                 $pendingKey = $m[1];
-                $i += mb_strlen($m[0]);
+                $i += strlen($m[0]);
 
                 // Whatever follows: a brace means a group (handled above), anything else means a
                 // leaf, and a leaf is a key.
-                $next = ltrim(mb_substr($source, $i, 8));
+                $next = ltrim(substr($source, $i, 8));
 
                 if (! str_starts_with($next, '{')) {
                     $keys[] = implode('.', [...$path, $pendingKey]);
@@ -253,14 +257,14 @@ final class GenerateLocaleManifest extends Command
      */
     private function dartKeysIn(string $source): array
     {
-        $start = mb_strpos($source, 'const Map<String, String> _en = {');
+        $start = strpos($source, 'const Map<String, String> _en = {');
 
         if ($start === false) {
             return [];
         }
 
-        $end = mb_strpos($source, 'const Map<String, String> _ar = {', $start);
-        $slice = mb_substr($source, $start, $end === false ? null : $end - $start);
+        $end = strpos($source, 'const Map<String, String> _ar = {', $start);
+        $slice = substr($source, $start, $end === false ? null : $end - $start);
 
         preg_match_all("/^\s*'([^']+)'\s*:/mu", $slice, $matches);
 
@@ -276,7 +280,7 @@ final class GenerateLocaleManifest extends Command
         $i = $start + 1;
 
         while ($i < $length) {
-            $char = mb_substr($source, $i, 1);
+            $char = $source[$i];
 
             if ($char === '\\') {
                 $i += 2;

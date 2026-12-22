@@ -398,7 +398,8 @@ class _About extends StatelessWidget {
               Fact(t('breachSeverity'), how),
             if (nameOf(strings, about['jurisdiction']) case final place?)
               Fact(t('place'), named(place)),
-            if (about['activity_code'] case final activity?) Fact(t('activity'), named(activity)),
+            if (about['activity'] ?? about['activity_code'] case final activity?)
+              Fact(t('activity'), named(activity)),
           ],
         ),
       ],

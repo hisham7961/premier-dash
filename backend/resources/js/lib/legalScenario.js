@@ -111,6 +111,9 @@ export const isFromTheBooks = (kind) => FROM_THE_BOOKS.includes(kind);
 const RANGES = ['last_month', 'last_quarter', 'year_to_date', 'last_year', 'last_365_days', 'custom'];
 const AMOUNTS = ['decimal', 'amounts_by_jurisdiction', 'bands'];
 
+/** The input whose codes in the rules another one takes. */
+const CODES_OF = { from_form: 'entity_form', to_form: 'entity_form' };
+
 /** The inputs of a kind, `[name, { kind, required }]`, in the order the server asks for them. */
 const inputsOf = (kind, { meta }) => Object.entries(meta.fields[kind])
     .map(([name, [of, required]]) => [name, { kind: of, required }])
@@ -130,7 +133,7 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
 
         return { label: inLanguage(locale, en, ar), hint: inLanguage(locale, help, helpAr) };
     };
-    const named = (name) => (offered.codes?.[name] ?? []).map(({ code }) => ({ value: code, label: code }));
+    const named = (name) => (offered.codes?.[CODES_OF[name] ?? name] ?? []).map(({ code }) => ({ value: code, label: code }));
     const own = {
         code: (name) => ({ type: 'text', options: named(name) }),
         codes: (name) => ({ type: 'words', options: named(name) }),

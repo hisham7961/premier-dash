@@ -35,18 +35,16 @@ class AuditCheckScreen extends StatelessWidget {
   final VoidCallback? onChanged;
 
   @override
-  Widget build(BuildContext context) => AuditPage(
+  Widget build(BuildContext context) => AuditRecordPage(
     title: Strings.of(context)('legal.audit.title'),
-    child: AsyncSection<Map<String, dynamic>>(
-      rows: 6,
-      load: () => books.calls.findings(
-        companyId: books.companyId,
-        check: check,
-        state: _states.first,
-        year: year,
-      ),
-      builder: _about,
+    kind: 'check',
+    load: () => books.calls.findings(
+      companyId: books.companyId,
+      check: check,
+      state: _states.first,
+      year: year,
     ),
+    builder: _about,
   );
 
   Widget _about(BuildContext context, Map<String, dynamic> answer) {

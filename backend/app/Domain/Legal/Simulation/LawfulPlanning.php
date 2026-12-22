@@ -70,10 +70,10 @@ final class LawfulPlanning
     private const GRANTING_KINDS = [RuleOutcome::EXEMPTION];
 
     public const VERIFICATION = 'Whether this business qualifies is not decided here. Each condition '
-        .'below is what the rule reads, not a finding that it is met, and eligibility needs a '
+        .'listed is what the rule reads, not a finding that it is met, and eligibility needs a '
         .'qualified adviser to confirm on the facts. Nothing here is guaranteed.';
 
-    public const VERIFICATION_AR = 'لا يُبَتّ هنا في استحقاق هذه المنشأة. فكل شرط أدناه هو ما تقرؤه '
+    public const VERIFICATION_AR = 'لا يُبَتّ هنا في استحقاق هذه المنشأة. فكل شرط مذكور هو ما تقرؤه '
         .'القاعدة لا إثباتاً لتحققه، والاستحقاق يحتاج مستشاراً مؤهَّلاً يؤكّده بحسب الوقائع. ولا شيء '
         .'هنا مضمون.';
 

@@ -158,6 +158,13 @@ final class CorrespondenceVocabulary
     public const EXTERNAL = [self::SENT, self::RECEIVED, self::REJECTED, self::ACCEPTED];
 
     /**
+     * The states of a letter of ours that has not gone, and can still be changed or taken back.
+     *
+     * @var list<string>
+     */
+    public const NOT_SENT = [self::INTERNAL_DRAFT, self::APPROVED];
+
+    /**
      * The states nothing leaves.
      *
      * @var list<string>

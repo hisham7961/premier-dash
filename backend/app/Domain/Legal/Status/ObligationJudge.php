@@ -124,7 +124,7 @@ final readonly class ObligationJudge
         $obligation->loadMissing([
             'determinedByVersion.packVersion',
             'evidence.acceptedRuleVersion',
-            'evidence.document.attachment',
+            'evidence.file.attachment',
         ]);
 
         return new StatusBasis(

@@ -109,6 +109,12 @@ final class LegalIndustryController extends Controller
 
     public function store(Request $request, int $entity): JsonResponse
     {
+        $row = LegalEntity::query()->whereKey($entity)->first();
+
+        if (! $row instanceof LegalEntity) {
+            return Refusal::notFound(self::CATALOGUE);
+        }
+
         $data = $request->validate([
             'kind' => ['required', 'string', 'in:'.implode(',', LegalFactKey::NEEDS_VERIFICATION)],
             // An activity by its name on the platform's own list, which is the name a rule uses. A
@@ -122,12 +128,6 @@ final class LegalIndustryController extends Controller
             'effective_from' => ['required', 'date_format:Y-m-d'],
             'checked_against' => ['sometimes', 'nullable', 'string', 'max:500'],
         ]);
-
-        $row = LegalEntity::query()->whereKey($entity)->first();
-
-        if (! $row instanceof LegalEntity) {
-            return Refusal::notFound(self::CATALOGUE);
-        }
 
         $isActivity = in_array($data['kind'], RuleReach::ACTIVITY_FACTS, true);
 
@@ -165,19 +165,15 @@ final class LegalIndustryController extends Controller
 
     public function confirm(Request $request, int $entity, int $fact): JsonResponse
     {
-        $data = $request->validate(['checked_against' => ['present', 'nullable', 'string', 'max:500']]);
-
         return $this->settle($request, $entity, $fact, fn (LegalEntityFact $row): array => $this->scope->confirm(
-            $row, $data['checked_against'], $request->user(),
+            $row, $request->validate(['checked_against' => ['present', 'nullable', 'string', 'max:500']])['checked_against'], $request->user(),
         ));
     }
 
     public function end(Request $request, int $entity, int $fact): JsonResponse
     {
-        $data = $request->validate(['last_day' => ['required', 'date_format:Y-m-d']]);
-
         return $this->settle($request, $entity, $fact, fn (LegalEntityFact $row): array => $this->scope->end(
-            $row, CarbonImmutable::parse($data['last_day']), $request->user(),
+            $row, CarbonImmutable::parse($request->validate(['last_day' => ['required', 'date_format:Y-m-d']])['last_day']), $request->user(),
         ));
     }
 

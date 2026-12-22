@@ -105,15 +105,18 @@ final class LegalSearchTest extends TestCase
         $kept = $this->documentOf($this->mine, DocumentCategory::COMMERCIAL_LICENCE, 'Falcon licence kept with a file of this company');
         $kept->update(['ai_attachment_id' => $this->fileOf([$this->first->id])->id]);
 
-        foreach ([[Permissions::LEGAL_VIEW], [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]] as $permissions) {
-            $reader = $this->reader($permissions);
+        $words = [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES];
+
+        // The last holds both companies and is looking at one, which takes nothing off the register.
+        foreach ([[[Permissions::LEGAL_VIEW], false], [$words, false], [$words, true]] as [$permissions, $both]) {
+            $reader = $this->userWith($permissions, $both ? [$this->first->id, $this->second->id] : [$this->first->id]);
             $register = $this->actingAs($reader)->getJson("/api/v1/legal/entities/{$this->mine->id}/documents")->assertOk()->json('data');
             $readable = array_column(array_filter($register, static fn (array $row): bool => ($row['withheld'] ?? false) === false && $row['masked'] === false), 'id');
             $group = collect($this->look($reader, 'falcon', 20)['data']['groups'])->firstWhere('type', 'legal_document');
 
             self::assertEqualsCanonicalizing($readable, array_column($group['results'], 'id'));
             self::assertSame(count($readable), $group['total']);
-            self::assertNotContains((int) $lost->id, $readable, 'the premise: a file of a company this reader does not hold is kept back');
+            self::assertSame($both, in_array((int) $lost->id, $readable, true), 'the premise: a file of a company this reader does not hold is kept back');
             self::assertContains((int) $kept->id, $readable);
         }
     }

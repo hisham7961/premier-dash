@@ -207,14 +207,7 @@ class AuditYearScreen extends StatelessWidget {
         .firstOrNull;
 
     if (run == null || stretch == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          title: strings('legal.audit.years.notHere'),
-          body: strings('legal.audit.years.notHereBody'),
-        ),
-      );
+      return const AuditNotHere('years');
     }
 
     final checks = rowsOf(stretch['checks']);

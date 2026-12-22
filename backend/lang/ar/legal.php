@@ -328,8 +328,8 @@ return [
         'legal.correspondence.send' => 'إرسال مراسلة إلى جهة',
         'legal.document.share_external' => 'مشاركة مستند خارج هذا النظام',
         'legal.payment.authorise' => 'اعتماد دفعة',
-        'legal.policy.enforcement_activate' => 'تحويل سياسة من إرشادية إلى مُلزِمة',
-        'legal.policy.change' => 'تغيير سياسة ضوابط لا توقف شيئًا',
+        'legal.policy.enforcement_activate' => 'تفعيل الرفض في سياسة ضوابط أو تغييره أو إلغاؤه',
+        'legal.policy.change' => 'تغيير سياسة ضوابط لا ترفض أي عملية',
         'legal.guardrail.release' => 'الإذن بعملية معلَّقة مرة واحدة',
         'legal.ai_proposal.accept' => 'قبول اقتراح صاغه المساعد',
         'legal.consolidation.enable' => 'تمكين التجميع عبر حسابات أودو',
@@ -567,4 +567,6 @@ return [
     ],
 
     'tax_working_not_permitted' => 'تظهر ورقة احتساب الضريبة هذه لمن يملك فتح التقرير الذي يحمل اسمها.',
+
+    'evidence_package_not_permitted' => 'تشمل حزمة الأدلة كل المجالات، ولذلك لا تُسلَّم إلا لمن يحق له الاطلاع على الأسماء والمبالغ أيضاً.',
 ];

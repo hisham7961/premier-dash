@@ -107,6 +107,8 @@ List<Widget> paperChips(BuildContext context, Json row) {
   return [
     if (row['extraction_state'] == 'quarantined')
       StatusChip(strings('legal.document.file.quarantined'), tone: colors.negative),
+    if (row['is_privileged'] == true)
+      StatusChip(strings('legal.document.privileged.chip'), tone: colors.info),
     if (row['legal_hold'] == true)
       StatusChip(strings('legal.document.file.held'), tone: colors.info),
     if (listOf(row['content_flags']).isNotEmpty)

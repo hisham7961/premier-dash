@@ -333,9 +333,20 @@ final class DocumentReadings
         (clone $found)->awaitingReview()->delete();
         $found->update(['quote' => null, 'discarded_at' => $now]);
 
-        // The same lines, copied into the letter this is the text of: what it asks for, unless
-        // somebody confirmed it there, and the words an item on its list was taken from.
-        $letters = LegalCorrespondence::query()->where('legal_document_id', $document->id);
+        self::takeLinesBack([(int) $document->id]);
+        $this->proposeExpiry($document);
+    }
+
+    /**
+     * Take back the lines copied out of some documents into the letters they are the text of: what a
+     * letter asks for, unless somebody confirmed it there, and the words an item on its list was taken from.
+     *
+     * @param  list<int>  $documents
+     */
+    public static function takeLinesBack(array $documents): void
+    {
+        $letters = LegalCorrespondence::query()->whereIn('legal_document_id', $documents);
+
         LegalCorrespondenceRequirement::query()
             ->whereIn('legal_correspondence_id', (clone $letters)->select('id'))
             ->whereNotNull('quote')
@@ -343,8 +354,6 @@ final class DocumentReadings
         $letters->whereNotNull('requested_action_confidence')
             ->whereNull('requested_action_reviewed_at')
             ->update(['requested_action' => null, 'requested_action_citation' => null, 'requested_action_confidence' => null]);
-
-        $this->proposeExpiry($document);
     }
 
     /**
