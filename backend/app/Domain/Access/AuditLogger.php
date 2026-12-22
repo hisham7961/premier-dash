@@ -63,6 +63,7 @@ class AuditLogger
         'odoo.provider_switched',
         'export.downloaded',
         'audit.integrity_failed',
+        'platform_encryption.renewed',
 
         /*
          * V4 §22 R22.16. A legal document's bytes are the densest sensitive material this platform
@@ -124,6 +125,7 @@ class AuditLogger
         'legal.closing_approval_refused',
         'legal.closing_period_reopened',
         'legal.closing_document_downloaded',
+        'legal.closing_document_altered',
         'legal.closing_package_downloaded',
 
         // What was said to an authority in the owner's name: signed, refused, taken out of here,

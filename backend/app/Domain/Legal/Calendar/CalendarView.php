@@ -154,9 +154,10 @@ final class CalendarView
                 : ['id' => $entry->companyId, 'name' => $companies[$entry->companyId]],
             'jurisdiction' => $place?->only(['id', 'code', 'name', 'name_ar']),
             'zone' => $entry->zone,
-            'day' => $day === null ? null : Worded::of('working_day', $day->state) + [
-                'holiday' => $day->holiday?->only(['name', 'name_ar']),
-            ],
+            'day' => $day === null ? null : DayOff::named($day),
+            // What its own rule makes of a day off: moved it, may still move it, or says nothing.
+            'day_off' => DayOff::worded($entry->dayOff),
+            'moved_from' => $entry->movedFrom,
             'link' => $entry->link,
             'holder' => $entry->holderId === null || ! isset($people[$entry->holderId])
                 ? null

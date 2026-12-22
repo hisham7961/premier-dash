@@ -18,7 +18,7 @@ globalThis.sessionStorage = {
 };
 
 const client = await import('./client.js');
-const { api, ApiError, setAdviceHandler, setReauthHandler, setUnauthenticatedHandler, setToken, getToken } = client;
+const { api, ApiError, setAdviceHandler, setReauthHandler, setRequestLocale, setUnauthenticatedHandler, setToken, getToken } = client;
 
 function respond(status, payload) {
     return {
@@ -154,4 +154,21 @@ test('what a policy said about an operation that went ahead reaches the shell, f
 
     assert.deepEqual(said, ['A breach is on record.', 'توجد مخالفة مسجَّلة.']);
     setAdviceHandler(() => {});
+});
+
+test('a request that failed says why in the language on screen, and never in a machine\u2019s words', async () => {
+    const saying = async (answer, locale) => {
+        setRequestLocale(locale, { unreached: 'No connection', unreadable: 'The server could not answer.' });
+        globalThis.fetch = typeof answer === 'function' ? answer : async () => answer;
+
+        return (await api.get('/exports').catch((error) => error)).message;
+    };
+    const both = respond(422, { message: 'Choose a period.', message_ar: 'اختر فترة.' });
+
+    assert.equal(await saying(both, 'en'), 'Choose a period.');
+    assert.equal(await saying(both, 'ar'), 'اختر فترة.');
+    assert.equal(await saying(respond(422, { message: 'اختر فترة.' }), 'ar'), 'اختر فترة.', 'the server already answered in the reader\u2019s language');
+    assert.equal(await saying(() => { throw new TypeError('Failed to fetch'); }, 'en'), 'No connection');
+    assert.equal(await saying({ ok: false, status: 502, text: async () => '<html><title>502 Bad Gateway</title></html>' }, 'en'), 'The server could not answer.');
+    assert.equal(await saying(respond(500), 'en'), 'The server could not answer.');
 });

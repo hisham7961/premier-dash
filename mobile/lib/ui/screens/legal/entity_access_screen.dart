@@ -94,13 +94,10 @@ class EntityAccessScreen extends StatelessWidget {
             PanelRow(
               children: [
                 Text(isolated(through), style: theme.textTheme.labelLarge),
-                ProseText(
-                  people.isEmpty
-                      ? t('nobody')
-                      : formatsOf(context)
-                            .list([for (final person in people) named(_name(strings, person))]),
-                  style: theme.textTheme.bodyMedium,
-                ),
+                // A line each: run together, names in the other alphabet break over two of them.
+                if (people.isEmpty) ProseText(t('nobody'), style: theme.textTheme.bodyMedium),
+                for (final person in people)
+                  ProseText(named(_name(strings, person)), style: theme.textTheme.bodyMedium),
               ],
             ),
         ],

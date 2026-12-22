@@ -91,6 +91,18 @@ final class LegalDemoWorld
     /** @var list<Closure(): void> what a section does once every section has written its rules */
     public array $afterwards = [];
 
+    /** @var array<string, true> the sections that have been run */
+    private array $written = [];
+
+    /** Runs a section, once. One that stands on what another writes asks for that one first. */
+    public function section(string $name): void
+    {
+        if (! isset($this->written[$name])) {
+            $this->written[$name] = true;
+            (require __DIR__.'/sections/'.$name.'.php')($this);
+        }
+    }
+
     public function build(): void
     {
         $this->owner = $this->person('Owner', 'owner@example.test', owner: true);
@@ -310,7 +322,7 @@ $world = new LegalDemoWorld;
 $world->build();
 
 foreach (glob(__DIR__.'/sections/*.php') ?: [] as $file) {
-    (require $file)($world);
+    $world->section(basename($file, '.php'));
 }
 
 foreach ($world->afterwards as $rest) {

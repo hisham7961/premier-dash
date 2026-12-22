@@ -419,33 +419,41 @@ class _Everyone extends StatelessWidget {
                 Text(isolated(nameOf(strings, row) ?? ''), style: theme.textTheme.titleMedium),
                 if (row['planned'] == true)
                   Text(strings('legal.duty.planned'), style: theme.textTheme.bodySmall),
-                Wrap(
-                  spacing: 14,
-                  runSpacing: 2,
-                  children: [
-                    for (final (key, label) in const [
-                      ('confirmed', 'legal.duty.breaches'),
-                      ('at_risk', 'legal.status.at_risk'),
-                      ('unknown', 'legal.status.unknown'),
-                    ])
-                      Counted(
-                        strings(label),
-                        formatsOf(context).count(count(row, key)),
-                        tone: key == 'confirmed' && count(row, key) > 0 ? Urgency.danger : null,
+                // Nothing was worked out for it, and a row of zeros would say that it owes nothing.
+                if (count(row, 'total') == 0)
+                  Text(
+                    strings('legal.duty.nothingYet'),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
+                  )
+                else ...[
+                  Wrap(
+                    spacing: 14,
+                    runSpacing: 2,
+                    children: [
+                      for (final (key, label) in const [
+                        ('confirmed', 'legal.duty.breaches'),
+                        ('at_risk', 'legal.status.at_risk'),
+                        ('unknown', 'legal.status.unknown'),
+                      ])
+                        Counted(
+                          strings(label),
+                          formatsOf(context).count(count(row, key)),
+                          tone: key == 'confirmed' && count(row, key) > 0 ? Urgency.danger : null,
+                        ),
+                    ],
+                  ),
+                  Wrap(
+                    spacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        strings('legal.duty.share'),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
                       ),
-                  ],
-                ),
-                Wrap(
-                  spacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      strings('legal.duty.share'),
-                      style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
-                    ),
-                    MetricText(Metric.from(row['score']), kind: MetricKind.percent, strong: true),
-                  ],
-                ),
+                      MetricText(Metric.from(row['score']), kind: MetricKind.percent, strong: true),
+                    ],
+                  ),
+                ],
               ],
             ),
         ],

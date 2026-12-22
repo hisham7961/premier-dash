@@ -44,6 +44,10 @@ export function refusalsOf(error, t, locale) {
     return [t(error?.status === 403 ? 'legal.frame.refusedForbidden' : 'legal.frame.refusedUnknown')];
 }
 
+/** One sentence on why a request failed: about this field, or about all of it. What was not a request at all has the page's own. */
+export const reasonOf = (error, otherwise, field = null) =>
+    (error?.status === undefined ? null : error.errors?.[field]?.[0] ?? error.message) || otherwise;
+
 /**
  * Why each box of a form was not taken, by its key, and what is left to say about the whole of it.
  *

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Legal\Documents\DocumentDuties;
 use App\Domain\Legal\Documents\Reading\Clause;
+use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonInterface;
@@ -157,6 +158,7 @@ class LegalObligation extends Model
             'period_start' => 'date',
             'period_end' => 'date',
             'due_on' => 'date',
+            'due_moved_from' => 'date',
             'determined_at' => 'datetime',
             'status_since' => 'immutable_datetime',
             'indicated_for' => 'date',
@@ -294,9 +296,11 @@ class LegalObligation extends Model
             return ['en' => 'Contract: '.mb_strtolower($label['en']), 'ar' => 'عقد: '.$label['ar']];
         }
 
-        return $this->obligation_key === DocumentDuties::RENEWAL_KEY
-            ? ['en' => 'Renew a document before it ends', 'ar' => 'تجديد مستند قبل انتهائه']
-            : ['en' => 'Recorded by hand', 'ar' => 'التزام مسجَّل يدوياً'];
+        return match ($this->obligation_key) {
+            DocumentDuties::RENEWAL_KEY => ['en' => 'Renew a document before it ends', 'ar' => 'تجديد مستند قبل انتهائه'],
+            LicenceRenewals::DUTY => ['en' => 'Renew a licence or a certificate before it ends', 'ar' => 'تجديد ترخيص أو شهادة قبل انتهاء المدة'],
+            default => ['en' => 'A duty recorded by hand', 'ar' => 'التزام مسجَّل يدوياً'],
+        };
     }
 
     /** The law reaches this entity. */
@@ -346,17 +350,19 @@ class LegalObligation extends Model
     }
 
     /**
-     * What the duty is called, in both languages, falling back to its key where no rule names it.
+     * What the duty is called, in both languages: its rule's title, or what it is where a person
+     * recorded it. The key is a word of this platform's own, and stands only where nothing else does.
      *
      * @return array{en: string, ar: string}
      */
     public function called(): array
     {
         $title = trim((string) $this->rule?->title);
-        $title = $title === '' ? (string) $this->obligation_key : $title;
         $arabic = trim((string) $this->rule?->title_ar);
 
-        return ['en' => $title, 'ar' => $arabic === '' ? $title : $arabic];
+        return $title === ''
+            ? $this->manualTitle() ?? ['en' => (string) $this->obligation_key, 'ar' => (string) $this->obligation_key]
+            : ['en' => $title, 'ar' => $arabic === '' ? $title : $arabic];
     }
 
     /** Which inputs the determination could not read. Empty where it read everything it needed. */

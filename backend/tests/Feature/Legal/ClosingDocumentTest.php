@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Attachments\Scanning\FileScanner;
+use App\Domain\Ai\Attachments\Scanning\ScanVerdict;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -139,6 +141,66 @@ final class ClosingDocumentTest extends TestCase
 
         $this->as($stranger)->deleteJson(self::URL.'documents/'.$id)->assertNotFound();
         $this->as($stranger)->post(self::URL.'periods/'.$period.'/documents', ['file' => UploadedFile::fake()->createWithContent('b.txt', 'x')], ['Accept' => 'application/json'])->assertNotFound();
+    }
+
+    /** The photograph of a receipt is the receipt, whether or not anything can read it. */
+    #[Test]
+    public function a_photograph_is_taken_and_the_form_is_told_so(): void
+    {
+        $period = $this->november();
+        $photo = UploadedFile::fake()->image('receipt.jpg', 40, 40);
+        $arrived = (string) file_get_contents($photo->getRealPath());
+
+        $accepted = $this->actingAs($this->closer)->getJson(self::URL.'catalogue')->assertOk()->json('meta.accepted_extensions');
+        self::assertContains('jpg', $accepted);
+        self::assertNotContains('xlsm', $accepted);
+
+        $id = $this->actingAs($this->closer)
+            ->post(self::URL.'periods/'.$period.'/documents', ['file' => $photo], ['Accept' => 'application/json'])
+            ->assertCreated()->json('data.id');
+
+        self::assertSame($arrived, $this->actingAs($this->closer)->get(self::URL.'documents/'.$id.'/download')->assertOk()->streamedContent());
+    }
+
+    /** What lies on the disk is sealed, and a file that is no longer the one that arrived stays there. */
+    #[Test]
+    public function the_stored_copy_is_sealed_and_an_altered_one_is_not_handed_over(): void
+    {
+        $id = $this->attach($this->november(), 'confirmation.txt', 'Balance agreed')->assertCreated()->json('data.id');
+        $path = (string) AiAttachment::query()->sole()->path;
+        $stored = (string) Storage::disk('local')->get($path);
+
+        self::assertStringNotContainsString('Balance agreed', $stored);
+
+        Storage::disk('local')->put($path, substr_replace($stored, 'AAAA', 40, 4));
+
+        $this->actingAs($this->closer)->getJson(self::URL.'documents/'.$id.'/download')
+            ->assertStatus(409)->assertJsonPath('problems', ['integrity:seal_broken']);
+
+        self::assertSame(1, AuditLog::query()->where('action', 'legal.closing_document_altered')->where('company_id', $this->company->id)->count());
+        self::assertSame(0, AuditLog::query()->where('action', 'legal.closing_document_downloaded')->count());
+    }
+
+    /** A file that a scan objects to is listed, so that somebody asks for it again, and stays shut. */
+    #[Test]
+    public function a_file_that_a_scan_set_aside_is_listed_and_never_handed_over(): void
+    {
+        $this->app->bind(FileScanner::class, static fn (): FileScanner => new class implements FileScanner
+        {
+            public function scan(string $path): ScanVerdict
+            {
+                return ScanVerdict::quarantined('test-scanner', 'Example-Finding');
+            }
+        });
+        $period = $this->november();
+
+        $row = $this->attach($period, 'statement.txt', 'text')->assertCreated()->json('data');
+        self::assertTrue($row['set_aside']);
+
+        $refusal = $this->actingAs($this->closer)->getJson(self::URL.'documents/'.$row['id'].'/download')
+            ->assertStatus(409)->assertJsonPath('problems', ['quarantined:file'])->json();
+        self::assertNotSame('', $refusal['message_ar']);
+        self::assertSame(0, AuditLog::query()->whereIn('action', ['legal.closing_document_downloaded', 'legal.closing_document_altered'])->count());
     }
 
     /** A colleague inside the company who may not read figures sees that there is a file. */

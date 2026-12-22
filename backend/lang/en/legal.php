@@ -13,7 +13,6 @@ declare(strict_types=1);
 return [
     'entity_not_found' => 'That legal entity was not found.',
     'entity_rejected' => 'That legal entity could not be saved.',
-    'link_rejected' => 'That link could not be changed.',
     'fact_rejected' => 'That fact could not be recorded.',
     'scenario_name_taken' => 'You already have a scenario with this name. It may be about a legal entity you can no longer open.',
 

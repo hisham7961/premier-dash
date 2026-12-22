@@ -12,17 +12,20 @@ import { formatDate } from '../../../lib/format.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { stateTone } from '../../../lib/legalProducts.js';
 import { useI18n } from '../../../i18n/index.js';
-import { isolateFigures } from '../../figureText.js';
 
 const props = defineProps({ file: { type: Object, required: true } });
 const { t, tn, locale } = useI18n();
 
 const status = computed(() => props.file.status);
+/* Whether it may be sold is what the page is opened for, so it comes before the reason. */
 const answer = computed(() => (props.file.supports_selling === 'not_yet'
-    ? isolateFigures(tn('legal.products.file.selling.not_yet', props.file.requirements.outstanding))
+    ? tn('legal.products.file.selling.not_yet', props.file.requirements.outstanding)
     : t(`legal.products.file.selling.${props.file.supports_selling}`)));
 const limits = computed(() => props.file.restrictions.filter((row) => row.in_force));
-const caveats = computed(() => status.value.caveats.map((row) => inLocale(row, 'text', locale.value)));
+const reasons = computed(() => [
+    inLocale(status.value, 'reason', locale.value),
+    ...status.value.caveats.map((row) => inLocale(row, 'text', locale.value)),
+].filter(Boolean));
 
 const facts = computed(() => {
     const { classification, research } = props.file;
@@ -56,12 +59,9 @@ const facts = computed(() => {
     :label="t('legal.products.file.standing')"
     :standing="t(`legal.products.state.${status.status}`)"
     :tone="stateTone(status.status)"
-    :why="inLocale(status, 'reason', locale)"
-    :notes="caveats"
+    :why="answer"
+    :notes="reasons"
   >
-    <template #answer>
-      <p class="supports" :class="{ 'supports--no': file.supports_selling !== 'yes' }">{{ answer }}</p>
-    </template>
     <FactList :facts="facts" />
   </StandingLead>
 </template>
@@ -81,6 +81,4 @@ const facts = computed(() => {
     line-height: 1.7;
     color: var(--text);
 }
-.supports { margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--positive-text); }
-.supports--no { color: var(--text); }
 </style>

@@ -25,6 +25,8 @@ final readonly class CalendarEntry
      * @param  array{en: ?string, ar: ?string}  $title
      * @param  bool  $namesSomebody  its title can name a person or another company
      * @param  bool  $handedIn  somebody recorded it as done, and nothing accepted shows it yet
+     * @param  string|null  $movedFrom  the day off its own rule moved it from
+     * @param  string|null  $dayOff  what a day off does to it, one of `DayOff::ALL`
      */
     public function __construct(
         public string $kind,
@@ -44,6 +46,8 @@ final readonly class CalendarEntry
         public bool $settled = false,
         public bool $namesSomebody = false,
         public bool $handedIn = false,
+        public ?string $movedFrom = null,
+        public ?string $dayOff = null,
     ) {
         $this->link = RecordPage::of($link, $legalEntityId);
     }

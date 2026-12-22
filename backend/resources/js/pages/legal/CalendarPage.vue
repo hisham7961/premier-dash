@@ -28,7 +28,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { useAcrossEntities } from '../../composables/useAcrossEntities.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, toApiDate } from '../../lib/format.js';
-import { byMonth, daysFrom, SPANS, whyNotCertain } from '../../lib/legalCalendar.js';
+import { byMonth, daysFrom, leftThere, SPANS, whyNotCertain } from '../../lib/legalCalendar.js';
 import { counted, said } from '../../lib/legalDuty.js';
 
 const { t, tn, locale } = useI18n();
@@ -60,7 +60,10 @@ const covers = computed(() => {
 });
 
 /** Each reason once under its list, and not on every row that shares it. */
-const reasonsFor = (entries) => whyNotCertain(entries).map(({ words, count }) => tn('legal.calendar.because', count, { why: said(words, locale.value) }));
+const reasonsFor = (entries) => [
+    ...whyNotCertain(entries).map(({ words, count }) => tn('legal.calendar.because', count, { why: said(words, locale.value) })),
+    leftThere(entries) > 0 && tn('legal.calendar.leftThere', leftThere(entries)),
+].filter(Boolean);
 
 const cut = computed(() => meta.value.counts.entries > dates.value.entries.length);
 

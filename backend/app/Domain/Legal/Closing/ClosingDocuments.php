@@ -24,6 +24,8 @@ final class ClosingDocuments
 
     public const DOWNLOADED = 'legal.closing_document_downloaded';
 
+    public const ALTERED = 'legal.closing_document_altered';
+
     private readonly ClosingGuard $guard;
 
     public function __construct(
@@ -184,6 +186,8 @@ final class ClosingDocuments
             'pages' => $file?->pages,
             // Whether its text could be read, and why not. A scan is kept either way.
             'text_state' => (string) $file?->state,
+            // A malware scan found something in it, so it is listed and not handed over.
+            'set_aside' => (bool) $file?->isQuarantined(),
             'sha256' => (string) $file?->sha256,
             'attached_by' => $document->attacher?->name,
             'attached_at' => $document->attached_at?->toIso8601String(),
@@ -195,6 +199,15 @@ final class ClosingDocuments
         $this->audit->log(self::DOWNLOADED, $document, [], [
             'closing_period_id' => (int) $document->closing_period_id,
             'sha256' => $document->attachment?->sha256,
+        ], $by, (int) $document->company_id);
+    }
+
+    /** What is on the disk is not the file that was attached. */
+    public function recordAltered(ClosingDocument $document, string $problem, User $by): void
+    {
+        $this->audit->log(self::ALTERED, $document, [], [
+            'closing_period_id' => (int) $document->closing_period_id,
+            'problems' => [$problem],
         ], $by, (int) $document->company_id);
     }
 }

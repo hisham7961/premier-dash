@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
  * Which days people work in a jurisdiction, from its recorded weekend and its recorded holidays.
  *
  * It answers a question about a day and moves no deadline. Whether a date that falls on a holiday
- * waits for the next working day is for the rule that set the date, and most of them say.
+ * waits for the next working day is for the rule that set the date, and only some of them say.
  */
 final class WorkingDays
 {
@@ -49,10 +49,26 @@ final class WorkingDays
      */
     public function nextWorkingDay(Jurisdiction $jurisdiction, string $date): array
     {
+        return $this->firstWorkingDay($jurisdiction, $date, 1);
+    }
+
+    /**
+     * The last working day on or before a date, or the day at which nobody can say any more.
+     *
+     * @return array{on: ?string, coverage: 'known'|'unknown', passed_over: list<WorkingDay>}
+     */
+    public function previousWorkingDay(Jurisdiction $jurisdiction, string $date): array
+    {
+        return $this->firstWorkingDay($jurisdiction, $date, -1);
+    }
+
+    /** @return array{on: ?string, coverage: 'known'|'unknown', passed_over: list<WorkingDay>} */
+    private function firstWorkingDay(Jurisdiction $jurisdiction, string $date, int $step): array
+    {
         $passed = [];
         $day = CarbonImmutable::parse($date);
 
-        for ($i = 0; $i < self::LOOK_AHEAD; $i++, $day = $day->addDay()) {
+        for ($i = 0; $i < self::LOOK_AHEAD; $i++, $day = $day->addDays($step)) {
             $found = $this->dayIn($jurisdiction, $day->toDateString());
 
             if ($found->state === WorkingDay::WORKING) {

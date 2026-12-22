@@ -49,6 +49,8 @@ x-app-env: &app-env
   # included. An empty one does not fail; it quietly makes every ciphertext unreadable by the
   # next container that starts with a real one.
   APP_KEY: ${APP_KEY:?set APP_KEY in .env.prod — generate it with php artisan key:generate --show}
+  # The ones before it. What they encrypted still opens, and nothing is encrypted with them again.
+  APP_PREVIOUS_KEYS: ${APP_PREVIOUS_KEYS}
   PREMIER_APP_NAME: ${PREMIER_APP_NAME}
   APP_BUSINESS_TIMEZONE: ${APP_BUSINESS_TIMEZONE}
   PREMIER_DEMO_MODE: ${PREMIER_DEMO_MODE}

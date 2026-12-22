@@ -72,7 +72,7 @@ return static function (LegalDemoWorld $world): void {
         $title = static fn (LegalRuleVersion $version, string $en, string $ar) => LegalRule::query()
             ->whereKey($version->legal_rule_id)->update(['title' => $en, 'title_ar' => $ar]);
         $yearly = function (string $topic, string $key, string $en, string $ar, int $month, int $on, array $more = []) use ($port, $title): LegalRuleVersion {
-            $date = $this->approvedRule($port, RuleOutcome::DUE_DATE, ['anchor' => 'fixed_date', 'day_of_month' => 1, 'month_of_year' => $month, 'offset_days' => $on - 1, 'recurs' => 'year'],
+            $date = $this->approvedRule($port, RuleOutcome::DUE_DATE, ['anchor' => 'fixed_date', 'day_of_month' => 1, 'month_of_year' => $month, 'offset_days' => $on - 1, 'recurs' => 'year'] + ($more['dated'] ?? []),
                 key: $key.'.due', packCode: 'KW-EX.'.$topic, topic: $topic, publish: false);
             $title($date, $en.': date', $ar.': الموعد');
             $filing = $this->approvedRule($port, RuleOutcome::FILING_REQUIREMENT, ['form' => 'EXAMPLE-'.strtoupper(str_replace('.', '-', $key)), 'frequency' => 'year', 'dated_by' => $key.'.due'],
@@ -83,8 +83,12 @@ return static function (LegalDemoWorld $world): void {
         };
 
         $yearly('licensing', 'warehouse.permit', 'Renew the warehouse permit (example)', 'تجديد تصريح المستودع (مثال)', (int) $now->subDays(9)->format('n'), (int) $now->subDays(9)->format('j'));
-        $yearly('accounting_and_audit', 'audited.accounts', 'File the audited accounts (example)', 'تقديم البيانات المالية المدقَّقة (مثال)', (int) $now->addDays(6)->format('n'), (int) $now->addDays(6)->format('j'));
-        $yearly('data_and_privacy', 'data.registration', 'Renew the entry in the data register (example)', 'تجديد القيد في سجل البيانات (مثال)', 12, 31);
+        // Three dates and a day off: one whose rule moves it, one whose rule would and nobody has said
+        // which days are off after it, and the sales tax return, whose rule says nothing of the kind.
+        $moves = ['dated' => ['on_a_day_off' => RuleOutcome::NEXT_WORKING_DAY]];
+        $friday = $now->next(CarbonImmutable::FRIDAY);
+        $yearly('accounting_and_audit', 'audited.accounts', 'File the audited accounts (example)', 'تقديم البيانات المالية المدقَّقة (مثال)', (int) $friday->format('n'), (int) $friday->format('j'), $moves);
+        $yearly('data_and_privacy', 'data.registration', 'Renew the entry in the data register (example)', 'تجديد القيد في سجل البيانات (مثال)', 12, 31, $moves);
         $yearly('employment', 'staff.return', 'Report the staff employed in the free zone (example)', 'الإفصاح عن العاملين في المنطقة الحرة (مثال)', 12, 28, [
             'when' => ['all' => [
                 ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 10]],
@@ -101,6 +105,13 @@ return static function (LegalDemoWorld $world): void {
             'licence.renewal' => ['Renew the commercial licence (example)', 'تجديد الرخصة التجارية (مثال)'], 'withholding.services' => ['Tax withheld on services (example)', 'الضريبة المستقطعة عن الخدمات (مثال)']] as $key => [$en, $ar]) {
             LegalRule::query()->where('key', $key)->where('title', 'like', 'Fixture%')->update(['title' => $en, 'title_ar' => $ar]);
         }
+
+        // The days off are on record before anything is dated by them.
+        $this->call($owner, 'PUT', "/legal/jurisdictions/{$this->kuwait->id}/weekend", ['days' => [5, 6], 'source_reference' => 'Example civil service notice']);
+        $this->call($owner, 'PUT', "/legal/jurisdictions/{$this->kuwait->id}/holidays/".$now->addDays(9)->format('Y'), [
+            'is_complete' => true, 'source_reference' => 'Example cabinet notice',
+            'days' => [['on' => $now->addDays(9)->toDateString(), 'name' => 'Example holiday', 'name_ar' => 'عطلة تجريبية']],
+        ]);
 
         // As it would have been worked out in the spring, in the summer, and now.
         foreach (['2026-05-10', '2026-08-10', $day(0)] as $on) {
@@ -253,12 +264,6 @@ return static function (LegalDemoWorld $world): void {
         $agree((int) $asked['approval_id']);
 
         // ── Days that carry a date ──────────────────────────────────────────────────────────
-        $this->call($owner, 'PUT', "/legal/jurisdictions/{$this->kuwait->id}/weekend", ['days' => [5, 6], 'source_reference' => 'Example civil service notice']);
-        $this->call($owner, 'PUT', "/legal/jurisdictions/{$this->kuwait->id}/holidays/".$now->addDays(9)->format('Y'), [
-            'is_complete' => true, 'source_reference' => 'Example cabinet notice',
-            'days' => [['on' => $now->addDays(9)->toDateString(), 'name' => 'Example holiday', 'name_ar' => 'عطلة تجريبية']],
-        ]);
-
         if (LegalDocument::query()->withoutLegalEntityScope()->doesntExist()) {
             foreach ([['commercial_licence', 'Commercial licence of the main office', 'الرخصة التجارية للمكتب الرئيسي', $day(19)], ['tax_certificate', 'Tax certificate for 2026', 'الشهادة الضريبية لعام 2026', $day(-6)], ['product_certificate', 'Certificate for examination gloves', 'شهادة قفازات الفحص', $day(54)]] as $n => [$kind, $en, $ar, $ends]) {
                 LegalDocument::query()->withoutLegalEntityScope()->create([

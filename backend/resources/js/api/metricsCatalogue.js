@@ -18,6 +18,7 @@
  * permissions are not this reader's.
  */
 import { intelligence } from './endpoints.js';
+import { useAuthStore } from '../stores/auth.js';
 import { registerReaderScopedReset } from '../stores/readerScoped.js';
 
 /** scope key → the in-flight or settled promise for that question. */
@@ -33,10 +34,16 @@ function keyOf(companies) {
 /**
  * The metric catalogue for one company scope.
  *
+ * It comes with the dashboards. The menu asks for it on every page, so a reader who has none would
+ * be refused on every page, and is not asked for.
+ *
  * @param {?number[]} companies the companies in scope, or nothing for the reader's default
  * @returns {Promise<object>} the response body
  */
 export function metricCatalogue(companies = null) {
+    const reader = useAuthStore();
+    if (reader.user && !reader.can('dashboard.view')) return Promise.reject(new Error('This reader has no dashboards.'));
+
     const key = keyOf(companies);
     const held = asked.get(key);
     if (held) return held;

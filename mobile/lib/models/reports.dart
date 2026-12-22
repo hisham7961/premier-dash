@@ -34,6 +34,8 @@ class ReportInfo {
     required this.available,
     required this.reason,
     required this.reasonAr,
+    this.artifactClass,
+    this.needsPeriod = false,
   });
 
   final String id;
@@ -61,6 +63,12 @@ class ReportInfo {
   final String? reason;
   final String? reasonAr;
 
+  /// What kind of document it is: `management_report`, `accounting_statement`, `draft`, and so on.
+  final String? artifactClass;
+
+  /// It covers a period, and says nothing until somebody has chosen which.
+  final bool needsPeriod;
+
   bool get isRecords => kind == 'records';
   bool get takesGrain => filters.contains('grain');
 
@@ -87,6 +95,8 @@ class ReportInfo {
     available: row['available'] != false,
     reason: row['reason'] as String?,
     reasonAr: row['reason_ar'] as String?,
+    artifactClass: row['artifact_class'] as String?,
+    needsPeriod: row['needs_period'] == true,
   );
 }
 

@@ -277,8 +277,12 @@ test('a review can be asked for while the books are still open, and the final ap
 });
 
 test('an approval that something changed under is said to be gone', async () => {
-    const one = whole(1, 'approved', { readiness: { checks: [check('fields'), check('document', ['figures_moved', 'The figures changed. Make it again.']), check('validation'), check('closes')], holding: ['document'], figures_moved: true }, requests: [request(41, 'legal.filing.approve', 'approved', { stands: false })], may: { change: true, make_document: true } });
+    const one = whole(1, 'approved', { readiness: { checks: [check('fields'), check('document', ['figures_moved', 'The figures changed. Make it again.']), check('validation'), check('closes')], holding: ['document'], figures_moved: true }, requests: [request(41, 'legal.filing.approve', 'approved', { stands: false })], may: { change: true, make_document: true, record_submission: true } });
     inOrder(await visit('/legal/filings/1', at(1, one)), 'The approval no longer stands', 'Something changed after', 'Make a document', 'The figures changed. Make it again.');
+
+    const handing = await visit('/legal/filings/1?view=authority', at(1, one, { '/legal/filings/1/submission': MISSING }));
+    inOrder(handing, 'What was approved has changed since, and nobody has recorded handing it in.', 'Sending it from here');
+    assert.ok(!handing.includes('It is approved'), 'it was, and is not now');
 });
 
 /* ── With the authority ───────────────────────────────────────────────────────────────── */

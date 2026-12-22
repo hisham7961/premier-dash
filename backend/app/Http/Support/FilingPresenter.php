@@ -51,7 +51,7 @@ final class FilingPresenter
     {
         $status = LegalFiling::describe((string) $filing->status);
         $form = $filing->form?->named();
-        $rule = $filing->obligation?->rule;
+        $duty = $filing->obligation?->called();
 
         return [
             'id' => (int) $filing->id,
@@ -71,8 +71,8 @@ final class FilingPresenter
             'authority' => $filing->authority?->name,
             'authority_ar' => $filing->authority?->name_ar ?? $filing->authority?->name,
             'legal_obligation_id' => (int) $filing->legal_obligation_id,
-            'obligation' => $rule?->titleIn('en') ?? $filing->obligation?->obligation_key,
-            'obligation_ar' => $rule?->titleIn('ar') ?? $filing->obligation?->obligation_key,
+            'obligation' => $duty['en'] ?? null,
+            'obligation_ar' => $duty['ar'] ?? null,
             // The duty's own date. None is shown where no approved rule gives one.
             'due_on' => $filing->obligation?->due_on?->toDateString(),
             'form_definition_id' => $filing->form_definition_id === null ? null : (int) $filing->form_definition_id,

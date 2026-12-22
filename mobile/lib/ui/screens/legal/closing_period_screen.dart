@@ -86,37 +86,37 @@ class _Standing extends StatelessWidget {
     };
     String holding() => strings.plural('legal.closing.why.holding', holds);
 
-    // The approval a later change undid, which is no longer the one that stands.
-    final undone = chain
-        .where((row) => '${row['operation']}'.endsWith('approve') && row['status'] == 'approved')
-        .firstOrNull;
     final last = chain.firstOrNull;
     final filing = mapOrNull(one['next_filing']);
 
     return StandingLead(
       label: strings('legal.closing.state.label'),
-      standing: strings('legal.closing.state.$state'),
+      standing: strings('legal.closing.state.${standingName(readiness)}'),
       signal: readinessSignal(state),
       why: waiting != null
           ? why(
               waiting['stage'] == 'review' ? 'askedReview' : 'askedApproval',
               by(waiting, 'requested_by', 'requested_at'),
             )
-          : switch (state) {
+          : switch (standingName(readiness)) {
               'blocked' => holding(),
               'ready_for_review' => why('ready'),
               'review_recorded' => why('reviewed', by(mapOf(approval['standing']))),
               'approval_recorded' => why('approved', by(mapOf(approval['standing']))),
-              'approval_invalidated' => why('invalidated', by(undone ?? last)),
+              'approval_invalidated' => why('invalidated', by(undoneBy(readiness))),
+              'review_invalidated' => why('reviewInvalidated', by(undoneBy(readiness))),
               _ => null,
             },
       notes: [
         if (waiting?['overtaken'] == true) why('overtaken'),
         if (waiting != null && state == 'blocked') holding(),
         if (waiting == null && last?['status'] == 'rejected')
-          why('sentBack', {...by(last), 'reason': named(last?['note'])}),
+          why('sentBack', {...by(last), 'reason': written('${last?['note'] ?? ''}')}),
         if (one['status'] != 'approved' && one['reopened_at'] != null)
-          why('reopened', {'date': day(one['reopened_at']), 'reason': named(one['reopen_reason'])}),
+          why('reopened', {
+            'date': day(one['reopened_at']),
+            'reason': written('${one['reopen_reason'] ?? ''}'),
+          }),
       ],
       facts: [
         if (filing != null)

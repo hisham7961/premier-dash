@@ -1210,7 +1210,10 @@ class _DeliveryTile extends StatelessWidget {
         'day': strings('weekday.${row.weekday ?? 0}'),
         'at': at,
       }),
-      'quarterly' => strings('reports.cadenceQuarterly', {'day': '${row.dayOfMonth ?? 1}', 'at': at}),
+      'quarterly' => strings('reports.cadenceQuarterly', {
+        'day': '${row.dayOfMonth ?? 1}',
+        'at': at,
+      }),
       'annual' => strings('reports.cadenceAnnual', {'day': '${row.dayOfMonth ?? 1}', 'at': at}),
       _ => strings('reports.cadenceMonthly', {'day': '${row.dayOfMonth ?? 1}', 'at': at}),
     };

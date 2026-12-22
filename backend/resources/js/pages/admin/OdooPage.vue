@@ -387,8 +387,8 @@ async function saveProtocol(detect) {
         protocolErrors.value = errorsFrom(cause);
 
         // The server's own list of what is wrong with the pairing, where it sent one.
-        if (Array.isArray(cause?.body?.problems)) {
-            protocolWarnings.value = cause.body.problems;
+        if (Array.isArray(cause?.payload?.problems)) {
+            protocolWarnings.value = cause.payload.problems;
         }
     } finally {
         protocolBusy.value = false;

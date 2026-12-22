@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
@@ -107,6 +108,8 @@ class ClosingController extends Controller
                 'artifact_classes' => ArtifactClass::ALL,
                 'disclaimer' => ClosingReadiness::disclaimer(),
                 'closing_is_not_a_filing' => __('legal.closing_is_not_a_filing'),
+                // What a document of a close may be, for the client's own file dialogue.
+                'accepted_extensions' => AcceptedTypes::extensions(asRecord: true),
             ],
         ]);
     }

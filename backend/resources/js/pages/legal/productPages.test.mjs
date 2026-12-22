@@ -82,19 +82,17 @@ test('the list is searched, narrowed and paged on the server, and a new search b
 
 test('a file leads with how it stands and why, and says whether it supports selling', async () => {
     const good = await readFile(file());
-    assert.match(good, /How it stands\nRegistered\nAn approved registration is in force\./);
-    assert.match(good, /The file supports selling it here\./);
+    // Whether it may be sold is what the page is opened for, so it comes before the reason.
+    assert.match(good, /How it stands\nRegistered\nThe file supports selling it here\.\nAn approved registration is in force\./);
 
     const waiting = await readFile(file({ supports_selling: 'no', status: status({ status: 'registration_in_progress', permits_marketing: false, reason: 'The authority has not decided.', expires_on: null }) }));
-    assert.match(waiting, /With the authority\nThe authority has not decided\./);
-    assert.match(waiting, /The file does not support selling it here\./);
+    assert.match(waiting, /With the authority\nThe file does not support selling it here\.\nThe authority has not decided\./);
     assert.doesNotMatch(waiting, /The file supports selling/);
 });
 
 test('a registration alone does not make the page say that the file supports selling', async () => {
     const open = await readFile(file({ supports_selling: 'not_yet', requirements: { researched: true, outstanding: 2, ambiguous: [], rows: [requirement({ state: 'not_met' })] } }));
-    assert.match(open, /Registered\nAn approved registration is in force\./);
-    assert.match(open, /2 things this market asks for are still open, so the file does not support selling it here yet\./);
+    assert.match(open, /Registered\n2 things this market asks for are still open, so the file does not support selling it here yet\.\nAn approved registration is in force\./);
 
     const unread = await readFile(file({ supports_selling: 'unknown', requirements: { researched: false, rows: [], outstanding: 0, ambiguous: [] } }));
     assert.match(unread, /What else this market asks for is not known, so the file cannot say that it may be sold here\./);
@@ -355,6 +353,7 @@ test('one product shows its markets, what it is made of now and before, and wher
     inOrder(text, 'Example Hand Gel 50ml', 'Markets', 'Kuwait', 'Importer', 'Registered', '20 days ago', 'Safety data sheet');
     inOrder(text, 'Version 2', 'Example fragrance', '0.8%', 'Earlier versions', 'Version 1');
     inOrder(text, 'Gentle on the skin', 'Kuwait', 'Not decided here', 'How a batch moved is not copied here.', 'LOT-1', '1,719');
+    assert.match(text, /Sales and stock/);
 });
 
 test('an account that does not track batches says so, and is not shown as a product without any', async () => {

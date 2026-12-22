@@ -23,7 +23,7 @@ import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { duties as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
-import { asWritten } from '../../lib/bilingual.js';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
 import { comma, daysBetween, howFar, placeAndPeriod, said, STATUS_TONES } from '../../lib/legalDuty.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -79,11 +79,27 @@ const countedFrom = computed(() => {
 
     return from.on ? `${said(from.anchor, locale.value)}${comma(locale.value)}${day(from.on)}` : said(from.anchor, locale.value);
 });
-const datedBy = computed(() => said({ en: duty.value.due_by_rule?.title, ar: duty.value.due_by_rule?.title_ar }, locale.value));
+const datedBy = computed(() => {
+    const rule = said({ en: duty.value.due_by_rule?.title, ar: duty.value.due_by_rule?.title_ar }, locale.value);
+    const version = duty.value.due_by_version?.version_label;
+
+    return rule && version ? t('legal.duty.datedByVersion', { rule: asWritten(rule), version }) : rule;
+});
+
+/** The day off its own rule moved it from, by the name of the holiday where it has one. */
+const movedFrom = computed(() => {
+    const from = duty.value.due_day?.moved_from;
+    if (!from) return null;
+
+    const off = { holiday: asWritten(inLocale(from.day.holiday, 'name', locale.value)), weekend: said(from.day, locale.value) }[from.day.code];
+
+    return [off, day(from.on)].filter(Boolean).join(comma(locale.value));
+});
 
 const about = computed(() => [
     { key: 'from', label: t('legal.duty.countedFrom'), value: countedFrom.value },
     { key: 'by', label: t('legal.duty.datedBy'), value: datedBy.value },
+    { key: 'moved', label: t('legal.duty.movedFrom'), value: movedFrom.value },
     { key: 'stage', label: t('legal.duty.stage'), value: t(`legal.duty.stages.${duty.value.lifecycle_state}`) },
 ].filter(({ value }) => value));
 </script>
@@ -111,6 +127,7 @@ const about = computed(() => [
         <template #answer>
           <p v-if="distance" class="far" :class="{ 'far--late': duty.is_overdue }">{{ isolateFigures(distance) }}</p>
           <p v-else-if="undated" class="far">{{ undated }}</p>
+          <p v-if="duty.due_day?.says" class="far far--day">{{ said(duty.due_day.says, locale) }}</p>
         </template>
       </LeadFigure>
 
@@ -142,6 +159,7 @@ const about = computed(() => [
 .facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .far { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .far--late { font-weight: 600; color: var(--danger-text); }
+.far--day { max-width: 34rem; font-size: 13.5px; }
 .boxed {
     padding: 4px 16px;
     background: var(--surface);

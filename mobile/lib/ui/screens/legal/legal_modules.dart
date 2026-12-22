@@ -20,6 +20,7 @@ import 'cross_border_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'expansion_screen.dart';
+import 'filings_screen.dart';
 import 'governance_screen.dart';
 import 'guardrails_screen.dart';
 import 'inbox_screen.dart';
@@ -66,6 +67,7 @@ enum LegalModule {
   taxPosition(LegalGroup.tax, ['legal.view']),
   otherTaxes(LegalGroup.tax, ['legal.view']),
   thresholds(LegalGroup.tax, ['legal.view']),
+  filings(LegalGroup.tax, ['legal.view']),
 
   audit(LegalGroup.audit, ['legal.view']),
   closing(LegalGroup.audit, ['legal.view']),
@@ -120,6 +122,7 @@ enum LegalModule {
     taxPosition => TaxPositionScreen(auth: auth, filters: filters),
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
+    filings => FilingsScreen(auth: auth, filters: filters),
     audit => AuditScreen(auth: auth, filters: filters),
     closing => ClosingScreen(auth: auth, filters: filters),
     industries => IndustriesScreen(auth: auth, filters: filters),
@@ -149,6 +152,10 @@ const legalWebOnly = <String, String>{
       'How many people a decision needs, how often each subject is looked at and whether paid '
       'research is on are set for everybody and seldom. They sit with the rest of the '
       'administration, and what they lead to is on this app: the approvals and the monitoring.',
+  'onboarding':
+      'Entering a company from nothing goes part by part with its documents at hand, and so do '
+      'forming or closing one, writing its decisions down and taking in its books. This app shows '
+      'every part of a company, names what it lacks and takes single changes to it.',
 };
 
 /// What this reader can open, group by group.

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { refusalsOf } from './refusals.js';
+import { readdirSync, readFileSync } from 'node:fs';
+import { reasonOf, refusalsOf } from './refusals.js';
 
 const words = {
     'legal.problem.duplicate:file': 'This file is already here.',
@@ -47,4 +48,22 @@ test('an act a policy stopped says which and why, in the language of the page', 
 
     assert.deepEqual(refused(payload, { status: 409 }), ['The policy holds this.']);
     assert.deepEqual(refused(payload, { status: 409 }, 'ar'), ['تعلّق السياسة هذه العملية.']);
+});
+
+test('one sentence is about the field where it is the field\u2019s fault, and the page\u2019s own where nothing was asked', () => {
+    const error = { status: 422, message: 'Some of this was not accepted.', errors: { file: ['Macro files are not accepted.'] } };
+
+    assert.equal(reasonOf(error, 'The file did not go up.', 'file'), 'Macro files are not accepted.');
+    assert.equal(reasonOf(error, 'The file did not go up.', 'recording'), 'Some of this was not accepted.');
+    assert.equal(reasonOf(new TypeError('x is undefined'), 'The file did not go up.'), 'The file did not go up.');
+});
+
+/* What the server answered is `payload`. Read as `body`, every reason it gave was lost and nothing said so. */
+test('no page reads the answer of a failed request by a name it does not have', () => {
+    const root = new URL('../', import.meta.url);
+    const lost = readdirSync(root, { recursive: true })
+        .filter((file) => /\.(vue|js)$/.test(file))
+        .filter((file) => /\b(error|cause|failure|err|e)\?*\.body\b/.test(readFileSync(new URL(file, root), 'utf8')));
+
+    assert.deepEqual(lost, []);
 });

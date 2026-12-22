@@ -24,7 +24,6 @@ use App\Domain\Notifications\Detectors\ComplianceDateDetector;
 use App\Domain\Notifications\Detectors\DailySummaryDetector;
 use App\Domain\Notifications\Detectors\ExecutiveBriefDetector;
 use App\Domain\Notifications\Detectors\ExpiringStockDetector;
-use App\Domain\Notifications\Detectors\GuardrailDetector;
 use App\Domain\Notifications\Detectors\LargeOrderDetector;
 use App\Domain\Notifications\Detectors\LargePaymentDetector;
 use App\Domain\Notifications\Detectors\LegalNoticeDetector;
@@ -46,6 +45,7 @@ use App\Domain\Notifications\Push\NullPushTransport;
 use App\Domain\Notifications\Push\PushTransport;
 use App\Domain\Notifications\RuleResolver;
 use App\Providers\Legal\ClosingDeadlineDetector;
+use App\Providers\Legal\GuardrailDetector;
 use Illuminate\Support\ServiceProvider;
 
 class NotificationServiceProvider extends ServiceProvider

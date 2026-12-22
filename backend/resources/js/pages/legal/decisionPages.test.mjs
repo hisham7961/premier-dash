@@ -206,6 +206,70 @@ test('writing one down asks what its kind asks, and sends what it holds apart fr
     });
 });
 
+test('an authority is taken back by naming it, and nothing offers to where none runs', async () => {
+    const one = (act_id, holder, state) => ({
+        act_id, kind: 'signatory_authority', masked: false, state, state_name: { name: 'In force', name_ar: 'سارية' }, from: '2024-01-15', to: null, ended_because: null,
+        holder, delegator: null, role: null, scope: 'Bank instructions', signs: null, signs_name: null, jointly_with: null, limit: null,
+    });
+    const answers = recordOf({ '/authorities': { data: [one(4, 'Example Director', 'in_force'), one(5, 'Former Director', 'ended')] }, '/governance-acts/9': { data: act({ id: 9 }) }, [`POST ${URL}`]: { data: act({ id: 9 }) } });
+
+    await visit('/legal/governance?entity=1', answers, {}, async (page) => {
+        assert.equal(page.all('button').filter((button) => button.text() === 'Take this authority back').length, 1, 'what has ended cannot be ended again');
+        await page.click('Take this authority back');
+        const asked = page.all('div').find(({ props }) => String(props['aria-modal']) === 'true').text();
+        assert.doesNotMatch(asked, /Its term begins/, 'what ends an authority has no term of its own');
+        await page.fill('Title (In English)', 'Example Director no longer signs');
+        await page.fill('Decided by', 'board');
+        await page.fill('How it was decided', 'meeting');
+        await page.fill('Decided on', '2026-11-28');
+        await page.fill('First day without it', '2026-12-01');
+        await page.fill('What was revoked', 'Bank instructions');
+        await press(page, 'Save the draft');
+
+        const [[where, body]] = written(page);
+        assert.equal(where, `POST ${URL}`);
+        assert.deepEqual([body.kind, body.supersedes_act_id, body.operative_from, body.particulars], ['authority_revocation', 4, '2026-12-01', { what_was_revoked: 'Bank instructions' }]);
+    });
+
+    // The list above the decisions narrows by every kind there is; the form offers what can be written.
+    const offers = async (rows) => {
+        const named = (page) => page.all('option').filter((option) => option.text() === 'Authority taken back').length;
+        let more = 0;
+        await visit('/legal/governance?entity=1', recordOf({ '/authorities': { data: rows } }), {}, async (page) => {
+            const before = named(page);
+            await page.click('Write down a decision');
+            more = named(page) - before;
+        });
+
+        return more;
+    };
+    assert.deepEqual([await offers([one(4, 'Example Director', 'in_force')]), await offers([one(5, 'Former Director', 'ended')])], [1, 0]);
+});
+
+test('taking back a decision, or an answer to it, is carried out from the approval alone', async () => {
+    const agreed = (does, more = {}) => ({ does, approval_id: 31, status: 'approved', registration_id: null, reason: 'It was entered twice', says: null, ...more });
+    const one = act({ effect: 'registered', registrations: [proof({ id: 5 })], requests: [agreed('withdraw'), agreed('withdraw_proof', { registration_id: 5 })] });
+    const answers = { [`POST ${URL}/7/withdraw`]: { data: {} }, [`POST ${URL}/7/registrations/5/withdraw`]: { data: {} } };
+
+    await decision(one, answers, {}, async (page) => {
+        assert.doesNotMatch(page.text(), /Take this answer back/, 'what was asked for already is not asked for again');
+        await page.click('Take this decision back');
+        await press(page, 'Take this decision back');
+        await page.click('Take the answer back');
+        await press(page, 'Take the answer back');
+        assert.deepEqual(written(page), [[`POST ${URL}/7/withdraw`, { approval_id: 31 }], [`POST ${URL}/7/registrations/5/withdraw`, { approval_id: 31 }]]);
+    });
+});
+
+test('what takes an authority back names it and replaces nothing, and the authority says that it was taken back', async () => {
+    const back = act({ id: 8, kind: 'authority_revocation', title: 'No longer signs', operative_from: '2026-12-01', supersedes: act({ kind: 'signatory_authority', title: 'Signs for the branch' }) });
+    const text = await visit('/legal/governance/8?entity=1', recordOf({ '/governance-acts/8': { data: back } }));
+    inOrder(text, 'First day without it', 'Dec 01, 2026', 'Takes back', 'Signs for the branch');
+    assert.doesNotMatch(text, /Its term begins|Replace the earlier one/);
+
+    inOrder(await decision(act({ kind: 'signatory_authority', operative_from: '2024-01-10', ended_by: back })), 'Its term begins', 'Taken back by', 'No longer signs');
+});
+
 test('a form opens once what it offers is here, however slowly that comes', async () => {
     const base = recordOf();
     const slowly = Object.fromEntries(['/legal/jurisdictions', '/legal/governance-act-kinds', '/legal/entities/1/lifecycle/people']

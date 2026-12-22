@@ -69,8 +69,8 @@ final class ClosingDeadlines
                 $next[(int) $period->id] = [
                     'due_on' => $duty->due_on->toDateString(),
                     'obligation_id' => (int) $duty->id,
-                    'title' => $duty->rule?->titleIn('en') ?? (string) $duty->obligation_key,
-                    'title_ar' => $duty->rule?->titleIn('ar') ?? (string) $duty->obligation_key,
+                    'title' => $duty->called()['en'],
+                    'title_ar' => $duty->called()['ar'],
                 ];
             }
         }

@@ -99,9 +99,14 @@ const uncovered = computed(() => report.value.uncovered.jurisdictions.map((place
 
 /* ── Every entity, what is confirmed wrong first ───────────────────────────────────────── */
 
-const entities = computed(() => (everyone.data.value?.data.entities ?? [])
-    .map((one) => ({ ...one, confirmed: counted(one.confirmed), risky: counted(one.counts.at_risk), unknown: counted(one.counts.unknown) }))
-    .sort((a, b) => b.confirmed.value - a.confirmed.value || b.risky.value - a.risky.value || b.unknown.value - a.unknown.value));
+/** An entity nothing was worked out for has no counts: a row of zeros would say that it owes nothing. */
+const entities = computed(() => [...(everyone.data.value?.data.entities ?? [])]
+    .sort((a, b) => b.confirmed - a.confirmed || b.counts.at_risk - a.counts.at_risk || b.counts.unknown - a.counts.unknown)
+    .map((one) => {
+        const known = (number) => (one.counts.total > 0 ? counted(number) : null);
+
+        return { ...one, confirmed: known(one.confirmed), risky: known(one.counts.at_risk), unknown: known(one.counts.unknown), score: known(1) && one.score };
+    }));
 
 const entityColumns = computed(() => [
     { key: 'name', label: t('legal.duty.entity'), primary: true, prose: true },
@@ -196,10 +201,13 @@ function open(id) {
             <bdi v-else class="picked">{{ inLocale(row, 'name', locale) }}</bdi>
             <span v-if="row.planned" class="row__under">{{ t('legal.duty.planned') }}</span>
           </template>
-          <template #cell-confirmed="{ value }"><FigureValue :metric="value" kind="count" :class="{ bad: value.value > 0 }" /></template>
-          <template #cell-risky="{ value }"><FigureValue :metric="value" kind="count" /></template>
-          <template #cell-unknown="{ value }"><FigureValue :metric="value" kind="count" /></template>
-          <template #cell-score="{ value }"><FigureValue :metric="value" kind="percent" /></template>
+          <template #cell-confirmed="{ value }"><FigureValue v-if="value" :metric="value" kind="count" :class="{ bad: value.value > 0 }" /><template v-else>—</template></template>
+          <template #cell-risky="{ value }"><FigureValue v-if="value" :metric="value" kind="count" /><template v-else>—</template></template>
+          <template #cell-unknown="{ value }"><FigureValue v-if="value" :metric="value" kind="count" /><template v-else>—</template></template>
+          <template #cell-score="{ value }">
+            <FigureValue v-if="value" :metric="value" kind="percent" />
+            <span v-else class="row__quiet">{{ t('legal.duty.nothingYet') }}</span>
+          </template>
         </DataTable>
       </PageSection>
 

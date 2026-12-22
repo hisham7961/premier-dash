@@ -98,7 +98,7 @@ async function act(provider, key, run) {
         if (response?.data) data.value = response;
         return response;
     } catch (error) {
-        problem.value = error?.body?.problems?.[0] ?? 'request_failed';
+        problem.value = error?.payload?.problems?.[0] ?? 'request_failed';
         return null;
     } finally {
         busy.value = null;

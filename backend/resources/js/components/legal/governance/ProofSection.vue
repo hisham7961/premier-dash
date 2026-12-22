@@ -51,6 +51,7 @@ const rows = computed(() => props.act.registrations.map((proof) => ({
 })));
 const requests = computed(() => props.act.requests.filter(({ does }) => does !== 'withdraw'));
 const canAsk = computed(() => may.write && props.act.record_state === 'recorded');
+const canTakeBack = ({ isOver, proof }) => canAsk.value && !isOver && !requests.value.some(({ does, registration_id: of }) => does === 'withdraw_proof' && of === proof.id);
 </script>
 
 <template>
@@ -60,7 +61,7 @@ const canAsk = computed(() => may.write && props.act.record_state === 'recorded'
     </template>
     <OpeningRows v-if="rows.length > 0" v-slot="{ row }" :rows="rows">
       <FactList :facts="row.facts" />
-      <UiButton v-if="canAsk && !row.isOver" size="sm" variant="ghost" class="proof__back" @click="askToWithdrawProof(act, row.proof)">{{ t('legal.decision.back.proof') }}</UiButton>
+      <UiButton v-if="canTakeBack(row)" size="sm" variant="ghost" class="proof__back" @click="askToWithdrawProof(act, row.proof)">{{ t('legal.decision.back.proof') }}</UiButton>
     </OpeningRows>
     <p v-else class="proof__none">{{ t('legal.governance.noAuthorityRecord') }}</p>
 

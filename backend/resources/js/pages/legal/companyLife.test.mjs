@@ -127,6 +127,31 @@ test('a step ends with what shows it, and finishing one twice is a correction th
     });
 });
 
+test('a step nothing on record can show says what to enter first, and does not offer to be finished', async () => {
+    const asks = async (needs, more = {}) => {
+        const one = stage('Commercial register', 'waiting', needs);
+        const answers = recordOf({ company: planned, '/lifecycle': lifecycle({ kind: 'planned', cases: [work('incorporation', [one])] }), ...more });
+        let form = '';
+        let offered = [];
+        await visit(LIFE, answers, {}, async (page) => {
+            await page.click('Finish this step');
+            const open = page.all('div').find(({ props }) => props.role === 'dialog');
+            form = open.text();
+            offered = open.all('option').map((option) => option.text());
+        });
+
+        return [form, offered.includes('Done'), offered.includes('Refused')];
+    };
+    const other = { '/governance-acts': { data: [act({ id: 72, title: 'Raise the capital' })] } };
+
+    for (const [needs, first] of [['registered_decision', /put it on record first/], ['ended_registration', /under Identity and places first/], ['open_account', /Enter the bank’s answer first/]]) {
+        const [form, canFinish, canRefuse] = await asks(needs, other);
+        assert.match(form, first);
+        assert.deepEqual([canFinish, canRefuse], [false, true], needs);
+    }
+    assert.equal((await asks('paper'))[1], true, 'a document is looked for in the archive as the form is filled in');
+});
+
 test('somebody who may only read sees the work and nothing that changes it', async () => {
     const answers = recordOf({ company: planned, '/lifecycle': lifecycle({ kind: 'planned', formation: forming, cases: [work('incorporation', [stage('Name reserved')])] }) });
     await visit(LIFE, answers, { permissions: READER }, (page) => {

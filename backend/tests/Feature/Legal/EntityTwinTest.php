@@ -243,6 +243,14 @@ final class EntityTwinTest extends TestCase
 
         $duties = $this->twin($reader)['obligations'];
         $this->assertSame([Gap::CONFIRMED, 1, 1], [$duties['state'], $duties['on_record'], $duties['counts']['non_compliant']]);
+
+        // Several places, one of them inside another country: each is asked about with what is above it.
+        foreach ([$this->placeOnTheMap('AE-DU', 'AE', 'emirate', $place), $this->placeOnTheMap('KW', 'KW')] as $at) {
+            LegalEntityEstablishment::query()->withoutLegalEntityScope()->create([
+                'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $at->id, 'kind' => 'branch', 'name' => 'Example branch', 'opened_on' => '2024-01-01',
+            ]);
+        }
+        $this->assertSame(['AE', 'AE-DU', 'KW'], array_column($this->twin($reader)['obligations']['places_without_rules'], 'code'));
     }
 
     #[Test]
