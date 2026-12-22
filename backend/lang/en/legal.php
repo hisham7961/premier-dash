@@ -281,6 +281,66 @@ return [
         'legal.governance_act.record' => 'Record a governance decision',
         'legal.governance_registration.attest' => 'Record that an authority registered an act',
     ],
+    /*
+     * §16's product-market statuses, reasons and caveats.
+     *
+     * Every sentence here is holding one line: an unresearched market is not a compliant one, and
+     * a document nobody recorded is not evidence that one is required. The reasons say which of
+     * those a reader is looking at, because `not_researched` and `no_record_held` render
+     * identically on a screen that shows only a status.
+     */
+    'product_market_nobody_has_researched_this_market' => 'Nobody has established what this market '
+        .'requires for this product in this role. This is not a finding that the product is '
+        .'compliant, and it is not a finding that it is not.',
+    'product_market_this_market_requires_no_registration_for_this_role' => 'Somebody researched '
+        .'this market and recorded that no product registration is required in this role. That is '
+        .'a finding with an author and a date, not an absence.',
+    'product_market_researched_and_no_registration_is_recorded' => 'This market was researched and '
+        .'no registration is recorded against the product. Nothing here says the product may be '
+        .'marketed.',
+    'product_market_a_registration_is_with_the_authority_and_undecided' => 'A registration has been '
+        .'submitted and the authority has not decided. A submission is not an approval.',
+    'product_market_the_registration_has_lapsed' => 'The registration was approved and its validity '
+        .'period has ended. It is not in force on the date asked.',
+    'product_market_the_registration_is_recorded_as_expired' => 'The registration is recorded as '
+        .'expired.',
+    'product_market_the_authority_has_suspended_the_registration' => 'The authority has suspended '
+        .'this registration.',
+    'product_market_the_registration_has_been_withdrawn' => 'This registration has been withdrawn.',
+    'product_market_a_registration_is_recorded_as_not_submitted' => 'A registration is recorded for '
+        .'this market and has not been submitted to the authority.',
+    'product_market_an_approved_registration_is_in_force' => 'An approved registration is in force '
+        .'on the date asked, with the authority and the registration number recorded.',
+    'product_market_the_approval_was_granted_against_another_formulation_or_label' => 'The approval '
+        .'in force was granted against a different formulation or label version from the one this '
+        .'product now carries. An approval does not carry over to a reformulation.',
+    'product_market_the_approval_does_not_say_which_formulation_or_label_it_covers' => 'This '
+        .'product states a formulation or label version and the approval does not say which one it '
+        .'was granted against, so it cannot be shown to cover the current one.',
+    'product_market_the_recorded_registration_states_nothing_this_engine_knows' => 'The recorded '
+        .'registration carries a decision this engine does not know. Nothing has been concluded '
+        .'from it.',
+
+    // The caveats: true, owed to a reader, and not the status.
+    'product_market_no_formulation_or_label_version_is_recorded_on_either_side' => 'Neither the '
+        .'product nor the approval records a formulation or label version, so the approval is not '
+        .'bound to a composition.',
+    'product_market_a_recorded_health_licence_is_not_in_force' => 'A health or marketing licence is '
+        .'recorded for this market and none of the recorded licences is in force. This does not say '
+        .'the market requires one.',
+    'product_market_a_recorded_conformity_certificate_is_not_in_force' => 'A conformity certificate '
+        .'is recorded for this market and none of the recorded certificates is in force. This does '
+        .'not say the market requires one.',
+    'product_market_the_document_behind_an_approval_is_not_held' => 'No copy of the approval '
+        .'document is filed against this record. The registration stands on what was recorded about '
+        .'it.',
+    'product_market_the_regulatory_classification_is_not_researched' => 'The regulatory '
+        .'classification for this market is not researched. It is not the Odoo product category, '
+        .'which is a commercial grouping and says nothing about which rules apply.',
+    'product_market_the_regulator_behind_a_recorded_document_is_unknown' => 'The competent '
+        .'regulator for a recorded document is not on file. The document is recorded; who issued it '
+        .'is not.',
+
     'task_deadline_belongs_to_the_obligation' => 'A task carries the team’s own target. The statutory deadline belongs to the obligation and is shown as the obligation states it.',
     'task_rejected' => 'This task could not be changed. The reasons are listed.',
     'task_not_found' => 'No such task.',

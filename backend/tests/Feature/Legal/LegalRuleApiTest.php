@@ -57,9 +57,21 @@ final class LegalRuleApiTest extends TestCase
             ->assertOk();
 
         self::assertSame(
-            ['all', 'any', 'not', 'always', 'compare', 'in', 'known', 'any_in', 'all_in'],
+            [
+                'all', 'any', 'not', 'always', 'compare', 'in', 'known', 'any_in', 'all_in',
+                // The ordered pair. Published in the same list, because a curator chooses between
+                // "any of these shareholders" and "any of the three largest" at the same moment —
+                // and separately below, because only these two carry an ordering and a cut.
+                'any_ranked_in', 'all_ranked_in',
+            ],
             $response->json('data.operators'),
         );
+        self::assertSame(
+            ['any_ranked_in' => 'any', 'all_ranked_in' => 'all'],
+            $response->json('data.ordered_operators'),
+        );
+        self::assertSame(['highest', 'lowest'], $response->json('data.order_ends'));
+        self::assertSame(50, $response->json('data.max_places'));
         self::assertSame(['=', '!=', '<', '<=', '>', '>='], $response->json('data.comparisons'));
         self::assertSame(['decimal', 'integer', 'date'], $response->json('data.ordered_input_types'));
         self::assertSame(
