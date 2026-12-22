@@ -13,12 +13,13 @@ use App\Domain\Intelligence\Audit\Checks\ReconciliationConsistency;
 use App\Domain\Intelligence\Audit\Checks\TaxSettingsAgreement;
 use App\Domain\Intelligence\Audit\Checks\UnpostedDocuments;
 use App\Models\User;
+use Illuminate\Contracts\Container\Container;
 
 /**
  * The financial audit, as arithmetic.
  *
  * *"A second LLM agreeing with an answer is not financial verification."* This class is the
- * form that sentence takes in code. Seven checks, each a query with a stated rule, run over a
+ * form that sentence takes in code. Every check is a query with a stated rule, run over a
  * period and a company scope the caller resolved. The result is the same every time for the
  * same data, in the same order, and no part of it was decided by a model.
  *
@@ -27,11 +28,13 @@ use App\Models\User;
  * the figures it returns are measurements, so a figure the model repeats verifies and a figure
  * it invents does not.
  *
- * Three design decisions are worth stating because they are easy to get wrong:
+ * Four design decisions are worth stating because they are easy to get wrong:
  *
  * - **A check that could not run is not a clean check.** `CheckResult::NOT_CHECKED` is
  *   reported separately and never counted towards the verdict. An audit whose silence could
  *   mean either "nothing is wrong" or "nothing was looked at" is worse than no audit.
+ * - **A period the copy does not reach is not examined.** `coverage` says how far back each
+ *   company's records go, and a month before that is reported as uncovered by every check.
  * - **Permission is checked per check, not for the audit.** A reader without `finance.view`
  *   gets the checks they may have and is told, by name, which ones were withheld. A partial
  *   audit that says so is honest; one that silently shrinks is not.
@@ -40,28 +43,52 @@ use App\Models\User;
  */
 final class BooksAudit
 {
+    /**
+     * The checks, ordered as an auditor would read them.
+     *
+     * Does the ledger hold together, is it settled the way it says, does the tax agree with itself
+     * and with the owner's statement of it, can it be converted, and what is not in the figures at
+     * all. A new check is added to this list and nowhere else.
+     *
+     * @var list<class-string<LedgerCheck>>
+     */
+    public const CHECKS = [
+        EntriesBalance::class,
+        ReconciliationConsistency::class,
+        InvoiceTaxAgreement::class,
+        TaxSettingsAgreement::class,
+        ExchangeRatesPresent::class,
+        PostingDates::class,
+        UnpostedDocuments::class,
+    ];
+
     /** @var list<LedgerCheck> */
     private readonly array $checks;
 
-    public function __construct(
-        EntriesBalance $balance,
-        ReconciliationConsistency $reconciliation,
-        InvoiceTaxAgreement $invoiceTax,
-        TaxSettingsAgreement $taxSettings,
-        ExchangeRatesPresent $rates,
-        PostingDates $dates,
-        UnpostedDocuments $drafts,
-    ) {
-        // Ordered as an auditor would read them: does the ledger hold together, is it settled
-        // the way it says, does the tax agree with itself, with the owner's statement of it,
-        // can it be converted — and finally, what is not in the figures at all.
-        $this->checks = [$balance, $reconciliation, $invoiceTax, $taxSettings, $rates, $dates, $drafts];
+    public function __construct(Container $container)
+    {
+        $this->checks = array_map(
+            static fn (string $class): LedgerCheck => $container->make($class),
+            self::CHECKS,
+        );
     }
 
     /** @return list<LedgerCheck> */
     public function checks(): array
     {
         return $this->checks;
+    }
+
+    /** One check by its key, or null where no check answers to it. */
+    public function check(string $key): ?LedgerCheck
+    {
+        foreach ($this->checks as $check) {
+            if ($check->key() === $key) {
+                return $check;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -74,7 +101,8 @@ final class BooksAudit
      *     not_checked: list<array<string, mixed>>,
      *     withheld: list<string>,
      *     companies: list<int>,
-     *     period: array<string, mixed>
+     *     period: array<string, mixed>,
+     *     coverage: list<array<string, mixed>>
      * }
      */
     public function run(AuditScope $scope, User $reader): array
@@ -87,6 +115,10 @@ final class BooksAudit
         // can only ever narrow.
         app(CompanyContext::class)->resolve($reader, $scope->companyIds);
 
+        // And the checks are handed that intersection, not what the caller asked for.
+        $scope = $scope->within(app(CompanyContext::class)->ids());
+
+        $coverage = AuditCoverage::of($scope);
         $findings = [];
         $notChecked = [];
         $withheld = [];
@@ -101,25 +133,13 @@ final class BooksAudit
                 continue;
             }
 
-            // An empty scope is not a clean audit either: there is nothing this reader may
-            // look at, and saying "the books balance" about no books would be a lie of the
-            // exact kind this class exists to prevent.
-            $result = $scope->isEmpty()
-                ? CheckResult::notChecked([
-                    'en' => 'No company is in scope for this reader, so nothing was examined.',
-                    'ar' => 'لا توجد شركة ضمن نطاق هذا القارئ، فلم يُفحَص شيء.',
-                ])
-                : $check->examine($scope);
+            $result = $this->examine($check, $scope, $coverage);
+
+            foreach (self::unread($check, $result) as $row) {
+                $notChecked[] = $row;
+            }
 
             if (! $result->ran()) {
-                $notChecked[] = [
-                    'check' => $check->key(),
-                    'title' => $check->title()['en'],
-                    'title_ar' => $check->title()['ar'],
-                    'reason' => $result->said['en'] ?? '',
-                    'reason_ar' => $result->said['ar'] ?? '',
-                ];
-
                 continue;
             }
 
@@ -140,6 +160,17 @@ final class BooksAudit
                 'evidence' => $result->evidence,
                 'evidence_capped' => $result->evidenceCapped,
                 'figures' => $result->figures,
+                'finding_type' => $check->key(),
+                'scope' => [
+                    'companies' => $scope->companyIds,
+                    'from' => $scope->range->startDate(),
+                    'to' => $scope->range->endDate(),
+                ],
+                'confidence' => $result->isClean() ? null : $check->confidence(),
+                'affected_periods' => $result->affectedPeriods,
+                'remediation' => $check->remediation()['en'],
+                'remediation_ar' => $check->remediation()['ar'],
+                'unjudged' => $result->unjudged,
             ];
         }
 
@@ -151,7 +182,7 @@ final class BooksAudit
         return [
             // Clean means every check that ran found nothing — and `checks_run` beside it says
             // how many that was, so a verdict of "clean" over one check cannot be read as a
-            // verdict over seven.
+            // verdict over all of them.
             'clean' => $ran > 0 && $found === [],
             'checks_run' => $ran,
             'findings' => $findings,
@@ -163,6 +194,72 @@ final class BooksAudit
                 'to' => $scope->range->endDate(),
                 'preset' => $scope->range->preset,
             ],
+            'coverage' => $coverage,
         ];
+    }
+
+    /**
+     * One check over one scope, for a caller that has already decided who may read it.
+     *
+     * An empty scope is not a clean audit: there is nothing to look at, and saying "the books
+     * balance" about no books would be a lie of the exact kind this class exists to prevent.
+     *
+     * @param  ?list<array<string, mixed>>  $coverage  `AuditCoverage::of($scope)`, when it is in hand
+     */
+    public function examine(LedgerCheck $check, AuditScope $scope, ?array $coverage = null): CheckResult
+    {
+        $coverage ??= AuditCoverage::of($scope);
+        $results = [];
+
+        foreach ($coverage as $row) {
+            if ($row['state'] === AuditCoverage::NOT_COVERED) {
+                $results[(int) $row['company_id']] = CheckResult::notChecked(
+                    ['en' => (string) $row['note'], 'ar' => (string) $row['note_ar']],
+                    CheckResult::OUTSIDE_COVERAGE,
+                );
+            }
+        }
+
+        $reachable = $scope->within(array_values(array_diff($scope->companyIds, array_keys($results))));
+
+        if ($results === [] || $reachable->isEmpty()) {
+            return $results === [] ? $check->examine($scope) : CheckResult::together($results, $scope->evidenceLimit);
+        }
+
+        return $check->examine($reachable)->withSkipped($results);
+    }
+
+    /**
+     * What a check could not look at, one row per distinct reason.
+     *
+     * A check that ran for one company and not for another appears both here and among the
+     * findings. That is the point: neither half stands for the other.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function unread(LedgerCheck $check, CheckResult $result): array
+    {
+        $rows = [];
+
+        if (! $result->ran() && $result->skipped === []) {
+            $rows[] = ['code' => $result->code, 'said' => $result->said, 'companies' => []];
+        }
+
+        foreach ($result->skipped as $skip) {
+            $place = $skip['code'].'|'.$skip['said']['en'];
+            $rows[$place] ??= ['code' => $skip['code'], 'said' => $skip['said'], 'companies' => []];
+            $rows[$place]['companies'][] = $skip['company_id'];
+        }
+
+        return array_map(static fn (array $row): array => [
+            'check' => $check->key(),
+            'title' => $check->title()['en'],
+            'title_ar' => $check->title()['ar'],
+            'reason' => $row['said']['en'] ?? '',
+            'reason_ar' => $row['said']['ar'] ?? '',
+            'code' => $row['code'],
+            'companies' => $row['companies'],
+            'figures' => $result->ran() ? [] : $result->figures,
+        ], array_values($rows));
     }
 }

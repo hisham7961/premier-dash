@@ -32,4 +32,18 @@ final class AuditScope
     {
         return $this->companyIds === [];
     }
+
+    /**
+     * The same period over the companies both this scope and the caller allow. Only ever narrower.
+     *
+     * @param  list<int>  $companyIds
+     */
+    public function within(array $companyIds): self
+    {
+        return new self(
+            array_values(array_intersect($this->companyIds, $companyIds)),
+            $this->range,
+            $this->evidenceLimit,
+        );
+    }
 }

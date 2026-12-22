@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Audit\Checks;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\CheckResult;
-use App\Domain\Intelligence\Audit\LedgerCheck;
+use App\Domain\Intelligence\Audit\CompanyBooks;
+use App\Domain\Intelligence\Audit\CompanyCheck;
+use App\Domain\Intelligence\Audit\Link;
+use App\Domain\Intelligence\Audit\Suspects;
 use App\Domain\Intelligence\Insights\Insight;
-use Illuminate\Support\Facades\DB;
+use App\Domain\Quality\Finding;
 
 /**
  * What the period's figures leave out, named rather than implied.
@@ -24,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  * them". It is informational for exactly that reason, and it reports nothing when there is
  * nothing in draft.
  */
-final class UnpostedDocuments implements LedgerCheck
+final class UnpostedDocuments extends CompanyCheck
 {
     public function key(): string
     {
@@ -33,18 +35,18 @@ final class UnpostedDocuments implements LedgerCheck
 
     public function title(): array
     {
-        return ['en' => 'Documents left in draft', 'ar' => 'مستندات ما زالت مسوّدة'];
+        return self::said('Documents left in draft', 'مستندات ما زالت مسوّدة');
     }
 
     public function method(): array
     {
-        return [
-            'en' => 'Invoices dated in the period whose state is draft are counted with their '
+        return self::said(
+            'Invoices dated in the period whose state is draft are counted with their '
                 .'totals. They are excluded from every figure the application reports, which is '
                 .'what this count is for.',
-            'ar' => 'تُحصى الفواتير المؤرَّخة في المدة وحالتها مسوّدة مع إجماليها. وهي مستثناة من '
+            'تُحصى الفواتير المؤرَّخة في المدة وحالتها مسوّدة مع إجماليها. وهي مستثناة من '
                 .'كل رقم يعرضه التطبيق، وهذا هو سبب إحصائها.',
-        ];
+        );
     }
 
     public function severity(): string
@@ -52,48 +54,57 @@ final class UnpostedDocuments implements LedgerCheck
         return Insight::INFORMATIONAL;
     }
 
+    public function confidence(): string
+    {
+        return Finding::CONFIRMED;
+    }
+
+    public function remediation(): array
+    {
+        return self::said(
+            'Post the document in Odoo if it is ready, or cancel it there if it was abandoned. Until then it is in no figure this platform shows.',
+            'رحّل المستند في أودو إن كان جاهزاً، أو ألغِه هناك إن كان متروكاً. وإلى ذلك الحين لا يدخل في أي رقم تعرضه المنصة.',
+        );
+    }
+
     public function permission(): ?string
     {
         return Permissions::FINANCE_VIEW;
     }
 
-    public function examine(AuditScope $scope): CheckResult
+    protected function examineBooks(CompanyBooks $books): CheckResult
     {
-        $base = DB::table('invoices')
-            ->whereIn('company_id', $scope->companyIds)
-            ->whereNull('removed_at')
-            ->whereBetween('invoice_date', [$scope->range->startDate(), $scope->range->endDate()]);
-
-        $examined = (clone $base)->count();
-        $drafts = (clone $base)->where('state', 'draft');
-        $affected = (clone $drafts)->count();
-
-        if ($affected === 0) {
-            return CheckResult::clean($examined);
+        if (! $books->hasRead('invoices')) {
+            return CheckResult::notChecked(self::said(
+                'Invoices have never been synchronised, so drafts cannot be counted.',
+                'لم تُزامَن الفواتير قط، فلا يمكن إحصاء المسوّدات.',
+            ), CheckResult::NEVER_SYNCHRONISED);
         }
 
-        $rows = (clone $drafts)
-            ->orderByRaw('abs(amount_total::numeric) desc')
-            ->limit($scope->evidenceLimit)
-            ->get(['name', 'company_id', 'invoice_date', 'amount_total', 'currency_code']);
+        $documents = $books->during($books->table('invoices', 'i'), 'i.invoice_date');
+        $examined = (clone $documents)->count();
 
-        $total = (clone $drafts)->selectRaw('sum(abs(amount_total::numeric)) as total')->value('total');
+        if ($examined === 0) {
+            return CheckResult::nothingToExamine(self::said(
+                'No invoice is dated in this period, in draft or posted.',
+                'لا توجد فاتورة مؤرَّخة في هذه الفترة، لا مسوّدة ولا مُرحَّلة.',
+            ));
+        }
 
-        return CheckResult::found(
-            examined: $examined,
-            affected: $affected,
-            evidence: $rows->map(static fn (object $row): array => [
-                'kind' => 'invoice',
-                'reference' => (string) ($row->name ?? ''),
-                'company_id' => (int) $row->company_id,
-                'date' => (string) $row->invoice_date,
-                'total' => (string) $row->amount_total,
-                'currency' => (string) $row->currency_code,
-            ])->all(),
-            evidenceCapped: $affected > $scope->evidenceLimit,
-            amount: $total === null ? null : (string) $total,
-            currency: (string) ($rows->first()->currency_code ?? ''),
-            figures: ['draft_documents' => $affected, 'documents_in_period' => $examined],
-        );
+        $drafts = (clone $documents)->where('i.state', 'draft');
+        $affected = (clone $drafts)->count();
+
+        return (new Suspects($books))
+            ->add('left_in_draft', 'invoice', self::said(
+                'This document is still a draft, so no figure includes it.',
+                'هذا المستند ما زال مسوّدة، فلا يشمله أي رقم.',
+            ), $drafts
+                ->selectRaw('i.id as record_id, i.odoo_id, i.name as reference, i.invoice_date as on_date')
+                ->selectRaw('i.amount_total as amount, i.currency_code as currency'),
+                static fn (object $row): array => [
+                    'total' => (string) $row->amount,
+                    'link' => Link::invoice($row->record_id),
+                ])
+            ->result($examined, ['draft_documents' => $affected, 'documents_in_period' => $examined]);
     }
 }

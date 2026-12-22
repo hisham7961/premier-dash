@@ -17,7 +17,7 @@ use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
 
 /**
- * "Do the books hold together?" — answered by seven queries, not by a second opinion.
+ * "Do the books hold together?" — answered by queries, not by a second opinion.
  *
  * The brief is explicit about the failure this avoids: *"A second LLM agreeing with an answer
  * is not financial verification."* So the model does not audit anything. It calls this, gets
@@ -216,11 +216,47 @@ final class AuditTool implements AiTool
                 'affected' => $finding['affected'],
                 'amount' => $finding['amount'],
                 'currency' => $finding['currency'],
-                'examples' => $finding['evidence'],
+                'confidence' => $finding['confidence'],
+                'affected_periods' => $finding['affected_periods'],
+                'what_to_do' => $arabic ? $finding['remediation_ar'] : $finding['remediation'],
+                'examples' => array_map(static fn (array $row): array => self::example($row, $arabic), $finding['evidence']),
                 'more_exist' => $finding['evidence_capped'],
+                'could_not_judge' => array_map(static fn (array $note): array => [
+                    'records' => $note['count'],
+                    'why' => $arabic ? $note['ar'] : $note['en'],
+                ], $finding['unjudged']),
             ];
         }
 
         return $detail;
+    }
+
+    /**
+     * One record, as far as the model needs it: a reference, a date, the amounts and the sentence.
+     *
+     * The identifiers a later run recognises the record by stay behind. They mean nothing to a
+     * reader, and a model that saw one would eventually quote it.
+     *
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
+    private static function example(array $row, bool $arabic): array
+    {
+        $values = [];
+
+        foreach ($row['values'] ?? [] as $value) {
+            $label = (string) ($arabic ? $value['label_ar'] : $value['label']);
+            $values[$label] = trim($value['value'].' '.($value['currency'] ?? ''));
+        }
+
+        return array_filter([
+            'kind' => $row['kind'],
+            'reference' => $row['reference'],
+            'date' => $row['date'] ?? null,
+            'amount' => $row['amount'] ?? null,
+            'currency' => $row['currency'] ?? null,
+            'what' => $arabic ? ($row['note_ar'] ?? null) : ($row['note'] ?? null),
+            'recorded' => $values === [] ? null : $values,
+        ], static fn (mixed $value): bool => $value !== null && $value !== '');
     }
 }

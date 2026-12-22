@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Audit\Checks;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\CheckResult;
-use App\Domain\Intelligence\Audit\LedgerCheck;
+use App\Domain\Intelligence\Audit\CompanyBooks;
+use App\Domain\Intelligence\Audit\CompanyCheck;
+use App\Domain\Intelligence\Audit\Link;
+use App\Domain\Intelligence\Audit\Suspects;
 use App\Domain\Intelligence\Insights\Insight;
-use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
+use App\Domain\Quality\Finding;
 
 /**
  * Documents posted into a day that has not happened.
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Reported, never corrected. Nothing here changes what the reports show.
  */
-final class PostingDates implements LedgerCheck
+final class PostingDates extends CompanyCheck
 {
     public function key(): string
     {
@@ -32,17 +33,17 @@ final class PostingDates implements LedgerCheck
 
     public function title(): array
     {
-        return ['en' => 'Documents posted ahead of today', 'ar' => 'مستندات مُرحَّلة بتاريخ لاحق'];
+        return self::said('Documents posted ahead of today', 'مستندات مُرحَّلة بتاريخ لاحق');
     }
 
     public function method(): array
     {
-        return [
-            'en' => 'Posted invoices in the period whose accounting date falls after today are '
+        return self::said(
+            'Posted invoices in the period whose accounting date falls after today are '
                 .'counted, with their totals in document currency.',
-            'ar' => 'تُحصى الفواتير المُرحَّلة في المدة التي يقع تاريخها المحاسبي بعد اليوم، مع '
+            'تُحصى الفواتير المُرحَّلة في المدة التي يقع تاريخها المحاسبي بعد اليوم، مع '
                 .'إجماليها بعملة المستند.',
-        ];
+        );
     }
 
     public function severity(): string
@@ -50,51 +51,59 @@ final class PostingDates implements LedgerCheck
         return Insight::NOTABLE;
     }
 
+    public function confidence(): string
+    {
+        return Finding::WARNING;
+    }
+
+    public function remediation(): array
+    {
+        return self::said(
+            'Check the accounting date of the document in Odoo. If it was posted ahead on purpose, nothing needs doing: the date is why a figure for this month is higher than the figure to date.',
+            'راجع التاريخ المحاسبي للمستند في أودو. فإن كان قد رُحِّل مقدَّماً عن قصد فلا يلزم شيء: فالتاريخ هو سبب زيادة رقم هذا الشهر على الرقم حتى اليوم.',
+        );
+    }
+
     public function permission(): ?string
     {
         return Permissions::FINANCE_VIEW;
     }
 
-    public function examine(AuditScope $scope): CheckResult
+    protected function examineBooks(CompanyBooks $books): CheckResult
     {
-        $today = CarbonImmutable::now()->toDateString();
-
-        $base = DB::table('invoices')
-            ->whereIn('company_id', $scope->companyIds)
-            ->where('state', 'posted')
-            ->whereNull('removed_at')
-            ->whereBetween('invoice_date', [$scope->range->startDate(), $scope->range->endDate()]);
-
-        $examined = (clone $base)->count();
-        $ahead = (clone $base)->where('date', '>', $today);
-        $affected = (clone $ahead)->count();
-
-        if ($affected === 0) {
-            return CheckResult::clean($examined);
+        if (! $books->hasRead('invoices')) {
+            return CheckResult::notChecked(self::said(
+                'Invoices have never been synchronised, so their dates cannot be checked.',
+                'لم تُزامَن الفواتير قط، فلا يمكن فحص تواريخها.',
+            ), CheckResult::NEVER_SYNCHRONISED);
         }
 
-        $rows = (clone $ahead)
-            ->orderBy('date')
-            ->limit($scope->evidenceLimit)
-            ->get(['name', 'company_id', 'date', 'amount_total', 'currency_code']);
+        $documents = $books->during($books->table('invoices', 'i'), 'i.invoice_date')->where('i.state', 'posted');
+        $examined = (clone $documents)->count();
 
-        $total = (clone $ahead)->selectRaw('sum(abs(amount_total::numeric)) as total')->value('total');
+        if ($examined === 0) {
+            return CheckResult::nothingToExamine(self::said(
+                'No invoice was posted in this period.',
+                'لم تُرحَّل أي فاتورة في هذه الفترة.',
+            ));
+        }
 
-        return CheckResult::found(
-            examined: $examined,
-            affected: $affected,
-            evidence: $rows->map(static fn (object $row): array => [
-                'kind' => 'invoice',
-                'reference' => (string) ($row->name ?? ''),
-                'company_id' => (int) $row->company_id,
-                'date' => (string) $row->date,
-                'total' => (string) $row->amount_total,
-                'currency' => (string) $row->currency_code,
-            ])->all(),
-            evidenceCapped: $affected > $scope->evidenceLimit,
-            amount: $total === null ? null : (string) $total,
-            currency: (string) ($rows->first()->currency_code ?? ''),
-            figures: ['documents_after_today' => $affected, 'documents_examined' => $examined],
-        );
+        // The business's own day. The server's clock runs in another zone, and for three hours
+        // after midnight in Kuwait it still says yesterday.
+        $ahead = (clone $documents)->where('i.date', '>', $books->today());
+        $affected = (clone $ahead)->count();
+
+        return (new Suspects($books))
+            ->add('dated_after_today', 'invoice', self::said(
+                'This document is posted with an accounting date that has not arrived.',
+                'هذا المستند مُرحَّل بتاريخ محاسبي لم يحن بعد.',
+            ), $ahead
+                ->selectRaw('i.id as record_id, i.odoo_id, i.name as reference, i.date as on_date')
+                ->selectRaw('i.amount_total as amount, i.currency_code as currency'),
+                static fn (object $row): array => [
+                    'total' => (string) $row->amount,
+                    'link' => Link::invoice($row->record_id),
+                ])
+            ->result($examined, ['documents_after_today' => $affected, 'documents_examined' => $examined]);
     }
 }

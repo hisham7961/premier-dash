@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence\Audit;
+
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Freshness;
+use App\Models\Company;
+use App\Models\Currency;
+use Brick\Math\BigDecimal;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * One company's books over one period: what a check may read, and nothing wider.
+ *
+ * A company belongs to exactly one Odoo connection, so a query built here is bounded by both.
+ * That is what lets a check join on an Odoo id at all: two databases both number an invoice
+ * 4,318, and only the connection says which one is meant.
+ */
+final readonly class CompanyBooks
+{
+    /**
+     * @param  list<int>  $sisterIds  the other companies in scope that live in the same Odoo account
+     */
+    private function __construct(
+        public int $companyId,
+        public int $connectionId,
+        public string $currency,
+        public ?string $country,
+        public DateRange $range,
+        public int $evidenceLimit,
+        public array $sisterIds,
+    ) {}
+
+    /** @return list<self> in the owner's order */
+    public static function inScope(AuditScope $scope): array
+    {
+        if ($scope->isEmpty()) {
+            return [];
+        }
+
+        $companies = Company::query()
+            ->whereIn('id', $scope->companyIds)
+            ->orderBy('sequence')
+            ->orderBy('id')
+            ->get(['id', 'odoo_connection_id', 'currency_code', 'country_code']);
+
+        return $companies->map(static fn (Company $company): self => new self(
+            (int) $company->id,
+            (int) $company->odoo_connection_id,
+            strtoupper((string) $company->currency_code),
+            $company->country_code === null ? null : strtoupper((string) $company->country_code),
+            $scope->range,
+            $scope->evidenceLimit,
+            $companies
+                ->where('odoo_connection_id', $company->odoo_connection_id)
+                ->where('id', '!=', $company->id)
+                ->pluck('id')->map(intval(...))->values()->all(),
+        ))->values()->all();
+    }
+
+    public function from(): string
+    {
+        return $this->range->startDate();
+    }
+
+    public function to(): string
+    {
+        return $this->range->endDate();
+    }
+
+    public function today(): string
+    {
+        return BusinessTime::today()->toDateString();
+    }
+
+    /** @return list<string> every calendar month the period touches, as `2026-03` */
+    public function months(): array
+    {
+        $months = [];
+        $cursor = $this->range->start->startOfMonth();
+
+        while ($cursor->toDateString() <= $this->to()) {
+            $months[] = $cursor->format('Y-m');
+            $cursor = $cursor->addMonthNoOverflow();
+        }
+
+        return $months;
+    }
+
+    /** This company's rows of a mirrored table, as Odoo still holds them. */
+    public function table(string $table, string $as): Builder
+    {
+        return $this->everMirrored($table, $as)->whereNull($as.'.removed_at');
+    }
+
+    /** The same, with rows Odoo has since deleted. For the one check that asks what disappeared. */
+    public function everMirrored(string $table, string $as): Builder
+    {
+        return DB::table($table.' as '.$as)
+            ->where($as.'.company_id', $this->companyId)
+            ->where($as.'.odoo_connection_id', $this->connectionId);
+    }
+
+    /** Narrow to rows whose calendar date falls in the period. */
+    public function during(Builder $query, string $dateColumn): Builder
+    {
+        return $query->whereBetween($dateColumn, [$this->from(), $this->to()]);
+    }
+
+    /** The same for a column that holds a moment rather than a date. */
+    public function duringMoment(Builder $query, string $momentColumn): Builder
+    {
+        return $query->whereRaw(BusinessTime::localDate($momentColumn).' between ? and ?', [$this->from(), $this->to()]);
+    }
+
+    /**
+     * Has every one of these datasets been read from Odoo for this company?
+     *
+     * Asked one step at a time, because `hasEverSynced()` answers for a list when any one of them
+     * has: a check that needs payments and reconciliations would otherwise run on half of it.
+     */
+    public function hasRead(string ...$steps): bool
+    {
+        foreach ($steps as $step) {
+            if (! Freshness::hasEverSynced([$step], [$this->companyId])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** The smallest amount this company's currency can express, for a comparison between rounded figures. */
+    public function smallestUnit(?string $currency = null): string
+    {
+        $places = Currency::query()->where('code', $currency ?? $this->currency)->value('decimal_places');
+
+        return (string) BigDecimal::ofUnscaledValue(1, $places === null ? 3 : (int) $places);
+    }
+}
