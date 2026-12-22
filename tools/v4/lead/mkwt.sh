@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # mkwt.sh NAME — a worktree on branch wt/NAME from the integrated tree, able to run every test on its own.
 set -e
+BRANCH=${BRANCH:-$(git -C /home/user/premier-dash branch --show-current)}
 MAIN=/home/user/premier-dash; W=/tmp/premier-v4/wt/$1
-git -C "$MAIN" worktree add -q -b "wt/$1" "$W" claude/intelligent-wright-6fygyy
+git -C "$MAIN" worktree add -q -b "wt/$1" "$W" $BRANCH
 cp "$MAIN/backend/.env" "$W/backend/.env"
 ln -s "$MAIN/backend/node_modules" "$W/backend/node_modules"
 

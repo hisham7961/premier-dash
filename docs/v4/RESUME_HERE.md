@@ -68,20 +68,22 @@ To be brought up to date: `TAX_CALCULATION_AND_RECONCILIATION.md`, `FILING_VALID
 
 ## How to work here
 
+A new session starts on an empty machine, often on `main` and with a branch name of its own. First bring this work in, then set the machine up (about TIME; it is safe to run again):
+
 ```bash
-service postgresql start; service redis-server start
-mkdir -p /tmp/premier-v4/wt /tmp/premier-v4/tmp /tmp/premier-v4/rows /tmp/premier-v4/left /tmp/premier-v4/reports
-cp -r tools/v4/lead /tmp/premier-v4/tools
+git fetch origin claude/intelligent-wright-6fygyy && git switch -C THE_BRANCH_OF_THE_SESSION FETCH_HEAD
+bash tools/v4/lead/setup.sh
 ```
 
-The scripts of the lead (`tools/v4/lead/`) expect `S=/tmp/premier-v4` and this checkout at `/home/user/premier-dash`. `$S/wt/int` is the tree where work is joined: `git worktree add -b wt/int $S/wt/int claude/intelligent-wright-6fygyy`, then what `mkwt.sh` does for `vendor`, `node_modules` and `.env`.
+`THE_BRANCH_OF_THE_SESSION` is the name the new session was told to push to, never `main`. The scripts of the lead lie in `/tmp/premier-v4/tools` afterwards. They expect `S=/tmp/premier-v4` and this checkout at `/home/user/premier-dash`,
+and take the branch it stands on. Then `mkwt.sh int` makes `$S/wt/int`, the tree where work is joined, and `$S/attribution.txt` takes the lines a commit of that session ends with.
 
 - `mkwt.sh NAME`: a worktree and an empty database for one engineer. Two engineers never share a database.
 - `takein.sh NAME...`, `hunks.py FILE`, `joined.sh NAME`: join finished branches, see a conflict, finish one by hand.
 - `quick.sh`: every check that takes seconds. `regen.sh`: OpenAPI, the list of words, metrics, the corpus; only the lead runs it. `ship.sh "message"`: look for secrets, commit, push. Put the owner's real names, one pattern a line, in `$S/private-words.txt` first.
 - `demobase.sh BACKEND`, `demo.sh DB BACKEND TOKENS`, `php artisan serve`, `tour.mjs`: the demonstration world, and every page opened with what a machine can fault.
 - `python3 tools/v4/record.py --check FILE` and without `--check`: record finished rows in the matrix.
-- Local Postgres needs `max_locks_per_transaction = 1024` for the suites, and `jit = off` makes them faster.
+- Local Postgres needs `max_locks_per_transaction = 1024` for the suites, and `jit = off` makes them faster: `setup.sh` sets both.
 - Migrations are numbered by date and run in that order: one that names another's table must come after it (`fresh.sh` finds a mistake in five seconds).
 
 ## The end of V4
