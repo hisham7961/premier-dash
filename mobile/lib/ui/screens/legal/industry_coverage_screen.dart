@@ -111,7 +111,7 @@ class _CoverageState extends State<_Coverage> {
                       header: true,
                       child: Text(said('title'), style: Theme.of(context).textTheme.titleMedium),
                     ),
-                    ProseText(places.isEmpty ? said('none') : said('note'), style: small),
+                    if (places.isNotEmpty) ProseText(said('note'), style: small),
                     if (places.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       ChoiceMenu<String>(
@@ -132,6 +132,8 @@ class _CoverageState extends State<_Coverage> {
                 key: ValueKey(_activity),
                 first: widget.first,
                 page: IndustriesRepository(widget.auth.api).coverage,
+                notes: (_) => const [],
+                empty: ProseText(said('none'), style: Theme.of(context).textTheme.bodyMedium),
                 row: (place) => _activity == null
                     ? _Country(place, listed: listed)
                     : RecordRow(
