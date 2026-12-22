@@ -29,7 +29,11 @@ final class CapabilityRegister
 
     public const MONITORING = 'monitoring';
 
+    public const OFFICER = 'officer';
+
     public const PRODUCTS = 'products';
+
+    public const RISKS = 'risks';
 
     public const TECHNOLOGY = 'technology';
 
@@ -212,7 +216,7 @@ final class CapabilityRegister
             ),
             new Capability('simulator', true, addresses: ['simulation-types', 'simulation-vocabulary', 'simulations'], waitsFor: [Prerequisite::APPROVED_RULES], betterWith: [Prerequisite::ODOO_ACCOUNT]),
 
-            new Capability('risks', true,
+            new Capability(self::RISKS, true,
                 addresses: ['risk-vocabulary'],
                 ofAnEntity: ['penalty-exposure', 'penalty-forecast', 'risk-heatmap', 'risks'],
                 betterWith: [Prerequisite::APPROVED_RULES, Prerequisite::QUALIFIED_REVIEW],
@@ -244,7 +248,13 @@ final class CapabilityRegister
 
             new Capability('calendar', true, addresses: ['calendar'], ofAnEntity: ['calendar'], waitsFor: [Prerequisite::APPROVED_RULES]),
             new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks']),
-            new Capability('approvals', false, addresses: ['approvals'], work: ['notifications-legal-approvals'], notices: ['legal_approval_pending']),
+            // Whatever would leave the platform is asked for, stopped and written down beside the approvals.
+            new Capability('approvals', false,
+                addresses: ['approvals', 'outward'],
+                ofAnEntity: ['outward'],
+                work: ['notifications-legal-approvals'],
+                notices: ['legal_approval_pending'],
+            ),
             new Capability(self::MONITORING, true,
                 addresses: ['monitoring'],
                 work: ['legal-monitoring-daily', 'legal-monitoring-weekly', 'legal-monitoring-monthly', 'legal-monitoring-quarterly', 'legal-monitoring-annual'],
@@ -252,7 +262,20 @@ final class CapabilityRegister
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES, Prerequisite::PERMISSION_TO_READ, Prerequisite::LANGUAGE_MODEL],
             ),
 
-            new Capability('settings', false, addresses: ['modules', 'settings']),
+            new Capability(self::OFFICER, true,
+                addresses: ['officer'],
+                ofAnEntity: ['officer'],
+                work: ['legal-officer'],
+                notices: ['legal_officer'],
+                betterWith: [Prerequisite::APPROVED_RULES, Prerequisite::ODOO_ACCOUNT],
+            ),
+
+            new Capability('settings', false,
+                addresses: ['modules', 'settings'],
+                // For whoever keeps the platform running, whatever is on.
+                work: ['legal-work-watch'],
+                notices: ['legal_work_health'],
+            ),
             new Capability('guardrails', false,
                 addresses: ['guardrail-vocabulary', 'guardrails'],
                 ofAnEntity: ['guardrails'],
