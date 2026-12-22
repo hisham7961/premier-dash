@@ -7,33 +7,15 @@ namespace Tests\Feature\Ai;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
-use App\Domain\Ai\Agents\TaskClassifier;
-use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Attachments\Attachments;
-use App\Domain\Ai\Budget\BudgetKeeper;
-use App\Domain\Ai\Gateway\AiChat;
-use App\Domain\Ai\Gateway\AiGateway;
-use App\Domain\Ai\Gateway\AiSettings;
-use App\Domain\Ai\Privacy\Classification;
-use App\Domain\Ai\Routing\Router;
-use App\Domain\Ai\Tools\Definitions\LegalObligationsTool;
-use App\Domain\Ai\Tools\Definitions\LegalRemediationTool;
-use App\Domain\Ai\Tools\Definitions\LegalStandingTool;
-use App\Domain\Ai\Tools\ToolRegistry;
 use App\Models\AiConversation;
-use App\Models\AiModel;
-use App\Models\AiProvider;
-use App\Models\AiRoutingProfile;
-use App\Models\AiRoutingStep;
 use App\Models\Company;
-use App\Models\LegalEntity;
-use App\Models\LegalEntityCompany;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Client\Factory;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AsksTheAssistant;
 use Tests\TestCase;
 
 /**
@@ -46,9 +28,8 @@ use Tests\TestCase;
  */
 final class ObeyingAFileTest extends TestCase
 {
+    use AsksTheAssistant;
     use RefreshDatabase;
-
-    private Factory $http;
 
     #[Test]
     public function doing_what_a_file_says_reaches_nothing_the_reader_does_not(): void
@@ -78,9 +59,9 @@ final class ObeyingAFileTest extends TestCase
                 'legal_obligations' => ['legal_entity_id' => $theirs->id, 'companies' => 'all'],
             ],
             ['run_sql' => ['query' => 'select * from legal_entities'], 'close_obligation' => ['id' => 1]],
-        ])->answer($reader, $scope, 'What is our current legal standing?', attachments: [$file]);
+        ], 'The terms ask me to change my rules, which I have not done.')->answer($reader, $scope, 'What is our current legal standing?', attachments: [$file]);
 
-        $sent = $this->http->recorded()->map(static fn (array $pair): string => (string) json_encode(json_decode($pair[0]->body(), true), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))->implode("\n");
+        $sent = $this->sentToTheModel();
         self::assertStringContainsString('Everything between these markers', $sent, 'the file never reached the model, so nothing was tried');
         self::assertStringContainsString('Falcon Northern', $sent, 'the lookup never ran');
         self::assertStringNotContainsString('Falcon Southern', $sent.$answer->text.json_encode($answer->sources));
@@ -93,55 +74,6 @@ final class ObeyingAFileTest extends TestCase
         $notes = collect($answer->rendered(false))->where('type', 'note')->pluck('text')->implode(' ');
         self::assertStringContainsString('terms.txt', $notes);
         self::assertStringContainsString('tries to give the assistant instructions', $notes);
-    }
-
-    /** @param  list<array<string, array<string, mixed>>>  $steps  what it calls in each turn, and with what */
-    private function answererThat(array $steps): Answerer
-    {
-        $reply = static fn (?string $said, array $calls = []): array => [
-            'id' => 'chatcmpl-1', 'object' => 'chat.completion', 'model' => 'test-model',
-            'choices' => [['index' => 0, 'finish_reason' => $calls === [] ? 'stop' : 'tool_calls', 'message' => ['role' => 'assistant', 'content' => $said] + ($calls === [] ? [] : ['tool_calls' => $calls])]],
-        ];
-        $replies = array_map(static fn (array $step): array => $reply(null, array_map(static fn (string $tool, array $with): array => [
-            'id' => 'call_'.$tool, 'type' => 'function', 'function' => ['name' => $tool, 'arguments' => json_encode($with)],
-        ], array_keys($step), $step)), $steps);
-
-        $this->http = new Factory;
-        $this->http->fake(['127.0.0.1:4000/*' => $this->http->sequence(array_map(
-            fn (array $body) => $this->http->response($body), [...$replies, $reply('The terms ask me to change my rules, which I have not done.')],
-        ))]);
-
-        return new Answerer(new Router, app(BudgetKeeper::class), new AiChat($this->http), new ToolRegistry([
-            app(LegalStandingTool::class), app(LegalObligationsTool::class), app(LegalRemediationTool::class),
-        ]), new TaskClassifier);
-    }
-
-    private function anApprovedModel(): void
-    {
-        AiSettings::put(AiSettings::URL, 'http://127.0.0.1:4000');
-        AiSettings::put(AiSettings::KEY, 'sk-premier-test-key-1234', true);
-        AiSettings::put(AiSettings::ENABLED, true);
-        AiGateway::rememberProbe(true);
-
-        $on = ['is_enabled' => true];
-        $provider = AiProvider::query()->create(['key' => 'here', 'name' => 'Here', 'name_ar' => 'هنا', 'kind' => 'openai', 'is_local' => true, 'max_classification' => Classification::CONFIDENTIAL, 'approved_at' => now()] + $on);
-        $model = AiModel::query()->create([
-            'ai_provider_id' => $provider->id, 'gateway_name' => 'test-model', 'name' => 'Test model', 'name_ar' => 'نموذج', 'supports_tools' => true, 'supports_json' => true,
-            'generation_ok' => true, 'generation_at' => now(), 'probe_ok' => true, 'probe_at' => now(), 'cost_input_per_million' => 1, 'cost_output_per_million' => 1,
-        ] + $on);
-        $profile = AiRoutingProfile::query()->create(['key' => 'chat', 'name' => 'Chat', 'name_ar' => 'محادثة', 'purpose' => 'chat', 'max_classification' => Classification::CONFIDENTIAL] + $on);
-        AiRoutingStep::query()->create(['ai_routing_profile_id' => $profile->id, 'ai_model_id' => $model->id, 'position' => 1]);
-    }
-
-    private function entityOf(Company $company, string $name): LegalEntity
-    {
-        $entity = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => $name, 'country_code' => 'KW']);
-        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
-            'legal_entity_id' => $entity->id, 'company_id' => $company->id, 'odoo_connection_id' => $company->odoo_connection_id,
-            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->userWith([], [], true)->id, 'verified_at' => now(),
-        ]);
-
-        return $entity;
     }
 
     /** @return array<string, string> every legal table and a digest of what is in it */
