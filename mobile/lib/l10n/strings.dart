@@ -1316,8 +1316,7 @@ const Map<String, String> _en = {
   'legal.officer.may.aloneBody': 'Each of these ends in a draft, a suggestion or a task.',
   'legal.officer.may.notHere': 'Not allowed here',
   'legal.officer.may.person': 'What always takes a person',
-  'legal.officer.may.personBody':
-      'It never does any of these. Each takes an approval of exactly that act, and a person does it outside.',
+  'legal.officer.may.personBody': 'It never does any of these. Each takes an approval of exactly that act, and a person does it outside.',
   'legal.officer.may.never': 'Never done from here',
   'legal.officer.may.see': 'See what was approved and done',
   'legal.officer.mark.made': 'Made by the legal officer on {date}, while it went through: {step}.',
@@ -1334,14 +1333,12 @@ const Map<String, String> _en = {
   'legal.outside.doneCountOne': '1 act is recorded as done',
   'legal.outside.nothingLeaves': 'Nothing is sent, paid or signed from here.',
   'legal.outside.ask': 'Ask for approval',
-  'legal.outside.askBody':
-      'Whoever decides sees exactly what you write here. If anything in it changes, it has to be approved again.',
+  'legal.outside.askBody': 'Whoever decides sees exactly what you write here. If anything in it changes, it has to be approved again.',
   'legal.outside.asked': 'Asked for. It waits for a decision.',
   'legal.outside.named': '{what}: {of}',
   'legal.outside.open': 'Asked for and approved',
   'legal.outside.openNone': 'Nothing has been asked for',
-  'legal.outside.openNoneBody':
-      'A payment, a signature, a document to share or a visit to an office is asked for here before anybody does it.',
+  'legal.outside.openNoneBody': 'A payment, a signature, a document to share or a visit to an office is asked for here before anybody does it.',
   'legal.outside.askedBy': 'Asked for by {name} on {date}.',
   'legal.outside.approvedBy': 'Approved by {name} on {date}.',
   'legal.outside.goodUntil': 'Good until {date}.',
@@ -11044,8 +11041,7 @@ const Map<String, String> _ar = {
   'legal.officer.may.aloneBody': 'كل واحد من هذه ينتهي بمسودة أو اقتراح أو مهمة.',
   'legal.officer.may.notHere': 'غير مسموح هنا',
   'legal.officer.may.person': 'ما لا بد فيه من شخص',
-  'legal.officer.may.personBody':
-      'لا يفعل أيًا منها أبدًا. كل واحد يحتاج إلى اعتماد لذلك الإجراء بعينه، وينفّذه شخص خارج المنصة.',
+  'legal.officer.may.personBody': 'لا يفعل أيًا منها أبدًا. كل واحد يحتاج إلى اعتماد لذلك الإجراء بعينه، وينفّذه شخص خارج المنصة.',
   'legal.officer.may.never': 'لا يحدث من هنا أبدًا',
   'legal.officer.may.see': 'اطّلع على ما اعتُمد وما نُفّذ',
   'legal.officer.mark.made': 'أنشأه المسؤول القانوني في {date} أثناء مروره على: {step}.',

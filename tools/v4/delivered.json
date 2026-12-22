@@ -12,11 +12,12 @@
  },
  "R1.2": {
   "state": "tested",
-  "evidence": "backend/resources/js/components/SideNav.vue:81-84 declares group `groupCompliance` with exactly one item `{ to: '/legal', permission: 'legal.view' }`; mobile/lib/ui/screens/shell_screen.dart:381-389 declares the single `nav.groupCompliance` destination gated on `legal.view` opening `ControlTowerScreen`. Both land on the Control Tower: backend/resources/js/pages/legal/ControlTowerPage.vue and mobile/lib/ui/screens/legal/control_tower_screen.dart. The centre's internal modules are a separate list, backend/resources/js/lib/legalModules.js (LEGAL_MODULES), drawn by backend/resources/js/components/LegalModuleNav.vue and mobile/lib/ui/screens/legal/legal_modules.dart. The old second entry is gone: /admin/tax is a redirect to /legal/tax and SideNav no longer links it. Executed here and passed: backend/tests/Architecture/LegalBoundaryTest.php — every_legal_route_is_inside_the_one_centre, the_migrated_tax_routes_keep_their_own_gate, every_route_in_the_centre_is_gated_by_legal_view. A Node test also asserts the count directly (backend/resources/js/lib/layout.test.mjs:200-205, inside test 'the tax settings screen is reachable: a route, a nav entry, and a label in both languages'), and mobile/test/navigation_test.dart has 'the compliance centre is absent without the permission that opens it'; those two were not executed here.",
+  "evidence": "backend/resources/js/components/SideNav.vue has one entry to `/legal`, on `legal.view`, and mobile/lib/ui/screens/shell_screen.dart one destination. Both open on the control tower. The pages inside the center are a list of their own, backend/resources/js/lib/legalModules.js and mobile/lib/ui/screens/legal/legal_modules.dart, drawn by backend/resources/js/components/legal/LegalNav.vue.",
   "tests": [
    "every_legal_route_is_inside_the_one_centre",
    "the_migrated_tax_routes_keep_their_own_gate",
-   "every_route_in_the_centre_is_gated_by_legal_view"
+   "every_route_in_the_centre_is_gated_by_legal_view",
+   "the main navigation has one way in, and no second place for tax or audit work"
   ],
   "landed": "reconciliation"
  },
@@ -28,6 +29,49 @@
    "every_permission_is_declared_in_both_languages",
    "a_refinement_without_its_parent_opens_no_report",
    "a_refinement_held_without_its_parent_is_reported_as_granted_and_inert"
+  ],
+  "landed": "M10"
+ },
+ "R1.4": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Agents/AgentRegistry.php declares one more profile, `LEGAL` (`legal`), with its ten tasks, its tools, its ceiling and its budget. No second registry, class or client.",
+  "tests": [
+   "every_specialist_declares_all_ten_things",
+   "two_specialists_never_claim_the_same_task",
+   "no_specialist_may_hold_the_connection_longer_than_the_generalist",
+   "each_of_the_ten_legal_questions_reaches_the_legal_specialist",
+   "the_ten_legal_tasks_resolve_to_exactly_one_profile",
+   "a_reader_without_legal_view_falls_back_to_the_generalist"
+  ],
+  "landed": "M10"
+ },
+ "R1.5": {
+  "state": "implemented",
+  "evidence": "backend/routes/console.php `legal-officer`, every hour, in the business time zone, one server, never beside itself, with a name and a description. app/Console/Commands/RunLegalOfficers.php only chooses and queues. app/Domain/Legal/Officer/OfficerRuns.php takes the slot with one conditional update of `legal_officer_mandates.last_slot`, and `legal_officer_runs` holds one row for an entity and a slot. app/Jobs/RunLegalOfficer.php carries numbers only; app/Domain/Legal/Officer/OnBehalfOf.php restores what the person who allowed it may do now, so a company taken from them drops out and is named in the run.",
+  "tests": [],
+  "landed": "M10"
+ },
+ "R1.6": {
+  "state": "implemented",
+  "evidence": "`legal_officer_runs`, `legal_officer_steps` and `legal_officer_items` (backend/database/migrations/2027_02_14_090000_what_the_officer_was_let_do_and_what_each_run_made.php): what set it off, on whose word, whose books and which were left out, what each step read, made and moved on, what it could not do and why, and that no model was asked. `GET legal/entities/{entity}/officer/runs` and `GET legal/officer/runs/{run}`, backend/resources/js/pages/legal/OfficerRunPage.vue, mobile/lib/ui/screens/legal/officer_run_screen.dart. The trail has one entry for each company it was done for.",
+  "tests": [],
+  "landed": "M10"
+ },
+ "R1.7": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Officer/AutonomyCatalogue.php is the declaration, `GET legal/officer/autonomy` serves it and both clients print it. Every step of a run asks it first, and every tool of the assistant only reads.",
+  "tests": [
+   "a_tool_contains_no_write",
+   "a_tool_is_not_named_after_an_act",
+   "a_tool_hands_back_a_result_and_never_something_to_execute"
+  ],
+  "landed": "M10"
+ },
+ "R1.8": {
+  "state": "implemented",
+  "evidence": "`legal_entities` keeps the country, the place inside it (`jurisdiction_id`: state, emirate, free zone) and the legal form, and `legal_entity_facts` who says so and since when. No Odoo column stands on either, so a read of Odoo cannot change them (app/Domain/Legal/JurisdictionRegistry.php, app/Models/Jurisdiction.php `LEVELS`).",
+  "tests": [
+   "the_four_kinds_of_entity_report_their_source_distinctly"
   ],
   "landed": "M10"
  },
@@ -53,9 +97,43 @@
  },
  "R1.11": {
   "state": "implemented",
-  "evidence": "backend/routes/api.php:1596 `GET legal/obligations` -> backend/app/Http/Controllers/Api/V1/Legal/LegalObligationController.php::index, one path at `legal.view`. Scope is the model's, not a clause: LegalObligation carries LegalEntityScope (backend/app/Models/Scopes/LegalEntityScope.php), fed from CompanyContext via LegalEntityContext, so group and single-company reads are the same query. Combine authorisation is real: backend/app/Http/Middleware/ResolveCompanyContext.php:50-62 hands the request to ScopeSelection, which throws CombinedScopeNotPermitted (403) unless the reader holds reports.view_combined (backend/app/Domain/Access/ScopeSelection.php:195-207). Tax and regulatory duties share one table via `topic`. Tests (not executed here, DB has no schema): backend/tests/Feature/Legal/LegalObligationApiTest.php::a_reader_sees_only_the_obligations_of_entities_they_reach, ::the_obligation_list_is_refused_without_legal_view.",
-  "remaining": "The filter clause is absent: index (lines 72-105) filters on legal_entity_id, jurisdiction_id, topic, compliance_status, lifecycle_state, applicability, recurrence, due_before/after, overdue, undecided — there is no country filter, no legal-form (entity_form) filter, and activity is reachable only on the separate `obligations/matrix` route, not on the list.",
-  "landed": "reconciliation"
+  "evidence": "`GET legal/obligations` (app/Http/Controllers/Api/V1/Legal/LegalObligationController.php): one query for one company or all of them, narrowed by country with everything inside it, by activity and by legal form, on the server. The entities come from the scope of the model. Several companies at once cost `reports.view_combined` (app/Domain/Access/ScopeSelection.php).",
+  "tests": [
+   "a_reader_sees_only_the_obligations_of_entities_they_reach",
+   "the_obligation_list_is_refused_without_legal_view"
+  ],
+  "landed": "M10"
+ },
+ "R1.12": {
+  "state": "implemented",
+  "evidence": "Nothing was taken away: each of the 59 pages of the web and the 248 calls of the API that stood before the center (commit 59c594a) stands today, compared one by one. The tax settings moved into the center and the old address leads there.",
+  "tests": [
+   "the_migrated_tax_routes_keep_their_own_gate",
+   "every redirect lands on a route that exists and declares its own requirement"
+  ],
+  "landed": "M10",
+  "remaining": "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, which the lead writes with the other documents of section 34."
+ },
+ "R1.13": {
+  "state": "implemented",
+  "evidence": "What the books say is read from the mirrored tax lines and what the law would ask is worked out by app/Domain/Legal/Tax/TaxLedger.php into `legal_tax_period_results`, a table and a type of its own. The two stand beside each other with their difference as a third figure, and nothing writes to a mirrored row. All money goes through app/Domain/Money.",
+  "tests": [
+   "recorded_and_worked_out_are_two_figures_and_their_difference_is_a_third",
+   "recorded_and_modelled_stay_two_lines_with_the_difference_as_a_third",
+   "money_is_only_aggregated_inside_the_engine"
+  ],
+  "landed": "M10"
+ },
+ "R1.14": {
+  "state": "implemented",
+  "evidence": "No file of the legal module imports the Odoo layer (the boundary map) and only that layer may ask Odoo anything. A correction is a recommendation: app/Domain/Legal/Audit/RemediationRequests.php gives somebody a task with what to change, and `change_the_books` in app/Domain/Legal/Officer/AutonomyCatalogue.php is refused with or without an approval.",
+  "tests": [
+   "only_the_odoo_layer_makes_an_outbound_odoo_request",
+   "a_module_imports_nothing_the_boundary_map_does_not_name",
+   "asking_for_it_to_be_put_right_gives_somebody_a_task",
+   "nothing_done_here_touches_the_mirrored_books"
+  ],
+  "landed": "M10"
  },
  "R1.15": {
   "state": "tested",
@@ -67,11 +145,24 @@
   ],
   "landed": "M10"
  },
+ "R1.16": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Outward/OutwardDoor.php is the one way out for all seven acts. It needs a person, an approval of exactly this and a connection somebody authorised, and names everything that is missing. app/Domain/Legal/Outward/OutwardCarriers.php ships empty but for filings, whose connection is off (`premier.legal.external_submission`), so the answer is `blocked` every time and is written in `legal_outward_attempts`.",
+  "tests": [
+   "as_shipped_every_way_of_sending_refuses_and_says_why",
+   "approval_replay_is_refused_the_second_time"
+  ],
+  "landed": "M10"
+ },
  "R1.17": {
-  "state": "partial",
-  "evidence": "backend/database/migrations/2026_12_30_110000_obligations_what_an_entity_owes_and_why.php:356 creates the `premier_obligation_compliant_has_evidence()` trigger, so an obligation cannot transition to `compliant` without evidence. backend/database/migrations/2027_01_02_090000_a_governance_act_and_the_separate_proof_an_authority_registered_it.php creates `legal_governance_act_registrations` with authority_reference / certificate_number / gazette_date / evidence_reference and CHECKs `instrument_known` and `evidence_reference_is_not_blank`. backend/app/Domain/Legal/ControlTower.php keeps `obligations_compliance_unknown` as its own figure rather than folding it into `obligations_compliant`.",
-  "remaining": "No filing status set exists at all — `StatusLabels::sets()` declares nothing legal, so the drafted / approved / submitted-with-evidence / accepted-with-evidence vocabulary the row demands is unbuilt and StatusVocabularyCoverageTest enforces nothing for it; only the evidence-bound half is built, and only for obligation compliance and governance registrations.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Models/LegalFiling.php: draft, in review, approved, submitted, accepted, rejected. Submitted takes a reference and a receipt, accepted what the authority said and where that was learned (app/Domain/Legal/Filings/SubmissionGate.php). A payment or a signature is only ever a row of `legal_outward_outcomes`, which takes a spent approval and a document. A duty is met only with evidence, which the database holds, and one nobody could judge is counted as unknown.",
+  "tests": [
+   "only_a_recorded_submission_can_say_submitted",
+   "no_file_is_called_an_accepted_submission_without_its_acceptance",
+   "no_answer_is_not_a_submission"
+  ],
+  "landed": "M10"
  },
  "R1.18": {
   "state": "tested",
@@ -83,6 +174,16 @@
    "a_rule_cannot_be_activated_without_citing_an_accepted_text"
   ],
   "landed": "reconciliation"
+ },
+ "R1.19": {
+  "state": "implemented",
+  "evidence": "app/Domain/Support/ReviewAid.php holds the sentence in both languages. app/Domain/Legal/Workspace/LegalDisclosure.php puts it beside every legal answer with the sources, the open questions and the standing of the law; app/Domain/Reporting/ReportRunner.php writes it into every file about a legal entity or a rule, so no maker of one can leave it out; the officer's drafts, letters and suggestions carry it on both clients.",
+  "tests": [
+   "every_legal_answer_carries_the_bilingual_standing_statement",
+   "no_rule_version_at_all_refuses_rather_than_answering",
+   "every_draft_is_a_draft_and_says_so_in_both_languages"
+  ],
+  "landed": "M10"
  },
  "R2.1": {
   "state": "tested",
@@ -113,6 +214,31 @@
   ],
   "landed": "M10"
  },
+ "R2.4": {
+  "state": "implemented",
+  "evidence": "The centre reads what Odoo recorded out of the mirror and nowhere else. backend/tests/Architecture/LegalCodeNeverReachesOdooTest.php reads everything of the centre (domain, controllers, jobs, commands, providers, models) and fails on the name of a client, a transport, a provider or an address of Odoo, and on any method that changes a record there. backend/tests/Architecture/LayeringTest.php keeps every outbound request to Odoo in the one layer that makes them, and backend/tests/Architecture/LegalTaxMirrorBoundaryTest.php keeps the centre from writing to the mirror. No table of the centre is a copy of a mirrored one: backend/tests/Architecture/LegalSchemaScopeTest.php compares their columns.",
+  "tests": [
+   "nothing_in_the_centre_names_what_speaks_to_odoo_or_a_method_that_changes_a_record",
+   "each_way_out_is_noticed_and_ordinary_work_is_not",
+   "only_the_odoo_layer_makes_an_outbound_odoo_request",
+   "nothing_legal_writes_to_what_odoo_recorded_about_tax",
+   "no_table_of_the_centre_is_a_second_copy_of_a_mirrored_record"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the comparison of the tables needs a database: test written, not run.",
+  "landed": "M9"
+ },
+ "R2.5": {
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/LegalCodeNeverReachesOdooTest.php is the prohibition in the centre's own terms: a class of the centre that names a mutating method, a transport or an address of Odoo fails it. It is shown one example of each way out and has to notice every one, and ordinary work it must let pass. Below it stand the three layers of backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php: the list of methods, the register of models and the scan of the request body.",
+  "tests": [
+   "nothing_in_the_centre_names_what_speaks_to_odoo_or_a_method_that_changes_a_record",
+   "each_way_out_is_noticed_and_ordinary_work_is_not",
+   "a_mutating_method_is_refused_before_any_request_is_made",
+   "a_nested_method_is_caught_however_deep_it_is"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the guarantee of the transport is in the full run.",
+  "landed": "M9"
+ },
  "R2.6": {
   "state": "tested",
   "evidence": "ARCHITECTURE.md §2 says what Legal and Approvals may import, and the test reads the map and the imports against each other in both directions.",
@@ -127,8 +253,61 @@
   "state": "partial"
  },
  "R2.8": {
-  "remaining": "The new M4 code moved against this row rather than toward it: backend/app/Domain/Legal/Tax/TaxPosition.php::sum() issues its own `DB::table('invoice_taxes as t')` aggregate and Derived/DerivedFigures.php and Tax/RateDecision.php their own `DB::table('invoice_items as li')` aggregates, while `tax_collected` (MetricRegistry.php:1693), `tax_paid` (:1708), `tax_net` (:1723) and `taxable_base` (:1756) are already registered metrics over FactSource::TAX_LINES — a duplicate business calculation of exactly the kind the row forbids.",
-  "state": "partial"
+  "state": "partial",
+  "evidence": "The legal pages and the registered metrics give the same figure over the same books for the tax charged, paid and left, for what was sold and for both taxable bases: tests/Feature/Legal/LegalFiguresAgreeWithTheMetricsTest.php, worked out by hand and seen to agree through the running code.",
+  "tests": [
+   "the_tax_a_period_recorded_is_one_figure_wherever_it_is_read",
+   "what_an_entity_sold_and_bought_is_what_the_metrics_say_of_its_books"
+  ],
+  "landed": "M10",
+  "remaining": "The centre still reads the mirrored lines through its own readers (Tax/PostedTax, Derived/DerivedFigures, Tax/RateDecision and four more), because the module may not ask the analytics engine. Taking them out means an interface each with its reader in app/Providers."
+ },
+ "R2.9": {
+  "state": "implemented",
+  "evidence": "One gateway, one register of specialists, one set of tools and one privacy layer. backend/tests/Architecture/SharedServicesAreNotCopiedTest.php finds the three places in the application that ask a model and fails on a fourth, on a class of the centre that speaks to a model itself and on a table of the assistant made for the centre. The legal readings are tools like the others, declared read-only with a limit on what may leave, and each of the ten legal tasks has one specialist.",
+  "tests": [
+   "the_model_is_asked_in_three_places_and_keeps_no_table_of_the_centres",
+   "what_one_class_does_for_everybody_is_not_done_again_in_the_centre",
+   "the_legal_readings_are_registered_and_read_only",
+   "the_ten_legal_tasks_resolve_to_exactly_one_profile",
+   "two_specialists_never_claim_the_same_task",
+   "there_is_no_tool_that_takes_sql_or_a_shell_command",
+   "prompts_and_completions_are_kept_out_of_the_gateway_s_records",
+   "a_hosted_provider_receives_a_reference_and_never_the_name"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the tests of the register, of the tools and of what may leave are in the full run.",
+  "landed": "M9"
+ },
+ "R2.10": {
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/OneDocumentPipelineTest.php finds one class that takes a file from a request and stores it, one list of what may be uploaded and one fence round quoted material; backend/tests/Architecture/FilesLeaveByOneDoorTest.php finds no address that opens a stored file by itself. Versions, retention and holds are kept on the records of that same pipeline, and backend/tests/Feature/Legal/DocumentCustodyTest.php shows that a sealed file that was changed is refused, that an original cannot be pointed elsewhere and that the nightly purge keeps the record.",
+  "tests": [
+   "one_class_stores_what_somebody_uploads",
+   "what_may_be_uploaded_is_written_down_once",
+   "no_stored_file_has_an_address_of_its_own",
+   "no_address_opens_a_stored_file_by_itself",
+   "an_accepted_upload_lands_under_the_legal_entity_and_not_under_the_uploader",
+   "a_sealed_file_that_was_tampered_with_is_refused_by_name_and_reported_once",
+   "an_original_cannot_be_repointed_even_by_a_bare_update",
+   "the_nightly_purge_removes_the_file_and_the_words_and_keeps_the_record"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the tests of custody and of the download are in the full run.",
+  "landed": "M9"
+ },
+ "R2.12": {
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/SharedServicesAreNotCopiedTest.php compares the name of every class of the centre with every shared one, so that a second converter, trail or notifier with a word in front of it or a number behind fails, and names the fifteen that are alike in name and about something else. It also looks for work only one class may do: turning a currency, writing on the trail, recording an approval, writing a file and asking a model. backend/tests/Architecture/ComplianceModuleReuseTest.php asks the same of the modules, backend/tests/Architecture/OneAuditEngineTest.php of the checks of the books and backend/tests/Architecture/LegalMonitoringBoundaryTest.php of notices.",
+  "tests": [
+   "no_class_of_the_centre_is_another_version_of_a_shared_one",
+   "a_copy_is_recognised_by_its_name",
+   "what_one_class_does_for_everybody_is_not_done_again_in_the_centre",
+   "a_module_uses_the_shared_files_exports_schedule_rules_and_approvals",
+   "there_are_three_kinds_of_check_and_no_fourth",
+   "nothing_in_the_centre_writes_a_notice_itself",
+   "no_model_is_unreferenced"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; that no superseded class is left needs a database and is in the full run, as are the suites of the services that were extended.",
+  "landed": "M9"
  },
  "R2.13": {
   "state": "tested",
@@ -147,10 +326,17 @@
   "landed": "reconciliation"
  },
  "R2.15": {
-  "state": "partial",
-  "evidence": "The only persisted artifact is backend/database/migrations/2026_12_30_110000_obligations_what_an_entity_owes_and_why.php: legal_obligations.applicability_reason (jsonb trace) plus determined_rule_version_id, written by backend/app/Domain/Legal/Obligations/ObligationEngine.php:340-390. backend/app/Domain/Legal/Tax/TaxPosition.php and backend/app/Domain/Legal/Derived/ThresholdPosition.php reference App\\Domain\\Money\\Money / CurrencyConverter and App\\Domain\\Analytics Metric but contain no ::create(), ->save() or insert at all — they compute and return.",
-  "remaining": "No calculation artifact is persisted for any tax or threshold figure (TaxPosition and ThresholdPosition store nothing, so a figure cannot be replayed), and there is no metric-vocabulary version anywhere in backend/app to replay against — a grep for vocabulary_version returns nothing.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Support/CalculationArtifacts.php keeps an answer under its metrics, the digest of its scope, the version of the definitions, the rule pack versions and the instant, and nothing overwrites it. The closing (Providers/Legal/BooksSnapshot.php), a filing (Providers/Legal/FilingDocuments.php) and a tax working (Providers/Legal/TaxWorkingRecords.php) are kept there; a tax working is worked out again from what was kept and says so where it comes to something else.",
+  "tests": [
+   "what_a_signature_rests_on_is_stored_with_everything_needed_to_repeat_it",
+   "a_new_rule_version_gives_a_new_artifact_and_leaves_the_old_one",
+   "a_stored_answer_cannot_be_rewritten",
+   "what_was_kept_opens_as_it_was_after_the_books_and_the_rules_have_moved",
+   "a_copy_whose_figures_do_not_follow_from_its_steps_says_so"
+  ],
+  "landed": "M10",
+  "remaining": "Built by a1 and i1; recorded here because the row is in this section."
  },
  "R2.16": {
   "state": "implemented",
@@ -160,7 +346,31 @@
  },
  "R2.17": {
   "state": "partial",
-  "evidence": "The approval half is built and tested — subject type and id, payload, decision, decided_by/at, reason, one-way statuses, expiry, single use, and an event log that records refusals. The workflow half is not: no stage, no assignee, no task. ApprovalGateTest: 32 passed."
+  "evidence": "One table, one gate, one digest and one dialog for every approval, and one task board (app/Domain/Approvals/ApprovalGate.php, app/Domain/Legal/Work/TaskBoard.php, backend/resources/js/components/legal/ApprovalDialog.vue).",
+  "tests": [
+   "a_changed_payload_invalidates_the_approval",
+   "only_the_gate_decides_a_status"
+  ],
+  "landed": "M10",
+  "remaining": "Neither older decision log is on the shared gate yet: app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php and app/Domain/Intelligence/Reorder/DecisionLog.php."
+ },
+ "R2.18": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Registry/LegalRecords.php declares every kind of legal record once: its model, the module that writes it, its name in both languages, how its events begin on the trail and the permission its words take. Search, the trail, a run and the acts outside read their names from it.",
+  "tests": [],
+  "landed": "M10"
+ },
+ "R2.19": {
+  "state": "partial",
+  "evidence": "backend/tests/Architecture/LegalControllersAreThinTest.php holds every controller of the centre to asking the domain: none works out an amount, writes SQL, puts a question to the mirrored books or judges a rule, and the few that write something down themselves are named with the reason. What eleven controllers did themselves was moved into the domain first, among them app/Domain/Legal/CrossBorder/ReadableBooks.php and app/Domain/Legal/EntityBooks.php. The test failed on the controllers as they were before.",
+  "tests": [
+   "no_controller_of_the_centre_does_the_work_of_the_domain",
+   "what_a_controller_writes_down_itself_is_named_here",
+   "each_kind_of_work_is_noticed_and_an_answer_is_not",
+   "a_write_is_told_from_a_request_to_the_domain"
+  ],
+  "remaining": "The acceptance also asks that no controller builds a query over a legal table. Most of them still list the centre's own records, through models that carry their own scope, and that was left: moving it is a change to some seventy controllers and proves nothing about access. Whoever accepts the row decides whether listing counts.",
+  "landed": "M9"
  },
  "R2.20": {
   "state": "tested",
@@ -224,35 +434,145 @@
    "what_one_person_released_happens_exactly_once"
   ]
  },
+ "R2.27": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Officer/AutonomyCatalogue.php is the one declaration. app/Domain/Legal/Officer/OfficerCycle.php runs the first half on a schedule, app/Domain/Legal/Outward/OutwardDoor.php holds the second, and the assistant's profile is `AgentRegistry::LEGAL` (app/Domain/Ai/Agents/AgentRegistry.php).",
+  "tests": [
+   "a_changed_payload_invalidates_the_approval",
+   "a_tool_contains_no_write"
+  ],
+  "landed": "M10"
+ },
+ "R2.28": {
+  "state": "implemented",
+  "evidence": "A legal entity and a contract are kinds of record the server names in /ai/capabilities (app/Domain/Ai/Chat/AskedAbout.php, app/Domain/Ai/Chat/Subjects.php, app/Domain/Ai/Chat/Intents.php). The one button and the one panel ask about them from their own pages (resources/js/pages/legal/EntityPage.vue, resources/js/pages/legal/DocumentPage.vue, lib/ui/screens/legal/entities_screen.dart, lib/ui/screens/legal/document_screen.dart), and the conversation is authorised again whenever it is read. No second chat and no table of its own.",
+  "tests": [
+   "the_question_carries_the_company_by_the_name_on_its_record_and_none_of_the_filters",
+   "what_may_not_be_asked_about_is_refused_in_one_sentence_whatever_the_reason",
+   "the_model_is_asked_in_three_places_and_keeps_no_table_of_the_centres"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
+ },
  "R2.29": {
-  "remaining": "No legal report definition is registered, no legal export creates a report_exports row, and no legal route under backend/routes/api.php is an export route — the two §10 routes (entities/{entity}/tax-position, entities/{entity}/thresholds) are JSON reads only.",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "Legal reports are entries of the one catalogue (app/Domain/Reporting/Definition/ReportCatalogue.php): the returns and related parties, and now five registers (duties, licences, filings, cases, rules) from Providers/Legal/RegisterRows.php. Each has its permission and formats and leaves through report_exports with its token, its provenance and its retention.",
+  "tests": [
+   "the_file_says_whose_it_is_and_which_rules_made_it",
+   "in_every_format_the_file_opens_as_the_figures_on_the_screen",
+   "a_reader_needs_the_grant_for_modelled_tax_as_well_as_recorded"
+  ],
+  "landed": "M10",
+  "remaining": "The five registers were exported once each as CSV through the running code; their own test is being written."
  },
  "R2.30": {
-  "remaining": "No legal readiness check is registered in QualityRegistry, so there is no key, dataset or bilingual remediation and nothing legal appears on the Data Quality screen.",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "Three conditions in app/Domain/Quality/QualityRegistry.php (evidence for duties, approved rules for the places, what a company's record lacks), each with its dataset and what to do about it in both languages, on the existing data quality page of both clients. A reader without the legal permission is told nothing of them, and the assistant's tool for imported data does not see them.",
+  "tests": [
+   "a_duty_past_its_day_with_no_evidence_is_a_warning_that_opens_the_duties",
+   "a_place_without_approved_rules_is_named_and_one_with_them_is_not",
+   "a_reader_without_the_legal_permission_is_told_nothing_of_it",
+   "every_check_offers_a_remediation_in_both_languages"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
+ },
+ "R2.31": {
+  "state": "implemented",
+  "evidence": "The cash statement (app/Domain/Intelligence/CashFlow/CashFlowEngine.php) carries the taxes still to pay (Providers/Legal/TaxDueInCash.php) and the legal costs agreed and not paid (Providers/Legal/LegalCostsInCash.php). A legal scenario is a row of what_if_scenarios with its version, checked again when it is read (app/Domain/Legal/Simulation/LegalScenarioLibrary.php).",
+  "tests": [
+   "a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone",
+   "there_is_one_place_a_baseline_is_measured_and_one_table_a_question_is_kept_in",
+   "neither_simulator_writes_over_a_question_saved_in_the_other"
+  ],
+  "landed": "M10",
+  "remaining": "The test of legal costs in the statement is being written."
+ },
+ "R2.32": {
+  "state": "implemented",
+  "evidence": "`legal_standing` is a kind of the existing registry (app/Domain/Dashboards/WidgetKind.php) drawn by DashboardRenderer.php; resources/js/components/legal/LegalBrief.vue and lib/ui/screens/legal/legal_brief.dart draw it from what the tower says in short. No new chart library.",
+  "tests": [
+   "a_saved_dashboard_keeps_the_legal_panel_and_draws_it_from_the_registry",
+   "the_short_answer_is_the_control_towers_own",
+   "it_says_nothing_of_a_company_the_reader_does_not_hold"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
+ },
+ "R3.1": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Officer/AutonomyCatalogue.php lists sixteen operations, the owner's nine as `autonomous` and the owner's seven as `approval_required`, each with its words in both languages (backend/lang/en/officer.php, backend/lang/ar/officer.php), the approval it is spent against and the guarded operation it meets.",
+  "tests": [],
+  "landed": "M10"
+ },
+ "R3.2": {
+  "state": "implemented",
+  "evidence": "`AutonomyCatalogue::whyNotAlone()` and app/Domain/Legal/Outward/OutwardDoor.php refuse whatever is not listed by name (`operation_not_listed`), in both languages, and the refusal is on record like any other.",
+  "tests": [],
+  "landed": "M10"
+ },
+ "R3.3": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Agents/AgentRegistry.php, `LEGAL`: label and purpose in both languages, tasks, permissions, tools, ceiling, turns, deadline, budget, evidence. The key is `legal` and not `compliance`, because the profile stood under that name when this row was written.",
+  "tests": [
+   "every_specialist_declares_all_ten_things",
+   "two_specialists_never_claim_the_same_task",
+   "no_specialist_may_hold_the_connection_longer_than_the_generalist",
+   "every_specialist_declares_a_budget_bucket_the_ledger_reports_on",
+   "each_of_the_ten_legal_questions_reaches_the_legal_specialist",
+   "the_ten_legal_tasks_resolve_to_exactly_one_profile",
+   "a_reader_without_legal_view_falls_back_to_the_generalist"
+  ],
+  "landed": "M10"
+ },
+ "R3.4": {
+  "state": "implemented",
+  "evidence": "The same run: app/Domain/Legal/Officer/OfficerCycle.php goes through its steps over the engines that exist and asks no model. The scope is chosen in two steps in app/Domain/Legal/Officer/OnBehalfOf.php, so somebody without `reports.view_combined` never has a figure over several companies made for them. Whoever holds `legal.manage_settings` allows it, says what it may do and when, and can stop it.",
+  "tests": [],
+  "landed": "M10"
+ },
+ "R3.5": {
+  "state": "implemented",
+  "evidence": "Every way out goes through app/Domain/Legal/Outward/OutwardDoor.php, which turns away a run, a job without a person and a tool before it looks at anything else. A run may only take the nine operations of its own (app/Domain/Legal/Officer/OfficerCycle.php asks at every step).",
+  "tests": [
+   "any_outward_act_in_the_compliance_centre_needs_the_external_action_key",
+   "no_part_of_the_correspondence_module_can_reach_the_outside_world",
+   "as_shipped_every_way_of_sending_refuses_and_says_why"
+  ],
+  "landed": "M10"
  },
  "R3.6": {
-  "state": "partial",
-  "evidence": "The shared task primitive exists and is not legal-only: backend/database/migrations/2026_12_31_100000_the_task_half_of_the_workflow_primitive.php creates `tasks` with subject_type/subject_id, scope_kind + company_id/legal_entity_id/jurisdiction_id, assigned_to/assigned_by/assigned_at, state and target_on; backend/app/Models/Task.php is #[ScopedBy([TaskScope::class])] so reads are scoped and permission-checked. backend/app/Domain/Legal/Work/TaskBoard.php is the only writer and TaskBoardTest::the_nightly_run_opens_one_task_even_though_it_can_see_none shows a scope-less scheduled caller can insert.",
-  "remaining": "Two clauses are missing: `tasks` has no origin column, so nothing marks a row as produced by an autonomous run; and no scheduled cycle actually opens tasks — the only callers of TaskBoard::openFor() are LegalTaskController::store (a human request) and RiskRegister's corrective action (TaskBoard.php:214).",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Officer/Steps/Work.php opens one task for a duty due within 30 days and one for a registration that ends within 45, through app/Domain/Legal/Work/TaskBoard.php. `tasks.legal_officer_run_id` says which run it came from, and it is read like every other task.",
+  "tests": [
+   "the_nightly_run_opens_one_task_even_though_it_can_see_none",
+   "a_task_is_invisible_to_a_reader_of_another_legal_entity"
+  ],
+  "landed": "M10"
  },
  "R3.7": {
-  "remaining": "There is no CLCO: grep for CLCO/autonomous over backend/app returns nothing and M8 is 'not started' in the tracker. Exactly one legal alert exists (a risk's statutory deadline, §21 R21.10); the mechanism this requirement describes is in place but no autonomous legal officer raises alerts through it.",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "app/Providers/Legal/OfficerNotices.php and app/Providers/Legal/CentreNotices.php give the one detector for the legal notices, app/Domain/Notifications/Detectors/LegalNoticeDetector.php, what to tell: a run that could not finish, suggestions waiting, work that gave up, days coming, decisions waiting. Each type is in app/Domain/Notifications/NotificationTypes.php with its permission and both names and has its entry in backend/routes/console.php.",
+  "tests": [
+   "a_day_is_told_of_as_it_comes_closer_and_not_every_morning",
+   "every_day_that_is_told_of_has_its_words_in_both_languages"
+  ],
+  "landed": "M10"
  },
  "R3.8": {
-  "state": "partial",
-  "evidence": "The refusal half is built. lifecycle_state is a vocabulary of its own (draft, assigned, in_progress, submitted, accepted, rejected, remedied, closed) with CHECKs, and backend/app/Domain/Legal/Obligations/ObligationRegistry.php:102-140 freezes any obligation already in FILED_STATES ('left_as_filed') and owns compliance_status only while the lifecycle is still draft — so no automatic cycle can advance a row into filed/accepted. backend/tests/Architecture/ExternalActionBoundaryTest.php::any_outward_act_in_the_compliance_centre_needs_the_external_action_key was executed here and passed: no route in the centre files, sends or submits anything, and the first that does will need legal.approve_actions.",
-  "remaining": "The positive half is absent: no autonomous cycle records an obligation's current execution stage or the evidence that stage rests on — the nightly run writes applicability and compliance_status only, and there is no CLCO.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Officer/Steps/Stages.php records where each duty stands and the task or the filing that shows it, and moves it on only as far as `in_progress`. The five stages only somebody outside can bring about are listed in `AutonomyCatalogue::STAGES_ONLY_A_PERSON_REPORTS` (app/Domain/Legal/Officer/AutonomyCatalogue.php) and refused to every run.",
+  "tests": [],
+  "landed": "M10"
  },
  "R3.9": {
-  "state": "partial",
-  "evidence": "A proposal-state pattern now exists and is database-enforced for every artifact type that does exist: backend/app/Models/LegalRuleVersion.php:84 AI_PROPOSED plus the `legal_rule_versions_ai_cannot_activate` CHECK (docblock :28); the `legal_risks_a_proposal_is_never_established` CHECK in backend/database/migrations/2027_01_14_090000_a_risk_a_finding_and_a_determination_are_three_different_claims.php:262; backend/app/Models/LegalRisk.php:181,192,214 and LegalCase.php:108,137,146 scopes; LegalEntityFact::authoritative() excluding ai_proposed; backend/app/Domain/Approvals/ApprovalOperation.php AI_PROPOSAL_ACCEPT. Covered by RiskRegisterTest::a_model_proposal_is_never_promoted, ::the_database_refuses_a_promoted_proposal_too and PenaltyExposureTest::a_models_proposal_is_excluded_and_counted.",
-  "remaining": "The CLCO does not exist (M8 not started) and none of the artifact types the row names — report, filing form, contract, correspondence, remediation proposal — exists, so no artifact status vocabulary is centralised on its own model and no test asserts the autonomous writer can only produce the draft value for them; `submitted`, `sent`, `paid`, `signed` and `accepted` are not states anywhere in the module.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "What a run makes is a draft filing, a draft letter, a suggested risk or a suggested remedy (app/Domain/Legal/Officer/Steps). app/Domain/Legal/Officer/OfficerTurn.php takes nothing else from a step, and the item in the run keeps how the record stood when it left it.",
+  "tests": [
+   "a_model_proposal_is_never_promoted",
+   "the_database_refuses_a_promoted_proposal_too"
+  ],
+  "landed": "M10"
  },
  "R3.10": {
   "state": "tested",
@@ -297,17 +617,63 @@
   ],
   "landed": "M10"
  },
+ "R3.14": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Outward/OutwardDoor.php asks again on the server each time: `POST legal/entities/{entity}/outward/attempts`, app/Jobs/CarryOutwardAct.php and app/Domain/Legal/Filings/FilingCarrier.php all come to it. The approval is compared with what is about to be done and spent once. Each attempt that is turned away is a row of its own and an entry on the trail.",
+  "tests": [
+   "an_approval_of_sending_goes_with_the_document_it_was_given_for",
+   "approval_replay_is_refused_the_second_time",
+   "a_repeated_external_attempt_is_written_down_even_though_it_is_refused"
+  ],
+  "landed": "M10"
+ },
+ "R3.15": {
+  "state": "implemented",
+  "evidence": "A letter is drafted by a run or a person (app/Domain/Legal/Officer/Steps/Letters.php) and approved on its own page. Sending is `send_a_letter` at the door, bound to the recipient and the text, and no connection for letters exists: the refusals for no approval and for no connection are two reasons.",
+  "tests": [
+   "no_part_of_the_correspondence_module_can_reach_the_outside_world",
+   "the_correspondence_payload_tells_a_client_that_transmission_is_blocked",
+   "a_paper_added_after_the_approval_is_a_paper_nobody_approved"
+  ],
+  "landed": "M10"
+ },
  "R3.16": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Approvals/ApprovalOperation.php declares FILING_SUBMIT_EXTERNAL = 'legal.filing.submit_external', gated by Permissions::LEGAL_APPROVE_ACTIONS with single_use = true, qualified_reviewer = true and a 24-hour TTL; backend/tests/Architecture/ExternalActionBoundaryTest.php::any_outward_act_in_the_compliance_centre_needs_the_external_action_key walks the legal routes and fails on any outward verb lacking that key; approvals.payload_digest is a sha256 column (ApprovalContractTest::the_payload_digest_column_holds_exactly_a_sha256).",
-  "remaining": "There is no filing of any kind: no draft, validate, export or submit route exists, backend/config/premier.php carries no filing or submission key so there is no shipped default for ConfigKeyExistsTest to pin, and nothing binds a submission to company, jurisdiction, period or form version — the approval scope kinds are only global / company / legal_entity.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "backend/config/premier.php `legal.external_submission`, off as shipped. Preparing, checking and exporting a filing work all the while; app/Domain/Legal/Filings/SubmissionGate.php names each thing that is missing, and app/Domain/Legal/Filings/FilingCarrier.php is the one carrier of the door.",
+  "tests": [
+   "as_shipped_every_way_of_sending_refuses_and_says_why",
+   "what_is_missing_is_named_one_by_one",
+   "a_filing_goes_out_once_on_an_approval_of_its_own"
+  ],
+  "landed": "M10"
  },
  "R3.17": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Approvals/ApprovalOperation.php declares PAYMENT_AUTHORISE = 'legal.payment.authorise' with the docblock \"Authorise a tax or fee payment. Premier does not make the payment; a person does.\", registered as approval-required under Permissions::LEGAL_APPROVE_ACTIONS, single_use, 24-hour TTL; backend/tests/Architecture/ApprovalContractTest.php::every_operation_names_a_permission_that_exists covers the catalogue entry.",
-  "remaining": "No test asserts the absence of a payment-initiation code path — ExternalActionBoundaryTest::OUTWARD lists send/file/submit/lodge/notify/dispatch/email/transmit/share/post and no 'pay' verb, and it inspects route URIs and actions only, not code paths — and nothing anywhere reports payment execution as unavailable or records a refusal for an attempt.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "`pay` is in app/Domain/Legal/Officer/AutonomyCatalogue.php as `approval_required`, and app/Domain/Legal/Outward/OutwardCarriers.php has nothing that could pay. An attempt is refused and written down; nothing is queued or prepared. Somebody pays elsewhere and records it with the paper that shows it (app/Domain/Legal/Outward/OutwardOutcomes.php).",
+  "tests": [],
+  "landed": "M10"
+ },
+ "R3.18": {
+  "state": "implemented",
+  "evidence": "`sign_a_contract` is asked for on the exact version of the paper: the digest binds the contract, the document, its version and its SHA-256 (app/Domain/Legal/Outward/OutwardActs.php). It counts as signed only as a row of `legal_outward_outcomes`, which takes that approval, spent, and another document that shows the signature.",
+  "tests": [],
+  "landed": "M10"
+ },
+ "R3.19": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Audit/RemediationRequests.php keeps the recommendation as a task on its finding, with no Odoo column. app/Domain/Legal/Outward/OutwardDoor.php answers an attempt to change the books with `never_done_from_here`, whatever was approved.",
+  "tests": [
+   "asking_for_it_to_be_put_right_gives_somebody_a_task",
+   "nothing_done_here_touches_the_mirrored_books",
+   "only_the_odoo_layer_makes_an_outbound_odoo_request"
+  ],
+  "landed": "M10"
+ },
+ "R3.20": {
+  "state": "implemented",
+  "evidence": "A document is given to somebody outside through a room (app/Domain/Legal/DataRooms/RoomReleases.php): approved for this recipient, purpose, last day and these papers at these versions, and spent against `share_a_document` of the one catalogue. app/Domain/Legal/DataRooms/RoomGuests.php asks at every request whether the link stands, the room is open and the paper may still go out, answers the same whatever the reason, and writes each entry, view, download and refusal down.",
+  "tests": [],
+  "landed": "M10"
  },
  "R3.21": {
   "state": "tested",
@@ -321,50 +687,109 @@
   "landed": "reconciliation"
  },
  "R3.22": {
-  "state": "partial",
-  "evidence": "The evidence-before-claim pattern is built for the two record kinds that exist: `legal_governance_act_registrations` (backend/database/migrations/2027_01_02_090000_a_governance_act_and_the_separate_proof_an_authority_registered_it.php) requires the registrar, the certificate number and an evidence reference rather than a flag, and the `premier_obligation_compliant_has_evidence()` trigger (migration 2026_12_30_110000:356) blocks the transition into compliant without evidence. Tests: backend/tests/Feature/Legal/GovernanceSpineTest.php::saying_an_authority_registered_it_takes_four_facts_and_not_a_flag, ::a_company_is_not_recorded_as_registered_because_somebody_patched_a_field, ::proof_of_a_draft_is_proof_of_nothing, ::the_states_a_record_can_be_in_contain_no_word_for_external_effect.",
-  "remaining": "No government action can be recorded at all — there is no submission path, so \"a successful HTTP response is not acceptance\" is neither implemented nor testable — and no record carries an explicit awaiting-evidence state; what exists is a registrar-proof table and a compliance trigger, not a submission lifecycle.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Filings/SubmissionGate.php and app/Domain/Legal/Outward/OutwardDoor.php write an attempt as `unknown` before anything is handed over. What the other side answers makes it `handed_over` and no more. Submitted, accepted and paid take a document of their own.",
+  "tests": [
+   "no_answer_is_not_a_submission",
+   "what_the_authority_decided_is_recorded_with_where_it_was_learned",
+   "what_somebody_was_only_told_stays_marked_as_that"
+  ],
+  "landed": "M10"
+ },
+ "R3.23": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Outward/OutwardCarriers.php is the list of connections and app/Domain/Legal/Filings/FilingConnectors.php the one for authorities, each asked again on every request. With none the answer is `no_connector`, which says that it cannot be done from here and that a person does it outside.",
+  "tests": [
+   "as_shipped_every_way_of_sending_refuses_and_says_why",
+   "every_authority_is_listed_with_how_far_a_connection_has_come"
+  ],
+  "landed": "M10"
+ },
+ "R3.24": {
+  "state": "implemented",
+  "evidence": "Each step of a run keeps its operation and class, each attempt outside its reasons and its approval. app/Http/Support/OfficerTrace.php puts `from_the_officer` on a filing, a letter, a duty and a task: what it was doing, by which class, how the record stood and in which run. Both clients show it (backend/resources/js/components/legal/officer/OfficerMark.vue, mobile/lib/ui/screens/legal/officer_pieces.dart).",
+  "tests": [],
+  "landed": "M10"
+ },
+ "R3.25": {
+  "state": "implemented",
+  "evidence": "Every request about a legal entity waits on one page, backend/resources/js/pages/legal/ApprovalsPage.vue and mobile/lib/ui/screens/legal/approvals_screen.dart, and is decided in one dialog with its exact content and digest (backend/resources/js/components/legal/ApprovalDialog.vue, mobile/lib/ui/screens/legal/approval_sheet.dart). The password is asked for by the one dialog and the call is sent once more. The count beside the center's entry is `legal_waiting` (app/Domain/Legal/Work/Inbox.php) on both clients.",
+  "tests": [
+   "one_request_shows_the_payload_it_is_a_decision_about_and_its_history",
+   "the_payload_goes_to_whoever_may_act_on_it_and_not_to_everyone_who_may_look"
+  ],
+  "landed": "M10"
  },
  "R4.1": {
   "state": "implemented",
-  "evidence": "One route: backend/routes/api.php:1659 `GET control-tower` -> backend/app/Http/Controllers/Api/V1/Legal/LegalControlTowerController.php::show under the centre's legal.view gate. One aggregation service with no group branch: backend/app/Domain/Legal/ControlTower.php::figures() is the only producer and contains no company/entity filtering by hand — every query runs through LegalEntityScope, TaskScope or ApprovalScope. The controller reads no company ids from the request; scope comes from CompanyContext via LegalEntityContext. The combined view needs its permission: backend/app/Http/Middleware/ResolveCompanyContext.php:50-62 throws CombinedScopeNotPermitted unless reports.view_combined is held (backend/app/Domain/Access/ScopeSelection.php:195-207). Tests exist but could not be executed (test DB has no schema): backend/tests/Feature/Legal/ControlTowerTest.php::the_route_answers_every_figure_with_its_state_and_the_coverage_sentence, ::the_route_is_closed_to_a_reader_without_legal_view, ::another_companys_obligations_are_not_in_this_readers_figures.",
-  "remaining": "'Every owner §4 indicator' is not met: the tower publishes 23 figures but §4 (docs/specifications/MASTER_V4.md:76) also names data completeness and renewals, and neither appears under any key in ControlTower::figures(). Six more (tax liability, penalty exposure, cost forecast, cases, audit readiness, legal health) return unavailable/not_yet_measured.",
-  "landed": "reconciliation"
+  "evidence": "GET /api/v1/legal/control-tower (Http/Controllers/Api/V1/Legal/LegalControlTowerController.php) answers one company and a chosen group through the same app/Domain/Legal/ControlTower.php, with the same keys; app/Domain/Legal/Tower/TowerScope.php takes who is asked about from the resolved scope and from nothing the client sends. Data completeness, licences to renew, cases, taxes, penalties, audit readiness and legal health are now figures and no longer \"not measured yet\".",
+  "tests": [
+   "the_route_answers_every_figure_with_its_state_and_the_coverage_sentence",
+   "another_companys_obligations_are_not_in_this_readers_figures",
+   "the_route_is_closed_to_a_reader_without_legal_view"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.2": {
   "state": "implemented",
-  "evidence": "backend/app/Domain/Legal/ControlTower.php::complianceScore() computes one score for whatever scope the reader has (company or selected group, same code path) from the legal module's own obligation findings via obligationCounts(). Its meta publishes numerator, denominator, numerator_is ('obligations whose compliance_status is compliant'), denominator_is ('obligations whose applicability is yes'), excluded_applicability_unknown, excluded_not_applicable, jurisdictions_covered, jurisdictions_without_a_pack, obligations_in_breach, obligations_at_risk and compliance_unknown. It is withheld, not printed, in both the cases named: covered === [] returns Metric::unavailable(NO_LEGAL_COVERAGE) and denominator === 0 returns Metric::unavailable(NO_OBLIGATIONS_ON_RECORD), each with an English and an Arabic sentence. Partial coverage or any undecided applicability returns Metric::estimated with the gaps named in both languages. Tests exist but could not be executed here: ControlTowerTest::a_complete_score_is_exact_and_publishes_its_denominator, ::with_no_coverage_the_score_is_unknown_and_emphatically_not_a_hundred_per_cent, ::with_coverage_but_nothing_evaluated_the_score_says_which_of_the_two_it_is, ::partial_coverage_makes_the_score_an_estimate_and_names_what_it_left_out, ::the_score_is_one_ratio_and_not_a_blend_of_weighted_sub_scores.",
-  "remaining": "No weighting table is published: the code deliberately carries no weights (ControlTower.php, the comment above $meta) because the score is a single unweighted ratio. Defensible against §4's ban on averaging opaque scores, but the literal 'publish its weighting table' clause is unmet, and the proving tests are DB-backed Feature tests that could not run in this environment.",
-  "landed": "reconciliation"
+  "evidence": "app/Domain/Legal/Status/ComplianceScore.php counts duties once and publishes numerator, denominator, what was left out, what is unknown, the places with and without approved rules, and its method. Without approved rules, or with no duty that applies, there is no share.",
+  "tests": [
+   "a_complete_score_is_exact_and_publishes_its_denominator",
+   "with_no_coverage_the_score_is_unknown_and_emphatically_not_a_hundred_per_cent",
+   "no_compliance_score_is_published_without_its_denominator_and_unknown_count"
+  ],
+  "landed": "M10",
+  "remaining": "It is one share of counted duties and has no weights, so it publishes its method in place of a table of weights."
  },
  "R4.3": {
   "state": "implemented",
-  "evidence": "There is no group code path to average: backend/app/Domain/Legal/ControlTower.php::obligationCounts() runs two GROUP BY queries over every obligation the reader's scope admits, and complianceScore() divides those raw counts once. A multi-company read therefore recomputes from the underlying company-level findings; no per-company score is ever produced, so none can be blended. backend/tests/Architecture/ControlTowerIsDerivedTest.php (executed here, passed) holds that no figure is stored, which is what makes recomputation the only possible route.",
-  "remaining": "The refusal clause is missing: where coverage differs across the scope the code returns Metric::estimated with a basis naming the gap, rather than refusing to combine. A reader still gets one blended percentage, badged.",
-  "landed": "reconciliation"
+  "evidence": "The group figure in app/Domain/Legal/ControlTower.php is counted again from the duties of every company in scope; no company's share is an input of it, and no table holds one.",
+  "tests": [
+   "the_score_is_one_ratio_and_not_a_blend_of_weighted_sub_scores",
+   "no_table_stores_a_legal_compliance_figure",
+   "nothing_in_the_codebase_assigns_one"
+  ],
+  "landed": "M10",
+  "remaining": "There is one method for all companies. Where some places have no approved rules the share is given as an estimate that names them, and is not refused."
  },
  "R4.4": {
-  "remaining": "backend/app/Domain/Legal/ControlTower.php still returns `audit_readiness` through notYetMeasured() with the sentence that averaging what is available would hide which part is missing; there is no score, no itemised blocking list, and no §11 or §12 readiness check to compute one from — BooksAudit's constructor still takes exactly the seven V3 checks.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Tower/ReadinessForAudit.php reads the closing (Closing/ClosingReadiness), its working papers, the agreement of the ledger and the proof on file, each with its weight published. `blocking` names every open check with its link; a check nobody could read is in `unknown`, leaves both sides of the share and is said beside it. Both clients list them under the share.",
+  "tests": [],
+  "landed": "M10",
+  "remaining": "Its test is being written: what could not be read neither raises nor lowers the share. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.5": {
-  "remaining": "Nothing is computed. backend/app/Domain/Legal/ControlTower.php:162 returns legal_health as notYetMeasured('Legal health combines figures that are not measured yet, and §4 forbids averaging opaque scores.'); there is no input list, no weights and no calculation anywhere — grep for legal_health over backend/app finds only that one line plus the two clients' label tables.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Tower/StateOfAffairs.php: five inputs (dated duties in time, serious risks settled, licences in date, decisions registered, open cases in time) with weights 3, 3, 2, 1, 1, all in the answer with what each counted. No input is another published score.",
+  "tests": [],
+  "landed": "M10",
+  "remaining": "Its test is being written: no input carries the name of a published score. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.6": {
-  "remaining": "No Data Completeness Score exists at all: grep for data_completeness / completeness_score / dataCompleteness over backend/app, backend/resources/js and mobile/lib returns nothing, and the figure is absent from ControlTower::figures()' 23 keys.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Tower/RecordCompleteness.php counts the fields an entity's record must hold, over what the record itself lacks (Status/MissingFacts), and names each missing one with the page where it is filled in. A company nobody described is at nought with the whole list.",
+  "tests": [
+   "what_a_company_s_own_record_lacks_is_counted_and_named"
+  ],
+  "landed": "M10",
+  "remaining": "Its test on the tower itself is being written. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.7": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Legal/ControlTower.php::coverage() (lines 291-313) publishes a separate 'coverage' Metric with numerator 'jurisdictions whose coverage_status is verified, reviewed or active' over denominator 'distinct jurisdictions of the live legal entities in scope', computed with BigDecimal; an uncovered jurisdiction is named rather than counted (tests coverage_is_a_ratio_of_the_jurisdictions_in_scope_and_not_of_every_country_known and the_uncovered_jurisdictions_are_named_so_a_reader_can_act_on_them, both passing), and with no coverage the compliance score is Unavailable::NO_LEGAL_COVERAGE rather than 100%.",
-  "remaining": "Only one of the four named dimensions is reported: coverage is a ratio over jurisdictions alone — there is no share of entity classifications, activities or obligation types with approved rule coverage anywhere in ControlTower.php.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Tower/CoverageByKind.php says for places, kinds of company, activities and subjects which are covered, uncovered or unknown, by name; places come from the register of approved packs. Coverage stands beside the share on both clients, and a place without approved rules has no share.",
+  "tests": [
+   "coverage_is_a_ratio_of_the_jurisdictions_in_scope_and_not_of_every_country_known",
+   "the_uncovered_jurisdictions_are_named_so_a_reader_can_act_on_them",
+   "with_no_coverage_the_score_is_unknown_and_emphatically_not_a_hundred_per_cent"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.8": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Analytics/Support/Metric.php::unavailable($reason, $detail, $meta, $detailAr) is the single envelope, and every unmeasurable Control Tower figure uses it with a specific Unavailable reason plus an English and an Arabic sentence (backend/app/Domain/Legal/ControlTower.php — money(), notYetMeasured(), complianceScore(), coverage()). The web renders the reason, never a zero or an empty tile: backend/resources/js/components/MetricTile.vue:80-87 shows the figure only when isAvailable(metric) and otherwise prints `tile__unavailable` with unavailableText(); backend/resources/js/lib/metric.js admits only ok and estimated as value-carrying. The handset does the same: mobile/lib/models/metric.dart (MetricState.parse falls to unknown; isAvailable admits only ok/estimated) and mobile/lib/ui/screens/legal/control_tower_screen.dart prints Metric.reasonText(...) for each unmeasured figure. Executed here and passed: backend/tests/Architecture/UnavailableReasonCoverageTest.php — every_reason_has_a_sentence_in_both_web_languages, every_reason_appears_in_both_handset_tables, every_reason_is_described_by_the_server_in_both_languages; and backend/tests/Architecture/MetricRangeCoverageTest.php — the_web_parses_every_state_the_server_can_send, the_handset_parses_every_state_the_server_can_send.",
+  "evidence": "A figure nobody can give is Metric::unavailable with a reason and a sentence in both languages (app/Domain/Analytics/Support/Metric.php). The tower's pages draw it as words: resources/js/components/FigureValue.vue, lib/ui/widgets/figures.dart. No noughts, no empty cards.",
   "tests": [
    "every_reason_has_a_sentence_in_both_web_languages",
    "every_reason_appears_in_both_handset_tables",
@@ -372,59 +797,125 @@
    "the_web_parses_every_state_the_server_can_send",
    "the_handset_parses_every_state_the_server_can_send"
   ],
-  "landed": "reconciliation"
+  "landed": "M10"
  },
  "R4.9": {
   "state": "implemented",
-  "evidence": "Three separate counts in backend/app/Domain/Legal/ControlTower.php::figures(): obligations_applicable (active), dueSoon() (upcoming) and overdue(). The as-of instant is computed server-side ($asOf ??= CarbonImmutable::now(), published as `as_of`), and the client never resolves the boundary — overdue() and dueSoon() both filter in SQL and publish their own definitions: overdue carries 'definition' => 'applicable, dated, past its date, and not compliant' plus as_of; dueSoon carries window_days, from and to, and the controller repeats due_soon_days in meta. Tests exist but could not be executed here: backend/tests/Feature/Legal/ControlTowerTest.php::overdue_counts_only_what_is_applicable_dated_past_and_unmet, ::an_obligation_with_no_deadline_is_neither_overdue_nor_due_soon.",
-  "remaining": "The jurisdiction-calendar clause is unmet: overdue() and dueSoon() compare due_on against one server-side $today derived from CarbonImmutable::now(), and never read legal_obligations.due_timezone — the column the deadline migration added precisely so a Gulf date would not shift (backend/database/migrations/2026_12_30_110000_...php:152,247).",
-  "landed": "reconciliation"
+  "evidence": "app/Domain/Legal/Tower/DutiesInScope.php counts what applies, what falls due within 30 days and what is late, each company by the day it is there (EntityClock), and says its day, its window and how many duties stand behind each. The register shows the same duties: `due` on the status report.",
+  "tests": [
+   "overdue_counts_only_what_is_applicable_dated_past_and_unmet",
+   "an_obligation_with_no_deadline_is_neither_overdue_nor_due_soon"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
+ },
+ "R4.10": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/ControlTower.php publishes `critical_legal_risks`: open risks of critical severity, confirmed and modelled counted apart, each with its link; what a model proposed is in neither.",
+  "tests": [
+   "the_headline_count_holds_only_what_somebody_confirmed",
+   "a_models_proposal_is_in_neither_count",
+   "a_risk_below_critical_severity_is_not_in_the_figure",
+   "each_listed_row_names_what_it_hangs_off_and_carries_no_words_or_money",
+   "another_entitys_critical_risk_is_not_in_this_readers_count"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.11": {
   "state": "implemented",
-  "evidence": "backend/app/Domain/Legal/ControlTower.php::breaches() is unconditional: it is computed on every request regardless of the score's value or availability, counts compliance_status = non_compliant, returns the obligation ids (capped at LINK_LIMIT, with ids_are_capped_at published) and carries 'stays_visible' => true. It is never folded into the score — complianceScore()'s meta reports obligations_in_breach separately — and at_risk is deliberately a different figure. Both clients render it in the 'needs you' group: backend/resources/js/pages/legal/ControlTowerPage.vue (NEEDS_YOU) and mobile/lib/ui/screens/legal/control_tower_screen.dart (_needsYou); neither group is collapsible. Test exists but could not be executed here: ControlTowerTest::a_confirmed_breach_stays_visible_whatever_the_score_says, ::a_risk_is_not_counted_as_a_breach.",
-  "remaining": "Two wording clauses fall short: 'critical' is not a distinction the tower draws — it returns every confirmed breach, and never reads legal_risks.severity = critical; and the breach figure is one tile inside a shared group heading rather than its own panel.",
-  "landed": "reconciliation"
+  "evidence": "app/Domain/Legal/Status/ConfirmedCritical.php is asked first, whatever the share says, and is never narrowed by a place or a filter. Both clients draw it above everything else, in a panel nothing folds away (resources/js/pages/legal/ControlTowerPage.vue, lib/ui/screens/legal/control_tower_screen.dart).",
+  "tests": [
+   "a_ninety_eight_percent_score_still_returns_its_one_critical_confirmed_breach",
+   "no_confirmed_finding_is_said_and_not_left_out",
+   "a_confirmed_breach_stays_visible_whatever_the_score_says"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.12": {
   "state": "implemented",
-  "evidence": "backend/app/Domain/Legal/Tax/TaxPosition.php::estimate() returns Metric::estimated(Money::of(...), <English basis sentence>, ['rates' => covered_rates, 'shapes_covered' => …, 'shapes_in_period' => …, 'covers_the_whole_period' => …], <Arabic basis sentence>), where each entry of covered_rates carries rule_key, rule_version_id, rate and base; `basis.rates_in_force` additionally lists the rule_version_id of every percentage rate asked. Recorded and modelled are returned under separate keys (figures.tax_collected / figures.tax_paid vs figures.tax_estimated), published by backend/app/Http/Controllers/Api/V1/Legal/LegalTaxPositionController.php on GET api/v1/legal/entities/{entity}/tax-position (backend/routes/api.php:1683), the modelled half behind legal.view_financial_exposure. Nothing in the class writes to invoice_taxes or taxes.",
-  "remaining": "§4's own indicator is not wired: backend/app/Domain/Legal/ControlTower.php:138 still returns `estimated_tax_liability` through money() with the hardcoded reason \"The tax engine reads rates and bases from reviewed rules, and no pack carries them yet\", so the Control Tower tile this row names never carries state=estimated; and no architecture test asserts the legal module performs no write to the Odoo mirror tables.",
-  "landed": "reconciliation"
+  "evidence": "app/Domain/Legal/Tower/TaxInScope.php gives `estimated_tax_liability` (state estimated, its basis in both languages, the rule versions) and `tax_recorded` (what Odoo posted) under two names, both read from Tax/TaxPosition. The centre writes to no mirrored table.",
+  "tests": [
+   "nothing_legal_writes_to_what_odoo_recorded_about_tax",
+   "no_modelled_figure_has_a_column_in_the_mirror_to_be_written_to"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.13": {
   "state": "tested",
-  "evidence": "Penalty exposure is published as a band where the rule gives one — `penalty_low`/`penalty_high` with a CHECK requiring both ends in order, a currency and a basis — naming the triggering obligation (`legal_obligation_id`) and the rule version, and labelled `estimated` or `range`, never `ok`. An imposed or agreed basis may never be a band.",
-  "landed": "M6b"
+  "evidence": "app/Domain/Legal/Risk/PenaltyExposure.php gives a possible penalty as the band its rule states, with the duty, the rule version and the basis; app/Domain/Legal/Tower/PenaltiesInScope.php brings it to the tower under `potential_penalty_exposure`, apart from `penalties_imposed`.",
+  "tests": [
+   "a_rule_that_states_a_band_is_published_as_a_band",
+   "an_imposed_penalty_is_never_summed_with_a_potential_one",
+   "a_risk_with_no_figure_is_reported_by_the_reason_it_has_none"
+  ],
+  "landed": "M6b",
+  "remaining": "The figure on the tower itself is built and waits for the full run."
  },
  "R4.14": {
   "state": "tested",
-  "evidence": "`penalty_exclusivity_group`, declared on the rule and inherited by every risk it raises. Within a group, a settled alternative governs and the rest are named as excluded; where nobody has decided, the group contributes the band its members bound. Never the sum, in either case, and every alternative travels in the figure's trace by id and rule version.",
+  "evidence": "Alternatives that cannot both apply are never added: the settled one governs, or the band their members bound stands, and the rest are named (app/Domain/Legal/Risk/PenaltyExposure.php). The tower reads that figure and adds nothing of its own.",
+  "tests": [
+   "two_penalties_that_cannot_both_apply_are_not_added_together",
+   "where_one_alternative_has_been_settled_it_governs_and_the_rest_are_named",
+   "the_same_group_name_in_two_jurisdictions_is_two_penalties_not_alternatives"
+  ],
   "landed": "M6b"
  },
  "R4.15": {
   "state": "implemented",
-  "evidence": "backend/app/Domain/Legal/ControlTower.php::pendingApprovals() counts Approval::query()->where('status', Approval::PENDING) — the one shared primitive from backend/database/migrations/2026_12_30_094000_approvals_the_one_record_an_official_act_hangs_on.php, not a legal-only table (no legal_approvals table exists). Scoping is the model's: backend/app/Models/Approval.php:29 is #[ScopedBy([ApprovalScope::class])], which mirrors TaskScope's three scope_kind branches, so a reader sees only approvals in their granted companies and entities. The route itself is gated by legal.view (backend/routes/api.php, the centre's group).",
-  "remaining": "One nuance: the count is not narrowed to approvals this particular reader may decide — ApprovalGate::mayDecide reads the operation's own permission (ApprovalOperation::permissionFor) at decision time, but the tower's count includes every pending row in company/entity scope regardless. Proving test is a DB-backed Feature test that could not run here.",
-  "landed": "reconciliation"
+  "evidence": "`approvals_pending` in app/Domain/Legal/ControlTower.php counts the one table of approvals through its own scope, and says beside it how many wait for this reader (`yours_to_decide`, from the inbox), with the link to them.",
+  "tests": [
+   "an_approval_for_another_odoo_account_is_invisible",
+   "an_approval_for_a_legal_entity_follows_the_legal_entity_scope"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.16": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Legal/LegalFactKey.php — LegalFactKey::LICENCE and LegalFactKey::CERTIFICATE both declare an optional expires_on plus authority and number in LegalFactKey::catalogue(); backend/database/migrations/2026_12_30_093000_dated_legal_facts_establishments_and_registrations.php creates legal_entity_registrations; backend/database/migrations/2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php creates legal_authorities",
-  "remaining": "No indicator exists: backend/app/Domain/Legal/ControlTower.php publishes 23 figures and none counts or lists licence/permit/registration renewals, there is no declared-window parameter, and nothing produces the required expired or unknown readings. The tracker's own M5 line still lists the licence-expiry limb as owed.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Tower/LicencesInScope.php over Obligations/LicencesOnRecord.php: expired, due within 90 days and without a recorded end, each licence with its number, its end, its paper and its link. One with no end on record is unknown and never current.",
+  "tests": [],
+  "landed": "M10",
+  "remaining": "Its test is being written. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.17": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Legal/ControlTower.php::sourceChanges() (lines 399-412) publishes 'source_changes_to_review' as a count of legal_source_checks where changed = true AND reviewed_at IS NULL, with 'undetermined' (changed IS NULL) reported separately and explicitly not counted as change; backend/app/Http/Controllers/Api/V1/Legal/LegalSourceController.php::pendingChanges() (line 511) is the queue, linking each change to its source and carrying compared_to_version_id plus content_digest/normalised_digest; markChangeReviewed() is acknowledgement only and is deliberately not acceptance.",
-  "remaining": "There is no impact-assessment concept at all — no table, column or state — so 'a change with no approved impact assessment stays in an unreviewed state' is unexpressed, and the Control Tower figure itself has no test (a grep for source_changes_to_review in backend/tests returns nothing).",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Tower/ChangesInLaw.php lists the changes found in watched sources with their source and whether anybody has approved what they mean here. One without an approved assessment stays waiting and is in what needs somebody on both clients.",
+  "tests": [],
+  "landed": "M10",
+  "remaining": "Its test is being written. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
+ },
+ "R4.18": {
+  "state": "implemented",
+  "evidence": "`legal_cost_incurred`, `legal_cost_committed` and `legal_cost_forecast` in app/Domain/Legal/ControlTower.php are three figures with their own state; the forecast carries its method, horizon and basis (Intelligence/Forecast/LegalCostOutlook.php). They are given for each company as well and never as one total.",
+  "tests": [
+   "incurred_and_committed_are_two_figures_and_the_ledger_offers_no_total",
+   "the_control_tower_publishes_three_keys_and_no_blended_one",
+   "a_projection_is_estimated_and_carries_its_method_horizon_and_basis",
+   "the_injected_projection_is_published_as_estimated_beside_the_recorded_figures",
+   "two_sets_of_books_in_different_currencies_are_unavailable_rather_than_blended"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
+ },
+ "R4.19": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Tower/CasesInScope.php counts open cases and lists each with its stage, place, next day and exposure. A closed one is counted apart, and one whose exposure nobody recorded says that it is unknown.",
+  "tests": [],
+  "landed": "M10",
+  "remaining": "Its test is being written. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.20": {
-  "state": "partial",
-  "evidence": "The state envelope the requirement needs exists and both clients render it: backend/app/Domain/Analytics/Support/Metric.php carries ok / estimated / range / unavailable, with range carrying low and high and no value; backend/tests/Architecture/MetricRangeCoverageTest.php (executed here, passed) holds that both clients parse every state, that neither counts a range among the value-carrying states, and that a range is explained in both languages on both clients. The never-sum rule is enforced in backend/app/Domain/Legal/Risk/PenaltyExposure.php, which keeps imposed money apart from modelled money and bands mutually exclusive penalties.",
-  "remaining": "No monetary indicator in the Control Tower carries an amount at all: estimated_tax_liability, potential_penalty_exposure and legal_cost_forecast all return Metric::unavailable (not_permitted or not_yet_measured) in ControlTower::figures(), so there is no state-beside-amount rendering to exercise there, and PenaltyExposure's figures are not wired into the tower.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Tower/AmountState.php holds the four words (recorded, imposed, estimated, possible penalty). Every amount says which it is in `amount_is`, no figure adds two of them, and both clients print the word beside the amount.",
+  "tests": [
+   "an_imposed_penalty_is_never_summed_with_a_potential_one"
+  ],
+  "landed": "M10",
+  "remaining": "Its test is being written. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.21": {
   "state": "tested",
@@ -438,20 +929,51 @@
   "landed": "M10"
  },
  "R4.22": {
-  "remaining": "Two clauses unmet: the Control Tower publishes no monetary amount at all (all three money figures are unavailable), and no legal monetary payload publishes the conversion basis — neither PenaltyExposure's nor DerivedFigures' answer carries which rate date was used or its age, even though MoneySum computes a rate age.",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Tower/GroupMoney.php: each amount carries its currency, its day and how it was converted (nothing to convert, converted with each rate and its day, a rate is missing). One company without a rate leaves the group figure unavailable and named, and amounts out of two Odoo accounts are never added.",
+  "tests": [],
+  "landed": "M10",
+  "remaining": "Its test is being written. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.23": {
-  "state": "partial",
-  "evidence": "The pieces a drill path would reuse exist: backend/app/Domain/Navigation/DrilldownRegistry.php and DrilldownTarget.php (V3), held by backend/tests/Architecture/DrilldownRegistryTest.php to name a registered target, an existing route and the permission that route actually enforces; and `GET legal/obligations/{obligation}` revalidates on arrival — LegalEntityScope makes an out-of-scope row a 404 rather than a 403. Two tower figures publish ids to drill on: breaches() and overdue() both carry obligation_ids, and `scope.jurisdictions_without_a_pack` names the uncovered jurisdictions.",
-  "remaining": "No drill path is built: no Control Tower figure registers a DrilldownTarget, neither client links from a tile (no `:to` in ControlTowerPage.vue, no onTap or use of obligation_ids in control_tower_screen.dart), and there is no route chain group -> country -> company -> obligation -> evidence -> financial transaction -> legal source preserving company, jurisdiction, as-of and return context.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "Duties, papers, rule versions, cases and filings are targets of the one registry (app/Domain/Navigation/DrilldownRegistry.php), each named by a report; docs/v3/DRILLDOWN_ARCHITECTURE.md lists all seventeen. From the tower a reader opens the company, its duties, the duty, its paper and the source on both clients, with company, place and day kept and the way back above the title.",
+  "tests": [
+   "every_report_that_offers_a_drilldown_names_the_same_target_a_metric_would",
+   "every_target_opens_a_route_that_exists",
+   "every_target_names_the_permission_its_route_actually_enforces",
+   "the_architecture_document_names_every_registered_target"
+  ],
+  "landed": "M10",
+  "remaining": "The test that walks from the group to the source is not written yet. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R4.24": {
-  "state": "partial",
-  "evidence": "The references exist on the records: legal_obligations carries determined_rule_version_id (with a CHECK that a due_on names its rule version) and jurisdiction_id; legal_obligation_contributions records every rule that asked for a merged obligation; legal_obligation_evidence carries legal_source_version_id. The withheld-by-name pattern is built and used: ControlTower::money() returns Metric::unavailable(NOT_PERMITTED) for the three money figures by name rather than dropping them from the payload.",
-  "remaining": "The indicators themselves do not name their references: of the 23 figures only breaches() and overdue() carry obligation ids, and none names its jurisdictions, evidence records, related financial transactions or the exact rule version it was computed from — and there is no withheld marker on a reference the reader lacks permission for (only on the money figures as a whole).",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Tower/References.php puts the five references (places, duties, evidence, transactions, rule versions) on every figure, each named, none, or withheld in the same words whatever the reason.",
+  "tests": [],
+  "landed": "M10",
+  "remaining": "Its test is being written. Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
+ },
+ "R4.25": {
+  "state": "implemented",
+  "evidence": "resources/js/pages/legal/ControlTowerPage.vue is the landing page of the centre: what is confirmed wrong and what needs somebody today, then the share with its coverage, what is owed and possible, the work in hand and the places, each figure opening what it counted. Its parts are in resources/js/components/legal/tower/. A row of noughts is one sentence and an unknown is said in words.",
+  "tests": [
+   "the control tower lists what is confirmed wrong above its score, whose it is, and links to it",
+   "every page the center lists is a route of the center, and every route of it is listed",
+   "the main navigation has one way in, and no second place for tax or audit work"
+  ],
+  "landed": "M10",
+  "remaining": "Not yet looked at on a real screen in both languages and themes: the lead does that for all pages together."
+ },
+ "R4.26": {
+  "state": "implemented",
+  "evidence": "lib/ui/screens/legal/control_tower_screen.dart with tower_pieces.dart and tower_parts.dart draws the same answer in the same order, with its skeleton, the time it was read and every state in words. lib/models/tower.dart reads and works nothing out.",
+  "tests": [
+   "an uncovered tenant reads Unknown and never a percentage",
+   "an estimated score carries the basis the server gave it"
+  ],
+  "landed": "M10",
+  "remaining": "mobile/test/legal_control_tower_test.dart still describes the old arrangement in places and is being brought to the new one. Not yet looked at on a device."
  },
  "R5.1": {
   "state": "verified",
@@ -772,8 +1294,14 @@
   "landed": "M4"
  },
  "R6.1": {
-  "state": "partial",
-  "evidence": "The table is data-driven: a jurisdiction is a row, with a stable code unique across 48 characters, bilingual names and a self-referencing parent, and no code change is needed to add one. There is no API to add one yet; that is M1's remainder."
+  "state": "implemented",
+  "evidence": "A place is a row: app/Domain/Legal/JurisdictionRegistry.php keeps a code, both names, a parent and a country code, POST legal/jurisdictions adds one over HTTP without a migration, app/Domain/Legal/Packs/FirstPlaces.php puts Wyoming and New Jersey under the United States, and resources/js/pages/legal/JurisdictionsPage.vue draws the tree.",
+  "tests": [
+   "the_lineage_reads_nearest_first_and_stops_at_the_root",
+   "a_child_is_inside_its_parent_and_must_share_its_country",
+   "creating_a_jurisdiction_returns_it_and_records_who_did_it"
+  ],
+  "landed": "M5"
  },
  "R6.2": {
   "state": "tested",
@@ -782,6 +1310,16 @@
  "R6.3": {
   "state": "implemented",
   "evidence": "currency_code, timezone, fiscal_year_start_month and fiscal_year_start_day are columns on jurisdictions, the last two nullable because an unresearched fiscal calendar is unknown rather than January. No code reads them yet."
+ },
+ "R6.4": {
+  "state": "implemented",
+  "evidence": "The holidays and the weekend of a place are recorded from an accepted text, app/Domain/Legal/Calendar/WorkingDays.php finds the working day before or after a date, and app/Domain/Legal/Obligations/DeadlineResolver.php moves a date only where the version of the rule says `on_a_day_off`; the day it was moved from and the reason stay on the duty.",
+  "tests": [
+   "a_date_moves_off_a_day_off_where_its_own_rule_moves_it_and_names_that_version",
+   "the_next_working_day_passes_over_that_places_own_weekend_and_holidays",
+   "recording_the_days_off_of_a_place_works_out_again_only_the_dates_that_depend_on_them"
+  ],
+  "landed": "M5"
  },
  "R6.5": {
   "state": "implemented",
@@ -825,14 +1363,16 @@
   "landed": "reconciliation"
  },
  "R6.10": {
-  "remaining": "Nothing exists: there is no pack export or import anywhere — no route under the packs prefix in backend/routes/api.php (lines 1466-1588), no method on CountryPackRegistry, and a grep of backend/app and backend/routes for exportPack/importPack/pack_export finds only unrelated report and analytics exports.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Packs/PackFile.php writes a version of a pack as documented JSON with a content hash, shows what a file would bring before anything is written, and takes one in whole or not at all; what arrives is a draft, and a file that carries a standing or an approval is refused. A direct call took a file round to the same hash, and one bad rule in it wrote nothing. Its own test file is still to be written.",
+  "tests": [],
+  "landed": "M5"
  },
  "R6.11": {
-  "state": "partial",
-  "evidence": "backend/app/Http/Controllers/Api/V1/Legal/LegalRuleController.php::simulate() behind POST legal/packs/{pack}/rules/{rule}/versions/{version}/simulate (backend/routes/api.php:1537) runs one version against caller-supplied evidence, writes nothing, is deliberately available for a draft, and returns the verdict beside the version's status; backend/app/Domain/Legal/LegalRuleRegistry.php::simulate() guards a corrupted digest. Tests passing: backend/tests/Feature/Legal/LegalRuleRegistryTest.php::a_draft_rule_may_be_simulated_before_anybody_signs_for_it; backend/tests/Feature/Legal/LegalRuleApiTest.php::a_simulation_writes_nothing.",
-  "remaining": "The step itself does not exist: simulation is per rule version against evidence the caller types, so there is no pack-level run against fixtures, no diff of which rules differ from the active version, no report of which obligations or figures would move, and no declared test cases on a rule at all (a grep for test_case/fixture in backend/app/Domain/Legal and the migrations finds none).",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Packs/PackDryRuns.php runs a whole version without writing to anything it is about: each rule against the one in force, each case it has to pass (app/Domain/Legal/Packs/RuleCases.php), and which duties of the reader’s companies would move (app/Domain/Legal/Packs/PackImpact.php). CountryPackRegistry::publish() refuses a version whose run is missing, older than the version, or failed.",
+  "tests": [],
+  "landed": "M5"
  },
  "R6.12": {
   "state": "tested",
@@ -906,22 +1446,43 @@
   "landed": "reconciliation"
  },
  "R6.21": {
-  "state": "partial",
-  "evidence": "The machinery that would hold the rows exists and nothing else does: jurisdictions with the 11-level vocabulary in backend/app/Models/Jurisdiction.php::LEVELS (country, federal, state, free_zone, governorate, region, local, economic_bloc …), the parent chain in backend/app/Domain/Legal/JurisdictionRegistry.php::parentProblems(), and the empty-pack shape in backend/app/Domain/Legal/CountryPackRegistry.php::createPack() ('Create a pack. It holds no law: that arrives as a version.').",
-  "remaining": "Not one of the seven targets is present: no jurisdiction row is created by any seeder or migration — backend/database/seeders/DatabaseSeeder.php calls only RolePermissionSeeder and OdooConnectionSeeder, and a grep for Jurisdiction::query()->create across backend/database and backend/app/Console returns nothing.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Packs/FirstPlaces.php adds the seven places and what lies in them as rows, 21 in all with the federal level, Wyoming, New Jersey, the emirates and four free zones, and an empty pack for each of the fourteen subjects of the seven countries, the federal level and the two states. None has a version, and each reads as not researched. POST legal/jurisdictions/first-places does it once. Iraq stands as the country alone and no local place of the United States is named, because none was given; each is a row somebody adds on the page.",
+  "tests": [],
+  "landed": "M5"
  },
  "R6.22": {
-  "state": "partial",
-  "evidence": "backend/app/Http/Controllers/Api/V1/Legal/CountryPackController.php::coverage() (line 390) behind GET legal/jurisdictions/{jurisdiction}/coverage returns the jurisdiction's derived coverage_status and has_coverage plus a row for every one of the thirteen topics — including those with no pack — each with status, version_label, effective_from, test_only and has_content (false for a synthetic pack even while active); coverage_status itself is derived by CountryPackRegistry::coverageFor() and held to two writers by backend/tests/Architecture/CoverageIsDerivedTest.php. Tests passing: backend/tests/Feature/Legal/CountryPackApiTest.php::the_coverage_view_lists_every_topic_including_the_unresearched_ones and ::a_synthetic_pack_never_claims_a_topic_is_covered.",
-  "remaining": "Three of the four things the row is supposed to publish are missing: the view returns no counts by rule status, no unknown counts, no source behind each topic and no date each was last verified — it reports the active pack version's status and nothing about the rules inside it.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Packs/PlaceCoverage.php behind GET legal/jurisdictions/{jurisdiction}/coverage and legal/jurisdictions/coverage counts by place, part of a country, subject and standing of a rule, with what nobody can answer, the text behind each and when it was last checked. A place with nothing in force is said to be added and not certified, and has no percentage. Shown on resources/js/pages/legal/JurisdictionPage.vue and mobile/lib/ui/screens/legal/jurisdiction_screen.dart.",
+  "tests": [
+   "the_list_says_in_words_that_a_listed_country_is_not_a_covered_country",
+   "coverage_starts_unknown_and_cannot_be_set_by_hand"
+  ],
+  "landed": "M5"
+ },
+ "R6.23": {
+  "state": "implemented",
+  "evidence": "The country builder is six pages under the one entry of the menu: resources/js/pages/legal/JurisdictionsPage.vue, resources/js/pages/legal/JurisdictionPage.vue, resources/js/pages/legal/RulesPage.vue, resources/js/pages/legal/PackPage.vue, resources/js/pages/legal/RuleVersionPage.vue and resources/js/pages/legal/WriteRulePage.vue: the tree, coverage, versions with what differs, the test run, and the steps to force, to replace and to take back. The phone reads the same in mobile/lib/ui/screens/legal/pack_screen.dart and mobile/lib/ui/screens/legal/rule_version_screen.dart.",
+  "tests": [],
+  "landed": "M5"
+ },
+ "R7.1": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal is one module whose parts are namespaces: Rules, Packs, Sources, Monitoring, Obligations, Calendar, Workspace and Audit among them, with approvals in app/Domain/Approvals and analysis by a model in app/Domain/Ai.",
+  "tests": [
+   "the_map_and_the_tree_hold_the_same_modules",
+   "a_module_imports_nothing_the_boundary_map_does_not_name"
+  ],
+  "landed": "M5"
  },
  "R7.2": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Legal/Rules/RulesInForce.php is the single shared walk — packVersionsFor(jurisdictionId, date) picks the active pack version whose effective window contains the date, and ruleVersionsIn(packVersion, date, kinds) the active rule versions in force — and callers turn an absence into a named reason from backend/app/Domain/Analytics/Support/Unavailable.php (NO_RATE_RULE_IN_FORCE, NO_LEGAL_COVERAGE, RATE_NOT_SETTLED, NO_OBLIGATIONS_ON_RECORD), never the newest version as a substitute.",
-  "remaining": "There is no (jurisdiction, topic, as-of date) read interface: RulesInForce takes rule kinds rather than a topic, returns a list rather than the single version in force, and returns a bare empty array with no unavailable reason of its own — the reason is supplied separately by each caller, so a new caller gets a silent empty result.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Rules/LawOnADay.php takes a place, a subject and a day and answers with the version in force on it, or with the named reason why there is none: nothing kept, nothing approved yet, a day before the first version, or two versions that both claim it. It never falls back to the newest.",
+  "tests": [
+   "the_law_on_the_date_decides_and_not_the_status",
+   "an_unresearched_jurisdiction_is_unknown_and_never_clear"
+  ],
+  "landed": "M5"
  },
  "R7.3": {
   "state": "tested",
@@ -989,6 +1550,16 @@
   "remaining": "The attribution names no model: provenance is the single word 'ai_proposed' and legal_rule_versions has no model identifier, version or prompt reference, so the row records that a model wrote it but not which one.",
   "landed": "reconciliation"
  },
+ "R7.10": {
+  "state": "implemented",
+  "evidence": "app/Domain/Approvals/ApprovalGate.php is the one gate: a request, a decision and the digest of exactly what the decider saw. A subject changed after the decision is refused, and the legal engine has no second one.",
+  "tests": [
+   "rewriting_a_rule_declarations_after_the_approval_invalidates_it",
+   "a_decision_against_a_payload_the_decider_never_saw_is_refused",
+   "only_the_gate_decides_a_status"
+  ],
+  "landed": "M5"
+ },
  "R7.11": {
   "state": "implemented",
   "evidence": "legal_rule_versions carries effective_from/effective_to for legal time and recorded_by/recorded_at for system time, documented in backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php as deliberately separate clocks; the trigger legal_rule_versions_active_is_frozen (premier_rule_version_is_immutable) makes an active version append-only in content while leaving the lifecycle columns writable; supersession is supersedes_id/superseded_by_id closed in one transaction by LegalRuleRegistry::activate(), with CHECK legal_rule_versions_not_own_predecessor and the partial unique index legal_rule_versions_one_active; historical replay works because RulesInForce and LegalRuleVersion::inForceOn() select by date. Tests passing: backend/tests/Feature/Legal/CountryPackSchemaTest.php::the_clocks_and_the_chain_survive_a_supersession, ::an_active_rule_version_is_frozen, ::an_undated_version_is_not_treated_as_having_applied_for_ever; backend/tests/Feature/Legal/LegalRuleRegistryTest.php::a_second_live_version_must_say_what_it_replaces_and_closes_it.",
@@ -1010,6 +1581,25 @@
   "evidence": "backend/app/Domain/Legal/Fetch/SourceFetcher.php is the only thing that may reach a source URL: it issues GET with no method parameter and no body, so read-only is a property of the class; it is off by default because legal_sources.fetch_allowed defaults to false and config premier.legal.fetch.allowed_hosts is empty by default; the two authorisations are held by different people (PUT legal/sources/{source}/fetch-permission behind permission:legal.manage_settings plus reauth, and the operator's host allowlist), and backend/app/Domain/Legal/SourceRegistry.php::allowFetch() refuses source_not_accepted so only a source somebody approved may be read. Tests passing: backend/tests/Feature/Legal/SourceFetcherTest.php::a_source_nobody_authorised_is_not_fetched_and_nothing_leaves_the_building, ::a_host_the_operator_never_allowed_is_refused_however_the_source_was_reviewed, ::the_request_is_a_get_and_there_is_no_way_to_make_it_anything_else; backend/tests/Feature/Legal/SourceRegistryTest.php::a_fetch_is_not_permitted_from_a_source_nobody_has_accepted.",
   "remaining": "It is not composed into the engine and is not an interface: SourceFetcher is a concrete class whose only caller is backend/app/Jobs/CheckLegalSource.php for scheduled source monitoring, so there is no on-demand research adapter the engine can call, and the allowlist is not narrowed to official trust tiers (an accepted user_supplied or expert source may be fetched).",
   "landed": "reconciliation"
+ },
+ "R7.15": {
+  "state": "implemented",
+  "evidence": "One legal specialist in app/Domain/Ai/Agents/AgentRegistry.php over the existing gateway, with the read-only readings in app/Domain/Ai/Tools/Definitions/LegalLawTool.php, app/Domain/Ai/Tools/Definitions/LegalObligationsTool.php and their neighbours. No provider, gateway or route was added.",
+  "tests": [
+   "each_of_the_ten_legal_questions_reaches_the_legal_specialist",
+   "the_legal_readings_are_registered_and_read_only",
+   "every_lookup_that_costs_a_legal_permission_is_held_to_what_a_hosted_provider_may_have"
+  ],
+  "landed": "M5"
+ },
+ "R7.19": {
+  "state": "implemented",
+  "evidence": "GET legal/obligations/{obligation} carries `trace_in_words`: each condition, what it was compared with, its answer and why, beside the version, its text and what is missing. resources/js/components/legal/duty/DutyRules.vue and mobile/lib/ui/screens/legal/duty_screen.dart draw it from the same answer, and both open the rule it came from.",
+  "tests": [
+   "one_obligation_carries_its_evidence_and_its_trace",
+   "an_obligation_blocked_by_two_absent_facts_names_both"
+  ],
+  "landed": "M5"
  },
  "R8.1": {
   "state": "verified",
@@ -1342,6 +1932,36 @@
    "whoever may decide accepts it or says why not, and whoever may not asks",
    "in Arabic the three pages are Arabic, with Western digits that stay in place"
   ]
+ },
+ "R9.1": {
+  "state": "implemented",
+  "evidence": "app/Models/LegalEntityFact.php: the day something held apart from the day it was written down, four provenances with authoritative() leaving out what a model proposed, and a change that supersedes and never edits. app/Domain/Legal/Profile/FactRegister.php is the one writer.",
+  "tests": [
+   "what_was_followed_since_held_until_then_and_what_was_wrong_never_did",
+   "an_ai_proposal_does_not_answer_a_rule_that_decides_an_obligation",
+   "a_set_read_as_of_a_past_date_is_the_record_as_it_stood"
+  ],
+  "landed": "M5"
+ },
+ "R9.2": {
+  "state": "implemented",
+  "evidence": "The country, the place in it and the legal form stand on the entity, and its classification for tax in each place is a dated fact (app/Domain/Legal/LegalFactKey.php, TAX_CLASSIFICATION). Where nobody recorded one the engine answers unknown and gives it none from its form.",
+  "tests": [
+   "a_company_nobody_classified_is_not_given_a_classification_from_its_form",
+   "a_classification_is_the_one_that_stood_on_the_day_asked_about",
+   "nothing_recorded_and_nothing_verified_are_different_gaps"
+  ],
+  "landed": "M5"
+ },
+ "R9.3": {
+  "state": "implemented",
+  "evidence": "Shareholders, beneficial owners and residence for tax are dated facts written by app/Domain/Legal/Profile/OwnershipRegister.php and app/Domain/Legal/Profile/FactRegister.php; a reader without the permission sees them masked while the rules still read them.",
+  "tests": [
+   "a_shareholding_is_masked_without_the_sensitive_parties_permission",
+   "a_stored_value_from_a_protected_kind_is_masked",
+   "an_entity_may_be_resident_in_two_places_in_one_period_and_both_are_shown"
+  ],
+  "landed": "M5"
  },
  "R9.4": {
   "state": "implemented",
@@ -5095,14 +5715,13 @@
  },
  "R22.19": {
   "state": "partial",
-  "landed": "M7",
-  "evidence": "app/Http/Support/LegalDocumentDelivery.php is the only way out: signed in, permitted, in scope, sent as an attachment with nosniff and no storing. No disk is public, no storage address is made anywhere, and the local disk no longer serves files.",
+  "evidence": "A paper leaves through app/Http/Support/LegalDocumentDelivery.php and to nobody but a signed-in reader or the holder of a room's link. The grant is the room of R28.19, with a recipient, a purpose, an end and a revocation asked at every use: app/Domain/Legal/DataRooms/RoomGuests.php.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the tests of an ended and of a revoked grant and of the headers a copy is sent with. The reason is kept in the room's log; whoever holds a dead link is told one sentence whatever the reason.",
   "tests": [
    "no_stored_file_has_an_address_of_its_own",
    "somebody_refused_the_words_of_a_paper_is_refused_the_file_they_are_in",
    "reading_the_cabinet_does_not_let_a_reader_take_paper_out_of_it"
-  ],
-  "remaining": "A share grant with a recipient, a purpose, an end and a revocation, and the named refusal of an ended and of a revoked one. That is the data room of owner section 28, and one grant should serve both."
+  ]
  },
  "R22.20": {
   "state": "verified",
@@ -6260,6 +6879,282 @@
    "an entity nothing was worked out for has no counts, not a row of zeros"
   ]
  },
+ "R27.1": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Agents/AgentRegistry.php declares the legal specialist once, with ten tasks no other profile claims, its own ceiling, evidence and budget. One registry, one orchestrator, one model client.",
+  "tests": [
+   "every_specialist_declares_all_ten_things",
+   "two_specialists_never_claim_the_same_task",
+   "the_ten_legal_tasks_resolve_to_exactly_one_profile"
+  ],
+  "landed": "M7"
+ },
+ "R27.2": {
+  "state": "implemented",
+  "evidence": "Conversations, turns and sources carry the legal entities they spoke of (migrations 2027_02_07_096000 and 2027_02_13_090000), and app/Domain/Ai/Chat/ReadScope.php refuses a turn whose entity the reader no longer holds, beside company, connection and permission. A file is held to the entity it belongs to.",
+  "tests": [
+   "a_turn_about_legal_records_is_judged_on_the_entities_it_could_have_spoken_of",
+   "every_stored_turn_retains_all_seven_scopes_the_brief_names"
+  ],
+  "landed": "M7"
+ },
+ "R27.3": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Agents/TaskClassifier.php reaches the ten legal questions by words in both languages, with folded Arabic and no model call; a reader without legal.view stays with the generalist and is shown no legal tool.",
+  "tests": [
+   "each_of_the_ten_legal_questions_reaches_the_legal_specialist",
+   "a_reader_without_legal_view_falls_back_to_the_generalist",
+   "the_legal_vocabulary_does_not_take_an_existing_question"
+  ],
+  "landed": "M7"
+ },
+ "R27.6": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Tools/Definitions/LegalStandingTool.php over app/Domain/Legal/Workspace/StandingReading.php: registrations, licences, places and dated facts with where each came from and its dates, and the registrations missing by name. An entity with no place on record is unknown, never clear.",
+  "tests": [
+   "an_unresearched_jurisdiction_is_unknown_and_never_clear",
+   "the_strongest_verdict_the_reading_can_reach_is_no_open_items",
+   "another_entitys_obligation_never_appears"
+  ],
+  "landed": "M7"
+ },
+ "R27.7": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Tools/Definitions/LegalTaxDueTool.php asks app/Domain/Ai/Tools/TaxesOwed.php, answered from the registers by app/Providers/Legal/TaxesOwedOnRecord.php: what the books or a return record and what is worked out stand in columns of their own, each estimate with its rule version and period, and a missing input is unavailable with its reason. Tried once over an invented entity; its own test is not written.",
+  "tests": [
+   "the_legal_readings_are_registered_and_read_only"
+  ],
+  "landed": "M7"
+ },
+ "R27.8": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Tools/Definitions/LegalObligationsTool.php over app/Domain/Legal/Workspace/ObligationReading.php: each duty with its day, state, rule version and what would close it; one that could not be judged is counted and said to be unknown.",
+  "tests": [
+   "an_obligation_that_could_not_be_evaluated_is_counted_and_not_dropped",
+   "another_entitys_obligation_never_appears"
+  ],
+  "landed": "M7"
+ },
+ "R27.9": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Tools/Definitions/LegalMissingDocumentsTool.php over app/Domain/Legal/Workspace/PapersReading.php: each paper a duty, a registration or a licence asks for and the entity does not hold, with what asks for it. Where the law itself is not known the answer is unknown and not \"no gaps\". Tried once; its own test is not written.",
+  "tests": [
+   "the_legal_readings_are_registered_and_read_only"
+  ],
+  "landed": "M7"
+ },
+ "R27.10": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Tools/Definitions/LegalLawTool.php over app/Domain/Legal/Workspace/LawReading.php: refuses a place or a date it does not know by name, answers from the version in force on that date with its source, and keeps the law and the entity's own papers in two titled tables. Tried once; its own test is not written.",
+  "tests": [
+   "the_law_on_the_date_decides_and_not_the_status",
+   "a_rule_in_force_citing_no_source_refuses"
+  ],
+  "landed": "M7"
+ },
+ "R27.12": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Tools/Definitions/LegalExpansionTool.php reads the expansion engine: a requirement table with its version and source per line, and a named refusal for a place with no approved pack.",
+  "tests": [
+   "the_legal_readings_are_registered_and_read_only",
+   "no_rule_version_at_all_refuses_rather_than_answering"
+  ],
+  "landed": "M7"
+ },
+ "R27.14": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Tools/Definitions/LegalRisksTool.php over app/Domain/Legal/Workspace/RiskReading.php: a possible penalty and an imposed one in columns of their own, never added, each with its basis and rule version, and both withheld by name without legal.view_financial_exposure. Tried once; its own test is not written.",
+  "tests": [
+   "the_legal_readings_are_registered_and_read_only"
+  ],
+  "landed": "M7"
+ },
+ "R27.15": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Tools/Definitions/LegalRemediationTool.php over app/Domain/Legal/Workspace/RemediationReading.php: a checklist of proposals, each naming the gap, the rule, the evidence that would close it and the permission that approves it. No tool writes.",
+  "tests": [
+   "every_remediation_row_is_a_proposal_naming_its_approving_permission",
+   "a_tool_contains_no_write"
+  ],
+  "landed": "M7"
+ },
+ "R27.17": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Answer/LegalClaims.php reads every sentence of a legal answer that says something is required, permitted, compliant or due. With no approved version and source behind it the answer is marked uncertain or refused by name, however the question was put (app/Domain/Ai/Answer/LegalBasis.php).",
+  "tests": [
+   "no_rule_version_at_all_refuses_rather_than_answering",
+   "everything_in_place_is_the_only_state_that_permits_a_definite_claim"
+  ],
+  "landed": "M7"
+ },
+ "R27.18": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Workspace/LegalDisclosure.php holds the one statement in both languages. It is on every legal answer, on a withheld legal turn, on the advisor pack that is exported, on the entity's memory and on the executives' review.",
+  "tests": [
+   "every_legal_answer_carries_the_bilingual_standing_statement"
+  ],
+  "landed": "M7"
+ },
+ "R27.25": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Benchmark/BenchmarkRunner.php settles a hosted run as not authorised, or as without a budget, before anything is sent. The legal cases stand in the same corpus and go through the same gate.",
+  "tests": [],
+  "landed": "M7"
+ },
+ "R28.1": {
+  "state": "partial",
+  "evidence": "app/Domain/Access/Roles.php holds four roles for people from outside (accountant, lawyer, auditor, other adviser) with Arabic names, apart from the staff accountant, and database/migrations/2027_02_12_090000_people_from_outside_have_roles_of_their_own.php writes them with their one permission on a database already in use. What such a person holds comes from an engagement and from nothing else: app/Domain/Access/EngagementInForce.php.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that a new adviser reaches no company and no entity."
+ },
+ "R28.2": {
+  "state": "partial",
+  "evidence": "app/Http/Controllers/Api/V1/Legal/AdvisorController.php invites, behind legal.manage_advisors and the password asked again; app/Domain/Access/AdviserInvitations.php makes the account and a link that works once and for some days, and app/Http/Controllers/Api/V1/Auth/InvitationController.php lets the person invited set a first password. tests/Architecture/FederatedSignInBoundaryTest.php lists the routes that answer without a session.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the walk over every route that shows none without a session makes an account, and the 401 of an invitation sent by nobody. The link is handed over by whoever invites: this platform sends no mail.",
+  "tests": [
+   "nothing_else_is_reachable_without_a_session"
+  ]
+ },
+ "R28.3": {
+  "state": "implemented",
+  "landed": "M9",
+  "evidence": "database/migrations/2027_02_12_091000_an_engagement_says_when_it_begins_and_what_it_opens.php gives the access to one legal entity a discipline, a purpose, a first and a last day, what it opens and the approval it rests on, beside who gave it and when it was taken back. One adviser has one engagement at a time for one entity, which the table itself holds to. app/Models/UserLegalEntityAccess.php is the record, app/Domain/Legal/Advisers/EngagementDesk.php gives and ends it.",
+  "tests": [
+   "every_way_in_closes_with_the_access",
+   "access_ends_at_the_end_of_its_last_day_without_anybody_doing_anything",
+   "taking_access_back_closes_the_next_request_and_keeps_the_record_of_it"
+  ],
+  "remaining": "The tests have not been run since the engagement took its terms."
+ },
+ "R28.4": {
+  "state": "partial",
+  "evidence": "app/Http/Middleware/KeepAdvisersToTheirEngagement.php asks at each request whether an engagement stands, app/Domain/Access/EngagementInForce.php answers it for whatever has no request, and app/Http/Support/ExportContents.php asks again when a finished file is fetched.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that ends an engagement with a session open, a file already made and a notice waiting, and tries each.",
+  "tests": [
+   "every_way_in_closes_with_the_access"
+  ]
+ },
+ "R28.5": {
+  "state": "partial",
+  "evidence": "An engagement is for one entity, and the scope of every legal record follows from it for a person from outside: app/Domain/Access/EngagementInForce.php, app/Http/Support/AdviserDoors.php.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the tests with a sister entity, another company, the combined view and a company number made up in the request."
+ },
+ "R28.6": {
+  "state": "partial",
+  "evidence": "app/Http/Support/AdviserDoors.php names the routes that answer a person from outside, by the areas their engagement opens. Any other answers as if it were not there.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the walk over every route of the platform as an adviser."
+ },
+ "R28.7": {
+  "state": "partial",
+  "evidence": "app/Domain/Access/Engagement.php opens accounting, payroll, owners and privileged papers each by itself, through the permissions that already withhold them from staff.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: a test for each category alone, with the reason a withheld name is given and the refusal of a privileged file. Nothing in the legal centre asks for the payroll permission today, so that category opens nothing yet."
+ },
+ "R28.8": {
+  "state": "partial",
+  "evidence": "app/Domain/Legal/Advisers/Reviews.php puts an obligation to an adviser and keeps the verdict (reviewed, queried, accepted), who gave it, when, the remarks and the version seen. It changes nothing of the obligation. Its routes are under portal/ in routes/api.php.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that the verdict is kept and that the adviser cannot close the obligation."
+ },
+ "R28.9": {
+  "state": "partial",
+  "evidence": "A rule version is signed through app/Domain/Legal/Advisers/SignOffDecision.php by the one approval gate, bound to that version and naming the licence relied on. The rule stays as inactive as it was.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that the version is still inactive afterwards and is activated only by a holder of legal.approve_rules."
+ },
+ "R28.10": {
+  "state": "partial",
+  "evidence": "app/Domain/Legal/Advisers/AdviceSubject.php binds a verdict on a draft return to the draft as it stood. No route that submits anything is open to an adviser.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test of the version, of the refused submission and that nothing was sent."
+ },
+ "R28.11": {
+  "state": "partial",
+  "evidence": "app/Domain/Legal/Advisers/AdviceSubject.php binds the approval of a report to the finished file and its digest, and app/Http/Support/AdviceView.php says with both digests when the report has moved on.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that makes the report again and asks for the old approval."
+ },
+ "R28.12": {
+  "state": "partial",
+  "evidence": "app/Http/Controllers/Api/V1/Legal/AdviserPortalController.php takes a file through the one register and the one pipeline and keeps the engagement it came under (database/migrations/2027_02_12_093000_what_an_adviser_is_asked_and_asks.php).",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that a paper names who brought it and under what, and that one for another entity is refused.",
+  "tests": [
+   "one_class_stores_what_somebody_uploads"
+  ]
+ },
+ "R28.13": {
+  "state": "partial",
+  "evidence": "app/Domain/Legal/Advisers/AdviceNotes.php keeps notes, and one marked privileged is absent, with its count, for whoever may not read such papers.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that reads the same list with and without that permission."
+ },
+ "R28.14": {
+  "state": "partial",
+  "evidence": "app/Domain/Legal/Advisers/AdviceRequests.php opens a task on the one task list for somebody who works on that entity.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that a task lands in that person's list and that nobody outside the entity can be named."
+ },
+ "R28.15": {
+  "state": "partial",
+  "evidence": "app/Domain/Legal/Advisers/AdviceRequests.php takes a request for missing data from open to answered to closed, with who and when, and the same request raised twice is one.",
+  "remaining": "Built and committed on the server; nothing has been run. Not begun: the notice to the person asked, with its type, its check and its schedule. Not written: the test that asking twice tells nobody twice."
+ },
+ "R28.16": {
+  "state": "partial",
+  "evidence": "Every act of an adviser is written as advisor.* and every act on a room as dataroom.* through app/Domain/Access/AuditLogger.php, and app/Http/Support/AdviserLog.php serves the log whole to the owner and, to the adviser, for their own engagement.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that an adviser reads only the rows of their own engagement."
+ },
+ "R28.17": {
+  "state": "partial",
+  "evidence": "An engagement, the signature on a rule and the approval of a report go through app/Domain/Approvals/ApprovalGate.php, where nobody decides what they asked for unless the settings let that kind be decided alone.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test of the three kinds, each asked and decided by the same person, and of one that may be."
+ },
+ "R28.18": {
+  "state": "partial",
+  "evidence": "app/Domain/Legal/Advisers/Standings.php keeps the body, the number, the place, the discipline, the days and who was shown it. A signature needs one that holds on the day and names it.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test of a signature with none, an ended and a withdrawn licence. Asking a professional register whether a licence is real needs that register."
+ },
+ "R28.19": {
+  "state": "partial",
+  "evidence": "database/migrations/2027_02_12_094000_rooms_somebody_outside_is_let_into.php and app/Domain/Legal/DataRooms/DataRooms.php: a named room with its recipient, purpose, beginning and end, made behind legal.manage_advisors and the password asked again. It stays on record after it ends.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that an ended and a revoked room open none of their papers."
+ },
+ "R28.20": {
+  "state": "partial",
+  "evidence": "app/Models/LegalDataRoomDocument.php keeps for each paper whether it may be read, printed or taken away. app/Domain/Legal/DataRooms/RoomReleases.php puts what goes out to an approval, so a paper added later is not seen until somebody agrees.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the tests of a paper that is not in the room and of a read-only one asked for as a file."
+ },
+ "R28.21": {
+  "state": "partial",
+  "evidence": "app/Domain/Access/LinkSecret.php draws 64 characters and keeps only their digest. app/Http/Controllers/Api/V1/Outside/GuestRoomController.php takes them in a header, and app/Domain/Legal/DataRooms/RoomGuests.php asks at every request for the link, the room, the days and the paper.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the tests of one room's link against another room's paper, and of wrong, ended and revoked links."
+ },
+ "R28.22": {
+  "state": "partial",
+  "evidence": "app/Http/Support/RoomStamp.php and app/Domain/Support/Pdf/StampedPdf.php write recipient, purpose and time into every page served.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the tests that read the stamp back out of the file and that try a name with quotes and backslashes."
+ },
+ "R28.23": {
+  "state": "partial",
+  "evidence": "app/Http/Support/RoomView.php says in both languages, in every answer about a room, that a stamp and a missing download do not stop a photograph of the screen.",
+  "remaining": "Built and committed on the server; nothing has been run. Not begun: the screen that says it before a link is made (R28.28). Not written: the test that each answer carries it."
+ },
+ "R28.24": {
+  "state": "partial",
+  "evidence": "app/Domain/Legal/DataRooms/RoomGuests.php counts a copy in one statement that only succeeds below the limit, so two asked for at once cannot both pass, and app/Http/Support/RoomDelivery.php refuses a paper that may only be read.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the tests of a read-only paper asked for by its address and of one copy more than agreed."
+ },
+ "R28.25": {
+  "state": "partial",
+  "evidence": "app/Domain/Legal/DataRooms/RoomLog.php keeps every opening, copy and refusal with its reason, those of ended and revoked links too, and serves it to those who run the room.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that a refused attempt is kept with its reason and read only by those people."
+ },
+ "R28.26": {
+  "state": "partial",
+  "evidence": "app/Http/Support/RedactedCopies.php makes a new paper from the words that are left, reads it back to see that nothing taken out is in it, and names the version it was made from, the reason and who made it.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the test that looks for the words in the bytes of the copy."
+ },
+ "R28.27": {
+  "state": "partial",
+  "evidence": "A room keeps the version and the digest of each paper, and app/Http/Support/RoomProof.php works the digest out again from the stored file and finds a copy by its own.",
+  "remaining": "Built and committed on the server; nothing has been run. Not written: the tests of a paper whose version moved on and of a stored file that was altered."
+ },
+ "R28.28": {
+  "state": "planned",
+  "remaining": "Not begun on either client. The server side it needs is committed."
+ },
  "R29.1": {
   "state": "verified",
   "evidence": "app/Domain/Approvals/ApprovalGate.php is the one gate: request, approve, reject, withdraw and consume over the `approvals` table, which carries who asked, who decided, the frozen payload and its digest. The guardrails add three operations to it (turning a refusal on, changing a policy, releasing one held operation) and no second workflow; tests/Architecture/GuardrailBoundaryTest.php keeps the engine inside this platform. Seen on the running application: a held export was agreed to by a second person in the approvals and spent by the one file it was for.",
@@ -6532,9 +7427,113 @@
   "remaining": "The line that says what would settle a finding was added after the pictures were looked at and has not been looked at itself. Acceptance on a real handset is the owner's.",
   "landed": "M9"
  },
+ "R30.1": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Agents/AgentRegistry.php: one profile with legal.view among its permissions and all sixteen arguments given.",
+  "tests": [
+   "every_specialist_declares_all_ten_things",
+   "two_specialists_never_claim_the_same_task",
+   "no_specialist_names_a_permission_that_does_not_exist",
+   "no_specialist_may_hold_the_connection_longer_than_the_generalist"
+  ],
+  "landed": "M7"
+ },
+ "R30.2": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Agents/ExecutiveRoles.php names each role the owner lists in both languages and the declared profile that serves it.",
+  "tests": [
+   "every_executive_role_resolves_to_a_declared_profile",
+   "two_specialists_never_claim_the_same_task"
+  ],
+  "landed": "M7"
+ },
+ "R30.4": {
+  "state": "implemented",
+  "evidence": "The boundary map lets Ai import Legal and Legal import Access, Approvals and Money, and nothing wider; ARCHITECTURE.md says the same. Where the collaboration needs another module it asks through an interface bound in app/Providers/LegalServiceProvider.php.",
+  "tests": [
+   "a_module_imports_nothing_the_boundary_map_does_not_name",
+   "a_module_still_has_every_dependency_the_map_claims"
+  ],
+  "landed": "M7"
+ },
+ "R30.5": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Executives/Steps/Liquidity.php asks CashFlowEngine::statement() for each set of books, with the taxes the engine already takes out of the cash. The balance with the assumptions stays a second figure, and nothing is added across books. The test the row asks for is not written yet.",
+  "tests": [],
+  "landed": "M7"
+ },
+ "R30.6": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Executives/Steps/Evidence.php runs first and reads the findings of the quality checks and of the legal records. Any doubt or missing step makes the conclusion unknown with the check named (app/Domain/Ai/Executives/Conclusion.php). Tried once over an invented entity. The test the row asks for is not written yet.",
+  "tests": [],
+  "landed": "M7"
+ },
+ "R30.7": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Executives/Steps/Profitability.php reads SimulationEngine::baseline() for each set of books and works out no profit of its own. The test the row asks for is not written yet.",
+  "tests": [],
+  "landed": "M7"
+ },
  "R30.8": {
-  "state": "partial",
-  "evidence": "The approval half is built and tested. The task half — assignment, due date, progress — is not, and belongs with M3's obligation tasks rather than with a second table here."
+  "state": "implemented",
+  "evidence": "One gate (app/Domain/Approvals/ApprovalGate.php) and one task list (app/Domain/Legal/Work/TaskBoard.php over app/Models/Task.php) serve every module: a payload fixed once proposed, one-way steps, a stale digest refused, a second person where the operation asks for one, and an entry on the trail for each step.",
+  "tests": [
+   "approval_replay_is_refused_the_second_time",
+   "a_changed_payload_invalidates_the_approval",
+   "dual_control_does_not_exempt_the_owner",
+   "every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail"
+  ],
+  "landed": "M7"
+ },
+ "R30.9": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Executives/Steps/Actions.php opens the work through the one task list, one item for each action a duty needs, with its holder, its day, the duty and the rule version (app/Domain/Legal/Workspace/Acts/WorkWanted.php). Each can be read at the task list. Tried once: three items, none twice when asked again. The test the row asks for is not written yet.",
+  "tests": [],
+  "landed": "M7"
+ },
+ "R30.10": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Workspace/Acts/ActProposals.php puts every consequential act (a letter, a filing, a payment, a signature, a change to the books, sharing papers) as a request at the one gate and stops there. Accepting it opens nothing outside: the exact act still needs its own approval.",
+  "tests": [
+   "a_tool_contains_no_write",
+   "approving_does_not_perform_the_act"
+  ],
+  "landed": "M7"
+ },
+ "R30.11": {
+  "state": "implemented",
+  "evidence": "A review keeps its steps in order with the specialist, the engine and its version, the basis and the figures of each (app/Models/LegalExecutiveRun.php, app/Models/LegalExecutiveStep.php), read at GET /legal/entities/{entity}/executive-reviews/{review}. The specialist of an ordinary answer stays on the turn itself.",
+  "tests": [
+   "the_specialist_that_answered_is_recorded_on_the_turn",
+   "a_conversation_read_back_names_the_specialist_in_both_languages"
+  ],
+  "landed": "M7"
+ },
+ "R30.12": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Executives/ReviewRead.php authorises every step again for whoever reads it, on permission, company, connection and entity. A step they may not read keeps its place and says it is withheld in the same words as everything else withheld; the others are drawn. Tried once with a reader who holds legal.view alone. The test the row asks for is not written yet.",
+  "tests": [],
+  "landed": "M7"
+ },
+ "R30.13": {
+  "state": "implemented",
+  "evidence": "The words of the specialists in a review go through the one way of asking the assistant (app/Domain/Ai/Executives/SpecialistWords.php), so each is reserved and settled on ai_spend under its own profile and refused at the cap. A review without words spends nothing. The test the row asks for is not written yet.",
+  "tests": [
+   "every_specialist_declares_a_budget_bucket_the_ledger_reports_on"
+  ],
+  "landed": "M7"
+ },
+ "R30.14": {
+  "state": "implemented",
+  "evidence": "The executives' review is a step of the officer's run (app/Domain/Legal/Officer/Steps/Review.php), so it stands on the same entry of backend/routes/console.php and the same slot. app/Domain/Ai/Executives/ExecutiveReview.php keeps one review for an entity and a month, which the database holds, and app/Jobs/RunExecutiveReview.php does it.",
+  "tests": [],
+  "landed": "M10"
+ },
+ "R30.17": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Executives/StepTold.php takes no figure without the engine and whether it was measured or estimated. app/Domain/Ai/Executives/Steps/Taxes.php gives what the books record and what the rules work out as two figures under two names, and neither is written over the other. The test the row asks for is not written yet.",
+  "tests": [],
+  "landed": "M7"
  },
  "R31.2": {
   "state": "tested",
@@ -6545,6 +7544,18 @@
   ],
   "landed": "M10"
  },
+ "R31.3": {
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/LegalCodeNeverReachesOdooTest.php reads the domain of the centre, its controllers, jobs, commands and providers: none names a client, a transport or a provider of Odoo, a method that changes a record there or the body of such a request. backend/tests/Architecture/ModuleBoundaryTest.php keeps the module from importing the Odoo layer at all, and backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php shows that the provider offers no method that writes.",
+  "tests": [
+   "nothing_in_the_centre_names_what_speaks_to_odoo_or_a_method_that_changes_a_record",
+   "each_way_out_is_noticed_and_ordinary_work_is_not",
+   "a_module_imports_nothing_the_boundary_map_does_not_name",
+   "the_provider_interface_offers_no_write_method"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the guarantee of the provider is in the full run.",
+  "landed": "M9"
+ },
  "R31.5": {
   "state": "tested",
   "evidence": "app/Domain/Access/LegalEntityContext.php derives the entities a reader may open from verified links to their companies, and from user_legal_entity_access for those no company reaches. The company chosen narrows them.",
@@ -6554,6 +7565,54 @@
    "an_unlinked_link_grants_nothing"
   ],
   "landed": "M10"
+ },
+ "R31.6": {
+  "state": "implemented",
+  "evidence": "Evidence out of the books is a key to the mirrored row, which carries its account, or one of Odoo's numbers in a row that has to say whose books it is out of. backend/tests/Architecture/LegalSchemaScopeTest.php asks this of every column of every table of the centre. backend/tests/Architecture/OdooNumbersNameTheirAccountTest.php reads every match on an Odoo number in the code of the centre and fails on one that leaves the account out. backend/tests/Feature/Legal/EvidenceFromTwoAccountsTest.php gives one legal entity a company in each of two accounts that number their entries and contacts alike and gets two records.",
+  "tests": [
+   "what_is_drawn_from_the_books_says_which_account_they_are_kept_in",
+   "the_centre_matches_no_record_on_its_number_alone",
+   "a_match_that_leaves_the_account_out_is_noticed",
+   "an_entry_of_the_same_number_in_each_account_is_two_records",
+   "a_contact_stands_for_the_business_of_its_own_account",
+   "one_legal_entity_may_hold_companies_in_two_odoo_accounts",
+   "a_partner_of_the_same_id_in_another_account_is_somebody_else"
+  ],
+  "remaining": "The two that need a database are written, not run; the one that reads the code was run by itself and passed. The acceptance names a column on every table: a record that is a key to a mirrored row has none, on purpose (R2.4 forbids it on records that are the platform's own), and what one account and the other come to together inside one entity is being closed by the work on the audit of the books.",
+  "landed": "M9"
+ },
+ "R31.7": {
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/LegalCodeNeverReachesOdooTest.php reads the steps of the reading of Odoo: every dataset is filled by a mapper outside the centre, and the only ones made since the centre began are the three copied for the audit of the books, which may be left out and which no class of the centre reads. backend/tests/Architecture/LegalSchemaScopeTest.php compares the columns of every table of the centre with those of every mirrored one and fails on a second copy, and is shown four to recognise.",
+  "tests": [
+   "the_centre_has_added_no_dataset_to_the_mirror",
+   "no_table_of_the_centre_is_a_second_copy_of_a_mirrored_record",
+   "nothing_in_the_centre_names_what_speaks_to_odoo_or_a_method_that_changes_a_record"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the comparison of the tables is written, not run.",
+  "landed": "M9"
+ },
+ "R31.8": {
+  "state": "partial",
+  "evidence": "`approvals` and app/Domain/Approvals/ApprovalGate.php stand outside the legal module, granting is behind `reauth`, and every step is on the trail.",
+  "tests": [
+   "a_decision_against_a_payload_the_decider_never_saw_is_refused",
+   "every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail"
+  ],
+  "landed": "M10",
+  "remaining": "The decisions on planned cash and on reorders still have a lifecycle of their own (app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php, app/Domain/Intelligence/Reorder/DecisionLog.php), and a digest that does not match is refused by name without both values."
+ },
+ "R31.9": {
+  "state": "implemented",
+  "evidence": "Nothing of the centre asks Odoo for a right it did not need before. backend/tests/Architecture/LegalCodeNeverReachesOdooTest.php fails when the register of models names one that only the centre would read. The three datasets copied for the audit of the books may each be left out: an account that does not offer them is as healthy as it was (backend/tests/Feature/Odoo/OptionalDatasetsTest.php). A company is brought in against the built-in example data with the models that are registered (backend/tests/Feature/Legal/OnboardingTest.php).",
+  "tests": [
+   "odoo_is_asked_for_no_record_that_only_the_centre_would_read",
+   "the_centre_has_added_no_dataset_to_the_mirror",
+   "every_permitted_method_is_one_that_only_reads",
+   "an_account_without_them_is_as_healthy_as_it_was_and_is_not_asked_again_that_day"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the others are in the full run. That a real integration user cannot write needs a live Odoo.",
+  "landed": "M9"
  },
  "R31.10": {
   "state": "tested",
@@ -6582,18 +7641,37 @@
   "landed": "M10"
  },
  "R31.13": {
-  "remaining": "No legal evidence-coverage, source-coverage or legal-readiness check has been added to the registry.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "app/Domain/Quality/Checks/LegalEvidenceCoverage.php, app/Domain/Quality/Checks/LegalSourceCoverage.php and app/Domain/Quality/Checks/LegalRecordsReady.php are checks of the one registry; what they read comes through app/Domain/Quality/LegalReadiness.php from Providers/Legal/WhatRecordsLack.php, and none of them asks Odoo.",
+  "tests": [
+   "every_condition_the_specification_names_has_a_check",
+   "every_check_keeps_the_contract_a_finding_needs",
+   "no_duty_on_record_is_not_a_clean_record",
+   "an_answer_kept_in_the_cache_goes_when_a_legal_record_changes"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
  },
  "R31.14": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Notifications/Detectors/LegalDeadlineDetector.php is a Detector registered in the existing provider binding (NotificationServiceProvider.php:59) that yields Candidates through the one funnel, resolving a verified company so the dispatcher's canAccessCompany() gate is meaningful.",
-  "remaining": "Only the deadline alert exists, and it is raised off a LegalRisk statutory deadline (R21.10); there is no detector for obligation overdue, licence renewal, regulatory change or pending approval.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "Days coming and gone, a permit about to end, a change in the law, a decision waiting, a reading that failed and what a look found are candidates of the one detector (app/Domain/Notifications/Detectors/LegalNoticeDetector.php), told by app/Providers/Legal/CentreNotices.php and sent by the one dispatcher.",
+  "tests": [
+   "a_day_is_told_of_as_it_comes_closer_and_not_every_morning",
+   "a_licence_on_record_is_told_of_before_it_ends_and_its_name_is_not_in_the_notice",
+   "a_change_in_the_law_nobody_took_on_is_raised_to_whoever_decides_it",
+   "a_decision_is_told_to_whoever_can_give_it_and_not_to_the_one_who_asked_where_two_are_needed"
+  ],
+  "landed": "M10"
  },
  "R31.15": {
-  "remaining": "The legal module does the opposite: app/Domain/Legal/Tax/TaxPosition.php queries DB::table('invoice_taxes as t') directly and app/Domain/Legal/Derived/DerivedFigures.php queries the Invoice and InvoiceItem models directly; neither imports MetricRegistry or QueryEngine, and grep for either over app/Domain/Legal returns only a comment in Risk/RiskHeatmap.php.",
-  "state": "planned"
+  "state": "partial",
+  "evidence": "tests/Feature/Legal/LegalFiguresAgreeWithTheMetricsTest.php holds the two readings to one answer. Workpapers of a closing and a filing name the registered metrics they rest on (Providers/Legal/BooksSnapshot.php, Providers/Legal/FilingDocuments.php).",
+  "tests": [
+   "the_tax_a_period_recorded_is_one_figure_wherever_it_is_read",
+   "what_an_entity_sold_and_bought_is_what_the_metrics_say_of_its_books"
+  ],
+  "landed": "M10",
+  "remaining": "Sums over mirrored lines still stand in app/Domain/Legal: see R2.8."
  },
  "R31.16": {
   "state": "implemented",
@@ -6602,12 +7680,95 @@
   "landed": "reconciliation"
  },
  "R31.17": {
-  "remaining": "No legal report is a catalogue entry: backend/app/Domain/Reporting/Definition/ReportCatalogue.php holds 53 ReportDefinition ids across nine categories (company, sales, finance, subscriptions, tax, inventory, catalogue, intelligence, quality) and contains zero occurrences of 'legal'; no legal export creates a report_exports row.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "Eleven legal reports are ReportDefinition entries of app/Domain/Reporting/Definition/ReportCatalogue.php with rows from Providers/Legal/LegalReportRows.php, Providers/Legal/RuleReportRows.php and Providers/Legal/RegisterRows.php. One writer, one table of exports, one command that removes what has expired.",
+  "tests": [
+   "the_file_says_whose_it_is_and_which_rules_made_it",
+   "the_file_carries_the_method_the_evidence_and_the_reviewers_note_as_columns",
+   "what_one_class_does_for_everybody_is_not_done_again_in_the_centre"
+  ],
+  "landed": "M10",
+  "remaining": "The test of the five registers is being written."
  },
  "R31.18": {
-  "remaining": "Industry and product compliance does not exist yet (`grep -rn \"ProductCompliance|product_compliance|IndustryCompliance\" backend/app backend/database/migrations backend/tests` returns nothing), so there is nothing to read the ABC, forecasting or reorder engines — and ARCHITECTURE.md §2 gives `Legal` only Access, Approvals and Money, so when it is built the reuse will have to be composed in a controller as `LegalRiskController::forecast` already does.",
-  "state": "planned"
+  "state": "planned",
+  "evidence": "",
+  "tests": [],
+  "remaining": "Nothing in the product and industry pages reads the product ranking, the expected demand or the purchase suggestions yet, and nothing there works any of them out again."
+ },
+ "R31.19": {
+  "state": "implemented",
+  "evidence": "app/Domain/Intelligence/CashFlow/CashFlowEngine.php counts the taxes due under approved rules and the legal costs somebody agreed to, in its own opening, in, out and closing and its own strata: assumed while a tax is only worked out or a cost is not tied to a bill, confirmed once a return is handed in. The legal module holds no forecast of its own.",
+  "tests": [
+   "a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone",
+   "once_its_return_is_handed_in_the_same_tax_is_owed_on_the_record_and_counted_once",
+   "the_forecast_engine_is_never_asked"
+  ],
+  "landed": "M10",
+  "remaining": "The test of legal costs in the statement is being written."
+ },
+ "R31.20": {
+  "state": "implemented",
+  "evidence": "A legal scenario is a row of what_if_scenarios holding the question alone (app/Domain/Legal/Simulation/LegalScenarioLibrary.php); its money is the finance simulator's own (app/Domain/Intelligence/WhatIf/SimulationEngine.php) and a run asked again with the same rules comes to the same answer.",
+  "tests": [
+   "there_is_one_place_a_baseline_is_measured_and_one_table_a_question_is_kept_in",
+   "the_baseline_is_the_finance_screens_own",
+   "a_run_gives_the_same_answer_after_the_books_and_the_law_have_both_moved",
+   "neither_simulator_writes_over_a_question_saved_in_the_other"
+  ],
+  "landed": "M10",
+  "remaining": "Built by e1. What the law says of a scenario is worked out in app/Domain/Legal/Simulation, because the finance module may not read rules; the money is not."
+ },
+ "R31.21": {
+  "state": "implemented",
+  "evidence": "Every file somebody uploads, for the assistant, for the cabinet, for a close or by an adviser, passes through app/Domain/Ai/Attachments/Attachments.php and is judged by the one list of accepted types. backend/tests/Architecture/OneDocumentPipelineTest.php fails on a second class that takes an upload, a second list of types, a second writer to a disk and a second fence round quoted words. backend/tests/Feature/Legal/LegalDocumentApiTest.php shows that the type is decided from the bytes and that a legal file belongs to an entity and to no conversation, and backend/tests/Feature/Legal/ClosingDocumentTest.php the same of a close.",
+  "tests": [
+   "one_class_stores_what_somebody_uploads",
+   "what_may_be_uploaded_is_written_down_once",
+   "quoted_material_has_one_fence_and_one_set_of_shapes_to_look_for",
+   "the_upload_decides_the_type_from_the_bytes_and_not_from_the_client",
+   "the_database_refuses_an_attachment_that_belongs_to_nobody_or_to_both",
+   "a_file_a_scanner_objects_to_is_kept_aside_unread_and_undeliverable",
+   "a_file_cannot_forge_the_applications_own_reference_or_fence_markers"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the tests of the upload are in the full run.",
+  "landed": "M9"
+ },
+ "R31.22": {
+  "state": "implemented",
+  "evidence": "The compliance officer is entries in the one register of specialists, and its readings are tools of the one register of tools with a limit on what may leave. backend/tests/Architecture/SharedServicesAreNotCopiedTest.php finds three places that ask a model, none of them of the centre, and no table of the assistant made for the centre; backend/tests/Architecture/AiToolsAreReadOnlyTest.php holds the legal readings to reading.",
+  "tests": [
+   "the_model_is_asked_in_three_places_and_keeps_no_table_of_the_centres",
+   "the_legal_readings_are_registered_and_read_only",
+   "two_specialists_never_claim_the_same_task",
+   "no_specialist_names_a_tool_that_does_not_exist",
+   "the_ten_legal_tasks_resolve_to_exactly_one_profile",
+   "a_lookup_that_is_over_the_limit_is_kept_back_whole"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the tests of the register and of what may leave are in the full run.",
+  "landed": "M9"
+ },
+ "R31.24": {
+  "state": "implemented",
+  "evidence": "app/Domain/Dashboards/WidgetKind.php names the panel, app/Domain/Dashboards/DashboardRenderer.php draws it and the dashboards table keeps it. A reader without the legal permission finds the panel refused in its own place and the rest of the page unchanged.",
+  "tests": [
+   "a_saved_dashboard_keeps_the_legal_panel_and_draws_it_from_the_registry",
+   "a_reader_without_the_permission_is_refused_in_the_panels_own_place"
+  ],
+  "landed": "M10",
+  "remaining": "Built and checked on sample companies through the running code. Its tests wait for the full run at the end of V4."
+ },
+ "R31.25": {
+  "state": "implemented",
+  "evidence": "The old tax address leads to the page in the centre (resources/js/router.js), five legal targets are in the one registry of what opens what (app/Domain/Navigation/DrilldownRegistry.php), and the main menu has one legal entry (resources/js/components/SideNav.vue).",
+  "tests": [
+   "every_target_opens_a_route_that_exists",
+   "every redirect lands on a route that exists and declares its own requirement",
+   "the main navigation has one way in, and no second place for tax or audit work",
+   "the_migrated_tax_routes_keep_their_own_gate"
+  ],
+  "landed": "M10",
+  "remaining": "The whole of both clients' tests is run by the lead at the end."
  },
  "R31.26": {
   "state": "implemented",
@@ -6972,15 +8133,90 @@
   "remaining": "An independent penetration test and a security review by a qualified person, and the gate on the project's own CI.",
   "landed": "M9"
  },
+ "R33.1": {
+  "state": "implemented",
+  "evidence": "tests/Unit/Legal holds a suite for each of the six, and each is handed everything it decides on: what a rule answers (tests/Unit/Legal/RuleCasesTest.php, and tests/Feature/Legal/RuleEvaluatorTest.php, which asks no database either), whether a duty applies (tests/Unit/Legal/ObligationMergeTest.php), the last day for it (tests/Unit/Legal/DeadlineCountTest.php), which rate holds and what it comes to (tests/Unit/Legal/RateChoiceTest.php, tests/Unit/Legal/TaxByHandTest.php, tests/Unit/Legal/PenaltyScheduleTest.php), how a filing is built and checked (tests/Unit/Legal/FilingBuildingTest.php, tests/Unit/Legal/InstanceCheckTest.php), and what a rule, a text or a piece of evidence still proves (tests/Unit/Legal/WhatStillStandsTest.php, tests/Unit/Legal/ComplianceScoreTest.php). In the new ones tests/Support/DecidesWithoutADatabase.php makes any query fail the test. The Unit suite collects them with phpunit.xml as it was.",
+  "tests": [
+   "of_three_cases_only_the_one_with_the_right_answer_passes",
+   "a_whole_real_rule_runs_end_to_end",
+   "only_an_unbroken_wall_of_no_is_a_no",
+   "a_date_moves_off_a_day_off_only_where_its_rule_says_so_and_the_days_are_known",
+   "the_limit_belongs_to_one_of_two_rates",
+   "it_comes_to_what_it_comes_to_on_paper",
+   "a_form_with_a_field_open_is_incomplete_and_the_field_is_named",
+   "every_fault_names_the_field_it_is_in",
+   "evidence_proves_something_until_the_end_of_its_last_day",
+   "a_duty_nobody_could_decide_is_in_neither_number_and_the_share_says_so"
+  ],
+  "remaining": "The new tests are written and have not been run."
+ },
+ "R33.3": {
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/EveryTableIsIsolatedTest.php finds every table in the database and asks what holds it, so that a table added tomorrow fails until it is answered for. backend/tests/Architecture/LegalSchemaScopeTest.php asks that the column of the scope is there and never empty. backend/tests/Feature/Legal/LegalEntityIsolationTest.php finds every legal model and every legal address by itself and asks each as somebody who holds nothing and as somebody who holds another entity. backend/tests/Architecture/HttpCompanyScopeTest.php and backend/tests/Architecture/LegalEntityScopeOptOutTest.php name every place that looks past a scope with its reason. scripts/isolation-gate.sh runs what docs/V4_ISOLATION_MATRIX.md names.",
+  "tests": [
+   "every_table_is_held_by_its_model_or_is_written_down_here",
+   "a_private_legal_table_is_never_read_around_its_scope_without_saying_whose",
+   "every_legal_scope_column_is_not_null",
+   "every_scoped_model_is_in_this_data_set",
+   "a_caller_with_no_legal_entities_reads_nothing",
+   "every_legal_route_answers_for_somebody_elses_record_as_for_one_that_never_was",
+   "every_place_the_http_layer_drops_the_company_scope_is_named_here",
+   "every_place_that_drops_the_legal_entity_scope_is_named_here"
+  ],
+  "remaining": "The gate last ran on 2026-12-22 with 82 tests of the server and none failing, before the work joined since. The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the rest wait for the full run.",
+  "landed": "M9"
+ },
+ "R33.5": {
+  "state": "partial",
+  "evidence": "app/Domain/Approvals/ApprovalGate.php and its two suites: the payload is frozen, steps go one way, the one who asked may not decide where two are needed, a stale figure is refused and each step is on the trail.",
+  "tests": [
+   "a_changed_payload_invalidates_the_approval",
+   "a_decided_approval_is_not_decided_again",
+   "dual_control_stops_the_requester_approving_their_own_enforcement_change",
+   "file_substitution_is_the_digest_check_with_a_document_in_place_of_a_figure",
+   "every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail"
+  ],
+  "landed": "M10",
+  "remaining": "The refusal of a stale payload does not carry the old and the new digest, and the refusal of one's own request does not name whose it is."
+ },
+ "R33.7": {
+  "state": "implemented",
+  "evidence": "Three things hold it. backend/tests/Architecture/ModuleBoundaryTest.php names what the module may import, and the Odoo layer is not in it. backend/tests/Architecture/LegalCodeNeverReachesOdooTest.php reads the code of the centre and notices each way of writing to Odoo it is shown. backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php refuses a mutating method by name, hidden in the body and however deep, before anything is sent.",
+  "tests": [
+   "a_module_imports_nothing_the_boundary_map_does_not_name",
+   "the_map_and_the_tree_hold_the_same_modules",
+   "nothing_in_the_centre_names_what_speaks_to_odoo_or_a_method_that_changes_a_record",
+   "each_way_out_is_noticed_and_ordinary_work_is_not",
+   "the_provider_interface_offers_no_write_method",
+   "the_client_itself_refuses_a_mutating_method_smuggled_into_the_body_and_sends_nothing",
+   "nothing_in_the_centre_writes_a_recorded_figure"
+  ],
+  "remaining": "The architecture tests named here that only read files were each run by themselves on the joined tree and passed; the guarantee of the transport is in the full run.",
+  "landed": "M9"
+ },
  "R33.8": {
   "remaining": "Four of the six named verticals — calendar, filings, documents and correspondence — have no suite because the verticals themselves are not built.",
   "state": "partial"
  },
  "R33.9": {
-  "state": "partial",
-  "evidence": "The replay primitives exist and are proven: LegalRuleVersion::scopeInForceOn()/spokeOn() resolve a past legal date against the version that governed it with READABLE = [active, superseded], an undated version is never treated as having applied for ever, a not-yet-in-force version decides nothing, and a draft or synthetic version puts nobody under a duty (backend/app/Models/LegalRuleVersion.php, backend/app/Domain/Legal/Rules/RulesInForce.php, backend/app/Domain/Legal/Obligations/ObligationEngine.php). legal_source_versions.change_kind carries amendment, repeal and reissue.",
-  "remaining": "There is no replay suite with a named case per behaviour: no test replays a period across an amendment, a repeal or a re-enactment, none covers an expired or invalid source, and the conflicting-interpretation case cannot exist because no conflict status is produced anywhere (see R8.27).",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "tests/Feature/Legal/RuleHistoryAcrossPackVersionsTest.php has a case each for an amendment, a rule the next version leaves out, a version taken back, a rule enacted again after its repeal, and two versions that claim the same days. tests/Feature/Legal/HistoricalAuditTest.php and tests/Feature/Legal/RuleStandingTest.php ask after a change about a period before it and get the answer of the time. A draft decides nothing (tests/Feature/Legal/ObligationStatusTest.php, tests/Feature/Legal/TaxPositionTest.php). Two readings of one question come back as a conflict with both versions and what each says, and neither is used. A rule whose text ran out or was taken back went on reading as checked and its dates as confirmed; app/Domain/Legal/Monitoring/RuleProvenance.php and app/Domain/Legal/Calendar/DateStanding.php now say that the text no longer stands and that the date is uncertain.",
+  "tests": [
+   "after_a_rate_change_only_the_successor_governs_and_before_it_only_the_predecessor",
+   "a_rule_the_later_pack_version_does_not_carry_was_dropped_by_it",
+   "a_withdrawn_pack_version_governs_nothing_and_does_not_revive_its_predecessor",
+   "a_rule_enacted_again_after_its_repeal_leaves_the_months_between_to_nobody",
+   "a_rule_with_a_last_day_is_silent_after_it_until_it_is_enacted_again",
+   "a_period_before_a_rate_change_is_judged_on_the_old_rate_and_a_period_after_it_on_the_new",
+   "the_same_period_run_again_after_the_law_moved_on_gives_the_same_findings_to_the_byte",
+   "a_period_worked_out_again_after_the_rate_changed_gives_the_answer_it_gave_before",
+   "a_rule_whose_text_ran_out_or_was_taken_back_says_so_and_so_does_its_date",
+   "a_draft_rule_cannot_produce_a_compliant_status",
+   "a_rule_version_that_is_not_active_states_no_rate",
+   "two_versions_with_no_link_between_them_are_reported_and_neither_is_chosen",
+   "two_rules_that_answer_one_question_differently_are_both_shown"
+  ],
+  "remaining": "The new tests are written and have not been run."
  },
  "R33.10": {
   "state": "tested",
@@ -6998,10 +8234,17 @@
   "landed": "reconciliation"
  },
  "R33.11": {
-  "state": "partial",
-  "evidence": "The approval half is enforced below the application layer exactly as the requirement asks: the CHECK legal_rule_versions_active_is_approved requires approval_id and reviewed_by on any active row, legal_rule_versions_ai_cannot_activate blocks a model's proposal, the trigger premier_rule_version_cites_its_source() refuses a real-pack activation citing no accepted text, and ApprovalOperation::RULE_ACTIVATE binds the decider to Permissions::LEGAL_APPROVE_RULES (backend/app/Domain/Approvals/ApprovalOperation.php); backend/app/Domain/Legal/LegalRuleRegistry.php::activationProblemsWith() returns a named problem per missing precondition (not_reviewed, a_proposal_cannot_be_activated, missing:effective_from, digest_does_not_match_the_expression, cites_no_accepted_text).",
-  "remaining": "The second of the two preconditions does not exist: there is no deterministic test fixture on a rule version anywhere — no fixture column, no fixture runner, and no mention of one in backend/app/Domain/Legal/LegalRuleRegistry.php — so activation can never be refused for a missing or failing fixture, and the refusal cannot name which of the two is absent.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/LegalRuleRegistry.php refuses to put a draft in force, a version with no case and a version whose case fails, each under its own name and with its own sentence in both languages. A rule's case is what somebody worked out by hand that it must answer, and the rule has to answer it. backend/database/migrations/2027_02_16_090000_a_rule_in_force_has_a_case.php adds the check that no row is active without a case, beside the ones that already ask for an approval and a cited text, so that a row changed by hand is refused as well. Rules already in force are left as they are. A case for a tax in a currency of three decimals was rounded to two and failed though it was right; app/Domain/Legal/Packs/RuleCases.php holds it to the places it is written in.",
+  "tests": [
+   "a_draft_a_rule_with_no_case_and_a_rule_whose_case_fails_are_each_refused_by_name",
+   "a_row_set_to_active_by_hand_needs_an_approval_and_a_case",
+   "a_rule_cannot_be_activated_without_citing_an_accepted_text",
+   "activation_consumes_an_approval_bound_to_the_expression",
+   "a_rule_edited_after_the_approval_invalidates_it",
+   "a_tax_is_held_to_the_places_its_case_is_written_in"
+  ],
+  "remaining": "The new tests are written and have not been run."
  },
  "R33.12": {
   "state": "partial",
@@ -7010,50 +8253,129 @@
   "landed": "reconciliation"
  },
  "R33.13": {
-  "state": "partial",
-  "evidence": "Individual cases for several of the battery's rows exist as named tests: weekend/holiday by DeadlineResolverTest::the_basis_says_that_no_weekend_or_holiday_shift_was_applied, non-calendar fiscal period by ObligationEngineTest::a_fiscal_year_follows_the_entitys_own_year_and_is_declined_without_one, declared exception by ::an_approved_exemption_leaves_the_obligation_on_record_and_says_why, missing required input by ::an_unverified_activity_makes_the_obligation_unknown_and_records_it, and the same event twice by ::running_the_engine_again_changes_nothing.",
-  "remaining": "There is no parameterised battery over the applicability or deadline engines — the only #[DataProvider] cases in the legal suite are allTable/anyTable in RuleEvaluatorTest, which are M5b's set quantifiers — and there is no case for a value exactly on a threshold and one unit either side, a partially synced period, or a source older than its staleness window.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "One named case for each: a limit and one unit either side of it (tests/Unit/Legal/RuleCasesTest.php, tests/Unit/Legal/RateChoiceTest.php, tests/Feature/Legal/ThresholdCrossingTest.php); an input nobody recorded, which leaves the answer unknown and names it; an exception (tests/Unit/Legal/RuleCasesTest.php, tests/Feature/Legal/ObligationEngineTest.php); a last day on a weekend, on a holiday, and where nobody recorded the days off (tests/Unit/Legal/DeadlineCountTest.php, tests/Feature/Legal/DeadlineResolverTest.php); a financial year that opens in April (tests/Feature/Legal/FiscalCalendarTest.php); the same event twice, which keeps one duty; a period read in part, which has no figure; and a source past its age, which is not called current. The same event twice and a period read in part are decided by rows on record, so they are asked with the database and not repeated in the unit suites.",
+  "tests": [
+   "of_three_cases_only_the_one_with_the_right_answer_passes",
+   "the_limit_belongs_to_one_of_two_rates",
+   "the_limit_is_reached_at_the_boundary_and_not_one_unit_below",
+   "a_rule_typed_without_its_exception_is_caught_by_the_case_for_it",
+   "an_approved_exemption_leaves_the_obligation_on_record_and_says_why",
+   "a_date_moves_off_a_day_off_only_where_its_rule_says_so_and_the_days_are_known",
+   "a_date_its_rule_would_move_stays_where_it_is_while_nobody_can_say_which_days_are_off",
+   "a_year_that_opens_in_april_is_cut_into_its_own_quarters_and_months",
+   "a_fiscal_year_follows_the_entitys_own_year_and_is_declined_without_one",
+   "running_the_engine_again_changes_nothing",
+   "a_changed_fact_refreshes_the_obligation_rather_than_duplicating_it",
+   "a_window_only_part_of_which_has_been_read_is_unknown_and_not_below",
+   "the_tax_position_of_a_period_read_in_part_has_no_figures",
+   "a_source_past_its_age_is_not_called_current",
+   "a_source_that_has_not_answered_inside_its_window_reads_stale_before_it_reads_unreachable"
+  ],
+  "remaining": "The new tests are written and have not been run."
  },
  "R33.14": {
-  "remaining": "No V4 legal job stores a checkpoint, so the 'interrupt it and resume from its stored checkpoint' half has nothing to resume from and is untested.",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "A run of the officer is one row for an entity and a slot, each step is a checkpoint, and a worker that takes it up again begins at the first step without an end (app/Domain/Legal/Officer/OfficerCycle.php, app/Domain/Legal/Officer/OfficerRuns.php). The nightly evaluation and the looks at an entity keep the same promise.",
+  "tests": [
+   "running_it_again_changes_nothing",
+   "a_pass_that_was_cut_off_is_on_record_as_unfinished_and_can_be_taken_up_again",
+   "a_turn_opens_one_task_for_whoever_is_named_and_the_same_turn_never_opens_a_second"
+  ],
+  "landed": "M10"
  },
  "R33.15": {
-  "remaining": "Neither job declares $backoff, neither implements failed() to stamp a terminal human-readable state on its own row, and no failed V4 job raises an operator-visible alert — a failure lands only in failed_jobs.",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "app/Jobs/Contracts/LegalWork.php marks the legal jobs. Each has its tries, its backoff, a time below `retry_after` and a `failed()` that says so on its own record; app/Domain/Legal/Work/WorkFailures.php counts what gave up, and app/Domain/Notifications/Detectors/LegalWorkDetector.php tells whoever keeps the platform running.",
+  "tests": [],
+  "landed": "M10"
  },
  "R33.16": {
-  "remaining": "There is no legal Horizon supervisor and no legal queue, and no per-connection lane is assigned to legal work, so a long re-evaluation shares the default queue with everything else.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "backend/config/horizon.php `supervisor-legal` on the queue `legal`, with its own wait; every legal job goes there. No legal job is one connection's work, since all of them read the mirror, so none takes a lane of the reads from Odoo. docs/RUNBOOK.md names the queue where the others stand.",
+  "tests": [
+   "every_job_is_dispatched_to_a_queue_a_worker_reads"
+  ],
+  "landed": "M10",
+  "remaining": "The benchmark of the business API beside a full evaluation has not been run."
  },
  "R33.17": {
   "remaining": "The claim quantifies over every V4 figure, status and screen and most of V4 is not built (M7-M9); 'blocked' is also not among Metric's four states.",
   "state": "partial"
  },
  "R33.18": {
-  "remaining": "Only the jobs/evidence subject is served: there is no single place declaring all eleven subjects, no counter or gauge an operator can read, and no named alert condition with a threshold and a recipient permission (grep for observability/AlertCondition across app/Domain returns nothing).",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "app/Providers/Legal/WorkWatch.php declares all eleven subjects with their event, count, threshold, notice and permission. `premier:watch-legal-work` (app/Console/Commands/WatchLegalWork.php) writes a line for each into the log every hour; `GET admin/legal-work`, backend/resources/js/components/legal/work/LegalWorkHealth.vue and mobile/lib/ui/screens/legal/work_health.dart show them; app/Domain/Notifications/Detectors/LegalWorkDetector.php tells whoever is named.",
+  "tests": [],
+  "landed": "M10"
  },
  "R33.19": {
-  "remaining": "The missing clause is a rounding boundary exactly at the half inside a V4 tax computation — every V4 tax expectation (50.000, 20.000, 30.000) is exact, and the only half-boundary case is in the shared Money primitive suite; separately, withholding, payroll and customs have no computation to test. Note for the owner: this row's Evidence paragraph is now stale where it states 'No V4 tax engine exists' — TaxPosition and RateDecision both exist with hand-worked literal-string expectations in a three-decimal currency.",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "tests/Unit/Legal/TaxByHandTest.php has the working of every kind of tax that is worked out written beside its case, with the dinar at three decimals and cases exactly on the half, and it fails when a kind is added with no working by hand. tests/Unit/Legal/PenaltyScheduleTest.php does the same for penalties, and tests/Feature/Legal/PaymentWithholdingTest.php for a tax exactly between two fils. Every expected value is a string written in the test. What the books recorded and what a rule estimates stand in columns of their own (tests/Feature/Legal/TaxReconciliationTest.php). Payroll tax and customs have no figure, because nothing they are charged on is mirrored, and the tests say that they are unavailable and not nought.",
+  "tests": [
+   "it_comes_to_what_it_comes_to_on_paper",
+   "every_tax_that_is_worked_out_is_done_by_hand_above",
+   "it_comes_to_what_the_rule_says",
+   "a_tax_exactly_between_two_fils_goes_up_and_the_amounts_still_add_up",
+   "the_gross_the_tax_and_the_rest_add_up_to_the_last_fils",
+   "an_amount_is_rounded_once_at_the_end",
+   "a_ceiling_is_never_rounded_up",
+   "more_sales_are_taxed_band_by_band_to_the_last_decimal",
+   "every_measure_stands_in_a_column_of_its_own",
+   "payroll_customs_and_corporate_income_are_unavailable_because_no_base_is_mirrored",
+   "wages_and_duties_have_no_source_whatever_the_rules_say"
+  ],
+  "remaining": "The new tests are written and have not been run."
  },
  "R33.20": {
-  "remaining": "Nothing records an input snapshot or FX rate date against a computed figure and there is no replay path; TaxPosition names the rule version id, key and rate in its meta but stores nothing, so no computation can be replayed from pinned versions.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "A figure is kept with its steps: the rule version, its rate, each exchange rate with the day it was published, and the amounts it was made from. TaxWorking::again() works it out from those alone, and tests/Feature/Legal/TaxWorkingTest.php moves the sale, the exchange rate and the law and still gets the same digits. The same is asked of a return, a profit tax, a penalty and a scenario. A working somebody changed no longer gives the figure beside it. A scenario kept with rule versions that have gone, were withdrawn or do not speak on its day refuses and names them (tests/Feature/Legal/LegalScenarioReplayTest.php), and never takes the version in force today in their place.",
+  "tests": [
+   "a_kept_working_gives_the_same_digits_after_everything_it_was_made_from_has_moved",
+   "a_working_somebody_changed_no_longer_gives_the_figure_beside_it",
+   "one_approved_rate_gives_an_estimate_that_names_the_version_it_came_from",
+   "the_return_can_be_done_again_from_what_was_kept",
+   "every_figure_comes_out_the_same_when_what_was_kept_is_done_again",
+   "an_estimate_made_under_a_rule_since_replaced_comes_out_the_same",
+   "a_run_gives_the_same_answer_after_the_books_and_the_law_have_both_moved",
+   "replaying_a_stored_evaluation_returns_the_same_status",
+   "an_evaluation_is_never_rewritten_and_a_tampered_rule_is_reported",
+   "a_scenario_pinned_to_a_withdrawn_rule_version_refuses_rather_than_using_its_successor",
+   "a_pinned_version_that_is_in_force_but_silent_on_the_date_is_refused",
+   "a_pinned_version_that_has_gone_is_named_rather_than_ignored"
+  ],
+  "remaining": "These tests were written by others and were not run again here."
  },
  "R33.21": {
-  "remaining": "No filing package format exists, so there is no declared schema, no business rules, no 'ready' state to gate and no validator class or per-outcome test.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "Each format a filing is made in is checked after it is written: app/Domain/Legal/Filings/FilingChecks.php asks a form for every field, app/Domain/Legal/Filings/InstanceCheck.php reads an XBRL or iXBRL document back beside its taxonomy, and app/Domain/Reporting/Files/ReportShape.php reads an XML or JSON file back against its declared shape. A fault names its field: tests/Unit/Legal/InstanceCheckTest.php has a case for each thing that can be wrong with one, for a sum that does not add up, and for a document with nothing wrong. app/Domain/Legal/Filings/FilingReadiness.php holds a filing while any field, document, check or close is open, and neither signature can be asked for until then. No authority's own schema is in the repository, so nothing is called valid until a maintained validator says so.",
+  "tests": [
+   "every_fault_names_the_field_it_is_in",
+   "a_document_that_is_not_one_of_this_taxonomy_is_told_what_it_is",
+   "only_a_validator_makes_a_document_valid_and_anybody_can_find_it_wrong",
+   "a_form_with_a_field_open_is_incomplete_and_the_field_is_named",
+   "a_sum_that_does_not_add_up_makes_the_document_invalid",
+   "a_file_that_departs_from_its_shape_is_not_kept",
+   "an_unmapped_field_is_marked_in_the_document_and_holds_the_filing",
+   "a_filing_names_everything_that_holds_it",
+   "a_period_with_one_unknown_is_not_ready",
+   "without_a_maintained_validator_nothing_is_called_valid"
+  ],
+  "remaining": "The new tests are written and have not been run."
  },
  "R33.22": {
   "remaining": "No XBRL output and no taxonomy validation exist, no docs/v4/FILING_VALIDATION_MATRIX.md is present, and nothing records whether a synthetic or authority taxonomy was used.",
   "state": "planned"
  },
  "R33.23": {
-  "remaining": "No V4 connector can submit, file or correspond externally, so the clauses have nothing to govern: there is no enable flag, no recorded approval naming an approver, nothing that sets 'submitted', and no retry exclusion. The only standing guard is tests/Architecture/ExternalActionBoundaryTest.php, which asserts the legal module currently has zero outward-acting routes.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "Off as shipped, an approval of its own, `submitted` only with the authority's own receipt, and one attempt that is never repeated: app/Domain/Legal/Filings/SubmissionGate.php, app/Domain/Legal/Outward/OutwardDoor.php, app/Jobs/CarryOutwardAct.php (one try, no backoff, `failed()` leaves it unknown and gives somebody the work of finding out).",
+  "tests": [
+   "as_shipped_every_way_of_sending_refuses_and_says_why",
+   "a_filing_goes_out_once_on_an_approval_of_its_own",
+   "no_answer_is_not_a_submission"
+  ],
+  "landed": "M10"
  },
  "R33.31": {
   "state": "implemented",
@@ -7273,6 +8595,16 @@
   "evidence": "backend/resources/js/router.js:215 keeps `{ path: '/admin/tax', redirect: { name: 'legal.tax' } }` so the pre-V4 deep link still arrives, and /legal/tax keeps the admin('admin.manage_settings') pair it had rather than being re-gated. The four pre-V4 tax API routes are deliberately reused, not duplicated, and pinned by backend/tests/Architecture/LegalBoundaryTest.php::the_migrated_tax_routes_keep_their_own_gate with OUTSIDE_THE_CENTRE (:36-63) recording why they stay. The tax-compliance screens — tax settings, tax position, thresholds — all sit inside the centre. layout.test.mjs:159, which asserts the redirect and the unchanged gate, EXECUTED and passed under `node --test`.",
   "remaining": "The 'and reports' clause is unverified — tax reports still live in the separate Reports Center and I found no tax report migrated into the centre.",
   "landed": "reconciliation"
+ },
+ "R35.16": {
+  "state": "implemented",
+  "evidence": "The legal panel of a dashboard says how the companies stand and opens the centre (resources/js/components/legal/LegalBrief.vue); the cash statement names legal costs and taxes and opens their pages. Neither does any work of the centre.",
+  "tests": [
+   "a_saved_dashboard_keeps_the_legal_panel_and_draws_it_from_the_registry",
+   "the main navigation has one way in, and no second place for tax or audit work"
+  ],
+  "landed": "M10",
+  "remaining": "The test that no page outside the centre sends a legal act is being written."
  },
  "R35.17": {
   "state": "implemented",
