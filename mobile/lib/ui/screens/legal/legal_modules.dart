@@ -54,6 +54,15 @@ enum LegalModule {
   final LegalGroup group;
   final List<String> permissions;
 
+  /// The page's address on the web, which is its name with hyphens. `legal_frame_test.dart` holds
+  /// it to the web's own list.
+  String get address => this == overview
+      ? '/legal'
+      : '/legal/${name.replaceAllMapped(RegExp('[A-Z]'), (capital) => '-${capital[0]!.toLowerCase()}')}';
+
+  static LegalModule? at(String address) =>
+      values.where((module) => module.address == address).firstOrNull;
+
   Widget screen(AuthController auth, FiltersController filters) => switch (this) {
     overview => ControlTowerScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
