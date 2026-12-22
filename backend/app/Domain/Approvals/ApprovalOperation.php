@@ -121,6 +121,19 @@ final class ApprovalOperation
      * Each costs what making the claim cost. Retracting *the registrar issued this certificate*
      * is a statement about the outside world in the same way asserting it was.
      */
+    /**
+     * A §20 planning scenario is adopted as the plan — V4 R20.25.
+     *
+     * Not a legal determination, which is why it needs no qualified reviewer: what is being decided
+     * is that this supposition is the one the business intends to act on. The law has not agreed to
+     * anything, nothing has been filed, and an approved planning scenario enters no compliance
+     * count — `LegalScenarioLibrary` says so on every payload it publishes.
+     *
+     * `legal.manage_entities` is the authority, the same key an expansion study's write costs: both
+     * are questions about which legal person to create or change next.
+     */
+    public const PLANNING_SCENARIO_APPROVE = 'legal.planning_scenario.approve';
+
     public const GOVERNANCE_ACT_WITHDRAW = 'legal.governance_act.withdraw';
 
     public const GOVERNANCE_REGISTRATION_WITHDRAW = 'legal.governance_registration.withdraw';
@@ -267,6 +280,20 @@ final class ApprovalOperation
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => true,
+            ],
+            /*
+             * Single-use, because an approval is of one supposition: editing the scenario clears it
+             * rather than carrying a decision onto a different question. No second person and no
+             * qualified reviewer, because adopting a plan is a business decision and not a legal
+             * determination — §33 is that an AI reviewer role is not human legal sign-off, and the
+             * converse holds too: a plan somebody chose is not a legal opinion.
+             */
+            self::PLANNING_SCENARIO_APPROVE => [
+                'permission' => Permissions::LEGAL_MANAGE_ENTITIES,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
             ],
         ];
     }
