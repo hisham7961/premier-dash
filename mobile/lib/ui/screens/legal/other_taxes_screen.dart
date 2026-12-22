@@ -38,16 +38,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'legal_modules.dart';
-import 'tax_position_screen.dart' show FilingPeriod;
+import 'legal_page.dart';
 
 /// Every tax this endpoint answers, in the order a reader reads them.
 ///
@@ -214,121 +214,45 @@ class ExcludedSuppliers {
   String? reasonIn(bool arabic) => arabic && (reasonAr?.isNotEmpty ?? false) ? reasonAr : reason;
 }
 
-class OtherTaxesScreen extends StatefulWidget {
-  const OtherTaxesScreen({super.key, required this.auth, required this.now, required this.filters});
+class OtherTaxesScreen extends StatelessWidget {
+  const OtherTaxesScreen({super.key, required this.auth, required this.filters, this.now});
 
   final AuthController auth;
-
-  /// Passed in rather than read from the clock, so a test states the period it means instead of
-  /// depending on the day it runs.
-  final DateTime now;
-
-  /// Carried only so the module strip can hand it back to the other modules. This screen sends no
-  /// company selection: which companies count is the server's answer, and only verified links
-  /// count.
   final FiltersController filters;
 
-  @override
-  State<OtherTaxesScreen> createState() => _OtherTaxesScreenState();
-}
-
-class _OtherTaxesScreenState extends State<OtherTaxesScreen> {
-  final _view = GlobalKey<AsyncViewState<Map<String, dynamic>>>();
-
-  late final List<FilingPeriod> _periods = FilingPeriod.around(widget.now);
-
-  int? _entityId;
-  late String _periodKey = _periods.first.key;
-
-  FilingPeriod get _period => _periods.firstWhere((row) => row.key == _periodKey);
-
-  /// A withholding figure drawn for the previous quarter, sitting under this quarter's heading, is
-  /// the most confidently wrong thing this screen could show — so a change of either choice
-  /// re-asks the server rather than re-labelling what is already on screen.
-  void _choose(VoidCallback change) {
-    setState(change);
-    _view.currentState?.refresh();
-  }
+  /// Stated by a test and a picture, so that neither changes with the quarter it is run in.
+  final DateTime? now;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final repository = LegalRepository(widget.auth.api);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(strings('legal.otherTax.title'))),
-      body: AsyncView<Map<String, dynamic>>(
-        key: _view,
-        skeleton: const PanelSkeleton(rows: 4),
-        load: () async {
-          final entities = listOf(mapOf(await repository.entities())['data']);
-
-          if (entities.isEmpty) return <String, dynamic>{'entities': const []};
-
-          _entityId ??= (mapOf(entities.first)['id'] as num?)?.toInt();
-
-          return <String, dynamic>{
-            'entities': entities,
-            'position': await repository.otherTaxes(
-              entityId: _entityId!,
-              from: _period.from,
-              to: _period.to,
-            ),
-          };
-        },
-        builder: (context, payload, state) {
-          final entities = listOf(payload['entities']);
-
-          if (entities.isEmpty) {
-            return StateBlock(
-              state: LoadState.empty,
-              title: strings('legal.otherTax.noEntity'),
-              body: strings('legal.otherTax.noEntityBody'),
-            );
-          }
-
-          final position = mapOf(payload['position']);
-
-          return _Body(
-            auth: widget.auth,
-            filters: widget.filters,
-            entities: entities,
-            entityId: _entityId,
-            periods: _periods,
-            period: _period,
-            onEntity: (id) => _choose(() => _entityId = id),
-            onPeriod: (key) => _choose(() => _periodKey = key),
-            data: mapOf(position['data']),
-            meta: mapOf(position['meta']),
-          );
-        },
+  Widget build(BuildContext context) => LegalPage(
+    module: LegalModule.otherTaxes,
+    title: Strings.of(context)('legal.otherTax.title'),
+    auth: auth,
+    filters: filters,
+    entity: true,
+    period: true,
+    now: now,
+    regions: (context, subject) => [
+      AsyncSection<Map<String, dynamic>>(
+        rows: 3,
+        panel: true,
+        load: () => LegalRepository(
+          auth.api,
+        ).otherTaxes(entityId: subject.entityId, from: subject.period.from, to: subject.period.to),
+        builder: (context, payload) => _Body(
+          period: subject.period,
+          data: mapOf(payload['data']),
+          meta: mapOf(payload['meta']),
+        ),
       ),
-    );
-  }
+    ],
+  );
 }
 
 class _Body extends StatelessWidget {
-  const _Body({
-    required this.auth,
-    required this.filters,
-    required this.entities,
-    required this.entityId,
-    required this.periods,
-    required this.period,
-    required this.onEntity,
-    required this.onPeriod,
-    required this.data,
-    required this.meta,
-  });
+  const _Body({required this.period, required this.data, required this.meta});
 
-  final AuthController auth;
-  final FiltersController filters;
-  final List<dynamic> entities;
-  final int? entityId;
-  final List<FilingPeriod> periods;
   final FilingPeriod period;
-  final ValueChanged<int?> onEntity;
-  final ValueChanged<String> onPeriod;
   final Map<String, dynamic> data;
   final Map<String, dynamic> meta;
 
@@ -342,21 +266,9 @@ class _Body extends StatelessWidget {
     final lead = OtherTaxRow.lead(rows);
     final unmeasured = OtherTaxRow.unmeasured(rows);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LegalModuleStrip(current: LegalModule.otherTaxes, auth: auth, filters: filters),
-
-        _Chooser(
-          entities: entities,
-          entityId: entityId,
-          periods: periods,
-          period: period,
-          onEntity: onEntity,
-          onPeriod: onPeriod,
-        ),
-        const SizedBox(height: 14),
-
         _Lead(
           row: lead,
           period: period,
@@ -403,51 +315,6 @@ class _Body extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// The two choices this screen offers, and there are no others: the entity that files and the
-/// period it files for. The same pair the tax position offers, because the two screens are halves
-/// of one filing question.
-class _Chooser extends StatelessWidget {
-  const _Chooser({
-    required this.entities,
-    required this.entityId,
-    required this.periods,
-    required this.period,
-    required this.onEntity,
-    required this.onPeriod,
-  });
-
-  final List<dynamic> entities;
-  final int? entityId;
-  final List<FilingPeriod> periods;
-  final FilingPeriod period;
-  final ValueChanged<int?> onEntity;
-  final ValueChanged<String> onPeriod;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return SectionCard(
-      title: strings('legal.otherTax.entity'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          EntityMenu(entities: entities, value: entityId, onChanged: onEntity),
-          const SizedBox(height: 12),
-          ChoiceMenu<String>(
-            value: period.key,
-            label: strings('legal.otherTax.period'),
-            choices: [for (final row in periods) (row.key, row.label(strings))],
-            onChanged: (key) {
-              if (key != null) onPeriod(key);
-            },
-          ),
-        ],
-      ),
     );
   }
 }
@@ -610,10 +477,7 @@ class _Figure extends StatelessWidget {
         children: [
           SizedBox(
             width: 96,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
-            ),
+            child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
           ),
           Expanded(
             child: metric.isAvailable
@@ -629,7 +493,11 @@ class _Figure extends StatelessWidget {
                     ),
                   )
                 : Text(
-                    metric.reasonText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
+                    metric.reasonText(
+                          strings.isArabic,
+                          strings.or,
+                          strings('metric.unavailable'),
+                        ) ??
                         strings('metric.unavailable'),
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
                   ),
@@ -705,10 +573,7 @@ class _Detail extends StatelessWidget {
             strings('legal.otherTax.measuredOnLabel'),
             style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
           ),
-          Text(
-            strings('legal.otherTax.measuredOn.${row.tax}'),
-            style: theme.textTheme.bodyMedium,
-          ),
+          Text(strings('legal.otherTax.measuredOn.${row.tax}'), style: theme.textTheme.bodyMedium),
 
           if (sentence != null && sentence.isNotEmpty) ...[
             const SizedBox(height: 8),

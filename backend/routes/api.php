@@ -58,6 +58,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
@@ -65,6 +66,8 @@ use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
@@ -1984,13 +1987,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('entity')->name('entities.tax-position');
 
                 /*
-                 * §10's other tax types: withholding, payroll and customs. A separate route from
-                 * the sales tax because it answers a different kind of question — the sales tax
-                 * has a recorded figure to compare its estimate against, and these three have
-                 * none. Most of what this route returns is an honest unavailable with the reason
-                 * named, which is the requirement rather than a shortfall: the mirror holds no
-                 * employees and no customs values, and a tax omitted from a payload reads as a
-                 * tax with nothing owed.
+                 * §10's other tax types: withholding, payroll, customs and corporate income. A
+                 * separate route from the sales tax because it answers a different kind of
+                 * question — the sales tax has a recorded figure to compare its estimate against,
+                 * and none of these has one. Most of what this route returns is an honest
+                 * unavailable with the reason named, which is the requirement rather than a
+                 * shortfall: the mirror holds no employees, no customs values and no taxable
+                 * profit, and a tax omitted from a payload reads as a tax with nothing owed.
                  */
                 Route::get('entities/{entity}/other-taxes', [LegalOtherTaxesController::class, 'show'])
                     ->whereNumber('entity')->name('entities.other-taxes');
@@ -2035,48 +2038,73 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('entities.thresholds.forecast');
 
                 /*
-                 * R10.18's tax provisions: what this entity expects to owe for a period nobody has
-                 * settled yet.
+                 * §10's three tax registers: what this entity expects to owe for a period nobody
+                 * has settled (R10.18), what it claims against a tax (R10.16), and what its taxable
+                 * result came to (R10.17).
                  *
-                 * Three authorities, because three different things are being done. Reading costs
-                 * `legal.view_financial_exposure`, the same grant `TaxPosition` charges for
-                 * `tax_estimated` — a provision is the same kind of disclosure, so it costs the
-                 * same thing rather than a new grant nobody has assigned. Proposing costs
-                 * `legal.manage_obligations`, because a proposal carries nothing until it is
-                 * approved. Deciding costs `legal.approve_actions`, which is the permission the
-                 * operation's own catalogue entry names, so a proposer cannot approve their own
-                 * figure.
+                 * One set of routes for the three, written once. They are one lifecycle, and what a
+                 * step costs must not depend on which register somebody is standing in.
+                 *
+                 *   `legal.view_financial_exposure`  read a register. The same grant `TaxPosition`
+                 *                                    charges for `tax_estimated`, for the same
+                 *                                    disclosure, rather than a new one nobody has
+                 *                                    assigned.
+                 *   `legal.manage_obligations`       propose, ask for the approval, withdraw, and
+                 *                                    propose a revision. None of them changes what
+                 *                                    is carried, and none of them answers with a
+                 *                                    figure.
+                 *   `legal.approve_actions`          approve and reject. The permission the three
+                 *                                    operations' own catalogue entries name.
+                 *
+                 * Two grants, so that a business can give them to two people. Somebody holding both
+                 * may approve what they proposed, and `ApprovalOperation` says why.
                  *
                  * Approving is deliberately two calls. `ApprovalGate` is the only writer of
                  * `approvals` and the only thing that leaves the audit row; an endpoint that
                  * requested and consumed in one breath would be an approval nobody could refuse.
                  */
-                Route::middleware('permission:legal.view_financial_exposure')->group(function (): void {
-                    Route::get('entities/{entity}/tax-provisions', [LegalTaxProvisionController::class, 'index'])
-                        ->whereNumber('entity')->name('entities.tax-provisions.index');
-                });
+                foreach ([
+                    ['tax-provisions', 'provision', LegalTaxProvisionController::class],
+                    ['tax-credits', 'credit', LegalTaxCreditController::class],
+                    ['tax-period-results', 'result', LegalTaxPeriodResultController::class],
+                ] as [$register, $entry, $controller]) {
+                    Route::get('entities/{entity}/'.$register, [$controller, 'index'])
+                        ->whereNumber('entity')
+                        ->middleware('permission:legal.view_financial_exposure')
+                        ->name('entities.'.$register.'.index');
 
-                Route::middleware('permission:legal.manage_obligations')->group(function (): void {
-                    Route::post('entities/{entity}/tax-provisions', [LegalTaxProvisionController::class, 'store'])
-                        ->whereNumber('entity')->name('entities.tax-provisions.store');
+                    Route::post('entities/{entity}/'.$register, [$controller, 'store'])
+                        ->whereNumber('entity')
+                        ->middleware('permission:legal.manage_obligations')
+                        ->name('entities.'.$register.'.store');
 
-                    Route::post('tax-provisions/{provision}/approval', [LegalTaxProvisionController::class, 'requestApproval'])
-                        ->whereNumber('provision')->name('tax-provisions.approval');
+                    foreach ([
+                        ['approval', 'requestApproval', 'legal.manage_obligations'],
+                        ['withdraw', 'withdraw', 'legal.manage_obligations'],
+                        ['supersede', 'supersede', 'legal.manage_obligations'],
+                        ['approve', 'approve', 'legal.approve_actions'],
+                        ['reject', 'reject', 'legal.approve_actions'],
+                    ] as [$step, $action, $permission]) {
+                        Route::post($register.'/{'.$entry.'}/'.$step, [$controller, $action])
+                            ->whereNumber($entry)
+                            ->middleware('permission:'.$permission)
+                            ->name($register.'.'.$step);
+                    }
+                }
 
-                    Route::post('tax-provisions/{provision}/withdraw', [LegalTaxProvisionController::class, 'withdraw'])
-                        ->whereNumber('provision')->name('tax-provisions.withdraw');
-
-                    Route::post('tax-provisions/{provision}/supersede', [LegalTaxProvisionController::class, 'supersede'])
-                        ->whereNumber('provision')->name('tax-provisions.supersede');
-                });
-
-                Route::middleware('permission:legal.approve_actions')->group(function (): void {
-                    Route::post('tax-provisions/{provision}/approve', [LegalTaxProvisionController::class, 'approve'])
-                        ->whereNumber('provision')->name('tax-provisions.approve');
-
-                    Route::post('tax-provisions/{provision}/reject', [LegalTaxProvisionController::class, 'reject'])
-                        ->whereNumber('provision')->name('tax-provisions.reject');
-                });
+                /*
+                 * R10.17's loss schedule: what the recorded results add up to under the approved
+                 * relief that governed each period.
+                 *
+                 * Read only, and there is nothing to write. The balances are worked out on each
+                 * read and kept nowhere, so correcting one means correcting the result it came
+                 * from, on the register above. The same grant as that register, because the
+                 * schedule is those figures added up.
+                 */
+                Route::get('entities/{entity}/tax-loss-schedule', [LegalLossScheduleController::class, 'show'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('entities.tax-loss-schedule');
 
                 /*
                  * §11's continuous financial audit, walked through history.

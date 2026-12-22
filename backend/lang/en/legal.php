@@ -236,10 +236,12 @@ return [
     'tax_position_estimate_is_not_a_filing' => 'The estimate is the sales in this period at the '
         .'rate an approved rule states for each of them. It is this platform’s arithmetic over '
         .'approved rules, not a return, not an assessment, and not advice.',
-    'other_taxes_some_bases_are_not_mirrored' => 'Payroll and customs are reported as unavailable '
-        .'because this platform mirrors no employee records, no payroll runs, no customs values '
-        .'and no tariff codes — not because a sync has failed. The rules in force for them are '
-        .'still listed, so that a rate this platform cannot apply is visible rather than silent.',
+    'other_taxes_some_bases_are_not_mirrored' => 'Payroll, customs and corporate income are '
+        .'reported as unavailable because this platform holds no record of what each is charged '
+        .'on: no employee records or payroll runs, no customs values or tariff codes, and no '
+        .'taxable profit, which is not the accounting profit in the books — not because a sync has '
+        .'failed. The rules in force for them are still listed, so that a rate this platform '
+        .'cannot apply is visible rather than silent.',
     'other_taxes_residence_is_approximated_by_country' => 'The withholding base is supplier '
         .'documents whose partner’s recorded country differs from this entity’s. Country is a '
         .'proxy for tax residence and not the legal test: a supplier incorporated abroad with a '
@@ -288,6 +290,21 @@ return [
         .'holds it and no approved rule computes it, which is why each one carries the basis '
         .'somebody wrote for it, and why it is never added to tax actually recorded.',
     'provision_was_refused' => 'This provision could not be recorded. The reasons are listed.',
+    'credit_reduces_nothing_until_it_is_settled' => 'A credit reduces a computed liability only '
+        .'while it is approved and its eligibility is settled. One whose eligibility is uncertain '
+        .'stays on the register, reduces nothing, and is listed for somebody to review. The basis '
+        .'beside each credit is what somebody wrote for it, not a finding by any authority.',
+    'credit_was_refused' => 'This credit could not be recorded. The reasons are listed.',
+    'period_result_is_not_accounting_profit' => 'A taxable result is what somebody recorded for a '
+        .'period, with the basis they wrote for it. It is not accounting profit: a tax law makes '
+        .'its own adjustments to that, no approved rule here states them, and nothing on this '
+        .'register is taken from the books. It is recorded before any loss brought forward is taken '
+        .'off it: the loss schedule does that, and a result recorded after it would have the same '
+        .'loss taken twice.',
+    'loss_schedule_is_not_a_return' => 'These balances are worked out from results somebody '
+        .'recorded and approved rules that were in force. No authority has agreed them, and what a '
+        .'return may claim is for whoever files it to settle.',
+    'period_result_was_refused' => 'This result could not be recorded. The reasons are listed.',
     'approval_is_necessary_but_not_sufficient' => 'Approving a request grants the authority to '
         .'carry it out. It does not carry it out: the act is performed separately and spends the '
         .'approval, and the payload is checked again at that moment.',
@@ -310,15 +327,17 @@ return [
         // the other is what an authority did about it.
         'legal.governance_act.record' => 'Record a governance decision',
         'legal.governance_registration.attest' => 'Record that an authority registered an act',
+        'legal.governance_act.withdraw' => 'Withdraw a recorded governance decision',
+        'legal.governance_registration.withdraw' => 'Withdraw a record that an authority registered an act',
+        'legal.rule.merge' => 'Treat two rules as one question',
+        'legal.tax_provision.approve' => 'Carry a tax provision',
+        'legal.tax_credit.approve' => 'Put a tax credit on the register',
+        'legal.tax_period_result.approve' => 'Accept the taxable result of a period',
         // §12's two closing stages. Two entries because they are two claims: one says an
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
         'legal.closing_period.approve' => 'Approve a closing period',
-        'legal.rule.merge' => 'Treat two rules as one obligation',
-        'legal.governance_act.withdraw' => 'Withdraw a recorded governance decision',
-        'legal.governance_registration.withdraw' => 'Withdraw a recorded registration',
-        'legal.planning_scenario.approve' => 'Adopt a planning scenario',
-        'legal.tax_provision.approve' => 'Approve a tax provision',
+        'legal.planning_scenario.approve' => 'Approve a planning scenario as a basis for planning',
     ],
     'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',
     'closing_period_rejected' => 'This closing period could not be changed. The reasons are listed.',

@@ -64,6 +64,35 @@ final class ApprovalContractTest extends TestCase
         }
     }
 
+    /**
+     * An operation nobody named reaches the decider as `legal.rule.merge`.
+     *
+     * Read as one list and not by path, which is also how the approvals screen has to read it: the
+     * keys have dots in them and the translator takes every dot for a level down, so asking for one
+     * by its path answers with the path.
+     */
+    #[Test]
+    public function every_operation_is_named_in_both_languages(): void
+    {
+        foreach (['en', 'ar'] as $locale) {
+            $labels = trans('legal.approval_operation', [], $locale);
+
+            $this->assertIsArray($labels, "lang/{$locale}/legal.php holds no list of approval operations.");
+
+            $this->assertSame(
+                [],
+                array_values(array_diff(ApprovalOperation::keys(), array_keys(array_filter($labels)))),
+                "These operations have no name in lang/{$locale}/legal.php, so a decider is shown the key.",
+            );
+
+            $this->assertSame(
+                [],
+                array_values(array_diff(array_keys($labels), ApprovalOperation::keys())),
+                "lang/{$locale}/legal.php names operations that do not exist.",
+            );
+        }
+    }
+
     #[Test]
     public function the_statuses_the_model_knows_are_the_statuses_the_database_allows(): void
     {

@@ -42,11 +42,13 @@ namespace App\Domain\Legal\Tax;
  * | `withholding` | amounts payable to non-resident suppliers | partly — supplier invoices exist and `partners.country_code` says where a supplier is, where it is recorded |
  * | `payroll` | wages, by employee | **no** — no employee or payroll table is mirrored |
  * | `customs` | the customs value of imports, by tariff code | **no** — movements record quantity, not customs value, and no tariff code is held |
+ * | `corporate_income` | taxable profit | **no** — the books hold accounting profit, and no approved rule here states the adjustments a law makes to it |
  *
- * The two `no` rows are not a gap to be filled with an approximation. Inferring a payroll base
+ * The three `no` rows are not a gap to be filled with an approximation. Inferring a payroll base
  * from a wage expense account would be reading an accounting entry as a commercial fact, which
- * §35 forbids in as many words, and inferring a customs value from an inventory movement would be
- * inventing a figure the owner explicitly said not to invent. They answer unavailable, by name,
+ * §35 forbids in as many words; inferring a customs value from an inventory movement would be
+ * inventing a figure the owner explicitly said not to invent; and publishing accounting profit as
+ * taxable profit would be the wrong figure under the right name. They answer unavailable, by name,
  * for as long as the mirror cannot see them.
  */
 final class TaxType
@@ -63,6 +65,9 @@ final class TaxType
     /** Duty on goods crossing a border. */
     public const CUSTOMS = 'customs';
 
+    /** Tax on a business's profit for a year. The one a loss can be set against. */
+    public const CORPORATE_INCOME = 'corporate_income';
+
     /**
      * A rate rule that says which tax it is about, and whose key does not say either.
      *
@@ -71,17 +76,33 @@ final class TaxType
     public const UNKNOWN = 'unknown';
 
     /** @var list<string> */
-    public const ALL = [self::VAT, self::WITHHOLDING, self::PAYROLL, self::CUSTOMS];
+    public const ALL = [
+        self::VAT,
+        self::WITHHOLDING,
+        self::PAYROLL,
+        self::CUSTOMS,
+        self::CORPORATE_INCOME,
+    ];
 
     /**
      * The taxes this platform can state an estimate for at all.
      *
-     * Payroll and customs are absent, and that is the honest list rather than an incomplete one:
-     * see the table in this class's own docblock for why.
+     * Payroll, customs and corporate income are absent, and that is the honest list rather than an
+     * incomplete one: see the table in this class's own docblock for why.
      *
      * @var list<string>
      */
     public const ESTIMABLE = [self::VAT, self::WITHHOLDING];
+
+    /**
+     * The taxes charged on a result that can come out below nought.
+     *
+     * Only these have a loss to carry. A quarter with little output tax is not a loss a later
+     * quarter may absorb, and a schedule that accepted one would carry a relief no law offers.
+     *
+     * @var list<string>
+     */
+    public const BEARS_LOSSES = [self::CORPORATE_INCOME];
 
     /**
      * Which tax this rule version states a rate for.
@@ -137,6 +158,12 @@ final class TaxType
         return in_array($tax, self::ESTIMABLE, true);
     }
 
+    /** Whether a result below nought for `$tax` is a loss a later period may absorb. */
+    public static function bearsLosses(string $tax): bool
+    {
+        return in_array($tax, self::BEARS_LOSSES, true);
+    }
+
     /**
      * Why a tax cannot be estimated, for the payload that has to say so.
      *
@@ -157,6 +184,14 @@ final class TaxType
                     .'movements record quantity, not the customs value duty is charged on.',
                 'reason_ar' => 'لا تعكس هذه المنصة قيماً جمركية ولا بنوداً تعريفية. وحركات المخزون '
                     .'تسجّل الكمية لا القيمة الجمركية التي تُحتسب عليها الرسوم.',
+            ],
+            self::CORPORATE_INCOME => [
+                'reason' => 'Income tax is charged on taxable profit, which is accounting profit '
+                    .'after the adjustments the law makes to it. No approved rule here states those '
+                    .'adjustments, and accounting profit on its own would be a different figure.',
+                'reason_ar' => 'تُحتسب ضريبة الدخل على الربح الخاضع للضريبة، وهو الربح المحاسبي بعد '
+                    .'التعديلات التي يجريها عليه القانون. ولا توجد هنا قاعدة معتمدة تنصّ على تلك '
+                    .'التعديلات، والربح المحاسبي وحده رقم مختلف.',
             ],
             default => null,
         };

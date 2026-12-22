@@ -172,13 +172,13 @@ test('an ownership register nobody has entered is absent, which is not nought pe
     const held = shareholding(entity({ shareholding: null }));
 
     assert.equal(held.state, 'absent');
-    assert.equal(held.total, null);
+    assert.equal(held.percent, null);
 });
 
 test('a register that adds up is whole, and one that does not says which way', () => {
     assert.deepEqual(shareholding(entity({ shareholding: { total: '100.0000', problem: null } })), {
         state: 'whole',
-        total: '100.0000',
+        percent: '100%',
         problem: null,
     });
 
@@ -186,9 +186,15 @@ test('a register that adds up is whole, and one that does not says which way', (
     // Tuesday means one more shareholder is coming.
     assert.deepEqual(shareholding(entity({ shareholding: { total: '60.0000', problem: 'under_one_hundred' } })), {
         state: 'partial',
-        total: '60.0000',
+        percent: '60%',
         problem: 'under_one_hundred',
     });
+
+    // Thirds keep the places they were recorded to.
+    assert.equal(
+        shareholding(entity({ shareholding: { total: '66.6660', problem: 'under_one_hundred' } })).percent,
+        '66.666%',
+    );
 });
 
 test('the total is dropped where the percentages behind it are withheld from this reader', () => {
@@ -196,7 +202,7 @@ test('the total is dropped where the percentages behind it are withheld from thi
     // sent the total beside the bullets; it is not printed either.
     const said = shareholding(entity({ shareholding: { total: null, problem: null, withheld: true } }));
 
-    assert.deepEqual(said, { state: 'withheld', total: null, problem: null });
+    assert.deepEqual(said, { state: 'withheld', percent: null, problem: null });
 
     const withheld = shareholding(entity({
         shareholding: { total: '60.0000', problem: 'under_one_hundred' },
@@ -218,7 +224,7 @@ test('the total is dropped where the percentages behind it are withheld from thi
     }));
 
     assert.equal(withheld.state, 'withheld');
-    assert.equal(withheld.total, null, 'the masked percentage came back through the total');
+    assert.equal(withheld.percent, null, 'the masked percentage came back through the total');
     assert.equal(hasMaskedFacts(entity()), false);
 });
 
