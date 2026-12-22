@@ -81,6 +81,9 @@ return new class extends Migration
     {
         DB::statement('ALTER TABLE tasks DROP CONSTRAINT IF EXISTS tasks_a_corrective_action_names_somebody');
 
+        // Several of them may stand under one risk, which is what the older index does not allow.
+        DB::table('tasks')->where('kind', Task::RISK_CORRECTIVE_ACTION)->delete();
+
         DB::statement('DROP INDEX IF EXISTS tasks_one_live_per_subject_and_kind');
         DB::statement(<<<'SQL'
             CREATE UNIQUE INDEX tasks_one_live_per_subject_and_kind

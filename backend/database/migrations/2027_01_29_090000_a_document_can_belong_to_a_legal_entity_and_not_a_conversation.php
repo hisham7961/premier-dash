@@ -65,6 +65,9 @@ return new class extends Migration
     {
         DB::statement('ALTER TABLE ai_attachments DROP CONSTRAINT IF EXISTS ai_attachments_has_exactly_one_owner');
 
+        // Nothing here can say whose they are any more. The files themselves stay on the disk.
+        DB::table('ai_attachments')->whereNull('ai_conversation_id')->delete();
+
         Schema::table('ai_attachments', function (Blueprint $table): void {
             $table->dropIndex('ai_attachments_by_legal_entity');
             $table->dropConstrainedForeignId('legal_entity_id');

@@ -212,7 +212,9 @@ services:
       timeout: 5s
       retries: 3
 
-  # One migration, before anything that reads the schema starts.
+  # One upgrade, before anything that reads the schema starts. It checks what this release needs of
+  # the database and the keys before it changes anything, and changes nothing the second time.
+  # docs/UPGRADE.md has the order around it, and how to ask it first what it would do.
   #
   # `restart: 'no'` is load-bearing: this container is meant to exit, and the default
   # `unless-stopped` would restart it forever and never satisfy `service_completed_successfully`.
@@ -222,7 +224,7 @@ services:
   migrate:
     <<: *app-base
     restart: 'no'
-    command: ['php', 'artisan', 'migrate', '--force']
+    command: ['php', 'artisan', 'premier:upgrade']
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}

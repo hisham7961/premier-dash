@@ -11268,6 +11268,10 @@ export default {
                 platform_error: {
                     state_moved: 'Error report handled',
                 },
+                platform_installation: {
+                    settled_after_restore: 'Work and sign-ins from before a restore put away',
+                    upgraded: 'Installation brought to a new release',
+                },
                 platform_integration: {
                     configured: 'Integration set up',
                     disabled: 'Integration turned off',

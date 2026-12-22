@@ -725,7 +725,7 @@ jobs:
           # had no way to wait for. Horizon takes a job within a second of starting, so a release
           # that added a column had two containers reading the old schema.
           migration=$(jq -r '.services | to_entries[]
-            | select((.value.command // [] | join(" ")) | test("artisan migrate"))
+            | select((.value.command // [] | join(" ")) | test("artisan (migrate|premier:upgrade)"))
             | .key' "$render" | sort -u | tr '\n' ' ')
           if [ -z "${migration// }" ]; then
             echo "::error::no service runs the migration; it cannot be depended on"

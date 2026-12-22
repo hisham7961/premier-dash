@@ -124,8 +124,8 @@ final class CapabilityRegister
                 addresses: ['entities', 'fact-keys'],
                 ofAnEntity: [
                     'access', 'activities', 'authorities', 'bank-openings', 'capital', 'changes', 'companies', 'completeness',
-                    'establishments', 'facts', 'footprint', 'lifecycle', 'ownership', 'promotion', 'registrations',
-                    'responsible-people', 'timeline', 'twin',
+                    'establishments', 'facts', 'footprint', 'lifecycle', 'memory', 'ownership', 'promotion',
+                    'registrations', 'responsible-people', 'timeline', 'twin',
                 ],
                 work: ['legal-licence-renewals'],
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::CORPORATE_REGISTER],

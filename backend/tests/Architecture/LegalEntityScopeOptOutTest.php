@@ -314,6 +314,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'nothing about the company has changed. This reads the ids of the registered companies '
                 .'and queues one look for each, which is held to that company and to nothing else.',
         ],
+        'Console/Commands/UpgradeInstallation.php::entities' => [
+            'kinds' => ['enumerates'],
+            'why' => 'An upgrade is of the installation, and nobody is signed in while it runs. It counts '
+                .'the entities nothing was ever worked out for and lists the countries they are in, to say '
+                .'what is left for a person; the evaluation is queued by its own command.',
+        ],
         'Console/Commands/BringInExistingCompanies.php::handle' => [
             'kinds' => ['run_by_hand'],
             'why' => 'Gives each company that was here before there were legal records one of its own. '
