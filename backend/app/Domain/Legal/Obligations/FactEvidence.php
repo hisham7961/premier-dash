@@ -175,6 +175,25 @@ final class FactEvidence
         'percentage' => 'percent',
     ];
 
+    /** Which part of a recorded fact answers a rule that asks for this type, or null where none does. */
+    public static function fieldRead(string $factKey, string $type): ?string
+    {
+        return self::ANSWERS[$factKey][$type] ?? null;
+    }
+
+    /** @return list<string> the types a rule may ask this kind of fact for */
+    public static function typesOf(string $factKey): array
+    {
+        $types = array_keys(self::ANSWERS[$factKey] ?? []);
+
+        // A kind with a row for each thing also answers how many there are.
+        if (! LegalFactKey::recordsOneStateOverTime($factKey) && ! in_array(RuleInputs::INTEGER, $types, true)) {
+            $types[] = RuleInputs::INTEGER;
+        }
+
+        return $types;
+    }
+
     /**
      * Evidence for a rule's declared inputs, from what is recorded about this entity on a date.
      *
