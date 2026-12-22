@@ -217,22 +217,22 @@ final class ResponseDeadline
                 'لم يقرأ أحد الرسالة بعد لمعرفة موعد الرد.',
             ],
             self::NONE_FOUND => [
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 'No deadline was found in the letter. Read it and say whether it gives one.',
                 'لم يُعثر على موعد للرد في الرسالة. اقرأها وبيّن هل تذكر موعداً.',
             ],
             self::NONE_STATED => [
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 'The letter states no deadline.',
                 'لا تذكر الرسالة موعداً للرد.',
             ],
             self::ANSWERED => [
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 'This letter has been answered.',
                 'تم الرد على هذه الرسالة.',
             ],
             default => [
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 'No answer is due on this letter.',
                 'لا يستحق على هذه الرسالة رد.',
             ],

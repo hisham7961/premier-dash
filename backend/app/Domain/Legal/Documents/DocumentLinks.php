@@ -21,6 +21,7 @@ use App\Models\LegalObligationEvidence;
 use App\Models\LegalRisk;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -198,6 +199,8 @@ final class DocumentLinks
 
         return $model::query()
             ->where('legal_entity_id', $entityId)
+            // A duty worked out from a rule is called what the rule is called.
+            ->when($model === LegalObligation::class, static fn (Builder $duties): Builder => $duties->with('rule'))
             ->orderByDesc('id')
             ->limit(self::OFFERED)
             ->get()

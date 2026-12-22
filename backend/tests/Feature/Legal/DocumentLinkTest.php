@@ -145,6 +145,33 @@ final class DocumentLinkTest extends TestCase
         $this->actingAs($this->onlooker())->getJson($this->documentsUrl().'/link-targets?kind=establishment')->assertForbidden();
     }
 
+    #[Test]
+    public function a_duty_worked_out_from_a_rule_is_offered_by_the_name_of_the_rule(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf', ['classification' => DocumentCategory::COMMERCIAL_LICENCE]);
+        $pack = DB::table('country_packs')->insertGetId([
+            'jurisdiction_id' => DB::table('jurisdictions')->value('id'), 'topic' => 'value_added_tax', 'code' => 'ZZ.synthetic',
+            'title' => 'Synthetic pack', 'title_ar' => 'حزمة تجريبية', 'test_only' => true, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $rule = DB::table('legal_rules')->insertGetId([
+            'country_pack_id' => $pack, 'key' => 'synthetic.return', 'kind' => 'due_date', 'title' => 'A synthetic return', 'title_ar' => 'إقرار تجريبي',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        // Two, because one row on its own may load what several may not.
+        foreach (['2027-Q1', '2027-Q2'] as $period) {
+            $this->duty($this->cedar, $filed['id'])->forceFill([
+                'origin' => LegalObligation::DERIVED, 'manual_provenance' => null, 'recorded_by' => null,
+                'due_on' => null, 'due_timezone' => null, 'due_document_id' => null,
+                'legal_rule_id' => $rule, 'obligation_key' => 'synthetic:'.$period,
+            ])->save();
+        }
+
+        $offered = $this->actingAs($this->clerk())->getJson($this->documentsUrl().'/link-targets?kind=obligation')->assertOk()->json('data');
+        self::assertSame(['A synthetic return', 'A synthetic return'], array_column($offered, 'title'));
+        self::assertSame(['إقرار تجريبي', 'إقرار تجريبي'], array_column($offered, 'title_ar'));
+    }
+
     /** @param  array<string, mixed>  $more */
     private function link(int $document, string $kind, int $record, array $more = []): TestResponse
     {

@@ -120,7 +120,7 @@ final class DocumentExpiry
             return $answer + [
                 'position' => self::UNKNOWN,
                 'days_remaining' => Metric::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
+                    Unavailable::NO_ACTIVITY,
                     'This kind of document does not carry an expiry date.',
                     ['classification' => (string) $document->classification],
                     'هذا النوع من المستندات لا يحمل تاريخ انتهاء.',
@@ -134,7 +134,7 @@ final class DocumentExpiry
             return $answer + [
                 'position' => self::UNKNOWN,
                 'days_remaining' => Metric::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
+                    Unavailable::NO_ACTIVITY,
                     'No expiry date has been recorded from this document.',
                     [],
                     'لم يُسجَّل تاريخ انتهاء من هذا المستند.',
