@@ -147,7 +147,7 @@ final class JurisdictionRetention
      *
      * @var list<string>
      */
-    public const KNOWLEDGE_TABLES = ['country_packs', 'legal_sources'];
+    public const KNOWLEDGE_TABLES = ['country_packs', 'legal_sources', 'legal_holiday_years', 'legal_holidays'];
 
     /**
      * Tables holding a record of an authorisation, keyed by `jurisdiction_id`.
@@ -284,7 +284,7 @@ final class JurisdictionRetention
 
         throw new RuntimeException(sprintf(
             'Refusing to delete jurisdiction %d (%s): %d child jurisdictions, %d authorities, '
-            .'%d business records, %d legal sources and %d approvals reference it. '
+            .'%d business records, %d packs, legal sources and holiday lists and %d approvals reference it. '
             .'Reassign or remove them first; deleting this row would detach every one of them silently.',
             $jurisdiction->id,
             (string) $jurisdiction->code,

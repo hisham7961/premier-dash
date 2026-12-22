@@ -1,0 +1,210 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Work;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Recurrence;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
+use App\Models\LegalEntity;
+use App\Models\LegalStandingTask;
+use App\Models\Task;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Work that comes round again, and the one task each turn of it opens.
+ *
+ * The person who set it is asked for again at every turn, from the database: an instruction outlives
+ * the authority it was given on, and a turn that is no longer allowed is put on record as refused.
+ */
+final class StandingTasks
+{
+    public const NAMES_ANOTHER_COMPANY = 'the_company_is_not_one_of_this_entitys';
+
+    public const OWNER_MAY_NOT = 'whoever_set_it_may_no_longer_give_out_work';
+
+    public const ENTITY_IS_GONE = 'the_entity_is_no_longer_in_use';
+
+    public function __construct(
+        private readonly TaskBoard $board,
+        private readonly AuditLogger $audit,
+        private readonly EntityClock $clock = new EntityClock,
+    ) {}
+
+    /**
+     * Set one up, or change it. Whoever saves it last is who it runs for.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalStandingTask, 1: list<string>}
+     */
+    public function save(LegalEntity $entity, array $attributes, User $by, ?LegalStandingTask $standing = null): array
+    {
+        $companyId = isset($attributes['company_id']) ? (int) $attributes['company_id'] : null;
+        $assignee = User::query()->find((int) $attributes['assigned_to']);
+        $problems = [];
+
+        if ($companyId !== null && ! in_array($companyId, EntityBooks::verifiedCompanies($entity), true)) {
+            $problems[] = self::NAMES_ANOTHER_COMPANY;
+        }
+
+        $problems = [...$problems, ...($assignee instanceof User
+            ? WorkHolder::problems($assignee, (int) $entity->id, $companyId)
+            : ['the_person_was_not_found'])];
+
+        if ($problems !== []) {
+            return [null, array_values(array_unique($problems))];
+        }
+
+        $cadence = (string) $attributes['cadence'];
+        $byTheMonth = ! in_array($cadence, [Recurrence::DAILY, Recurrence::WEEKLY], true);
+        $longer = in_array($cadence, [Recurrence::QUARTERLY, Recurrence::ANNUAL], true);
+
+        $said = [
+            'legal_entity_id' => (int) $entity->id,
+            'company_id' => $companyId,
+            'title' => trim((string) $attributes['title']),
+            'detail' => $attributes['detail'] ?? null,
+            'cadence' => $cadence,
+            'hour' => (int) ($attributes['hour'] ?? 8),
+            'weekday' => $cadence === Recurrence::WEEKLY ? (int) $attributes['weekday'] : null,
+            'day_of_month' => $byTheMonth ? (int) $attributes['day_of_month'] : null,
+            'month' => $longer ? (int) ($attributes['month'] ?? 1) : null,
+            'days_to_do_it' => isset($attributes['days_to_do_it']) ? (int) $attributes['days_to_do_it'] : null,
+            'assigned_to' => (int) $attributes['assigned_to'],
+            'enabled' => (bool) ($attributes['enabled'] ?? true),
+            'owner_id' => (int) $by->id,
+        ];
+
+        return DB::transaction(function () use ($standing, $said, $by): array {
+            $before = $standing === null ? [] : $standing->only(array_keys($said));
+            $standing ??= new LegalStandingTask;
+            $standing->forceFill($said)->save();
+
+            $changes = [];
+
+            foreach ($said as $field => $value) {
+                if (! array_key_exists($field, $before) || $before[$field] !== $value) {
+                    $changes[$field] = ['before' => $before[$field] ?? null, 'after' => $value];
+                }
+            }
+
+            $this->audit->log($before === [] ? 'legal.standing_task_set' : 'legal.standing_task_changed', $standing, $changes, [
+                'legal_entity_id' => (int) $standing->legal_entity_id,
+            ], $by, companyId: $standing->company_id === null ? null : (int) $standing->company_id);
+
+            return [$standing->refresh(), []];
+        });
+    }
+
+    public function remove(LegalStandingTask $standing, User $by): void
+    {
+        DB::transaction(function () use ($standing, $by): void {
+            $this->audit->log('legal.standing_task_removed', $standing, [
+                'title' => ['before' => $standing->title, 'after' => null],
+            ], ['legal_entity_id' => (int) $standing->legal_entity_id], $by,
+                companyId: $standing->company_id === null ? null : (int) $standing->company_id);
+
+            $standing->delete();
+        });
+    }
+
+    /** Whether its moment has come, on the entity's own clock. */
+    public function isDue(LegalStandingTask $standing, LegalEntity $entity, CarbonImmutable $now): bool
+    {
+        return Recurrence::isDue(
+            (string) $standing->cadence,
+            $now->setTimezone($this->clock->zoneOf($entity)['zone']),
+            (int) $standing->hour,
+            $standing->weekday,
+            $standing->day_of_month,
+            $standing->month,
+        );
+    }
+
+    /**
+     * Take this turn, or null where somebody else already has it.
+     *
+     * One conditional update and nothing before it. Of two runs started in the same minute one
+     * changes a row and the other changes none.
+     */
+    public function claim(LegalStandingTask $standing, LegalEntity $entity, CarbonImmutable $now): ?string
+    {
+        $slot = Recurrence::slot((string) $standing->cadence, $now->setTimezone($this->clock->zoneOf($entity)['zone']));
+
+        $claimed = LegalStandingTask::query()->withoutLegalEntityScope()
+            ->whereKey($standing->id)
+            ->where('enabled', true)
+            ->where(fn ($q) => $q->whereNull('last_slot')->orWhere('last_slot', '!=', $slot))
+            ->update(['last_slot' => $slot, 'last_fired_at' => $now, 'last_outcome' => null, 'last_why' => null, 'updated_at' => $now]);
+
+        return $claimed === 1 ? $slot : null;
+    }
+
+    /**
+     * Do the turn that was claimed: ask again who may, then open one task.
+     *
+     * @return array{outcome: string, why: ?string, task: ?Task}
+     */
+    public function carryOut(LegalStandingTask $standing, LegalEntity $entity, CarbonImmutable $now): array
+    {
+        $owner = User::query()->find($standing->owner_id);
+        $assignee = User::query()->find($standing->assigned_to);
+        $companyId = $standing->company_id === null ? null : (int) $standing->company_id;
+
+        $why = $this->whyNot($standing, $entity, $owner, $assignee, $companyId);
+
+        if ($why !== null) {
+            return $this->conclude($standing, LegalStandingTask::REFUSED, $why, null);
+        }
+
+        $today = $now->setTimezone($this->clock->zoneOf($entity)['zone']);
+
+        [$task, $problems] = $this->board->openFor($standing, Task::GENERAL, [
+            'title' => $standing->title,
+            'detail' => $standing->detail,
+            'target_on' => $standing->days_to_do_it === null ? null : $today->addDays((int) $standing->days_to_do_it)->toDateString(),
+        ], $owner, $assignee);
+
+        if (! $task instanceof Task) {
+            return $this->conclude($standing, LegalStandingTask::REFUSED, $problems[0] ?? 'something_else', null);
+        }
+
+        return $this->conclude($standing, $task->wasRecentlyCreated ? LegalStandingTask::OPENED : LegalStandingTask::STILL_OPEN, null, $task);
+    }
+
+    private function whyNot(LegalStandingTask $standing, LegalEntity $entity, ?User $owner, ?User $assignee, ?int $companyId): ?string
+    {
+        if (! $owner instanceof User || ! $owner->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS)
+            || WorkHolder::problems($owner, (int) $entity->id, $companyId) !== []) {
+            return self::OWNER_MAY_NOT;
+        }
+
+        // The company may have been unlinked from this entity, or its connection closed, since.
+        if ($companyId !== null && ! in_array($companyId, EntityBooks::verifiedCompanies($entity), true)) {
+            return self::NAMES_ANOTHER_COMPANY;
+        }
+
+        if ((int) $standing->legal_entity_id !== (int) $entity->id || ! $entity->isRegisteredAndLive()) {
+            return self::ENTITY_IS_GONE;
+        }
+
+        return $assignee instanceof User
+            ? (WorkHolder::problems($assignee, (int) $entity->id, $companyId)[0] ?? null)
+            : 'the_person_was_not_found';
+    }
+
+    /** @return array{outcome: string, why: ?string, task: ?Task} */
+    private function conclude(LegalStandingTask $standing, string $outcome, ?string $why, ?Task $task): array
+    {
+        LegalStandingTask::query()->withoutLegalEntityScope()->whereKey($standing->id)->update([
+            'last_outcome' => $outcome, 'last_why' => $why, 'last_task_id' => $task?->id, 'updated_at' => CarbonImmutable::now(),
+        ]);
+
+        return ['outcome' => $outcome, 'why' => $why, 'task' => $task];
+    }
+}

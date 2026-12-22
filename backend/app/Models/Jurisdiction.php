@@ -52,6 +52,7 @@ class Jurisdiction extends Model
             'is_active' => 'boolean',
             'fiscal_year_start_month' => 'integer',
             'fiscal_year_start_day' => 'integer',
+            'weekend_days' => 'array',
         ];
     }
 

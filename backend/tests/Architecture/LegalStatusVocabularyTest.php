@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\Calendar\LegalCalendar;
+use App\Domain\Legal\Calendar\WorkingDay;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Fetch\FetchOutcome;
 use App\Domain\Legal\Monitoring\ChangeRecommendations;
@@ -30,6 +35,7 @@ use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Reporting\Definition\StatusLabels;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalChangeRecommendation;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
@@ -185,6 +191,17 @@ final class LegalStatusVocabularyTest extends TestCase
             'run_state' => LegalMonitoringRun::STATES,
             'run_cause' => LegalMonitoringRun::CAUSES,
             'research' => LegalMonitoringRun::RESEARCH,
+            'date_standing' => DateStanding::ALL,
+            'working_day' => WorkingDay::ALL,
+            'calendar_kind' => (new LegalCalendar(new LegalEntityContext(new CompanyContext)))->kinds(),
+            'registration' => [...LegalEntityRegistration::COMMON_KINDS, 'other'],
+            // The day a rule stops is named by the walk that finds it, and every other moment here.
+            'calendar_moment' => ['ceases', ...self::writtenInTheCalendar(
+                "/moment: '([a-z_]+)'|(?:_deadline|_on|_from|_to)' => '([a-z_]+)'/",
+            )],
+            'date_because' => array_diff(self::writtenInTheCalendar(
+                "/because: '([a-z_]+)'|(?:CONFIRMED|RECORDED|UNCERTAIN|NOT_WORKED_OUT), '([a-z_]+)'|(?:\?| :) '([a-z]+_[a-z_]+)'/",
+            ), array_keys(MissingFacts::NO_DATE)),
         ] as $group => $codes) {
             $en = self::said('en')[$group];
             $ar = self::said('ar')[$group];
@@ -196,6 +213,19 @@ final class LegalStatusVocabularyTest extends TestCase
                 self::assertDoesNotMatchRegularExpression('/[٠-٩]/u', $sentence, "{$group}.{$code}");
             }
         }
+    }
+
+    /** @return list<string> the codes the calendar's own files write */
+    private static function writtenInTheCalendar(string $pattern): array
+    {
+        $found = [];
+
+        foreach ([...glob(dirname(__DIR__, 2).'/app/Domain/Legal/Calendar/Dates/*.php') ?: [], dirname(__DIR__, 2).'/app/Domain/Legal/Calendar/DateStanding.php'] as $file) {
+            preg_match_all($pattern, (string) file_get_contents($file), $codes);
+            $found = [...$found, ...array_filter(array_merge(...array_slice($codes, 1)))];
+        }
+
+        return array_values(array_unique($found));
     }
 
     #[Test]

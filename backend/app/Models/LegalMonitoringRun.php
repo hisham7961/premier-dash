@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * One pass over one legal entity for one subject, and what it found.
@@ -60,12 +61,18 @@ class LegalMonitoringRun extends Model
 
     protected $guarded = ['id'];
 
-    protected $attributes = ['found' => 0, 'touched' => '[]', 'research' => self::RESEARCH_OFF];
+    protected $attributes = [
+        'found' => 0, 'touched' => '[]', 'research' => self::RESEARCH_OFF,
+        'company_ids' => '[]', 'left_out' => '[]', 'not_looked' => '[]',
+    ];
 
     protected function casts(): array
     {
         return [
             'touched' => 'array',
+            'company_ids' => 'array',
+            'left_out' => 'array',
+            'not_looked' => 'array',
             'found' => 'integer',
             'started_at' => 'immutable_datetime',
             'finished_at' => 'immutable_datetime',
@@ -75,6 +82,11 @@ class LegalMonitoringRun extends Model
     public function legalEntity(): BelongsTo
     {
         return $this->belongsTo(LegalEntity::class);
+    }
+
+    public function findings(): HasMany
+    {
+        return $this->hasMany(LegalMonitoringFinding::class);
     }
 
     public function ruleVersion(): BelongsTo

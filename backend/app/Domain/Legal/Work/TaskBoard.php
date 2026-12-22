@@ -8,6 +8,7 @@ use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
+use App\Models\LegalStandingTask;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
@@ -364,6 +365,18 @@ final class TaskBoard
                     // is a real row, and casting a null to 0 here would point every such task at
                     // whichever jurisdiction holds id 1.
                     'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
+                ],
+                [],
+            ];
+        }
+
+        // Work that comes round belongs to whoever it was set up for, company included.
+        if ($subject instanceof LegalStandingTask) {
+            return [
+                Task::SCOPE_LEGAL_ENTITY,
+                [
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
+                    'company_id' => $subject->company_id === null ? null : (int) $subject->company_id,
                 ],
                 [],
             ];

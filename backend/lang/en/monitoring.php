@@ -8,6 +8,8 @@ declare(strict_types=1);
 return [
     'notice_needs_no_answer' => 'This notice is news. There is nothing in it to take on.',
     'it_was_refused' => 'Nothing was changed.',
+    'calendar_span' => 'Choose a last day on or after the first, no more than a year later.',
+    'company_out_of_reach' => 'That company was not found.',
 
     // What working an old answer out again came to.
     'replay' => [
@@ -292,6 +294,97 @@ return [
         'to_be_corrected' => 'Somebody decided that it has to be corrected with the authority.',
     ],
 
+    // The calendar: what sort of record a day comes from, what the day is for, and how far to trust it.
+    'calendar_kind' => [
+        'duty' => 'Duty',
+        'risk' => 'Risk',
+        'case' => 'Case',
+        'letter' => 'Letter',
+        'registration' => 'Registration or licence',
+        'document' => 'Document',
+        'evidence' => 'Evidence',
+        'act' => 'Company decision',
+        'rule' => 'Rule',
+        'change' => 'Announced change',
+        'closing' => 'Accounting period',
+        'task' => 'Task',
+        'approval' => 'Approval request',
+    ],
+
+    'calendar_moment' => [
+        'falls_due' => 'Due',
+        'act_by' => 'Act by',
+        'hearing' => 'Hearing',
+        'decision' => 'Decision',
+        'answer_by' => 'Answer by',
+        'runs_out' => 'Runs out',
+        'begins' => 'Begins',
+        'ends' => 'Ends',
+        'takes_effect' => 'Takes effect',
+        'ceases' => 'Last day it applies',
+        'period_ends' => 'Period ends',
+        'aimed_for' => 'Target',
+        'lapses' => 'Request lapses',
+    ],
+
+    'date_standing' => [
+        'confirmed' => 'Checked',
+        'recorded' => 'Recorded, not checked',
+        'uncertain' => 'Not certain',
+        'ours' => 'Our own date',
+        'not_worked_out' => 'No date',
+    ],
+
+    'date_because' => [
+        'typed_by_a_person' => 'Somebody typed it in, and nobody has checked it.',
+        'its_text_has_changed' => 'The official text behind it has changed, and nobody has decided what that means yet.',
+        'its_source_was_not_read_in_time' => 'The official source behind it was not read in time, so it may have changed.',
+        'its_text_is_disputed' => 'The official text behind it is disputed.',
+        'a_rule_somebody_checked' => 'Worked out from an approved rule whose text a person checked.',
+        'a_rule_only_a_machine_checked' => 'Worked out from an approved rule whose text only a machine has checked.',
+        'nobody_checked_its_text' => 'Worked out from a rule whose text nobody has checked.',
+        'nobody_knows_if_it_applies' => 'Nobody knows yet whether this duty applies.',
+        'nobody_recorded_a_date' => 'Nobody has recorded a date.',
+        'no_last_day_is_on_record' => 'No last day is on record, so it could run out without anybody hearing.',
+        'a_person_checked_it' => 'A person checked it.',
+        'read_from_the_document' => 'Read from the document itself.',
+        'its_date_is_only_a_suggestion' => 'An assistant suggested a date, and nobody has confirmed it.',
+        'nobody_checked_the_date_in_the_letter' => 'The date was read from the letter, and nobody has checked it.',
+        'nobody_read_the_letter_for_a_date' => 'Nobody has read this letter for a date to answer by.',
+        'the_letter_states_no_date' => 'The letter states no date to answer by.',
+        'the_books_own_calendar' => 'The last day of this accounting period.',
+        'the_team_chose_it' => 'Your own target. Missing it breaks no rule.',
+        'a_request_is_open_for_a_time' => 'After this day the request has to be made again.',
+        'the_evidence_says_so' => 'After this day the evidence proves nothing.',
+        'no_approved_rule_follows_it_yet' => 'Somebody read this day in the new text. No approved rule follows it yet.',
+    ],
+
+    // What kind of day a date is where it falls.
+    'working_day' => [
+        'working' => 'Working day',
+        'weekend' => 'Weekend',
+        'holiday' => 'Official holiday',
+        'unknown' => 'Nobody has recorded whether this is a working day.',
+    ],
+
+    'registration' => [
+        'vat' => 'VAT registration',
+        'gst' => 'Goods and services tax registration',
+        'sales_tax' => 'Sales tax registration',
+        'corporate_tax' => 'Corporate tax registration',
+        'income_tax' => 'Income tax registration',
+        'withholding' => 'Withholding tax registration',
+        'payroll' => 'Payroll registration',
+        'social_insurance' => 'Social insurance registration',
+        'customs' => 'Customs registration',
+        'excise' => 'Excise registration',
+        'commercial_licence' => 'Commercial licence',
+        'chamber_of_commerce' => 'Chamber of commerce membership',
+        'economic_substance' => 'Economic substance registration',
+        'digital_services' => 'Digital services registration',
+        'other' => 'Registration',
+    ],
+
     // Why something was refused, by the code the server answers with.
     'refusal' => [
         'something_else' => 'It was refused for a reason this screen has no words for.',
@@ -403,5 +496,15 @@ return [
         'the_text_is_no_text_layer' => 'It is a picture of a page, so there are no words to compare. Upload a file with text in it.',
         'the_text_is_unsupported' => 'There is no reader here for that kind of file.',
         'the_text_is_failed' => 'The file could not be read.',
+        'a_holiday_says_where_it_was_read' => 'Say where the holidays were read.',
+        'there_is_no_such_text' => 'That version of an official text is not on record.',
+        'a_day_belongs_to_another_year' => 'One of the days is not in this year.',
+        'a_holiday_is_named_in_both_languages' => 'Name each holiday in Arabic and in English.',
+        'a_holiday_is_listed_twice' => 'The same holiday is listed twice on one day.',
+        'an_empty_list_is_not_a_whole_one' => 'A list with no days in it cannot be called complete.',
+        'a_weekend_says_where_it_was_read' => 'Say where the weekend was read.',
+        'the_company_is_not_one_of_this_entitys' => 'That company is not linked to this entity.',
+        'whoever_set_it_may_no_longer_give_out_work' => 'Whoever set this up may no longer give out legal work here.',
+        'the_entity_is_no_longer_in_use' => 'The entity is no longer in use.',
     ],
 ];

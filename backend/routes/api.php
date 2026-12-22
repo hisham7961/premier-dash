@@ -52,12 +52,14 @@ use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
+use App\Http\Controllers\Api\V1\Legal\LegalCalendarController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalHolidayController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
@@ -2346,6 +2348,20 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // mistake for complete.
                 Route::get('jurisdictions/{jurisdiction}/coverage', [CountryPackController::class, 'coverage'])
                     ->whereNumber('jurisdiction')->name('jurisdictions.coverage');
+
+                // Every date that already stands on a record, read where it is kept.
+                Route::get('calendar', [LegalCalendarController::class, 'index'])->name('calendar');
+
+                // The days nobody works somewhere, with where each was read. A date is never moved by
+                // them: what happens to a deadline on a holiday is for the rule that set it.
+                Route::get('jurisdictions/{jurisdiction}/holidays', [LegalHolidayController::class, 'index'])
+                    ->whereNumber('jurisdiction')->name('jurisdictions.holidays.index');
+                Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                    Route::put('jurisdictions/{jurisdiction}/holidays/{year}', [LegalHolidayController::class, 'record'])
+                        ->whereNumber('jurisdiction')->where('year', '(19|20|21)[0-9]{2}')->name('jurisdictions.holidays.record');
+                    Route::put('jurisdictions/{jurisdiction}/weekend', [LegalHolidayController::class, 'weekend'])
+                        ->whereNumber('jurisdiction')->name('jurisdictions.weekend');
+                });
             });
 
         /*

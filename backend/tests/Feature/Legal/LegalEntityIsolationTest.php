@@ -45,6 +45,7 @@ use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalMonitoringFinding;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
@@ -61,6 +62,7 @@ use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceText;
+use App\Models\LegalStandingTask;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
@@ -119,6 +121,8 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'obligation escalation' => [LegalObligationEscalation::class, 'legal_entity_id'];
         yield 'change impact' => [LegalChangeImpact::class, 'legal_entity_id'];
         yield 'monitoring run' => [LegalMonitoringRun::class, 'legal_entity_id'];
+        yield 'monitoring finding' => [LegalMonitoringFinding::class, 'legal_entity_id'];
+        yield 'standing task' => [LegalStandingTask::class, 'legal_entity_id'];
         yield 'restatement' => [LegalRestatement::class, 'legal_entity_id'];
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
@@ -1055,9 +1059,16 @@ final class LegalEntityIsolationTest extends TestCase
             'legal_source_change_id' => $change->id, 'reasons' => [['code' => LegalChangeImpact::IN_THE_JURISDICTION]],
             'activities' => [], 'rule_version_ids' => [], 'assessed_at' => now(),
         ]);
-        LegalMonitoringRun::query()->withoutLegalEntityScope()->create($entity + [
+        $run = LegalMonitoringRun::query()->withoutLegalEntityScope()->create($entity + [
             'subject' => LegalMonitoringRun::RE_EVALUATION, 'slot' => 'day:2026-12-20', 'cause' => LegalMonitoringRun::BY_SCHEDULE,
             'state' => LegalMonitoringRun::RUNNING, 'started_at' => now(),
+        ]);
+        LegalMonitoringFinding::query()->withoutLegalEntityScope()->create($entity + [
+            'legal_monitoring_run_id' => $run->id, 'subject' => 'obligations', 'code' => 'isolation', 'how_many' => 1,
+        ]);
+        $somebody = $this->userWith([]);
+        LegalStandingTask::query()->withoutLegalEntityScope()->create($entity + [
+            'title' => 'Isolation fixture', 'cadence' => 'daily', 'hour' => 8, 'owner_id' => $somebody->id, 'assigned_to' => $somebody->id,
         ]);
         LegalRestatement::query()->withoutLegalEntityScope()->create($entity + [
             'subject_type' => LegalRestatement::OBLIGATION, 'subject_id' => $obligation->id,

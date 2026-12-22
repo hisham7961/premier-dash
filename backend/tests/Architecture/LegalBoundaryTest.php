@@ -240,6 +240,9 @@ Remove it: an exemption nobody can reach excuses nothing and hides the ones '
             'legal_source_changes',
             'legal_change_recommendations',
             'legal_evidence_requests',
+            // Which days nobody works somewhere, and where that was read.
+            'legal_holiday_years',
+            'legal_holidays',
             'country_packs',
             'country_pack_versions',
             'legal_rules',

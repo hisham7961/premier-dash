@@ -225,6 +225,10 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_governance_act_registrations.authority_id -> legal_authorities' => 'SET NULL',
             'legal_governance_act_registrations.jurisdiction_id -> jurisdictions' => 'SET NULL',
 
+            // A list of holidays that belonged to nowhere would answer for nowhere.
+            'legal_holiday_years.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_holidays.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             // The second RESTRICT, and for the same reason as the first. An obligation's jurisdiction
             // is part of its identity — the unique index that deduplicates obligations is keyed on it
             // — so the column cannot be nulled, and an obligation detached from the country whose law
