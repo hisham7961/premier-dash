@@ -11,6 +11,25 @@ use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Status\ComplianceScore;
 use App\Domain\Legal\Status\ConfirmedCritical;
+use App\Domain\Legal\Status\StatusJudgement;
+use App\Domain\Legal\Tower\AmountState;
+use App\Domain\Legal\Tower\CasesInScope;
+use App\Domain\Legal\Tower\ChangesInLaw;
+use App\Domain\Legal\Tower\CoverageByKind;
+use App\Domain\Legal\Tower\DutiesInScope;
+use App\Domain\Legal\Tower\GroupMoney;
+use App\Domain\Legal\Tower\LicencesInScope;
+use App\Domain\Legal\Tower\PenaltiesInScope;
+use App\Domain\Legal\Tower\ReadinessForAudit;
+use App\Domain\Legal\Tower\RecordCompleteness;
+use App\Domain\Legal\Tower\References;
+use App\Domain\Legal\Tower\StandingOfEach;
+use App\Domain\Legal\Tower\StateOfAffairs;
+use App\Domain\Legal\Tower\TaxInScope;
+use App\Domain\Legal\Tower\TowerScope;
+use App\Domain\Legal\Tower\TowerWords;
+use App\Domain\Legal\Tower\WaitingToday;
+use App\Domain\Legal\Work\Inbox;
 use App\Models\Approval;
 use App\Models\CrossBorderDetermination;
 use App\Models\Jurisdiction;
@@ -18,63 +37,35 @@ use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
+use App\Models\LegalRiskEvidence;
+use App\Models\LegalSource;
 use App\Models\LegalSourceCheck;
 use App\Models\Task;
+use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * §4's figures, every one of them derived at read time and none of them stored.
+ * How the companies in view stand with the law: what waits for somebody, what is owed, what it may
+ * cost, and how much of all that nobody knows.
  *
- * ## The sentence this class exists to obey
+ * It decides nothing itself. Each figure is read from the engine that owns it, for the companies,
+ * places and permissions of whoever asks, and this puts them beside each other. That is why nothing
+ * here is stored: a share written down last Tuesday goes on saying what was true last Tuesday while
+ * the page presents it as today's.
  *
- * §4: **"No coverage means unknown, not 100% compliance."** An entity in a country nobody has
- * researched owes nothing *on record*. Count what is on record and divide, and the answer is a clean
- * bill issued because nobody looked — the most dangerous number this platform could print, because
- * it is indistinguishable from a real one and it is wrong in the reassuring direction.
+ * A company in a country nobody has researched owes nothing on record. To divide what is met by what
+ * is on record would call that clean, so without approved rules there is no share at all, and with
+ * some of the places covered it is an estimate that names what it left out.
  *
- * So the compliance score has three outcomes rather than one. With no covered jurisdiction in scope
- * it is `unavailable` with `no_legal_coverage`. With coverage but nothing evaluated it is
- * `unavailable` with `no_obligations_on_record`. And with some of the scope covered and some not, or
- * with any obligation whose applicability nobody could decide, it is **`estimated`** — a real figure
- * over a stated denominator, badged by every client as not the whole picture, with a basis in both
- * languages naming exactly what it left out. It is `ok` only when nothing was excluded at all.
- *
- * ## Nothing here is stored, and that is structural
- *
- * There is no `compliance_score` column anywhere, and `ControlTowerIsDerivedTest` holds that. A
- * stored score is a score that goes stale: the nightly evaluation re-dates obligations, a reviewer
- * marks one compliant, an authority publishes an amendment — and a number written to a row last
- * Tuesday keeps saying what was true last Tuesday while the screen presents it as today's. The same
- * reasoning as `jurisdictions.coverage_status` being derived from the packs (`CoverageIsDerivedTest`)
- * and as a task carrying no statutory date (`TaskBoardTest`). Three instances of one rule: a derived
- * figure that can be recomputed is recomputed.
- *
- * ## What it does not pretend to measure
- *
- * §4 asks for estimated tax liability, penalty exposure, legal cost forecast and cases. None can be
- * derived from anything on record today — the tax engine reads rates and bases from reviewed rules
- * that no pack yet carries, and there is no case record at all. Each is returned `unavailable` with
- * `not_yet_measured` rather than as a zero, an empty chart or a dash, because each of those reads as
- * a measurement. They are listed rather than omitted so the owner can see the shape of what is
- * coming and tell it apart from what is merely empty.
- *
- * ## Scope
- *
- * Every query here runs through a model that carries its own scope — `LegalEntityScope` on entities
- * and obligations, `TaskScope` on tasks, `ApprovalScope` on approvals — so the figures are the
- * reader's figures and no method filters by company or entity by hand. A reader entitled to nothing
- * gets zero counts and an `unavailable` score, which is the correct answer rather than an error.
+ * Two kinds of amount are never one figure, and amounts out of two Odoo accounts are never added.
  */
 final readonly class ControlTower
 {
-    /** How many ids a figure will name, so a link list cannot become a data export. */
-    // Public because its value is published: every figure carrying a list of ids also carries
-    // `ids_are_capped_at`, so a reader never has to infer the cap by comparing a short list
-    // against a long count. A constant whose value goes out on the wire is part of the contract.
-    public const LINK_LIMIT = 50;
+    /** How many records a figure names, so that its list cannot become an export. Said beside every list. */
+    public const LINK_LIMIT = References::CAP;
 
     /** A deadline this many days out or nearer is "due soon" rather than merely upcoming. */
     public const DUE_SOON_DAYS = 30;
@@ -82,349 +73,288 @@ final readonly class ControlTower
     /** How many months back the recorded legal cost figures are read over. */
     public const COST_WINDOW_MONTHS = 12;
 
-    public function __construct(private LegalCostLedger $costs = new LegalCostLedger) {}
+    public function __construct(
+        private LegalCostLedger $costs,
+        private TaxInScope $tax,
+        private PenaltiesInScope $penalties,
+        private LicencesInScope $licences,
+        private CasesInScope $cases,
+        private ChangesInLaw $changes,
+        private RecordCompleteness $completeness,
+        private ReadinessForAudit $readiness,
+        private StateOfAffairs $affairs,
+        private CoverageByKind $coverageByKind,
+        private WaitingToday $today,
+    ) {}
 
     /**
-     * Every figure §4 asks for, with the ones that cannot yet be measured saying so.
+     * Every figure, each with its state, what it was read from and the reason where there is none.
      *
-     * `$maySeeFinancialExposure` is `legal.view_financial_exposure`, and a reader without it gets
-     * `not_permitted` on the three money figures rather than `not_yet_measured`. The permission wins
-     * over the measurement state deliberately: whether the platform has started computing a liability
-     * is itself something that reader has not been granted, and the answer would change under them
-     * the day it does. Withheld by name, which is what that permission's own docblock promises.
+     * `$maySeeFinancialExposure` is `legal.view_financial_exposure`. The amounts are withheld by
+     * name from a reader without it, and in the same words whether there is an amount or not.
      *
-     * `$legalCostForecast` is R4.18's projection, injected rather than computed here. §2 forbids a
-     * second forecasting engine and `ARCHITECTURE.md` §2 gives `Domain/Legal` no dependency on
-     * `Domain/Intelligence`, so the projection is produced by
-     * `App\Domain\Intelligence\Forecast\LegalCostOutlook` — beside the engine it reuses — and the
-     * composition root hands it in. That constraint produced the shape R4.18 actually asks for: the
-     * committed figure and the forecast now come from two classes in two modules that cannot see
-     * each other, so there is no object anywhere that holds both and could add them into one number.
+     * `$legalCostForecast` comes from outside: this module may not reach the forecast engine, so
+     * whoever may hands the projection in. No object holds both it and the costs on record, and so
+     * none can add them into one number.
      *
-     * @return array{
-     *     as_of: string,
-     *     scope: array<string, mixed>,
-     *     figures: array<string, Metric>,
-     * }
+     * @return array<string, mixed>
      */
     public function figures(
         ?CarbonImmutable $asOf = null,
         bool $maySeeFinancialExposure = true,
         ?Metric $legalCostForecast = null,
+        ?User $reader = null,
     ): array {
         $asOf ??= CarbonImmutable::now();
-        $entityIds = LegalEntity::query()->live()->pluck('id')
-            ->map(static fn ($id): int => (int) $id)->all();
+        $scope = TowerScope::read($asOf, $reader, $maySeeFinancialExposure);
+        $duties = new DutiesInScope($scope, self::DUE_SOON_DAYS);
 
-        $jurisdictions = $this->jurisdictionsInScope($entityIds);
-        $covered = array_values(array_filter($jurisdictions, static fn (Jurisdiction $j): bool => $j->hasCoverage()));
-        $uncovered = array_values(array_filter($jurisdictions, static fn (Jurisdiction $j): bool => ! $j->hasCoverage()));
+        $places = array_values($scope->places());
+        $covered = array_values(array_filter($places, static fn (Jurisdiction $place): bool => $place->hasCoverage()));
+        $uncovered = array_values(array_filter($places, static fn (Jurisdiction $place): bool => ! $place->hasCoverage()));
 
-        $counts = ComplianceScore::count(LegalObligation::query());
+        $tax = $this->tax->of($scope);
+        $penalties = $this->penalties->of($scope);
+        $licences = $this->licences->of($scope);
+        $cases = $this->cases->of($scope);
+        $completeness = $this->completeness->of($scope);
+        $readiness = $this->readiness->of($scope);
+        $affairs = $this->affairs->of($scope, $duties, $licences['companies'], $cases['companies']);
+        $costs = $this->costsOf($scope, $legalCostForecast);
+        $today = $this->today->of($scope);
+
+        $critical = new ConfirmedCritical;
+        $each = new StandingOfEach($scope, $duties);
+        $status = static fn (string $status): \Closure => static fn (object $duty): bool => $duty->compliance_status === $status;
+        $applies = static fn (string ...$answers): \Closure => static fn (object $duty): bool => in_array($duty->applicability, $answers, true);
+        $everyPlace = ['references' => References::of([References::JURISDICTIONS => array_keys($scope->places())])];
 
         return [
             'as_of' => $asOf->toIso8601String(),
             // Ahead of every figure, and present when it is empty. No reader of the score below can
             // have it without this.
-            'confirmed_critical' => (new ConfirmedCritical)->findings(),
+            'confirmed_critical' => $critical->findings(),
+            'today' => $today,
             'scope' => [
-                'legal_entities' => count($entityIds),
-                'jurisdictions' => count($jurisdictions),
+                'legal_entities' => $scope->entities->count(),
+                'jurisdictions' => count($places),
                 'jurisdictions_covered' => count($covered),
                 'jurisdictions_without_a_pack' => array_map(
-                    static fn (Jurisdiction $j): array => [
-                        'id' => (int) $j->id,
-                        'code' => (string) $j->code,
-                        'name' => (string) $j->name,
-                        'name_ar' => (string) $j->name_ar,
-                        'coverage_status' => (string) $j->coverage_status,
+                    static fn (Jurisdiction $place): array => [
+                        ...TowerScope::placed($place),
+                        'coverage_status' => (string) $place->coverage_status,
                     ],
                     array_slice($uncovered, 0, self::LINK_LIMIT),
                 ),
             ],
             'figures' => [
-                'legal_entities_live' => Metric::ok(count($entityIds)),
-                'coverage' => $this->coverage($jurisdictions, $covered),
-                'obligations_on_record' => Metric::ok($counts['total']),
-                'obligations_applicable' => Metric::ok($counts['applicable']),
-                'obligations_not_applicable' => Metric::ok($counts['does_not_apply']),
-                'obligations_applicability_unknown' => Metric::ok($counts['applicability_unknown']),
-                'compliance_score' => ComplianceScore::of($counts, count($covered), count($uncovered)),
-                'obligations_compliant' => Metric::ok($counts['compliant']),
-                'obligations_in_breach' => $this->breaches(),
-                'obligations_at_risk' => Metric::ok($counts[LegalObligation::AT_RISK]),
-                'obligations_overdue' => $this->overdue($asOf),
-                'obligations_due_soon' => $this->dueSoon($asOf),
-                'obligations_compliance_unknown' => Metric::ok($counts[LegalObligation::UNKNOWN]),
+                'legal_entities_live' => Metric::ok($scope->entities->count(), $everyPlace),
+                'coverage' => $this->coverage($places, $covered)->withMeta($everyPlace),
+                'data_completeness' => $completeness['figure'],
+                'compliance_score' => ComplianceScore::of($duties->counts(), count($covered), count($uncovered))
+                    ->withMeta(['references' => $duties->references()]),
+                'audit_readiness' => $readiness['figure'],
+                'legal_health' => $affairs['figure'],
+
+                'obligations_on_record' => $duties->figure(static fn (): bool => true),
+                'obligations_applicable' => $duties->figure($applies('yes')),
+                'obligations_not_applicable' => $duties->figure($applies('no', 'exempt')),
+                'obligations_applicability_unknown' => $duties->figure($applies('unknown')),
+                'obligations_compliant' => $duties->figure($status(LegalObligation::COMPLIANT), 'status='.LegalObligation::COMPLIANT),
+                // A breach stays visible whatever the share says. A day that is near with the work
+                // unfinished is counted apart: to call it a breach would cry wolf.
+                'obligations_in_breach' => $duties->figure($status(LegalObligation::NON_COMPLIANT), StandingOfEach::ASKS['in_breach'], ['stays_visible' => true]),
+                'obligations_at_risk' => $duties->figure($status(LegalObligation::AT_RISK), StandingOfEach::ASKS['at_risk']),
+                // Each against the day it is where it is owed, not against one clock for all.
+                'obligations_overdue' => $duties->figure($duties->isLate(...), StandingOfEach::ASKS['overdue'], [
+                    'definition' => 'applicable, dated, past its date, and not compliant',
+                    ...self::defined('overdue'),
+                    'as_of' => $asOf->toDateString(),
+                ]),
+                'obligations_due_soon' => $duties->figure($duties->isSoon(...), StandingOfEach::ASKS['due_soon'], [
+                    ...self::defined('due_soon', ['days' => self::DUE_SOON_DAYS]),
+                    'window_days' => self::DUE_SOON_DAYS,
+                    'from' => $asOf->toDateString(),
+                    'to' => $asOf->addDays(self::DUE_SOON_DAYS)->toDateString(),
+                ]),
+                'obligations_compliance_unknown' => $duties->figure($status(LegalObligation::UNKNOWN), StandingOfEach::ASKS['unknown']),
                 // Duties that apply under a rule that was withdrawn, never approved or out of its
                 // dates. Counted by name, because they look like work and are really a gap in the law.
-                'obligations_uncovered' => Metric::ok($counts['uncovered']),
-                'tasks_open' => Metric::ok((int) Task::query()->live()->count()),
-                'tasks_blocked' => Metric::ok((int) Task::query()->where('state', Task::BLOCKED)->count()),
-                'approvals_pending' => $this->pendingApprovals(),
-                'source_changes_to_review' => $this->sourceChanges(),
-                'cross_border_to_review' => $this->crossBorderToReview(),
-                'estimated_tax_liability' => $this->money(
-                    $maySeeFinancialExposure,
-                    'The tax engine reads rates and bases from reviewed rules, and no pack carries them yet.',
-                    'يقرأ محرّك الضرائب النسب والأوعية من قواعد مُراجَعة، ولا تحملها أي حزمة بعد.',
-                ),
-                'potential_penalty_exposure' => $this->money(
-                    $maySeeFinancialExposure,
-                    'Penalty rules are part of a country pack and none has been published.',
-                    'قواعد الغرامات جزء من حزمة الدولة ولم تُنشر أي منها بعد.',
-                ),
-                // R4.10. Its own figure, beside the obligation breaches rather than folded into
-                // them: a breach is a duty unmet and a critical risk is an exposure somebody
-                // judged, and the count that merged the two would answer neither question.
+                'obligations_uncovered' => $duties->figure(static fn (object $duty): bool => $duty->applicability === 'yes'
+                    && in_array($duty->status_because, StatusJudgement::UNCOVERED, true)),
+
+                'licences_to_renew' => $licences['figure'],
+                'regulatory_changes' => $this->changes->of($scope),
+                'cases_open' => $cases['figure'],
                 'critical_legal_risks' => $this->criticalRisks(),
-                // ── R4.18's three keys ──
-                //
-                // Three, and never a total. The two recorded figures are money that is real — one
-                // spent, one owed — and the third is a projection with its own state and basis.
-                // Nothing in this class adds them, and the response keys them separately so that a
-                // client cannot do it either without writing the addition itself.
-                'legal_cost_incurred' => $this->recordedCost(
-                    $maySeeFinancialExposure,
-                    LegalCostVocabulary::INCURRED,
-                    $entityIds,
-                    $asOf,
-                ),
-                'legal_cost_committed' => $this->recordedCost(
-                    $maySeeFinancialExposure,
-                    LegalCostVocabulary::COMMITTED,
-                    $entityIds,
-                    $asOf,
-                ),
-                'legal_cost_forecast' => $this->legalCostForecast(
-                    $maySeeFinancialExposure,
-                    $legalCostForecast,
-                ),
-                'cases_open' => $this->notYetMeasured(
-                    'Legal cases are not recorded in this platform yet.',
-                    'القضايا القانونية غير مسجلة في هذه المنصة بعد.',
-                ),
-                'audit_readiness' => $this->notYetMeasured(
-                    'Audit readiness combines figures that are not measured yet, and averaging what is '
-                        .'available would hide which part is missing.',
-                    'تجمع جاهزية التدقيق أرقاماً لا تُحتسب بعد، ومتوسط المتاح منها يخفي الجزء الناقص.',
-                ),
-                'legal_health' => $this->notYetMeasured(
-                    'Legal health combines figures that are not measured yet, and an average of scores '
-                        .'nobody can take apart would hide what is wrong.',
-                    'تجمع الصحة القانونية أرقاماً لا تُحتسب بعد، ومتوسط درجات لا يمكن تفكيكها يخفي موضع الخلل.',
-                ),
+                'cross_border_to_review' => $this->crossBorderToReview(),
+                'source_changes_to_review' => $this->sourceChanges(),
+                'tasks_open' => $this->tasks(Task::query()->live()),
+                'tasks_blocked' => $this->tasks(Task::query()->where('state', Task::BLOCKED)),
+                'approvals_pending' => $this->pendingApprovals($today['counts']),
+
+                // Seven amounts, each of one kind, and no key that adds two of them.
+                'estimated_tax_liability' => $maySeeFinancialExposure
+                    ? $tax['estimated'] : GroupMoney::withheld(AmountState::ESTIMATED, $asOf->toDateString()),
+                'tax_recorded' => $tax['recorded'],
+                'potential_penalty_exposure' => $maySeeFinancialExposure
+                    ? $penalties['possible'] : GroupMoney::withheld(AmountState::POSSIBLE_PENALTY, $asOf->toDateString()),
+                'penalties_imposed' => $maySeeFinancialExposure
+                    ? $penalties['imposed'] : GroupMoney::withheld(AmountState::IMPOSED, $asOf->toDateString()),
+                ...$costs['figures'],
             ],
+            'companies' => $each->companies($critical->perEntity(), [
+                'complete' => $completeness['companies'],
+                'ready' => $readiness['companies'],
+                'affairs' => $affairs['companies'],
+                'licences' => $licences['companies'],
+                'cases' => $cases['companies'],
+                'tax_estimated' => StandingOfEach::part($tax['companies'], 'estimated'),
+                'tax_recorded' => StandingOfEach::part($tax['companies'], 'recorded'),
+                'penalties_possible' => StandingOfEach::part($penalties['companies'], 'possible'),
+                'penalties_imposed' => StandingOfEach::part($penalties['companies'], 'imposed'),
+                ...$costs['companies'],
+            ]),
+            'places' => $each->places(),
+            'coverage_by_kind' => $this->coverageByKind->of($scope),
         ];
     }
 
     // ------------------------------------------------------------------ figures
 
     /**
-     * @param  list<Jurisdiction>  $jurisdictions
+     * @param  list<Jurisdiction>  $places
      * @param  list<Jurisdiction>  $covered
      */
-    private function coverage(array $jurisdictions, array $covered): Metric
+    private function coverage(array $places, array $covered): Metric
     {
-        if ($jurisdictions === []) {
-            return Metric::unavailable(
-                Unavailable::NO_LEGAL_COVERAGE,
-                'No jurisdiction is in scope, so there is no coverage to report.',
-                ['jurisdictions_in_scope' => 0],
-                'لا يوجد نطاق قضائي ضمن النطاق المختار، لذلك لا توجد تغطية تُعرض.',
-            );
+        if ($places === []) {
+            [$en, $ar] = TowerWords::pair('coverage.no_place');
+
+            return Metric::unavailable(Unavailable::NO_LEGAL_COVERAGE, $en, ['jurisdictions_in_scope' => 0], $ar);
         }
 
-        $percent = BigDecimal::of(count($covered))
-            ->multipliedBy(100)
-            ->dividedBy(count($jurisdictions), 2, RoundingMode::HalfUp);
+        [$numerator, $numeratorAr] = TowerWords::pair('coverage.numerator');
+        [$denominator, $denominatorAr] = TowerWords::pair('coverage.denominator');
 
-        return Metric::ok($percent, [
+        return Metric::ok(BigDecimal::of(count($covered))->multipliedBy(100)->dividedBy(count($places), 2, RoundingMode::HalfUp), [
             'numerator' => count($covered),
-            'denominator' => count($jurisdictions),
-            'numerator_is' => 'jurisdictions whose coverage_status is verified, reviewed or active',
-            'denominator_is' => 'distinct jurisdictions of the live legal entities in scope',
+            'denominator' => count($places),
+            'numerator_is' => $numerator, 'numerator_is_ar' => $numeratorAr,
+            'denominator_is' => $denominator, 'denominator_is_ar' => $denominatorAr,
         ]);
     }
 
+    /** @param  Builder<Task>  $tasks */
+    private function tasks(Builder $tasks): Metric
+    {
+        return Metric::ok((int) $tasks->clone()->count(), ['references' => References::of([
+            References::JURISDICTIONS => $tasks->clone()->whereNotNull('jurisdiction_id')->distinct()->pluck('jurisdiction_id')->all(),
+            References::OBLIGATIONS => $tasks->clone()->where('subject_type', (new LegalObligation)->getMorphClass())
+                ->distinct()->pluck('subject_id')->all(),
+        ])]);
+    }
+
     /**
-     * Confirmed breaches, which §4 requires stay visible whatever the score says.
+     * What waits in the one approval store for the companies this reader can open, and how many of
+     * those are this reader's to decide.
      *
-     * Returned as its own figure and never folded into the score, and it carries the obligation ids
-     * so a reader can go straight to them. `non_compliant` only: `at_risk` is a deadline approaching
-     * with the work unfinished and is counted separately, because conflating the two turns every
-     * approaching deadline into a violation.
+     * @param  array<string, int>  $inbox
      */
-    private function breaches(): Metric
+    private function pendingApprovals(array $inbox): Metric
     {
-        $ids = LegalObligation::query()
-            ->where('compliance_status', LegalObligation::NON_COMPLIANT)
-            ->orderByDesc('id')
-            ->limit(self::LINK_LIMIT)
-            ->pluck('id')
-            ->map(static fn ($id): int => (int) $id)
-            ->all();
-
-        $total = (int) LegalObligation::query()
-            ->where('compliance_status', LegalObligation::NON_COMPLIANT)
-            ->count();
-
-        return Metric::ok($total, [
-            'obligation_ids' => $ids,
-            'ids_are_capped_at' => self::LINK_LIMIT,
-            'stays_visible' => true,
+        return Metric::ok((int) Approval::query()->pending()->count(), [
+            ...self::defined('approvals'),
+            'yours_to_decide' => $inbox[Inbox::DECISION] ?? 0,
+            'link' => '/legal/approvals',
+            'references' => References::of([]),
         ]);
-    }
-
-    /** Each obligation against the day it is where it is owed, not against one clock for all. */
-    private function overdue(CarbonImmutable $asOf): Metric
-    {
-        $query = LegalObligation::query()
-            ->where('applicability', 'yes')
-            ->pastDueAt($asOf)
-            ->whereNotIn('compliance_status', [LegalObligation::COMPLIANT, LegalObligation::NOT_APPLICABLE]);
-
-        return Metric::ok((int) $query->count(), [
-            'definition' => 'applicable, dated, past its date, and not compliant',
-            'as_of' => $asOf->toDateString(),
-            'obligation_ids' => $query->clone()->orderBy('due_on')->limit(self::LINK_LIMIT)
-                ->pluck('id')->map(static fn ($id): int => (int) $id)->all(),
-            // Published beside every id list, as `breaches()` does. The count above is exact and
-            // the list beside it is not, and a client holding fifty ids under a count of four
-            // hundred should not have to infer the cap by comparing the two.
-            'ids_are_capped_at' => self::LINK_LIMIT,
-        ]);
-    }
-
-    private function dueSoon(CarbonImmutable $asOf): Metric
-    {
-        $count = (int) LegalObligation::query()
-            ->where('applicability', 'yes')
-            ->dueWithin($asOf, self::DUE_SOON_DAYS)
-            ->whereNotIn('compliance_status', [LegalObligation::COMPLIANT, LegalObligation::NOT_APPLICABLE])
-            ->count();
-
-        return Metric::ok($count, [
-            'window_days' => self::DUE_SOON_DAYS,
-            'from' => $asOf->toDateString(),
-            'to' => $asOf->addDays(self::DUE_SOON_DAYS)->toDateString(),
-        ]);
-    }
-
-    private function pendingApprovals(): Metric
-    {
-        return Metric::ok((int) Approval::query()->where('status', Approval::PENDING)->count());
     }
 
     /**
-     * Source changes nobody has reviewed yet, which §8 asks be turned into review tasks.
+     * Pages whose text differed from the version on record and that nobody has looked at.
      *
-     * Counted from the checks rather than from the sources: a source whose content moved is a fact
-     * about one fetch at one moment, and the check is what holds it.
-     *
-     * Two conditions, and both matter. `changed` is **three-valued** — true, false, or null where the
-     * fetch could not tell — so `where('changed', true)` is the only form that means "it definitely
-     * moved"; `where('changed', '!=', false)` would sweep in every check that failed to compare and
-     * report uncertainty as change. And `reviewed_at IS NULL` is what makes this a queue rather than a
-     * history: a change somebody has already read is not outstanding work, and a count that kept
-     * including it would never fall, which trains a reader to ignore it.
+     * `changed` has three answers, and only a definite yes is counted. A check that could not tell is
+     * counted beside it, because uncertainty reported as change is one the reader learns to ignore.
      */
     private function sourceChanges(): Metric
     {
-        $outstanding = LegalSourceCheck::query()
-            ->where('changed', true)
-            ->whereNull('reviewed_at');
+        $waiting = LegalSourceCheck::query()->where('changed', true)->whereNull('reviewed_at');
 
-        return Metric::ok((int) $outstanding->count(), [
-            'definition' => 'source checks whose normalised content definitely differed from the '
-                .'version on record, and which nobody has reviewed',
+        return Metric::ok((int) $waiting->count(), [
+            ...self::defined('source_checks'),
             'undetermined' => (int) LegalSourceCheck::query()->whereNull('changed')->count(),
-            'undetermined_is' => 'checks that could not tell whether the source moved — not counted as change',
+            ...self::defined('source_checks_undetermined', as: 'undetermined_is'),
+            'references' => References::of([
+                References::JURISDICTIONS => LegalSource::query()->whereIn('id', $waiting->clone()->select('legal_source_id'))
+                    ->whereNotNull('jurisdiction_id')->distinct()->pluck('jurisdiction_id')->all(),
+            ]),
         ]);
     }
 
     /** Questions about a crossing, a presence or a payment that no rule settled and no person has. */
     private function crossBorderToReview(): Metric
     {
-        $open = CrossBorderDetermination::query()->standing()->open();
+        $open = CrossBorderDetermination::query()->standing()->open()->get(['id', 'jurisdiction_id', 'rule_version_ids']);
 
-        return Metric::ok((int) $open->count(), [
-            'definition' => 'answers that are for a person to settle or that could not be given. '
-                .'None of them is among the obligations counted as compliant',
+        return Metric::ok($open->count(), [
+            ...self::defined('cross_border'),
+            'references' => References::of([
+                References::JURISDICTIONS => $open->pluck('jurisdiction_id')->filter()->all(),
+                References::RULE_VERSIONS => $open->pluck('rule_version_ids')->flatten()->filter()->all(),
+            ]),
         ]);
     }
 
     /**
-     * Open critical risks, with confirmed violations kept apart from modelled ones — R4.10.
+     * Open critical risks: what somebody confirmed, what this platform suspects and what a model
+     * proposed, as three counts.
      *
-     * ## Three counts, because "critical risks" is three different claims
-     *
-     * §21 made this distinction at the schema and R4.10 asks the Control Tower to keep it on the
-     * screen: *"keep confirmed violations distinct from modelled or potential risks within the
-     * count."*
-     *
-     * - `confirmed` — `determination` is `established` or `determined`: a named person attested to
-     *   it, or an authority decided it. This is the number that means something has gone wrong.
-     * - `modelled` — `determination` is `possible`: a rule matched or a model read a document, and
-     *   nobody has confirmed it. A real thing to look at, and not a violation.
-     * - `proposals` — `provenance` is `ai_proposed`. Counted on its own and in neither of the
-     *   above, because `LegalRisk::authoritative()` excludes it from every figure and §33 is blunt:
-     *   an AI reviewer role is not human legal sign-off.
-     *
-     * The headline value is the **confirmed** count. A reader glancing at one number on a tile gets
-     * the one that is true, and the other two are a tap away in the meta rather than silently added
-     * into it. The alternative — publishing the sum — would make a tile read "4 critical risks"
-     * when one is established and three are suspicions, which is the direction that misleads.
-     *
-     * Open only. A resolved, accepted or withdrawn risk is not an open exposure, and a count that
-     * kept including it would never fall, which trains a reader to ignore it.
+     * The figure is the confirmed count, so that a reader of one number gets the one that is true.
+     * Added together they would read as four critical risks where one is established and three are
+     * suspicions.
      */
     private function criticalRisks(): Metric
     {
-        $critical = LegalRisk::query()
-            ->where('severity', RiskVocabulary::CRITICAL)
-            ->stillOpen();
+        $critical = LegalRisk::query()->where('severity', RiskVocabulary::CRITICAL)->stillOpen();
+        $confirmed = $critical->clone()->authoritative()->whereIn('determination', RiskVocabulary::SETTLED);
+        $modelled = $critical->clone()->authoritative()->where('determination', RiskVocabulary::POSSIBLE);
+        $count = (int) $confirmed->clone()->count();
+        $behind = $confirmed->clone()->orderByDesc('id')->get(['id', 'legal_entity_id', 'jurisdiction_id', 'legal_obligation_id', 'legal_rule_version_id']);
 
-        $confirmed = $critical->clone()->authoritative()
-            ->whereIn('determination', RiskVocabulary::SETTLED);
-
-        $modelled = $critical->clone()->authoritative()
-            ->where('determination', RiskVocabulary::POSSIBLE);
-
-        $confirmedCount = (int) $confirmed->clone()->count();
-
-        return Metric::ok($confirmedCount, [
-            'value_is' => 'open risks at critical severity that a named person established or an '
-                .'authority determined',
-            'confirmed' => $confirmedCount,
+        return Metric::ok($count, [
+            ...self::defined('critical_risks', as: 'value_is'),
+            'confirmed' => $count,
             'modelled' => (int) $modelled->clone()->count(),
-            'modelled_is' => 'open critical risks this platform suspects and nobody has confirmed — '
-                .'counted separately and never inside the confirmed figure',
+            ...self::defined('critical_risks_suspected', as: 'modelled_is'),
             'ai_proposed' => (int) $critical->clone()->proposals()->count(),
-            'ai_proposed_is' => 'open critical risks a model put forward — in neither count above, '
-                .'because a proposal is not a finding',
+            ...self::defined('critical_risks_proposed', as: 'ai_proposed_is'),
             'severity' => RiskVocabulary::CRITICAL,
-            // Each row names what it hangs off: the obligation it breaches, the case it belongs to,
-            // or the rule version that makes the conduct a violation. R4.10 asks for the link.
             'confirmed_risks' => $this->riskRows($confirmed->clone()),
             'modelled_risks' => $this->riskRows($modelled->clone()),
             'ids_are_capped_at' => self::LINK_LIMIT,
+            'links' => $behind->take(self::LINK_LIMIT)
+                ->map(static fn (LegalRisk $risk): string => (string) RecordPage::of(RecordPage::about($risk), (int) $risk->legal_entity_id))->all(),
+            'references' => References::of([
+                References::JURISDICTIONS => $behind->pluck('jurisdiction_id')->filter()->all(),
+                References::OBLIGATIONS => $behind->pluck('legal_obligation_id')->filter()->all(),
+                References::EVIDENCE => LegalRiskEvidence::query()->whereIn('legal_risk_id', $behind->modelKeys())->pluck('id')->all(),
+                References::RULE_VERSIONS => $behind->pluck('legal_rule_version_id')->filter()->all(),
+            ]),
         ]);
     }
 
     /**
-     * The id, severity and subject of each risk in a figure's list.
-     *
-     * Ids and keys only — no title, no description, no penalty amount. The register's own route
-     * serves those under the permissions that gate them (`legal.view_financial_exposure` for the
-     * money, `legal.view_sensitive_parties` for the words), and a Control Tower tile that carried
-     * them would be a second, cheaper way to read what those keys protect.
+     * Numbers and codes only. The register's own page serves the words and the amounts, under the
+     * permissions that gate them.
      *
      * @param  Builder<LegalRisk>  $query
      * @return list<array<string, mixed>>
      */
     private function riskRows(Builder $query): array
     {
+        $number = static fn (mixed $id): ?int => $id === null ? null : (int) $id;
+
         return $query
             ->orderByDesc('id')
             ->limit(self::LINK_LIMIT)
@@ -432,46 +362,34 @@ final readonly class ControlTower
             ->map(static fn (LegalRisk $risk): array => [
                 'id' => (int) $risk->id,
                 'determination' => (string) $risk->determination,
-                'legal_obligation_id' => $risk->legal_obligation_id === null
-                    ? null
-                    : (int) $risk->legal_obligation_id,
-                'legal_rule_version_id' => $risk->legal_rule_version_id === null
-                    ? null
-                    : (int) $risk->legal_rule_version_id,
-                'jurisdiction_id' => $risk->jurisdiction_id === null ? null : (int) $risk->jurisdiction_id,
+                'legal_obligation_id' => $number($risk->legal_obligation_id),
+                'legal_rule_version_id' => $number($risk->legal_rule_version_id),
+                'jurisdiction_id' => $number($risk->jurisdiction_id),
             ])
             ->values()
             ->all();
     }
 
+    // ------------------------------------------------------------------ legal costs
+
     /**
-     * The inputs R4.18's projection is fitted to, for the composition root that may compute it.
+     * What a projection of legal costs is fitted to, for whoever may run the forecast engine.
      *
-     * Returns the history and nothing derived from it. `ARCHITECTURE.md` §2 does not let this module
-     * import Intelligence, so the Control Tower cannot run the forecast engine; what it can do is
-     * answer "which currency, and which months" so that the route — which may import both — asks the
-     * engine the same question this class would have asked.
-     *
-     * Null where the scope states no single reporting currency, which is the same third state
-     * `recordedCost()` reports: two sets of books that disagree have no shared history either, and a
-     * projection fitted across them would be a line through two different currencies.
+     * Null where the companies in view share no one currency: a line through two currencies would be
+     * a projection of neither.
      *
      * @return array{currency: string, history: array<string, string>, months_without_a_rate: list<string>}|null
      */
     public function legalCostHistory(?CarbonImmutable $asOf = null): ?array
     {
         $asOf ??= CarbonImmutable::now();
-
-        $entityIds = LegalEntity::query()->live()->pluck('id')
-            ->map(static fn ($id): int => (int) $id)->all();
-
-        $currency = $this->reportingCurrency($entityIds);
+        $currency = self::sharedCurrency(LegalEntity::query()->registered()->live()->get()->all());
 
         if ($currency === null) {
             return null;
         }
 
-        $from = $asOf->subMonths(self::COST_WINDOW_MONTHS)->startOfMonth();
+        $from = self::costsFrom($asOf);
 
         return [
             'currency' => $currency,
@@ -481,176 +399,150 @@ final readonly class ControlTower
     }
 
     /**
-     * One of R4.18's two recorded figures: money spent, or money owed.
+     * What was spent, what is owed and what may come, as three figures and never one. The first two
+     * are read for each company as well, in the currency of its own books.
      *
-     * Reads the ledger over a declared window and in one declared currency. Where the entities in
-     * scope state no single currency the figure is unavailable rather than converted into one
-     * somebody picked: a legal entity files in the currency of its jurisdiction, and a total that
-     * blended two sets of books would be a figure about neither.
-     *
-     * @param  list<int>  $entityIds
+     * @return array{figures: array<string, Metric>, companies: array<string, array<int, Metric>>}
      */
-    private function recordedCost(
-        bool $permitted,
-        string $state,
-        array $entityIds,
-        CarbonImmutable $asOf,
-    ): Metric {
-        if (! $permitted) {
-            return $this->notPermitted();
+    private function costsOf(TowerScope $scope, ?Metric $forecast): array
+    {
+        $on = $scope->now->toDateString();
+        $entities = $scope->entities->all();
+
+        if (! $scope->seesExposure) {
+            $kept = GroupMoney::withheld(AmountState::RECORDED, $on);
+            $each = array_map(static fn (): Metric => $kept, $entities);
+
+            return [
+                'figures' => [
+                    'legal_cost_incurred' => $kept,
+                    'legal_cost_committed' => $kept,
+                    'legal_cost_forecast' => GroupMoney::withheld(AmountState::ESTIMATED, $on),
+                ],
+                'companies' => ['cost_incurred' => $each, 'cost_committed' => $each],
+            ];
         }
 
-        $currency = $this->reportingCurrency($entityIds);
+        $companies = ['cost_incurred' => [], 'cost_committed' => []];
 
-        if ($currency === null) {
-            return Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
-                $entityIds === []
-                    ? 'No legal entity is in scope, so there is no legal cost to report.'
-                    : 'The legal entities in scope state no single reporting currency, and a legal '
-                        .'cost total blended across two sets of books would be a figure about '
-                        .'neither. Read it per entity instead.',
-                ['legal_entities_in_scope' => count($entityIds), 'state' => $state],
-                $entityIds === []
-                    ? 'لا يوجد كيان قانوني ضمن النطاق، فلا توجد تكلفة قانونية تُعرض.'
-                    : 'لا تذكر الكيانات القانونية ضمن النطاق عملة عرض واحدة، وإجمالي التكلفة '
-                        .'القانونية الممزوج بين دفترين سيكون رقماً لا يخصّ أياً منهما. اقرأه لكل '
-                        .'كيان على حدة.',
-            );
+        foreach ($entities as $id => $entity) {
+            [$companies['cost_incurred'][$id], $companies['cost_committed'][$id]] = $this->recordedCosts([$entity], $scope->now, (int) $id);
         }
 
-        $recorded = $this->costs->recorded(
-            $currency,
-            $asOf->subMonths(self::COST_WINDOW_MONTHS)->startOfMonth(),
-            // The committed half looks forward: a renewal falling due next quarter is money already
-            // owed, and a window that stopped today would report it as nothing.
-            $state === LegalCostVocabulary::COMMITTED
-                ? $asOf->addMonths(self::COST_WINDOW_MONTHS)->endOfMonth()
-                : $asOf,
-        );
+        [$incurred, $committed] = $this->recordedCosts(array_values($entities), $scope->now);
 
-        return $recorded[$state === LegalCostVocabulary::INCURRED ? 'incurred' : 'committed'];
+        return [
+            'figures' => [
+                'legal_cost_incurred' => $incurred,
+                'legal_cost_committed' => $committed,
+                'legal_cost_forecast' => $this->forecast($forecast, $on),
+            ],
+            'companies' => $companies,
+        ];
     }
 
     /**
-     * R4.18's projection, which this module may not compute and does not pretend to.
+     * Spent up to today, and owed up to a year ahead: a renewal that falls due next quarter is owed
+     * already, and a window that stopped today would leave it out.
      *
-     * The permission first, as every money figure here does. Then the supplied projection, where
-     * the composition root computed one. Where it did not, an honest `not_yet_measured` that says
-     * which of the two reasons applies — the platform has no recorded spend to fit a line to, or
-     * this particular read did not ask the engine.
+     * @param  list<LegalEntity>  $entities
+     * @return array{0: Metric, 1: Metric}
      */
-    private function legalCostForecast(bool $permitted, ?Metric $supplied): Metric
+    private function recordedCosts(array $entities, CarbonImmutable $asOf, ?int $only = null): array
     {
-        if (! $permitted) {
-            return $this->notPermitted();
-        }
+        $currency = self::sharedCurrency($entities);
+        $answers = [];
 
-        if ($supplied !== null) {
-            return $supplied;
-        }
-
-        if (! LegalCost::query()->incurred()->exists()) {
-            return $this->notYetMeasured(
-                'No legal costs are recorded, so there is nothing to forecast from.',
-                'لا توجد تكاليف قانونية مسجلة، لذلك لا يوجد ما يُبنى عليه التوقع.',
-            );
-        }
-
-        return $this->notYetMeasured(
-            'Legal costs are recorded, but this read did not produce a projection. The forecast is '
-            .'computed by the shared forecast engine and published by the Control Tower route.',
-            'توجد تكاليف قانونية مسجلة، لكن هذه القراءة لم تُنتج إسقاطاً. ويُحتسب التوقُّع بمحرّك '
-            .'التوقعات المشترك ويُنشر عبر مسار برج المراقبة.',
-        );
-    }
-
-    /**
-     * The one currency every live entity in scope agrees on, or null where they do not.
-     *
-     * `EntityBooks::currencyFor()` is the single answer to "whose books and which currency", and
-     * asking it per entity rather than once over the scope is what keeps a group figure honest: two
-     * entities that each have an answer but a different one have no shared answer, which is a third
-     * state and not a tie to be broken.
-     *
-     * @param  list<int>  $entityIds
-     */
-    private function reportingCurrency(array $entityIds): ?string
-    {
-        if ($entityIds === []) {
-            return null;
-        }
-
-        $currencies = [];
-
-        foreach (LegalEntity::query()->whereKey($entityIds)->get() as $entity) {
-            $currency = EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
-
+        foreach ([
+            [LegalCostVocabulary::INCURRED, 'incurred', $asOf],
+            [LegalCostVocabulary::COMMITTED, 'committed', $asOf->addMonths(self::COST_WINDOW_MONTHS)->endOfMonth()],
+        ] as [$state, $key, $until]) {
             if ($currency === null) {
-                return null;
+                [$en, $ar] = TowerWords::pair($entities === [] ? 'costs.nobody_in_view' : 'costs.two_currencies');
+                $figure = Metric::unavailable(
+                    Unavailable::DATA_NOT_AVAILABLE, $en, ['legal_entities_in_scope' => count($entities), 'state' => $state], $ar,
+                );
+            } else {
+                $figure = $this->costs->recorded($currency, self::costsFrom($asOf), $until, $only)[$key];
             }
 
-            $currencies[$currency] = true;
+            $answers[] = $figure->withMeta([
+                ...AmountState::said(AmountState::RECORDED),
+                'as_of' => $asOf->toDateString(),
+                'currency' => $currency,
+                'conversion' => self::costsWereConverted($figure, $currency),
+                'references' => References::of([References::JURISDICTIONS => array_values(array_filter(array_map(
+                    static fn (LegalEntity $entity): ?int => $entity->jurisdiction_id === null ? null : (int) $entity->jurisdiction_id,
+                    $entities,
+                )))]),
+            ]);
         }
 
-        return count($currencies) === 1 ? (string) array_key_first($currencies) : null;
+        return $answers;
     }
 
-    private function notPermitted(): Metric
+    /** The projection where one was handed in, or which of the two reasons there is none. */
+    private function forecast(?Metric $supplied, string $on): Metric
     {
-        return Metric::unavailable(
-            Unavailable::NOT_PERMITTED,
-            'This figure needs the financial exposure permission.',
-            [],
-            'يحتاج هذا الرقم إلى صلاحية الانكشاف المالي.',
-        );
-    }
-
-    private function notYetMeasured(string $detail, string $detailAr): Metric
-    {
-        return Metric::unavailable(Unavailable::NOT_YET_MEASURED, $detail, [], $detailAr);
-    }
-
-    /** One of §4's money figures: the permission first, the measurement state second. */
-    private function money(bool $permitted, string $detail, string $detailAr): Metric
-    {
-        if (! $permitted) {
-            return $this->notPermitted();
+        if ($supplied === null) {
+            [$en, $ar] = TowerWords::pair(LegalCost::query()->incurred()->exists() ? 'costs.not_projected' : 'costs.nothing_to_forecast_from');
+            $supplied = Metric::unavailable(Unavailable::NOT_YET_MEASURED, $en, [], $ar);
         }
 
-        return $this->notYetMeasured($detail, $detailAr);
+        return $supplied->withMeta([
+            ...AmountState::said(AmountState::ESTIMATED),
+            'as_of' => $on,
+            'currency' => $supplied->money()?->currency,
+            'conversion' => GroupMoney::conversion('nothing_to_convert'),
+            'references' => References::of([]),
+        ]);
     }
 
-    // ------------------------------------------------------------------ helpers
+    /** @return array<string, mixed> */
+    private static function costsWereConverted(Metric $figure, ?string $currency): array
+    {
+        $oldest = $figure->meta['oldest_rate_age_days'] ?? null;
+
+        if ($oldest === null) {
+            return GroupMoney::conversion($figure->reason === Unavailable::MISSING_EXCHANGE_RATE ? 'a_rate_is_missing' : 'nothing_to_convert');
+        }
+
+        [$en, $ar] = TowerWords::pair('costs.each_on_its_own_day');
+
+        return ['state' => 'converted', 'said' => $en, 'said_ar' => $ar, 'to' => $currency, 'oldest_rate_age_days' => $oldest];
+    }
+
+    private static function costsFrom(CarbonImmutable $asOf): CarbonImmutable
+    {
+        return $asOf->subMonths(self::COST_WINDOW_MONTHS)->startOfMonth();
+    }
 
     /**
-     * The distinct jurisdictions of the live entities in scope.
+     * The one currency every one of them keeps its books in, or null where they do not share one.
+     * Two that each have an answer and a different one have no shared answer, and none is picked.
      *
-     * Read from the entities rather than from `jurisdictions` at large, because a country nobody in
-     * this scope operates in is not this reader's coverage gap, and counting it as one would make
-     * every owner's score depend on how many countries the platform happens to know about.
-     *
-     * @param  list<int>  $entityIds
-     * @return list<Jurisdiction>
+     * @param  list<LegalEntity>  $entities
      */
-    private function jurisdictionsInScope(array $entityIds): array
+    private static function sharedCurrency(array $entities): ?string
     {
-        if ($entityIds === []) {
-            return [];
-        }
+        $currencies = array_map(
+            static fn (LegalEntity $entity): ?string => EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity)),
+            $entities,
+        );
 
-        $ids = LegalEntity::query()
-            ->whereKey($entityIds)
-            ->whereNotNull('jurisdiction_id')
-            ->distinct()
-            ->pluck('jurisdiction_id')
-            ->map(static fn ($id): int => (int) $id)
-            ->all();
+        return count(array_unique($currencies)) === 1 ? reset($currencies) : null;
+    }
 
-        if ($ids === []) {
-            return [];
-        }
+    /**
+     * What a figure counts, said in both languages.
+     *
+     * @param  array<string, int>  $with
+     * @return array<string, string>
+     */
+    private static function defined(string $figure, array $with = [], string $as = 'counts'): array
+    {
+        [$en, $ar] = TowerWords::pair('definitions.'.$figure, $with);
 
-        return Jurisdiction::query()->whereKey($ids)->orderBy('code')->get()->all();
+        return [$as => $en, $as.'_ar' => $ar];
     }
 }

@@ -81,7 +81,7 @@ final readonly class EntitiesSideBySide
      *
      * @param  array<string, Metric>  $figures
      */
-    private static function recorded(array $figures): Metric
+    public static function recorded(array $figures): Metric
     {
         if ($figures['tax_net']->reason !== Unavailable::NOTHING_TO_COMPARE) {
             return $figures['tax_net'];

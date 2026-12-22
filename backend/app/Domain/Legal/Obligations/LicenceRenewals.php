@@ -6,7 +6,6 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Profile\Statement;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
@@ -77,9 +76,9 @@ final class LicenceRenewals
     /** @return Collection<int, LegalEntityFact> by id */
     private function endingAround(LegalEntity $entity, CarbonImmutable $today): Collection
     {
-        return $this->standing($entity, $today)
+        return LicencesOnRecord::heldBy((int) $entity->id, $today->toDateString())
             ->filter(static function (LegalEntityFact $licence) use ($today): bool {
-                $ends = self::endOf($licence);
+                $ends = LicencesOnRecord::endOf($licence);
 
                 return $ends !== null
                     && $ends >= $today->subDays(self::BEHIND_DAYS)->toDateString()
@@ -88,24 +87,9 @@ final class LicenceRenewals
             ->keyBy('id');
     }
 
-    /** @return Collection<int, LegalEntityFact> what is on record as held, said by a person or an authority */
-    private function standing(LegalEntity $entity, CarbonImmutable $today): Collection
-    {
-        return LegalEntityFact::query()
-            ->where('legal_entity_id', $entity->id)
-            ->whereIn('fact_key', [LegalFactKey::LICENCE, LegalFactKey::CERTIFICATE])
-            ->authoritative()
-            ->whereNull('withdrawn_at')
-            ->whereNull('superseded_by_id')
-            ->where(static fn ($open) => $open->whereNull('effective_to')->orWhereDate('effective_to', '>=', $today->toDateString()))
-            ->orderBy('id')
-            ->get()
-            ->toBase();
-    }
-
     private function raise(LegalEntity $entity, LegalEntityFact $licence, int $place): bool
     {
-        $ends = (string) self::endOf($licence);
+        $ends = (string) LicencesOnRecord::endOf($licence);
 
         return $this->obligations->recordFromARecord([
             'legal_entity_id' => (int) $entity->id,
@@ -140,7 +124,7 @@ final class LicenceRenewals
         foreach ($open as $duty) {
             $licence = $due->get((int) $duty->due_fact_id);
 
-            if ($licence !== null && self::endOf($licence) === $duty->due_on?->toDateString()) {
+            if ($licence !== null && LicencesOnRecord::endOf($licence) === $duty->due_on?->toDateString()) {
                 continue;
             }
 
@@ -170,12 +154,5 @@ final class LicenceRenewals
         $named = is_string($code) && $code !== '' ? Jurisdiction::query()->where('code', $code)->value('id') : null;
 
         return $named === null ? ($entity->jurisdiction_id === null ? null : (int) $entity->jurisdiction_id) : (int) $named;
-    }
-
-    private static function endOf(LegalEntityFact $licence): ?string
-    {
-        $ends = is_array($licence->value) ? ($licence->value['expires_on'] ?? null) : null;
-
-        return is_string($ends) && Statement::isDate($ends) ? $ends : null;
     }
 }
