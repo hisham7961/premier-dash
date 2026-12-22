@@ -276,6 +276,22 @@ test('a part of the page that is refused, that fails, or that is on its way is n
 
 /* ── Money ───────────────────────────────────────────────────────────────────────────── */
 
+test('once its company in Odoo is confirmed, the record is read through that company', async () => {
+    const answers = {
+        ...recordOf({ company: { company_links: [{ id: 9, company_id: 2, company_name: 'Second Trading', link_state: 'proposed', verified_at: null }] } }),
+        'POST /legal/entities/1/companies/9/verify': { data: {} },
+    };
+
+    await visit('/legal/entities/1/who', answers, {}, async (page) => {
+        const shown = () => page.asked.findLast(({ path }) => path === '/legal/entities/1/facts').query.getAll('companies[]');
+        assert.deepEqual(shown(), ['1']);
+
+        await page.click('Confirm');
+        await press(page, 'Confirm');
+        assert.deepEqual(shown(), ['2'], 'the page would otherwise answer that this company is not among theirs');
+    });
+});
+
 test('books kept outside Odoo keep their own currency and what could not be read is said by line', async () => {
     const row = (over) => ({
         id: 1, file_name: 'example-q1.csv', currency: 'KWD', covers_from: '2026-01-31', covers_to: '2026-03-31', state: 'accepted', state_name: { name: 'Taken in', name_ar: 'أُضيف' },

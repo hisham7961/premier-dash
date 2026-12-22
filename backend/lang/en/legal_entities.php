@@ -171,7 +171,7 @@ return [
         'no_start' => 'Recorded without the day it began.',
         'not_licensed' => 'The company does this and no licence on record carries its code.',
         'not_matched' => 'The company does this and no licence on record names it in the same words. Compare the two.',
-        'link_to_confirm' => 'An Odoo company is proposed as its books. A second person has to confirm it.',
+        'link_to_confirm' => 'An Odoo company is proposed as its books, and nobody has confirmed it yet.',
     ],
 
     'needs' => [

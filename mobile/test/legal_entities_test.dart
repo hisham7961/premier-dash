@@ -86,7 +86,7 @@ void main() {
       expect(page.says(adding), isFalse);
 
       await page.tap('Who the company is');
-      page.inOrder(['Companies in Odoo', 'Confirmed', 'To be confirmed by a second person']);
+      page.inOrder(['Companies in Odoo', 'Confirmed', 'To be confirmed']);
     });
 
     testWidgets('two confirmed ones on two systems carry the rule about never adding', (
