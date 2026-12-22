@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Closing;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\PackVersions;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Support\ArtifactClass;
 use App\Domain\Support\PeriodName;
 use App\Models\ClosingPeriod;
@@ -377,10 +378,11 @@ final class FilingDraft
         $rules = $provenance['rules_in_force'];
 
         foreach ($rules as $rule) {
-            $notes[] = ($arabic ? 'قاعدة معتمدة: ' : 'Approved rule: ')
-                .(string) $rule['rule_key']
-                .' v'.(string) $rule['rule_version_id']
-                .' @ '.(string) $rule['rate'].'%';
+            [$named, $namedAr] = RuleName::of($rule, $rule['rule_version_id']);
+
+            $notes[] = $arabic
+                ? 'قاعدة معتمدة: '.$namedAr.'، بنسبة '.$rule['rate'].'%.'
+                : 'Approved rule: '.$named.', at '.$rule['rate'].'%.';
         }
 
         if ($rules === []) {

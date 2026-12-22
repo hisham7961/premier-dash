@@ -7,6 +7,7 @@ namespace App\Domain\Legal\CrossBorder;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RecordQuestion;
+use App\Domain\Legal\Rules\RuleName;
 use App\Models\CrossBorderDetermination;
 use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
@@ -29,17 +30,74 @@ final class DeterminationView
         $rows = collect($rows);
         $rules = LegalRuleVersion::query()->with('rule')
             ->whereKey($rows->pluck('rule_version_ids')->flatten()->unique()->all())->get()->keyBy('id');
-        $places = Jurisdiction::query()->get(['id', 'code', 'country_code', 'level', 'name', 'name_ar'])->keyBy('id');
+        $places = self::places();
+        $contested = self::contestedIn($rows);
 
-        return $rows->map(static fn (CrossBorderDetermination $row): array => self::one($row, $rules, $places))->values()->all();
+        return $rows->map(static fn (CrossBorderDetermination $row): array => self::one($row, $rules, $places, $contested))->values()->all();
+    }
+
+    /**
+     * Only why these answers are not settled, for a page that counts them.
+     *
+     * @param  Collection<int, CrossBorderDetermination>  $rows
+     * @return list<array{key: string, names: list<string>, text: string, text_ar: string}>
+     */
+    public static function whyNotSettled(Collection $rows): array
+    {
+        $places = self::places();
+        $contested = self::contestedIn($rows);
+
+        return $rows->flatMap(static fn (CrossBorderDetermination $row): array => self::reasons(
+            $row->result['reasons'] ?? [], $places, self::named($row->case_put, $contested),
+        ))->all();
+    }
+
+    /** @return Collection<int, Jurisdiction> */
+    private static function places(): Collection
+    {
+        return Jurisdiction::query()->get(['id', 'code', 'country_code', 'level', 'name', 'name_ar'])->keyBy('id');
+    }
+
+    /**
+     * The rules two versions of which claimed the day of any of these answers, by the first of the two.
+     *
+     * @param  Collection<int, CrossBorderDetermination>  $rows
+     * @return Collection<int, LegalRuleVersion>
+     */
+    private static function contestedIn(Collection $rows): Collection
+    {
+        $ids = $rows->flatMap(static fn (CrossBorderDetermination $row): array => array_column($row->case_put['ambiguous'] ?? [], 'version_ids'))
+            ->map(static fn (array $versions): int => (int) $versions[0])->unique();
+
+        return $ids->isEmpty() ? collect() : LegalRuleVersion::query()->with('rule')->whereKey($ids->all())->get()->keyBy('id');
+    }
+
+    /**
+     * What those of one answer are called, by the key its reasons have them under.
+     *
+     * @param  array<string, mixed>  $case
+     * @param  Collection<int, LegalRuleVersion>  $contested
+     * @return array<string, array{0: string, 1: string}>
+     */
+    private static function named(array $case, Collection $contested): array
+    {
+        $named = [];
+
+        foreach ($case['ambiguous'] ?? [] as $clash) {
+            $rule = $contested->get((int) $clash['version_ids'][0])?->rule;
+            $named[$clash['rule_key']] = RuleName::of($rule ?? $clash);
+        }
+
+        return $named;
     }
 
     /**
      * @param  Collection<int, LegalRuleVersion>  $rules
      * @param  Collection<int, Jurisdiction>  $places
+     * @param  Collection<int, LegalRuleVersion>  $contested
      * @return array<string, mixed>
      */
-    private static function one(CrossBorderDetermination $row, Collection $rules, Collection $places): array
+    private static function one(CrossBorderDetermination $row, Collection $rules, Collection $places, Collection $contested): array
     {
         $case = $row->case_put;
         $result = $row->result;
@@ -56,7 +114,7 @@ final class DeterminationView
             'jurisdiction' => self::place($places->get((int) $row->jurisdiction_id)),
             'rule_version_id' => $deciding === [] ? null : (int) array_values($deciding)[0],
             'treaty_version_id' => $row->treaty_version_id === null ? null : (int) $row->treaty_version_id,
-            'reasons' => self::reasons($result['reasons'] ?? [], $places),
+            'reasons' => self::reasons($result['reasons'] ?? [], $places, self::named($case, $contested)),
             'reviewer' => $reviewer === null ? null : [
                 'permission' => $row->reviewer_permission, 'label' => $reviewer[1], 'label_ar' => $reviewer[2],
             ],
@@ -75,19 +133,20 @@ final class DeterminationView
     }
 
     /**
-     * Each reason as a sentence, with the fields and the countries it names put into words.
+     * Each reason as a sentence, with the fields, the countries and the rules it names put into words.
      *
      * @param  list<array{key: string, names?: list<string>}>  $reasons
      * @param  Collection<int, Jurisdiction>  $places
+     * @param  array<string, array{0: string, 1: string}>  $rules  what each rule is called, by its key
      * @return list<array{key: string, names: list<string>, text: string, text_ar: string}>
      */
-    public static function reasons(array $reasons, Collection $places): array
+    public static function reasons(array $reasons, Collection $places, array $rules = []): array
     {
-        return array_map(static function (array $reason) use ($places): array {
+        return array_map(static function (array $reason) use ($places, $rules): array {
             $names = array_values($reason['names'] ?? []);
             $say = static fn (string $locale): string => (string) __('legal_cross_border.reasons.'.$reason['key'], [
                 'names' => implode($locale === 'ar' ? '، ' : ', ', array_map(
-                    static fn (string $name): string => self::inWords($name, $places, $locale), $names,
+                    static fn (string $name): string => $rules[$name][$locale === 'ar' ? 1 : 0] ?? self::inWords($name, $places, $locale), $names,
                 )),
             ], $locale);
 

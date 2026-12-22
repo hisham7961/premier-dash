@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
@@ -76,6 +77,8 @@ use InvalidArgumentException;
  * posting carries the product of the sale it costs and would otherwise be classified and taxed as
  * a second sale of the same goods.
  *
+ * @phpstan-import-type Might from RatesInForce
+ *
  * @phpstan-type Row array{amount: string, with_tax: string|null, code: string, date: string, company_id: int}
  * @phpstan-type Sale array{attributes: array<string, mixed>, lines: int, rows: list<Row>, ids: list<int>}
  * @phpstan-type Rate array{key: string, versionId: int, pack_version: string, title: string, title_ar: string, rate: string, terms: RateTerms, on_the_usual_base: bool, expression: mixed, inputs: array<string, mixed>}
@@ -131,11 +134,10 @@ final class RateDecision
      * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $rules  the rates in force and the
      *                                                                 reliefs from them
      * @param  TaxCurrency|string|null  $in  the currency the tax is worked out in
-     * @param  array<string, list<string>>  $contested  the rates that versions of one rule state
-     *                                                  where two of them claim these dates and
-     *                                                  neither replaced the other, by rule key
-     * @param  array<string, list<string|null>>  $contestedReliefs  what such versions of a relief
-     *                                                              would leave
+     * @param  array<string, list<Might>>  $contested  the rates that versions of one rule state
+     *                                                 where two of them claim these dates and
+     *                                                 neither replaced the other, by rule key
+     * @param  array<string, list<Might>>  $contestedReliefs  what such versions of a relief would leave
      * @param  (Closure(Builder): mixed)|null  $only  which of those sales, where the tax is charged by
      *                                                place: `pa` is the customer on the document
      * @param  LegalEntity|null  $entity  whose recorded facts answer a rule that asks about the seller
@@ -441,8 +443,8 @@ final class RateDecision
      * @param  Sale  $group
      * @param  list<Rate>  $rates
      * @param  list<TaxRelief>  $reliefs
-     * @param  array<string, list<string>>  $contested
-     * @param  array<string, list<string|null>>  $contestedReliefs
+     * @param  array<string, list<Might>>  $contested
+     * @param  array<string, list<Might>>  $contestedReliefs
      * @param  array<int, array<string, mixed>>  $known
      * @return array<string, mixed>
      */
@@ -467,7 +469,7 @@ final class RateDecision
         }
 
         if (! $decided['on_the_usual_base']) {
-            return $this->unsettled($group, $gaps, ...[self::NOT_SETTLED, ...$decided['terms']->whyNotApplied($decided['key']), $in]);
+            return $this->unsettled($group, $gaps, ...[self::NOT_SETTLED, ...$decided['terms']->whyNotApplied(RuleName::of($decided)), $in]);
         }
 
         return [
@@ -485,9 +487,9 @@ final class RateDecision
      *
      * @param  Sale  $group
      * @param  list<array<string, mixed>>  $rules
-     * @param  array<string, list<string|null>>  $contested
+     * @param  array<string, list<Might>>  $contested
      * @param  array<int, array<string, mixed>>  $known
-     * @return array{0: list<array<string, mixed>>, 1: array<string, Gap>, 2: array<string, list<string|null>>}
+     * @return array{0: list<array<string, mixed>>, 1: array<string, Gap>, 2: array<string, list<array<string, mixed>>>}
      */
     private function ask(array $group, array $rules, array $contested, array $known, ?SupposedRelief $supposing = null): array
     {
@@ -509,7 +511,7 @@ final class RateDecision
                 // expression that fails here was changed outside the registry. One broken rule
                 // leaves this group unsettled rather than aborting the period.
                 $gaps[$rule['key']] = self::gap(refused: ['the_stored_rule_is_not_valid']);
-                $unanswered[$rule['key']][] = $rule['rate'];
+                $unanswered[$rule['key']][] = $rule;
 
                 continue;
             }
@@ -530,7 +532,7 @@ final class RateDecision
             }
 
             if ($answer === RuleEvaluator::UNKNOWN) {
-                $unanswered[$rule['key']][] = $rule['rate'];
+                $unanswered[$rule['key']][] = $rule;
             }
         }
 
@@ -542,7 +544,7 @@ final class RateDecision
      *
      * @param  Sale  $group
      * @param  non-empty-list<array<string, mixed>>  $relieving
-     * @param  array<string, list<string|null>>  $mayRelieve
+     * @param  array<string, list<array<string, mixed>>>  $mayRelieve
      * @param  array<string, Gap>  $gaps
      * @param  Rate|null  $insteadOf  the rate that would have stood
      * @return array<string, mixed>
@@ -553,22 +555,24 @@ final class RateDecision
 
         foreach ($relieving as $one) {
             if ($one['rate'] === null) {
+                [$named, $namedAr] = RuleName::of($one);
+
                 return $this->unsettled(
                     $group, $gaps, self::NOT_SETTLED,
-                    'Approved relief '.$one['key'].' covers these goods and does not say how much of the tax it leaves.',
-                    'يشمل الإعفاء المعتمد '.$one['key'].' هذه السلع ولا يبيّن كم يُبقي من الضريبة.',
+                    'The approved relief '.$named.' covers these goods and does not say how much of the tax it leaves.',
+                    'يشمل الإعفاء المعتمد '.$namedAr.' هذه السلع ولا يبيّن كم يُبقي من الضريبة.',
                     $in,
                 );
             }
         }
 
         if (self::oneRateAmong($relieving) === null) {
-            $named = array_map(static fn (array $one): string => $one['key'].' ('.$one['rate'].'%)', $relieving);
+            [$named, $namedAr] = RuleName::withRates(array_chunk($relieving, 1));
 
             return $this->unsettled(
                 $group, $gaps, self::SEVERAL_RATES_APPLY,
-                'More than one approved relief covers these goods and they do not leave the same rate ('.implode(', ', $named).'). Which one stands is a question about the rules, not about the records.',
-                'يشمل هذه السلعَ أكثر من إعفاء معتمد ولا تترك النسبة نفسها ('.implode('، ', $named).'). وأيُّها المعمول به سؤال عن القواعد لا عن السجلات.',
+                'More than one approved relief covers these goods and they do not leave the same rate: '.$named.'. Which one stands is a question about the rules, not about the records.',
+                'يشمل هذه السلعَ أكثر من إعفاء معتمد ولا تترك النسبة نفسها: '.$namedAr.'. وأيُّها المعمول به سؤال عن القواعد لا عن السجلات.',
                 $in,
             );
         }
@@ -576,10 +580,13 @@ final class RateDecision
         $againstIt = self::otherThan((string) $relief['rate'], $mayRelieve);
 
         if ($againstIt !== []) {
+            [$named, $namedAr] = RuleName::of($relief);
+            [$another, $anotherAr] = RuleName::withRates($againstIt);
+
             return $this->unsettled(
                 $group, $gaps, self::NOT_SETTLED,
-                'Approved relief '.$relief['key'].' covers these goods, and whether another covers them as well could not be answered from what is recorded: '.self::named($againstIt, ', ').'.',
-                'يشمل الإعفاء المعتمد '.$relief['key'].' هذه السلع، وتعذّرت من السجلات معرفة هل يشملها إعفاء آخر أيضاً: '.self::named($againstIt, '، ').'.',
+                'The approved relief '.$named.' covers these goods, and whether another covers them as well could not be answered from what is recorded: '.$another.'.',
+                'يشمل الإعفاء المعتمد '.$namedAr.' هذه السلع، وتعذّرت من السجلات معرفة هل يشملها إعفاء آخر أيضاً: '.$anotherAr.'.',
                 $in,
             );
         }
@@ -741,28 +748,15 @@ final class RateDecision
     /**
      * The rules that could not answer and might have charged something else.
      *
-     * @param  array<string, list<string|null>>  $unanswered
-     * @return array<string, list<string|null>>
+     * @param  array<string, list<array<string, mixed>>>  $unanswered
+     * @return array<string, list<array<string, mixed>>>
      */
     private static function otherThan(string $rate, array $unanswered): array
     {
         return array_filter($unanswered, static fn (array $might): bool => array_filter(
             $might,
-            static fn (?string $one): bool => $one === null || ! RatesInForce::isTheSameRate($one, $rate),
+            static fn (array $one): bool => $one['rate'] === null || ! RatesInForce::isTheSameRate($one['rate'], $rate),
         ) !== []);
-    }
-
-    /** @param  array<string, list<string|null>>  $rules */
-    private static function named(array $rules, string $and): string
-    {
-        $named = [];
-
-        foreach ($rules as $key => $rates) {
-            $stated = array_filter($rates, static fn (?string $rate): bool => $rate !== null);
-            $named[] = $key.($stated === [] ? '' : ' ('.implode('%, ', $stated).'%)');
-        }
-
-        return implode($and, $named);
     }
 
     /**
@@ -797,26 +791,28 @@ final class RateDecision
      *
      * @param  list<array<string, mixed>>  $said
      * @param  array<string, Gap>  $gaps
-     * @param  array<string, list<string|null>>  $againstIt  rules that might state another rate than the one settled
+     * @param  array<string, list<array<string, mixed>>>  $againstIt  rules that might state another rate than the one settled
      * @return array{0: string, 1: string, 2: string}
      */
     private static function whyNot(array $said, array $gaps, array $againstIt): array
     {
-        $said = array_map(static fn (array $r): string => $r['key'].' ('.$r['rate'].'%)', $said);
+        [$named, $namedAr] = RuleName::withRates(array_chunk($said, 1));
 
         if ($againstIt !== []) {
+            [$another, $anotherAr] = RuleName::withRates($againstIt);
+
             return [
                 self::NOT_SETTLED,
-                'These goods fall under '.implode(', ', $said).', and whether another approved rate or relief covers them as well could not be answered from what is recorded: '.self::named($againstIt, ', ').'.',
-                'تخضع هذه السلع لـ'.implode('، ', $said).'، وتعذّرت من السجلات معرفة هل تنطبق عليها أيضاً نسبة أو إعفاء معتمد آخر: '.self::named($againstIt, '، ').'.',
+                'These goods fall under '.$named.', and whether another approved rate or relief covers them as well could not be answered from what is recorded: '.$another.'.',
+                'تخضع هذه السلع لـ'.$namedAr.'، وتعذّرت من السجلات معرفة هل تنطبق عليها أيضاً نسبة أو إعفاء معتمد آخر: '.$anotherAr.'.',
             ];
         }
 
         if ($said !== []) {
             return [
                 self::SEVERAL_RATES_APPLY,
-                'More than one approved rate applies to these goods and they do not agree ('.implode(', ', $said).'). Which one governs is a question about the rules, not about the records: a pack whose rates overlap needs the broader rule narrowed to exclude what the other covers.',
-                'تنطبق أكثر من نسبة معتمدة على هذه السلع وهي غير متفقة ('.implode('، ', $said).'). وأيُّها الحاكمة سؤال عن القواعد لا عن السجلات: الحزمة التي تتداخل نِسَبها تحتاج إلى تضييق القاعدة الأوسع لتستثني ما تغطّيه الأخرى.',
+                'More than one approved rate applies to these goods and they do not agree: '.$named.'. Which one governs is a question about the rules, not about the records: a pack whose rates overlap needs the broader rule narrowed to exclude what the other covers.',
+                'تنطبق أكثر من نسبة معتمدة على هذه السلع وهي غير متفقة: '.$namedAr.'. وأيُّها الحاكمة سؤال عن القواعد لا عن السجلات: الحزمة التي تتداخل نِسَبها تحتاج إلى تضييق القاعدة الأوسع لتستثني ما تغطّيه الأخرى.',
             ];
         }
 

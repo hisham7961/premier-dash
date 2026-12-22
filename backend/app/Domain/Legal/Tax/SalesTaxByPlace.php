@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
@@ -156,6 +157,7 @@ final class SalesTaxByPlace
     private function noRegime(LegalEntity $entity, string $from, string $to, string $currency): TaxComputation
     {
         $vat = RatesInForce::onValueAdded($this->rules, $entity, $from, $to)[1]->listed()[0] ?? null;
+        [$named, $namedAr] = $vat === null ? [null, null] : RuleName::of($vat, $vat['rule_version_id']);
 
         return $vat === null
             ? TaxComputation::refused(
@@ -164,8 +166,8 @@ final class SalesTaxByPlace
                 'لا توجد قاعدة معتمدة تبيّن هل تُفرض هنا ضريبة مبيعات في هذه الفترة.',
             )
             : new TaxComputation(self::KIND, $from, $to, $currency, notApplicable: [
-                'en' => 'The approved rules here tax sales through value added tax ("'.$vat['title'].'", version '.$vat['rule_version_id'].'), and state no sales tax.',
-                'ar' => 'تفرض القواعد المعتمدة هنا الضريبة على المبيعات عبر ضريبة القيمة المضافة («'.$vat['title_ar'].'»، الإصدار '.$vat['rule_version_id'].')، ولا تنصّ على ضريبة مبيعات.',
+                'en' => 'The approved rules here tax sales through value added tax, by '.$named.', and state no sales tax.',
+                'ar' => 'تفرض القواعد المعتمدة هنا الضريبة على المبيعات عبر ضريبة القيمة المضافة وفق '.$namedAr.'، ولا تنصّ على ضريبة مبيعات.',
             ]);
     }
 

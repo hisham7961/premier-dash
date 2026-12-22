@@ -9,7 +9,9 @@ use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\Places;
 use App\Domain\Legal\Rules\CodedValue;
+use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\RuleWords;
 use App\Domain\Legal\Tax\SaleAttribute;
 
 /**
@@ -248,7 +250,11 @@ final class SuppositionName
             return [$own, $ownAr];
         }
 
+        $field = (string) ($spec['record_key'] ?? '');
+
         $known = self::facts()[(string) ($spec['fact_key'] ?? '')]
+            // Before the names a question goes by: the recipient of a payment is not a shareholder.
+            ?? (RecordAttribute::exists($field) ? RuleWords::say('record.'.$field) : null)
             ?? self::labels()[$name]
             ?? self::labels()[(string) ($spec['sale_key'] ?? '')]
             ?? self::sales()[(string) ($spec['sale_key'] ?? '')]
@@ -270,5 +276,34 @@ final class SuppositionName
         $plain = str_replace('_', ' ', $name);
 
         return [is_string($own) && trim($own) !== '' ? $own : $plain, is_string($ownAr) && trim($ownAr) !== '' ? $ownAr : $plain];
+    }
+
+    /**
+     * What each of these inputs of one rule is called.
+     *
+     * @param  list<string>  $names
+     * @param  mixed  $declared  the inputs its version declares
+     * @return list<array{0: string, 1: string}>
+     */
+    public static function each(array $names, mixed $declared): array
+    {
+        return array_map(
+            static fn (string $name): array => self::called($name, is_array($declared[$name] ?? null) ? $declared[$name] : []),
+            $names,
+        );
+    }
+
+    /**
+     * Inputs as a sentence lists them, each once.
+     *
+     * @param  list<array{0: string, 1: string}>  $called
+     * @return array{0: string, 1: string}
+     */
+    public static function listed(array $called): array
+    {
+        return [
+            implode(', ', array_unique(array_column($called, 0))),
+            implode('، ', array_unique(array_column($called, 1))),
+        ];
     }
 }

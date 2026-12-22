@@ -88,7 +88,7 @@ final class RulesInForce
      * @param  ?Closure(LegalRule, LegalRuleVersion): bool  $about  which of them the question is about
      * @return array{
      *     governing: list<array{0: LegalRule, 1: LegalRuleVersion}>,
-     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
+     *     ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>,
      * }
      */
     public function governingOn(int|array $jurisdiction, string $date, array $kinds, ?Closure $about = null, ?CarbonInterface $knownAt = null): array
@@ -103,7 +103,7 @@ final class RulesInForce
      *
      * @return array{
      *     governing: list<array{0: LegalRule, 1: LegalRuleVersion}>,
-     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
+     *     ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>,
      * }
      */
     public function ofRule(LegalRule $rule, string $date): array
@@ -138,16 +138,16 @@ final class RulesInForce
     /**
      * Two versions of one rule claiming one date, as a sentence somebody can act on.
      *
-     * @param  non-empty-list<array{rule_key: string, rule_id: int, version_ids: list<int>}>  $ambiguous
+     * @param  non-empty-list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>  $ambiguous
      * @return array{0: string, 1: string} in English and in Arabic
      */
     public static function whyAmbiguous(array $ambiguous): array
     {
-        $keys = array_values(array_unique(array_column($ambiguous, 'rule_key')));
+        [$named, $namedAr] = RuleName::several($ambiguous);
 
         return [
-            'Two approved versions of '.implode(', ', $keys).' claim the same dates and neither replaces the other, so which of them is the law is not settled.',
-            'نسختان معتمدتان من '.implode('، ', $keys).' تشملان التواريخ نفسها ولا تحلّ إحداهما محلّ الأخرى، فلا يُحسم أيُّهما القانون.',
+            'Two approved versions of '.$named.' claim the same dates and neither replaces the other, so which of them is the law is not settled.',
+            'نسختان معتمدتان من '.$namedAr.' تشملان التواريخ نفسها ولا تحلّ إحداهما محلّ الأخرى، فلا يُحسم أيُّهما القانون.',
         ];
     }
 
@@ -184,7 +184,7 @@ final class RulesInForce
      *     from: string,
      *     to: string,
      *     governing: list<array{0: LegalRule, 1: LegalRuleVersion}>,
-     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
+     *     ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>,
      * }>
      */
     public function stretchesOf(int|array $jurisdiction, string $from, string $to, array $kinds, ?Closure $about = null): array
@@ -365,10 +365,10 @@ final class RulesInForce
      * still governed it until then, and leaving its later version out of the reading would make the
      * pack look as if it had dropped the rule.
      *
-     * @param  array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}  $settled
+     * @param  array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>}  $settled
      * @param  array<int, LegalRuleVersion>  $byId
      * @param  ?Closure(LegalRule, LegalRuleVersion): bool  $about
-     * @return array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}
+     * @return array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>}
      */
     private static function only(array $settled, array $byId, ?Closure $about): array
     {
@@ -413,7 +413,7 @@ final class RulesInForce
      * @param  array{packs: array<int, CountryPackVersion>, pack_replaced_by: array<int, ?int>, withdrawn: array<int, bool>, rules: list<LegalRuleVersion>, replaced_by: array<int, ?int>}  $history
      * @return array{
      *     governing: list<array{0: LegalRule, 1: LegalRuleVersion}>,
-     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
+     *     ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>,
      * }
      */
     private function settledOn(array $history, string $date): array
@@ -481,6 +481,8 @@ final class RulesInForce
             if (count($leaders) > 1) {
                 $ambiguous[] = [
                     'rule_key' => (string) $rule->key,
+                    'title' => (string) $rule->title,
+                    'title_ar' => (string) ($rule->title_ar ?? $rule->title),
                     'rule_id' => $ruleId,
                     'version_ids' => array_map(static fn (LegalRuleVersion $version): int => (int) $version->id, $leaders),
                 ];
@@ -519,7 +521,7 @@ final class RulesInForce
     }
 
     /**
-     * @param  array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}  $settled
+     * @param  array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>}  $settled
      * @return array<int, list<int>>
      */
     private static function versionsByRule(array $settled): array

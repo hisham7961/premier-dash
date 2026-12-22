@@ -285,7 +285,7 @@ final class PlaceTaxRules
     /**
      * The rules nothing settles, with enough read back to say which tax each is about.
      *
-     * @param  list<array{rule_key: string, rule_id: int, version_ids: list<int>}>  $ambiguous
+     * @param  list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>  $ambiguous
      * @return list<array{rule: LegalRule, tax: string, version_ids: list<int>}>
      */
     private function contested(array $ambiguous): array

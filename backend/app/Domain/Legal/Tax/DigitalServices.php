@@ -15,6 +15,7 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
+use App\Models\CrossBorderDetermination;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Jurisdiction;
@@ -215,12 +216,10 @@ final readonly class DigitalServices
      */
     private static function whyNotSettled(LegalEntity $entity, array $answers): array
     {
-        $places = Jurisdiction::query()->get(['id', 'code', 'country_code', 'level', 'name', 'name_ar'])->keyBy('id');
-
-        return DB::table('cross_border_determinations')->where('legal_entity_id', $entity->id)
-            ->whereIn('id', array_unique($answers))->orderBy('id')->pluck('result')
-            ->flatMap(static fn (string $result): array => DeterminationView::reasons(json_decode($result, true)['reasons'] ?? [], $places))
-            ->all();
+        return DeterminationView::whyNotSettled(CrossBorderDetermination::hydrate(
+            DB::table('cross_border_determinations')->where('legal_entity_id', $entity->id)
+                ->whereIn('id', array_unique($answers))->orderBy('id')->get(['id', 'case_put', 'result'])->all(),
+        ));
     }
 
     /**
