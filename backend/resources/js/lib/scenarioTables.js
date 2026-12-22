@@ -8,6 +8,7 @@
 import { figure } from '../components/figureText.js';
 import { formatBucket, formatDateRange, formatList, formatNumber } from './format.js';
 import { inLanguage, nameIn } from './legalRisk.js';
+import { chargeText, oftenText } from './measuredOver.js';
 import { isAvailable, unavailableText } from './metric.js';
 import { decimalsOf, formatPercent } from './money.js';
 
@@ -63,7 +64,7 @@ export function termsOf(entry, { open_questions: open, answered }, reader) {
         .map((one) => inLanguage(locale, one.label, one.label_ar));
 
     return [
-        entry.form && t('legal.scenario.files', { form: nameIn(entry.form), often: t(`legal.scenario.every.${entry.frequency}`) }),
+        entry.form && t('legal.scenario.files', { form: nameIn(entry.form), often: oftenText(entry.frequency, reader) }),
         entry.years && tn('legal.scenario.keptYears', entry.years),
         entry.months && tn('legal.scenario.keptMonths', entry.months),
         entry.rate_percent && share(entry.rate_percent, reader),
@@ -162,7 +163,7 @@ function employment({ employment: places = [] }, reader) {
             ? t('legal.scenario.table.ofSalary', { share: share(one.rate_percent, reader) })
             : [
                 t('legal.scenario.table.eachPerson', { amount: reader.money(supposed(one.amount_per_person, place.currency)) }),
-                one.per && t(`legal.scenario.every.${one.per}`),
+                one.per && oftenText(one.per, reader),
             ].filter(Boolean).join(' '),
     })));
 
@@ -320,7 +321,7 @@ function rateInWords(one, reader) {
     const amount = one.amount ? reader.money(supposed(one.amount, one.amount_currency)) : null;
 
     if (one.relief === 'full') return t('legal.scenario.table.exempt');
-    if (amount) return one.per ? t(`legal.risk.terms.per.${one.per}`, { charge: amount }, amount) : amount;
+    if (amount) return chargeText(amount, one.per, reader);
 
     return share(one.rate_percent, reader) ?? (one.relief ? t('legal.scenario.table.reduced') : null);
 }

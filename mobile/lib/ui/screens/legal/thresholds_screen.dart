@@ -25,6 +25,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
 import 'market_pieces.dart';
+import 'period_words.dart' show windowText;
 
 class ThresholdsScreen extends StatelessWidget {
   const ThresholdsScreen({super.key, required this.auth, required this.filters});

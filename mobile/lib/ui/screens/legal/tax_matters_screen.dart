@@ -22,6 +22,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'period_words.dart';
 import 'presence_screen.dart';
 import 'tax_alternatives_screen.dart';
 import 'tax_pieces.dart';
@@ -228,7 +229,7 @@ class _Form extends StatelessWidget {
         said('form', {
           'form': named(form['form']),
           'place': inLanguage(strings, form['place'], form['place_ar']),
-          'frequency': strings('legal.scenario.every.${form['frequency']}'),
+          'frequency': oftenText(strings, form['frequency']),
         }),
       ],
       children: [

@@ -18,6 +18,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'legal_rates.dart';
+import 'period_words.dart';
 
 /// What decides first whether a company can be there at all, then what it costs, then the rest.
 const _groups = ['eligibility', 'cost', 'tax', 'trade', 'operations', 'risk'];
@@ -114,8 +115,7 @@ String rateInWords(Strings strings, Json line) {
       : figureRun('${line['rate']}', currency: currency.firstOrNull);
   final charged = mapOf(line['charged_on']);
   final base = inLanguage(strings, charged['label'], charged['label_ar']);
-  final often = 'legal.risk.terms.per.${line['applies_per']}';
-  final charge = strings.or(often, '').isEmpty ? rate : strings(often, {'charge': rate});
+  final charge = chargeText(strings, rate, line['applies_per']);
 
   return base == null ? charge : strings('legal.expansion.rateOn', {'rate': charge, 'base': base});
 }

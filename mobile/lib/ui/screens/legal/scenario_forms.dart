@@ -15,7 +15,6 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../models/registration_limits.dart' show windowText;
 import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
@@ -24,6 +23,7 @@ import 'choosing.dart' as choosing show Finder, pickAsk, yesNoAsk;
 import 'expansion_words.dart' show wordsOf;
 import 'form_asks.dart';
 import 'legal_rates.dart' show percentOf;
+import 'period_words.dart' show windowText;
 import 'scenario_words.dart';
 import 'searched_list.dart' show bothOf;
 

@@ -15,6 +15,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'expansion_words.dart' show namesOf, wordsOf;
 import 'legal_rates.dart' show percentOf;
+import 'period_words.dart';
 import 'risk_words.dart' show amountIn;
 import 'scenario_words.dart';
 
@@ -316,7 +317,7 @@ List<ScenarioTable> _employment(Reading reading) {
           strings('legal.scenario.table.eachPerson', {
             'amount': supposedAmountIn(strings, one['amount_per_person'], currency),
           }),
-          if (one['per'] != null) strings('legal.scenario.every.${one['per']}'),
+          if (one['per'] != null) oftenText(strings, one['per']),
         ].join(' ');
 
   return [
@@ -515,13 +516,11 @@ ScenarioTable _rates(Reading reading) {
   String? inWords(Json one) {
     if (one['relief'] == 'full') return strings('legal.scenario.table.exempt');
     if (one['amount'] != null) {
-      final amount = supposedAmountIn(strings, one['amount'], one['amount_currency']);
-
-      return one['per'] == null
-          ? amount
-          : strings.or('legal.risk.terms.per.${one['per']}', '').isEmpty
-          ? amount
-          : strings('legal.risk.terms.per.${one['per']}', {'charge': amount});
+      return chargeText(
+        strings,
+        supposedAmountIn(strings, one['amount'], one['amount_currency']),
+        one['per'],
+      );
     }
 
     return _share(one['rate_percent']) ??
@@ -581,7 +580,7 @@ List<String> termsOf(Reading reading, Json entry) {
     if (entry['form'] != null)
       strings('legal.scenario.files', {
         'form': named(entry['form']),
-        'often': strings('legal.scenario.every.${entry['frequency']}'),
+        'often': oftenText(strings, entry['frequency']),
       }),
     if (entry['years'] case final num years)
       strings.plural('legal.scenario.keptYears', years.toInt()),

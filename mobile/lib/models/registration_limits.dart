@@ -8,16 +8,6 @@ import 'metric.dart';
 
 enum LimitState { crossed, near, under, unknown }
 
-/// Over what a limit is measured, in words. The law sets windows of any length, so a number of
-/// months is read out of the window's own name and is not a list kept here.
-String windowText(Strings strings, Object? window) {
-  final months = RegExp(r'^rolling_(\d+)_months$').firstMatch('$window')?.group(1);
-
-  return months == null
-      ? strings('legal.threshold.window.$window')
-      : strings.plural('legal.threshold.rolling', int.parse(months));
-}
-
 class RegistrationLimit {
   const RegistrationLimit._(this._row, this._projected);
 

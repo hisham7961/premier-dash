@@ -17,6 +17,7 @@ import { taxRegister as api } from '../../api/endpoints.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
+import { oftenText } from '../../lib/measuredOver.js';
 import { pageOfMatter } from '../../lib/taxMatters.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
@@ -60,7 +61,7 @@ const forms = computed(() => found.value.forms.map((form) => ({
     key: `${form.form} ${form.rule_version_id}`,
     name: inLocale(form, 'title', locale.value),
     about: [
-        word('form', { form: asWritten(form.form), place: inLocale(form, 'place', locale.value), frequency: t(`legal.scenario.every.${form.frequency}`) }),
+        word('form', { form: asWritten(form.form), place: inLocale(form, 'place', locale.value), frequency: oftenText(form.frequency, { t, tn }) }),
         form.needs.length > 0 && { text: word('waitsFor', { what: formatList(form.needs.map((gap) => inLocale(gap, 'label', locale.value)), locale.value) }), tone: 'danger' },
     ],
     state: word(`applies.${form.applies}`),
