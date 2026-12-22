@@ -1,0 +1,321 @@
+/// What every place of a study answers on one subject: the answer, what it rests on, and where it
+/// was read.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../data/planning_repository.dart';
+import '../../../l10n/strings.dart';
+import '../../../models/json.dart';
+import '../../../models/metric.dart';
+import '../../../models/papers.dart';
+import '../../../state/app_state.dart';
+import '../../widgets/metrics.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'expansion_forms.dart';
+import 'expansion_words.dart';
+import 'form_asks.dart';
+import 'paper_pieces.dart';
+
+class ExpansionSubjectScreen extends StatelessWidget {
+  const ExpansionSubjectScreen({
+    super.key,
+    required this.auth,
+    required this.study,
+    required this.subject,
+    required this.first,
+    required this.onRecorded,
+  });
+
+  final AuthController auth;
+  final Json study;
+  final String subject;
+
+  /// The comparison it was opened from.
+  final Json first;
+
+  /// Something was written down, so the page behind this one has to ask again.
+  final Future<void> Function() onRecorded;
+
+  bool _can(String permission) => auth.user?.can(permission) ?? false;
+
+  /// Taxes are the rules' to state. An amount this reader cannot see is not theirs to write over.
+  bool _writable(Json row) =>
+      _can('legal.manage_jurisdictions') &&
+      row['group'] != 'tax' &&
+      (row['shape'] != 'money' || _can('legal.view_financial_exposure'));
+
+  Future<Object?> _write(BuildContext context, Json place, Json cell) => sheetOf(
+    context,
+    () => findingChoices(auth.api),
+    (choices) => findingSheet(
+      Strings.of(context),
+      auth.api,
+      choices,
+      places: [place],
+      currency: '${study['reporting_currency']}',
+      seesCosts: _can('legal.view_financial_exposure'),
+      cell: cell,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: ScreenTitle(strings('legal.expansion.title'))),
+      body: SectionedPage(
+        child: AsyncSection<Json>(
+          initial: first,
+          load: () => ExpansionRepository(auth.api).comparison(idOf(study['id'])),
+          builder: (context, comparison) {
+            final row = rowsOf(comparison['dimensions'])
+                .firstWhere((row) => row['dimension'] == subject);
+            final writable = _writable(row);
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
+              children: [
+                RecordHead(
+                  title: subjectName(strings, row),
+                  lines: [
+                    wordsOf(strings, study, 'title'),
+                    if (comparedIn(comparison).length > 1) apartFrom(strings, row),
+                  ],
+                ),
+                for (final place in comparedIn(comparison))
+                  _Place(
+                    cellOf(row, place),
+                    place: wordsOf(strings, place, 'name') ?? '',
+                    foot: writable
+                        ? ActRow(
+                            [
+                              RecordAct(
+                                strings(
+                                  isAnswered(cellOf(row, place))
+                                      ? 'legal.expansion.correct'
+                                      : 'legal.expansion.record',
+                                ),
+                                () => _write(context, place, cellOf(row, place)),
+                              ),
+                            ],
+                            done: (_) async {
+                              sayDone(context, strings('legal.expansion.form.recorded'));
+                              await (SectionedPage.refresh(context), onRecorded()).wait;
+                            },
+                          )
+                        : null,
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// One place's answer whole.
+class _Place extends StatelessWidget {
+  const _Place(this.cell, {required this.place, required this.foot});
+
+  final Json cell;
+  final String place;
+  final Widget? foot;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+
+    if (!isAnswered(cell)) {
+      return Panel(
+        title: isolated(place),
+        rows: [
+          PanelRow(children: [Text(nothingIn(strings, cell), style: small)]),
+        ],
+        foot: foot,
+      );
+    }
+
+    final parts = partsOf(cell);
+    final facts = _facts(strings);
+
+    return Panel(
+      title: isolated(place),
+      rows: [
+        PanelRow(children: _answer(context, strings)),
+        for (final part in parts) _part(context, strings, part),
+        if (facts.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 5, 16, 7),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final (label, says) in facts) Fact(label, says)],
+            ),
+          ),
+      ],
+      foot: foot,
+    );
+  }
+
+  List<Widget> _answer(BuildContext context, Strings strings) {
+    final theme = Theme.of(context);
+    final (small, words) = (theme.textTheme.bodySmall, theme.textTheme.bodyLarge);
+    final answer = answerFor(cell);
+    // Where the place itself gives no answer, what was found says more than that none can be drawn.
+    final reasoned = answer != null && cell['outcome'] != 'unknown';
+    final figure = figureOf(cell);
+    final quoted = Metric.from(cell['native_figure']);
+    final converted = figure != null && (figure.isAvailable || figure.isRange);
+    final aside = _otherMarkets(strings);
+
+    return [
+      if (answer != null) Row(children: [OutcomeChip(cell)]),
+      if (reasoned) ProseText(wordsOf(strings, answer, 'reason') ?? '', style: words),
+      if (figure != null) CostText(cell, style: theme.textTheme.titleLarge),
+      if (quoted.isAvailable || quoted.isRange)
+        if (converted)
+          FigureRow(
+            start: Text(strings('legal.expansion.quoted'), style: small),
+            end: MetricText(quoted, style: small),
+          )
+        else
+          ProseText(
+            strings('legal.expansion.noRate', {'date': dayOf(strings, cell['as_of'])}),
+            style: small,
+          ),
+      if (!reasoned)
+        if (wordsOf(strings, cell, 'statement') case final found?)
+          Text(written(found), style: words),
+      for (final condition in nearOf(strings, cell)) Text(condition, style: small),
+      for (final one in requirementsOf(cell))
+        QuoteText(
+          wordsOf(strings, one, 'statement') ?? '',
+          place: one['applies_to_all_markets'] == true
+              ? strings('legal.expansion.everyMarket')
+              : strings('legal.expansion.forMarkets', {
+                  'markets': namesOf(strings, [
+                    for (final market in rowsOf(one['triggered_by_named']))
+                      wordsOf(strings, market, 'name'),
+                  ]),
+                }),
+        ),
+      if (aside != null) ProseText(aside, style: small),
+      for (final tax in taxesSaid(cell)) ..._tax(context, strings, tax),
+      if (taxesUnsaid(cell).isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: ProseText(
+            strings('legal.expansion.taxesUnsaid', {
+              'taxes': namesOf(strings, [
+                for (final tax in taxesUnsaid(cell)) wordsOf(strings, tax, 'label'),
+              ]),
+            }),
+            style: small,
+          ),
+        ),
+      if (cell['rules'] == null && cell['needs_expert_verification'] == true)
+        Text(strings('legal.expansion.unchecked'), style: small),
+    ];
+  }
+
+  /// The rules on trade with markets the study does not name, counted and not told.
+  String? _otherMarkets(Strings strings) {
+    final markets = mapOf(cell['for_these_markets']);
+    final count = (markets['set_aside'] as num?)?.toInt() ?? 0;
+
+    return count == 0
+        ? null
+        : strings('legal.expansion.otherMarkets', {
+            'count': strings.plural('legal.expansion.requirements', count),
+            'markets': namesOf(strings, [
+              for (final market in rowsOf(markets['set_aside_named']))
+                wordsOf(strings, market, 'name'),
+            ]),
+          });
+  }
+
+  /// What one tax comes to, and under each rate the rule that states it.
+  List<Widget> _tax(BuildContext context, Strings strings, Json tax) {
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+
+    return [
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(wordsOf(strings, tax, 'label') ?? '', style: theme.textTheme.bodyMedium),
+      ),
+      for (final line in rowsOf(tax['lines'])) ...[
+        if (line['rate'] == null)
+          Text(written(wordsOf(strings, line, 'title') ?? ''), style: theme.textTheme.bodyLarge)
+        else ...[
+          Text(
+            rateInWords(strings, line),
+            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          Text(written(wordsOf(strings, line, 'title') ?? ''), style: small),
+        ],
+        if (rowsOf(line['depends_on']) case final asks when asks.isNotEmpty)
+          ProseText(
+            strings('legal.expansion.turnsOn', {
+              'questions': namesOf(strings, [
+                for (final ask in asks) wordsOf(strings, ask, 'label'),
+              ]),
+            }),
+            style: small,
+          ),
+      ],
+      if (contestedIn(strings, tax) case final words?) ProseText(words, style: small),
+    ];
+  }
+
+  Widget _part(BuildContext context, Strings strings, Json part) {
+    final theme = Theme.of(context);
+
+    return PanelRow(
+      children: [
+        FigureRow(
+          start: Text(
+            written(wordsOf(strings, part, 'label') ?? ''),
+            style: theme.textTheme.bodyMedium,
+          ),
+          end: MetricText(Metric.from(part['native_figure']), style: theme.textTheme.bodyLarge),
+        ),
+        Text(
+          strings('legal.expansion.source.read', {'date': dayOf(strings, part['as_of'])}),
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
+  List<(String, String)> _facts(Strings strings) {
+    if (cell['rules'] != null) return const [];
+
+    final reasoned = answerFor(cell) != null && cell['outcome'] != 'unknown';
+
+    return [
+      for (final (label, says) in [
+        if (reasoned)
+          (strings('legal.expansion.source.found'), wordsOf(strings, cell, 'statement')),
+        ...farOf(strings, cell),
+        for (final one in rowsOf(cell['assumptions']))
+          (strings('legal.expansion.source.assumes'), inLanguage(strings, one['en'], one['ar'])),
+        (strings('legal.expansion.source.where'), cell['source_locator'] as String?),
+        (
+          strings('legal.expansion.source.standing'),
+          cell['provenance'] == null
+              ? null
+              : strings('legal.expansion.standing.${cell['provenance']}'),
+        ),
+        (strings('legal.expansion.form.readOn'), dayOf(strings, cell['as_of'])),
+      ])
+        if (says != null && says.isNotEmpty) (label, written(says)),
+    ];
+  }
+}

@@ -60,7 +60,7 @@ Future<LegalScreen> _risk(
     locale: locale,
     textScale: textScale,
   );
-  await page.tap(locale == 'ar' ? 'سُدِّدت الضريبة ناقصة' : 'Tax was paid short');
+  await page.tap(locale == 'ar' ? 'سُدِّدت ضريبة 5% ناقصة' : 'Tax was paid short');
 
   return page;
 }

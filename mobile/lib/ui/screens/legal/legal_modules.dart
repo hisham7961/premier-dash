@@ -16,6 +16,7 @@ import 'control_tower_screen.dart';
 import 'correspondence_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
+import 'expansion_screen.dart';
 import 'governance_screen.dart';
 import 'other_taxes_screen.dart';
 import 'risks_screen.dart';
@@ -57,6 +58,8 @@ enum LegalModule {
 
   technology(LegalGroup.industry, ['legal.view']),
 
+  expansion(LegalGroup.crossBorder, ['legal.view']),
+
   risks(LegalGroup.risks, ['legal.view']),
   cases(LegalGroup.risks, ['legal.view']),
   controls(LegalGroup.risks, ['legal.view']),
@@ -88,6 +91,7 @@ enum LegalModule {
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
     audit => AuditScreen(auth: auth, filters: filters),
+    expansion => ExpansionScreen(auth: auth, filters: filters),
     risks => RisksScreen(auth: auth, filters: filters),
     cases => CasesScreen(auth: auth, filters: filters),
     documents => DocumentsScreen(auth: auth, filters: filters),

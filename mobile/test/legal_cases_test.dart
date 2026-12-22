@@ -52,7 +52,7 @@ Future<LegalScreen> _case(
     locale: locale,
     textScale: textScale,
   );
-  await page.tap(locale == 'ar' ? 'استئناف قرار الرفض' : 'Appeal against the refusal');
+  await page.tap(locale == 'ar' ? 'استئناف رفض خصم 15%' : 'Appeal against the refusal');
 
   return page;
 }

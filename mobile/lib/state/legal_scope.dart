@@ -3,8 +3,9 @@ import 'package:flutter/foundation.dart';
 import '../models/filing_period.dart';
 import '../models/json.dart';
 
-/// What the Legal & Compliance Center is looking at: one legal entity and one filing period, and on
-/// the audit's pages the books of one of the entity's companies.
+/// What the Legal & Compliance Center is looking at: one legal entity and one filing period, on the
+/// audit's pages the books of one of the entity's companies, and on the pages that compare places
+/// one of those.
 ///
 /// A part of `FiltersController`, where the companies and the dates are, and not a filter store
 /// beside it. It notifies on its own because the thirty reporting screens that ask again when the
@@ -13,6 +14,7 @@ class LegalScope extends ChangeNotifier {
   int? _entityId;
   String? _periodKey;
   int? _booksOf;
+  int? _placeId;
 
   Map<String, dynamic>? _directory;
   Set<int> _directoryOf = const {};
@@ -81,8 +83,18 @@ class LegalScope extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The place whose law is being read, while it is one of [places]. Null is every one of them.
+  int? placeIn(Iterable<int> places) => places.contains(_placeId) ? _placeId : null;
+
+  void choosePlace(int? id) {
+    if (_placeId == id) return;
+    _placeId = id;
+    notifyListeners();
+  }
+
   void reset() {
     _entityId = null;
+    _placeId = null;
     _periodKey = null;
     _booksOf = null;
     _directory = null;

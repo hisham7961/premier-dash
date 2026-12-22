@@ -56,7 +56,6 @@ const _stillToCome = {
   'industries',
   'products',
   'crossBorder',
-  'expansion',
   'simulator',
   'calendar',
 };
