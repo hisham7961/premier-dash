@@ -1,0 +1,491 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Expansion\ComparisonMatrix;
+use App\Domain\Legal\Expansion\ExpansionDimension;
+use App\Domain\Legal\Expansion\ExpansionProfile;
+use App\Domain\Legal\Expansion\StudyLibrary;
+use App\Models\Currency;
+use App\Models\ExpansionFact;
+use App\Models\ExpansionStudy;
+use App\Models\Jurisdiction;
+use App\Models\User;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Sixteen dimensions against two or more jurisdictions, and not one blank cell — V4 §19.
+ *
+ * R19.3's own clause is what most of these cases are about: *"an unresearched cell is never rendered
+ * as blank, zero or compliant."* A comparison is read by somebody deciding where to put a company,
+ * and the three ways a blank misleads are all fatal — it reads as nothing to pay, as no restriction,
+ * or as compliant, which is the exact mistake §4 forbids about coverage.
+ */
+final class ComparisonMatrixTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private ?User $author = null;
+
+    /** @var array<string, Jurisdiction> */
+    private array $jurisdictions = [];
+
+    #[Test]
+    public function every_dimension_of_every_jurisdiction_comes_back_researched_or_not(): void
+    {
+        /*
+         * Sixteen rows and a cell per column, always. A client cannot be left to infer a missing
+         * dimension, and a reader cannot be left to read an absent cell as an answer.
+         */
+        $study = $this->study();
+        $matrix = $this->matrix($study);
+
+        self::assertCount(16, $matrix['dimensions']);
+        self::assertSame(ExpansionDimension::ALL, array_column($matrix['dimensions'], 'dimension'));
+
+        foreach ($matrix['dimensions'] as $row) {
+            self::assertCount(2, $row['cells'], $row['dimension'].' is missing a column');
+
+            foreach ($row['cells'] as $cell) {
+                self::assertArrayHasKey('unavailable', $cell);
+                self::assertArrayHasKey('needs_expert_verification', $cell);
+            }
+        }
+    }
+
+    #[Test]
+    public function an_unresearched_cell_says_nobody_has_looked_rather_than_nothing(): void
+    {
+        // The sentence matters as much as the state: "not yet researched" and "there is no
+        // requirement" are different facts, and a blank cell is read as the second.
+        $study = $this->study();
+        $matrix = $this->matrix($study);
+
+        $cell = $this->cellOf($matrix, ExpansionDimension::BANKING, $this->jurisdiction('KW'));
+
+        self::assertNull($cell['statement']);
+        self::assertSame(Unavailable::NOT_YET_MEASURED, $cell['unavailable']->reason);
+        self::assertStringContainsString('not a statement that there is no requirement', (string) $cell['unavailable']->detail);
+        self::assertNotSame('', trim((string) $cell['unavailable']->detailAr));
+
+        // And nothing on it reads as zero or as compliant.
+        self::assertNull($cell['figure']);
+        self::assertNull($cell['outcome']);
+        self::assertTrue($cell['needs_expert_verification']);
+    }
+
+    #[Test]
+    public function a_jurisdiction_without_reviewed_coverage_contributes_nothing_and_says_so(): void
+    {
+        /*
+         * R19.6. Not because its content is wrong but because nobody has said it is right — and a
+         * column of researched-but-unreviewed figures beside a column of reviewed ones is a
+         * comparison whose two halves mean different things.
+         */
+        $kuwait = $this->jurisdiction('KW', 'active');
+        $bahrain = $this->jurisdiction('BH', 'researched');
+
+        $this->fact($bahrain, ExpansionDimension::FORMATION_COST, ['amount' => '500.000', 'currency' => 'KWD']);
+
+        $study = $this->study([(int) $kuwait->id, (int) $bahrain->id]);
+        $matrix = $this->matrix($study);
+
+        $columns = collect($matrix['jurisdictions'])->keyBy('id');
+
+        self::assertTrue($columns[(int) $kuwait->id]['contributes']);
+        self::assertFalse($columns[(int) $bahrain->id]['contributes']);
+
+        $cell = $this->cellOf($matrix, ExpansionDimension::FORMATION_COST, $bahrain);
+
+        self::assertSame(Unavailable::NO_LEGAL_COVERAGE, $cell['unavailable']->reason);
+        self::assertNull($cell['figure']);
+
+        // The researched figure is not published at all — not as a number, not in the trace.
+        self::assertStringNotContainsString('500', json_encode($cell, JSON_UNESCAPED_UNICODE) ?: '');
+    }
+
+    #[Test]
+    public function a_money_cell_is_normalised_and_carries_the_figure_in_its_own_currency_too(): void
+    {
+        // R19.9. An owner reading a Bahraini fee wants it in dinars as well as in their own money:
+        // a converted figure alone hides which way the rate went.
+        $this->seedCurrencies();
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::FORMATION_COST, [
+            'amount' => '750.000',
+            'currency' => 'KWD',
+            'as_of' => '2026-06-01',
+            'items' => [
+                ['label' => 'Commercial licence', 'amount' => '500.000', 'currency' => 'KWD', 'as_of' => '2026-06-01'],
+                ['label' => 'Registration', 'amount' => '250.000', 'currency' => 'KWD', 'as_of' => '2026-06-01'],
+            ],
+        ]);
+
+        $cell = $this->cellOf($this->matrix($this->study()), ExpansionDimension::FORMATION_COST, $kuwait);
+
+        self::assertNotNull($cell['figure']);
+        self::assertTrue($cell['figure']->isEstimated(), 'a published schedule is not a paid amount');
+        self::assertSame('750.000', $cell['figure']->decimal());
+
+        // The as-of date is the thing a reader weighs the figure with, and it travels.
+        self::assertSame('2026-06-01', $cell['as_of']);
+        self::assertSame('2026-06-01', $cell['figure']->meta['as_of'] ?? null);
+        self::assertStringContainsString('2026-06-01', (string) $cell['figure']->basis);
+
+        // Its own currency, and the items behind the total — R19.8.
+        self::assertSame('KWD', $cell['figure']->meta['native_currency'] ?? null);
+        self::assertCount(2, $cell['figure']->meta['items'] ?? []);
+    }
+
+    #[Test]
+    public function a_cost_range_stays_a_range_from_the_table_to_the_envelope(): void
+    {
+        // R19.7, through `Metric::range` rather than a second money object. A band collapsed to a
+        // point would publish a figure the schedule does not state.
+        $this->seedCurrencies();
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::OPERATING_AND_RENEWAL_COSTS, [
+            'amount_low' => '900.000',
+            'amount_high' => '1400.000',
+            'currency' => 'KWD',
+        ]);
+
+        $cell = $this->cellOf($this->matrix($this->study()), ExpansionDimension::OPERATING_AND_RENEWAL_COSTS, $kuwait);
+
+        self::assertTrue($cell['figure']->isRange());
+        self::assertSame('900.000', $cell['figure']->lowDecimal());
+        self::assertSame('1400.000', $cell['figure']->highDecimal());
+        self::assertNull($cell['figure']->value, 'a band publishes no midpoint');
+    }
+
+    #[Test]
+    public function a_cell_whose_rate_is_missing_is_refused_and_never_dropped(): void
+    {
+        /*
+         * R19.9's sharpest clause. A comparison missing one jurisdiction's formation cost reads as
+         * a jurisdiction that charges nothing — the cheapest-looking column on the screen.
+         */
+        $this->seedCurrencies();
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::FORMATION_COST, [
+            'amount' => '900.00',
+            'currency' => 'XOF',
+        ]);
+
+        $cell = $this->cellOf($this->matrix($this->study()), ExpansionDimension::FORMATION_COST, $kuwait);
+
+        /*
+         * The refusal is IN the figure's own slot, which is the shape this platform uses
+         * everywhere: an unavailable figure is a `Metric` with a reason, not an absent key. A
+         * client looking for the money finds why there is none, rather than finding nothing and
+         * drawing a blank cell — which is the failure this whole engine is built against.
+         */
+        self::assertFalse($cell['figure']->isAvailable());
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $cell['figure']->reason);
+        self::assertStringContainsString('XOF', (string) $cell['figure']->detail);
+        self::assertNotSame('', trim((string) $cell['figure']->detailAr));
+
+        // And again on the envelope's own key, for a client that reads the cell rather than the
+        // figure — a permission cell has no figure at all and still has to say why it is empty.
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $cell['unavailable']->reason);
+
+        // The statement is still there: the reader learns what the cell says even without a figure.
+        self::assertNotNull($cell['statement']);
+    }
+
+    #[Test]
+    public function a_cell_is_authoritative_only_where_somebody_has_looked(): void
+    {
+        // R19.5. A model's proposal is present, labelled, and in no figure anybody acts on.
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::LEGAL_RESTRICTIONS, ['provenance' => 'observed']);
+        $this->fact($kuwait, ExpansionDimension::BANKING, [
+            'provenance' => 'ai_proposed',
+            'needs_expert_verification' => true,
+        ]);
+
+        $matrix = $this->matrix($this->study());
+
+        $looked = $this->cellOf($matrix, ExpansionDimension::LEGAL_RESTRICTIONS, $kuwait);
+        $proposed = $this->cellOf($matrix, ExpansionDimension::BANKING, $kuwait);
+
+        self::assertTrue($looked['authoritative']);
+        self::assertFalse($proposed['authoritative']);
+
+        // Present rather than hidden: whoever is doing the research needs to see it.
+        self::assertNotNull($proposed['statement']);
+        self::assertSame('ai_proposed', $proposed['provenance']);
+        self::assertTrue($proposed['needs_expert_verification']);
+    }
+
+    #[Test]
+    public function a_models_cell_must_carry_the_expert_mark(): void
+    {
+        // §33, in the one direction that is useful: the flag says a figure NEEDS an expert, so a
+        // cell a model proposed must carry it. Refused by the database, not only by the engine.
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->expectException(QueryException::class);
+
+        ExpansionFact::query()->create([
+            'jurisdiction_id' => $kuwait->id,
+            'dimension' => ExpansionDimension::RISKS,
+            'statement' => 'A model read this out of a circular.',
+            'statement_ar' => 'قرأ نموذجٌ هذا من تعميم.',
+            'provenance' => 'ai_proposed',
+            'needs_expert_verification' => false,
+            'as_of' => '2026-06-01',
+            'recorded_at' => now(),
+        ]);
+    }
+
+    #[Test]
+    public function two_cells_under_different_conditions_are_not_compared_head_to_head(): void
+    {
+        /*
+         * R19.10. A free-zone formation cost against a mainland one is a different question, not a
+         * cheaper answer — and a client drawing a "cheapest" badge over the row would be saying so.
+         */
+        $this->seedCurrencies();
+        $kuwait = $this->jurisdiction('KW', 'active');
+        $bahrain = $this->jurisdiction('BH', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::FORMATION_COST, [
+            'amount' => '500.000',
+            'currency' => 'KWD',
+            'applicability' => ['zone' => 'mainland', 'entity_form' => 'wll'],
+        ]);
+
+        $this->fact($bahrain, ExpansionDimension::FORMATION_COST, [
+            'amount' => '300.000',
+            'currency' => 'KWD',
+            'applicability' => ['zone' => 'free_zone', 'entity_form' => 'wll'],
+        ]);
+
+        $study = $this->study([(int) $kuwait->id, (int) $bahrain->id]);
+        $row = collect($this->matrix($study)['dimensions'])->firstWhere('dimension', ExpansionDimension::FORMATION_COST);
+
+        self::assertFalse($row['comparable']);
+
+        // The conditions travel, so a reader can see WHY they are not comparable.
+        self::assertSame(['zone' => 'mainland', 'entity_form' => 'wll'], $row['cells'][(string) $kuwait->id]['applicability']);
+        self::assertSame(['zone' => 'free_zone', 'entity_form' => 'wll'], $row['cells'][(string) $bahrain->id]['applicability']);
+
+        // Same conditions, and the row becomes comparable.
+        ExpansionFact::query()
+            ->where('jurisdiction_id', $bahrain->id)
+            ->update(['applicability' => json_encode(['zone' => 'mainland', 'entity_form' => 'wll'])]);
+
+        $again = collect($this->matrix($study)['dimensions'])->firstWhere('dimension', ExpansionDimension::FORMATION_COST);
+
+        self::assertTrue($again['comparable']);
+    }
+
+    #[Test]
+    public function nothing_in_the_matrix_ranks_scores_or_recommends(): void
+    {
+        /*
+         * Sixteen incommensurable dimensions have no single number behind them, and a platform
+         * publishing one would be publishing its own opinion of what matters to this business
+         * dressed as arithmetic. This reads the whole payload for the shape of one.
+         */
+        $this->seedCurrencies();
+        $kuwait = $this->jurisdiction('KW', 'active');
+        $this->fact($kuwait, ExpansionDimension::FORMATION_COST, ['amount' => '500.000', 'currency' => 'KWD']);
+
+        $body = json_encode($this->matrix($this->study()), JSON_UNESCAPED_UNICODE) ?: '';
+
+        foreach (['"score"', '"rank"', '"ranking"', '"best"', '"cheapest"', '"recommended"', '"weight"'] as $forbidden) {
+            self::assertStringNotContainsString($forbidden, $body, 'the matrix published '.$forbidden);
+        }
+    }
+
+    #[Test]
+    public function every_response_carries_the_no_guarantee_notice_in_both_languages(): void
+    {
+        // R19.18. Not a screen's job: an expansion comparison is the most actionable thing this
+        // platform publishes and the least verified, and a reader who takes it as advice has been
+        // misled by the format rather than by any one figure.
+        $matrix = $this->matrix($this->study());
+
+        self::assertStringContainsString('not legal or tax advice', $matrix['notice']);
+        self::assertStringContainsString('qualified adviser', $matrix['notice']);
+        self::assertNotSame('', trim($matrix['notice_ar']));
+        self::assertNotSame($matrix['notice'], $matrix['notice_ar']);
+    }
+
+    #[Test]
+    public function an_evaluated_cell_says_which_of_the_profiles_fields_it_was_answered_against(): void
+    {
+        /*
+         * R19.11's inputs, published. A foreign-ownership answer that depends on the owner's
+         * nationality is a different claim from one that does not, and the difference is invisible
+         * unless the inputs travel.
+         */
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::FOREIGN_OWNERSHIP, [
+            'outcome' => ExpansionDimension::CAPPED,
+            'cap_percent' => '49.0000',
+        ]);
+
+        $cell = $this->cellOf($this->matrix($this->study()), ExpansionDimension::FOREIGN_OWNERSHIP, $kuwait);
+
+        self::assertSame(ExpansionDimension::CAPPED, $cell['outcome']);
+        self::assertSame('49.0000', $cell['cap_percent']);
+        self::assertSame(['KW'], $cell['answered_against']['owner_nationalities']);
+        self::assertSame('100', $cell['answered_against']['intended_ownership_percent']);
+
+        // A dimension that is not evaluated says nothing about the profile, because it is not
+        // answered against it.
+        $banking = $this->cellOf($this->matrix($this->study()), ExpansionDimension::BANKING, $kuwait);
+
+        self::assertSame([], $banking['answered_against']);
+    }
+
+    #[Test]
+    public function a_capped_outcome_must_say_what_it_is_capped_at(): void
+    {
+        // "Capped at 49%" can be acted on; "capped" cannot. An outcome that says a restriction
+        // exists and refuses to say what it is, is worse than `unknown`.
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->expectException(QueryException::class);
+
+        ExpansionFact::query()->create([
+            'jurisdiction_id' => $kuwait->id,
+            'dimension' => ExpansionDimension::FOREIGN_OWNERSHIP,
+            'statement' => 'Capped.',
+            'statement_ar' => 'مقيَّدة.',
+            'outcome' => ExpansionDimension::CAPPED,
+            'provenance' => 'observed',
+            'as_of' => '2026-06-01',
+            'recorded_at' => now(),
+        ]);
+    }
+
+    // ── fixtures ──────────────────────────────────────────────────────────────────────────────
+
+    /** @param list<int>|null $jurisdictionIds */
+    private function study(?array $jurisdictionIds = null): ExpansionStudy
+    {
+        $ids = $jurisdictionIds ?? [
+            (int) $this->jurisdiction('KW', 'active')->id,
+            (int) $this->jurisdiction('BH', 'active')->id,
+        ];
+
+        [$study, $problems] = app(StudyLibrary::class)->save([
+            'title' => 'Going east',
+            'title_ar' => 'التوسع شرقاً',
+            'reporting_currency' => 'KWD',
+            'jurisdiction_ids' => $ids,
+            'profile' => [
+                'activities' => ['trading'],
+                'target_markets' => ['AE'],
+                'owner_nationalities' => ['KW'],
+                'intended_ownership_percent' => '100',
+                'headcount' => 6,
+            ],
+        ], $this->author());
+
+        self::assertSame([], $problems, var_export($problems, true));
+        self::assertInstanceOf(ExpansionStudy::class, $study);
+
+        return $study;
+    }
+
+    /** @return array<string, mixed> */
+    private function matrix(ExpansionStudy $study): array
+    {
+        return app(ComparisonMatrix::class)->for(
+            $study,
+            $study->jurisdictionIds(),
+            ExpansionProfile::fromArray(is_array($study->profile) ? $study->profile : []),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $matrix
+     * @return array<string, mixed>
+     */
+    private function cellOf(array $matrix, string $dimension, Jurisdiction $jurisdiction): array
+    {
+        $row = collect($matrix['dimensions'])->firstWhere('dimension', $dimension);
+
+        self::assertIsArray($row, 'no row for '.$dimension);
+
+        return $row['cells'][(string) $jurisdiction->id];
+    }
+
+    /** @param array<string, mixed> $overrides */
+    private function fact(Jurisdiction $jurisdiction, string $dimension, array $overrides = []): ExpansionFact
+    {
+        /** @var ExpansionFact $fact */
+        $fact = ExpansionFact::query()->create($overrides + [
+            'jurisdiction_id' => $jurisdiction->id,
+            'dimension' => $dimension,
+            'statement' => 'What this jurisdiction requires.',
+            'statement_ar' => 'ما يتطلبه هذا الاختصاص.',
+            'provenance' => 'observed',
+            'as_of' => '2026-06-01',
+            'recorded_at' => now(),
+        ]);
+
+        return $fact;
+    }
+
+    private function seedCurrencies(): void
+    {
+        foreach (['KWD' => 3, 'BHD' => 3, 'AED' => 2] as $code => $decimals) {
+            Currency::query()->firstOrCreate(['code' => $code], [
+                'name' => $code,
+                'symbol' => $code,
+                'decimal_places' => $decimals,
+                'is_active' => true,
+            ]);
+        }
+
+        cache()->forget('currency_codes');
+    }
+
+    private function jurisdiction(string $code, string $coverage = Jurisdiction::COVERAGE_UNKNOWN): Jurisdiction
+    {
+        if (isset($this->jurisdictions[$code])) {
+            return $this->jurisdictions[$code];
+        }
+
+        /** @var Jurisdiction $jurisdiction */
+        $jurisdiction = Jurisdiction::query()->create([
+            'code' => $code,
+            'level' => 'country',
+            'country_code' => $code,
+            'name' => $code,
+            'name_ar' => $code,
+            'coverage_status' => $coverage,
+        ]);
+
+        return $this->jurisdictions[$code] = $jurisdiction;
+    }
+
+    private function author(): User
+    {
+        if ($this->author !== null) {
+            return $this->author;
+        }
+
+        $this->seedPermissions();
+
+        return $this->author = $this->userWith([Permissions::LEGAL_VIEW]);
+    }
+}

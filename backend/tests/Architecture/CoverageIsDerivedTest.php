@@ -76,6 +76,18 @@ final class CoverageIsDerivedTest extends TestCase
      * @var array<string, array{kind: string, times: int, why: string}>
      */
     private const ACCOUNTED_FOR = [
+        'Domain/Legal/Expansion/ComparisonMatrix.php::'
+            ."'coverage_status' => (string) \$j->coverage_status," => [
+                'kind' => 'echoes',
+                'times' => 1,
+                'why' => 'The expansion comparison carries each jurisdiction\'s coverage beside its '
+                    .'column, because R19.6 bars a jurisdiction whose coverage is not verified, '
+                    .'reviewed or active from contributing to any cell — and a column that is empty '
+                    .'for that reason must be distinguishable, on the screen, from a column that is '
+                    .'empty because the place asks for nothing. The word is read straight from the '
+                    .'view the migration declares, which selects the three statuses that may '
+                    .'contribute, so the engine neither restates the list nor writes the column.',
+            ],
         'Domain/Legal/ControlTower.php::'
             ."'coverage_status' => (string) \$j->coverage_status," => [
                 'kind' => 'echoes',

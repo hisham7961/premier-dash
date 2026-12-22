@@ -1,0 +1,508 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Expansion;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\Money;
+use App\Models\ExpansionFact;
+use App\Models\ExpansionStudy;
+use App\Models\Jurisdiction;
+use App\Models\LegalSourceVersion;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Sixteen dimensions against two or more jurisdictions — V4 §19 R19.3, R19.6, R19.9, R19.10.
+ *
+ * *"Compute a comparison matrix of dimension x jurisdiction … where every cell is an honest envelope
+ * — available, estimated with a stated basis, or unavailable with a reason — and an unresearched
+ * cell is never rendered as blank, zero or compliant."*
+ *
+ * That last clause is the whole engine. A comparison is read by somebody deciding where to put a
+ * company, and the three ways a blank cell misleads are all fatal:
+ *
+ * - read as **nothing to pay**, when nobody has researched the fee;
+ * - read as **no restriction**, when nobody has researched the restriction;
+ * - read as **compliant**, which is the specific mistake §4 forbids about coverage and which is no
+ *   better here.
+ *
+ * So every cell of every column comes back, and a cell nobody has researched says
+ * `not_yet_measured` in both languages rather than being absent from the payload.
+ *
+ * ## A jurisdiction nobody has covered contributes nothing
+ *
+ * R19.6: coverage that is not `verified`, `reviewed` or `active` yields `unknown` for every
+ * dimension and may not enter a ranking. The engine does not read that jurisdiction's facts at all —
+ * not because they are wrong, but because nobody has said they are right, and a column of
+ * researched-but-unreviewed figures beside a column of reviewed ones is a comparison whose two
+ * halves mean different things.
+ *
+ * ## Money is normalised, and a missing rate refuses the cell
+ *
+ * R19.9: each figure is converted into the study's reporting currency through the existing
+ * converter, the rate date travels in the trace, and a cell whose rate is missing comes back
+ * `unavailable` — never dropped, never zeroed. The amount in the jurisdiction's OWN currency travels
+ * too, because an owner reading a Bahraini formation cost wants to know what it is in dinars as well
+ * as in their own money.
+ *
+ * ## Nothing here ranks anything
+ *
+ * There is no score, no order and no recommendation. Sixteen incommensurable dimensions have no
+ * single number behind them, and R19.10 adds the reason this engine could not produce one honestly
+ * even for a single dimension: two cells whose applicability conditions differ are not comparable
+ * head to head, and the engine says so rather than ordering them.
+ */
+final class ComparisonMatrix
+{
+    public function __construct(private readonly ?CurrencyConverter $converter = null) {}
+
+    /**
+     * The matrix for one study.
+     *
+     * @param  list<int>  $jurisdictionIds  as the replay resolved them, in the order the owner wrote
+     * @return array<string, mixed>
+     */
+    public function for(ExpansionStudy $study, array $jurisdictionIds, ExpansionProfile $profile): array
+    {
+        $currency = (string) $study->reporting_currency;
+        $comparable = $this->comparableJurisdictions($jurisdictionIds);
+        $jurisdictions = $this->jurisdictionsIn($jurisdictionIds);
+        $facts = $this->factsFor(array_keys($comparable));
+
+        $rows = [];
+
+        foreach (ExpansionDimension::catalogue() as $dimension => $spec) {
+            $cells = [];
+
+            foreach ($jurisdictionIds as $id) {
+                $cells[(string) $id] = $this->cell(
+                    $dimension,
+                    $spec,
+                    $id,
+                    isset($comparable[$id]),
+                    $facts[$id][$dimension] ?? null,
+                    $currency,
+                    $profile,
+                );
+            }
+
+            $rows[] = [
+                'dimension' => $dimension,
+                'shape' => $spec['shape'],
+                'group' => $spec['group'],
+                'evaluated' => $spec['evaluated'],
+                'cells' => $cells,
+
+                /*
+                 * R19.10, said per row rather than left to a client to work out: where two cells of
+                 * one dimension hold under different conditions, they are not comparable head to
+                 * head and nothing may rank them. A free-zone formation cost against a mainland one
+                 * is a different question, not a cheaper answer.
+                 */
+                'comparable' => $this->rowIsComparable($facts, $dimension, array_keys($comparable)),
+            ];
+        }
+
+        return [
+            'study_id' => (int) $study->id,
+            'reporting_currency' => $currency,
+            'jurisdictions' => array_values(array_map(
+                static fn (Jurisdiction $j): array => [
+                    'id' => (int) $j->id,
+                    'code' => $j->code,
+                    'name' => $j->name,
+                    'name_ar' => $j->name_ar,
+                    'coverage_status' => (string) $j->coverage_status,
+
+                    /*
+                     * R19.6 on the face of the payload. A client must be able to grey a column
+                     * out, and a reader must be able to see that a column is empty because nobody
+                     * has covered the place rather than because the place asks for nothing.
+                     */
+                    'contributes' => isset($comparable[(int) $j->id]),
+                ],
+                $jurisdictions,
+            )),
+            'dimensions' => $rows,
+
+            // R19.18, attached to every response rather than to a screen.
+            ...$this->notice(),
+        ];
+    }
+
+    /**
+     * One cell: an honest envelope, whatever the dimension.
+     *
+     * @param  array{shape: string, group: string, evaluated: bool, en: string, ar: string, note: string, note_ar: string}  $spec
+     * @return array<string, mixed>
+     */
+    private function cell(
+        string $dimension,
+        array $spec,
+        int $jurisdictionId,
+        bool $contributes,
+        ?ExpansionFact $fact,
+        string $currency,
+        ExpansionProfile $profile,
+    ): array {
+        if (! $contributes) {
+            /*
+             * R19.6. Not "no requirement" and not blank: nobody has reviewed this jurisdiction's
+             * content, so there is nothing here that may be acted on or ranked. The distinction
+             * from "researched and there is nothing" is the one this cell exists to keep.
+             */
+            return $this->envelope($dimension, $spec, Metric::unavailable(
+                Unavailable::NO_LEGAL_COVERAGE,
+                'This jurisdiction has no reviewed coverage, so nothing about it is compared.',
+                ['jurisdiction_id' => $jurisdictionId, 'reason' => 'coverage'],
+                'لا تغطية مُراجَعة لهذا الاختصاص، فلا يُقارَن عنه شيء.',
+            ), null, $profile);
+        }
+
+        if (! $fact instanceof ExpansionFact) {
+            // Nobody has researched this cell. Said, not left blank — a blank reads as nothing to
+            // pay, no restriction, or compliant, and all three are wrong.
+            return $this->envelope($dimension, $spec, Metric::unavailable(
+                Unavailable::NOT_YET_MEASURED,
+                'Nobody has researched this yet. It is not a statement that there is no requirement.',
+                ['jurisdiction_id' => $jurisdictionId],
+                'لم يبحث أحد هذا بعد. وليس هذا قولاً بأنه لا يوجد متطلَّب.',
+            ), null, $profile);
+        }
+
+        return $this->envelope($dimension, $spec, $this->figure($fact, $currency), $fact, $profile);
+    }
+
+    /**
+     * The figure on a cell, converted into the reporting currency — R19.9, R19.7.
+     *
+     * A band stays a band: `Metric::range` is what §21's penalty work added, and R19.7 asks for the
+     * same thing here rather than for a second money object. A point amount is `estimated` and never
+     * `ok`, because a published fee is what a schedule said on a day and this platform has not paid
+     * it — the as-of date in the trace is what a reader weighs that with.
+     */
+    private function figure(ExpansionFact $fact, string $currency): Metric
+    {
+        $bounds = $fact->bounds();
+
+        if ($bounds === null) {
+            /*
+             * Not a money cell. The statement is the answer, and an eligibility outcome travels
+             * beside it in the envelope — `Metric` is for figures, and forcing a permission through
+             * it would be publishing "permitted" as though it were a quantity.
+             */
+            return Metric::ok(0, ['not_a_figure' => true]);
+        }
+
+        $converter = $this->converter ?? CurrencyConverter::make();
+        $asOf = $fact->as_of ?? CarbonImmutable::now();
+        $priced = [];
+
+        foreach ($bounds as $bound) {
+            try {
+                $priced[] = $converter->convertRaw($bound, (string) $fact->currency, $currency, $asOf);
+            } catch (\Throwable) {
+                /*
+                 * R19.9: unavailable, never dropped and never zeroed. A comparison missing one
+                 * jurisdiction's formation cost reads as a jurisdiction that charges nothing, which
+                 * is the cheapest-looking column on the screen.
+                 */
+                return Metric::unavailable(
+                    Unavailable::MISSING_EXCHANGE_RATE,
+                    'No exchange rate on file from '.$fact->currency.' to '.$currency.' for '.$asOf->toDateString().'.',
+                    ['from' => $fact->currency, 'to' => $currency, 'as_of' => $asOf->toDateString()],
+                    'لا يوجد سعر صرف مسجَّل من '.$fact->currency.' إلى '.$currency.' بتاريخ '.$asOf->toDateString().'.',
+                );
+            }
+        }
+
+        $meta = [
+            'as_of' => $asOf->toDateString(),
+
+            // The figure in the jurisdiction's own money as well: an owner reading a Bahraini fee
+            // wants it in dinars too, and a converted figure alone hides which way the rate went.
+            'native_amount' => $bounds[0] === $bounds[1] ? $bounds[0] : null,
+            'native_low' => $bounds[0] === $bounds[1] ? null : $bounds[0],
+            'native_high' => $bounds[0] === $bounds[1] ? null : $bounds[1],
+            'native_currency' => $fact->currency,
+            'items' => $fact->items ?? [],
+        ];
+
+        if ($bounds[0] === $bounds[1]) {
+            /*
+             * `estimated`, never `ok`. A published fee is what a schedule said on a day; this
+             * platform has not paid it, and the as-of date beside it is what a reader weighs.
+             */
+            return Metric::estimated(
+                Money::of($priced[0]->amount, $currency),
+                'published_schedule_as_of_'.$asOf->toDateString(),
+                $meta,
+                'جدول منشور بتاريخ '.$asOf->toDateString(),
+            );
+        }
+
+        return Metric::range(
+            Money::of($priced[0]->amount, $currency),
+            Money::of($priced[1]->amount, $currency),
+            'published_schedule_as_of_'.$asOf->toDateString(),
+            $meta,
+            'جدول منشور بتاريخ '.$asOf->toDateString(),
+        );
+    }
+
+    /**
+     * Everything a reader needs beside the figure.
+     *
+     * @param  array{shape: string, group: string, evaluated: bool, en: string, ar: string, note: string, note_ar: string}  $spec
+     * @return array<string, mixed>
+     */
+    private function envelope(
+        string $dimension,
+        array $spec,
+        Metric $figure,
+        ?ExpansionFact $fact,
+        ExpansionProfile $profile,
+    ): array {
+        $shape = $spec['shape'];
+        $isFigure = $shape === ExpansionDimension::MONEY && $fact?->hasMoney() === true;
+
+        return [
+            'dimension' => $dimension,
+            'statement' => $fact?->statement,
+            'statement_ar' => $fact?->statement_ar,
+
+            // Only where there is money. A permission forced through a Metric would be publishing
+            // "permitted" as though it were a quantity.
+            'figure' => $isFigure ? $figure : null,
+
+            /*
+             * An eligibility dimension answers one of four words and never prose — R19.11. The
+             * outcome the cell holds is the general answer, and `answered_against` below says
+             * which of the study's own profile fields narrow it.
+             */
+            'outcome' => $fact?->outcome,
+            'cap_percent' => $fact?->cap_percent === null ? null : (string) $fact->cap_percent,
+
+            // What it rests on and what it holds under — R19.4, R19.10.
+            'as_of' => $fact?->as_of?->toDateString(),
+            'assumptions' => $fact?->assumptions ?? [],
+            'applicability' => $fact?->conditions() ?? [],
+
+            /*
+             * R19.5. A cell is `authoritative` only where somebody has looked: not a model's
+             * proposal, and where it cites a source, one a rule may cite. Published as its own
+             * boolean so a client cannot infer it from the provenance string and get it wrong.
+             */
+            'provenance' => $fact?->provenance,
+            'source_status' => $fact?->sourceVersion?->status,
+            'authoritative' => $fact !== null && $this->isAuthoritative($fact),
+            'legal_source_version_id' => $fact?->legal_source_version_id === null ? null : (int) $fact->legal_source_version_id,
+            'source_locator' => $fact?->source_locator,
+
+            // R19.18, per figure rather than once per screen.
+            'needs_expert_verification' => $fact?->needs_expert_verification ?? true,
+
+            /*
+             * Where there is no figure, why. Carried even on a cell that HAS one, because a money
+             * cell whose rate is missing is a cell with a reason and no figure, and a client that
+             * read only `figure` would print nothing at all.
+             */
+            'unavailable' => $figure->isAvailable() || $figure->isRange() ? null : $figure,
+
+            // What this dimension is, so the column can be headed without a second dictionary.
+            'label' => $spec['en'],
+            'label_ar' => $spec['ar'],
+            'note' => $spec['note'],
+            'note_ar' => $spec['note_ar'],
+
+            // Which of the profile's own fields this cell is answered against, where it is.
+            'answered_against' => $spec['evaluated'] ? $this->profileFieldsFor($dimension, $profile) : [],
+        ];
+    }
+
+    /** R19.5's rule, in one place: not a proposal, and citing a source a rule may cite. */
+    private function isAuthoritative(ExpansionFact $fact): bool
+    {
+        if ($fact->isProposal()) {
+            return false;
+        }
+
+        if ($fact->legal_source_version_id === null) {
+            // §19's content is often a fee schedule a researcher read rather than a statute. What
+            // makes that trustworthy is the provenance and the as-of date, both of which are here.
+            return true;
+        }
+
+        return in_array(
+            (string) $fact->sourceVersion?->status,
+            LegalSourceVersion::CITABLE,
+            true,
+        );
+    }
+
+    /**
+     * Which of the study's own profile fields an evaluated dimension is answered against.
+     *
+     * Published so a reader can see WHY a cell says what it does: a foreign-ownership answer that
+     * depends on the owner's nationality is a different claim from one that does not, and the
+     * difference is invisible unless the inputs travel.
+     *
+     * @return array<string, mixed>
+     */
+    private function profileFieldsFor(string $dimension, ExpansionProfile $profile): array
+    {
+        return match ($dimension) {
+            ExpansionDimension::FOREIGN_OWNERSHIP => [
+                'owner_nationalities' => $profile->ownerNationalities,
+                'intended_ownership_percent' => $profile->intendedOwnershipPercent,
+            ],
+            ExpansionDimension::PERMITTED_ACTIVITIES => ['activities' => $profile->activities],
+            ExpansionDimension::RESIDENCE => ['residence_needed' => $profile->residenceNeeded],
+            ExpansionDimension::AUDIT_REQUIREMENTS => [
+                'headcount' => $profile->headcount,
+                'turnover_band' => $profile->turnoverBandLow === null ? null : [
+                    'low' => $profile->turnoverBandLow,
+                    'high' => $profile->turnoverBandHigh,
+                ],
+            ],
+            default => [],
+        };
+    }
+
+    /**
+     * Whether a dimension's cells may be compared head to head — R19.10.
+     *
+     * False where two researched cells hold under different conditions. The engine says so and
+     * ranks nothing; a client that drew a "cheapest" badge over an incomparable row would be
+     * comparing a free-zone cost with a mainland one.
+     *
+     * @param  array<int, array<string, ExpansionFact>>  $facts
+     * @param  list<int>  $jurisdictionIds
+     */
+    private function rowIsComparable(array $facts, string $dimension, array $jurisdictionIds): bool
+    {
+        $present = [];
+
+        foreach ($jurisdictionIds as $id) {
+            if (isset($facts[$id][$dimension])) {
+                $present[] = $facts[$id][$dimension];
+            }
+        }
+
+        if (count($present) < 2) {
+            // Nothing to compare is not the same as not comparable, but a client may draw neither,
+            // so the honest answer for a row with one researched cell is false.
+            return false;
+        }
+
+        $first = array_shift($present);
+
+        foreach ($present as $other) {
+            if (! $first->comparableWith($other)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The jurisdictions whose coverage lets them contribute — R19.6.
+     *
+     * Read through the view the migration declares, so the three coverage statuses that may
+     * contribute are stated once, in the schema, rather than in each engine that asks.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, true>
+     */
+    private function comparableJurisdictions(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $rows = DB::table('expansion_comparable_jurisdictions')->whereIn('id', $ids)->pluck('id');
+
+        return array_fill_keys($rows->map(intval(...))->all(), true);
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @return list<Jurisdiction>
+     */
+    private function jurisdictionsIn(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $found = Jurisdiction::query()->whereIn('id', $ids)->get()->keyBy('id');
+
+        $out = [];
+
+        foreach ($ids as $id) {
+            // In the order the owner wrote them: a comparison re-ordered by id would put the place
+            // they are minded towards wherever the database happened to insert it.
+            if ($found->has($id)) {
+                $out[] = $found->get($id);
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Every researched cell for the jurisdictions that may contribute, keyed for lookup.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, array<string, ExpansionFact>>
+     */
+    private function factsFor(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        /** @var Collection<int, ExpansionFact> $rows */
+        $rows = ExpansionFact::query()
+            ->whereIn('jurisdiction_id', $ids)
+            ->with('sourceVersion:id,status')
+            ->get();
+
+        $out = [];
+
+        foreach ($rows as $fact) {
+            $out[(int) $fact->jurisdiction_id][(string) $fact->dimension] = $fact;
+        }
+
+        return $out;
+    }
+
+    /**
+     * R19.18's notice, on every response.
+     *
+     * Not a screen's job. An expansion comparison is the most actionable thing this platform
+     * publishes and the least verified — it is a summary of other countries' law, assembled from
+     * public schedules — and a reader who takes it as advice has been misled by the format rather
+     * than by any one figure.
+     *
+     * @return array<string, string>
+     */
+    private function notice(): array
+    {
+        return [
+            'notice' => 'This comparison is assembled from recorded legal sources and published '
+                .'schedules, each with the date it was read. It is not legal or tax advice, carries '
+                .'no guarantee of completeness or currency, and every figure should be verified with '
+                .'a qualified adviser in the jurisdiction before anything is acted on.',
+            'notice_ar' => 'هذه المقارنة مجمَّعة من مصادر قانونية مسجَّلة وجداول منشورة، ولكلٍّ منها '
+                .'تاريخ قراءته. وهي ليست استشارةً قانونية ولا ضريبية، ولا تضمن الاكتمال ولا الحداثة، '
+                .'وينبغي التحقق من كل رقم مع مستشار مؤهَّل في ذلك الاختصاص قبل التصرُّف بناءً عليه.',
+        ];
+    }
+}
