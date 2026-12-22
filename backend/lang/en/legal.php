@@ -277,12 +277,10 @@ return [
     'other_taxes_estimate_is_not_a_filing' => 'The estimate is supplier documents of this period at '
         .'the rate an approved rule states on the date of each. It is this platform’s arithmetic over '
         .'approved rules, not a return, not an assessment, and not advice.',
-    'other_taxes_some_bases_are_not_mirrored' => 'Payroll, customs and corporate income are '
-        .'reported as unavailable because this platform holds no record of what each is charged '
-        .'on: no employee records or payroll runs, no customs values or tariff codes, and no '
-        .'taxable profit, which is not the accounting profit in the books — not because a sync has '
-        .'failed. The rules in force for them are still listed, so that a rate this platform '
-        .'cannot apply is visible rather than silent.',
+    'other_taxes_some_bases_are_not_mirrored' => 'Payroll tax and customs duty are not '
+        .'available because this platform holds no record of what each is charged on: no payroll '
+        .'records and no import declarations. Not because a sync has failed. The rules in force for '
+        .'them are still listed, so that a rate this platform cannot apply can be seen.',
     'tax_domains_not_covered_is_not_not_required' => 'Not covered means that nobody has approved a rule on it here. It does not mean that nothing is required.',
     'tax_standing_is_for_a_person_to_conclude' => 'The approved rules may indicate where this entity is resident or answerable. Whether it is so is for a qualified adviser to conclude, and until somebody has, it is not known.',
     // What a sale is waiting for before digital services tax can be worked out on it.
@@ -539,6 +537,28 @@ return [
     'notice_is_never_delivered_from_here' => 'Nothing is delivered from here. Once the exact text is approved, a person gives it to whoever it is for and records that they did.',
     'sanctions_lists_come_from_people' => 'No sanctions feed is connected. Names are compared only with lists somebody has downloaded from the publisher and uploaded here.',
     'sanctions_list_has_no_names' => 'This list is on record without its names, so nothing can be compared with it.',
+
+    // The withholding schedule: how a document stands, and where a treaty's rate stands for its supplier.
+    'withholding' => [
+        'note' => 'Worked out on each supplier\'s document, not on the day it was paid. A supplier is taken to be resident in the country recorded for it, which is not the legal test. Nothing is withheld or paid from here.',
+        'state' => [
+            'withheld' => 'Tax to hold back',
+            'nothing_is_withheld' => 'Covered, with nothing to hold back',
+            'not_covered' => 'Not covered by any approved rule',
+            'not_settled' => 'Not settled',
+            'country_not_recorded' => 'The supplier\'s country is not recorded',
+        ],
+        'treaty' => [
+            'applied' => 'The treaty\'s lower rate is used',
+            'waiting' => 'The treaty\'s rate is waiting for a review, and the whole rate stands until then',
+            'refused' => 'Reviewed: this supplier may not claim the treaty\'s rate',
+            'not_asked' => 'There is a treaty with this country, and nobody has asked whether this supplier may claim its rate',
+            'kind_not_recorded' => 'The supplier may claim the treaty, but what it is paid for is not recorded, so its rate is not known',
+            'does_not_reach' => 'A review was made, and it does not reach this date, this country or this text of the treaty',
+            'no_lower_rate' => 'The supplier may claim the treaty, and it allows no lower rate for this payment',
+        ],
+        'paid_for' => ['dividend' => 'Dividend', 'interest' => 'Interest', 'royalty' => 'Royalty', 'service_fee' => 'Service fee'],
+    ],
     // The line a scenario's answer opens with.
     'scenario_says' => [
         'label' => [

@@ -91,6 +91,9 @@ final class LegalTaxRegistrationController extends Controller
             'question' => ['sometimes', 'string', 'in:'.implode(',', CrossBorderVocabulary::STANDING)],
             'jurisdiction_id' => ['required_if:question,'.implode(',', TaxStanding::OF_A_COUNTRY), 'prohibits:partner_id', 'integer'],
             'partner_id' => ['required_if:question,'.CrossBorderVocabulary::TREATY_ENTITLEMENT, 'integer'],
+            // A treaty gives a rate for each kind of payment, and a claim is made from a day.
+            'payment_kind' => ['sometimes', 'string', 'in:'.implode(',', CrossBorderVocabulary::PAYMENT_KINDS)],
+            'covers_from' => ['sometimes', 'date_format:Y-m-d', 'before_or_equal:today'],
         ]);
         $today = CarbonImmutable::today();
 
@@ -101,7 +104,7 @@ final class LegalTaxRegistrationController extends Controller
         }
 
         $about = (int) ($data['question'] === CrossBorderVocabulary::TREATY_ENTITLEMENT ? $data['partner_id'] : $data['jurisdiction_id']);
-        [, $problems] = $standing->ask($entity, $data['question'], $about, $today, $request->user());
+        [, $problems] = $standing->ask($entity, $data['question'], $about, $today, $request->user(), $data['payment_kind'] ?? null, $data['covers_from'] ?? null);
 
         return $problems !== []
             ? Refusal::because($problems, self::CATALOGUE)

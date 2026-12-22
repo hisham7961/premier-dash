@@ -113,7 +113,7 @@ final class RecordSource
             'tax_reconciliation' => $this->taxReconciliation($filters),
             'tax_working_paper' => $this->taxWorkingPaper($filters),
             'tax_settings_review' => $this->taxSettingsReview($filters),
-            RuleReports::VAT_RETURN, RuleReports::SALES_TAX, RuleReports::CORPORATE_TAX => $this->shape(
+            RuleReports::VAT_RETURN, RuleReports::SALES_TAX, RuleReports::CORPORATE_TAX, RuleReports::WITHHOLDING_TAX => $this->shape(
                 null,
                 static fn (array $row): array => $row,
                 [],

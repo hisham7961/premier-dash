@@ -112,6 +112,7 @@ return [
         'transfer_pricing_workpaper' => 'Transfer pricing workpaper',
         'closing_package' => 'Closing package',
         'filing_document' => 'Document of a filing',
+        'tax_workpaper' => 'Tax workpaper',
     ],
 
     'what' => [

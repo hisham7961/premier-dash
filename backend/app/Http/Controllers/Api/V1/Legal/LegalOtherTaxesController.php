@@ -6,8 +6,10 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\Tax\OtherTaxPosition;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Domain\Legal\Tax\TaxType;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
+use App\Providers\Legal\ProfitTaxStated;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,10 +24,11 @@ use Illuminate\Validation\ValidationException;
  *
  * ## Most of this endpoint's job is to say no clearly
  *
- * Three of the four taxes cannot be measured from this platform's records at all, and the payload
- * says so by name rather than returning nought or omitting them. The second would be worse: a
- * tax absent from a payload reads as a tax with nothing owed, and §10 asks for the other tax
- * types precisely so that somebody can see where they stand on each.
+ * Payroll and customs cannot be measured from this platform's records at all, and the payload says
+ * which record is missing rather than returning nought or omitting them. The second would be worse:
+ * a tax absent from a payload reads as a tax with nothing owed, and §10 asks for the other tax
+ * types precisely so that somebody can see where they stand on each. The tax on profit is worked
+ * out from one set of books, by {@see ProfitTaxStated}.
  *
  * The rules in force are listed for every tax, measurable or not. "This jurisdiction states a
  * payroll rate and this platform cannot apply it" is a different sentence from "no payroll rule
@@ -39,7 +42,10 @@ use Illuminate\Validation\ValidationException;
  */
 class LegalOtherTaxesController extends Controller
 {
-    public function __construct(private readonly OtherTaxPosition $position) {}
+    public function __construct(
+        private readonly OtherTaxPosition $position,
+        private readonly ProfitTaxStated $onProfit,
+    ) {}
 
     public function show(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -52,9 +58,13 @@ class LegalOtherTaxesController extends Controller
         }
 
         $period = $this->period($request);
+        $data = $this->position->for($entity, $period['from'], $period['to'], $disclosure);
+        $data['taxes'][TaxType::CORPORATE_INCOME] = $this->onProfit->fill(
+            $data['taxes'][TaxType::CORPORATE_INCOME], $entity, $period['from'], $period['to'], $request->user(),
+        );
 
         return response()->json([
-            'data' => $this->position->for($entity, $period['from'], $period['to'], $disclosure),
+            'data' => $data,
             'meta' => [
                 'estimate_note' => __('legal.other_taxes_estimate_is_not_a_filing'),
                 // The sentence this endpoint exists to carry. Without it a reader sees most of

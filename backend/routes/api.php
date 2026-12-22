@@ -138,6 +138,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxWorkingController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
+use App\Http\Controllers\Api\V1\Legal\LegalWithholdingController;
 use App\Http\Controllers\Api\V1\Legal\MonitoringRunController;
 use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
 use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
@@ -2628,6 +2629,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('entities/{entity}/tax-reconciliation', LegalTaxReconciliationController::class)
                     ->whereNumber('entity')->name('entities.tax-reconciliation');
 
+                // What is held back from suppliers, one line for each document, for one set of books.
+                Route::get('entities/{entity}/tax-withholding', LegalWithholdingController::class)
+                    ->whereNumber('entity')->name('entities.tax-withholding');
+
                 /*
                  * §10's other tax types: withholding, payroll, customs and corporate income. A
                  * separate route from the sales tax because it answers a different kind of
@@ -2795,6 +2800,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('entities.tax-workings.store');
                 Route::get('tax-workings/{working}', [LegalTaxWorkingController::class, 'opened'])
                     ->whereNumber('working')->name('tax-workings.show');
+                Route::post('tax-workings/{working}/workpaper', [LegalTaxWorkingController::class, 'workpaper'])
+                    ->whereNumber('working')
+                    ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,tax_workpaper'])
+                    ->name('tax-workings.workpaper');
 
                 /*
                  * What is owed on each tax for each period, what was paid to an authority and what was

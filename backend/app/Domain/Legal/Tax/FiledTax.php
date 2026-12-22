@@ -31,6 +31,7 @@ final class FiledTax
         TaxType::GST => [VatReturn::KIND.'.'.VatReturn::NET, FilingContents::POSITION.'net_tax_recorded'],
         TaxType::SALES => [SalesTaxByPlace::KIND.'.'.SalesTaxByPlace::TOTAL],
         TaxType::CORPORATE_INCOME => [CorporateTaxComputation::KIND.'.'.CorporateTaxComputation::DUE],
+        TaxType::WITHHOLDING => [WithholdingReturn::KIND.'.'.WithholdingReturn::TOTAL],
     ];
 
     /**

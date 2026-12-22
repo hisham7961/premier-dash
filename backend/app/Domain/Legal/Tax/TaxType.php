@@ -45,14 +45,13 @@ namespace App\Domain\Legal\Tax;
  * | `withholding` | amounts payable to non-resident suppliers | partly — supplier invoices exist and `partners.country_code` says where a supplier is, where it is recorded |
  * | `payroll` | wages, by employee | **no** — no employee or payroll table is mirrored |
  * | `customs` | the customs value of imports, by tariff code | **no** — movements record quantity, not customs value, and no tariff code is held |
- * | `corporate_income` | taxable profit | **no** — the books hold accounting profit, and no approved rule here states the adjustments a law makes to it |
+ * | `corporate_income` | taxable profit | for one set of books at a time — {@see CorporateTaxComputation}, from the accounting profit and the adjustments approved rules make to it |
  *
- * The three `no` rows are not a gap to be filled with an approximation. Inferring a payroll base
- * from a wage expense account would be reading an accounting entry as a commercial fact, which
- * §35 forbids in as many words; inferring a customs value from an inventory movement would be
- * inventing a figure the owner explicitly said not to invent; and publishing accounting profit as
- * taxable profit would be the wrong figure under the right name. They answer unavailable, by name,
- * for as long as the mirror cannot see them.
+ * The `no` rows are not a gap to be filled with an approximation. Inferring a payroll base from a
+ * wage expense account would be reading an accounting entry as a commercial fact, which §35 forbids
+ * in as many words, and inferring a customs value from an inventory movement would be inventing a
+ * figure the owner explicitly said not to invent. They answer unavailable, by name, for as long as
+ * the mirror cannot see them.
  */
 final class TaxType
 {
@@ -199,31 +198,43 @@ final class TaxType
     /**
      * Why a tax cannot be estimated, for the payload that has to say so.
      *
-     * @return array{reason: string, reason_ar: string}|null null when it can be
+     * `source` names the record that would have to exist, where that is what is missing.
+     *
+     * @return array{reason: string, reason_ar: string, source: string|null, source_ar: string|null}|null null when it can be
      */
     public static function whyNotEstimable(string $tax): ?array
     {
         return match ($tax) {
             self::PAYROLL => [
-                'reason' => 'This platform mirrors no employee or payroll records, so there is no '
-                    .'wage base to measure payroll tax on. Inferring one from a wage expense '
-                    .'account would be reading an accounting entry as a payroll fact.',
-                'reason_ar' => 'لا تعكس هذه المنصة سجلات موظفين أو رواتب، فلا يوجد وعاء أجور '
-                    .'يُقاس عليه. واستنتاجه من حساب مصروف رواتب قراءةٌ لقيد محاسبي على أنه واقعة رواتب.',
+                'reason' => 'No payroll source is connected: there are no employee or payroll records '
+                    .'here, so there is no wage base to measure payroll tax on. Salaries in the ledger '
+                    .'are an accounting entry and not a payroll record. Whether tax is owed on them, '
+                    .'and how much, is not known here. It is not nought.',
+                'reason_ar' => 'لا يوجد مصدر رواتب متصل: لا سجلات موظفين هنا ولا سجلات رواتب، فلا يوجد '
+                    .'وعاء أجور تُقاس عليه ضريبة الرواتب. والرواتب في دفتر الأستاذ قيد محاسبي لا سجل '
+                    .'رواتب. ولا يُعرف هنا هل تُستحق عليها ضريبة ولا كم تبلغ، وليس ذلك صفراً.',
+                'source' => 'Payroll records',
+                'source_ar' => 'سجلات الرواتب',
             ],
             self::CUSTOMS => [
-                'reason' => 'This platform mirrors no customs values and no tariff codes. Inventory '
-                    .'movements record quantity, not the customs value duty is charged on.',
-                'reason_ar' => 'لا تعكس هذه المنصة قيماً جمركية ولا بنوداً تعريفية. وحركات المخزون '
-                    .'تسجّل الكمية لا القيمة الجمركية التي تُحتسب عليها الرسوم.',
+                'reason' => 'No import declarations are read here, so there is no customs value and no '
+                    .'tariff code to charge duty on. A stock movement records how much came in, not '
+                    .'the value duty is charged on. The duty is not known here. It is not nought.',
+                'reason_ar' => 'لا تُقرأ هنا بيانات الاستيراد الجمركية، فلا توجد قيمة جمركية ولا بند تعريفي '
+                    .'تُحتسب عليه الرسوم. وحركة المخزون تسجّل الكمية الواردة لا القيمة التي تُحتسب '
+                    .'عليها الرسوم. فالرسوم غير معروفة هنا، وليست صفراً.',
+                'source' => 'Import declarations',
+                'source_ar' => 'بيانات الاستيراد الجمركية',
             ],
             self::CORPORATE_INCOME => [
                 'reason' => 'Income tax is charged on taxable profit, which is accounting profit '
-                    .'after the adjustments the law makes to it. No approved rule here states those '
-                    .'adjustments, and accounting profit on its own would be a different figure.',
+                    .'after the adjustments the law makes to it. It is worked out for one set of books '
+                    .'at a time, and accounting profit on its own would be a different figure.',
                 'reason_ar' => 'تُحتسب ضريبة الدخل على الربح الخاضع للضريبة، وهو الربح المحاسبي بعد '
-                    .'التعديلات التي يجريها عليه القانون. ولا توجد هنا قاعدة معتمدة تنصّ على تلك '
-                    .'التعديلات، والربح المحاسبي وحده رقم مختلف.',
+                    .'التعديلات التي يجريها عليه القانون. وتُحتسب لكل مجموعة دفاتر على حدة، '
+                    .'والربح المحاسبي وحده رقم مختلف.',
+                'source' => null,
+                'source_ar' => null,
             ],
             default => null,
         };

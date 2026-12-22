@@ -107,6 +107,7 @@ return [
         'transfer_pricing_workpaper' => 'ورقة عمل تسعير المعاملات',
         'closing_package' => 'حزمة الإغلاق',
         'filing_document' => 'مستند من إقرار',
+        'tax_workpaper' => 'ورقة عمل ضريبية',
     ],
 
     'what' => [

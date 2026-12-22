@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\LegalFactKey;
@@ -17,6 +18,7 @@ use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\TaxComputationLine;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
+use App\Models\Company;
 use App\Models\Currency;
 use App\Models\CurrencyRate;
 use App\Models\Jurisdiction;
@@ -310,6 +312,80 @@ final class ProfitTaxByPlaceTest extends TestCase
             return $line;
         }, $kept['lines']);
         self::assertFalse(TaxComputation::again($kept)[Tax::CHARGE]['agrees']);
+    }
+
+    /** The tax page and the report of the same name are two readers of one working. */
+    #[Test]
+    public function the_tax_page_gives_the_tax_on_profit_the_report_gives_for_each_place(): void
+    {
+        $this->profitTax($this->country, '10', publish: false);
+        $this->adjustmentRule($this->country, 'fines', '100', RateBasis::ADDED_BACK);
+        $this->adjust('added_back', 'Traffic fines', 'profit.fines', '500');
+        self::assertSame(['12500.000', '1250.000', ['Fixtureland']], $this->onTheTaxPage());
+
+        $this->profitTax($this->state, '4');
+        self::assertSame(['12500.000', '1250.000', ['Fixtureland', 'Northshire']], $this->onTheTaxPage());
+
+        $places = $this->taxPage($this->owner)['places'];
+        self::assertSame(['1250.000', '480.000'], [$places[0]['after_credits']['value'], $places[1]['after_credits']['value']]);
+        self::assertStringNotContainsString('1730', (string) json_encode($this->taxPage($this->owner)));
+
+        $this->carried(self::CREDITS, '200', [
+            'jurisdiction_id' => (int) $this->country->id, 'tax_type' => TaxType::CORPORATE_INCOME,
+            'period_from' => self::FROM, 'period_to' => self::TO, 'currency_code' => 'KWD', 'eligibility' => 'eligible',
+        ]);
+        $row = $this->taxPage($this->owner);
+        self::assertSame(['1250.000', '1050.000', '1050.000'], [
+            $row['estimated']['value'], $row['credits']['liability_after_credits']['value'], $row['places'][0]['after_credits']['value'],
+        ]);
+    }
+
+    /** The profit can be read back out of the tax on it, so it costs what the report costs. */
+    #[Test]
+    public function the_tax_on_profit_is_shown_on_the_tax_page_only_to_whoever_may_open_the_report(): void
+    {
+        $this->profitTax($this->country, '10');
+        $grants = [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
+        $row = $this->taxPage($this->userWith($grants, [(int) $this->company->id]));
+
+        self::assertSame([Unavailable::NOT_PERMITTED, Unavailable::NOT_PERMITTED], [$row['base']['reason'], $row['estimated']['reason']]);
+        self::assertStringNotContainsString('1200', (string) json_encode($row));
+        self::assertArrayNotHasKey('places', $row);
+    }
+
+    /** Two sets of books have two profits. Neither is this entity's, and their sum is not either. */
+    #[Test]
+    public function an_entity_with_two_sets_of_books_is_sent_to_the_report_of_each(): void
+    {
+        $this->profitTax($this->country, '10');
+        $second = Company::query()->whereKeyNot($this->company->id)->firstOrFail();
+        $this->link($this->entity, $second);
+
+        $row = $this->taxPage($this->owner);
+
+        self::assertSame([null, Unavailable::RULES_DO_NOT_SETTLE_IT], [$row['estimated']['value'] ?? null, $row['estimated']['reason']]);
+        self::assertStringContainsString('several sets of books', $row['estimated']['detail']);
+    }
+
+    /** @return array{0: ?string, 1: ?string, 2: list<string>} */
+    private function onTheTaxPage(): array
+    {
+        $row = $this->taxPage($this->owner);
+        $worked = $this->worked();
+
+        self::assertSame([$this->amount($worked, Tax::TAXABLE_PROFIT), $this->amount($worked, Tax::CHARGE)], [$row['base']['value'], $row['estimated']['value']]);
+
+        return [$row['base']['value'], $row['estimated']['value'], array_column(array_column($row['places'], 'jurisdiction'), 'name')];
+    }
+
+    /** @return array<string, mixed> */
+    private function taxPage(User $reader): array
+    {
+        $this->app['auth']->forgetGuards();
+
+        return $this->actingAs($reader, 'sanctum')
+            ->getJson('/api/v1/legal/entities/'.$this->entity->id.'/other-taxes?from='.self::FROM.'&to='.self::TO)
+            ->assertOk()->json('data.taxes.'.TaxType::CORPORATE_INCOME);
     }
 
     private function worked(): TaxComputation
