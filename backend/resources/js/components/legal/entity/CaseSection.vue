@@ -68,9 +68,6 @@ const says = computed(() => [
 
 <template>
   <PageSection :title="nameOf(one, locale)" :subtitle="isolateFigures(says)">
-    <template v-if="may.write && isOpen" #actions>
-      <UiButton size="sm" variant="ghost" @click="giveUp(one)">{{ t('legal.lifecycle.giveUp') }}</UiButton>
-    </template>
     <p v-if="one.note || one.closing_note" class="case__note"><bdi>{{ one.closing_note ?? one.note }}</bdi></p>
     <OpeningRows v-slot="{ row }" :rows="rows">
       <FactList :facts="row.facts" />
@@ -80,10 +77,12 @@ const says = computed(() => [
         <UiButton v-if="row.stage.is_settled" size="sm" variant="ghost" :loading="dialog.opening.value === `settle-${row.key}`" @click="settle(row.stage)">{{ t('legal.lifecycle.correct') }}</UiButton>
       </div>
     </OpeningRows>
+    <UiButton v-if="may.write && isOpen" class="case__stop" size="sm" variant="ghost" @click="giveUp(one)">{{ t('legal.lifecycle.giveUp') }}</UiButton>
   </PageSection>
 </template>
 
 <style scoped>
 .case__note { margin: 0 0 8px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.case__stop { margin-block-start: 8px; }
 .case__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
 </style>

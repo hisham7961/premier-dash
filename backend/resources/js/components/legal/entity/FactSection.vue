@@ -23,7 +23,9 @@ const mine = computed(() => (facts.data.value?.data ?? []).filter((fact) => fact
 
 const OVER = ['withdrawn', 'ended', 'replaced'];
 const rows = (over) => (kind.value === null ? [] : mine.value.filter((fact) => OVER.includes(fact.state) === over).map((fact) => factRow(fact, kind.value, words.value)));
-const standing = computed(() => rows(false));
+/** The largest holding first, as in the bar above them. A withheld one keeps its place. */
+const bySize = (a, b) => Number(b.record.value.percentage) - Number(a.record.value.percentage);
+const standing = computed(() => (kind.value?.fields.some(({ key }) => key === 'percentage') ? rows(false).sort(bySize) : rows(false)));
 const earlier = computed(() => rows(true));
 
 /** One that has only one state at a time is changed, and never given a second beside it. */

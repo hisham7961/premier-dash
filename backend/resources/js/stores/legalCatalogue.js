@@ -4,14 +4,26 @@
  *
  * None of it is about one company, so it is asked for once and kept while the reader is signed in.
  */
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { entityRecord as api, legal } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 
-/** Wait for an answer that may be here already. A form that cannot offer its choices does not open. */
+const answered = ({ state }) => new Promise((resolve) => {
+    const stop = watch(state, (now) => {
+        if (now === 'loading') return;
+        stop();
+        resolve();
+    }, { flush: 'sync' });
+});
+
+/**
+ * Wait for an answer that may be here already, or on its way: asking again would drop that request,
+ * and whoever waits for it with it. A form that cannot offer its choices does not open.
+ */
 export async function need(resource) {
-    if (resource.state.value !== 'ready') await resource.load();
+    if (!['ready', 'loading'].includes(resource.state.value)) resource.load();
+    if (resource.state.value === 'loading') await answered(resource);
     if (resource.state.value !== 'ready') throw resource.error.value;
 }
 

@@ -145,6 +145,8 @@ test('a draft is asked for once, waits for a second person, and is put on record
         assert.ok(!buttons(page).some((label) => ['Put on record', 'Ask for approval'].includes(label)));
     });
     assert.match(waiting, /Request 27 is waiting for a decision\. Open Approvals/);
+    assert.match(waiting, /What it would decide/);
+    assert.doesNotMatch(waiting, /What was decided/, 'a draft decided nothing');
 
     await decision(draft({ approval_id: 27, status: 'approved', is_this_version: true }), answers, {}, async (page) => {
         await page.click('Put on record');
@@ -201,6 +203,17 @@ test('writing one down asks what its kind asks, and sends what it holds apart fr
         assert.equal(where, `POST ${URL}`);
         assert.deepEqual([body.kind, body.title, body.title_ar, body.particulars], ['shareholder_meeting', 'Yearly meeting', 'الاجتماع السنوي', { business: 'The accounts' }]);
         assert.equal(page.where().name, 'legal.decision');
+    });
+});
+
+test('a form opens once what it offers is here, however slowly that comes', async () => {
+    const base = recordOf();
+    const slowly = Object.fromEntries(['/legal/jurisdictions', '/legal/governance-act-kinds', '/legal/entities/1/lifecycle/people']
+        .map((address) => [address, () => new Promise((resolve) => { setTimeout(() => resolve(base[address]), 5); })]));
+
+    await visit('/legal/governance?entity=1', { ...base, ...slowly }, {}, async (page) => {
+        await page.click('Write down a decision');
+        assert.ok(page.all('div').some(({ props }) => String(props['aria-modal']) === 'true'), page.text());
     });
 });
 

@@ -273,7 +273,7 @@ test('books kept outside Odoo keep their own currency and what could not be read
     const answers = recordOf({
         company: { source: 'standalone', company_links: [] },
         '/books': { data: [refused, row()], meta: { source: { fact_id: 1, label: 'Example accountant', kind: null, since: '2026-01-01' }, columns: [], account_types: [], note: { text: 'Kept apart from Odoo.', text_ar: 'منفصلة عن أودو.' } } },
-        '/books/2': { data: { ...refused, problems: [{ line: 3, column: { key: 'date', name: 'Date', name_ar: 'التاريخ' }, text: 'Write the date as 2026-01-31.', text_ar: 'اكتب التاريخ هكذا.' }], totals: [{ currency: 'KWD', debit: '0', credit: '12500', balances: false }], lines: [] } },
+        '/books/2': { data: { ...refused, problems: [{ line: 3, column: { key: 'date', name: 'Date', name_ar: 'التاريخ' }, text: 'Write the date as 2026-01-31.', text_ar: 'اكتب التاريخ هكذا: 2026-01-31.' }], totals: [{ currency: 'KWD', debit: '0', credit: '12500', balances: false }], lines: [] } },
     });
 
     const text = await visit('/legal/entities/1/money', answers);
@@ -289,6 +289,9 @@ test('books kept outside Odoo keep their own currency and what could not be read
             assert.deepEqual(written(page).map(([address]) => address), sent, act);
         });
     }
+
+    // A date beside Arabic letters is painted the other way round, which here would teach the wrong form.
+    await visit('/legal/entities/1/money', answers, { locale: 'ar' }, (page) => assert.ok(page.all('td').some((cell) => cell.raw().includes('\u20662026-\u206001-\u206031\u2069')), 'the form a date is to be written in'));
 
     const reader = await visit('/legal/entities/1/money', answers, { permissions: READER }, (page) => {
         assert.ok(!page.asked.some(({ path }) => path.endsWith('/books')), 'the books of a company are financial figures');

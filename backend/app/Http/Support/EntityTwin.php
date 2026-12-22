@@ -221,8 +221,9 @@ final readonly class EntityTwin
             $answer = $this->figures->for($day->entity, $figure, $window, $on);
             $figures[] = [
                 'key' => $figure,
-                'name' => DerivedFigure::catalogue()[$figure]['label'],
-                'name_ar' => DerivedFigure::catalogue()[$figure]['label_ar'],
+                // Purchases are counted from posted bills. Orders without a bill are not in them,
+                // so beside a list of suppliers the figure is called what it counts.
+                ...Words::name('legal_entities.figures.'.$figure),
                 'window' => $window,
                 'from' => $answer['from'],
                 'to' => $answer['to'],

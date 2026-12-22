@@ -108,7 +108,7 @@ const canReplace = computed(() => stands.value && act.value.supersedes?.record_s
         </div>
       </PageSection>
 
-      <PageSection :title="t('legal.decision.what')">
+      <PageSection :title="t(isDraft ? 'legal.decision.whatDraft' : 'legal.decision.what')">
         <div class="card">
           <FactList :facts="[...about, ...details.filter(({ value }) => !Array.isArray(value))]" />
           <template v-for="list in lines" :key="list.key">

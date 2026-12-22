@@ -333,7 +333,10 @@ class LegalEntityController extends Controller
                 'optional' => $optional,
                 'fields' => array_map(static fn (string $field): array => [
                     'key' => $field,
-                    ...Words::name('legal_entities.fields.'.$field),
+                    // One word may mean different things: an identifier is a person's, or an account's.
+                    ...Words::name(trans()->has("legal_entities.fields_of.{$key}.{$field}")
+                        ? "legal_entities.fields_of.{$key}.{$field}"
+                        : 'legal_entities.fields.'.$field),
                     'type' => FactField::typeOf($key, $field),
                     'required' => in_array($field, $required, true),
                     'choices' => array_map(static fn (string $choice): array => [

@@ -6,7 +6,9 @@
  * words for, a message in both, or a line for each field it would not take, already in the reader's
  * language.
  */
-const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
+import { isolateFigures } from '../components/figureText.js';
+
+const inLanguage = (locale, english, arabic) => isolateFigures(locale === 'ar' ? arabic || english : english || arabic) || null;
 
 /** The sentence for one problem: its exact name, then its family. Null where nobody wrote one. */
 function sentenceFor(problem, t) {
@@ -33,7 +35,7 @@ export function refusalsOf(error, t, locale) {
     if (messageAr) return [inLanguage(locale, message, messageAr)];
 
     const fields = Object.values(error?.errors ?? {}).flat();
-    if (fields.length > 0) return [...new Set(fields)];
+    if (fields.length > 0) return [...new Set(fields.map(isolateFigures))];
 
     return [t(error?.status === 403 ? 'legal.frame.refusedForbidden' : 'legal.frame.refusedUnknown')];
 }
@@ -52,7 +54,7 @@ export function refusedFields(error, shown, locale) {
         || (String(type).startsWith('both') && name === `${key}_ar`))?.key;
     const said = [
         ...(error?.payload?.reasons ?? []).map(({ key, text, text_ar: textAr }) => [String(key).split(':').slice(1).join(':'), inLanguage(locale, text, textAr)]),
-        ...Object.entries(error?.errors ?? {}).flatMap(([key, lines]) => [lines].flat().map((line) => [key.split('.').at(-1), line])),
+        ...Object.entries(error?.errors ?? {}).flatMap(([key, lines]) => [lines].flat().map((line) => [key.split('.').at(-1), isolateFigures(line)])),
     ].filter(([, sentence]) => sentence);
 
     const fields = {};

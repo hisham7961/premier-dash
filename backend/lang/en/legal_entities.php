@@ -166,13 +166,19 @@ return [
         'no_start' => 'Recorded without the day it began.',
         'not_licensed' => 'The company does this and no licence on record carries its code.',
         'not_matched' => 'The company does this and no licence on record names it in the same words. Compare the two.',
-        'link_to_confirm' => 'A company in the ERP is proposed as its books. A second person has to confirm it.',
+        'link_to_confirm' => 'An Odoo company is proposed as its books. A second person has to confirm it.',
     ],
 
     'needs' => [
         'paper' => 'A document on file',
         'source' => 'Where it was read',
         'word' => 'The word of whoever records it',
+    ],
+
+    // What the books say, each called what it counts.
+    'figures' => [
+        'turnover' => 'Turnover',
+        'purchases' => 'Bills from suppliers',
     ],
 
     // Why a period is shorter or longer than a year.
@@ -198,6 +204,11 @@ return [
         'tax_residency_country' => 'Country of tax residence',
         'formation_date' => 'Formed on',
         'dissolution_date' => 'Dissolved on',
+    ],
+
+    // What a field is called in one kind of record, where its own word would say something else.
+    'fields_of' => [
+        'bank_account' => ['identifier' => 'Account number'],
     ],
 
     'fields' => [
@@ -262,7 +273,7 @@ return [
         'dormant' => 'Dormant',
         'frozen' => 'Frozen',
         'closed' => 'Closed',
-        'erp' => 'A connected ERP',
+        'erp' => 'Connected to Odoo',
         'manual' => 'Entered by hand',
         'import' => 'An imported file',
         'accountant' => 'Accountant',

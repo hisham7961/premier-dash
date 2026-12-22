@@ -9,9 +9,11 @@ import { countryName } from './countries.js';
 import { formatDate, formatNumber } from './format.js';
 import { monthOptions } from './entityForms.js';
 import { inLanguage, nameIn } from './legalRisk.js';
+import { isolateFigures } from '../components/figureText.js';
 
 export const nameOf = (row, locale) => inLanguage(locale, row?.name, row?.name_ar);
-export const textOf = (row, locale) => inLanguage(locale, row?.text, row?.text_ar);
+/** A sentence of the server's. A date inside an Arabic one is turned round unless it is kept whole. */
+export const textOf = (row, locale) => isolateFigures(inLanguage(locale, row?.text, row?.text_ar));
 
 /** The mark the server puts where a value is withheld. */
 export const isWithheld = (value) => typeof value === 'string' && /^\u2022+$/.test(value);
