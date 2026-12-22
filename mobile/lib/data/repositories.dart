@@ -1398,6 +1398,19 @@ class LegalRepository {
     required String to,
   }) => _api.get('/legal/entities/$entityId/tax-position', query: {'from': from, 'to': to});
 
+  /// Withholding, payroll and customs over the same filing period — §10's other tax types.
+  ///
+  /// A separate call from the sales tax because it answers a different kind of question: the sales
+  /// tax has a figure Odoo posted to compare an estimate against and these three have none. Most
+  /// of what comes back is an honest unavailable with the reason named, and all three taxes are
+  /// present whether or not they can be measured — a tax missing from a payload reads as a tax
+  /// with nothing owed.
+  Future<Map<String, dynamic>> otherTaxes({
+    required int entityId,
+    required String from,
+    required String to,
+  }) => _api.get('/legal/entities/$entityId/other-taxes', query: {'from': from, 'to': to});
+
   /// §18's register for one entity: what its bodies decided, each with the separate record of
   /// what an authority did about it.
   ///
