@@ -264,6 +264,9 @@ final class JurisdictionRetentionTest extends TestCase
             // the inventory tells the owner how many obligations are holding it up.
             'legal_obligations.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
+            // A suggestion that a place has no law, or that a duty is late there, says nothing without it.
+            'legal_officer_proposals.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             // The third, and §21's own reason. A risk is a statement about somebody's conduct
             // *under a named country's law*: nulled, it becomes a finding nobody can place, and
             // the severity still on the screen would be a severity about nothing. The column is

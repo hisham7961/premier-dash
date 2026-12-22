@@ -685,6 +685,7 @@ return [
         'compliance_review' => 'مراجعة سجل امتثال',
         'guardrail_escalation' => 'البتّ في عملية موقوفة',
         'guardrail_remediation' => 'معالجة ما أوقف عملية',
+        'outward_answer' => 'التأكد من وصول إجراء خارجي',
         'lifecycle_stage' => 'خطوة في تأسيس كيان أو إنهائه',
         'general' => 'عمل قانوني آخر',
     ],

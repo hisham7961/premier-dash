@@ -60,6 +60,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'The people who may sign in. What each may see is in the two tables of grants' => ['users'],
         'Exchange rates, which every company converts with' => ['currency_rate_days', 'currency_rate_calendar_state'],
         'Faults, grouped by the code that raised them' => ['platform_error_groups'],
+        'How often a kind of work gave up on a day. It names nobody and no record' => ['legal_work_failures'],
         'The framework\'s own' => [
             'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'migrations', 'password_reset_tokens', 'personal_access_tokens',
         ],

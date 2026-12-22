@@ -11135,6 +11135,23 @@ export default {
                     standing_task_set: 'أُعدّت مهمة متكررة',
                     standing_task_changed: 'عُدّلت مهمة متكررة',
                     standing_task_removed: 'حُذفت مهمة متكررة',
+                    officer: {
+                        leave_given: 'أُذن للمسؤول القانوني بالعمل وحده',
+                        leave_ended: 'سُحب إذن المسؤول القانوني',
+                        run_ended: 'انتهى تشغيل للمسؤول القانوني',
+                    },
+                    officer_proposal: {
+                        accepted: 'أُخذ باقتراح للمسؤول القانوني',
+                        declined: 'رُفض اقتراح للمسؤول القانوني',
+                    },
+                    outward: {
+                        blocked: 'أُوقفت محاولة إجراء خارجي',
+                        handed_over: 'سُلّم إجراء إلى جهة خارجية',
+                        no_answer: 'سُلّم إجراء إلى جهة خارجية ولم يصل رد',
+                    },
+                    outward_outcome: {
+                        recorded: 'سُجّل أن إجراءً تمّ خارج المنصة',
+                    },
                     settings_changed: 'عُدّلت الإعدادات القانونية',
                     holidays_recorded: 'سُجّلت عطل رسمية',
                     weekend_recorded: 'سُجّلت أيام العطلة الأسبوعية',

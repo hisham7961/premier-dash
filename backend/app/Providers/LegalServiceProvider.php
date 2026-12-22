@@ -33,10 +33,13 @@ use App\Domain\Legal\JurisdictionRetention;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
+use App\Domain\Legal\Outward\OutwardCarriers;
+use App\Domain\Legal\Work\WorkFailures;
 use App\Domain\Legal\Workspace\LegalSearch;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Providers\Legal\BooksFilingFigures;
@@ -48,6 +51,8 @@ use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -116,6 +121,8 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(TaxonomyValidator::class, NoTaxonomyValidator::class);
         // Where a connection to an authority is built, it is registered on this. None is shipped.
         $this->app->singleton(FilingConnectors::class);
+        // And one for anything else that would be done outside. None is shipped, so all of it is blocked.
+        $this->app->singleton(OutwardCarriers::class);
 
         // What a decision on the shared approval gate means for the thing it was about. One list for
         // the whole request, because a gate holding an empty one would let every decision through
@@ -149,6 +156,16 @@ class LegalServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Legal work that gave up is counted, so that whoever keeps the platform running is told. What
+        // became of the record it was working on is said on that record, by the job itself.
+        Queue::failing(static function (JobFailed $event): void {
+            $job = $event->job->resolveName();
+
+            if (is_subclass_of($job, LegalWork::class)) {
+                WorkFailures::count($job, $event->job->uuid(), $event->exception);
+            }
+        });
+
         /*
          * Deleting a jurisdiction or an authority is guarded, from here.
          *

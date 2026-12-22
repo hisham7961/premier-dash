@@ -21,6 +21,10 @@ use App\Models\LegalGovernanceAct;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
+use App\Models\LegalOfficerProposal;
+use App\Models\LegalOfficerRun;
+use App\Models\LegalOutwardAttempt;
+use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRisk;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
@@ -49,6 +53,7 @@ final class RecordPage
         LegalGovernanceAct::class => '/legal/governance/',
         LegalGuardrailDecision::class => '/legal/guardrails/decisions/',
         LegalObligation::class => '/legal/status/',
+        LegalOfficerRun::class => '/legal/officer/runs/',
         LegalRisk::class => '/legal/risks/',
         LegalSource::class => '/legal/sources/',
         LegalSourceChange::class => '/legal/sources/changes/',
@@ -78,6 +83,10 @@ final class RecordPage
             $record instanceof LegalLifecycleStage => self::PAGES[LegalEntity::class].$record->legal_entity_id.'/lifecycle',
             $record instanceof ComplianceRecord => DueItem::page((string) $record->module_key, DueItem::RECORD, (int) $record->id),
             $record instanceof ComplianceRequirement => DueItem::page((string) $record->module_key, DueItem::REQUIREMENT, (int) $record->id),
+            // A suggestion is decided on where they all wait, and what was tried outside is read in its list.
+            $record instanceof LegalOfficerProposal => '/legal/officer?suggestion='.$record->id,
+            $record instanceof LegalOutwardAttempt => '/legal/officer/outside?attempt='.$record->id,
+            $record instanceof LegalOutwardOutcome => '/legal/officer/outside?outcome='.$record->id,
             // A company stands in the centre by the audit of its books.
             $record instanceof Company => '/legal/audit?company='.$record->id,
             default => null,
