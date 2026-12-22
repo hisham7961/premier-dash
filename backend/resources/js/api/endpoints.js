@@ -953,6 +953,16 @@ export const legalOfficer = {
     decline: (suggestion, body) => api.post(`/legal/officer/suggestions/${suggestion}/decline`, body),
 };
 
+/** One entity with the assistant: what the executives made of it together, and its legal history. */
+export const legalWorkspace = {
+    reviews: (entity, params, signal) => api.get(`/legal/entities/${entity}/executive-reviews`, { params, signal }),
+    review: (entity, review, signal) => api.get(`/legal/entities/${entity}/executive-reviews/${review}`, { signal }),
+    askForReview: (entity, body) => api.post(`/legal/entities/${entity}/executive-reviews`, body),
+    history: (entity, params, signal) => api.get(`/legal/entities/${entity}/memory`, { params, signal }),
+    /** The papers an adviser or an auditor asks for, as one file. */
+    advisorPack: (entity, body) => api.post(`/legal/entities/${entity}/advisor-packs`, body),
+};
+
 /** What has to be done outside for one entity: asked for, approved, recorded as done, and tried from here. */
 export const legalOutside = {
     read: (entity, signal) => api.get(`/legal/entities/${entity}/outward`, { signal }),

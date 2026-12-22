@@ -185,6 +185,7 @@ final class ReviewRead
             'label' => self::said('figure.'.$figure['key']),
             'about' => $about['en'] === '' ? null : $about,
             'on' => $with['on'] ?? null,
+            'kind' => str_ends_with((string) $figure['key'], '_percent') ? 'percent' : 'money',
             'amount' => $figure['amount'],
             'basis' => self::words('basis', (string) $figure['basis']),
             'engine' => [...self::words('engine', (string) $figure['engine']), 'version' => (string) $figure['engine_version']],

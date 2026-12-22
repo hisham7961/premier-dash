@@ -15,37 +15,24 @@
  * Answers are drawn by `AnswerTurn`, the same component the page uses. There is one renderer
  * for the block vocabulary and it is not this file.
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import AlertBanner from './AlertBanner.vue';
 import AnswerTurn from './AnswerTurn.vue';
 import StateBlock from './StateBlock.vue';
 import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
-import { conversations as api } from '../api/endpoints.js';
-import { capabilities, loadCapabilities } from '../lib/aiCapabilities.js';
-import { askContext, intentLabel, intentsFor } from '../lib/askAbout.js';
-import { reasonOf } from '../lib/refusals.js';
-import { canSpeak, speak, spokenText, stopSpeaking } from '../lib/voice.js';
-import { useFilterStore } from '../stores/filters.js';
+import { useAsking } from '../composables/useAsking.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 
 const { t } = useI18n();
 const ui = useUiStore();
-const filters = useFilterStore();
 
-const messages = ref([]);
-const conversation = ref(null);
-const question = ref('');
-const sending = ref(false);
-const speaking = ref(null);
-const thread = ref(null);
 const panel = ref(null);
 const closer = ref(null);
 
 const subject = computed(() => ui.askSubject);
-const intents = computed(() => (subject.value ? intentsFor(capabilities.value, subject.value.kind) : []));
-const canReadAloud = computed(() => canSpeak());
+const { messages, question, sending, speaking, thread, canReadAloud, offered, ask, readAloud, hush } = useAsking(subject);
 
 /*
  * The heading names what is on the screen behind the panel, in the page's own words.
@@ -56,101 +43,15 @@ const canReadAloud = computed(() => canSpeak());
  */
 const heading = computed(() => subject.value?.label ?? '');
 
-/*
- * A new subject starts a new conversation.
- *
- * Carrying the thread from one record to the next would put the previous customer's figures
- * in the history of a question about this one — and the history is sent to the model.
- */
-watch(subject, async (next, previous) => {
-    if (!next) {
-        stopSpeaking();
-        speaking.value = null;
+watch(subject, async (next) => {
+    if (!next) return;
 
-        return;
-    }
-
-    if (!previous || previous.kind !== next.kind || String(previous.id) !== String(next.id)) {
-        messages.value = [];
-        conversation.value = null;
-        question.value = '';
-    }
-
-    await loadCapabilities();
     await nextTick();
     closer.value?.focus?.();
 });
 
-async function ask({ intent = null } = {}) {
-    if (sending.value || !subject.value) return;
-
-    const asked = question.value.trim();
-
-    if (!intent && asked.length < 2) return;
-
-    sending.value = true;
-
-    const pending = intent ? intentLabel(capabilities.value, intent) : asked;
-
-    messages.value = [
-        ...messages.value,
-        { id: 'pending', role: 'user', state: 'answered', content: pending, blocks: [], sources: [] },
-    ];
-    if (!intent) question.value = '';
-    await scroll();
-
-    try {
-        const body = await api.ask({
-            context: askContext(subject.value, filters.$state),
-            ...(intent ? { intent } : { question: asked }),
-            ...(conversation.value ? { conversation_id: conversation.value.id } : {}),
-        });
-
-        conversation.value = body.data.conversation;
-        messages.value = [
-            ...messages.value.filter((m) => m.id !== 'pending'),
-            // The server's own record of the question, which carries the subject it resolved.
-            { ...body.data.question, id: `q-${body.data.message.id}` },
-            body.data.message,
-        ];
-        await scroll();
-    } catch (error) {
-        messages.value = messages.value.filter((m) => m.id !== 'pending');
-        if (!intent) question.value = asked;
-        ui.toast(reasonOf(error, t('assistant.failed')), 'danger');
-    } finally {
-        sending.value = false;
-    }
-}
-
-function readAloud(message) {
-    if (speaking.value === message.id) {
-        stopSpeaking();
-        speaking.value = null;
-
-        return;
-    }
-
-    const words = spokenText(message.blocks);
-
-    if (!words) return;
-
-    speaking.value = speak(words, ui.locale) ? message.id : null;
-
-    if (speaking.value === null) ui.toast(t('assistant.speakUnavailable'), 'warning');
-}
-
-async function scroll() {
-    await nextTick();
-
-    const last = thread.value?.lastElementChild;
-
-    if (last instanceof HTMLElement) last.scrollIntoView({ behavior: 'smooth', block: 'end' });
-}
-
 function close() {
-    stopSpeaking();
-    speaking.value = null;
+    hush();
     ui.closeAsk();
 }
 
@@ -189,8 +90,6 @@ function onKeydown(event) {
         first.focus();
     }
 }
-
-onBeforeUnmount(() => stopSpeaking());
 </script>
 
 <template>
@@ -228,16 +127,16 @@ onBeforeUnmount(() => stopSpeaking());
             each one is a sentence the server will write, so the label is the whole affordance
             and an icon beside it would be decoration.
         -->
-        <div v-if="intents.length" class="ask__intents">
+        <div v-if="offered.length" class="ask__intents">
             <button
-                v-for="intent in intents"
-                :key="intent"
+                v-for="one in offered"
+                :key="one.intent"
                 type="button"
                 class="ask__intent"
                 :disabled="sending"
-                @click="ask({ intent })"
+                @click="ask({ intent: one.intent })"
             >
-                {{ intentLabel(capabilities, intent) }}
+                {{ one.label }}
             </button>
         </div>
 

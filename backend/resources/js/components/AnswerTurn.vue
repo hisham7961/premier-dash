@@ -23,11 +23,16 @@
  */
 import { computed, ref } from 'vue';
 import AlertBanner from './AlertBanner.vue';
+import AnswerOffer from './AnswerOffer.vue';
+import LegalBasis from './legal/LegalBasis.vue';
 import StatusChip from './StatusChip.vue';
 import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
 import { canSpeak, spokenText } from '../lib/voice.js';
 import { exportsApi } from '../api/endpoints.js';
+import { asWritten, inLocale } from '../lib/bilingual.js';
+import { formatDateRange } from '../lib/format.js';
+import { isolateFigures } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 
@@ -87,8 +92,23 @@ const about = computed(() => props.message.asked_about ?? null);
 const aboutPeriod = computed(() => {
     const range = about.value?.range;
 
-    return range ? `${range.start} → ${range.end}` : null;
+    return range ? formatDateRange(range.start, range.end, locale.value) : null;
 });
+
+/** The specialist this turn was sent to, where one was. */
+const answeredBy = computed(() => inLocale(props.message.answered_by, 'label', locale.value));
+
+/*
+ * Whose record a citation is, where the answer is about several legal entities. Two of them can
+ * hold a document of the same name.
+ */
+const entities = computed(() => new Map((props.message.legal?.entities ?? []).map((entity) => [entity.id, inLocale(entity, 'name', locale.value)])));
+
+function cited(source) {
+    const whose = entities.value.size > 1 ? entities.value.get(source.legal_entity_id) : null;
+
+    return whose ? t('assistant.basis.ofEntity', { what: asWritten(source.label), entity: asWritten(whose) }) : source.label;
+}
 
 const sayable = computed(
     () => props.canReadAloud
@@ -130,9 +150,9 @@ function internal(href) {
             -->
             <span class="turn__about-chip" dir="auto"
                 >{{ about.label
-                }}<span v-if="about.reference" class="turn__about-ref mono"> · {{ about.reference }}</span
+                }}<span v-if="about.reference" class="turn__about-ref mono">{{ about.reference }}</span
             ></span>
-            <span v-if="aboutPeriod" class="turn__about-period mono" dir="ltr">{{ aboutPeriod }}</span>
+            <span v-if="aboutPeriod" class="turn__about-period">{{ isolateFigures(aboutPeriod) }}</span>
             <span v-if="about.currency" class="turn__about-period mono" dir="ltr">{{ about.currency }}</span>
         </p>
 
@@ -194,6 +214,8 @@ function internal(href) {
                         know about is simply not drawn.
                     -->
                     <table class="block-table">
+                        <!-- What the rows are, where an answer holds the tables of several readings. -->
+                        <caption v-if="block.title" dir="auto">{{ block.title }}</caption>
                         <thead>
                             <tr>
                                 <th v-for="column in block.columns" :key="column.key">
@@ -282,12 +304,17 @@ function internal(href) {
                     </div>
                 </section>
 
+                <AnswerOffer v-else-if="block.type === 'offer'" :offer="block" />
+
                 <AlertBanner
                     v-else-if="block.type === 'note'"
                     :tone="noteTone(block)"
                     :body="block.text"
                 />
             </template>
+
+            <!-- What an answer about the law stands on. Null for an answer about anything else. -->
+            <LegalBasis v-if="message.legal" :legal="message.legal" />
 
             <!-- Citations the application built from records it read. -->
             <ul v-if="message.sources && message.sources.length" class="sources">
@@ -298,18 +325,19 @@ function internal(href) {
                         class="sources__item sources__item--link"
                     >
                         <UiIcon name="link" :size="12" />
-                        <span dir="auto">{{ source.label }}</span>
+                        <span dir="auto">{{ cited(source) }}</span>
                     </router-link>
-                    <span v-else class="sources__item" dir="auto">{{ source.label }}</span>
+                    <span v-else class="sources__item" dir="auto">{{ cited(source) }}</span>
                 </li>
             </ul>
 
-            <p v-if="message.model || message.tool_calls || sayable" class="turn__foot">
+            <p v-if="answeredBy || message.model || message.tool_calls || sayable" class="turn__foot">
                 <StatusChip
                     v-if="message.state === 'refused'"
                     tone="warning"
                     :label="t('assistant.refused')"
                 />
+                <span v-if="answeredBy">{{ t('assistant.answeredBy', { who: answeredBy }) }}</span>
                 <span v-if="message.tool_calls">
                     {{ tn('assistant.lookups', message.tool_calls, { n: message.tool_calls }) }}
                 </span>
@@ -386,6 +414,7 @@ function internal(href) {
 }
 
 .turn__about-ref {
+    margin-inline-start: 0.5rem;
     font-size: 0.6875rem;
     color: var(--text-subtle);
     /* An identifier is one token. Allowed to wrap, GLV-NIT-PF-L broke at its own
@@ -452,6 +481,12 @@ function internal(href) {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.875rem;
+}
+
+.block-table caption {
+    padding: 0.25rem 0.625rem;
+    text-align: start;
+    font-weight: 600;
 }
 
 .block-table th,
