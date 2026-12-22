@@ -15,6 +15,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
+import '../../../models/other_taxes.dart' show TaxCredits;
 import '../../../models/papers.dart' show rowsOf, titleOf;
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
@@ -156,6 +157,7 @@ class _Position extends StatelessWidget {
             figure('base_without_a_decided_rate', 'baseUndecided'),
           ],
         ),
+        if (TaxCredits.from(data['credits']) case final credits?) CreditsHeld(credits),
         // The same figures in the reader's own currency, where the law works the tax out in another.
         if (yours.isNotEmpty)
           FigureStrip(

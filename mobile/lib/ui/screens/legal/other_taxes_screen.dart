@@ -128,16 +128,7 @@ class _Taxes extends StatelessWidget {
           scope: _scope(context, lead),
         ),
         if (lead.contested.isNotEmpty) ContestedRules(lead.contested),
-        if (credits != null)
-          FigureStrip(
-            title: strings('legal.otherTax.credits'),
-            basis: true,
-            figures: [
-              Figure(strings('legal.otherTax.creditsApplied'), credits.applied),
-              Figure(strings('legal.otherTax.afterCredits'), credits.after),
-              Figure(strings('legal.otherTax.creditUnused'), credits.unused),
-            ],
-          ),
+        if (credits != null) CreditsHeld(credits),
         SectionCard(
           title: strings('legal.tax.ratesInForce'),
           subtitle: changed.isEmpty

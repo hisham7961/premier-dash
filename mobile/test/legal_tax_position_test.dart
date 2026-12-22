@@ -396,6 +396,30 @@ void main() {
     expect(page.says('Not settled'), isFalse);
   });
 
+  testWidgets('a credit is taken off beside the estimate, which stays as it was', (tester) async {
+    expect((await open(tester, _position())).says('Tax credits'), isFalse);
+
+    final page = await open(
+      tester,
+      _position(
+        over: {
+          'credits': {
+            'counted': [
+              {'id': 1},
+            ],
+            'credits_applied': estimate('30.000'),
+            'liability_after_credits': estimate('18420.500'),
+            'credit_unused': estimate('0.000'),
+          },
+        },
+      ),
+    );
+
+    expect(page.lines, containsAllInOrder(['Estimated tax', '18,450.500 KWD']));
+    expect(page.lines, containsAllInOrder(['Credits applied', '30.000 KWD']));
+    expect(page.lines, containsAllInOrder(['After credits', '18,420.500 KWD']));
+  });
+
   testWidgets('what is missing is named, with the books it is missing from', (tester) async {
     final page = await open(
       tester,

@@ -10,10 +10,12 @@ import '../../../models/cross_border.dart' show Span;
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
+import '../../../models/other_taxes.dart' show TaxCredits;
 import '../../../models/papers.dart';
 import '../../../models/records.dart' show Company;
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -118,6 +120,28 @@ List<Widget> remarksOf(BuildContext context, Iterable<String?> remarks) => [
   for (final words in remarks.nonNulls)
     if (words.isNotEmpty) ProseText(words, style: Theme.of(context).textTheme.bodySmall),
 ];
+
+/// What the credits on the register take off an estimate.
+class CreditsHeld extends StatelessWidget {
+  const CreditsHeld(this.credits, {super.key});
+
+  final TaxCredits credits;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return FigureStrip(
+      title: strings('legal.otherTax.credits'),
+      basis: true,
+      figures: [
+        Figure(strings('legal.otherTax.creditsApplied'), credits.applied),
+        Figure(strings('legal.otherTax.afterCredits'), credits.after),
+        Figure(strings('legal.otherTax.creditUnused'), credits.unused),
+      ],
+    );
+  }
+}
 
 /// What the figure a page leads with covers: the period, and whose books.
 List<Widget> coveredBy(BuildContext context, TaxDesk desk, {String? books}) => [

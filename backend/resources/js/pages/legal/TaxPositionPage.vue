@@ -30,6 +30,7 @@ import { inLocale } from '../../lib/bilingual.js';
 import { countryName } from '../../lib/countries.js';
 import { formatDate, formatDateRange, formatList, formatNumber } from '../../lib/format.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
+import { creditFigures } from '../../lib/otherTaxes.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { decimalSign, decimalsOf, formatPercent } from '../../lib/money.js';
 
@@ -65,6 +66,8 @@ const modelled = computed(() => strip([
     ...(has('base_relieved') ? [['base_relieved', 'baseRelieved']] : []),
     ['base_without_a_decided_rate', 'baseUndecided'],
 ]));
+
+const credits = computed(() => creditFigures(payload.value.credits, t));
 
 /** The same figures in the reader's own currency, where the law works the tax out in another. */
 const NAMES = { tax_collected: 'collected', tax_paid: 'paid', tax_net: 'netLabel', tax_estimated: 'estimated', estimate_difference: 'difference' };
@@ -162,6 +165,7 @@ function remarksOn(shape) {
 
       <PageSection :title="t('legal.tax.whatWasRecorded')"><FigureStrip :figures="recorded" /></PageSection>
       <PageSection :title="t('legal.tax.whatARuleSays')"><FigureStrip :figures="modelled" basis /></PageSection>
+      <PageSection v-if="credits.length > 0" :title="t('legal.otherTax.credits')"><FigureStrip :figures="credits" basis /></PageSection>
 
       <PageSection v-if="inYours" :title="t('legal.tax.inYours.title', { currency: inYours.currency })" :subtitle="t('legal.tax.inYours.body', { on: formatDate(inYours.on, locale) })"><FigureStrip :figures="inYours.figures" /></PageSection>
       <MissingData :missing="payload.missing_data ?? []" />
