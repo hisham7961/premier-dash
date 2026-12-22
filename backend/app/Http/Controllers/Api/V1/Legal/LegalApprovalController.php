@@ -200,10 +200,8 @@ class LegalApprovalController extends Controller
         ), $request]);
 
         // Some signatures ask for the password again. A route cannot know which, because every
-        // operation is approved through this one. Somebody who may not sign is told that, and not
-        // asked for a password first.
+        // operation is approved through this one.
         return ApprovalOperation::needsAFreshPassword((string) $approval->operation)
-            && $this->gate->mayDecideThis($request->user(), $approval)
             ? app(EnsureRecentAuthentication::class)->handle($request, $decide)
             : $decide();
     }

@@ -8,7 +8,6 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\Reading\ClauseReader;
 use App\Domain\Legal\Documents\Reading\DocumentText;
-use App\Domain\Legal\Documents\Reading\Finding;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -106,7 +105,7 @@ final class CorrespondenceReadingTest extends TestCase
     {
         $found = (new ClauseReader)->read(new DocumentText('extracted', hash('sha256', $words), $words), DocumentCategory::GOVERNMENT_CORRESPONDENCE);
 
-        self::assertSame($quoted, array_map(static fn (Finding $finding): ?string => $finding->passage?->words, $found));
+        self::assertSame($quoted, array_map(static fn (object $found): ?string => $found->passage?->words, $found));
     }
 
     #[Test]
