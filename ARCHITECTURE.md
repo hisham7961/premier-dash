@@ -73,9 +73,16 @@ and held by `ModuleBoundaryTest`.
 
 | Module | Owns | May depend on |
 |---|---|---|
-| `Access` | Users, roles, permissions, company and legal-entity scope, 2FA, audit | — |
+| `Access` | Users, roles, permissions, company and legal-entity scope, 2FA, audit, and OPS5's federated sign-in: verifying a provider's ID token, and the links that are the only route from one to an account here | `Platform` |
 | `Ai` | The assistant: tools, grounding, privacy minimisation, benchmarks | `Access`, `Analytics`, `Business`, `Intelligence`, `Quality`, `Reporting` |
 | `Analytics` | KPI service, aggregations, trends, P&L, ageing | `Access`, `Intelligence`, `Money`, `Odoo`, `Sync` |
+`Access` depends on `Platform` for one thing only: federated sign-in reads Google's and
+Apple's `client_id` — and whether the owner has enabled either at all — from the integration
+vault, which is `Platform`'s. The alternative is a second place where a provider's credentials
+live, and OPS1 built that vault precisely so there would not be one. The dependency is
+deliberately one-way: `Platform` knows nothing about authentication, and `FederatedToken` reads
+the vault without writing to it.
+
 | `Approvals` | The shared approval primitive: payload digests, dual control, expiry, single use | `Access` |
 | `Budgeting` | Targets and plans the owner enters themselves | `Access`, `Analytics`, `Business`, `Intelligence`, `Money` |
 | `Business` | Business profiles, global search, company semantics | `Access`, `Analytics`, `Intelligence`, `Money` |

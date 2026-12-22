@@ -70,7 +70,11 @@ final class ModuleBoundaryTest extends TestCase
      * @var array<string, list<string>>
      */
     private const BOUNDARIES = [
-        'Access' => [],
+        // OPS5's federated sign-in reads the provider's `client_id`, and whether the owner
+        // enabled it at all, from `Platform`'s integration vault. One-way and read-only:
+        // `Platform` knows nothing about authentication. The alternative is a second home
+        // for a provider's credentials, which is what that vault exists to prevent.
+        'Access' => ['Platform'],
         'Ai' => ['Access', 'Analytics', 'Business', 'Intelligence', 'Quality', 'Reporting'],
         'Analytics' => ['Access', 'Intelligence', 'Money', 'Odoo', 'Sync'],
         'Approvals' => ['Access'],

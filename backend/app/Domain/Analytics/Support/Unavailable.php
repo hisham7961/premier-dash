@@ -200,6 +200,25 @@ final class Unavailable
     public const RATE_NOT_SETTLED = 'rate_not_settled';
 
     /**
+     * This platform holds no record of the thing the figure is measured on.
+     *
+     * Not "no data this period" — {@see self::NO_ACTIVITY} says that. This says the KIND of
+     * record does not exist in the mirror at all, so no period will ever produce one until
+     * something upstream changes.
+     *
+     * Added for §10's other tax types, which is where the distinction has teeth. The Odoo mirror
+     * holds invoices, lines, taxes, partners, purchase orders and movements. It holds no
+     * employees and no payroll runs, so a payroll tax base cannot be measured; it holds no
+     * customs values and no tariff codes, so a customs base cannot be either. The approved rules
+     * for both may well be in force, and are reported — what is absent is the base, not the law.
+     *
+     * The remedy is not in this platform's hands, which is exactly why it has its own reason: a
+     * reader seeing {@see self::DATA_NOT_AVAILABLE} reasonably goes looking for a sync problem,
+     * and there is none to find.
+     */
+    public const BASE_NOT_MIRRORED = 'base_not_mirrored';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -335,6 +354,10 @@ final class Unavailable
             self::RATE_NOT_SETTLED => [
                 'en' => 'Which approved rate these sales fall under was not settled from the records, so nothing is estimated for them. No rate is chosen on their behalf.',
                 'ar' => 'لم تُحدَّد من السجلات النسبة المعتمدة التي تخضع لها هذه المبيعات، فلا يُقدَّر لها شيء. ولا تُختار عنها نسبة.',
+            ],
+            self::BASE_NOT_MIRRORED => [
+                'en' => 'This platform holds no records of the kind this figure is measured on, so it cannot be worked out from any period. The rules may still be in force; what is missing is the base, not the law.',
+                'ar' => 'لا تحتفظ هذه المنصة بسجلات من النوع الذي يُقاس عليه هذا الرقم، فلا يمكن استخراجه من أي فترة. وقد تكون القواعد سارية؛ فالناقص هو الوعاء لا الحكم.',
             ],
             default => [
                 'en' => 'This figure is not available.',

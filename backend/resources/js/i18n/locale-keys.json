@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 4178,
-    "web_count": 3278,
-    "handset_count": 2492,
+    "count": 4179,
+    "web_count": 3279,
+    "handset_count": 2493,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -2498,6 +2498,7 @@
         "metric.rangeNote",
         "metric.rangeSpan",
         "metric.reason.accounts_not_classified",
+        "metric.reason.base_not_mirrored",
         "metric.reason.before_coverage",
         "metric.reason.data_not_available",
         "metric.reason.dimension_not_available",

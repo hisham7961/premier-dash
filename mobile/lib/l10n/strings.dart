@@ -1124,6 +1124,9 @@ const Map<String, String> _en = {
   'metric.reason.nothing_to_compare':
       'One side of this comparison is not available, so the difference is not a figure.',
   'metric.reason.rate_not_settled': 'Which approved rate these sales fall under was not settled from the records, so nothing is estimated for them.',
+  'metric.reason.base_not_mirrored':
+      'This platform holds no records of the kind this figure is measured on, so no period will '
+      'produce one. The rules may still be in force; what is missing is the base, not the law.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
@@ -3966,6 +3969,9 @@ const Map<String, String> _ar = {
   'metric.reason.nothing_to_compare': 'أحد طرفي هذه المقارنة غير متاح، فالفرق ليس رقماً.',
   'metric.reason.rate_not_settled':
       'لم تُحدَّد من السجلات النسبة المعتمدة التي تخضع لها هذه المبيعات، فلا يُقدَّر لها شيء.',
+  'metric.reason.base_not_mirrored':
+      'لا تحتفظ هذه المنصة بسجلات من النوع الذي يُقاس عليه هذا الرقم، فلا تنتج أي فترة واحداً. '
+      'وقد تكون القواعد سارية؛ فالناقص هو الوعاء لا الحكم.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',
   'metric.reason.recurring_amount_not_recorded':
       'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها.',

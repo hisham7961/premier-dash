@@ -64,6 +64,22 @@ final class ErrorCapture
             return $this->record(
                 surface: $surface,
                 kind: $e::class,
+                /*
+                 * @redaction-exempt `record()` scrubs this before it is stored or grouped, and
+                 * does so unconditionally — see the comment on `$title` there, which explains why
+                 * the scrubber runs even when nothing is being forwarded anywhere.
+                 *
+                 * Scrubbing here instead would scrub it twice and, worse, would mean the
+                 * fingerprint was built on a differently-scrubbed string than the title, which is
+                 * how one fault becomes two groups.
+                 *
+                 * The invariant that justifies this exemption is tested rather than asserted:
+                 * `ErrorCaptureTest::a_thrown_exceptions_own_message_is_scrubbed_before_it_is_stored`
+                 * throws a message carrying a host, an invoice reference, an amount and an address,
+                 * and fails if any of them reaches the stored row.
+                 *
+                 * @redaction-exempt scrubbed in `record()`; proven by the test named above
+                 */
                 message: $e->getMessage(),
                 topFrame: $topFrame,
                 user: $user,

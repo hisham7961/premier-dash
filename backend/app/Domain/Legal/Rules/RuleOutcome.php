@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Tax\TaxType;
 
 /**
  * What follows when a rule holds, and the shape each kind of rule may say it in.
@@ -98,7 +99,8 @@ final class RuleOutcome
      * kind => field => [type, required]
      *
      * Types: `decimal` (exact string or int, never a float), `integer`, `text` (a short label),
-     * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `period`, `anchor`, `boolean`,
+     * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `tax_type` (one of `TaxType`'s),
+     * `period`, `anchor`, `boolean`,
      * `month` (1-12), `day` (1-28, so a date exists in every month of every year).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
@@ -133,6 +135,17 @@ final class RuleOutcome
             'unit' => ['unit', true],
             'basis' => ['text', false],
             'applies_per' => ['period', false],
+            // Which tax this rate is for, as `TaxType` names them. Optional, because rules
+            // already in force were written before this field existed and must not become
+            // invalid — `TaxType::of()` recovers the answer from their key, which is where the
+            // curator had already said it (`vat.standard`, `withholding.services`).
+            //
+            // Declared here rather than left to the key for the reason `measures` is declared
+            // above: a convention holds until the first pack that does not follow it, and the
+            // cost of that one is a withholding rate applied to the sale base — an estimate
+            // simply larger than the law asks for, with every rule version cited correctly
+            // underneath it.
+            'tax' => ['tax_type', false],
         ],
 
         self::EXEMPTION => [
@@ -250,6 +263,9 @@ final class RuleOutcome
             'period' => is_string($value) && in_array($value, self::PERIODS, true) ? [] : $wrong,
             'anchor' => is_string($value) && in_array($value, self::ANCHORS, true) ? [] : $wrong,
             'boolean' => is_bool($value) ? [] : $wrong,
+            // A tax this platform knows. An unknown name is refused rather than stored: a rate
+            // filed under a tax nobody reads is a rate that silently applies to nothing.
+            'tax_type' => is_string($value) && in_array($value, TaxType::ALL, true) ? [] : $wrong,
             'month' => is_int($value) && $value >= 1 && $value <= 12 ? [] : $wrong,
             // Capped at 28 so the date exists in every month of every year. A statutory "last day of
             // the month" is an anchor with an offset, not a day number, and saying it as `31` is how

@@ -14410,6 +14410,64 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{entity}/other-taxes": {
+            "get": {
+                "operationId": "legalEntitiesOtherTaxes",
+                "summary": "§10's other tax types — withholding, payroll and customs — over one filing period, for one legal entity. The sales tax is a separate route because it has a recorded figure to compare an estimate against and these three have none. Most of this payload is an honest unavailable with the reason named, which is the requirement rather than a shortfall: payroll and customs answer base_not_mirrored because this platform mirrors no employee records, no payroll runs, no customs values and no tariff codes, and inferring a payroll base from a wage expense account would be reading an accounting entry as a payroll fact while inferring a customs value from an inventory movement would be inventing a figure. The approved rules in force are listed for every tax whether or not its base can be measured, because a jurisdiction that states a payroll rate this platform cannot apply is a different answer from a jurisdiction that states none. Withholding is measurable in part: the base is supplier documents whose partner's recorded country differs from the entity's, returned estimated and never ok because country is a proxy for tax residence and not the legal test — a permanent establishment is invisible here. Suppliers whose country is not recorded are excluded from the base and counted separately rather than assumed resident or foreign. Where several approved rules state a rate for one tax and nothing in the records decides between them, the estimate is rate_not_settled: a supplier payment carries no product, category or fiscal position to decide on, and a guessed tax liability is the most dangerous figure this product could print. The base needs finance.view_tax and the estimate legal.view_financial_exposure; from and to are required and are not defaulted.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/penalty-exposure": {
             "get": {
                 "operationId": "legalEntitiesPenaltyExposure",

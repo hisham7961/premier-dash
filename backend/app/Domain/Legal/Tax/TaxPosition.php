@@ -360,10 +360,11 @@ final class TaxPosition
             ];
         }
 
-        $versions = $this->rules->forJurisdiction((int) $jurisdiction, $on, self::RATE_KINDS);
+        $all = $this->rules->forJurisdiction((int) $jurisdiction, $on, self::RATE_KINDS);
+        $versions = [];
         $rates = [];
 
-        foreach ($versions as [$rule, $version]) {
+        foreach ($all as [$rule, $version]) {
             $outcome = (array) ($version->outcome ?? []);
 
             // A percentage and nothing else. A rate stated in days or in a count is a real rule
@@ -372,6 +373,35 @@ final class TaxPosition
             if (($outcome['unit'] ?? null) !== 'percent' || ! isset($outcome['rate'])) {
                 continue;
             }
+
+            /*
+             * And a rate on SALES. Every rate rule in force used to reach this figure, which was
+             * right while sales tax was the only tax modelled and became wrong the moment
+             * `TaxType` existed: the first withholding rate a curator approved would have been
+             * applied to the sale base, producing an estimate simply larger than the law asks
+             * for, with every rule version cited correctly underneath it. Nobody would have
+             * caught that from the number — a quarter's estimate 5% high is a number somebody
+             * reconciles for an afternoon.
+             *
+             * An unknown tax is excluded too. A wrong exclusion understates by one rule; a wrong
+             * inclusion overstates by a whole tax.
+             */
+            if (TaxType::of($outcome, (string) $rule->key) !== TaxType::VAT) {
+                continue;
+            }
+
+            /*
+             * Kept in BOTH lists, and that is the point of this variable existing.
+             *
+             * `$rates` is what the estimate multiplies; `$versions` is what `RateDecision`
+             * evaluates to decide which rate each shape of sale falls under. Filtering only the
+             * first leaves the second judging a sale against a withholding rule — which, with an
+             * applicability that matches, makes two rates compete for one sale and the period
+             * come back `rate_not_settled`. The estimate is then not wrong but absent, which is
+             * a quieter failure and a worse one: the owner sees a tax position with no estimate
+             * at all and no reason that points at the rule which caused it.
+             */
+            $versions[] = [$rule, $version];
 
             $rates[] = [
                 'key' => (string) $rule->key,

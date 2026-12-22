@@ -202,10 +202,26 @@ final class OpenApiDocumentTest extends TestCase
 
         sort($public);
 
-        // If this list ever grows, something was exposed. The document is derived from the
-        // router, so this is a genuine check on the application and not just on the file.
+        /*
+         * If this list ever grows, something was exposed. The document is derived from the
+         * router, so this is a genuine check on the application and not just on the file.
+         *
+         * `login/federated` is the third, added by OPS5, and it belongs here for the reason the
+         * other two do: somebody signing in has no token yet. It is not a weaker door — it
+         * verifies a provider's signature, resolves only through an existing link, creates no
+         * account, and answers the second factor, the deactivation and the lockout gates exactly
+         * as the password path does, from the same `throttle:login` bucket so a lockout cannot be
+         * waited out by switching endpoints.
+         *
+         * This test found that route when OPS5 landed, which is the whole point of asserting the
+         * list rather than a pattern.
+         */
         self::assertSame(
-            ['/api/v1/auth/login', '/api/v1/auth/login/two-factor'],
+            [
+                '/api/v1/auth/login',
+                '/api/v1/auth/login/federated',
+                '/api/v1/auth/login/two-factor',
+            ],
             $public,
         );
     }

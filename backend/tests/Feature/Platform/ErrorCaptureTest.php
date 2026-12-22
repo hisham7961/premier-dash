@@ -172,6 +172,46 @@ final class ErrorCaptureTest extends TestCase
     }
 
     #[Test]
+    public function a_thrown_exceptions_own_message_is_scrubbed_before_it_is_stored(): void
+    {
+        /*
+         * The sibling above covers a message a CLIENT sent. This covers the one path that reads a
+         * message nobody sanitised and nobody shaped — `$e->getMessage()`, straight off a throwable.
+         *
+         * It is the more dangerous of the two. A client report is a payload this platform chose to
+         * accept; an exception message is whatever a library felt like writing, and the libraries
+         * here talk to Odoo. A failed request can put the host, the database name, a partner, an
+         * invoice reference or an amount into the message, and `ErrorCapture::exception()` passes
+         * it straight to `record()`.
+         *
+         * `ReadOnlyGuaranteeTest` flags that call site lexically, and the exemption on it points
+         * here, so this test is the whole justification for that exemption. If `record()` ever
+         * stops scrubbing, the guard stays quiet and this fails.
+         */
+        $this->capture()->exception(
+            new RuntimeException(
+                'Odoo call failed for invoice INV/2026/00517 of 12,000.00 at erp.synthetic-example.test '
+                .'for somebody@synthetic-example.test',
+            ),
+            surface: 'api',
+        );
+
+        $group = PlatformErrorGroup::query()->firstOrFail();
+        $event = PlatformErrorEvent::query()->firstOrFail();
+        $everything = json_encode([$group->toArray(), $event->toArray()], JSON_UNESCAPED_UNICODE) ?: '';
+
+        self::assertStringNotContainsString('INV/2026/00517', $everything);
+        self::assertStringNotContainsString('12,000.00', $everything);
+        self::assertStringNotContainsString('synthetic-example', $everything);
+        self::assertStringNotContainsString('somebody@', $everything);
+
+        // And still worth reading. A scrubber that blanks the message protects nobody and costs
+        // the owner the one sentence that says what broke.
+        self::assertStringContainsString('Odoo call failed for invoice', (string) $group->title);
+        self::assertSame('RuntimeException', $group->kind);
+    }
+
+    #[Test]
     public function a_client_naming_a_surface_nobody_has_is_filed_under_one_that_exists(): void
     {
         // The column has a CHECK, so an unknown surface would fail the write and lose the fault —

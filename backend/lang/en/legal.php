@@ -216,6 +216,16 @@ return [
     'tax_position_estimate_is_not_a_filing' => 'The estimate is the sales in this period at the '
         .'rate an approved rule states for each of them. It is this platform’s arithmetic over '
         .'approved rules, not a return, not an assessment, and not advice.',
+    'other_taxes_some_bases_are_not_mirrored' => 'Payroll and customs are reported as unavailable '
+        .'because this platform mirrors no employee records, no payroll runs, no customs values '
+        .'and no tariff codes — not because a sync has failed. The rules in force for them are '
+        .'still listed, so that a rate this platform cannot apply is visible rather than silent.',
+    'other_taxes_residence_is_approximated_by_country' => 'The withholding base is supplier '
+        .'documents whose partner’s recorded country differs from this entity’s. Country is a '
+        .'proxy for tax residence and not the legal test: a supplier incorporated abroad with a '
+        .'permanent establishment here is a resident this platform cannot see. Suppliers whose '
+        .'country is not recorded are excluded from the base and counted separately, rather than '
+        .'assumed to be resident or foreign.',
     'tax_position_two_bases_two_sources' => 'There are two bases and they are not the same figure. '
         .'The taxable base is what Odoo’s own tax rows were computed on, which exists only where a '
         .'tax applied. The sales base is read from the sale lines and covers the sale whether a '

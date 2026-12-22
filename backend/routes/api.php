@@ -52,6 +52,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
+use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
@@ -1706,6 +1707,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::get('entities/{entity}/tax-position', [LegalTaxPositionController::class, 'show'])
                     ->whereNumber('entity')->name('entities.tax-position');
+
+                /*
+                 * §10's other tax types: withholding, payroll and customs. A separate route from
+                 * the sales tax because it answers a different kind of question — the sales tax
+                 * has a recorded figure to compare its estimate against, and these three have
+                 * none. Most of what this route returns is an honest unavailable with the reason
+                 * named, which is the requirement rather than a shortfall: the mirror holds no
+                 * employees and no customs values, and a tax omitted from a payload reads as a
+                 * tax with nothing owed.
+                 */
+                Route::get('entities/{entity}/other-taxes', [LegalOtherTaxesController::class, 'show'])
+                    ->whereNumber('entity')->name('entities.other-taxes');
 
                 /*
                  * §10's registration thresholds: where this entity's books stand against each
