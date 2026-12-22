@@ -26,11 +26,14 @@ List<String> clippedIn(WidgetTester tester, Finder within, {double tolerance = 1
   void walk(RenderObject node) {
     if (node is RenderParagraph && node.didExceedMaxLines) {
       final wanted = node.getMaxIntrinsicWidth(double.infinity);
-      final given = node.size.width * node.maxLines!;
+      // With no line limit the flag is only raised by an ellipsis, which cuts the text at the
+      // first line that overflowed: one line's worth is what a reader got.
+      final lines = node.maxLines ?? 1;
+      final given = node.size.width * lines;
       if (wanted > given * tolerance) {
         out.add(
           '"${node.text.toPlainText()}" had ${given.toStringAsFixed(0)}pt '
-          'over ${node.maxLines} line(s) and wanted ${wanted.toStringAsFixed(0)}pt',
+          'over $lines line(s) and wanted ${wanted.toStringAsFixed(0)}pt',
         );
       }
     }

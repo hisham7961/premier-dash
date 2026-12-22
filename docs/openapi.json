@@ -13390,7 +13390,7 @@
         "/api/v1/legal/entities/{entity}": {
             "get": {
                 "operationId": "legalEntitiesShow",
-                "summary": "One legal entity in full: its identity, its dated facts with their provenance and the periods they were true in, its establishments, its registrations with each authority, and its company links with whoever proposed, verified or ended each one. A fact whose key is sensitive comes back masked unless the reader holds the sensitive-parties permission; the mask is applied where the row is presented, not where it is stored, so no copy of the value reaches a client that may not see it. An entity this reader cannot cite answers 404 rather than 403, because a 403 would confirm that it exists.",
+                "summary": "One legal entity in full: its identity, its dated facts with their provenance and the periods they were true in, its establishments, its registrations with each authority, and its company links with whoever proposed, verified or ended each one. A fact whose key is sensitive comes back masked unless the reader holds the sensitive-parties permission; the mask is applied where the row is presented, not where it is stored, so no copy of the value reaches a client that may not see it. `shareholding` says whether the recorded holdings add up: null means none are recorded, and `withheld` true means some are and the total is kept back with the percentages it is made of. An entity this reader cannot cite answers 404 rather than 403, because a 403 would confirm that it exists.",
                 "tags": [
                     "Analytics"
                 ],

@@ -46,6 +46,7 @@ import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { formatList, formatNumber } from '../../lib/format.js';
+import { filingPeriodFor, filingPeriodLabel, filingPeriods } from '../../lib/filingPeriods.js';
 import { isolateFigures } from '../../components/figureText.js';
 
 const { t, locale } = useI18n();
@@ -55,52 +56,19 @@ const period = ref(null);
 
 /*
  * The filing periods on offer: the last eight calendar quarters and the last three calendar
- * years, newest first. Derived in the browser purely to fill a menu — the server validates what
- * comes back and refuses anything longer than three years — so a clock skewed by a day offers a
- * slightly different menu and never a wrong figure.
+ * years, newest first. Derived in `lib/filingPeriods.js` rather than here, because §10's other
+ * tax types take the same period over the same entity and two screens deriving it separately is
+ * two menus that drift — the way that shows is one screen offering a quarter the other does not.
+ * It is only a menu: the server validates what comes back and refuses anything longer than three
+ * years, so a clock skewed by a day offers a slightly different menu and never a wrong figure.
  */
-const PERIODS = (() => {
-    const pad = (n) => String(n).padStart(2, '0');
-    const now = new Date();
-    const year = now.getUTCFullYear();
-    const quarter = Math.floor(now.getUTCMonth() / 3);
-    const out = [];
+const PERIODS = filingPeriods();
 
-    for (let back = 0; back < 8; back += 1) {
-        const q = ((quarter - back) % 4 + 4) % 4;
-        const y = year + Math.floor((quarter - back) / 4);
-        const first = q * 3 + 1;
-        const lastDay = new Date(Date.UTC(y, first + 2, 0)).getUTCDate();
+const chosenPeriod = computed(() => filingPeriodFor(PERIODS, period.value));
 
-        out.push({
-            key: `${y}-Q${q + 1}`,
-            kind: 'quarter',
-            year: y,
-            quarter: q + 1,
-            from: `${y}-${pad(first)}-01`,
-            to: `${y}-${pad(first + 2)}-${pad(lastDay)}`,
-        });
-    }
-
-    for (let back = 0; back < 3; back += 1) {
-        const y = year - back;
-        out.push({ key: `${y}`, kind: 'year', year: y, from: `${y}-01-01`, to: `${y}-12-31` });
-    }
-
-    return out;
-})();
-
-const chosenPeriod = computed(() => PERIODS.find((row) => row.key === period.value) ?? PERIODS[0]);
-
-/*
- * A year is an identifier, not a quantity: `2026`, never `2,026`. `formatNumber` groups digits —
- * which is right for every figure on this screen and wrong for the one number on it that nobody
- * would ever add up — so the year is printed as it was written.
- */
+/* A year is an identifier, not a quantity: `2026`, never `2,026`. */
 function periodLabel(row) {
-    return row.kind === 'year'
-        ? t('legal.tax.periodYear', { year: String(row.year) })
-        : t('legal.tax.periodQuarter', { quarter: String(row.quarter), year: String(row.year) });
+    return filingPeriodLabel(row, t);
 }
 
 const entities = useResource((signal) => api.entities({}, signal));

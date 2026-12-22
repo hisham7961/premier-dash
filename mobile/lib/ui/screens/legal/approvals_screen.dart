@@ -29,6 +29,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -138,16 +139,11 @@ class _Body extends StatelessWidget {
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
                   ),
                 ),
-              DropdownButtonFormField<String>(
-                initialValue: status,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: strings('legal.approval.status')),
-                items: [
-                  for (final value in _statuses)
-                    DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(strings('legal.approval.state.$value')),
-                    ),
+              ChoiceMenu<String>(
+                value: status,
+                label: strings('legal.approval.status'),
+                choices: [
+                  for (final value in _statuses) (value, strings('legal.approval.state.$value')),
                 ],
                 onChanged: (value) {
                   if (value != null) onStatus(value);

@@ -35,6 +35,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -159,24 +160,7 @@ class _Body extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DropdownButtonFormField<int>(
-                initialValue: entityId,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: strings('legal.threshold.entity')),
-                items: [
-                  for (final row in entities.whereType<Map>())
-                    DropdownMenuItem<int>(
-                      value: (row['id'] as num?)?.toInt(),
-                      child: Text(
-                        strings.isArabic && '${row['name_ar'] ?? ''}'.isNotEmpty
-                            ? '${row['name_ar']}'
-                            : '${row['name'] ?? ''}',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                ],
-                onChanged: onEntity,
-              ),
+              EntityMenu(entities: entities, value: entityId, onChanged: onEntity),
               const SizedBox(height: 14),
 
               // The two sentences this screen exists to keep true, above the rows rather than

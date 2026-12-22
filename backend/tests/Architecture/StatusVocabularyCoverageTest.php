@@ -145,7 +145,8 @@ final class StatusVocabularyCoverageTest extends TestCase
     private function section(string $relative, string $name): string
     {
         $contents = $this->read($relative);
-        $open = sprintf("    %s: {\n", $name);
+        // From the start of its line: a screen's own `status` words sit deeper and can come first.
+        $open = sprintf("\n    %s: {\n", $name);
 
         self::assertStringContainsString($open, $contents, $relative.' has no '.$name.' section at all.');
 

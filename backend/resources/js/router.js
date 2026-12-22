@@ -301,6 +301,38 @@ export const routes = [
         meta: { permission: 'legal.view' },
     },
     /*
+     * §10's other tax types — withholding, payroll and customs. A separate screen from the tax
+     * position and not a tab of it, because it answers a different kind of question: the sales tax
+     * has a recorded figure to compare its estimate against and these three have none, so most of
+     * what this screen shows is an honest unavailable with the reason named.
+     *
+     * The same `legal.view` guard, for the same reason as the tax position: the server gates the
+     * figures individually — `finance.view_tax` for the base, `legal.view_financial_exposure` for
+     * the estimate — and refuses a reader holding neither at the route behind this one.
+     */
+    {
+        path: '/legal/other-taxes',
+        name: 'legal.otherTaxes',
+        component: () => import('./pages/legal/OtherTaxesPage.vue'),
+        meta: { permission: 'legal.view' },
+    },
+    /*
+     * §5's legal entities: the identity half of the centre, and where the names in every other
+     * screen's entity chooser come from. Read-only — §5's writes carry an approval behind them and
+     * are their own piece of work, and half a write surface strands a reader inside a mistake.
+     *
+     * `legal.view`, like every other read in the module. The masking inside it is narrower and the
+     * server applies it per fact: `legal.view_sensitive_parties` decides whether a shareholding, a
+     * beneficial owner, a bank account or an advisor comes back with its values or with bullets, and
+     * a reader without it still has a register worth reading.
+     */
+    {
+        path: '/legal/entities',
+        name: 'legal.entities',
+        component: () => import('./pages/legal/EntitiesPage.vue'),
+        meta: { permission: 'legal.view' },
+    },
+    /*
      * §4's approval queue. `legal.view` alone opens it: reading what is waiting is not deciding
      * it, and a reader who may open the centre may see that something needs a decision. The
      * authority to decide is the one each operation names, which the server checks per request —
