@@ -1,0 +1,104 @@
+<script setup>
+/*
+ * Amounts of money, each of one kind and closed on its figure: what it is, in which currency and as
+ * at which day. Opened, it says what it rests on, how the companies were brought into one currency,
+ * and each company's own amount or why it has none.
+ *
+ * No two of them are ever added. A tax the books recorded and a tax a rule works out are two answers
+ * to two questions, and so are a penalty somebody imposed and one that is only possible.
+ */
+import { computed } from 'vue';
+import FigureValue from '../../FigureValue.vue';
+import FoldedRow from '../compliance/FoldedRow.vue';
+import { isolateFigures } from '../../figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { amountsShown } from '../../../lib/controlTower.js';
+import { hasFigure } from '../../../lib/entitiesCompared.js';
+import { formatDate } from '../../../lib/format.js';
+import { inOneLine, periodName } from '../../../lib/legalDuty.js';
+import { basisText, isEstimate, isRange, unavailableText } from '../../../lib/metric.js';
+
+const props = defineProps({
+    figures: { type: Object, required: true },
+    companies: { type: Array, required: true },
+});
+
+const { t, tn, locale } = useI18n();
+
+/** A rate that is days old moved nothing on its own, and a reader should know which day it is from. */
+function howConverted({ conversion }) {
+    if (!conversion || conversion.state === 'nothing_to_convert') return null;
+    const age = conversion.oldest_rate_age_days;
+
+    return [inLocale(conversion, 'said', locale.value), age > 0 && tn('legal.tower.ratesAged', age)].filter(Boolean).join(' ');
+}
+
+const amounts = computed(() => amountsShown(props.figures, props.companies).map(({ key, label, of }) => {
+    const metric = props.figures[key];
+    const meta = metric.meta ?? {};
+    const together = hasFigure(metric);
+
+    return {
+        key,
+        metric,
+        together,
+        label: t(`legal.tower.${label}`),
+        about: inOneLine([
+            inLocale(meta, 'amount_is_said', locale.value),
+            meta.period && periodName(meta.period.key, { t, locale: locale.value }),
+            meta.as_of && t('legal.tower.asOfLine', { date: formatDate(meta.as_of, locale.value) }),
+        ], locale.value),
+        basis: isEstimate(metric) || isRange(metric) ? basisText(metric, t, locale.value) : null,
+        why: together ? null : unavailableText(metric, t, locale.value),
+        converted: howConverted(meta),
+        companies: props.companies.filter((company) => of(company)).map((company) => ({
+            id: company.id,
+            to: company.link,
+            name: inLocale(company, 'name', locale.value),
+            metric: of(company),
+            why: hasFigure(of(company)) ? null : unavailableText(of(company), t, locale.value),
+        })),
+    };
+}));
+</script>
+
+<template>
+  <div v-if="amounts.length > 0" class="amounts">
+    <FoldedRow v-for="amount in amounts" :key="amount.key">
+      <template #what>
+        {{ amount.label }}
+        <span class="about">{{ isolateFigures(amount.about) }}</span>
+      </template>
+      <template #stands>
+        <strong v-if="amount.together" class="figure"><FigureValue :metric="amount.metric" /></strong>
+        <template v-else>{{ t('legal.tower.notAdded') }}</template>
+      </template>
+
+      <p v-for="line in [amount.why, amount.basis, amount.converted].filter(Boolean)" :key="line" class="line">{{ isolateFigures(line) }}</p>
+
+      <dl v-if="amount.companies.length > 0" class="each">
+        <div v-for="company in amount.companies" :key="company.id" class="each__row">
+          <dt><router-link :to="company.to"><bdi>{{ company.name }}</bdi></router-link></dt>
+          <dd v-if="company.why" class="each__why">{{ isolateFigures(company.why) }}</dd>
+          <dd v-else><FigureValue :metric="company.metric" /></dd>
+        </div>
+      </dl>
+    </FoldedRow>
+  </div>
+</template>
+
+<style scoped>
+.amounts { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.about { display: block; font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
+.figure { font-size: 15px; font-weight: 650; color: var(--text); }
+.line { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.each { margin: 0; font-size: 14px; }
+.each__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding-block: 6px; }
+.each__row + .each__row { border-block-start: 1px solid var(--border); }
+.each dt { flex: 0 1 14rem; min-width: 0; }
+.each dd { margin: 0; font-variant-numeric: tabular-nums; }
+.each .each__why { flex: 1 1 18rem; max-width: 40rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.each a { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.each a:hover { text-decoration: underline; }
+</style>

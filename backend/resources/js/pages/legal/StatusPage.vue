@@ -34,7 +34,8 @@ import { counted, optionsOf, placeAndPeriod, reasonOf, said, STATUS_TONES, STATU
 const { t, tn, locale } = useI18n();
 const { entityId, choose } = useLegalEntity();
 
-const list = useLegalList((entity, params, signal) => api.report(entity, params, signal), ['status', 'topic'], ['place', 'activity']);
+const NARROWS = ['status', 'topic', 'due'];
+const list = useLegalList((entity, params, signal) => api.report(entity, params, signal), NARROWS, ['place', 'activity']);
 const everyone = useCompanyResource((signal) => api.entities(signal));
 const { filters, meta } = list;
 
@@ -61,7 +62,7 @@ const strip = computed(() => STATUSES.filter((status) => !['compliant', 'not_app
     metric: counted(counts.value[status]),
     kind: 'count',
     tone: { non_compliant: 'danger', at_risk: 'warning' }[status],
-    to: counts.value[status] > 0 ? { ...list.address({ status, topic: undefined }), hash: '#duties' } : undefined,
+    to: counts.value[status] > 0 ? { ...list.address({ status, topic: undefined, due: undefined }), hash: '#duties' } : undefined,
 })));
 
 /* ── The duties ────────────────────────────────────────────────────────────────────────── */
@@ -80,6 +81,14 @@ const columns = computed(() => [
 const menus = computed(() => [
     { key: 'status', label: t('legal.duty.statusLabel'), options: [{ value: '', label: t('legal.duty.anyStatus') }, ...optionsOf(STATUSES, t, 'legal.status')] },
     { key: 'topic', label: t('legal.duty.subject'), options: [{ value: '', label: t('legal.duty.anySubject') }, ...optionsOf(report.value.topics, t, 'legal.topic')] },
+    {
+        key: 'due', label: t('legal.duty.due'),
+        options: [
+            { value: '', label: t('legal.duty.anyDay') },
+            { value: 'overdue', label: t('legal.duty.pastItsDay') },
+            { value: 'soon', label: t('legal.duty.withinDays', { days: meta.value?.due_soon_days ?? 30 }) },
+        ],
+    },
 ]);
 
 const addressOf = (row) => ({ name: 'legal.duty', params: { duty: row.id } });
@@ -141,8 +150,8 @@ function open(id) {
       </div>
 
       <PageSection v-if="counts.total > 0" id="duties" :title="t('legal.duty.list')">
-        <template v-if="list.narrowed(['status', 'topic']) > 0" #actions>
-          <router-link :to="list.address({ status: undefined, topic: undefined })" class="clear">{{ t('legal.frame.clearFilters') }}</router-link>
+        <template v-if="list.narrowed(NARROWS) > 0" #actions>
+          <router-link :to="list.address(Object.fromEntries(NARROWS.map((name) => [name, undefined])))" class="clear">{{ t('legal.frame.clearFilters') }}</router-link>
         </template>
         <FilterBar class="menus">
           <UiField v-for="menu in menus" :key="menu.key" :label="menu.label" :for-id="`duties-${menu.key}`">
