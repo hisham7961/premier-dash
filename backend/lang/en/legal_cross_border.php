@@ -88,6 +88,30 @@ return [
         'a_document_is_corrected_and_not_ended' => 'What is recorded about a document is about its own date. Correct it instead of ending it.',
         'say_what_it_was_checked_against' => 'Say which paper you checked it against.',
 
+        // Related parties
+        'the_basis_is_not_one_of_ours' => 'Choose why the two are related from the list.',
+        'give_its_name_in_law' => 'Give the name as it is written on its papers.',
+        'the_counterparty_is_not_in_these_books' => 'That contact is not in the books you can open for this legal entity.',
+        'the_other_entity_was_not_found' => 'Choose another legal entity that you can open.',
+        'it_is_already_on_the_register' => 'This party is already on the register for part of that time. Correct that entry instead.',
+        'the_fact_is_not_one_of_ours' => 'Choose what you are recording from the list.',
+        'give_the_country_it_is_resident_in' => 'Give the country it is resident in for tax.',
+        'say_whether_the_income_is_its_own' => 'Say whether the income is really its own.',
+
+        // Two of the owner's entities read together
+        'choose_two_entities_you_hold' => 'Choose two different legal entities that you can open, with all their companies.',
+        'say_what_it_is_for' => 'Say what the link is for.',
+        'the_two_are_already_linked' => 'These two are already linked.',
+        'a_request_is_already_waiting' => 'A request to link these two is already waiting for an answer.',
+        'this_is_not_waiting_for_an_answer' => 'This request is no longer waiting for an answer.',
+        'it_was_already_taken_back' => 'This link was already taken back.',
+        'say_why_it_is_taken_back' => 'Say why the link is being taken back.',
+        'the_other_side_is_not_open' => 'The two sides can be put together only while the two entities have an approved link and you can open both of them.',
+        'the_period_holds_too_many_documents' => 'There are too many documents in this period to compare at once. Choose a shorter one.',
+        'that_row_is_not_between_these_two' => 'One of these is not between the two entities.',
+        'they_are_not_two_ends_of_one_movement' => 'These are not two ends of one transaction. A sale is matched with a purchase, and money paid with money received.',
+        'one_of_them_is_already_paired' => 'One of these is already matched. Undo that first.',
+
         // A conclusion on a permanent establishment
         'this_is_not_about_an_establishment' => 'This answer is not about an establishment abroad.',
         'a_newer_answer_has_replaced_it' => 'The records or the rules have changed since, and there is a newer answer.',
@@ -100,5 +124,21 @@ return [
         'same_country' => 'Documents between two parties in one country are not listed. If the goods on one were sent abroad, record it on the document.',
         'not_a_conclusion' => 'This is what the approved rules say of what is on record. It is not a legal opinion.',
         'asked_of_a_document' => 'Read from the document and from what somebody recorded about it. Nothing is written to the books.',
+        'declared_by_people' => 'Every party here was declared by somebody. The platform does not guess a relationship from a name.',
+        'as_declared_on_the_day' => 'A transaction is listed when its counterparty was declared a related party on the day of the transaction.',
+        'two_ledgers' => 'Each side is read from its own books and nothing is written to either. The two are compared and never netted.',
+        'one_ledger' => 'This is this entity\'s own side. The other side is shown only while the two entities have an approved link and you can open both of them.',
+        'what_a_link_allows' => 'A link lets somebody who can open both entities read them side by side. It does not join their accounts or give anybody access to either.',
+    ],
+
+    /** What one side's silence means before anything is made of it. */
+    'ledgers' => [
+        'ours_has_no_books' => 'No company\'s books are linked to this entity, so there is nothing of its own to compare.',
+        'theirs_has_no_books' => 'No company\'s books are linked to the other entity, so there is nothing of its own to compare.',
+        'ours_names_nobody' => 'Nobody has said which contact in this entity\'s books is the other one, so its side cannot be read.',
+        'theirs_names_nobody' => 'Nobody has said which contact in the other entity\'s books is this one, so the other side cannot be read.',
+        'ours_was_read_before_the_end' => 'This entity\'s books were last read on :date, before the end of the period.',
+        'theirs_was_read_before_the_end' => 'The other entity\'s books were last read on :date, before the end of the period.',
+        'kept_in_two_accounts' => 'One side is kept in more than one Odoo account. Each account is totalled on its own, so there is no single difference.',
     ],
 ];

@@ -8,7 +8,9 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\EntityBooks;
 use App\Models\Company;
 use App\Models\LegalEntity;
+use App\Models\Partner;
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The books of a legal entity that one reader may open.
@@ -54,5 +56,33 @@ final readonly class ReadableBooks
             ->whereIn('odoo_connection_id', $this->connections($entity))
             ->where(static fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $companies))
             ->find($productId);
+    }
+
+    /**
+     * The contacts of the accounts these books are kept in, on the same terms.
+     *
+     * @return Builder<Partner>
+     */
+    public function counterparties(LegalEntity $entity): Builder
+    {
+        $companies = $this->of($entity);
+
+        return Partner::query()->withoutCompanyScope()
+            ->whereIn('odoo_connection_id', $this->connections($entity))
+            ->where(static fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $companies));
+    }
+
+    /** Whom a contact stands for: the business itself, and not one of its people or addresses. */
+    public function counterparty(LegalEntity $entity, int $partnerId): ?Partner
+    {
+        $contact = $this->counterparties($entity)->find($partnerId);
+
+        return $contact === null || $contact->commercial_partner_odoo_id === null
+            || (int) $contact->commercial_partner_odoo_id === (int) $contact->odoo_id
+                ? $contact
+                : $this->counterparties($entity)
+                    ->where('odoo_connection_id', $contact->odoo_connection_id)
+                    ->where('odoo_id', $contact->commercial_partner_odoo_id)
+                    ->first() ?? $contact;
     }
 }

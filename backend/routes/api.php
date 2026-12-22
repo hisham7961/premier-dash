@@ -60,6 +60,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalCrossingController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalIndustryController;
+use App\Http\Controllers\Api\V1\Legal\LegalIntercompanyController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
@@ -69,6 +70,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalProductFileController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductPartyController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductRecallController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductSafetyController;
+use App\Http\Controllers\Api\V1\Legal\LegalRelatedPartyController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
@@ -2338,6 +2340,40 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('classifications/{classification}/confirmation', [LegalCrossingController::class, 'confirmClassification'])->name('classifications.confirm');
                         });
                     });
+
+                Route::prefix('entities/{entity}/related-parties')->name('entities.related-parties.')
+                    ->whereNumber(['entity', 'party', 'fact', 'link'])
+                    ->group(function (): void {
+                        Route::get('/', [LegalRelatedPartyController::class, 'index'])->name('index');
+                        Route::get('transactions', [LegalRelatedPartyController::class, 'transactions'])->name('transactions');
+                        Route::get('{party}/ledgers', [LegalRelatedPartyController::class, 'ledgers'])->name('ledgers');
+
+                        Route::middleware('permission:legal.manage_entities')->group(function (): void {
+                            Route::get('counterparties', [LegalRelatedPartyController::class, 'counterparties'])
+                                ->middleware('permission:legal.view_sensitive_parties')->name('counterparties');
+                            Route::post('/', [LegalRelatedPartyController::class, 'store'])->name('store');
+                            Route::post('{party}/confirmation', [LegalRelatedPartyController::class, 'confirm'])->name('confirm');
+                            Route::post('{party}/end', [LegalRelatedPartyController::class, 'end'])->name('end');
+                            Route::post('{party}/facts', [LegalRelatedPartyController::class, 'learn'])->name('facts.store');
+                            Route::post('{party}/facts/{fact}/confirmation', [LegalRelatedPartyController::class, 'confirmFact'])->name('facts.confirm');
+                            Route::post('{party}/facts/{fact}/end', [LegalRelatedPartyController::class, 'endFact'])->name('facts.end');
+                        });
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('{party}/pairs', [LegalRelatedPartyController::class, 'pair'])->name('pairs.store');
+                            Route::delete('{party}/pairs/{link}', [LegalRelatedPartyController::class, 'unpair'])->name('pairs.destroy');
+                        });
+                    });
+
+                Route::prefix('intercompany-links')->name('intercompany-links.')->whereNumber('relationship')->group(function (): void {
+                    Route::get('/', [LegalIntercompanyController::class, 'index'])->name('index');
+                    Route::post('/', [LegalIntercompanyController::class, 'store'])->middleware('permission:legal.manage_entities')->name('store');
+
+                    Route::middleware('permission:legal.approve_actions')->group(function (): void {
+                        Route::post('{relationship}/approval', [LegalIntercompanyController::class, 'approve'])->middleware('reauth')->name('approve');
+                        Route::post('{relationship}/revocation', [LegalIntercompanyController::class, 'revoke'])->name('revoke');
+                    });
+                });
 
                 Route::prefix('entities/{entity}/presences')->name('entities.presences.')
                     ->whereNumber(['entity', 'presence', 'determination'])
