@@ -60,11 +60,12 @@ use Illuminate\Support\Facades\DB;
  * derived from the resolved company scope: narrow the dashboard to one company and the Legal Center
  * narrows with it.
  *
- * Plus every entity the user holds a direct grant for that is linked to no company at all. Those
- * are not an exception to the company-specific default — they are outside its reach entirely. No
- * company selection can include a standalone entity, so a strictly company-derived default would
- * make one permanently unreachable, which is §5's standalone case not working. And including it is
- * not a group view across companies, because it belongs to no company's books.
+ * Plus every entity the user may reach that no company they can choose is linked to: a standalone
+ * one, one they were let into directly, and one whose companies were all taken off the dashboard.
+ * Those are not an exception to the company-specific default — they are outside its reach entirely.
+ * No company selection can include them, so a strictly company-derived default would make them
+ * permanently unreachable, which is §5's standalone case not working. And including them is not a
+ * group view across companies, because they belong to no books that can be chosen.
  *
  * Naming several entities, or all of them, overrides this default and is a group view: `isCombined()`
  * says that it was asked for, {@see GroupView} says who may, and `ResolveLegalEntityContext` asks.
@@ -497,20 +498,17 @@ final class LegalEntityContext
         // standing on, mid-way through the two-step flow §5 asks for. The entity was still theirs,
         // still granted, and invisible.
         //
-        // And by the companies **this reader holds**. Somebody let into one legal person directly,
-        // and into none of its companies, has no selection that would show it: it was granted, it
-        // was theirs, and every page answered that it did not exist.
-        $holder = $this->user?->is_owner === true ? null : $this->user?->id;
+        // And by the companies **this reader can choose**. Somebody let into one legal person
+        // directly, and into none of its companies, has no selection that would show it, and nor
+        // has anybody whose only company of it was taken off the dashboard: it was granted, it was
+        // theirs, and every page answered that it did not exist.
+        $choosable = $this->companies->grantedIds();
 
         $unattached = DB::table('legal_entities as e')
-            ->leftJoin('legal_entity_companies as l', function ($join) use ($holder): void {
-                $join->on('l.legal_entity_id', '=', 'e.id')
-                    ->where('l.link_state', '=', 'verified');
-
-                if ($holder !== null) {
-                    $join->whereIn('l.company_id', DB::table('user_company_access')->where('user_id', $holder)->select('company_id'));
-                }
-            })
+            ->leftJoin('legal_entity_companies as l', static fn ($join) => $join
+                ->on('l.legal_entity_id', '=', 'e.id')
+                ->where('l.link_state', '=', 'verified')
+                ->whereIn('l.company_id', $choosable))
             ->whereIn('e.id', $allowed)
             ->whereNull('l.id')
             ->distinct()
