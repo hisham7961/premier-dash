@@ -81,6 +81,11 @@ final class FilingWords
         'identifier_unknown' => ['Say which of the entity\'s numbers identifies it in this taxonomy.', 'حدّد أيّ أرقام الكيان يعرّفه في هذا التصنيف.'],
         'scheme_not_an_address' => ['The identifier scheme is written as an address.', 'يُكتب نظام المعرّفات على هيئة عنوان.'],
         'state_moved' => ['It has changed since this was asked.', 'تغيّر منذ أن قُدِّم هذا الطلب.'],
+        'written_by_you' => ['You wrote in this one, so somebody who did not has to approve it.', 'شاركتَ في كتابته، فيعتمده شخص لم يشارك فيها.'],
+        'nobody_else_to_approve' => [
+            'Nobody here could approve it. That takes somebody with the permission to activate reviewed rules who neither wrote it nor asks for it.',
+            'لا يوجد هنا من يستطيع اعتماده، فاعتماده لمن يملك صلاحية تفعيل القواعد المراجَعة ولم يكتبه ولم يطلبه.',
+        ],
 
         // The document and its stages.
         'already_filed' => ['This filing has been handed in and no longer changes. Amend it instead.', 'قُدِّم هذا الإقرار ولم يعد يتغيّر. عدّله بإقرار معدَّل.'],

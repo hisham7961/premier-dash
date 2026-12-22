@@ -61,6 +61,7 @@ final class TaxonomyLibrary
             ['role' => $role, 'contents' => $contents, 'sha256' => hash('sha256', $contents)],
         );
 
+        $taxonomy->writtenBy($by)->save();
         $this->audit->log(self::FILE_ADDED, $taxonomy, ['file_id' => (int) $file->id, 'path' => $path, 'role' => $role], actor: $by);
 
         return [$file, []];
@@ -72,6 +73,7 @@ final class TaxonomyLibrary
         $problems = PublishedLibrary::problemsChanging($taxonomy);
 
         if ($problems === []) {
+            $taxonomy->writtenBy($by)->save();
             $this->audit->log(self::FILE_REMOVED, $taxonomy, ['path' => $file->path], actor: $by);
             $file->delete();
         }
@@ -123,6 +125,7 @@ final class TaxonomyLibrary
             ],
         );
 
+        $taxonomy->writtenBy($by)->save();
         $this->audit->log(self::MAPPED, $taxonomy, ['figure' => $mapping->figure, 'concept' => $mapping->concept_name], actor: $by);
 
         return [$mapping, []];
@@ -134,6 +137,7 @@ final class TaxonomyLibrary
         $problems = PublishedLibrary::problemsChanging($taxonomy);
 
         if ($problems === []) {
+            $taxonomy->writtenBy($by)->save();
             $this->audit->log(self::UNMAPPED, $taxonomy, ['figure' => $mapping->figure], actor: $by);
             $mapping->delete();
         }

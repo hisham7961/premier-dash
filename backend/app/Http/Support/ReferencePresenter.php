@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Legal\Filings\PublishedLibrary;
 use App\Domain\Legal\Filings\PublishedProof;
 use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
 use App\Models\LegalTaxonomy;
+use App\Models\User;
 
 /** What a form and a taxonomy have in common, as a client needs it. Public knowledge, nobody's data. */
 final class ReferencePresenter
@@ -50,8 +52,31 @@ final class ReferencePresenter
         ];
     }
 
+    /**
+     * One version on its own page: also who wrote it, who asked for it to be approved, how many
+     * others may take it into use, and what has proven it.
+     *
+     * @return array<string, mixed>
+     */
+    public static function whole(LegalFormDefinition|LegalTaxonomy $row, User $reader): array
+    {
+        $waiting = $row->status === $row::DRAFT ? $row->requestWaiting()?->load('requester') : null;
+
+        return [
+            ...self::row($row),
+            'written_by' => User::withTrashed()->whereKey($row->writers ?? [])->orderBy('name')->pluck('name')->all(),
+            'asked_by' => $waiting?->requester?->name,
+            'asked_at' => $waiting?->requested_at?->toIso8601String(),
+            // Before anybody has asked, as it would be if this reader did.
+            'may_approve' => $row->status === $row::DRAFT
+                ? PublishedLibrary::othersWhoMayApprove($row, (int) ($waiting?->requested_by ?? $reader->id))
+                : null,
+            'proven_by' => self::provenBy($row),
+        ];
+    }
+
     /** @return list<array<string, mixed>> the filings that prove it, of those this reader may open */
-    public static function provenBy(LegalFormDefinition|LegalTaxonomy $row): array
+    private static function provenBy(LegalFormDefinition|LegalTaxonomy $row): array
     {
         return PublishedProof::behind($row)
             ->map(static fn (LegalFiling $filing): array => [
