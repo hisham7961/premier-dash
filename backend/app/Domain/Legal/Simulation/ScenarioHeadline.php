@@ -38,6 +38,7 @@ final class ScenarioHeadline
             LegalScenarioType::NEW_MARKET, LegalScenarioType::CROSS_BORDER_SAAS => self::destinations($answer),
             LegalScenarioType::NEW_BRANCH => self::choice($answer),
             LegalScenarioType::STRUCTURE_CHANGE, LegalScenarioType::RELOCATION => self::change($answer),
+            LegalScenarioType::NEW_ACTIVITY => self::activity($answer),
             default => self::duties($answer),
         };
     }
@@ -233,6 +234,40 @@ final class ScenarioHeadline
         );
     }
 
+    /**
+     * What the activity itself brings. A duty owed whatever the business does is said apart, or an
+     * owner reads a yearly licence renewal as the price of selling one more thing.
+     *
+     * @param  array<string, mixed>  $answer
+     */
+    private static function activity(array $answer): array
+    {
+        $applying = array_filter($answer['legal_impact'], static fn (array $entry): bool => $entry['applies'] === RuleEvaluator::YES);
+        $brought = count(array_filter($applying, static fn (array $entry): bool => ($entry['because_of'] ?? null) !== null));
+        $either = count($applying) - $brought;
+        $open = array_sum(array_column($answer['counts'], 'not_settled'));
+        $unnamed = array_values(array_unique(array_filter(array_column($answer['legal_impact'], 'activity'))));
+
+        return self::sentence(
+            'asked_for',
+            match (true) {
+                $brought > 0 => self::counted('activity_brings', $brought),
+                $unnamed !== [] => self::words('licence_not_known'),
+                $open > 0 => self::words('nothing_settled'),
+                $either > 0 => self::words('activity_brings_nothing'),
+                default => self::words('no_rule_speaks'),
+            },
+            [
+                ...($unnamed === [] ? [] : [self::counted('activity_not_named', count($unnamed), [], [
+                    'en' => ['activities' => implode(', ', $unnamed)],
+                    'ar' => ['activities' => implode('، ', $unnamed)],
+                ])]),
+                ...($either === 0 ? [] : [self::counted('owed_whatever_the_activity', $either)]),
+                ...self::open($open),
+            ],
+        );
+    }
+
     /** @param  array<string, mixed>  $answer */
     private static function duties(array $answer): array
     {
@@ -334,13 +369,14 @@ final class ScenarioHeadline
 
     /**
      * @param  array<string, int|string>  $with
+     * @param  array{en: array<string, string>, ar: array<string, string>}  $inEach  what differs by language
      * @return array{en: string, ar: string}
      */
-    private static function counted(string $key, int $count, array $with = []): array
+    private static function counted(string $key, int $count, array $with = [], array $inEach = ['en' => [], 'ar' => []]): array
     {
         return [
-            'en' => trans_choice('legal.scenario_says.'.$key, $count, $with, 'en'),
-            'ar' => trans_choice('legal.scenario_says.'.$key, $count, $with, 'ar'),
+            'en' => trans_choice('legal.scenario_says.'.$key, $count, [...$with, ...$inEach['en']], 'en'),
+            'ar' => trans_choice('legal.scenario_says.'.$key, $count, [...$with, ...$inEach['ar']], 'ar'),
         ];
     }
 

@@ -129,14 +129,17 @@ final class EstablishmentScenario implements ScenarioBlocks
             // about each of them, and a rule reading the list sees all of them.
             foreach ($codes as $code) {
                 $supposed = $this->doing($codes, $code);
-                $found = $this->duties->at($run, $place, $supposed, $run->entity, currency: $run->definition->currency());
+                $found = $this->duties->at($run, $place, $supposed, $run->entity, currency: $run->definition->currency(), about: self::turnsOnTheActivity(...));
 
                 foreach ($found['asked'] as $index => $entry) {
                     $id = (int) $entry['rule_version_id'];
 
-                    // Whichever activity a rule says yes to is the one that brings the duty.
+                    // Whichever activity a rule says yes to is the one that brings the duty, if the
+                    // rule asks about an activity at all. A licence renewed every year is owed for
+                    // having a licence, not for this one.
                     if (! isset($after[$place.':'.$id]) || $entry['applies'] === 'yes') {
-                        $after[$place.':'.$id] = [...$entry, 'because_of' => $entry['applies'] === 'yes' ? $code : null];
+                        $brings = $entry['applies'] === 'yes' && self::readsAnActivity($found['readings'][$index]->version);
+                        $after[$place.':'.$id] = [...$entry, 'because_of' => $brings ? $code : null];
                     }
 
                     if ($this->names($found['readings'][$index], $code)) {
@@ -163,7 +166,7 @@ final class EstablishmentScenario implements ScenarioBlocks
             }
 
             if ($run->entity !== null) {
-                $today = $this->duties->at($run, $place, new Supposition, $run->entity, asks: false);
+                $today = $this->duties->at($run, $place, new Supposition, $run->entity, asks: false, about: self::turnsOnTheActivity(...));
                 $before = [...$before, ...$today['asked']];
             }
 
@@ -375,20 +378,38 @@ final class EstablishmentScenario implements ScenarioBlocks
         return ['liability' => SimulatedBasis::unavailable(Unavailable::DATA_NOT_AVAILABLE, $en, $ar), 'trace' => []];
     }
 
+    /**
+     * The rules an added activity could change: those that ask what is done, and those of the subjects
+     * that license it. A return the business files whatever it does is not a consequence of this.
+     */
+    private static function turnsOnTheActivity(LegalRuleVersion $version): bool
+    {
+        return in_array((string) $version->packVersion?->pack?->topic, ['licensing', 'sector_specific'], true)
+            || self::readsAnActivity($version);
+    }
+
+    private static function readsAnActivity(LegalRuleVersion $version): bool
+    {
+        return self::activitiesAskedBy($version->inputs ?? []) !== [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $declared
+     * @return list<string> the inputs that ask what the business does
+     */
+    private static function activitiesAskedBy(array $declared): array
+    {
+        return array_keys(array_filter(
+            $declared,
+            static fn (mixed $spec, string $name): bool => in_array($name, [SuppositionName::ACTIVITY_CODE, SuppositionName::ACTIVITY_CODES], true)
+                || in_array(is_array($spec) ? ($spec['fact_key'] ?? null) : null, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true),
+            ARRAY_FILTER_USE_BOTH,
+        ));
+    }
+
     /** Whether a rule's own condition mentions this activity by its code. */
     private function names(RuleReading $reading, string $code): bool
     {
-        $asked = [];
-
-        foreach ($reading->declared as $name => $spec) {
-            $key = is_array($spec) ? ($spec['fact_key'] ?? null) : null;
-
-            if (in_array($name, [SuppositionName::ACTIVITY_CODE, SuppositionName::ACTIVITY_CODES], true)
-                || in_array($key, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true)) {
-                $asked[$name] = true;
-            }
-        }
-
-        return in_array($code, RuleExpression::literalsFor($reading->version->expression, array_keys($asked)), true);
+        return in_array($code, RuleExpression::literalsFor($reading->version->expression, self::activitiesAskedBy($reading->declared)), true);
     }
 }

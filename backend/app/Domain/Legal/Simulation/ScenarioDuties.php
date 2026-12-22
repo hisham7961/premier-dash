@@ -9,6 +9,7 @@ use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use Closure;
 
 /**
@@ -45,6 +46,7 @@ final class ScenarioDuties
      * @param  string|(Closure(RuleReading): (string|Metric|null))|null  $turnover  the supposed figure, or how to find it for the window a limit is measured over
      * @param  list<string>|null  $topics  only packs about these, or every pack
      * @param  bool  $asks  whether a rule nobody can settle should become a question to the author
+     * @param  (Closure(LegalRuleVersion): bool)|null  $about  the rules this question is about, where it is not every one
      * @return array{asked: list<array<string, mixed>>, entries: list<array<string, mixed>>, ruled_out: list<array<string, mixed>>, readings: list<RuleReading>}
      */
     public function at(
@@ -57,9 +59,10 @@ final class ScenarioDuties
         ?string $currency = null,
         ?array $topics = null,
         bool $asks = true,
+        ?Closure $about = null,
     ): array {
         $readings = array_values(array_filter(
-            $run->read($place, self::KINDS, $supposition, $entity, $asks),
+            $run->read($place, self::KINDS, $supposition, $entity, $asks, $about),
             static fn (RuleReading $r): bool => $topics === null || in_array($r->topic(), $topics, true),
         ));
 

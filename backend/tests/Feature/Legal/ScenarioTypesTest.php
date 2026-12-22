@@ -241,12 +241,24 @@ final class ScenarioTypesTest extends TestCase
                 ['any_in' => ['input' => 'activity_codes', 'values' => ['clinic', 'pharmacy']]],
                 ['activity_codes' => $this->supplied('string', ['reads' => 'set'])],
             ],
+            'licence.renewal' => [RuleOutcome::FILING_REQUIREMENT, ['form' => 'EXAMPLE-RENEWAL', 'frequency' => 'year']],
+        ]);
+        $books = $this->pack($this->here, 'accounting_and_audit', [
+            'accounting.books' => [RuleOutcome::RECORD_KEEPING, ['years' => 5]],
         ]);
 
         $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_ACTIVITY, [
             'jurisdiction_ids' => [$this->here->id],
             'activity_codes' => ['food_trading', 'astrology'],
         ]);
+
+        // Owed for holding a licence at all, so it is on the list and is not put down to the activity.
+        self::assertNull($this->lineOf($answer['legal_impact'], $licences['licence.renewal'])['because_of']);
+
+        // Owed by every business here whatever it does, so adding an activity says nothing about it.
+        self::assertNotContains($books['accounting.books'], array_column([...$answer['legal_impact'], ...$answer['ruled_out']], 'rule_version_id'));
+        self::assertSame('1 duty would come with it', $answer['headline']['statement']);
+        self::assertSame(['No approved rule names the activity astrology.', '1 duty is owed whatever the activity.'], array_column($answer['headline']['also'], 'en'));
 
         $food = $this->lineOf($answer['legal_impact'], $licences['licence.food']);
         self::assertSame('yes', $food['applies']);
