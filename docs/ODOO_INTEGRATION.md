@@ -2,7 +2,7 @@
 
 How Premier Dashboard reads Odoo 19 Enterprise, and why it is built the way it is.
 
-The short version: the backend mirrors 28 Odoo models over the **JSON-2 External API** into
+The short version: the backend mirrors 31 Odoo models over the **JSON-2 External API** into
 PostgreSQL, and computes every figure from that mirror. It never writes to Odoo, and the only
 process that may speak to Odoo at all is the backend.
 
@@ -67,7 +67,7 @@ In this document, only what matters to someone extending the integration:
 
 ---
 
-## 4. The 28 mirrored models, and the 5 that are only asked about
+## 4. The 31 mirrored models, and the 5 that are only asked about
 
 Grouped by tier. The tier decides sync order: core before master, master before transactions,
 because a sales order line is useless without the product it points at.
@@ -76,12 +76,13 @@ because a sales order line is useless without the product it points at.
 |---|---|
 | core | `res.company`, `res.currency`, `res.currency.rate`, `account.account`, `account.journal`, `account.tax.group`, `account.tax`, `account.fiscal.position` |
 | master | `res.partner`, `uom.uom`, `sale.subscription.plan`, `product.category`, `product.product`, `product.template` |
-| transaction | `sale.order`, `sale.order.line`, `account.move`, `account.move.line`, `account.payment`, `account.partial.reconcile`, `purchase.order`, `purchase.order.line` |
+| transaction | `sale.order`, `sale.order.line`, `account.move`, `account.move.line`, `account.payment`, `account.partial.reconcile`, `account.bank.statement`, `account.bank.statement.line`, `ir.attachment`, `purchase.order`, `purchase.order.line` |
 | inventory | `stock.warehouse`, `stock.location`, `stock.quant`, `stock.lot`, `stock.picking`, `stock.move` |
 
-Three of those 28 models are read by more than one step, over disjoint domains — `account.move`
+Two of those 31 models are read by more than one step, over disjoint domains — `account.move`
 splits into invoices and journal entries, `account.move.line` into the ledger, invoice lines and
-tax lines — which is why there are 30 sync steps for 28 models.
+tax lines — and `product.template` has no step of its own, because everything read about a product
+is read from `product.product`. That is why there are 33 sync steps for 31 models.
 
 Five further models are **registered without being mirrored**, and the distinction matters.
 Registering a model is what makes it reachable at all: the transport refuses any model
@@ -102,6 +103,40 @@ compatibility tests, which check the registry against a `fields_get` dump of a *
 it: a fixture of a base install cannot be evidence about a module it does not contain, and
 `SubscriptionMirrorTest` covers that condition against both kinds of database instead.
 
+### Three datasets an account may do without
+
+`account.bank.statement`, `account.bank.statement.line` and `ir.attachment` each serve one check of
+the books and no figure on any screen. Their registry entries say `may_be_left_out`, and one flag
+carries the consequence everywhere:
+
+| Dataset | Step | What is copied | What is not, on purpose |
+|---|---|---|---|
+| `account.bank.statement` | `bank_statements` | the journal, the day, the order key, the opening, stated and computed balances, the currency | its name, its reference and the text of a problem: an import often fills them with an account number |
+| `account.bank.statement.line` | `bank_statement_lines` | the day, the amount, the currency, the journal, the statement, the entry behind it, whether it is matched and what is left of it | the payer, the account number and the words on the line |
+| `ir.attachment` | `document_papers` | that a file hangs on an accounting document, on which one, and since when | its name, its type, its text and its contents |
+
+`tests/Feature/Odoo/OptionalDatasetsTest.php` holds the right-hand column: a registry that starts to
+ask for one of those fields fails it.
+
+Odoo keeps the prints it makes itself in the same table, with `res_field` filled. They are not copied:
+a print Odoo made of an invoice is no evidence for the invoice.
+
+An Odoo database without one of these models, or an integration user who may not read it, leaves the
+account as healthy as it was:
+
+- the step ends as **skipped**, with the reason, and leaves no checkpoint behind — a row that can
+  never succeed would read as a dataset that has stopped, in the alerts and in the freshness of every
+  figure;
+- the scheduler does not ask again until the capabilities are next read, a day later at the latest;
+- a right taken away since the last probe is remembered the same way, on the first refusal;
+- nothing else waits for them. The first import is finished without them, and a scheduled cycle reads
+  them after the passes every figure depends on;
+- Admin → Sync lists them under what this Odoo does not offer, and the check that needed one says why
+  it was not made. A check that was not made is never shown as clean.
+
+A refusal that is about *companies* is not covered by this. It is wrong for every dataset and stays a
+failure.
+
 Each entry in `ModelRegistry` declares:
 
 - `required` — fields the mapper cannot work without. If Odoo will not give one of these, the
@@ -113,6 +148,7 @@ Each entry in `ModelRegistry` declares:
   shared (currencies, product categories).
 - `module` — the Odoo module the model ships with, on the few that are not part of a base
   install. Absent on all but one.
+- `may_be_left_out` — the account is as healthy without it. Three entries carry it, above.
 
 ### Capability detection
 
@@ -120,7 +156,8 @@ Odoo instances differ: modules installed, fields added by a customisation, field
 an edition difference. On connection, the platform calls `fields_get` per model and records
 what actually exists in `odoo_capabilities`, along with `check_access_rights` for read *and*
 write. The admin screen shows the result per model. A model reported **writable** is a
-misconfiguration of the integration user, not a feature.
+misconfiguration of the integration user, not a feature. `ir.attachment` is the one exception: Odoo
+lets every internal user keep files of their own, and no profile takes that away.
 
 ---
 
@@ -305,7 +342,9 @@ This is the single most common way a dashboard lies, so it is the thing most fir
 the same field names, the same `[id, name]` many-to-one tuples, the same `write_date`
 behaviour. `php artisan premier:generate-demo` produces a realistic dataset: two companies,
 six currencies, 90 products, 1,300 sales orders, 1,110 invoices, 66 products with no stock
-threshold set, and overdue receivables across every ageing bucket.
+threshold set, and overdue receivables across every ageing bucket. The bank has a line for every
+posting to an operating account and a statement for every month that has ended. It agrees with the
+ledger but for a few invented faults, so that the check of the bank has something to find.
 
 The point is that the whole platform — sync, KPIs, exports, both clients — can be built and
 reviewed before a single live credential exists, against data shaped exactly like the real
@@ -330,7 +369,9 @@ Switching between providers is one setting on the admin screen, and the response
 4. Run the connection test, then `php artisan odoo:verify-readonly`. Read the per-model
    capability table. Fix anything reported writable, in Odoo. The verification asks Odoo
    itself — `has_access`, falling back to `check_access` and then to the pre-18
-   `check_access_rights` — rather than trusting this application's own allowlists.
+   `check_access_rights` — rather than trusting this application's own allowlists. The right to
+   write on `ir.attachment` is printed and does not fail the command, because no Odoo user is
+   without it. A dataset the account may do without and cannot read is printed as not needed.
 5. Switch the provider from `mock` to `json2`.
 6. Run a full sync and watch Admin → Sync.
 7. Compare a handful of figures against Odoo's own reports before anyone relies on them.
