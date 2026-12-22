@@ -55,9 +55,22 @@ final class DerivedFigures
 {
     private const NO_FISCAL_YEAR = 'no_fiscal_period_is_recorded_for_this_entity';
 
+    /** @param  bool  $isForAReader  whether somebody is to be shown the figure, and so has to hold every book behind it */
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
+        private readonly bool $isForAReader = true,
     ) {}
+
+    /**
+     * To decide what a rule says, where nobody is shown the figure.
+     *
+     * A rule's answer is about the entity, and it may not change with whoever caused it to be read.
+     * What it read is masked in the trace it leaves behind.
+     */
+    public static function forARule(): self
+    {
+        return new self(isForAReader: false);
+    }
 
     /**
      * One figure over one window, as at a date.
@@ -114,6 +127,18 @@ final class DerivedFigures
                 Unavailable::NO_COMPANY_IN_SCOPE,
                 'No company is linked to this legal entity with a verified link.',
                 'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
+            );
+        }
+
+        $withheld = $this->isForAReader ? EntityBooks::whyNotReadable($companies) : null;
+
+        if ($withheld !== null) {
+            return $this->gap(
+                $answer,
+                'not_every_company_of_this_entity_is_open_to_the_reader',
+                (string) $withheld->reason,
+                $withheld->detail,
+                $withheld->detailAr,
             );
         }
 
@@ -208,6 +233,10 @@ final class DerivedFigures
 
         if ($companies === []) {
             return $empty + ['unavailable_reason' => Unavailable::NO_COMPANY_IN_SCOPE];
+        }
+
+        if ($this->isForAReader && EntityBooks::whyNotReadable($companies) !== null) {
+            return $empty + ['unavailable_reason' => Unavailable::NOT_PERMITTED];
         }
 
         if ($currency === null) {

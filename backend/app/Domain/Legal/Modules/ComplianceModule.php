@@ -56,6 +56,8 @@ final readonly class ComplianceModule
         public array $topics = [],
         public array $rulePrefixes = [],
         public array $panels = [],
+        /** Its duties are owed to the people of a market, so a country it only sells in is asked about too. */
+        public bool $followsTheMarket = false,
     ) {}
 
     /** Whether a record of this module can be stored at all. */
@@ -117,6 +119,7 @@ final readonly class ComplianceModule
             'rule_topics' => $this->topics,
             'rule_prefixes' => $this->rulePrefixes,
             'panels' => $this->panels,
+            'follows_the_market' => $this->followsTheMarket,
         ];
     }
 }

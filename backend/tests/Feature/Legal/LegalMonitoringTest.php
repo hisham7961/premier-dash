@@ -633,6 +633,36 @@ final class LegalMonitoringTest extends TestCase
         $this->actingAs($elsewhere)->getJson($address)->assertOk()->assertJsonCount(0, 'data');
     }
 
+    /** Which limit was passed says what the companies sold between them, so it costs all of them. */
+    #[Test]
+    public function what_all_the_companies_come_to_together_is_read_by_whoever_holds_them_all(): void
+    {
+        $second = $this->secondCompany();
+        $this->readFromOdoo('invoices', 'invoice_items', 'invoice_taxes');
+        $this->limit('100000');
+
+        foreach ([[$this->ours, '85000.000'], [$second, '15000.000']] as [$company, $amount]) {
+            $this->aSale((int) $company->odoo_connection_id, (int) $company->id, 'out_invoice', $amount, '0', date: '2026-12-10');
+        }
+
+        $this->look(Recurrence::DAILY);
+        $address = '/api/v1/legal/monitoring/runs?subject=tax_thresholds&entities='.$this->entity->id;
+        $of = fn (User $reader): array => $this->actingAs($reader)->getJson($address)->assertOk()->json('data.0');
+
+        $one = $of($this->reader($this->entity, Permissions::FINANCE_VIEW));
+        self::assertSame([[], 1], [$one['findings'], $one['findings_withheld']]);
+
+        $both = $this->reader($this->entity, Permissions::FINANCE_VIEW);
+        $both->companies()->attach($second->id);
+        $whole = $of($both);
+        self::assertSame([[LimitWatcher::PASSED], 0], [array_column(array_column($whole['findings'], 'what'), 'code'), $whole['findings_withheld']]);
+
+        // The owner holds a company they have taken out of view as much as any other.
+        $second->forceFill(['is_selected' => false])->save();
+        self::assertCount(1, $of($this->userWith([], [], isOwner: true))['findings']);
+        self::assertCount(0, $of(User::query()->findOrFail($both->id))['findings']);
+    }
+
     #[Test]
     public function the_list_of_subjects_says_how_often_when_next_and_what_the_last_look_could_not_see(): void
     {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -134,6 +135,7 @@ final class EntityBooks
                 [],
                 'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
             ),
+            ($withheld = self::whyNotReadable($companies)) !== null => $withheld,
             $currency === null => Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,
                 'This entity states no functional currency and its companies do not agree on one, so these figures cannot be added together.',
@@ -142,6 +144,37 @@ final class EntityBooks
             ),
             default => self::whyNotReadBackTo($companies, $from),
         };
+    }
+
+    /**
+     * Why whoever is asking may not be told what these books add up to, or null where they may.
+     *
+     * Holding one company of an entity opens the entity, and so does being let into it directly.
+     * Neither opens its other company's books. A sum of the companies the reader does hold would
+     * pass for the entity's own, so the answer is the whole of it or none.
+     *
+     * The owner is asked nothing: their list leaves out companies they archived or took out of view,
+     * and what those sold is still part of what the entity sold.
+     *
+     * @param  list<int>  $companies
+     */
+    public static function whyNotReadable(array $companies): ?Metric
+    {
+        $asking = app(CompanyContext::class);
+        $reader = $asking->user();
+
+        // On nobody's behalf there is nobody to withhold it from: a rule is read, a record written.
+        if ($reader === null || $reader->is_owner || $asking->answersOnNobodysBehalf()
+            || array_diff($companies, $asking->grantedIds()) === []) {
+            return null;
+        }
+
+        return Metric::unavailable(
+            Unavailable::NOT_PERMITTED,
+            'These figures add up every company of this legal entity, and you do not hold all of them.',
+            [],
+            'تجمع هذه الأرقام دفاتر كل شركات هذا الكيان القانوني، وليست كلها ضمن صلاحيتك.',
+        );
     }
 
     /**

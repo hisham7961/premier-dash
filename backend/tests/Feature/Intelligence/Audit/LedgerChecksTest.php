@@ -255,7 +255,7 @@ final class LedgerChecksTest extends AuditTestCase
         $result = $this->examine('unusual_entries');
 
         self::assertSame(CheckResult::CLEAN, $result->status);
-        self::assertCount(2, $result->unjudged);
+        self::assertSame([null, null], array_column($result->unjudged, 'count'), 'About the check, and not a number of entries.');
         self::assertStringContainsString('numbering of the records', $result->unjudged[1]['en']);
     }
 

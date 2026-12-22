@@ -90,13 +90,13 @@ return [
 
     'notice_about' => [
         'named' => ':entity: :title. التاريخ: :on.',
-        'unnamed' => ':entity. التاريخ: :on.',
+        'unnamed' => ':entity، التاريخ: :on.',
     ],
-    'notice_found' => ':whose. :what.',
+    'notice_found' => ':whose: :what.',
     'new_among' => ':all، الجديد منها: :new',
     'notice_decision' => [
         'title' => 'قرار ينتظر من يصدره',
-        'whose' => ':what، بشأن :whose. طُلب بتاريخ :on.',
+        'whose' => ':what، بشأن :whose، طُلب بتاريخ :on.',
         'law' => ':what. طُلب بتاريخ :on.',
     ],
     'notice_source' => [
@@ -178,6 +178,7 @@ return [
         'what_was_read_does_not_fit_the_rule' => 'ما قُرئ ليس بالصيغة التي تتوقعها القاعدة.',
         'the_stored_rule_could_not_be_evaluated' => 'تعذّر تشغيل القاعدة المعتمدة بصيغتها الحالية.',
         'no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا شركة مرتبطة بهذا الكيان برابط موثَّق، فلا يمكن قراءة دفاتره.',
+        'not_every_company_of_this_entity_is_open_to_the_reader' => 'يجمع الرقم دفاتر كل شركات الكيان، وليست كلها ضمن صلاحيتك.',
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => 'لا يحدّد الكيان عملة، وشركاته تستخدم عملات مختلفة، فلا يمكن جمع أرقامها.',
         'the_figures_could_not_be_stated_in_one_currency' => 'ينقص سعر صرف، فلا يمكن عرض الأرقام بعملة واحدة.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'لا توجد سنة مالية مسجَّلة لهذا الكيان.',
@@ -209,6 +210,7 @@ return [
         'correct_the_rule' => 'يلزم تصحيح القاعدة واعتمادها من جديد، ولن يجيب عنها أي تسجيل على الكيان.',
         'approve_a_rule' => 'يلزم مراجعة قاعدة لهذه التواريخ واعتمادها.',
         'state_the_time_zone' => 'سجّل المنطقة الزمنية لهذا النطاق القضائي.',
+        'ask_for_access' => 'اطلب ممن يدير الصلاحيات الاطلاع على بقية شركات الكيان.',
     ],
 
     // How far a source can still be relied on.
@@ -821,6 +823,7 @@ return [
         'already_done' => 'هذا العمل منجز بالفعل.',
         'already_cancelled' => 'أُلغي هذا العمل.',
         'blocked_states_no_reason' => 'اذكر ما الذي يوقفه.',
+        'the_text_is_not_decided_yet' => 'ينتهي هذا العمل بحسم النص الذي تغيّر. افتح النص واحسمه هناك.',
         'title_is_blank' => 'اكتب له عنوانًا.',
         'it_did_not_finish' => 'انقطع العمل قبل أن يكتمل.',
     ],

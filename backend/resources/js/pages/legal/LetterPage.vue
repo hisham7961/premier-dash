@@ -29,7 +29,7 @@ import RefusalNote from '../../components/legal/RefusalNote.vue';
 import UiButton from '../../components/UiButton.vue';
 import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { eventsOf, nextStep, replyTo } from '../../lib/letterSteps.js';
-import { fileKey, nameOf, subjectOf } from '../../lib/legalWords.js';
+import { FILE_NOTE, fileKey, nameOf, subjectOf } from '../../lib/legalWords.js';
 import { legal as api } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -72,7 +72,7 @@ const events = computed(() => (mayFile.value && !letter.value.masked ? eventsOf(
 /** A letter whose own paper could not be read, or tried to speak to the assistant. */
 const paper = computed(() => letter.value.paper?.document ?? null);
 const unread = computed(() => (paper.value && fileKey(paper.value) !== 'extracted' ? fileKey(paper.value) : null));
-const commands = computed(() => (paper.value?.content_flags ?? []).length > 0);
+const commands = computed(() => unread.value !== 'removed' && (paper.value?.content_flags ?? []).length > 0);
 
 /* ── The next step ────────────────────────────────────────────────────────────────────── */
 
@@ -119,7 +119,7 @@ const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter
 
     <RecordState :resource="record" :title="t('legal.letter.notFoundTitle')" :body="t('legal.letter.notFoundBody')">
       <RefusalNote :reasons="refusals" />
-      <AlertBanner v-if="unread" :tone="unread === 'quarantined' ? 'danger' : 'warning'" :title="t(`legal.document.file.${unread}`)" :body="t('legal.letter.unread')" />
+      <AlertBanner v-if="unread" v-bind="FILE_NOTE[unread] ?? {}" :title="t(`legal.document.file.${unread}`)" :body="t(`legal.letter.${unread === 'removed' ? 'removed' : 'unread'}`)" />
       <AlertBanner v-if="commands" :title="t('legal.document.file.instructions')" :body="t('legal.letter.commands')" />
 
       <LetterDeadline v-if="incoming" :letter="letter" @changed="changed" />

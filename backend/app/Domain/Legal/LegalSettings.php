@@ -57,6 +57,7 @@ final class LegalSettings
                 'cadence' => Worded::of('cadence', MonitoringSubjects::cadenceOf($subject)),
                 'default' => Worded::of('cadence', MonitoringSubjects::DEFAULTS[$subject]),
             ], MonitoringSubjects::all()),
+            'cadences' => Worded::all('cadence', Recurrence::ALL),
             'paid_research' => [
                 'on' => $payer !== null,
                 'answered_for_by' => $payer === null ? null : User::query()->find($payer)?->only(['id', 'name']),

@@ -13,6 +13,7 @@ use App\Models\BooksAuditUnit;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -289,7 +290,7 @@ final class BooksReading
             'starts_at' => (string) $sweep->starts_at,
             'earliest_record' => $sweep->earliest_record?->toDateString(),
             'checks_asked' => (int) $sweep->units_total,
-            'checks_settled' => $sweep->units()->withoutCompanyScope()->whereNotNull('settled_at')->count(),
+            'checks_settled' => BooksAuditUnit::query()->withoutCompanyScope()->askedBy($sweep)->whereNotNull('settled_at')->count(),
             // Null for the daily run, which nobody asked for.
             'opened_by' => $sweep->opener?->name,
             'opened_at' => $sweep->opened_at->toIso8601String(),
@@ -306,14 +307,16 @@ final class BooksReading
     /**
      * What each check said over each stretch of a run, the latest stretch first.
      *
+     * @param  ?LedgerCheck  $only  this check alone
      * @return list<array{from: string, to: string, checks: list<array<string, mixed>>}>
      */
-    public function outcomes(BooksAuditSweep $sweep): array
+    public function outcomes(BooksAuditSweep $sweep, ?LedgerCheck $only = null): array
     {
         $checks = collect($this->audit->checks())->keyBy(static fn (LedgerCheck $check): string => $check->key());
 
         return BooksAuditUnit::query()->withoutCompanyScope()
-            ->where('books_audit_sweep_id', $sweep->id)
+            ->askedBy($sweep)
+            ->when($only, static fn (Builder $query, LedgerCheck $check): Builder => $query->where('check_key', $check->key()))
             ->whereIn('company_id', $this->granted)
             ->whereIn('check_key', $this->readable)
             ->orderByDesc('starts_on')->orderBy('position')
@@ -327,6 +330,29 @@ final class BooksReading
                     ->values()->all(),
             ])
             ->values()->all();
+    }
+
+    /**
+     * What a run said of one check beside what it found: how much it looked at and what of that it
+     * left unjudged, or why it could not look. A list with nothing in it needs this to be read right.
+     *
+     * @param  ?string  $from  with `$to`, a stretch within these days
+     * @return ?array<string, mixed> null where this run did not look at them
+     */
+    public function saidOf(LedgerCheck $check, ?BooksAuditSweep $sweep, ?string $from = null, ?string $to = null): ?array
+    {
+        foreach ($sweep === null ? [] : $this->outcomes($sweep, $check) as $stretch) {
+            if (($from === null || $stretch['from'] >= $from) && ($to === null || $stretch['to'] <= $to)) {
+                return [
+                    'from' => $stretch['from'],
+                    'to' => $stretch['to'],
+                    'finished_at' => $sweep->finished_at?->toIso8601String(),
+                    ...Arr::only($stretch['checks'][0], ['state', 'code', 'reason', 'reason_ar', 'examined', 'unjudged']),
+                ];
+            }
+        }
+
+        return null;
     }
 
     /** @return list<array{check: string, title: string, title_ar: string}> the checks this reader's role does not open */

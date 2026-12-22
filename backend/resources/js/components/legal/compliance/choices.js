@@ -6,8 +6,7 @@
  * a minute ago, in another tab.
  */
 import { compliance as api } from '../../../api/endpoints.js';
-import { said, together } from '../../../lib/compliance.js';
-import { formatDateRange } from '../../../lib/format.js';
+import { forPeriod, said } from '../../../lib/compliance.js';
 
 const named = (rows, value, key) => rows.map((row) => ({ value: String(row[value]), label: row[key], label_ar: row[`${key}_ar`] ?? row[key] }));
 
@@ -25,11 +24,6 @@ const LISTS = {
     // A risk this reader may not read the title of is not offered: nobody can choose what they cannot see.
     risk: (entity, signal) => api.risks(entity, signal).then(({ data }) => named(data.filter((one) => !one.masked), 'id', 'title')),
 };
-
-/** The same duty falls due every quarter, so its period is part of its name. */
-function forPeriod(title, { period_start: from, period_end: to }, locale) {
-    return from && to ? together([title, formatDateRange(from, to, locale)], locale) : title;
-}
 
 const LIST_OF = {
     person: 'person', place: 'place', places: 'place', jurisdiction: 'jurisdiction', jurisdictions: 'jurisdiction',

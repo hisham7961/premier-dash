@@ -15,6 +15,7 @@ use App\Domain\Legal\Tax\TaxType;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use Carbon\CarbonImmutable;
 use Closure;
 
 /**
@@ -75,7 +76,7 @@ final readonly class RatesForEntity
      */
     public function one(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, ?string $basis, array $none): array|Metric
     {
-        $relief = $basis === null ? $this->relief($entity, $jurisdictionId, $on, $tax) : null;
+        $relief = $basis === null ? $this->reliefOn($entity, $jurisdictionId, $on, $tax) : null;
 
         if ($relief instanceof Metric) {
             return $relief;
@@ -87,11 +88,21 @@ final readonly class RatesForEntity
             return $settled;
         }
 
+        return self::under($relief, is_array($settled) ? $settled['terms'] : RateTerms::of([], $tax));
+    }
+
+    /**
+     * What is left of a tax under a relief that covers the case, in the shape of a settled rate.
+     *
+     * @return Settled
+     */
+    public static function under(TaxRelief $relief, RateTerms $terms): array
+    {
         return [
             'rate' => $relief->leavesARate ? $relief->rate : null,
             'rule_key' => $relief->key, 'rule_version_id' => $relief->versionId, 'pack_version' => $relief->packVersion,
             'title' => $relief->title, 'title_ar' => $relief->titleAr,
-            'terms' => is_array($settled) ? $settled['terms'] : RateTerms::of([], $tax),
+            'terms' => $terms,
             'relief' => $relief->toArray(),
         ];
     }
@@ -100,8 +111,10 @@ final readonly class RatesForEntity
      * The relief from a tax that covers the entity on a day, null where none does, or the doubt.
      *
      * One that may cover it and could not be answered leaves the tax open: it might be nothing.
+     *
+     * @param  array<string, mixed>  $record  of the payment asked about, keyed by {@see RecordAttribute}
      */
-    private function relief(LegalEntity $entity, int $jurisdictionId, string $on, string $tax): TaxRelief|Metric|null
+    public function reliefOn(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, array $record = []): TaxRelief|Metric|null
     {
         $found = $this->rules->governingOn($jurisdictionId, $on, [RuleOutcome::EXEMPTION], TaxRelief::from($tax));
         $covering = null;
@@ -113,7 +126,7 @@ final readonly class RatesForEntity
 
         foreach ($found['governing'] as [$rule, $version]) {
             $relief = TaxRelief::of($rule, $version);
-            $verdict = EntityVerdict::of($entity, $version, $on);
+            $verdict = self::askedOf($version, $entity, $on, $record);
 
             if ($relief === null || $verdict->isNo()) {
                 continue;
@@ -142,6 +155,18 @@ final readonly class RatesForEntity
         }
 
         return $doubt ?? $covering;
+    }
+
+    /**
+     * What a rule says of the entity, and of one payment where it asks about one.
+     *
+     * @param  array<string, mixed>  $record
+     */
+    public static function askedOf(LegalRuleVersion $version, LegalEntity $entity, string $on, array $record = []): RuleVerdict
+    {
+        return $record === []
+            ? EntityVerdict::of($entity, $version, $on)
+            : RecordQuestion::ask($version, $record, $entity, CarbonImmutable::parse($on))['verdict'];
     }
 
     /**

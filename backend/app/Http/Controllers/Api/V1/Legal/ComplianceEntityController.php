@@ -36,11 +36,11 @@ class ComplianceEntityController extends Controller
         $to = isset($data['to']) ? CarbonImmutable::parse($data['to']) : BusinessTime::today();
         $from = isset($data['from']) ? CarbonImmutable::parse($data['from']) : $to->startOfMonth();
 
-        // An invoice belongs to a company as well as to the entity, so its number costs that too.
-        $mayList = $this->reader($request)->hasPermission(Permissions::FINANCE_VIEW) ? $this->companies->grantedIds() : [];
+        // An invoice belongs to a company as well as to the entity, so reading it costs that too.
+        $mayRead = $this->reader($request)->hasPermission(Permissions::FINANCE_VIEW) ? $this->companies->grantedIds() : [];
 
         return response()->json([
-            'data' => $readiness->of($entity, $from, $to, $mayList),
+            'data' => $readiness->of($entity, $from, $to, $mayRead),
             'meta' => ['legal_entity_id' => (int) $entity->id, 'most_listed' => InvoiceReadiness::MOST_LISTED],
         ]);
     }

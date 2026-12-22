@@ -409,7 +409,8 @@ void main() {
         locale: 'ar',
       );
 
-      final line = drawn(tester).firstWhere((t) => t.contains('التزام'));
+      // Its own form of the word: the navigation above it names a page about duties as well.
+      final line = drawn(tester).firstWhere((t) => t.contains('التزاماً'));
 
       expect(plain(line).contains('احتُسب'), isTrue);
       expect(line.contains('\u2066'), isTrue, reason: 'each figure is isolated for the bidi pass');

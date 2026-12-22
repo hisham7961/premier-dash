@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Records;
 
+use App\Domain\Support\Figures;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRecordLink;
 use Carbon\CarbonImmutable;
@@ -34,8 +35,6 @@ final class RecordFindings
     public const NOT_CLASSED = 'not_classed';
 
     public const NOT_AWARE_YET = 'no_awareness_time';
-
-    public const PEOPLE_UNKNOWN = 'people_unknown';
 
     public const FINDINGS_OPEN = 'findings_open';
 
@@ -70,7 +69,7 @@ final class RecordFindings
             'digital_service' => isset($data['classification']) ? [] : [self::say(self::NOT_CLASSED,
                 'Nobody has classed this service in this market, so no duties can be listed for it.',
                 'لم تُصنَّف هذه الخدمة في هذا السوق بعد، فلا يمكن إدراج أي واجبات لها.')],
-            'breach' => self::breach($record, $data),
+            'breach' => self::breach($record),
             'security_assessment' => ($data['open_findings'] ?? 0) > 0 ? [self::say(self::FINDINGS_OPEN,
                 sprintf('Findings still open: %d.', $data['open_findings']),
                 sprintf('ملاحظات لم تُغلق بعد: %d.', $data['open_findings']))] : [],
@@ -166,7 +165,7 @@ final class RecordFindings
             return [];
         }
 
-        $rule = (string) ($data['asked_by_reference'] ?? '');
+        $rule = Figures::name((string) ($data['asked_by_reference'] ?? ''));
         $here = Places::named($actual);
         $allowed = array_map(Places::named(...), $required);
         $en = implode(' or ', array_column($allowed, 'name'));
@@ -222,27 +221,12 @@ final class RecordFindings
             'لا توجد اتفاقية معالجة بيانات سارية مسجلة لهذا المزوّد.')];
     }
 
-    /**
-     * @param  array<string, mixed>  $data
-     * @return list<array{key: string, en: string, ar: string}>
-     */
-    private static function breach(ComplianceRecord $record, array $data): array
+    /** @return list<array{key: string, en: string, ar: string}> */
+    private static function breach(ComplianceRecord $record): array
     {
-        $found = [];
-
-        if ($record->known_at === null) {
-            $found[] = self::say(self::NOT_AWARE_YET,
-                'Nobody has recorded when the business became aware, so no deadline can be stated.',
-                'لم يُسجَّل وقت علم المنشأة، فلا يمكن ذكر أي موعد.');
-        }
-
-        if (! array_key_exists('subject_count', $data)) {
-            $found[] = self::say(self::PEOPLE_UNKNOWN,
-                'How many people are affected is not known.',
-                'عدد الأشخاص المتأثرين غير معروف.');
-        }
-
-        return $found;
+        return $record->known_at !== null ? [] : [self::say(self::NOT_AWARE_YET,
+            'Nobody has recorded when the business became aware, so no deadline can be stated.',
+            'لم يُسجَّل وقت علم المنشأة، فلا يمكن ذكر أي موعد.')];
     }
 
     /** @return array{key: string, en: string, ar: string} */

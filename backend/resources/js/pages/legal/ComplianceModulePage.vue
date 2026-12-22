@@ -19,6 +19,7 @@ import HeldPanel from '../../components/legal/compliance/panels/HeldPanel.vue';
 import InvoicePanel from '../../components/legal/compliance/panels/InvoicePanel.vue';
 import KnowledgePanel from '../../components/legal/compliance/panels/KnowledgePanel.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import MarketsPanel from '../../components/legal/compliance/panels/MarketsPanel.vue';
 import ModuleApplies from '../../components/legal/compliance/ModuleApplies.vue';
 import PageSection from '../../components/PageSection.vue';
 import PartiesPanel from '../../components/legal/compliance/panels/PartiesPanel.vue';
@@ -45,7 +46,7 @@ const props = defineProps({ workspace: { type: String, required: true } });
 
 /** What each part of a module's page is called by the server. One nobody knows yet is not drawn. */
 const PANELS = {
-    regime: RegimePanel, registrations: RegistrationsPanel, parties: PartiesPanel, required_and_held: HeldPanel,
+    regime: RegimePanel, registrations: RegistrationsPanel, parties: PartiesPanel, required_and_held: HeldPanel, markets: MarketsPanel,
     screening: ScreeningPanel, controls: ControlsPanel, invoice_readiness: InvoicePanel, cases: CasesPanel,
     changes: ChangesPanel, workflows: WorkflowsPanel, knowledge: KnowledgePanel, reports: ReportsPanel,
     cost: CostPanel, evidence: EvidencePanel,
@@ -85,7 +86,7 @@ const unused = computed(() => module.value.registers.filter((kind) => kind.live 
 const panels = computed(() => module.value.panels.filter((name) => name in PANELS).map((name) => {
     const panel = PANELS[name];
     const facts = {
-        module: module.value, states: answer.data.value.meta.held_states, entity: entityId.value,
+        module: module.value, states: answer.data.value.meta.held_states, statuses: answer.data.value.meta.requirement_statuses, entity: entityId.value,
         workspace: props.workspace, actions, version: version.value,
     };
 

@@ -105,17 +105,17 @@ class LegalCorrespondence extends Model
 
     public function recordedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function demandReviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'requested_action_reviewed_by');
+        return $this->belongsTo(User::class, 'requested_action_reviewed_by')->withTrashed();
     }
 
     public function deadlineReviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'response_due_reviewed_by');
+        return $this->belongsTo(User::class, 'response_due_reviewed_by')->withTrashed();
     }
 
     /** The words of a reply, version by version, newest first. */
@@ -181,6 +181,33 @@ class LegalCorrespondence extends Model
             ->live()
             ->where('direction', CorrespondenceVocabulary::INCOMING)
             ->whereNot(static fn (Builder $either): Builder => $either->answered());
+    }
+
+    /** Letters with something left to do: one to us that nobody answered, or one of ours not yet sent. */
+    public function scopeStillOpen(Builder $query): Builder
+    {
+        return $query->where(static fn (Builder $either): Builder => $either
+            ->where(static fn (Builder $theirs): Builder => $theirs->unanswered())
+            ->orWhere(static fn (Builder $ours): Builder => $ours->beingWritten()));
+    }
+
+    /** Letters of ours that nobody has sent yet. */
+    public function scopeBeingWritten(Builder $query): Builder
+    {
+        return $query
+            ->where($this->qualifyColumn('direction'), CorrespondenceVocabulary::OUTGOING)
+            ->whereIn($this->qualifyColumn('state'), [CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::APPROVED]);
+    }
+
+    /** Letters this paper is the text of, is the proof for, has to go with, or is cited in. */
+    public function scopeRestingOn(Builder $query, int $documentId): Builder
+    {
+        return $query->where(static fn (Builder $either): Builder => $either
+            ->where('legal_document_id', $documentId)
+            ->orWhereHas('events', static fn (Builder $event): Builder => $event->where('proof_document_id', $documentId))
+            ->orWhereHas('requirements', static fn (Builder $listed): Builder => $listed->where('legal_document_id', $documentId))
+            ->orWhereHas('drafts', static fn (Builder $draft): Builder => $draft
+                ->whereJsonContains('paragraphs', [['rests_on' => [['document_id' => $documentId]]]])));
     }
 
     /** Letters something was sent in answer to. */

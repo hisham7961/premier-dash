@@ -58,7 +58,7 @@ export const paperRow = (over = {}) => ({
     issued_on: '2026-01-31', expires_on: '2027-01-31', expiry_provenance: 'verified', expiry_is_authoritative: true,
     version: 1, supersedes_id: null, superseded_by_id: null, state: 'active',
     legal_hold: false, legal_hold_reason: null, legal_hold_reason_withheld: false, legal_hold_at: null, retain_until: null,
-    bytes_discarded_at: null, bytes_available: true, may_download: true,
+    removal_waits_for: null, bytes_discarded_at: null, bytes_available: true, may_download: true,
     sha256: 'ab'.repeat(32), original_name: 'licence.pdf', bytes: 1400000,
     extraction_state: 'extracted', scan_state: 'not_scanned', encrypted_at_rest: true, content_flags: [],
     jurisdiction: PLACE, authority: AUTHORITY, expiry: ends('2027-01-31', 40), to_check: 0,
@@ -70,7 +70,7 @@ export const papers = (rows, { summary = {}, ...meta } = {}) => ({
     data: rows,
     meta: {
         legal_entity_id: 1, total: rows.length, per_page: 25, current_page: 1, last_page: 1,
-        withheld_count: 0, not_searched_count: 0, parties_visible: true,
+        withheld_count: 0, not_searched_count: 0, without_words_count: 0, parties_visible: true,
         summary: { total: rows.length, current: rows.length, lapsed: 0, lapsing: 0, awaiting_review: 0, on_hold: 0, ...summary },
         ...meta,
     },
@@ -86,7 +86,7 @@ export const readValue = (over = {}) => ({
     id: 5, key: 'document_identifier', kind: 'licence', value: { number: 'EX-1234567' }, value_sha256: '5a'.repeat(32), masked: false,
     state: 'proposed', confidence: '0.9000', extraction_version: 1,
     quote: 'Licence No: EX-1234567', quote_withheld: false, cited_page: 1, cited_line: 2, cited_section: null,
-    decided_by: null, decided_at: null, ...over,
+    decided_by: null, decided_at: null, rejection_reason: null, ...over,
 });
 
 /** One clause a paper was searched for. */
@@ -106,7 +106,7 @@ export const paper = ({ file = {}, ...over } = {}) => ({
             state: 'extracted', readable: true, sentence: 'The text was read.', warnings: [],
             scan: { state: 'not_scanned', engine: null, at: null, sentence: 'This file was not scanned for malware.' }, ...file,
         },
-        legal_hold_by: null, renewal: null,
+        legal_hold_by: null, retirement: null, past_holds: [], renewal: null,
         version_chain: [{ id: 1, version: 1, state: 'active', recorded_at: '2026-12-22T09:00:00+00:00', superseded_at: null }],
         readings: [reading()], values: [], clauses: [], clauses_looked_for: [], links: [], same_file_as: [],
         access_history: [],
@@ -179,7 +179,7 @@ export const letters = (rows, { summary = {}, next = null, ...meta } = {}) => ({
     data: rows,
     meta: {
         legal_entity_id: 1, total: rows.length, per_page: 25, current_page: 1, last_page: 1,
-        withheld_count: 0, not_searched_count: 0, parties_visible: true, transmission: 'blocked',
+        withheld_count: 0, not_searched_count: 0, without_words_count: 0, parties_visible: true, transmission: 'blocked',
         summary: { total: rows.length, unanswered: rows.length, overdue: 0, due_soon: 0, deadline_not_settled: 0, replies_in_preparation: 0, ...summary },
         next_to_answer: next && waiting(next),
         ...meta,

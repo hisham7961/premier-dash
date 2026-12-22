@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Monitoring\Watch;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use Brick\Math\BigDecimal;
@@ -48,6 +49,7 @@ final class TaxWatcher implements Watcher
             needs: $needs,
             link: '/legal/tax-position',
             lasts: false,
+            needsCompanies: EntityBooks::verifiedCompanies($at->entity),
         ));
     }
 

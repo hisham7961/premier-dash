@@ -6,11 +6,8 @@ namespace Tests\Feature\Intelligence\Audit;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Business\ExpenseCategory;
-use App\Domain\Business\ExpenseClassification;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
-use App\Models\AccountingAccount;
-use App\Models\Company;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\MirroredBooks;
@@ -232,10 +229,5 @@ final class OrderChecksTest extends AuditTestCase
         self::assertSame(Permissions::PURCHASES_VIEW, $asked['purchase_agreement']);
         self::assertSame(Permissions::PURCHASES_VIEW, $asked['received_not_billed']);
         self::assertSame(Permissions::FINANCE_VIEW_EXPENSES, $asked['unclassified_expenses']);
-    }
-
-    private function classify(object $account, string $category, ?Company $company = null): void
-    {
-        ExpenseClassification::assign($company ?? $this->home, AccountingAccount::query()->withoutGlobalScopes()->findOrFail($account->id), $category);
     }
 }

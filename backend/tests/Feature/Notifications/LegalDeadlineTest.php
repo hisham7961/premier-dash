@@ -114,7 +114,7 @@ final class LegalDeadlineTest extends TestCase
         // What it does carry: a record id, the date and how long is left.
         self::assertSame((int) $risk->id, $notification->data['legal_risk_id'] ?? null);
         self::assertSame(3, $notification->data['days_remaining'] ?? null);
-        self::assertSame('/legal/risks/'.$risk->id, $notification->deep_link);
+        self::assertSame('/legal/risks/'.$risk->id.'?entity='.$risk->legal_entity_id, $notification->deep_link);
     }
 
     #[Test]

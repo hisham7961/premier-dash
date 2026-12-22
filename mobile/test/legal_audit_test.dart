@@ -5,6 +5,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/formats.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/audit.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_check_screen.dart';
@@ -173,6 +174,32 @@ Map<String, dynamic> _line(int id, [Map<String, dynamic> over = const {}]) => {
   ...over,
 };
 
+const _leftOut = [
+  {
+    'count': 51,
+    'en': 'Documents compared by their totals only.',
+    'ar': 'مستندات قورنت بإجمالياتها فقط.',
+  },
+  {
+    'count': null,
+    'en': 'The time of posting is not copied from Odoo.',
+    'ar': 'وقت الترحيل لا يُنسَخ من أودو.',
+  },
+];
+
+Map<String, dynamic> _ran([Map<String, dynamic> over = const {}]) => {
+  'from': '2025-12-01',
+  'to': '2026-12-22',
+  'finished_at': '2026-12-22T02:11:00Z',
+  'state': 'found',
+  'code': null,
+  'reason': null,
+  'reason_ar': null,
+  'examined': 1200,
+  'unjudged': <dynamic>[],
+  ...over,
+};
+
 Map<String, dynamic> _list(
   List<Map<String, dynamic>> rows, [
   Map<String, dynamic> over = const {},
@@ -181,6 +208,7 @@ Map<String, dynamic> _list(
   'meta': _meta(
     over: {
       'check': _about,
+      'looked_at': _ran(),
       'company': _company,
       'page': 1,
       'per_page': 25,
@@ -451,6 +479,33 @@ void main() {
       expect(page.times(_notHeld.$1), 1, reason: 'two checks share the reason, said once');
       expect(page.lines, contains('1 check found nothing'));
       expect(page.lines, contains('1 check had nothing of its kind to look at'));
+    });
+
+    testWidgets('a check that was made and left something unjudged says how much of what', (
+      tester,
+    ) async {
+      final partly = [
+        for (final check in _checks)
+          check['check'] == 'entries_balance' ? {...check, 'unjudged': _leftOut} : check,
+      ];
+      final page = await open(tester, {
+        _books: _now(over: {'checks': partly}),
+      });
+
+      expect(page.lines, contains('1 check found nothing'), reason: 'it is still among those');
+      await page.tap('1 check left something unjudged');
+      expect(
+        page.lines,
+        containsAllInOrder([
+          'Check entries_balance',
+          '51',
+          'Documents compared by their totals only.',
+          'The time of posting is not copied from Odoo.',
+        ]),
+      );
+
+      final whole = await open(tester, {_books: _now()});
+      expect(whole.says('unjudged'), isFalse, reason: 'nothing is said where nothing was left');
     });
 
     testWidgets('books nobody has looked at do not read as books with nothing open', (
@@ -799,6 +854,67 @@ void main() {
       expect(screen.lines, contains(_about['title']), reason: 'the page about it stays');
     });
 
+    testWidgets('an empty list is read by what the last run looked at, or why it could not', (
+      tester,
+    ) async {
+      Future<LegalScreen> after(Map<String, dynamic>? lookedAt, [String? year]) => open(tester, {
+        '$_books/findings': _list([], {'looked_at': lookedAt}),
+      }, page: (books) => AuditCheckScreen(books: books, check: 'payment_status', year: year));
+
+      final looked = await after(_ran({'state': 'clean', 'unjudged': _leftOut}));
+      expect(
+        looked.lines,
+        containsAllInOrder([
+          'Nothing is open from this check.',
+          'The last run',
+          '1,200 looked at.',
+          'What it did not judge',
+          '51',
+          'Documents compared by their totals only.',
+          'The time of posting is not copied from Odoo.',
+        ]),
+      );
+      expect(looked.says('22 Dec 2026, over '), isTrue);
+
+      final could = await after(
+        _ran({
+          'state': 'not_checked',
+          'code': 'source_not_held',
+          'reason': _notHeld.$1,
+          'reason_ar': _notHeld.$2,
+          'examined': null,
+        }),
+      );
+      expect(could.lines, containsAllInOrder(['The last run', _notHeld.$1]));
+      expect(could.says('looked at.'), isFalse);
+
+      expect(
+        (await after(null)).lines,
+        containsAllInOrder(['The last run', 'This check has not been made on these books yet.']),
+      );
+
+      final then = await after(_ran({'from': '2025-01-01', 'to': '2025-12-31'}), '2025');
+      expect(then.says('over 2025'), isTrue);
+      expect((await after(null, '2025')).lines, isNot(contains('The last run')));
+    });
+
+    testWidgets('says whose amount an account has that was found again in a later year', (
+      tester,
+    ) async {
+      Future<bool> said(List<String> months) async {
+        final screen = await open(tester, {
+          '$_books/findings': _list([
+            {..._line(1), 'kind': 'account', 'reference': '690000', 'affected_periods': months},
+          ]),
+        }, page: (books) => AuditCheckScreen(books: books, check: 'payment_status', year: '2025'));
+
+        return screen.says('What was found again in a later year shows that year');
+      }
+
+      expect(await said(['2025-11', '2026-02']), isTrue);
+      expect(await said(['2024-11', '2025-12']), isFalse);
+    });
+
     testWidgets('answers about other days, with its figures month by month', (tester) async {
       final screen = await open(tester, {
         '$_books/findings': _list([]),
@@ -812,6 +928,7 @@ void main() {
             'result': {
               'affected': 2,
               'examined': 2,
+              'unjudged': _leftOut,
               'evidence': [
                 for (final month in ['2026-01', '2026-02'])
                   {'kind': 'month', 'reference': month, 'note': 'The two differ.', 'link': null},
@@ -856,7 +973,16 @@ void main() {
       expect(screen.times('February 2026'), 1, reason: 'the table names the month already');
       expect(
         screen.lines,
-        containsAllInOrder(['February 2026', 'Invoiced', '1,250.500 KWD', 'Days', '—']),
+        containsAllInOrder([
+          'February 2026',
+          'Invoiced',
+          '1,250.500 KWD',
+          'Days',
+          '—',
+          'What it did not judge',
+          '51',
+          'Documents compared by their totals only.',
+        ]),
       );
     });
 
@@ -1329,10 +1455,15 @@ void main() {
       ),
       'one check': (
         {
-          '$_books/findings': _list([
-            _line(1, {'new': true}),
-            _line(2),
-          ]),
+          '$_books/findings': _list(
+            [
+              _line(1, {'new': true}),
+              _line(2),
+            ],
+            {
+              'looked_at': _ran({'unjudged': _leftOut}),
+            },
+          ),
         },
         (books) => AuditCheckScreen(books: books, check: 'payment_status', year: '2026'),
         null,
@@ -1479,6 +1610,15 @@ void main() {
           outcomes.made,
         ],
         [2, 1, 1, 3, 1, 3],
+      );
+    });
+
+    test('a long run of months is told by its first and its last', () {
+      const months = ['2025-01', '2025-11', '2025-12', '2026-01', '2026-03', '2026-04'];
+
+      expect(
+        monthsLabel(const Strings(Locale('en')), formats, months),
+        'January 2025, November 2025 to January 2026, March 2026 and April 2026',
       );
     });
 

@@ -305,6 +305,12 @@ export const workflowHeld = (workflow) => starting({
     steps: workflow.steps.map((step) => ({ ...step, title_ar: step.title_ar === step.title ? null : step.title_ar })),
 });
 
+/** What this time through is for, and the day its steps are counted from. */
+export const startFields = (t) => [
+    { key: 'legal_obligation_id', type: 'duty', label: t('legal.compliance.workflow.duty'), wide: true },
+    { key: 'started_on', type: 'date', label: t('legal.compliance.workflow.countedFrom'), help: t('legal.compliance.workflow.fromToday') },
+];
+
 export const stepFields = (t) => [{ key: 'note', type: 'note', label: t('legal.compliance.workflow.note') }];
 
 export const stopFields = (t) => [{ key: 'stopped_because', type: 'note', label: t('legal.compliance.workflow.stoppedBecause'), required: true }];

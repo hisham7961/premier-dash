@@ -297,6 +297,7 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_taxonomies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // Where somebody was harmed. The market may be unknown, and once known it stays.
+            'product_adverse_events.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             /*
              * §16's product compliance file RESTRICTS, with `country_packs` and the risk register.

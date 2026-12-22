@@ -63,6 +63,8 @@ final class DeterminationView
             'rules' => array_map(static fn (array $asked): array => self::rule($asked, $rules, $places), $case['asked']),
             'facts_used' => self::factsUsed($case),
             'as_of' => $row->as_of->toDateString(),
+            // The first day a supplier's claim to a treaty's rate is made for.
+            'covers_from' => $case['covers_from'] ?? null,
             'determined_at' => $row->determined_at->toIso8601String(),
             'engine_version' => $row->engine_version,
             'is_current' => $row->superseded_by_id === null,

@@ -15,6 +15,7 @@ use App\Domain\Reporting\Definition\ReportPackages;
 use App\Http\Guardrails\GuardedExport;
 use App\Http\Guardrails\GuardrailAnswer;
 use App\Models\Approval;
+use App\Models\CalculationArtifact;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\LegalAuthority;
@@ -29,6 +30,7 @@ use App\Models\ReportExport;
 use App\Models\SavedAnalysis;
 use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
+use App\Providers\Legal\TaxWorkingRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -69,6 +71,7 @@ final class GuardedDoorsTest extends TestCase
             'a report somebody put together' => [GuardedExport::CUSTOM_REPORT, ['report' => 'custom_report', 'format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'the package of a close' => [GuardedExport::CLOSING_PACKAGE, ['report' => 'audit_package', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'the document of a filing' => [GuardedExport::FILING_DOCUMENT, ['report' => 'filing_document', 'format' => 'pdf', 'from' => '2026-11-01', 'to' => '2026-11-30']],
+            'a kept tax working' => [GuardedExport::TAX_WORKPAPER, ['report' => 'tax_workpaper', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
         ];
     }
 
@@ -278,6 +281,7 @@ final class GuardedDoorsTest extends TestCase
             GuardedExport::CUSTOM_REPORT => ['/api/v1/legal/custom-reports/'.$this->customReport($clerk)->id.'/export'],
             GuardedExport::CLOSING_PACKAGE => ['/api/v1/legal/closing/periods/'.$this->openMonth()->id.'/packages', ['kind' => ReportPackages::AUDIT]],
             GuardedExport::FILING_DOCUMENT => ['/api/v1/legal/filings/'.$this->filing($this->entity, $this->company)->id.'/documents', ['format' => 'pdf']],
+            GuardedExport::TAX_WORKPAPER => ['/api/v1/legal/tax-workings/'.$this->taxWorking()->id.'/workpaper'],
         };
     }
 
@@ -373,6 +377,14 @@ final class GuardedDoorsTest extends TestCase
         ]);
 
         return $report;
+    }
+
+    /** November's sales tax as it was worked out and kept. */
+    private function taxWorking(): CalculationArtifact
+    {
+        return app(TaxWorkingRecords::class)->keep(
+            'vat_return', $this->entity, $this->company, '2026-11-01', '2026-11-30', $this->actAs($this->owner),
+        );
     }
 
     private function workpaper(LegalEntity $entity): TransferPricingWorkpaper

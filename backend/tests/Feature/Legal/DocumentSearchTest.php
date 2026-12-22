@@ -93,6 +93,23 @@ final class DocumentSearchTest extends TestCase
         self::assertCount(1, $this->search(['q' => 'licence'], $this->onlooker())['data'], 'and the ones that name nobody are searched');
     }
 
+    /** "Nothing found" over papers nobody could read is not "it is in none of them". */
+    #[Test]
+    public function a_search_says_how_many_papers_have_no_words_to_look_through(): void
+    {
+        $this->file($this->licencePaper(), 'a.pdf', ['title' => 'Trade licence']);
+        $this->file($this->scannedPdf(), 'b.pdf', ['title' => 'Stamped page']);
+
+        $answer = $this->search(['q' => 'guarantee']);
+        self::assertSame([[], 1], [$answer['data'], $answer['meta']['without_words_count']]);
+
+        // Its title is still looked at, and a list nobody searched has nothing to admit.
+        self::assertSame(['title'], $this->search(['q' => 'stamped'])['data'][0]['matched_in']);
+        self::assertSame(0, $this->search([])['meta']['without_words_count']);
+        self::assertSame(0, $this->search(['q' => 'guarantee'], $this->onlooker())['meta']['without_words_count'],
+            'one the reader was already told was not searched is not counted twice');
+    }
+
     #[Test]
     public function a_document_of_a_company_since_lost_is_counted_and_never_matched(): void
     {

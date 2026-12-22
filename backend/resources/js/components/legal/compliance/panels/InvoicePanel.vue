@@ -61,7 +61,7 @@ const lacking = (row) => formatList([...row.blank, ...row.not_known].map((key) =
   <ResourceState :resource="answer" :rows="4">
     <LeadFigure :label="t('legal.compliance.invoice.ready')" :metric="data.ready" kind="count">
       <p class="line">{{ formatDateRange(data.from, data.to, locale) }}</p>
-      <p class="line">{{ isolateFigures(tn('legal.compliance.invoice.checked', data.checked, { n: count(data.checked) })) }}</p>
+      <p v-if="data.checked !== null" class="line">{{ isolateFigures(tn('legal.compliance.invoice.checked', data.checked, { n: count(data.checked) })) }}</p>
       <p v-if="data.companies_not_verified > 0" class="line warn">{{ isolateFigures(tn('legal.compliance.invoice.leftOut', data.companies_not_verified, { n: count(data.companies_not_verified) })) }}</p>
       <p v-if="data.withheld_companies > 0" class="line">{{ isolateFigures(tn('legal.compliance.invoice.withheld', data.withheld_companies, { n: count(data.withheld_companies) })) }}</p>
     </LeadFigure>

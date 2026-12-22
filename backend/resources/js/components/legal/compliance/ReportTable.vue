@@ -26,6 +26,10 @@ const rows = computed(() => props.answer.data.rows.map((cells, row) => ({
     id: row, ...Object.fromEntries(props.answer.data.columns.map((column, index) => [column.key, cells[index]])),
 })));
 
+/** What the list does not hold, and why: a list with lines missing is not to be read as all of them. */
+const leftOut = computed(() => ['undated', 'withheld'].filter((why) => props.answer.meta[why] > 0)
+    .map((why) => tn(`legal.compliance.report.${why}`, props.answer.meta[why], { n: formatNumber(props.answer.meta[why], { locale: locale.value }) })));
+
 function words(column, cell) {
     if (cell === null || cell === undefined || cell === '') return '';
     if (typeof cell === 'boolean') return t(cell ? 'legal.compliance.yes' : 'legal.compliance.no');
@@ -46,7 +50,7 @@ function words(column, cell) {
         <bdi v-else>{{ words(column, value) }}</bdi>
       </template>
     </DataTable>
-    <ListNotes v-if="answer.meta.withheld > 0" class="left" :notes="[tn('legal.compliance.report.withheld', answer.meta.withheld, { n: formatNumber(answer.meta.withheld, { locale }) })]" />
+    <ListNotes v-if="leftOut.length > 0" class="left" :notes="leftOut" />
     <TablePager v-if="answer.meta.pages > 1" :meta="pagerOf(answer.meta)" @page="$emit('page', $event)" @per-page="$emit('per-page', $event)" />
   </div>
 </template>

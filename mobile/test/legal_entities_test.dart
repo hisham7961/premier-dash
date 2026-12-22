@@ -61,9 +61,9 @@ const mask = '\u2022\u2022\u2022';
 
 Map<String, dynamic> _link({
   int id = 1,
-  String company = 'Fixture Trading',
+  String? company = 'Fixture Trading',
   int connection = 3,
-  String connectionName = 'Fixture connection',
+  String? connectionName = 'Fixture connection',
   String state = 'verified',
   String? reason,
 }) => {
@@ -350,6 +350,22 @@ void main() {
       );
 
       expect(hasText(tester, 'never added across them'), isTrue);
+    });
+
+    testWidgets('a company the reader does not hold is on the list without its name', (tester) async {
+      await open(
+        tester,
+        _entity(
+          links: [
+            _link(id: 1),
+            _link(id: 2, company: null, connectionName: null),
+          ],
+        ),
+      );
+
+      expect(hasText(tester, 'Fixture Trading'), isTrue);
+      expect(hasText(tester, 'A company outside your access'), isTrue);
+      expect(hasText(tester, 'null'), isFalse);
     });
 
     testWidgets('a proposal to a second connection does not raise that rule', (tester) async {

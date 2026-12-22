@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal\Modules;
 
 use App\Domain\Legal\JurisdictionRegistry;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleInputs;
 use App\Models\ComplianceRequirement;
 use App\Models\Jurisdiction;
+use App\Models\LegalRule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -101,6 +104,95 @@ final class DigitalRegistersTest extends TestCase
         self::assertSame([], $duties());
         self::assertSame('does_not_apply', $this->module('privacy')->json('data.on_file.regime.state'));
         $this->getJson($this->url("compliance-records/{$first}"))->assertOk()->assertJsonPath('data.fields.0.value', 'monitors_eu');
+    }
+
+    // ── What a seller owes, market by market ────────────────────────────────────────────────
+
+    #[Test]
+    public function what_a_seller_owes_is_told_market_by_market_and_a_market_without_a_rule_is_not_known(): void
+    {
+        $germany = $this->country('DE', 'Germany', 'Europe/Berlin');
+        $oman = $this->country('OM', 'Oman', 'Asia/Muscat');
+        $this->country('FR', 'France', 'Europe/Paris');
+
+        $this->rule('consumer.withdrawal');
+        $this->rule('consumer.price_display');
+        $this->rule('consumer.withdrawal', country: $germany);
+        $this->rule('labour.notice', country: $germany);
+        $this->rule('consumer.withdrawal', country: $oman);
+
+        // Japan has never been set up here, and nobody has checked that the business sells in Oman.
+        foreach (['DE', 'FR', 'JP'] as $market) {
+            $this->fact(LegalFactKey::MARKET, ['country' => $market]);
+        }
+        $this->fact(LegalFactKey::MARKET, ['country' => 'OM'], LegalFactKey::ASSERTED);
+
+        $this->actingAs($this->manager())->postJson($this->url('compliance-requirements/derivation'))->assertOk();
+        $asked = ComplianceRequirement::query()->withoutLegalEntityScope()->with('jurisdiction')->get();
+        self::assertEqualsCanonicalizing(['United Arab Emirates', 'United Arab Emirates', 'Germany'], $asked->pluck('jurisdiction.name')->all());
+        self::assertSame(['e_commerce'], $asked->pluck('module_key')->unique()->values()->all(), 'selling in a country put its other laws on the seller');
+
+        $here = $asked->firstWhere('jurisdiction_id', $this->country()->id);
+        $this->postJson($this->url("compliance-requirements/{$here->id}/assessments"), ['outcome' => 'not_met', 'note' => 'Not on the page.', 'assessed_on' => '2026-06-14'])->assertCreated();
+
+        $markets = collect($this->module('e_commerce')->json('data.coverage'))->keyBy('jurisdiction.name');
+        self::assertSame([
+            'United Arab Emirates' => 'covered', 'Germany' => 'covered',
+            'France' => 'no_approved_rule_version', 'Japan' => 'no_approved_rule_version', 'Oman' => 'market_not_verified',
+        ], $markets->map(static fn (array $line): string => $line['state'])->all());
+
+        $owed = $markets['United Arab Emirates']['by_source'];
+        self::assertSame(['statute', 2, 1, 1], [$owed[0]['source_class'], $owed[0]['total'], $owed[0]['by_status']['not_met'], $owed[0]['by_status']['unknown']]);
+        self::assertSame([], $markets['France']['by_source']);
+
+        // Elsewhere a market changes nothing.
+        self::assertSame(['United Arab Emirates'], $this->countriesOf('cybersecurity'));
+    }
+
+    #[Test]
+    public function a_rule_two_markets_share_is_named_once_and_a_long_list_ends_in_a_count(): void
+    {
+        $germany = $this->country('DE', 'Germany', 'Europe/Berlin');
+        $this->fact(LegalFactKey::MARKET, ['country' => 'DE']);
+
+        foreach (['Refunds', 'Prices', 'Renewals', 'Warranty', 'Identity'] as $i => $title) {
+            foreach ([$this->country(), $germany] as $country) {
+                $version = $this->rule('consumer.fixture_'.$i, country: $country);
+                LegalRule::query()->whereKey($version->legal_rule_id)->update(['title' => $title, 'title_ar' => 'قاعدة '.($i + 1)]);
+            }
+
+            $applies = $this->module('e_commerce')->json('data.applicability');
+            $read = str_replace(["\u{2068}", "\u{2069}"], '', [$applies['basis'], $applies['basis_ar']]);
+
+            match ($i) {
+                0 => self::assertSame(['An approved rule applies: Refunds.', 'تنطبق قاعدة معتمدة: قاعدة 1.'], $read),
+                3 => self::assertSame('An approved rule applies: Refunds; Prices; Renewals; Warranty.', $read[0]),
+                4 => self::assertSame(['An approved rule applies: Refunds; Prices; Renewals; and 2 more.', 'تنطبق قاعدة معتمدة: قاعدة 1؛ قاعدة 2؛ قاعدة 3؛ و2 غيرها.'], $read),
+                default => null,
+            };
+        }
+    }
+
+    #[Test]
+    public function a_service_offered_abroad_owes_what_its_class_owes_in_that_market(): void
+    {
+        $germany = $this->country('DE', 'Germany', 'Europe/Berlin');
+        $this->rule(
+            'digital_service.contact_point',
+            ['compare' => ['input' => 'service_classification', 'op' => '=', 'value' => 'hosting']],
+            ['service_classification' => ['type' => RuleInputs::STRING, 'source' => RuleInputs::FROM_SUPPLIED]],
+            $germany,
+        );
+        self::assertSame(['United Arab Emirates'], $this->countriesOf('digital_services'));
+
+        $service = $this->record('digital_service', 'Fixture hosting', [
+            'service_type' => 'hosting', 'classification' => 'hosting', 'classification_basis' => 'It stores what others upload.',
+        ], ['jurisdiction_id' => $germany->id]);
+        $this->actingAs($this->manager())->postJson($this->url('compliance-requirements/derivation'))->assertOk();
+
+        $owed = ComplianceRequirement::query()->withoutLegalEntityScope()->sole();
+        self::assertSame([$service, (int) $germany->id, 'applies'], [(int) $owed->compliance_record_id, (int) $owed->jurisdiction_id, $owed->applicability]);
+        self::assertSame(['United Arab Emirates', 'Germany'], $this->countriesOf('digital_services'));
     }
 
     // ── Transfers and policies ──────────────────────────────────────────────────────────────

@@ -32,6 +32,7 @@ class Notification extends Model
             'level' => 'integer',
             'also_requires' => 'array',
             'company_decides' => 'boolean',
+            'needs_companies' => 'array',
         ];
     }
 
@@ -79,8 +80,9 @@ class Notification extends Model
      * and a standalone entity has no company at all, which would otherwise read as "the platform"
      * and be shown to every holder of the permission.
      *
-     * A row can ask for more than its type does: a permission of its own, or the one company whose
-     * books it speaks of. Both were asked when it was written, and are asked again here.
+     * A row can ask for more than its type does: a permission of its own, the one company whose books
+     * it speaks of, or every company whose books were added together. All were asked when it was
+     * written, and are asked again here. The owner holds every company, one out of view included.
      *
      * Every argument is required. Leaving one out would answer with rows the caller never checked,
      * so the callers that have nothing to compute go through `NoticeAccess::readableBy()`.
@@ -102,6 +104,8 @@ class Notification extends Model
             ->where('user_id', $user->id)
             ->whereNotIn('type', $withheldTypes)
             ->whereRaw('also_requires <@ ?::jsonb', [json_encode(array_values($permissions), JSON_THROW_ON_ERROR)])
+            ->when(! $user->is_owner, static fn (Builder $theirs): Builder => $theirs
+                ->whereRaw('needs_companies <@ ?::jsonb', [json_encode(array_values($companies), JSON_THROW_ON_ERROR)]))
             ->where(static fn (Builder $decided): Builder => $decided
                 ->where('company_decides', false)
                 ->orWhereIn('company_id', $companies))

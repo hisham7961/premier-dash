@@ -287,13 +287,13 @@ function cycle(days) {
 
               <ul v-else class="ent-links">
                 <li v-for="link in links.live" :key="link.id" class="ent-links__row">
-                  <span class="ent-links__company">{{ link.company_name }}</span>
+                  <span class="ent-links__company">{{ link.company_name ?? t('legal.shared.companyOutside') }}</span>
                   <StatusChip
                     :tone="link.link_state === 'verified' ? 'positive' : 'info'"
                     :label="t(`legal.entities.link.${link.link_state}`, {}, link.link_state)"
                   />
-                  <span class="ent-links__conn">
-                    {{ t('legal.entities.throughConnection', { name: link.connection_name ?? '—' }) }}
+                  <span v-if="link.connection_name" class="ent-links__conn">
+                    {{ t('legal.entities.throughConnection', { name: link.connection_name }) }}
                   </span>
                 </li>
               </ul>
@@ -302,7 +302,7 @@ function cycle(days) {
                 <summary>{{ t('legal.entities.linkHistory', { n: links.history.length }) }}</summary>
                 <ul class="ent-links">
                   <li v-for="link in links.history" :key="link.id" class="ent-links__row">
-                    <span class="ent-links__company">{{ link.company_name }}</span>
+                    <span class="ent-links__company">{{ link.company_name ?? t('legal.shared.companyOutside') }}</span>
                     <StatusChip
                       tone="neutral"
                       :label="t(`legal.entities.link.${link.link_state}`, {}, link.link_state)"

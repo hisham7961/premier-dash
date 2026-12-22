@@ -8,7 +8,6 @@ use App\Models\Concerns\CompanyScoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * One run of every check over one company's books, and what is left of it to do.
@@ -62,11 +61,6 @@ final class BooksAuditSweep extends Model
     public function opener(): BelongsTo
     {
         return $this->belongsTo(User::class, 'opened_by');
-    }
-
-    public function units(): HasMany
-    {
-        return $this->hasMany(BooksAuditUnit::class);
     }
 
     public function isOpen(): bool

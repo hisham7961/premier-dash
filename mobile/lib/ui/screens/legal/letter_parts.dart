@@ -99,6 +99,10 @@ class LetterDeadline extends LetterPart {
     final period = mapOrNull(deadline['counted']);
     final passages = rowsOf(mapOf(letter['paper'])['deadlines']);
     final counts = days != null && days != 0;
+    // One that was answered or closed counts to no day. The one it had is told once somebody
+    // confirmed it, and otherwise neither the day nor how it was reached says anything.
+    final finished = const {'answered', 'closed'}.contains(deadline['position']);
+    final told = on != null && !(finished && reviewed == null);
 
     String from(Json period) =>
         w(context, period['from'] == null ? 'deadline.counted' : 'deadline.countedFrom', {
@@ -130,7 +134,12 @@ class LetterDeadline extends LetterPart {
             style: Theme.of(context).textTheme.bodyLarge,
           )
         else if (unconfirmed)
-          SaidText(said),
+          SaidText(said)
+        else if (finished && told)
+          ProseText(
+            w(context, 'deadline.was', {'date': day(context, on)}),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
         if (open.maySettle && letter['answered'] != true)
           ActRow([
             if (unconfirmed)
@@ -155,17 +164,19 @@ class LetterDeadline extends LetterPart {
         for (final passage in passages)
           if (passage['quote'] case final String quote)
             QuoteText(quote, place: placeOf(strings, passage)),
-        for (final line in [
-          if (passages.length > 1) w(context, 'deadline.several'),
-          if (period != null) from(period),
-          if (period?['day_type'] == 'unstated') w(context, 'deadline.unsure'),
-          if (on != null && deadline['zone'] != null)
-            w(context, 'deadline.zone', {
-              'zone': named(nameOf(strings, letter['jurisdiction']) ?? deadline['zone']),
-            }),
-          if (reviewed != null) w(context, 'deadline.confirmed', {'when': day(context, reviewed)}),
-        ])
-          ProseText(line, style: Theme.of(context).textTheme.bodySmall),
+        if (on == null || told)
+          for (final line in [
+            if (passages.length > 1) w(context, 'deadline.several'),
+            if (period != null) from(period),
+            if (period?['day_type'] == 'unstated') w(context, 'deadline.unsure'),
+            if (on != null && deadline['zone'] != null)
+              w(context, 'deadline.zone', {
+                'zone': named(nameOf(strings, letter['jurisdiction']) ?? deadline['zone']),
+              }),
+            if (reviewed != null)
+              w(context, 'deadline.confirmed', {'when': day(context, reviewed)}),
+          ])
+            ProseText(line, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }
@@ -705,11 +716,18 @@ class LetterPapers extends LetterPart {
 
     return Panel(
       title: w(context, 'evidence.title'),
-      note: papers.isEmpty ? w(context, 'evidence.none') : null,
+      note: papers.isEmpty
+          ? w(context, 'evidence.none')
+          : papers.any(_outlivesItsDay)
+          ? w(context, 'evidence.kept')
+          : null,
       rows: [for (final paper in papers) _KeptPaper(paper, open: open)],
     );
   }
 }
+
+/// Its day has passed, and only a letter somebody still has to finish with keeps it.
+bool _outlivesItsDay(Json paper) => paper['removal_waits_for'] == 'letter';
 
 class _KeptPaper extends StatefulWidget {
   const _KeptPaper(this.paper, {required this.open});
@@ -762,8 +780,15 @@ class _KeptPaperState extends State<_KeptPaper> with Acts {
                   if (isUnread(paper))
                     SaidText((
                       text: strings('legal.document.file.${fileKey(paper)}'),
-                      tone: Urgency.warning,
+                      tone: fileTone(fileKey(paper)),
                     )),
+                  if (_outlivesItsDay(paper))
+                    ProseText(
+                      strings('legal.letter.evidence.ended', {
+                        'date': formatsOf(context).date(paper['retain_until'] as String?),
+                      }),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                 ],
               ),
             ),

@@ -49,16 +49,26 @@ final readonly class TaxStanding
     /**
      * Ask about one country, or about one supplier, and keep what came of it.
      *
+     * A treaty gives a rate for each kind of payment and from a day, so a supplier's claim may say
+     * which kind it is about and from when. What is left out stays as it was last asked.
+     *
      * @return array{0: CrossBorderDetermination|null, 1: list<string>}
      */
-    public function ask(LegalEntity $entity, string $question, int $subject, CarbonImmutable $on, ?User $by): array
+    public function ask(LegalEntity $entity, string $question, int $subject, CarbonImmutable $on, ?User $by, ?string $kind = null, ?string $from = null): array
     {
         if ($question === CrossBorderVocabulary::TREATY_ENTITLEMENT) {
-            $supplier = $this->supplierOf($entity, $subject);
+            $supplier = $this->books->counterparty($entity, $subject);
 
-            return $supplier === null
-                ? [null, ['the_supplier_is_not_in_these_books']]
-                : [$this->determinations->keep($entity, [CrossBorderVocabulary::ABOUT_A_SUPPLIER, $subject], $this->aboutASupplier($entity, $supplier, $on), $on, $by), []];
+            if ($supplier === null) {
+                return [null, ['the_supplier_is_not_in_these_books']];
+            }
+
+            $about = [CrossBorderVocabulary::ABOUT_A_SUPPLIER, (int) $supplier->id];
+            $asked = $this->determinations->standing($entity, $question, $about)?->case_put;
+
+            return [$this->determinations->keep($entity, $about, $this->aboutASupplier(
+                $entity, $supplier, $on, $kind ?? self::kindIn($asked), $from ?? $asked['covers_from'] ?? $on->toDateString(),
+            ), $on, $by), []];
         }
 
         if (! Jurisdiction::query()->whereKey($subject)->exists()) {
@@ -115,33 +125,55 @@ final readonly class TaxStanding
                 continue;
             }
 
-            $now = $this->determinations->keep(
-                $entity, [$row->subject_type, $id],
-                $isASupplier ? $this->aboutASupplier($entity, $subject, $on) : $this->aboutAPlace($entity, $row->question, $id, $on),
-                $on, null,
-            );
-            $changed += (int) ($now->id !== $row->id);
+            if (! $isASupplier) {
+                $now = $this->determinations->keep($entity, [$row->subject_type, $id], $this->aboutAPlace($entity, $row->question, $id, $on), $on, null);
+                $changed += (int) ($now->id !== $row->id);
+
+                continue;
+            }
+
+            // What changes today changes from today. What was concluded still answers for the days
+            // before it, so last year's figures do not move when a new treaty comes into force.
+            $case = $this->aboutASupplier($entity, $subject, $on, self::kindIn($row->case_put), $row->case_put['covers_from']);
+
+            if ($this->determinations->moves($row, $case)) {
+                $this->determinations->keep($entity, [$row->subject_type, $id], [...$case, 'covers_from' => $on->toDateString()], $on, null);
+                $changed++;
+            }
         }
 
         return $changed;
     }
 
     /**
-     * What a qualified person concluded about each supplier's claim to a treaty's rate, for the
-     * suppliers one was asked about. The one place anything reads before it takes a relief off a
-     * figure.
+     * Every answer about each supplier's claim to a treaty's rate, the newest first. The one place
+     * anything reads before it takes a relief off a figure.
+     *
+     * A replaced answer is among them, because it speaks for the days before the one that replaced it.
      *
      * @param  list<int>  $suppliers
-     * @return Collection<int, CrossBorderDetermination> keyed by supplier
+     * @return array<int, list<CrossBorderDetermination>> keyed by supplier
      */
-    public static function entitlements(LegalEntity $entity, array $suppliers): Collection
+    public static function claimsOf(LegalEntity $entity, array $suppliers): array
     {
         return CrossBorderDetermination::query()
             ->where('legal_entity_id', $entity->id)
             ->where('question', CrossBorderVocabulary::TREATY_ENTITLEMENT)
             ->where('subject_type', CrossBorderVocabulary::ABOUT_A_SUPPLIER)
             ->whereIn('subject_id', $suppliers)
-            ->standing()->get()->keyBy('subject_id');
+            ->with('treatyVersion.treaty', 'treatyVersion.rates')
+            ->orderByDesc('id')->get()
+            ->groupBy('subject_id')->map(static fn (Collection $rows): array => $rows->values()->all())->all();
+    }
+
+    /**
+     * What a claim says the supplier is paid for, or null where nobody said.
+     *
+     * @param  array<string, mixed>|null  $case
+     */
+    public static function kindIn(?array $case): ?string
+    {
+        return $case['recorded'][0]['values'][RecordAttribute::PAYMENT_KIND] ?? null;
     }
 
     /** @return array<string, mixed> */
@@ -156,13 +188,14 @@ final readonly class TaxStanding
     }
 
     /** @return array<string, mixed> */
-    private function aboutASupplier(LegalEntity $entity, Partner $supplier, CarbonImmutable $on): array
+    private function aboutASupplier(LegalEntity $entity, Partner $supplier, CarbonImmutable $on, ?string $kind, string $from): array
     {
         $home = strtoupper(trim((string) $entity->country_code));
         $theirs = strtoupper(trim((string) $supplier->country_code));
         $values = [
             RecordAttribute::PAYER_COUNTRY => $home === '' ? null : $home,
             RecordAttribute::RECIPIENT_COUNTRY => $theirs === '' ? null : $theirs,
+            ...($kind === null ? [] : [RecordAttribute::PAYMENT_KIND => $kind]),
         ];
         $where = Jurisdiction::query()->where('country_code', $home)->where('level', 'country')->value('id');
 
@@ -170,6 +203,8 @@ final readonly class TaxStanding
             'question' => CrossBorderVocabulary::TREATY_ENTITLEMENT,
             'jurisdiction_id' => $where === null ? null : (int) $where,
             'recorded' => [['table' => 'partners', 'id' => (int) $supplier->id, 'values' => $values]],
+            // The first day the claim is made for. A bill from before it was not part of what was asked.
+            'covers_from' => $from,
             'treaty_version_ids' => in_array(null, $values, true) || $home === $theirs ? [] : self::treatyVersionsBetween($home, $theirs, $on),
             ...($where === null
                 ? ['asked' => [], 'ambiguous' => [], 'silent' => []]
@@ -253,15 +288,6 @@ final readonly class TaxStanding
         return Withholding::treatiesBetween($one, $other)
             ->flatMap(static fn (TaxTreaty $treaty): Collection => $treaty->versions()->governingOn($on)->orderBy('id')->pluck('id'))
             ->map(intval(...))->values()->all();
-    }
-
-    /** A supplier of the books this reader may open. An account may share one between its companies. */
-    private function supplierOf(LegalEntity $entity, int $id): ?Partner
-    {
-        return Partner::query()->withoutCompanyScope()
-            ->whereIn('odoo_connection_id', $this->books->connections($entity))
-            ->where(fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $this->books->of($entity)))
-            ->find($id);
     }
 
     /**

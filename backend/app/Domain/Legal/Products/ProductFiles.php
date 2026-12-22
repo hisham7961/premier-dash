@@ -20,7 +20,6 @@ use App\Models\ProductComplianceRecord;
 use App\Models\ProductFormulation;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * Opening a product's file in one market and keeping the papers in it.
@@ -198,7 +197,7 @@ final readonly class ProductFiles
 
         $before = $file->getAttributes();
         $file->fill($changes)->save();
-        $this->note('legal.product_market_researched', $file, $file, $before, $by);
+        $this->audit->logChange('legal.product_market_researched', $file, $before, $by, unsaid: ['notes', 'notes_ar']);
 
         return [$file, []];
     }
@@ -264,32 +263,20 @@ final readonly class ProductFiles
             : (int) ProductFormulation::query()->whereKey($record->granted_for_formulation_id)->value('version');
 
         $record->save();
-        $this->note($action, $file, $record, $before, $by);
 
-        return [$record, []];
-    }
-
-    /**
-     * Put on the trail what changed, and of a holder or a note only that it did.
-     *
-     * Who holds a paper costs a permission of its own, and what somebody wrote stays with the file.
-     * The trail has readers who may see neither.
-     *
-     * @param  array<string, mixed>  $before
-     */
-    private function note(string $action, ProductComplianceProfile $file, Model $changed, array $before, User $by): void
-    {
+        // Everything that changed except who holds it and what was written beside it: the holder's
+        // name costs its own permission, and the audit trail is read by people who may not have it.
         $changes = [];
 
-        foreach ($changed->getAttributes() as $field => $value) {
+        foreach (array_diff_key($record->getAttributes(), ['holder_name' => true, 'notes' => true]) as $field => $value) {
             if (($before[$field] ?? null) !== $value) {
-                $changes[$field] = in_array($field, ['holder_name', 'notes', 'notes_ar'], true)
-                    ? ['rewritten' => true]
-                    : ['from' => $before[$field] ?? null, 'to' => $value];
+                $changes[$field] = ['from' => $before[$field] ?? null, 'to' => $value];
             }
         }
 
-        $this->audit->log($action, $changed, $changes, actor: $by, companyId: (int) $file->company_id);
+        $this->audit->log($action, $record, $changes, actor: $by, companyId: (int) $file->company_id);
+
+        return [$record, []];
     }
 
     /** @return list<string> */

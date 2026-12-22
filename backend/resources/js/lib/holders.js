@@ -3,7 +3,7 @@
  */
 
 /**
- * Each entity with each company it is verified to run, as one choice.
+ * Each entity with each company it is verified to run and the reader holds, as one choice.
  *
  * @param {Array<object>} entities rows of `/legal/entities`
  */
@@ -11,7 +11,8 @@ export function holderOptions(entities) {
     return entities.flatMap((entity) => {
         const companies = (entity.company_links ?? []).filter((link) => link.link_state === 'verified');
 
-        return companies.map((link) => ({
+        // One that comes without its name is not the reader's, and nothing can be recorded for it.
+        return companies.filter((link) => link.company_name).map((link) => ({
             value: `${entity.id}:${link.company_id}`,
             label: companies.length === 1 ? entity.display_name : `${entity.display_name} (${link.company_name})`,
         }));

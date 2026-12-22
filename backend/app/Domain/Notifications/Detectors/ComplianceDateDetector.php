@@ -57,7 +57,7 @@ final class ComplianceDateDetector implements Detector
                 announceOnFirstRun: true,
                 legalEntityId: $date['entity'],
                 // A register only some may open is announced to them and to nobody else.
-                alsoRequires: $date['requires'],
+                alsoRequires: $date['requires'] === null ? [] : [$date['requires']],
             );
         }
     }

@@ -9,6 +9,7 @@ use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntityFact;
@@ -154,6 +155,8 @@ final readonly class DocumentDisclosure
             'legal_hold_reason_withheld' => ! $this->parties && $document->legal_hold_reason !== null,
             'legal_hold_at' => $document->legal_hold_at?->toIso8601String(),
             'retain_until' => $document->retain_until?->toDateString(),
+            // What keeps a file whose day has passed: a letter, a hold, or nothing but the next purge.
+            'removal_waits_for' => DocumentRegister::removalWaitsFor($document),
             'bytes_discarded_at' => $document->bytes_discarded_at?->toIso8601String(),
             'bytes_available' => ! $document->bytesAreGone(),
             'may_download' => $this->files && $attachment !== null && ! $attachment->isQuarantined() && ! $document->bytesAreGone(),
@@ -165,7 +168,8 @@ final readonly class DocumentDisclosure
             'bytes' => $attachment === null ? null : (int) $attachment->bytes,
             'extraction_state' => $attachment?->state,
             'scan_state' => $attachment?->scan_state,
-            'encrypted_at_rest' => $attachment?->encryption !== null,
+            // How the file is stored, where there is one. A file that was removed is not stored at all.
+            'encrypted_at_rest' => $document->bytesAreGone() ? null : $attachment?->encryption !== null,
 
             // R22.13: the detection, rendered. Never the text it was detected in.
             'content_flags' => $attachment?->flags ?? [],
@@ -204,6 +208,8 @@ final readonly class DocumentDisclosure
             ...$this->passage($fact->quote, $fact->cited_page, $fact->cited_line, $fact->cited_section),
             'decided_by' => ($fact->rejectedBy ?? $fact->verifiedBy)?->name,
             'decided_at' => ($fact->rejected_at ?? $fact->verified_at)?->toIso8601String(),
+            // Why it was turned down, for the next person to read it. It often says whose name it is.
+            'rejection_reason' => $this->parties || $fact->rejection_reason === null ? $fact->rejection_reason : self::MASK,
         ];
     }
 
@@ -257,6 +263,21 @@ final readonly class DocumentDisclosure
             'classifier_confidence' => $extraction->classifier_confidence === null ? null : (string) $extraction->classifier_confidence,
             'words_removed_at' => $extraction->text_discarded_at?->toIso8601String(),
             'read_at' => $extraction->read_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Who decided something about keeping the document, when, and why for a reader who may see parties.
+     *
+     * @return array{by: ?string, at: ?string, reason: ?string, reason_withheld: bool}
+     */
+    public function decision(LegalDocumentDecision $decision): array
+    {
+        return [
+            'by' => $decision->decider?->name,
+            'at' => $decision->decided_at?->toIso8601String(),
+            'reason' => $this->parties ? $decision->reason : null,
+            'reason_withheld' => ! $this->parties && $decision->reason !== null,
         ];
     }
 

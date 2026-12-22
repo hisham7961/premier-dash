@@ -6,9 +6,11 @@ namespace Tests\Feature\Intelligence\Audit;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Business\ExpenseClassification;
 use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
+use App\Models\AccountingAccount;
 use App\Models\Company;
 use App\Models\OdooConnection;
 use Brick\Math\BigDecimal;
@@ -132,6 +134,12 @@ abstract class AuditTestCase extends TestCase
     protected static function written(mixed $answer): string
     {
         return (string) json_encode($answer, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
+    /** Somebody said what kind of cost is posted to an account. */
+    protected function classify(object $account, string $category, ?Company $company = null): void
+    {
+        ExpenseClassification::assign($company ?? $this->home, AccountingAccount::query()->withoutGlobalScopes()->findOrFail($account->id), $category);
     }
 
     /** @return list<string> every permission a check of this engine asks for, and the ones those refine */

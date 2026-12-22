@@ -19,7 +19,7 @@ final class RecordVocabulary
     /** Somebody is working on it. */
     public const IN_PROGRESS = 'in_progress';
 
-    /** In force, or in use. What a register entry normally is. */
+    /** Held and in use, whether or not its dates have run out: that is the standing's to say. */
     public const ACTIVE = 'active';
 
     /** Dealt with. The account of it stays. */
@@ -164,7 +164,7 @@ final class RecordVocabulary
         return [
             self::OPEN => ['en' => 'Open', 'ar' => 'مفتوح'],
             self::IN_PROGRESS => ['en' => 'In progress', 'ar' => 'قيد المعالجة'],
-            self::ACTIVE => ['en' => 'In force', 'ar' => 'سارٍ'],
+            self::ACTIVE => ['en' => 'In use', 'ar' => 'قيد الاستخدام'],
             self::CLOSED => ['en' => 'Closed', 'ar' => 'مغلق'],
             self::RETIRED => ['en' => 'No longer used', 'ar' => 'لم يعد مستخدماً'],
             self::SUPERSEDED => ['en' => 'Replaced', 'ar' => 'حلّت محله نسخة أحدث'],

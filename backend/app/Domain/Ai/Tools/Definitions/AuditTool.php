@@ -181,7 +181,7 @@ final class AuditTool implements AiTool
                 'group' => [
                     'check' => (string) ($arabic ? $finding['title_ar'] : $finding['title']),
                     'outcome' => $clean
-                        ? ($arabic ? 'سليم' : 'nothing found')
+                        ? ($arabic ? 'لم يوجد شيء' : 'nothing found')
                         : ($arabic ? 'يحتاج مراجعة' : 'needs review'),
                 ],
                 'metrics' => [

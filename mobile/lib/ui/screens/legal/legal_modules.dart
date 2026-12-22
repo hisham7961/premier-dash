@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../state/app_state.dart';
 import 'approvals_screen.dart';
 import 'audit_screen.dart';
+import 'calendar_screen.dart';
 import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
 import 'correspondence_screen.dart';
@@ -17,9 +18,11 @@ import 'cross_border_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'governance_screen.dart';
+import 'inbox_screen.dart';
 import 'industries_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
+import 'status_screen.dart';
 import 'tax_position_screen.dart';
 import 'thresholds_screen.dart';
 
@@ -46,6 +49,7 @@ enum LegalGroup {
 /// answers with a refusal.
 enum LegalModule {
   overview(LegalGroup.overview, ['legal.view']),
+  status(LegalGroup.overview, ['legal.view']),
 
   entities(LegalGroup.companies, ['legal.view']),
   governance(LegalGroup.companies, ['legal.view']),
@@ -67,6 +71,8 @@ enum LegalModule {
   documents(LegalGroup.documents, ['legal.view']),
   correspondence(LegalGroup.documents, ['legal.view']),
 
+  calendar(LegalGroup.work, ['legal.view']),
+  inbox(LegalGroup.work, ['legal.view']),
   approvals(LegalGroup.work, ['legal.view']);
 
   const LegalModule(this.group, this.permissions);
@@ -85,6 +91,7 @@ enum LegalModule {
 
   Widget screen(AuthController auth, FiltersController filters) => switch (this) {
     overview => ControlTowerScreen(auth: auth, filters: filters),
+    status => StatusScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
     governance => GovernanceScreen(auth: auth, filters: filters),
     taxPosition => TaxPositionScreen(auth: auth, filters: filters),
@@ -98,6 +105,8 @@ enum LegalModule {
     technology || controls => ComplianceScreen(workspace: this, auth: auth, filters: filters),
     crossBorder => CrossBorderScreen(auth: auth, filters: filters),
     correspondence => CorrespondenceScreen(auth: auth, filters: filters),
+    calendar => CalendarScreen(auth: auth, filters: filters),
+    inbox => InboxScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
   };
 }
@@ -107,6 +116,10 @@ const legalWebOnly = <String, String>{
   'tax':
       'Tax settings decide which Odoo taxes count and how they are read. They sit with the rest '
       'of the administration of figures, which this app shows and does not change.',
+  'settings':
+      'How many people a decision needs, how often each subject is looked at and whether paid '
+      'research is on are set for everybody and seldom. They sit with the rest of the '
+      'administration, and what they lead to is on this app: the approvals and the monitoring.',
 };
 
 /// What this reader can open, group by group.

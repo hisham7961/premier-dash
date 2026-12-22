@@ -301,6 +301,15 @@ final class SourceChangeTest extends TestCase
         self::assertSame((int) $this->watcher()->id, (int) $task->assigned_by, 'whoever named the reader stands behind it');
         self::assertSame('2026-12-27', $task->target_on?->toDateString());
 
+        // It waits in their inbox under the name of the source, and is not finished from there: the
+        // text would stay undecided and on nobody's list.
+        $this->actingAs($decider)->getJson('/api/v1/legal/inbox')->assertOk()
+            ->assertJsonPath('data.0.title.ar', 'جهة اختبارية')
+            ->assertJsonPath('data.0.link', '/legal/sources/changes/'.$change->id)
+            ->assertJsonPath('data.0.closes_here', false);
+        $this->actingAs($decider)->postJson("/api/v1/legal/inbox/tasks/{$task->id}/progress", ['state' => 'done'])
+            ->assertStatus(422)->assertJsonPath('refusals.0.code', 'the_text_is_not_decided_yet');
+
         // Nobody can decide what nobody has read.
         $this->asJustSignedIn($decider)->postJson("/api/v1/legal/changes/{$change->id}/accept")
             ->assertStatus(422)

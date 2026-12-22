@@ -24,7 +24,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /*
@@ -58,6 +58,7 @@ globalThis.document = {
 
 const { createApp } = await import('vue');
 const { createPinia, setActivePinia } = await import('pinia');
+const { createMemoryHistory, createRouter } = await import('vue-router');
 const { routes: table, permissionGuard, placeAfter, requirementsOf } = await import('./router.js');
 
 /** Every record in the table, a section's own pages included. */
@@ -250,4 +251,24 @@ test('another page opens at its top, and narrowing a list leaves the reader wher
     assert.deepEqual(placeAfter(at('/orders', { page: '2' }), at('/orders', { page: '1' }), null), { top: 0 });
     assert.equal(placeAfter(at('/legal/status', {}, '#duties'), at('/legal/status'), null).el, '#duties');
     assert.deepEqual(placeAfter(at('/legal'), at('/legal/status'), { top: 640 }), { top: 640 }, 'the back button returns to the place');
+});
+
+test('every address a notice can carry opens a page of this client', () => {
+    /*
+     * The detectors write the address and this client follows it. Read out of them, so that a
+     * detector added tomorrow is covered by having been added: a notice that opens "page not
+     * found" is worse than one that opens nothing.
+     */
+    const app = new URL('../../app/', import.meta.url);
+    const files = ['Domain/Notifications', 'Providers/Legal', 'Console/Commands'].flatMap((folder) => readdirSync(new URL(`${folder}/`, app), { recursive: true })
+        .filter((name) => name.endsWith('.php'))
+        .map((name) => new URL(`${folder}/${name}`, app)));
+    const addresses = files.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/(?:deepLink: |'deep_link' => )(['"])(\/[^'"]*)\1(\.)?/g)]
+        // What stands in the address for a record is any number.
+        .map(([, , address, carriesOn]) => address.replace(/\{[^}]+\}/g, '1').replace(/["']$/, '') + (carriesOn ? '1' : '')));
+
+    assert.ok(addresses.length > 12, `read ${addresses.length} addresses, which is too few`);
+
+    const installed = createRouter({ history: createMemoryHistory(), routes: table });
+    assert.deepEqual(addresses.filter((address) => installed.resolve(address).name === 'not-found'), [], 'these open nothing');
 });

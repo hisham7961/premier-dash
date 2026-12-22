@@ -16,6 +16,7 @@ use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
 use App\Models\LegalEntity;
+use App\Models\LegalObligation;
 use App\Models\LegalRule;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -46,7 +47,9 @@ return static function (LegalDemoWorld $world): void {
                 ['insurance.property', 'Insure the warehouse (example)', 'التأمين على المستودع (مثال)', RuleOutcome::APPLICABILITY, [], null],
                 ['insurance.employer_liability', 'Insure employees at work (example)', 'التأمين على العاملين أثناء العمل (مثال)', RuleOutcome::APPLICABILITY, [], null],
                 ['aml.risk_assessment', 'Assess the risk of money laundering (example)', 'تقييم مخاطر غسل الأموال (مثال)', RuleOutcome::APPLICABILITY, [], null],
-                ['ecommerce.returns_policy', 'Publish how a purchase can be returned (example)', 'نشر طريقة إرجاع المشتريات (مثال)', RuleOutcome::APPLICABILITY, [], null],
+                ['consumer.returns_policy', 'Publish how a purchase can be returned (example)', 'نشر طريقة إرجاع المشتريات (مثال)', RuleOutcome::APPLICABILITY, [], null],
+                ['consumer.price_display', 'Show the full price before a purchase (example)', 'إظهار السعر الكامل قبل الشراء (مثال)', RuleOutcome::APPLICABILITY, [], null],
+                ['consumer.renewal_notice', 'Tell a subscriber before a subscription renews (example)', 'إبلاغ المشترك قبل تجديد اشتراكه (مثال)', RuleOutcome::APPLICABILITY, [], null],
             ]],
             'governance_and_filings' => ['governance', [
                 ['kyc.document.identity', 'Hold an identity document for each owner (example)', 'الاحتفاظ بمستند هوية لكل مالك (مثال)', RuleOutcome::APPLICABILITY, [], null],
@@ -116,6 +119,12 @@ return static function (LegalDemoWorld $world): void {
             'fact_key' => LegalFactKey::ACTUAL_ACTIVITY, 'value' => ['label' => 'Medical supplies', 'code' => 'pharmaceuticals'],
             'provenance' => LegalFactKey::VERIFIED, 'effective_from' => '2024-01-01',
         ]);
+        // Two markets somebody confirmed, one with rules and one nobody has looked into, and one only typed in.
+        foreach ([['AE', LegalFactKey::VERIFIED], ['DE', LegalFactKey::VERIFIED], ['OM', LegalFactKey::ASSERTED]] as [$market, $known]) {
+            $this->call($this->owner, 'POST', "/legal/entities/{$trading->id}/facts", [
+                'fact_key' => LegalFactKey::MARKET, 'value' => ['country' => $market], 'provenance' => $known, 'effective_from' => '2025-01-01',
+            ]);
+        }
         $this->fact($trading, LegalFactKey::DIRECTOR, ['name' => 'Example Director One']);
         $this->fact($trading, LegalFactKey::ULTIMATE_BENEFICIAL_OWNER, ['name' => 'Example Shareholder One', 'percentage' => 60]);
 
@@ -148,7 +157,7 @@ return static function (LegalDemoWorld $world): void {
         }
         $record('ip_asset', 'Cedarline word mark', 'العلامة اللفظية لخط الأرز', ['asset_type' => 'trademark', 'registration_number' => 'EXAMPLE-TM-5561', 'registration_state' => 'registered', 'classes' => ['5', '10', '35'], 'held_as' => 'owner', 'starts_on' => $day(-3300), 'ends_on' => $day(350), 'due_on' => $day(170)], ['jurisdiction_id' => $this->kuwait->id]);
         $record('ip_asset', 'cedarline.example', 'cedarline.example', ['asset_type' => 'domain', 'registration_state' => 'registered', 'held_as' => 'owner', 'starts_on' => $day(-700), 'ends_on' => $day(30)]);
-        $record('customs_declaration', 'Syringes, October shipment', 'محاقن، شحنة أكتوبر', ['direction' => 'import', 'declaration_number' => 'EXAMPLE-CD-3321', 'classification_code' => '9018.31', 'goods' => 'Disposable syringes', 'origin' => 'DE', 'customs_value' => ['amount' => '18250.750', 'currency' => 'KWD'], 'duty' => ['amount' => '912.538', 'currency' => 'KWD'], 'starts_on' => $day(-60)], ['jurisdiction_id' => $this->kuwait->id]);
+        $record('customs_declaration', 'Syringes, October shipment', 'محاقن، شحنة أكتوبر', ['direction' => 'import', 'declaration_number' => 'EXAMPLE-CD-3321', 'classification_code' => '9018.31', 'goods' => 'Disposable syringes', 'origin' => 'DE', 'customs_value' => ['amount' => '18250.750', 'currency' => 'KWD'], 'duty' => ['amount' => '912.538', 'currency' => 'KWD'], 'duty_status' => 'owed', 'due_on' => $day(12), 'starts_on' => $day(-60)], ['jurisdiction_id' => $this->kuwait->id]);
 
         // ── People the bank asks about, and what money laundering rules ask for ─────────────
         $party = $record('kyc_party', null, null, ['party_role' => 'beneficial_owner', 'party_kind' => 'person', 'party_name' => 'Example Shareholder One', 'identity_number' => 'EXAMPLE-ID-1', 'documents_held' => ['identity', 'address'], 'ends_on' => $day(120), 'review_on' => $day(45)], ['retain_until' => $day(2200)]);
@@ -219,7 +228,8 @@ return static function (LegalDemoWorld $world): void {
             ['title' => 'Agree the figures', 'title_ar' => 'إقرار الأرقام', 'due_offset_days' => 6, 'needs_approval' => true],
             ['title' => 'Hand the file to the accountant', 'title_ar' => 'تسليم الملف إلى المحاسب', 'due_offset_days' => 9],
         ]])['id'];
-        $run = $write("compliance-workflows/{$flow}/runs");
+        $return = LegalObligation::query()->withoutLegalEntityScope()->where('legal_entity_id', $trading->id)->where('obligation_key', 'like', '%:vat.return')->value('id');
+        $run = $write("compliance-workflows/{$flow}/runs", ['legal_obligation_id' => $return]);
         $write('compliance-workflows/run-steps/'.$run['steps'][0]['id'].'/evidence', ['legal_document_id' => $mandate]);
         $write('compliance-workflows/run-steps/'.$run['steps'][0]['id'].'/completion', ['note' => 'Reconciled to the fils.']);
 
@@ -230,6 +240,12 @@ return static function (LegalDemoWorld $world): void {
             }
         }
         $write('legal-cost-entries', ['category' => 'renewal_fee', 'state' => 'committed', 'amount' => '320.000', 'currency' => 'KWD', 'on_date' => $day(41), 'description' => 'Renewal of the trade licence', 'description_ar' => 'تجديد الرخصة التجارية']);
+
+        // The first entity's record has gaps in it, so nothing can be said about the months ahead.
+        // The second has a cost in every one of ten months, so something can.
+        foreach (['2100.00', '2100.00', '2250.00', '2100.00', '2400.00', '2400.00', '2350.00', '2500.00', '2450.00', '2600.00'] as $i => $amount) {
+            $on($gulf)('legal-cost-entries', ['category' => 'advisor_fee', 'state' => 'incurred', 'amount' => $amount, 'currency' => 'AED', 'on_date' => now('Asia/Kuwait')->startOfMonth()->subMonths(10 - $i)->addDays(8)->toDateString()]);
+        }
 
         // The second entity keeps a little, so that changing entity changes the page.
         $on($gulf)('compliance-records', ['kind' => 'permit', 'label' => 'Free zone licence', 'label_ar' => 'رخصة المنطقة الحرة', 'jurisdiction_id' => $this->emirates->id, 'fields' => ['permit_type' => 'trade_licence', 'permit_number' => 'EXAMPLE-FZ-9', 'covers' => 'Wholesale of medical supplies', 'starts_on' => $day(-200), 'ends_on' => $day(165)]]);

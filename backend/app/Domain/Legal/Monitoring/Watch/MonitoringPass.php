@@ -103,6 +103,7 @@ final class MonitoringPass
             'how_many_new' => $known === [] ? $sighting->count() : count($fresh),
             'about' => array_slice($sighting->about, 0, Sighting::LISTED),
             'needs' => $sighting->needs,
+            'needs_companies' => $sighting->needsCompanies,
             'link' => RecordPage::of($sighting->link, (int) $run->legal_entity_id),
         ]);
     }

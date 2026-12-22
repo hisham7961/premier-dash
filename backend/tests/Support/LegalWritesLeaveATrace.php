@@ -41,6 +41,8 @@ trait LegalWritesLeaveATrace
         'cache_locks' => 'kept to be thrown away',
         'jobs' => 'work handed on, which leaves its own entry when it is done',
         'legal_guardrail_decisions' => 'what a policy said about an operation, which is a record of its own',
+        'what_if_scenario_runs' => 'what somebody asked of a plan, when, and what it answered, which is a record of its own',
+        'legal_monitoring_runs' => 'one pass over a legal entity, with what set it off, who asked and what it moved, which is a record of its own',
     ];
 
     /**
@@ -93,7 +95,12 @@ trait LegalWritesLeaveATrace
         /** @var Dispatcher $events */
         $events = $this->app['events'];
 
-        $events->listen(RouteMatched::class, function (): void {
+        $events->listen(RouteMatched::class, function (RouteMatched $matched): void {
+            // The page itself, and the check that has to answer when the database does not.
+            if (! str_starts_with($matched->route->uri(), 'api/')) {
+                return;
+            }
+
             $this->trailBefore = (int) DB::table('audit_logs')->max('id');
             $this->changes = [];
             $this->deleted = [];

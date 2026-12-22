@@ -6,12 +6,14 @@ namespace Tests\Feature\Legal\Modules;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Workflows\ComplianceWorkflows;
 use App\Models\Approval;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceWorkflow;
 use App\Models\ComplianceWorkflowRun;
 use App\Models\Permission;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -101,6 +103,35 @@ final class WorkflowsTest extends TestCase
     }
 
     #[Test]
+    public function a_run_says_which_duty_it_is_for_and_not_what_its_reader_may_not_open(): void
+    {
+        $workflow = $this->define()->json('data.id');
+        $rule = $this->rule('privacy.notice');
+        $mine = $this->owes($this->entity(), $rule);
+        $theirs = $this->owes($this->entityIn($this->country(), 'Neighbour Fixture LLC'), $rule);
+
+        $run = $this->startFor($workflow, ['legal_obligation_id' => $mine, 'started_on' => '2026-06-01'])->assertCreated();
+        $about = $run->json('data.about');
+        self::assertSame(['obligation', $mine, $rule->rule->title, false], [$about['subject'], $about['id'], $about['title'], $about['withheld']]);
+        self::assertSame(['2026-06-01', '2026-06-30'], [$about['period_start'], $about['period_end']]);
+        self::assertSame('2026-06-03', $run->json('data.steps.0.due_on'), 'the days are counted from the day it began');
+        self::assertSame($about, $this->actingAs($this->reader())->getJson($this->url('compliance-workflows'))->json('data.0.runs.0.about'));
+
+        $this->startFor($workflow, ['legal_obligation_id' => $theirs])->assertUnprocessable()->assertJsonPath('problems', ['unknown:legal_obligation_id']);
+
+        // An entry of an area that opens only to those who may read about people.
+        $person = $this->record('kyc_party', '', ['party_role' => 'director', 'party_kind' => 'person', 'party_name' => 'A Person'], ['retain_until' => '2030-01-01']);
+        $this->startFor($workflow, ['legal_obligation_id' => $mine, 'compliance_record_id' => $person])->assertUnprocessable()->assertJsonPath('problems', ['one_subject_only']);
+        $this->startFor($workflow, ['compliance_record_id' => $person])->assertCreated()->assertJsonPath('data.about.withheld', false)->assertJsonPath('data.about.id', $person);
+
+        $closed = ['subject' => 'record', 'id' => null, 'module' => null, 'title' => LegalFactKey::MASK, 'title_ar' => LegalFactKey::MASK, 'period_start' => null, 'period_end' => null, 'withheld' => true];
+        self::assertSame($closed, $this->actingAs($this->reader())->getJson($this->url('compliance-workflows'))->json('data.0.runs.0.about'));
+
+        $writer = $this->person('writer', [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->startFor($workflow, ['compliance_record_id' => $person], $writer)->assertUnprocessable()->assertJsonPath('problems', ['unknown:compliance_record_id']);
+    }
+
+    #[Test]
     public function a_run_keeps_the_steps_it_began_with(): void
     {
         $workflow = $this->define()->json('data.id');
@@ -177,6 +208,12 @@ final class WorkflowsTest extends TestCase
     private function start(int $workflow): TestResponse
     {
         return $this->actingAs($this->manager())->postJson($this->url("compliance-workflows/{$workflow}/runs"))->assertCreated();
+    }
+
+    /** @param  array<string, mixed>  $about */
+    private function startFor(int $workflow, array $about, ?User $by = null): TestResponse
+    {
+        return $this->actingAs($by ?? $this->manager())->postJson($this->url("compliance-workflows/{$workflow}/runs"), $about);
     }
 
     private function runNow(int $run): TestResponse

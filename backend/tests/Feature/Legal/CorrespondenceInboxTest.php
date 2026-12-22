@@ -236,7 +236,10 @@ final class CorrespondenceInboxTest extends TestCase
         // The reference, in the digits an Arabic keyboard writes.
         self::assertSame([$letter], array_column($this->inbox(['q' => '٠٤١٢'])->json('data'), 'id'));
         self::assertSame(['subject'], $this->inbox(['q' => 'موضوع'])->json('data.0.matched_in'));
-        self::assertSame([], $this->inbox(['q' => 'nowhere to be found'])->json('data'));
+
+        // The second letter was written down without its paper, so nobody can say what its paper says.
+        $nothing = $this->inbox(['q' => 'nowhere to be found']);
+        self::assertSame([[], 1, 0], [$nothing->json('data'), $nothing->json('meta.without_words_count'), $this->inbox([])->json('meta.without_words_count')]);
     }
 
     #[Test]
@@ -246,7 +249,7 @@ final class CorrespondenceInboxTest extends TestCase
 
         $answer = $this->inbox(['q' => 'trade licence'], $this->onlooker());
         self::assertSame([], $answer->json('data'));
-        self::assertSame(1, $answer->json('meta.not_searched_count'));
+        self::assertSame([1, 0], [$answer->json('meta.not_searched_count'), $answer->json('meta.without_words_count')]);
         self::assertFalse($answer->json('meta.parties_visible'));
 
         $row = $this->inbox([], $this->onlooker())->json('data.0');

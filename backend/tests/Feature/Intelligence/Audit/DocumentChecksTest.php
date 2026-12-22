@@ -258,6 +258,20 @@ final class DocumentChecksTest extends AuditTestCase
         self::assertSame(CheckResult::CLEAN, $this->examine('possible_duplicates')->status);
     }
 
+    /** Half of the question was not asked, which is not a number of documents. */
+    #[Test]
+    public function what_was_never_synchronised_is_said_beside_what_was_compared(): void
+    {
+        $this->books->payment('PAY/1', '2026-03-05', '250.000');
+        self::assertSame([], $this->examine('possible_duplicates')->unjudged);
+
+        DB::table('sync_checkpoints')->where('step_key', 'invoices')->delete();
+        $result = $this->examine('possible_duplicates');
+
+        self::assertSame([CheckResult::CLEAN, [null]], [$result->status, array_column($result->unjudged, 'count')]);
+        self::assertStringContainsString('Documents were not compared', $result->unjudged[0]['en']);
+    }
+
     #[Test]
     public function a_pair_the_books_already_undid_is_not_reported_again(): void
     {
