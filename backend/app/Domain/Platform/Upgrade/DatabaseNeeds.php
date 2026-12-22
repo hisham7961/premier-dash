@@ -23,7 +23,7 @@ final class DatabaseNeeds
     /** @return list<Finding> */
     public function findings(): array
     {
-        return [$this->server(), $this->tables(), ...$this->extensions(), $this->locks()];
+        return [$this->server(), $this->tables(), ...$this->addedToTheDatabase(), $this->locks()];
     }
 
     private function server(): Finding
@@ -47,7 +47,7 @@ final class DatabaseNeeds
     }
 
     /** @return list<Finding> */
-    private function extensions(): array
+    private function addedToTheDatabase(): array
     {
         $offered = collect(DB::select(
             'select e.name, e.installed_version is not null as installed,

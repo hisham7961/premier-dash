@@ -204,6 +204,22 @@ final class ExpansionApiTest extends TestCase
             ->assertJsonValidationErrors('jurisdiction_ids');
     }
 
+    /** The places of a study are kept as a list, so no key of the database holds them to the register. */
+    #[Test]
+    public function a_place_the_register_does_not_know_is_refused_and_no_study_is_kept(): void
+    {
+        $refused = $this->actingAs($this->writer())
+            ->postJson('/api/v1/legal/expansion-studies', [
+                ...$this->payload(),
+                'jurisdiction_ids' => [(int) $this->jurisdiction('KW')->id, 987654],
+            ])
+            ->assertStatus(422);
+
+        self::assertSame(['jurisdiction_not_found:987654'], $refused->json('problems'));
+        self::assertSame('One of the places chosen is not on file.', $refused->json('details.0.en'));
+        $this->assertDatabaseCount('expansion_studies', 0);
+    }
+
     #[Test]
     public function a_study_with_no_activities_is_refused_because_every_eligibility_answer_needs_them(): void
     {
