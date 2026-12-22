@@ -15385,6 +15385,12 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/GuardrailHeld"
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/GuardrailRefused"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -15393,7 +15399,8 @@
                     "legal.view",
                     "reports.export"
                 ],
-                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
                     "required": true,
@@ -33438,6 +33445,65 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/tax-lateness": {
+            "get": {
+                "operationId": "legalEntitiesTaxLateness",
+                "summary": "What late returns and late payments of one set of books could cost (company_id, from, to, optional `until`, today or a day to come). Each row of `late` is one tax of one place for one period that was due, with a delay for the return and one for the money: since, until, days_late, and `charges`, one for each approved penalty rule of the day it was due, with its version, its terms, the amounts it was put to, the days counted, whether the cap was reached and the figure. A figure is an estimate or a range and nothing is added together. `charged_by_an_authority` is what the risk register holds as imposed, under words of its own. A rule that does not say what it is for is in `unplaced`. legal.view_financial_exposure; the tax due is also withheld from a reader who may not open its return.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/entities/{entity}/tax-loss-schedule": {

@@ -102,6 +102,23 @@ test('the same question in any order costs one request', async () => {
     assert.equal(counter.calls.metrics.length, 1);
 });
 
+test('a reader without the dashboards is not refused on every page, because nobody asks for them', async () => {
+    freshTab();
+    const { useAuthStore } = await import('../stores/auth.js');
+    useAuthStore().user = { id: 7, is_owner: false, permissions: ['legal.view'] };
+    const counter = counting();
+
+    try {
+        await useTerminologyStore().load();
+        useAuthStore().user = { id: 7, is_owner: false, permissions: ['legal.view', 'dashboard.view'] };
+        await useTerminologyStore().load();
+    } finally {
+        counter.restore();
+    }
+
+    assert.equal(counter.calls.metrics.length, 1, 'asked once, and only once the reader had them');
+});
+
 test('a different company scope is a different question', async () => {
     /*
      * The cache is keyed by the question, not by the caller. The profile is computed from the

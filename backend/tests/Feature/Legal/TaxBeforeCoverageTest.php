@@ -114,6 +114,7 @@ final class TaxBeforeCoverageTest extends TestCase
     {
         $other = Company::query()->whereKeyNot($this->company->id)->firstOrFail();
         $entity = $this->anEntityOwning($other, 'Another business');
+        $this->contextFor($this->userWithEverything([(int) $other->id]));
         SyncCheckpoint::query()->delete();
         $all = new TaxDisclosure(recorded: true, modelled: true);
 
