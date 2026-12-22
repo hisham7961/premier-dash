@@ -8,6 +8,7 @@ use App\Domain\Legal\Expansion\ComparisonMatrix;
 use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionStudyVersion;
 use App\Domain\Legal\Expansion\StudyLibrary;
+use App\Domain\Legal\Expansion\StudyRecommendations;
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
 use App\Models\ExpansionStudy;
@@ -48,6 +49,7 @@ final class ExpansionStudyController extends Controller
     public function __construct(
         private readonly StudyLibrary $studies,
         private readonly ComparisonMatrix $matrix,
+        private readonly StudyRecommendations $recommendations,
     ) {}
 
     /**
@@ -161,6 +163,38 @@ final class ExpansionStudyController extends Controller
                 $replay['profile'],
                 $this->user($request),
             ),
+        ]);
+    }
+
+    /**
+     * R19.19's recommendations: what the study's own recorded facts support, each one cited.
+     *
+     * Its own route rather than a key on the comparison, for the reason the comparison is its own
+     * route: this reads `legal_entity_facts` for one entity and the comparison reads every pack and
+     * rule version in force for several jurisdictions. A client that wanted one would otherwise pay
+     * for both.
+     *
+     * `legal.view` alone. A citation carries a fact's key, its row id and its provenance — never
+     * its value — so no recommendation here discloses what the sensitive-parties key protects.
+     */
+    public function recommendations(Request $request, int $study): JsonResponse
+    {
+        $row = $this->readable($request, $study);
+        $replay = $this->studies->replay($row);
+
+        if (! $replay['runnable']) {
+            return $this->refused($replay['problems']);
+        }
+
+        return response()->json([
+            'data' => $this->recommendations->for($row, $replay['profile']),
+            'meta' => [
+                'fact_kinds_read' => StudyRecommendations::KINDS,
+                // Said in the envelope, because it is the thing a reader is most likely to assume
+                // the other way round: these are observations about the record, not about the law.
+                'scope_note' => __('legal.recommendations_are_about_the_record'),
+                'exclusion_note' => __('legal.recommendations_exclude_proposals'),
+            ],
         ]);
     }
 

@@ -1130,6 +1130,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{study}/comparison', [ExpansionStudyController::class, 'comparison'])
                         ->whereNumber('study')->name('comparison');
 
+                    // R19.19's recommendations, which rest on the entity's own recorded facts and
+                    // cite every row they rest on. Its own route for the reason the comparison is:
+                    // the two read entirely different things, and a client wanting one should not
+                    // pay for the other.
+                    Route::get('{study}/recommendations', [ExpansionStudyController::class, 'recommendations'])
+                        ->whereNumber('study')->name('recommendations');
+
                     // Writing a study costs `legal.manage_entities`: it is a question about which
                     // legal person to create next, which is the authority that key names.
                     Route::post('/', [ExpansionStudyController::class, 'store'])
