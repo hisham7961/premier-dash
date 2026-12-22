@@ -77,7 +77,12 @@ final class HolidayLists
 
         return DB::transaction(function () use ($jurisdiction, $year, $isComplete, $reference, $sourceVersionId, $days, $by): array {
             $list = LegalHolidayYear::query()->firstOrNew(['jurisdiction_id' => $jurisdiction->id, 'year' => $year]);
-            $before = $list->exists ? ['days' => $list->holidays()->count(), 'is_complete' => (bool) $list->is_complete] : null;
+            $before = $list->exists ? [
+                'days' => $list->holidays()->count(),
+                'is_complete' => (bool) $list->is_complete,
+                'source_reference' => (string) $list->source_reference,
+                'legal_source_version_id' => $list->legal_source_version_id,
+            ] : null;
 
             $list->forceFill([
                 'is_complete' => $isComplete,
@@ -103,10 +108,17 @@ final class HolidayLists
                 ]);
             }
 
+            // Where it was read is written by hand, so it stays with the list and its own readers. The
+            // trail says that it changed.
             $this->audit->log('legal.holidays_recorded', $list, [
                 'days' => ['before' => $before['days'] ?? null, 'after' => count($days)],
                 'is_complete' => ['before' => $before['is_complete'] ?? null, 'after' => $isComplete],
-            ], ['jurisdiction_id' => (int) $jurisdiction->id, 'year' => $year, 'source_reference' => $reference], $by);
+                'legal_source_version_id' => ['before' => $before['legal_source_version_id'] ?? null, 'after' => $sourceVersionId],
+            ], [
+                'jurisdiction_id' => (int) $jurisdiction->id,
+                'year' => $year,
+                'fields' => ($before['source_reference'] ?? null) === $list->source_reference ? [] : ['source_reference'],
+            ], $by);
 
             return [$list->load('holidays'), []];
         });
@@ -125,7 +137,7 @@ final class HolidayLists
         }
 
         $days = $days === null ? null : array_values(array_unique(array_map(intval(...), $days)));
-        $before = $jurisdiction->weekend_days;
+        $before = $jurisdiction->only(['weekend_days', 'weekend_reference']);
 
         $jurisdiction->forceFill([
             'weekend_days' => $days,
@@ -133,8 +145,10 @@ final class HolidayLists
         ])->save();
 
         $this->audit->log('legal.weekend_recorded', $jurisdiction, [
-            'weekend_days' => ['before' => $before, 'after' => $days],
-        ], ['source_reference' => $days === null ? null : $reference], $by);
+            'weekend_days' => ['before' => $before['weekend_days'], 'after' => $days],
+        ], [
+            'fields' => $before['weekend_reference'] === $jurisdiction->weekend_reference ? [] : ['weekend_reference'],
+        ], $by);
 
         return [];
     }
