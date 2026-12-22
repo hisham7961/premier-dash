@@ -5139,6 +5139,7 @@ export default {
                 crossed: 'بُلغ الحدّ',
                 under: 'دون الحدّ',
                 unknown: 'لم يُقارَن',
+                near: 'قريب من الحدّ',
             },
             window: {
                 calendar_year: 'هذه السنة الميلادية',
@@ -5153,6 +5154,7 @@ export default {
             },
             rolling: { one: 'آخر شهر', two: 'آخر شهرين', few: 'آخر {n} أشهر', many: 'آخر {n} شهراً', other: 'آخر {n} شهر' },
             openRegistrations: 'فتح التسجيلات الضريبية',
+            ofTax: '{tax}، {place}',
         },
         // حالات الالتزام السبع، بالصياغة التي يستخدمها الخادم.
         status: {

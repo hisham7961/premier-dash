@@ -223,6 +223,8 @@ return [
     'rule_gap_not_every_company_of_this_entity_is_open_to_the_reader' => 'The figure adds up every company of the legal entity, and you do not hold all of them.',
     'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'This entity states no currency and its companies keep theirs in different ones.',
     'rule_gap_the_figures_could_not_be_stated_in_one_currency' => 'The figures could not all be stated in one currency.',
+    'rule_gap_part_of_the_window_has_not_been_read' => 'Part of the period the rule looks back over has not been read from Odoo.',
+    'rule_gap_no_document_of_this_side_carries_a_tax' => 'Nothing in the books carries a tax, so how much of it is taxable is not known.',
     'rule_gap_no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this legal entity.',
     'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this legal entity.',
     'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'The rule asks for something this record has no place for.',
@@ -310,6 +312,8 @@ return [
         .'books record for the window the rule states. A projection of when a limit would be '
         .'reached is published separately and is labelled an estimate, because a date a business '
         .'would plan a registration around must be read as the extrapolation it is.',
+    'threshold_near_is_our_own_mark' => 'A limit is called near once :share% of it is used. That mark '
+        .'is this platform\'s own and is written in no law.',
     'threshold_forecast_is_an_estimate' => 'A projected crossing is an estimate, not a legal date '
         .'and not a filing deadline. It extends the shape of measured history and knows nothing of '
         .'a won tender, a lost customer or a change of activity. The month is given because a '

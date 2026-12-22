@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\Obligations\DeadlineResolver;
@@ -392,7 +393,7 @@ final class ScenarioThresholds
     /** Whether nothing at all was added up, which is not the same as a sum that came to nought. */
     public static function holdsNothing(Metric $figure): bool
     {
-        return ($figure->meta['contributions'] ?? null) === 0;
+        return DerivedFigures::isUntaxed($figure) || ($figure->meta['contributions'] ?? null) === 0;
     }
 
     private static function currencyIn(string $unit): ?string

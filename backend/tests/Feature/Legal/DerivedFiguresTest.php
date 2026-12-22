@@ -11,6 +11,11 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Status\MissingFacts;
+use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
@@ -18,8 +23,10 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsASale;
+use Tests\Support\KeepsBooks;
 use Tests\TestCase;
 
 /**
@@ -46,7 +53,7 @@ use Tests\TestCase;
  */
 final class DerivedFiguresTest extends TestCase
 {
-    use BuildsASale, RefreshDatabase;
+    use BuildsASale, KeepsBooks, RefreshDatabase;
 
     private const AS_OF = '2026-12-20';
 
@@ -384,6 +391,63 @@ final class DerivedFiguresTest extends TestCase
         self::assertSame([], $months(DerivedFigure::TAXABLE_TURNOVER)['buckets']);
         self::assertNull($months(DerivedFigure::TURNOVER)['unavailable_reason']);
         self::assertCount(2, $months(DerivedFigure::TURNOVER)['buckets']);
+    }
+
+    /** @return iterable<string, array{string, string, string, string}> */
+    public static function eitherSideOfTrade(): iterable
+    {
+        yield 'sales' => ['out_invoice', DerivedFigure::TAXABLE_TURNOVER, DerivedFigure::TURNOVER, 'No sale in these books carries a tax, so how much of them is taxable is not known.'];
+        yield 'purchases' => ['in_invoice', DerivedFigure::TAXABLE_PURCHASES, DerivedFigure::PURCHASES, 'No purchase in these books carries a tax, so how much of them is taxable is not known.'];
+    }
+
+    /** Trade nobody taxed says nothing about how much of it is taxable, over a window or by month. */
+    #[Test]
+    #[DataProvider('eitherSideOfTrade')]
+    public function trade_that_carries_no_tax_is_not_nought_of_taxable_trade(string $moveType, string $taxable, string $all, string $why): void
+    {
+        $entity = $this->linkedEntity();
+        $this->sale('1000.000', moveType: $moveType);
+
+        $answer = $this->answer($entity, $taxable, 'rolling_12_months');
+
+        self::assertSame([Unavailable::DATA_NOT_AVAILABLE, $why], [$answer['metric']->reason, $answer['metric']->detail]);
+        self::assertSame('no_document_of_this_side_carries_a_tax', $answer['gap']);
+        self::assertTrue(DerivedFigures::isUntaxed($answer['metric']));
+        self::assertSame('1000.000', $this->figure($entity, $all)->decimal());
+        self::assertFalse(DerivedFigures::isUntaxed($this->figure($entity, $all)));
+
+        $months = (new DerivedFigures)->seriesFor($entity, $taxable, CarbonImmutable::parse('2026-05-01'), CarbonImmutable::parse('2026-06-30'));
+        self::assertSame([[], Unavailable::DATA_NOT_AVAILABLE], [$months['buckets'], $months['unavailable_reason']]);
+    }
+
+    /** The end of it: a rule that asks whether a limit was passed answers that it cannot tell. */
+    #[Test]
+    public function a_rule_about_taxable_sales_cannot_tell_from_books_that_tax_nothing_or_were_read_in_part(): void
+    {
+        $entity = $this->linkedEntity();
+        $declared = ['sold' => [
+            'type' => RuleInputs::DECIMAL, 'source' => RuleInputs::FROM_DERIVED, 'unit' => 'currency:KWD',
+            'derived_key' => DerivedFigure::TAXABLE_TURNOVER, 'period' => 'rolling_12_months',
+        ]];
+        $asks = function () use ($entity, $declared): array {
+            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, CarbonImmutable::parse(self::AS_OF));
+            $verdict = RuleEvaluator::evaluate(['compare' => ['input' => 'sold', 'op' => '>=', 'value' => '375000']], $declared, $evidence);
+
+            return [$verdict->isUnknown(), $verdict->isYes(), $gaps['sold'] ?? null];
+        };
+
+        $this->sale('900000.000');
+        self::assertSame([true, false, 'no_document_of_this_side_carries_a_tax'], $asks());
+
+        $this->sale('500000.000', tax: '25000.000', date: '2026-07-01');
+        self::assertSame([false, true, null], $asks());
+
+        $this->booksRead(Company::query()->findOrFail($this->companyId), '2026-12-19 22:00:00', heldFrom: '2026-02-01');
+        self::assertSame([true, false, 'part_of_the_window_has_not_been_read'], $asks());
+
+        foreach (['no_document_of_this_side_carries_a_tax', 'part_of_the_window_has_not_been_read'] as $gap) {
+            self::assertArrayHasKey($gap, MissingFacts::GAPS);
+        }
     }
 
     // ── Fixtures ──────────────────────────────────────────────────────────────────────

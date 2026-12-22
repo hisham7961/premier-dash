@@ -281,6 +281,9 @@ final class RuleOutcome
             // whose threshold means taxable supplies while the platform measured total turnover
             // would register a business that does not have to be registered.
             'measures' => ['derived_key', false],
+            // Which tax it is a limit of, so that a business near two of them is told which is which.
+            // Read off the rule's own name where it is left out.
+            'tax' => ['tax_type', false],
             // The `due_date` rule in this pack that says how long there is to register once the
             // limit is passed, named for the reason a filing names its own below. Without one the
             // limit is known and the time allowed is not, which is what a reader is told.
