@@ -213,12 +213,22 @@ return [
 
     // How far a source can still be relied on.
     'source_health' => [
-        'current' => 'قُرئ في موعده، وما زال يقول ما هو مسجَّل.',
+        'current' => 'يُقرأ في موعده، فلو تغيّر فيه شيء لانتبه أحد.',
         'not_watched' => 'لا أحد يراقبه، فلن ينتبه أحد إن تغيّر.',
         'overdue' => 'كان ينبغي أن يُقرأ من جديد قبل الآن، فربما تغيّر.',
         'out_of_reach' => 'تعذّرت قراءته في المرات الأخيرة.',
         'withdrawn' => 'لم يعد منشورًا.',
         'never_read' => 'هو في القائمة ولم يُقرأ قط.',
+    ],
+
+    // The same in a word or two, for a list.
+    'source_health_name' => [
+        'current' => 'قُرئ في موعده',
+        'not_watched' => 'لا يُراقَب',
+        'overdue' => 'لم يُقرأ في موعده',
+        'out_of_reach' => 'تعذّرت قراءته',
+        'withdrawn' => 'لم يعد منشورًا',
+        'never_read' => 'لم يُقرأ قط',
     ],
 
     // What a source is, and how much a citation from it weighs.
@@ -292,6 +302,16 @@ return [
         'reissue' => 'القانون نفسه صدر من جديد',
     ],
 
+    // أي نوع من النصوص هي نسخة المصدر.
+    'version_kind' => [
+        'initial' => 'نص جديد',
+        'amendment' => 'تعديل',
+        'repeal' => 'إلغاء',
+        'correction' => 'تصحيح لخطأ',
+        'future_effective' => 'مُعلن ولم يسرِ بعد',
+        'reissue' => 'القانون نفسه، صدر من جديد',
+    ],
+
     'change_state' => [
         'open' => 'بانتظار قرار',
         'accepted' => 'اعتُمد تغييرًا في القانون',
@@ -299,9 +319,9 @@ return [
     ],
 
     'found_by' => [
-        'monitoring' => 'وجدته القراءة المجدولة',
-        'upload' => 'وُجد في ملف رفعه أحدهم',
-        'typed' => 'وُجد في نص كتبه أحدهم',
+        'monitoring' => 'وجدته القراءة المجدولة.',
+        'upload' => 'كان في ملف رفعه أحدهم.',
+        'typed' => 'كان في نص كتبه أحدهم.',
     ],
 
     // What came of reading a copy of an official text.
@@ -348,7 +368,7 @@ return [
 
     // What could be done about a change.
     'recommendation' => [
-        'review_rule' => 'اقرأ هذه القاعدة من جديد، فهي تستشهد بالنص الذي تغيّر',
+        'review_rule' => 'اقرأ هذه القاعدة من جديد',
         'amend_rule' => 'عدّل هذه القاعدة',
         'end_rule' => 'أنهِ العمل بهذه القاعدة',
         'new_rule' => 'اكتب قاعدة جديدة',
@@ -379,6 +399,13 @@ return [
         'uncertified' => 'المصادر مسجَّلة ولم يوقّع عليها شخص مؤهل.',
         'certified' => 'وقّع شخص مؤهل على النصوص والقواعد كما هي الآن.',
         'lapsed' => 'سبق التوقيع عليها، ثم تغيّر نص أو قاعدة. لم يعد التوقيع يشملها.',
+    ],
+
+    'certification_name' => [
+        'unknown' => 'لا شيء مسجَّل',
+        'uncertified' => 'غير موقَّع',
+        'certified' => 'موقَّع',
+        'lapsed' => 'وُقّع ثم تغيّر',
     ],
 
     // What a scheduled pass looks at.
@@ -492,6 +519,12 @@ return [
         'open' => 'سُوّي بموجب نسخة من القاعدة لم تعد تحكم تواريخه. يلزم أن يقرر أحدهم هل يبقى كما هو.',
         'left_as_it_was' => 'قرر أحدهم أن يبقى كما هو.',
         'to_be_corrected' => 'قرر أحدهم وجوب تصحيحه لدى الجهة المختصة.',
+    ],
+
+    // كيف سُوّي السجل.
+    'settled_how' => [
+        'legal_obligation' => 'قُدّم',
+        'legal_audit_period' => 'فُحص',
     ],
 
     // التقويم: من أي سجل يأتي اليوم، ولأي غرض، وإلى أي حد يُعتمد عليه.

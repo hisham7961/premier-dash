@@ -97,11 +97,7 @@ class LegalSourceController extends Controller
                 'review_states' => LegalSource::REVIEW_STATES,
                 'monitoring_states' => LegalSource::MONITORING_STATES,
                 'health' => Worded::all('source_health', SourceHealth::ALL),
-                'worded' => [
-                    'kinds' => Worded::all('source_kind', LegalSource::KINDS),
-                    'trust_tiers' => Worded::all('trust_tier', LegalSource::TRUST_TIERS),
-                    'review_states' => Worded::all('review_state', LegalSource::REVIEW_STATES),
-                ],
+                'worded' => self::choices(),
                 // Said plainly, because a registry that lists a country can be mistaken for a
                 // country that is covered. §6 and §8 both insist on the difference.
                 'coverage_note' => __('legal.source_registry_is_not_coverage'),
@@ -113,7 +109,7 @@ class LegalSourceController extends Controller
     public function show(Request $request, int $source): JsonResponse
     {
         $row = LegalSource::query()
-            ->withCount(['changes as undecided_changes_count' => fn ($q) => $q->where('state', LegalSourceChange::OPEN)])
+            ->withCount(['versions', 'changes as undecided_changes_count' => fn ($q) => $q->where('state', LegalSourceChange::OPEN)])
             ->with([
                 'reader:id,name',
                 'jurisdiction:id,code,level,name,name_ar,country_code',
@@ -144,6 +140,9 @@ class LegalSourceController extends Controller
                     ->all(),
             ],
             'meta' => [
+                'worded' => self::choices(),
+                'verification_states' => Worded::all('verification', LegalSourceVersion::VERIFICATION_STATES),
+                'version_kinds' => Worded::all('version_kind', LegalSourceVersion::CHANGE_KINDS),
                 // Only for somebody who may name one: a list of colleagues is not public knowledge.
                 'possible_readers' => $request->user()?->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS) === true
                     ? User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides'])->orderBy('name')->get()
@@ -710,6 +709,7 @@ class LegalSourceController extends Controller
                 'kind' => Worded::of('source_kind', $source->kind),
                 'trust_tier' => Worded::of('trust_tier', $source->trust_tier),
                 'review_state' => Worded::of('review_state', $source->review_state),
+                'health' => Worded::of('source_health_name', SourceHealth::of($source)),
             ],
             // One word for all of the above: whether it can still be relied on to say what is on record.
             'health' => Worded::of('source_health', SourceHealth::of($source)),
@@ -786,6 +786,21 @@ class LegalSourceController extends Controller
                 'verification_state' => Worded::of('verification', $version->verification_state),
                 'text_came_from' => $version->text_came_from === null ? null : Worded::of('text_from', $version->text_came_from),
             ],
+        ];
+    }
+
+    /**
+     * What a source can be, in the words a form offers it in.
+     *
+     * @return array<string, list<array{code: string, en: string, ar: string}>>
+     */
+    private static function choices(): array
+    {
+        return [
+            'kinds' => Worded::all('source_kind', LegalSource::KINDS),
+            'trust_tiers' => Worded::all('trust_tier', LegalSource::TRUST_TIERS),
+            'review_states' => Worded::all('review_state', LegalSource::REVIEW_STATES),
+            'health' => Worded::all('source_health_name', SourceHealth::ALL),
         ];
     }
 

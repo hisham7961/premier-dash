@@ -47,6 +47,9 @@ class LegalSourceText extends Model
         ...self::COMPARABLE, self::NO_TEXT_LAYER, self::UNREADABLE, self::EMPTY, self::UNSUPPORTED, self::FAILED,
     ];
 
+    /** Marks the assistant uses itself, such as `[[1]]`. A law may hold them by accident. */
+    private const ONLY_SHAPES = ['reference_shape', 'fence_shape'];
+
     public const UPDATED_AT = null;
 
     protected $guarded = ['id'];
@@ -71,6 +74,12 @@ class LegalSourceText extends Model
         static::deleting(static function (): never {
             throw new LogicException('A kept source text is evidence and is never deleted.');
         });
+    }
+
+    /** Whether words in it try to tell an assistant what to do. They stay in the text, and nothing acts on them. */
+    public function addressesAnAssistant(): bool
+    {
+        return array_diff($this->flags ?? [], self::ONLY_SHAPES) !== [];
     }
 
     public function source(): BelongsTo

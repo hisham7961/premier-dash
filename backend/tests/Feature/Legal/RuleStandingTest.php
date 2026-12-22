@@ -238,6 +238,12 @@ final class RuleStandingTest extends TestCase
         $source = $this->watchedSource(['country_code' => 'KW', 'jurisdiction_id' => $this->place->id]);
         $this->textInForce($source, 'Article 1');
         $signer = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+        $keeper = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+        $row = fn (): array => collect($this->actingAs($keeper)->getJson('/api/v1/legal/sources/coverage')->json('data'))->firstWhere('jurisdiction.id', $this->place->id);
+
+        self::assertNull($row()['request']);
+        $this->actingAs($keeper)->postJson("/api/v1/legal/sources/coverage/{$this->place->id}/certification")->assertCreated();
+        self::assertSame($keeper->name, $row()['request']['asked_by'], 'whoever comes next sees that it was asked for');
 
         $this->certify($signer, recent: false)->assertStatus(403)->assertJsonPath('error', 'reauth_required');
         $signed = $this->certify($signer)->assertOk();
@@ -246,11 +252,18 @@ final class RuleStandingTest extends TestCase
             ->assertJsonPath('data.qualification', 'Licensed adviser, fixture');
         self::assertSame(1, Approval::query()->whereNotNull('consumed_at')->where('operation', 'legal.jurisdiction.certify')->count());
 
+        self::assertNull($row()['request'], 'a signature answers the request for it');
+
         // A second text comes into force. Whoever signed did not sign for that one.
         $this->textInForce($this->watchedSource(['country_code' => 'KW', 'jurisdiction_id' => $this->place->id]), 'Article 2');
-        $row = collect($this->actingAs($this->person())->getJson('/api/v1/legal/sources/coverage')->json('data'))->firstWhere('jurisdiction.id', $this->place->id);
-        self::assertSame('lapsed', $row['state']['code']);
-        self::assertSame($signer->name, $row['certification']['by'], 'who signed the earlier file is still on record');
+        self::assertSame('lapsed', $row()['state']['code']);
+        self::assertSame($signer->name, $row()['certification']['by'], 'who signed the earlier file is still on record');
+
+        // Asked for again, and then the file changes once more: that request is for a file nobody has.
+        $this->actingAs($keeper)->postJson("/api/v1/legal/sources/coverage/{$this->place->id}/certification")->assertCreated();
+        self::assertNotNull($row()['request']);
+        $this->textInForce($this->watchedSource(['country_code' => 'KW', 'jurisdiction_id' => $this->place->id]), 'Article 3');
+        self::assertNull($row()['request']);
     }
 
     // ── what a changed rate would come to ────────────────────────────────────────────────────────

@@ -133,9 +133,10 @@ final class ChangeView
             'pages' => $text->pages,
             'state' => Worded::of('text_state', $text->state),
             'truncated' => $text->truncated,
-            // What the text tried to say to an assistant. It was taken out of the words, and whoever
-            // reads this source is told.
+            // What the text tries to say to an assistant. Nothing acts on it, and whoever reads the
+            // source is told that it is there.
             'flags' => $text->flags ?? [],
+            'addresses_an_assistant' => $text->addressesAnAssistant(),
             'file_digest' => $text->file_digest,
             'is_intact' => $text->isIntact(),
         ];

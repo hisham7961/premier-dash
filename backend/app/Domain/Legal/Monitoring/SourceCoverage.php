@@ -53,16 +53,21 @@ final readonly class SourceCoverage
         $asked = LegalEvidenceRequest::query()->where('state', LegalEvidenceRequest::OPEN)->pluck('why', 'legal_source_id');
         $changes = LegalSourceChange::query()->open()->selectRaw('legal_source_id, count(*) as waiting')
             ->groupBy('legal_source_id')->pluck('waiting', 'legal_source_id');
+        $toSign = Approval::query()->forOperation(ApprovalOperation::JURISDICTION_CERTIFY)
+            ->where('status', Approval::PENDING)->with('requester:id,name')->orderBy('id')->get()->keyBy('subject_id');
 
         return Jurisdiction::query()->orderBy('country_code')->orderBy('level')->orderBy('name')->get()
-            ->map(function (Jurisdiction $jurisdiction) use ($sources, $inForce, $asked, $changes): array {
+            ->map(function (Jurisdiction $jurisdiction) use ($sources, $inForce, $asked, $changes, $toSign): array {
                 $own = $sources->where('jurisdiction_id', $jurisdiction->id);
                 $certification = $this->certificationOf($jurisdiction);
+                $state = $own->isEmpty() ? self::UNKNOWN : ($certification['state'] ?? self::UNCERTIFIED);
 
                 return [
                     'jurisdiction' => $jurisdiction->only(['id', 'code', 'level', 'name', 'name_ar', 'country_code', 'coverage_status']),
-                    'state' => Worded::of('certification', $own->isEmpty() ? self::UNKNOWN : ($certification['state'] ?? self::UNCERTIFIED)),
+                    'state' => Worded::of('certification', $state),
+                    'worded' => ['state' => Worded::of('certification_name', $state)],
                     'certification' => $certification,
+                    'request' => self::stillAsksFor($toSign->get($jurisdiction->id), $jurisdiction),
                     'sources' => [
                         'total' => $own->count(),
                         'accepted' => $own->where('review_state', LegalSource::ACCEPTED)->count(),
@@ -151,6 +156,24 @@ final readonly class SourceCoverage
             'qualification' => $signed->decider_qualification,
             'at' => $signed->consumed_at?->toIso8601String(),
             'note' => $signed->decision_note,
+        ];
+    }
+
+    /**
+     * Who asked for a signature and when, unless the file has changed since they asked.
+     *
+     * @return ?array{id: int, asked_by: ?string, asked_at: ?string}
+     */
+    private static function stillAsksFor(?Approval $request, Jurisdiction $jurisdiction): ?array
+    {
+        if ($request === null || ! hash_equals((string) $request->payload_digest, ApprovalDigest::of(self::fileOf($jurisdiction)))) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $request->id,
+            'asked_by' => $request->requester?->name,
+            'asked_at' => $request->requested_at?->toIso8601String(),
         ];
     }
 

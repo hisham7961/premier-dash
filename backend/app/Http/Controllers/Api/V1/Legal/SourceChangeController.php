@@ -95,7 +95,14 @@ final class SourceChangeController extends Controller
 
     public function show(LegalSourceChange $change): JsonResponse
     {
-        return response()->json(['data' => $this->whole($change)]);
+        return response()->json([
+            'data' => $this->whole($change),
+            'meta' => [
+                'kinds' => Worded::all('change_kind', LegalSourceChange::KINDS),
+                'recommendations' => Worded::all('recommendation', LegalChangeRecommendation::KINDS),
+                'verification_states' => Worded::all('verification', LegalSourceVersion::VERIFICATION_STATES),
+            ],
+        ]);
     }
 
     /** Somebody has read it and says what kind of change it is. */

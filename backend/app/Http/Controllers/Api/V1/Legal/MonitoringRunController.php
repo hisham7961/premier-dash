@@ -12,10 +12,12 @@ use App\Domain\Legal\Monitoring\RunView;
 use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
 use App\Domain\Legal\Monitoring\Watch\PaidResearch;
 use App\Domain\Legal\Monitoring\Watch\WatchTurn;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
 use App\Domain\Notifications\Channels\DeliveryLog;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
+use App\Models\LegalAuditPeriod;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalRestatement;
@@ -23,6 +25,7 @@ use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 /**
@@ -122,7 +125,7 @@ final class MonitoringRunController extends Controller
             ->limit(200)
             ->get();
 
-        return response()->json(['data' => $rows->map(self::restatement(...))->all()]);
+        return response()->json(['data' => $this->restatementsOf($rows)]);
     }
 
     public function answer(Request $request, int $restatement, Restatements $restatements): JsonResponse
@@ -136,9 +139,34 @@ final class MonitoringRunController extends Controller
 
         [$answered, $problems] = $restatements->answer($row, $request->user(), $data['answer'], $data['note']);
 
-        return $answered === null
-            ? $this->refused($problems)
-            : response()->json(['data' => self::restatement($answered->load(['legalEntity:id,name,name_ar,short_name', 'wasUnder.rule', 'nowUnder.rule', 'reviewer:id,name']))]);
+        if ($answered === null) {
+            return $this->refused($problems);
+        }
+
+        $answered->load(['legalEntity:id,name,name_ar,short_name', 'wasUnder.rule', 'nowUnder.rule', 'reviewer:id,name']);
+
+        return response()->json(['data' => $this->restatementsOf(new Collection([$answered]))[0]]);
+    }
+
+    /**
+     * @param  Collection<int, LegalRestatement>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function restatementsOf(Collection $rows): array
+    {
+        // A past tax period is read on the page of the comparison it was examined in.
+        $examinedIn = LegalAuditPeriod::query()
+            ->whereKey($rows->where('subject_type', LegalRestatement::AUDIT_PERIOD)->pluck('subject_id'))
+            ->pluck('legal_audit_run_id', 'id');
+
+        return $rows->map(static function (LegalRestatement $row) use ($examinedIn): array {
+            $page = match ($row->subject_type) {
+                LegalRestatement::OBLIGATION => '/legal/status/'.$row->subject_id,
+                default => ($run = $examinedIn->get($row->subject_id)) === null ? null : '/legal/audit/periods/'.$run,
+            };
+
+            return self::restatement($row) + ['link' => RecordPage::of($page, (int) $row->legal_entity_id)];
+        })->values()->all();
     }
 
     /** @return array<string, mixed> */
@@ -156,6 +184,7 @@ final class MonitoringRunController extends Controller
             'entity' => $row->legalEntity?->only(['id', 'name', 'name_ar']),
             'subject_type' => $row->subject_type,
             'subject_id' => (int) $row->subject_id,
+            'how' => Worded::of('settled_how', $row->subject_type),
             'period_key' => $row->period_key,
             'was_under' => $version($row->wasUnder),
             'now_under' => $version($row->nowUnder),
