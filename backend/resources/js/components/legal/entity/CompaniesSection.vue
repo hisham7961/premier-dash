@@ -20,11 +20,14 @@ const filters = useFilterStore();
 const TONES = { verified: 'positive', proposed: 'warning' };
 const LIVE = Object.keys(TONES);
 
+/** A company the reader was never given is said to be there, and not which one it is. */
+const named = (link) => link.company_name ?? t('legal.shared.companyOutside');
+
 const rows = (live) => company.value.company_links
     .filter(({ link_state: state }) => LIVE.includes(state) === live)
     .map((link) => ({
         key: link.id,
-        name: link.company_name,
+        name: named(link),
         about: link.connection_name,
         state: t(`legal.record.companies.state.${link.link_state}`),
         tone: TONES[link.link_state] ?? 'neutral',
@@ -52,23 +55,23 @@ const link = () => dialog.ask(async () => {
     };
 }, 'link');
 
+const isShown = ({ company_id: id }) => filters.companies.includes(id);
+
+const confirm = (row) => dialog.ask({
+    title: t('legal.record.companies.confirm'), body: t('legal.record.companies.confirmBody', { company: named(row) }), action: t('legal.record.companies.confirm'),
+    send: () => api.confirmCompany(entityId.value, row.id),
+    said: isShown(row) ? null : t('legal.record.companies.nowShown', { company: named(row) }),
+    after: () => readThrough(row),
+});
+
 /**
  * From here on the record is read through its Odoo company. Where that is not one of those shown,
  * it becomes the one shown, or the page would answer that this company is not among the reader's.
  */
-const confirm = (row) => {
-    const isShown = filters.companies.includes(row.company_id);
-
-    return dialog.ask({
-        title: t('legal.record.companies.confirm'), body: t('legal.record.companies.confirmBody', { company: row.company_name }), action: t('legal.record.companies.confirm'),
-        said: isShown ? null : t('legal.record.companies.nowShown', { company: row.company_name }),
-        send: () => api.confirmCompany(entityId.value, row.id),
-        after: () => {
-            if (!isShown) filters.setCompanies([row.company_id]);
-            changed();
-        },
-    });
-};
+function readThrough(row) {
+    if (!isShown(row)) filters.setCompanies([row.company_id]);
+    changed();
+}
 
 const undo = (row) => dialog.ask({
     title: t('legal.record.companies.undo'), body: t('legal.record.companies.undoBody'), action: t('legal.record.companies.undo'), danger: true,

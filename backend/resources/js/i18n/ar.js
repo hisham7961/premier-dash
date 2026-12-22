@@ -241,6 +241,7 @@ export default {
             anyone: 'الكل',
             details: 'التفاصيل',
             withheld: 'محجوب',
+            companyOutside: 'شركة خارج صلاحيتك',
             namesWithheld: 'الأسماء محجوبة، وتتطلب صلاحية الاطلاع على الأطراف الحساسة.',
             amountsWithheld: 'المبالغ محجوبة، وتتطلب صلاحية الاطلاع على الأرقام المالية.',
             confirm: 'تأكيد',

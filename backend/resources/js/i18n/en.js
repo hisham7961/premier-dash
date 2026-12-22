@@ -224,6 +224,7 @@ export default {
             anyone: 'All',
             details: 'Details',
             withheld: 'Withheld',
+            companyOutside: 'A company outside your access',
             namesWithheld: 'Names are withheld. They need the permission to see sensitive parties.',
             amountsWithheld: 'Amounts are withheld. They need the permission to see financial figures.',
             confirm: 'Confirm',
