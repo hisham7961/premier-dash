@@ -194,7 +194,7 @@ final class AuthorityRegisterTest extends TestCase
             'fact_key' => LegalFactKey::SHARE_CAPITAL, 'value' => ['amount' => '1000', 'currency' => $currency], 'effective_from' => '2024-01-01',
         ]);
 
-        $record('AED')->assertStatus(422)->assertJsonPath('reasons.0.text', 'Record the currency of its books first. Its capital is held in that currency.');
+        $record('AED')->assertStatus(422)->assertJsonPath('details.0.en', 'Record the currency of its books first. Its capital is held in that currency.');
 
         $this->entity->forceFill(['functional_currency' => 'AED'])->save();
         $record('KWD')->assertStatus(422)->assertJsonPath('problems', ['not_the_functional_currency:currency']);
