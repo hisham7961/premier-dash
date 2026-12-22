@@ -47,6 +47,7 @@ use App\Http\Controllers\Api\V1\Legal\ClosingController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
+use App\Http\Controllers\Api\V1\Legal\ExpansionResearchController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
@@ -1585,6 +1586,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('jurisdiction')->name('update');
                         Route::delete('{jurisdiction}', [JurisdictionController::class, 'destroy'])
                             ->whereNumber('jurisdiction')->name('destroy');
+
+                        // What somebody found out about a place on one of the advisor's subjects.
+                        Route::put('{jurisdiction}/research/{subject}', [ExpansionResearchController::class, 'record'])
+                            ->whereNumber('jurisdiction')->name('research.record');
 
                         Route::post('{jurisdiction}/authorities', [JurisdictionController::class, 'storeAuthority'])
                             ->whereNumber('jurisdiction')->name('authorities.store');

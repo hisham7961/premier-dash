@@ -4155,6 +4155,7 @@ export default {
                     risk_remediation_moved: 'تغيّرت معالجة مخاطرة',
                     risk_closure_requested: 'طُلب إغلاق مخاطرة',
                     risk_closed: 'أُغلقت مخاطرة',
+                    place_researched: 'تسجيل ما وُجد عن مكان',
                 },
                 notifications: {
                     rule_created: 'إنشاء قاعدة تنبيه',
