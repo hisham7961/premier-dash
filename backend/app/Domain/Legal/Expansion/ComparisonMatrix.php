@@ -8,8 +8,10 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\NamedPlaces;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
+use App\Models\Company;
 use App\Models\ExpansionFact;
 use App\Models\ExpansionStudy;
 use App\Models\Jurisdiction;
@@ -17,7 +19,6 @@ use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Sixteen dimensions against two or more jurisdictions — V4 §19 R19.3, R19.6, R19.9, R19.10.
@@ -95,6 +96,9 @@ final class ComparisonMatrix
      */
     private bool $mayReadMoney = true;
 
+    /** The company whose exchange rates are used, or null for the shared ones alone. */
+    private ?int $ratesOf = null;
+
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
         private readonly ProfileOutcome $outcomes = new ProfileOutcome,
@@ -107,6 +111,7 @@ final class ComparisonMatrix
      * The matrix for one study.
      *
      * @param  list<int>  $jurisdictionIds  as the replay resolved them, in the order the owner wrote
+     * @param  int|null  $ratesOf  the company whose exchange rates price a cost, from {@see StudyRates}
      * @return array<string, mixed>
      */
     public function for(
@@ -114,9 +119,11 @@ final class ComparisonMatrix
         array $jurisdictionIds,
         ExpansionProfile $profile,
         ?User $reader = null,
+        ?int $ratesOf = null,
     ): array {
         $currency = (string) $study->reporting_currency;
         $this->currency = $currency;
+        $this->ratesOf = $ratesOf;
 
         /*
          * ── R19.22's money gate ──
@@ -128,7 +135,7 @@ final class ComparisonMatrix
          */
         $this->mayReadMoney = $reader === null
             || $reader->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
-        $comparable = self::covered($jurisdictionIds);
+        $comparable = NamedPlaces::covered($jurisdictionIds);
         $jurisdictions = $this->jurisdictionsIn($jurisdictionIds);
         $facts = $this->factsFor(array_keys($comparable));
         $today = CarbonImmutable::now(BusinessTime::zone())->toDateString();
@@ -182,6 +189,10 @@ final class ComparisonMatrix
         return [
             'study_id' => (int) $study->id,
             'reporting_currency' => $currency,
+
+            // Whose rates turned a quoted cost into the study's currency. Another company's could
+            // give another figure.
+            'converted_with' => $ratesOf === null ? null : Company::query()->whereKey($ratesOf)->value('name'),
             'rules_as_of' => $today,
             'jurisdictions' => array_values(array_map(
                 static fn (Jurisdiction $j): array => [
@@ -371,9 +382,18 @@ final class ComparisonMatrix
         $asOf = $fact->as_of ?? CarbonImmutable::now();
         $priced = [];
 
+        // The figure in the place's own money, whether or not it can be converted: a reader without
+        // a rate still learns what the schedule says, and one with a rate sees which way it went.
+        $native = [
+            'native_amount' => $bounds[0] === $bounds[1] ? $bounds[0] : null,
+            'native_low' => $bounds[0] === $bounds[1] ? null : $bounds[0],
+            'native_high' => $bounds[0] === $bounds[1] ? null : $bounds[1],
+            'native_currency' => $fact->currency,
+        ];
+
         foreach ($bounds as $bound) {
             try {
-                $priced[] = $converter->convertRaw($bound, (string) $fact->currency, $currency, $asOf);
+                $priced[] = $converter->convertRaw($bound, (string) $fact->currency, $currency, $asOf, $this->ratesOf);
             } catch (\Throwable) {
                 /*
                  * R19.9: unavailable, never dropped and never zeroed. A comparison missing one
@@ -383,23 +403,13 @@ final class ComparisonMatrix
                 return Metric::unavailable(
                     Unavailable::MISSING_EXCHANGE_RATE,
                     'No exchange rate on file from '.$fact->currency.' to '.$currency.' for '.$asOf->toDateString().'.',
-                    ['from' => $fact->currency, 'to' => $currency, 'as_of' => $asOf->toDateString()],
+                    ['from' => $fact->currency, 'to' => $currency, 'as_of' => $asOf->toDateString(), ...$native],
                     'لا يوجد سعر صرف مسجَّل من '.$fact->currency.' إلى '.$currency.' بتاريخ '.$asOf->toDateString().'.',
                 );
             }
         }
 
-        $meta = [
-            'as_of' => $asOf->toDateString(),
-
-            // The figure in the jurisdiction's own money as well: an owner reading a Bahraini fee
-            // wants it in dinars too, and a converted figure alone hides which way the rate went.
-            'native_amount' => $bounds[0] === $bounds[1] ? $bounds[0] : null,
-            'native_low' => $bounds[0] === $bounds[1] ? null : $bounds[0],
-            'native_high' => $bounds[0] === $bounds[1] ? null : $bounds[1],
-            'native_currency' => $fact->currency,
-            'items' => $fact->items ?? [],
-        ];
+        $meta = ['as_of' => $asOf->toDateString(), ...$native, 'items' => $fact->items ?? []];
 
         if ($bounds[0] === $bounds[1]) {
             /*
@@ -421,6 +431,21 @@ final class ComparisonMatrix
             $meta,
             'كما قُرئ في '.$asOf->toDateString().'.',
         );
+    }
+
+    private function asQuoted(ExpansionFact $fact): ?Metric
+    {
+        [$low, $high] = $fact->bounds() ?? [null, null];
+        $quoted = (string) $fact->currency;
+
+        return match (true) {
+            $low === null || $quoted === $this->currency => null,
+            $low === $high => Metric::ok(Money::of($low, $quoted)),
+            default => Metric::range(
+                Money::of($low, $quoted), Money::of($high, $quoted),
+                'As read on '.$fact->as_of?->toDateString().'.', [], 'كما قُرئ في '.$fact->as_of?->toDateString().'.',
+            ),
+        };
     }
 
     /**
@@ -447,9 +472,11 @@ final class ComparisonMatrix
          * A reader without the grant still gets the cell: its statement, its conditions, its
          * as-of date, whether an expert is needed. Only the figure is withheld, BY NAME, so they
          * can see a number exists and ask for the grant. Zeroing it would say the place is free,
-         * and dropping the cell would say nobody had researched it.
+         * and dropping the cell would say nobody had researched it. Where nobody has, that is what
+         * they are told: there is no number to withhold.
          */
-        $withheld = $shape === ExpansionDimension::MONEY && ! $this->mayReadMoney;
+        $withheld = $shape === ExpansionDimension::MONEY && ! $this->mayReadMoney
+            && ($isFigure || ($fact?->items ?? []) !== []);
 
         return [
             'dimension' => $dimension,
@@ -463,6 +490,9 @@ final class ComparisonMatrix
                 $isFigure => $figure,
                 default => null,
             },
+
+            // The same cost in the money it was quoted in, where that is another currency.
+            'native_figure' => $isFigure && ! $withheld ? $this->asQuoted($fact) : null,
 
             /*
              * An eligibility dimension answers one of four words and never prose — R19.11. The
@@ -526,7 +556,7 @@ final class ComparisonMatrix
              * whether what they want is.
              */
             'for_this_study' => $spec['evaluated']
-                ? $this->outcomes->for($dimension, $fact, $profile, $this->currency, $this->converter)
+                ? $this->outcomes->for($dimension, $fact, $profile, $this->currency, $this->converter, $this->ratesOf)
                 : null,
 
             /*
@@ -549,7 +579,7 @@ final class ComparisonMatrix
             'for_these_markets' => $this->markets->for($dimension, $fact, $profile),
 
             'breakdown' => $shape === ExpansionDimension::MONEY && ! $withheld
-                ? ($this->totals ?? new CostTotals($this->converter))->for($fact, $this->currencyFor())
+                ? ($this->totals ?? new CostTotals($this->converter))->for($fact, $this->currencyFor(), $this->ratesOf)
                 : null,
         ];
     }
@@ -637,26 +667,6 @@ final class ComparisonMatrix
         }
 
         return 'same_conditions';
-    }
-
-    /**
-     * The jurisdictions whose coverage lets them contribute — R19.6.
-     *
-     * Read through the view the migration declares, so the three coverage statuses that may
-     * contribute are stated once, in the schema, rather than in each engine that asks.
-     *
-     * @param  list<int>  $ids
-     * @return array<int, true>
-     */
-    public static function covered(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        $rows = DB::table('expansion_comparable_jurisdictions')->whereIn('id', $ids)->pluck('id');
-
-        return array_fill_keys($rows->map(intval(...))->all(), true);
     }
 
     /**

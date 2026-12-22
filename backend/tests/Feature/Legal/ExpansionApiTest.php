@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionStudyVersion;
 use App\Models\Currency;
+use App\Models\CurrencyRate;
 use App\Models\ExpansionFact;
 use App\Models\Jurisdiction;
 use App\Models\Permission;
@@ -264,6 +265,45 @@ final class ExpansionApiTest extends TestCase
         self::assertStringContainsString('above the 49% limit', $ownership['for_this_study']['reason']);
     }
 
+    /** Odoo keeps rates per company, so a company nobody has formed borrows its reader's, and says whose. */
+    #[Test]
+    public function a_cost_is_converted_at_the_rates_of_the_company_being_looked_at(): void
+    {
+        [$connection, $first, $second] = $this->seedCompanies();
+        $writer = $this->writer();
+        $writer->companies()->sync([$first->id, $second->id]);
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        ExpansionFact::query()->create([
+            'jurisdiction_id' => $kuwait->id, 'dimension' => ExpansionDimension::DISSOLUTION,
+            'statement' => 'Closing through an agent.', 'statement_ar' => 'الإغلاق عن طريق وكيل.',
+            'amount' => '1000', 'currency' => 'USD', 'provenance' => 'observed', 'as_of' => '2026-06-01', 'recorded_at' => now(),
+        ]);
+        $id = (int) $this->actingAs($writer)->postJson('/api/v1/legal/expansion-studies', $this->payload())->assertCreated()->json('data.id');
+
+        $read = function (int $company) use ($writer, $id, $kuwait): array {
+            $answer = $this->actingAs($writer)->getJson("/api/v1/legal/expansion-studies/{$id}/comparison?companies={$company}")->assertOk()->json('data');
+            $row = collect($answer['dimensions'])->firstWhere('dimension', ExpansionDimension::DISSOLUTION);
+
+            return [$answer['converted_with'], $row['cells'][(string) $kuwait->id]['figure']];
+        };
+
+        // One company has a rate for the day the cost was read, and the other has none.
+        CurrencyRate::query()->create([
+            'odoo_connection_id' => $connection->id, 'company_id' => $first->id, 'currency_code' => 'USD',
+            'base_currency_code' => 'KWD', 'rate_date' => '2026-05-20', 'rate' => '4', 'inverse_rate' => '0.25', 'source' => 'test',
+        ]);
+
+        [$whose, $figure] = $read($first->id);
+        self::assertSame('First Company', $whose);
+        self::assertSame(['estimated', '250.000', 'KWD'], [$figure['state'], $figure['value'], $figure['currency']]);
+
+        [$whose, $figure] = $read($second->id);
+        self::assertSame('Second Company', $whose);
+        self::assertSame(['unavailable', 'missing_exchange_rate'], [$figure['state'], $figure['reason']]);
+        self::assertSame('USD', $figure['meta']['native_currency']);
+    }
+
     #[Test]
     public function a_reader_without_the_exposure_grant_is_told_a_figure_exists_and_not_that_it_is_zero(): void
     {
@@ -323,6 +363,11 @@ final class ExpansionApiTest extends TestCase
         // And everything that is not the number still travels, so the reader knows to ask.
         self::assertSame('A commercial licence and a registration fee.', $cost['statement']);
         self::assertSame('2026-06-01', $cost['as_of']);
+
+        // A cost nobody looked up is not one that is being kept from them.
+        $closing = $rows[ExpansionDimension::DISSOLUTION]['cells'][(string) $kuwait->id];
+        self::assertNull($closing['figure']);
+        self::assertSame('not_yet_measured', $closing['unavailable']['reason']);
     }
 
     #[Test]

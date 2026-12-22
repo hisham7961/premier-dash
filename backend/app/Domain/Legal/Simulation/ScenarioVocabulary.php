@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Rules\RulesInForce;
 
 /**
  * The codes the approved rules of a place actually use.
@@ -31,7 +31,7 @@ final class ScenarioVocabulary
         'classification_code' => ['names' => [SuppositionName::CLASSIFICATION_CODE], 'facts' => []],
     ];
 
-    public function __construct(private readonly RulesInForce $rules = new RulesInForce) {}
+    public function __construct(private readonly LawOfAPlace $rules = new LawOfAPlace) {}
 
     /**
      * @param  list<int>  $jurisdictionIds

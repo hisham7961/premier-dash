@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
+use App\Domain\Legal\NamedPlaces;
 use App\Domain\Legal\Simulation\ChargeBasis;
 use App\Domain\Legal\Simulation\GoverningRules;
 use App\Domain\Legal\Simulation\LegalScenarioDefinition;
@@ -15,7 +16,9 @@ use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Domain\Legal\Simulation\LegalScenarioVersion;
 use App\Domain\Legal\Simulation\RecordedRules;
 use App\Domain\Legal\Simulation\ScenarioEntries;
+use App\Domain\Legal\Simulation\ScenarioHeadline;
 use App\Domain\Legal\Simulation\ScenarioInput;
+use App\Domain\Legal\Simulation\ScenarioProblems;
 use App\Domain\Legal\Simulation\ScenarioRecord;
 use App\Domain\Legal\Simulation\ScenarioRuns;
 use App\Domain\Legal\Simulation\ScenariosSideBySide;
@@ -117,15 +120,19 @@ final class LegalSimulationController extends Controller
         $reader = $this->user($request);
 
         $scenarios = WhatIfScenario::query()
-            ->with(['user:id,name', 'planningApproval.decider:id,name'])
+            ->with(['user:id,name', 'planningApproval.decider:id,name', 'legalEntity:id,name,name_ar'])
             ->whereNotNull('legal_scenario_type')
             ->where(fn ($query) => $query->where('user_id', $reader->id)->orWhere('shared', true))
             ->orderByRaw('(user_id = ?) desc', [$reader->id])
             ->orderByDesc('updated_at')
             ->get();
 
+        $places = NamedPlaces::of($scenarios
+            ->flatMap(static fn (WhatIfScenario $s): array => array_map(intval(...), $s->legal_definition['jurisdiction_ids'] ?? []))
+            ->unique()->values()->all());
+
         return response()->json([
-            'data' => $scenarios->map(fn (WhatIfScenario $s): array => $this->library->present($s, $reader))->all(),
+            'data' => $scenarios->map(fn (WhatIfScenario $s): array => $this->library->present($s, $reader, $places))->all(),
             'meta' => [
                 'count' => $scenarios->count(),
                 'note' => 'A scenario holds the question and no figures: the answer is worked out again '
@@ -173,23 +180,28 @@ final class LegalSimulationController extends Controller
             ], 422);
         }
 
-        [$saved, $problems] = $this->library->save(
+        $financial = $this->financialDefinition($request, $payload)->toArray();
+        $problems = $this->supposedBadly($payload, $financial);
+
+        [$saved, $refused] = $problems !== [] ? [null, []] : $this->library->save(
             $author,
             $payload['name'],
             $payload['description'] ?? null,
             (bool) ($payload['shared'] ?? false),
-            $this->financialDefinition($request, $payload)->toArray(),
+            $financial,
             $legal,
             isset($payload['legal_entity_id']) ? (int) $payload['legal_entity_id'] : null,
         );
 
         if ($saved === null) {
+            $problems = [...$problems, ...$refused];
+
             return response()->json([
                 'error' => 'unprocessable',
                 'problems' => $problems,
 
                 // The sentences, for a form to put beside the field each is about.
-                'details' => $legal->problems,
+                'details' => ScenarioProblems::explain($problems, [...$legal->problems, ...$legal->missingJurisdictions()]),
                 'refusal' => LegalScenarioType::refusal($payload['scenario_type']),
             ], 422);
         }
@@ -241,7 +253,7 @@ final class LegalSimulationController extends Controller
         $run = $this->runs->keep($row, $reader, $worked['rules']->kept(), $worked['record']->all(), $worked['answer']);
 
         return response()->json([
-            'data' => $worked['answer'],
+            'data' => ['headline' => ScenarioHeadline::of($worked['answer']), ...$worked['answer']],
             'meta' => [
                 'scenario' => $this->library->present($row->fresh(['user:id,name', 'planningApproval.decider:id,name']) ?? $row, $reader),
                 'run' => $this->runs->present($run),
@@ -327,7 +339,7 @@ final class LegalSimulationController extends Controller
         );
 
         return response()->json([
-            'data' => $worked['answer'],
+            'data' => ['headline' => ScenarioHeadline::of($worked['answer']), ...$worked['answer']],
             'meta' => [
                 'run' => $this->runs->present($kept),
                 'reproduced_exactly' => $record->strayed() === []
@@ -351,7 +363,7 @@ final class LegalSimulationController extends Controller
         [$approval, $problems] = $this->library->requestApproval($row, $author);
 
         if ($approval === null) {
-            return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+            return $this->refused($problems, $this->library->replay($row)['problems']);
         }
 
         return response()->json(['data' => [
@@ -375,7 +387,7 @@ final class LegalSimulationController extends Controller
         [$adopted, $problems] = $this->library->approvePlanning($row, $this->user($request), (int) $asked['approval_id']);
 
         if ($adopted === null) {
-            return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+            return $this->refused($problems);
         }
 
         return response()->json(['data' => $this->library->present($adopted, $this->user($request))]);
@@ -420,6 +432,40 @@ final class LegalSimulationController extends Controller
             ]],
             'data' => ['scenario' => $this->library->present($row, $reader)],
         ], 422);
+    }
+
+    /**
+     * @param  list<string>  $problems
+     * @param  list<array{code: string, en: string, ar: string}>  $said
+     */
+    private function refused(array $problems, array $said = []): JsonResponse
+    {
+        return response()->json([
+            'error' => 'unprocessable',
+            'problems' => $problems,
+            'details' => ScenarioProblems::explain($problems, $said),
+        ], 422);
+    }
+
+    /**
+     * What is wrong with the finance half of a scenario about sales, asked before it is stored.
+     *
+     * The engine refuses these when it reads a row back. A question that can never be answered is
+     * refused while its author is still looking at it.
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>  $financial
+     * @return list<string>
+     */
+    private function supposedBadly(array $payload, array $financial): array
+    {
+        if ($payload['scenario_type'] !== LegalScenarioType::SALES_GROWTH) {
+            return [];
+        }
+
+        return ($payload['assumptions'] ?? []) === []
+            ? ['supposes_nothing']
+            : array_column(ScenarioDefinition::fromRow($financial)->problems, 'code');
     }
 
     /**

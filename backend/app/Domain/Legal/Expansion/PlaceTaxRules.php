@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Simulation\ChargeBasis;
 use App\Domain\Legal\Simulation\SuppositionName;
 use App\Domain\Legal\Tax\TaxType;
@@ -44,7 +44,7 @@ final class PlaceTaxRules
 
     private const RELIEF_KINDS = [RuleOutcome::EXEMPTION, RuleOutcome::LOSS_RELIEF];
 
-    public function __construct(private readonly RulesInForce $rules = new RulesInForce) {}
+    public function __construct(private readonly LawOfAPlace $rules = new LawOfAPlace) {}
 
     /**
      * @return array{

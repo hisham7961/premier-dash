@@ -51,7 +51,7 @@ final class CostTotals
      *
      * @return array{total: Metric, items: list<array<string, mixed>>, oldest_as_of: string|null, unpriceable: list<array<string, mixed>>}
      */
-    public function for(?ExpansionFact $fact, string $currency): array
+    public function for(?ExpansionFact $fact, string $currency, ?int $ratesOf = null): array
     {
         if (! $fact instanceof ExpansionFact) {
             return [
@@ -73,7 +73,7 @@ final class CostTotals
             // A stated figure with no breakdown. Published with its own date and a trace that says
             // the figure was stated rather than built, so a reader is not told it was itemised.
             return [
-                'total' => $this->stated($fact, $currency),
+                'total' => $this->stated($fact, $currency, $ratesOf),
                 'items' => [],
                 'oldest_as_of' => $fact->as_of?->toDateString(),
                 'unpriceable' => [],
@@ -98,6 +98,7 @@ final class CostTotals
                     (string) $item['currency'],
                     $currency,
                     $on,
+                    $ratesOf,
                 );
             } catch (\Throwable) {
                 $unpriceable[] = [
@@ -105,6 +106,7 @@ final class CostTotals
                     'label_ar' => $item['label_ar'],
                     'amount' => (string) $item['amount'],
                     'currency' => (string) $item['currency'],
+                    'native_figure' => Metric::ok(Money::of((string) $item['amount'], (string) $item['currency'])),
                     'as_of' => $on->toDateString(),
                 ];
 
@@ -121,6 +123,7 @@ final class CostTotals
                 // converted figure alone hides which way the rate went.
                 'native_amount' => (string) $item['amount'],
                 'native_currency' => (string) $item['currency'],
+                'native_figure' => Metric::ok(Money::of((string) $item['amount'], (string) $item['currency'])),
                 'amount' => (string) $priced->amount,
                 'currency' => $currency,
                 'as_of' => $on->toDateString(),
@@ -176,7 +179,7 @@ final class CostTotals
     }
 
     /** A cell with a figure and no breakdown. */
-    private function stated(ExpansionFact $fact, string $currency): Metric
+    private function stated(ExpansionFact $fact, string $currency, ?int $ratesOf): Metric
     {
         $bounds = $fact->bounds();
 
@@ -193,8 +196,8 @@ final class CostTotals
         $on = $fact->as_of ?? CarbonImmutable::now();
 
         try {
-            $low = $converter->convertRaw($bounds[0], (string) $fact->currency, $currency, $on);
-            $high = $converter->convertRaw($bounds[1], (string) $fact->currency, $currency, $on);
+            $low = $converter->convertRaw($bounds[0], (string) $fact->currency, $currency, $on, $ratesOf);
+            $high = $converter->convertRaw($bounds[1], (string) $fact->currency, $currency, $on, $ratesOf);
         } catch (\Throwable) {
             return Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,

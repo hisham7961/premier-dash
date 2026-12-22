@@ -40,6 +40,12 @@ final class ChargeBasis
      */
     public const PROFIT = 'taxable_profit';
 
+    /** Whether this is what goods are charged as they cross a border. Such a rate is not the one on a sale. */
+    public static function isAtTheBorder(mixed $basis): bool
+    {
+        return in_array($basis, [self::CUSTOMS_VALUE, self::CUSTOMS_VALUE_AND_DUTY], true);
+    }
+
     /** @return array<string, array{en: string, ar: string}> */
     public static function labels(): array
     {

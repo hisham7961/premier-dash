@@ -89,6 +89,9 @@ final class ScenarioRunsTest extends TestCase
         // Worked out again from what it kept, it is the same answer to the last character.
         $reproduced = $this->actingAs($planner)->getJson('/api/v1/legal/simulations/'.$id.'/runs/'.$run)->assertOk();
         self::assertTrue($reproduced->json('meta.reproduced_exactly'));
+
+        // The line it opens with is read off the answer, and is not part of what a run is held to.
+        self::assertNotNull($reproduced->json('data.headline.figure'));
         self::assertSame($first->json('data'), $reproduced->json('data'));
 
         self::assertNotNull($limit);
@@ -197,6 +200,10 @@ final class ScenarioRunsTest extends TestCase
         $refused = $this->outcomeOf($reader, $about)->assertStatus(422);
         self::assertSame('the_entity_of_this_scenario_is_out_of_reach', $refused->json('problems.0.code'));
         self::assertStringNotContainsString('First Entity', $refused->getContent());
+
+        // The page that says so, and the list it came from, name the company to nobody but its own readers.
+        self::assertStringNotContainsString('First Entity', $this->actingAs($reader)->getJson('/api/v1/legal/simulations')->assertOk()->getContent());
+        self::assertSame('First Entity', $this->outcomeOf($author, $about)->assertOk()->json('meta.scenario.legal_entity'));
     }
 
     // ─────────────────────────────────── side by side ─────────────────────────────────────────
@@ -442,6 +449,7 @@ final class ScenarioRunsTest extends TestCase
             $asked[$type] = $this->saved($planner, $type, ['jurisdiction_ids' => [$this->home->id], ...$inputs], [
                 ...self::YEAR,
                 ...(in_array($type, [LegalScenarioType::SALES_GROWTH, LegalScenarioType::STRUCTURE_CHANGE], true) ? ['legal_entity_id' => $this->entity->id] : []),
+                ...($type === LegalScenarioType::SALES_GROWTH ? ['assumptions' => [['lever' => 'sales_volume', 'change_percent' => '10']]] : []),
             ], '?companies=all');
         }
 

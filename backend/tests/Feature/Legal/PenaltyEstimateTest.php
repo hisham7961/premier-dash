@@ -144,6 +144,23 @@ final class PenaltyEstimateTest extends TestCase
         self::assertSame(['this_rule_does_not_apply'], $this->estimate($risk, $freeZone)->assertStatus(422)->json('problems'));
     }
 
+    /** A city's company answers to the country the city is in, and to no other city's rules. */
+    #[Test]
+    public function a_countrys_penalty_prices_a_breach_in_one_of_its_cities(): void
+    {
+        $national = $this->lateFiling();
+        $city = fn (string $code, string $name): Jurisdiction => Jurisdiction::query()->create([
+            'code' => $code, 'level' => 'municipality', 'country_code' => 'KW', 'parent_id' => $this->kuwait()->id,
+            'name' => $name, 'name_ar' => $name, 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ]);
+        $risk = $this->recorded(['jurisdiction_id' => $city('KW-HA', 'Hawalli')->id]);
+        $next = $this->approvedRule($city('KW-JA', 'Jahra'), 'penalty', self::DAILY, key: 'penalty.city', packCode: 'KW-JA.penalties', topic: 'penalties');
+
+        self::assertSame([(int) $national->id], array_column($this->rulesFor($risk)->json('data.rules'), 'rule_version_id'));
+        self::assertSame('400.000', $this->estimate($risk, $national)->assertCreated()->json('data.figures.low'));
+        self::assertSame(['another_jurisdictions_rule'], $this->estimate($risk, $next)->assertStatus(422)->json('problems'));
+    }
+
     #[Test]
     public function the_days_late_are_withheld_with_the_amount_they_would_give_away(): void
     {

@@ -455,8 +455,8 @@ final class LegalScenarioReplayTest extends TestCase
             'adoption', 'author', 'definition', 'definition_version', 'description',
             'financial_definition', 'id', 'is_a_compliance_status', 'is_a_decided_outcome',
             'is_about_a_prospect', 'is_mine',
-            'last_run_at', 'legal_entity_id', 'may_edit', 'name', 'pinned_rule_versions',
-            'planning_note', 'planning_note_ar', 'planning_status', 'problems', 'runnable',
+            'last_run_at', 'legal_entity', 'legal_entity_ar', 'legal_entity_id', 'may_edit', 'name', 'pinned_rule_versions',
+            'places', 'planning_note', 'planning_note_ar', 'planning_status', 'problems', 'runnable',
             'scenario_type', 'scenario_type_label', 'scenario_type_label_ar', 'shared',
             'updated_at',
         ], $keys);

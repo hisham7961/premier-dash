@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -68,7 +69,7 @@ final class ThresholdPosition
     private const THRESHOLD_KINDS = [RuleOutcome::REGISTRATION_THRESHOLD];
 
     public function __construct(
-        private readonly RulesInForce $rules = new RulesInForce,
+        private readonly LawOfAPlace $rules = new LawOfAPlace,
         private readonly ?DerivedFigures $figures = null,
     ) {}
 

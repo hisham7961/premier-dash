@@ -35,6 +35,7 @@ final class ProfileOutcome
         ExpansionProfile $profile,
         string $currency,
         ?CurrencyConverter $converter = null,
+        ?int $ratesOf = null,
     ): array {
         if (! $fact instanceof ExpansionFact || $fact->outcome === null) {
             return $this->answer(
@@ -56,7 +57,7 @@ final class ProfileOutcome
             ExpansionDimension::FOREIGN_OWNERSHIP => $this->ownership($fact, $profile),
             ExpansionDimension::PERMITTED_ACTIVITIES => $this->activities($fact, $profile),
             ExpansionDimension::RESIDENCE => $this->residence($fact, $profile),
-            ExpansionDimension::AUDIT_REQUIREMENTS => $this->audit($fact, $profile, $currency, $converter),
+            ExpansionDimension::AUDIT_REQUIREMENTS => $this->audit($fact, $profile, $currency, $converter, $ratesOf),
             default => throw new \LogicException("{$dimension} is described and not answered against a profile."),
         };
     }
@@ -210,7 +211,7 @@ final class ProfileOutcome
      * company lands; answering yes or no would be picking an end of the band and calling it the
      * figure.
      */
-    private function audit(ExpansionFact $fact, ExpansionProfile $profile, string $studyCurrency, ?CurrencyConverter $converter): array
+    private function audit(ExpansionFact $fact, ExpansionProfile $profile, string $studyCurrency, ?CurrencyConverter $converter, ?int $ratesOf): array
     {
         if ((string) $fact->outcome === ExpansionDimension::NOT_PERMITTED) {
             return $this->answer(
@@ -268,7 +269,7 @@ final class ProfileOutcome
 
         // The turnover is in the study's currency and the threshold is in the place's own. Set side
         // by side as bare numbers they would answer a question about neither.
-        $limit = $this->thresholdIn($studyCurrency, (string) $threshold, $fact, $converter);
+        $limit = $this->thresholdIn($studyCurrency, (string) $threshold, $fact, $converter, $ratesOf);
 
         if ($limit === null) {
             return $this->answer(
@@ -326,7 +327,7 @@ final class ProfileOutcome
     }
 
     /** The threshold in the study's currency, on the day it was read, or null where no rate says. */
-    private function thresholdIn(string $studyCurrency, string $threshold, ExpansionFact $fact, ?CurrencyConverter $converter): ?BigDecimal
+    private function thresholdIn(string $studyCurrency, string $threshold, ExpansionFact $fact, ?CurrencyConverter $converter, ?int $ratesOf): ?BigDecimal
     {
         if ($fact->currency === null) {
             return null;
@@ -336,7 +337,7 @@ final class ProfileOutcome
             return $fact->currency === $studyCurrency
                 ? BigDecimal::of($threshold)
                 : ($converter ?? CurrencyConverter::make())
-                    ->convertRaw($threshold, (string) $fact->currency, $studyCurrency, $fact->as_of ?? CarbonImmutable::now())
+                    ->convertRaw($threshold, (string) $fact->currency, $studyCurrency, $fact->as_of ?? CarbonImmutable::now(), $ratesOf)
                     ->amount;
         } catch (\Throwable) {
             return null;

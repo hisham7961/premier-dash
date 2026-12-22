@@ -11,12 +11,13 @@ use App\Domain\Legal\Expansion\ExpansionStudyVersion;
 use App\Domain\Legal\Expansion\StudyChoices;
 use App\Domain\Legal\Expansion\StudyLibrary;
 use App\Domain\Legal\Expansion\StudyProblems;
+use App\Domain\Legal\Expansion\StudyRates;
 use App\Domain\Legal\Expansion\StudyRecommendations;
 use App\Domain\Legal\Modules\Records\Places;
+use App\Domain\Legal\NamedPlaces;
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
 use App\Models\ExpansionStudy;
-use App\Models\Jurisdiction;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,7 @@ final class ExpansionStudyController extends Controller
     public function __construct(
         private readonly StudyLibrary $studies,
         private readonly ComparisonMatrix $matrix,
+        private readonly StudyRates $rates,
         private readonly StudyRecommendations $recommendations,
     ) {}
 
@@ -73,6 +75,7 @@ final class ExpansionStudyController extends Controller
         return response()->json(['data' => [
             'activities' => StudyChoices::activities(),
             'countries' => StudyChoices::countries(),
+            'places' => array_values(NamedPlaces::of()),
             'currencies' => Currency::codes(),
         ]]);
     }
@@ -89,7 +92,7 @@ final class ExpansionStudyController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        $places = $this->places($studies->flatMap(static fn (ExpansionStudy $study): array => $study->jurisdictionIds())->unique()->values()->all());
+        $places = NamedPlaces::of($studies->flatMap(static fn (ExpansionStudy $study): array => $study->jurisdictionIds())->unique()->values()->all());
         $versions = $this->studies->versionNumbers();
 
         return response()->json([
@@ -183,6 +186,7 @@ final class ExpansionStudyController extends Controller
                 $replay['jurisdictions'],
                 $replay['profile'],
                 $this->user($request),
+                $this->rates->companyFor($row),
             ),
         ]);
     }
@@ -229,7 +233,7 @@ final class ExpansionStudyController extends Controller
      */
     private function present(ExpansionStudy $study, ?array $places = null): array
     {
-        $places ??= $this->places($study->jurisdictionIds());
+        $places ??= NamedPlaces::of($study->jurisdictionIds());
 
         return [
             'id' => (int) $study->id,
@@ -258,27 +262,6 @@ final class ExpansionStudyController extends Controller
             'author' => $study->author?->name,
             'recorded_at' => $study->recorded_at?->toJSON(),
         ];
-    }
-
-    /**
-     * @param  list<int>  $ids
-     * @return array<int, array<string, mixed>>
-     */
-    private function places(array $ids): array
-    {
-        $covered = ComparisonMatrix::covered($ids);
-
-        return Jurisdiction::query()->whereIn('id', $ids)->with('parent:id,name,name_ar')->get()
-            ->keyBy('id')
-            ->map(static fn (Jurisdiction $place): array => [
-                'id' => (int) $place->id,
-                'name' => $place->name,
-                'name_ar' => $place->name_ar,
-                'within' => $place->parent?->name,
-                'within_ar' => $place->parent?->name_ar,
-                'is_covered' => isset($covered[$place->id]),
-            ])
-            ->all();
     }
 
     /**

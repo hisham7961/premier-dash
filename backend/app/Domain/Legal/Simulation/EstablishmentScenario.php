@@ -9,6 +9,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 
 /**
  * Being somewhere, or being something else: a new company, a branch, an added activity, a change of
@@ -20,6 +21,12 @@ use App\Models\LegalEntity;
  */
 final class EstablishmentScenario implements ScenarioBlocks
 {
+    /** What a rule reads when it treats one business differently from another in the same place. */
+    private const SHAPE = [
+        SuppositionName::ENTITY_FORM, SuppositionName::ESTABLISHMENT_KIND, SuppositionName::ACTIVITY_CODE,
+        SuppositionName::ACTIVITY_CODES, SuppositionName::IS_IN_A_TAX_GROUP, SuppositionName::HAS_A_HOLDING_COMPANY,
+    ];
+
     public function __construct(private readonly ScenarioDuties $duties = new ScenarioDuties) {}
 
     public function blocks(ScenarioRun $run): array
@@ -73,14 +80,16 @@ final class EstablishmentScenario implements ScenarioBlocks
         $asBranch = [];
         $asCompany = [];
         $rates = [];
+        $called = SuppositionName::values()[SuppositionName::ESTABLISHMENT_KIND];
 
         foreach ($run->places() as $place) {
             $found = $this->at($run, $place, $branch, 'branch');
             $other = $this->at($run, $place, $company, 'company', asks: false);
 
-            $asBranch = [...$asBranch, ...$found['asked'], ...$this->treatment($run, $place, $branch)];
-            $asCompany = [...$asCompany, ...$other['asked'], ...$this->treatment($run, $place, $company)];
-            $rates = [...$rates, ...$this->treatment($run, $place, $branch)];
+            $treated = $this->treatment($run, $place, $branch);
+            $asBranch = [...$asBranch, ...$found['asked'], ...$treated];
+            $asCompany = [...$asCompany, ...$other['asked'], ...$this->treatment($run, $place, $company, asks: false)];
+            $rates = [...$rates, ...$treated];
 
             $answer['legal_impact'] = [
                 ...$answer['legal_impact'],
@@ -97,8 +106,8 @@ final class EstablishmentScenario implements ScenarioBlocks
             'tax' => $this->treatedAs($rates),
             'comparisons' => [ScenarioComparison::between(
                 ScenarioComparison::CHOICE,
-                ['key' => 'branch', 'en' => 'Branch', 'ar' => 'فرع'],
-                ['key' => 'company', 'en' => 'Separate company', 'ar' => 'شركة مستقلة'],
+                ['key' => 'branch', ...$called[SuppositionName::BRANCH]],
+                ['key' => 'company', ...$called[SuppositionName::SUBSIDIARY]],
                 $asBranch,
                 $asCompany,
             )],
@@ -210,7 +219,7 @@ final class EstablishmentScenario implements ScenarioBlocks
             $was = $this->at($run, $place, $today, 'before', asks: false);
             $found = $this->at($run, $place, $then, 'after');
 
-            $before = [...$before, ...$was['asked'], ...$this->treatment($run, $place, $today, $run->entity)];
+            $before = [...$before, ...$was['asked'], ...$this->treatment($run, $place, $today, $run->entity, asks: false)];
             $treated = $this->treatment($run, $place, $then, $run->entity);
             $after = [...$after, ...$found['asked'], ...$treated];
             $rates = [...$rates, ...$treated];
@@ -327,12 +336,22 @@ final class EstablishmentScenario implements ScenarioBlocks
      *
      * @return list<array<string, mixed>>
      */
-    private function treatment(ScenarioRun $run, int $place, Supposition $supposition, ?LegalEntity $entity = null): array
+    private function treatment(ScenarioRun $run, int $place, Supposition $supposition, ?LegalEntity $entity = null, bool $asks = true): array
     {
         return array_map(
             static fn (RuleReading $r): array => ScenarioRates::entry($r, RuleOutcome::RATE),
-            $run->read($place, [RuleOutcome::RATE, RuleOutcome::EXEMPTION], $supposition, $entity, asks: false),
+            $run->read($place, [RuleOutcome::RATE, RuleOutcome::EXEMPTION], $supposition, $entity, asks: $asks, about: self::isAboutTheBusiness(...)),
         );
+    }
+
+    /**
+     * What goods are charged at a border turns on the goods. Such a rule has a place here only where
+     * it reads what the business is as well.
+     */
+    private static function isAboutTheBusiness(LegalRuleVersion $version): bool
+    {
+        return ! ChargeBasis::isAtTheBorder($version->outcome['basis'] ?? null)
+            || array_intersect(self::SHAPE, array_keys($version->inputs ?? [])) !== [];
     }
 
     /**
