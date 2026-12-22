@@ -250,7 +250,7 @@ final class CapabilityRegister
             new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks']),
             // Whatever would leave the platform is asked for, stopped and written down beside the approvals.
             new Capability('approvals', false,
-                addresses: ['approvals', 'outward'],
+                addresses: ['approvals'],
                 ofAnEntity: ['outward'],
                 work: ['notifications-legal-approvals'],
                 notices: ['legal_approval_pending'],

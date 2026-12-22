@@ -96,8 +96,8 @@ final class RecordPage
             $record instanceof ComplianceRequirement => DueItem::page((string) $record->module_key, DueItem::REQUIREMENT, (int) $record->id),
             // A suggestion is decided on where they all wait, and what was tried outside is read in its list.
             $record instanceof LegalOfficerProposal => '/legal/officer?suggestion='.$record->id,
-            $record instanceof LegalOutwardAttempt => '/legal/officer/outside?attempt='.$record->id,
-            $record instanceof LegalOutwardOutcome => '/legal/officer/outside?outcome='.$record->id,
+            $record instanceof LegalOutwardAttempt => '/legal/approvals/outside?attempt='.$record->id,
+            $record instanceof LegalOutwardOutcome => '/legal/approvals/outside?outcome='.$record->id,
             // A company stands in the centre by the audit of its books.
             $record instanceof Company => '/legal/audit?company='.$record->id,
             default => null,

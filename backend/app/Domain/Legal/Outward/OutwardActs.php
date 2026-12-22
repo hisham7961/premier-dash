@@ -85,7 +85,8 @@ final class OutwardActs
             return [null, $problems];
         }
 
-        $companyId = $record->getAttribute('company_id');
+        // An entity itself stands under no one company, and has no such column.
+        $companyId = $record->getAttributes()['company_id'] ?? null;
 
         return [new OutwardAct(
             operation: $operation,
@@ -135,7 +136,7 @@ final class OutwardActs
         };
 
         $record = $model === null ? null : $model::query()->whereKey($id)->where('legal_entity_id', '=', $entity->id)->first();
-        $companyId = $record?->getAttribute('company_id');
+        $companyId = $record?->getAttributes()['company_id'] ?? null;
 
         return $companyId === null || $this->companies->isGranted((int) $companyId) ? $record : null;
     }

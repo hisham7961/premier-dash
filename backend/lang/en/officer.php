@@ -99,6 +99,7 @@ return [
         'handed_over' => 'Handed over. No answer from the other side yet',
         'unknown' => 'Not known whether it arrived',
     ],
+    'allowed_state' => ['waiting' => 'Waiting for a decision', 'allowed' => 'Allowed, not done yet', 'expired' => 'The approval has expired'],
     'attempt_by' => ['person' => 'Somebody', 'schedule' => 'A scheduled run', 'assistant' => 'The assistant'],
 
     // What a step looked at, as a name for a number beside it.
@@ -171,6 +172,15 @@ return [
         'say_which_day' => 'Choose the day of the week.',
         'entity_is_not_in_being' => 'This entity has not been formed yet or has been dissolved, so there is nothing to look after.',
         'no_leave_to_run' => 'Nobody has given the officer leave to work on this entity.',
+        'it_is_at_work' => 'It is at work on this entity right now. Wait until it is done.',
+        'missing:severity' => 'Say how serious it would be.',
+        'unknown:severity' => 'Say how serious it would be.',
+        'missing:likelihood' => 'Say how likely it is.',
+        'unknown:likelihood' => 'Say how likely it is.',
+        'the_person_has_no_active_account' => 'This person has no active account.',
+        'the_person_may_not_read_legal_work' => 'This person may not open legal records.',
+        'the_person_does_not_reach_this_entity' => 'This person was not given this entity.',
+        'the_person_does_not_reach_this_company' => 'This person was not given the company it is about.',
 
         'whoever_allowed_it_is_gone' => 'Whoever gave it leave no longer has an active account.',
         'entity_out_of_their_reach' => 'Whoever gave it leave no longer reaches this entity.',

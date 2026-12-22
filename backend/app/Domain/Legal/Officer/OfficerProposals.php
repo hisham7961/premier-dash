@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class OfficerProposals
 {
+    /** What a suggestion is worded from. Loaded by whoever is about to say one. */
+    public const SAID_FROM = ['jurisdiction', 'obligation.rule:id,title,title_ar'];
+
     public const ACCEPTED = 'legal.officer_proposal.accepted';
 
     public const DECLINED = 'legal.officer_proposal.declined';
@@ -154,11 +157,13 @@ final class OfficerProposals
     private static function about(LegalOfficerProposal $proposal, string $locale): array
     {
         $place = $proposal->jurisdiction;
-        $topic = $proposal->topic === null ? null : RuleCitation::topics()[$proposal->topic] ?? null;
+        // A duty is called what its rule calls it, and a gap with no duty behind it by its subject.
+        $called = $proposal->obligation?->called()
+            ?? ($proposal->topic === null ? null : RuleCitation::topics()[$proposal->topic] ?? ['en' => $proposal->topic, 'ar' => $proposal->topic]);
 
         return [
             'place' => $place === null ? OfficerWords::plain('nowhere_stated', $locale) : (string) ($locale === 'ar' ? $place->name_ar : $place->name),
-            'subject' => $topic === null ? (string) ($proposal->topic ?? OfficerWords::plain('nothing_stated', $locale)) : $topic[$locale],
+            'subject' => $called[$locale] ?? OfficerWords::plain('nothing_stated', $locale),
             'period' => (string) ($proposal->obligation?->period_key ?? OfficerWords::plain('nothing_stated', $locale)),
             'what' => OfficerWords::registration($proposal->detail, $locale),
         ];
@@ -171,7 +176,7 @@ final class OfficerProposals
     private function decide(LegalOfficerProposal $proposal, User $by, callable $settle, string $action): array
     {
         return DB::transaction(function () use ($proposal, $by, $settle, $action): array {
-            $held = LegalOfficerProposal::query()->with(['jurisdiction', 'obligation'])->whereKey($proposal->id)->lockForUpdate()->first();
+            $held = LegalOfficerProposal::query()->with(['legalEntity', ...self::SAID_FROM])->whereKey($proposal->id)->lockForUpdate()->first();
 
             if (! $held instanceof LegalOfficerProposal || ! $held->isWaiting()) {
                 return [null, ['suggestion_is_settled']];

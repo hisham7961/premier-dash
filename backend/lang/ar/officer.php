@@ -98,6 +98,7 @@ return [
         'handed_over' => 'سُلّم، ولم يصل رد من الطرف الآخر بعد',
         'unknown' => 'لا يُعرف هل وصل أم لا',
     ],
+    'allowed_state' => ['waiting' => 'بانتظار قرار', 'allowed' => 'مسموح به ولم يُنفَّذ بعد', 'expired' => 'انتهت صلاحية الموافقة'],
     'attempt_by' => ['person' => 'شخص', 'schedule' => 'جولة مجدولة', 'assistant' => 'المساعد'],
 
     'seen' => [
@@ -168,6 +169,15 @@ return [
         'say_which_day' => 'اختر يوم الأسبوع.',
         'entity_is_not_in_being' => 'هذا الكيان لم يُؤسَّس بعد أو جرى حلّه، فلا شيء يُتابَع.',
         'no_leave_to_run' => 'لم يأذن أحد للمسؤول القانوني بالعمل على هذا الكيان.',
+        'it_is_at_work' => 'يعمل المسؤول القانوني على هذا الكيان الآن. انتظر حتى ينتهي.',
+        'missing:severity' => 'حدّد مدى خطورته.',
+        'unknown:severity' => 'حدّد مدى خطورته.',
+        'missing:likelihood' => 'حدّد مدى احتماله.',
+        'unknown:likelihood' => 'حدّد مدى احتماله.',
+        'the_person_has_no_active_account' => 'ليس لهذا الشخص حساب نشط.',
+        'the_person_may_not_read_legal_work' => 'لا يستطيع هذا الشخص فتح السجلات القانونية.',
+        'the_person_does_not_reach_this_entity' => 'لم يُمنح هذا الشخص هذا الكيان.',
+        'the_person_does_not_reach_this_company' => 'لم يُمنح هذا الشخص الشركة المعنية.',
 
         'whoever_allowed_it_is_gone' => 'من أذن له لم يعد لديه حساب فعّال.',
         'entity_out_of_their_reach' => 'من أذن له لم يعد يصل إلى هذا الكيان.',
@@ -222,7 +232,7 @@ return [
     'proposal' => [
         'remedy' => [
             'no_legal_coverage' => [
-                'title' => 'لا قانون معتمدًا محفوظًا لـ:place',
+                'title' => ':place بلا قانون معتمد هنا',
                 'act' => 'اطلب بحث قانون :place واعتماده. وحتى ذلك الحين لا شيء هنا يبيّن ما المطلوب فيها.',
             ],
             'registration_lapsed' => [
