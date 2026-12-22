@@ -491,6 +491,33 @@ final class CorrespondenceReplyTest extends TestCase
             ->assertStatus(422)->assertJsonPath('problems', ['illegal_transition:sent->sent']);
     }
 
+    /** The notices read the calendar, so a letter still on it after its answer went out is told of as missed. */
+    #[Test]
+    public function a_letter_is_on_the_calendar_until_its_answer_was_sent_and_a_reply_never_is(): void
+    {
+        ['notice' => $notice, 'reply' => $reply, 'approval' => $approval] = $this->approvedReply();
+        $this->deadlineConfirmed($notice, '2027-01-21');
+        $days = function (string $asked = ''): array {
+            $seen = $this->actingAs($this->clerk())
+                ->getJson("/api/v1/legal/calendar?entities={$this->cedar->id}&from=2027-01-01&to=2027-03-31&kinds[]=letter{$asked}")
+                ->assertOk()->json('data');
+
+            return array_column([...$seen['entries'], ...$seen['undated']], 'is_settled', 'id');
+        };
+
+        self::assertSame([$notice => false], $days(), 'an approved reply has answered nobody, and has no day of its own');
+
+        $this->onLetter($reply, 'state', ['to' => 'sent', 'approval_id' => $approval] + self::RECEIPT)->assertOk();
+
+        self::assertSame([], $days());
+        self::assertSame([$notice => true], $days('&with_settled=1'));
+
+        // A day on a letter of ours is one the authority has, and not one for us to answer by.
+        DB::table('legal_correspondence')->where('id', $reply)
+            ->update(['response_due_state' => 'stated', 'response_due_at' => '2027-02-10 00:00:00+00', 'response_due_zone' => 'Asia/Kuwait']);
+        self::assertSame([$notice => true], $days('&with_settled=1'));
+    }
+
     #[Test]
     public function the_proof_that_something_was_sent_cannot_be_exchanged_later(): void
     {
