@@ -138,7 +138,11 @@ function origin(row) {
 .group__ended { margin: 0; padding: 8px 16px 12px; font-size: 13px; color: var(--text-muted); }
 /* The same three columns in every group, so that a status is found under the one above it. */
 @media (min-width: 900px) {
-  .row { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem var(--due, 0) var(--owner, 0); }
+  .groups {
+    --due: 0rem;
+    --owner: 0rem;
+  }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem var(--due) var(--owner); }
   .groups--dated { --due: 11.5rem; }
   .groups--owned { --owner: 7.5rem; }
   .row__status { grid-column: 2; }

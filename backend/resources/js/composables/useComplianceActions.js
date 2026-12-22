@@ -27,7 +27,12 @@ export function useComplianceActions(reload) {
         busy,
         mayWrite: computed(() => auth.can('legal.manage_obligations')),
         /** What the page's one `DeclaredForm` draws. */
-        form: computed(() => (asked.value ? { ...NOTHING, ...asked.value, open: true } : NOTHING)),
+        form: computed(() => {
+            if (!asked.value) return NOTHING;
+            const { done, ...drawn } = asked.value;
+
+            return { ...NOTHING, ...drawn, open: true };
+        }),
         ask(form) { asked.value = form; },
         close() { asked.value = null; },
         /** `done` on the form says what came of it, where that is more than having been saved. */
