@@ -29,15 +29,14 @@ import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
 
-/// Something asked of every entity: where its figure stands in the answer, the page that answers for
-/// one entity, and whether its own words already say that it is an estimate.
+/// Something asked of every entity: where its figure stands in the answer, and the page that answers
+/// for one entity.
 typedef _Line = ({
   String key,
   Object? Function(Json entity) of,
   LegalModule opens,
   MetricKind kind,
   Signal signal,
-  bool estimated,
 });
 
 const _otherTaxes = ['withholding', 'digital_services', 'payroll', 'customs', 'corporate_income'];
@@ -46,11 +45,10 @@ const _otherTaxes = ['withholding', 'digital_services', 'payroll', 'customs', 'c
 /// of them, what an authority charged or may charge, and what is still open.
 final List<_Line> _lines = [
   _money('sales_recorded', LegalModule.taxPosition, 'sales_tax', 'recorded'),
-  _money('sales_estimated', LegalModule.taxPosition, 'sales_tax', 'estimated', estimated: true),
-  for (final tax in _otherTaxes)
-    _money(tax, LegalModule.otherTaxes, 'other_taxes', tax, estimated: true),
+  _money('sales_estimated', LegalModule.taxPosition, 'sales_tax', 'estimated'),
+  for (final tax in _otherTaxes) _money(tax, LegalModule.otherTaxes, 'other_taxes', tax),
   _money('imposed', LegalModule.risks, 'penalties', 'imposed'),
-  _money('potential', LegalModule.risks, 'penalties', 'potential', estimated: true),
+  _money('potential', LegalModule.risks, 'penalties', 'potential'),
   _count('in_breach', LegalModule.status, Signal.danger),
   _count('overdue', LegalModule.status, Signal.warning),
   _count('unknown', LegalModule.status, Signal.none),
@@ -60,17 +58,15 @@ final List<_Line> _lines = [
     opens: LegalModule.crossBorder,
     kind: MetricKind.count,
     signal: Signal.none,
-    estimated: false,
   ),
 ];
 
-_Line _money(String key, LegalModule opens, String part, String name, {bool estimated = false}) => (
+_Line _money(String key, LegalModule opens, String part, String name) => (
   key: key,
   of: (entity) => mapOf(entity[part])[name],
   opens: opens,
   kind: MetricKind.money,
   signal: Signal.none,
-  estimated: estimated,
 );
 
 _Line _count(String key, LegalModule opens, Signal signal) => (
@@ -79,17 +75,9 @@ _Line _count(String key, LegalModule opens, Signal signal) => (
   opens: opens,
   kind: MetricKind.count,
   signal: signal,
-  estimated: false,
 );
 
-/// The figure of one entity. A line that is called an estimate does not carry the mark as well.
-Metric _figure(_Line line, Json entity) {
-  final sent = mapOf(line.of(entity));
-
-  return Metric.from(
-    line.estimated && sent['state'] == 'estimated' ? {...sent, 'state': 'ok'} : sent,
-  );
-}
+Metric _figure(_Line line, Json entity) => Metric.from(mapOf(line.of(entity)));
 
 bool _known(Metric metric) => metric.isAvailable || metric.isRange;
 
@@ -250,73 +238,76 @@ class _ComparedState extends State<_Compared> with Acts {
       (entity) => _lines.any((line) => _figure(line, entity).reason == 'not_permitted'),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
-      children: [
-        SectionCard(
-          title: said('title'),
-          child: ProseText(
-            inLanguage(strings, _meta['note'], _meta['note_ar']) ?? '',
-            style: theme.textTheme.bodyMedium,
-          ),
-        ),
-        for (final entity in _entities)
-          FigureStrip(
-            title: isolated(nameOf(strings, entity) ?? ''),
-            subtitle: together(strings, [
-              countryName(strings, entity['country_code']),
-              entity['currency'] as String?,
-            ]),
-            reasons: false,
-            figures: [
-              for (final line in lines)
-                if (_figure(line, entity) case final figure)
-                  Figure(
-                    label(line),
-                    figure,
-                    kind: line.kind,
-                    tone: signalColor(context, line.signal),
-                    onTap: _known(figure) && widget.opens.contains(idOf(entity['id']))
-                        ? () => _open(line, entity)
-                        : null,
-                  ),
-            ],
-          ),
-        if (refusals.isNotEmpty) RefusalNote(refusals),
-        if (_of('current_page') < _of('last_page'))
-          OutlinedButton(onPressed: busy ? null : _more, child: Text(strings('app.more'))),
-        if (missing.isNotEmpty)
-          if (withheld)
-            Panel(
-              title: said('missing'),
-              rows: [for (final one in missing) PanelRow(children: one)],
-            )
-          else
-            FoldedParts([
-              (
-                title: said('missing'),
-                said: null,
-                children: [
-                  for (final (index, one) in missing.indexed) ...[
-                    if (index > 0) const SizedBox(height: 14),
-                    ...one,
-                  ],
-                ],
-              ),
-            ]),
-        for (final note in [
-          inLanguage(strings, _meta['estimate_note'], _meta['estimate_note_ar']),
-          if (_of('planned_left_out') > 0)
-            strings.plural('legal.crossBorder.compare.planned', _of('planned_left_out')),
-          if (!widget.auth.may('reports.view_combined')) said('needsCombining'),
-        ])
-          if (note != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: ProseText(note, style: theme.textTheme.bodySmall),
+    // Every line that is an estimate is called one, so its figures go without the mark.
+    return SupposedFigures(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          SectionCard(
+            title: said('title'),
+            child: ProseText(
+              inLanguage(strings, _meta['note'], _meta['note_ar']) ?? '',
+              style: theme.textTheme.bodyMedium,
             ),
-      ],
+          ),
+          for (final entity in _entities)
+            FigureStrip(
+              title: isolated(nameOf(strings, entity) ?? ''),
+              subtitle: together(strings, [
+                countryName(strings, entity['country_code']),
+                entity['currency'] as String?,
+              ]),
+              reasons: false,
+              figures: [
+                for (final line in lines)
+                  if (_figure(line, entity) case final figure)
+                    Figure(
+                      label(line),
+                      figure,
+                      kind: line.kind,
+                      tone: signalColor(context, line.signal),
+                      onTap: _known(figure) && widget.opens.contains(idOf(entity['id']))
+                          ? () => _open(line, entity)
+                          : null,
+                    ),
+              ],
+            ),
+          if (refusals.isNotEmpty) RefusalNote(refusals),
+          if (_of('current_page') < _of('last_page'))
+            OutlinedButton(onPressed: busy ? null : _more, child: Text(strings('app.more'))),
+          if (missing.isNotEmpty)
+            if (withheld)
+              Panel(
+                title: said('missing'),
+                rows: [for (final one in missing) PanelRow(children: one)],
+              )
+            else
+              FoldedParts([
+                (
+                  title: said('missing'),
+                  said: null,
+                  children: [
+                    for (final (index, one) in missing.indexed) ...[
+                      if (index > 0) const SizedBox(height: 14),
+                      ...one,
+                    ],
+                  ],
+                ),
+              ]),
+          for (final note in [
+            inLanguage(strings, _meta['estimate_note'], _meta['estimate_note_ar']),
+            if (_of('planned_left_out') > 0)
+              strings.plural('legal.crossBorder.compare.planned', _of('planned_left_out')),
+            if (!widget.auth.may('reports.view_combined')) said('needsCombining'),
+          ])
+            if (note != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ProseText(note, style: theme.textTheme.bodySmall),
+              ),
+        ],
+      ),
     );
   }
 }
