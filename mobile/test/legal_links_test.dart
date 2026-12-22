@@ -14,8 +14,11 @@ import 'package:premier_dashboard/core/env.dart';
 import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/legal/audit_comparison_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/audit_finding_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeStore extends SecureStore {
@@ -106,6 +109,20 @@ void main() {
     expect(filters.legal.entityIn(entities)!['id'], 7);
   });
 
+  testWidgets('opens on the books of the company the link names', (tester) async {
+    final link = await reader(tester);
+    final answersForTwo = {
+      'company_links': [
+        for (final id in [1, 9]) {'company_id': id, 'link_state': 'verified'},
+      ],
+    };
+    expect(filters.legal.booksCompanyIn(answersForTwo), isNull);
+
+    link('/legal/audit?company=9')!();
+
+    expect(filters.legal.booksCompanyIn(answersForTwo), 9);
+  });
+
   testWidgets('is no link where the phone has no such page, unless the caller has another', (
     tester,
   ) async {
@@ -124,6 +141,25 @@ void main() {
 
     expect(link('/legal/governance?entity=7'), isNull);
     expect(filters.legal.entityIn(entities)!['id'], 3);
+  });
+
+  test('a finding of the audit and a past tax period open on their own pages', () {
+    final auth = AuthController(store: _FakeStore(), httpClient: _Client(const []));
+    Widget? at(String address) => legalRecord(Uri.parse(address), auth, FiltersController());
+
+    expect(
+      at('/legal/audit/findings/9?entity=7'),
+      isA<AuditFindingScreen>().having((page) => (page.id, page.books.entityId), 'which', (9, 7)),
+    );
+    expect(
+      at('/legal/audit/periods/12?entity=7'),
+      isA<AuditComparisonScreen>().having((page) => (page.run, page.books.entityId), 'which', (
+        12,
+        7,
+      )),
+    );
+    // The number alone would open on whichever entity was read last.
+    expect(at('/legal/audit/periods/12'), isNull);
   });
 
   test('a search hit carries the address the server gave it', () {
