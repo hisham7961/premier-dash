@@ -54,10 +54,15 @@ use App\Domain\Legal\Tax\TaxPosition;
  * the same reason, under the names `sales_base` and `taxable_base`.
  *
  * **No profit, no margin, no cost.** Those need a cost basis, and a statutory threshold decided
- * by an inventory valuation this platform estimated is a figure nobody could defend. **No
- * forecast.** §10 asks for threshold crossing to be forecast "only with appropriate assumptions
- * and coverage"; a projection has neither here, and a rule that reads one would be deciding a
- * registration obligation from an extrapolation.
+ * by an inventory valuation this platform estimated is a figure nobody could defend.
+ *
+ * **No forecast among the figures a rule may read.** R10.13 does project a crossing — against a
+ * monthly series of these same figures, folded into each rule's own window — but a projected
+ * month is never itself a `DerivedFigure`, so no rule can be written against one. §10 asks for
+ * the forecast "only with appropriate assumptions and coverage", and a rule that could read a
+ * projection would be deciding a registration obligation from an extrapolation. The projection
+ * answers *when might this happen*; a rule answers *what is the case*, and only measurements are
+ * admissible there.
  *
  * ## The window is part of the figure
  *

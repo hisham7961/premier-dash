@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Intelligence\Forecast\ForecastEngine;
+use App\Domain\Intelligence\Forecast\Series;
+use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
@@ -43,7 +48,12 @@ use Illuminate\Http\Request;
  */
 class LegalThresholdController extends Controller
 {
-    public function __construct(private readonly ThresholdPosition $thresholds) {}
+    public function __construct(
+        private readonly ThresholdPosition $thresholds,
+        private readonly DerivedFigures $figures = new DerivedFigures,
+        private readonly ThresholdCrossing $crossings = new ThresholdCrossing,
+        private readonly ForecastEngine $forecasts = new ForecastEngine,
+    ) {}
 
     public function show(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -63,5 +73,248 @@ class LegalThresholdController extends Controller
                 'figures' => DerivedFigure::catalogue(),
             ],
         ]);
+    }
+
+    /**
+     * When each monitored threshold is projected to be crossed — R10.13.
+     *
+     * **This is where three modules meet, and the composition is deliberately here.** The series
+     * comes from `DerivedFigures`, the projecting from `ForecastEngine`, and the window folding
+     * from `ThresholdCrossing` — and §2 lets `Legal` and `Intelligence` import neither each other
+     * nor this controller's arithmetic. R21.21's penalty projection set the precedent for exactly
+     * this shape: the engine-side classes exchange plain bucket maps and the controller is the one
+     * place allowed to hold both.
+     *
+     * ## What the engine is asked, and what it is not
+     *
+     * The history ends at the **last complete month**, not today. The current month is part-traded
+     * and a part-month at the end of a series is a dip the business never had — fitted to, it
+     * drags every projected month down with it.
+     *
+     * The engine's own refusal is carried through rather than reinterpreted. It knows how many
+     * observations a method needed and how many it had, and that sentence — "eight months are
+     * needed, five are measured" — is more use to a reader than a bare refusal, which is the same
+     * reasoning `DemandRate` applies to the reorder engine.
+     *
+     * ## Why a crossing is a month and not a day
+     *
+     * The series is monthly, so a projection cannot locate a crossing inside a month, and a
+     * precise day printed beside a statutory limit is the thing §10 was warning about. `bucket` is
+     * the answer — `2027-10` — and `not_after` is that month's last day, published for sorting and
+     * named so it cannot read as a deadline. Both travel under `is_estimate`.
+     *
+     * A threshold already crossed gets no projection at all: the position screen has the fact, and
+     * a date for an event that has happened is a contradiction.
+     */
+    public function forecast(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $data = $request->validate([
+            'horizon' => ['sometimes', 'integer', 'between:1,24'],
+            'history_months' => ['sometimes', 'integer', 'between:6,60'],
+        ]);
+
+        $mayReadFigures = $request->user()?->hasPermission(Permissions::FINANCE_VIEW) === true;
+
+        if (! $mayReadFigures) {
+            /*
+             * Refused whole rather than served with the figures withheld. On the position screen a
+             * limit without its figure is still worth reading — it says what the law requires. A
+             * crossing DATE without the figure behind it is not: it is this business's own
+             * turnover expressed as a date, which is the same disclosure in a different unit.
+             */
+            return response()->json([
+                'message' => __('legal.threshold_forecast_needs_finance_view'),
+            ], 403);
+        }
+
+        $asOf = CarbonImmutable::now();
+        $horizon = (int) ($data['horizon'] ?? 12);
+        $historyMonths = (int) ($data['history_months'] ?? 36);
+
+        // The last complete month, and the history that ends with it.
+        $to = $asOf->startOfMonth()->subDay();
+        $from = $to->startOfMonth()->subMonthsNoOverflow($historyMonths - 1);
+
+        $importedFrom = $this->figures->importedFromFor($entity);
+        $position = $this->thresholds->for($entity, $asOf, true);
+
+        $forecasts = [];
+
+        foreach ($position['thresholds'] as $row) {
+            $forecasts[] = $this->forecastOne($entity, $row, $from, $to, $asOf, $horizon, $importedFrom);
+        }
+
+        return response()->json([
+            'data' => [
+                'legal_entity_id' => (int) $entity->id,
+                'as_of' => $asOf->toDateString(),
+                'history_from' => $from->toDateString(),
+                'history_to' => $to->toDateString(),
+                'horizon_months' => $horizon,
+                'imported_from' => $importedFrom?->toDateString(),
+                'forecasts' => $forecasts,
+            ],
+            'meta' => [
+                'is_estimate' => true,
+                'estimate_note' => __('legal.threshold_forecast_is_an_estimate'),
+                'crossing_note' => __('legal.threshold_crossing_is_not_an_obligation'),
+            ],
+        ]);
+    }
+
+    /**
+     * One threshold's forecast, or the reason there is none.
+     *
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
+    private function forecastOne(
+        LegalEntity $entity,
+        array $row,
+        CarbonImmutable $from,
+        CarbonImmutable $to,
+        CarbonImmutable $asOf,
+        int $horizon,
+        ?CarbonImmutable $importedFrom,
+    ): array {
+        $answer = [
+            'rule_key' => $row['rule_key'] ?? null,
+            'rule_version_id' => $row['rule_version_id'] ?? null,
+            'title' => $row['title'] ?? null,
+            'title_ar' => $row['title_ar'] ?? null,
+            'measures' => $row['measures'] ?? null,
+            'measured_over' => $row['measured_over'] ?? null,
+            'limit' => $row['amount'] ?? null,
+            'currency' => $row['currency'] ?? null,
+            'decimals' => $row['decimals'] ?? null,
+            'already_crossed' => $row['crossed'] ?? null,
+        ];
+
+        if (($row['crossed'] ?? null) === true) {
+            return $answer + [
+                'projection' => null,
+                'crossing' => null,
+                'reason' => __('legal.threshold_already_crossed_so_no_forecast'),
+                'reason_ar' => __('legal.threshold_already_crossed_so_no_forecast', [], 'ar'),
+            ];
+        }
+
+        // A row the position could not state is a row there is nothing to project. Its own reason
+        // travels, rather than a second sentence inventing a different cause.
+        if (($row['measures'] ?? null) === null || ($row['measured_over'] ?? null) === null || ($row['amount'] ?? null) === null) {
+            return $answer + [
+                'projection' => null,
+                'crossing' => null,
+                'reason' => $row['reason'] ?? __('legal.threshold_not_comparable_so_no_forecast'),
+                'reason_ar' => $row['reason_ar'] ?? __('legal.threshold_not_comparable_so_no_forecast', [], 'ar'),
+            ];
+        }
+
+        $series = $this->figures->seriesFor($entity, (string) $row['measures'], $from, $to, $importedFrom);
+
+        if ($series['unavailable_reason'] !== null) {
+            return $answer + [
+                'projection' => null,
+                'crossing' => null,
+                'series' => null,
+                'coverage' => $this->coverage($series),
+                'reason' => __('legal.threshold_forecast_has_no_series'),
+                'reason_ar' => __('legal.threshold_forecast_has_no_series', [], 'ar'),
+            ];
+        }
+
+        $projection = $this->forecasts->project(
+            Series::of($series['buckets']),
+            Grain::MONTH,
+            $horizon,
+
+            // A turnover or a taxable base cannot go below nought, and a line fitted to a
+            // declining history is otherwise extrapolated straight through zero.
+            nonNegative: true,
+        );
+
+        $answer += [
+            'projection' => $projection,
+            'series' => $series['buckets'],
+            'coverage' => $this->coverage($series),
+        ];
+
+        if (! $projection->available) {
+            // The engine's own sentences, which name what it would have needed.
+            return $answer + [
+                'crossing' => null,
+                'reason' => $projection->reason,
+                'reason_ar' => $projection->reasonAr,
+            ];
+        }
+
+        // The engine buckets a month as its first day; the fold counts in `Y-m`.
+        $projected = [];
+        $upper = [];
+
+        foreach ($projection->points as $point) {
+            $bucket = substr((string) $point['bucket'], 0, 7);
+            $projected[$bucket] = (string) $point['value'];
+
+            if (($point['upper'] ?? null) !== null) {
+                $upper[$bucket] = (string) $point['upper'];
+            }
+        }
+
+        $crossing = $this->crossings->fold(
+            $entity,
+            (string) $row['measured_over'],
+            (string) $row['amount'],
+            $series['buckets'],
+            $projected,
+            $asOf,
+        );
+
+        /*
+         * The same fold against the band's upper bound, where the engine published one.
+         *
+         * A single date from a point estimate reads as more certain than it is. The upper bound is
+         * the same arithmetic over the top of the measured backtest spread, so it answers "how
+         * early could this happen if the method has been running as wrong as it has measured
+         * itself to be" — which is the honest companion to the central answer, and it is withheld
+         * rather than invented where the engine itself withheld the band.
+         */
+        $earliest = $upper === [] ? null : $this->crossings->fold(
+            $entity,
+            (string) $row['measured_over'],
+            (string) $row['amount'],
+            $series['buckets'],
+            $upper,
+            $asOf,
+        );
+
+        return $answer + [
+            'crossing' => $crossing,
+            'earliest_crossing_in_band' => $earliest,
+            'reason' => $crossing['reason'],
+            'reason_ar' => $crossing['reason_ar'],
+        ];
+    }
+
+    /**
+     * What the series rested on, published beside every answer drawn from it.
+     *
+     * R10.13 asks for "the coverage it relied on" in as many words, and a forecast that states a
+     * date without it is the half of the requirement that is easy to meet.
+     *
+     * @param  array<string, mixed>  $series
+     * @return array<string, mixed>
+     */
+    private function coverage(array $series): array
+    {
+        return [
+            'months_in_span' => $series['months_in_span'],
+            'months_measured' => $series['months_measured'],
+            'months_not_imported' => $series['months_not_imported'],
+            'imported_from' => $series['imported_from'],
+            'companies_counted' => $series['companies_counted'],
+            'companies_excluded_unverified' => $series['companies_excluded_unverified'],
+            'currency' => $series['currency'],
+        ];
     }
 }

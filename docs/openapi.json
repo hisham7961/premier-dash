@@ -15311,7 +15311,7 @@
         "/api/v1/legal/entities/{entity}/thresholds": {
             "get": {
                 "operationId": "legalEntitiesThresholds",
-                "summary": "§10's registration thresholds for one legal entity, as at today. No period is taken: each approved rule states its own window — twelve rolling months, a fiscal year — and the only question a caller could ask is as at when. Each row carries the limit, the window, the figure it is measured on and a signed headroom, and names the approved rule version it came from. The comparison is refused rather than coerced wherever one of three things is not settled: which figure (the threshold's own measures field, or the single derived figure its rule reads, and never a guess), which window, or which unit — a limit in dirhams against turnover in dinars is not converted, because the rate would have to be chosen for a date and a source neither the rule nor the figure names. Nothing in the answer says registered or must-register: a figure over a limit means the figure is over the limit, and whether the business must register depends on residency, activity and exemptions that the obligation engine decides from evidence this route does not gather. No forecast of when a limit will be reached is given. legal.view reaches the limits, which are public legal knowledge already readable through the rule registry; the figure and the crossing cost finance.view, because one bit saying a business is over a limit is the same disclosure in one character.",
+                "summary": "§10's registration thresholds for one legal entity, as at today. No period is taken: each approved rule states its own window — twelve rolling months, a fiscal year — and the only question a caller could ask is as at when. Each row carries the limit, the window, the figure it is measured on and a signed headroom, and names the approved rule version it came from. The comparison is refused rather than coerced wherever one of three things is not settled: which figure (the threshold's own measures field, or the single derived figure its rule reads, and never a guess), which window, or which unit — a limit in dirhams against turnover in dinars is not converted, because the rate would have to be chosen for a date and a source neither the rule nor the figure names. Nothing in the answer says registered or must-register: a figure over a limit means the figure is over the limit, and whether the business must register depends on residency, activity and exemptions that the obligation engine decides from evidence this route does not gather. These figures are measured, never projected: a projection of when a limit would be reached is served by the separate forecast route, so a screen cannot render a measured figure and an extrapolated date in the same row in the same weight. legal.view reaches the limits, which are public legal knowledge already readable through the rule registry; the figure and the crossing cost finance.view, because one bit saying a business is over a limit is the same disclosure in one character.",
                 "tags": [
                     "Analytics"
                 ],
@@ -15363,6 +15363,65 @@
                     "legal.view"
                 ],
                 "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/thresholds/forecast": {
+            "get": {
+                "operationId": "legalEntitiesThresholdsForecast",
+                "summary": "R10.13's projection of when each monitored threshold would be crossed, for one legal entity. Three things are composed here and nothing else does it: a month-by-month series of the same derived figure the position measures, read from the same rows through the same money engine; the forecast engine's own projection of that series; and a fold of the projected months into each rule's own window. The fold re-sums the window from its own start at every evaluated month rather than carrying a running total — a rolling twelve months drops a month as it gains one, so its total can fall while every projected month is positive, and a calendar, fiscal or quarterly window resets to nought at its boundary. Accumulating instead would date a crossing up to eleven months early. The answer is a month, not a day: a monthly history cannot locate a crossing inside a month, and a precise day printed beside a statutory limit would be a false precision. The engine's method, its measured accuracy, its caveat and the coverage the series rested on are published with every date, because §10 qualifies the forecast with appropriate assumptions and coverage and a bare date meets half of that. Where the engine published an error band, the same fold is run against its upper bound and returned as the earliest crossing the band admits. Refused rather than guessed wherever the ground is not there: a threshold already reached gets no date, a threshold the position could not compare carries that reason unchanged, a figure with no monthly series gets none, a window measured since inception is not projected at all, and a month the mirror has not finished importing leaves the series with the months before it rather than being summed as a partial month that reads as a dip. horizon defaults to 12 months and is capped at 24. finance.view is required for the whole payload rather than per field: a crossing date without the figure behind it is this business's own turnover expressed as a date.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "finance.view"
+                ],
+                "description": "Requires: legal.view, finance.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },

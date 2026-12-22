@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
@@ -16,6 +17,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
+use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -128,6 +130,63 @@ final class DerivedFigures
         $metric = $this->sum($figure, $companies, $from->toDateString(), $asOf->toDateString(), $currency);
 
         return $answer + ['metric' => $metric, 'gap' => $metric->isAvailable() ? null : 'the_figures_could_not_be_stated_in_one_currency'];
+    }
+
+    /**
+     * How far back the mirror can answer for this entity's own companies — R10.13.
+     *
+     * The latest `backfill_oldest_date` among the sync steps that are still backfilling, which is
+     * the most restrictive floor: a series is only as complete as its least complete source.
+     *
+     * ## Why this rule is written twice in this codebase
+     *
+     * `HistoricalCoverage::importedFrom()` applies the same rule for the analytics engine, and
+     * sharing it was the first thing tried. It takes a `MetricContext`, which derives its company
+     * ids from the **selected** companies — and this series reads the companies **verified against
+     * the entity**, which is a different set. Asking about the wrong companies would produce a
+     * floor that is either too strict, hiding months that are in fact imported, or too loose,
+     * which is worse: it would let a projection be fitted to a month nobody has read.
+     *
+     * Correct company scoping beats a shared helper, so the rule is duplicated deliberately rather
+     * than the scoping being bent to fit. **If one changes, change both** — they answer the same
+     * question and a reader comparing a threshold forecast against an analytics chart would see
+     * the difference immediately.
+     */
+    public function importedFromFor(LegalEntity $entity): ?CarbonImmutable
+    {
+        $companies = EntityBooks::verifiedCompanies($entity);
+
+        if ($companies === []) {
+            return null;
+        }
+
+        // The steps behind both row selections: `lineRows()` reads invoice items and `taxRows()`
+        // reads invoice taxes, and each needs the invoice it hangs off to have arrived.
+        $steps = ['invoices', 'invoice_items', 'invoice_taxes'];
+
+        $dates = SyncCheckpoint::query()
+            ->whereIn('step_key', $steps)
+            ->where('backfill_complete', false)
+            ->whereNotNull('backfill_oldest_date')
+            // A checkpoint with no company speaks for every company on its connection; one with a
+            // company speaks only for that company.
+            ->where(static fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $companies))
+            ->pluck('backfill_oldest_date');
+
+        $floor = null;
+
+        foreach ($dates as $date) {
+            // Parsed in business time, as every other calendar date here is: the application runs
+            // in UTC, and three hours is enough to put a month on the wrong side of the boundary.
+            $candidate = CarbonImmutable::parse(substr((string) $date, 0, 10), BusinessTime::zone())
+                ->startOfDay();
+
+            if ($floor === null || $candidate->greaterThan($floor)) {
+                $floor = $candidate;
+            }
+        }
+
+        return $floor;
     }
 
     /**

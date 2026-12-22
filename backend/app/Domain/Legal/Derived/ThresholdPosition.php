@@ -25,10 +25,17 @@ use Carbon\CarbonImmutable;
  *
  * §10 asks this platform to support "monitoring registration thresholds and forecasting when they
  * will be reached". This is the first half: what the books say, against what an approved rule
- * says the limit is, as at a date. **The forecast is not here**, and that is deliberate — §10
- * qualifies it with "only with appropriate assumptions and coverage", and a projection drawn from
- * a trend line has neither. A date this platform invented, printed beside a statutory limit, is
- * the kind of figure a business plans a registration around.
+ * says the limit is, as at a date. **The forecast is still not here**, and that is deliberate.
+ *
+ * R10.13 since built it — `ThresholdCrossing` folds a projection into each rule's own window, and
+ * the threshold forecast route composes the two — but it is a separate class behind a separate
+ * route, measured against a separate permission, and nothing in this file knows it exists. §10
+ * qualifies the forecast with "only with appropriate assumptions and coverage", and the way to
+ * honour that qualification is for the measurement to be incapable of carrying a projection: a
+ * screen cannot accidentally render a measured figure and an extrapolated date in the same row,
+ * in the same weight, if the payload that holds the figure has no date in it. A date this
+ * platform projected, printed beside a statutory limit without being marked as one, is the kind
+ * of figure a business plans a registration around.
  *
  * ## A comparison needs a figure, a limit, and the same unit
  *

@@ -237,9 +237,28 @@ return [
         .'the limit. Whether this business must register depends on its residency, its activities '
         .'and the exemptions that apply to it, which are decided from evidence this screen does '
         .'not gather.',
-    'threshold_has_no_forecast' => 'No date is given for when a limit will be reached. A '
-        .'projection needs assumptions and coverage this platform does not have, and a date it '
-        .'invented is what a business would plan a registration around.',
+    'threshold_has_no_forecast' => 'These figures are measured, not projected: each is what the '
+        .'books record for the window the rule states. A projection of when a limit would be '
+        .'reached is published separately and is labelled an estimate, because a date a business '
+        .'would plan a registration around must be read as the extrapolation it is.',
+    'threshold_forecast_is_an_estimate' => 'A projected crossing is an estimate, not a legal date '
+        .'and not a filing deadline. It extends the shape of measured history and knows nothing of '
+        .'a won tender, a lost customer or a change of activity. The month is given because a '
+        .'monthly history cannot locate a crossing to a day; a precise day would be a false '
+        .'precision, and the figures the projection was fitted to are published beside it.',
+    'threshold_forecast_needs_finance_view' => 'A projected crossing may only be read by someone '
+        .'who may read this business\'s own figures. The limits themselves are public legal '
+        .'knowledge and are readable on the threshold screen without this permission.',
+    'threshold_already_crossed_so_no_forecast' => 'This limit has already been reached, so there '
+        .'is no date to project. What the books record, and when it was reached, is on the '
+        .'threshold screen.',
+    'threshold_not_comparable_so_no_forecast' => 'This limit could not be compared against the '
+        .'books, so nothing can be projected from them either. The reason the comparison was '
+        .'refused is given on the threshold screen and applies here unchanged.',
+    'threshold_forecast_has_no_series' => 'A month-by-month history could not be built for this '
+        .'figure, so there is nothing to project. The coverage that was available is given '
+        .'alongside, and a projection fitted to months nobody has read would be a line drawn '
+        .'through a gap.',
     'approval_is_necessary_but_not_sufficient' => 'Approving a request grants the authority to '
         .'carry it out. It does not carry it out: the act is performed separately and spends the '
         .'approval, and the payload is checked again at that moment.',
