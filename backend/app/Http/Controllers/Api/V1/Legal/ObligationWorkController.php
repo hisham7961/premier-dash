@@ -36,12 +36,11 @@ final class ObligationWorkController extends Controller
 
     public function assign(Request $request, int $obligation): JsonResponse
     {
-        $data = $request->validate([
-            'owner_id' => ['required', 'integer'],
-            'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
-        ]);
-
-        return $this->act($request, $obligation, function (LegalObligation $row, User $by) use ($data): array {
+        return $this->act($request, $obligation, function (LegalObligation $row, User $by) use ($request): array {
+            $data = $request->validate([
+                'owner_id' => ['required', 'integer'],
+                'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            ]);
             $to = User::query()->find((int) $data['owner_id']);
 
             return $to instanceof User
@@ -52,23 +51,23 @@ final class ObligationWorkController extends Controller
 
     public function progress(Request $request, int $obligation): JsonResponse
     {
-        $data = $request->validate([
-            'lifecycle_state' => ['required', 'string', Rule::in(LegalObligation::LIFECYCLE_STATES)],
-            'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
-        ]);
+        return $this->act($request, $obligation, function (LegalObligation $row, User $by) use ($request): array {
+            $data = $request->validate([
+                'lifecycle_state' => ['required', 'string', Rule::in(LegalObligation::LIFECYCLE_STATES)],
+                'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            ]);
 
-        return $this->act($request, $obligation, fn (LegalObligation $row, User $by): array => $this->desk
-            ->progress($row, $data['lifecycle_state'], $by, $data['note'] ?? null));
+            return $this->desk->progress($row, $data['lifecycle_state'], $by, $data['note'] ?? null);
+        });
     }
 
     public function escalate(Request $request, int $obligation): JsonResponse
     {
-        $data = $request->validate([
-            'raised_to' => ['required', 'integer'],
-            'reason' => ['required', 'string', 'min:3', 'max:2000'],
-        ]);
-
-        return $this->act($request, $obligation, function (LegalObligation $row, User $by) use ($data): array {
+        return $this->act($request, $obligation, function (LegalObligation $row, User $by) use ($request): array {
+            $data = $request->validate([
+                'raised_to' => ['required', 'integer'],
+                'reason' => ['required', 'string', 'min:3', 'max:2000'],
+            ]);
             $to = User::query()->find((int) $data['raised_to']);
 
             return $to instanceof User
@@ -80,9 +79,8 @@ final class ObligationWorkController extends Controller
     /** Open to whoever may read it, because the person asked need not be somebody who manages it. */
     public function answer(Request $request, int $obligation, int $escalation): JsonResponse
     {
-        $data = $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']]);
-
-        return $this->act($request, $obligation, function (LegalObligation $row, User $by) use ($escalation, $data): array {
+        return $this->act($request, $obligation, function (LegalObligation $row, User $by) use ($escalation, $request): array {
+            $data = $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']]);
             $asked = $row->escalations()->whereKey($escalation)->first();
 
             return $asked instanceof LegalObligationEscalation
@@ -91,7 +89,11 @@ final class ObligationWorkController extends Controller
         });
     }
 
-    /** @param  callable(LegalObligation, User): array{0: mixed, 1: list<string>}  $act */
+    /**
+     * What was sent is read by the act, once it is known that the duty is there.
+     *
+     * @param  callable(LegalObligation, User): array{0: mixed, 1: list<string>}  $act
+     */
     private function act(Request $request, int $obligation, callable $act): JsonResponse
     {
         $row = $this->obligation($obligation);
