@@ -10,7 +10,9 @@ use App\Domain\Legal\Expansion\ComparisonMatrix;
 use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionProfile;
 use App\Domain\Legal\Expansion\StudyLibrary;
+use App\Domain\Money\CurrencyConverter;
 use App\Models\Currency;
+use App\Models\CurrencyRate;
 use App\Models\ExpansionFact;
 use App\Models\ExpansionStudy;
 use App\Models\Jurisdiction;
@@ -481,6 +483,40 @@ final class ComparisonMatrixTest extends TestCase
         self::assertSame(ExpansionDimension::PERMITTED, $below['for_this_study']['outcome']);
         self::assertSame(ExpansionDimension::NOT_PERMITTED, $above['for_this_study']['outcome']);
         self::assertStringContainsString('Even the low end', $above['for_this_study']['reason']);
+    }
+
+    #[Test]
+    public function a_threshold_in_another_currency_is_converted_before_it_is_compared(): void
+    {
+        // 300,000 in the place's money is 3,000,000 in the study's. A band of 1 to 2 million is
+        // under it, and reads as over it to anything that compares the two bare numbers.
+        $this->seedCurrencies();
+        $bahrain = $this->jurisdiction('BH', 'active');
+        $this->fact($bahrain, ExpansionDimension::AUDIT_REQUIREMENTS, [
+            'outcome' => ExpansionDimension::PERMITTED,
+            'currency' => 'BHD',
+            'applicability' => ['turnover_threshold' => '300000'],
+        ]);
+
+        $unpriced = $this->cellOf($this->matrix($this->studyBanded('1000000', '2000000')), ExpansionDimension::AUDIT_REQUIREMENTS, $bahrain);
+
+        self::assertSame(ExpansionDimension::UNKNOWN, $unpriced['for_this_study']['outcome']);
+        self::assertStringContainsString('no exchange rate on file', $unpriced['for_this_study']['reason']);
+        self::assertMatchesRegularExpression('/\p{Arabic}/u', $unpriced['for_this_study']['reason_ar']);
+
+        // One Kuwaiti dinar buys a tenth of a Bahraini one here. Invented, like every figure above.
+        CurrencyRate::query()->create([
+            'odoo_connection_id' => $this->seedCompanies()[0]->id,
+            'currency_code' => 'BHD', 'base_currency_code' => 'KWD', 'rate_date' => '2026-06-01',
+            'rate' => '0.1', 'inverse_rate' => '10', 'source' => 'test',
+        ]);
+        // A converter remembers a rate it did not find for as long as the request lasts.
+        app()->forgetInstance(CurrencyConverter::class);
+        $priced = $this->cellOf($this->matrix($this->studyBanded('1000000', '2000000')), ExpansionDimension::AUDIT_REQUIREMENTS, $bahrain);
+
+        self::assertSame(ExpansionDimension::PERMITTED, $priced['for_this_study']['outcome']);
+        self::assertSame('300000', $priced['for_this_study']['basis']['turnover_threshold']);
+        self::assertSame(0, bccomp('3000000', $priced['for_this_study']['basis']['threshold_in_study_currency'], 3));
     }
 
     #[Test]

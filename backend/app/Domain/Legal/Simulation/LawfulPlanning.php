@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalRule;
@@ -122,7 +123,7 @@ final class LawfulPlanning
         $outcome = (array) ($version->outcome ?? []);
 
         return [
-            ...ScenarioEntries::citation($rule, $version, $jurisdictionId),
+            ...RuleCitation::of($rule, $version, $jurisdictionId),
             'scope' => isset($outcome['scope']) ? (string) $outcome['scope'] : null,
 
             // Full or partial, and the reduced rate where the relief is a reduction rather than a

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Expansion;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
@@ -52,6 +53,11 @@ use Illuminate\Support\Facades\DB;
  * too, because an owner reading a Bahraini formation cost wants to know what it is in dinars as well
  * as in their own money.
  *
+ * ## Taxes and reliefs come from the approved rules, never from a researched cell
+ *
+ * {@see PlaceTaxRules} reads them from the versions in force today, which are the ones the tax
+ * centre reads. A place whose rules say nothing about a tax is shown saying nothing about it.
+ *
  * ## Nothing here ranks anything
  *
  * There is no score, no order and no recommendation. Sixteen incommensurable dimensions have no
@@ -61,6 +67,23 @@ use Illuminate\Support\Facades\DB;
  */
 final class ComparisonMatrix
 {
+    /** What a row's answers are to each other, with the sentence a reader is given. */
+    private const COMPARABILITY = [
+        'same_conditions' => ['note' => null, 'note_ar' => null],
+        'conditions_differ' => [
+            'note' => 'These answers hold under different conditions, so they are not set against each other.',
+            'note_ar' => 'تصحّ هذه الأجوبة بشروط مختلفة، فلا يُقابَل بعضها ببعض.',
+        ],
+        'one_side_only' => [
+            'note' => 'Fewer than two of these places have an answer, so there is nothing to compare.',
+            'note_ar' => 'أقلّ من ولايتين قضائيتين هنا لديهما جواب، فلا شيء يُقارَن.',
+        ],
+        'rates_are_not_ranked' => [
+            'note' => 'A lower rate is not a lower tax: what each is charged on, and who pays it, differ. Nothing here is put in order.',
+            'note_ar' => 'النسبة الأقل ليست ضريبة أقل: فما تُحتسب عليه كلٌّ منها ومن يدفعها مختلفان. ولا يُرتَّب هنا شيء.',
+        ],
+    ];
+
     /** The reporting currency of the matrix being computed, set by {@see self::for()}. */
     private string $currency = '';
 
@@ -77,6 +100,7 @@ final class ComparisonMatrix
         private readonly ProfileOutcome $outcomes = new ProfileOutcome,
         private readonly ?CostTotals $totals = null,
         private readonly MarketRequirements $markets = new MarketRequirements,
+        private readonly PlaceTaxRules $taxRules = new PlaceTaxRules,
     ) {}
 
     /**
@@ -107,23 +131,35 @@ final class ComparisonMatrix
         $comparable = $this->comparableJurisdictions($jurisdictionIds);
         $jurisdictions = $this->jurisdictionsIn($jurisdictionIds);
         $facts = $this->factsFor(array_keys($comparable));
+        $today = CarbonImmutable::now(BusinessTime::zone())->toDateString();
+        $rules = [];
+
+        foreach (array_keys($comparable) as $id) {
+            $rules[$id] = $this->taxRules->for($id, $today);
+        }
 
         $rows = [];
 
         foreach (ExpansionDimension::catalogue() as $dimension => $spec) {
             $cells = [];
 
+            $fromRules = ExpansionDimension::isReadFromRules($dimension);
+
             foreach ($jurisdictionIds as $id) {
-                $cells[(string) $id] = $this->cell(
-                    $dimension,
-                    $spec,
-                    $id,
-                    isset($comparable[$id]),
-                    $facts[$id][$dimension] ?? null,
-                    $currency,
-                    $profile,
-                );
+                $cells[(string) $id] = $fromRules && isset($rules[$id])
+                    ? $this->ruled($dimension, $spec, $id, $rules[$id], $profile)
+                    : $this->cell(
+                        $dimension,
+                        $spec,
+                        $id,
+                        isset($comparable[$id]),
+                        $facts[$id][$dimension] ?? null,
+                        $currency,
+                        $profile,
+                    );
             }
+
+            $set = $fromRules ? 'rates_are_not_ranked' : $this->setAgainstEachOther($facts, $dimension, array_keys($comparable));
 
             $rows[] = [
                 'dimension' => $dimension,
@@ -138,16 +174,20 @@ final class ComparisonMatrix
                  * head and nothing may rank them. A free-zone formation cost against a mainland one
                  * is a different question, not a cheaper answer.
                  */
-                'comparable' => $this->rowIsComparable($facts, $dimension, array_keys($comparable)),
+                'comparable' => $set === 'same_conditions',
+                'comparability' => ['state' => $set, ...self::COMPARABILITY[$set]],
             ];
         }
 
         return [
             'study_id' => (int) $study->id,
             'reporting_currency' => $currency,
+            'rules_as_of' => $today,
             'jurisdictions' => array_values(array_map(
                 static fn (Jurisdiction $j): array => [
                     'id' => (int) $j->id,
+                    'country_code' => $j->country_code,
+                    'level' => $j->level,
                     'code' => $j->code,
                     'name' => $j->name,
                     'name_ar' => $j->name_ar,
@@ -159,6 +199,11 @@ final class ComparisonMatrix
                      * has covered the place rather than because the place asks for nothing.
                      */
                     'contributes' => isset($comparable[(int) $j->id]),
+
+                    // What the approved rules of the place speak on, and what they are silent on.
+                    // Empty for a place nobody has reviewed, whose rules are not read at all.
+                    'has_rules' => $rules[(int) $j->id]['has_rules'] ?? false,
+                    'topics' => $rules[(int) $j->id]['topics'] ?? [],
                 ],
                 $jurisdictions,
             )),
@@ -174,23 +219,88 @@ final class ComparisonMatrix
         return $this->currency;
     }
 
-    /**
-     * A figure withheld by name, in the shape §4 settled on.
-     *
-     * The same three lines as `PenaltyExposure` and the tax position: the reason code a client
-     * already translates, the permission in the meta so a client can say which grant is missing,
-     * and the sentence in both languages. Not a shared helper, for the reason stated there — the
-     * one thing worse than three copies of four lines is a `Metric` factory that takes a permission
-     * and so invites being called from a place that has not decided whether the reader holds it.
-     */
-    private static function withheld(string $permission): Metric
+    /** A cost withheld from this reader, said and never shown as nought. */
+    private static function withheld(): Metric
     {
         return Metric::unavailable(
             Unavailable::NOT_PERMITTED,
-            'This figure needs the '.$permission.' permission.',
-            ['permission' => $permission],
-            'يتطلب هذا الرقم صلاحية '.$permission.'.',
+            'This cost needs permission to view estimated liability and exposure.',
+            ['permission' => Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+            'تتطلب هذه التكلفة صلاحية عرض الالتزام المقدَّر والتعرُّض.',
         );
+    }
+
+    /**
+     * A cell answered by the approved rules of the place: its taxes, or its reliefs.
+     *
+     * No figure, ever. A rate is not an amount until something is charged on it, and this study is
+     * about a company that has sold nothing.
+     *
+     * @param  array{shape: string, group: string, evaluated: bool, en: string, ar: string, note: string, note_ar: string}  $spec
+     * @param  array{as_of: string, has_rules: bool, topics: list<array<string, mixed>>, taxes: list<array<string, mixed>>, reliefs: list<array<string, mixed>>}  $said
+     * @return array<string, mixed>
+     */
+    private function ruled(string $dimension, array $spec, int $jurisdictionId, array $said, ExpansionProfile $profile): array
+    {
+        $groups = $dimension === ExpansionDimension::TAXES ? $said['taxes'] : $said['reliefs'];
+        $states = array_column($groups, 'state');
+        $stated = in_array(PlaceTaxRules::STATED, $states, true);
+
+        $silence = $stated ? null : $this->saysNothing(
+            $dimension,
+            $jurisdictionId,
+            $said['as_of'],
+            $said['has_rules'],
+            in_array(PlaceTaxRules::NOT_SETTLED, $states, true),
+        );
+
+        return [
+            ...$this->envelope($dimension, $spec, $silence ?? Metric::ok(0, ['not_a_figure' => true]), null, $profile),
+            'as_of' => $said['as_of'],
+
+            // Approved and in force, each with an accepted source behind it, or there is no line.
+            // Whether one of them falls on this company is still for an adviser.
+            'authoritative' => $stated,
+            'rules' => ['as_of' => $said['as_of'], 'groups' => $groups],
+        ];
+    }
+
+    /** Why the rules of a place answer nothing, in the reader's words and never as a nought. */
+    private function saysNothing(string $dimension, int $jurisdictionId, string $on, bool $hasRules, bool $contested): Metric
+    {
+        $meta = ['jurisdiction_id' => $jurisdictionId, 'as_of' => $on];
+
+        if (! $hasRules) {
+            return Metric::unavailable(
+                Unavailable::NO_LEGAL_COVERAGE,
+                'No approved rule of this place is in force on '.$on.', so what it charges is unknown.',
+                [...$meta, 'reason' => 'no_rules'],
+                'لا قاعدة معتمدة لهذه الولاية القضائية سارية في '.$on.'، فما تفرضه غير معروف.',
+            );
+        }
+
+        if ($contested) {
+            return Metric::unavailable(
+                Unavailable::RATE_NOT_SETTLED,
+                'Two approved versions of a rule claim '.$on.' and nothing recorded says which replaced the other, so neither is quoted.',
+                $meta,
+                'نسختان معتمدتان من قاعدة واحدة تسريان في '.$on.' ولا سجلّ يبيّن أيّهما حلّت محلّ الأخرى، فلا يُستشهد بأيّ منهما.',
+            );
+        }
+
+        return $dimension === ExpansionDimension::TAXES
+            ? Metric::unavailable(
+                Unavailable::NO_RATE_RULE_IN_FORCE,
+                'The approved rules of this place state no rate of tax on '.$on.'. That is not a rate of nought.',
+                $meta,
+                'لا تنصّ القواعد المعتمدة لهذه الولاية القضائية على أي نسبة ضريبة في '.$on.'. وهذا لا يعني أن النسبة صفر.',
+            )
+            : Metric::unavailable(
+                Unavailable::NOT_YET_MEASURED,
+                'The approved rules of this place state no relief. Whether the law offers one is not known here.',
+                $meta,
+                'لا تنصّ القواعد المعتمدة لهذه الولاية القضائية على أي إعفاء. ولا يُعرف هنا هل يتيح القانون إعفاءً.',
+            );
     }
 
     /**
@@ -349,7 +459,7 @@ final class ComparisonMatrix
             // Only where there is money. A permission forced through a Metric would be publishing
             // "permitted" as though it were a quantity.
             'figure' => match (true) {
-                $withheld => self::withheld(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE),
+                $withheld => self::withheld(),
                 $isFigure => $figure,
                 default => null,
             },
@@ -387,7 +497,7 @@ final class ComparisonMatrix
              * read only `figure` would print nothing at all.
              */
             'unavailable' => match (true) {
-                $withheld => self::withheld(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE),
+                $withheld => self::withheld(),
                 $figure->isAvailable() || $figure->isRange() => null,
                 default => $figure,
             },
@@ -397,6 +507,9 @@ final class ComparisonMatrix
             'label_ar' => $spec['ar'],
             'note' => $spec['note'],
             'note_ar' => $spec['note_ar'],
+
+            // What the approved rules say, for the two dimensions that are read from them.
+            'rules' => null,
 
             // Which of the profile's own fields this cell is answered against, where it is.
             'answered_against' => $spec['evaluated'] ? $this->profileFieldsFor($dimension, $profile) : [],
@@ -412,7 +525,7 @@ final class ComparisonMatrix
              * whether what they want is.
              */
             'for_this_study' => $spec['evaluated']
-                ? $this->outcomes->for($dimension, $fact, $profile)
+                ? $this->outcomes->for($dimension, $fact, $profile, $this->currency, $this->converter)
                 : null,
 
             /*
@@ -490,16 +603,17 @@ final class ComparisonMatrix
     }
 
     /**
-     * Whether a dimension's cells may be compared head to head — R19.10.
+     * Whether a dimension's cells may be set against each other — R19.10.
      *
-     * False where two researched cells hold under different conditions. The engine says so and
-     * ranks nothing; a client that drew a "cheapest" badge over an incomparable row would be
-     * comparing a free-zone cost with a mainland one.
+     * Not where two researched cells hold under different conditions. The engine says so and ranks
+     * nothing; a client that drew a "cheapest" badge over such a row would be comparing a free-zone
+     * cost with a mainland one.
      *
      * @param  array<int, array<string, ExpansionFact>>  $facts
      * @param  list<int>  $jurisdictionIds
+     * @return key-of<self::COMPARABILITY>
      */
-    private function rowIsComparable(array $facts, string $dimension, array $jurisdictionIds): bool
+    private function setAgainstEachOther(array $facts, string $dimension, array $jurisdictionIds): string
     {
         $present = [];
 
@@ -510,20 +624,18 @@ final class ComparisonMatrix
         }
 
         if (count($present) < 2) {
-            // Nothing to compare is not the same as not comparable, but a client may draw neither,
-            // so the honest answer for a row with one researched cell is false.
-            return false;
+            return 'one_side_only';
         }
 
         $first = array_shift($present);
 
         foreach ($present as $other) {
             if (! $first->comparableWith($other)) {
-                return false;
+                return 'conditions_differ';
             }
         }
 
-        return true;
+        return 'same_conditions';
     }
 
     /**

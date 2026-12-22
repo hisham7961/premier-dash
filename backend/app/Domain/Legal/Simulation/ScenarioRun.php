@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
@@ -271,7 +270,7 @@ final class ScenarioRun
      */
     private function question(int $jurisdictionId, string $name, array $spec, string $type, string $reads, ?string $gap): array
     {
-        [$label, $labelAr] = self::labelOf($name, $spec);
+        [$label, $labelAr] = SuppositionName::called($name, $spec);
         $protected = is_string($spec['fact_key'] ?? null) && LegalFactKey::isSensitive($spec['fact_key']);
         $ordered = $reads === RuleInputs::READS_ORDERED_SET;
 
@@ -295,41 +294,5 @@ final class ScenarioRun
                 : ($ordered ? 'تقرأ هذه القاعدة قائمةً مرتّبة بحسب الحجم، ولا يستطيع السيناريو ذكرها بعد.' : null),
             'asked_by' => [],
         ];
-    }
-
-    /**
-     * What a question is called: the curator's own words first, then this platform's.
-     *
-     * @param  array<string, mixed>  $spec
-     * @return array{0: string, 1: string}
-     */
-    private static function labelOf(string $name, array $spec): array
-    {
-        $own = $spec['label'] ?? null;
-        $ownAr = $spec['label_ar'] ?? null;
-
-        if (is_string($own) && trim($own) !== '' && is_string($ownAr) && trim($ownAr) !== '') {
-            return [$own, $ownAr];
-        }
-
-        $known = SuppositionName::labels()[$name]
-            ?? SuppositionName::labels()[(string) ($spec['fact_key'] ?? $spec['sale_key'] ?? '')]
-            ?? null;
-
-        if ($known !== null) {
-            return [$known['en'], $known['ar']];
-        }
-
-        $figure = DerivedFigure::catalogue()[(string) ($spec['derived_key'] ?? '')] ?? null;
-
-        if ($figure !== null) {
-            return [$figure['label'], $figure['label_ar']];
-        }
-
-        // The rule's own name for it. Not translated, because a translation this platform made up
-        // could ask a different question from the one the rule reads.
-        $plain = str_replace('_', ' ', $name);
-
-        return [is_string($own) && trim($own) !== '' ? $own : $plain, is_string($ownAr) && trim($ownAr) !== '' ? $ownAr : $plain];
     }
 }

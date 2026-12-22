@@ -55,6 +55,36 @@ final class ChargeBasis
     }
 
     /**
+     * What a rate is charged on, in words, with the ends of its band where it has one.
+     *
+     * Null where the rule does not say. A basis this platform has no words for comes back as the
+     * rule wrote it.
+     *
+     * @return array{basis: string, label: string, label_ar: string, band: array{from: string, to: string|null, currency: string}|null}|null
+     */
+    public static function described(mixed $basis): ?array
+    {
+        if (! is_string($basis) || trim($basis) === '') {
+            return null;
+        }
+
+        $band = self::band($basis);
+        $label = self::labels()[$band === null ? $basis : self::PROFIT] ?? null;
+        $asWritten = str_replace('_', ' ', $basis);
+
+        return [
+            'basis' => $basis,
+            'label' => $label['en'] ?? $asWritten,
+            'label_ar' => $label['ar'] ?? $asWritten,
+            'band' => $band === null || $band['currency'] === null ? null : [
+                'from' => (string) $band['from'],
+                'to' => $band['to'] === null ? null : (string) $band['to'],
+                'currency' => $band['currency'],
+            ],
+        ];
+    }
+
+    /**
      * The band of profit a basis names, or null where it names no profit at all.
      *
      * @return array{from: BigDecimal, to: BigDecimal|null, currency: string|null}|null

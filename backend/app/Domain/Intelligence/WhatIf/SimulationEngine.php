@@ -488,6 +488,8 @@ final class SimulationEngine
             'change_percent' => Metric::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'A margin moves in percentage points; a percentage change of a percentage reads as neither.',
+                [],
+                'يتغيّر الهامش بالنقاط المئوية، والنسبة المئوية لتغيّر نسبة مئوية لا تعبّر عن أيّ منهما.',
             ),
         ];
     }

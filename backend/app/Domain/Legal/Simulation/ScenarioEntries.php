@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Models\LegalRule;
-use App\Models\LegalRuleVersion;
-use App\Models\LegalSourceVersion;
 
 /**
  * How one line of a scenario's answer is written, whatever type of scenario it came from.
@@ -64,60 +62,22 @@ final class ScenarioEntries
     }
 
     /**
-     * What a pack is about, for a sentence that says none of that kind was found.
+     * What a pack is about, worded for the middle of a sentence.
      *
      * @return array<string, array{en: string, ar: string}>
      */
     public static function topics(): array
     {
-        return [
-            'corporate_tax' => ['en' => 'tax on profits', 'ar' => 'ضريبة الأرباح'],
-            'value_added_tax' => ['en' => 'tax on sales', 'ar' => 'ضريبة المبيعات'],
-            'withholding_tax' => ['en' => 'withholding on payments', 'ar' => 'الاستقطاع من المدفوعات'],
-            'payroll_and_social' => ['en' => 'payroll and social contributions', 'ar' => 'الرواتب والاشتراكات الاجتماعية'],
-            'customs_and_trade' => ['en' => 'customs and trade', 'ar' => 'الجمارك والتجارة'],
-            'company_formation' => ['en' => 'forming a company', 'ar' => 'تأسيس الشركات'],
-            'licensing' => ['en' => 'licensing', 'ar' => 'الترخيص'],
-            'employment' => ['en' => 'employing people', 'ar' => 'توظيف الأشخاص'],
-        ];
-    }
-
-    /**
-     * What every published line carries.
-     *
-     * The source is the *version* of the text rather than the publication: a citation naming only
-     * the gazette resolves to whatever it says today.
-     *
-     * @return array<string, mixed>
-     */
-    public static function citation(LegalRule $rule, LegalRuleVersion $version, int $jurisdictionId): array
-    {
-        $packVersion = $version->packVersion;
-
-        return [
-            'jurisdiction_id' => $jurisdictionId,
-            'rule_id' => (int) $rule->id,
-            'rule_key' => (string) $rule->key,
-            'rule_version_id' => (int) $version->id,
-            'rule_version_label' => (string) $version->version_label,
-            'effective_from' => $version->effective_from?->toDateString(),
-            'pack' => $packVersion?->pack?->code,
-            'pack_version' => $packVersion?->version_label,
-            'source_version_ids' => $version->sourceVersions
-                ->map(static fn (LegalSourceVersion $source): int => (int) $source->id)->values()->all(),
-
-            // An active version can never be a model's proposal, so this is false on every line. It
-            // is published so that a reader does not have to know that.
-            'is_ai_proposed' => $version->isProposal(),
-            'title' => (string) $rule->title,
-            'title_ar' => (string) $rule->title_ar,
-        ];
+        return array_map(
+            static fn (array $label): array => ['en' => lcfirst($label['en']), 'ar' => $label['ar']],
+            RuleCitation::topics(),
+        );
     }
 
     /** @return array<string, mixed> */
     public static function cite(RuleReading $reading): array
     {
-        return self::citation($reading->rule, $reading->version, $reading->jurisdictionId);
+        return RuleCitation::of($reading->rule, $reading->version, $reading->jurisdictionId);
     }
 
     /**

@@ -13,6 +13,7 @@ use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Expansion\ExpansionStudyVersion;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
@@ -28,6 +29,7 @@ use App\Models\ComplianceControlTest;
 use App\Models\Concerns\CompanyScoped;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
+use App\Models\ExpansionStudy;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
@@ -256,6 +258,36 @@ final class LegalEntityIsolationTest extends TestCase
                 $model.' returned a row belonging to an entity the reader does not hold',
             );
         }
+    }
+
+    /**
+     * A study may be about a company nobody has formed, so it cannot carry the trait. Its own scope
+     * has to close the same way: through the entity, or by authorship where there is none.
+     */
+    #[Test]
+    public function an_expansion_study_is_reached_through_its_entity_or_by_its_author(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+
+        $reader = $this->userWith([], [$first->id]);
+        $elsewhere = $this->userWith([], [$second->id]);
+
+        $mine = $this->studyFor($this->entityLinkedTo($first), $elsewhere);
+        $this->studyFor($this->entityLinkedTo($second), $elsewhere);
+        $drafted = $this->studyFor(null, $reader);
+        $this->studyFor(null, $elsewhere);
+
+        // Nobody resolved, then a signed-in member of staff whose grants reach nothing.
+        $this->assertSame([], ExpansionStudy::query()->pluck('id')->all());
+        $this->resolveFor($this->userWith([]));
+        $this->assertSame([], ExpansionStudy::query()->pluck('id')->all());
+
+        $this->resolveFor($reader);
+        $this->assertSame(
+            $this->sorted([(int) $mine->id, (int) $drafted->id]),
+            $this->sorted(ExpansionStudy::query()->pluck('id')->map(intval(...))->all()),
+        );
     }
 
     #[Test]
@@ -1441,6 +1473,20 @@ final class LegalEntityIsolationTest extends TestCase
     {
         app(CompanyContext::class)->resolve($user, $companyIds);
         app(LegalEntityContext::class)->resolve($user);
+    }
+
+    private function studyFor(?LegalEntity $entity, User $author): ExpansionStudy
+    {
+        /** @var ExpansionStudy $study */
+        $study = ExpansionStudy::query()->create([
+            'legal_entity_id' => $entity?->id,
+            'title' => 'Where next', 'title_ar' => 'إلى أين',
+            'jurisdiction_ids' => [1, 2], 'profile' => [],
+            'definition_version' => ExpansionStudyVersion::CURRENT, 'reporting_currency' => 'KWD',
+            'created_by' => $author->id, 'recorded_at' => now(),
+        ]);
+
+        return $study;
     }
 
     /**

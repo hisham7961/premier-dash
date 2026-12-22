@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use App\Domain\Money\CurrencyConverter;
 use App\Models\ExpansionFact;
+use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 
 /**
  * The four dimensions answered against the study's own profile — V4 §19 R19.11, R19.12, R19.14.
@@ -47,10 +50,16 @@ final class ProfileOutcome
     /**
      * Narrow one cell against the profile, or say why it cannot be narrowed.
      *
+     * @param  string  $currency  the study's own, which its turnover is stated in
      * @return array{outcome: string, reason: string, reason_ar: string, basis: array<string, mixed>}
      */
-    public function for(string $dimension, ?ExpansionFact $fact, ExpansionProfile $profile): array
-    {
+    public function for(
+        string $dimension,
+        ?ExpansionFact $fact,
+        ExpansionProfile $profile,
+        string $currency,
+        ?CurrencyConverter $converter = null,
+    ): array {
         if (! $fact instanceof ExpansionFact || $fact->outcome === null) {
             return $this->answer(
                 ExpansionDimension::UNKNOWN,
@@ -83,7 +92,7 @@ final class ProfileOutcome
             ExpansionDimension::FOREIGN_OWNERSHIP => $this->ownership($fact, $profile),
             ExpansionDimension::PERMITTED_ACTIVITIES => $this->activities($fact, $profile),
             ExpansionDimension::RESIDENCE => $this->residence($fact, $profile),
-            ExpansionDimension::AUDIT_REQUIREMENTS => $this->audit($fact, $profile),
+            ExpansionDimension::AUDIT_REQUIREMENTS => $this->audit($fact, $profile, $currency, $converter),
 
             // A dimension that is not evaluated has no narrowed answer, and saying it is `unknown`
             // would be saying something false about a cell that may be perfectly well researched.
@@ -104,8 +113,8 @@ final class ProfileOutcome
      */
     private function ownership(ExpansionFact $fact, ExpansionProfile $profile): array
     {
-        $wanted = (float) $profile->intendedOwnershipPercent;
-        $cap = $fact->cap_percent === null ? null : (float) $fact->cap_percent;
+        $wanted = BigDecimal::of($profile->intendedOwnershipPercent);
+        $cap = $fact->cap_percent === null ? null : BigDecimal::of((string) $fact->cap_percent);
 
         if ((string) $fact->outcome === ExpansionDimension::PERMITTED) {
             return $this->answer(
@@ -124,7 +133,7 @@ final class ProfileOutcome
             );
         }
 
-        if ($wanted <= $cap) {
+        if ($wanted->isLessThanOrEqualTo($cap)) {
             return $this->answer(
                 ExpansionDimension::PERMITTED,
                 'The intended '.$profile->intendedOwnershipPercent.'% is within the '.$fact->cap_percent.'% cap.',
@@ -226,7 +235,7 @@ final class ProfileOutcome
      * with the threshold stated is how that is said; answering `permitted` or `not_permitted` would
      * be picking an end of the band and calling it the figure.
      */
-    private function audit(ExpansionFact $fact, ExpansionProfile $profile): array
+    private function audit(ExpansionFact $fact, ExpansionProfile $profile, string $studyCurrency, ?CurrencyConverter $converter): array
     {
         $conditions = $fact->conditions();
         $threshold = $conditions['turnover_threshold'] ?? null;
@@ -274,11 +283,24 @@ final class ProfileOutcome
             );
         }
 
-        $low = (float) $profile->turnoverBandLow;
-        $high = (float) $profile->turnoverBandHigh;
-        $limit = (float) $threshold;
+        // The turnover is in the study's currency and the threshold is in the place's own. Set side
+        // by side as bare numbers they would answer a question about neither.
+        $limit = $this->thresholdIn($studyCurrency, (string) $threshold, $fact, $converter);
 
-        if ($low >= $limit) {
+        if ($limit === null) {
+            return $this->answer(
+                ExpansionDimension::UNKNOWN,
+                'The threshold is in '.($currency ?? 'a currency nobody recorded').' and the expected turnover in '.$studyCurrency.', with no exchange rate on file to compare them.',
+                'الحدّ بعملة '.($currency ?? 'لم تُسجَّل').' والإيرادات المتوقعة بعملة '.$studyCurrency.'، ولا يوجد سعر صرف مسجَّل للمقارنة بينهما.',
+                $basis,
+            );
+        }
+
+        $basis['threshold_in_study_currency'] = $currency === $studyCurrency ? null : (string) $limit;
+        $low = BigDecimal::of($profile->turnoverBandLow);
+        $high = BigDecimal::of((string) $profile->turnoverBandHigh);
+
+        if ($low->isGreaterThanOrEqualTo($limit)) {
             return $this->answer(
                 ExpansionDimension::NOT_PERMITTED,
                 'Even the low end of the expected turnover is at or above the threshold of '.$threshold.' '.$currency.', so an audit is required.',
@@ -287,7 +309,7 @@ final class ProfileOutcome
             );
         }
 
-        if ($high < $limit) {
+        if ($high->isLessThan($limit)) {
             return $this->answer(
                 ExpansionDimension::PERMITTED,
                 'The whole expected turnover band is below the threshold of '.$threshold.' '.$currency.', so no statutory audit is triggered by turnover.',
@@ -302,6 +324,24 @@ final class ProfileOutcome
             'يقع الحدّ '.$threshold.' '.$currency.' داخل نطاق الإيرادات المتوقعة، فوجوب التدقيق يتوقف على موضع المنشأة داخل ذلك النطاق.',
             $basis,
         );
+    }
+
+    /** The threshold in the study's currency, on the day it was read, or null where no rate says. */
+    private function thresholdIn(string $studyCurrency, string $threshold, ExpansionFact $fact, ?CurrencyConverter $converter): ?BigDecimal
+    {
+        if ($fact->currency === null) {
+            return null;
+        }
+
+        try {
+            return $fact->currency === $studyCurrency
+                ? BigDecimal::of($threshold)
+                : ($converter ?? CurrencyConverter::make())
+                    ->convertRaw($threshold, (string) $fact->currency, $studyCurrency, $fact->as_of ?? CarbonImmutable::now())
+                    ->amount;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**

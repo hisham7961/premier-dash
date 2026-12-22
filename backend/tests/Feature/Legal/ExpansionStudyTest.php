@@ -91,6 +91,7 @@ final class ExpansionStudyTest extends TestCase
         self::assertInstanceOf(ExpansionStudy::class, $study);
         self::assertSame(ExpansionStudyVersion::CURRENT, (int) $study->definition_version);
 
+        app(LegalEntityContext::class)->resolve($this->author());
         $reloaded = ExpansionStudy::query()->whereKey($study->id)->sole();
         $replay = $this->library()->replay($reloaded);
 
@@ -104,7 +105,7 @@ final class ExpansionStudyTest extends TestCase
         self::assertSame(
             ['id', 'legal_entity_id', 'title', 'title_ar', 'profile', 'jurisdiction_ids',
                 'definition_version', 'reporting_currency', 'created_by', 'recorded_at',
-                'created_at', 'updated_at'],
+                'created_at', 'updated_at', 'revises_id'],
             array_map(
                 static fn (object $c): string => (string) $c->column_name,
                 DB::select("SELECT column_name FROM information_schema.columns WHERE table_name = 'expansion_studies' ORDER BY ordinal_position"),
@@ -172,11 +173,12 @@ final class ExpansionStudyTest extends TestCase
         $colleague = $this->userWith([Permissions::LEGAL_VIEW]);
 
         self::assertInstanceOf(ExpansionStudy::class, $mine);
-        self::assertSame(
-            [(int) $mine->id],
-            ExpansionStudy::query()->readableBy($this->author())->pluck('id')->map(intval(...))->all(),
-        );
-        self::assertSame([], ExpansionStudy::query()->readableBy($colleague)->pluck('id')->all());
+        self::assertSame([(int) $mine->id], $this->studiesSeenBy($this->author()));
+        self::assertSame([], $this->studiesSeenBy($colleague));
+
+        // The owner reaches it, as the owner reaches everything; nobody at all reaches nothing.
+        self::assertSame([(int) $mine->id], $this->studiesSeenBy($this->userWith([], isOwner: true)));
+        self::assertSame([], $this->studiesSeenBy(null));
     }
 
     #[Test]
@@ -195,14 +197,11 @@ final class ExpansionStudyTest extends TestCase
         $colleague = $this->userWith([Permissions::LEGAL_VIEW]);
         UserLegalEntityAccess::query()->create(['user_id' => $colleague->id, 'legal_entity_id' => $entity->id]);
 
-        self::assertSame(
-            [(int) $study->id],
-            ExpansionStudy::query()->readableBy($colleague->fresh())->pluck('id')->map(intval(...))->all(),
-        );
+        self::assertSame([(int) $study->id], $this->studiesSeenBy($colleague->fresh()));
 
         $stranger = $this->userWith([Permissions::LEGAL_VIEW]);
 
-        self::assertSame([], ExpansionStudy::query()->readableBy($stranger)->pluck('id')->all());
+        self::assertSame([], $this->studiesSeenBy($stranger));
     }
 
     #[Test]
@@ -368,6 +367,14 @@ final class ExpansionStudyTest extends TestCase
     }
 
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
+
+    /** @return list<int> */
+    private function studiesSeenBy(?User $reader): array
+    {
+        app(LegalEntityContext::class)->resolve($reader);
+
+        return ExpansionStudy::query()->orderBy('id')->pluck('id')->map(intval(...))->all();
+    }
 
     private function library(): StudyLibrary
     {
