@@ -88,6 +88,11 @@ final class SecurityEventDetector implements Detector, ReportsTruncation
             'title' => 'An Odoo API key was rejected on installation',
             'title_ar' => 'تم رفض مفتاح أودو عند التثبيت',
         ],
+        'audit.integrity_failed' => [
+            'severity' => 'danger',
+            'title' => 'Entries in the audit log were changed or removed after they were written',
+            'title_ar' => 'عُدِّلت قيود في سجل التدقيق أو حُذفت بعد كتابتها',
+        ],
         'legal.entity.access_granted' => [
             'severity' => 'warning',
             'title' => 'Somebody was given direct access to a legal entity\'s records',

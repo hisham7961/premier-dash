@@ -107,7 +107,8 @@ final class EveryTableIsIsolatedTest extends TestCase
         'sessions' => ['Written for the one page a browser is served, which holds no company\'s data.', 'tests/Feature/Access/HardeningTest.php::the_privacy_policy_is_the_only_page_served_without_a_token'],
 
         // Read across companies by design, by people given a permission that says so.
-        'audit_logs' => ['The trail is for whoever is trusted with the whole of it, behind admin.view_audit_log.', 'tests/Feature/Access/HardeningTest.php::there_is_no_endpoint_that_writes_to_the_audit_log'],
+        'audit_logs' => ['Read behind admin.view_audit_log, and an entry about a company or a legal entity only by somebody who reaches it.', 'tests/Feature/Access/AuditTrailTest.php::the_trail_is_read_under_the_same_grants_as_the_records_it_is_about'],
+        'audit_seals' => ['Numbers and digests over the trail above, for the check that reads it. No screen shows one.', 'tests/Feature/Access/AuditTrailTest.php::the_seals_answer_for_each_other'],
         'platform_error_events' => ['Faults of the platform, behind their own permission, and scrubbed before they are stored.', 'tests/Feature/Platform/PlatformApiTest.php::reading_faults_and_triaging_them_are_two_permissions'],
         'ai_budgets' => ['A spending limit an administrator sets, for everybody or for one person.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],
         'ai_spend' => ['What one person has spent, summed for the limit above.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],
