@@ -30,7 +30,7 @@ const rows = computed(() => props.scope.activities.map((one) => ({
     key: one.code ?? one.label,
     name: inLocale(one, 'label', locale.value),
     about: !one.code
-        ? t('legal.industries.notOnTheList')
+        ? t('legal.industries.onLicenceOnly')
         : one.counts.yes > 0 ? tn('legal.industries.brings', one.counts.yes) : t('legal.industries.bringsNothing'),
     state: t(`legal.industries.standing.${one.standing}`),
     tone: STANDING_TONES[one.standing],
@@ -82,6 +82,7 @@ const practice = (fact) => ({ ...fact, says: t('legal.industries.carriedOn'), no
           </ul>
         </section>
       </div>
+      <p v-if="!row.code" class="none why">{{ t('legal.industries.notOnTheList') }}</p>
       <UiButton v-if="mayWrite && !row.code" size="sm" @click="$emit('record', { kind: 'licensed_activity', label: row.label })">{{ t('legal.industries.match') }}</UiButton>
       <UiButton v-else-if="mayWrite && (row.licensed.length === 0 || row.actual.length === 0)" size="sm" variant="ghost" @click="$emit('record', { code: row.code, kind: row.licensed.length === 0 ? 'licensed_activity' : 'actual_activity' })">
         {{ t(row.licensed.length === 0 ? 'legal.industries.recordLicence' : 'legal.industries.recordPractice') }}
@@ -95,6 +96,7 @@ const practice = (fact) => ({ ...fact, says: t('legal.industries.carriedOn'), no
 @media (min-width: 1000px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 h4 { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .none { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.why { margin-block-end: 8px; }
 .lines { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
 .lines li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 5px; }
 </style>

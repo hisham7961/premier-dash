@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Profile\PlaceRegister;
 use App\Models\LegalEntityEstablishment;
+use App\Models\Warehouse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,7 +24,7 @@ class EntityPlaceController extends EntityRecordController
     {
         $asOf = $this->asOf($request);
 
-        if ($this->reach($entity) === null) {
+        if (($company = $this->reach($entity)) === null) {
             return $this->notFound();
         }
 
@@ -43,6 +44,9 @@ class EntityPlaceController extends EntityRecordController
                 'open' => count($open),
                 'closed' => $all->filter(static fn (LegalEntityEstablishment $place): bool => $place->closed_on !== null && $place->closed_on->toDateString() < $asOf)->count(),
                 'kinds' => LegalEntityEstablishment::KINDS,
+                // What a place may be said to stand for.
+                'warehouses' => PlaceRegister::warehousesOf($company)
+                    ->map(static fn (Warehouse $warehouse): array => ['id' => (int) $warehouse->id, 'name' => $warehouse->name])->all(),
             ],
         ]);
     }
@@ -92,6 +96,7 @@ class EntityPlaceController extends EntityRecordController
             'opened_on' => $row->opened_on?->toDateString(),
             'closed_on' => $row->closed_on?->toDateString(),
         ], $this->actor($request));
+        $this->workOutAgain((int) $row->legal_entity_id);
 
         return $this->records($request)->place($row);
     }

@@ -11,6 +11,7 @@ use App\Models\Approval;
 use App\Models\CrossBorderDetermination;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -43,6 +44,21 @@ final readonly class EstablishmentConclusions
             'conclusion' => $conclusion,
             'why' => trim($why),
         ];
+    }
+
+    /**
+     * The open approvals of some answers, each with the words it is for.
+     *
+     * @param  array<int, array{id: int, status: string}>  $open
+     * @return array<int, array{id: int, status: string, asked: array{conclusion: string, why: string}}>
+     */
+    public static function withTheirWords(array $open): array
+    {
+        $payloads = Approval::query()->whereKey(array_column($open, 'id'))->get(['id', 'payload'])->keyBy('id');
+
+        return array_map(static fn (array $one): array => [
+            ...$one, 'asked' => Arr::only($payloads->get($one['id'])->payload, ['conclusion', 'why']),
+        ], $open);
     }
 
     /** @return array{0: Approval|null, 1: list<string>} */

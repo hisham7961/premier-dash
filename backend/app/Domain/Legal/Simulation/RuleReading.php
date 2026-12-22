@@ -59,6 +59,23 @@ final readonly class RuleReading
         return (string) ($version->packVersion?->pack?->topic ?? '');
     }
 
+    /**
+     * What the author said when this rule asked for one of the business's own figures.
+     *
+     * @param  array<string, mixed>  $answers  by the name a rule declares
+     * @return array{value: string, unit: string}|null
+     */
+    public function answeredFigure(string $figure, array $answers): ?array
+    {
+        foreach (is_array($this->version->inputs) ? $this->version->inputs : [] as $name => $spec) {
+            if (($this->basis[$name] ?? null) === SupposedEvidence::ANSWERED && ($spec['derived_key'] ?? null) === $figure) {
+                return ['value' => (string) $answers[$name], 'unit' => (string) ($spec['unit'] ?? '')];
+            }
+        }
+
+        return null;
+    }
+
     /** Whether one of the key's own segments is this word: `tax.permanent_establishment.services`. */
     public function isAbout(string ...$segments): bool
     {

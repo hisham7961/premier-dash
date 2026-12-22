@@ -15,7 +15,7 @@ const penalty = (over = {}) => ({
 
 const risk = (over = {}) => ({
     id: 2, legal_entity_id: 1, jurisdiction_id: 1, jurisdiction: 'Kuwait', jurisdiction_ar: 'الكويت',
-    title: 'Tax was paid short', title_ar: 'سُدِّدت الضريبة ناقصة', description: 'By one line.', description_ar: 'بسطر واحد.', masked: false,
+    title: 'Tax was paid short', title_ar: 'سُدِّدت الضريبة ناقصة 5%', description: 'By one line.', description_ar: 'بسطر واحد فيه 5% من الدخل.', masked: false,
     severity: 'high', likelihood: 'likely', confidence: '0.5700', determination: 'established', provenance: 'observed', is_proposal: false, is_settled: true,
     attested_by: 'Owner', attested_at: '2026-12-20T09:00:00Z', determining_document: null,
     legal_rule_version_id: null, rule_title: null, rule_title_ar: null, source_locator: null, legal_obligation_id: null,
@@ -152,13 +152,17 @@ test('a reader without the money sees that it is withheld, everywhere it would h
     const none = unavailable('not_permitted');
     const text = await read('/legal/risks', answers({
         '/legal/entities/1/risks': register([hidden(risk())], { may_read_financial_exposure: false, may_read_parties: false, always_shown: [hidden(critical)] }),
-        '/legal/entities/1/penalty-exposure': exposure({ potential: none, imposed: none, may_read_financial_exposure: false }),
+        '/legal/entities/1/penalty-exposure': exposure({
+            potential: none, imposed: none, may_read_financial_exposure: false,
+            excluded: { unverified: 0, closed: 0, no_amount: {}, mutually_exclusive: [{ group: 'lateness', because: 'undecided', governing_risk_id: null, alternatives: [{ risk_id: 4, title: null, title_ar: null, masked: true, penalty: null }] }] },
+        }),
     }), { permissions: ['legal.view'] });
 
     assert.match(text, /Open risks\n16\nPenalty amounts are withheld\. Your role does not include the financial exposure\./);
     assert.match(text, /Title withheld/);
     assert.match(text, /\nWithheld\n/);
     assert.ok(!/KWD|Not worked out|If penalties keep arriving/.test(text), 'a figure, or a word that reads as one');
+    assert.ok(!text.includes('Only one of these can be charged'), 'how amounts come together, to somebody who sees none');
     assert.ok(!text.includes('Record a risk'), 'a button that would be refused');
 });
 

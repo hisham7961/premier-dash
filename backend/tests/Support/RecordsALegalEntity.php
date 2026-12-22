@@ -8,8 +8,10 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
+use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Models\Approval;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -21,6 +23,7 @@ use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Assert;
 
 /**
  * A company, its places on the map, and the decisions behind it, for tests of an entity's record.
@@ -197,8 +200,8 @@ trait RecordsALegalEntity
         return $act->refresh();
     }
 
-    /** What an authority issued for a decision. */
-    private function proofOf(LegalGovernanceAct $act, string $on = '2024-02-10'): LegalGovernanceActRegistration
+    /** What an authority issued for a decision, with its paper where the test has one. */
+    private function proofOf(LegalGovernanceAct $act, string $on = '2024-02-10', ?LegalDocument $paper = null): LegalGovernanceActRegistration
     {
         $this->numbers++;
 
@@ -212,6 +215,7 @@ trait RecordsALegalEntity
             'registered_on' => $on,
             'authority_reference' => 'EX-REG-'.$this->numbers,
             'instrument_kind' => 'certificate',
+            'evidence_document_id' => $paper?->id,
             'approval_id' => $this->spentApproval(
                 LegalEntity::query()->withoutLegalEntityScope()->findOrFail($act->legal_entity_id),
                 ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST,
@@ -219,6 +223,19 @@ trait RecordsALegalEntity
             ),
             'recorded_at' => now(),
         ]);
+    }
+
+    /** A second person says yes to what is waiting, having seen exactly what is in it. */
+    private function agreeTo(int $approvalId, LegalEntity $entity): void
+    {
+        $second = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::LEGAL_APPROVE_ACTIONS], $entity);
+        $this->actingIn($second);
+        $asked = Approval::query()->findOrFail($approvalId);
+
+        [$decided, $problems] = app(ApprovalGate::class)->approve($approvalId, $second, (string) $asked->payload_digest, null, 'Example qualification');
+
+        Assert::assertSame([], $problems);
+        Assert::assertNotNull($decided);
     }
 
     /** @param  array<string, string>  $payload */

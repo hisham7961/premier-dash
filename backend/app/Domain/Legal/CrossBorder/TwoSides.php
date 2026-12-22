@@ -40,6 +40,17 @@ final readonly class TwoSides
     }
 
     /**
+     * Every entity this reader holds whole. What they have selected to look at does not matter: a
+     * link is between two entities, and their companies are seldom selected together.
+     *
+     * @return list<LegalEntity>
+     */
+    public function everyHeld(): array
+    {
+        return array_values(array_filter(array_map($this->held(...), $this->entities->grantedIds())));
+    }
+
+    /**
      * What stands between two entities this reader holds both of: asked for, in force, or nothing.
      * One pair is one row whichever side asks, with the lower id first.
      */

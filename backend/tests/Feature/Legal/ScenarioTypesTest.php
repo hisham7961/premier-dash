@@ -295,7 +295,7 @@ final class ScenarioTypesTest extends TestCase
             ],
         ]);
 
-        $entity = $this->entityOf('Changing Co', $this->here, $this->companyIds[0], 'KWD');
+        $entity = $this->entityIn('Changing Co', $this->here, $this->companyIds[0], 'KWD');
         $planner = $this->planner($this->companyIds);
         $id = $this->saved($planner, LegalScenarioType::STRUCTURE_CHANGE, [
             'jurisdiction_ids' => [$this->here->id],
@@ -317,6 +317,41 @@ final class ScenarioTypesTest extends TestCase
         self::assertSame((int) $tax['corporate_tax.group_rate']->id, $answer['tax']['rates'][0]['rule_version_id']);
         self::assertSame('4', $answer['tax']['rates'][0]['rate_percent']);
         self::assertNotNull($formation);
+    }
+
+    #[Test]
+    public function a_relief_says_what_it_takes_off_and_is_offered_only_where_it_bears_on_the_scenario(): void
+    {
+        $this->pack($this->here, 'corporate_tax', [
+            'corporate_tax.small_business' => [
+                RuleOutcome::EXEMPTION, ['scope' => 'A company with fewer than ten people', 'full' => true],
+                ['compare' => ['input' => 'headcount', 'op' => '<', 'value' => 10]], ['headcount' => $this->supplied('integer')],
+            ],
+            'corporate_tax.minimum' => [RuleOutcome::RATE, ['rate' => '1200', 'unit' => 'currency:AED', 'applies_per' => 'year']],
+        ]);
+        $this->pack($this->here, 'customs_and_trade', [
+            'customs.duty' => [RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value']],
+        ]);
+
+        $planner = $this->planner($this->companyIds);
+        $here = ['jurisdiction_ids' => [$this->here->id], 'currency' => 'AED'];
+
+        $company = $this->answered($planner, LegalScenarioType::NEW_ENTITY, [...$here, 'entity_form' => 'LLC', 'headcount' => 4]);
+        $rates = array_column($company['tax']['rates'], null, 'rule_key');
+
+        self::assertSame(['yes', 'full', null], [$rates['corporate_tax.small_business']['applies'], $rates['corporate_tax.small_business']['relief'], $rates['corporate_tax.small_business']['rate_percent']]);
+
+        // A charge that is an amount of money is not a share, and says which money and how often.
+        self::assertSame(
+            [null, null, '1200', 'AED', 'year'],
+            array_map(static fn (string $key): mixed => $rates['corporate_tax.minimum'][$key], ['relief', 'rate_percent', 'amount', 'amount_currency', 'per']),
+        );
+        self::assertSame(['corporate_tax.small_business'], array_column($company['optimization']['options'], 'rule_key'));
+
+        // Relief from tax on profit takes nothing off what a container is charged at the border.
+        $import = $this->answered($planner, LegalScenarioType::IMPORT, [...$here, 'customs_value' => '1000']);
+        self::assertSame([], $import['optimization']['options']);
+        self::assertSame('no_legal_coverage', $import['optimization']['coverage']['reason']);
     }
 
     // ───────────────────────────── selling into other countries ───────────────────────────────
@@ -546,12 +581,15 @@ final class ScenarioTypesTest extends TestCase
 
         $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_MARKET, [
             'jurisdiction_ids' => [$this->here->id],
-            'answers' => ['establishment_kind' => 'branch', 'manager_country' => 'LB', 'has_a_seal' => false, 'colour_of_the_door' => 'blue'],
+            'answers' => ['establishment_kind' => 'branch', 'manager_country' => 'LB', 'has_a_seal' => false, 'colour_of_the_door' => 'blue', 'headcount' => 3],
         ]);
         $said = array_column($answer['answered'], null, 'input');
 
         self::assertSame([], $answer['open_questions']);
-        self::assertSame(['colour_of_the_door'], $answer['answers_nobody_asked_for']);
+        self::assertEquals([
+            'colour_of_the_door' => ['input' => 'colour_of_the_door', 'label' => 'Colour of the door', 'label_ar' => 'colour of the door'],
+            'headcount' => ['input' => 'headcount', 'label' => 'Employees', 'label_ar' => 'عدد الموظفين'],
+        ], array_column($answer['answers_nobody_asked_for'], null, 'input'));
         self::assertEqualsCanonicalizing(['establishment_kind', 'manager_country', 'has_a_seal'], array_keys($said));
 
         self::assertSame(['branch', 'Branch', 'فرع'], [$said['establishment_kind']['value'], $said['establishment_kind']['says'], $said['establishment_kind']['says_ar']]);

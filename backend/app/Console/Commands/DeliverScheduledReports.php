@@ -11,14 +11,21 @@ use App\Domain\Access\ScopeSelection;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\ProvenanceLine;
+use App\Domain\Legal\Guardrails\GuardedOperation;
+use App\Domain\Legal\Guardrails\GuardrailAttempt;
+use App\Domain\Legal\Guardrails\GuardrailGate;
+use App\Domain\Legal\Guardrails\GuardrailOutcome;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Domain\Reporting\SavedReport;
 use App\Domain\Support\Redactor;
 use App\Models\Company;
+use App\Models\LegalGuardrailDecision;
 use App\Models\Notification;
+use App\Models\ReportExport;
 use App\Models\ReportSchedule;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Throwable;
@@ -205,7 +212,7 @@ class DeliverScheduledReports extends Command
             ...array_diff_key($definition->options, array_flip(['page', 'per_page'])),
         ];
 
-        $export = $runner->run($user, $definition->report, $schedule->format, $filters, [
+        $produce = fn (): ReportExport => $runner->run($user, $definition->report, $schedule->format, $filters, [
             'locale' => in_array($user->locale, ['ar', 'en'], true) ? $user->locale : 'en',
             'period' => $filters['from'].' → '.$filters['to'],
             'companies' => Company::query()
@@ -219,6 +226,23 @@ class DeliverScheduledReports extends Command
             // when the figures are read weeks later.
             'scheduled' => $schedule->name,
         ]);
+
+        [$outcome, $export] = app(GuardrailGate::class)->run(new GuardrailAttempt(
+            operation: GuardedOperation::EXPORT,
+            actor: $user,
+            companyIds: $companies->ids(),
+            legalEntityIds: [],
+            subjectKey: 'report:'.$definition->report,
+            request: ['schedule' => (int) $schedule->id, 'filters' => $filters, 'format' => $schedule->format],
+            summary: ['report' => $definition->report, 'format' => $schedule->format, 'from' => $filters['from'], 'to' => $filters['to']],
+            madeBy: GuardrailAttempt::SCHEDULE,
+        ), $produce, static fn (ReportExport $made): bool => $made->status !== ReportExport::FAILED);
+
+        if ($export === null) {
+            $this->standAside($schedule, $outcome, $user);
+
+            return;
+        }
 
         $schedule->forceFill([
             'last_export_id' => $export->id,
@@ -257,6 +281,29 @@ class DeliverScheduledReports extends Command
                 'deep_link' => '/exports',
             ],
         );
+    }
+
+    /**
+     * A guardrail stopped this delivery. The schedule says so in the owner's language.
+     *
+     * A held one gives its slot back. The next firing asks again, finds the same request waiting,
+     * and produces the file once somebody has released it, so a report released at noon still
+     * arrives that day. A refused one keeps the slot: asking every hour would change nothing.
+     */
+    private function standAside(ReportSchedule $schedule, GuardrailOutcome $outcome, User $user): void
+    {
+        if ($outcome->effect === LegalGuardrailDecision::HELD) {
+            ReportSchedule::query()->whereKey($schedule->id)->update(['last_slot' => null]);
+            $schedule->refresh();
+        }
+
+        $decision = $outcome->governing();
+
+        $this->record($schedule, 'skipped', mb_substr(
+            (string) ($user->locale === 'en' ? $decision?->reason_en : $decision?->reason_ar),
+            0,
+            480,
+        ));
     }
 
     private function record(ReportSchedule $schedule, string $status, string $reason): void

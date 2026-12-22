@@ -88,6 +88,31 @@ final class SecurityEventDetector implements Detector, ReportsTruncation
             'title' => 'An Odoo API key was rejected on installation',
             'title_ar' => 'تم رفض مفتاح أودو عند التثبيت',
         ],
+        'audit.integrity_failed' => [
+            'severity' => 'danger',
+            'title' => 'Entries in the audit log were changed or removed after they were written',
+            'title_ar' => 'عُدِّلت قيود في سجل التدقيق أو حُذفت بعد كتابتها',
+        ],
+        'legal.entity.access_granted' => [
+            'severity' => 'warning',
+            'title' => 'Somebody was given direct access to a legal entity\'s records',
+            'title_ar' => 'مُنح شخص وصولاً مباشراً إلى سجلات كيان قانوني',
+        ],
+        'legal.guardrail.enforcement_activated' => [
+            'severity' => 'info',
+            'title' => 'A guardrail policy can now refuse operations',
+            'title_ar' => 'صار بوسع إحدى سياسات الضوابط رفض العمليات',
+        ],
+        'legal.guardrail.enforcement_removed' => [
+            'severity' => 'warning',
+            'title' => 'A guardrail policy no longer refuses operations',
+            'title_ar' => 'لم تعد إحدى سياسات الضوابط ترفض العمليات',
+        ],
+        'legal.guardrail.emergency_release' => [
+            'severity' => 'warning',
+            'title' => 'An operation was released by hand while a guardrail could not be checked',
+            'title_ar' => 'أُذن بعملية يدويًا وقت تعذّر فحص الضوابط',
+        ],
     ];
 
     public function type(): string

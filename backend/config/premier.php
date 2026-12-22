@@ -42,6 +42,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Audit trail
+    |--------------------------------------------------------------------------
+    |
+    | Every entry of the audit log carries a mark made with this key, and the marks are how a
+    | changed or removed entry is found. Without one of its own it is derived from APP_KEY. A key
+    | kept only here, and not in the database's backups, is what makes the check worth something
+    | against whoever holds the database. When it is replaced, the old one goes into the list
+    | below, or everything marked with it can no longer be checked.
+    |
+    */
+    'audit' => [
+        'seal_key' => env('AUDIT_SEAL_KEY'),
+        'previous_seal_keys' => array_values(array_filter(explode(',', (string) env('AUDIT_PREVIOUS_SEAL_KEYS', '')))),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | API contract
     |--------------------------------------------------------------------------
     |
@@ -210,6 +227,12 @@ return [
         // whether or not everything in it was read.
         'detector_row_limit' => (int) env('PREMIER_DETECTOR_ROW_LIMIT', 200),
         'default_quiet_hours' => ['start' => '22:00', 'end' => '07:00'],
+        // Alerts by e-mail, once a mail service that actually sends is configured in
+        // config/mail.php. Off, and the `log` mailer is not counted as one: a person must not be
+        // able to choose a channel that reaches nobody.
+        'email_enabled' => (bool) env('NOTIFICATIONS_EMAIL_ENABLED', false),
+        // How long a legal notice may go unanswered before the people who can act are told again.
+        'escalate_after_hours' => (int) env('NOTIFICATIONS_ESCALATE_AFTER_HOURS', 48),
         // How much notice to give on an expiring lot when no threshold rule covers it.
         // Matches the schema default on inventory_thresholds.expiry_warning_days, so a
         // product with a rule and one without are judged by the same number until the
@@ -338,6 +361,13 @@ return [
     */
     'legal' => [
         /*
+         * How many days before its due date an obligation with nothing to show for it is called at
+         * risk. A warning distance chosen here, not a notice period any law states, so every answer
+         * that used it says so.
+         */
+        'at_risk_days' => (int) env('LEGAL_AT_RISK_DAYS', 14),
+
+        /*
          * Whether this installation may hand a filing to an authority's own system. Off as shipped,
          * and turning it on is not enough: the address, the connection and each submission are
          * confirmed and approved separately.
@@ -381,6 +411,10 @@ return [
             // how an installation gets itself rate-limited by a tax authority.
             'batch_size' => (int) env('LEGAL_MONITORING_BATCH_SIZE', 25),
 
+            // How long somebody has to read a changed text before the task to do so is late. Chosen
+            // here, not by any law.
+            'days_to_read_a_change' => (int) env('LEGAL_DAYS_TO_READ_A_CHANGE', 7),
+
             // How long after a check a source is due for another one.
             //
             // Deliberately NOT `staleness_days`, which is the easy conflation to make here.
@@ -390,6 +424,43 @@ return [
             // generous thirty-day window was only ever looked at on day thirty — so the first day it
             // could possibly be reported stale is the first day anybody looked.
             'recheck_hours' => (int) env('LEGAL_MONITORING_RECHECK_HOURS', 24),
+
+            /*
+             * When a scheduled look speaks up. Four distances somebody running the business chose,
+             * and none of them a figure any law states.
+             */
+
+            // Confirmed orders of this many days are set against the same number of days before.
+            'sales_window_days' => (int) env('LEGAL_WATCH_SALES_WINDOW_DAYS', 30),
+
+            // By how much they must have moved, up or down, to be worth telling.
+            'material_sales_change_percent' => (int) env('LEGAL_WATCH_SALES_CHANGE_PERCENT', 25),
+
+            // From how much of a limit the entity is said to be near it.
+            'near_a_limit_percent' => (int) env('LEGAL_WATCH_NEAR_LIMIT_PERCENT', 80),
+
+            // How long a confirmed order may wait for its invoice before it is called missing.
+            'days_to_invoice' => (int) env('LEGAL_WATCH_DAYS_TO_INVOICE', 7),
+        ],
+
+        'access' => [
+            // The longest somebody from outside the business may be let in at one go. Long enough
+            // for a year's audit, and then somebody looks at it again.
+            'advisor_max_days' => (int) env('LEGAL_ADVISOR_ACCESS_MAX_DAYS', 366),
+        ],
+
+        'guardrails' => [
+            // How long the same answer to the same request by the same person is not written twice.
+            'quiet_minutes' => (int) env('LEGAL_GUARDRAIL_QUIET_MINUTES', 60),
+
+            // How long a refusal to release something stands before it may be asked again.
+            'refusal_stands_hours' => (int) env('LEGAL_GUARDRAIL_REFUSAL_STANDS_HOURS', 24),
+
+            // The longest each kind of release may last. A release always ends: one that did not
+            // would be a policy nobody approved.
+            'override_max_hours' => (int) env('LEGAL_GUARDRAIL_OVERRIDE_MAX_HOURS', 168),
+            'correction_max_hours' => (int) env('LEGAL_GUARDRAIL_CORRECTION_MAX_HOURS', 720),
+            'emergency_max_hours' => (int) env('LEGAL_GUARDRAIL_EMERGENCY_MAX_HOURS', 24),
         ],
     ],
 ];

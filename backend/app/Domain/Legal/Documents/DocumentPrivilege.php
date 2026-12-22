@@ -66,7 +66,7 @@ final class DocumentPrivilege
             'privileged_by' => $by->id,
             'privilege_reason' => trim($reason),
             'privileged_for_case_id' => $caseId,
-        ], self::MARKED, trim($reason), $by), []];
+        ], self::MARKED, $by), []];
     }
 
     /**
@@ -86,7 +86,7 @@ final class DocumentPrivilege
 
         return $problems !== [] ? [null, $problems] : [$this->write($document, [
             'privileged_at' => null, 'privileged_by' => null, 'privilege_reason' => null, 'privileged_for_case_id' => null,
-        ], self::LIFTED, trim($reason), $by), []];
+        ], self::LIFTED, $by, ['reason' => trim($reason), 'was_privileged_because' => $document->privilege_reason]), []];
     }
 
     /**
@@ -130,16 +130,20 @@ final class DocumentPrivilege
         return $before === null || $before->privileged_at === null ? [] : (array) $before;
     }
 
-    /** @param  array<string, mixed>  $columns */
-    private function write(LegalDocument $document, array $columns, string $act, string $reason, User $by): LegalDocument
+    /**
+     * @param  array<string, mixed>  $columns
+     * @param  array<string, mixed>  $said  the words of the act. Why a paper is privileged stays on the paper for as
+     *                                      long as it is, and goes onto the record of the act that lifts it.
+     */
+    private function write(LegalDocument $document, array $columns, string $act, User $by, array $said = []): LegalDocument
     {
-        return DB::transaction(function () use ($document, $columns, $act, $reason, $by): LegalDocument {
+        return DB::transaction(function () use ($document, $columns, $act, $said, $by): LegalDocument {
             $versions = $this->versionsOf($document);
             LegalDocument::query()->whereKey($versions)->update($columns);
             $this->audit->log($act, $document, [], [
                 'legal_entity_id' => (int) $document->legal_entity_id,
                 'versions' => $versions,
-                'reason' => $reason,
+                ...$said,
             ], $by);
 
             return $document->refresh();

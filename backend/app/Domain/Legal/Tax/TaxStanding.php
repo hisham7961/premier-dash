@@ -12,7 +12,7 @@ use App\Domain\Legal\CrossBorder\Determinations;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\CrossBorder\Withholding;
-use App\Domain\Legal\Obligations\EntityJurisdictions;
+use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -85,8 +85,8 @@ final readonly class TaxStanding
      */
     public function askEverywhere(LegalEntity $entity, CarbonImmutable $on, ?User $by): int
     {
-        $places = EntityJurisdictions::places($entity, $on);
-        $everywhere = [...$places, ...array_keys(EntityJurisdictions::markets($entity, $on, $places, $this->dealings->reach($entity, $on)))];
+        $places = EntityJurisdictions::idsOn($entity, $on->toDateString());
+        $everywhere = [...$places, ...array_keys(EntityJurisdictions::dealtWith($entity, $on, $places, $this->dealings->reach($entity, $on)))];
 
         foreach ($everywhere as $place) {
             foreach (self::OF_A_COUNTRY as $question) {

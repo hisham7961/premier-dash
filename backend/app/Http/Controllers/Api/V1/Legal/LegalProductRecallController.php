@@ -8,6 +8,7 @@ use App\Domain\Approvals\OpenApprovals;
 use App\Domain\Legal\Products\ProductFiles;
 use App\Domain\Legal\Products\ProductRecalls;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
+use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\Refusal;
@@ -124,7 +125,7 @@ final class LegalProductRecallController extends Controller
     }
 
     /** Give somebody something to do. It appears on the same task board as everything else. */
-    public function storeTask(Request $request, ProductRecall $recall): JsonResponse
+    public function storeTask(Request $request, ProductRecall $recall, TaskTrail $trail): JsonResponse
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -138,9 +139,13 @@ final class LegalProductRecallController extends Controller
 
         [$task, $problems] = $this->recalls->assign($recall, $data, $to, $request->user());
 
-        return $task === null
-            ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => $this->present($recall)], 201);
+        if ($task === null) {
+            return Refusal::because($problems, self::CATALOGUE);
+        }
+
+        $trail->opened($task, $request->user(), ['product_recall_id' => (int) $recall->id]);
+
+        return response()->json(['data' => $this->present($recall)], 201);
     }
 
     /** Draft words for somebody outside. A draft, and nothing else. */

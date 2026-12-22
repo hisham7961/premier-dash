@@ -181,4 +181,31 @@ final readonly class TaxAdjustments
     {
         return $direction === LegalTaxAdjustment::ADDED_BACK ? RateBasis::ADDED_BACK : RateBasis::LEFT_OUT;
     }
+
+    /**
+     * The other periods of these books that have adjustments of their own, the latest first. Each
+     * counts for its own period only, so a year's are not found under one of its quarters.
+     *
+     * @return list<array{from: string, to: string, count: int}>
+     */
+    public function elsewhere(LegalEntity $entity, int $companyId, string $from, string $to): array
+    {
+        return LegalTaxAdjustment::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('company_id', $companyId)
+            ->where('tax_type', TaxType::CORPORATE_INCOME)
+            ->standing()
+            ->orderByDesc('period_to')
+            ->orderBy('period_from')
+            ->get()
+            ->groupBy(static fn (LegalTaxAdjustment $row): string => $row->period_from->toDateString().' '.$row->period_to->toDateString())
+            ->forget($from.' '.$to)
+            ->map(static fn (Collection $rows): array => [
+                'from' => $rows[0]->period_from->toDateString(),
+                'to' => $rows[0]->period_to->toDateString(),
+                'count' => $rows->count(),
+            ])
+            ->values()
+            ->all();
+    }
 }

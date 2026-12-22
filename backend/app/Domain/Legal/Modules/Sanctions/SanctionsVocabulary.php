@@ -152,6 +152,40 @@ final class SanctionsVocabulary
         'tribe',
     ];
 
+    /** @return array<string, array{en: string, ar: string}> */
+    public static function outcomeLabels(): array
+    {
+        return [
+            self::COMPLETED => ['en' => 'Compared', 'ar' => 'جرت المقارنة'],
+            self::STALE => ['en' => 'The list is too old to rely on', 'ar' => 'القائمة أقدم من أن يُعتمد عليها'],
+            self::BLOCKED => ['en' => 'Not compared', 'ar' => 'لم تُجرَ المقارنة'],
+        ];
+    }
+
+    /** @return array<string, array{en: string, ar: string}> */
+    public static function subjectLabels(): array
+    {
+        return [
+            self::SUBJECT_SHAREHOLDER => ['en' => 'Shareholder', 'ar' => 'مساهم'],
+            self::SUBJECT_ULTIMATE_BENEFICIAL_OWNER => ['en' => 'Beneficial owner', 'ar' => 'مستفيد حقيقي'],
+            self::SUBJECT_DIRECTOR => ['en' => 'Director', 'ar' => 'عضو إدارة'],
+            self::SUBJECT_BANK => ['en' => 'Bank', 'ar' => 'بنك'],
+            self::SUBJECT_COUNTERPARTY => ['en' => 'Customer, supplier or other party', 'ar' => 'عميل أو مورّد أو طرف آخر'],
+            self::SUBJECT_LEGAL_ENTITY => ['en' => 'Legal entity', 'ar' => 'كيان قانوني'],
+        ];
+    }
+
+    /** @return array<string, array{en: string, ar: string}> What a person decided about a similar name. */
+    public static function adjudicationLabels(): array
+    {
+        return [
+            self::PENDING => ['en' => 'Waiting for a person to decide', 'ar' => 'بانتظار قرار شخص'],
+            self::CONFIRMED => ['en' => 'It is the same party', 'ar' => 'هو الطرف نفسه'],
+            self::DISMISSED => ['en' => 'It is somebody else', 'ar' => 'هو طرف آخر'],
+            self::INCONCLUSIVE => ['en' => 'Cannot be told yet', 'ar' => 'لا يمكن الجزم بعد'],
+        ];
+    }
+
     /** Whether a run outcome is one a figure may be drawn from. */
     public static function isASearch(string $outcome): bool
     {

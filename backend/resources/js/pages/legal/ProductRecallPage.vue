@@ -146,7 +146,7 @@ const taskTone = { done: 'positive', blocked: 'warning' };
 </script>
 
 <template>
-  <LegalPage :title="recall?.title ?? t('legal.products.tabs.recalls')" :subtitle="recall?.reference">
+  <LegalPage :title="recall ? t('legal.products.recalls.titled', { title: asWritten(recall.title) }) : t('legal.products.tabs.recalls')" :subtitle="recall ? t('legal.products.recalls.numbered', { reference: asWritten(recall.reference) }) : null">
     <template v-if="recall" #actions>
       <UiButton v-if="mayWrite" :loading="opening === 'widen'" @click="widen">{{ t('legal.products.recalls.widen') }}</UiButton>
       <UiButton v-if="mayWrite && recall.may_move_to.length > 0" variant="primary" @click="move">{{ t('legal.products.recalls.move') }}</UiButton>

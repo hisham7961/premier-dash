@@ -10,6 +10,7 @@ use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
 use App\Models\LegalCost;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * What legal compliance has cost and what it already owes — V4 §4 (R4.18), §24 (R24.25).
@@ -57,13 +58,14 @@ final readonly class LegalCostLedger
         string $currency,
         CarbonImmutable $from,
         CarbonImmutable $to,
+        ?int $entityId = null,
     ): array {
         return [
             'currency' => $currency,
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
-            'incurred' => $this->sum(LegalCostVocabulary::INCURRED, $currency, $from, $to),
-            'committed' => $this->sum(LegalCostVocabulary::COMMITTED, $currency, $from, $to),
+            'incurred' => $this->sum(LegalCostVocabulary::INCURRED, $currency, $from, $to, $entityId),
+            'committed' => $this->sum(LegalCostVocabulary::COMMITTED, $currency, $from, $to, $entityId),
         ];
     }
 
@@ -87,8 +89,9 @@ final readonly class LegalCostLedger
         string $currency,
         CarbonImmutable $from,
         CarbonImmutable $to,
+        ?int $entityId = null,
     ): array {
-        $rows = LegalCost::query()
+        $rows = self::costsOf($entityId)
             ->incurred()
             ->whereNotNull('incurred_on')
             ->whereDate('incurred_on', '>=', $from->toDateString())
@@ -141,10 +144,11 @@ final readonly class LegalCostLedger
         string $currency,
         CarbonImmutable $from,
         CarbonImmutable $to,
+        ?int $entityId = null,
     ): array {
-        $measured = array_keys($this->monthlyIncurredHistory($currency, $from, $to));
+        $measured = array_keys($this->monthlyIncurredHistory($currency, $from, $to, $entityId));
 
-        $all = LegalCost::query()
+        $all = self::costsOf($entityId)
             ->incurred()
             ->whereNotNull('incurred_on')
             ->whereDate('incurred_on', '>=', $from->toDateString())
@@ -156,6 +160,19 @@ final readonly class LegalCostLedger
             ->all();
 
         return array_values(array_diff($all, $measured));
+    }
+
+    /**
+     * One entity's costs, or everything the reader holds where a page asks across entities.
+     *
+     * The entity is named here and not left to the scope, which lets through every entity the
+     * reader holds: one entity's page would otherwise add up its neighbours' money as its own.
+     *
+     * @return Builder<LegalCost>
+     */
+    private static function costsOf(?int $entityId): Builder
+    {
+        return LegalCost::query()->when($entityId !== null, static fn (Builder $query) => $query->where('legal_entity_id', $entityId));
     }
 
     /**
@@ -171,10 +188,11 @@ final readonly class LegalCostLedger
         string $currency,
         CarbonImmutable $from,
         CarbonImmutable $to,
+        ?int $entityId,
     ): Metric {
         $dateColumn = $state === LegalCostVocabulary::INCURRED ? 'incurred_on' : 'due_on';
 
-        $rows = LegalCost::query()
+        $rows = self::costsOf($entityId)
             ->where('state', $state)
             ->whereNotNull($dateColumn)
             ->whereDate($dateColumn, '>=', $from->toDateString())
@@ -184,22 +202,21 @@ final readonly class LegalCostLedger
             ->get();
 
         if ($rows->isEmpty()) {
+            [$en, $ar] = $state === LegalCostVocabulary::INCURRED
+                ? [
+                    'No legal cost is recorded as spent in this period. Nothing recorded is not the same as nothing spent.',
+                    'لم تُسجَّل في هذه الفترة أي تكلفة قانونية مُنفَقة. وغياب التسجيل ليس كغياب الإنفاق.',
+                ]
+                : [
+                    'No legal cost is recorded as owed in this period. Nothing recorded is not the same as nothing owed.',
+                    'لم تُسجَّل في هذه الفترة أي تكلفة قانونية مستحقة. وغياب التسجيل ليس كغياب الالتزام.',
+                ];
+
             return Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
-                sprintf(
-                    'No %s legal cost is recorded between %s and %s. Nothing recorded is not the '
-                    .'same as nothing spent.',
-                    $state,
-                    $from->toDateString(),
-                    $to->toDateString(),
-                ),
-                ['state' => $state, 'rows' => 0],
-                sprintf(
-                    'لا توجد تكلفة قانونية %s مسجلة بين %s و%s. وغياب التسجيل ليس كغياب الإنفاق.',
-                    $state === LegalCostVocabulary::INCURRED ? 'متكبَّدة' : 'ملتزَم بها',
-                    $from->toDateString(),
-                    $to->toDateString(),
-                ),
+                Unavailable::NO_ACTIVITY,
+                $en,
+                ['state' => $state, 'rows' => 0, 'from' => $from->toDateString(), 'to' => $to->toDateString()],
+                $ar,
             );
         }
 

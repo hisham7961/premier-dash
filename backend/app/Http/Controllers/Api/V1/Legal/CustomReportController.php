@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Reporting\AdHocView;
@@ -33,6 +34,7 @@ class CustomReportController extends Controller
     public function __construct(
         private readonly AdHocView $view,
         private readonly CompanyContext $companies,
+        private readonly AuditLogger $audit,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -63,6 +65,7 @@ class CustomReportController extends Controller
             ['user_id' => $user->id, 'kind' => SavedAnalysis::KIND_CUSTOM, 'name' => $attributes['name']],
             $attributes,
         );
+        $this->audit->log($row->wasRecentlyCreated ? 'legal.custom_report.saved' : 'legal.custom_report.changed', $row, context: ['shared' => (bool) $row->shared]);
 
         return response()->json(['data' => $this->present($row->load('user'), $user)], 201);
     }
@@ -78,6 +81,7 @@ class CustomReportController extends Controller
         }
 
         $report->update($attributes);
+        $this->audit->log('legal.custom_report.changed', $report, context: ['shared' => (bool) $report->shared]);
 
         return response()->json(['data' => $this->present($report->load('user'), $user)]);
     }
@@ -86,6 +90,7 @@ class CustomReportController extends Controller
     {
         abort_unless($this->isOne($report) && $report->isOwnedBy($this->user($request)), 404);
         $report->delete();
+        $this->audit->log('legal.custom_report.deleted', $report);
 
         return response()->json(null, 204);
     }
@@ -163,6 +168,8 @@ class CustomReportController extends Controller
             'companies' => $this->companies->ids(),
             'query' => $asked->question($user)->jsonSerialize(),
             'custom_report' => (int) $report->id,
+            // What the list of exports calls the file, which outlives the report.
+            'report_name' => (string) $report->name,
         ];
 
         $export = $runner->runView(

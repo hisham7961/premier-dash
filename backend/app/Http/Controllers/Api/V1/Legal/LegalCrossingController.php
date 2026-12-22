@@ -105,7 +105,7 @@ final class LegalCrossingController extends Controller
     public function describeDocument(Request $request, LegalEntity $entity, int $invoice, CrossBorderRecords $records): JsonResponse
     {
         $data = $request->validate(self::described());
-        $document = Invoice::query()->withoutCompanyScope()->whereIn('company_id', $this->books->of($entity))->find($invoice);
+        $document = $this->books->document($entity, $invoice);
 
         if (! $document instanceof Invoice) {
             return Refusal::because(['the_document_is_not_in_these_books'], self::CATALOGUE, 404);

@@ -79,11 +79,46 @@ class Task extends Model
     /** One thing somebody has to do about a recalled product. As plural, and as named, as the above. */
     public const RECALL_ACTION = 'recall_action';
 
+    /** Something to do about an authority's letter: find a paper, write the answer, attend. */
+    public const CORRESPONDENCE_ACTION = 'correspondence_action';
+
+    /** A held operation nobody has answered in the time its policy allows. */
+    public const GUARDRAIL_ESCALATION = 'guardrail_escalation';
+
+    /** Putting right the record that led a guardrail to a wrong answer. */
+    public const GUARDRAIL_REMEDIATION = 'guardrail_remediation';
+
+    /** One step of forming a company or closing one: who does it and by when. The step keeps its proof. */
+    public const LIFECYCLE_STAGE = 'lifecycle_stage';
+
     /** The kinds a subject may hold more than one live task of. */
-    public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
+    public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION];
+
+    /**
+     * The kinds whose words may name the people a record is about.
+     *
+     * Masked on the shared board for a reader without `legal.view_sensitive_parties`, exactly as
+     * the record they belong to masks them.
+     */
+    public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION];
+
+    /** The kinds that end with a decision on what they are about, and are not ticked off a list. */
+    public const CLOSES_WITH_ITS_SUBJECT = [self::SOURCE_REVIEW];
 
     /** The kinds the database refuses to leave unassigned. */
     public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
+
+    /** Somebody asked for what an audit found to be put right in the source system. */
+    public const AUDIT_REMEDIATION = 'audit_remediation';
+
+    /** The checks on the books found something nobody had seen before. */
+    public const AUDIT_REVIEW = 'audit_review';
+
+    /** Looking again at a compliance requirement or record and saying where it stands. */
+    public const COMPLIANCE_REVIEW = 'compliance_review';
+
+    /** The kinds that are done only once somebody says what was done, or files what proves it. */
+    public const CLOSES_ON_EVIDENCE = [self::CORRESPONDENCE_ACTION];
 
     public const GENERAL = 'general';
 
@@ -91,7 +126,10 @@ class Task extends Model
     public const KINDS = [
         self::OBLIGATION_FILING, self::OBLIGATION_EVIDENCE, self::OBLIGATION_REVIEW,
         self::SOURCE_REVIEW, self::RULE_REVIEW, self::REGISTRATION_RENEWAL, self::GENERAL,
-        self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION,
+        self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION,
+        self::AUDIT_REMEDIATION, self::AUDIT_REVIEW, self::COMPLIANCE_REVIEW,
+        self::GUARDRAIL_ESCALATION, self::GUARDRAIL_REMEDIATION,
+        self::LIFECYCLE_STAGE,
     ];
 
     public const SCOPE_GLOBAL = 'global';
@@ -127,22 +165,28 @@ class Task extends Model
 
     public function assignee(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assigned_to');
+        return $this->belongsTo(User::class, 'assigned_to')->withTrashed();
     }
 
     public function assigner(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assigned_by');
+        return $this->belongsTo(User::class, 'assigned_by')->withTrashed();
     }
 
     public function completer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'completed_by');
+        return $this->belongsTo(User::class, 'completed_by')->withTrashed();
     }
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->withTrashed();
+    }
+
+    /** What was filed to show the work was done, where a document was. */
+    public function completionDocument(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'completion_document_id');
     }
 
     /** Work has stopped on this, one way or the other. */
@@ -165,6 +209,9 @@ class Task extends Model
 
     /** The subject falls due, but no reviewed rule has dated this one. */
     public const DEADLINE_UNDATED = 'the_subject_states_no_date';
+
+    /** A date was read off the subject and nobody has confirmed the reading. */
+    public const DEADLINE_UNCONFIRMED = 'the_date_was_read_and_nobody_confirmed_it';
 
     /** There is a subject and it is dated, but this caller cannot read it. */
     public const DEADLINE_OUT_OF_REACH = 'the_subject_is_out_of_this_callers_reach';
@@ -196,6 +243,20 @@ class Task extends Model
             return $subject->statutory_deadline?->toDateString();
         }
 
+        if ($subject instanceof ComplianceRequirement) {
+            // A date a person chose is their target and not the law's, so it is not repeated here.
+            return $subject->due_rule_version_id === null ? null : $subject->due_on?->toDateString();
+        }
+
+        if ($subject instanceof ComplianceRecord) {
+            return $subject->deadlines()->dated()->orderBy('due_on')->first()?->due_on?->toDateString();
+        }
+
+        if ($subject instanceof LegalCorrespondence) {
+            // The day the letter has to be answered by, once a person has confirmed it.
+            return $subject->deadlineIsActionable() ? $subject->responseDueOn() : null;
+        }
+
         return null;
     }
 
@@ -219,8 +280,16 @@ class Task extends Model
             return self::DEADLINE_OUT_OF_REACH;
         }
 
-        if ($subject instanceof LegalRisk) {
-            return $subject->statutory_deadline === null ? self::DEADLINE_UNDATED : null;
+        if ($subject instanceof LegalRisk || $subject instanceof ComplianceRequirement || $subject instanceof ComplianceRecord) {
+            return $this->statutoryDueOn() === null ? self::DEADLINE_UNDATED : null;
+        }
+
+        if ($subject instanceof LegalCorrespondence) {
+            return match (true) {
+                $subject->deadlineIsActionable() => null,
+                $subject->response_due_at !== null => self::DEADLINE_UNCONFIRMED,
+                default => self::DEADLINE_UNDATED,
+            };
         }
 
         if (! $subject instanceof LegalObligation) {
@@ -251,6 +320,32 @@ class Task extends Model
         }
 
         return $this->target_on->toDateString() > $statutory;
+    }
+
+    /**
+     * What it is called, in both languages. A changed text goes by the name of its source; the rest
+     * were typed once, in whichever language that person works in.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public function called(): array
+    {
+        $source = $this->kind === self::SOURCE_REVIEW && $this->subject instanceof LegalSourceChange ? $this->subject->source : null;
+
+        return ['en' => (string) $this->title, 'ar' => (string) ($source?->name_ar ?? $this->title)];
+    }
+
+    /**
+     * With what it is about, and what that needs to say its own name.
+     *
+     * @param  Builder<Task>  $query
+     */
+    public function scopeWithSubjectNamed(Builder $query): Builder
+    {
+        return $query->with(['subject' => static fn (MorphTo $subject): MorphTo => $subject->morphWith([
+            LegalSourceChange::class => ['source'],
+            LegalObligation::class => ['rule'],
+        ])]);
     }
 
     /** @param  Builder<Task>  $query */

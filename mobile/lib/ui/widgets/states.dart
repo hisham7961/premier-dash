@@ -1,10 +1,13 @@
 /// The states a panel can be in, and what each one says.
 ///
-/// Seven, not two. Loading, ready, empty, error, offline and forbidden all look different to a
+/// Eight, not two. Loading, ready, empty, error, offline and forbidden all look different to a
 /// reader and mean different things to the business — and `idle` is the seventh, the state
 /// before anything has been asked for, which is why a screen that has not fetched yet draws
 /// nothing rather than an empty table. Collapsing them into a spinner and a blank is how a
 /// dashboard ends up implying a figure is zero when it is simply missing.
+///
+/// `unknown` is the eighth: the server answered, and its answer is that nobody can say. No request
+/// ends in it, because asking again would not help; a screen that reads such an answer shows it.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +16,7 @@ import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 
-enum LoadState { idle, loading, ready, empty, error, offline, forbidden }
+enum LoadState { idle, loading, ready, empty, error, offline, forbidden, unknown }
 
 /// Holds one request's result and the state it ended in.
 class Loadable<T> {
@@ -249,6 +252,7 @@ class AsyncSection<T> extends StatefulWidget {
     super.key,
     required this.load,
     required this.builder,
+    this.title,
     this.initial,
     this.rows = 3,
     this.panel = false,
@@ -256,6 +260,10 @@ class AsyncSection<T> extends StatefulWidget {
 
   final Future<T> Function() load;
   final Widget Function(BuildContext context, T value) builder;
+
+  /// For a part that is left out while there is nothing in it: what it is about. Nothing is drawn
+  /// while it loads, and a failure says which part is missing.
+  final String? title;
 
   /// An answer already in hand, drawn at once instead of asked for.
   final T? initial;
@@ -314,12 +322,22 @@ class AsyncSectionState<T> extends State<AsyncSection<T>> with _Asks<T, AsyncSec
     }
 
     if (result.isLoading || result.state == LoadState.idle) {
-      return PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
+      return widget.title != null
+          ? const SizedBox.shrink()
+          : PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
     }
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 28),
-      child: StateBlock(state: result.state, onRetry: refresh),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          if (widget.title case final name?)
+            Text(name, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+          StateBlock(state: result.state, onRetry: refresh),
+        ],
+      ),
     );
   }
 }
@@ -427,6 +445,12 @@ class StateBlock extends StatelessWidget {
         false,
       ),
       LoadState.empty => (Icons.inbox_outlined, 'state.empty', null, false),
+      LoadState.unknown => (
+        Icons.help_outline_rounded,
+        'state.unknown',
+        'state.unknownBody',
+        false,
+      ),
       _ => (Icons.error_outline_rounded, 'state.error', 'state.errorBody', true),
     };
 

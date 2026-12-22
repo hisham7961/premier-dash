@@ -9,6 +9,7 @@ use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalEntity;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -386,17 +387,42 @@ final class JurisdictionApiTest extends TestCase
             'requested_at' => now(),
         ]);
 
-        $refusal = $this->actingAs($this->manager())
+        // Work about that entity, in a company the manager does reach. It names the entity, so it is
+        // reached through the entity and not around it.
+        [, $company] = $this->seedCompanies();
+        DB::table('user_company_access')->insert(['user_id' => $this->manager()->id, 'company_id' => $company->id, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('tasks')->insert([
+            'kind' => Task::REGISTRATION_RENEWAL, 'scope_kind' => 'legal_entity', 'title' => 'Renew the licence', 'jurisdiction_id' => $uae->id,
+            'company_id' => $company->id, 'legal_entity_id' => LegalEntity::query()->withoutLegalEntityScope()->sole()->id,
+        ]);
+
+        // Whoever does not reach the entity is refused all the same, and told that something is in
+        // the way without being told how much another company has on file here.
+        $outside = $this->actingAs($this->manager()->fresh())->deleteJson(self::BASE.'/'.$uae->id)->assertStatus(409);
+        self::assertSame([], $outside->json('meta.dependents.records'));
+        self::assertSame(0, $outside->json('meta.dependents.records_total'));
+        self::assertTrue($outside->json('meta.others_you_cannot_open'));
+        self::assertStringContainsString('belong to companies you cannot open', (string) $outside->json('message'));
+
+        DB::table('user_legal_entity_access')->insert([
+            'user_id' => $this->manager()->id,
+            'legal_entity_id' => LegalEntity::query()->withoutLegalEntityScope()->sole()->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $refusal = $this->actingAs($this->manager()->fresh())
             ->deleteJson(self::BASE.'/'.$uae->id)
             ->assertStatus(409);
 
         self::assertSame(['jurisdiction_is_in_use'], $refusal->json('problems'));
+        self::assertFalse($refusal->json('meta.others_you_cannot_open'));
 
         // The counts, because this is the answer an owner can act on.
         $dependents = $refusal->json('meta.dependents');
         self::assertSame(1, $dependents['children']);
         self::assertSame(1, $dependents['authorities']);
         self::assertSame(1, $dependents['records']['legal_entities']);
+        self::assertSame(1, $dependents['records']['tasks']);
         self::assertSame(1, $dependents['authorisations']['approvals']);
 
         self::assertDatabaseHas('jurisdictions', ['id' => $uae->id]);
@@ -456,6 +482,23 @@ final class JurisdictionApiTest extends TestCase
     }
 
     #[Test]
+    public function every_authority_is_listed_once_with_the_place_it_belongs_to(): void
+    {
+        $here = $this->jurisdiction(['code' => 'ZN', 'country_code' => 'ZN', 'name' => 'Synthetic North']);
+        $there = $this->jurisdiction(['code' => 'ZS', 'country_code' => 'ZS', 'name' => 'Synthetic South']);
+        $this->authority($there, ['code' => 'S1', 'name' => 'Southern Office']);
+        $this->authority($here, ['code' => 'N1', 'name' => 'Northern Office']);
+
+        $rows = $this->actingAs($this->reader())->getJson('/api/v1/legal/authorities')->assertOk()->json('data');
+
+        self::assertSame(
+            [['Northern Office', 'Synthetic North'], ['Southern Office', 'Synthetic South']],
+            array_map(static fn (array $row): array => [$row['name'], $row['jurisdiction']['name']], $rows),
+        );
+        $this->actingAs($this->userWith([]))->getJson('/api/v1/legal/authorities')->assertForbidden();
+    }
+
+    #[Test]
     public function an_authority_of_another_jurisdiction_is_not_reachable_through_this_one(): void
     {
         $uae = $this->jurisdiction(['code' => 'AE', 'country_code' => 'AE']);
@@ -501,11 +544,24 @@ final class JurisdictionApiTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $refusal = $this->actingAs($this->manager())
+        $outside = $this->actingAs($this->manager())
+            ->deleteJson(self::BASE.'/'.$uae->id.'/authorities/'.$authority->id)
+            ->assertStatus(409);
+        self::assertSame(0, $outside->json('meta.dependents.registrations'));
+        self::assertTrue($outside->json('meta.others_you_cannot_open'));
+
+        DB::table('user_legal_entity_access')->insert([
+            'user_id' => $this->manager()->id,
+            'legal_entity_id' => $entity->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $refusal = $this->actingAs($this->manager()->fresh())
             ->deleteJson(self::BASE.'/'.$uae->id.'/authorities/'.$authority->id)
             ->assertStatus(409);
 
         self::assertSame(['authority_is_in_use'], $refusal->json('problems'));
+        self::assertFalse($refusal->json('meta.others_you_cannot_open'));
         self::assertSame(1, $refusal->json('meta.dependents.registrations'));
         self::assertSame(0, $refusal->json('meta.dependents.sources'));
 

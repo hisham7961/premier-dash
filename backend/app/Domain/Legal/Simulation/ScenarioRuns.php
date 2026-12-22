@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -23,6 +24,9 @@ use Illuminate\Support\Collection;
  */
 final class ScenarioRuns
 {
+    /** How a run names a company whose books it read, beside the permissions it needed. */
+    private const COMPANY = 'company:';
+
     /** The permissions an answer's figures depend on. */
     private const GRANTS = [
         Permissions::FINANCE_VIEW,
@@ -47,7 +51,7 @@ final class ScenarioRuns
         sort($rules['consulted']);
 
         $question = self::questionOf($scenario);
-        $grants = self::grantsOf($runner);
+        $grants = [...self::grantsOf($runner), ...self::booksBehind($question)];
         $digest = self::digestOf($answer);
         $fingerprint = self::digestOf([$question, $rules, $readings, $grants, $digest]);
         $now = now();
@@ -87,7 +91,8 @@ final class ScenarioRuns
     /**
      * One of this reader's own runs, or null.
      *
-     * A run about an entity the reader no longer reaches is not found, like the entity itself.
+     * A run about an entity the reader no longer reaches is not found, like the entity itself. Its
+     * question is asked and not the scenario's, which may have been changed since.
      */
     public function find(WhatIfScenario $scenario, int $id, User $runner): ?WhatIfScenarioRun
     {
@@ -97,9 +102,9 @@ final class ScenarioRuns
             return null;
         }
 
-        $entityId = $run->question['legal_entity_id'] ?? null;
+        $named = self::entitiesNamedIn($run->question);
 
-        return $entityId !== null && ! LegalEntity::query()->whereKey((int) $entityId)->exists() ? null : $run;
+        return LegalEntity::query()->whereKey($named)->count() === count($named) ? $run : null;
     }
 
     /**
@@ -110,8 +115,11 @@ final class ScenarioRuns
     public function problemsWith(WhatIfScenarioRun $run, User $runner): array
     {
         $problems = (new RecordedRules($run->rules))->problems();
+        $books = array_filter($run->grants, static fn (string $grant): bool => str_starts_with($grant, self::COMPANY));
+        $companies = array_values(array_map(static fn (string $grant): int => (int) substr($grant, strlen(self::COMPANY)), $books));
 
-        if (array_diff($run->grants, self::grantsOf($runner)) !== []) {
+        // The figures are in the run, so nothing further on would ask whose they are.
+        if (array_diff($run->grants, $books, self::grantsOf($runner)) !== [] || EntityBooks::whyNotReadable($companies) !== null) {
             $problems[] = [
                 'code' => 'this_run_rested_on_figures_you_may_no_longer_see',
                 'en' => 'This run was answered from figures you had permission to see then and do not now.',
@@ -162,6 +170,41 @@ final class ScenarioRuns
     public static function grantsOf(User $reader): array
     {
         return array_values(array_filter(self::GRANTS, static fn (string $key): bool => $reader->hasPermission($key)));
+    }
+
+    /**
+     * The companies whose books the answer was read out of: every company of an entity, or none where
+     * the reader did not hold them all and was given no figure of it.
+     *
+     * @param  array<string, mixed>  $question
+     * @return list<string>
+     */
+    private static function booksBehind(array $question): array
+    {
+        $read = [];
+
+        foreach (LegalEntity::query()->whereKey(self::entitiesNamedIn($question))->orderBy('id')->get() as $entity) {
+            $companies = EntityBooks::verifiedCompanies($entity);
+            $read = EntityBooks::whyNotReadable($companies) === null ? [...$read, ...$companies] : $read;
+        }
+
+        sort($read);
+
+        return array_map(static fn (int $company): string => self::COMPANY.$company, array_values(array_unique($read)));
+    }
+
+    /**
+     * The entity a question is about and any it names besides, such as both sides of a move.
+     *
+     * @param  array<string, mixed>  $question
+     * @return list<int>
+     */
+    private static function entitiesNamedIn(array $question): array
+    {
+        $fields = [...($question['legal_definition'] ?? []), 'legal_entity_id' => $question['legal_entity_id'] ?? null];
+        $named = array_filter($fields, static fn (mixed $value, string $field): bool => str_ends_with($field, 'legal_entity_id') && $value !== null && $value !== '', ARRAY_FILTER_USE_BOTH);
+
+        return array_values(array_unique(array_map(intval(...), $named)));
     }
 
     /**

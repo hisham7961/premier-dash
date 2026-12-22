@@ -35,6 +35,11 @@ final class DelimitedReader implements Reader
         return Kinds::DELIMITED;
     }
 
+    public function version(): string
+    {
+        return '1';
+    }
+
     public function read(string $path, string $extension): Extraction
     {
         $raw = file_get_contents($path, false, null, 0, Limits::bytes());

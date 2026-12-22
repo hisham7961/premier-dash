@@ -107,6 +107,11 @@ final class ComplianceModuleCoverageTest extends TestCase
             'compliance_control_tests',
             'compliance_control_exceptions',
             'legal_costs',
+            'compliance_records',
+            'compliance_requirements',
+            'compliance_assessments',
+            'compliance_workflow_runs',
+            'compliance_report_definitions',
         ];
 
         foreach ($tables as $table) {

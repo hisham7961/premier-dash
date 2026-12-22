@@ -17,5 +17,8 @@ final class Kinds
 
     public const PDF = 'pdf';
 
-    public const ALL = [self::TEXT, self::DELIMITED, self::WORKBOOK, self::DOCUMENT, self::PDF];
+    /** A picture of a page. Kept as an original; read only where text recognition is connected. */
+    public const IMAGE = 'image';
+
+    public const ALL = [self::TEXT, self::DELIMITED, self::WORKBOOK, self::DOCUMENT, self::PDF, self::IMAGE];
 }

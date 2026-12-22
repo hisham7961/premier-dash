@@ -57,4 +57,19 @@ final class Refusal
 
         return $sentences;
     }
+
+    /**
+     * The same sentences where nothing was refused: what to know about something that was done, or
+     * is still to be done. In the shape every other sentence of an answer has.
+     *
+     * @param  list<string>  $points
+     * @return list<array{key: string, text: string, text_ar: string}>
+     */
+    public static function notes(array $points, string $catalogue): array
+    {
+        return array_map(
+            static fn (array $said): array => ['key' => $said['code'], 'text' => $said['en'], 'text_ar' => $said['ar']],
+            self::sentences($points, $catalogue),
+        );
+    }
 }

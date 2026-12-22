@@ -37,7 +37,7 @@ const change = (index, row) => { rows.value = rows.value.map((held, at) => (at =
 
 <style scoped>
 .rows { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.rows__label { padding: 0; color: var(--text-muted); }
+.rows__label { padding: 0 0 6px; color: var(--text-muted); }
 .rows__must { color: var(--danger-text); }
 .rows__hint { margin: 0; color: var(--text-subtle); }
 .rows__one { display: grid; gap: 6px; padding-block-end: 10px; border-block-end: 1px solid var(--border); }

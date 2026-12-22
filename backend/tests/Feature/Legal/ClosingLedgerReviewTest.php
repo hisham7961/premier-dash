@@ -21,6 +21,7 @@ use App\Models\AccountingEntryLine;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\CompanyTaxSetting;
 use App\Models\Invoice;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
@@ -112,6 +113,22 @@ final class ClosingLedgerReviewTest extends TestCase
         self::assertFalse($readiness['reconciliation']['clean']);
     }
 
+    /** Tax was charged and nobody has said whether the business may charge it. */
+    #[Test]
+    public function a_close_waits_until_somebody_says_whether_the_company_is_registered(): void
+    {
+        $settings = CompanyTaxSetting::query()->withoutGlobalScopes()->where('company_id', $this->company->id);
+        $settings->update(['registration_state' => CompanyTaxSetting::UNKNOWN]);
+        $period = $this->openNovember();
+
+        $readiness = $this->readiness($period);
+        self::assertSame([['reconciliation_not_checked', 'tax_settings_agreement']], $this->ledgerHolds($readiness));
+        self::assertSame(ClosingReadiness::BLOCKED, $readiness['state']);
+
+        $settings->update(['registration_state' => CompanyTaxSetting::REGISTERED]);
+        self::assertSame([], $this->ledgerHolds($this->readiness($period)));
+    }
+
     #[Test]
     public function books_nobody_has_read_are_said_once(): void
     {
@@ -121,6 +138,17 @@ final class ClosingLedgerReviewTest extends TestCase
 
         self::assertSame([['books_never_read', 'ledger']], $this->ledgerHolds($readiness));
         self::assertFalse($readiness['reconciliation']['clean']);
+    }
+
+    /** A holding company may do nothing for a month, and the month is still closed. */
+    #[Test]
+    public function a_month_in_which_a_company_did_nothing_can_be_closed(): void
+    {
+        $readiness = $this->readiness($this->openNovember($this->other));
+
+        self::assertSame(0, $readiness['reconciliation']['checks_run']);
+        self::assertSame([], $this->ledgerHolds($readiness));
+        self::assertContains(true, array_column($readiness['reconciliation']['not_checked'], 'nothing_to_check'));
     }
 
     /**

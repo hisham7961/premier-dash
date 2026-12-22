@@ -28,6 +28,20 @@ final readonly class Candidate
      *                                                Overdue invoices count up; expiring
      *                                                stock counts down.
      * @param  'at_least'|'at_most'  $quantityComparison
+     * @param  int|null  $legalEntityId  The legal entity it is about. It decides the audience when
+     *                                   it is set, because an entity's grant is not a company's.
+     * @param  int  $level  1 for the notice itself, 2 when nobody answered it.
+     * @param  list<string>  $alsoRequires  Permissions narrower than the type's own, for a notice only
+     *                                      some of the type's readers may read or can do anything about.
+     *                                      Asked again whenever it is opened.
+     * @param  bool  $companyDecides  It says something out of one company's books, so a reader must
+     *                                reach that company as well as the entity.
+     * @param  list<int>  $needsCompanies  The companies whose books were added together to know it. A
+     *                                     reader must hold every one of them. Asked again too.
+     * @param  int|null  $notForUserId  Somebody it would be untrue for: whoever asked for a decision
+     *                                  that a second person has to give.
+     * @param  string|null  $matter  What several reminders are about. Whoever takes the matter on has
+     *                               answered the ones before and the ones still to come.
      */
     public function __construct(
         public string $type,
@@ -51,6 +65,13 @@ final readonly class Candidate
         public ?CarbonImmutable $occurredAt = null,
         public bool $ageExempt = false,
         public bool $announceOnFirstRun = false,
+        public ?int $legalEntityId = null,
+        public int $level = 1,
+        public array $alsoRequires = [],
+        public bool $companyDecides = false,
+        public ?int $notForUserId = null,
+        public ?string $matter = null,
+        public array $needsCompanies = [],
     ) {}
 
     /**

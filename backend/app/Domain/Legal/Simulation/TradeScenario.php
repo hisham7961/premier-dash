@@ -28,11 +28,6 @@ use Brick\Math\BigDecimal;
  */
 final class TradeScenario implements ScenarioBlocks
 {
-    /** Subjects that bear on a seller who has nobody in the country. */
-    private const SELLING = ['value_added_tax', 'corporate_tax', 'withholding_tax', 'customs_and_trade', 'licensing', 'data_and_privacy', 'sector_specific'];
-
-    private const IMPORTING = ['customs_and_trade', 'value_added_tax', 'licensing', 'sector_specific'];
-
     public function __construct(private readonly ScenarioDuties $duties = new ScenarioDuties) {}
 
     public function blocks(ScenarioRun $run): array
@@ -53,7 +48,7 @@ final class TradeScenario implements ScenarioBlocks
             $sales = $definition->amountFor('sales_by_jurisdiction', $place);
             $supposed = $this->saleInto($run, $place, $digital, $sales, $currency);
 
-            $found = $this->duties->at($run, $place, $supposed, turnover: $sales, currency: $currency, topics: self::SELLING);
+            $found = $this->duties->at($run, $place, $supposed, turnover: $sales, currency: $currency, topics: LegalScenarioType::subjects($run->definition->type));
             $limits = array_values(array_filter(
                 $found['entries'],
                 static fn (array $entry): bool => $entry['kind'] === RuleOutcome::REGISTRATION_THRESHOLD,
@@ -182,7 +177,7 @@ final class TradeScenario implements ScenarioBlocks
 
         foreach ($run->places() as $place) {
             $supposed = $this->consignment($run, $place, $value, $currency);
-            $found = $this->duties->at($run, $place, $supposed, topics: self::IMPORTING);
+            $found = $this->duties->at($run, $place, $supposed, topics: LegalScenarioType::subjects($run->definition->type));
 
             $answer['legal_impact'] = [
                 ...$answer['legal_impact'],
@@ -410,7 +405,7 @@ final class TradeScenario implements ScenarioBlocks
         );
 
         return $sales !== null && $currency !== null
-            ? $supposed->with(EstablishmentScenario::selling($run, $sales, $currency))
+            ? $supposed->with(EstablishmentScenario::selling($sales, $currency))
             : $supposed;
     }
 

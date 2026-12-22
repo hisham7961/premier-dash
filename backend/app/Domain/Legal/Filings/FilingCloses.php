@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Filings;
 
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingReadiness;
+use App\Domain\Support\PeriodName;
 use App\Models\ClosingPeriod;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -32,6 +33,8 @@ final class FilingCloses
     public function covering(int $companyId, string $from, string $to, ?User $reader = null): array
     {
         $periods = ClosingPeriod::query()
+            // What a period's readiness reads of it.
+            ->with(['company', 'reviewer', 'reviewerAssigner'])
             ->where('company_id', '=', $companyId)
             ->where('period_start', '<=', $to)
             ->where('period_end', '>=', $from)
@@ -46,22 +49,28 @@ final class FilingCloses
             $open = self::without($open, $period->period_start->toDateString(), $period->period_end->toDateString());
         }
 
+        // One keeps the filing back while a day of it is signed for by no other close.
+        $holds = static fn (ClosingPeriod $period): bool => ! $standing->contains('id', $period->id)
+            && self::without($open, $period->period_start->toDateString(), $period->period_end->toDateString()) !== $open;
+
         $listed = $periods->map(static fn (ClosingPeriod $period): array => [
             'id' => (int) $period->id,
-            'label' => (string) $period->label,
+            'name' => PeriodName::of($period, 'en'),
+            'name_ar' => PeriodName::of($period, 'ar'),
             'from' => $period->period_start->toDateString(),
             'to' => $period->period_end->toDateString(),
             'status' => (string) $period->status,
             'status_label' => ClosingLifecycle::describe((string) $period->status)[0] ?? null,
             'status_label_ar' => ClosingLifecycle::describe((string) $period->status)[1] ?? null,
             'stands' => $standing->contains('id', $period->id),
+            'holds' => $holds($period),
         ])->values()->all();
 
         if ($open === []) {
             return ['met' => true, 'reasons' => [], 'periods' => $listed];
         }
 
-        return ['met' => false, 'reasons' => $reader === null ? [] : $this->why($open, $periods->diff($standing)->all(), $reader), 'periods' => $listed];
+        return ['met' => false, 'reasons' => $reader === null ? [] : $this->why($open, $periods->filter($holds)->all(), $reader), 'periods' => $listed];
     }
 
     /**
@@ -75,15 +84,7 @@ final class FilingCloses
         $never = $open;
 
         foreach ($waiting as $period) {
-            $first = $period->period_start->toDateString();
-            $last = $period->period_end->toDateString();
-
-            if (self::without($open, $first, $last) === $open) {
-                // Every day of it is covered by another close that stands.
-                continue;
-            }
-
-            $never = self::without($never, $first, $last);
+            $never = self::without($never, $period->period_start->toDateString(), $period->period_end->toDateString());
             $holds = $this->readiness->readFor($period, $reader)['holding_the_close'];
             $said = array_slice($holds, 0, self::HOLDS_NAMED);
             $more = count($holds) - count($said);
@@ -91,12 +92,12 @@ final class FilingCloses
             $reasons[] = [
                 'code' => 'close_not_approved',
                 'message' => implode(' ', [
-                    'The close of '.$period->label.' is not approved.',
+                    'The close of '.PeriodName::of($period, 'en').' is not approved.',
                     ...array_column($said, 'detail'),
                     ...($more > 0 ? ['And '.$more.' more on the close itself.'] : []),
                 ]),
                 'message_ar' => implode(' ', [
-                    'إقفال '.$period->label.' غير معتمد.',
+                    'إقفال '.PeriodName::of($period, 'ar').' غير معتمد.',
                     ...array_column($said, 'detail_ar'),
                     ...($more > 0 ? ['وبنود أخرى عددها '.$more.' في صفحة الإقفال.'] : []),
                 ]),
@@ -106,8 +107,8 @@ final class FilingCloses
         foreach ($never as [$from, $to]) {
             $reasons[] = [
                 'code' => 'never_closed',
-                'message' => 'No close has been opened for '.$from.' to '.$to.'.',
-                'message_ar' => 'لم يُفتح إقفال للمدة من '.$from.' إلى '.$to.'.',
+                'message' => 'No close has been opened for '.PeriodName::between($from, $to, 'en').'.',
+                'message_ar' => 'لم يُفتح إقفال لدفاتر '.PeriodName::between($from, $to, 'ar').'.',
             ];
         }
 

@@ -4,14 +4,23 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Obligations;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\SourceRegistry;
+use App\Domain\Legal\Status\EvidenceRegister;
+use App\Domain\Legal\Status\EvidenceStanding;
+use App\Domain\Legal\Status\ObligationJudge;
+use App\Domain\Legal\Status\RuleStanding;
+use App\Models\LegalDocument;
+use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
+use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -27,30 +36,35 @@ use Illuminate\Support\Facades\DB;
  * {@see self::deriveOrRefresh} is called by a nightly scan, so it must be safe to call for ever. Three
  * rules make it so:
  *
- * 1. **A filed obligation is frozen.** Once its lifecycle reaches submitted, accepted, rejected,
- *    remedied or closed, the engine will not touch it — not its applicability, not its deadline, not
- *    its status. §9 requires that obligations "already filed under historical versions" be preserved,
- *    and an engine that refreshed a filed row against today's rule version would rewrite history to
- *    say the filing was made under a law that did not yet exist.
- * 2. **The engine owns the status only while nobody has picked the work up.** Applicability is a
- *    statement about law and facts and is always refreshed; compliance status is a statement about
- *    work, so once the lifecycle leaves `draft` the status belongs to whoever is doing it. A re-run
- *    that reset a reviewer's `under_review` back to `pending` every night would make the status
- *    useless.
+ * 1. **A filed obligation's determination is frozen.** Once its lifecycle reaches submitted,
+ *    accepted, rejected, remedied or closed, the engine will not touch what it rests on — not its
+ *    applicability, not its deadline, not its rule version. §9 requires that obligations "already
+ *    filed under historical versions" be preserved, and an engine that refreshed a filed row against
+ *    today's rule version would rewrite history to say the filing was made under a law that did not
+ *    yet exist.
+ * 2. **The status is never written here.** It follows from the evidence, the dates and the standing
+ *    of the rule, and {@see ObligationJudge} is the one place that says how. A person who disagrees
+ *    records an override with a reason and has it approved, and that survives a re-run because it is
+ *    a record of its own rather than a word typed over the answer.
  * 3. **An unchanged obligation is not written.** The derived columns are compared before saving, so a
  *    second run reports `unchanged` and leaves `updated_at` alone. That is what makes "scheduled
  *    evaluations are idempotent" checkable rather than asserted.
  *
- * ## Compliant is the one status this class will not set
+ * ## Compliant takes a person
  *
  * §9: "Compliant requires evidence and applicable approved rule coverage; pending approval is not
- * proof of fulfillment." The evidence half is the database's — a trigger refuses `compliant` on an
- * obligation with no evidence row — and the engine half is here: nothing derived ever sets
- * `compliant`. A machine that read the law and found it applies has established that something is
- * owed, not that it was done.
+ * proof of fulfillment." A trigger refuses `compliant` on an obligation with no accepted evidence,
+ * and nothing derived accepts any. A machine that read the law and found it applies has established
+ * that something is owed, not that it was done.
  */
 final class ObligationRegistry
 {
+    public function __construct(
+        private readonly ObligationJudge $judge,
+        private readonly EvidenceRegister $evidence,
+        private readonly AuditLogger $audit,
+    ) {}
+
     /**
      * The columns a re-run may refresh on an obligation nobody has filed.
      *
@@ -96,6 +110,8 @@ final class ObligationRegistry
      * @param  array<string, mixed>  $derived  the columns a re-run may refresh
      * @param  array<string, mixed>  $onCreate  columns set once, at creation
      * @param  array<string, mixed>|null  $contribution  this rule's own line, for a merged obligation
+     * @param  string|null  $on  the calendar day it is judged for, the entity's own today when null
+     * @param  string  $cause  why this ran, for the history
      * @return array{0: LegalObligation|null, 1: list<string>, 2: string} the row, any problems, and
      *                                                                    what happened to it
      */
@@ -104,8 +120,10 @@ final class ObligationRegistry
         array $derived,
         array $onCreate = [],
         ?array $contribution = null,
+        ?string $on = null,
+        string $cause = LegalObligationEvaluation::SCHEDULED,
     ): array {
-        return DB::transaction(function () use ($identity, $derived, $onCreate, $contribution): array {
+        return DB::transaction(function () use ($identity, $derived, $onCreate, $contribution, $on, $cause): array {
             $existing = LegalObligation::query()
                 ->where($identity)
                 ->lockForUpdate()
@@ -125,7 +143,7 @@ final class ObligationRegistry
                     $this->contribute($obligation, $contribution);
                 }
 
-                return [$obligation, [], 'recorded'];
+                return [$this->judge->judge($obligation, LegalObligationEvaluation::FIRST, on: $on), [], 'recorded'];
             }
 
             if (in_array($existing->lifecycle_state, LegalObligation::FILED_STATES, true)) {
@@ -134,8 +152,16 @@ final class ObligationRegistry
                  * under a historical version, and a new contribution would change what the filed
                  * row rests on — which is the same rewriting of history by another door. The caller
                  * reports this as a skip and names the state.
+                 *
+                 * What it rests on is frozen; how it stands is not. A return that was submitted
+                 * and whose receipt has since been withdrawn no longer has anything showing it was
+                 * filed. A closed one is left alone altogether, because nobody is tracking it.
                  */
-                return [$existing, ['already_filed:'.$existing->lifecycle_state], 'left_as_filed'];
+                $filed = $existing->lifecycle_state === LegalObligation::CLOSED
+                    ? $existing
+                    : $this->judge->judge($existing, $cause, on: $on);
+
+                return [$filed, ['already_filed:'.$existing->lifecycle_state], 'left_as_filed'];
             }
 
             if ($contribution !== null) {
@@ -143,13 +169,14 @@ final class ObligationRegistry
                 $derived = $this->answeredByItsLines($existing, $derived);
             }
 
-            return [$existing, [], $this->refresh($existing, $derived) ? 'refreshed' : 'unchanged'];
+            $judged = $this->refresh($existing, $derived, $cause, $on);
+
+            return [$judged, [], $judged->wasChanged() ? 'refreshed' : 'unchanged'];
         });
     }
 
     /**
-     * What an obligation's own lines come to: the combined answer, the status that answer implies,
-     * and the rule whose answer it is.
+     * What an obligation's own lines come to: the combined answer and the rule whose answer it is.
      *
      * @param  array<string, mixed>  $derived
      * @return array<string, mixed>
@@ -176,9 +203,6 @@ final class ObligationRegistry
         }
 
         $derived['applicability'] = $answer;
-        $derived['compliance_status'] = $answer === 'exempt'
-            ? LegalObligation::NOT_APPLICABLE
-            : ObligationMerge::statusFor($answer);
 
         if ($deciding instanceof LegalObligationContribution) {
             // The row cites the rule whose answer it actually is. An obligation reading
@@ -210,11 +234,11 @@ final class ObligationRegistry
     }
 
     /**
-     * Write what changed, and say whether anything did.
+     * Write what changed, and have the status worked out from what is written.
      *
      * @param  array<string, mixed>  $derived
      */
-    private function refresh(LegalObligation $existing, array $derived): bool
+    private function refresh(LegalObligation $existing, array $derived, string $cause, ?string $on): LegalObligation
     {
         $changes = [];
 
@@ -228,38 +252,11 @@ final class ObligationRegistry
             }
         }
 
-        // The status follows the law only while the work has not been picked up. After that it
-        // is the reviewer's, and a nightly job that overwrote it would be reporting its own
-        // opinion as theirs. The exception is a status the new answer leaves nothing to stand on.
-        if (array_key_exists('compliance_status', $derived)
-            && ($existing->lifecycle_state === LegalObligation::DRAFT
-                || self::cannotStandBeside($existing->compliance_status, (string) $derived['applicability']))
-            && ! self::sameValue($existing->compliance_status, $derived['compliance_status'])) {
-            $changes['compliance_status'] = $derived['compliance_status'];
+        if ($changes !== []) {
+            $changes['determined_at'] = CarbonImmutable::now();
         }
 
-        if ($changes === []) {
-            return false;
-        }
-
-        return $existing->forceFill([...$changes, 'determined_at' => CarbonImmutable::now()])->save();
-    }
-
-    /**
-     * Whether the database would refuse this status beside this answer.
-     *
-     * "Not applicable" beside a duty that applies, or "compliant" beside one nobody can answer any
-     * more, is not a reviewer's opinion worth keeping: its ground has gone. Keeping it would also
-     * throw, and one obligation would stop everything else the entity owes from being worked out.
-     */
-    private static function cannotStandBeside(string $status, string $answer): bool
-    {
-        return match ($status) {
-            LegalObligation::NOT_APPLICABLE => ! in_array($answer, ['no', 'exempt'], true),
-            LegalObligation::COMPLIANT => $answer !== 'yes',
-            LegalObligation::UNKNOWN, LegalObligation::UNDER_REVIEW, LegalObligation::PENDING => false,
-            default => $answer === 'unknown',
-        };
+        return $this->judge->judge($existing, $cause, on: $on, determined: $changes);
     }
 
     /**
@@ -271,9 +268,14 @@ final class ObligationRegistry
      * @param  array<int, string>  $notFound  rule id => why this scan did not find its exemption
      * @param  list<int>  $found  the rules whose exemption it did find
      */
-    public function endExemptions(LegalObligation $obligation, array $found, array $notFound, CarbonImmutable $asOf): bool
-    {
-        return DB::transaction(function () use ($obligation, $found, $notFound, $asOf): bool {
+    public function endExemptions(
+        LegalObligation $obligation,
+        array $found,
+        array $notFound,
+        CarbonImmutable $asOf,
+        string $cause = LegalObligationEvaluation::SCHEDULED,
+    ): bool {
+        return DB::transaction(function () use ($obligation, $found, $notFound, $asOf, $cause): bool {
             $row = LegalObligation::query()->whereKey($obligation->id)->lockForUpdate()->first();
 
             if (! $row instanceof LegalObligation || in_array($row->lifecycle_state, LegalObligation::FILED_STATES, true)) {
@@ -299,45 +301,145 @@ final class ObligationRegistry
 
             $reason = is_array($row->applicability_reason) ? $row->applicability_reason : [];
 
-            $this->refresh($row, $this->answeredByItsLines($row, ['applicability_reason' => $reason]));
+            $this->refresh(
+                $row,
+                $this->answeredByItsLines($row, ['applicability_reason' => $reason]),
+                $cause,
+                $asOf->toDateString(),
+            );
 
             return true;
         });
     }
 
     /**
-     * Close an obligation, with the reason it is being closed.
+     * A duty read off a dated record of the entity itself: a licence that ends on the day somebody wrote.
      *
-     * §9 asks for "reasons for closure", and the database holds that to its word:
-     * `legal_obligations_closure_states_its_reason` refuses a closed obligation whose reason is
-     * blank. So this is the only way to close one, and a caller with nothing to say cannot.
+     * No rule says so and nobody typed the duty, so it stands on the record and names it. It is judged
+     * like any other from its first day. Found by its identity, so asking again makes no second one.
      *
-     * Closing is not the same as discharging. A closed obligation may have been met, withdrawn,
-     * superseded or decided never to have applied, and the compliance status is left exactly as it
-     * was — there is no status this method sets, because "closed" says nothing about whether the
-     * duty was performed, and writing `compliant` here would be the unevidenced clean bill §9
-     * forbids.
+     * @param  array<string, mixed>  $identity
+     * @param  array<string, mixed>  $duty  its topic, its day, and what it was read off
+     */
+    public function recordFromARecord(array $identity, array $duty): bool
+    {
+        return DB::transaction(function () use ($identity, $duty): bool {
+            if (LegalObligation::query()->where($identity)->lockForUpdate()->exists()) {
+                return false;
+            }
+
+            $obligation = new LegalObligation;
+            $obligation->forceFill([
+                ...$identity,
+                ...$duty,
+                'recurrence' => 'one_off',
+                'origin' => LegalObligation::MANUAL,
+                'applicability' => 'yes',
+                'compliance_status' => LegalObligation::PENDING,
+                'lifecycle_state' => LegalObligation::DRAFT,
+                'determined_at' => CarbonImmutable::now(),
+            ]);
+            $obligation->save();
+            $this->judge->judge($obligation, LegalObligationEvaluation::FIRST);
+
+            return true;
+        });
+    }
+
+    /**
+     * Record a duty a person took on, which no rule produced.
      *
+     * Stands on its provenance and on the document that states its date, as a derived one stands on
+     * its rule versions, so both are required here as well as by the table. It applies, because somebody says so
+     * who can be asked; how it stands is judged like any other, because recording a duty is not
+     * doing it; and the engine never touches it, because the engine finds its rows by a rule and
+     * this has none.
+     *
+     * The caller has established that the person holds the entity. Everything that calls this starts
+     * from a record of that entity, read through the scope.
+     *
+     * @param  array<string, mixed>  $duty  the identity columns, the date and the provenance
      * @return array{0: LegalObligation|null, 1: list<string>}
      */
+    public function recordManual(array $duty, User $by): array
+    {
+        $problems = [];
+
+        foreach (['obligation_key', 'topic', 'manual_provenance', 'due_on', 'due_timezone', 'due_document_id'] as $required) {
+            if (trim((string) ($duty[$required] ?? '')) === '') {
+                $problems[] = 'required:'.$required;
+            }
+        }
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $identity = [
+            'legal_entity_id' => (int) $duty['legal_entity_id'],
+            'jurisdiction_id' => (int) $duty['jurisdiction_id'],
+            'obligation_key' => (string) $duty['obligation_key'],
+            'period_key' => 'once',
+            'trigger_key' => (string) ($duty['trigger_key'] ?? ''),
+        ];
+
+        return DB::transaction(function () use ($identity, $duty, $by): array {
+            if (LegalObligation::query()->where($identity)->lockForUpdate()->exists()) {
+                return [null, ['already_recorded:obligation']];
+            }
+
+            $obligation = new LegalObligation;
+            $obligation->forceFill([
+                ...$identity,
+                'topic' => (string) $duty['topic'],
+                'recurrence' => 'one_off',
+                'origin' => LegalObligation::MANUAL,
+                'manual_provenance' => trim((string) $duty['manual_provenance']),
+                'applicability' => 'yes',
+                'applicability_reason' => ['recorded_by_a_person' => true],
+                'compliance_status' => LegalObligation::PENDING,
+                'lifecycle_state' => LegalObligation::DRAFT,
+                'determined_at' => CarbonImmutable::now(),
+                'due_on' => (string) $duty['due_on'],
+                'due_timezone' => (string) $duty['due_timezone'],
+                'due_basis' => $duty['due_basis'] ?? null,
+                'due_document_id' => (int) $duty['due_document_id'],
+                'owner_id' => $by->id,
+                'recorded_by' => $by->id,
+            ]);
+            $obligation->save();
+
+            return [$this->judge->judge($obligation, LegalObligationEvaluation::FIRST, $by), []];
+        });
+    }
+
     /**
-     * Mark an obligation compliant, which only a person acting on evidence may do.
+     * Judge again every duty of an entity that a walk did not come to.
      *
-     * §9: compliance "requires evidence and applicable approved rule coverage; pending approval is
-     * not proof of fulfillment." Three things have to hold, and each is checked here with a reason
-     * rather than left to the database trigger — a 500 from plpgsql tells the caller that something
-     * is wrong and nothing about what:
+     * A walk asks what is owed for the period today falls in, by the rules in force today. Last
+     * month's return is not among those, nor is a duty whose rule was taken back, and their dates
+     * pass and their evidence expires all the same.
      *
-     * - the obligation must actually apply. An `unknown` applicability compliant would be a clean
-     *   bill on a duty nobody has established exists;
-     * - it must rest on a rule version, which `legal_obligations_compliant_rests_on_a_rule` also
-     *   requires;
-     * - at least one piece of evidence must exist, which the trigger requires too.
-     *
-     * The engine never calls this. Nothing derived is ever compliant.
-     *
-     * @return array{0: bool, 1: list<string>}
+     * @param  list<int>  $seen
+     * @return int how many of them read differently now
      */
+    public function judgeTheRest(LegalEntity $entity, array $seen, string $on, string $cause): int
+    {
+        $moved = 0;
+
+        LegalObligation::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('lifecycle_state', '!=', LegalObligation::CLOSED)
+            ->whereNotIn('id', $seen)
+            ->chunkById(200, function (Collection $duties) use (&$moved, $on, $cause): void {
+                foreach ($duties as $duty) {
+                    $moved += $this->judge->judge($duty, $cause, on: $on)->wasChanged() ? 1 : 0;
+                }
+            });
+
+        return $moved;
+    }
+
     /**
      * Record an approved exemption against the obligation it names — §15's R15.11.
      *
@@ -357,9 +459,13 @@ final class ObligationRegistry
      * @param  array<string, mixed>  $exemption  the rule, its version, scope, fullness and period
      * @return array{0: LegalObligation|null, 1: list<string>, 2: string}
      */
-    public function exempt(array $identity, array $exemption): array
-    {
-        return DB::transaction(function () use ($identity, $exemption): array {
+    public function exempt(
+        array $identity,
+        array $exemption,
+        ?string $on = null,
+        string $cause = LegalObligationEvaluation::SCHEDULED,
+    ): array {
+        return DB::transaction(function () use ($identity, $exemption, $on, $cause): array {
             $obligation = LegalObligation::query()
                 ->where($identity)
                 ->lockForUpdate()
@@ -403,23 +509,16 @@ final class ObligationRegistry
                 return [$obligation->fresh(), [], $row->wasRecentlyCreated ? 'recorded' : 'unchanged'];
             }
 
-            if ($obligation->applicability === 'exempt'
-                && $obligation->compliance_status === LegalObligation::NOT_APPLICABLE) {
-                return [$obligation, [], 'unchanged'];
-            }
+            $judged = $this->judge->judge(
+                $obligation,
+                $cause,
+                on: $on,
+                determined: $obligation->applicability === 'exempt'
+                    ? []
+                    : ['applicability' => 'exempt', 'determined_at' => CarbonImmutable::now()],
+            );
 
-            // The status follows the law only while nobody has picked the work up, exactly as in
-            // `deriveOrRefresh`. A reviewer looking at this obligation keeps their own status; the
-            // applicability is a statement about law and facts and is always current.
-            $changes = ['applicability' => 'exempt', 'determined_at' => CarbonImmutable::now()];
-
-            if ($obligation->lifecycle_state === LegalObligation::DRAFT) {
-                $changes['compliance_status'] = LegalObligation::NOT_APPLICABLE;
-            }
-
-            $obligation->forceFill($changes)->save();
-
-            return [$obligation->fresh(), [], 'refreshed'];
+            return [$judged, [], $judged->wasChanged() ? 'refreshed' : 'unchanged'];
         });
     }
 
@@ -443,10 +542,6 @@ final class ObligationRegistry
     /**
      * Write or refresh one rule's line against an obligation — §15's R15.10.
      *
-     * Keyed on obligation, rule and activity, which is the unique index: re-running the engine
-     * refreshes the line rather than adding another, and a rule that reads two of the entity's
-     * activities keeps one line per activity because each is a separate reason the filing is owed.
-     *
      * @param  array<string, mixed>  $contribution
      */
     private function contribute(LegalObligation $obligation, array $contribution): void
@@ -457,10 +552,12 @@ final class ObligationRegistry
             (int) $contribution['legal_rule_id'],
             $contribution['activity_code'] ?? LegalObligationContribution::NO_ACTIVITY,
             [
-                'legal_rule_version_id' => $contribution['legal_rule_version_id'],
+                'legal_rule_version_id' => (int) $contribution['legal_rule_version_id'],
                 'applicability' => $contribution['applicability'],
                 'applicability_reason' => $contribution['applicability_reason'] ?? [],
+                'facts_read' => $contribution['facts_read'] ?? [],
             ],
+            $contribution['inputs'] ?? null,
         );
     }
 
@@ -471,10 +568,14 @@ final class ObligationRegistry
      * business takes one up or gives one up. Left behind under the old activity, yesterday's answer
      * would stand beside today's and go on deciding what is owed.
      *
+     * A line that says what it said before is not written, so `determined_at` is when it last
+     * changed rather than when a schedule last looked.
+     *
      * @template TLine of LegalObligationContribution|LegalObligationException
      *
      * @param  class-string<TLine>  $kind
      * @param  array<string, mixed>  $values
+     * @param  array<string, mixed>|null  $read  what the rule read, kept sealed beside its answer
      * @return TLine
      */
     private function oneLinePerRule(
@@ -483,6 +584,7 @@ final class ObligationRegistry
         int $ruleId,
         string $activity,
         array $values,
+        ?array $read = null,
     ): LegalObligationContribution|LegalObligationException {
         $lines = $kind::query()
             ->where('legal_obligation_id', $obligation->id)
@@ -494,6 +596,12 @@ final class ObligationRegistry
 
         $lines->where('id', '<>', $line->id)->each->delete();
 
+        // Sealed text differs every time it is made, so what is inside is compared and not the seal.
+        if ($line instanceof LegalObligationContribution
+            && ! self::sameValue(ObligationJudge::open($line->inputs_sealed), $read)) {
+            $values['inputs_sealed'] = $read === null ? null : ObligationJudge::close($read);
+        }
+
         $line->forceFill([
             'legal_obligation_id' => $obligation->id,
             'legal_rule_id' => $ruleId,
@@ -501,15 +609,58 @@ final class ObligationRegistry
             // disagrees with the obligation's own.
             'legal_entity_id' => $obligation->legal_entity_id,
             'activity_code' => $activity,
-            'determined_at' => CarbonImmutable::now(),
-            ...$values,
-        ])->save();
+        ]);
+
+        $changed = array_filter(
+            $values,
+            static fn (mixed $value, string $column): bool => ! self::sameValue($line->getAttribute($column), $value),
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        if ($line->exists && ! $line->isDirty() && $changed === []) {
+            return $line;
+        }
+
+        $line->forceFill([...$changed, 'determined_at' => CarbonImmutable::now()])->save();
 
         return $line;
     }
 
-    public function markCompliant(LegalObligation $obligation, ?User $by = null): array
+    /**
+     * Put on record that something may be about to happen, or that it no longer may.
+     *
+     * @param  string|null  $indication  one of `LegalObligation::INDICATIONS`, or null to clear it
+     */
+    public function indicate(LegalObligation $obligation, ?string $indication, ?string $for = null): LegalObligation
     {
+        return $this->judge->judge($obligation, LegalObligationEvaluation::SCHEDULED, determined: [
+            'indication' => $indication,
+            'indicated_for' => $indication === null ? null : $for,
+        ]);
+    }
+
+    /**
+     * Mark an obligation compliant, which only a person acting on evidence may do.
+     *
+     * It is not a status somebody sets: it accepts the evidence, and compliant is what follows.
+     * What would stop it from following is checked first and named, because a refusal from the
+     * database tells the caller that something is wrong and nothing about what:
+     *
+     * - the obligation must actually apply. An `unknown` applicability compliant would be a clean
+     *   bill on a duty nobody has established exists;
+     * - it must rest on a rule version, or on a stated provenance where it was recorded by hand;
+     * - that rule version must be approved and cover the period;
+     * - there must be evidence that it was met.
+     *
+     * The engine never calls this. Nothing derived is ever compliant.
+     *
+     * @return array{0: bool, 1: list<string>}
+     */
+    public function markCompliant(
+        LegalObligation $obligation,
+        ?User $by = null,
+        ?LegalObligationEvidence $evidence = null,
+    ): array {
         if ($obligation->compliance_status === LegalObligation::COMPLIANT) {
             return [false, ['already_compliant']];
         }
@@ -520,27 +671,64 @@ final class ObligationRegistry
             return [false, ['compliance_needs_an_applicable_duty:'.(string) $obligation->applicability]];
         }
 
-        // `legal_obligations_compliant_rests_on_a_rule` accepts either a rule version or a manual
-        // origin, whose provenance stands in its place — and a manual obligation has no rule version
-        // by definition. Requiring one here would have left every hand-recorded obligation
-        // permanently non-compliant, with the API stricter than the database it is protecting.
-        if ($obligation->determined_rule_version_id === null && $obligation->origin !== LegalObligation::MANUAL) {
+        $standing = RuleStanding::of($obligation, $obligation->determinedByVersion);
+
+        if ($standing === RuleStanding::NAMES_NO_RULE) {
             return [false, ['compliance_rests_on_a_rule_version_or_a_stated_provenance']];
         }
 
-        if ($obligation->evidence()->count() === 0) {
+        if (! in_array($standing, RuleStanding::SUPPORTS, true)) {
+            return [false, ['compliance_needs_an_approved_rule:'.$standing]];
+        }
+
+        $evidence ??= $obligation->evidence()
+            ->where('review_state', LegalObligationEvidence::AWAITING)
+            ->where('shows', LegalObligationEvidence::FULFILMENT)
+            ->latest('id')
+            ->first();
+
+        if (! $evidence instanceof LegalObligationEvidence || $evidence->shows !== LegalObligationEvidence::FULFILMENT) {
             return [false, ['compliance_needs_evidence']];
         }
 
-        $obligation->forceFill([
-            'compliance_status' => LegalObligation::COMPLIANT,
-            'owner_id' => $obligation->owner_id ?? $by?->id,
-        ]);
-        $obligation->save();
+        if (! $by instanceof User) {
+            return [false, ['compliance_needs_a_person']];
+        }
+
+        [$accepted, $problems] = $this->evidence->accept($evidence, $by);
+
+        if (! $accepted instanceof LegalObligationEvidence) {
+            return [false, $problems];
+        }
+
+        $row = LegalObligation::query()->whereKey($obligation->id)->first();
+
+        if ($row?->compliance_status !== LegalObligation::COMPLIANT) {
+            // Accepted, and something stronger stands against it: a later notice, or an override.
+            return [false, ['compliance_did_not_follow:'.(string) $row?->status_because]];
+        }
+
+        if ($row->owner_id === null) {
+            $row->forceFill(['owner_id' => $by->id])->save();
+        }
 
         return [true, []];
     }
 
+    /**
+     * Close an obligation, with the reason it is being closed.
+     *
+     * §9 asks for "reasons for closure", and the database holds that to its word:
+     * `legal_obligations_closure_states_its_reason` refuses a closed obligation whose reason is
+     * blank. So this is the only way to close one, and a caller with nothing to say cannot.
+     *
+     * Closing is not the same as discharging. A closed obligation may have been met, withdrawn,
+     * superseded or decided never to have applied, and the compliance status is left exactly as it
+     * was: "closed" says nothing about whether the duty was performed, and writing `compliant` here
+     * would be the unevidenced clean bill §9 forbids.
+     *
+     * @return array{0: LegalObligation|null, 1: list<string>}
+     */
     public function close(LegalObligation $obligation, string $reason, ?User $by = null): array
     {
         $reason = trim($reason);
@@ -553,23 +741,42 @@ final class ObligationRegistry
             return [$obligation, ['already_closed']];
         }
 
-        $obligation->forceFill([
-            'lifecycle_state' => LegalObligation::CLOSED,
-            'closure_reason' => $reason,
-            'owner_id' => $obligation->owner_id ?? $by?->id,
-        ]);
-        $obligation->save();
+        return DB::transaction(function () use ($obligation, $reason, $by): array {
+            $before = (string) $obligation->lifecycle_state;
 
-        return [$obligation, []];
+            $obligation->forceFill([
+                'lifecycle_state' => LegalObligation::CLOSED,
+                'closure_reason' => $reason,
+                'owner_id' => $obligation->owner_id ?? $by?->id,
+            ]);
+            $obligation->save();
+
+            $this->audit->log(
+                'legal.obligation_closed',
+                $obligation,
+                ['lifecycle_state' => ['from' => $before, 'to' => LegalObligation::CLOSED]],
+                [
+                    'reason' => $reason,
+                    'compliance_status' => $obligation->compliance_status,
+                    'legal_entity_id' => (int) $obligation->legal_entity_id,
+                ],
+                $by,
+                ObligationJudge::companyOf($obligation),
+            );
+
+            return [$obligation, []];
+        });
     }
 
     /**
-     * Attach a piece of evidence to an obligation.
+     * Attach a piece of evidence to an obligation. It proves nothing until somebody accepts it.
      *
      * The entity id is copied from the obligation rather than taken from the caller: the composite
      * foreign key onto `legal_obligations (id, legal_entity_id)` means a mismatched pair is refused
      * by the database, and copying it means a caller cannot file one entity's receipt against
-     * another's obligation even by accident.
+     * another's obligation even by accident. A document is looked up under the same entity for the
+     * same reason, and its digest is copied so that a file replaced later can be told from the one
+     * somebody read.
      *
      * @param  array<string, mixed>  $attributes
      * @return array{0: LegalObligationEvidence|null, 1: list<string>}
@@ -578,6 +785,9 @@ final class ObligationRegistry
     {
         $kind = (string) ($attributes['kind'] ?? '');
         $reference = trim((string) ($attributes['reference'] ?? ''));
+        $provenance = (string) ($attributes['provenance'] ?? LegalObligationEvidence::ASSERTED);
+        $shows = (string) ($attributes['shows'] ?? LegalObligationEvidence::FULFILMENT);
+        $sourceVersionId = $attributes['legal_source_version_id'] ?? null;
 
         $problems = [];
 
@@ -589,7 +799,13 @@ final class ObligationRegistry
             $problems[] = 'reference_is_blank';
         }
 
-        $sourceVersionId = $attributes['legal_source_version_id'] ?? null;
+        if (! in_array($provenance, LegalObligationEvidence::PROVENANCES, true)) {
+            $problems[] = 'unknown_provenance';
+        }
+
+        if (! in_array($shows, LegalObligationEvidence::SHOWS, true)) {
+            $problems[] = 'unknown_meaning';
+        }
 
         if ($kind === LegalObligationEvidence::SOURCE_VERSION && $sourceVersionId === null) {
             $problems[] = 'source_evidence_cites_no_version';
@@ -599,25 +815,105 @@ final class ObligationRegistry
             $problems[] = 'source_version_not_found';
         }
 
+        $occurred = $attributes['occurred_on'] ?? null;
+        $until = $attributes['valid_until'] ?? null;
+
+        if ($until !== null && $occurred !== null && (string) $until < (string) $occurred) {
+            $problems[] = 'it_ends_before_it_starts';
+        }
+
+        [$document, $digest, $aboutTheFile] = $this->documentBehind($obligation, $attributes['legal_document_id'] ?? null);
+        [$replaces, $aboutTheEarlier] = $this->versionReplaced($obligation, $attributes['replaces_id'] ?? null);
+
+        $problems = [...$problems, ...$aboutTheFile, ...$aboutTheEarlier];
+
         if ($problems !== []) {
             return [null, $problems];
         }
 
-        $evidence = new LegalObligationEvidence;
-        $evidence->forceFill([
-            'legal_obligation_id' => $obligation->id,
-            'legal_entity_id' => $obligation->legal_entity_id,
-            'kind' => $kind,
-            'reference' => $reference,
-            'description' => $attributes['description'] ?? null,
-            'legal_source_version_id' => $sourceVersionId,
-            'occurred_on' => $attributes['occurred_on'] ?? null,
-            'recorded_at' => CarbonImmutable::now(),
-            'recorded_by' => $by?->id,
-        ]);
-        $evidence->save();
+        return DB::transaction(function () use (
+            $obligation, $attributes, $by, $kind, $reference, $provenance, $shows,
+            $sourceVersionId, $occurred, $until, $document, $digest, $replaces,
+        ): array {
+            $evidence = new LegalObligationEvidence;
+            $evidence->forceFill([
+                'legal_obligation_id' => $obligation->id,
+                'legal_entity_id' => $obligation->legal_entity_id,
+                'kind' => $kind,
+                'reference' => $reference,
+                'description' => $attributes['description'] ?? null,
+                'provenance' => $provenance,
+                'shows' => $shows,
+                'legal_source_version_id' => $sourceVersionId,
+                'legal_document_id' => $document?->id,
+                'sha256' => $digest,
+                'occurred_on' => $occurred,
+                'valid_until' => $until,
+                'version' => $replaces instanceof LegalObligationEvidence ? $replaces->version + 1 : 1,
+                'replaces_id' => $replaces?->id,
+                'review_state' => LegalObligationEvidence::AWAITING,
+                'recorded_at' => CarbonImmutable::now(),
+                'recorded_by' => $by?->id,
+            ]);
+            $evidence->save();
 
-        return [$evidence, []];
+            $this->judge->judge($obligation, LegalObligationEvaluation::EVIDENCE, $by);
+
+            return [$evidence, []];
+        });
+    }
+
+    /**
+     * The document this evidence is, and the digest of its file as it stands now.
+     *
+     * @return array{0: ?LegalDocument, 1: ?string, 2: list<string>}
+     */
+    private function documentBehind(LegalObligation $obligation, mixed $id): array
+    {
+        if ($id === null) {
+            return [null, null, []];
+        }
+
+        $document = LegalDocument::query()
+            ->with('attachment')
+            ->where('legal_entity_id', $obligation->legal_entity_id)
+            ->whereKey((int) $id)
+            ->first();
+
+        if (! $document instanceof LegalDocument) {
+            return [null, null, ['document_not_found']];
+        }
+
+        $digest = EvidenceStanding::digestOf($document);
+
+        return $digest === null
+            ? [null, null, ['the_document_has_no_file_any_more']]
+            : [$document, $digest, []];
+    }
+
+    /**
+     * The version a new one corrects. Only the newest may be corrected, so a history has one line.
+     *
+     * @return array{0: ?LegalObligationEvidence, 1: list<string>}
+     */
+    private function versionReplaced(LegalObligation $obligation, mixed $id): array
+    {
+        if ($id === null) {
+            return [null, []];
+        }
+
+        $earlier = $obligation->evidence()->whereKey((int) $id)->first();
+
+        if (! $earlier instanceof LegalObligationEvidence) {
+            return [null, ['the_version_it_replaces_was_not_found']];
+        }
+
+        $superseded = $obligation->evidence()
+            ->where('replaces_id', $earlier->id)
+            ->whereNotIn('review_state', [LegalObligationEvidence::REJECTED, LegalObligationEvidence::WITHDRAWN])
+            ->exists();
+
+        return $superseded ? [null, ['a_later_version_already_replaces_it']] : [$earlier, []];
     }
 
     /**

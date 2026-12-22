@@ -705,7 +705,7 @@ final class FactEvidenceTest extends TestCase
         // closes a row by writing `effective_to`; narrowing by `superseded_by_id is null` as well
         // would drop, for a past date, exactly the row that was in force then — §9's "preserve
         // obligations already filed under historical versions" broken for every fact read.
-        // Superseded the way `LegalEntityDirectory::recordFact()` supersedes: `superseded_by_id`
+        // Superseded the way `FactRegister::record()` supersedes: `superseded_by_id`
         // AND `effective_to`, in one update. A fixture that writes only the date passes whether or
         // not `->current()` is composed into the query, so it asserts the right answer while
         // proving nothing — which is what the negative check for this test found.

@@ -1,0 +1,487 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Restore;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Documents\DocumentRegister;
+use App\Domain\Support\Redactor;
+use App\Models\AiAttachment;
+use App\Models\LegalDocument;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Illuminate\Database\Connection;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Puts back what one legal entity has lost, from a backup restored beside the database in use.
+ *
+ * A database is backed up whole and belongs to every company in it, so restoring one company's
+ * records by restoring the database would take everybody else back with them. This reads one
+ * entity's rows out of the copy and adds the ones that are missing. It changes no row that is there
+ * and removes none, so nothing anybody has done since is undone.
+ *
+ * A row that names something no longer here is treated as the database would have treated it, had it
+ * been here when that thing went: it goes too, or the name in it is emptied. Where the database
+ * would have refused to let the thing go, the whole restore is refused.
+ */
+final class EntityRestore
+{
+    /** What is never taken from a copy, and why. */
+    public const LEFT_ALONE = [
+        'user_legal_entity_access' => 'who may open it is decided now, and not by an old copy',
+        'legal_entity_companies' => 'a person matches a company to it again, because that is what opens it to the company',
+        'audit_logs' => 'the audit log is only ever added to',
+        'notifications' => 'an old notice would be sent a second time',
+    ];
+
+    /** A row that would let somebody do something today. An old copy is no authority. */
+    private const STILL_USABLE = [
+        'approvals' => "status = 'pending' or (status = 'approved' and consumed_at is null)",
+        'legal_guardrail_releases' => 'revoked_at is null and expires_at > now()',
+    ];
+
+    private const AT_A_TIME = 200;
+
+    /** @var list<object{name: string, child: string, parent: string, columns: list<string>, refers: list<string>, then: string, empties: list<string>}> */
+    private array $links = [];
+
+    /** @var array<string, list<string>> */
+    private array $columns = [];
+
+    /** @var array<string, string> table to the condition that picks this entity's rows out of the copy */
+    private array $rowsOf = [];
+
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly DocumentRegister $documents,
+        private readonly LegalEntityContext $context,
+    ) {}
+
+    /**
+     * @param  bool  $write  false does everything and then undoes it, so what it says is what would happen
+     */
+    public function run(RestoredCopy $copy, int $legalEntityId, bool $write = false, ?User $by = null, ?string $files = null): RestoreReport
+    {
+        $report = new RestoreReport;
+        $brought = [];
+        $live = DB::connection();
+
+        try {
+            $copy->onlyRead();
+        } catch (QueryException) {
+            $report->refuse('The database the copy is in could not be opened.');
+
+            return $report;
+        }
+
+        $live->beginTransaction();
+
+        try {
+            $this->learn($live);
+
+            if ($this->isTheSameEntity($copy, $legalEntityId, $report) && $this->isTheSameVersion($copy, $report)) {
+                $this->bring($copy, $legalEntityId, $report);
+                $this->setAsideWhatIsHere($report);
+                $this->leaveOutWhatIsStillUsable($report);
+                $this->followTheLinks($copy, $legalEntityId, $report);
+
+                if ($report->refused === []) {
+                    $this->add($live, $report);
+                    $brought = $this->bringFiles($legalEntityId, $files, $write, $report);
+                    $live->statement('drop table '.self::listed(array_map(static fn (string $table): string => 'restoring_'.$table, array_keys($this->rowsOf))));
+                }
+            }
+
+            if ($report->refused !== [] || ! $write) {
+                $live->rollBack();
+                $this->forget($brought);
+
+                return $report;
+            }
+
+            $this->audit->log(
+                'legal.entity.put_back',
+                $this->context->runUnscoped(fn (): ?LegalEntity => LegalEntity::query()->find($legalEntityId)),
+                context: ['from' => $copy->database, 'rows' => array_filter(array_map(static fn (array $table): int => $table['put_back'], $report->tables)), 'files' => $report->files['copied']],
+                actor: $by,
+            );
+            $live->commit();
+        } catch (QueryException $fault) {
+            $live->rollBack();
+            $this->forget($brought);
+            // Never the message itself: it carries the rows. The name of the constraint is all that is read out of it.
+            $named = preg_match('/constraint "([^"]+)"/', Redactor::string($fault->getMessage()), $found) === 1 ? ' over '.$found[1] : '';
+            $report->refuse('The database refused it'.$named.' (SQLSTATE '.$fault->getCode().').'
+                .(str_starts_with((string) $fault->getCode(), '23') ? ' Something recorded since is in the way.' : ''));
+
+            return $report;
+        } catch (\Throwable $fault) {
+            $live->rollBack();
+            $this->forget($brought);
+
+            throw $fault;
+        }
+
+        $this->checkFiles($legalEntityId, $brought, $report);
+
+        return $report;
+    }
+
+    /** What the database in use says about itself: columns, keys, and what refers to what. */
+    private function learn(Connection $live): void
+    {
+        $this->columns = RestoredCopy::columnsIn($live, (string) $live->scalar('select current_schema()'));
+        $this->links = array_map(static function (object $row): object {
+            foreach (['columns', 'refers', 'empties'] as $list) {
+                $row->{$list} = json_decode((string) $row->{$list}, true);
+            }
+
+            return $row;
+        }, $live->select(<<<'SQL'
+            select k.conname as name, k.conrelid::regclass::text as child, k.confrelid::regclass::text as parent, k.confdeltype::text as "then",
+                (select json_agg(a.attname order by n.i) from unnest(k.conkey) with ordinality n(num, i) join pg_attribute a on a.attrelid = k.conrelid and a.attnum = n.num) as columns,
+                (select json_agg(a.attname order by n.i) from unnest(k.confkey) with ordinality n(num, i) join pg_attribute a on a.attrelid = k.confrelid and a.attnum = n.num) as refers,
+                (select coalesce(json_agg(a.attname), '[]') from pg_attribute a where a.attrelid = k.conrelid and not a.attnotnull
+                    and a.attnum = any(coalesce(k.confdelsetcols, k.conkey))) as empties
+            from pg_constraint k join pg_namespace s on s.oid = k.connamespace
+            where k.contype = 'f' and s.nspname = current_schema() order by 2, 1
+            SQL));
+
+        $this->rowsOf = ['legal_entities' => '%s.id = :entity'];
+
+        foreach ($this->columns as $table => $columns) {
+            if (in_array('legal_entity_id', $columns, true) && ! isset(self::LEFT_ALONE[$table])) {
+                $this->rowsOf[$table] = '%s.legal_entity_id = :entity';
+            }
+        }
+
+        // A table that does not name the entity is its own when a row of it goes with a row that does.
+        do {
+            $before = count($this->rowsOf);
+
+            foreach ($this->links as $link) {
+                if ($link->then === 'c' && isset($this->rowsOf[$link->parent]) && ! isset($this->rowsOf[$link->child]) && ! isset(self::LEFT_ALONE[$link->child])
+                    && ! in_array('legal_entity_id', $this->columns[$link->child], true)) {
+                    $this->rowsOf[$link->child] = $link->name;
+                }
+            }
+        } while (count($this->rowsOf) > $before);
+    }
+
+    private function isTheSameEntity(RestoredCopy $copy, int $legalEntityId, RestoreReport $report): bool
+    {
+        $then = $copy->connection->selectOne('select created_at::text from '.$copy->table('legal_entities').' where id = ?', [$legalEntityId]);
+        $now = DB::selectOne('select created_at::text from legal_entities where id = ?', [$legalEntityId]);
+
+        if ($then === null) {
+            $report->refuse('The copy holds no legal entity with this number.');
+        } elseif ($now !== null && $now->created_at !== $then->created_at) {
+            $report->refuse('The legal entity with this number in the copy is not the one that has it now.');
+        }
+
+        return $report->refused === [];
+    }
+
+    private function isTheSameVersion(RestoredCopy $copy, RestoreReport $report): bool
+    {
+        $theirs = $copy->columns();
+        $differ = array_filter(array_keys($this->rowsOf), fn (string $table): bool => ($theirs[$table] ?? null) !== $this->columns[$table]);
+
+        if ($differ !== []) {
+            $report->refuse('The copy was made by another version of this application. Run the migrations on the copy first. Different: '.implode(', ', $differ).'.');
+        }
+
+        return $differ === [];
+    }
+
+    /** Every row of this entity, from the copy into a table of its own that goes when this ends. */
+    private function bring(RestoredCopy $copy, int $legalEntityId, RestoreReport $report): void
+    {
+        foreach (array_keys($this->rowsOf) as $table) {
+            $list = self::listed($this->columns[$table]);
+            DB::statement("create temporary table \"restoring_{$table}\" on commit drop as select {$list} from \"{$table}\" with no data");
+            $key = self::listed($this->keyOf($table));
+            $where = strtr($this->picks($table, $copy), [':entity' => (string) $legalEntityId]);
+
+            for ($from = 0; ; $from += self::AT_A_TIME) {
+                $rows = $copy->connection->scalar("select json_agg(r)::text from (select {$list} from {$copy->table($table)} t where {$where} order by {$key} limit ".self::AT_A_TIME." offset {$from}) r");
+
+                if ($rows === null) {
+                    break;
+                }
+
+                $brought = DB::affectingStatement("insert into \"restoring_{$table}\" ({$list}) select {$list} from json_populate_recordset(null::\"{$table}\", ?::json)", [$rows]);
+                $report->count($table, 'in_the_copy', $brought);
+            }
+        }
+    }
+
+    /** The condition that picks this entity's rows of a table out of the copy, on the alias `t`. */
+    private function picks(string $table, RestoredCopy $copy, string $as = 't'): string
+    {
+        if (str_contains($this->rowsOf[$table], '%s')) {
+            return sprintf($this->rowsOf[$table], $as);
+        }
+
+        $ways = [];
+
+        foreach ($this->links as $link) {
+            if ($link->child === $table && $link->then === 'c' && isset($this->rowsOf[$link->parent])) {
+                $ways[] = "exists (select 1 from {$copy->table($link->parent)} {$as}p where ".self::joined($link, $as, $as.'p').' and '.$this->picks($link->parent, $copy, $as.'p').')';
+            }
+        }
+
+        return '('.implode(' or ', $ways).')';
+    }
+
+    private function setAsideWhatIsHere(RestoreReport $report): void
+    {
+        foreach (array_keys($this->rowsOf) as $table) {
+            $same = implode(' and ', array_map(static fn (string $column): string => "l.\"{$column}\" = r.\"{$column}\"", $this->keyOf($table)));
+            // What says whose a row is: the entity it names, or the row it goes with.
+            $whose = $table === 'legal_entities' ? ['id'] : (in_array('legal_entity_id', $this->columns[$table], true)
+                ? ['legal_entity_id']
+                : array_merge(...array_map(static fn (object $link): array => $link->columns, array_values(array_filter($this->links, fn (object $link): bool => $link->child === $table && $link->then === 'c' && isset($this->rowsOf[$link->parent]))))));
+            $others = implode(' or ', array_map(static fn (string $column): string => "l.\"{$column}\" is distinct from r.\"{$column}\"", $whose));
+
+            if ((int) DB::scalar("select count(*) from \"restoring_{$table}\" r join \"{$table}\" l on {$same} where {$others}") > 0) {
+                $report->refuse("Some numbers in {$table} belong to somebody else now. Nothing of theirs is overwritten, so nothing is put back.");
+            }
+
+            $report->count($table, 'here_already', DB::affectingStatement("delete from \"restoring_{$table}\" r using \"{$table}\" l where {$same}"));
+        }
+    }
+
+    private function leaveOutWhatIsStillUsable(RestoreReport $report): void
+    {
+        foreach (self::STILL_USABLE as $table => $condition) {
+            $left = DB::affectingStatement("delete from \"restoring_{$table}\" where {$condition}");
+            $report->count($table, 'left_out', $left);
+            $report->note("{$table}: left out, because it could still be used", $left);
+        }
+    }
+
+    /** Until every row names only what is here or comes back with it. */
+    private function followTheLinks(RestoredCopy $copy, int $legalEntityId, RestoreReport $report): void
+    {
+        $ours = array_values(array_filter($this->links, fn (object $link): bool => isset($this->rowsOf[$link->child])));
+
+        do {
+            $changed = 0;
+
+            foreach ($ours as $link) {
+                $named = implode(' and ', array_map(static fn (string $column): string => "r.\"{$column}\" is not null", $link->columns));
+                $gone = "{$named} and not exists (select 1 from \"{$link->parent}\" p where ".self::joined($link, 'r', 'p').')'
+                    .(isset($this->rowsOf[$link->parent]) ? " and not exists (select 1 from \"restoring_{$link->parent}\" p where ".self::joined($link, 'r', 'p').')' : '');
+                $alone = array_diff($link->columns, $link->empties) === [] || count($link->empties) === 1;
+
+                if ($link->then === 'c') {
+                    $rows = DB::affectingStatement("delete from \"restoring_{$link->child}\" r where {$gone}");
+                    $report->count($link->child, 'left_out', $rows);
+                    $report->note("{$link->child}: left out, because a row of {$link->parent} it goes with is no longer here", $rows);
+                } elseif ($link->then === 'n' && $alone) {
+                    $emptied = implode(', ', array_map(static fn (string $column): string => "\"{$column}\" = null", $link->empties));
+                    $rows = DB::affectingStatement("update \"restoring_{$link->child}\" r set {$emptied} where {$gone}");
+                    $report->note("{$link->child}: comes back without the {$link->parent} it named, which is no longer here", $rows);
+                } else {
+                    $rows = 0;
+                    $stuck = (int) DB::scalar("select count(*) from \"restoring_{$link->child}\" r where {$gone}");
+
+                    if ($stuck > 0) {
+                        $why = "{$stuck} row(s) of {$link->child} name something in {$link->parent} that is no longer here. Put that back first.";
+
+                        if (! in_array($why, $report->refused, true)) {
+                            $report->refuse($why);
+                        }
+                    }
+                }
+
+                $changed += $rows;
+            }
+        } while ($changed > 0 && $report->refused === []);
+
+        foreach ($ours as $link) {
+            $this->refuseWhatNamesSomebodyElsesRow($link, $copy, $legalEntityId, $report);
+        }
+    }
+
+    /**
+     * A number can have been given to another entity's row since the copy was made. A row that points
+     * at it would then hang one company's record from another's.
+     */
+    private function refuseWhatNamesSomebodyElsesRow(object $link, RestoredCopy $copy, int $legalEntityId, RestoreReport $report): void
+    {
+        if (! in_array('legal_entity_id', $this->columns[$link->parent] ?? [], true) || $link->refers === ['legal_entity_id'] || ! in_array('id', $link->refers, true)) {
+            return;
+        }
+
+        $now = DB::select("select distinct p.id, p.legal_entity_id from \"restoring_{$link->child}\" r join \"{$link->parent}\" p on ".self::joined($link, 'r', 'p').' where p.legal_entity_id is distinct from ?', [$legalEntityId]);
+
+        foreach (array_chunk($now, self::AT_A_TIME) as $some) {
+            $then = $copy->connection->table($copy->schema.'.'.$link->parent)->whereIn('id', array_column($some, 'id'))->pluck('legal_entity_id', 'id');
+
+            foreach ($some as $row) {
+                if (! $then->has($row->id) || $then[$row->id] !== $row->legal_entity_id) {
+                    $report->refuse("Something in {$link->parent} that rows of {$link->child} name belongs to somebody else now.");
+
+                    return;
+                }
+            }
+        }
+    }
+
+    /**
+     * All of it in one statement, because rows name each other both ways and are only checked when
+     * the statement ends. The rules a table runs on a row as it is written ask for its companions
+     * already to be there, and these rows passed them once: they rest until the statement is done.
+     */
+    private function add(Connection $live, RestoreReport $report): void
+    {
+        $waiting = [];
+
+        foreach (array_keys($this->rowsOf) as $table) {
+            $rows = (int) $live->scalar("select count(*) from \"restoring_{$table}\"");
+
+            if ($rows > 0) {
+                $waiting[] = $table;
+                $report->count($table, 'put_back', $rows);
+            }
+        }
+
+        if ($waiting === []) {
+            return;
+        }
+
+        foreach ($waiting as $table) {
+            $live->statement("alter table \"{$table}\" disable trigger user");
+        }
+
+        $live->statement('with '.implode(', ', array_map(function (string $table): string {
+            $list = self::listed($this->columns[$table]);
+
+            return "\"put_{$table}\" as (insert into \"{$table}\" ({$list}) select {$list} from \"restoring_{$table}\")";
+        }, $waiting)).' select 1');
+
+        foreach ($waiting as $table) {
+            $live->statement("alter table \"{$table}\" enable trigger user");
+
+            if (in_array('id', $this->columns[$table], true)) {
+                // A number that came back is never handed out again.
+                $live->statement("select setval(s.name::regclass, m.top) from (select pg_get_serial_sequence('\"{$table}\"', 'id') as name) s, (select max(id) as top from \"{$table}\") m
+                    where s.name is not null and m.top > coalesce((select last_value from pg_sequences where quote_ident(schemaname)||'.'||quote_ident(sequencename) = s.name), 0)");
+            }
+        }
+    }
+
+    /**
+     * The files its records name, into the folder of this entity and no other.
+     *
+     * @return list<string> the ones that were copied
+     */
+    private function bringFiles(int $legalEntityId, ?string $from, bool $write, RestoreReport $report): array
+    {
+        $disk = Storage::disk((new AiAttachment)->disk());
+        $brought = [];
+
+        // Checked before anything is copied, and only on what came out of the copy.
+        $folder = '#^legal-documents/'.$legalEntityId.'/[A-Za-z0-9][A-Za-z0-9._-]*$#D';
+
+        if (DB::table('restoring_ai_attachments')->whereNotNull('path')->pluck('path')->contains(static fn (string $path): bool => preg_match($folder, $path) !== 1)) {
+            $report->refuse('A file named in the copy is not in the folder of this legal entity.');
+
+            return [];
+        }
+
+        // Of the records as they stand now, so a file whose time has passed since does not come back.
+        foreach (DB::table('ai_attachments')->where('legal_entity_id', $legalEntityId)->whereNotNull('path')->orderBy('id')->pluck('path') as $path) {
+            if (preg_match($folder, (string) $path) !== 1) {
+                continue;
+            }
+
+            $report->files['named']++;
+            $source = $from === null ? null : rtrim($from, '/').'/'.$path;
+
+            if ($disk->exists($path)) {
+                $report->files['here_already']++;
+            } elseif ($source !== null && is_file($source) && ! is_link($source)) {
+                $report->files['copied']++;
+
+                if ($write) {
+                    $stream = fopen($source, 'rb');
+                    $disk->put($path, $stream === false ? '' : $stream, 'private');
+                    $brought[] = (string) $path;
+                }
+            } else {
+                $report->files['missing']++;
+            }
+        }
+
+        return $brought;
+    }
+
+    /** @param  list<string>  $brought */
+    private function forget(array $brought): void
+    {
+        if ($brought !== []) {
+            Storage::disk((new AiAttachment)->disk())->delete($brought);
+        }
+    }
+
+    /**
+     * Read back and held to what was recorded when each arrived. One that differs is taken away
+     * again: a paper with another paper's words is worse than one that says its file is missing.
+     *
+     * @param  list<string>  $brought
+     */
+    private function checkFiles(int $legalEntityId, array $brought, RestoreReport $report): void
+    {
+        if ($brought === []) {
+            return;
+        }
+
+        $this->context->runUnscoped(function () use ($legalEntityId, $brought, $report): void {
+            $papers = LegalDocument::query()->with('attachment')->where('legal_entity_id', $legalEntityId)
+                ->whereHas('attachment', fn ($query) => $query->whereIn('path', $brought))->get();
+
+            foreach ($papers as $paper) {
+                [$sound] = $this->documents->verifyBytes($paper);
+
+                if (! $sound && $paper->attachment?->path !== null) {
+                    $report->files['not_the_file_recorded']++;
+                    $report->files['copied']--;
+                    $this->forget([$paper->attachment->path]);
+                }
+            }
+        });
+    }
+
+    /** @return list<string> */
+    private function keyOf(string $table): array
+    {
+        $key = DB::scalar(<<<'SQL'
+            select json_agg(a.attname order by n.i) from (
+                select i.indkey::int2[] as cols, i.indrelid from pg_index i
+                where i.indrelid = ?::regclass and i.indisunique and i.indpred is null and i.indexprs is null
+                order by i.indisprimary desc, i.indexrelid limit 1
+            ) k, unnest(k.cols) with ordinality n(num, i) join pg_attribute a on a.attrelid = ?::regclass and a.attnum = n.num
+            SQL, [$table, $table]);
+
+        return is_string($key) ? json_decode($key, true) : throw new \LogicException("{$table} has nothing that tells its rows apart, so none of it can be put back safely.");
+    }
+
+    /** @param  list<string>  $columns */
+    private static function listed(array $columns): string
+    {
+        return implode(', ', array_map(static fn (string $column): string => "\"{$column}\"", $columns));
+    }
+
+    private static function joined(object $link, string $child, string $parent): string
+    {
+        return implode(' and ', array_map(static fn (string $column, string $refers): string => "{$child}.\"{$column}\" = {$parent}.\"{$refers}\"", $link->columns, $link->refers));
+    }
+}

@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\PeriodName;
 use App\Models\ClosingPeriod;
 use Carbon\CarbonImmutable;
 
@@ -315,6 +316,8 @@ final class FilingDraft
             'closing_period' => $period === null ? null : [
                 'id' => (int) $period->id,
                 'label' => (string) $period->label,
+                'name' => PeriodName::of($period, 'en'),
+                'name_ar' => PeriodName::of($period, 'ar'),
                 'scope' => (string) $period->scope,
                 'status' => (string) $period->status,
                 // The live state of the close where the caller computed it, falling back to the
@@ -390,7 +393,8 @@ final class FilingDraft
 
         if ($closing !== null) {
             $notes[] = ($arabic ? 'فترة الإقفال: ' : 'Closing period: ')
-                .(string) $closing['label'].' ('.(string) $closing['status'].')';
+                .($arabic ? $closing['name_ar'].'، ' : $closing['name'].', ')
+                .(ClosingLifecycle::describe((string) $closing['status'])[$arabic ? 1 : 0] ?? '');
         }
 
         return $notes;

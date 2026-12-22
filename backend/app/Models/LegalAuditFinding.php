@@ -70,6 +70,24 @@ class LegalAuditFinding extends Model
         return $this->hasMany(LegalAuditRemediationRequest::class, 'legal_audit_finding_id');
     }
 
+    /**
+     * The rule versions its evidence names, and the days each was read for where it says so.
+     *
+     * @return list<array{rule_version_id: int, from: ?string, to: ?string}>
+     */
+    public function rulesRead(): array
+    {
+        $read = [];
+
+        foreach (is_array($this->evidence) ? $this->evidence : [] as $item) {
+            foreach ($item['rules'] ?? array_map(static fn (int $id): array => ['rule_version_id' => $id], $item['rule_version_ids'] ?? []) as $rule) {
+                $read[] = ['rule_version_id' => (int) $rule['rule_version_id'], 'from' => $rule['from'] ?? null, 'to' => $rule['to'] ?? null];
+            }
+        }
+
+        return $read;
+    }
+
     /** @return list<string> */
     public function affectedPeriodKeys(): array
     {

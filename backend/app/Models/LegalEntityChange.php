@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\LegalFactKey;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * Appended and never rewritten, which the database holds. For an entity's identity, its places and
  * its registrations it carries the values before and after, so a past date can be read as it stood.
- * For a fact it carries neither: the fact keeps its own rows, and those are where it is masked.
+ * For a fact it carries neither: the fact keeps its own rows, and those are where it is masked. What
+ * somebody typed beside a protected value is not copied here either, for the same reason.
  */
 class LegalEntityChange extends Model
 {
@@ -34,8 +36,19 @@ class LegalEntityChange extends Model
 
     public const LINK = 'link';
 
+    /** One step of forming or closing the company. */
+    public const LIFECYCLE_STAGE = 'lifecycle_stage';
+
+    public const BANK_OPENING = 'bank_opening';
+
     public const SUBJECTS = [
         self::IDENTITY, self::FACT, self::ESTABLISHMENT, self::REGISTRATION, self::OWNERSHIP, self::CAPITAL, self::LINK,
+        self::LIFECYCLE_STAGE, self::BANK_OPENING,
+    ];
+
+    /** The subjects whose rows are changed in place, so what they said before is kept here. */
+    public const WITH_VALUES = [
+        self::IDENTITY, self::ESTABLISHMENT, self::REGISTRATION, self::LIFECYCLE_STAGE, self::BANK_OPENING,
     ];
 
     public const RECORDED = 'recorded';
@@ -77,6 +90,16 @@ class LegalEntityChange extends Model
         ];
     }
 
+    /** Whether what this row is about, and so any note on it, is for some readers only. */
+    public static function protects(string $subject, ?string $key): bool
+    {
+        return match ($subject) {
+            self::FACT => LegalFactKey::isSensitive((string) $key),
+            self::OWNERSHIP, self::CAPITAL, self::BANK_OPENING => true,
+            default => false,
+        };
+    }
+
     public function legalEntity(): BelongsTo
     {
         return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
@@ -84,7 +107,7 @@ class LegalEntityChange extends Model
 
     public function recordedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function causedBy(): BelongsTo

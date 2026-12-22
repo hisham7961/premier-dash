@@ -184,8 +184,10 @@ final class FactEvidence
      *
      * @param  array<string, mixed>  $declared  the rule version's `inputs`, as stored
      * @param  array<string, mixed>  $supplied  values for `supplied` inputs, from a simulator
-     * @param  ?DerivedFigures  $derived  the computer for `derived` inputs; injectable so a test
-     *                                    can drive one without a mirror behind it
+     * @param  ?DerivedFigures  $derived  the computer for `derived` inputs. One that asks who is
+     *                                    reading, where a person is told what came of it by degrees,
+     *                                    as in a simulator: moving a supposition until the answer
+     *                                    turns would spell the figure out
      * @return array{0: array<string, mixed>, 1: array<string, string>}
      */
     public static function gather(
@@ -234,7 +236,7 @@ final class FactEvidence
             }
 
             if ($source === RuleInputs::FROM_DERIVED) {
-                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ?? new DerivedFigures);
+                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ?? DerivedFigures::forARule());
 
                 if ($gap !== null) {
                     $gaps[$name] = $gap;
@@ -260,6 +262,44 @@ final class FactEvidence
         }
 
         return [$evidence, $gaps];
+    }
+
+    /**
+     * Which dated rows the declared inputs were answered from, by id.
+     *
+     * What an evaluation keeps so that somebody can find the facts it rested on. Ids and kinds
+     * only: the kind says where to look, and what the row holds is read there by somebody allowed
+     * to. A kind that is itself disclosive names no rows, because a list of four ids says how many
+     * shareholders there are.
+     *
+     * @param  array<string, mixed>  $declared
+     * @return list<array{input: string, fact_key: string, fact_ids: list<int>, withheld: bool}>
+     */
+    public static function rowsRead(LegalEntity $entity, array $declared, CarbonImmutable $asOf): array
+    {
+        $read = [];
+
+        foreach ($declared as $name => $input) {
+            $key = is_array($input) ? (string) ($input['fact_key'] ?? '') : '';
+
+            if (! is_string($name) || $key === '' || ($input['source'] ?? '') !== RuleInputs::FROM_FACT || ! LegalFactKey::exists($key)) {
+                continue;
+            }
+
+            $withheld = LegalFactKey::isSensitive($key);
+
+            $read[] = [
+                'input' => $name,
+                'fact_key' => $key,
+                'fact_ids' => $withheld ? [] : array_map(
+                    static fn (LegalEntityFact $fact): int => (int) $fact->id,
+                    self::factsFor($entity, $key, $asOf),
+                ),
+                'withheld' => $withheld,
+            ];
+        }
+
+        return $read;
     }
 
     /**

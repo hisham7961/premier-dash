@@ -9,6 +9,8 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Modules\Cost\LegalCostLedger;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Domain\Legal\Status\ComplianceScore;
+use App\Domain\Legal\Status\ConfirmedCritical;
 use App\Models\Approval;
 use App\Models\CrossBorderDetermination;
 use App\Models\Jurisdiction;
@@ -111,9 +113,6 @@ final readonly class ControlTower
         ?Metric $legalCostForecast = null,
     ): array {
         $asOf ??= CarbonImmutable::now();
-        $today = $asOf->toDateString();
-        $soon = $asOf->addDays(self::DUE_SOON_DAYS)->toDateString();
-
         $entityIds = LegalEntity::query()->live()->pluck('id')
             ->map(static fn ($id): int => (int) $id)->all();
 
@@ -121,10 +120,13 @@ final readonly class ControlTower
         $covered = array_values(array_filter($jurisdictions, static fn (Jurisdiction $j): bool => $j->hasCoverage()));
         $uncovered = array_values(array_filter($jurisdictions, static fn (Jurisdiction $j): bool => ! $j->hasCoverage()));
 
-        $counts = $this->obligationCounts();
+        $counts = ComplianceScore::count(LegalObligation::query());
 
         return [
             'as_of' => $asOf->toIso8601String(),
+            // Ahead of every figure, and present when it is empty. No reader of the score below can
+            // have it without this.
+            'confirmed_critical' => (new ConfirmedCritical)->findings(),
             'scope' => [
                 'legal_entities' => count($entityIds),
                 'jurisdictions' => count($jurisdictions),
@@ -145,15 +147,18 @@ final readonly class ControlTower
                 'coverage' => $this->coverage($jurisdictions, $covered),
                 'obligations_on_record' => Metric::ok($counts['total']),
                 'obligations_applicable' => Metric::ok($counts['applicable']),
-                'obligations_not_applicable' => Metric::ok($counts['not_applicable']),
+                'obligations_not_applicable' => Metric::ok($counts['does_not_apply']),
                 'obligations_applicability_unknown' => Metric::ok($counts['applicability_unknown']),
-                'compliance_score' => $this->complianceScore($counts, $covered, $uncovered),
+                'compliance_score' => ComplianceScore::of($counts, count($covered), count($uncovered)),
                 'obligations_compliant' => Metric::ok($counts['compliant']),
                 'obligations_in_breach' => $this->breaches(),
-                'obligations_at_risk' => Metric::ok($counts['at_risk']),
-                'obligations_overdue' => $this->overdue($today),
-                'obligations_due_soon' => $this->dueSoon($today, $soon),
-                'obligations_compliance_unknown' => Metric::ok($counts['compliance_unknown']),
+                'obligations_at_risk' => Metric::ok($counts[LegalObligation::AT_RISK]),
+                'obligations_overdue' => $this->overdue($asOf),
+                'obligations_due_soon' => $this->dueSoon($asOf),
+                'obligations_compliance_unknown' => Metric::ok($counts[LegalObligation::UNKNOWN]),
+                // Duties that apply under a rule that was withdrawn, never approved or out of its
+                // dates. Counted by name, because they look like work and are really a gap in the law.
+                'obligations_uncovered' => Metric::ok($counts['uncovered']),
                 'tasks_open' => Metric::ok((int) Task::query()->live()->count()),
                 'tasks_blocked' => Metric::ok((int) Task::query()->where('state', Task::BLOCKED)->count()),
                 'approvals_pending' => $this->pendingApprovals(),
@@ -205,126 +210,12 @@ final readonly class ControlTower
                     'تجمع جاهزية التدقيق أرقاماً لا تُحتسب بعد، ومتوسط المتاح منها يخفي الجزء الناقص.',
                 ),
                 'legal_health' => $this->notYetMeasured(
-                    'Legal health combines figures that are not measured yet, and §4 forbids averaging '
-                        .'opaque scores.',
-                    'تجمع الصحة القانونية أرقاماً لا تُحتسب بعد، والبند ٤ يمنع حساب متوسط لدرجات غامضة.',
+                    'Legal health combines figures that are not measured yet, and an average of scores '
+                        .'nobody can take apart would hide what is wrong.',
+                    'تجمع الصحة القانونية أرقاماً لا تُحتسب بعد، ومتوسط درجات لا يمكن تفكيكها يخفي موضع الخلل.',
                 ),
             ],
         ];
-    }
-
-    // ------------------------------------------------------------------ the score
-
-    /**
-     * Compliance, with its denominator and everything it excluded.
-     *
-     * @param  array<string, int>  $counts
-     * @param  list<Jurisdiction>  $covered
-     * @param  list<Jurisdiction>  $uncovered
-     */
-    private function complianceScore(array $counts, array $covered, array $uncovered): Metric
-    {
-        if ($covered === []) {
-            // §4's sentence, as the first branch rather than a footnote. Note that this fires even
-            // when obligations exist — a hand-recorded obligation in an unresearched country is a
-            // real duty somebody typed in, and it still does not make the country covered.
-            return Metric::unavailable(
-                Unavailable::NO_LEGAL_COVERAGE,
-                $uncovered === []
-                    ? 'No jurisdiction is in scope.'
-                    : sprintf('%d jurisdiction(s) in scope and none has a published pack.', count($uncovered)),
-                ['jurisdictions_in_scope' => count($uncovered), 'jurisdictions_covered' => 0],
-                $uncovered === []
-                    ? 'لا يوجد نطاق قضائي ضمن النطاق المختار.'
-                    : sprintf('يوجد %d نطاق قضائي ضمن النطاق المختار ولا تحمل أي منها حزمة منشورة.', count($uncovered)),
-            );
-        }
-
-        $denominator = $counts['applicable'];
-
-        if ($denominator === 0) {
-            return Metric::unavailable(
-                Unavailable::NO_OBLIGATIONS_ON_RECORD,
-                $counts['applicability_unknown'] > 0
-                    ? sprintf(
-                        'No obligation is known to apply. %d could not be decided either way.',
-                        $counts['applicability_unknown'],
-                    )
-                    : 'No obligation has been worked out for this scope yet.',
-                [
-                    'jurisdictions_covered' => count($covered),
-                    'obligations_on_record' => $counts['total'],
-                    'applicability_unknown' => $counts['applicability_unknown'],
-                ],
-                $counts['applicability_unknown'] > 0
-                    ? sprintf('لا يُعرف أي التزام ينطبق. تعذّر البتّ في %d منها.', $counts['applicability_unknown'])
-                    : 'لم تُستخرج أي التزامات لهذا النطاق بعد.',
-            );
-        }
-
-        // Exact, then rendered as a percentage with two decimals. A ratio of counts is not money and
-        // not a float: `BigDecimal` because the rest of this platform does arithmetic that way and a
-        // score that rounded differently from a figure beside it would invite the question why.
-        $percent = BigDecimal::of($counts['compliant'])
-            ->multipliedBy(100)
-            ->dividedBy($denominator, 2, RoundingMode::HalfUp);
-
-        $meta = [
-            // §4: "Publish scoring weights, denominators, coverage, exclusions and unknowns."
-            // There are no weights, deliberately — this is one ratio of counted things, not a blend
-            // of sub-scores, because §4 also forbids averaging opaque scores and a weighted blend is
-            // the shortest road to one.
-            'numerator' => $counts['compliant'],
-            'denominator' => $denominator,
-            'numerator_is' => 'obligations whose compliance_status is compliant',
-            'denominator_is' => 'obligations whose applicability is yes',
-            'excluded_applicability_unknown' => $counts['applicability_unknown'],
-            'excluded_not_applicable' => $counts['not_applicable'],
-            'jurisdictions_covered' => count($covered),
-            'jurisdictions_without_a_pack' => count($uncovered),
-            'obligations_in_breach' => $counts['non_compliant'],
-            'obligations_at_risk' => $counts['at_risk'],
-            'compliance_unknown' => $counts['compliance_unknown'],
-        ];
-
-        $gaps = [];
-        $gapsAr = [];
-
-        if ($uncovered !== []) {
-            $gaps[] = sprintf(
-                '%d of %d jurisdictions in scope have no published pack and contribute nothing',
-                count($uncovered),
-                count($uncovered) + count($covered),
-            );
-            $gapsAr[] = sprintf(
-                '%d من %d نطاقاً قضائياً ضمن النطاق المختار بلا حزمة منشورة ولا تساهم بشيء',
-                count($uncovered),
-                count($uncovered) + count($covered),
-            );
-        }
-
-        if ($counts['applicability_unknown'] > 0) {
-            $gaps[] = sprintf(
-                '%d obligation(s) could not be decided either way and are not in the denominator',
-                $counts['applicability_unknown'],
-            );
-            $gapsAr[] = sprintf('تعذّر البتّ في %d التزاماً وهي خارج المقام', $counts['applicability_unknown']);
-        }
-
-        if ($gaps === []) {
-            return Metric::ok($percent, $meta);
-        }
-
-        // A real figure over a stated denominator, badged as partial by every client that renders an
-        // estimate. Not `ok`, because `ok` on this screen means "this is the whole picture", and not
-        // `unavailable`, because the part that is measured is measured and hiding it would be its own
-        // dishonesty.
-        return Metric::estimated(
-            $percent,
-            'Covers part of the scope: '.implode('; ', $gaps).'.',
-            $meta,
-            'يغطي جزءاً من النطاق: '.implode('؛ ', $gapsAr).'.',
-        );
     }
 
     // ------------------------------------------------------------------ figures
@@ -385,17 +276,17 @@ final readonly class ControlTower
         ]);
     }
 
-    private function overdue(string $today): Metric
+    /** Each obligation against the day it is where it is owed, not against one clock for all. */
+    private function overdue(CarbonImmutable $asOf): Metric
     {
         $query = LegalObligation::query()
             ->where('applicability', 'yes')
-            ->whereNotNull('due_on')
-            ->whereDate('due_on', '<', $today)
+            ->pastDueAt($asOf)
             ->whereNotIn('compliance_status', [LegalObligation::COMPLIANT, LegalObligation::NOT_APPLICABLE]);
 
         return Metric::ok((int) $query->count(), [
             'definition' => 'applicable, dated, past its date, and not compliant',
-            'as_of' => $today,
+            'as_of' => $asOf->toDateString(),
             'obligation_ids' => $query->clone()->orderBy('due_on')->limit(self::LINK_LIMIT)
                 ->pluck('id')->map(static fn ($id): int => (int) $id)->all(),
             // Published beside every id list, as `breaches()` does. The count above is exact and
@@ -405,20 +296,18 @@ final readonly class ControlTower
         ]);
     }
 
-    private function dueSoon(string $today, string $soon): Metric
+    private function dueSoon(CarbonImmutable $asOf): Metric
     {
         $count = (int) LegalObligation::query()
             ->where('applicability', 'yes')
-            ->whereNotNull('due_on')
-            ->whereDate('due_on', '>=', $today)
-            ->whereDate('due_on', '<=', $soon)
+            ->dueWithin($asOf, self::DUE_SOON_DAYS)
             ->whereNotIn('compliance_status', [LegalObligation::COMPLIANT, LegalObligation::NOT_APPLICABLE])
             ->count();
 
         return Metric::ok($count, [
             'window_days' => self::DUE_SOON_DAYS,
-            'from' => $today,
-            'to' => $soon,
+            'from' => $asOf->toDateString(),
+            'to' => $asOf->addDays(self::DUE_SOON_DAYS)->toDateString(),
         ]);
     }
 
@@ -763,43 +652,5 @@ final readonly class ControlTower
         }
 
         return Jurisdiction::query()->whereKey($ids)->orderBy('code')->get()->all();
-    }
-
-    /**
-     * One pass over the obligations, counted by the axes that matter.
-     *
-     * Grouped in the database rather than fetched and tallied in PHP: the figures are counts over
-     * every obligation in scope, and a tenant with thousands would otherwise load all of them to add
-     * them up.
-     *
-     * @return array<string, int>
-     */
-    private function obligationCounts(): array
-    {
-        $byApplicability = LegalObligation::query()
-            ->selectRaw('applicability, count(*) as tally')
-            ->groupBy('applicability')
-            ->pluck('tally', 'applicability')
-            ->all();
-
-        $byStatus = LegalObligation::query()
-            ->selectRaw('compliance_status, count(*) as tally')
-            ->groupBy('compliance_status')
-            ->pluck('tally', 'compliance_status')
-            ->all();
-
-        $applicability = static fn (string $key): int => (int) ($byApplicability[$key] ?? 0);
-        $status = static fn (string $key): int => (int) ($byStatus[$key] ?? 0);
-
-        return [
-            'total' => array_sum(array_map(intval(...), $byApplicability)),
-            'applicable' => $applicability('yes'),
-            'not_applicable' => $applicability('no'),
-            'applicability_unknown' => $applicability('unknown'),
-            'compliant' => $status(LegalObligation::COMPLIANT),
-            'non_compliant' => $status(LegalObligation::NON_COMPLIANT),
-            'at_risk' => $status(LegalObligation::AT_RISK),
-            'compliance_unknown' => $status(LegalObligation::UNKNOWN),
-        ];
     }
 }

@@ -25,11 +25,21 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\FixedProviderFactory;
 use Tests\Support\KeepsTheSchema;
+use Tests\Support\LegalWritesLeaveATrace;
 use Tests\Support\PerConnectionProviderFactory;
+use Tests\Support\RawConditionsAreBracketed;
 
 abstract class TestCase extends BaseTestCase
 {
-    use KeepsTheSchema;
+    use KeepsTheSchema, LegalWritesLeaveATrace, RawConditionsAreBracketed;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->watchRawConditions();
+        $this->watchTheTrail();
+    }
 
     /**
      * Build a user with exactly the permissions named and nothing else.

@@ -225,11 +225,17 @@ final class LawfulPlanning
     {
         $rules ??= new GoverningRules($this->rules);
         $asOf = (string) $definition->asOf;
+        $subjects = LegalScenarioType::subjects($definition->type);
         $options = [];
         $read = [];
 
         foreach ($definition->jurisdictionIds as $jurisdictionId) {
             foreach ($rules->governingOn($jurisdictionId, $asOf, self::GRANTING_KINDS)['governing'] as [$rule, $version]) {
+                // A relief from tax on profit takes nothing off what a container is charged at the border.
+                if ($subjects !== null && ! in_array(RuleReading::topicOf($version), $subjects, true)) {
+                    continue;
+                }
+
                 $read[(int) $version->id] = $version;
                 $options[] = $this->option($rule, $version, $jurisdictionId);
             }
@@ -239,9 +245,9 @@ final class LawfulPlanning
             'options' => $options,
             'coverage' => $options === [] ? SimulatedBasis::unavailable(
                 Unavailable::NO_LEGAL_COVERAGE,
-                'No approved rule on file grants a relief or exemption in these places. Whether the law '
+                'No approved rule on file grants a relief from any of this in these places. Whether the law '
                     .'grants one is not known.',
-                'لا قاعدة معتمدة مسجَّلة تمنح إعفاءً أو استثناءً في هذه الأماكن. ولا يُعرف هل يمنحه القانون.',
+                'لا قاعدة معتمدة مسجَّلة تمنح إعفاءً من شيء من هذا في هذه الأماكن. ولا يُعرف هل يمنحه القانون.',
                 ['jurisdictions' => $definition->jurisdictionIds, 'as_of' => $asOf],
             ) : null,
             'verification' => self::VERIFICATION,

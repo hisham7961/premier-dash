@@ -72,7 +72,7 @@ class LegalEntityEstablishment extends Model
 
     public function verifiedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'verified_by');
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
     }
 
     public function scopeOpen(Builder $query): Builder

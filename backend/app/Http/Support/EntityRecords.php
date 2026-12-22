@@ -10,9 +10,11 @@ use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Profile\CapitalRegister;
 use App\Domain\Legal\Profile\OwnershipRegister;
 use App\Models\FiscalPosition;
 use App\Models\Jurisdiction;
+use App\Models\LegalBankOpening;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityChange;
@@ -132,7 +134,10 @@ final readonly class EntityRecords
      */
     public function changes(iterable $changes): array
     {
-        return self::loaded($changes, ['recordedBy', 'evidenceDocument'])->map($this->change(...))->all();
+        $changes = self::loaded($changes, ['recordedBy', 'evidenceDocument']);
+        $notes = $this->typedBeside($changes);
+
+        return $changes->map(fn (LegalEntityChange $change): array => $this->change($change, $notes[(int) $change->id] ?? null))->all();
     }
 
     /** @return array<string, mixed> */
@@ -143,6 +148,7 @@ final readonly class EntityRecords
         return [
             'id' => (int) $place->id,
             'kind' => $place->kind,
+            'kind_name' => Words::name('legal_entities.place_kinds.'.$place->kind),
             'name' => $place->name,
             'name_ar' => $place->name_ar,
             'display_name' => $place->displayName(app()->getLocale()),
@@ -173,10 +179,15 @@ final readonly class EntityRecords
         return [
             'id' => (int) $registration->id,
             'kind' => $registration->kind,
-            'kind_is_known' => LegalRegistrationKind::isKnown((string) $registration->kind),
+            'kind_is_known' => $known = LegalRegistrationKind::isKnown((string) $registration->kind),
+            // One written before the list existed is called what whoever wrote it called it.
+            'kind_name' => $known
+                ? Words::name('legal_entities.registration_kinds.'.$registration->kind)
+                : ['name' => (string) $registration->kind, 'name_ar' => (string) $registration->kind],
             'is_tax' => LegalRegistrationKind::isTax((string) $registration->kind),
             'number' => $registration->number,
             'status' => $registration->status,
+            'status_name' => Words::name('legal_entities.registration_statuses.'.$registration->status),
             'jurisdiction_id' => $registration->jurisdiction_id === null ? null : (int) $registration->jurisdiction_id,
             'jurisdiction' => self::where($registration->jurisdiction),
             'authority_id' => $registration->authority_id === null ? null : (int) $registration->authority_id,
@@ -198,14 +209,10 @@ final readonly class EntityRecords
     }
 
     /** @return array<string, mixed> */
-    public function change(LegalEntityChange $change): array
+    private function change(LegalEntityChange $change, ?string $typedBeside): array
     {
-        $sensitive = match ($change->subject) {
-            LegalEntityChange::FACT => LegalFactKey::isSensitive((string) $change->subject_key),
-            LegalEntityChange::OWNERSHIP, LegalEntityChange::CAPITAL => true,
-            default => false,
-        };
-        $masked = $sensitive && ! $this->mayReadParties;
+        $masked = LegalEntityChange::protects((string) $change->subject, $change->subject_key) && ! $this->mayReadParties;
+        $note = $change->source_note ?? $typedBeside;
 
         return [
             'id' => (int) $change->id,
@@ -217,8 +224,8 @@ final readonly class EntityRecords
             'after' => $this->withinReach($change->after),
             'effective_on' => $change->effective_on?->toDateString(),
             'provenance' => $change->provenance,
-            'source_note' => $masked ? null : $change->source_note,
-            'source_note_masked' => $masked && $change->source_note !== null,
+            'source_note' => $masked ? null : $note,
+            'source_note_masked' => $masked && $note !== null,
             'evidence' => $this->paper($change->evidenceDocument),
             'caused_by_act_id' => $change->caused_by_act_id === null ? null : (int) $change->caused_by_act_id,
             'recorded_at' => $change->recorded_at?->toIso8601String(),
@@ -254,6 +261,36 @@ final readonly class EntityRecords
                 'unknown' => $withheld ? null : $class['unknown'],
                 'holders' => $this->facts($class['holders']),
             ], $register['classes']),
+        ];
+    }
+
+    /**
+     * The capital, class by class, and what happened to it.
+     *
+     * Protected as the holdings are: with the percentages beside it, a capital figure is what each
+     * holder's part is worth.
+     *
+     * @param  array<string, mixed>  $register  {@see CapitalRegister::on()}
+     * @return array<string, mixed>
+     */
+    public function capital(array $register): array
+    {
+        $withheld = ! $this->mayReadParties && $register['classes'] !== [];
+        $rows = $this->facts([...array_column($register['history'], 'fact')]);
+        $byId = array_column($rows, null, 'id');
+
+        return [
+            'as_of' => $register['as_of'],
+            'withheld' => $withheld,
+            'state' => $withheld ? 'withheld' : $register['state'],
+            'classes' => array_map(static fn (array $class): array => [
+                'class' => $withheld ? null : $class['class'],
+                'record' => $class['fact'] === null ? null : $byId[(int) $class['fact']->id],
+            ], $register['classes']),
+            'history' => array_map(static fn (array $row): array => [
+                'record' => $byId[(int) $row['fact']->id],
+                'move' => $withheld ? null : ['key' => $row['move'], ...Words::name('legal_governance.capital.'.$row['move']), 'by' => $row['by']],
+            ], $register['history']),
         ];
     }
 
@@ -369,6 +406,68 @@ final readonly class EntityRecords
     private static function loaded(iterable $rows, array $with): EloquentCollection
     {
         return EloquentCollection::make($rows)->values()->loadMissing($with);
+    }
+
+    /**
+     * What was typed beside each protected fact that changed, from the row it was typed on.
+     *
+     * @param  EloquentCollection<int, LegalEntityChange>  $changes
+     * @return array<int, string> by change
+     */
+    private function typedBeside(EloquentCollection $changes): array
+    {
+        $about = $changes->filter(static fn (LegalEntityChange $change): bool => $change->subject_id !== null
+            && LegalEntityChange::protects((string) $change->subject, $change->subject_key));
+
+        if ($about->isEmpty()) {
+            return [];
+        }
+
+        [$asked, $about] = $about->partition(static fn (LegalEntityChange $change): bool => $change->subject === LegalEntityChange::BANK_OPENING);
+        $notes = $this->whyABankSaidSo($asked);
+        $ids = $about->pluck('subject_id')->unique()->values()->all();
+        $facts = LegalEntityFact::query()->whereKey($ids)->get()->keyBy('id');
+        // Why an entry was wrong is written on the wrong entry.
+        $wrong = LegalEntityFact::query()->whereIn('superseded_by_id', $ids)->whereNotNull('withdrawn_at')->pluck('closing_note', 'superseded_by_id');
+
+        foreach ($about as $change) {
+            $fact = $facts->get((int) $change->subject_id);
+            $note = match ($change->action) {
+                LegalEntityChange::ENDED, LegalEntityChange::WITHDRAWN => $fact?->closing_note,
+                LegalEntityChange::CORRECTED => $fact?->source_note ?? $wrong->get((int) $change->subject_id),
+                LegalEntityChange::VERIFIED => null,
+                default => $fact?->source_note,
+            };
+
+            if ($note !== null && $note !== '') {
+                $notes[(int) $change->id] = $note;
+            }
+        }
+
+        return $notes;
+    }
+
+    /**
+     * Why a request to a bank ended, beside the change that ended it.
+     *
+     * @param  EloquentCollection<int, LegalEntityChange>  $asked
+     * @return array<int, string> by change
+     */
+    private function whyABankSaidSo(EloquentCollection $asked): array
+    {
+        $reasons = $asked->isEmpty() ? collect() : LegalBankOpening::query()
+            ->whereKey($asked->pluck('subject_id')->unique()->all())->whereNotNull('decision_reason')->get(['id', 'status', 'decision_reason'])->keyBy('id');
+        $notes = [];
+
+        foreach ($asked as $change) {
+            $opening = $reasons->get((int) $change->subject_id);
+
+            if ($opening !== null && ($change->after['status'] ?? null) === $opening->status) {
+                $notes[(int) $change->id] = (string) $opening->decision_reason;
+            }
+        }
+
+        return $notes;
     }
 
     /**

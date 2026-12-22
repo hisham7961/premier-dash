@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Money\Money;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 
 /**
  * The legal cost forecast, on the one forecast engine this platform has — V4 §4 (R4.18), §24 (R24.25).
@@ -45,6 +46,18 @@ use Brick\Math\BigDecimal;
  */
 final readonly class LegalCostOutlook
 {
+    /** What each method is called where a person reads it: in English, then in Arabic. */
+    private const METHODS = [
+        ForecastMethod::NAIVE => ['the last value repeated', 'تكرار آخر قيمة'],
+        ForecastMethod::SEASONAL_NAIVE => ['the same period of the last cycle', 'الفترة نفسها من الدورة السابقة'],
+        ForecastMethod::MOVING_AVERAGE => ['a moving average', 'المتوسط المتحرك'],
+        ForecastMethod::LINEAR_TREND => ['a straight-line trend', 'الاتجاه الخطي'],
+        ForecastMethod::SEASONAL_TREND => ['a trend with a season', 'الاتجاه مع الموسمية'],
+        ForecastMethod::EXPONENTIAL_SMOOTHING => ['exponential smoothing', 'التنعيم الأسّي'],
+        ForecastMethod::CROSTON => ['intermittent demand (Croston)', 'الطلب المتقطّع (كروستون)'],
+        ForecastMethod::CROSTON_SBA => ['intermittent demand, corrected for bias', 'الطلب المتقطّع (مصحَّح الانحياز)'],
+    ];
+
     public function __construct(private ForecastEngine $engine = new ForecastEngine) {}
 
     /**
@@ -83,7 +96,11 @@ final readonly class LegalCostOutlook
         if (! $projection->available) {
             return Metric::unavailable(
                 Unavailable::INSUFFICIENT_HISTORY,
-                (string) $projection->reason,
+                sprintf(
+                    'Months in a row with a cost recorded: %d are needed, and the record ends with %d.',
+                    $projection->needs,
+                    $projection->has,
+                ),
                 [
                     'observations_needed' => $projection->needs,
                     'observations_available' => $projection->has,
@@ -93,7 +110,11 @@ final readonly class LegalCostOutlook
                         .'nothing. Record legal spend for more months, or read the recorded '
                         .'incurred and committed figures instead.',
                 ],
-                (string) $projection->reasonAr,
+                sprintf(
+                    'الأشهر المتتالية التي سُجِّلت فيها تكلفة: المطلوب %d، والمتوفر في نهاية السجل %d.',
+                    $projection->needs,
+                    $projection->has,
+                ),
             );
         }
 
@@ -105,32 +126,27 @@ final readonly class LegalCostOutlook
 
             $points[] = [
                 'bucket' => $point['bucket'],
-                'value' => $point['value']->toScale(6)->__toString(),
-                'lower' => $point['lower']?->toScale(6)->__toString(),
-                'upper' => $point['upper']?->toScale(6)->__toString(),
+                // An average of uneven months does not end after six decimals.
+                'value' => $point['value']->toScale(6, RoundingMode::HalfUp)->__toString(),
+                'lower' => $point['lower']?->toScale(6, RoundingMode::HalfUp)->__toString(),
+                'upper' => $point['upper']?->toScale(6, RoundingMode::HalfUp)->__toString(),
             ];
         }
 
-        $considered = array_map(
-            static fn (array $entry): string => (string) $entry['method'],
-            $projection->considered,
-        );
+        [$method, $methodAr] = self::METHODS[$projection->method] ?? [(string) $projection->method, (string) $projection->method];
 
         $basis = sprintf(
-            'Projected over %d month(s) by %s, fitted to %d month(s) of recorded incurred legal '
-            .'spend. An estimate of future spend, kept apart from the committed and already-'
-            .'incurred figures and never added to them.',
+            'What the next months (%d) may cost, worked out from the months with a recorded cost (%d). Method: %s.',
             $horizonMonths,
-            (string) $projection->method,
             count($monthlyHistory),
+            $method,
         );
 
         $basisAr = sprintf(
-            'توقُّع لمدة %d شهر بطريقة %s، مبنيّ على %d شهراً من الإنفاق القانوني المتكبَّد المسجَّل. '
-            .'وهو تقدير لإنفاق مستقبلي، منفصل عن الرقمين الملتزَم به والمتكبَّد ولا يُجمع إليهما.',
+            'ما قد تكلّفه الأشهر القادمة (%d)، محسوباً من الأشهر التي سُجِّلت فيها تكلفة (%d). الطريقة: %s.',
             $horizonMonths,
-            (string) $projection->method,
             count($monthlyHistory),
+            $methodAr,
         );
 
         if ($monthsWithoutARate !== []) {
@@ -154,10 +170,9 @@ final readonly class LegalCostOutlook
                 'horizon_months' => $horizonMonths,
                 'grain' => Grain::MONTH,
                 'method' => $projection->method,
-                // R24.25 asks for the chosen method, its backtest error AND the rejected methods
-                // with their reasons. All three travel, because a projection whose method nobody
-                // can inspect is a number with a shape rather than a basis.
-                'methods_considered' => $considered,
+                // Every method tried, with how wrong it was on months it had not seen or why it could
+                // not be tried: a projection whose method nobody can inspect rests on nothing.
+                'methods_considered' => $projection->jsonSerialize()['considered'],
                 'accuracy' => $projection->accuracy,
                 'interval_shown' => $projection->intervalShown,
                 'buckets_fitted' => count($monthlyHistory),

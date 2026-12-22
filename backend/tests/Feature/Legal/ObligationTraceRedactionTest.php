@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -89,7 +90,7 @@ final class ObligationTraceRedactionTest extends TestCase
             key: 'vat.return',
             packCode: 'AE.vat',
             inputs: $inputs,
-            expression: ['known' => ['input' => (string) array_key_first($inputs)]],
+            expression: ['all' => array_map(static fn (string $input): array => ['known' => ['input' => $input]], array_keys($inputs))],
         );
 
         return (int) DB::table('legal_obligations')->insertGetId([
@@ -333,6 +334,48 @@ final class ObligationTraceRedactionTest extends TestCase
 
             self::assertSame($value, $after[$column] ?? null, $column.' moved');
         }
+    }
+
+    /** What the books came to stood in every trace that compared it, for anybody who may open a duty. */
+    #[Test]
+    public function a_stored_figure_out_of_the_books_is_masked_in_the_duty_and_in_every_line_behind_it(): void
+    {
+        $entity = $this->entityForRedaction();
+        $inputs = [
+            'sold' => ['type' => RuleInputs::DECIMAL, 'source' => RuleInputs::FROM_DERIVED, 'derived_key' => DerivedFigure::TURNOVER, 'period' => 'rolling_12_months', 'unit' => 'currency:AED'],
+            'planned' => ['type' => RuleInputs::DECIMAL, 'source' => RuleInputs::FROM_SUPPLIED, 'unit' => 'currency:AED'],
+        ];
+        $trace = [
+            'op' => 'all', 'path' => 'expression', 'answer' => 'yes', 'reason' => 'every_child_agrees',
+            'children' => [$this->oldLeaf('sold', '412345.67'), $this->oldLeaf('planned', '500000')],
+        ];
+        $id = $this->storedObligation($entity, $inputs, $trace);
+        $row = (array) DB::table('legal_obligations')->where('id', $id)->first();
+        $line = (int) DB::table('legal_obligation_contributions')->insertGetId([
+            'legal_obligation_id' => $id, 'legal_entity_id' => $entity->id, 'legal_rule_id' => $row['legal_rule_id'],
+            'legal_rule_version_id' => $row['determined_rule_version_id'], 'applicability' => 'yes',
+            'applicability_reason' => $row['applicability_reason'], 'determined_at' => now(),
+        ]);
+
+        /** @var object{up: callable} $migration */
+        $migration = require database_path('migrations/2027_02_18_090000_a_stored_rule_trace_masks_what_the_books_add_up_to.php');
+        $migration->up();
+        $once = DB::table('legal_obligations')->where('id', $id)->value('applicability_reason');
+        $migration->up();
+
+        $duty = (array) DB::table('legal_obligations')->where('id', $id)->first();
+        self::assertSame($once, $duty['applicability_reason'], 'a second run finds nothing left to do');
+
+        foreach ([$duty['applicability_reason'], DB::table('legal_obligation_contributions')->where('id', $line)->value('applicability_reason')] as $stored) {
+            self::assertStringNotContainsString('412345', (string) $stored);
+            [$sold, $planned] = json_decode((string) $stored, true)['trace']['children'];
+            self::assertSame([LegalFactKey::MASK, true, 'yes', 'a literal the statute names'], [$sold['evidence'], $sold['evidence_is_protected'], $sold['answer'], $sold['value']]);
+            // What somebody supplied for the question is theirs, and still says what it was.
+            self::assertSame(['500000', false], [$planned['evidence'], $planned['evidence_is_protected']]);
+        }
+
+        unset($row['applicability_reason'], $duty['applicability_reason']);
+        self::assertSame($row, $duty, 'nothing else about the duty moved');
     }
 
     #[Test]

@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 /**
  * Somebody asking for something to be done about a finding — V4 §11's R11.25.
@@ -20,7 +21,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * somebody wants one-click correction — there is nowhere to put the edit without a migration and the
  * argument that goes with it.
  *
- * The four states are a person's workflow, not the platform's: `requested`, `in_progress`, `done`,
+ * It names one finding: one from the checks on the books, or one from the audit of a past period
+ * against its own law. The work itself is a task, assigned and moved on the same board as every other
+ * piece of legal work, and `state` says where that task stands: `requested`, `in_progress`, `done`,
  * `declined`. `done` means a person says they dealt with it, and nothing here verifies that; the
  * next audit run is what verifies it, which is the whole idea of a *continuous* audit.
  */
@@ -52,8 +55,19 @@ class LegalAuditRemediationRequest extends Model
         return $this->belongsTo(LegalAuditFinding::class, 'legal_audit_finding_id');
     }
 
+    public function booksFinding(): BelongsTo
+    {
+        return $this->belongsTo(BooksAuditFinding::class, 'books_audit_finding_id');
+    }
+
+    /** The work this asks for. */
+    public function task(): MorphOne
+    {
+        return $this->morphOne(Task::class, 'subject');
+    }
+
     public function requester(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'requested_by');
+        return $this->belongsTo(User::class, 'requested_by')->withTrashed();
     }
 }

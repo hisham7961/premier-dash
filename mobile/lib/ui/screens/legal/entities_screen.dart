@@ -53,6 +53,9 @@ import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'compliance_pieces.dart';
+import 'entity_access_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 
@@ -187,6 +190,16 @@ class EntitiesScreen extends StatelessWidget {
         load: () => LegalRepository(auth.api).entity(subject.entityId),
         builder: (context, payload) => _Body(entity: mapOf(payload['data'])),
       ),
+      if (EntityAccessScreen.isFor(auth))
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: RowTile(
+            title: Strings.of(context)('legal.access.link'),
+            lines: [Strings.of(context)('legal.access.subtitle')],
+            onTap: () =>
+                openPage<void>(context, EntityAccessScreen(auth: auth, id: subject.entityId)),
+          ),
+        ),
     ],
   );
 }
@@ -473,7 +486,10 @@ class _Link extends StatelessWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('${link['company_name'] ?? ''}', style: theme.textTheme.bodyMedium),
+              Text(
+                '${link['company_name'] ?? strings('legal.entity.companyOutside')}',
+                style: theme.textTheme.bodyMedium,
+              ),
               StatusChip(
                 _word(strings, 'legal.entity.link.$state', state),
                 tone: live && state == 'verified' ? colors.positive : null,

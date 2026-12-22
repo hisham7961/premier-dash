@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\DB;
 final class ProductPaperExpiryDetector implements Detector
 {
     use BidiText;
+    use ReadsVerifiedLinks;
 
     /** Days left at which a paper is announced, widest first. A recipient's own rule narrows these. */
     private const STEPS = [90, 60, 30, 14, 7, 1, 0];
@@ -89,6 +90,7 @@ final class ProductPaperExpiryDetector implements Detector
                 daysComparison: 'at_most',
                 ageExempt: true,
                 announceOnFirstRun: true,
+                legalEntityId: $paper['entity'],
             );
         }
     }
@@ -150,15 +152,5 @@ final class ProductPaperExpiryDetector implements Detector
                 ];
             }
         }
-    }
-
-    /** @return array<string, true> "entity:company" for every link in force */
-    private function verifiedPairs(): array
-    {
-        return DB::table('legal_entity_companies')
-            ->where('link_state', 'verified')
-            ->get(['legal_entity_id', 'company_id'])
-            ->mapWithKeys(static fn (object $row): array => [$row->legal_entity_id.':'.$row->company_id => true])
-            ->all();
     }
 }

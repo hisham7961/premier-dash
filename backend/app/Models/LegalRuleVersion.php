@@ -103,6 +103,9 @@ class LegalRuleVersion extends Model
             'effective_to' => 'date',
             'reviewed_at' => 'datetime',
             'recorded_at' => 'datetime',
+            // When this platform started and stopped answering with it, which is not when the law did.
+            'activated_at' => 'immutable_datetime',
+            'superseded_at' => 'immutable_datetime',
             // A string, not a float, for the reason `LegalSourceVersion::$confidence` is one.
             'confidence' => 'decimal:3',
         ];
@@ -151,12 +154,12 @@ class LegalRuleVersion extends Model
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewed_by')->withTrashed();
     }
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function isActive(): bool
@@ -204,6 +207,25 @@ class LegalRuleVersion extends Model
     {
         return is_string($this->expression_digest)
             && hash_equals($this->expression_digest, RuleExpression::digest($this->expression));
+    }
+
+    /**
+     * Whether another version of the rule says the same thing word for word.
+     *
+     * Republishing a pack restates every rule in it, and a restated rule is not a change of law.
+     * Through the canonical digest, so a JSON column returning its keys in another order is not one
+     * either. `5` against `5.0` does read as a change, deliberately: that costs a reader one look,
+     * and the reverse mistake costs them a wrong figure.
+     */
+    public function saysTheSameAs(self $other): bool
+    {
+        return $this->saying() === $other->saying();
+    }
+
+    /** One digest over everything this version says: its test, what it reads and what follows. */
+    public function saying(): string
+    {
+        return RuleExpression::digest([$this->expression, $this->inputs, $this->outcome]);
     }
 
     /**

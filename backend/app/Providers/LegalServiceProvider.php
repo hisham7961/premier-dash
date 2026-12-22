@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Ai\Attachments\LegalTextReader;
+use App\Domain\Ai\Research\ChangeExplainer;
+use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Approvals\DecisionRules;
+use App\Domain\Business\GlobalSearch;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDecision;
@@ -19,13 +23,23 @@ use App\Domain\Legal\Filings\FilingFigures;
 use App\Domain\Legal\Filings\NoTaxonomyValidator;
 use App\Domain\Legal\Filings\PublishedLibrary;
 use App\Domain\Legal\Filings\TaxonomyValidator;
+use App\Domain\Legal\Guardrails\FindingReader;
+use App\Domain\Legal\Guardrails\IntegrationSignal;
+use App\Domain\Legal\Guardrails\ReadsFindings;
 use App\Domain\Legal\JurisdictionRetention;
+use App\Domain\Legal\Monitoring\ReadsSourceText;
+use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
+use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
+use App\Domain\Legal\Workspace\LegalSearch;
+use App\Domain\Notifications\LegalNotices;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Providers\Legal\BooksFilingFigures;
+use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
+use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
 use Illuminate\Contracts\Foundation\Application;
@@ -47,6 +61,25 @@ class LegalServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // An interface with one implementation, so that an outage of the registers can be rehearsed:
+        // every guardrail says what it does then, and a test has to be able to make it happen.
+        $this->app->bind(ReadsFindings::class, FindingReader::class);
+
+        // The legal module may not know how accounts arrive, so it is handed the question already
+        // joined to the answer the freshness line on every screen gives.
+        $this->app->bind(IntegrationSignal::class, static fn ($app): IntegrationSignal => new IntegrationSignal(
+            static fn (array $companyIds): ?string => $app->make(ProvenanceLine::class)->troubleWith($companyIds),
+        ));
+
+        // One search box. The legal records join it here, because neither module may name the other.
+        $this->app->bind(GlobalSearch::class, static fn ($app): GlobalSearch => new GlobalSearch([
+            'legal' => $app->make(LegalSearch::class)->definitions(...),
+        ]));
+
+        // The one set of file readers and the one screen for text that addresses an assistant, both of
+        // which belong to the uploader's module. `Domain\Legal` names what it needs and not where it is.
+        $this->app->bind(ReadsSourceText::class, LegalTextReader::class);
+
         /*
          * The closing workspace reads the books audit through an interface, because the module it
          * lives in may not import the one the audit lives in.
@@ -92,6 +125,14 @@ class LegalServiceProvider extends ServiceProvider
 
             return $rules;
         });
+
+        // What a scheduled look reads of the books, and what may put a changed text into plain words.
+        // Both live in modules `Domain\Legal` does not import.
+        $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
+        $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
+
+        // What the centre has to tell anybody, for the one place that tells people.
+        $this->app->bind(LegalNotices::class, CentreNotices::class);
     }
 
     public function boot(): void

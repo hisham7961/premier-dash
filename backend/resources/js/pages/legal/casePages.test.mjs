@@ -8,7 +8,7 @@ import { legalEntities, money } from '../../testing/legal.mjs';
 
 const row = (over = {}) => ({
     id: 3, legal_entity_id: 1, type: 'appeal', forum: 'court', posture: 'brought_by_us', stage: 'lodged', is_closed: false, is_proposal: false,
-    title: 'Appeal against the refusal', title_ar: 'استئناف قرار الرفض', counterparty: 'Example Tax Authority', masked: false,
+    title: 'Appeal against the refusal', title_ar: 'استئناف غرامة 5%', counterparty: 'Example Tax Authority', masked: false,
     jurisdiction_id: 1, jurisdiction: 'Kuwait', jurisdiction_ar: 'الكويت', authority: null, authority_ar: null, forum_name: 'Example Court', reference: 'APP-8',
     filed_on: '2026-12-17', hearing_on: null, decision_on: null, action_deadline: '2027-01-03', is_overdue: false,
     contests_case_id: 2, responsible: 'Owner', responsible_user_id: 9, risk_count: 1, recorded_at: '2026-12-17T09:00:00Z', ...over,
@@ -36,7 +36,7 @@ const chain = (over = {}) => ({
 });
 
 const one = (over = {}) => ({
-    data: { ...row(), description: 'The penalty is too high.', description_ar: 'الغرامة أعلى مما ينبغي.', decision_summary: null, decision_summary_ar: null, decision_document: null, chain: chain(), may_move_to: ['under_review', 'decided', 'withdrawn'], ...over },
+    data: { ...row(), description: 'The penalty is too high.', description_ar: 'الغرامة أعلى من 5% بكثير.', decision_summary: null, decision_summary_ar: null, decision_document: null, chain: chain(), may_move_to: ['under_review', 'decided', 'withdrawn'], ...over },
     meta: { may_read_financial_exposure: true, may_read_parties: true },
 });
 
@@ -94,8 +94,8 @@ test('an objection cannot be sent without what it objects to, and a penalty and 
         '/legal/jurisdictions': { data: [] },
         '/legal/entities/1/risks/people': { data: [] },
         '/legal/entities/1/risks': { data: [{ id: 7, title: 'The return was late', title_ar: 'تأخّر الإقرار', masked: false }], meta: {} },
-        'POST /legal/entities/1/cases': ({ body }) => (body.contests_risk_id ? { data: row() } : new Response(JSON.stringify({
-            error: 'unprocessable', problems: ['a_contest_names_what_it_contests'], details: [{ code: 'x', en: 'Say which decision or which risk this contests.', ar: 'اذكر القرار.' }],
+        'POST /legal/entities/1/cases': ({ body }) => (body.description_ar ? { data: row() } : new Response(JSON.stringify({
+            error: 'unprocessable', problems: ['missing:description_ar'], details: [{ code: 'missing:description_ar', en: 'Say it in Arabic as well.', ar: 'اذكره بالعربية أيضاً.' }],
         }), { status: 422 })),
     });
 
@@ -103,29 +103,39 @@ test('an objection cannot be sent without what it objects to, and a penalty and 
         await page.click('Open a case');
         assert.ok(!page.text().includes('What it contests'), 'asked of a case that contests nothing');
         await page.fill('Kind of case', 'objection');
-        // The form asks for all it needs before anything is sent.
         await page.click('Open it');
-        assert.match(page.text(), /Still needed: [^\n]*What it contests/);
-        assert.equal(sent(page), undefined, 'a case with nothing to contest was sent');
+        assert.match(page.text(), /Still needed: Which side we are on, What it contests, Title, What it is about, Where it is heard\./);
+        assert.equal(sent(page), undefined, 'sent only to be refused');
 
         assert.match(page.text(), /The penalty for "The return was late"/);
         assert.match(page.text(), /Dispute: Rent increase/);
-        await page.fill('What it contests', 'risk:7');
         await page.fill('Which side we are on', 'brought_by_us');
-        await page.fill('Title (In English)', 'The penalty is too high');
-        await page.fill('What it is about (In English)', 'Counted from the wrong day.');
+        await page.fill('What it contests', 'risk:7');
+        await page.fill('Title (In English)', 'Against the penalty');
+        await page.fill('What it is about (In English)', 'The return was on time.');
         await page.fill('Where it is heard', 'authority');
         await page.fill('Name of the authority or the court', 'Example Tax Authority');
         await page.click('Open it');
+        assert.match(page.text(), /Say it in Arabic as well\./, 'the server’s own reason is not shown');
+
+        await page.fill('What it is about (In Arabic)', 'قُدِّم الإقرار في موعده.');
+        await page.click('Open it');
         assert.deepEqual(sent(page).body, {
-            type: 'objection', posture: 'brought_by_us', contests_risk_id: 7, title: 'The penalty is too high', description: 'Counted from the wrong day.',
-            forum: 'authority', forum_name: 'Example Tax Authority',
+            type: 'objection', posture: 'brought_by_us', contests_risk_id: 7, title: 'Against the penalty',
+            description: 'The return was on time.', description_ar: 'قُدِّم الإقرار في موعده.', forum: 'authority', forum_name: 'Example Tax Authority',
         });
         assert.equal(page.where().path, '/legal/cases/3', 'the new case is not opened');
     });
 });
 
 /* ── One case ─────────────────────────────────────────────────────────────────────────── */
+
+test('a case found by the search opens on its own page and not on the list', async () => {
+    const text = await read('/legal/cases/3?entity=1', answers());
+
+    assert.match(text, /The whole matter/);
+    assert.ok(!text.includes('The case file'));
+});
 
 test('the matter is whole from any step of it: what was found, the penalty, the objection, the appeal', async () => {
     const text = await read('/legal/cases/3', answers());
@@ -156,13 +166,12 @@ test('a decided case says what was decided, and the next step against it opens a
         assert.ok(!page.text().includes('Record what happened next'), 'a closed case is offered another stage');
         await page.click('Appeal this decision');
         await page.fill('Title (In English)', 'Second appeal');
-        await page.fill('What it is about (In English)', 'The decision left out the receipt.');
-        await page.fill('Where it is heard', 'court');
-        await page.fill('Name of the authority or the court', 'Example Court');
+        await page.fill('What it is about (In English)', 'The first court did not read the receipt.');
+        await page.fill('Where it is heard', 'between_the_parties');
         await page.click('Open it');
         assert.deepEqual(sent(page).body, {
-            type: 'appeal', posture: 'brought_by_us', contests_case_id: 3, title: 'Second appeal', description: 'The decision left out the receipt.',
-            forum: 'court', forum_name: 'Example Court', counterparty: 'Example Tax Authority', jurisdiction_id: '1',
+            type: 'appeal', posture: 'brought_by_us', contests_case_id: 3, title: 'Second appeal', description: 'The first court did not read the receipt.',
+            forum: 'between_the_parties', counterparty: 'Example Tax Authority', jurisdiction_id: '1',
         });
     });
 });
@@ -178,6 +187,28 @@ test('a stage asks for the day it needs, and what was decided in both languages'
         await page.fill('What was decided (In Arabic)', 'أُيِّدت.');
         await page.click('Record it');
         assert.deepEqual(sent(page).body, { stage: 'decided', decision_on: '2026-12-21', decision_summary: 'Upheld.', decision_summary_ar: 'أُيِّدت.' });
+    });
+});
+
+test('a draft that stops being an objection stops contesting, and one that left the court loses its name', async () => {
+    const draft = one({ type: 'objection', stage: 'draft', contests_case_id: 1 });
+
+    await read('/legal/cases/3', answers({
+        '/legal/entities/1/cases/3': draft,
+        '/legal/entities/1/risks': { data: [], meta: {} },
+        '/legal/entities/1/risks/people': { data: [] },
+        '/legal/jurisdictions': { data: [] },
+        'PATCH /legal/entities/1/cases/3': draft,
+    }), { permissions: ['legal.view', 'legal.manage_obligations'] }, async (page) => {
+        await page.click('Correct the draft');
+        await page.fill('Kind of case', 'claim');
+        await page.fill('Where it is heard', 'between_the_parties');
+        await page.click('Save');
+
+        const { body } = sent(page);
+        assert.deepEqual([body.type, body.contests_case_id, body.forum_name], ['claim', null, null]);
+        // Everything else is sent as it stood: the server reads a draft whole.
+        assert.deepEqual([body.title, body.posture], ['Appeal against the refusal', 'brought_by_us']);
     });
 });
 

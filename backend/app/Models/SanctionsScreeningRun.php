@@ -70,7 +70,7 @@ class SanctionsScreeningRun extends Model
 
     public function runner(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'ran_by');
+        return $this->belongsTo(User::class, 'ran_by')->withTrashed();
     }
 
     /** Whether this run really searched a dated list. */

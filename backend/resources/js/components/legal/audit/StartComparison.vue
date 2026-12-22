@@ -1,0 +1,63 @@
+<script setup>
+/* Which past periods to compare with the rules of their own dates. */
+import { computed, reactive, useId, watch } from 'vue';
+import ActDialog from '../ActDialog.vue';
+import UiField from '../../UiField.vue';
+import UiInput from '../../UiInput.vue';
+import UiSelect from '../../UiSelect.vue';
+import { audit as api } from '../../../api/endpoints.js';
+import { useAct } from '../../../composables/useAct.js';
+import { useLegalEntity } from '../../../composables/useLegalScope.js';
+import { useI18n } from '../../../i18n/index.js';
+import { toApiDate } from '../../../lib/format.js';
+
+const props = defineProps({ open: { type: Boolean, default: false } });
+const emit = defineEmits(['close', 'begun']);
+
+const { t } = useI18n();
+const { entityId } = useLegalEntity();
+const { busy, refusals, run, forget } = useAct();
+const id = useId();
+
+const asked = reactive({ frequency: 'quarter', from: '', to: '' });
+const lengths = computed(() => ['month', 'quarter', 'year'].map((value) => ({ value, label: t(`legal.audit.law.by.${value}`) })));
+
+watch(() => props.open, (open) => {
+    if (open) Object.assign(asked, { frequency: 'quarter', from: '', to: toApiDate(new Date()) });
+    forget();
+});
+
+async function begin() {
+    let made = null;
+
+    const done = await run(async () => {
+        made = await api.startComparison(entityId.value, { frequency: asked.frequency, to: asked.to, ...(asked.from ? { from: asked.from } : {}) });
+    });
+
+    if (done) emit('begun', made.data);
+}
+</script>
+
+<template>
+  <ActDialog
+    :open="open"
+    :title="t('legal.audit.law.compare')"
+    :body="t('legal.audit.law.compareBody')"
+    :action="t('legal.audit.law.compare')"
+    :busy="busy"
+    :refusals="refusals"
+    :disabled="asked.to === ''"
+    @close="emit('close')"
+    @done="begin"
+  >
+    <UiField :label="t('legal.audit.law.frequency')" :for-id="`${id}-by`">
+      <UiSelect :id="`${id}-by`" v-model="asked.frequency" :options="lengths" />
+    </UiField>
+    <UiField :label="t('legal.audit.law.from')" :hint="t('legal.audit.law.fromHint')" :for-id="`${id}-from`">
+      <UiInput :id="`${id}-from`" v-model="asked.from" type="date" />
+    </UiField>
+    <UiField :label="t('legal.audit.law.to')" :for-id="`${id}-to`" required>
+      <UiInput :id="`${id}-to`" v-model="asked.to" type="date" />
+    </UiField>
+  </ActDialog>
+</template>

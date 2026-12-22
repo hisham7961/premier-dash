@@ -68,15 +68,17 @@ final readonly class TaxDisclosure
      *
      * §4's rule about coverage applies to money too: a figure absent from a payload reads as a
      * figure that is nought, so every figure is returned and the ones that are withheld say which
-     * grant would open them.
+     * grant would open them, by the name the grant has where it is given.
      */
     public static function withheld(string $permission): Metric
     {
+        [, $name, $nameAr] = Permissions::catalogue()[$permission];
+
         return Metric::unavailable(
             Unavailable::NOT_PERMITTED,
-            'This figure needs the '.$permission.' permission.',
+            'It needs the permission “'.$name.'”.',
             ['permission' => $permission],
-            'يتطلب هذا الرقم صلاحية '.$permission.'.',
+            'يحتاج إلى صلاحية «'.$nameAr.'».',
         );
     }
 

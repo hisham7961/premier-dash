@@ -125,11 +125,11 @@ final class ControlTowerTest extends TestCase
         self::assertSame('75.00', (string) $score->value);
         self::assertSame(3, $score->meta['numerator']);
         self::assertSame(4, $score->meta['denominator']);
-        self::assertSame(
-            'obligations whose compliance_status is compliant',
-            $score->meta['numerator_is'],
-            '§4 asks that denominators be published, which means saying what they counted.',
-        );
+        // A denominator is published by saying what it counted, to a reader of either language.
+        self::assertSame('duties with accepted evidence that they were met', $score->meta['numerator_is']);
+        self::assertSame('التزامات عليها دليل مقبول بالوفاء بها', $score->meta['numerator_is_ar']);
+        self::assertStringContainsString('duties that apply', $score->meta['denominator_is']);
+        self::assertStringContainsString('الالتزامات المنطبقة', $score->meta['denominator_is_ar']);
         self::assertSame(0, $score->meta['excluded_applicability_unknown']);
     }
 
@@ -170,7 +170,8 @@ final class ControlTowerTest extends TestCase
         self::assertSame(Metric::ESTIMATED, $score->state);
         self::assertSame(1, $score->meta['jurisdictions_without_a_pack']);
         self::assertSame(1, $score->meta['jurisdictions_covered']);
-        self::assertStringContainsString('no published pack', (string) $score->basis);
+        self::assertSame('One place in scope has no approved rules, so nothing owed there is counted.', $score->basis);
+        self::assertSame('مكان واحد ضمن النطاق بلا قواعد معتمدة، فلا يُحسب شيء مما قد يستحق فيه.', $score->basisAr);
     }
 
     #[Test]
@@ -221,6 +222,99 @@ final class ControlTowerTest extends TestCase
             $figures['compliance_score']->meta['obligations_in_breach'],
             'And the score itself carries the breach count, so a reader of the number alone still sees it.',
         );
+    }
+
+    #[Test]
+    public function a_ninety_eight_percent_score_still_returns_its_one_critical_confirmed_breach(): void
+    {
+        $entity = $this->entityIn($this->jurisdiction('AE', covered: true));
+
+        for ($i = 0; $i < 49; $i++) {
+            $this->obligation($entity, ['compliance_status' => LegalObligation::COMPLIANT], $i);
+        }
+
+        $breach = $this->obligation($entity, ['compliance_status' => LegalObligation::NON_COMPLIANT], 49);
+        $this->scopeWith($entity);
+
+        $answer = app(ControlTower::class)->figures();
+
+        self::assertSame('98.00', (string) $answer['figures']['compliance_score']->value);
+        self::assertSame(1, $answer['confirmed_critical']['count']);
+        self::assertSame((int) $breach->id, $answer['confirmed_critical']['items'][0]['id']);
+        self::assertSame('obligation', $answer['confirmed_critical']['items'][0]['kind']);
+
+        // Ahead of the score in the answer itself, and on the way out of the route that serves it.
+        $keys = array_keys($answer);
+        self::assertLessThan(
+            array_search('figures', $keys, true),
+            array_search('confirmed_critical', $keys, true),
+        );
+
+        $reader = $this->userWith([Permissions::LEGAL_VIEW], [
+            (int) LegalEntityCompany::query()->withoutLegalEntityScope()->where('legal_entity_id', $entity->id)->value('company_id'),
+        ]);
+        $this->actingAs($reader)->getJson('/api/v1/legal/control-tower')
+            ->assertOk()
+            ->assertJsonPath('data.confirmed_critical.count', 1)
+            ->assertJsonPath('data.confirmed_critical.items.0.id', (int) $breach->id);
+    }
+
+    #[Test]
+    public function no_confirmed_finding_is_said_and_not_left_out(): void
+    {
+        $entity = $this->entityIn($this->jurisdiction('AE', covered: true));
+        $this->obligation($entity, ['compliance_status' => LegalObligation::COMPLIANT]);
+        $this->scopeWith($entity);
+
+        $answer = app(ControlTower::class)->figures();
+
+        self::assertSame(0, $answer['confirmed_critical']['count']);
+        self::assertSame([], $answer['confirmed_critical']['items']);
+        self::assertNotSame('', $answer['confirmed_critical']['what_it_is']['ar']);
+    }
+
+    #[Test]
+    public function no_compliance_score_is_published_without_its_denominator_and_unknown_count(): void
+    {
+        $entity = $this->entityIn($this->jurisdiction('AE', covered: true));
+        $this->obligation($entity, ['compliance_status' => LegalObligation::COMPLIANT], 0);
+        $this->obligation($entity, ['applicability' => 'unknown', 'compliance_status' => LegalObligation::UNKNOWN], 1);
+        $this->obligation($entity, ['applicability' => 'no', 'compliance_status' => LegalObligation::NOT_APPLICABLE], 2);
+        $this->scopeWith($entity);
+
+        $figures = $this->figures();
+        $meta = $figures['compliance_score']->meta;
+
+        foreach (['numerator', 'denominator', 'numerator_is', 'numerator_is_ar', 'denominator_is', 'denominator_is_ar', 'compliance_unknown', 'uncovered'] as $key) {
+            self::assertArrayHasKey($key, $meta);
+        }
+
+        self::assertSame(1, $meta['compliance_unknown']);
+        // One duty that does not apply is one, although both of its columns say so.
+        self::assertSame(1, $meta['excluded_not_applicable']);
+        self::assertSame(1, $figures['obligations_not_applicable']->value);
+
+        // Everything a reader needs to judge the share, in one block and in both languages. No weights,
+        // and that is said rather than left out.
+        self::assertSame(
+            ['weights', 'denominator', 'coverage', 'exclusions', 'unknown_count', 'how_this_was_measured'],
+            array_keys($meta['method']),
+        );
+        self::assertNull($meta['method']['weights']);
+        self::assertSame(1, $meta['method']['exclusions']['could_not_be_decided']);
+        self::assertMatchesRegularExpression('/\p{Arabic}/u', $meta['method']['how_this_was_measured']['ar']);
+
+        // And where there is no score at all, what is unknown is still counted.
+        LegalObligation::query()->withoutLegalEntityScope()->where('applicability', 'yes')->each(
+            fn (LegalObligation $row) => $row->forceFill([
+                'compliance_status' => LegalObligation::UNKNOWN, 'applicability' => 'unknown',
+            ])->save(),
+        );
+        $none = $this->figures()['compliance_score'];
+
+        self::assertSame(Metric::UNAVAILABLE, $none->state);
+        self::assertSame(2, $none->meta['compliance_unknown']);
+        self::assertSame(2, $none->meta['method']['unknown_count']);
     }
 
     #[Test]
@@ -621,6 +715,9 @@ final class ControlTowerTest extends TestCase
                 'occurred_on' => '2026-12-01',
                 'recorded_at' => now(),
                 'recorded_by' => $this->userWith([], [], true)->id,
+                // Recorded evidence is a claim. The trigger counts what somebody accepted.
+                'review_state' => LegalObligationEvidence::ACCEPTED,
+                'reviewed_at' => now(),
             ]);
 
             $obligation->forceFill(['compliance_status' => LegalObligation::COMPLIANT])->save();

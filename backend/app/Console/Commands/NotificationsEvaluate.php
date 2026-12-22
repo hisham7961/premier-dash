@@ -49,7 +49,7 @@ class NotificationsEvaluate extends Command
 
         foreach ($summary['detectors'] as $class => $result) {
             $rows[] = [
-                class_basename($class),
+                class_basename(strtok($class, ':') ?: $class).' ('.$result['type'].')',
                 // Each type keeps its own watermark, so each has its own window: the ten
                 // minute schedule and the morning one must not move each other on.
                 $summary['since'][$result['type']] ?? 'the beginning (first run)',

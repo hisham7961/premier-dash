@@ -134,6 +134,28 @@ final class LegalScenarioType
         self::HIRING => 'employment',
     ];
 
+    /** Subjects that bear on a seller who has nobody in the country. */
+    private const SELLING = ['value_added_tax', 'corporate_tax', 'withholding_tax', 'customs_and_trade', 'licensing', 'data_and_privacy', 'sector_specific'];
+
+    /**
+     * The subjects of the law a kind of scenario is about, where it is not about all of them.
+     *
+     * @var array<string, list<string>>
+     */
+    private const SUBJECTS = [
+        self::NEW_MARKET => self::SELLING,
+        self::CROSS_BORDER_SAAS => self::SELLING,
+        self::IMPORT => ['customs_and_trade', 'value_added_tax', 'licensing', 'sector_specific'],
+        self::HIRING => ['payroll_and_social', 'employment', 'corporate_tax', 'licensing'],
+        self::DIVIDENDS => ['withholding_tax', 'corporate_tax'],
+    ];
+
+    /** @return list<string>|null the subjects, or null for every one */
+    public static function subjects(string $type): ?array
+    {
+        return self::SUBJECTS[$type] ?? null;
+    }
+
     public static function declared(string $type): bool
     {
         return in_array($type, self::ALL, true);

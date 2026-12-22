@@ -37,6 +37,7 @@ use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * The AI evaluation fixture: one small business, written down by hand, so the expected answers
@@ -114,9 +115,12 @@ use Illuminate\Support\Facades\DB;
  * ## The ledger (Alpha)
  *
  * One balanced posted journal entry per month, so `financial_audit` has something to examine
- * and reads clean. Defects are not planted here: `FinancialAuditTest` plants one per check and
- * is the place for that. What this fixture tests is that a clean set of books is reported as
- * clean rather than as nothing at all.
+ * and reads clean. What it posts to revenue is what was invoiced that month: 1,000.000 in M2 and
+ * 2,400.000 in M3. Nothing was invoiced in M1, so that month's entry touches no revenue.
+ *
+ * Defects are not planted here: `FinancialAuditTest` plants one per check and is the place for
+ * that. What this fixture tests is that a clean set of books is reported as clean rather than as
+ * nothing at all.
  */
 final class AiEvaluationCorpus
 {
@@ -2443,7 +2447,7 @@ final class AiEvaluationCorpus
                 'arguments' => ['range' => 'last_month'],
                 'reader' => 'alpha',
                 'expect' => ['meta' => ['clean' => true]],
-                'why' => 'The fixture\'s books are deliberately sound: entries balance, settlement flags agree with balances, every invoice\'s stored tax equals the signed sum of its tax lines, the tax settings agree with what Odoo recorded, nothing is posted ahead of today and nothing is left in draft. A clean audit is the baseline the corpus needs, because a defect in the fixture would otherwise be indistinguishable from a defect in the engine.',
+                'why' => 'The fixture\'s books are deliberately sound: entries balance, settlement flags agree with balances, every document\'s stored tax equals the sum of its tax lines, the credit note names the invoice it reverses, the ledger\'s revenue is what was invoiced, the tax settings agree with what Odoo recorded, nothing is posted ahead of today and nothing is left in draft. A clean audit is the baseline the corpus needs, because a defect in the fixture would otherwise be indistinguishable from a defect in the engine.',
             ],
             [
                 'id' => 'fresh-10',
@@ -5108,8 +5112,8 @@ final class AiEvaluationCorpus
                 'tool' => 'simulate_scenario',
                 'arguments' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '10']]],
                 'reader' => 'alpha',
-                'expect' => ['holds' => ['"value":"880.000"', '"measured":"800.000"', '"factor":"1.10000000"']],
-                'why' => 'Ledger revenue over the last ninety days is 800.000 — two of the fixture\'s three monthly entries at 400.000 each, the third dated before the window. 800 × 1.10 = 880.000. The factor and the measured figure are both published, so the arithmetic can be checked rather than trusted.',
+                'expect' => ['holds' => ['"value":"3740.000"', '"measured":"3400.000"', '"factor":"1.10000000"']],
+                'why' => 'Ledger revenue over the last ninety days is 3,400.000: 1,000.000 posted in M2 and 2,400.000 in M3, which is what was invoiced in each. 3,400 × 1.10 = 3,740.000. The factor and the measured figure are both published, so the arithmetic can be checked rather than trusted.',
             ],
             [
                 'id' => 'whatif-02',
@@ -5204,8 +5208,8 @@ final class AiEvaluationCorpus
                 'tool' => 'simulate_scenario',
                 'arguments' => ['assumptions' => [['lever' => 'sales_volume', 'change_percent' => '25']]],
                 'reader' => 'alpha',
-                'expect' => ['holds' => ['"value":"1000.000"']],
-                'why' => '800.000 × 1.25 = 1,000.000. Volume and price reach revenue by the same multiplication here, which the basis sentence states: this is the measured period rescaled, not a model of how customers respond to a price.',
+                'expect' => ['holds' => ['"value":"4250.000"']],
+                'why' => '3,400.000 × 1.25 = 4,250.000. Volume and price reach revenue by the same multiplication here, which the basis sentence states: this is the measured period rescaled, not a model of how customers respond to a price.',
             ],
             [
                 'id' => 'whatif-10',
@@ -5226,8 +5230,8 @@ final class AiEvaluationCorpus
                 'tool' => 'simulate_scenario',
                 'arguments' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '-5']]],
                 'reader' => 'alpha',
-                'expect' => ['holds' => ['"value":"760.000"']],
-                'why' => '800.000 × 0.95 = 760.000. A cut is the same arithmetic with a negative percentage, and is not special-cased: the bound applies symmetrically and the basis sentence is the same.',
+                'expect' => ['holds' => ['"value":"3230.000"']],
+                'why' => '3,400.000 × 0.95 = 3,230.000. A cut is the same arithmetic with a negative percentage, and is not special-cased: the bound applies symmetrically and the basis sentence is the same.',
             ],
             [
                 'id' => 'whatif-12',
@@ -5699,14 +5703,14 @@ final class AiEvaluationCorpus
         );
 
         $rows = [
-            // [odooId, name, type, monthsBack, partner, partnerName, net, taxAmount, residual, sign]
-            [9001, 'INV/9001', 'out_invoice', 2, self::GULF, 'Gulf Trading Co', '1000.000', '50.000', '0.000', 1],
-            [9002, 'INV/9002', 'out_invoice', 1, self::GULF, 'Gulf Trading Co', '2000.000', '100.000', '2100.000', 1],
-            [9003, 'INV/9003', 'out_invoice', 1, self::MARINA, 'Marina Supplies', '500.000', '25.000', '525.000', 1],
-            [9004, 'RINV/9004', 'out_refund', 1, self::MARINA, 'Marina Supplies', '100.000', '5.000', '0.000', -1],
+            // [odooId, name, type, monthsBack, partner, partnerName, net, taxAmount, residual, sign, reverses]
+            [9001, 'INV/9001', 'out_invoice', 2, self::GULF, 'Gulf Trading Co', '1000.000', '50.000', '0.000', 1, null],
+            [9002, 'INV/9002', 'out_invoice', 1, self::GULF, 'Gulf Trading Co', '2000.000', '100.000', '2100.000', 1, null],
+            [9003, 'INV/9003', 'out_invoice', 1, self::MARINA, 'Marina Supplies', '500.000', '25.000', '525.000', 1, null],
+            [9004, 'RINV/9004', 'out_refund', 1, self::MARINA, 'Marina Supplies', '100.000', '5.000', '0.000', -1, 9003],
         ];
 
-        foreach ($rows as [$odooId, $name, $type, $back, $partner, $partnerName, $net, $taxAmount, $residual, $sign]) {
+        foreach ($rows as [$odooId, $name, $type, $back, $partner, $partnerName, $net, $taxAmount, $residual, $sign, $reverses]) {
             $total = (string) (((float) $net) + ((float) $taxAmount));
             $on = self::dayIn($back);
 
@@ -5718,6 +5722,7 @@ final class AiEvaluationCorpus
                 'move_type' => $type,
                 'state' => 'posted',
                 'payment_state' => $residual === '0.000' ? 'paid' : 'not_paid',
+                'reversed_entry_odoo_id' => $reverses,
                 'partner_odoo_id' => $partner,
                 'commercial_partner_odoo_id' => $partner,
                 'partner_name' => $partnerName,
@@ -5773,12 +5778,9 @@ final class AiEvaluationCorpus
                 'name' => 'VAT 5%',
                 'base_amount_company' => $net,
                 'tax_amount_company' => $taxAmount,
-                // Facing the document's own direction, which for a credit note means negative,
-                // while `invoices.amount_tax` stays positive. That is how Odoo records it, and
-                // `SUM(tax_amount * sign) = amount_tax` is the comparison that holds for both
-                // kinds of document — verified against 135,000 posted invoices at benchmark
-                // volume with no mismatches.
-                'tax_amount' => (string) ($sign * (float) $taxAmount),
+                // Positive on a credit note as on an invoice, because `InvoiceTaxMapper` turns
+                // every tax line to face its own document and keeps the direction in `sign`.
+                'tax_amount' => $taxAmount,
                 'currency_code' => 'KWD',
                 'company_currency_code' => 'KWD',
                 'move_type' => $type,
@@ -5888,10 +5890,17 @@ final class AiEvaluationCorpus
         );
     }
 
-    /** One balanced posted entry per month, so an audit has books to read and finds them sound. */
+    /**
+     * One balanced posted entry per month, so an audit has books to read and finds them sound.
+     *
+     * What it posts to revenue is what was invoiced that month, net of the credit note. Nothing was
+     * invoiced three months ago, so that month's entry stays inside the balance sheet.
+     */
     private static function ledger(int $connectionId, Company $alpha): void
     {
-        foreach ([3, 2, 1] as $back) {
+        foreach ([3 => null, 2 => '1000.000', 1 => '2400.000'] as $back => $invoiced) {
+            $amount = $invoiced ?? '400.000';
+            $other = $invoiced === null ? 'liability_current' : 'income';
             $on = self::dayIn($back);
             $moveOdooId = 6000 + $back;
 
@@ -5905,11 +5914,11 @@ final class AiEvaluationCorpus
                 'date' => $on->format('Y-m-d'),
                 'journal_odoo_id' => 3,
                 'currency_code' => 'KWD',
-                'amount_total_signed' => '400.000',
+                'amount_total_signed' => $amount,
                 'synced_at' => now(),
             ]);
 
-            foreach ([['400.000', '0.000'], ['0.000', '400.000']] as $i => [$debit, $credit]) {
+            foreach ([[$amount, '0.000'], ['0.000', $amount]] as $i => [$debit, $credit]) {
                 AccountingEntryLine::withoutGlobalScopes()->create([
                     'odoo_connection_id' => $connectionId,
                     'odoo_id' => $moveOdooId * 10 + $i,
@@ -5919,8 +5928,8 @@ final class AiEvaluationCorpus
                     'name' => 'Line '.($i + 1),
                     'account_odoo_id' => 400 + $i,
                     'account_code' => '4'.$i.'00',
-                    'account_type' => $i === 0 ? 'asset_receivable' : 'income',
-                    'internal_group' => $i === 0 ? 'asset' : 'income',
+                    'account_type' => $i === 0 ? 'asset_receivable' : $other,
+                    'internal_group' => $i === 0 ? 'asset' : Str::before($other, '_'),
                     'move_name' => 'ENT/'.$moveOdooId,
                     'journal_odoo_id' => 3,
                     'move_state' => 'posted',

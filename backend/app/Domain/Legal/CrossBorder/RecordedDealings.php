@@ -72,7 +72,10 @@ final readonly class RecordedDealings
     /**
      * Ask one rule about every record it could be about over its period, or null where there is none.
      *
-     * @return array{verdict: RuleVerdict, gaps: array<string, string>, records: list<array{table: string, id: int, answer: string}>}|null
+     * `read` is everything the deciding record and the entity answered on the day `on`, protected
+     * values among it. It is there to be sealed beside the answer and for nothing else.
+     *
+     * @return array{verdict: RuleVerdict, gaps: array<string, string>, read: array<string, mixed>, on: CarbonImmutable, records: list<array{table: string, id: int, answer: string}>}|null
      */
     public function put(LegalRuleVersion $version, LegalEntity $entity, Jurisdiction $jurisdiction, ?CarbonImmutable $from, CarbonImmutable $to): ?array
     {
@@ -92,11 +95,23 @@ final readonly class RecordedDealings
             }
 
             $decided = $decided === null || self::weighs($verdict) > self::weighs($decided['verdict'])
-                ? ['verdict' => $verdict, 'gaps' => $answer['gaps']]
+                ? ['verdict' => $verdict, 'gaps' => $answer['gaps'], 'values' => $values, 'on' => $on]
                 : $decided;
         }
 
-        return $decided === null ? null : [...$decided, 'records' => $behind];
+        if ($decided === null) {
+            return null;
+        }
+
+        [$read] = RecordQuestion::gather(is_array($version->inputs) ? $version->inputs : [], $decided['values'], $entity, $decided['on']);
+
+        return [
+            'verdict' => $decided['verdict'],
+            'gaps' => $decided['gaps'],
+            'read' => $read,
+            'on' => $decided['on'],
+            'records' => $behind,
+        ];
     }
 
     /**

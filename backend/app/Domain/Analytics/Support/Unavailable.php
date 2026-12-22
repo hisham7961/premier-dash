@@ -293,6 +293,13 @@ final class Unavailable
     public const NOBODY_RECORDED_IT = 'nobody_recorded_it';
 
     /**
+     * A figure for the company's own year, where nobody has said when that year opens.
+     *
+     * Not a gap in Odoo, which has no such field here: a person records it once on the company.
+     */
+    public const FINANCIAL_YEAR_NOT_RECORDED = 'financial_year_not_recorded';
+
+    /**
      * Whether a business is registered for a tax somewhere is on no record.
      *
      * Neither registered nor unregistered. Which of the two it is decides whether a tax is owed at
@@ -501,6 +508,10 @@ final class Unavailable
             self::NOBODY_RECORDED_IT => [
                 'en' => 'Nobody has recorded this here yet, so it is left empty and not read as nought.',
                 'ar' => 'لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً.',
+            ],
+            self::FINANCIAL_YEAR_NOT_RECORDED => [
+                'en' => 'Nobody has recorded when this company\'s financial year opens, so a figure for the year has no first day. Record it on the company\'s page and the figure appears.',
+                'ar' => 'لم يدوّن أحد متى تبدأ السنة المالية لهذه الشركة، فلا أول يوم لأي رقم عن السنة. دوّنه في صفحة الشركة ليظهر الرقم.',
             ],
             self::NO_REGISTRATION_ON_RECORD => [
                 'en' => 'No registration for this tax is on record, and nothing here says the business is not registered.',

@@ -55,7 +55,18 @@ final readonly class TaxMissingData
      */
     public function of(LegalEntity $entity, string $from, string $to, array $position, TaxDisclosure $disclosure): array
     {
-        $companies = Company::query()->whereIn('id', EntityBooks::verifiedCompanies($entity))->orderBy('id')->get();
+        $verified = EntityBooks::verifiedCompanies($entity);
+        $withheld = EntityBooks::whyNotReadable($verified);
+
+        if ($withheld !== null) {
+            // What is missing names a company and counts its documents, so it costs that company too.
+            return [
+                self::item(self::BOOKS, (string) $withheld->reason, (string) $withheld->detail, (string) $withheld->detailAr),
+                ...self::ofTheRules($position),
+            ];
+        }
+
+        $companies = Company::query()->whereIn('id', $verified)->orderBy('id')->get();
 
         return [
             ...$this->ofTheBooks($companies->all(), $from, $to, $disclosure),

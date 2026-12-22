@@ -1,0 +1,88 @@
+<script setup>
+/*
+ * What a rule might take off, with what would have to be shown for it, and what somebody looked up
+ * about the place that no approved rule states.
+ */
+import { computed } from 'vue';
+import PageSection from '../../PageSection.vue';
+import { figure, isolateFigures } from '../../figureText.js';
+import { formatDate, formatList } from '../../../lib/format.js';
+import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
+import { decimalsOf, formatPercent } from '../../../lib/money.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    answer: { type: Object, required: true },
+    reader: { type: Object, required: true },
+});
+
+const { t, locale } = useI18n();
+const words = (row, key) => inLanguage(locale.value, row[key], row[`${key}_ar`]);
+
+const several = (rows) => new Set(rows.map(({ jurisdiction_id: place }) => place)).size > 1;
+const inPlace = (rows, row) => (several(rows) ? props.reader.placeOf(row.jurisdiction_id) : null);
+
+const reliefs = computed(() => {
+    const { options, verification, verification_ar: verificationAr } = props.answer.optimization;
+
+    return {
+        note: inLanguage(locale.value, verification, verificationAr),
+        rows: options.map((one) => {
+            const rate = one.reduced_rate_percent;
+
+            return {
+                key: `${one.jurisdiction_id}-${one.rule_version_id}`,
+                title: words(one, 'title') ?? one.rule_key,
+                place: inPlace(options, one),
+                lines: [
+                    rate !== null
+                        ? t('legal.scenario.reliefs.reduced', { rate: figure(formatPercent(rate, { locale: locale.value, decimals: decimalsOf(rate, 0) })) })
+                        : one.is_full === true && t('legal.scenario.reliefs.full'),
+                    one.conditions.length > 0 && t('legal.scenario.reliefs.asks', { what: formatList(one.conditions.map((input) => words(input, 'label')), locale.value) }),
+                ].filter(Boolean),
+            };
+        }),
+    };
+});
+
+const findings = computed(() => props.answer.researched.map((one, at) => ({
+    key: at,
+    title: words(one, 'label'),
+    place: inPlace(props.answer.researched, one),
+    lines: [
+        words(one, 'statement'),
+        [
+            t(one.source_locator ? 'legal.scenario.readIn' : 'legal.expansion.source.read', { date: formatDate(one.as_of, locale.value), where: nameIn(one.source_locator) }),
+            one.needs_expert_verification && t('legal.expansion.unchecked'),
+        ].filter(Boolean).join('. '),
+    ].filter(Boolean),
+})));
+</script>
+
+<template>
+  <PageSection v-if="reliefs.rows.length > 0" :title="t('legal.scenario.reliefs.title')" :subtitle="reliefs.note">
+    <ul class="said">
+      <li v-for="row in reliefs.rows" :key="row.key">
+        <strong>{{ nameIn(row.title) }}</strong> <bdi v-if="row.place" class="said__place">{{ row.place }}</bdi>
+        <p v-for="line in row.lines" :key="line">{{ isolateFigures(line) }}</p>
+      </li>
+    </ul>
+  </PageSection>
+  <PageSection v-if="findings.length > 0" :title="t('legal.scenario.findings.title')" :subtitle="t('legal.scenario.findings.note')">
+    <ul class="said">
+      <li v-for="row in findings" :key="row.key">
+        <strong>{{ nameIn(row.title) }}</strong> <bdi v-if="row.place" class="said__place">{{ row.place }}</bdi>
+        <p v-for="line in row.lines" :key="line">{{ isolateFigures(line) }}</p>
+      </li>
+    </ul>
+  </PageSection>
+</template>
+
+<style scoped>
+.said { margin: 0; padding: 2px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.said li { padding-block: 10px; font-size: 14px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+.said li + li { border-block-start: 1px solid var(--border); }
+.said strong { font-weight: 600; }
+.said__place { font-size: 13px; color: var(--text-muted); }
+.said p { margin: 2px 0 0; max-width: 46rem; font-size: 13.5px; color: var(--text-muted); }
+</style>

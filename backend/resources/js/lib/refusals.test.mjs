@@ -28,6 +28,11 @@ test('a sentence the server wrote for each problem comes before any of ours', ()
 
     assert.deepEqual(refused({ details, problems: ['stale:value'] }), ['It is closed.']);
     assert.deepEqual(refused({ details }, {}, 'ar'), ['أُغلقت.']);
+
+    const reasons = [{ key: 'the_date_is_missing', text: 'Give the date.', text_ar: 'اكتب التاريخ.' }];
+
+    assert.deepEqual(refused({ reasons, message: 'Not saved.', message_ar: 'لم يُحفظ.' }), ['Give the date.']);
+    assert.deepEqual(refused({ reasons, message: 'Not saved.', message_ar: 'لم يُحفظ.' }, {}, 'ar'), ['اكتب التاريخ.']);
 });
 
 test('a field, a missing permission and a lost connection each say so', () => {
@@ -35,4 +40,11 @@ test('a field, a missing permission and a lost connection each say so', () => {
     assert.deepEqual(refused({}, { status: 403 }), ['legal.frame.refusedForbidden']);
     assert.deepEqual(refused(null, { status: 0 }), ['legal.frame.refusedOffline']);
     assert.deepEqual(refused(null, { status: 500 }), ['legal.frame.refusedUnknown']);
+});
+
+test('an act a policy stopped says which and why, in the language of the page', () => {
+    const payload = { error: 'guardrail_held', message: 'In whichever language was asked in.', guardrail: { reason_en: 'The policy holds this.', reason_ar: 'تعلّق السياسة هذه العملية.' } };
+
+    assert.deepEqual(refused(payload, { status: 409 }), ['The policy holds this.']);
+    assert.deepEqual(refused(payload, { status: 409 }, 'ar'), ['تعلّق السياسة هذه العملية.']);
 });

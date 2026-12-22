@@ -31,7 +31,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { formatDate } from '../../lib/format.js';
-import { choices, counted, foundFrom, inLanguage, LIKELIHOODS, SEVERITIES, STANDINGS, titleOf, today } from '../../lib/legalRisk.js';
+import { choices, counted, foundFrom, inLanguage, LIKELIHOODS, nameIn, SEVERITIES, STANDINGS, titleOf, today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -91,9 +91,10 @@ const scope = computed(() => {
     ].filter(Boolean).map(isolateFigures);
 });
 
-const alternatives = computed(() => money.value.excluded?.mutually_exclusive ?? []);
+/* Both are about how the amounts come together, and say nothing to a reader who may not see one. */
+const alternatives = computed(() => (mayReadMoney.value ? money.value.excluded?.mutually_exclusive ?? [] : []));
 
-const places = computed(() => (money.value.by_jurisdiction ?? []).map((row, index) => ({
+const places = computed(() => (mayReadMoney.value ? money.value.by_jurisdiction ?? [] : []).map((row, index) => ({
     ...row, id: index, place: inLanguage(locale.value, row.jurisdiction, row.jurisdiction_ar) ?? t('legal.risk.placeUnknown'),
 })));
 
@@ -189,7 +190,7 @@ function recorded() {
       <PageSection v-for="group in alternatives" :key="group.group" :title="t('legal.risk.onlyOne')" :subtitle="t(`legal.risk.${group.because === 'undecided' ? 'undecided' : 'governed'}`)">
         <ul class="readings">
           <li v-for="reading in group.alternatives" :key="reading.risk_id">
-            <router-link :to="{ name: 'legal.risk', params: { risk: reading.risk_id } }">{{ titleOf(reading, locale) ?? t('legal.risk.titleWithheld') }}</router-link>
+            <router-link :to="{ name: 'legal.risk', params: { risk: reading.risk_id } }">{{ nameIn(titleOf(reading, locale) ?? t('legal.risk.titleWithheld')) }}</router-link>
             <FigureValue v-if="reading.penalty" :metric="reading.penalty" class="readings__figure" />
             <span v-else class="readings__quiet">{{ t('legal.risk.withheld') }}</span>
           </li>
@@ -230,7 +231,7 @@ function recorded() {
         <div v-else class="framed">
           <DataTable :columns="columns" :rows="rows" :row-to="(row) => ({ name: 'legal.risk', params: { risk: row.id } })">
             <template #cell-title="{ row }">
-              <router-link :to="{ name: 'legal.risk', params: { risk: row.id } }" class="row__title" @click.stop>{{ titleOf(row, locale) ?? t('legal.risk.titleWithheld') }}</router-link>
+              <router-link :to="{ name: 'legal.risk', params: { risk: row.id } }" class="row__title" @click.stop>{{ nameIn(titleOf(row, locale) ?? t('legal.risk.titleWithheld')) }}</router-link>
               <span class="row__under">{{ isolateFigures(placeAndDay(row)) }}</span>
             </template>
             <template #cell-marks="{ row }"><RiskMarks :risk="row" /></template>

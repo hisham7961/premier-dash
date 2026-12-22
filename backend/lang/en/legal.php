@@ -15,6 +15,7 @@ return [
     'entity_rejected' => 'That legal entity could not be saved.',
     'link_rejected' => 'That link could not be changed.',
     'fact_rejected' => 'That fact could not be recorded.',
+    'scenario_name_taken' => 'You already have a scenario with this name. It may be about a legal entity you can no longer open.',
 
     // §8's source registry. A source that does not exist and one that has simply not been
     // registered yet are the same answer here, because neither is a fact about anybody's business:
@@ -61,6 +62,7 @@ return [
     'authority_rejected' => 'The authority was not saved.',
     'authority_is_in_use' => 'This authority cannot be removed while other records name it. '
         .'Each of them would be left with no issuing body at all. Reassign them first.',
+    'in_use_by_records_out_of_reach' => 'Some of them belong to companies you cannot open, so they are not counted here.',
     // --- §6 compliance packs -------------------------------------------------------------------
     'rule_merge_review_not_found' => 'No such merge review in this pack.',
     'rule_merge_review_rejected' => 'This merge review was refused.',
@@ -219,6 +221,7 @@ return [
     'rule_gap_a_holder_has_no_country_on_record' => 'One of the holders has no country on record.',
     'rule_gap_the_recorded_holdings_do_not_come_to_a_hundred' => 'The recorded holdings do not come to 100%.',
     'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this legal entity by a verified link.',
+    'rule_gap_not_every_company_of_this_entity_is_open_to_the_reader' => 'The figure adds up every company of the legal entity, and you do not hold all of them.',
     'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'This entity states no currency and its companies keep theirs in different ones.',
     'rule_gap_the_figures_could_not_be_stated_in_one_currency' => 'The figures could not all be stated in one currency.',
     'rule_gap_no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this legal entity.',
@@ -316,6 +319,9 @@ return [
     'threshold_forecast_needs_finance_view' => 'A projected crossing may only be read by someone '
         .'who may read this business\'s own figures. The limits themselves are public legal '
         .'knowledge and are readable on the threshold screen without this permission.',
+    'threshold_forecast_needs_every_company' => 'A projected crossing is worked out from every '
+        .'company of this legal entity, and you do not hold all of them. The limits themselves are '
+        .'readable on the threshold screen.',
     'threshold_crossed_so_the_trajectory_is_shown' => 'This limit has already been reached, so no '
         .'date is projected for reaching it. What is projected is where the window is heading: this '
         .'window drops a month as it gains one, so a business over the limit today can be under it '
@@ -357,14 +363,20 @@ return [
     'approval_operation' => [
         'legal.rule_version.activate' => 'Put a reviewed rule version in force',
         'legal.source_version.accept' => 'Accept a source version as the text a rule may cite',
+        'legal.source_change.accept' => 'Accept a difference in an official text as a change in the law',
+        'legal.jurisdiction.certify' => 'Sign for what is on record for a jurisdiction',
         'legal.country_pack.publish' => 'Publish a country pack version',
         'legal.obligation.close' => 'Close an obligation',
         'legal.risk.close' => 'Close a risk',
+        'legal.obligation_evidence.accept' => 'Accept evidence that an obligation was met or was not',
+        'legal.obligation_status.override' => 'Replace a worked-out compliance status with a judgement',
         'legal.filing.submit_external' => 'Submit a filing to an authority',
         'legal.correspondence.send' => 'Send correspondence to an authority',
         'legal.document.share_external' => 'Share a document outside this installation',
         'legal.payment.authorise' => 'Authorise a payment',
         'legal.policy.enforcement_activate' => 'Turn a policy from advisory into enforcing',
+        'legal.policy.change' => 'Change a guardrail policy that stops nothing',
+        'legal.guardrail.release' => 'Release a held operation, once',
         'legal.ai_proposal.accept' => 'Accept a proposal the assistant drafted',
         'legal.consolidation.enable' => 'Enable consolidation across Odoo accounts',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
@@ -382,6 +394,9 @@ return [
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
         'legal.closing_period.approve' => 'Approve a closing period',
+        'legal.compliance_record.decide' => 'Decide on a compliance record',
+        'legal.compliance_notice.release' => 'Approve the exact text of a notice',
+        'legal.workflow_step.approve' => 'Approve a finished workflow step',
         'legal.filing.review' => 'Record a review of a filing',
         'legal.filing.approve' => 'Approve a filing',
         'legal.filing_form.adopt' => 'Take a description of an authority’s form into use',
@@ -390,7 +405,7 @@ return [
         'legal.product_claim.decide' => 'Decide what a market makes of a marketing claim',
         'legal.product_recall_text.approve' => 'Approve words drafted about a recall for a person to use',
         'legal.intercompany_relationship.approve' => 'Allow two of your own entities to be read side by side',
-        'legal.transfer_pricing_workpaper.approve' => 'Accept a transfer pricing workpaper',
+        'legal.transfer_pricing_workpaper.approve' => 'Approve a transfer pricing file',
         'legal.treaty_version.activate' => 'Put a verified treaty version in force',
         'legal.permanent_establishment.conclude' => 'Record a conclusion on a permanent establishment',
         'legal.tax_standing.conclude' => 'Record a conclusion on residence, nexus or a treaty claim',
@@ -496,14 +511,18 @@ return [
     'audit_remediation_is_a_request_only' => 'This was recorded in this platform only. Nothing was '
         .'sent to the accounting source and no document was changed.',
 
+    'audit_remediation_rejected' => 'This request could not be recorded. The reasons are listed.',
+    'audit_review_task_title' => 'Look at what the checks found in the books of :company',
+    'audit_review_task_detail' => 'The daily checks found something that should not wait and that the run before had not seen. Open the audit page to see which records it is about and what to do in Odoo.',
+    'audit_step_refused' => 'This could not be done. The reasons are listed.',
     'audit_run_rejected' => 'This audit could not be opened. The reasons are listed.',
     'audit_run_not_found' => 'No such audit run for this legal entity.',
     'audit_finding_not_found' => 'No such audit finding for this legal entity.',
     'audit_window_ends_before_it_starts' => 'The end of the audit window is before its start.',
 
     // §24's additional compliance modules, and §4's legal cost outlook.
-    'modules_absence_is_not_compliance' => 'A module with nothing behind it says so. An absent record store is not evidence that there is nothing to record.',
-    'modules_unknown_is_not_not_applicable' => 'A module nobody has researched reads as unknown. That is not the same as having researched it and found that it does not apply.',
+    'modules_absence_is_not_compliance' => 'An area with nothing in it says so. An empty register does not show that there is nothing to record.',
+    'modules_unknown_is_not_not_applicable' => 'An area nobody has looked into reads as not known. That is not the same as having looked and found that it does not apply.',
     'screening_needs_the_parties_key' => 'The screening position is withheld: it needs permission to view sensitive parties.',
     'screening_is_never_clear_without_a_dated_list' => 'A screening run against a list of unknown age is reported as stale, never as clear. This platform publishes no identity conclusion of its own.',
     'controls_incomplete_is_not_ineffective' => 'A control missing part of its definition is counted as neither effective nor failing. It is reported as incomplete, with the parts it is missing.',
@@ -513,6 +532,20 @@ return [
     // §19's recommendations (R19.19).
     'recommendations_are_about_the_record' => 'Each of these is about what is on file here: something stated and not checked, a market with nothing recorded, a number that differs from the one on file. None of them says what a law requires. The comparison answers that from published rules, or says it cannot.',
     'recommendations_exclude_proposals' => 'What the assistant put forward and nobody has reviewed is left out and listed apart.',
+
+    // Why an answer that rested on a rule is not given again. `:rules` are their titles.
+    'scenario_stopped' => [
+        'replaced' => 'A rule has been replaced since this was worked out: :rules. The rule in force now may say something else, so the question is put to it only when you ask.|:count rules have been replaced since this was worked out: :rules. The rules in force now may say something else, so the question is put to them only when you ask.',
+        'withdrawn' => 'A rule this rests on is no longer in use, and nothing on file replaces it: :rules.|:count rules this rests on are no longer in use, and nothing on file replaces them: :rules.',
+        'gone' => 'A rule this rested on is no longer on file.|:count rules this rested on are no longer on file.',
+        'silent' => 'A rule this rests on says nothing about :date, the day the question asks about: :rules.|:count rules this rests on say nothing about :date, the day the question asks about: :rules.',
+        'changed' => 'A rule was changed after it was approved, so nothing may rest on it until it is approved again: :rules.|:count rules were changed after they were approved, so nothing may rest on them until they are approved again: :rules.',
+    ],
+
+    // The compliance registers, sanctions lists and notices.
+    'notice_is_never_delivered_from_here' => 'Nothing is delivered from here. Once the exact text is approved, a person gives it to whoever it is for and records that they did.',
+    'sanctions_lists_come_from_people' => 'No sanctions feed is connected. Names are compared only with lists somebody has downloaded from the publisher and uploaded here.',
+    'sanctions_list_has_no_names' => 'This list is on record without its names, so nothing can be compared with it.',
 
     // The withholding schedule: how a document stands, and where a treaty's rate stands for its supplier.
     'withholding' => [
@@ -535,7 +568,6 @@ return [
         ],
         'paid_for' => ['dividend' => 'Dividend', 'interest' => 'Interest', 'royalty' => 'Royalty', 'service_fee' => 'Service fee'],
     ],
-    'tax_working_not_permitted' => 'This tax working is shown to people who may open the report of the same name.',
     // The line a scenario's answer opens with.
     'scenario_says' => [
         'label' => [
@@ -604,4 +636,6 @@ return [
         'nothing_settled' => 'Nothing is settled yet',
         'no_rule_speaks' => 'No approved rule says anything about this',
     ],
+
+    'tax_working_not_permitted' => 'This tax working is shown to people who may open the report of the same name.',
 ];

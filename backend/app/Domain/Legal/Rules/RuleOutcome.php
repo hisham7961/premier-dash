@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductRequirement;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\TaxRelief;
@@ -63,6 +64,14 @@ final class RuleOutcome
 
     public const PENALTY = 'penalty';
 
+    /**
+     * A kind of cost a tax on profit may be reduced by, and what has to be shown for it.
+     *
+     * It makes a cost one that somebody should look at. Whether a cost is deducted is never decided
+     * here, so the outcome has no figure that could decide it.
+     */
+    public const DEDUCTIBLE_COST = 'deductible_cost';
+
     public const FILING_REQUIREMENT = 'filing_requirement';
 
     public const RECORD_KEEPING = 'record_keeping';
@@ -83,11 +92,21 @@ final class RuleOutcome
      */
     public const LOSS_RELIEF = 'loss_relief';
 
+    /**
+     * How much of a company has to be represented for its owners to decide anything, and how long
+     * before the day they have to be told.
+     *
+     * A law's to state, and different for an ordinary meeting and an extraordinary one. Without an
+     * approved rule of this kind a meeting's quorum is unknown, whoever was in the room.
+     */
+    public const MEETING_QUORUM = 'meeting_quorum';
+
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
+        self::DEDUCTIBLE_COST,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
-        self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT, self::LOSS_RELIEF,
+        self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT, self::LOSS_RELIEF, self::MEETING_QUORUM,
     ];
 
     /**
@@ -122,6 +141,20 @@ final class RuleOutcome
     public const ANCHORS = [
         'period_end', 'period_start', 'financial_year_end', 'event_date',
         'registration_date', 'notice_date', 'invoice_date', 'incorporation_date', 'fixed_date',
+    ];
+
+    /**
+     * The kinds of cost a rule may speak about.
+     *
+     * They are the kinds a company sorts its expense accounts into, because a rule about any other
+     * would match nothing it has posted. The business module holds that list and may not be asked
+     * from here, so a test holds the two to each other.
+     *
+     * @var list<string>
+     */
+    public const COSTS = [
+        'operating', 'administrative', 'selling_and_marketing', 'payroll', 'hosting_and_software',
+        'rent', 'logistics', 'utilities', 'financial', 'direct_costs', 'depreciation', 'other',
     ];
 
     /** A loss is good for the period it arose in and no other. */
@@ -182,13 +215,15 @@ final class RuleOutcome
      * kind => field => [type, required]
      *
      * Types: `decimal` (exact string or int, never a float), `integer`, `text` (a short label),
+     * `cost_kind` (one of `COSTS`),
      * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `tax_type` (one of `TaxType`'s),
      * `period`, `anchor`, `boolean`, `carry_term` (one of `CARRY_TERMS`), `years` (0 to a century),
      * `product_subject` and `product_requirement` (one of `ProductRequirement`'s),
      * `cross_border_question` (one of `CrossBorderVocabulary`'s), `month` (1-12), `day` (1-28, so a
      * date exists in every month of every year), `part_period` (one of `PART_PERIODS`),
-     * `breach` (one of `BREACHES`), `period_days` (1-366), `currency` (three capital letters), `price_treatment`, `taxable_base`
-     * and `conversion_basis` (one of `RateTerms`'), `relief_treatment` (one of `TaxRelief`'s).
+     * `breach` (one of `BREACHES`), `period_days` (1-366), `currency` (three capital letters),
+     * `price_treatment`, `taxable_base` and `conversion_basis` (one of `RateTerms`'),
+     * `relief_treatment` (one of `TaxRelief`'s), `body` (who met, as a recorded decision names them).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -197,6 +232,20 @@ final class RuleOutcome
         // riding along on a yes/no — which is how a rate comes to be displayed without ever having
         // been approved as a rate.
         self::APPLICABILITY => [],
+
+        self::DEDUCTIBLE_COST => [
+            'tax' => ['tax_type', true],
+            // One kind to a rule, so that each is cited and approved on its own.
+            'scope' => ['cost_kind', true],
+            // What the law wants to see. Required, because a rule that left it out would read as
+            // one that asks for nothing. In both languages, because a reader is shown these words.
+            'evidence' => ['text', true],
+            'evidence_ar' => ['text', true],
+            // What it is held to, where the law sets a limit: a share of the cost, or of the profit.
+            // Words and not a figure, because nothing here works out what may be deducted.
+            'restriction' => ['text', false],
+            'restriction_ar' => ['text', false],
+        ],
 
         self::REGISTRATION_THRESHOLD => [
             'amount' => ['decimal', true],
@@ -335,6 +384,16 @@ final class RuleOutcome
             'dated_by' => ['rule_key', false],
         ],
 
+        self::MEETING_QUORUM => [
+            // Of the whole company, as a percentage.
+            'share' => ['decimal', true],
+            'unit' => ['unit', true],
+            // Left out where the law says one thing for every meeting.
+            'body' => ['body', false],
+            'notice_days' => ['integer', false],
+            'basis' => ['text', false],
+        ],
+
         self::RECORD_KEEPING => [
             'years' => ['integer', false],
             'months' => ['integer', false],
@@ -417,6 +476,7 @@ final class RuleOutcome
         return match ($type) {
             'decimal' => RuleInputs::problemsWithValue(RuleInputs::DECIMAL, $value, $field),
             'integer' => is_int($value) && $value >= 0 ? [] : $wrong,
+            'cost_kind' => is_string($value) && in_array($value, self::COSTS, true) ? [] : $wrong,
             'text' => is_string($value) && $value !== '' && mb_strlen($value) <= 120 ? [] : $wrong,
             'unit' => is_string($value) && RuleInputs::problemsWithUnit($value) === [] ? [] : $wrong,
             'period' => self::isPeriod($value) ? [] : $wrong,
@@ -430,6 +490,7 @@ final class RuleOutcome
             'breach' => is_string($value) && in_array($value, self::BREACHES, true) ? [] : $wrong,
             'period_days' => is_int($value) && $value >= 1 && $value <= 366 ? [] : $wrong,
             'years' => is_int($value) && $value >= 0 && $value <= self::MOST_YEARS ? [] : $wrong,
+            'body' => is_string($value) && in_array($value, GovernanceActKind::BODIES, true) ? [] : $wrong,
             'month' => is_int($value) && $value >= 1 && $value <= 12 ? [] : $wrong,
             // Capped at 28 so the date exists in every month of every year. A statutory "last day of
             // the month" is an anchor with an offset, not a day number, and saying it as `31` is how
@@ -538,6 +599,16 @@ final class RuleOutcome
             $problems = array_merge($problems, TaxRelief::problemsWith($outcome));
         }
 
+        if ($kind === self::MEETING_QUORUM) {
+            if ($has('unit') && $outcome['unit'] !== 'percent') {
+                $problems[] = 'a_quorum_is_a_percentage:meeting_quorum';
+            }
+
+            if ($has('share') && ! self::isAShareOfAWhole($outcome['share'])) {
+                $problems[] = 'a_quorum_is_between_0_and_100:meeting_quorum';
+            }
+        }
+
         if ($kind === self::EXEMPTION && ($outcome['full'] ?? null) === true && $has('rate')) {
             $problems[] = 'a_full_exemption_has_no_rate:exemption';
         }
@@ -564,6 +635,19 @@ final class RuleOutcome
 
             if (($outcome['anchor'] ?? null) === 'fixed_date' && ! $has('day_of_month')) {
                 $problems[] = 'a_fixed_date_needs_a_day:due_date';
+            }
+        }
+
+        if ($kind === self::DEDUCTIBLE_COST) {
+            $tax = $outcome['tax'] ?? null;
+
+            // Only a tax charged on a result is lowered by a cost.
+            if (is_string($tax) && in_array($tax, TaxType::ALL, true) && ! TaxType::bearsLosses($tax)) {
+                $problems[] = 'this_tax_is_not_on_a_profit:deductible_cost';
+            }
+
+            if ($has('restriction') !== $has('restriction_ar')) {
+                $problems[] = 'needs_both_languages:restriction';
             }
         }
 

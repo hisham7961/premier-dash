@@ -7,11 +7,13 @@ namespace App\Domain\Legal\Closing;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalDigest;
+use App\Domain\Money\CurrencyPrecision;
 use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
 use App\Models\ClosingExplanation;
 use App\Models\ClosingPeriod;
+use App\Models\Company;
 use App\Models\User;
 
 /**
@@ -177,6 +179,11 @@ final class ClosingReadiness
         unset($readiness['reconciliation']['figures']);
 
         if ($reader->hasPermission(Permissions::FINANCE_VIEW)) {
+            $readiness['reconciliation']['findings'] = array_map(
+                static fn (array $finding): array => self::toPrint($finding, $period->company),
+                $readiness['reconciliation']['findings'],
+            );
+
             return $readiness;
         }
 
@@ -210,6 +217,23 @@ final class ClosingReadiness
         $readiness['how_this_was_measured']['reasons_holding_the_close'] = count($readiness['holding_the_close']);
 
         return $readiness;
+    }
+
+    /**
+     * A finding with the number of decimals its currency is written in, on it and on each record
+     * behind it. Added for a screen and after the digest, which is of what was found.
+     *
+     * @param  array<string, mixed>  $finding
+     * @return array<string, mixed>
+     */
+    private static function toPrint(array $finding, ?Company $books): array
+    {
+        $scaled = static fn (array $row): array => [
+            ...$row,
+            'decimals' => ($row['currency'] ?? '') === '' ? null : CurrencyPrecision::for((string) $row['currency'], $books),
+        ];
+
+        return $scaled([...$finding, 'evidence' => array_map($scaled, $finding['evidence'] ?? [])]);
     }
 
     /**
@@ -254,7 +278,7 @@ final class ClosingReadiness
         $said = static fn (?ClosingExplanation $row): ?array => $row === null ? null : [
             'id' => (int) $row->id,
             'explanation' => (string) $row->explanation,
-            'explained_by' => $row->explainer?->signInLabel(),
+            'explained_by' => $row->explainer?->name,
             'explained_at' => $row->explained_at?->toIso8601String(),
         ];
 
@@ -327,7 +351,7 @@ final class ClosingReadiness
             $items[] = [
                 ...$definition->toArray(),
                 'complete' => $row !== null,
-                'completed_by' => $row?->completer?->signInLabel(),
+                'completed_by' => $row?->completer?->name,
                 'completed_at' => $row?->completed_at?->toIso8601String(),
                 'evidence_reference' => $row?->evidence_reference,
                 'note' => $row?->note,
@@ -347,7 +371,7 @@ final class ClosingReadiness
         foreach ($completions as $key => $row) {
             $retired[] = [
                 'key' => (string) $key,
-                'completed_by' => $row->completer?->signInLabel(),
+                'completed_by' => $row->completer?->name,
                 'completed_at' => $row->completed_at?->toIso8601String(),
             ];
         }
@@ -379,9 +403,9 @@ final class ClosingReadiness
                 'due_on' => $row->due_on?->toDateString(),
                 'status' => (string) $row->status,
                 'blocking' => (bool) $row->blocking,
-                'raised_by' => $row->raiser?->signInLabel(),
+                'raised_by' => $row->raiser?->name,
                 'raised_at' => $row->raised_at?->toIso8601String(),
-                'answered_by' => $row->answerer?->signInLabel(),
+                'answered_by' => $row->answerer?->name,
                 'answered_at' => $row->answered_at?->toIso8601String(),
                 'answer' => $row->answer,
             ])
@@ -533,7 +557,12 @@ final class ClosingReadiness
             $holds[] = $hold;
         }
 
-        if ((int) $ledger['checks_run'] === 0) {
+        /** @var list<array<string, mixed>> $notChecked */
+        $notChecked = $ledger['not_checked'];
+        $empty = array_filter($notChecked, static fn (array $row): bool => ($row['nothing_to_check'] ?? false) === true);
+
+        // A company that did nothing all month was looked at, and there was nothing to find.
+        if ((int) $ledger['checks_run'] === 0 && $empty === []) {
             $holds[] = [
                 'reason' => 'reconciliation_not_checked',
                 'subject' => 'ledger',
@@ -565,9 +594,6 @@ final class ClosingReadiness
                     : $labelAr.': وجد الفحص ما يحتاج إلى مراجعة.',
             ];
         }
-
-        /** @var list<array<string, mixed>> $notChecked */
-        $notChecked = $ledger['not_checked'];
 
         foreach ($notChecked as $row) {
             // It looked, and the period holds nothing of the kind it examines. Nothing is missing.
@@ -643,9 +669,9 @@ final class ClosingReadiness
                 'id' => (int) $row->id,
                 'operation' => (string) $row->operation,
                 'status' => (string) $row->status,
-                'requested_by' => $row->requester?->signInLabel(),
+                'requested_by' => $row->requester?->name,
                 'requested_at' => $row->requested_at?->toIso8601String(),
-                'decided_by' => $row->decider?->signInLabel(),
+                'decided_by' => $row->decider?->name,
                 'decided_at' => $row->decided_at?->toIso8601String(),
                 'qualification' => $row->decider_qualification ?? null,
                 'note' => $row->decision_note,
@@ -672,8 +698,8 @@ final class ClosingReadiness
             'chain' => $chain,
             'reviewer' => $period->reviewer === null ? null : [
                 'id' => (int) $period->reviewer->id,
-                'name' => $period->reviewer->signInLabel(),
-                'assigned_by' => $period->reviewerAssigner?->signInLabel(),
+                'name' => $period->reviewer->name,
+                'assigned_by' => $period->reviewerAssigner?->name,
                 'assigned_at' => $period->reviewer_assigned_at?->toIso8601String(),
             ],
         ];

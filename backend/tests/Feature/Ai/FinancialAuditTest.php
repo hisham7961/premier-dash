@@ -24,6 +24,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
+use App\Domain\Intelligence\Audit\LedgerCheck;
 use App\Domain\Sync\Mappers\InvoiceTaxMapper;
 use App\Domain\Sync\Support\ReferenceResolver;
 use App\Models\AccountingEntry;
@@ -134,11 +135,13 @@ final class FinancialAuditTest extends TestCase
     {
         $this->move($this->beta, 'ENT/2026/0009', '400.000', '399.250');
 
-        // Scoped to alpha, which is this reader's only company.
+        // Scoped to alpha, which is this reader's only company and has posted nothing. "Clean" over
+        // no entries would be a verdict about books nobody looked at, so it says there were none.
         $result = $this->check('entries_balance');
 
-        self::assertSame(CheckResult::CLEAN, $result['status']);
-        self::assertSame(0, $result['examined']);
+        self::assertSame(CheckResult::NOT_CHECKED, $result['status']);
+        self::assertSame(CheckResult::NOTHING_TO_EXAMINE, $result['code']);
+        self::assertStringNotContainsString('ENT/2026/0009', (string) json_encode($this->report(), JSON_UNESCAPED_SLASHES));
     }
 
     #[Test]
@@ -271,7 +274,9 @@ final class FinancialAuditTest extends TestCase
         self::assertSame(CheckResult::FOUND, $result['status']);
         // The engine behind this is the Tax Centre's own, so the audit and the Tax screen
         // cannot disagree about what "registered" means.
-        self::assertSame('recorded_tax_while_not_registered', $result['evidence'][0]['reference']);
+        self::assertSame('recorded_tax_while_not_registered', $result['evidence'][0]['condition']);
+        // It is a setting and not a document, so nothing is offered as the name of one.
+        self::assertSame('', $result['evidence'][0]['reference']);
     }
 
     // ─── Draft and future-dated documents ─────────────────────────────────────────────────
@@ -317,7 +322,7 @@ final class FinancialAuditTest extends TestCase
 
         self::assertSame(CheckResult::FOUND, $result['status']);
         self::assertSame(1, $result['affected']);
-        self::assertSame('USD → KWD', $result['evidence'][0]['reference']);
+        self::assertSame('USD/KWD', $result['evidence'][0]['reference']);
         self::assertSame(1, $result['evidence'][0]['documents']);
     }
 
@@ -347,10 +352,26 @@ final class FinancialAuditTest extends TestCase
         // Named, not swallowed. A reader who may see nothing is told the audit was withheld
         // rather than shown an empty list that reads as a clean verdict.
         self::assertSame(
+            array_map(static fn (LedgerCheck $check): string => $check->key(), app(BooksAudit::class)->checks()),
+            $report['withheld'],
+        );
+    }
+
+    /**
+     * The seven the engine began with, in their own order and ahead of everything added since: a
+     * saved reading of the first row is still a reading of the same question.
+     */
+    #[Test]
+    public function the_first_checks_keep_their_place(): void
+    {
+        self::assertSame(
             ['entries_balance', 'reconciliation_consistency', 'invoice_tax_agreement',
                 'tax_settings_agreement', 'exchange_rates_present', 'posting_dates',
                 'unposted_documents'],
-            $report['withheld'],
+            array_slice(array_map(
+                static fn (LedgerCheck $check): string => $check->key(),
+                app(BooksAudit::class)->checks(),
+            ), 0, 7),
         );
     }
 
@@ -366,7 +387,15 @@ final class FinancialAuditTest extends TestCase
 
         self::assertFalse($report['clean']);
         self::assertSame(0, $report['checks_run']);
-        self::assertCount(7, $report['not_checked']);
+
+        // Every check this reader holds the permission for, and each with the same reason.
+        $permitted = array_filter(
+            app(BooksAudit::class)->checks(),
+            static fn (LedgerCheck $check): bool => $check->permission() === null
+                || $check->permission() === Permissions::FINANCE_VIEW,
+        );
+        self::assertCount(count($permitted), $report['not_checked']);
+        self::assertSame([CheckResult::NO_COMPANY], array_values(array_unique(array_column($report['not_checked'], 'code'))));
     }
 
     #[Test]
@@ -377,13 +406,13 @@ final class FinancialAuditTest extends TestCase
         $payload = $this->tool()->run(['range' => 'last_30_days'], $this->context())->data;
 
         self::assertFalse($payload['clean']);
-        // Six, not seven: nothing in this period was issued in a foreign currency, so the rate
-        // check had nothing to verify and says so separately rather than joining the verdict.
-        self::assertSame(6, $payload['checks_run']);
-        self::assertSame(
-            ['exchange_rates_present'],
-            array_column($payload['could_not_check'], 'check'),
-        );
+        // One journal entry and nothing else in the period. The checks that read entries ran; the
+        // ones that read invoices, rates or settlements had nothing to verify and say so
+        // separately rather than joining the verdict.
+        self::assertGreaterThanOrEqual(1, $payload['checks_run']);
+        self::assertContains('exchange_rates_present', array_column($payload['could_not_check'], 'check'));
+        self::assertContains('posting_dates', array_column($payload['could_not_check'], 'check'));
+        self::assertNotContains('entries_balance', array_column($payload['could_not_check'], 'check'));
 
         // Shaped the way the analytics engine shapes a grouped result, so the existing table
         // block renders it with nothing new on either client.
@@ -447,6 +476,8 @@ final class FinancialAuditTest extends TestCase
     public function asking_whether_the_books_are_sound_runs_the_checks_and_draws_them(): void
     {
         $this->move($this->alpha, 'ENT/2026/0002', '400.000', '399.250');
+        // A second check with something to read. One row is not drawn as a table.
+        $this->receivable($this->alpha, 'INV/2026/0002', residual: '0', reconciled: true);
         $this->profile($this->model());
 
         $user = $this->reader();
@@ -616,9 +647,15 @@ final class FinancialAuditTest extends TestCase
     }
 
     /** @return array<string, mixed> */
+    private function report(): array
+    {
+        return app(BooksAudit::class)->run($this->scope(), $this->reader());
+    }
+
+    /** @return array<string, mixed> */
     private function check(string $key): array
     {
-        $report = app(BooksAudit::class)->run($this->scope(), $this->reader());
+        $report = $this->report();
 
         foreach ($report['findings'] as $finding) {
             if ($finding['check'] === $key) {
@@ -628,7 +665,7 @@ final class FinancialAuditTest extends TestCase
 
         foreach ($report['not_checked'] as $skipped) {
             if ($skipped['check'] === $key) {
-                return ['status' => CheckResult::NOT_CHECKED, 'why' => $skipped['reason']];
+                return ['status' => CheckResult::NOT_CHECKED, 'why' => $skipped['reason'], 'code' => $skipped['code']];
             }
         }
 

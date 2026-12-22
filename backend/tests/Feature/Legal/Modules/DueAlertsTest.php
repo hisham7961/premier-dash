@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal\Modules;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Legal\Modules\Due\DueNotices;
+use App\Domain\Notifications\NotificationTypes;
+use App\Jobs\SendPushNotification;
+use App\Models\Company;
+use App\Models\DeviceToken;
+use App\Models\LegalEntityCompany;
+use App\Models\Notification;
+use App\Models\NotificationRule;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\WorksWithComplianceModules;
+use Tests\TestCase;
+
+/** A permit, a visa or a trademark running out reaches somebody through the one alert path. */
+final class DueAlertsTest extends TestCase
+{
+    use RefreshDatabase;
+    use WorksWithComplianceModules;
+
+    private Company $company;
+
+    private User $officer;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Mid-morning, because a push waits out a reader's quiet hours.
+        $this->travelTo(CarbonImmutable::create(2026, 6, 15, 10, 0, 0, 'Asia/Kuwait'));
+        $this->entity();
+        $this->manager();
+        [, $this->company] = $this->seedCompanies();
+
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity()->id, 'company_id' => $this->company->id, 'odoo_connection_id' => $this->company->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->manager()->id, 'verified_at' => now(),
+        ]);
+        // Whoever keeps the registers holds the company too, or its entity is not on their list.
+        $this->manager()->companies()->attach($this->company->id);
+        $this->officer = $this->userWith([Permissions::LEGAL_VIEW], [$this->company->id]);
+        DeviceToken::query()->create([
+            'user_id' => $this->officer->id, 'token_hash' => hash('sha256', 'd'), 'token' => 'd', 'platform' => 'ios', 'device_name' => 'Fixture phone',
+        ]);
+        Queue::fake();
+    }
+
+    private function morning(int $daysOn = 0): void
+    {
+        $this->travelTo(CarbonImmutable::create(2026, 6, 15, 10, 0, 0, 'Asia/Kuwait')->addDays($daysOn));
+        $this->artisan('notifications:evaluate --type=legal_deadline_approaching')->assertSuccessful();
+    }
+
+    /** @return list<string> */
+    private function heard(): array
+    {
+        return Notification::query()->where('user_id', $this->officer->id)->orderBy('id')->get()
+            ->map(static fn (Notification $n): string => str_replace(["\u{2066}", "\u{2069}"], '', (string) $n->title))->all();
+    }
+
+    #[Test]
+    public function what_runs_out_is_said_through_the_shared_path_and_names_nobody(): void
+    {
+        $id = $this->record('permit', 'Permit for Secret Partner Trading', ['permit_type' => 'import_permit', 'permit_number' => 'P-991', 'covers' => 'x', 'ends_on' => '2026-06-29']);
+        $this->morning();
+
+        $said = Notification::query()->where('user_id', $this->officer->id)->sole();
+        self::assertSame(['Licence or permit: 14 days left'], $this->heard());
+        self::assertStringContainsString('2026-06-29', (string) $said->body);
+        self::assertStringContainsString('14', (string) $said->title_ar);
+        self::assertStringContainsString('يوماً', (string) $said->title_ar);
+        self::assertSame("/legal/controls/licences_permits/records/{$id}?entity={$this->entity()->id}", $said->deep_link);
+
+        $everything = json_encode($said->only(['title', 'title_ar', 'body', 'body_ar', 'data', 'deep_link']), JSON_UNESCAPED_UNICODE);
+        foreach (['Secret Partner', 'P-991'] as $private) {
+            self::assertStringNotContainsString($private, $everything);
+        }
+        Queue::assertPushed(SendPushNotification::class);
+    }
+
+    #[Test]
+    public function it_is_said_as_each_step_is_reached_and_not_every_day(): void
+    {
+        $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-06-30']);
+
+        foreach (range(0, 48) as $day) {
+            $this->morning($day);
+        }
+
+        // 15 days off, then at 14, 7, 3, 1 and nought. After that once a week for four weeks.
+        self::assertSame([
+            '15 days left', '14 days left', '7 days left', '3 days left', 'tomorrow', 'today', '1 day late', '8 days late', '15 days late', '22 days late',
+        ], array_map(static fn (string $title): string => explode(': ', $title)[1], $this->heard()));
+    }
+
+    #[Test]
+    public function a_visa_and_a_trademark_and_a_breach_each_say_which_register_it_is(): void
+    {
+        $this->record('workforce_document', '', ['document_type' => 'work_permit', 'person_name' => 'Fixture Worker', 'ends_on' => '2026-06-18'], ['retain_until' => '2026-06-20']);
+        $this->record('ip_asset', 'Fixture mark', ['asset_type' => 'trademark', 'registration_state' => 'registered', 'held_as' => 'owner', 'due_on' => '2026-06-22']);
+        $this->clock('privacy.breach_notice', 3);
+        $this->record('breach', 'Fixture incident', ['detected_at' => '2026-06-14T05:00:00+00:00', 'aware_at' => '2026-06-14T06:00:00+00:00']);
+        $this->morning();
+
+        $said = Notification::query()->where('user_id', $this->officer->id)->orderBy('id')->get();
+        self::assertCount(3, $said, 'one for each date, and none for the day its personal data ends');
+        self::assertStringNotContainsString('Fixture Worker', $said->toJson());
+        self::assertSame(['danger'], $said->pluck('severity')->unique()->values()->all());
+        self::assertEqualsCanonicalizing(['employment_labour', 'intellectual_property', 'privacy'], $said->map(static fn (Notification $n) => $n->data['module'])->all());
+    }
+
+    #[Test]
+    public function a_register_only_some_may_open_is_not_announced_and_the_notice_says_what_it_needs(): void
+    {
+        $this->record('kyc_party', '', ['party_role' => 'director', 'party_kind' => 'person', 'party_name' => 'Fixture Director', 'ends_on' => '2026-06-20'], ['retain_until' => '2030-01-01']);
+        $this->morning();
+        self::assertSame([], $this->heard());
+
+        $notice = $this->app->make(DueNotices::class)->worthSaying(CarbonImmutable::now());
+        self::assertSame([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES], array_map(static fn ($n): ?string => $n->requires, $notice));
+        self::assertStringNotContainsString('Fixture Director', json_encode($notice));
+    }
+
+    #[Test]
+    public function it_reaches_those_who_hold_the_entity_who_asked_to_hear_and_nobody_else(): void
+    {
+        $elsewhere = $this->userWith([Permissions::LEGAL_VIEW], [(int) Company::query()->where('id', '!=', $this->company->id)->value('id')]);
+        $sales = $this->userWith([Permissions::SALES_VIEW], [$this->company->id]);
+        $late = $this->userWith([Permissions::LEGAL_VIEW], [$this->company->id]);
+        NotificationRule::query()->create(['user_id' => $late->id, 'type' => NotificationTypes::LEGAL_DEADLINE_APPROACHING, 'enabled' => true, 'threshold_days' => 7]);
+        $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-06-29']);
+
+        $this->morning();
+        self::assertEqualsCanonicalizing([$this->officer->id, $this->manager()->id], Notification::query()->pluck('user_id')->all());
+
+        $this->morning(7);
+        self::assertSame(1, Notification::query()->where('user_id', $late->id)->count());
+        self::assertSame(0, Notification::query()->whereIn('user_id', [$elsewhere->id, $sales->id])->count());
+    }
+
+    #[Test]
+    public function a_renewed_permit_and_a_link_nobody_verified_raise_nothing(): void
+    {
+        $id = $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-06-20']);
+        $this->patchJson($this->url("compliance-records/{$id}"), ['fields' => ['ends_on' => '2027-06-20']])->assertOk();
+        $this->morning();
+        self::assertSame([], $this->heard());
+
+        $this->record('permit', 'Fixture other', ['permit_type' => 'signage', 'ends_on' => '2026-06-20']);
+        LegalEntityCompany::query()->withoutLegalEntityScope()->update(['link_state' => LegalEntityCompany::PROPOSED]);
+        $this->morning();
+        self::assertSame(0, Notification::query()->count());
+    }
+}

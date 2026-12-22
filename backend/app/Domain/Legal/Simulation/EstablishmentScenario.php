@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -287,7 +288,7 @@ final class EstablishmentScenario implements ScenarioBlocks
         }
 
         if ($turnover !== null && $currency !== null) {
-            $supposed = $supposed->with(self::selling($run, $turnover, $currency));
+            $supposed = $supposed->with(self::selling($turnover, $currency));
         }
 
         if ($people !== null) {
@@ -318,19 +319,13 @@ final class EstablishmentScenario implements ScenarioBlocks
     }
 
     /** A turnover, for every way a rule may ask about one. */
-    public static function selling(ScenarioRun $run, string $turnover, string $currency): Supposition
+    public static function selling(string $turnover, string $currency): Supposition
     {
         $amount = Supposition::money($turnover, $currency);
 
-        $run->takeAs(
-            'turnover_is_taxable',
-            'The turnover supposed is taken as taxable turnover too, unless you answer that question yourself.',
-            'يُؤخذ الإيراد المفترَض على أنه خاضع للضريبة أيضاً، ما لم تُجب عن ذلك السؤال بنفسك.',
-        );
-
         return new Supposition(
             named: [SuppositionName::TURNOVER => $amount],
-            figures: ['turnover' => $amount, 'taxable_turnover' => $amount],
+            figures: [DerivedFigure::TURNOVER => $amount, DerivedFigure::TAXABLE_TURNOVER => $amount],
         );
     }
 

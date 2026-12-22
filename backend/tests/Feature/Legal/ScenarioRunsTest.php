@@ -49,7 +49,7 @@ final class ScenarioRunsTest extends TestCase
 
         $this->home = $this->place('KW', 'Home');
         $this->secondId = (int) DB::table('companies')->where('odoo_id', 2)->value('id');
-        $this->entity = $this->entityOf('First Entity', $this->home, $this->companyId, 'KWD');
+        $this->entity = $this->entityIn('First Entity', $this->home, $this->companyId, 'KWD');
         $this->aSale($this->connectionId, $this->companyId, 'out_invoice', '100000.000', date: '2026-05-10');
     }
 
@@ -79,13 +79,13 @@ final class ScenarioRunsTest extends TestCase
         $this->travel(5)->seconds();
         $this->supersedeApprovedRule($rate, ['rate' => '20', 'unit' => 'percent', 'basis' => 'taxable_profit:10000-:KWD'], effectiveFrom: '2026-02-01');
 
-        // Asked again, it is refused: the rule it rested on is not the rule any more. By name, with
-        // the pack.
+        // Asked again, it is refused: the rule it rested on is not the rule any more. By name, and
+        // with its pack for whoever keeps the rules.
         $again = $this->outcomeOf($planner, $id)->assertStatus(422);
         self::assertSame('a_pinned_rule_version_is_no_longer_in_force', $again->json('problems.0.code'));
-        self::assertSame('KW.corporate_tax', $again->json('problems.0.pack'));
-        self::assertStringContainsString('KW.corporate_tax', $again->json('problems.0.en'));
-        self::assertStringContainsString('KW.corporate_tax', $again->json('problems.0.ar'));
+        self::assertSame('KW.corporate_tax', $again->json('problems.0.rules.0.pack'));
+        self::assertStringContainsString((string) $rate->rule?->title, $again->json('problems.0.en'));
+        self::assertStringContainsString((string) $rate->rule?->title_ar, $again->json('problems.0.ar'));
 
         // Worked out again from what it kept, it is the same answer to the last character.
         $reproduced = $this->actingAs($planner)->getJson('/api/v1/legal/simulations/'.$id.'/runs/'.$run)->assertOk();
@@ -196,14 +196,13 @@ final class ScenarioRunsTest extends TestCase
             self::assertStringNotContainsString($figure, $theirs->getContent(), 'the author\'s '.$figure.' reached a second reader');
         }
 
-        // About one legal entity, and that entity is not theirs. The question is readable; the
-        // answer is refused and gives nothing away.
+        // About one legal entity, and that entity is not theirs. Sharing it was not letting them in:
+        // it is refused in the words of a scenario that does not exist.
         $about = $this->growth($author, '10', shared: true);
-        $refused = $this->outcomeOf($reader, $about)->assertStatus(422);
-        self::assertSame('the_entity_of_this_scenario_is_out_of_reach', $refused->json('problems.0.code'));
-        self::assertStringNotContainsString('First Entity', $refused->getContent());
+        $refused = $this->outcomeOf($reader, $about)->assertNotFound();
+        self::assertSame($this->outcomeOf($reader, 987654)->assertNotFound()->json(), $refused->json());
 
-        // The page that says so, and the list it came from, name the company to nobody but its own readers.
+        // The list it came from names the company to nobody but its own readers.
         self::assertStringNotContainsString('First Entity', $this->actingAs($reader)->getJson('/api/v1/legal/simulations')->assertOk()->getContent());
         self::assertSame('First Entity', $this->outcomeOf($author, $about)->assertOk()->json('meta.scenario.legal_entity'));
     }
@@ -461,7 +460,7 @@ final class ScenarioRunsTest extends TestCase
     public function asking_any_type_of_scenario_changes_no_other_record(): void
     {
         $this->law();
-        $second = $this->entityOf('Second Entity', $this->home, $this->secondId, 'KWD');
+        $second = $this->entityIn('Second Entity', $this->home, $this->secondId, 'KWD');
         $planner = $this->planner([$this->companyId, $this->secondId]);
         $asked = [];
 

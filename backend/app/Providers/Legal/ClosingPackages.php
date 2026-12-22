@@ -12,6 +12,7 @@ use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\FiscalAnchor;
 use App\Domain\Legal\Closing\GovernanceFacts;
 use App\Domain\Legal\Rules\PackVersions;
+use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Reporting\ReportExecutor;
@@ -19,6 +20,7 @@ use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\ArtifactClass;
 use App\Domain\Support\CalculationArtifacts;
+use App\Domain\Support\PeriodName;
 use App\Models\Approval;
 use App\Models\CalculationArtifact;
 use App\Models\ClosingPackage;
@@ -61,7 +63,7 @@ final class ClosingPackages
      *
      * @return list<string>
      */
-    public function problemsMaking(ClosingPeriod $period, string $kind, User $by): array
+    public static function problemsMaking(ClosingPeriod $period, string $kind, User $by): array
     {
         return match (true) {
             ! in_array($kind, self::KINDS, true) => ['unknown:kind'],
@@ -75,7 +77,7 @@ final class ClosingPackages
     /** @return array{0: ClosingPackage|null, 1: list<string>} */
     public function make(ClosingPeriod $period, string $kind, User $by, string $locale): array
     {
-        $problems = $this->problemsMaking($period, $kind, $by);
+        $problems = self::problemsMaking($period, $kind, $by);
 
         if ($problems !== []) {
             return [null, $problems];
@@ -190,19 +192,20 @@ final class ClosingPackages
         return $this->runner->runPackage(
             $by,
             $kind,
-            'zip',
+            ReportDefinition::PACKAGE_FORMAT,
             $filters,
             ReportMeta::build($filters, $locale, [
                 'entity' => $arabic ? ($entity?->name_ar ?? $entity?->name) : $entity?->name,
                 'currency' => $answer['statements']['balance_sheet']['currency'] ?? null,
                 'rules' => PackVersions::named($answer['rules']),
             ]),
-            function () use ($kind, $snapshot, $answer, $chain, $signature, $entity, $company, $arabic): array {
+            function () use ($kind, $snapshot, $answer, $chain, $signature, $entity, $company, $arabic, $locale): array {
                 $tables = new ClosingPackageTables($this->executor, $snapshot, $arabic);
                 $label = ReportPackages::label($kind)[$arabic ? 'ar' : 'en'];
 
                 return [
-                    'title' => $label.': '.$company->displayName().', '.$answer['period']['label'],
+                    'title' => $label.': '.$company->displayName().($arabic ? '، ' : ', ')
+                        .PeriodName::between($answer['period']['from'], $answer['period']['to'], $locale),
                     'class' => $kind === ReportPackages::ANNUAL ? ArtifactClass::ACCOUNTING_STATEMENT : ArtifactClass::WORKPAPER,
                     'notes' => $this->statedOnEveryFile($signature, $arabic),
                     'rows' => self::each($kind === ReportPackages::ANNUAL

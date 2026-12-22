@@ -15,6 +15,7 @@ use App\Models\LegalEntityEstablishment;
 use App\Models\User;
 use App\Models\Warehouse;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * The places a company operates from, and the one writer of them.
@@ -39,7 +40,8 @@ final class PlaceRegister
     /** What a place is called changes nothing it has to do. */
     private const BEARS_ON_NO_DUTY = ['name', 'name_ar', 'address', 'warehouse_id'];
 
-    private const DECISIONS = [GovernanceActKind::ESTABLISHMENT_CHANGE, GovernanceActKind::EXPANSION_DECISION, GovernanceActKind::REORGANISATION];
+    /** The decisions a change of place can come of. */
+    public const DECISIONS = [GovernanceActKind::ESTABLISHMENT_CHANGE, GovernanceActKind::EXPANSION_DECISION, GovernanceActKind::REORGANISATION];
 
     public function __construct(
         private readonly LegalEntityContext $entities,
@@ -95,6 +97,16 @@ final class PlaceRegister
 
             return $this->write($entity, $place, $moved, $said, $by);
         });
+    }
+
+    /**
+     * Where the ERP counts stock for the companies this entity is, as far as whoever asks may see.
+     *
+     * @return Collection<int, Warehouse>
+     */
+    public static function warehousesOf(LegalEntity $entity): Collection
+    {
+        return Warehouse::query()->whereIn('company_id', EntityBooks::verifiedCompanies($entity))->orderBy('name')->get();
     }
 
     /**
@@ -221,6 +233,7 @@ final class PlaceRegister
             ...$this->problemsWith($entity, $given, $place),
             ...self::sayingProblems($said),
             ...$said->problemsFor((int) $entity->id, self::DECISIONS),
+            ...RecordHistory::orderProblems($place, LegalEntityChange::ESTABLISHMENT, $moved, $said),
         ];
 
         if ($problems !== []) {

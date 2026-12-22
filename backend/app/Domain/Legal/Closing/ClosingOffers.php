@@ -42,7 +42,7 @@ final readonly class ClosingOffers
                 'id' => (int) $waiting->id,
                 'stage' => $waiting->operation === ClosingApproval::APPROVE ? 'approval' : 'review',
                 'digest' => (string) $waiting->payload_digest,
-                'requested_by' => $waiting->requester?->signInLabel(),
+                'requested_by' => $waiting->requester?->name,
                 'requested_at' => $waiting->requested_at?->toIso8601String(),
                 // The period has moved since it was asked about: it can be sent back and not signed.
                 'overtaken' => ! hash_equals((string) $waiting->subject_version, (string) $readiness['source_fingerprint']),

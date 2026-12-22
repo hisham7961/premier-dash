@@ -75,6 +75,7 @@ class LegalSourceVersion extends Model
             'retrieved_at' => 'datetime',
             'recorded_at' => 'datetime',
             'reviewed_at' => 'datetime',
+            'superseded_at' => 'immutable_datetime',
             // A string, not a float: it is compared against a stored value and written back.
             'confidence' => 'decimal:3',
         ];
@@ -83,6 +84,12 @@ class LegalSourceVersion extends Model
     public function source(): BelongsTo
     {
         return $this->belongsTo(LegalSource::class, 'legal_source_id');
+    }
+
+    /** The kept copy its words were taken from, which says how they arrived. */
+    public function text(): BelongsTo
+    {
+        return $this->belongsTo(LegalSourceText::class, 'legal_source_text_id');
     }
 
     public function supersedes(): BelongsTo
@@ -102,12 +109,12 @@ class LegalSourceVersion extends Model
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewed_by')->withTrashed();
     }
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     /** Whether the database has frozen this row's content. */

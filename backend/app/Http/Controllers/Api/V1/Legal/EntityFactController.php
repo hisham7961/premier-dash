@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Profile\FactRegister;
 use App\Domain\Legal\Profile\OwnershipRegister;
+use App\Jobs\RenewLicences;
 use App\Models\LegalEntityFact;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,11 +18,15 @@ use Illuminate\Http\Request;
  *
  * Nothing here edits a fact in place, and nothing here writes a value to the audit log. The log says
  * who recorded a shareholding and since when. Whose it is stays in the register, where it is masked.
+ *
+ * What the entity owes is worked out again after each, because the rules read these.
  */
 class EntityFactController extends EntityRecordController
 {
-    public function __construct(AuditLogger $audit, private readonly FactRegister $facts)
-    {
+    public function __construct(
+        AuditLogger $audit,
+        private readonly FactRegister $facts,
+    ) {
         parent::__construct($audit);
     }
 
@@ -86,6 +91,7 @@ class EntityFactController extends EntityRecordController
             'correction' => $said->isCorrection,
             'caused_by_act_id' => $said->causedByActId,
         ], $this->actor($request));
+        $this->afterAFact($fact);
 
         return response()->json(['data' => $this->records($request)->fact($fact->refresh())], 201);
     }
@@ -186,7 +192,19 @@ class EntityFactController extends EntityRecordController
             'fact_key' => $row->fact_key,
             'effective_to' => $row->effective_to?->toDateString(),
         ], $this->actor($request));
+        $this->afterAFact($row);
 
         return response()->json(['data' => $this->records($request)->fact($row)]);
+    }
+
+    private function afterAFact(LegalEntityFact $row): void
+    {
+        $this->workOutAgain((int) $row->legal_entity_id);
+
+        if (in_array($row->fact_key, [LegalFactKey::LICENCE, LegalFactKey::CERTIFICATE], true)) {
+            // A licence that was renewed has nothing left to renew, and whoever renewed it is
+            // looking at the page that says so.
+            RenewLicences::dispatch((int) $row->legal_entity_id);
+        }
     }
 }

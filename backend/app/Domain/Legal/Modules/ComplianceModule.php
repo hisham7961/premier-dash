@@ -5,48 +5,40 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules;
 
 use App\Domain\Legal\Modules\Adapters\ExternalSourceRegistry;
+use App\Domain\Legal\Modules\Records\RecordKind;
+use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 
 /**
- * One of §24's nineteen compliance modules, as the server declares it.
+ * One compliance module, as the server declares it.
  *
- * ## Why a value object and not nineteen controllers
+ * A module is a declaration plus records. What it is called, who may read it, which approved rules
+ * are its own, which registers it keeps and which outside source it cannot conclude without are all
+ * here, so both clients draw every module on one screen from one answer.
  *
- * §24's own prohibition is that a module may not ship as "a placeholder menu entry". The opposite
- * failure is just as real and much harder to see: nineteen modules each declaring their own
- * permission, their own record table and their own applicability inputs in nineteen different
- * files, where nobody can answer "which compliance modules exist and what switches each one on"
- * without reading all of them. This object is that answer in one shape.
- *
- * ## `recordModel` may be null, and that is the honest state rather than a gap to paper over
- *
- * A module whose record store has not been built yet carries `recordModel = null` and
- * `absentBecause` saying so in both languages. The alternative — naming a class that does not
- * exist, or pointing every unbuilt module at some generic table — is the shape of a menu entry
- * with nothing behind it, which is the exact thing §24 forbids. `ComplianceModuleRegistryTest`
- * asserts that every non-null `recordModel` is a class that really exists and that every null one
- * gives a reason, so the registry can never quietly drift into claiming more than the tree holds.
- *
- * ## `externalSource` is a prerequisite, not a feature
- *
- * Where a module cannot reach a conclusion without a credentialed outside source — an official
- * sanctions list, a commercial register, a clearance network, an insurer's or a payroll system's
- * records — it names that source here. §35 forbids simulating the call, so the registry's job is
- * to make the dependency visible before a screen is built on top of it, and
- * {@see ExternalSourceRegistry} answers for whether any of them
- * is configured (none is).
+ * `recordModel` is null where a module keeps nothing of its own, and then `absentBecause` says why.
+ * Naming a neighbouring table instead would put a heading over a list that can never fill.
  */
 final readonly class ComplianceModule
 {
+    /** The legal centre's controls workspace: the nineteen general compliance modules. */
+    public const CONTROLS = 'controls';
+
+    /** The legal centre's digital and technology workspace. */
+    public const TECHNOLOGY = 'technology';
+
+    /** @var list<string> */
+    public const WORKSPACES = [self::CONTROLS, self::TECHNOLOGY];
+
     /**
-     * @param  string  $key  Stable identifier. Appears on the wire and in route names; never renamed.
-     * @param  string  $label  English label.
-     * @param  string  $labelAr  Arabic label. Both, always — §35's bilingual rule.
-     * @param  string  $permission  The permission a reader needs for this module's records.
-     * @param  class-string|null  $recordModel  The Eloquent model behind it, or null where none exists yet.
-     * @param  string|null  $absentBecause  Why there is no record model. Required when there is none.
-     * @param  string|null  $absentBecauseAr  The same sentence in Arabic.
-     * @param  list<string>  $applicabilityInputs  The dated facts and registrations that switch it on.
-     * @param  string|null  $externalSource  The outside source it cannot conclude without, if any.
+     * @param  string  $key  Travels on the wire and in links; never renamed.
+     * @param  string  $permission  What a reader needs for this module's records.
+     * @param  class-string|null  $recordModel
+     * @param  list<string>  $applicabilityInputs  The dated facts that bear on whether it applies.
+     * @param  string|null  $externalSource  The outside source it cannot conclude without.
+     * @param  list<string>  $workspaces
+     * @param  list<string>  $topics  Rule pack topics that are wholly this module's.
+     * @param  list<string>  $rulePrefixes  First segments of the rule keys that are this module's.
+     * @param  list<string>  $panels  What it shows beside requirements and records.
      */
     public function __construct(
         public string $key,
@@ -58,24 +50,49 @@ final readonly class ComplianceModule
         public ?string $absentBecauseAr,
         public array $applicabilityInputs,
         public ?string $externalSource = null,
+        public string $about = '',
+        public string $aboutAr = '',
+        public array $workspaces = [self::CONTROLS],
+        public array $topics = [],
+        public array $rulePrefixes = [],
+        public array $panels = [],
+        /** Its duties are owed to the people of a market, so a country it only sells in is asked about too. */
+        public bool $followsTheMarket = false,
     ) {}
 
-    /** Whether a record of this module can be stored at all today. */
+    /** Whether a record of this module can be stored at all. */
     public function hasRecordStore(): bool
     {
         return $this->recordModel !== null;
     }
 
     /**
-     * Whether a conclusion from this module depends on a source outside this platform.
-     *
-     * Published beside the module rather than discovered when a screen returns nothing: a reader
-     * is owed the difference between "nobody has recorded anything" and "nothing can be concluded
-     * here without a list this installation does not hold".
+     * Whether a conclusion from this module depends on a source outside this platform, configured
+     * or not: {@see ExternalSourceRegistry} answers for that.
      */
     public function needsAnExternalSource(): bool
     {
         return $this->externalSource !== null;
+    }
+
+    /**
+     * Whether it is there for every legal entity because no rule could say otherwise: a search or
+     * a report is a tool, and asking whether it applies would be asking nothing.
+     */
+    public function servesEveryEntity(): bool
+    {
+        return $this->topics === [] && $this->rulePrefixes === [];
+    }
+
+    public function isIn(string $workspace): bool
+    {
+        return in_array($workspace, $this->workspaces, true);
+    }
+
+    /** @return array<string, RecordKind> The registers this module keeps. */
+    public function kinds(): array
+    {
+        return RecordKindRegistry::forModule($this->key);
     }
 
     /** @return array<string, mixed> */
@@ -85,7 +102,10 @@ final readonly class ComplianceModule
             'key' => $this->key,
             'label' => $this->label,
             'label_ar' => $this->labelAr,
+            'about' => $this->about,
+            'about_ar' => $this->aboutAr,
             'permission' => $this->permission,
+            'workspaces' => $this->workspaces,
             'record_model' => $this->recordModel === null
                 ? null
                 : substr((string) strrchr($this->recordModel, '\\'), 1),
@@ -93,7 +113,13 @@ final readonly class ComplianceModule
             'absent_because' => $this->absentBecause,
             'absent_because_ar' => $this->absentBecauseAr,
             'applicability_inputs' => $this->applicabilityInputs,
+            'serves_every_entity' => $this->servesEveryEntity(),
             'external_source' => $this->externalSource,
+            'record_kinds' => array_keys($this->kinds()),
+            'rule_topics' => $this->topics,
+            'rule_prefixes' => $this->rulePrefixes,
+            'panels' => $this->panels,
+            'follows_the_market' => $this->followsTheMarket,
         ];
     }
 }

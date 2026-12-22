@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Models\Concerns\CompanyScoped;
 use App\Models\Concerns\LegalEntityScoped;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -73,6 +74,27 @@ class LegalFiling extends Model
         ];
     }
 
+    /**
+     * What still has to be handed in first, the soonest due at the top, then the rest from the latest
+     * period back. The duty's date was for the original, so an amendment goes by none.
+     *
+     * @param  Builder<LegalFiling>  $query
+     */
+    public function scopeSoonestFirst(Builder $query): void
+    {
+        $due = LegalObligation::query()->select('due_on')->whereColumn('legal_obligations.id', 'legal_filings.legal_obligation_id');
+        $filed = 'legal_filings.status in ('.implode(', ', array_fill(0, count(self::FILED), '?')).')';
+
+        $query
+            ->select('legal_filings.*')
+            ->selectRaw($filed.' as is_filed', self::FILED)
+            ->selectRaw('case when '.$filed.' or legal_filings.version > 1 then null else ('.$due->toSql().') end as still_due_on', [...self::FILED, ...$due->getBindings()])
+            ->orderBy('is_filed')
+            ->orderByRaw('still_due_on asc nulls last')
+            ->orderByDesc('period_to')
+            ->orderByDesc('id');
+    }
+
     /** @return BelongsTo<LegalEntity, $this> */
     public function legalEntity(): BelongsTo
     {
@@ -136,7 +158,7 @@ class LegalFiling extends Model
     /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->withTrashed();
     }
 
     public function isFiled(): bool

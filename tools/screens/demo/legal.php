@@ -25,6 +25,10 @@ declare(strict_types=1);
  * Rules are approved through the same registries a person uses, by two people, because the schema
  * accepts nothing less. A section of the Legal Center adds its own records in `sections/`, one file
  * each, returning a closure that takes the world and extends it.
+ *
+ * There is one pack for a topic in a place, and it takes no more rules once it is published. Two
+ * sections with rules on one topic share its pack: the first leaves it open and does the rest of its
+ * work `afterwards`, and the last one closes it.
  */
 
 use App\Domain\Access\CompanyContext;
@@ -43,11 +47,14 @@ use App\Models\LegalEntity;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\BuildsAnApprovedRule;
 
@@ -80,6 +87,9 @@ final class LegalDemoWorld
 
     /** @var array<string, LegalEntity> trading, emirates, holding, planned */
     public array $entities = [];
+
+    /** @var list<Closure(): void> what a section does once every section has written its rules */
+    public array $afterwards = [];
 
     public function build(): void
     {
@@ -168,7 +178,7 @@ final class LegalDemoWorld
     /**
      * An API call as a person, through the whole stack, so a section seeds the way a client writes.
      *
-     * @param  array<string, mixed>  $body
+     * @param  array<string, mixed>  $body  an `UploadedFile` in it is sent as a file
      * @return array<string, mixed>
      */
     public function call(User $as, string $method, string $path, array $body = []): array
@@ -184,7 +194,8 @@ final class LegalDemoWorld
         Auth::guard('sanctum')->setUser($as);
         // Unnamed, a request is about one company; this world has two.
         $path .= (str_contains($path, '?') ? '&' : '?').'companies='.ScopeSelection::ALL;
-        $request = Request::create('/api/v1'.$path, $method, $body, server: ['HTTP_ACCEPT' => 'application/json']);
+        $files = array_filter($body, static fn (mixed $value): bool => $value instanceof UploadedFile);
+        $request = Request::create('/api/v1'.$path, $method, array_diff_key($body, $files), files: $files, server: ['HTTP_ACCEPT' => 'application/json']);
         $request->setUserResolver(static fn (): User => $as);
         $response = app()->handle($request);
         $json = json_decode((string) $response->getContent(), true) ?: [];
@@ -290,11 +301,20 @@ final class LegalDemoWorld
     }
 }
 
+// One process writes in seconds what people write in weeks. This holds for this script alone.
+foreach (['api', 'analytics'] as $limiter) {
+    RateLimiter::for($limiter, static fn (): Limit => Limit::none());
+}
+
 $world = new LegalDemoWorld;
 $world->build();
 
 foreach (glob(__DIR__.'/sections/*.php') ?: [] as $file) {
     (require $file)($world);
+}
+
+foreach ($world->afterwards as $rest) {
+    $rest();
 }
 
 echo json_encode([

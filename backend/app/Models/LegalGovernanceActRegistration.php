@@ -98,6 +98,7 @@ class LegalGovernanceActRegistration extends Model
         'authority_reference',
         'instrument_kind',
         'evidence_reference',
+        'evidence_document_id',
         // The rows the external act produced or changed, where it produced one this platform holds.
         'legal_entity_registration_id',
         'legal_entity_establishment_id',
@@ -166,6 +167,11 @@ class LegalGovernanceActRegistration extends Model
         return $this->belongsTo(LegalEntityEstablishment::class, 'legal_entity_establishment_id');
     }
 
+    public function evidenceDocument(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'evidence_document_id');
+    }
+
     public function supersedes(): BelongsTo
     {
         return $this->belongsTo(self::class, 'supersedes_registration_id');
@@ -178,17 +184,17 @@ class LegalGovernanceActRegistration extends Model
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function verifier(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'verified_by');
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
     }
 
     public function withdrawer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'withdrawn_by');
+        return $this->belongsTo(User::class, 'withdrawn_by')->withTrashed();
     }
 
     /**

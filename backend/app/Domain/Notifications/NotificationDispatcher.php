@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications;
 
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
+use App\Domain\Notifications\Channels\ChannelRegistry;
+use App\Domain\Notifications\Channels\Channels;
+use App\Domain\Notifications\Channels\DeliveryAttempt;
+use App\Domain\Notifications\Channels\DeliveryLog;
 use App\Domain\Support\Redactor;
+use App\Jobs\SendNoticeByChannel;
 use App\Jobs\SendPushNotification;
 use App\Models\Notification;
 use App\Models\User;
@@ -47,11 +54,18 @@ final class NotificationDispatcher
         'backlog' => 0,
         'pushed' => 0,
         'quiet_hours' => 0,
+        'unscoped' => 0,
     ];
+
+    /** @var array<int, list<int>> user id => the legal entities they may reach */
+    private array $entitiesByUser = [];
 
     public function __construct(
         private readonly RuleResolver $rules,
         private readonly CurrencyConverter $converter,
+        private readonly ChannelRegistry $channels,
+        private readonly DeliveryLog $deliveries,
+        private readonly AuditLogger $audit,
     ) {}
 
     /**
@@ -86,9 +100,82 @@ final class NotificationDispatcher
             return;
         }
 
-        foreach ($this->recipientsFor($candidate) as $user) {
-            $this->deliver($candidate, $user, $now);
+        /*
+         * A notice about a legal entity that does not name one is refused, not delivered widely.
+         * With no entity and no company the row reads as "about the platform", and everybody who
+         * holds the compliance centre would be told of an entity they may not open.
+         */
+        if (NotificationTypes::isAboutALegalEntity($candidate->type) && $candidate->legalEntityId === null) {
+            $this->outcomes['unscoped']++;
+
+            Log::error('notifications.legal_candidate_without_an_entity', [
+                'type' => $candidate->type,
+                'dedupe_key' => $candidate->dedupeKey,
+            ]);
+
+            return;
         }
+
+        $told = 0;
+        $takenOn = $this->whoTookOn($candidate);
+
+        foreach ($this->recipientsFor($candidate) as $user) {
+            $told += $this->deliver($candidate, $user, $now, $takenOn) ? 1 : 0;
+        }
+
+        if ($told > 0) {
+            $this->recordThatItWasRaised($candidate, $told);
+        }
+    }
+
+    /**
+     * The first line of the trail, for the notices somebody has to answer.
+     *
+     * Notifications are deleted once past their retention window, so the fact that a deadline was
+     * raised, and how many people were told, is kept where nothing is deleted.
+     */
+    private function recordThatItWasRaised(Candidate $candidate, int $told): void
+    {
+        if (NotificationTypes::escalatesTo($candidate->type) === null) {
+            return;
+        }
+
+        $this->audit->log(
+            $candidate->level > 1 ? 'legal.notice_escalated' : 'legal.notice_raised',
+            context: [
+                'type' => $candidate->type,
+                'event' => $candidate->dedupeKey,
+                'level' => $candidate->level,
+                'legal_entity_id' => $candidate->legalEntityId,
+                'people_told' => $told,
+            ],
+            companyId: $candidate->companyId,
+        );
+    }
+
+    /**
+     * Whether somebody already has the matter this is another reminder of.
+     *
+     * The reminder is still sent, because the date is still coming. It says who has it, and is not
+     * raised a level for want of an answer that was given two weeks ago.
+     *
+     * @return array{acknowledged_at?: mixed, acknowledged_by?: mixed}
+     */
+    private function whoTookOn(Candidate $candidate): array
+    {
+        if ($candidate->matter === null) {
+            return [];
+        }
+
+        $answered = Notification::query()
+            ->where('matter', $candidate->matter)
+            ->whereNotNull('acknowledged_at')
+            ->orderByDesc('acknowledged_at')
+            ->first(['id', 'acknowledged_at', 'acknowledged_by']);
+
+        return $answered === null
+            ? []
+            : ['acknowledged_at' => $answered->acknowledged_at, 'acknowledged_by' => $answered->acknowledged_by];
     }
 
     /**
@@ -111,23 +198,25 @@ final class NotificationDispatcher
      */
     private function recipientsFor(Candidate $candidate): Collection
     {
-        $permission = NotificationTypes::permissionFor($candidate->type);
+        $needed = array_values(array_filter([
+            NotificationTypes::permissionFor($candidate->type),
+            ...$candidate->alsoRequires,
+            // An unanswered notice goes to the people who can act on the matter, and the owner
+            // holds every permission, so they are always among them.
+            $candidate->level > 1 ? NotificationTypes::escalatesTo($candidate->type) : null,
+        ]));
 
         return $this->allUsers()
             ->when(
                 $candidate->onlyForUserId !== null,
                 fn (Collection $users): Collection => $users->where('id', $candidate->onlyForUserId),
             )
-            ->filter(function (User $user) use ($candidate, $permission): bool {
-                if ($permission !== null && ! $user->hasPermission($permission)) {
-                    $this->outcomes['not_permitted']++;
-
-                    return false;
-                }
-
-                // A company-less alert (an expiring API key, say) is about the platform and
-                // goes to anyone holding the permission. A company-bound one does not.
-                if ($candidate->companyId !== null && ! $user->canAccessCompany($candidate->companyId)) {
+            ->when(
+                $candidate->notForUserId !== null,
+                fn (Collection $users): Collection => $users->where('id', '!=', $candidate->notForUserId),
+            )
+            ->filter(function (User $user) use ($candidate, $needed): bool {
+                if (! $this->mayHear($candidate, $user, $needed)) {
                     $this->outcomes['not_permitted']++;
 
                     return false;
@@ -136,6 +225,42 @@ final class NotificationDispatcher
                 return true;
             })
             ->values();
+    }
+
+    /** @param  list<string>  $needed */
+    private function mayHear(Candidate $candidate, User $user, array $needed): bool
+    {
+        foreach ($needed as $permission) {
+            if (! $user->hasPermission($permission)) {
+                return false;
+            }
+        }
+
+        // What several companies' books say together is told to whoever holds all of them. The owner
+        // holds them all, the ones they have archived or taken out of view as well.
+        foreach ($user->is_owner ? [] : $candidate->needsCompanies as $company) {
+            if (! $user->canAccessCompany($company)) {
+                return false;
+            }
+        }
+
+        // A legal entity's own grant decides, and not the company beside it: a reader who holds
+        // the second of an entity's two companies is as entitled to its deadline as the first.
+        // Unless what it says came out of one company's books, which costs that company as well.
+        if ($candidate->legalEntityId !== null) {
+            return in_array($candidate->legalEntityId, $this->entitiesFor($user), true)
+                && (! $candidate->companyDecides || ($candidate->companyId !== null && $user->canAccessCompany($candidate->companyId)));
+        }
+
+        // A company-less alert (an expiring API key, say) is about the platform and
+        // goes to anyone holding the permission. A company-bound one does not.
+        return $candidate->companyId === null || $user->canAccessCompany($candidate->companyId);
+    }
+
+    /** @return list<int> */
+    private function entitiesFor(User $user): array
+    {
+        return $this->entitiesByUser[(int) $user->id] ??= LegalEntityContext::grantedTo($user);
     }
 
     /**
@@ -150,14 +275,18 @@ final class NotificationDispatcher
             ->get();
     }
 
-    private function deliver(Candidate $candidate, User $user, CarbonImmutable $now): void
+    /**
+     * @param  array{acknowledged_at?: mixed, acknowledged_by?: mixed}  $takenOn
+     * @return bool whether this person was told, which a duplicate or a silenced type is not
+     */
+    private function deliver(Candidate $candidate, User $user, CarbonImmutable $now, array $takenOn): bool
     {
         $rule = $this->rules->for((int) $user->id, $candidate->companyId, $candidate->type);
 
         if (! $rule->enabled) {
             $this->outcomes['disabled']++;
 
-            return;
+            return false;
         }
 
         $threshold = $this->thresholdVerdict($candidate, $rule);
@@ -165,13 +294,13 @@ final class NotificationDispatcher
         if ($threshold === 'below') {
             $this->outcomes['below_threshold']++;
 
-            return;
+            return false;
         }
 
         if ($this->isCapped($candidate, $user, $rule, $now)) {
             $this->outcomes['capped']++;
 
-            return;
+            return false;
         }
 
         $quiet = $rule->isQuietAt($now->setTimezone($user->effectiveTimezone()));
@@ -198,9 +327,11 @@ final class NotificationDispatcher
                     'dedupe_key' => $candidate->dedupeKey,
                 ],
                 [
-                    'company_id' => $candidate->companyId,
+                    'company_id' => $this->companyShownTo($user, $candidate),
+                    'legal_entity_id' => $candidate->legalEntityId,
                     'type' => $candidate->type,
                     'severity' => $candidate->severity,
+                    'level' => $candidate->level,
                     'title' => $candidate->title,
                     'title_ar' => $candidate->titleAr,
                     'body' => $candidate->body,
@@ -208,6 +339,11 @@ final class NotificationDispatcher
                     'data' => $data,
                     'deep_link' => $candidate->deepLink,
                     'push_result' => $quiet ? 'quiet_hours' : null,
+                    'also_requires' => $candidate->alsoRequires,
+                    'company_decides' => $candidate->companyDecides,
+                    'needs_companies' => $candidate->needsCompanies,
+                    'matter' => $candidate->matter,
+                    ...$takenOn,
                 ],
             );
         } catch (QueryException $e) {
@@ -220,31 +356,69 @@ final class NotificationDispatcher
                 'error' => Redactor::string($e->getMessage()),
             ]);
 
-            return;
+            return false;
         }
 
         if (! $notification->wasRecentlyCreated) {
             $this->outcomes['duplicate']++;
 
-            return;
+            return false;
         }
 
         $this->outcomes['created']++;
         $this->countTowardsCap($candidate, $user);
+        $this->attempt($notification, Channels::IN_APP, $user);
 
         if ($quiet) {
             // The in-app record stands; the push waits for morning rather than arriving at
             // 03:00. It is not queued later either — the notification is already readable,
-            // and a push about something hours old is noise.
+            // and a push about something hours old is noise. Written down as held back, so that
+            // nobody counting deliveries counts this one.
             $this->outcomes['quiet_hours']++;
 
-            return;
+            foreach ($rule->outwardChannels() as $channel) {
+                $this->deliveries->record($notification, $this->channels->get($channel), DeliveryAttempt::quietHours());
+            }
+
+            return true;
         }
 
-        if ($rule->wantsPush()) {
-            SendPushNotification::dispatch((int) $notification->id);
-            $this->outcomes['pushed']++;
+        foreach ($rule->outwardChannels() as $channel) {
+            if ($channel === Channels::PUSH) {
+                SendPushNotification::dispatch((int) $notification->id);
+                $this->outcomes['pushed']++;
+
+                continue;
+            }
+
+            SendNoticeByChannel::dispatch((int) $notification->id, $channel);
         }
+
+        return true;
+    }
+
+    private function attempt(Notification $notification, string $channel, User $user): void
+    {
+        $through = $this->channels->get($channel);
+
+        foreach ($through->send($notification, $user) as $attempt) {
+            $this->deliveries->record($notification, $through, $attempt);
+        }
+    }
+
+    /**
+     * The company printed beside a legal notice, for this reader.
+     *
+     * An entity's grant reaches a reader through any one of its companies, so the company the
+     * detector chose may be one they do not hold. They are told of the matter without it.
+     */
+    private function companyShownTo(User $user, Candidate $candidate): ?int
+    {
+        if ($candidate->companyId === null || $candidate->legalEntityId === null) {
+            return $candidate->companyId;
+        }
+
+        return $user->canAccessCompany($candidate->companyId) ? $candidate->companyId : null;
     }
 
     /**

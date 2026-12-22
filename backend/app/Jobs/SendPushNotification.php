@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Access\CompanyContext;
-use App\Domain\Notifications\Push\PushMessage;
+use App\Domain\Notifications\Channels\DeliveryAttempt;
+use App\Domain\Notifications\Channels\DeliveryLog;
+use App\Domain\Notifications\Channels\PushChannel;
+use App\Domain\Notifications\NoticeAccess;
 use App\Domain\Notifications\Push\PushTransport;
-use App\Models\DeviceToken;
 use App\Models\Notification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -72,15 +74,20 @@ class SendPushNotification implements ShouldQueue
             return;
         }
 
-        $permitted = Notification::query()
-            ->visibleTo($recipient, app(CompanyContext::class)->resolve($recipient)->ids())
-            ->whereKey($this->notificationId)
-            ->exists();
+        $channel = new PushChannel($transport);
+        $log = app(DeliveryLog::class);
+
+        // Company, legal entity and the type's own permission, all three as they stand now.
+        $permitted = NoticeAccess::readableBy(
+            $recipient,
+            app(CompanyContext::class)->resolve($recipient)->ids(),
+        )->whereKey($this->notificationId)->exists();
 
         if (! $permitted) {
             // Stated rather than silent: an alert that was not sent because access changed is
             // a thing an owner reading the notification history should be able to see.
             $this->record($notification, 'no_longer_permitted', sent: false);
+            $log->record($notification, $channel, DeliveryAttempt::notPermitted());
 
             return;
         }
@@ -89,55 +96,29 @@ class SendPushNotification implements ShouldQueue
             return; // Already delivered; a retry must not double-send.
         }
 
-        if (! $transport->isConfigured()) {
+        $attempts = $channel->send($notification, $recipient);
+
+        foreach ($attempts as $attempt) {
+            $log->record($notification, $channel, $attempt);
+        }
+
+        $first = $attempts[0]->outcome ?? DeliveryAttempt::NO_ADDRESS;
+
+        if ($first === DeliveryAttempt::NOT_CONFIGURED) {
             $this->record($notification, 'no_transport', sent: false);
 
             return;
         }
 
-        $devices = DeviceToken::query()
-            ->where('user_id', $notification->user_id)
-            ->whereNull('revoked_at')
-            ->get();
-
-        if ($devices->isEmpty()) {
+        if ($first === DeliveryAttempt::NO_ADDRESS) {
             $this->record($notification, 'no_devices', sent: false);
 
             return;
         }
 
-        $sent = 0;
-        $dead = 0;
-        $retryable = false;
-        $lastError = null;
-
-        foreach ($devices as $device) {
-            $locale = $this->localeFor($device);
-            $result = $transport->send($device, PushMessage::from($notification, $locale));
-
-            if ($result->wasSent()) {
-                $sent++;
-                $device->forceFill(['last_seen_at' => CarbonImmutable::now()])->save();
-
-                continue;
-            }
-
-            if ($result->tokenIsDead) {
-                $dead++;
-                $device->forceFill(['revoked_at' => CarbonImmutable::now()])->save();
-
-                Log::info('push.token_revoked', [
-                    'user_id' => $notification->user_id,
-                    'platform' => $device->platform,
-                    'reason' => $result->detail,
-                ]);
-
-                continue;
-            }
-
-            $retryable = $retryable || $result->retryable;
-            $lastError = $result->detail;
-        }
+        $sent = count(array_filter($attempts, static fn (DeliveryAttempt $a): bool => $a->wasAccepted()));
+        $failures = array_filter($attempts, static fn (DeliveryAttempt $a): bool => $a->outcome === DeliveryAttempt::FAILED);
+        $retryable = array_filter($failures, static fn (DeliveryAttempt $a): bool => $a->retryable) !== [];
 
         if ($sent > 0) {
             $this->record($notification, "sent:{$sent}", sent: true);
@@ -151,28 +132,15 @@ class SendPushNotification implements ShouldQueue
             return;
         }
 
-        $this->record($notification, $dead > 0 && $lastError === null ? 'dead_tokens' : 'failed', sent: false);
+        $this->record($notification, $failures === [] ? 'dead_tokens' : 'failed', sent: false);
 
-        if ($lastError !== null) {
+        if ($failures !== []) {
             Log::warning('push.failed', [
                 'notification_id' => $notification->id,
-                'devices' => $devices->count(),
-                'error' => $lastError,
+                'devices' => count($attempts),
+                'error' => end($failures)->detail,
             ]);
         }
-    }
-
-    /**
-     * The language the push should speak: the device's own, falling back to the application
-     * default. A notification in the wrong language is read as spam.
-     */
-    private function localeFor(DeviceToken $device): string
-    {
-        $locale = substr((string) ($device->locale ?? ''), 0, 2);
-
-        return in_array($locale, (array) config('premier.supported_locales', ['ar', 'en']), true)
-            ? $locale
-            : (string) config('app.locale', 'ar');
     }
 
     /**

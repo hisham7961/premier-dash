@@ -9,10 +9,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
 import 'approvals_screen.dart';
+import 'audit_screen.dart';
+import 'calendar_screen.dart';
+import 'cases_screen.dart';
+import 'closing_screen.dart';
+import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
+import 'correspondence_screen.dart';
+import 'cross_border_screen.dart';
+import 'documents_screen.dart';
 import 'entities_screen.dart';
+import 'expansion_screen.dart';
 import 'governance_screen.dart';
+import 'guardrails_screen.dart';
+import 'inbox_screen.dart';
+import 'industries_screen.dart';
+import 'monitoring_screen.dart';
 import 'other_taxes_screen.dart';
+import 'products_screen.dart';
+import 'risks_screen.dart';
+import 'sources_screen.dart';
+import 'status_screen.dart';
 import 'tax_position_screen.dart';
 import 'thresholds_screen.dart';
 
@@ -39,29 +56,87 @@ enum LegalGroup {
 /// answers with a refusal.
 enum LegalModule {
   overview(LegalGroup.overview, ['legal.view']),
+  status(LegalGroup.overview, ['legal.view']),
 
   entities(LegalGroup.companies, ['legal.view']),
   governance(LegalGroup.companies, ['legal.view']),
+
+  sources(LegalGroup.rules, ['legal.view']),
 
   taxPosition(LegalGroup.tax, ['legal.view']),
   otherTaxes(LegalGroup.tax, ['legal.view']),
   thresholds(LegalGroup.tax, ['legal.view']),
 
-  approvals(LegalGroup.work, ['legal.view']);
+  audit(LegalGroup.audit, ['legal.view']),
+  closing(LegalGroup.audit, ['legal.view']),
+
+  industries(LegalGroup.industry, ['legal.view']),
+  products(LegalGroup.industry, ['legal.view']),
+  technology(LegalGroup.industry, ['legal.view']),
+
+  crossBorder(LegalGroup.crossBorder, ['legal.view']),
+  expansion(LegalGroup.crossBorder, ['legal.view']),
+
+  risks(LegalGroup.risks, ['legal.view']),
+  cases(LegalGroup.risks, ['legal.view']),
+  controls(LegalGroup.risks, ['legal.view']),
+
+  documents(LegalGroup.documents, ['legal.view']),
+  correspondence(LegalGroup.documents, ['legal.view']),
+
+  calendar(LegalGroup.work, ['legal.view']),
+  inbox(LegalGroup.work, ['legal.view']),
+  approvals(LegalGroup.work, ['legal.view']),
+  monitoring(LegalGroup.work, ['legal.view']),
+
+  guardrails(LegalGroup.settings, ['legal.view']);
 
   const LegalModule(this.group, this.permissions);
 
   final LegalGroup group;
   final List<String> permissions;
 
+  /// The page's address on the web, which is its name with hyphens. `legal_frame_test.dart` holds
+  /// it to the web's own list.
+  String get address => this == overview
+      ? '/legal'
+      : '/legal/${name.replaceAllMapped(RegExp('[A-Z]'), (capital) => '-${capital[0]!.toLowerCase()}')}';
+
+  /// The page an address belongs to: its own, or the list the record it names is on.
+  static LegalModule? at(String address) => values
+      .where(
+        (module) =>
+            address == module.address ||
+            (module != overview && address.startsWith('${module.address}/')),
+      )
+      .lastOrNull;
+
   Widget screen(AuthController auth, FiltersController filters) => switch (this) {
     overview => ControlTowerScreen(auth: auth, filters: filters),
+    status => StatusScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
     governance => GovernanceScreen(auth: auth, filters: filters),
+    sources => SourcesScreen(auth: auth, filters: filters),
     taxPosition => TaxPositionScreen(auth: auth, filters: filters),
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
+    audit => AuditScreen(auth: auth, filters: filters),
+    closing => ClosingScreen(auth: auth, filters: filters),
+    industries => IndustriesScreen(auth: auth, filters: filters),
+    products => ProductsScreen(auth: auth, filters: filters),
+    risks => RisksScreen(auth: auth, filters: filters),
+    cases => CasesScreen(auth: auth, filters: filters),
+    documents => DocumentsScreen(auth: auth, filters: filters),
+    // One page over two lists of areas; the server says which areas those are.
+    technology || controls => ComplianceScreen(workspace: this, auth: auth, filters: filters),
+    crossBorder => CrossBorderScreen(auth: auth, filters: filters),
+    expansion => ExpansionScreen(auth: auth, filters: filters),
+    correspondence => CorrespondenceScreen(auth: auth, filters: filters),
+    calendar => CalendarScreen(auth: auth, filters: filters),
+    inbox => InboxScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
+    monitoring => MonitoringScreen(auth: auth, filters: filters),
+    guardrails => GuardrailsScreen(auth: auth, filters: filters),
   };
 }
 
@@ -70,6 +145,10 @@ const legalWebOnly = <String, String>{
   'tax':
       'Tax settings decide which Odoo taxes count and how they are read. They sit with the rest '
       'of the administration of figures, which this app shows and does not change.',
+  'settings':
+      'How many people a decision needs, how often each subject is looked at and whether paid '
+      'research is on are set for everybody and seldom. They sit with the rest of the '
+      'administration, and what they lead to is on this app: the approvals and the monitoring.',
 };
 
 /// What this reader can open, group by group.

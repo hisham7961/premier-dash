@@ -29,8 +29,8 @@ final class ScenarioSensitivity
         ScenarioInput::DECIMAL, ScenarioInput::PERCENT, ScenarioInput::INTEGER, ScenarioInput::AMOUNTS, ScenarioInput::BANDS,
     ];
 
-    /** How the answer is stated rather than what it supposes. */
-    private const NOT_A_SUPPOSITION = [ScenarioInput::CURRENCY, ScenarioInput::DATE];
+    /** How the answer is stated, or which companies it is about, rather than what it supposes of them. */
+    private const NOT_A_SUPPOSITION = [ScenarioInput::CURRENCY, ScenarioInput::DATE, ScenarioInput::ENTITY];
 
     /**
      * @param  array<string, mixed>  $asked  the answer to the scenario as it stands

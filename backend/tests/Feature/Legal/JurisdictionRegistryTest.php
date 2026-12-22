@@ -150,6 +150,10 @@ final class JurisdictionRegistryTest extends TestCase
             ['AE-DIFC', 'AE-DU', 'AE'],
             array_map(static fn (Jurisdiction $j): string => (string) $j->code, $zone->fresh()?->lineage() ?? []),
         );
+
+        // Read beside others, as a list of entities and their places is, nothing has loaded a parent.
+        $among = Jurisdiction::query()->get()->firstWhere('code', 'AE-DIFC');
+        self::assertSame(['AE-DIFC', 'AE-DU', 'AE'], array_column($among?->lineage() ?? [], 'code'));
     }
 
     // ── Coverage is not an opinion ───────────────────────────────────────────────────

@@ -119,17 +119,17 @@ class CountryPackVersion extends Model
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewed_by')->withTrashed();
     }
 
     public function activator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'activated_by');
+        return $this->belongsTo(User::class, 'activated_by')->withTrashed();
     }
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function isActive(): bool

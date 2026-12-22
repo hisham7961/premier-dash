@@ -75,6 +75,6 @@ class ReorderDecision extends Model
 
     public function decidedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decided_by');
+        return $this->belongsTo(User::class, 'decided_by')->withTrashed();
     }
 }

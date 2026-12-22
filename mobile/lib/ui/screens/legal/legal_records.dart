@@ -1,0 +1,134 @@
+/// The page of one record, by the address the web gives it, for an alert or a search hit that
+/// names one.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../state/app_state.dart';
+import 'agreement_screen.dart';
+import 'approvals_screen.dart';
+import 'audit_finding_screen.dart';
+import 'audit_pieces.dart';
+import 'case_screen.dart';
+import 'change_screen.dart';
+import 'closing_period_screen.dart';
+import 'compliance_links.dart';
+import 'crossing_screen.dart';
+import 'document_screen.dart';
+import 'duty_screen.dart';
+import 'entity_access_screen.dart';
+import 'guardrail_decision_screen.dart';
+import 'guardrail_pieces.dart';
+import 'guardrail_policy_screen.dart';
+import 'inbox_screen.dart';
+import 'legal_modules.dart';
+import 'letter_screen.dart';
+import 'monitoring_screen.dart';
+import 'of_entity.dart';
+import 'paper_pieces.dart';
+import 'pricing_file_screen.dart';
+import 'product_cases_screen.dart';
+import 'product_file_screen.dart';
+import 'product_markets_screen.dart';
+import 'risk_screen.dart';
+import 'source_screen.dart';
+import 'treaty_screen.dart';
+
+final _numbered = RegExp(r'^(/legal/.+)/(\d+)$');
+final _access = RegExp(r'^/legal/entities/(\d+)/access$');
+
+/// Null where no page of this phone is about a record at that address, or where it does not say
+/// whose record it is and the page has to know.
+Widget? legalRecord(Uri address, AuthController auth, FiltersController filters) {
+  int? asked(String name) => int.tryParse(address.queryParameters[name] ?? '');
+  final entity = asked('entity');
+
+  // A list that opens on the one row the link was about.
+  if (asked('task') case final task? when address.path == LegalModule.inbox.address) {
+    return InboxScreen(auth: auth, filters: filters, task: task);
+  }
+  if (asked('request') case final request? when address.path == LegalModule.approvals.address) {
+    return ApprovalsScreen(auth: auth, filters: filters, request: request);
+  }
+
+  // What was looked at belongs to one entity, so without its number there is only the list.
+  final subject = address.queryParameters['subject'] ?? '';
+  if (address.path == LegalModule.monitoring.address && subject.isNotEmpty) {
+    return entity == null
+        ? null
+        : SubjectScreen(
+            desk: Desk(auth: auth, filters: filters, entity: {'id': entity}),
+            subject: subject,
+          );
+  }
+
+  if (_access.firstMatch(address.path)?[1] case final whose?) {
+    return EntityAccessScreen(auth: auth, id: int.parse(whose));
+  }
+
+  final match = _numbered.firstMatch(address.path);
+  if (match == null) return complianceAt(address, auth: auth, filters: filters);
+  final id = int.parse(match[2]!);
+
+  // Drawn with the entity's name, so with its row and not only its number.
+  Widget? inTheName(LegalModule module, Widget Function(Desk desk) page) => entity == null
+      ? null
+      : Builder(
+          builder: (context) => OfEntity(
+            auth: auth,
+            filters: filters,
+            entityId: entity,
+            title: Strings.of(context)('legal.modules.${module.name}'),
+            page: (row) => page(Desk(auth: auth, filters: filters, entity: row)),
+          ),
+        );
+  Widget? withItsNumber(Widget Function(int entity) page) => entity == null ? null : page(entity);
+  final desk = Desk(auth: auth, filters: filters, entity: {'id': ?entity});
+  final guards = GuardrailDesk(auth: auth, filters: filters);
+
+  return switch (match[1]) {
+    '/legal/status' => DutyScreen(desk: desk, id: id),
+    '/legal/sources' => SourceScreen(desk: desk, id: id),
+    '/legal/sources/changes' => ChangeScreen(desk: desk, id: id),
+    '/legal/closing' => ClosingPeriodScreen(
+      desk: desk,
+      id: id,
+      view: address.queryParameters['view'],
+    ),
+    '/legal/audit/findings' => withItsNumber(
+      (entity) => AuditFindingScreen(
+        books: AuditBooks(auth: auth, filters: filters, entityId: entity),
+        id: id,
+      ),
+    ),
+    '/legal/products' => ProductMarketsScreen(auth: auth, filters: filters, id: id),
+    '/legal/products/files' => ProductFileScreen(auth: auth, filters: filters, id: id),
+    '/legal/products/recalls' => ProductRecallScreen(auth: auth, filters: filters, id: id),
+    '/legal/products/reports' => ProductReportScreen(auth: auth, filters: filters, id: id),
+    '/legal/cross-border/documents' || '/legal/cross-border/classes' => withItsNumber(
+      (entity) =>
+          CrossingScreen(auth: auth, entity: entity, about: address.pathSegments[2], id: id),
+    ),
+    '/legal/cross-border/agreements' => withItsNumber(
+      (entity) => AgreementScreen(auth: auth, filters: filters, entity: entity, id: id),
+    ),
+    '/legal/cross-border/transfer-pricing' => withItsNumber(
+      (entity) => PricingFileScreen(auth: auth, filters: filters, entity: entity, id: id),
+    ),
+    '/legal/cross-border/treaties' => TreatyScreen(auth: auth, filters: filters, id: id),
+    '/legal/risks' => inTheName(LegalModule.risks, (desk) => RiskScreen(desk: desk, id: id)),
+    '/legal/cases' => inTheName(LegalModule.cases, (desk) => CaseScreen(desk: desk, id: id)),
+    '/legal/documents' => inTheName(
+      LegalModule.documents,
+      (desk) => DocumentScreen(desk: desk, id: id),
+    ),
+    '/legal/correspondence' => inTheName(
+      LegalModule.correspondence,
+      (desk) => LetterScreen(desk: desk, id: id),
+    ),
+    '/legal/guardrails/decisions' => GuardrailDecisionScreen(desk: guards, id: id),
+    '/legal/guardrails/policies' => GuardrailPolicyScreen(desk: guards, id: id),
+    _ => complianceAt(address, auth: auth, filters: filters),
+  };
+}

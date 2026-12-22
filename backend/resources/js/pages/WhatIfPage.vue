@@ -27,10 +27,13 @@ import UiButton from '../components/UiButton.vue';
 import UiCard from '../components/UiCard.vue';
 import { whatIf as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { refusalsOf } from '../lib/refusals.js';
+import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 
 const { t, locale } = useI18n();
+const auth = useAuthStore();
 const filters = useFilterStore();
 
 const filterOpen = ref(false);
@@ -106,7 +109,7 @@ async function run() {
         result.value = payload;
     } catch (cause) {
         result.value = null;
-        refusal.value = cause?.body?.message ?? cause?.message ?? t('whatIf.failed');
+        refusal.value = refusalsOf(cause, t, locale.value).join(' ');
     } finally {
         running.value = false;
     }
@@ -174,7 +177,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
         <StateBlock v-if="levers.state.value !== 'ready'" :state="levers.state.value" :rows="3" @retry="levers.load()" />
 
         <template v-else>
-            <UiCard :title="t('whatIf.leversTitle')" :subtitle="t('whatIf.leversSubtitle', { limit })" padded>
+            <UiCard :title="t('whatIf.leversTitle')" :subtitle="t('whatIf.leversSubtitle', { limit: modelled.length })" padded>
                 <div class="levers">
                     <UiButton
                         v-for="lever in modelled"
@@ -321,6 +324,11 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
             </template>
         </template>
 
+        <p v-if="auth.can('legal.view')" class="definition elsewhere">
+            {{ t('whatIf.withTheLaw') }}
+            <router-link :to="{ name: 'legal.simulator' }">{{ t('legal.modules.simulator') }}</router-link>
+        </p>
+
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
     </PageBody>
 </template>
@@ -403,6 +411,11 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
     font-size: 0.8125rem;
     line-height: 1.7;
     color: var(--text-muted);
+}
+
+.elsewhere a {
+    font-weight: 600;
+    color: var(--brand-ink);
 }
 
 .definition:empty {

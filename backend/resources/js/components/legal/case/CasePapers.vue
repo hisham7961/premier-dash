@@ -69,8 +69,8 @@ const liftFields = computed(() => [{ key: 'reason', type: 'long', label: t('lega
       <p v-if="rows.length === 0" class="none">{{ t('legal.case.papers.none') }}</p>
       <DataTable v-else :columns="columns" :rows="rows">
         <template #cell-title="{ row }">
-          <span class="paper"><bdi>{{ named(row) }}</bdi></span>
-          <span v-if="row.privilege_reason" class="paper__why"><bdi>{{ row.privilege_reason }}</bdi></span>
+          <span class="paper">{{ nameIn(named(row)) }}</span>
+          <span v-if="row.privilege_reason" class="paper__why">{{ nameIn(row.privilege_reason) }}</span>
         </template>
         <template #cell-kind="{ row }">{{ inLanguage(locale, row.classification_label, row.classification_label_ar) }}</template>
         <template #cell-marked="{ row }">{{ isolateFigures(t('legal.case.papers.markedBy', { name: nameIn(row.privileged_by), date: formatDate(row.privileged_at, locale) })) }}</template>

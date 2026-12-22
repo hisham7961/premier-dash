@@ -19,8 +19,10 @@ class ApiException implements Exception {
     required this.message,
     this.errors = const {},
     this.problems = const [],
+    this.details = const [],
     this.serverContract,
     this.reauthWindowMinutes,
+    this.payload = const {},
   });
 
   final int status;
@@ -37,12 +39,19 @@ class ApiException implements Exception {
   /// would leave a screen with only the generic message and nothing to say *why*.
   final List<String> problems;
 
+  /// What each of [problems] says to a person, in both languages, where the server wrote it.
+  final List<({String en, String ar})> details;
+
   /// Only set on a contract refusal: the number the server said it serves.
   final int? serverContract;
 
   /// Minutes a confirmation stays good for, when a `reauth_required` refusal said. Null
   /// where it did not, which the prompt reads as "ask without promising a duration".
   final int? reauthWindowMinutes;
+
+  /// The whole refusal, for what a screen can act on beyond its reason: the paper already on file,
+  /// or whose record it is that this reader may not open.
+  final Map<String, dynamic> payload;
 
   bool get isUnauthenticated => status == 401;
   bool get isForbidden => status == 403;
@@ -106,6 +115,13 @@ typedef ContractMismatch = void Function(ApiException error);
 /// behaviour this app had before the prompt existed: the 403 reaches the screen as itself.
 typedef ReauthRequired = Future<bool> Function(ApiException error);
 
+/// Told what a policy of this platform had to say about something that went ahead.
+///
+/// It is said beside the answer, which may be a file with no room in it for a sentence, so it is
+/// passed on here and no screen has to remember to. What a policy stopped needs nothing of the kind:
+/// that is a refusal, with its reason as its message.
+typedef Advised = void Function(String message);
+
 /// What this build was compiled against, and what the server last said it serves. The second
 /// is only ever read from a response header, so it is `null` until the first answer arrives.
 const String contractHeader = 'X-Premier-Contract';
@@ -117,6 +133,7 @@ class ApiClient {
     this.onUnauthenticated,
     this.onContractMismatch,
     this.onReauthRequired,
+    this.onAdvised,
     http.Client? inner,
   }) : _http = inner ?? http.Client();
 
@@ -128,6 +145,7 @@ class ApiClient {
 
   /// Raises the password prompt in front of an administrative act. See [ReauthRequired].
   final ReauthRequired? onReauthRequired;
+  final Advised? onAdvised;
   final http.Client _http;
 
   /// The language the reader is looking at, sent as X-Locale on every request. Without it
@@ -210,6 +228,8 @@ class ApiClient {
       if (failure.isContractMismatch) onContractMismatch?.call(failure);
       throw failure;
     }
+
+    _passOnAdvice(streamed.headers);
 
     final disposition = streamed.headers['content-disposition'];
     final match = disposition == null
@@ -384,6 +404,7 @@ class ApiClient {
       throw mismatch;
     }
     if (response.statusCode >= 400) throw _failure(response);
+    _passOnAdvice(response.headers);
     if (response.body.isEmpty) return const {};
 
     // Read the body rather than asserting it is JSON. A 2xx that is not JSON happens: a
@@ -402,6 +423,19 @@ class ApiClient {
       );
     }
     return decoded is Map<String, dynamic> ? decoded : {'data': decoded};
+  }
+
+  /// A header holds no Arabic, so the sentence travels percent-encoded.
+  void _passOnAdvice(Map<String, String> headers) {
+    final said = headers['x-guardrail-message'];
+    if (said == null || said.isEmpty) return;
+
+    try {
+      onAdvised?.call(Uri.decodeComponent(said));
+    } on ArgumentError {
+      // Cut short on the way. What it was said about has gone ahead, and is not to look as if it
+      // had failed.
+    }
   }
 
   Future<http.Response> _raw(
@@ -525,6 +559,13 @@ class ApiClient {
     final rawProblems = payload['problems'];
     final problems = rawProblems is List ? rawProblems.map((p) => '$p').toList() : const <String>[];
 
+    final rawDetails = payload['details'];
+    final details = [
+      for (final said in rawDetails is List ? rawDetails : const <dynamic>[])
+        if (said is Map && said['en'] is String && said['ar'] is String)
+          (en: said['en'] as String, ar: said['ar'] as String),
+    ];
+
     final contract = payload['contract'];
 
     return ApiException(
@@ -533,10 +574,12 @@ class ApiClient {
       message: '${payload['message'] ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
       errors: errors,
       problems: problems,
+      details: details,
       serverContract: contract is Map ? int.tryParse('${contract['server']}') : null,
       // `window_minutes` arrives on a `reauth_required` refusal and is the one thing the
       // prompt can tell the reader that is true of this deployment rather than guessed.
       reauthWindowMinutes: int.tryParse('${payload['window_minutes'] ?? ''}'),
+      payload: payload,
     );
   }
 

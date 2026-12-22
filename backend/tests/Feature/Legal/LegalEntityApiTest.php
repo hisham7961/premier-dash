@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
+use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
+use App\Models\LegalEntityRegistration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -626,6 +630,31 @@ final class LegalEntityApiTest extends TestCase
         // a screen can mark a proposal as not counted rather than showing it beside a fact.
         $this->assertSame(LegalFactKey::AUTHORITATIVE, $body['meta']['authoritative']);
         $this->assertNotContains(LegalFactKey::AI_PROPOSED, $body['meta']['authoritative']);
+
+        // Every place, registration and status a form offers has a name in both languages.
+        foreach ([
+            'establishment_kinds' => LegalEntityEstablishment::KINDS,
+            'registration_kinds' => LegalRegistrationKind::KNOWN,
+            'registration_statuses' => LegalEntityRegistration::STATUSES,
+        ] as $list => $known) {
+            $this->assertSame($known, array_column($body['meta'][$list], 'key'));
+
+            foreach ($body['meta'][$list] as $row) {
+                $this->assertDoesNotMatchRegularExpression('/^legal_entities\\./', $row['name'], $row['key'].' has no English name');
+                $this->assertMatchesRegularExpression('/\p{Arabic}/u', $row['name_ar'], $row['key'].' has no Arabic name');
+            }
+        }
+
+        // So has every kind of fact, every field of it and every choice of a field. An account's
+        // number is not called an identity number.
+        $named = $keys->flatMap(static fn (array $kind): array => [$kind, ...$kind['fields'], ...collect($kind['fields'])->flatMap(static fn (array $field): array => $field['choices'])->all()]);
+        $this->assertSame([], $named->filter(static fn (array $row): bool => str_starts_with($row['name'], 'legal_entities.') || preg_match('/\p{Arabic}/u', $row['name_ar']) !== 1)->pluck('key')->all());
+        $this->assertSame('Account number', collect($keys[LegalFactKey::BANK_ACCOUNT]['fields'])->firstWhere('key', 'identifier')['name']);
+
+        foreach ($body['meta']['decided_by'] as $about => $kinds) {
+            $this->assertNotSame([], $kinds, $about);
+            $this->assertSame([], array_diff($kinds, GovernanceActKind::all()), $about);
+        }
     }
 
     /** A verified link from a fresh entity to one company. */

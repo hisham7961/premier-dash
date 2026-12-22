@@ -13,7 +13,7 @@ use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\CrossBorder\RelatedParties;
 use App\Domain\Legal\CrossBorder\TwoSides;
-use App\Domain\Money\Money;
+use App\Domain\Legal\EntityClock;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\Refusal;
@@ -38,7 +38,11 @@ final class LegalRelatedPartyController extends Controller
     /** As many as somebody can look through. The rest are found by typing more of the name. */
     private const FOUND = 20;
 
-    public function __construct(private readonly RelatedParties $parties, private readonly ReadableBooks $books) {}
+    public function __construct(
+        private readonly RelatedParties $parties,
+        private readonly ReadableBooks $books,
+        private readonly EntityClock $clock,
+    ) {}
 
     public function index(Request $request, LegalEntity $entity, RelatedDealings $dealings): JsonResponse
     {
@@ -184,7 +188,7 @@ final class LegalRelatedPartyController extends Controller
                 'reverses' => (bool) $row->reverses,
                 'company' => ['id' => (int) $row->company_id, 'name' => $companies->get($row->company_id)?->displayName()],
                 'party' => ['id' => (int) $row->party_id, 'name' => $names->get((int) $row->party_id)],
-                'amount' => $mayReadAmounts ? Money::fromDatabase($row->total, (string) $row->currency_code)->jsonSerialize() : null,
+                'amount' => $mayReadAmounts ? RelatedDealings::amountOf($row)->jsonSerialize() : null,
             ])->all(),
             'meta' => [
                 'total' => $page->total(), 'per_page' => $page->perPage(),
@@ -314,13 +318,7 @@ final class LegalRelatedPartyController extends Controller
     /** @return array<string, mixed> */
     private function shown(Request $request, LegalEntity $entity, RelatedParty $row): array
     {
-        $row->load([
-            'partner' => static fn ($q) => $q->withoutCompanyScope()->withRemoved(),
-            'recordedBy:id,name',
-            'facts' => static fn ($q) => $q->whereNull('superseded_by_id')->orderBy('id'),
-        ]);
-
-        return $this->parties->row($entity, $row, CarbonImmutable::today(), $request->user());
+        return $this->parties->asItStands($entity, $row, $this->clock->today($entity), $request->user());
     }
 
     /** @param  callable(): array{0: Model|null, 1: list<string>}  $write */

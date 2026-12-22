@@ -64,7 +64,7 @@ class LegalTaxRefundClaim extends Model
     /** @return BelongsTo<User, $this> */
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     /** Where it stands: the last thing that happened to it. */
@@ -76,5 +76,11 @@ class LegalTaxRefundClaim extends Model
     public function money(): Money
     {
         return Money::of((string) $this->amount, (string) $this->currency_code);
+    }
+
+    /** What a step says was agreed or given back, which is always in the currency of the claim. */
+    public function moneyIn(LegalTaxRefundStep $step): ?Money
+    {
+        return $step->amount === null ? null : Money::of((string) $step->amount, (string) $this->currency_code);
     }
 }

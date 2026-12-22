@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Calendar\Dates;
+
+use App\Domain\Legal\Calendar\CalendarEntry;
+use App\Domain\Legal\Calendar\CalendarSpan;
+use App\Domain\Legal\Calendar\DatedRecords;
+use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\Monitoring\RuleProvenance;
+use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Status\MissingFacts;
+use App\Models\LegalObligation;
+use Illuminate\Database\Eloquent\Builder;
+
+/** What an entity owes, on the day the rule that dates it says. */
+final class DutyDates implements DatedRecords
+{
+    public function kind(): string
+    {
+        return 'duty';
+    }
+
+    public function between(CalendarSpan $span): iterable
+    {
+        $duties = $span->on($this->live($span), 'due_on')->orderBy('due_on')->orderBy('id')->get();
+        $trust = RuleProvenance::of($duties->pluck('due_rule_version_id'));
+
+        foreach ($duties as $duty) {
+            $dated = $duty->due_rule_version_id === null ? null : (int) $duty->due_rule_version_id;
+
+            // A date worked out from a rule for a duty nobody has established is the rule's date and
+            // not yet this entity's.
+            [$standing, $because] = $duty->isUnknown()
+                ? [DateStanding::UNCERTAIN, 'nobody_knows_if_it_applies']
+                : DateStanding::underARule($dated === null ? null : ($trust[$dated] ?? null));
+
+            yield $this->entry($duty, $duty->due_on->toDateString(), $standing, $because, $dated);
+        }
+    }
+
+    public function withoutADate(CalendarSpan $span): iterable
+    {
+        $duties = $this->live($span)->whereNull('due_on')->where('applicability', 'yes')->orderBy('id')->get();
+
+        foreach ($duties as $duty) {
+            $reason = is_array($duty->applicability_reason) ? ($duty->applicability_reason['deadline'] ?? null) : null;
+
+            if ($reason === MissingFacts::RUNS_ON) {
+                continue;
+            }
+
+            $code = is_string($reason) ? explode(':', $reason, 2)[0] : 'nobody_recorded_a_date';
+
+            yield $this->entry($duty, null, DateStanding::NOT_WORKED_OUT, $code, null);
+        }
+    }
+
+    /** @return Builder<LegalObligation> */
+    private function live(CalendarSpan $span): Builder
+    {
+        return $span->ofTheEntity(LegalObligation::query()->with('rule'))
+            ->where('applicability', '!=', 'no')
+            ->when(! $span->withSettled, fn (Builder $q): Builder => $q
+                ->whereNotIn('compliance_status', [LegalObligation::COMPLIANT, LegalObligation::NOT_APPLICABLE])
+                ->where('lifecycle_state', '!=', LegalObligation::CLOSED));
+    }
+
+    private function entry(LegalObligation $duty, ?string $on, string $standing, string $because, ?int $dated): CalendarEntry
+    {
+        return new CalendarEntry(
+            kind: $this->kind(),
+            id: (int) $duty->id,
+            moment: 'falls_due',
+            on: $on,
+            standing: $standing,
+            because: $because,
+            title: $duty->called(),
+            legalEntityId: (int) $duty->legal_entity_id,
+            jurisdictionId: $duty->jurisdiction_id === null ? null : (int) $duty->jurisdiction_id,
+            zone: $duty->due_timezone,
+            link: RecordPage::about($duty),
+            holderId: $duty->owner_id === null ? null : (int) $duty->owner_id,
+            ruleVersionId: $dated,
+            settled: $duty->compliance_status === LegalObligation::COMPLIANT || $duty->lifecycle_state === LegalObligation::CLOSED,
+            handedIn: $duty->wasFiled(),
+        );
+    }
+}

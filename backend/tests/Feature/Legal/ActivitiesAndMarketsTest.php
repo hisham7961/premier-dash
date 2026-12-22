@@ -8,9 +8,11 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleReach;
+use App\Domain\Legal\Status\EvaluationReplay;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntityFact;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationException;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
@@ -186,6 +188,12 @@ final class ActivitiesAndMarketsTest extends TestCase
         self::assertSame([$this->asOf()->toDateString(), $because], [$exception->ended_on?->toDateString(), $exception->ended_because]);
         self::assertFalse($exception->isStanding());
         self::assertSame('cosmetics', $exception->activity_code);
+
+        // The history says what each answer rested on, and an ended exemption is behind none after it.
+        $kept = LegalObligationEvaluation::query()->withoutLegalEntityScope()->orderBy('sequence')->get();
+        self::assertCount(1, $kept->firstWhere('applicability', 'exempt')->basis['exemptions']);
+        self::assertSame(['yes', []], [$kept->last()->applicability, $kept->last()->basis['exemptions']]);
+        self::assertSame(EvaluationReplay::SAME, app(EvaluationReplay::class)->replay($kept->last())['verdict']);
 
         $again = $this->scan();
 

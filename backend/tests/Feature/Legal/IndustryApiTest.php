@@ -18,6 +18,7 @@ use App\Models\AuditLog;
 use App\Models\CompanyBusinessActivity;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityChange;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityFact;
 use App\Models\LegalObligation;
@@ -391,6 +392,43 @@ final class IndustryApiTest extends TestCase
         self::assertStringNotContainsString('SYN-44', (string) AuditLog::query()->get()->toJson());
     }
 
+    /**
+     * A rule reads an activity only once somebody has checked it, so the check is what brings the duty.
+     */
+    #[Test]
+    public function checking_an_activity_works_the_duties_out_again_from_either_page(): void
+    {
+        $this->activeFilingRules([
+            $this->filing('cosmetics', ['any_in' => ['input' => 'activities', 'values' => ['cosmetics']]]),
+            $this->filing('hosting', ['any_in' => ['input' => 'activities', 'values' => ['hosting']]]),
+        ]);
+        $record = fn (string $code): int => $this->ask('POST', 'activities', [
+            'kind' => LegalFactKey::ACTUAL_ACTIVITY, 'code' => $code, 'effective_from' => '2026-02-01',
+        ])->assertCreated()->json('data.id');
+        $applies = fn (): array => collect($this->ask('GET', 'activities')->json('data.requirements'))->pluck('applicability', 'title')->sortKeys()->all();
+
+        $cosmetics = $record('cosmetics');
+        self::assertSame(['cosmetics' => 'unknown', 'hosting' => 'unknown'], $applies());
+
+        $this->ask('POST', "activities/{$cosmetics}/confirmation", ['checked_against' => 'Licence SYN-46'])->assertOk();
+        // What is on record is not known to be the whole of it, so nobody is told that hosting is no.
+        self::assertSame(['cosmetics' => 'yes', 'hosting' => 'unknown'], $applies());
+
+        // One that nobody has checked leaves in doubt what hangs on it, until the entity's own page
+        // checks it, and nothing that a checked one had settled.
+        $hosting = $record('hosting');
+        self::assertSame(['cosmetics' => 'yes', 'hosting' => 'unknown'], $applies());
+
+        $this->ask('POST', "facts/{$hosting}/verify")->assertOk();
+        self::assertSame(['cosmetics' => 'yes', 'hosting' => 'yes'], $applies());
+
+        $this->ask('POST', "activities/{$hosting}/end", ['last_day' => '2026-12-31'])->assertOk();
+
+        $changes = LegalEntityChange::query()->withoutLegalEntityScope()->orderBy('id')->get();
+        self::assertSame(['recorded', 'verified', 'recorded', 'verified', 'ended'], $changes->pluck('action')->all());
+        self::assertSame([], $changes->whereNull('evaluated_at')->modelKeys(), 'a change was left unanswered');
+    }
+
     #[Test]
     public function what_is_recorded_twice_or_by_a_name_no_rule_knows_is_refused_with_its_reason(): void
     {
@@ -411,6 +449,11 @@ final class IndustryApiTest extends TestCase
         $save(['kind' => LegalFactKey::MARKET, 'country' => 'SA'])->assertCreated();
         $save(['kind' => LegalFactKey::MARKET, 'country' => 'QA'])->assertCreated();
         self::assertSame(['something_required_is_missing:country'], $save(['kind' => LegalFactKey::MARKET])->assertUnprocessable()->json('problems'));
+
+        // A region nobody has put on the register is refused in words, and by the box it was typed in.
+        $nowhere = $save(['kind' => LegalFactKey::MARKET, 'country' => 'KW', 'jurisdiction_code' => 'KW-ZZ'])->assertUnprocessable();
+        self::assertSame(['the_region_is_not_on_the_register'], $nowhere->json('problems'));
+        self::assertStringContainsString('not on the register of places', $nowhere->json('details.0.en'));
     }
 
     #[Test]

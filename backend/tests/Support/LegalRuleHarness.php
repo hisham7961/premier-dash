@@ -53,6 +53,8 @@ trait LegalRuleHarness
 
     private ?User $approver = null;
 
+    private ?User $manager = null;
+
     private ?LegalEntity $entity = null;
 
     private function engine(): ObligationEngine
@@ -156,6 +158,8 @@ trait LegalRuleHarness
                 'type' => RuleInputs::INTEGER,
                 'source' => RuleInputs::FROM_FACT,
                 'fact_key' => LegalFactKey::EMPLOYEE_COUNT,
+                'label' => 'Staff',
+                'label_ar' => 'الموظفون',
             ],
             // §15's activity question. Read through `code` rather than `label`, the same field the
             // registry's own keys use: comparing a free-text label is the assumed classification
@@ -524,6 +528,21 @@ trait LegalRuleHarness
         }
 
         return $this->approver;
+    }
+
+    /** Somebody who may progress obligations, decide on evidence and approve an override of a status. */
+    private function manager(): User
+    {
+        if ($this->manager === null) {
+            $this->seedPermissions();
+            $this->manager = $this->userWith([
+                Permissions::LEGAL_VIEW,
+                Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                Permissions::LEGAL_APPROVE_ACTIONS,
+            ]);
+        }
+
+        return $this->manager;
     }
 
     private function entity(): LegalEntity

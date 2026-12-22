@@ -6,9 +6,12 @@ namespace App\Domain\Access;
 
 use App\Domain\Support\Redactor;
 use App\Models\AuditLog;
+use App\Models\LegalEntity;
+use App\Models\ReportExport;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -59,6 +62,7 @@ class AuditLogger
         'odoo.connection_tested',
         'odoo.provider_switched',
         'export.downloaded',
+        'audit.integrity_failed',
 
         /*
          * V4 §22 R22.16. A legal document's bytes are the densest sensitive material this platform
@@ -72,17 +76,55 @@ class AuditLogger
         'legal.document.integrity_failed',
         'legal.document.privileged_read',
 
+        // Two of the owner's businesses may now be read side by side, or no longer. Either is a
+        // change in who can see what, and nobody's own permissions were touched to make it.
+        'legal.intercompany_relationship_approved',
+        'legal.intercompany_relationship_revoked',
+
+        // A letter approved, recorded as sent, or answered, and whose mailbox may be read.
+        'legal.correspondence.state_changed',
+        'legal.correspondence.approval_refused',
+        'legal.correspondence.mailbox_authorised',
+        'legal.correspondence.mailbox_withdrawn',
+
+        // Who may read a legal person's records, changed by hand.
+        'legal.entity.access_granted',
+        'legal.entity.access_revoked',
+        'legal.entity.put_back',
+
+        // Who let what through. An approval is authority handed over, a refusal turned on or off
+        // changes what the platform will stop, and a release is somebody deciding that it should
+        // not have stopped this time.
+        'legal.approval.granted',
+        'legal.approval.decision_refused',
+        'legal.guardrail.enforcement_activated',
+        'legal.guardrail.enforcement_removed',
+        'legal.guardrail.blocked',
+        'legal.guardrail.overridden',
+        'legal.guardrail.corrected',
+        'legal.guardrail.emergency_release',
+        'legal.guardrail.release_revoked',
+
+        /*
+         * A duty changing its status, and every way a person can make it change. Whoever wanted a
+         * business to look compliant when it was not would do it through one of these.
+         */
+        'obligation.status_changed',
+        'legal.obligation_evidence_accepted',
+        'legal.obligation_evidence_withdrawn',
+        'legal.obligation_evidence_held',
+        'legal.obligation_evidence_released',
+        'legal.obligation_override_requested',
+        'legal.obligation_override_approved',
+        'legal.obligation_override_ended',
+        'legal.obligation_closed',
+
         // A set of books signed, refused or opened again, and a file taken out of a close.
         'legal.closing_approved',
         'legal.closing_approval_refused',
         'legal.closing_period_reopened',
         'legal.closing_document_downloaded',
         'legal.closing_package_downloaded',
-
-        // Two of the owner's businesses may now be read side by side, or no longer. Either is a
-        // change in who can see what, and nobody's own permissions were touched to make it.
-        'legal.intercompany_relationship_approved',
-        'legal.intercompany_relationship_revoked',
 
         // What was said to an authority in the owner's name: signed, refused, taken out of here,
         // handed in and answered. And an address this platform was allowed to talk to.
@@ -111,6 +153,14 @@ class AuditLogger
     ): AuditLog {
         $actor ??= $this->currentUser();
         $request = $this->request ?? request();
+        $entityId = self::legalEntityOf($subject, $context);
+
+        if ($entityId !== null) {
+            // An act on a legal person's record names that person, and the company whose trail it
+            // belongs to, whether or not the caller remembered either.
+            $context += ['legal_entity_id' => $entityId];
+            $companyId ??= self::companyFor($entityId, $subject);
+        }
 
         $entry = AuditLog::create([
             'user_id' => $actor?->id,
@@ -124,6 +174,7 @@ class AuditLogger
             'subject_type' => $subject !== null ? $subject::class : null,
             'subject_id' => $subject !== null ? (string) $subject->getKey() : null,
             'company_id' => $companyId,
+            'legal_entity_id' => $entityId,
             'ip' => $request?->ip(),
             'user_agent' => $request !== null ? mb_substr((string) $request->userAgent(), 0, 512) : null,
             'changes' => $changes === [] ? null : Redactor::array($changes),
@@ -146,8 +197,10 @@ class AuditLogger
      * Record a model change as before/after, with unchanged attributes omitted.
      *
      * @param  array<string, mixed>  $before
+     * @param  list<string>  $unsaid  the ones a person writes in: the entry says that they changed,
+     *                                and what they say stays with the record and its own readers
      */
-    public function logChange(string $action, Model $subject, array $before, ?User $actor = null): AuditLog
+    public function logChange(string $action, Model $subject, array $before, ?User $actor = null, array $unsaid = []): AuditLog
     {
         $after = $subject->getAttributes();
         $changes = [];
@@ -160,7 +213,63 @@ class AuditLogger
             }
         }
 
-        return $this->log($action, $subject, $changes, actor: $actor);
+        $kept = array_intersect_key($changes, array_flip($unsaid));
+
+        return $this->log(
+            $action,
+            $subject,
+            array_diff_key($changes, $kept),
+            $kept === [] ? [] : ['fields' => array_keys($changes)],
+            $actor,
+        );
+    }
+
+    /**
+     * The legal person this act was on, or null where it was on nothing of theirs.
+     *
+     * Rules, sources, country packs and jurisdictions are public legal knowledge and belong to
+     * nobody, so an act on one of those carries no company and is right not to.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    private static function legalEntityOf(?Model $subject, array $context): ?int
+    {
+        if ($subject instanceof LegalEntity) {
+            return (int) $subject->getKey();
+        }
+
+        // A file has no such column. It is about whoever the request that made it was about.
+        $id = $subject?->getAttributes()['legal_entity_id'] ?? $context['legal_entity_id']
+            ?? ($subject instanceof ReportExport ? $subject->legalEntityIds()[0] ?? null : null);
+
+        return is_numeric($id) ? (int) $id : null;
+    }
+
+    /**
+     * The company an act on a legal person's record is filed under.
+     *
+     * The record's own company where it names one, otherwise the lowest of the companies verifiably
+     * linked to the entity: the same choice the deadline notices make, so one entity's trail and its
+     * notices land under one company. A proposed link counts for nothing here, as it does everywhere
+     * else. Null only where the entity has no company, which is a standalone or planned one.
+     *
+     * Resolved here rather than by each caller because every caller left it out: the fifth argument
+     * is the actor and the sixth is the company, and thirty call sites stopped at the fifth.
+     */
+    private static function companyFor(int $entityId, ?Model $subject): ?int
+    {
+        $own = $subject?->getAttributes()['company_id'] ?? null;
+
+        if (is_numeric($own)) {
+            return (int) $own;
+        }
+
+        $company = DB::table('legal_entity_companies')
+            ->where('legal_entity_id', $entityId)
+            ->where('link_state', 'verified')
+            ->min('company_id');
+
+        return $company === null ? null : (int) $company;
     }
 
     private function currentUser(): ?User

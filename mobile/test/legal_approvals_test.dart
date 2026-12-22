@@ -345,7 +345,7 @@ void main() {
 
       // The gate's own machine key, turned into the reader's language by the dictionary rather
       // than by a sentence composed where the request was made.
-      expect(hasText(tester, 'changed after this screen was drawn'), isTrue);
+      expect(hasText(tester, 'What is being decided changed after you opened it.'), isTrue);
     });
   });
 

@@ -208,6 +208,7 @@ final class SuppositionName
             LegalFactKey::TAX_CLASSIFICATION => ['en' => 'Tax classification', 'ar' => 'التصنيف الضريبي'],
             LegalFactKey::TAX_RESIDENCY => ['en' => 'Tax residence', 'ar' => 'الإقامة الضريبية'],
             LegalFactKey::FISCAL_PERIOD => ['en' => 'Fiscal year', 'ar' => 'السنة المالية'],
+            LegalFactKey::REGISTERED_ADDRESS => ['en' => 'Registered address', 'ar' => 'العنوان المسجَّل'],
             LegalFactKey::LICENCE => ['en' => 'Licences', 'ar' => 'الرخص'],
             LegalFactKey::CERTIFICATE => ['en' => 'Certificates', 'ar' => 'الشهادات'],
             LegalFactKey::RELATED_PARTY => ['en' => 'Related parties', 'ar' => 'الأطراف ذات العلاقة'],

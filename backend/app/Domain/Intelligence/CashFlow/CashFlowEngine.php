@@ -238,18 +238,18 @@ final class CashFlowEngine
             'code' => 'a_scenario_is_supposed',
             'en' => $supposed['items'] === []
                 ? 'The scenario you added names no tax, duty or official fee the business would pay, so it changes nothing here.'
-                : 'The scenario you added is a supposition. What it would have the business pay is in the assumed balance only, and the sales or savings it might bring are not counted.',
+                : 'The scenario you added is a supposition. What it would have the business pay is in the balances with assumptions only, and the sales or savings it might bring are not counted.',
             'ar' => $supposed['items'] === []
                 ? 'لا يذكر السيناريو الذي أضفته ضريبة أو رسماً جمركياً أو رسماً رسمياً تدفعه المنشأة، فلا يغيّر شيئاً هنا.'
-                : 'السيناريو الذي أضفته افتراض. وما كان سيجعل المنشأة تدفعه يدخل في الرصيد المفترَض وحده، ولا يُحتسب ما قد يجلبه من مبيعات أو وفورات.',
+                : 'السيناريو الذي أضفته افتراض. وما كان سيجعل المنشأة تدفعه يدخل في الأرصدة مع الافتراضات وحدها، ولا يُحتسب ما قد يجلبه من مبيعات أو وفورات.',
         ]];
 
         if ($supposed['undated'] > 0) {
             $warnings[] = [
                 'code' => 'a_scenario_payment_has_no_date',
                 'payments' => $supposed['undated'],
-                'en' => 'Some of what the scenario would have the business pay has no date, so it is listed and is in no column.',
-                'ar' => 'بعض ما كان السيناريو سيجعل المنشأة تدفعه بلا تاريخ، فهو مذكور وليس في أي عمود.',
+                'en' => 'Some of what the scenario would have the business pay has no date, so it is listed and is in no balance.',
+                'ar' => 'بعض ما كان السيناريو سيجعل المنشأة تدفعه بلا تاريخ، فهو مذكور وليس في أي رصيد.',
             ];
         }
 

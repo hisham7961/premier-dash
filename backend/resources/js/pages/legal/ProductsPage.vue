@@ -144,7 +144,7 @@ const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ..
           >
             <template #cell-name="{ row }">
               <router-link :to="`/legal/products/${row.id}`" class="record" @click.stop><bdi>{{ row.name }}</bdi></router-link>
-              <span v-if="row.reference" class="code num">{{ row.reference }}</span>
+              <span v-if="row.reference" class="code"><bdi>{{ row.reference }}</bdi></span>
             </template>
             <template v-for="market in markets" :key="market.id" #[`cell-market-${market.id}`]="{ row }">
               <span v-if="stateIn(row, market) === 'not_recorded'" class="quiet">{{ t('legal.products.state.not_recorded') }}</span>

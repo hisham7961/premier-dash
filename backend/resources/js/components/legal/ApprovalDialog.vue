@@ -1,0 +1,162 @@
+<script setup>
+/*
+ * One request for approval, read in full and decided.
+ *
+ * A decision is recorded against the fingerprint of what was decided, and it holds for nothing
+ * else. So the fingerprint sent back is the one this screen was drawn from, and what it stands for
+ * is on the same screen. If it changed meanwhile the server refuses, which is the point.
+ *
+ * Who may decide is the server's answer for this reader and this request, not a reading of their
+ * permissions. Where the act asks for a recent password, the sign-in prompt opens by itself.
+ */
+import { computed, ref, watch } from 'vue';
+import LetterRequest from './letters/LetterRequest.vue';
+import RefusalNote from './RefusalNote.vue';
+import ResourceState from '../ResourceState.vue';
+import StatusChip from '../StatusChip.vue';
+import UiButton from '../UiButton.vue';
+import UiField from '../UiField.vue';
+import UiInput from '../UiInput.vue';
+import UiModal from '../UiModal.vue';
+import { formatDateTime } from '../../lib/format.js';
+import { isolateFigures } from '../figureText.js';
+import { legal as api } from '../../api/endpoints.js';
+import { useAct } from '../../composables/useAct.js';
+import { useResource } from '../../composables/useResource.js';
+import { named } from '../../lib/legalWords.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    /** The number of the request to read, or null while the dialog is closed. */
+    approval: { type: Number, default: null },
+});
+const emit = defineEmits(['close', 'decided']);
+
+const { t, locale } = useI18n();
+const { busy, refusals, run, forget } = useAct();
+
+const detail = useResource((signal) => api.approval(props.approval, signal));
+const request = computed(() => detail.data.value?.data ?? null);
+const note = ref('');
+const qualification = ref('');
+/** Which of the buttons was pressed, so that only that one shows it is working. */
+const doing = ref(null);
+
+watch(() => props.approval, (id) => {
+    detail.clear();
+    note.value = '';
+    qualification.value = '';
+    forget();
+    if (id !== null) detail.load();
+}, { immediate: true });
+
+const when = (value) => (value ? formatDateTime(value, locale.value) : null);
+const TONES = { pending: 'info', approved: 'positive', rejected: 'danger', withdrawn: 'neutral', superseded: 'neutral' };
+const isLetter = computed(() => request.value?.operation === 'legal.correspondence.send' && Boolean(request.value.payload));
+const payload = computed(() => (request.value?.payload ? JSON.stringify(request.value.payload, null, 2) : null));
+const waits = computed(() => request.value?.status === 'pending');
+
+const decisions = {
+    approve: (row) => api.approveRequest(row.id, { seen_digest: row.payload_digest, note: note.value || undefined, qualification: qualification.value || undefined }),
+    reject: (row) => api.rejectRequest(row.id, { seen_digest: row.payload_digest, note: note.value || undefined }),
+    withdraw: (row) => api.withdrawRequest(row.id, { note: note.value || undefined }),
+};
+async function decide(how) {
+    doing.value = how;
+    if (!await run(() => decisions[how](request.value))) return;
+
+    emit('decided', how);
+    emit('close');
+}
+</script>
+
+<template>
+  <UiModal :open="approval !== null" :title="request?.operation_label ?? t('legal.letter.approval.title')" size="lg" @close="emit('close')">
+    <ResourceState :resource="detail" :rows="5">
+      <div class="ask">
+        <div class="ask__head">
+          <StatusChip :tone="TONES[request.status]" :label="t(`legal.approval.state.${request.status}`)" />
+          <p>{{ isolateFigures(t('legal.letter.approval.askedBy', { who: named(request.requested_by), when: when(request.requested_at) ?? '' })) }}</p>
+        </div>
+        <p v-if="request.request_note" class="ask__note"><bdi>{{ request.request_note }}</bdi></p>
+
+        <LetterRequest v-if="isLetter" :payload="request.payload" />
+        <template v-else-if="payload">
+          <h3>{{ t('legal.approval.payload') }}</h3>
+          <pre dir="ltr">{{ payload }}</pre>
+        </template>
+        <!-- Withheld and said to be, so that nobody reads a request about nothing. -->
+        <p v-else class="ask__held">{{ t(`legal.approval.withheld.${request.payload_withheld_because ?? 'unknown'}`) }}</p>
+
+        <details>
+          <summary>{{ t('legal.approval.history') }}</summary>
+          <ul>
+            <li v-for="(event, at) in request.events ?? []" :key="at">
+              <div class="ask__event">{{ t(`legal.approval.event.${event.action}`) }}</div>
+              <div v-if="event.actor"><bdi>{{ event.actor }}</bdi></div>
+              <div v-if="event.at" class="figures">{{ isolateFigures(when(event.at)) }}</div>
+              <div v-if="event.note" class="ask__said"><bdi>{{ event.note }}</bdi></div>
+            </li>
+          </ul>
+          <p>{{ t('legal.letter.approval.digest') }}: <bdi class="mono">{{ request.payload_digest }}</bdi></p>
+          <p>{{ t('legal.letter.approval.digestNote') }}</p>
+        </details>
+
+        <template v-if="waits && (request.may_decide || request.is_mine)">
+          <UiField :label="t('legal.approval.note')" for-id="approval-note">
+            <UiInput id="approval-note" v-model="note" dir="auto" />
+          </UiField>
+          <!-- A claim about who decided, so it is typed and never read off a role. -->
+          <UiField v-if="request.may_decide && request.needs_a_stated_qualification" :label="t('legal.approval.qualification')" for-id="approval-qualification">
+            <UiInput id="approval-qualification" v-model="qualification" dir="auto" />
+          </UiField>
+          <p v-if="request.may_decide && request.needs_a_recent_password" class="ask__quiet">{{ t('legal.letter.approval.password') }}</p>
+        </template>
+        <p v-if="waits && !request.may_decide" class="ask__quiet">
+          {{ t(request.is_mine && request.needs_a_second_person ? 'legal.approval.needsSomebodyElse' : 'legal.approval.notYours') }}
+        </p>
+        <RefusalNote :reasons="refusals" />
+      </div>
+    </ResourceState>
+
+    <template v-if="detail.isReady.value && waits && (request.may_decide || request.is_mine)" #footer>
+      <UiButton v-if="request.is_mine" variant="ghost" :loading="busy && doing === 'withdraw'" @click="decide('withdraw')">{{ t('legal.approval.withdraw') }}</UiButton>
+      <template v-if="request.may_decide">
+        <UiButton variant="secondary" :loading="busy && doing === 'reject'" @click="decide('reject')">{{ t('legal.approval.reject') }}</UiButton>
+        <UiButton variant="primary" :loading="busy && doing === 'approve'" @click="decide('approve')">{{ t('legal.approval.approve') }}</UiButton>
+      </template>
+    </template>
+  </UiModal>
+</template>
+
+<style scoped>
+.ask { display: grid; gap: 14px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.ask p { margin: 0; }
+.ask h3 { margin: 0; font-size: 13.5px; font-weight: 600; }
+.ask__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.ask__note { color: var(--text); overflow-wrap: anywhere; }
+.ask__quiet { font-size: 13.5px; }
+/* A broken edge: there is something here, and it is not shown. */
+.ask__held { padding: 12px 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
+.ask pre {
+    margin: -8px 0 0;
+    padding: 12px 14px;
+    max-height: 22rem;
+    overflow: auto;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+.ask summary { font-weight: 600; cursor: pointer; }
+.ask summary:hover { color: var(--text); }
+.ask details { display: grid; gap: 8px; font-size: 13.5px; overflow-wrap: anywhere; }
+.ask details p { margin-block-start: 8px; }
+.ask ul { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.ask li { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.ask__event { font-weight: 600; color: var(--text); }
+.ask__said { flex-basis: 100%; }
+</style>

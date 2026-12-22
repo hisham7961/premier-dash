@@ -227,10 +227,12 @@ final class RuleTracePrivacyTest extends TestCase
             );
         }
 
-        // A declaration naming no fact — a derived figure, a supplied premise — is not a fact read,
-        // and is not protected by this class. See the module docblock for what covers those.
+        // A declaration naming nothing that was read, such as a supplied premise, is not protected.
         self::assertFalse(ProtectedEvidence::isProtected([]));
-        self::assertFalse(ProtectedEvidence::isProtected(['derived_key' => 'turnover']));
+
+        // A derived figure is what every company of the entity comes to together. A trace is read by
+        // whoever reaches the entity, and only somebody who holds all of them may be told that sum.
+        self::assertTrue(ProtectedEvidence::isProtected(['derived_key' => 'turnover']));
 
         // And an unknown key is protected, because `isSensitive()` says unknown kinds are — *"the
         // safe reading of 'I do not know whether this discloses the beneficial owners' is that it

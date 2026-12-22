@@ -1,14 +1,16 @@
 <script setup>
 /*
- * The six states every list and panel must implement: loading, empty, error, forbidden,
- * offline and stale. Putting them in one component is how they stay consistent — and how a
- * forbidden page explains the missing permission instead of pretending the page is missing.
+ * The states every list and panel must implement: loading, empty, error, forbidden, offline, stale
+ * and unknown. Putting them in one component is how they stay consistent — and how a forbidden page
+ * explains the missing permission instead of pretending the page is missing.
+ *
+ * Unknown is not empty. Empty says there is nothing; unknown says that nobody can tell yet.
  */
 import { useI18n } from '../i18n/index.js';
 import UiButton from './UiButton.vue';
 
 defineProps({
-    state: { type: String, required: true }, // loading | empty | error | forbidden | offline
+    state: { type: String, required: true }, // loading | empty | error | forbidden | offline | unknown
     title: { type: String, default: null },
     body: { type: String, default: null },
     retryable: { type: Boolean, default: true },
@@ -29,6 +31,7 @@ const { t } = useI18n();
             <span v-if="state === 'forbidden'">&#128274;</span>
             <span v-else-if="state === 'error'">&#9888;</span>
             <span v-else-if="state === 'offline'">&#9888;</span>
+            <span v-else-if="state === 'unknown'">?</span>
             <span v-else>&#9675;</span>
         </div>
         <p class="t-h3 state__title">

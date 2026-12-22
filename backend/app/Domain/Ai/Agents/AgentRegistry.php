@@ -775,7 +775,7 @@ final class AgentRegistry
                  * the registry re-filters the subset by permission before the model sees it.
                  */
                 permissions: [Permissions::LEGAL_VIEW],
-                tools: ['legal_standing', 'legal_obligations', 'legal_remediation_proposals', 'legal_expansion', 'data_freshness'],
+                tools: ['legal_standing', 'legal_obligations', 'legal_documents', 'legal_remediation_proposals', 'legal_expansion', 'data_freshness'],
                 capabilities: ['supports_tools'],
                 /*
                  * Confidential because `legal_standing` is, and a profile declaring less than its

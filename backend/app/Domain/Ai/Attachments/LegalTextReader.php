@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Attachments;
+
+use App\Domain\Legal\Monitoring\HtmlText;
+use App\Domain\Legal\Monitoring\ReadsSourceText;
+use App\Domain\Legal\Monitoring\SourceReading;
+use App\Models\AiAttachment;
+use App\Models\LegalSourceText;
+use RuntimeException;
+
+/**
+ * The readers and the screen every uploaded file goes through, used on a published legal text.
+ *
+ * A gazette is as able to carry words aimed at an assistant as any other document, and it reaches
+ * this platform without anybody having chosen it. So its text is defused before it is kept, and what
+ * it tried is kept beside it for the person who reads it.
+ */
+final readonly class LegalTextReader implements ReadsSourceText
+{
+    public function __construct(private Attachments $attachments) {}
+
+    public function read(string $bytes, ?string $contentType): SourceReading
+    {
+        if ($contentType === 'application/pdf' || str_starts_with($bytes, '%PDF-')) {
+            return $this->readPdf($bytes);
+        }
+
+        $isPlain = $contentType === 'text/plain';
+
+        return $this->screen($isPlain ? $bytes : HtmlText::of($bytes));
+    }
+
+    public function screen(string $words): SourceReading
+    {
+        if (! mb_check_encoding($words, 'UTF-8')) {
+            return SourceReading::unread(LegalSourceText::UNREADABLE);
+        }
+
+        [$safe, $defused] = Quoted::defuse($words);
+
+        return SourceReading::read($safe, array_values(array_unique([...Quoted::scan($safe), ...$defused])));
+    }
+
+    private function readPdf(string $bytes): SourceReading
+    {
+        $path = tempnam(sys_get_temp_dir(), 'premier-source-');
+
+        if ($path === false || file_put_contents($path, $bytes) === false) {
+            throw new RuntimeException('The document could not be written where its reader can open it.');
+        }
+
+        try {
+            $read = $this->attachments->extract($path, Kinds::PDF, 'pdf');
+        } finally {
+            @unlink($path);
+        }
+
+        if (! $read->usable()) {
+            return SourceReading::unread(self::stateOf($read->state), $read->pages);
+        }
+
+        $screened = $this->screen((string) $read->text);
+
+        return $screened->words === null
+            ? $screened
+            : SourceReading::read($screened->words, $screened->flags, $read->truncated, $read->pages);
+    }
+
+    private static function stateOf(string $state): string
+    {
+        return match ($state) {
+            AiAttachment::NO_TEXT_LAYER => LegalSourceText::NO_TEXT_LAYER,
+            AiAttachment::UNREADABLE_TEXT => LegalSourceText::UNREADABLE,
+            AiAttachment::EMPTY => LegalSourceText::EMPTY,
+            AiAttachment::UNSUPPORTED => LegalSourceText::UNSUPPORTED,
+            default => LegalSourceText::FAILED,
+        };
+    }
+}

@@ -7,6 +7,7 @@ namespace App\Domain\Legal\CrossBorder;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\EntityBooks;
 use App\Models\Company;
+use App\Models\Invoice;
 use App\Models\LegalEntity;
 use App\Models\Partner;
 use App\Models\Product;
@@ -48,6 +49,12 @@ final readonly class ReadableBooks
     {
         return Company::query()->whereKey($this->of($entity))
             ->distinct()->pluck('odoo_connection_id')->map(intval(...))->values()->all();
+    }
+
+    /** An invoice or a bill in those companies' books, whichever of them somebody is looking at. */
+    public function document(LegalEntity $entity, int $invoiceId): ?Invoice
+    {
+        return Invoice::query()->withoutCompanyScope()->whereIn('company_id', $this->of($entity))->find($invoiceId);
     }
 
     /**

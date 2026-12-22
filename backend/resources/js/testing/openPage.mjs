@@ -142,18 +142,25 @@ class Piece {
     }
 }
 
-/** A line without the runs that are kept apart from it, however deep one sits inside another. */
-function outsideIsolates(line) {
-    let depth = 0;
-    let out = '';
+/* A sign, a per-cent sign or a currency code beside digits, with nothing to keep it there. */
+const LOOSE_FIGURE = /[-+−]\d[\d.,]*|\d[\d.,]*\s?%|\d[\d.,]*\s[A-Z]{3}\b/g;
 
-    for (const character of line) {
-        if (/[\u2066-\u2068]/.test(character)) depth += 1;
-        else if (character === '\u2069') depth = Math.max(0, depth - 1);
-        else if (depth === 0) out += character;
+/**
+ * The figures in one line that an Arabic sentence would rearrange. A sentence set apart whole is
+ * read like any other: the marks around it keep nothing inside it in order.
+ */
+function loose(line) {
+    const found = [];
+    const read = (words) => { if (/[\u0600-\u06ff]/.test(words)) found.push(...words.match(LOOSE_FIGURE) ?? []); };
+    let left = line;
+
+    for (let held; (held = /[\u2066-\u2068]([^\u2066-\u2069]*)\u2069/.exec(left));) {
+        read(held[1]);
+        left = `${left.slice(0, held.index)} ${left.slice(held.index + held[0].length)}`;
     }
+    read(left);
 
-    return out;
+    return found;
 }
 
 function detach(piece) {
@@ -237,7 +244,8 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
         const url = new URL(address, 'http://localhost');
         const at = url.pathname.replace('/api/v1', '');
         const method = options.method ?? 'GET';
-        const request = { method, path: at, query: url.searchParams, body: options.body ? JSON.parse(options.body) : null };
+        const sent = options.body instanceof FormData ? Object.fromEntries(options.body) : options.body && JSON.parse(options.body);
+        const request = { method, path: at, query: url.searchParams, body: sent ?? null };
         const answer = known[`${method} ${at}`] ?? (method === 'GET' ? known[at] : undefined);
 
         asked.push(request);
@@ -293,6 +301,9 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
 
     const named = (piece) => (piece.props['aria-label'] ?? piece.text()).trim();
 
+    /** What can be reached: the whole page, or only the dialog standing in front of it. */
+    const within = () => root.all('div').findLast((piece) => String(piece.props['aria-modal']) === 'true') ?? root;
+
     async function fire(piece, name, detail = {}) {
         const event = {
             type: name, target: piece, currentTarget: piece, button: 0, defaultPrevented: false,
@@ -317,29 +328,27 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
          * The figures an Arabic sentence would rearrange: a sign, a per-cent sign or a currency code
          * beside digits that nothing keeps apart from the words around them. Empty on a sound page.
          */
-        driftingFigures: () => root.raw().split('\n')
-            .filter((line) => /[\u0600-\u06ff]/.test(line))
-            .map(outsideIsolates)
-            .flatMap((line) => line.match(/[-+−]\d[\d.,]*|\d[\d.,]*\s?%|\d[\d.,]*\s[A-Z]{3}\b/g) ?? []),
+        driftingFigures: () => root.raw().split('\n').flatMap(loose),
 
         /** The route the reader is on now, after whatever the guard decided. */
         where: () => router.currentRoute.value,
 
-        /** Press the button or follow the link that says exactly this. */
+        /** Press the button or follow the link that says exactly this. A page behind a dialog cannot be reached. */
         async click(label) {
-            const found = ['button', 'a', 'summary'].flatMap((tag) => root.all(tag)).find((piece) => named(piece) === label);
+            const found = ['button', 'a', 'summary'].flatMap((tag) => within().all(tag)).find((piece) => named(piece) === label);
             assert.ok(found, `nothing to press says "${label}"`);
             await fire(found, 'click');
         },
 
-        /** Fill in the field whose label begins with this; a choice is named by its value, a tick is true or false. */
-        async fill(label, value) {
-            // Behind an open dialog nothing can be reached, whatever it is labelled.
-            const within = ['div', 'section', 'form', 'dialog'].flatMap((tag) => root.all(tag)).find((piece) => piece.props['aria-modal'] === 'true') ?? root;
-            const caption = within.all('label').find((piece) => piece.text().startsWith(label));
+        /**
+         * Fill in the field whose label begins with this; a choice is named by its value, a tick is
+         * true or false. In rows that repeat, `row` counts from nought.
+         */
+        async fill(label, value, row = 0) {
+            const caption = within().all('label').filter((piece) => piece.text().startsWith(label))[row];
             const fields = caption ? ['input', 'select', 'textarea'].flatMap((tag) => caption.all(tag)) : [];
             const field = fields[0]
-                ?? ['input', 'select', 'textarea'].flatMap((tag) => within.all(tag))
+                ?? ['input', 'select', 'textarea'].flatMap((tag) => within().all(tag))
                     .find((piece) => piece.props['aria-label'] === label || (caption && piece.props.id === caption.props.for));
             assert.ok(field, `there is no field labelled "${label}"`);
 

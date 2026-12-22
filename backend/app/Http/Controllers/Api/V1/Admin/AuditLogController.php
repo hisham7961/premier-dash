@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Console\Commands\CheckAuditTrail;
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 /**
  * The audit trail, read-only.
@@ -16,9 +22,15 @@ use Illuminate\Http\Request;
  * There is deliberately no endpoint that edits or deletes an entry. A trail someone can tidy
  * up is not a trail. Entries were already passed through the redactor on the way in, so what
  * is stored — and therefore what is served here — holds no secrets to leak.
+ *
+ * The permission opens the trail and not other people's records. An entry about a company or a
+ * legal entity is shown to somebody who can reach it; what was done to accounts, roles and the
+ * platform itself belongs to no company and is shown to everybody who may read the trail.
  */
 final class AuditLogController extends Controller
 {
+    public function __construct(private readonly CompanyContext $companies) {}
+
     public function index(Request $request): JsonResponse
     {
         $request->validate([
@@ -30,7 +42,7 @@ final class AuditLogController extends Controller
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
         ]);
 
-        $logs = AuditLog::query()
+        $logs = $this->readableBy($request->user())
             ->with('user:id,name,email')
             ->when($request->filled('action'), function ($q) use ($request): void {
                 $action = $request->string('action')->value();
@@ -62,6 +74,7 @@ final class AuditLogController extends Controller
                     'id' => $log->subject_id,
                 ],
                 'company_id' => $log->company_id,
+                'legal_entity_id' => $log->legal_entity_id,
                 'ip' => $log->ip,
                 'user_agent' => $log->user_agent,
                 'changes' => $log->changes,
@@ -73,12 +86,47 @@ final class AuditLogController extends Controller
                 'per_page' => $logs->perPage(),
                 'current_page' => $logs->currentPage(),
                 'last_page' => $logs->lastPage(),
-                'actions' => AuditLog::query()
+                // From the same entries: that a kind of act was ever recorded is itself an answer.
+                'actions' => $this->readableBy($request->user())
                     ->distinct()
                     ->orderBy('action')
                     ->pluck('action')
                     ->all(),
+                'last_check' => $this->lastCheck(),
             ],
         ]);
+    }
+
+    /** @return Builder<AuditLog> */
+    private function readableBy(User $reader): Builder
+    {
+        if ($reader->is_owner) {
+            return AuditLog::query();
+        }
+
+        return AuditLog::query()->where(fn (Builder $entries) => $entries
+            ->whereIn('legal_entity_id', LegalEntityContext::grantedTo($reader))
+            ->orWhere(fn (Builder $others) => $others
+                ->whereNull('legal_entity_id')
+                ->where(fn (Builder $company) => $company->whereNull('company_id')->orWhereIn('company_id', $this->companies->grantedIds()))));
+    }
+
+    /**
+     * What `premier:check-audit-trail` found the last time it read the whole trail, or null where
+     * it has not run. Null is not good news and the page does not present it as any.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function lastCheck(): ?array
+    {
+        $check = AuditLog::query()
+            ->whereIn('action', [CheckAuditTrail::FOUND_WHOLE, CheckAuditTrail::FOUND_CHANGED])
+            ->orderByDesc('id')
+            ->first(['context', 'created_at']);
+
+        return $check === null ? null : [
+            'at' => $check->created_at->toIso8601String(),
+            ...Arr::only($check->context ?? [], ['verdict', 'entries', 'altered', 'missing', 'foreign', 'broken_seals', 'unreadable', 'cut_short']),
+        ];
     }
 }

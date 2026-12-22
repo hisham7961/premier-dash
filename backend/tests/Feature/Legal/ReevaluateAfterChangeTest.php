@@ -6,14 +6,17 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Profile\FactRegister;
 use App\Domain\Legal\Profile\Statement;
 use App\Jobs\ReevaluateAfterChange;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityChange;
+use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
 use App\Models\User;
+use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\DB;
@@ -65,8 +68,8 @@ final class ReevaluateAfterChangeTest extends TestCase
         $this->record(LegalFactKey::EMPLOYEE_COUNT, ['count' => 9], '2024-06-01')->assertCreated();
         Queue::assertPushed(ReevaluateAfterChange::class, 2);
 
-        // A rule reads what somebody stated and what somebody checked alike, and none reads what we
-        // call a company among ourselves.
+        // A rule reads how many people work here whoever stands behind the figure, and none reads what
+        // we call a company among ourselves.
         $fact = LegalEntityChange::query()->withoutLegalEntityScope()->latest('id')->firstOrFail()->subject_id;
         $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'facts/'.$fact.'/verify'))->assertOk();
         $this->actingAs($this->clerk)->patchJson($this->entityUrl($this->entity), ['short_name' => 'ET'])->assertOk();
@@ -113,6 +116,22 @@ final class ReevaluateAfterChangeTest extends TestCase
         $this->assertTrue($change['worked_out_again']['result']['complete']);
     }
 
+    /** What a company sells and where is read only once somebody has checked it. */
+    #[Test]
+    public function checking_where_a_company_sells_is_what_brings_its_duty(): void
+    {
+        $this->rule(LegalFactKey::MARKET, 1);
+        $verdicts = fn (): array => LegalObligation::query()->withoutLegalEntityScope()
+            ->where('legal_entity_id', $this->entity->id)->pluck('applicability')->unique()->values()->all();
+
+        $fact = $this->record(LegalFactKey::MARKET, ['country' => 'AE'])->assertCreated()->json('data.id');
+        $this->assertNotContains('yes', $verdicts(), 'a market nobody has checked decided a duty');
+
+        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'facts/'.$fact.'/verify'))->assertOk();
+        $this->assertContains('yes', $verdicts());
+        $this->answered('a market checked');
+    }
+
     #[Test]
     public function running_it_again_changes_nothing(): void
     {
@@ -126,6 +145,27 @@ final class ReevaluateAfterChangeTest extends TestCase
 
         $this->assertSame($before, [LegalObligation::query()->withoutLegalEntityScope()->orderBy('id')->get()->toArray(), $change->refresh()->getAttributes()]);
         $this->assertFalse(app(LegalEntityContext::class)->isUnscoped(), 'the scope was left open behind it');
+
+        // It is in the list of what was looked at and why, once.
+        $run = LegalMonitoringRun::query()->withoutLegalEntityScope()->sole();
+        $this->assertSame(['record:'.$change->id, 'fact_change', 'finished'], [$run->slot, $run->cause, $run->state]);
+        $this->assertEqualsCanonicalizing(LegalObligation::query()->withoutLegalEntityScope()->pluck('id')->all(), array_column($run->touched, 'id'));
+    }
+
+    #[Test]
+    public function work_that_broke_is_on_record_as_broken_and_may_be_taken_up_again(): void
+    {
+        app(LegalEntityContext::class)->runOnly((int) $this->entity->id, function (): void {
+            $once = fn (Closure $work): ?LegalMonitoringRun => app(MonitoringRuns::class)->once(
+                $this->entity, LegalMonitoringRun::RE_EVALUATION, 'record:1', LegalMonitoringRun::BY_FACT, [], $work,
+            );
+
+            $this->assertThrows(fn () => $once(static fn (): array => throw new RuntimeException('it broke')), RuntimeException::class);
+            $this->assertSame('failed', LegalMonitoringRun::query()->sole()->state);
+
+            $this->assertSame('finished', $once(static fn (): array => [])?->state);
+            $this->assertNull($once(static fn (): array => throw new RuntimeException('it was done already')));
+        });
     }
 
     #[Test]
@@ -142,6 +182,7 @@ final class ReevaluateAfterChangeTest extends TestCase
                 app(FactRegister::class)->record(
                     (int) $this->entity->id, LegalFactKey::EMPLOYEE_COUNT, ['count' => 7], new Statement('2024-01-01'), $this->clerk,
                 );
+                ReevaluateAfterChange::ask((int) $this->entity->id);
 
                 throw new RuntimeException('something later in the same request failed');
             });
@@ -151,19 +192,71 @@ final class ReevaluateAfterChangeTest extends TestCase
 
         $this->assertSame([0, 0], [$ran, LegalEntityChange::query()->withoutLegalEntityScope()->count()]);
 
-        // The same write, kept: the question goes out once the write is there to be read.
-        app(FactRegister::class)->record(
-            (int) $this->entity->id, LegalFactKey::EMPLOYEE_COUNT, ['count' => 7], new Statement('2024-01-01'), $this->clerk,
-        );
+        // The same write, kept. The register asks for nothing itself: whoever called it may have more
+        // to write, and what they wrote is answered together.
+        foreach ([LegalFactKey::EMPLOYEE_COUNT => ['count' => 7], LegalFactKey::LICENSED_ACTIVITY => ['label' => 'Example trading']] as $key => $value) {
+            app(FactRegister::class)->record((int) $this->entity->id, $key, $value, new Statement('2024-01-01'), $this->clerk);
+        }
+
+        $this->assertSame(0, $ran);
+
+        ReevaluateAfterChange::ask((int) $this->entity->id);
+        ReevaluateAfterChange::ask((int) $this->entity->id);
+
         $this->assertSame(1, $ran);
+        $this->assertSame(0, LegalEntityChange::query()->withoutLegalEntityScope()->whereNull('evaluated_at')->count());
     }
 
-    private function rule(): void
+    /**
+     * Whoever writes to a record has to ask, now that the register does not.
+     *
+     * One write by each road the API has. After it, nothing that matters is left unanswered.
+     */
+    #[Test]
+    public function every_way_of_writing_to_a_record_has_its_question_answered(): void
+    {
+        $post = fn (string $path, array $body): TestResponse => $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, $path), $body);
+        $patch = fn (string $path, array $body): TestResponse => $this->actingAs($this->clerk)->patchJson($this->entityUrl($this->entity, $path), $body);
+        $place = (int) $this->entity->jurisdiction_id;
+
+        $fact = $this->record(LegalFactKey::MARKET, ['country' => 'AE'])->assertCreated()->json('data.id');
+        $this->answered('a fact recorded');
+        $post('facts/'.$fact.'/end', ['effective_to' => '2024-06-30'])->assertOk();
+        $this->answered('a fact ended');
+        $wrong = $this->record(LegalFactKey::MARKET, ['country' => 'SA'])->assertCreated()->json('data.id');
+        $post('facts/'.$wrong.'/withdraw', ['reason' => 'It was somebody else'])->assertOk();
+        $this->answered('a fact taken back');
+
+        $branch = $post('establishments', [
+            'kind' => 'branch', 'name' => 'Example Branch', 'country_code' => 'AE', 'jurisdiction_id' => $place, 'opened_on' => '2024-02-01',
+        ])->assertCreated()->json('data.id');
+        $this->answered('a place opened');
+        $post('establishments/'.$branch.'/close', ['closed_on' => '2024-09-30'])->assertOk();
+        $this->answered('a place closed');
+
+        $post('registrations', [
+            'kind' => 'vat', 'jurisdiction_id' => $place, 'registration_number' => '100000000000001', 'status' => 'active', 'registered_on' => '2024-03-01',
+        ])->assertCreated();
+        $this->answered('a registration recorded');
+
+        $patch('', ['entity_form' => 'llc', 'effective_on' => '2024-01-01'])->assertOk();
+        $this->answered('who the company is');
+    }
+
+    private function answered(string $after): void
+    {
+        $changes = LegalEntityChange::query()->withoutLegalEntityScope()->where('material', true)->get();
+
+        $this->assertNotEmpty($changes, $after);
+        $this->assertSame([], $changes->whereNull('evaluated_at')->pluck('subject')->all(), $after.' left a question nobody asked');
+    }
+
+    private function rule(string $key = LegalFactKey::EMPLOYEE_COUNT, int $from = 5): void
     {
         $this->approvedRule(
             $this->placeOnTheMap('AE'), 'filing_requirement', ['form' => 'EX-1', 'frequency' => 'quarter'],
-            expression: ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 5]],
-            inputs: ['staff' => ['type' => 'integer', 'source' => 'fact', 'fact_key' => LegalFactKey::EMPLOYEE_COUNT]],
+            expression: ['compare' => ['input' => 'held', 'op' => '>=', 'value' => $from]],
+            inputs: ['held' => ['type' => 'integer', 'source' => 'fact', 'fact_key' => $key]],
         );
         app(LegalEntityContext::class)->resolve(null);
     }

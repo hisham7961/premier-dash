@@ -117,7 +117,7 @@ const minutesNote = computed(() =>
 </script>
 
 <template>
-    <UiModal :open="open" :title="t('reauth.title')" size="sm" @close="cancel">
+    <UiModal :open="open" :title="t('reauth.title')" size="sm" above @close="cancel">
         <form class="reauth" @submit.prevent="confirm">
             <p class="t-body reauth__why">{{ t('reauth.why') }}</p>
 

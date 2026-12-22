@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Models\Company;
 use App\Models\CompanyTaxSetting;
 use App\Models\FiscalPosition;
 use Brick\Math\BigDecimal;
@@ -117,6 +118,22 @@ final class TaxConsistency
         }
 
         return $findings;
+    }
+
+    /**
+     * The same findings for one named company, for a caller with no reader behind it.
+     *
+     * A scheduled audit runs as nobody, so the ambient scope is empty and `findings()` would answer
+     * for no company at all. Every query below names this company, which is the boundary that
+     * matters; who may read the answer is the caller's question.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findingsFor(int $companyId, DateRange $range): array
+    {
+        $company = Company::query()->find($companyId, ['id', 'name']);
+
+        return $company === null ? [] : $this->forCompany($companyId, (string) $company->name, $range);
     }
 
     /**
@@ -440,6 +457,7 @@ final class TaxConsistency
 
         if ($settings->registration_number !== null && $settings->registration_number !== '') {
             $known = FiscalPosition::query()
+                ->withoutGlobalScopes()
                 ->where('company_id', $companyId)
                 ->whereNull('removed_at')
                 ->whereNotNull('foreign_vat')

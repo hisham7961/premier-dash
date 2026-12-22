@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Support\PeriodName;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
 use Brick\Math\BigDecimal;
@@ -87,9 +88,9 @@ final class ProfitAndLoss
         $lines[] = self::total('net_profit', 'Net profit', 'صافي الربح', $current['net_profit'], $prior['net_profit'] ?? null);
 
         $lines[] = new StatementLine(
-            'compared_with', StatementLine::HEADING,
-            'Compared with '.$before->startDate().' to '.$before->endDate(),
-            'مقارنةً بالفترة من '.$before->startDate().' إلى '.$before->endDate(),
+            'compared_with', StatementLine::MEMO,
+            'Compared with '.PeriodName::between($before->startDate(), $before->endDate(), 'en', within: true),
+            'المقارنة مع '.PeriodName::between($before->startDate(), $before->endDate(), 'ar', within: true),
             note: $priorKnown ? null : ($priorBooks->problem['en'] ?? 'The books were kept in another currency then.'),
             noteAr: $priorKnown ? null : ($priorBooks->problem['ar'] ?? 'كانت الدفاتر ممسوكة بعملة أخرى حينها.'),
         );

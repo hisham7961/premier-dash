@@ -43,6 +43,9 @@ class LegalEntityFact extends Model
             'verified_at' => 'datetime',
             'withdrawn_at' => 'datetime',
             'confidence' => 'decimal:4',
+            'cited_page' => 'integer',
+            'cited_line' => 'integer',
+            'rejected_at' => 'datetime',
         ];
     }
 
@@ -53,18 +56,18 @@ class LegalEntityFact extends Model
 
     public function recordedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function verifiedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'verified_by');
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
     }
 
     /** Who ended this fact, or took it back as recorded in error. */
     public function closedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'closed_by');
+        return $this->belongsTo(User::class, 'closed_by')->withTrashed();
     }
 
     /** The paper that bears it out: one of the entity's own documents, linked and never copied. */
@@ -76,6 +79,34 @@ class LegalEntityFact extends Model
     public function supersededBy(): BelongsTo
     {
         return $this->belongsTo(self::class, 'superseded_by_id');
+    }
+
+    /** The paper this value was read off, where it was read off one. */
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'legal_document_id');
+    }
+
+    public function extraction(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocumentExtraction::class, 'legal_document_extraction_id');
+    }
+
+    public function rejectedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'rejected_by')->withTrashed();
+    }
+
+    /**
+     * Facts about the company, leaving out what its papers say about themselves.
+     *
+     * A certificate's number is a statement about the certificate. It has no date from which it was
+     * true of the company, so it answers no as-of question, and an entity's own list of facts leaves
+     * it to the document it belongs to.
+     */
+    public function scopeAboutTheEntity(Builder $query): Builder
+    {
+        return $query->whereNull('legal_document_id');
     }
 
     /**

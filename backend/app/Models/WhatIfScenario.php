@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Scopes\LegalScenarioScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Validation\ValidationException;
 
 /**
  * A saved supposition. LOCAL only; never written to Odoo.
@@ -16,6 +18,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * Deliberately a plain `Model` and not `CompanyScoped`: a scenario belongs to the person who wrote
  * it, not to a company, and it carries no company list to scope by. {@see ScenarioLibrary}
+ *
+ * One about a legal entity does say whose it is, and {@see LegalScenarioScope} holds every query to
+ * that.
  */
 class WhatIfScenario extends Model
 {
@@ -23,6 +28,22 @@ class WhatIfScenario extends Model
     public const DEFINITION_VERSION = 1;
 
     protected $guarded = ['id'];
+
+    protected static function booted(): void
+    {
+        self::addGlobalScope(new LegalScenarioScope);
+
+        // A name is one slot for each author, and it can be held by a scenario about an entity they
+        // no longer reach. Without this the database finds out, and answers with a fault.
+        self::creating(static function (self $scenario): void {
+            $taken = self::query()->withoutGlobalScope(LegalScenarioScope::class)
+                ->where('user_id', $scenario->user_id)->where('name', $scenario->name)->exists();
+
+            if ($taken) {
+                throw ValidationException::withMessages(['name' => trans('legal.scenario_name_taken')]);
+            }
+        });
+    }
 
     protected function casts(): array
     {

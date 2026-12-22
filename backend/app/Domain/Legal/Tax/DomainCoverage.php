@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
-use App\Domain\Legal\Obligations\EntityJurisdictions;
+use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\CrossBorderDetermination;
@@ -97,7 +97,7 @@ final readonly class DomainCoverage
     {
         $speaking = [];
 
-        foreach (EntityJurisdictions::places($entity, $on) as $id) {
+        foreach (EntityJurisdictions::idsOn($entity, $on->toDateString()) as $id) {
             $place = Jurisdiction::query()->find($id);
             $found = $this->rules->governingOn($id, $on->toDateString(), self::KINDS);
 

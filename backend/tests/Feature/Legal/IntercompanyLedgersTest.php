@@ -349,6 +349,10 @@ final class IntercompanyLedgersTest extends TestCase
         self::assertSame($refusal->json('problems'), $this->ask($one, 'POST', 'intercompany-links', [...$body, 'legal_entity_id' => 999_999])->json('problems'));
         $this->ask($this->holderOf([$this->company, $this->otherCompany], [Permissions::LEGAL_MANAGE_ENTITIES]), 'POST', 'intercompany-links', $body)->assertForbidden();
 
+        // The two can be named whichever company is selected, and by nobody who holds one of them.
+        $nameable = fn (User $by): array => array_column($this->ask($by, 'GET', "intercompany-links?companies={$this->company->id}")->assertOk()->json('meta.entities'), 'id');
+        self::assertSame([[$this->entity->id, $this->sister->id], [$this->entity->id]], [$nameable($this->both), $nameable($one)]);
+
         $asked = $this->ask($this->both, 'POST', 'intercompany-links', $body)->assertStatus(202)->json('data');
         self::assertSame(['a_request_is_already_waiting'], $this->ask($this->both, 'POST', 'intercompany-links', $body)->assertStatus(422)->json('problems'));
 

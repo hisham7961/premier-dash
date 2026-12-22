@@ -12,6 +12,7 @@ use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Simulation\GoverningRules;
@@ -25,6 +26,7 @@ use App\Domain\Legal\Simulation\ScenarioOutflows;
 use App\Domain\Legal\Simulation\ScenarioRecord;
 use App\Domain\Legal\Simulation\ScenarioRun;
 use App\Domain\Legal\Simulation\ScenarioSensitivity;
+use App\Domain\Legal\Simulation\ScenarioThresholds;
 use App\Domain\Legal\Simulation\SimulatedBasis;
 use App\Domain\Legal\Simulation\SimulationDisclosure;
 use App\Models\LegalEntity;
@@ -52,9 +54,6 @@ final class LegalSimulation
 {
     /** The six figures a simulation starts from, in the order the finance screen shows them. */
     private const FIGURES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit'];
-
-    /** Figures that move with sales. What a business buys does not have to. */
-    private const SOLD = ['turnover', 'taxable_turnover'];
 
     public function __construct(
         private readonly SimulationEngine $engine,
@@ -102,6 +101,7 @@ final class LegalSimulation
         return [
             'answer' => [
                 ...$outcome,
+                'assumptions' => [...self::supposedOfTheBooks($legal, $financial), ...$outcome['assumptions']],
                 'optimization' => $planning,
                 'financial' => $figures,
                 'sensitivity' => $sensitivity,
@@ -110,6 +110,36 @@ final class LegalSimulation
             'versions' => array_values($versions),
             'rules' => $rules,
             'record' => $record,
+        ];
+    }
+
+    /**
+     * What is supposed of a company's own books: what changes, and the days it is changed over.
+     *
+     * Whoever may read the question may read these. What they come to is another matter.
+     *
+     * @return list<array{input: string, label: string, label_ar: string, kind: string, value: mixed, says: null, says_ar: null}>
+     */
+    private static function supposedOfTheBooks(LegalScenarioDefinition $legal, ScenarioDefinition $financial): array
+    {
+        if (! in_array($legal->type, [LegalScenarioType::SALES_GROWTH, LegalScenarioType::RELOCATION], true)) {
+            return [];
+        }
+
+        $line = static fn (string $input, string $en, string $ar, string $kind, mixed $value): array => [
+            'input' => $input, 'label' => $en, 'label_ar' => $ar, 'kind' => $kind, 'value' => $value, 'says' => null, 'says_ar' => null,
+        ];
+        $changes = $legal->type === LegalScenarioType::SALES_GROWTH ? $financial->assumptions : [];
+        $levers = Lever::catalogue();
+        $over = $financial->dateRange();
+
+        return [
+            ...array_map(static fn (Assumption $one): array => $line(
+                $one->lever, $levers[$one->lever]['en'], $levers[$one->lever]['ar'], 'change', $one->changePercent,
+            ), array_values($changes)),
+            $line('period', 'From the figures of', 'من أرقام المدة', 'period', [
+                'from' => $over->start->toDateString(), 'to' => $over->end->toDateString(),
+            ]),
         ];
     }
 
@@ -224,7 +254,11 @@ final class LegalSimulation
     /**
      * One of an entity's own figures over the window a rule measures, as the scenario leaves it.
      *
-     * @return (Closure(LegalEntity, string, string): array{before: Metric, after: Metric})|null
+     * Books that put no tax on any sale do not say which of them a limit on taxable sales would
+     * count, and a nought there would read as room left below the limit. All of them are counted
+     * then, and `untaxed` says so. Where they cannot be added up either, that is the answer.
+     *
+     * @return (Closure(LegalEntity, string, string): array{before: Metric, after: Metric, untaxed: bool})|null
      */
     private function restated(
         LegalScenarioDefinition $legal,
@@ -241,21 +275,34 @@ final class LegalSimulation
             static fn (): Metric => $record->figure($entity, $figure, $window, $asOf),
         );
 
-        return function (LegalEntity $entity, string $figure, string $window) use ($legal, $financial, $disclosure, $read): array {
-            $before = $read($entity, $figure, $window);
+        /** @var Closure(LegalEntity, string, string): array{0: Metric, 1: bool} $sold */
+        $sold = static function (LegalEntity $entity, string $figure, string $window) use ($read): array {
+            $own = $read($entity, $figure, $window);
 
-            if (! in_array($figure, self::SOLD, true)) {
-                return ['before' => $before, 'after' => SimulatedBasis::unavailable(
+            if ($figure !== DerivedFigure::TAXABLE_TURNOVER || ! ScenarioThresholds::holdsNothing($own)) {
+                return [$own, false];
+            }
+
+            $all = $read($entity, DerivedFigure::TURNOVER, $window);
+
+            return ScenarioThresholds::holdsNothing($all) ? [$own, false] : [$all, $all->isAvailable()];
+        };
+
+        return function (LegalEntity $entity, string $figure, string $window) use ($legal, $financial, $disclosure, $sold): array {
+            [$before, $untaxed] = $sold($entity, $figure, $window);
+
+            if (! in_array($figure, ScenarioRun::SOLD, true)) {
+                return ['before' => $before, 'untaxed' => false, 'after' => SimulatedBasis::unavailable(
                     Unavailable::DATA_NOT_AVAILABLE,
                     'This limit is measured on what the business buys, and this scenario supposes only what it sells.',
                     'يُقاس هذا الحدّ على ما تشتريه المنشأة، ولا يفترض هذا السيناريو إلا ما تبيعه.',
                 )];
             }
 
-            $simulated = static fn (Closure $figure): array => ['before' => $before, 'after' => $disclosure->simulated($figure)];
+            $simulated = static fn (Closure $figure, bool $untaxed): array => ['before' => $before, 'after' => $disclosure->simulated($figure), 'untaxed' => $untaxed];
 
             if ($legal->type === LegalScenarioType::SALES_GROWTH) {
-                return $simulated(fn (): Metric => $this->engine->revenueUnder($before, $financial->assumptions));
+                return $simulated(fn (): Metric => $this->engine->revenueUnder($before, $financial->assumptions), $untaxed);
             }
 
             $share = (string) $legal->decimal('moved_share_percent');
@@ -264,12 +311,14 @@ final class LegalSimulation
             if ($from instanceof LegalEntity && $from->is($entity)) {
                 return $simulated(fn (): Metric => $this->engine->revenueUnder($before, [
                     Assumption::of(Lever::SALES_VOLUME, (string) BigDecimal::of($share)->negated()),
-                ]));
+                ]), $untaxed);
             }
 
+            [$moving, $movesUntaxed] = $from === null ? [self::outOfReach(), false] : $sold($from, $figure, $window);
+
             return $simulated(fn (): Metric => $from === null
-                ? self::outOfReach()
-                : $this->engine->joined($before, $this->engine->partOf($read($from, $figure, $window), $share), $this->areAddable($legal)));
+                ? $moving
+                : $this->engine->joined($before, $this->engine->partOf($moving, $share), $this->areAddable($legal)), $untaxed || $movesUntaxed);
         };
     }
 

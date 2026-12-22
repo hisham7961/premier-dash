@@ -61,7 +61,7 @@ class ComplianceControlException extends Model
 
     public function closer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'closed_by');
+        return $this->belongsTo(User::class, 'closed_by')->withTrashed();
     }
 
     public function isOpen(): bool

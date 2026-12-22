@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
@@ -158,7 +160,7 @@ final class LegalSimulationController extends Controller
      * The guard runs before the write and over every word the author typed. A refusal recorded
      * against a stored scenario would be a refusal with a row somebody can later edit the name of.
      */
-    public function store(AnalyticsRequest $request): JsonResponse
+    public function store(AnalyticsRequest $request, AuditLogger $audit): JsonResponse
     {
         $author = $this->user($request);
         $payload = $this->payload($request);
@@ -207,6 +209,8 @@ final class LegalSimulationController extends Controller
             ], 422);
         }
 
+        $audit->log('legal.scenario.saved', $saved, context: ['scenario_type' => $payload['scenario_type']]);
+
         return response()->json(['data' => $this->library->present($saved, $author)], 201);
     }
 
@@ -245,11 +249,6 @@ final class LegalSimulationController extends Controller
         }
 
         $worked = $this->work($request, $row, $replay['definition']);
-
-        if ($worked === null) {
-            return $this->outOfReach($row, $reader);
-        }
-
         $this->library->recordRun($row, $worked['versions']);
         $run = $this->runs->keep($row, $reader, $worked['rules']->kept(), $worked['versions'], $worked['record']->all(), $worked['answer']);
 
@@ -397,15 +396,14 @@ final class LegalSimulationController extends Controller
     }
 
     /**
-     * @return array{answer: array<string, mixed>, versions: list<LegalRuleVersion>, rules: GoverningRules, record: ScenarioRecord}|null null where the scenario is about an entity this reader may not see
+     * A scenario about an entity is found only by a reader who reaches the entity, so one that was
+     * found and names an entity that is not here is not worked out as if it named none.
+     *
+     * @return array{answer: array<string, mixed>, versions: list<LegalRuleVersion>, rules: GoverningRules, record: ScenarioRecord}
      */
-    private function work(AnalyticsRequest $request, WhatIfScenario $row, LegalScenarioDefinition $definition): ?array
+    private function work(AnalyticsRequest $request, WhatIfScenario $row, LegalScenarioDefinition $definition): array
     {
-        $entity = $row->legal_entity_id === null ? null : LegalEntity::query()->find((int) $row->legal_entity_id);
-
-        if ($row->legal_entity_id !== null && $entity === null) {
-            return null;
-        }
+        $entity = $row->legal_entity_id === null ? null : LegalEntity::query()->findOrFail((int) $row->legal_entity_id);
 
         return $this->simulation->answer(
             $definition,
@@ -414,27 +412,6 @@ final class LegalSimulationController extends Controller
             $this->user($request),
             $request->metricContext(),
         );
-    }
-
-    /**
-     * A shared scenario about an entity that is not in the reader's scope.
-     *
-     * The question was shared, so its title is theirs to read. The entity was not, and answering
-     * from another one's record would answer a different question.
-     */
-    private function outOfReach(WhatIfScenario $row, User $reader): JsonResponse
-    {
-        return response()->json([
-            'error' => 'unprocessable',
-            'message' => 'This scenario is about a legal entity that is not among the companies you are viewing.',
-            'message_ar' => 'هذا السيناريو عن كيان قانوني ليس ضمن الشركات التي تعرضها الآن.',
-            'problems' => [[
-                'code' => 'the_entity_of_this_scenario_is_out_of_reach',
-                'en' => 'The question can be read by anybody it was shared with. Answering it needs the entity it is about: choose its company, if you may see it.',
-                'ar' => 'يستطيع قراءة السؤال كلُّ من شُورك معه. أما الإجابة عنه فتحتاج إلى الكيان الذي يخصّه: اختر شركته إن كان يحقّ لك الاطلاع عليها.',
-            ]],
-            'data' => ['scenario' => $this->library->present($row, $reader)],
-        ], 422);
     }
 
     /**

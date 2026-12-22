@@ -10,6 +10,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Models\Company;
@@ -17,6 +18,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
+use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -62,8 +64,8 @@ final class ScenarioMoneyTest extends TestCase
         ], $this->secondId);
         $this->journal(8102, '2026-05-11', [['Administrative expenses', 'expense', '5000.000', '0']], $this->secondId);
 
-        $this->entity = $this->entityOf('First Entity', $this->home, $this->companyId, 'KWD');
-        $this->other = $this->entityOf('Second Entity', $this->home, $this->secondId, 'KWD');
+        $this->entity = $this->entityIn('First Entity', $this->home, $this->companyId, 'KWD');
+        $this->other = $this->entityIn('Second Entity', $this->home, $this->secondId, 'KWD');
 
         // Turnover as the law measures it is read from the invoices, not from the journal.
         $this->aSale($this->connectionId, $this->companyId, 'out_invoice', '100000.000', date: '2026-05-10');
@@ -181,6 +183,114 @@ final class ScenarioMoneyTest extends TestCase
     }
 
     #[Test]
+    public function books_that_tax_no_sale_are_not_read_as_room_below_a_limit_on_taxable_ones(): void
+    {
+        $limit = $this->limitOnTaxableSales('105000');
+        $planner = $this->planner([$this->companyId]);
+        $counted = 'No sale in these books carries a tax, so all of them are counted as taxable.';
+
+        // 100,000 sold and no tax on any of it. The taxed sales add up to nought, which is what the
+        // books of every business that has not registered yet would say.
+        $answer = $this->growth($planner, '10');
+        $line = $this->lineOf($answer['legal_impact'], $limit);
+        self::assertSame('110000.000', $line['supposed']['value']);
+        self::assertTrue($line['crossed']);
+        self::assertSame('yes', $line['applies']);
+        self::assertNull($line['measured']['value'], 'nought is not what this business has sold');
+        self::assertStringContainsString('is not known', $line['measured']['detail']);
+        self::assertContains($counted, array_column($answer['taken_as'], 'en'));
+        self::assertSame(['sold'], array_column($answer['assumed_answers'], 'input'));
+
+        // Its author knows better, and the limit is held against what they say.
+        $said = $this->answered($planner, LegalScenarioType::SALES_GROWTH, [
+            'jurisdiction_ids' => [$this->home->id], 'answers' => ['sold' => '90000'],
+        ], [...self::YEAR, 'assumptions' => [['lever' => 'sales_volume', 'change_percent' => '10']], 'legal_entity_id' => $this->entity->id]);
+        $line = $this->lineOf($said['legal_impact'], $limit);
+        self::assertSame('90000.000', $line['supposed']['value']);
+        self::assertTrue($line['is_answered']);
+        self::assertFalse($line['crossed']);
+        self::assertSame('15000.000', $line['headroom']['value']);
+        self::assertSame([], $said['assumed_answers']);
+
+        // Once one sale carries a tax the books do answer, and only the taxed ones count.
+        $this->aSale($this->connectionId, $this->companyId, 'out_invoice', '4000.000', tax: '200.000', date: '2026-05-10');
+        $taxed = $this->growth($planner, '10');
+        $line = $this->lineOf($taxed['legal_impact'], $limit);
+        self::assertSame('4000.000', $line['measured']['value']);
+        self::assertSame('4400.000', $line['supposed']['value']);
+        self::assertFalse($line['crossed']);
+        self::assertNotContains($counted, array_column($taxed['taken_as'], 'en'));
+        self::assertSame([], $taxed['assumed_answers']);
+    }
+
+    #[Test]
+    public function untaxed_sales_that_cannot_be_added_up_leave_the_limit_unknown(): void
+    {
+        $limit = $this->limitOnTaxableSales('105000');
+        $this->aSale($this->connectionId, $this->companyId, 'out_invoice', '5000.000', date: '2026-05-10', currency: 'USD');
+
+        $answer = $this->growth($this->planner([$this->companyId]), '10');
+        $line = $this->lineOf($answer['legal_impact'], $limit);
+        self::assertNull($line['crossed'], 'no rate was recorded for that sale, and nought is not what was sold');
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $line['unavailable']['reason']);
+        self::assertStringContainsString('USD', $line['unavailable']['detail_ar']);
+        self::assertDoesNotMatchRegularExpression('/Missing|between/', $line['unavailable']['detail_ar'], 'the reason was handed on in one language');
+        self::assertNull($line['supposed']);
+        self::assertSame('unknown', $line['applies']);
+        self::assertSame([], $answer['taken_as'], 'nothing was counted, so nothing is said to have been');
+    }
+
+    #[Test]
+    public function a_business_that_sold_nothing_is_below_its_limit(): void
+    {
+        $limit = $this->limitOnTaxableSales('105000');
+        DB::table('invoices')->where('company_id', $this->companyId)->update(['state' => 'draft']);
+        DB::table('invoice_items')->where('company_id', $this->companyId)->update(['move_state' => 'draft']);
+
+        $line = $this->lineOf($this->growth($this->planner([$this->companyId]), '10')['legal_impact'], $limit);
+        self::assertSame('0.000', $line['measured']['value']);
+        self::assertFalse($line['crossed']);
+    }
+
+    #[Test]
+    public function untaxed_sales_that_move_are_counted_on_both_sides(): void
+    {
+        $limit = $this->limitOnTaxableSales('60000');
+        $answer = $this->move($this->planner([$this->companyId, $this->secondId]), '30', '?companies=all');
+
+        // 100,000 and 40,000 as they stand; thirty per cent of the first is 30,000.
+        self::assertSame('70000.000', $this->lineOf($answer['legal_impact'], $limit, 'from')['supposed']['value']);
+        $to = $this->lineOf($answer['legal_impact'], $limit, 'to');
+        self::assertSame('70000.000', $to['supposed']['value']);
+        self::assertTrue($to['crossed'], 'the receiving company passes a limit it was 20,000 below');
+        self::assertContains('No sale in these books carries a tax, so all of them are counted as taxable.', array_column($answer['taken_as'], 'en'));
+    }
+
+    #[Test]
+    public function a_turnover_typed_in_says_it_was_counted_as_taxable_and_what_would_change_it(): void
+    {
+        $limit = $this->limitOnTaxableSales('105000');
+        $planner = $this->planner([$this->companyId]);
+        $ask = fn (array $more = []): array => $this->answered($planner, LegalScenarioType::THRESHOLD_CROSSING, [
+            'jurisdiction_ids' => [$this->home->id], 'supposed_turnover' => '110000', 'currency' => 'KWD', ...$more,
+        ], ['legal_entity_id' => $this->entity->id]);
+
+        $answer = $ask();
+        $line = $this->lineOf($answer['legal_impact'], $limit);
+        self::assertTrue($line['crossed']);
+        self::assertNull($line['measured']['value']);
+        self::assertContains('The turnover supposed is counted as taxable in full.', array_column($answer['taken_as'], 'en'));
+        self::assertSame(['sold'], array_column($answer['assumed_answers'], 'input'));
+
+        $said = $ask(['answers' => ['sold' => '104999.999']]);
+        $line = $this->lineOf($said['legal_impact'], $limit);
+        self::assertFalse($line['crossed']);
+        self::assertSame('0.001', $line['headroom']['value']);
+        self::assertSame([], $said['taken_as']);
+        self::assertSame(['sold'], array_column($said['answered'], 'input'));
+    }
+
+    #[Test]
     public function an_entitys_figures_are_all_of_its_companies_or_none(): void
     {
         $limit = $this->limit('130000');
@@ -205,6 +315,7 @@ final class ScenarioMoneyTest extends TestCase
         $planner = $this->planner([$this->companyId]);
 
         $line = $this->lineOf($this->growth($planner, '10', ['range' => 'custom', 'start' => '2026-05-01', 'end' => '2026-05-31'], entity: null)['legal_impact'], $limit);
+        self::assertFalse($this->actingAs($planner)->getJson('/api/v1/legal/simulations')->assertOk()->json('data.0.is_about_a_prospect'), 'the companies in view exist');
 
         self::assertNull($line['crossed']);
         self::assertNull($line['headroom']);
@@ -323,21 +434,21 @@ final class ScenarioMoneyTest extends TestCase
 
         $author = $this->planner([$this->companyId, $this->secondId]);
         $id = $this->saved($author, LegalScenarioType::RELOCATION, $this->moving('25'), [...self::YEAR, 'shared' => true], '?companies=all');
-        $given = $this->outcomeOf($this->planner([$this->secondId]), $id)->assertOk();
+        $reader = $this->planner([$this->secondId]);
+        $this->outcomeOf($reader, $id)->assertNotFound();
+
+        // Let into the first entity's record, and still not into its company's books.
+        UserLegalEntityAccess::query()->create(['user_id' => $reader->id, 'legal_entity_id' => $this->entity->id, 'granted_by' => $author->id]);
+        $given = $this->outcomeOf($reader->fresh(), $id, '?companies=all&entities=all')->assertOk();
         $answer = $given->json('data');
 
         // Both companies exist, so a move is not about one that nobody has formed.
         self::assertFalse($given->json('meta.scenario.is_about_a_prospect'));
 
-        [$from, $to] = $answer['legs'];
-        self::assertFalse($from['reachable']);
-        self::assertNull($from['name']);
-        self::assertTrue($to['reachable']);
-
         // Not the other company's sales, nor the quarter of them that would arrive.
         $said = (string) json_encode($answer);
 
-        foreach (['First Entity', '100000', '75000', '25000.000', '65000'] as $theirs) {
+        foreach (['100000', '75000', '25000.000', '65000'] as $theirs) {
             self::assertStringNotContainsString($theirs, $said, $theirs.' reached somebody who may not see the first company');
         }
 
@@ -420,6 +531,19 @@ final class ScenarioMoneyTest extends TestCase
     {
         return $this->pack($this->home, 'value_added_tax', [
             'vat.registration' => [RuleOutcome::REGISTRATION_THRESHOLD, ['amount' => $amount, 'unit' => 'currency:KWD', 'measured_over' => 'calendar_year', 'measures' => 'turnover']],
+        ])['vat.registration'];
+    }
+
+    /** A limit whose rule asks how much of what was sold is taxable. */
+    private function limitOnTaxableSales(string $amount): LegalRuleVersion
+    {
+        return $this->pack($this->home, 'value_added_tax', [
+            'vat.registration' => [
+                RuleOutcome::REGISTRATION_THRESHOLD,
+                ['amount' => $amount, 'unit' => 'currency:KWD', 'measured_over' => 'calendar_year', 'measures' => DerivedFigure::TAXABLE_TURNOVER],
+                ['compare' => ['input' => 'sold', 'op' => '>=', 'value' => $amount]],
+                ['sold' => ['type' => 'decimal', 'source' => 'derived', 'unit' => 'currency:KWD', 'period' => 'calendar_year', 'derived_key' => DerivedFigure::TAXABLE_TURNOVER]],
+            ],
         ])['vat.registration'];
     }
 

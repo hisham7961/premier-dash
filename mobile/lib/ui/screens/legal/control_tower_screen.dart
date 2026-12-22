@@ -47,8 +47,11 @@ import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'duty_pieces.dart';
+import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'paper_pieces.dart' show LinkText;
 
 /// The groups, in the order an owner reads them: what needs them, what is owed, then the work.
 ///
@@ -72,6 +75,7 @@ const _owed = <(String, String)>[
   ('obligations_due_soon', 'dueSoon'),
   ('obligations_applicability_unknown', 'applicabilityUnknown'),
   ('obligations_compliance_unknown', 'complianceUnknown'),
+  ('obligations_uncovered', 'uncoveredDuties'),
   ('obligations_not_applicable', 'notApplicable'),
 ];
 
@@ -105,16 +109,20 @@ class ControlTowerScreen extends StatelessWidget {
         rows: 5,
         panel: true,
         load: () => LegalRepository(auth.api).controlTower(companies: filters.companyIds.toList()),
-        builder: (context, payload) => _Body(data: mapOf(payload['data'])),
+        builder: (context, payload) => _Body(
+          data: mapOf(payload['data']),
+          link: (address) => legalLink(context, address, auth: auth, filters: filters),
+        ),
       ),
     ],
   );
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.data});
+  const _Body({required this.data, required this.link});
 
   final Map<String, dynamic> data;
+  final VoidCallback? Function(String address) link;
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +157,12 @@ class _Body extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Score(score: figure('compliance_score')),
+        // Above the score: a share of ninety-eight says nothing about the breach it left out.
+        if (mapOf(data['confirmed_critical']) case final found when (found['count'] ?? 0) != 0) ...[
+          ConfirmedFindings(found, link: link, named: true),
+          const SizedBox(height: 14),
+        ],
+        _Score(score: figure('compliance_score'), more: link(LegalModule.status.address)),
         const SizedBox(height: 18),
 
         _Group(title: strings('legal.tower.needsYou'), children: tiles(_needsYou)),
@@ -255,9 +268,12 @@ class _Body extends StatelessWidget {
 /// is being claimed. The denominator and the exclusions are written underneath in whole sentences
 /// — a percentage whose population is a mystery is not a figure anybody can act on.
 class _Score extends StatelessWidget {
-  const _Score({required this.score});
+  const _Score({required this.score, required this.more});
 
   final Metric score;
+
+  /// Opens the duties the score is a share of.
+  final VoidCallback? more;
 
   @override
   Widget build(BuildContext context) {
@@ -335,6 +351,7 @@ class _Score extends StatelessWidget {
                 style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
               ),
             ),
+          if (more case final open?) LinkText(strings('legal.tower.everyDuty'), onTap: open),
         ],
       ),
     );

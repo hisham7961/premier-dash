@@ -2531,6 +2531,7 @@
                 "brand",
                 "category",
                 "product_type",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2567,6 +2568,7 @@
                 "brand",
                 "category",
                 "product_type",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2603,6 +2605,7 @@
                 "brand",
                 "category",
                 "product_type",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2639,6 +2642,7 @@
                 "brand",
                 "category",
                 "product_type",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2675,6 +2679,7 @@
                 "brand",
                 "category",
                 "product_type",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2711,6 +2716,7 @@
                 "brand",
                 "category",
                 "product_type",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2747,6 +2753,7 @@
                 "brand",
                 "category",
                 "product_type",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2783,6 +2790,7 @@
                 "brand",
                 "category",
                 "product_type",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2815,6 +2823,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2847,6 +2856,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2879,6 +2889,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -2911,6 +2922,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "currency",
                 "supplier"
             ],
@@ -3167,6 +3179,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "transfer_status",
                 "supplier"
             ],
@@ -3199,6 +3212,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "transfer_status",
                 "supplier"
             ],
@@ -3231,6 +3245,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "transfer_status",
                 "supplier"
             ],
@@ -3263,6 +3278,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "transfer_status",
                 "supplier"
             ],
@@ -3295,6 +3311,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "transfer_status",
                 "supplier"
             ],
@@ -3327,6 +3344,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "transfer_status",
                 "supplier"
             ],
@@ -3359,6 +3377,7 @@
             "dimensions": [
                 "company",
                 "connection",
+                "supplier_country",
                 "transfer_status",
                 "supplier"
             ],

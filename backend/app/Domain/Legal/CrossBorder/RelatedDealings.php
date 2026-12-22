@@ -52,6 +52,12 @@ final class RelatedDealings
             ->paginate($perPage);
     }
 
+    /** What one of those rows was for, in its own currency. */
+    public static function amountOf(object $row): Money
+    {
+        return Money::fromDatabase($row->total, (string) $row->currency_code);
+    }
+
     /**
      * What a period came to with each party, by what kind of movement and currency.
      *

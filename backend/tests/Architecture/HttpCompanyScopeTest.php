@@ -66,6 +66,10 @@ final class HttpCompanyScopeTest extends TestCase
             'kind' => 'rechecks',
             'why' => 'Same shape as the revenue categories.',
         ],
+        'Controllers/Api/V1/Admin/AccountRoleController.php::update' => [
+            'kind' => 'rechecks',
+            'why' => 'Same shape again: one account, and `isGranted` on its company.',
+        ],
         'Controllers/Api/V1/TaxController.php::settings' => [
             'kind' => 'narrowed',
             'why' => 'The loop runs over `grantedCompanies()` and filters each company\'s taxes '
@@ -165,7 +169,8 @@ final class HttpCompanyScopeTest extends TestCase
      * reader, and it is a way past the grant for anything else. A request never needs it: whoever
      * calls it has to decide what the reader may be shown, and that decision belongs in the domain.
      *
-     * `LegalEntityContext::runOver()` is the same thing for legal entities, and is held to this list too.
+     * `LegalEntityContext::runOnly()` does the same for one legal entity. `LegalMonitoringBoundaryTest`
+     * says which files may call it.
      */
     #[Test]
     public function the_http_layer_never_answers_on_nobodys_behalf(): void
@@ -192,8 +197,21 @@ final class HttpCompanyScopeTest extends TestCase
             'Providers/Legal/BooksSnapshot.php',
             // Answers nobody: it compares a signed close with its figures and moves it to review.
             'Jobs/RecheckApprovedClose.php',
+            // Puts an operation nobody answered in front of more people, in the one company it was
+            // held in. It reads the decision and no figure.
+            'Jobs/EscalateGuardrailHold.php',
+            // Audits the one company its run is about, and keeps what each check read. A finding is
+            // shown only to whoever holds every permission that check costs.
+            'Jobs/RunBooksAudit.php',
+            // Looks on a schedule. What it finds is kept as a kind and a count, names the permission
+            // it costs, and is told and shown only to whoever holds that.
+            'Jobs/WatchLegalEntity.php',
+            'Providers/Legal/BooksForMonitoring.php',
             // The same for one filing, over the one company and the one entity it is of.
             'Jobs/RecheckFiling.php',
+            // Writes notices. Each names what it costs to be told, which the dispatcher asks of every
+            // recipient and the notification centre asks again of whoever opens it.
+            'Providers/Legal/CentreNotices.php',
             // Counts what a close still has open, for an alert. It names nothing that is missing, and
             // it is told to whoever holds the alert's permission and may open that company.
             'Providers/Legal/ClosingDeadlineDetector.php',

@@ -379,6 +379,26 @@ final class AiMemoryIsolationTest extends TestCase
         );
     }
 
+    // ── The legal entities ──────────────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_turn_about_legal_records_is_judged_on_the_entities_it_could_have_spoken_of(): void
+    {
+        $user = $this->reader([$this->alpha->id], [Permissions::LEGAL_VIEW]);
+        $scope = ReadScope::for($user, $this->contextFor($user, [$this->alpha->id]));
+        $turn = fn (?array $entities, string $needed): AiMessage => new AiMessage([
+            'role' => AiMessage::ASSISTANT, 'content' => 'Two filings are open.', 'state' => AiMessage::ANSWERED, 'company_ids' => [$this->alpha->id],
+            'connection_ids' => [$this->alpha->odoo_connection_id], 'legal_entity_ids' => $entities, 'required_permissions' => [$needed],
+        ]);
+
+        self::assertSame(ReadScope::LEGAL_ENTITY, $scope->refusedFor($turn([999], Permissions::LEGAL_VIEW)));
+        // Written before anybody noted whose records it read, so nobody can say it is still this reader's.
+        self::assertSame(ReadScope::LEGAL_ENTITY, $scope->refusedFor($turn(null, Permissions::LEGAL_VIEW)));
+
+        self::assertTrue($scope->permits($turn([], Permissions::LEGAL_VIEW)));
+        self::assertTrue($scope->permits($turn(null, Permissions::SALES_VIEW)), 'a turn about sales was held to a legal rule');
+    }
+
     // ── Making a change of company visible ──────────────────────────────────────────────
 
     #[Test]

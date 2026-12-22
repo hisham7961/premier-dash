@@ -92,7 +92,7 @@ final readonly class TaxBookEntries
         });
     }
 
-    /** Taken off because it was the wrong entry. The row stays, with who took it off and why. */
+    /** Taken off because it was the wrong entry. The row stays, with who took it off and why; the trail does not repeat the reason. */
     public function withdraw(LegalTaxBookEntry $entry, string $reason, User $by): bool
     {
         return DB::transaction(function () use ($entry, $reason, $by): bool {
@@ -104,7 +104,8 @@ final readonly class TaxBookEntries
 
             $held->forceFill(['withdrawn_at' => now(), 'withdrawn_by' => $by->id, 'withdrawal_reason' => trim($reason)])->save();
             $this->audit->log(self::TAKEN_OFF, $held, [
-                'legal_entity_id' => (int) $held->legal_entity_id, 'tax' => $held->tax_domain, 'reason' => trim($reason),
+                'legal_entity_id' => (int) $held->legal_entity_id, 'tax' => $held->tax_domain,
+                'period_from' => $held->period_from->toDateString(), 'period_to' => $held->period_to->toDateString(),
             ], actor: $by, companyId: (int) $held->company_id);
 
             return true;

@@ -81,6 +81,24 @@ class LegalSource extends Model
         return $this->belongsTo(LegalAuthority::class, 'authority_id');
     }
 
+    /** @return BelongsTo<User, $this> the person who reads what changes in it */
+    public function reader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reader_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function readerNamer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reader_named_by');
+    }
+
+    /** @return HasMany<LegalSourceChange, $this> */
+    public function changes(): HasMany
+    {
+        return $this->hasMany(LegalSourceChange::class);
+    }
+
     public function versions(): HasMany
     {
         return $this->hasMany(LegalSourceVersion::class);
@@ -88,12 +106,12 @@ class LegalSource extends Model
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewed_by')->withTrashed();
     }
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->withTrashed();
     }
 
     /** Whether a rule may cite this source at all. A proposal has not been accepted by anybody. */

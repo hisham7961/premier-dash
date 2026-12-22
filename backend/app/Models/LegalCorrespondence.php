@@ -6,10 +6,13 @@ namespace App\Models;
 
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * One exchange with an authority — V4 §23.
@@ -34,6 +37,9 @@ class LegalCorrespondence extends Model
 {
     use LegalEntityScoped;
 
+    /** The day a letter is to be answered by, in the place the letter names. */
+    public const DUE_ON = '(legal_correspondence.response_due_at AT TIME ZONE legal_correspondence.response_due_zone)::date';
+
     protected $table = 'legal_correspondence';
 
     protected $guarded = ['id'];
@@ -48,6 +54,8 @@ class LegalCorrespondence extends Model
             'response_due_reviewed_at' => 'datetime',
             'requested_action_confidence' => 'decimal:4',
             'response_due_confidence' => 'decimal:4',
+            'response_period_days' => 'integer',
+            'stated_amount' => 'decimal:6',
             'severity_inputs' => 'array',
         ];
     }
@@ -97,7 +105,40 @@ class LegalCorrespondence extends Model
 
     public function recordedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
+    }
+
+    public function demandReviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'requested_action_reviewed_by')->withTrashed();
+    }
+
+    public function deadlineReviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'response_due_reviewed_by')->withTrashed();
+    }
+
+    /** The words of a reply, version by version, newest first. */
+    public function drafts(): HasMany
+    {
+        return $this->hasMany(LegalCorrespondenceDraft::class, 'legal_correspondence_id')->orderByDesc('version');
+    }
+
+    public function latestDraft(): HasOne
+    {
+        return $this->hasOne(LegalCorrespondenceDraft::class, 'legal_correspondence_id')->ofMany('version', 'max');
+    }
+
+    /** What the authority asked to be sent, in the order it was listed. */
+    public function requirements(): HasMany
+    {
+        return $this->hasMany(LegalCorrespondenceRequirement::class, 'legal_correspondence_id')->orderBy('id');
+    }
+
+    /** The work this letter gave somebody, on the one shared board. */
+    public function tasks(): MorphMany
+    {
+        return $this->morphMany(Task::class, 'subject')->orderBy('id');
     }
 
     public function scopeInState(Builder $query, string $state): Builder
@@ -116,13 +157,85 @@ class LegalCorrespondence extends Model
      *
      * The filter on the reviewer is the point. R23.8's deadline is an extraction, and an alert sent
      * on an unreviewed one is this platform telling an owner a date a model read off a scan.
+     *
+     * Both ends are days, and the last one counts. A deadline is a day in the place the letter
+     * names, so it is compared as that day and not as the moment the server keeps it as.
      */
     public function scopeDueBetween(Builder $query, string $from, string $to): Builder
     {
         return $query
             ->whereIn('response_due_state', CorrespondenceVocabulary::DEADLINE_DATED)
             ->whereNotNull('response_due_reviewed_at')
-            ->whereBetween('response_due_at', [$from, $to]);
+            ->whereRaw(self::DUE_ON.' BETWEEN ?::date AND ?::date', [$from, $to]);
+    }
+
+    /**
+     * Letters to us that nothing has been sent in answer to.
+     *
+     * With {@see scopeDueBetween()}, what a calendar or a reminder asks for. A letter that has been
+     * answered has no deadline left to miss, whatever date it still carries.
+     */
+    public function scopeUnanswered(Builder $query): Builder
+    {
+        return $query
+            ->live()
+            ->where('direction', CorrespondenceVocabulary::INCOMING)
+            ->whereNot(static fn (Builder $either): Builder => $either->answered());
+    }
+
+    /** Letters with something left to do: one to us that nobody answered, or one of ours not yet sent. */
+    public function scopeStillOpen(Builder $query): Builder
+    {
+        return $query->where(static fn (Builder $either): Builder => $either
+            ->where(static fn (Builder $theirs): Builder => $theirs->unanswered())
+            ->orWhere(static fn (Builder $ours): Builder => $ours->beingWritten()));
+    }
+
+    /** Letters of ours that nobody has sent yet. */
+    public function scopeBeingWritten(Builder $query): Builder
+    {
+        return $query
+            ->where($this->qualifyColumn('direction'), CorrespondenceVocabulary::OUTGOING)
+            ->whereIn($this->qualifyColumn('state'), [CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::APPROVED]);
+    }
+
+    /** Letters this paper is the text of, is the proof for, has to go with, or is cited in. */
+    public function scopeRestingOn(Builder $query, int $documentId): Builder
+    {
+        return $query->where(static fn (Builder $either): Builder => $either
+            ->where('legal_document_id', $documentId)
+            ->orWhereHas('events', static fn (Builder $event): Builder => $event->where('proof_document_id', $documentId))
+            ->orWhereHas('requirements', static fn (Builder $listed): Builder => $listed->where('legal_document_id', $documentId))
+            ->orWhereHas('drafts', static fn (Builder $draft): Builder => $draft
+                ->whereJsonContains('paragraphs', [['rests_on' => [['document_id' => $documentId]]]])));
+    }
+
+    /** Letters something was sent in answer to. */
+    public function scopeAnswered(Builder $query): Builder
+    {
+        return $query->whereExists(static fn ($reply) => $reply
+            ->selectRaw('1')
+            ->from('legal_correspondence as reply')
+            ->join('legal_correspondence_events as sent', static fn ($join) => $join
+                ->on('sent.legal_correspondence_id', '=', 'reply.id')
+                ->where('sent.to_state', CorrespondenceVocabulary::SENT))
+            ->whereColumn('reply.replies_to_id', 'legal_correspondence.id')
+            ->whereColumn('reply.legal_entity_id', 'legal_correspondence.legal_entity_id'));
+    }
+
+    /** Load with each letter whether something was sent in answer to it, for {@see isAnswered()}. */
+    public function scopeWithAnswered(Builder $query): Builder
+    {
+        return $query->withExists(['replies as answered' => static fn (Builder $replies): Builder => $replies
+            ->whereHas('events', static fn (Builder $events): Builder => $events->where('to_state', CorrespondenceVocabulary::SENT))]);
+    }
+
+    /** Something was sent in answer. A reply that is only written or approved has not answered anybody. */
+    public function isAnswered(): bool
+    {
+        return (bool) ($this->attributes['answered'] ?? $this->replies()
+            ->whereHas('events', static fn (Builder $events): Builder => $events->where('to_state', CorrespondenceVocabulary::SENT))
+            ->exists());
     }
 
     public function isExternal(): bool
@@ -153,5 +266,34 @@ class LegalCorrespondence extends Model
         return in_array((string) $this->response_due_state, CorrespondenceVocabulary::DEADLINE_DATED, true)
             && $this->response_due_at !== null
             && $this->response_due_reviewed_at !== null;
+    }
+
+    /**
+     * Somebody has settled the question of the deadline, whichever way.
+     *
+     * "The letter states none" is a finding too. Until a person says so it is only that a reader
+     * looked and found nothing.
+     */
+    public function deadlineIsSettled(): bool
+    {
+        return $this->response_due_reviewed_at !== null;
+    }
+
+    /** The day it is to be answered by, as a day in the place the letter names. */
+    public function responseDueOn(): ?string
+    {
+        return $this->response_due_at === null
+            ? null
+            : CarbonImmutable::parse($this->response_due_at)->setTimezone((string) $this->response_due_zone)->toDateString();
+    }
+
+    public function isDraft(): bool
+    {
+        return (string) $this->state === CorrespondenceVocabulary::INTERNAL_DRAFT;
+    }
+
+    public function isOutgoing(): bool
+    {
+        return (string) $this->direction === CorrespondenceVocabulary::OUTGOING;
     }
 }

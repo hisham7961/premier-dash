@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\CrossBorder;
 
-use App\Domain\Access\LegalEntityContext;
 use App\Models\CrossBorderDetermination;
 use App\Models\IntercompanyArrangement;
 use App\Models\Jurisdiction;
@@ -26,7 +25,6 @@ final readonly class CrossBorderReview
         private EstablishmentExposure $establishments,
         private Withholding $withholding,
         private Determinations $determinations,
-        private LegalEntityContext $context,
     ) {}
 
     /** @return list<CrossBorderDetermination> one answer to each question there is about it */
@@ -80,34 +78,31 @@ final readonly class CrossBorderReview
     /**
      * Everything already described, asked again as the rules and the records stand today.
      *
-     * The nightly run asks as nobody, so the scope is lifted for the one entity it was handed. Every
-     * answer it writes belongs to that entity and is read back through the scope as any other.
+     * Called by the nightly run, which is held to the one entity it is about.
      *
      * @return int how many answers changed
      */
     public function again(LegalEntity $entity, CarbonImmutable $on): int
     {
-        return $this->context->runUnscoped(function () use ($entity, $on): int {
-            $answers = static fn () => CrossBorderDetermination::query()->where('legal_entity_id', $entity->id);
-            $before = (int) $answers()->max('id');
+        $answers = static fn () => CrossBorderDetermination::query()->where('legal_entity_id', $entity->id);
+        $before = (int) $answers()->max('id');
 
-            foreach ($this->crossings->described($entity, $on) as $supply) {
-                $this->ofSupply($entity, $supply, null);
+        foreach ($this->crossings->described($entity, $on) as $supply) {
+            $this->ofSupply($entity, $supply, null);
+        }
+
+        $this->ofEstablishments($entity, $on, null);
+
+        // The payment that was asked about, on its own day: a paper that has since been checked
+        // or withdrawn changes the answer, and tomorrow's date does not.
+        foreach ($answers()->where('subject_type', CrossBorderVocabulary::ABOUT_A_PAYMENT)->standing()->get() as $row) {
+            $arrangement = IntercompanyArrangement::query()->find($row->subject_id);
+
+            if ($arrangement instanceof IntercompanyArrangement) {
+                $this->ofPayment($entity, $arrangement, (string) $row->case_put['gross'], CarbonImmutable::parse($row->as_of), null);
             }
+        }
 
-            $this->ofEstablishments($entity, $on, null);
-
-            // The payment that was asked about, on its own day: a paper that has since been checked
-            // or withdrawn changes the answer, and tomorrow's date does not.
-            foreach ($answers()->where('subject_type', CrossBorderVocabulary::ABOUT_A_PAYMENT)->standing()->get() as $row) {
-                $arrangement = IntercompanyArrangement::query()->find($row->subject_id);
-
-                if ($arrangement instanceof IntercompanyArrangement) {
-                    $this->ofPayment($entity, $arrangement, (string) $row->case_put['gross'], CarbonImmutable::parse($row->as_of), null);
-                }
-            }
-
-            return $answers()->where('id', '>', $before)->count();
-        });
+        return $answers()->where('id', '>', $before)->count();
     }
 }

@@ -1,11 +1,14 @@
 /*
  * Why the server would not do something, as sentences for the person who asked.
  *
- * It answers in one of four shapes: a sentence for each problem in both languages (`details`), the
- * name of each problem (`problems`), which `legal.problem` has the words for, a message in both, or
- * a line for each field it would not take, already in the reader's language.
+ * It answers in one of four shapes: a sentence for each problem in both languages (`details`,
+ * `refusals` or `reasons`), the name of each problem (`problems`), which `legal.problem` has the
+ * words for, a message in both, or a line for each field it would not take, already in the reader's
+ * language.
  */
-const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
+import { isolateFigures } from '../components/figureText.js';
+
+const inLanguage = (locale, english, arabic) => isolateFigures(locale === 'ar' ? arabic || english : english || arabic) || null;
 
 /** The sentence for one problem: its exact name, then its family. Null where nobody wrote one. */
 function sentenceFor(problem, t) {
@@ -18,10 +21,17 @@ function sentenceFor(problem, t) {
 export function refusalsOf(error, t, locale) {
     if (error?.status === 0) return [t('legal.frame.refusedOffline')];
 
-    const { details, message, message_ar: messageAr, problems, refusals } = error?.payload ?? {};
+    const { details, message, message_ar: messageAr, problems, reasons, refusals } = error?.payload ?? {};
 
-    const said = [...(details ?? []), ...(refusals ?? [])].map(({ en, ar }) => inLanguage(locale, en, ar)).filter(Boolean);
+    const said = [
+        ...[...(details ?? []), ...(refusals ?? [])].map(({ en, ar }) => inLanguage(locale, en, ar)),
+        ...(reasons ?? []).map(({ text, text_ar: textAr }) => inLanguage(locale, text, textAr)),
+    ].filter(Boolean);
     if (said.length > 0) return [...new Set(said)];
+
+    // Stopped by one of the platform's own policies, which says why in both languages.
+    const stopped = error?.payload?.guardrail;
+    if (stopped) return [inLanguage(locale, stopped.reason_en, stopped.reason_ar)];
 
     const named = [...new Set((problems ?? []).map((problem) => sentenceFor(problem, t)).filter(Boolean))];
     if (named.length > 0) return named;
@@ -29,7 +39,36 @@ export function refusalsOf(error, t, locale) {
     if (messageAr) return [inLanguage(locale, message, messageAr)];
 
     const fields = Object.values(error?.errors ?? {}).flat();
-    if (fields.length > 0) return [...new Set(fields)];
+    if (fields.length > 0) return [...new Set(fields.map(isolateFigures))];
 
     return [t(error?.status === 403 ? 'legal.frame.refusedForbidden' : 'legal.frame.refusedUnknown')];
+}
+
+/**
+ * Why each box of a form was not taken, by its key, and what is left to say about the whole of it.
+ *
+ * The server names the field after the reason (`missing:percentage`), or gives a line for each field.
+ * What is about a box that is not on show stays in `rest`, so that no reason is lost.
+ *
+ * @param {Array<object>} shown the fields on show; `as` is the server's name for one that has another
+ * @returns {{fields: Record<string, string>, rest: string[]}}
+ */
+export function refusedFields(error, shown, locale) {
+    const boxOf = (name) => shown.find(({ key, as, currency, type }) => [key, as, currency].includes(name)
+        || (String(type).startsWith('both') && name === `${key}_ar`))?.key;
+    const said = [
+        ...(error?.payload?.reasons ?? []).map(({ key, text, text_ar: textAr }) => [String(key).split(':').slice(1).join(':'), inLanguage(locale, text, textAr)]),
+        ...Object.entries(error?.errors ?? {}).flatMap(([key, lines]) => [lines].flat().map((line) => [key.split('.').at(-1), isolateFigures(line)])),
+    ].filter(([, sentence]) => sentence);
+
+    const fields = {};
+    const rest = new Set();
+
+    for (const [key, sentence] of said) {
+        const box = boxOf(key);
+        if (!box) rest.add(sentence);
+        else fields[box] = fields[box] ? `${fields[box]} ${sentence}` : sentence;
+    }
+
+    return { fields, rest: [...rest] };
 }

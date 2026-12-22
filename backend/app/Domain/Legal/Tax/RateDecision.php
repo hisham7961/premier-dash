@@ -386,6 +386,10 @@ final class RateDecision
             $groupBy[] = DB::raw($columns[$key]);
         }
 
+        // A company's documents are converted at that company's own rates.
+        $select[] = 'li.company_id as company';
+        $groupBy[] = 'li.company_id';
+
         $rows = $query
             ->select($select)
             ->selectRaw('sum(li.price_subtotal * li.sign) as amount, sum(li.price_total * li.sign) as with_tax, '
@@ -406,8 +410,8 @@ final class RateDecision
                 $values[$key] = $row->{'a'.$index} ?? null;
             }
 
-            // The signature is the attribute tuple and nothing else. Currency and date split the
-            // query's rows so each can be converted on its own day's rate; they are not part of
+            // The signature is the attribute tuple and nothing else. Currency, date and company split
+            // the query's rows so each can be converted at its own rate; they are not part of
             // what a rule can see, so they must not split the groups a rule is asked about.
             $signature = json_encode($values, JSON_THROW_ON_ERROR);
 

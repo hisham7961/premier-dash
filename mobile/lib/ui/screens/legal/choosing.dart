@@ -1,0 +1,626 @@
+/// What a form asks for in more than a word or a short list: one thing or several out of a long
+/// list, a record found by typing, words added one at a time, and lines of several answers each.
+///
+/// Each is a [FormAsk] of its own, so a form is still written as the list of what it asks. What was
+/// chosen is held with its name, which the field shows, and travels as its key ([sendable]).
+library;
+
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/compliance_forms.dart' show figureTyped;
+import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'searched_list.dart' show SearchField;
+
+/// What it is sent as, its name, and what tells it from another of that name.
+typedef Choice = (String, String, String?);
+
+/// Asks the server for what goes by these words.
+typedef Finder = Future<List<Choice>> Function(String words);
+
+/// One thing, out of [choices] or found by [search]. Answered with a [Choice].
+FormAsk pickAsk(
+  String name,
+  String label, {
+  List<Choice> choices = const [],
+  Finder? search,
+  String? hint,
+  bool required = false,
+}) => FormAsk.own(name, label, (value, onChanged, error) {
+  final chosen = value as Choice?;
+
+  return _ChooseField(
+    label: label,
+    hint: hint,
+    error: error,
+    choices: choices,
+    search: search,
+    chosen: [?chosen],
+    onChanged: (picked) => onChanged(picked.firstOrNull),
+    mayClear: !required,
+  );
+}, required: required);
+
+/// Any number of [choices]. Answered with a list of them, or null while there is none.
+FormAsk severalAsk(
+  String name,
+  String label,
+  List<Choice> choices, {
+  String? hint,
+  bool required = false,
+}) => FormAsk.own(
+  name,
+  label,
+  (value, onChanged, error) => _ChooseField(
+    label: label,
+    hint: hint,
+    error: error,
+    choices: choices,
+    several: true,
+    chosen: [...?(value as List<Choice>?)],
+    onChanged: (picked) => onChanged(picked.isEmpty ? null : picked),
+  ),
+  required: required,
+);
+
+/// The same words in both languages, the reader's own first. Neither is filled in from the other: a
+/// translation nobody checked is not what somebody wrote.
+List<FormAsk> inBoth(Strings strings, String name, String label, {int lines = 1}) {
+  final both = [
+    FormAsk.words(name, '$label (${strings('legal.frame.inEnglish')})', lines: lines),
+    FormAsk.words('${name}_ar', '$label (${strings('legal.frame.inArabic')})', lines: lines),
+  ];
+
+  return strings.isArabic ? both.reversed.toList() : both;
+}
+
+/// Yes, no, or not said. Answered with a bool.
+FormAsk yesNoAsk(
+  Strings strings,
+  String name,
+  String label, {
+  String? hint,
+  bool required = false,
+}) => FormAsk.own(
+  name,
+  label,
+  required: required,
+  (value, onChanged, error) => ChoiceField(
+    label: label,
+    hint: hint,
+    error: error,
+    value: switch (value) {
+      true => 'yes',
+      false => 'no',
+      _ => null,
+    },
+    choices: [('yes', strings('app.yes'), null), ('no', strings('app.no'), null)],
+    required: required,
+    onChanged: (key) => onChanged(key == null ? null : key == 'yes'),
+  ),
+);
+
+/// Words typed one at a time, a batch number for instance. Answered with a list of them.
+FormAsk wordsAsk(String name, String label, {String? hint, bool required = false}) => FormAsk.own(
+  name,
+  label,
+  (value, onChanged, error) => _WordsListField(
+    label: label,
+    hint: hint,
+    error: error,
+    words: [...?(value as List<String>?)],
+    onChanged: (words) => onChanged(words.isEmpty ? null : words),
+  ),
+  required: required,
+);
+
+/// The same few questions over again: a line for each ingredient of a product, say. Answered with a
+/// list of answers. [said] is how a line reads once it is filled in: its name, and what follows it.
+FormAsk linesAsk(
+  String name,
+  String label, {
+  required String add,
+  required List<FormAsk> Function(Json line) asks,
+  required (String, String?) Function(Json line) said,
+  bool required = false,
+}) => FormAsk.own(
+  name,
+  label,
+  (value, onChanged, error) => _LinesField(
+    label: label,
+    add: add,
+    asks: asks,
+    said: said,
+    error: error,
+    lines: rowsOf(value),
+    onChanged: (lines) => onChanged(lines.isEmpty ? null : lines),
+  ),
+  required: required,
+);
+
+bool _unsaid(Object? value) => switch (value) {
+  null => true,
+  final String words => words.trim().isEmpty,
+  final List<Object?> several => several.isEmpty,
+  _ => false,
+};
+
+Object? _travels(Object? value) => switch (value) {
+  (final String key, String _, String? _) => int.tryParse(key) ?? key,
+  final List<Object?> several => [for (final one in several) _travels(one)],
+  final Map<dynamic, dynamic> line => {
+    for (final MapEntry(key: name, :value) in line.entries)
+      if (!_unsaid(value)) '$name': _travels(value),
+  },
+  final String words => words.trim(),
+  _ => value,
+};
+
+/// The answers as the server reads them: only what was asked, and only what somebody filled in or
+/// took away. It tells "not said" from "none", so what was left blank is not sent at all.
+Json sendable(List<FormAsk> asked, Json answers, {Json held = const {}}) => {
+  for (final ask in asked)
+    if (!_unsaid(answers[ask.name]))
+      ask.name: ask.number ? figureTyped(answers[ask.name]) : _travels(answers[ask.name])
+    else if (!_unsaid(held[ask.name]))
+      ask.name: null,
+};
+
+/// A form whose answers travel as [sendable] puts them. Answers with what [send] did.
+class AskSheet extends StatelessWidget {
+  const AskSheet({
+    super.key,
+    required this.title,
+    required this.action,
+    required this.send,
+    this.asks = _nothing,
+    this.body,
+    this.held = const {},
+    this.oneOf = const [],
+    this.danger = false,
+    this.settle,
+  });
+
+  static List<FormAsk> _nothing(Json answers) => const [];
+
+  final String title;
+  final String? body;
+  final String action;
+  final List<FormAsk> Function(Json answers) asks;
+
+  /// What is already known, in the shape its question answers in.
+  final Json held;
+
+  /// Questions of which one has to be answered, whichever it is: words in either language.
+  final List<Set<String>> oneOf;
+  final bool danger;
+  final void Function(String name, Json answers)? settle;
+  final Future<Object?> Function(Json body) send;
+
+  @override
+  Widget build(BuildContext context) => FormSheet(
+    title: title,
+    body: body,
+    action: action,
+    held: held,
+    danger: danger,
+    settle: settle,
+    asks: asks,
+    wrong: (name, answers) =>
+        oneOf.any((group) => group.contains(name) && group.every((one) => _unsaid(answers[one])))
+        ? Strings.of(context)('legal.frame.needed')
+        : null,
+    send: (answers) => send(sendable(asks(answers), answers, held: held)),
+  );
+}
+
+/// A form that has to know something before it can ask. It is fetched on the sheet, so that the
+/// press is answered at once and a failure is said where it was made.
+class ReadySheet<T> extends StatelessWidget {
+  const ReadySheet({super.key, required this.load, required this.builder});
+
+  final Future<T> Function() load;
+  final Widget Function(BuildContext context, T known) builder;
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<T>(load: load, rows: 4, builder: builder);
+}
+
+/// Said in the place of a form that has nothing to offer: what is missing, and where it is recorded.
+class NothingToAsk extends StatelessWidget {
+  const NothingToAsk({super.key, required this.title, required this.why});
+
+  final String title;
+  final String why;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleLarge),
+        ProseText(why, style: Theme.of(context).textTheme.bodyMedium),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(Strings.of(context)('app.close')),
+        ),
+      ],
+    ),
+  );
+}
+
+// ─── The fields ───
+
+class _ChooseField extends StatelessWidget {
+  const _ChooseField({
+    required this.label,
+    required this.choices,
+    required this.chosen,
+    required this.onChanged,
+    this.search,
+    this.several = false,
+    this.mayClear = false,
+    this.hint,
+    this.error,
+  });
+
+  final String label;
+  final List<Choice> choices;
+  final Finder? search;
+  final List<Choice> chosen;
+  final ValueChanged<List<Choice>> onChanged;
+  final bool several;
+  final bool mayClear;
+  final String? hint;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) => PressField(
+    label: label,
+    value: chosen.isEmpty
+        ? null
+        : formatsOf(context).list([for (final (_, name, _) in chosen) isolated(name)]),
+    hint: hint,
+    error: error,
+    icon: search == null ? Icons.expand_more_rounded : Icons.search_rounded,
+    onTap: search == null && choices.isEmpty
+        ? null
+        : () async {
+            final picked = await showSheet<List<Choice>>(
+              context,
+              _ChooseSheet(
+                title: label,
+                choices: choices,
+                search: search,
+                chosen: chosen,
+                several: several,
+              ),
+            );
+            if (picked != null) onChanged(picked);
+          },
+    onClear: mayClear ? () => onChanged(const []) : null,
+  );
+}
+
+class _ChooseSheet extends StatefulWidget {
+  const _ChooseSheet({
+    required this.title,
+    required this.choices,
+    required this.search,
+    required this.chosen,
+    required this.several,
+  });
+
+  final String title;
+  final List<Choice> choices;
+  final Finder? search;
+  final List<Choice> chosen;
+  final bool several;
+
+  @override
+  State<_ChooseSheet> createState() => _ChooseSheetState();
+}
+
+class _ChooseSheetState extends State<_ChooseSheet> {
+  late List<Choice> _chosen = widget.chosen;
+  String _words = '';
+
+  /// Short enough to be seen whole, so there is nothing to look for.
+  static const _few = 10;
+
+  bool _isChosen(Choice one) => _chosen.any((other) => other.$1 == one.$1);
+
+  void _press(Choice one) {
+    if (!widget.several) return Navigator.of(context).pop([one]);
+
+    setState(
+      () => _chosen = [
+        // In the order of the list, so that the same choice is always written alike.
+        for (final choice in widget.choices)
+          if (_isChosen(choice) != (choice.$1 == one.$1)) choice,
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final wanted = _words.trim().toLowerCase();
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 0, 22, 10),
+              child: Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
+            ),
+            if (widget.search != null || widget.choices.length > _few)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: SearchField(
+                  label: strings('app.search'),
+                  hint: '',
+                  value: _words,
+                  onChanged: (words) => setState(() => _words = words),
+                ),
+              ),
+            Flexible(
+              child: switch (widget.search) {
+                final find? => SingleChildScrollView(
+                  child: AsyncSection<List<Choice>>(
+                    key: ValueKey(_words),
+                    load: () => find(_words),
+                    rows: 4,
+                    builder: (context, found) => _rows(found),
+                  ),
+                ),
+                null => SingleChildScrollView(
+                  child: _rows([
+                    for (final one in widget.choices)
+                      if (one.$2.toLowerCase().contains(wanted)) one,
+                  ]),
+                ),
+              },
+            ),
+            if (widget.several)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(_chosen),
+                  child: Text(strings('filters.apply')),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _rows(List<Choice> shown) {
+    final colors = PremierColors.of(context);
+
+    if (shown.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
+        child: ProseText(
+          Strings.of(context)(
+            // Nothing was looked for yet, which is not the same as nothing being there.
+            widget.search != null && _words.isEmpty
+                ? 'legal.shared.typeToFind'
+                : 'legal.compliance.noMatch',
+          ),
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Column(
+        children: [
+          for (final one in shown)
+            ListTile(
+              title: Text(isolated(one.$2)),
+              subtitle: one.$3 == null ? null : Text(isolated(one.$3!)),
+              dense: true,
+              minTileHeight: 48,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              selected: _isChosen(one),
+              selectedColor: colors.brand,
+              selectedTileColor: colors.brand.withValues(alpha: 0.10),
+              trailing: _isChosen(one) ? const Icon(Icons.check_rounded, size: 20) : null,
+              onTap: () => _press(one),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WordsListField extends StatefulWidget {
+  const _WordsListField({
+    required this.label,
+    required this.words,
+    required this.onChanged,
+    this.hint,
+    this.error,
+  });
+
+  final String label;
+  final List<String> words;
+  final ValueChanged<List<String>> onChanged;
+  final String? hint;
+  final String? error;
+
+  @override
+  State<_WordsListField> createState() => _WordsListFieldState();
+}
+
+class _WordsListFieldState extends State<_WordsListField> {
+  final _typed = TextEditingController();
+  late List<String> _added = widget.words;
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    super.dispose();
+  }
+
+  /// What is still in the box counts too: nobody has to know that a word wants adding.
+  void _tell() {
+    final pending = _typed.text.trim();
+    widget.onChanged([..._added, if (pending.isNotEmpty && !_added.contains(pending)) pending]);
+  }
+
+  void _add() {
+    final word = _typed.text.trim();
+    if (word.isEmpty) return;
+    setState(() {
+      if (!_added.contains(word)) _added = [..._added, word];
+      _typed.clear();
+    });
+    _tell();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 6,
+    children: [
+      TextField(
+        controller: _typed,
+        onChanged: (_) => _tell(),
+        onSubmitted: (_) => _add(),
+        textInputAction: TextInputAction.done,
+        decoration: InputDecoration(
+          labelText: widget.label,
+          helperText: widget.hint,
+          helperMaxLines: 6,
+          errorText: widget.error,
+          suffixIcon: IconButton(
+            icon: const Icon(Icons.add_rounded, size: 20),
+            tooltip: Strings.of(context)('legal.shared.addOne'),
+            onPressed: _add,
+          ),
+        ),
+      ),
+      if (_added.isNotEmpty)
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final word in _added)
+              InputChip(
+                label: Text(isolated(word)),
+                deleteButtonTooltipMessage: Strings.of(context)('app.clear'),
+                onDeleted: () {
+                  setState(() => _added = [..._added]..remove(word));
+                  _tell();
+                },
+              ),
+          ],
+        ),
+    ],
+  );
+}
+
+class _LinesField extends StatelessWidget {
+  const _LinesField({
+    required this.label,
+    required this.add,
+    required this.asks,
+    required this.said,
+    required this.lines,
+    required this.onChanged,
+    this.error,
+  });
+
+  final String label;
+  final String add;
+  final List<FormAsk> Function(Json line) asks;
+  final (String, String?) Function(Json line) said;
+  final List<Json> lines;
+  final ValueChanged<List<Json>> onChanged;
+  final String? error;
+
+  Future<Json?> _ask(BuildContext context, Json line) => showSheet<Json>(
+    context,
+    FormSheet(
+      title: line.isEmpty ? add : said(line).$1,
+      action: Strings.of(context)(line.isEmpty ? 'legal.shared.addOne' : 'app.save'),
+      held: line,
+      asks: asks,
+      send: (answers) async => {
+        for (final ask in asks(answers))
+          if (!_unsaid(answers[ask.name]))
+            ask.name: ask.number ? figureTyped(answers[ask.name]) : answers[ask.name],
+      },
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final colors = PremierColors.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: theme.textTheme.labelLarge),
+        const SizedBox(height: 4),
+        for (final (index, line) in lines.indexed)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: ProseText(isolated(said(line).$1), style: theme.textTheme.bodyLarge),
+            subtitle: switch (said(line).$2) {
+              final more? => ProseText(more, style: theme.textTheme.bodySmall),
+              null => null,
+            },
+            trailing: IconButton(
+              icon: const Icon(Icons.close_rounded, size: 18),
+              tooltip: strings('app.clear'),
+              onPressed: () => onChanged([...lines]..removeAt(index)),
+            ),
+            onTap: () async {
+              final changed = await _ask(context, line);
+              if (changed != null) onChanged([...lines]..[index] = changed);
+            },
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+            onPressed: () async {
+              final line = await _ask(context, const {});
+              if (line != null && line.isNotEmpty) onChanged([...lines, line]);
+            },
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text(add),
+          ),
+        ),
+        if (error case final words?)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(words, style: theme.textTheme.bodySmall?.copyWith(color: colors.negative)),
+          ),
+      ],
+    );
+  }
+}

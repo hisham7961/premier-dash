@@ -60,19 +60,20 @@ final class DocumentPrivilegeTest extends TestCase
     {
         $advice = $this->paper('Advice on the dispute');
         $this->marked($advice);
-        AuditLog::query()->where('action', DocumentPrivilege::READ)->delete();
         $counsel = $this->counsel();
+        // Marking it was a reading of its own.
+        $before = $this->readings($counsel, $advice);
 
         // A page reads the document several times over. That is one reading.
         $this->actingAs($counsel)->getJson($this->url('/'.$advice->id))->assertOk()->assertJsonPath('data.id', (int) $advice->id);
-        self::assertSame(1, $this->readings($counsel, $advice));
+        self::assertSame($before + 1, $this->readings($counsel, $advice));
 
         $this->actingAs($counsel)->getJson($this->url('/'.$advice->id))->assertOk();
-        self::assertSame(2, $this->readings($counsel, $advice));
+        self::assertSame($before + 2, $this->readings($counsel, $advice));
 
         // Seeing it in a list is seeing it.
         $this->actingAs($counsel)->getJson($this->url())->assertOk();
-        self::assertSame(3, $this->readings($counsel, $advice));
+        self::assertSame($before + 3, $this->readings($counsel, $advice));
 
         $row = AuditLog::query()->where('action', DocumentPrivilege::READ)->latest('id')->first();
         self::assertStringNotContainsString('Advice', json_encode([$row->context, $row->changes ?? null], JSON_THROW_ON_ERROR));
@@ -111,9 +112,12 @@ final class DocumentPrivilegeTest extends TestCase
         $this->actingAs($counsel)->postJson($lift, ['reason' => 'The opinion was published'])->assertOk()->assertJsonPath('data.is_privileged', false);
         $this->actingAs($this->clerk())->getJson($this->url('/'.$advice->id))->assertOk();
 
-        // The marker is gone, so the reason lives in the record of the act.
-        $acts = AuditLog::query()->whereIn('action', [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED])->orderBy('id')->get();
-        self::assertSame(['Counsel wrote it for the objection', 'The opinion was published'], $acts->pluck('context.reason')->all());
+        // While the paper was privileged only the paper said why. The marker is gone, so the record of the
+        // act that took it away says both.
+        [$marked, $lifted] = AuditLog::query()->whereIn('action', [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED])->orderBy('id')->get()->all();
+        self::assertStringNotContainsString('Counsel wrote it', (string) json_encode($marked->context));
+        self::assertSame('The opinion was published', $lifted->context['reason']);
+        self::assertSame('Counsel wrote it for the objection', $lifted->context['was_privileged_because']);
     }
 
     /** The version before says nearly the same thing, and so will the one after. */
@@ -141,11 +145,11 @@ final class DocumentPrivilegeTest extends TestCase
     {
         $advice = $this->paper('Advice on the dispute');
         $this->marked($advice);
-        AuditLog::query()->where('action', DocumentPrivilege::READ)->delete();
+        $before = AuditLog::query()->where('action', DocumentPrivilege::READ)->count();
 
         $context = app(LegalEntityContext::class);
         self::assertNotNull($context->runUnscoped(static fn () => LegalDocument::query()->find($advice->id)));
-        self::assertSame(0, AuditLog::query()->where('action', DocumentPrivilege::READ)->count());
+        self::assertSame($before, AuditLog::query()->where('action', DocumentPrivilege::READ)->count());
 
         // With nobody there at all, there is nothing to see.
         $context->resolve(null);

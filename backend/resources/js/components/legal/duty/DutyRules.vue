@@ -1,0 +1,88 @@
+<script setup>
+/*
+ * Whether a duty applies, and which rules and texts say so.
+ *
+ * Several rules can ask for one filing. Each is shown with what it answered on its own, the version
+ * that answered and the texts that version quotes, so a filing two laws agree on is told from one
+ * that rests on a single text.
+ */
+import { computed } from 'vue';
+import StatusChip from '../../StatusChip.vue';
+import { isolateFigures } from '../../figureText.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { formatDate, formatList } from '../../../lib/format.js';
+import { said } from '../../../lib/legalDuty.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    duty: { type: Object, required: true },
+    /** How far the texts behind the deciding rule were checked, or null where nobody can say. */
+    trust: { type: Object, default: null },
+});
+
+const { t, locale } = useI18n();
+
+const TONES = { yes: 'info', exempt: 'positive', no: 'neutral', unknown: 'neutral' };
+const ruleName = (rule) => said({ en: rule?.title, ar: rule?.title_ar }, locale.value) ?? rule?.key;
+
+const texts = (line) => formatList([...new Set(line.sources.map(({ article_note: article, source_version: version }) => {
+    const text = asWritten(inLocale(version?.source, 'name', locale.value));
+
+    return article && text ? t('legal.duty.textAt', { text, article: asWritten(article) }) : text ?? asWritten(article);
+}).filter(Boolean))], locale.value);
+
+/** How the texts behind it were checked, and what has happened to them since. */
+const standing = computed(() => [
+    said(props.duty.status.rule_approval_state, locale.value),
+    said(props.trust?.verification, locale.value),
+    props.trust?.is_stale && t('legal.duty.trustStale'),
+    props.trust?.has_undecided_change && t('legal.duty.trustChange'),
+].filter(Boolean));
+
+const exemptions = computed(() => props.duty.exceptions.map((one) => ({
+    id: one.id,
+    name: ruleName(one.rule),
+    says: t(one.is_full ? 'legal.duty.exemptionFull' : 'legal.duty.exemptionPart'),
+    from: one.effective_from ? t('legal.duty.from', { date: formatDate(one.effective_from, locale.value) }) : null,
+})));
+</script>
+
+<template>
+  <div class="basis">
+    <div class="answer">
+      <p class="answer__word"><StatusChip :tone="TONES[duty.applicability]" :label="t(`legal.duty.applicability.${duty.applicability}`)" /></p>
+      <p class="answer__why">{{ said(duty.applies_because, locale) }}</p>
+      <p v-if="duty.origin === 'manual'" class="answer__quiet">{{ t('legal.duty.byHand', { name: asWritten(duty.recorded_by) }) }} <bdi>{{ duty.manual_provenance }}</bdi></p>
+    </div>
+    <ul class="rules">
+      <li v-for="line in duty.contributions" :key="line.id" class="rule">
+        <p class="rule__name"><bdi>{{ ruleName(line.rule) }}</bdi></p>
+        <p v-if="duty.contributions.length > 1" class="rule__quiet">{{ said(line.applies_because, locale) }}</p>
+        <p class="rule__quiet">
+          {{ t('legal.duty.version', { version: line.rule_version?.version_label ?? '' }) }}<template v-if="line.sources.length > 0">. {{ isolateFigures(t('legal.duty.readFrom', { texts: texts(line) })) }}</template>
+        </p>
+      </li>
+      <li v-for="one in exemptions" :key="`free-${one.id}`" class="rule">
+        <p class="rule__name"><bdi>{{ one.name }}</bdi></p>
+        <p class="rule__quiet">{{ one.says }}<template v-if="one.from">. {{ isolateFigures(one.from) }}</template></p>
+      </li>
+    </ul>
+    <p v-if="standing.length > 0" class="answer__quiet">{{ standing.join(' ') }}</p>
+  </div>
+</template>
+
+<style scoped>
+.basis {
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+.answer p, .rule p { margin: 0; }
+.answer__why { margin-block-start: 6px; font-size: 14px; line-height: 1.8; color: var(--text); }
+.answer__quiet { margin: 4px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.rules { margin: 10px 0 0; padding: 0; list-style: none; }
+.rule { padding-block: 10px; border-block-start: 1px solid var(--border); }
+.rule__name { font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
+.rule__quiet { max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+</style>

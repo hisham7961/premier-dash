@@ -55,6 +55,28 @@ final class RecordHistory
             ->all();
     }
 
+    /**
+     * What is wrong with dating a change on this day, given what has changed since.
+     *
+     * Written under a later change of the same field, it would leave the row saying one thing and its
+     * past another. It follows the last one, or it says the last one was wrong.
+     *
+     * @param  array<string, array{from: mixed, to: mixed}>  $moved
+     * @return list<string>
+     */
+    public static function orderProblems(Model $row, string $subject, array $moved, Statement $said): array
+    {
+        $changed = array_keys(array_filter($moved, static fn (array $move): bool => $move['from'] !== null));
+
+        if ($changed === [] || $said->isCorrection || ! Statement::isDate($said->effectiveOn)) {
+            return [];
+        }
+
+        return array_intersect($changed, array_keys(self::differencesOn($row, $subject, $said->effectiveOn))) === []
+            ? []
+            : ['dated_on_or_before_what_it_replaces:'.$said->dateField];
+    }
+
     /** @param  Collection<int, LegalEntityChange>  $laterFirstToLast */
     private static function undo(Collection $laterFirstToLast): array
     {

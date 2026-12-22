@@ -1,0 +1,54 @@
+<script setup>
+/*
+ * The four things a filing needs before it can be approved, which of them it has, and what is
+ * missing from the rest.
+ */
+import { computed } from 'vue';
+import PageSection from '../../PageSection.vue';
+import RowList from '../RowList.vue';
+import { inLocale } from '../../../lib/bilingual.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ one: { type: Object, required: true } });
+
+const { t, tn, locale } = useI18n();
+
+const said = (reasons) => reasons.map((reason) => inLocale(reason, 'message', locale.value));
+
+/** What each missing thing says for itself. The lines below name the fields, and the closes have links. */
+const why = {
+    fields: ({ reasons }) => (props.one.lines ? [tn('legal.filing.needs.openFields', reasons.length)] : said(reasons)),
+    document: ({ reasons }) => said(reasons),
+    validation: ({ reasons }) => (reasons[0]?.code === 'nothing_to_check' ? [] : said(reasons)),
+    closes: ({ reasons }) => said(reasons.filter(({ code }) => code === 'never_closed')),
+};
+
+const rows = computed(() => props.one.readiness.checks.map((check) => ({
+    key: check.key,
+    done: check.met,
+    name: t(`legal.filing.needs.${check.key}`),
+    about: check.met ? [] : why[check.key](check),
+})));
+const closes = computed(() => props.one.readiness.closes.filter(({ holds }) => holds));
+</script>
+
+<template>
+  <PageSection :title="t('legal.filing.needs.title')">
+    <RowList :rows="rows">
+      <template #within="{ row }">
+        <ul v-if="row.key === 'closes' && closes.length > 0" class="closes">
+          <li v-for="close in closes" :key="close.id">
+            <router-link :to="{ name: 'legal.closing.period', params: { period: close.id } }">{{ inLocale(close, 'name', locale) }}</router-link>
+            <span>{{ inLocale(close, 'status_label', locale) }}</span>
+          </li>
+        </ul>
+      </template>
+    </RowList>
+  </PageSection>
+</template>
+
+<style scoped>
+.closes { display: grid; gap: 2px; margin: 2px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
+.closes li { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.closes a { font-weight: 600; color: var(--brand-ink); }
+</style>

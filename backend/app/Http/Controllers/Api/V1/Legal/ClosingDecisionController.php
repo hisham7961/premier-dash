@@ -102,12 +102,7 @@ class ClosingDecisionController extends Controller
             'note' => ['required_if:decision,refuse', 'nullable', 'string', 'max:2000'],
         ]);
 
-        $waiting = Approval::query()
-            ->forOperation($stage)
-            ->forSubject($period->approvalSubjectType(), (int) $period->id)
-            ->pending()
-            ->orderByDesc('id')
-            ->first();
+        $waiting = ClosingApproval::waitingOn($period, $stage);
 
         if (! $waiting instanceof Approval) {
             return $this->refused(['nothing_waiting']);

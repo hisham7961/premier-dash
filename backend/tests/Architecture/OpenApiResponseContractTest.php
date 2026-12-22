@@ -372,7 +372,8 @@ final class OpenApiResponseContractTest extends TestCase
         // Lookbehind and lookahead rather than consuming the delimiters: in
         // `? 201 : 202,` the colon is the closing delimiter of the first match and the opening
         // one of the second, and a pattern that eats it can only ever find one of the two.
-        if (preg_match_all('/(?<=[,?:])\s*(2\d\d|409)\s*(?=[,):])/', $source, $matches) > 0) {
+        // `->setStatusCode(201)` on an answer another method put together counts as well.
+        if (preg_match_all('/(?:(?<=[,?:])|(?<=setStatusCode\())\s*(2\d\d|409)\s*(?=[,):])/', $source, $matches) > 0) {
             $found = $matches[1];
         }
 

@@ -8,6 +8,7 @@ use App\Models\AccountingAccount;
 use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
+use App\Models\CompanyTaxSetting;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\InvoiceTax;
@@ -49,6 +50,12 @@ trait KeepsBooks
 
     private function openBook(Company $company): void
     {
+        // These books carry tax, and their owner has said that the business is registered for it.
+        CompanyTaxSetting::query()->withoutGlobalScopes()->updateOrCreate(
+            ['company_id' => $company->id],
+            ['registration_state' => CompanyTaxSetting::REGISTERED],
+        );
+
         foreach (self::CHART as $code => [$name, $type, $group]) {
             AccountingAccount::query()->create([
                 'odoo_connection_id' => $company->odoo_connection_id,

@@ -1,0 +1,151 @@
+/*
+ * The compliance calendar: opened, read, narrowed and told about a holiday.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPage } from '../../testing/openPage.mjs';
+import { legalEntities } from '../../testing/legal.mjs';
+import { calendar, dated, holidayYear, notCertain } from '../../testing/legalCalendar.mjs';
+import { place, worded } from '../../testing/legalDuty.mjs';
+
+async function read(answer, options = {}, look = () => {}, others = {}, path = '/legal/calendar') {
+    const page = await openPage(path, {
+        permissions: ['legal.view'], ...options,
+        answers: { '/legal/entities': legalEntities(), '/legal/calendar': answer, ...others },
+    });
+    try {
+        await look(page);
+
+        return page.text();
+    } finally {
+        page.close();
+    }
+}
+
+const FALLS_ON = (code, en, ar) => ({ ...worded(code, en, ar), holiday: null });
+const passed = (over = {}) => dated({ id: 11, on: '2026-12-13', days_left: -9, is_missed: true, title: { en: 'Warehouse permit (example)', ar: 'تصريح المستودع (مثال)' }, ...over });
+
+test('what passed with nothing done stands above what is still to come', async () => {
+    const text = await read(calendar({ missed: [passed()], entries: [dated()] }));
+
+    assert.match(text, /Passed and not settled\n1\nOne date from Dec 22, 2026 to Mar 22, 2027/);
+    assert.match(text, /What has passed\nIt stays here until somebody settles it\.\nDecember 2026\n13\s*Sunday\nWarehouse permit \(example\)\nDuty, Kuwait\n9 days ago\nDue\nChecked/);
+    assert.ok(text.indexOf('Warehouse permit') < text.indexOf('Data register entry'));
+});
+
+test('a day is named once, with everything that falls on it and the holiday it is', async () => {
+    const text = await read(calendar({
+        entries: [dated({ id: 1, key: 'duty:1:falls_due' }), dated({ id: 2, key: 'duty:2:falls_due', title: { en: 'Audited accounts (example)', ar: 'الحسابات (مثال)' }, day: undefined })]
+            .map((entry) => ({ ...entry, day: FALLS_ON('holiday', 'Official holiday', 'عطلة رسمية') })),
+        holidays: [{ on: '2026-12-31', name: 'Example holiday', name_ar: 'عطلة تجريبية', jurisdiction: place() }],
+    }));
+
+    assert.match(text, /December 2026\n31\s*Thursday\nExample holiday, an official holiday in Kuwait\nData register entry \(example\)\n[^]*Falls on an official holiday[^]*Audited accounts \(example\)/);
+    assert.equal(text.match(/Thursday/g).length, 1);
+});
+
+test('a date nobody is certain of says so, and why is said once for all that share it', async () => {
+    const text = await read(calendar({ entries: [notCertain({ id: 1, key: 'a' }), notCertain({ id: 2, key: 'b' }), dated({ id: 3, key: 'c' })] }));
+
+    assert.match(text, /3 dates from [^\n]*\n2 of them are not certain/);
+    assert.equal(text.match(/\nNot certain/g).length, 2);
+    assert.equal(text.match(/Worked out from a rule whose text nobody has checked\./g).length, 1);
+    assert.match(text, /Why 2 dates are not certain: Worked out from a rule/);
+});
+
+test('what should have a date and has none is listed with the reason, and not as a date', async () => {
+    const letter = dated({
+        kind: 'letter', id: 1, on: null, days_left: null, day: 'working', moment: worded('answer_by', 'Answer by'),
+        standing: worded('not_worked_out', 'No date'), because: worded('nobody_read_the_letter_for_a_date', 'Nobody has read this letter for a date to answer by.'),
+        title: { en: 'Request for the sales ledger', ar: 'طلب دفتر المبيعات' }, link: '/legal/correspondence/1?entity=1',
+    });
+    const text = await read(calendar({ undated: [letter] }));
+
+    assert.match(text, /No date yet\n[^\n]*\nRequest for the sales ledger\nLetter, Kuwait\nNobody has read this letter for a date to answer by\.\nAnswer by/);
+    assert.match(text, /One record has no date yet/);
+    assert.match(text, /No dates in these days/);
+});
+
+test('a title that can name somebody is withheld and says so', async () => {
+    const text = await read(calendar({ entries: [dated({ kind: 'case', title: null, is_title_withheld: true })] }));
+
+    assert.match(text, /Title withheld, because it can name somebody\nCase, Kuwait/);
+});
+
+test('each entry says whose it is while every entity is on the page, and none does for one of them', async () => {
+    const two = { '/legal/entities': legalEntities({ name: 'First Trading' }, { name: 'Second Trading' }) };
+
+    assert.match(await read(calendar({ entries: [dated()] }), {}, undefined, two), /Duty, First Trading, Kuwait/);
+    assert.match(await read(calendar({ entries: [dated()] }), {}, undefined, two, '/legal/calendar?entity=1'), /Duty, Kuwait/);
+});
+
+test('the entity, the record and the days narrow it, and all of them are in the address', async () => {
+    await read(calendar({ entries: [dated()] }), {}, async (page) => {
+        await page.fill('Legal entity', '2');
+        await page.fill('Record', 'case');
+        await page.fill('Days', 'own');
+
+        assert.deepEqual({ ...page.where().query }, { entity: '2', kind: 'case', span: 'own', from: '2026-12-22', to: '2027-03-22' });
+        assert.deepEqual(
+            Object.fromEntries([...page.asked.at(-1).query].filter(([name]) => name !== 'companies[]')),
+            { from: '2026-12-22', to: '2027-03-22', entity: '2', 'kinds[]': 'case' },
+        );
+
+        await page.click('Clear filters');
+        assert.deepEqual({ ...page.where().query }, {});
+    }, { '/legal/entities': legalEntities({ name: 'First Trading' }, { name: 'Second Trading' }) });
+});
+
+test('days the server cannot answer for are refused in its own words, and the filters stay', async () => {
+    const tooLong = () => new Response(JSON.stringify({ message: 'Choose a last day on or after the first, no more than a year later.', errors: { to: ['Choose a last day on or after the first, no more than a year later.'] } }), { status: 422 });
+    let asked = 0;
+    const text = await read(() => ((asked += 1) === 1 ? calendar({ entries: [dated()] }) : tooLong()), {}, (page) => page.fill('Days', 'own'));
+
+    assert.match(text, /To\nChoose a last day on or after the first, no more than a year later\./);
+    assert.doesNotMatch(text, /Data register entry/);
+});
+
+test('a link that asks for days nobody can answer for opens on the filters, with what is wrong', async () => {
+    const refused = () => new Response(JSON.stringify({ message: 'Too long.', errors: { to: ['Choose a last day on or after the first.'] } }), { status: 422 });
+    const text = await read(refused, {}, undefined, {}, '/legal/calendar?span=own&from=2026-12-01&to=2026-11-01');
+
+    assert.match(text, /To\nChoose a last day on or after the first\.\n/);
+    assert.match(text, /Clear filters/);
+});
+
+test('a year nobody recorded is not shown as a year without holidays', async () => {
+    const text = await read(calendar());
+
+    assert.match(text, /Kuwait\nWeekend: Friday, Saturday\.\n2026: every official holiday is recorded\.\n2027: nobody has recorded the official holidays\./);
+    assert.doesNotMatch(text, /Change|Record the/);
+});
+
+test('whoever keeps the places records a year\'s holidays, beginning from the list on record', async () => {
+    await read(calendar(), { permissions: ['legal.view', 'legal.manage_jurisdictions'] }, async (page) => {
+        await page.click('Change: Official holidays in Kuwait, 2026');
+        assert.match(page.text(), /This list replaces the one on record for the year\./);
+        await page.fill('Where you read it', 'Example notice 12');
+        await page.click('Save');
+
+        const put = page.asked.find(({ method }) => method === 'PUT');
+        assert.equal(put.path, '/legal/jurisdictions/1/holidays/2026');
+        assert.deepEqual(put.body, { days: [{ on: '2026-12-31', name: 'Example holiday', name_ar: 'عطلة تجريبية', source_reference: 'Example gazette 7' }], is_complete: true, source_reference: 'Example notice 12' });
+    }, { '/legal/jurisdictions/1/holidays': holidayYear({ days: [{ on: '2026-12-31', name: 'Example holiday', name_ar: 'عطلة تجريبية', source_reference: 'Example gazette 7' }] }), 'PUT /legal/jurisdictions/1/holidays/2026': holidayYear() });
+});
+
+test('a refusal to read the calendar is explained, and is not an empty one', async () => {
+    const text = await read(() => new Response(JSON.stringify({ message: 'Forbidden.' }), { status: 403 }));
+
+    assert.doesNotMatch(text, /No dates in these days/);
+    assert.match(text, /permission|access/i);
+});
+
+test('in Arabic the calendar is Arabic, with Western digits that stay where they belong', async () => {
+    const drifting = [];
+    const text = await read(calendar({ missed: [passed()], entries: [notCertain()] }), { locale: 'ar' }, (page) => drifting.push(...page.driftingFigures()));
+
+    assert.deepEqual(drifting, []);
+    assert.match(text, /مواعيد فاتت ولم تُسوَّ\n1\nموعد واحد من 22 ديسمبر 2026 إلى 22 مارس 2027/);
+    assert.match(text, /31\s*الخميس\nقيد سجل البيانات \(مثال\)\nالتزام، الكويت\nبعد 9 أيام\nموعد الاستحقاق\nغير مؤكد/);
+    assert.doesNotMatch(text, /[٠-٩]/);
+});

@@ -122,7 +122,7 @@ const changedIn = (version) => (version.changed.length === 0
 </script>
 
 <template>
-  <LegalPage :title="title">
+  <LegalPage :title="isolateFigures(title)">
     <template v-if="mayAsk && one && isLatest" #actions>
       <UiButton variant="secondary" @click="doing = 'change'">{{ t('legal.expansion.form.change') }}</UiButton>
     </template>

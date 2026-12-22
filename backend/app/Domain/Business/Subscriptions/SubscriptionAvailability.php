@@ -162,8 +162,8 @@ final class SubscriptionAvailability
                 'ar' => 'تحتوي قاعدة بيانات أودو هذه على نموذج اشتراكات، ومستخدم التكامل غير مسموح له بقراءته. منح هذا المستخدم صلاحية القراءة في أودو هو ما يتيح هذه الأرقام.',
             ],
             self::NOT_PROBED => [
-                'en' => 'This account has not been asked yet whether it records subscriptions.',
-                'ar' => 'لم يُسأل هذا الحساب بعد عمّا إذا كان يسجّل الاشتراكات.',
+                'en' => 'This Odoo database has not been asked yet whether it records subscriptions.',
+                'ar' => 'لم تُسأل قاعدة بيانات أودو هذه بعد عمّا إذا كانت تسجّل الاشتراكات.',
             ],
             default => [
                 'en' => 'This Odoo database records no subscriptions, recurring plans or recurring contracts, so no recurring revenue figure can be produced from it.',

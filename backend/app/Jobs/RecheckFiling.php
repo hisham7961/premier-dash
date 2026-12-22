@@ -49,7 +49,7 @@ class RecheckFiling implements ShouldBeUnique, ShouldQueue
     {
         // The queue runs as nobody. The company and the entity are the filing's own, and they are
         // the only ones this looks at.
-        $companies->runOver([$this->companyId], fn () => $entities->runOver([$this->legalEntityId], function () use ($register): void {
+        $companies->runOver([$this->companyId], fn () => $entities->runOnly($this->legalEntityId, function () use ($register): void {
             $filing = LegalFiling::query()->with(['form', 'company', 'legalEntity'])->find($this->filingId);
 
             if ($filing instanceof LegalFiling) {

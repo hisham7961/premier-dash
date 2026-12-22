@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Tax\InReadersCurrency;
 use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -80,6 +81,7 @@ class LegalTaxPositionController extends Controller
                 ),
             ],
             'meta' => [
+                'rule_trust' => (object) RuleProvenance::of(array_column($position['basis']['rates_in_force'], 'rule_version_id')),
                 'recorded_note' => __('legal.tax_position_recorded_is_what_odoo_posted'),
                 'estimate_note' => __('legal.tax_position_estimate_is_not_a_filing'),
                 // The sentence that keeps the two bases apart. A reader comparing them is owed the

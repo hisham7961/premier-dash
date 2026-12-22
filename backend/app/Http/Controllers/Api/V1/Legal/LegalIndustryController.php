@@ -10,14 +10,15 @@ use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Business\Profiles\BusinessProfile;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Industries\ActivityCoverage;
 use App\Domain\Legal\Industries\ActivityRequirements;
 use App\Domain\Legal\Industries\BusinessScope;
 use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Obligations\EntityJurisdictions;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
+use App\Jobs\ReevaluateAfterChange;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -52,8 +53,8 @@ final class LegalIndustryController extends Controller
 
         $activities = BusinessScope::activities($row, $asOf);
         $held = BusinessScope::readByRules($activities);
-        $places = EntityJurisdictions::places($row, $asOf);
-        $markets = EntityJurisdictions::markets($row, $asOf, $places, $records->reach($row, $asOf));
+        $places = EntityJurisdictions::idsOn($row, $asOf->toDateString());
+        $markets = EntityJurisdictions::dealtWith($row, $asOf, $places, $records->reach($row, $asOf));
 
         $requirements = ActivityRequirements::of($row, $asOf, $held, $markets);
         $asked = [...$places, ...array_keys($markets)];
@@ -153,16 +154,20 @@ final class LegalIndustryController extends Controller
             $request->user(),
         );
 
-        return $fact instanceof LegalEntityFact
-            ? response()->json(['data' => self::fact($fact)], 201)
-            : Refusal::because($problems, self::CATALOGUE);
+        if (! $fact instanceof LegalEntityFact) {
+            return Refusal::because($problems, self::CATALOGUE);
+        }
+
+        ReevaluateAfterChange::ask((int) $row->id);
+
+        return response()->json(['data' => self::fact($fact)], 201);
     }
 
     public function confirm(Request $request, int $entity, int $fact): JsonResponse
     {
         $data = $request->validate(['checked_against' => ['present', 'nullable', 'string', 'max:500']]);
 
-        return $this->settle($entity, $fact, fn (LegalEntityFact $row): array => $this->scope->confirm(
+        return $this->settle($request, $entity, $fact, fn (LegalEntityFact $row): array => $this->scope->confirm(
             $row, $data['checked_against'], $request->user(),
         ));
     }
@@ -171,7 +176,7 @@ final class LegalIndustryController extends Controller
     {
         $data = $request->validate(['last_day' => ['required', 'date_format:Y-m-d']]);
 
-        return $this->settle($entity, $fact, fn (LegalEntityFact $row): array => $this->scope->end(
+        return $this->settle($request, $entity, $fact, fn (LegalEntityFact $row): array => $this->scope->end(
             $row, CarbonImmutable::parse($data['last_day']), $request->user(),
         ));
     }
@@ -220,8 +225,12 @@ final class LegalIndustryController extends Controller
         ]);
     }
 
-    /** @param  callable(LegalEntityFact): array{0: LegalEntityFact|null, 1: list<string>}  $act */
-    private function settle(int $entity, int $fact, callable $act): JsonResponse
+    /**
+     * Confirm or end one, and have what the entity owes worked out again: a rule reads these.
+     *
+     * @param  callable(LegalEntityFact): array{0: LegalEntityFact|null, 1: list<string>}  $act
+     */
+    private function settle(Request $request, int $entity, int $fact, callable $act): JsonResponse
     {
         $row = LegalEntityFact::query()
             ->where('legal_entity_id', $entity)
@@ -235,9 +244,13 @@ final class LegalIndustryController extends Controller
 
         [$settled, $problems] = $act($row);
 
-        return $settled instanceof LegalEntityFact
-            ? response()->json(['data' => self::fact($settled)])
-            : Refusal::because($problems, self::CATALOGUE);
+        if (! $settled instanceof LegalEntityFact) {
+            return Refusal::because($problems, self::CATALOGUE);
+        }
+
+        ReevaluateAfterChange::ask($entity);
+
+        return response()->json(['data' => self::fact($settled)]);
     }
 
     /**

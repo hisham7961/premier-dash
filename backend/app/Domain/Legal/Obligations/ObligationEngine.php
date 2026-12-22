@@ -6,6 +6,8 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
+use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleReach;
@@ -16,6 +18,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
+use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationException;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -77,40 +80,51 @@ final class ObligationEngine
     /** The longest an obligation key may be, matching the column. */
     private const KEY_LIMIT = 128;
 
+    /** Why the walk in progress was started, written beside every answer it changes. */
+    private string $cause = LegalObligationEvaluation::SCHEDULED;
+
     public function __construct(
         private readonly ObligationRegistry $registry,
         private readonly LegalEntityContext $context,
         private readonly DeadlineResolver $deadlines,
         private readonly RecordedDealings $records,
+        private readonly EntityClock $clock,
     ) {}
 
     /**
      * Work out and record what this entity owes as of a date.
      *
      * Safe to call repeatedly: an obligation that already exists and has not changed is reported as
-     * unchanged and not written, and one that has been filed is left exactly as it was.
+     * unchanged and not written, and what a filed one rests on is left exactly as it was.
      *
+     * With no date it is the entity's own today, on the calendar of the place it answers to.
+     *
+     * @param  string  $cause  one of `LegalObligationEvaluation::CAUSES`, for the history
      * @return array{as_of: string, jurisdiction_ids: list<int>, market_jurisdiction_ids: list<int>,
      *               considered: int, recorded: int,
-     *               refreshed: int, unchanged: int, left_as_filed: int,
+     *               refreshed: int, unchanged: int, left_as_filed: int, judged_again: int,
      *               declined: list<array{rule: string, jurisdiction_id: int, reason: string}>,
      *               incomplete: list<array{rule: string, jurisdiction_id: int, reason: string, exception: string}>,
      *               complete: bool,
      *               obligations: list<LegalObligation>}
      */
-    public function evaluateEntity(LegalEntity $entity, ?CarbonImmutable $asOf = null): array
-    {
-        $asOf = ($asOf ?? CarbonImmutable::now())->startOfDay();
+    public function evaluateEntity(
+        LegalEntity $entity,
+        ?CarbonImmutable $asOf = null,
+        string $cause = LegalObligationEvaluation::SCHEDULED,
+    ): array {
+        $asOf = ($asOf ?? $this->clock->today($entity))->startOfDay();
         $date = $asOf->toDateString();
+        $this->cause = $cause;
 
         /** @var list<int> $jurisdictionIds */
         $jurisdictionIds = $this->context->runUnscoped(
-            static fn (): array => EntityJurisdictions::places($entity, $asOf),
+            static fn (): array => EntityJurisdictions::idsOn($entity, $date),
         );
 
         /** @var array<int, list<string>> $markets */
         $markets = $this->context->runUnscoped(
-            fn (): array => EntityJurisdictions::markets($entity, $asOf, $jurisdictionIds, $this->records->reach($entity, $asOf)),
+            fn (): array => EntityJurisdictions::dealtWith($entity, $asOf, $jurisdictionIds, $this->records->reach($entity, $asOf)),
         );
 
         $summary = [
@@ -124,6 +138,8 @@ final class ObligationEngine
             'refreshed' => 0,
             'unchanged' => 0,
             'left_as_filed' => 0,
+            // Duties of other periods, or under rules that no longer speak, whose status moved.
+            'judged_again' => 0,
             'declined' => [],
             // Rules whose obligation was recorded as unknown because the rule itself could not be
             // evaluated. Kept apart from `declined`, which is about rules that could not produce an
@@ -239,12 +255,23 @@ final class ObligationEngine
                     // not find. Only on the obligations this pack was just asked about: last
                     // quarter's return was exempt last quarter, and stays so.
                     foreach ($asked as $obligation) {
-                        if ($this->registry->endExemptions($obligation, $found, $notFound, $asOf)) {
+                        if ($this->registry->endExemptions($obligation, $found, $notFound, $asOf, $this->cause)) {
                             $obligation->refresh();
                             $summary['exemptions_ended']++;
                         }
                     }
                 }
+            }
+
+            // Only on the day itself. A walk for a past date is about that period and must not
+            // judge everything else the entity owes as if it were still that day.
+            if ($date === $this->clock->today($entity)->toDateString()) {
+                $summary['judged_again'] = $this->registry->judgeTheRest(
+                    $entity,
+                    array_map(static fn (LegalObligation $row): int => (int) $row->id, $summary['obligations']),
+                    $date,
+                    $this->cause,
+                );
             }
         });
 
@@ -360,7 +387,8 @@ final class ObligationEngine
             return;
         }
 
-        [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
+        $declared = is_array($version->inputs) ? $version->inputs : [];
+        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf);
 
         /*
          * One corrupted rule makes one obligation unknown. It does not abort the entity's walk.
@@ -471,7 +499,13 @@ final class ObligationEngine
                     'gaps' => $gaps,
                     ...$behind,
                 ],
+                // Which rows were read, by id, and what they said, sealed. The first is served; the
+                // second only ever answers the same question again.
+                'facts_read' => FactEvidence::rowsRead($entity, $declared, $ofRecords['on'] ?? $asOf),
+                'inputs' => $ofRecords['read'] ?? $evidence,
             ],
+            $asOf->toDateString(),
+            $this->cause,
         );
 
         if ($problems !== []) {
@@ -489,13 +523,6 @@ final class ObligationEngine
         }
     }
 
-    /**
-     * The status an obligation starts in, given what the law said about it.
-     *
-     * `pending` for a duty that applies: something is owed and nothing proves it was done. Never
-     * `compliant` — §9 is explicit that compliance needs evidence, and a rule reading `yes` is
-     * evidence that the duty exists, not that it was discharged.
-     */
     /**
      * Close this entity's obligations under a key a merge has superseded — §15's R15.12.
      *
@@ -516,10 +543,7 @@ final class ObligationEngine
             ->get();
 
         foreach ($rows as $row) {
-            $row->forceFill([
-                'lifecycle_state' => LegalObligation::CLOSED,
-                'closure_reason' => 'Merged into '.$mergedKey.'.',
-            ])->save();
+            $this->registry->close($row, 'Merged into '.$mergedKey.'.');
 
             $summary['merged'][] = [
                 'from' => $supersededKey,
@@ -643,6 +667,8 @@ final class ObligationEngine
                 'effective_to' => $version->effective_to?->toDateString(),
                 'activity_code' => $this->activityRead($version, $evidence),
             ],
+            $asOf->toDateString(),
+            $this->cause,
         );
 
         if ($problems !== []) {
@@ -738,6 +764,7 @@ final class ObligationEngine
             || array_intersect($dealings, [...RuleReach::facts($version), RuleReach::record($version)]) !== [];
     }
 
+    /** The word a row is inserted with, before the judge has looked at what it rests on. */
     private function statusFor(string $answer): string
     {
         // {@see ObligationMerge} owns the mapping, because §15's merge can change the answer after

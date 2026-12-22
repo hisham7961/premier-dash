@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
-use App\Domain\Legal\Obligations\EntityJurisdictions;
+use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Rules\RecordQuestion;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -38,7 +38,7 @@ final readonly class FormsAskedFor
         $forms = [];
         $ambiguous = [];
 
-        foreach (EntityJurisdictions::places($entity, $on) as $id) {
+        foreach (EntityJurisdictions::idsOn($entity, $on->toDateString()) as $id) {
             $place = Jurisdiction::query()->find($id);
             $found = $this->rules->governingOn($id, $on->toDateString(), [RuleOutcome::FILING_REQUIREMENT]);
             array_push($ambiguous, ...$found['ambiguous']);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Approvals;
 
 use App\Domain\Access\Permissions;
+use App\Models\AppSetting;
 
 /**
  * Every act that needs a person to say yes, declared in one place.
@@ -58,11 +59,23 @@ final class ApprovalOperation
     /** Accept a researched version of an official source as the text a rule may cite. */
     public const SOURCE_ACCEPT = 'legal.source_version.accept';
 
+    /** Decide that a difference in an official source is a change in the law. It moves no rule. */
+    public const SOURCE_CHANGE_ACCEPT = 'legal.source_change.accept';
+
+    /** Sign that what is recorded for a jurisdiction was reviewed by somebody qualified to say so. */
+    public const JURISDICTION_CERTIFY = 'legal.jurisdiction.certify';
+
     /** Publish a country compliance pack, making its rules available to activate. */
     public const COUNTRY_PACK_PUBLISH = 'legal.country_pack.publish';
 
     /** Close an obligation as fulfilled, which is what lets a status read Compliant. */
     public const OBLIGATION_CLOSE = 'legal.obligation.close';
+
+    /** Accept a piece of evidence, after which it may show that an obligation was met or was not. */
+    public const EVIDENCE_ACCEPT = 'legal.obligation_evidence.accept';
+
+    /** Let a person's judgement stand in place of the status this platform worked out. */
+    public const STATUS_OVERRIDE = 'legal.obligation_status.override';
 
     /** Submit a filing to an authority outside Premier. */
     public const FILING_SUBMIT_EXTERNAL = 'legal.filing.submit_external';
@@ -76,8 +89,18 @@ final class ApprovalOperation
     /** Authorise a tax or fee payment. Premier does not make the payment; a person does. */
     public const PAYMENT_AUTHORISE = 'legal.payment.authorise';
 
-    /** Turn a policy from Advisory or Approval into Enforcement for a defined operation. */
+    /**
+     * Turn a policy from Advisory or Approval into Enforcement for a defined operation, or take a
+     * refusal off again. Both directions, because a protection two people put in place is not one
+     * person's to remove.
+     */
     public const ENFORCEMENT_ACTIVATE = 'legal.policy.enforcement_activate';
+
+    /** Change what a policy that does not refuse anything says: watch, warn, or ask for a person. */
+    public const POLICY_CHANGE = 'legal.policy.change';
+
+    /** Let one held operation through, once. */
+    public const GUARDRAIL_RELEASE = 'legal.guardrail.release';
 
     /** Accept an AI-proposed legal fact as verified, so that it becomes authoritative. */
     public const AI_PROPOSAL_ACCEPT = 'legal.ai_proposal.accept';
@@ -253,6 +276,15 @@ final class ApprovalOperation
     /** Record a qualified person's conclusion on a permanent establishment in one country. */
     public const ESTABLISHMENT_CONCLUDE = 'legal.permanent_establishment.conclude';
 
+    /** Somebody other than the recorder says a contract, a verified party or a declaration stands. */
+    public const COMPLIANCE_RECORD_DECIDE = 'legal.compliance_record.decide';
+
+    /** The exact text of a breach notice, or of an answer to a person about their own data. */
+    public const COMPLIANCE_NOTICE_RELEASE = 'legal.compliance_notice.release';
+
+    /** One step of a compliance workflow that needs a second person before the next can start. */
+    public const WORKFLOW_STEP_APPROVE = 'legal.workflow_step.approve';
+
     /** A conclusion on tax residence, economic nexus or a supplier's claim to a treaty's rate. */
     public const TAX_STANDING_CONCLUDE = 'legal.tax_standing.conclude';
 
@@ -289,7 +321,7 @@ final class ApprovalOperation
     /**
      * Every operation, with the four properties above.
      *
-     * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool, fresh_password?: bool}>
+     * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
      */
     public static function catalogue(): array
     {
@@ -359,6 +391,22 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
             ],
+            self::SOURCE_CHANGE_ACCEPT => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
+            ],
+            // Somebody puts their name and their qualification to a country's file as it stands. It
+            // lapses the moment the file is not that file any more.
+            self::JURISDICTION_CERTIFY => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
             self::COUNTRY_PACK_PUBLISH => [
                 'permission' => Permissions::LEGAL_APPROVE_RULES,
                 'second_person' => false,
@@ -373,6 +421,24 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => false,
             ],
+            // The permission whose own words are "record the evidence that closes one". One person may
+            // record and accept, because a business of one person has nobody else, and every reader
+            // is told when that is what happened.
+            self::EVIDENCE_ACCEPT => [
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+            // Dearer than recording evidence: this is an opinion replacing what the evidence says.
+            self::STATUS_OVERRIDE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
             self::FILING_SUBMIT_EXTERNAL => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'second_person' => false,
@@ -380,6 +446,7 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24,
                 'qualified_reviewer' => true,
             ],
+            // It goes to an authority in the business's name.
             self::CORRESPONDENCE_SEND => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'second_person' => false,
@@ -407,6 +474,30 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => true,
+            ],
+            /*
+             * No second person, for the reason the header gives: a single-owner business has to be
+             * able to change its own warnings. The change still waits, still names who agreed to
+             * which words, and anything that turns a refusal on or off goes through the entry above
+             * instead.
+             */
+            self::POLICY_CHANGE => [
+                'permission' => Permissions::LEGAL_MANAGE_SETTINGS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+
+            // A second person always: the hold exists so that somebody else looks, and a person who
+            // could release their own would not have been held. Spent on use, so one release is one
+            // operation.
+            self::GUARDRAIL_RELEASE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 3,
+                'qualified_reviewer' => false,
             ],
             self::AI_PROPOSAL_ACCEPT => [
                 'permission' => Permissions::LEGAL_MANAGE_ENTITIES,
@@ -488,7 +579,6 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
 
             // A key of its own, attached to no role: nobody signs a close until the owner says who.
@@ -498,7 +588,6 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
 
             self::FILING_REVIEW => [
@@ -539,6 +628,33 @@ final class ApprovalOperation
              * determination — §33 is that an AI reviewer role is not human legal sign-off, and the
              * converse holds too: a plan somebody chose is not a legal opinion.
              */
+            // A second person on all three: a contract its author waved through, a notice nobody else
+            // read and a workflow step approved by whoever did it are what these exist to prevent.
+            self::COMPLIANCE_RECORD_DECIDE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                // It stands for as long as the record says what it said, and its digest is what ends it.
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => false,
+            ],
+
+            self::COMPLIANCE_NOTICE_RELEASE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+
+            self::WORKFLOW_STEP_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
+            ],
+
             self::PLANNING_SCENARIO_APPROVE => [
                 'permission' => Permissions::LEGAL_MANAGE_ENTITIES,
                 'second_person' => false,
@@ -633,20 +749,19 @@ final class ApprovalOperation
         return self::catalogue()[$operation]['permission'] ?? null;
     }
 
-    /** May the requester decide on their own request? */
-    public static function needsASecondPerson(string $operation): bool
-    {
-        return self::catalogue()[$operation]['second_person'] ?? true;
-    }
+    /** The setting naming operations this business has decided also need a second person. */
+    public const SECOND_PERSON_SETTING = 'legal.second_person_operations';
 
     /**
-     * Must the password be typed again before this is approved, whichever screen it is approved on?
+     * May the requester decide on their own request?
      *
-     * Said here because a signature reachable from two addresses is as strong as the weaker one.
+     * The catalogue is the least that is asked. A business may ask for more, and nothing it records
+     * can ask for less: an operation declared here as needing two people always does.
      */
-    public static function needsAFreshPassword(string $operation): bool
+    public static function needsASecondPerson(string $operation): bool
     {
-        return self::catalogue()[$operation]['fresh_password'] ?? false;
+        return (self::catalogue()[$operation]['second_person'] ?? true)
+            || in_array($operation, (array) AppSetting::get(self::SECOND_PERSON_SETTING, []), true);
     }
 
     /** Is this approval spent when it is acted on? Unknown operations read as single use. */

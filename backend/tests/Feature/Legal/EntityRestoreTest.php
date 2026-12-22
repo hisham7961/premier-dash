@@ -1,0 +1,229 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Legal\Restore\RestoredCopy;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\RestoresFromACopy;
+use Tests\TestCase;
+
+/**
+ * One legal entity's records come back from a backup, and nobody else's are touched.
+ *
+ * The copy here is a second schema of the test database: every table as it stood, taken before
+ * the damage. In use it is the database a backup was restored into.
+ */
+final class EntityRestoreTest extends TestCase
+{
+    use RefreshDatabase;
+    use RestoresFromACopy;
+
+    private LegalEntity $lost;
+
+    private LegalEntity $other;
+
+    private User $owner;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+        $this->seedPermissions();
+        $this->owner = $this->userWith([], [], true);
+        $country = Jurisdiction::query()->create(['code' => 'KW', 'level' => 'country', 'country_code' => 'KW', 'name' => 'Kuwait', 'name_ar' => 'الكويت', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN]);
+        $this->lost = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => 'Harbour Holding', 'country_code' => 'KW', 'jurisdiction_id' => $country->id]);
+        $this->other = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => 'Saltmarsh Holding', 'country_code' => 'KW', 'jurisdiction_id' => $country->id]);
+
+        foreach ([$this->lost, $this->other] as $entity) {
+            $path = "legal-documents/{$entity->id}/licence.pdf";
+            Storage::disk('local')->put($path, 'The licence of '.$entity->name);
+            $paper = DB::table('ai_attachments')->insertGetId([
+                'legal_entity_id' => $entity->id, 'user_id' => $this->owner->id, 'company_ids' => '[]', 'original_name' => 'licence.pdf', 'mime' => 'application/pdf', 'extension' => 'pdf',
+                'bytes' => 20, 'sha256' => hash('sha256', 'The licence of '.$entity->name), 'path' => $path, 'kind' => 'document', 'state' => 'ready', 'created_at' => now(),
+            ]);
+            $its = ['legal_entity_id' => $entity->id, 'created_at' => now(), 'updated_at' => now()];
+            $words = ['title' => 'A record of '.$entity->name, 'title_ar' => 'سجل'];
+            DB::table('legal_documents')->insert($its + $words + ['ai_attachment_id' => $paper, 'classification' => 'legal_opinion', 'jurisdiction_id' => $country->id, 'recorded_by' => $this->owner->id]);
+            DB::table('legal_cases')->insert($its + $words + ['type' => 'dispute', 'forum' => 'between_the_parties', 'posture' => 'brought_against_us', 'description' => 'A record', 'description_ar' => 'سجل', 'recorded_at' => now()]);
+            DB::table('legal_costs')->insert($its + ['category' => 'advisor_fee', 'state' => 'incurred', 'amount' => '1', 'currency' => 'KWD', 'period_start' => '2026-01-01', 'period_end' => '2026-01-31', 'incurred_on' => '2026-01-10', 'description' => 'A record', 'description_ar' => 'سجل', 'recorded_at' => now()]);
+            DB::table('approvals')->insert($its + ['operation' => 'legal.scenario.approve', 'scope_kind' => 'legal_entity', 'payload' => '{}', 'payload_digest' => str_repeat('a', 64), 'status' => 'rejected', 'decided_by' => $this->owner->id, 'decided_at' => now()]);
+            DB::table('what_if_scenarios')->insert($its + ['user_id' => $this->owner->id, 'name' => $entity->name, 'definition' => '{}', 'legal_scenario_type' => 'growth', 'legal_definition' => '{}', 'legal_definition_version' => 1]);
+        }
+    }
+
+    #[Test]
+    public function a_row_that_is_there_is_never_changed_back(): void
+    {
+        $this->takeACopy();
+        DB::table('legal_cases')->where('legal_entity_id', $this->lost->id)->update(['title' => 'Settled since the copy was made']);
+        DB::table('legal_costs')->where('legal_entity_id', $this->lost->id)->delete();
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(0, $code, $said);
+        self::assertStringContainsString("\n1 row(s) put back", $said);
+        self::assertSame('Settled since the copy was made', DB::table('legal_cases')->where('legal_entity_id', $this->lost->id)->value('title'));
+    }
+
+    #[Test]
+    public function a_number_that_belongs_to_somebody_else_now_stops_the_whole_restore(): void
+    {
+        $this->takeACopy();
+        $number = DB::table('legal_costs')->where('legal_entity_id', $this->lost->id)->value('id');
+        $this->lose($this->lost->id);
+        DB::table('legal_costs')->where('legal_entity_id', $this->other->id)->update(['id' => $number]);
+        $others = $this->everythingBut($this->lost->id);
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('Some numbers in legal_costs belong to somebody else now.', $said);
+        self::assertSame([], array_filter($this->rowsOf($this->lost->id)), 'part of it was put back');
+        self::assertSame($others, $this->everythingBut($this->lost->id));
+    }
+
+    #[Test]
+    public function a_record_is_never_hung_from_a_row_that_became_another_entitys(): void
+    {
+        // An approval of a company, which no entity had when the copy was made.
+        $approval = DB::table('approvals')->insertGetId([
+            'operation' => 'legal.scenario.approve', 'scope_kind' => 'global', 'payload' => '{}', 'payload_digest' => str_repeat('a', 64),
+            'status' => 'rejected', 'decided_by' => $this->owner->id, 'decided_at' => now(),
+        ]);
+        DB::table('what_if_scenarios')->where('legal_entity_id', $this->lost->id)->update(['planning_approval_id' => $approval]);
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+        DB::table('approvals')->where('id', $approval)->update(['scope_kind' => 'legal_entity', 'legal_entity_id' => $this->other->id]);
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('Something in approvals that rows of what_if_scenarios name belongs to somebody else now.', $said);
+        self::assertSame([], array_filter($this->rowsOf($this->lost->id)));
+    }
+
+    #[Test]
+    public function what_a_row_names_and_is_gone_is_treated_as_the_database_would_have_treated_it(): void
+    {
+        $author = $this->userWith([]);
+        DB::table('what_if_scenarios')->where('legal_entity_id', $this->lost->id)->update(['user_id' => $author->id]);
+        DB::table('legal_documents')->where('legal_entity_id', $this->lost->id)->update(['recorded_by' => $author->id]);
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+        DB::table('users')->where('id', $author->id)->delete();
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(0, $code, $said);
+        self::assertSame([], $this->rowsOf($this->lost->id)['what_if_scenarios'], 'somebody\'s own scenario goes with their account');
+        self::assertStringContainsString('what_if_scenarios: left out, because a row of users it goes with is no longer here (1)', $said);
+        self::assertNull(DB::table('legal_documents')->where('legal_entity_id', $this->lost->id)->value('recorded_by'));
+    }
+
+    #[Test]
+    public function what_the_database_would_never_have_let_go_stops_the_restore_and_is_named(): void
+    {
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+        $this->loose(fn () => DB::table('jurisdictions')->delete());
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('name something in jurisdictions that is no longer here. Put that back first.', $said);
+        self::assertSame([], array_filter($this->rowsOf($this->lost->id)));
+    }
+
+    #[Test]
+    public function what_was_recorded_since_and_takes_the_same_place_stops_it_without_a_word_of_either(): void
+    {
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+        DB::table('what_if_scenarios')->insert(['user_id' => $this->owner->id, 'name' => 'Harbour Holding', 'definition' => '{}']);
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('The database refused it over what_if_scenarios_user_id_name_unique (SQLSTATE 23505). Something recorded since is in the way.', $said);
+        self::assertStringNotContainsString('Harbour', $said, 'the message of the database carries the rows it was given');
+        self::assertSame([], array_filter($this->rowsOf($this->lost->id)));
+        self::assertSame('O', DB::scalar("select tgenabled from pg_trigger where tgrelid = 'legal_entities'::regclass and not tgisinternal limit 1"), 'the rules of a table were left asleep');
+    }
+
+    #[Test]
+    public function a_file_goes_to_the_folder_of_its_own_entity_or_nowhere(): void
+    {
+        $papers = fn () => DB::table('restored.ai_attachments')->where('legal_entity_id', $this->lost->id);
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+
+        foreach (["legal-documents/{$this->other->id}/licence.pdf", "legal-documents/{$this->lost->id}/../{$this->other->id}/licence.pdf", '/etc/passwd'] as $elsewhere) {
+            $papers()->update(['path' => $elsewhere]);
+            [$code, $said] = $this->restoreEntity($this->lost->id, ['--files' => $this->restoredFiles(), '--write' => true, '--by' => $this->owner->email]);
+            self::assertSame(1, $code, $elsewhere);
+            self::assertStringContainsString('not in the folder of this legal entity', $said);
+            self::assertSame('The licence of Saltmarsh Holding', Storage::disk('local')->get("legal-documents/{$this->other->id}/licence.pdf"));
+        }
+
+        // The right place and the wrong words: held to what was recorded when it arrived.
+        $papers()->update(['path' => "legal-documents/{$this->lost->id}/licence.pdf"]);
+        file_put_contents("{$this->restoredFiles()}/legal-documents/{$this->lost->id}/licence.pdf", 'Another paper altogether');
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--files' => $this->restoredFiles(), '--write' => true, '--by' => $this->owner->email]);
+        self::assertSame(0, $code, $said);
+        self::assertStringContainsString('1 that were not the file recorded and were taken away again', $said);
+        self::assertSame([], Storage::disk('local')->files("legal-documents/{$this->lost->id}"));
+    }
+
+    #[Test]
+    public function a_copy_in_another_database_is_opened_beside_the_one_in_use_and_not_in_its_place(): void
+    {
+        $live = DB::connection();
+        $copy = RestoredCopy::in('restored_somewhere');
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--from' => 'restored_somewhere']);
+        self::assertSame([1, true], [$code, str_contains($said, 'could not be opened')]);
+
+        self::assertSame('restored_somewhere', $copy?->connection->getDatabaseName());
+        self::assertSame($live, DB::connection());
+        self::assertNotSame($live, $copy->connection);
+        self::assertSame($live->getConfig('host'), $copy->connection->getConfig('host'));
+    }
+
+    #[Test]
+    public function it_wants_a_copy_of_this_installation_and_an_owner_who_answers_for_it(): void
+    {
+        $this->takeACopy();
+        $live = (string) DB::connection()->getDatabaseName();
+
+        foreach ([
+            'no copy named' => [['--from' => ''], 'Name the database'],
+            'the database in use' => [['--schema' => 'public'], 'It cannot be the one in use'],
+            'nobody answers for it' => [['--write' => true], 'Name the owner'],
+            'not an owner' => [['--write' => true, '--by' => $this->userWith([])->email], 'Name the owner'],
+        ] as $case => [$with, $sentence]) {
+            [$code, $said] = $this->restoreEntity($this->lost->id, $with + ['--from' => $live]);
+            self::assertSame(2, $code, $case);
+            self::assertStringContainsString($sentence, $said, $case);
+        }
+
+        [$code, $said] = $this->restoreEntity(999999);
+        self::assertSame([1, true], [$code, str_contains($said, 'no legal entity with this number')]);
+
+        DB::statement('alter table restored.legal_costs drop column description');
+        [$code, $said] = $this->restoreEntity($this->lost->id);
+        self::assertSame([1, true], [$code, str_contains($said, 'another version of this application') && str_contains($said, 'Different: legal_costs.')]);
+
+        DB::table('restored.legal_entities')->where('id', $this->lost->id)->update(['created_at' => '2020-01-01']);
+        [$code, $said] = $this->restoreEntity($this->lost->id);
+        self::assertSame([1, true], [$code, str_contains($said, 'is not the one that has it now')]);
+    }
+}

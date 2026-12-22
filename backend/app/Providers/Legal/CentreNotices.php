@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers\Legal;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Monitoring\Watch\WatchedCompanies;
+use App\Domain\Notifications\Candidate;
+use App\Domain\Notifications\DetectionWindow;
+use App\Domain\Notifications\LegalNotices;
+use App\Domain\Notifications\NotificationTypes;
+use App\Models\Company;
+use App\Models\LegalEntity;
+
+/**
+ * Everything the compliance centre has to tell anybody, handed to the one place that tells people.
+ *
+ * It decides what is worth saying and in what words. Who hears it, through which channel, in which
+ * hours and how often is settled where every other notice is. The notices are worked out one entity
+ * at a time, each held to that entity and the companies still read for it, so that what is said of one
+ * cannot have come out of another.
+ */
+final class CentreNotices implements LegalNotices
+{
+    public function __construct(
+        private readonly LegalEntityContext $entities,
+        private readonly CompanyContext $companies,
+        private readonly DatedNotices $dated,
+        private readonly FoundNotices $found,
+        private readonly WaitingNotices $waiting,
+    ) {}
+
+    public function candidates(string $type, DetectionWindow $window): iterable
+    {
+        if ($type === NotificationTypes::LEGAL_SOURCE_UNREACHABLE) {
+            yield from $this->waiting->sources();
+
+            return;
+        }
+
+        if ($type === NotificationTypes::LEGAL_APPROVAL_PENDING) {
+            // A rule or a source belongs to no entity and is decided once for all of them, and a
+            // company can have something to decide before any entity is linked to it.
+            $companyIds = Company::query()->where('is_active', true)->orderBy('id')->pluck('id')->map(intval(...))->all();
+
+            yield from $this->waiting->decisions(null);
+            yield from $this->companies->runOver($companyIds, fn (): array => $this->waiting->decisionsOf($companyIds));
+        }
+
+        foreach ($this->enumerate() as $entity) {
+            yield from $this->heldTo($entity, fn (): array => $this->of($entity, $type, $window));
+        }
+    }
+
+    public function stillStands(string $type, ?int $legalEntityId, array $data): bool
+    {
+        // Written before notices said what they were about, or by somebody else's detector.
+        if ($legalEntityId === null || (! isset($data['kind']) && ! isset($data['run_id']))) {
+            return false;
+        }
+
+        return $this->entities->runOnly($legalEntityId, function () use ($legalEntityId, $data): bool {
+            $entity = LegalEntity::query()->find($legalEntityId);
+
+            return $entity instanceof LegalEntity
+                && $this->heldTo($entity, fn (): bool => isset($data['kind']) ? $this->dated->stands($entity, $data) : $this->found->stands($data));
+        });
+    }
+
+    /** @return list<Candidate> */
+    private function of(LegalEntity $entity, string $type, DetectionWindow $window): array
+    {
+        return match ($type) {
+            NotificationTypes::LEGAL_APPROVAL_PENDING => $this->waiting->decisions($entity),
+            NotificationTypes::LEGAL_MONITORING => $this->found->of($entity, $type, $window),
+            // What a text says today, and the day an announced one takes effect.
+            NotificationTypes::LEGAL_REGULATION_CHANGED => [...$this->found->of($entity, $type, $window), ...$this->dated->of($entity, $type)],
+            default => $this->dated->of($entity, $type),
+        };
+    }
+
+    /**
+     * @template T
+     *
+     * @param  callable(): T  $work
+     * @return T
+     */
+    private function heldTo(LegalEntity $entity, callable $work): mixed
+    {
+        return $this->entities->runOnly(
+            (int) $entity->id,
+            fn (): mixed => $this->companies->runOver(WatchedCompanies::of($entity)['read'], $work),
+        );
+    }
+
+    /** @return list<LegalEntity> */
+    private function enumerate(): array
+    {
+        return $this->entities->runUnscoped(
+            static fn (): array => LegalEntity::query()->registered()->live()->with('jurisdiction')->orderBy('id')->get()->all(),
+        );
+    }
+}

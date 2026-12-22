@@ -4,8 +4,19 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Models\Company;
+use App\Models\ComplianceRecord;
+use App\Models\ComplianceRequirement;
+use App\Models\LegalAuditRemediationRequest;
+use App\Models\LegalCorrespondence;
+use App\Models\LegalDocument;
+use App\Models\LegalGuardrailDecision;
+use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
+use App\Models\LegalRuleVersion;
+use App\Models\LegalSourceChange;
+use App\Models\LegalStandingTask;
 use App\Models\ProductRecall;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
@@ -80,6 +91,16 @@ final class TaskBoard
         if ($assignTo === null && in_array($kind, Task::MUST_BE_ASSIGNED, true)) {
             // Named here rather than left to the constraint, so a caller that forgot reads why.
             return [null, ['this_kind_names_somebody:'.$kind]];
+        }
+
+        $problems = $assignTo === null ? [] : WorkHolder::problems(
+            $assignTo,
+            $scope['legal_entity_id'] ?? null,
+            $scope['company_id'] ?? null,
+        );
+
+        if ($problems !== []) {
+            return [null, $problems];
         }
 
         return DB::transaction(function () use ($subject, $kind, $attributes, $by, $assignTo, $title, $scopeKind, $scope): array {
@@ -165,6 +186,18 @@ final class TaskBoard
             return [$task, ['already_'.(string) $task->state]];
         }
 
+        // Asked of the person being named. A task on the list of somebody who cannot open what it is
+        // about is a task nobody is doing.
+        $problems = WorkHolder::problems(
+            $to,
+            $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
+            $task->company_id === null ? null : (int) $task->company_id,
+        );
+
+        if ($problems !== []) {
+            return [$task, $problems];
+        }
+
         $task->forceFill([
             'assigned_to' => $to->id,
             'assigned_by' => $by->id,
@@ -219,11 +252,13 @@ final class TaskBoard
      * Move a task's state, with whatever that state insists on.
      *
      * `blocked` needs a reason and `done` needs a moment and a person — both are CHECK constraints,
-     * and both are stated here with a named problem rather than left to the database.
+     * and both are stated here with a named problem rather than left to the database. Some kinds
+     * also need `$evidence`: a `note` of what was done, or the `document_id` of what shows it.
      *
+     * @param  array{note?: ?string, document_id?: ?int}  $evidence
      * @return array{0: ?Task, 1: list<string>}
      */
-    public function move(Task $task, string $state, ?User $by = null, ?string $reason = null): array
+    public function move(Task $task, string $state, ?User $by = null, ?string $reason = null, array $evidence = []): array
     {
         if (! in_array($state, Task::STATES, true)) {
             return [null, ['unknown_state:'.$state]];
@@ -243,17 +278,72 @@ final class TaskBoard
             return [$task, ['done_names_nobody']];
         }
 
+        $note = trim((string) ($evidence['note'] ?? ''));
+        $documentId = $evidence['document_id'] ?? null;
+
+        if ($state !== Task::DONE && ($note !== '' || $documentId !== null)) {
+            return [$task, ['evidence_is_for_finished_work']];
+        }
+
+        if ($documentId !== null && ! LegalDocument::query()
+            ->whereKey($documentId)
+            ->where('legal_entity_id', $task->legal_entity_id)
+            ->exists()) {
+            return [$task, ['unknown:completion_document']];
+        }
+
+        if ($state === Task::DONE && $note === '' && $documentId === null
+            && in_array((string) $task->kind, Task::CLOSES_ON_EVIDENCE, true)) {
+            return [$task, ['this_kind_closes_on_evidence:'.(string) $task->kind]];
+        }
+
+        // Ticked off by hand, it would leave a changed text undecided and on nobody's list.
+        if ($state === Task::DONE && $task->subject instanceof LegalSourceChange && $task->subject->isOpen()) {
+            return [$task, ['the_text_is_not_decided_yet']];
+        }
+
         $task->forceFill([
             'state' => $state,
+            'completion_note' => $note === '' ? null : mb_substr($note, 0, 2000),
+            'completion_document_id' => $documentId,
             'blocked_reason' => $state === Task::BLOCKED ? trim((string) $reason) : null,
             'completed_at' => $state === Task::DONE ? now() : null,
             'completed_by' => $state === Task::DONE ? $by?->id : null,
             // A task that is finished is a hundred per cent done, whatever the last note said.
             'progress_percent' => $state === Task::DONE ? 100 : $task->progress_percent,
         ]);
-        $task->save();
+
+        DB::transaction(function () use ($task): void {
+            $task->save();
+            $this->tellTheRequest($task);
+        });
 
         return [$task, []];
+    }
+
+    /**
+     * A request to put right what an audit found stands where its task stands.
+     *
+     * Written here and nowhere else, so nobody can mark the one done and leave the other open. By
+     * the id the task was opened on, because a run on a schedule may not read the row.
+     */
+    private function tellTheRequest(Task $task): void
+    {
+        // The subject and not the kind: anybody who may open work on an obligation may give it any
+        // kind, and the obligation's id would then name somebody else's request.
+        if ((string) $task->subject_type !== (new LegalAuditRemediationRequest)->getMorphClass()) {
+            return;
+        }
+
+        DB::table('legal_audit_remediation_requests')->where('legal_entity_id', $task->legal_entity_id)->where('id', $task->subject_id)->update([
+            'state' => match ((string) $task->state) {
+                Task::OPEN => LegalAuditRemediationRequest::REQUESTED,
+                Task::DONE => LegalAuditRemediationRequest::DONE,
+                Task::CANCELLED => LegalAuditRemediationRequest::DECLINED,
+                default => LegalAuditRemediationRequest::IN_PROGRESS,
+            },
+            'updated_at' => now(),
+        ]);
     }
 
     /**
@@ -312,9 +402,9 @@ final class TaskBoard
     /**
      * Which of the three scopes a subject puts a task in.
      *
-     * An obligation is always legal-entity scoped, because an obligation is. Anything else is global
-     * for now and will name its own scope when V5 gives it one — refused rather than guessed, because
-     * a task that defaulted to `global` would be visible to every reader of the centre.
+     * An obligation is always legal-entity scoped, because an obligation is, and what an audit found
+     * in a company's books is that company's. Anything else is refused rather than guessed, because a
+     * task that defaulted to `global` would be visible to every reader of the centre.
      *
      * @return array{0: string, 1: array<string, int|null>, 2: list<string>}
      */
@@ -349,6 +439,70 @@ final class TaskBoard
         if ($subject instanceof ProductRecall) {
             // No jurisdiction: a recall reaches several markets, and naming one of them here would
             // hide the task from a reader who filters by another.
+            return [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
+        }
+
+        if ($subject instanceof LegalAuditRemediationRequest) {
+            $company = $subject->booksFinding()->withoutCompanyScope()->value('company_id');
+
+            // What was found in one company's books is work for whoever may open that company, and
+            // not for everybody who may open another company of the same entity.
+            return $company === null
+                ? [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []]
+                : [Task::SCOPE_COMPANY, ['company_id' => (int) $company, 'legal_entity_id' => (int) $subject->legal_entity_id], []];
+        }
+
+        if ($subject instanceof Company) {
+            return [Task::SCOPE_COMPANY, ['company_id' => (int) $subject->id], []];
+        }
+
+        if ($subject instanceof ComplianceRequirement || $subject instanceof ComplianceRecord || $subject instanceof LegalCorrespondence) {
+            return [
+                Task::SCOPE_LEGAL_ENTITY,
+                [
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
+                    'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
+                ],
+                [],
+            ];
+        }
+
+        // Work that comes round belongs to whoever it was set up for, company included.
+        if ($subject instanceof LegalStandingTask) {
+            return [
+                Task::SCOPE_LEGAL_ENTITY,
+                [
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
+                    'company_id' => $subject->company_id === null ? null : (int) $subject->company_id,
+                ],
+                [],
+            ];
+        }
+
+        if ($subject instanceof LegalGuardrailDecision) {
+            // A decision is about one legal person, or one company nobody has matched to one yet.
+            return $subject->legal_entity_id === null
+                ? [Task::SCOPE_COMPANY, ['company_id' => (int) $subject->company_id], []]
+                : [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
+        }
+
+        // The law is the same for everybody, so work on reading it belongs to nobody's company. What a
+        // change means for one entity is worked out separately and read through that entity.
+        if ($subject instanceof LegalSourceChange || $subject instanceof LegalRuleVersion) {
+            $jurisdictionId = $subject instanceof LegalSourceChange
+                ? $subject->source?->jurisdiction_id
+                : $subject->packVersion?->pack?->jurisdiction_id;
+
+            return [
+                Task::SCOPE_GLOBAL,
+                ['jurisdiction_id' => $jurisdictionId === null ? null : (int) $jurisdictionId],
+                [],
+            ];
+        }
+
+        if ($subject instanceof LegalLifecycleStage) {
+            // No jurisdiction of its own: a step can be about a bank in one place and a register in
+            // another.
             return [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
         }
 

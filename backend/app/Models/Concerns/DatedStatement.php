@@ -45,7 +45,7 @@ trait DatedStatement
 
     public function recordedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     /** What may be worked from: anything but a model's proposal that nobody has accepted. */

@@ -41,6 +41,22 @@ final class ArrangementFigures
     }
 
     /**
+     * The payment something may be withheld from: the amount given, or what the agreement came to.
+     *
+     * Null where there is none. An agreement that cannot be added up has no amount, not an amount of
+     * nothing.
+     */
+    public static function payment(IntercompanyArrangement $arrangement, ?string $given, CarbonImmutable $from, CarbonImmutable $to): ?Money
+    {
+        $due = $given === null ? self::due($arrangement, $from, $to) : null;
+        $amount = $given === null
+            ? ($due->isAvailable() ? $due->value : null)
+            : Money::of($given, (string) $arrangement->currency_code);
+
+        return $amount instanceof Money && $amount->isPositive() ? $amount : null;
+    }
+
+    /**
      * Simple interest on what was outstanding each day, in the stretches the balance held still.
      *
      * A sum bears interest from the day it is drawn and stops on the day it is repaid.
@@ -54,7 +70,7 @@ final class ArrangementFigures
 
         if (! $movements->contains('kind', CrossBorderVocabulary::DRAW)) {
             $nothing = Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 self::said('nothing_was_drawn', 'en'), [], self::said('nothing_was_drawn', 'ar'),
             );
 
@@ -135,7 +151,7 @@ final class ArrangementFigures
 
         if ($charges === []) {
             return ['total' => Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 self::said('nothing_was_recorded', 'en'), [], self::said('nothing_was_recorded', 'ar'),
             ), 'charges' => []];
         }

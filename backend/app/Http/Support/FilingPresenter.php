@@ -17,6 +17,7 @@ use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\PeriodName;
 use App\Models\Approval;
 use App\Models\LegalDocument;
 use App\Models\LegalFiling;
@@ -24,6 +25,7 @@ use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingSubmission;
 use App\Models\User;
 use App\Providers\Legal\FilingDocuments;
+use Carbon\CarbonInterface;
 
 /**
  * A filing as one reader may see it.
@@ -79,12 +81,21 @@ final class FilingPresenter
             'form_code' => $filing->form_code,
             'period_from' => $filing->period_from->toDateString(),
             'period_to' => $filing->period_to->toDateString(),
+            ...self::period($filing->period_from, $filing->period_to),
             'supersedes_id' => $filing->supersedes_id === null ? null : (int) $filing->supersedes_id,
             'amended_by_id' => $filing->amendment === null ? null : (int) $filing->amendment->id,
             'amendment_reason' => $filing->amendment_reason,
-            'opened_by' => $filing->creator?->signInLabel(),
+            'opened_by' => $filing->creator?->name,
             'opened_at' => $filing->created_at?->toIso8601String(),
         ];
+    }
+
+    /** @return array{period: ?string, period_ar: ?string} its months, as people call them */
+    public static function period(?CarbonInterface $from, ?CarbonInterface $to): array
+    {
+        $said = static fn (string $locale): ?string => $from === null || $to === null ? null : PeriodName::between($from->toDateString(), $to->toDateString(), $locale);
+
+        return ['period' => $said('en'), 'period_ar' => $said('ar')];
     }
 
     /** @return array<string, mixed> */
@@ -125,7 +136,7 @@ final class FilingPresenter
                 'operation' => (string) $waiting->operation,
                 'label' => self::operation((string) $waiting->operation),
                 'digest' => (string) $waiting->payload_digest,
-                'requested_by' => $waiting->requester?->signInLabel(),
+                'requested_by' => $waiting->requester?->name,
                 'requested_at' => $waiting->requested_at?->toIso8601String(),
                 'may_decide' => $this->gate->mayDecideThis($reader, $waiting),
             ],
@@ -161,7 +172,7 @@ final class FilingPresenter
             'class_label_ar' => $class['ar'] ?? null,
             'taxonomy' => $taxonomy['en'] ?? null,
             'taxonomy_ar' => $taxonomy['ar'] ?? null,
-            'made_by' => $document->maker?->signInLabel(),
+            'made_by' => $document->maker?->name,
             'made_at' => $document->created_at?->toIso8601String(),
             'sha256' => (string) $document->content_sha256,
             'bytes' => $export?->file_size === null ? null : (int) $export->file_size,
@@ -268,9 +279,9 @@ final class FilingPresenter
                 'label' => self::operation((string) $row->operation),
                 'status' => (string) $row->status,
                 'document_id' => isset($row->payload['document_id']) ? (int) $row->payload['document_id'] : null,
-                'requested_by' => $row->requester?->signInLabel(),
+                'requested_by' => $row->requester?->name,
                 'requested_at' => $row->requested_at?->toIso8601String(),
-                'decided_by' => $row->decider?->signInLabel(),
+                'decided_by' => $row->decider?->name,
                 'decided_at' => $row->decided_at?->toIso8601String(),
                 'qualification' => $row->decider_qualification,
                 'note' => $row->decision_note,
@@ -298,7 +309,7 @@ final class FilingPresenter
             'document_id' => (int) $row->artifact_id,
             'channel' => (string) $row->channel,
             'submitted_at' => $row->submitted_at->toIso8601String(),
-            'submitted_by' => $row->submitter?->signInLabel(),
+            'submitted_by' => $row->submitter?->name,
             'reference' => $row->submission_reference,
             'receipt' => $named($row->receipt),
             'note' => $row->note,
@@ -308,7 +319,7 @@ final class FilingPresenter
             // Whether the authority's own paper is on record, or somebody typed what they were told.
             'outcome_source' => $row->outcome_source,
             'outcome_paper' => $named($row->outcomeDocument),
-            'outcome_recorded_by' => $row->outcomeRecorder?->signInLabel(),
+            'outcome_recorded_by' => $row->outcomeRecorder?->name,
             'outcome_recorded_at' => $row->outcome_recorded_at?->toIso8601String(),
         ];
     }

@@ -29,23 +29,45 @@ export const LEGAL_GROUPS = [
 
 export const LEGAL_MODULES = [
     { to: '/legal', key: 'overview', group: 'overview', permission: ['legal.view'] },
+    { to: '/legal/status', key: 'status', group: 'overview', permission: ['legal.view'] },
 
     { to: '/legal/entities', key: 'entities', group: 'companies', permission: ['legal.view'] },
     { to: '/legal/governance', key: 'governance', group: 'companies', permission: ['legal.view'] },
+    { to: '/legal/onboarding', key: 'onboarding', group: 'companies', permission: ['legal.view', 'legal.manage_entities'] },
+
+    { to: '/legal/sources', key: 'sources', group: 'rules', permission: ['legal.view'] },
 
     { to: '/legal/tax-position', key: 'taxPosition', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/other-taxes', key: 'otherTaxes', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/thresholds', key: 'thresholds', group: 'tax', permission: ['legal.view'] },
+    { to: '/legal/filings', key: 'filings', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['admin.view', 'admin.manage_settings'] },
 
+    { to: '/legal/audit', key: 'audit', group: 'audit', permission: ['legal.view'] },
+    { to: '/legal/closing', key: 'closing', group: 'audit', permission: ['legal.view'] },
+
+    { to: '/legal/industries', key: 'industries', group: 'industry', permission: ['legal.view'] },
+    { to: '/legal/products', key: 'products', group: 'industry', permission: ['legal.view'] },
+    { to: '/legal/technology', key: 'technology', group: 'industry', permission: ['legal.view'] },
+
+    { to: '/legal/cross-border', key: 'crossBorder', group: 'crossBorder', permission: ['legal.view'] },
     { to: '/legal/expansion', key: 'expansion', group: 'crossBorder', permission: ['legal.view'] },
+    { to: '/legal/simulator', key: 'simulator', group: 'crossBorder', permission: ['legal.view'] },
 
     { to: '/legal/risks', key: 'risks', group: 'risks', permission: ['legal.view'] },
     { to: '/legal/cases', key: 'cases', group: 'risks', permission: ['legal.view'] },
-    { to: '/legal/industries', key: 'industries', group: 'industry', permission: ['legal.view'] },
-    { to: '/legal/products', key: 'products', group: 'industry', permission: ['legal.view'] },
+    { to: '/legal/controls', key: 'controls', group: 'risks', permission: ['legal.view'] },
 
+    { to: '/legal/documents', key: 'documents', group: 'documents', permission: ['legal.view'] },
+    { to: '/legal/correspondence', key: 'correspondence', group: 'documents', permission: ['legal.view'] },
+
+    { to: '/legal/calendar', key: 'calendar', group: 'work', permission: ['legal.view'] },
+    { to: '/legal/inbox', key: 'inbox', group: 'work', permission: ['legal.view'] },
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
+    { to: '/legal/monitoring', key: 'monitoring', group: 'work', permission: ['legal.view'] },
+
+    { to: '/legal/settings', key: 'settings', group: 'settings', permission: ['legal.view', 'legal.manage_settings'] },
+    { to: '/legal/guardrails', key: 'guardrails', group: 'settings', permission: ['legal.view'] },
 ];
 
 /**

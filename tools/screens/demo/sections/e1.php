@@ -19,14 +19,24 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Tests\Support\SupersedesAnApprovedRule;
 
 return static function (LegalDemoWorld $world): void {
     (function (): void {
         /** @var LegalDemoWorld $this */
+
+        // One process writes in seconds what a person writes in weeks. This holds for this script alone.
+        foreach (['api', 'analytics'] as $limiter) {
+            RateLimiter::for($limiter, static fn (): Limit => Limit::none());
+        }
+
         $day = static fn (int $days): string => now('Asia/Kuwait')->addDays($days)->toDateString();
         $month = static fn (int $ago, int $on = 12): string => now('Asia/Kuwait')->startOfMonth()->subMonths($ago)->addDays($on - 1)->toDateString();
 
@@ -38,7 +48,7 @@ return static function (LegalDemoWorld $world): void {
          * written one first. Its rules are then what the screens show.
          */
         $packs = function (Jurisdiction $place, string $topic, array $rules): array {
-            if (CountryPack::query()->where('jurisdiction_id', $place->id)->where('topic', $topic)->exists()) {
+            if (CountryPack::query()->where('jurisdiction_id', $place->id)->where('topic', $topic)->whereRelation('versions', 'status', 'active')->exists()) {
                 return [];
             }
 
@@ -60,13 +70,28 @@ return static function (LegalDemoWorld $world): void {
         $told = static fn (string $input, string $type, array $more = []): array => [$input => ['type' => $type, 'source' => 'supplied', ...$more]];
 
         // ── What the invented law says ──────────────────────────────────────────────────────
+        // The shared rules are numbered as fixtures. A screen is judged with titles a person would read.
+        foreach ([
+            'vat.standard' => ['Tax on sales (example)', 'ضريبة المبيعات (مثال)'],
+            'vat.return.due' => ['Day the sales tax return is due (example)', 'موعد إقرار ضريبة المبيعات (مثال)'],
+            'vat.return' => ['Return of tax on sales (example)', 'إقرار ضريبة المبيعات (مثال)'],
+            'vat.registration' => ['Register for tax on sales (example)', 'التسجيل في ضريبة المبيعات (مثال)'],
+            'withholding.services' => ['Tax withheld from payments abroad (example)', 'الضريبة المستقطعة من المدفوعات إلى الخارج (مثال)'],
+            'licence.renewal' => ['Renew the trade licence (example)', 'تجديد الرخصة التجارية (مثال)'],
+        ] as $key => [$title, $titleAr]) {
+            LegalRule::query()->where('key', $key)->where('title', 'like', 'Fixture rule%')->update(['title' => $title, 'title_ar' => $titleAr]);
+        }
+
         $penalties = $packs($this->kuwait, 'penalties', [
             'penalty.late_return' => ['Late return (example)', 'التأخر في تقديم الإقرار (مثال)', RuleOutcome::PENALTY, ['amount' => '100', 'unit' => 'currency:KWD', 'per' => 'month', 'cap' => '1200'], null, null],
             'penalty.unpaid_tax' => ['Tax paid late (example)', 'سداد الضريبة متأخرةً (مثال)', RuleOutcome::PENALTY, ['rate' => '2', 'unit' => 'percent', 'per' => 'month', 'basis' => 'unpaid_tax', 'part_period' => 'counts_in_full'], null, null],
         ]);
 
+        $customs = [];
+
         foreach ([[$this->emirates, 'AED'], [$this->kuwait, 'KWD']] as [$place, $currency]) {
             $packs($place, 'corporate_tax', [
+                'corporate_tax.small_business' => ['Relief for a small company (example)', 'إعفاء الشركة الصغيرة (مثال)', RuleOutcome::EXEMPTION, ['scope' => 'Profits of a company with fewer than ten employees (example)', 'full' => true], ['compare' => ['input' => 'headcount', 'op' => '<', 'value' => 10]], $told('headcount', 'integer')],
                 'corporate_tax.standard' => ['Tax on company profit (example)', 'ضريبة أرباح الشركات (مثال)', RuleOutcome::RATE, ['rate' => '9', 'unit' => 'percent', 'tax' => 'corporate_income', 'basis' => 'taxable_profit'], null, null],
                 'corporate_tax.permanent_establishment.branch' => ['A branch is a taxable presence (example)', 'الفرع منشأة خاضعة للضريبة (مثال)', RuleOutcome::APPLICABILITY, [], $is('establishment_kind', 'branch'), $told('establishment_kind', 'string')],
             ]);
@@ -81,7 +106,7 @@ return static function (LegalDemoWorld $world): void {
                 'payroll.employee' => ['Employee\'s social contribution (example)', 'اشتراك الموظف في التأمينات (مثال)', RuleOutcome::RATE, ['rate' => '8', 'unit' => 'percent', 'tax' => 'payroll', 'basis' => 'employee_salary'], null, null],
                 'payroll.register' => ['Register as an employer (example)', 'التسجيل بصفة صاحب عمل (مثال)', RuleOutcome::APPLICABILITY, [], ['compare' => ['input' => 'headcount', 'op' => '>=', 'value' => 1]], $told('headcount', 'integer')],
             ]);
-            $packs($place, 'customs_and_trade', [
+            $customs[$place->code] = $packs($place, 'customs_and_trade', [
                 'customs.duty.supplies' => ['Duty on medical supplies (example)', 'رسم جمركي على المستلزمات الطبية (مثال)', RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'], $is('classification_code', '3005.90'), $told('classification_code', 'string')],
                 'customs.import_tax' => ['Tax charged on import (example)', 'ضريبة تُحصَّل عند الاستيراد (مثال)', RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'vat', 'basis' => 'customs_value_plus_duty'], null, null],
             ]);
@@ -351,10 +376,10 @@ return static function (LegalDemoWorld $world): void {
             ...$question, 'title' => 'A distribution company for the Levant', 'title_ar' => 'شركة توزيع لبلاد الشام',
             'legal_entity_id' => $this->entities['planned']->id, 'jurisdiction_ids' => [$oman->id, $iraq->id],
         ]);
-        $this->call($this->owner, 'POST', "/legal/entities/{$trading}/facts", ['fact_key' => 'employee_count', 'value' => ['count' => 14], 'provenance' => 'observed', 'effective_from' => $day(-200)]);
+        $this->call($this->owner, 'POST', "/legal/entities/{$trading->id}/facts", ['fact_key' => 'employee_count', 'value' => ['count' => 14], 'provenance' => 'observed', 'effective_from' => $day(-200)]);
         $this->call($this->owner, 'POST', '/legal/expansion-studies', [
             ...$question, 'title' => 'Moving the trading company\'s warehouse to Dubai', 'title_ar' => 'نقل مستودع شركة التجارة إلى دبي',
-            'legal_entity_id' => $trading, 'jurisdiction_ids' => [$this->kuwait->id, $this->dubai->id],
+            'legal_entity_id' => $trading->id, 'jurisdiction_ids' => [$this->kuwait->id, $this->dubai->id],
         ]);
 
         // ── Planning scenarios ──────────────────────────────────────────────────────────────
@@ -362,23 +387,80 @@ return static function (LegalDemoWorld $world): void {
             'name' => $name, 'scenario_type' => $type, 'legal_definition' => ['as_of' => $day(0), ...$legal], ...$more,
         ])['data']['id'];
         $run = fn (int $id): array => $this->call($this->owner, 'GET', "/legal/simulations/{$id}/outcome");
+        $here = ['legal_entity_id' => $trading->id];
+        $told = ['shared' => true];
 
         $hire = $plan('Six people in Dubai from March', 'hiring', [
-            'jurisdiction_ids' => [$this->emirates->id], 'currency' => 'AED', 'expected_on' => $day(80),
+            'jurisdiction_ids' => [$this->dubai->id], 'currency' => 'AED', 'expected_on' => $day(80),
             'salary_bands' => [['headcount' => 4, 'annual_salary' => '96000'], ['headcount' => 2, 'annual_salary' => '180000']],
         ]);
         $market = $plan('Sell to the Emirates and Oman from Kuwait', 'new_market', [
             'jurisdiction_ids' => [$this->emirates->id, $oman->id], 'currency' => 'AED', 'product_kind' => 'goods',
             'sales_by_jurisdiction' => [$this->emirates->id => '420000', $oman->id => '160000'],
-        ]);
+        ], $told);
         $import = $plan('A container of dressings through Jebel Ali', 'import', [
             'jurisdiction_ids' => [$this->emirates->id], 'customs_value' => '185000', 'currency' => 'AED', 'classification_code' => '3005.90', 'expected_on' => $day(45),
-        ]);
-        $company = $plan('A limited company in Dubai', 'new_entity', ['jurisdiction_ids' => [$this->emirates->id], 'entity_form' => 'WLL', 'supposed_turnover' => '320000', 'currency' => 'AED']);
-        $plan('A branch in Dubai instead of a company', 'new_branch', ['jurisdiction_ids' => [$this->emirates->id]]);
+        ], $told);
+        $company = $plan('A limited company in Dubai', 'new_entity', ['jurisdiction_ids' => [$this->dubai->id], 'entity_form' => 'WLL', 'supposed_turnover' => '140000', 'currency' => 'AED', 'headcount' => 4]);
+        $runs = [
+            $hire, $market, $company,
+            $plan('A branch in Dubai instead of a company', 'new_branch', ['jurisdiction_ids' => [$this->dubai->id]]),
+            $plan('Passing the registration limit in the Emirates', 'threshold_crossing', ['jurisdiction_ids' => [$this->emirates->id], 'supposed_turnover' => '400000', 'supposed_monthly_turnover' => '33000', 'currency' => 'AED']),
+            $plan('Paying the shareholders 50,000', 'dividends', ['jurisdiction_ids' => [$this->kuwait->id], 'distribution_amount' => '50000', 'currency' => 'KWD', 'recipient_country' => 'LB', 'recipient_is_a_business' => false], $here),
+            $plan('From a limited company to a holding', 'structure_change', ['jurisdiction_ids' => [$this->kuwait->id], 'from_form' => 'WLL', 'to_form' => 'HOLDING', 'joins_a_tax_group' => true, 'answers' => ['headcount' => 14]], $here),
+            $plan('Adding medical devices', 'new_activity', ['jurisdiction_ids' => [$this->emirates->id], 'activity_codes' => ['4649']]),
+            $plan('Selling the app abroad', 'cross_border_saas', [
+                'jurisdiction_ids' => [$this->emirates->id, $oman->id], 'currency' => 'AED', 'customers_are_businesses' => false,
+                'sales_by_jurisdiction' => [$this->emirates->id => '500000', $oman->id => '90000'],
+            ]),
+            $plan('Ten per cent more sales next year', 'sales_growth', ['jurisdiction_ids' => [$this->kuwait->id]], [
+                ...$here, ...$told, 'range' => 'last_quarter', 'assumptions' => [['lever' => 'sales_volume', 'change_percent' => '10']],
+            ]),
+            $plan('Moving a third of sales to the Emirates company', 'relocation', [
+                'jurisdiction_ids' => [$this->kuwait->id, $this->emirates->id], 'from_legal_entity_id' => $trading->id,
+                'to_legal_entity_id' => $this->entities['emirates']->id, 'moved_share_percent' => '30',
+            ]),
+        ];
 
-        foreach ([$hire, $market, $import, $company, $import] as $id) {
+        // One worked out before a rule it rested on was replaced: it can no longer be read as it was.
+        $earlier = $plan('A container of dressings through Shuwaikh', 'import', [
+            'jurisdiction_ids' => [$this->kuwait->id], 'customs_value' => '15000', 'currency' => 'KWD', 'classification_code' => '3005.90', 'expected_on' => $day(30),
+        ]);
+
+        foreach ([...$runs, $import, $import, $earlier] as $id) {
             $run($id);
+        }
+
+        if (isset($customs[$this->kuwait->code]['customs.duty.supplies'])) {
+            (new class($this->ruleCurator(), $this->ruleApprover())
+            {
+                use SupersedesAnApprovedRule {
+                    supersedeApprovedRule as public;
+                }
+
+                public function __construct(private readonly User $curator, private readonly User $approver) {}
+
+                private function ruleCurator(): User
+                {
+                    return $this->curator;
+                }
+
+                private function ruleApprover(): User
+                {
+                    return $this->approver;
+                }
+
+                public static function assertSame(mixed $expected, mixed $actual, string $message = ''): void
+                {
+                    if ($expected !== $actual) {
+                        throw new RuntimeException($message);
+                    }
+                }
+            })->supersedeApprovedRule(
+                $customs[$this->kuwait->code]['customs.duty.supplies'],
+                ['rate' => '6', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'],
+                effectiveFrom: $day(0),
+            );
         }
 
         // One decided on by a second person, and one still waiting for them.

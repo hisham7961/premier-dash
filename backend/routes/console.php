@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\Recurrence;
+use App\Domain\Legal\Monitoring\Watch\WatchTurn;
 use App\Domain\Support\Redactor;
 use App\Jobs\RunOdooSyncCycle;
 use Illuminate\Support\Facades\Log;
@@ -122,13 +125,55 @@ Schedule::command('notifications:evaluate --type=sync_failing --type=security_ev
 | do the same work to produce one notification the dedupe key discards 143 times. Early, because
 | an owner who is going to act on a filing deadline acts in the morning.
 */
-Schedule::command('notifications:evaluate --type=legal_deadline_approaching')
+Schedule::command('notifications:evaluate --type=legal_deadline_approaching '
+    .'--type=legal_obligation_overdue --type=legal_renewal_due '
+    .'--type=legal_regulation_changed '
+    .'--type=legal_monitoring --type=legal_source_unreachable '
+    .'--type=product_paper_expiring')
     ->dailyAt('07:05')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-deadlines')
     ->withoutOverlapping(30)
     ->onOneServer()
-    ->description('Warn about statutory deadlines on the risk register');
+    ->description('Warn about what the compliance calendar and its monitoring have found');
+
+// Every ten minutes and not with the deadlines above: somebody is standing at a button that did
+// not work, and the person who can release it has to hear while they are still there.
+Schedule::command('notifications:evaluate --type=legal_guardrail')
+    ->everyTenMinutes()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-guardrails')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Say that an operation was warned about, held or refused');
+
+// Hourly, because the time a policy gives somebody to answer in is counted in hours.
+Schedule::command('premier:escalate-guardrail-holds')
+    ->hourly()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('guardrail-escalation')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Put a held operation nobody has answered in front of more people');
+
+// Somebody is waiting for the answer, so this one does not wait for the morning.
+Schedule::command('notifications:evaluate --type=legal_approval_pending')
+    ->hourlyAt(25)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-legal-approvals')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Tell whoever can decide that a decision is waiting for them');
+
+// Hourly, because the window a notice is given to be answered in is counted in hours. Nothing is
+// written when everything has been answered.
+Schedule::command('notifications:escalate')
+    ->hourly()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-escalate')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Raise again, one level up, the legal notices nobody has answered');
 
 // Beside the deadlines and after them: the day a filing is due and the close it is made from.
 Schedule::command('notifications:evaluate --type=legal_closing_unfinished')
@@ -139,12 +184,15 @@ Schedule::command('notifications:evaluate --type=legal_closing_unfinished')
     ->onOneServer()
     ->description('Say that a filing is due soon and its closing is not finished');
 
-Schedule::command('notifications:evaluate --type=daily_summary --type=target_reached --type=target_at_risk')
+// `budget_overspent` had a detector, a catalogue entry and a paragraph in the documentation, and
+// no line here, so it was never once evaluated. `NotificationScheduleTest` now fails on the next one.
+Schedule::command('notifications:evaluate --type=daily_summary --type=target_reached '
+    .'--type=target_at_risk --type=budget_overspent')
     ->dailyAt('07:10')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-morning')
     ->onOneServer()
-    ->description('Yesterday\'s summary and where the month\'s targets stand');
+    ->description('Yesterday\'s summary and where the month\'s targets and budgets stand');
 
 // V3 §39's executive brief, a quarter of an hour behind the rest of the morning. It runs
 // every insight detector once for every reader, so it is given its own slot rather than
@@ -172,12 +220,47 @@ Schedule::command('premier:deliver-scheduled-reports')
     ->onOneServer()
     ->description('Produce the reports people have scheduled, once each per slot');
 
+// Often, because an entry removed before it is sealed leaves nothing but a number nobody used.
+Schedule::command('premier:seal-audit-trail')
+    ->everyFiveMinutes()
+    ->name('seal-audit-trail')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Seal the audit log entries written since the last time');
+
+Schedule::command('premier:check-audit-trail')
+    ->dailyAt('03:47')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('check-audit-trail')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Read the whole audit log and say whether anything in it was changed or removed');
+
 Schedule::command('premier:prune-exports')
     ->dailyAt('02:30')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('prune-exports')
     ->onOneServer()
     ->description('Delete generated report files past their retention window');
+
+// Legal documents beside it, on the same shape: the file goes and the record of it stays. A legal
+// hold keeps the file whatever day it was to be kept until.
+Schedule::command('premier:prune-legal-documents')
+    ->dailyAt('02:35')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('prune-legal-documents')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Remove the files of legal documents whose retention has ended, unless a legal hold keeps them');
+
+// Just after midnight, when the days left on every letter have gone down by one.
+Schedule::command('premier:grade-correspondence')
+    ->dailyAt('00:10')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('grade-correspondence')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Grade again the letters from authorities that still wait for an answer, now that a day has passed');
 
 Schedule::command('premier:prune-notifications')
     ->dailyAt('02:45')
@@ -225,6 +308,7 @@ Schedule::command('premier:heartbeat')
  */
 Schedule::command('premier:check-legal-sources')
     ->hourly()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('legal-source-monitoring')
     ->withoutOverlapping(15)
     ->onOneServer()
@@ -236,29 +320,109 @@ Schedule::command('premier:check-legal-sources')
 // `updated_at` meaning what it says. 03:20 so it does not land on the hour with everything else.
 Schedule::command('premier:evaluate-obligations')
     ->dailyAt('03:20')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('legal-obligation-evaluation')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Work out what each legal entity owes, from the rules in force and the facts on record');
+
+// After the nightly re-read of recent history, so the checks see what it corrected, and before the
+// notices at 07:15 that say what is new.
+Schedule::command('premier:audit-books')
+    ->dailyAt('05:10')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('books-audit')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Run every check on the books of each company a legal entity answers for');
+
+Schedule::command('notifications:evaluate --type=audit_findings')
+    ->dailyAt('07:15')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-audit-findings')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Say what the last checks on the books found that the ones before had not');
+
+// After the obligations, whose rules it reads. Daily is as often as it can matter: a retention ends, a
+// period opens and a rule is approved on a day, not at a minute.
+Schedule::command('premier:keep-compliance-registers')
+    ->dailyAt('03:40')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('compliance-register-upkeep')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Erase personal data past its retention, open recurring workflows and refresh legal requirements');
+
+/*
+ * Recurring legal work, each piece due at its own hour where its entity is. Hourly, and a turn is
+ * taken by one conditional UPDATE, so a second run in the same hour opens nothing.
+ */
+Schedule::command('premier:open-standing-tasks')
+    ->hourly()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-standing-tasks')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Open the recurring legal tasks whose turn has come');
 
 // A signed close whose figures move is no longer signed, and it says so when somebody opens it. This
 // is for the ones nobody opens. Hourly, a quarter past, so it follows the reads from Odoo that move
 // figures instead of racing them.
 Schedule::command('premier:recheck-closes')
     ->hourlyAt(16)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('legal-closing-recheck')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Return a signed close to review where its figures have moved since');
 
+/*
+ * The five rhythms at which each legal entity is looked at without anybody asking. Which subject is
+ * looked at in which of them is a setting, read when the pass runs.
+ *
+ * Every rhythm but the first is offered on several days running. A turn is taken once, in the
+ * database, so the second morning finds nothing to do unless the first one was missed. All of them
+ * are over before the notices go out at 07:05.
+ */
+foreach ([
+    Recurrence::DAILY => '40 5 * * *',
+    Recurrence::WEEKLY => '50 5 * * '.implode(',', array_map(
+        static fn (int $day): int => (BusinessTime::weekStartsOn() + $day) % 7,
+        range(0, WatchTurn::OFFERED_FOR[Recurrence::WEEKLY] - 1),
+    )),
+    Recurrence::MONTHLY => '5 6 1-'.WatchTurn::OFFERED_FOR[Recurrence::MONTHLY].' * *',
+    Recurrence::QUARTERLY => '20 6 1-'.WatchTurn::OFFERED_FOR[Recurrence::QUARTERLY].' 1,4,7,10 *',
+    Recurrence::ANNUAL => '35 6 1-'.WatchTurn::OFFERED_FOR[Recurrence::ANNUAL].' 1 *',
+] as $cadence => $when) {
+    Schedule::command('premier:watch-legal-entities --cadence='.$cadence)
+        ->cron($when)
+        ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+        ->name('legal-monitoring-'.$cadence)
+        ->withoutOverlapping(30)
+        ->onOneServer()
+        ->description("Look at each legal entity's {$cadence} subjects, and record what was seen and what could not be looked at");
+}
+
 // The same for a filing that was reviewed or approved. After the closes, because one that no longer
 // stands takes the filing on top of it with it.
 Schedule::command('premier:recheck-filings')
     ->hourlyAt(31)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('legal-filing-recheck')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Return a reviewed or approved filing to draft where what it rests on has moved since');
+
+// After the rules have been read and before anybody is reminded: a licence comes near its end
+// without anything being written, so the day itself is the reason to look.
+Schedule::command('premier:licence-renewals')
+    ->dailyAt('03:50')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-licence-renewals')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Put the renewal of every licence that is about to end on the register of duties');
 
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();

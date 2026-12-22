@@ -110,6 +110,15 @@ final class AttachmentRefused extends \RuntimeException
         ]);
     }
 
+    /** A scanner found something in it, so its bytes and anything read out of them stay shut. */
+    public static function quarantined(): self
+    {
+        return new self('quarantined', [
+            'en' => 'A malware scan found something in that file. It is being kept aside and cannot be opened or downloaded.',
+            'ar' => 'عثر فحص البرمجيات الخبيثة على شيء في ذلك الملف. الملف محفوظ جانباً ولا يمكن فتحه أو تنزيله.',
+        ]);
+    }
+
     /** The bytes are not what the extension promised. */
     public static function mismatch(string $extension, string $mime): self
     {
@@ -122,9 +131,12 @@ final class AttachmentRefused extends \RuntimeException
     /**
      * A type refused by name, with the sentence that says what to do about it.
      */
-    public static function type(string $extension, string $reason): self
+    public static function type(string $extension, string $reason, bool $asRecord = false): self
     {
-        $accepted = implode(', ', array_map(static fn (string $e): string => '.'.$e, AcceptedTypes::extensions()));
+        $accepted = implode(', ', array_map(
+            static fn (string $e): string => '.'.$e,
+            AcceptedTypes::extensions($asRecord),
+        ));
 
         $said = match ($reason) {
             'macro_enabled' => [

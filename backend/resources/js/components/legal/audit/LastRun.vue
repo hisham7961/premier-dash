@@ -1,0 +1,47 @@
+<script setup>
+/*
+ * What the last run said of one check beside what it found: how much it looked at, what of that it
+ * did not judge, or why it could not look. An empty list above is read by this.
+ */
+import { computed } from 'vue';
+import LeftOut from './LeftOut.vue';
+import PageSection from '../../PageSection.vue';
+import { isolateFigures } from '../../figureText.js';
+import { formatDate, formatNumber } from '../../../lib/format.js';
+import { inLanguage, stretchLabel } from '../../../lib/legalAudit.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    /** Null where no run has asked it. */
+    said: { type: Object, default: null },
+});
+
+const { t, locale } = useI18n();
+
+const when = computed(() => props.said && isolateFigures(t('legal.audit.check.lastOver', {
+    when: formatDate(props.said.finished_at, locale.value),
+    days: stretchLabel(props.said, locale.value),
+})));
+
+const words = computed(() => {
+    if (props.said === null) return t('legal.audit.check.never');
+    if (props.said.reason) return inLanguage(locale.value, props.said.reason, props.said.reason_ar);
+    if (props.said.examined === null) return null;
+
+    return `${t('legal.audit.examined', { n: formatNumber(props.said.examined, { locale: locale.value }) })}.`;
+});
+</script>
+
+<template>
+  <PageSection :title="t('legal.audit.check.last')" :subtitle="when">
+    <div class="last">
+      <p v-if="words">{{ isolateFigures(words) }}</p>
+      <LeftOut v-if="said?.unjudged?.length > 0" :title="t('legal.audit.check.leftOut')" :notes="said.unjudged" />
+    </div>
+  </PageSection>
+</template>
+
+<style scoped>
+.last { display: grid; gap: 10px; font-size: 14px; line-height: 1.7; }
+.last p { margin: 0; max-width: 76ch; }
+</style>

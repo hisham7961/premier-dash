@@ -12,6 +12,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
@@ -123,6 +124,52 @@ final class LegalApprovalApiTest extends TestCase
             LegalRuleVersion::query()->findOrFail($version->id)->status,
             'the whole point: a rule version can reach `active` without anybody touching PHP',
         );
+    }
+
+    #[Test]
+    public function every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail(): void
+    {
+        $asker = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS]);
+        $decider = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS]);
+        $bystander = $this->reader([Permissions::LEGAL_VIEW]);
+        $this->contextFor($asker);
+
+        $waiting = fn (string $letter): Approval => tap(app(ApprovalGate::class)->request(
+            operation: ApprovalOperation::DOCUMENT_SHARE_EXTERNAL,
+            by: $asker,
+            payload: ['paper' => $letter],
+            companyId: (int) $this->company->id,
+        )[0], fn (?Approval $row) => self::assertNotNull($row));
+
+        [$agreed, $declined, $kept] = [$waiting('one'), $waiting('two'), $waiting('three')];
+        $seen = static fn (Approval $row): array => ['seen_digest' => $row->payload_digest];
+
+        $this->actingAs($decider)->postJson("/api/v1/legal/approvals/{$agreed->id}/approval", $seen($agreed))->assertOk();
+        $this->actingAs($decider)->postJson("/api/v1/legal/approvals/{$declined->id}/refusal", $seen($declined))->assertOk();
+        $this->actingAs($bystander)->postJson("/api/v1/legal/approvals/{$kept->id}/approval", $seen($kept))->assertForbidden();
+        $this->actingAs($asker)->postJson("/api/v1/legal/approvals/{$kept->id}/withdrawal")->assertOk();
+
+        $rows = AuditLog::query()->where('action', 'like', 'legal.approval.%')->orderBy('id')->get();
+
+        self::assertSame([
+            ['legal.approval.requested', (int) $asker->id, (string) $agreed->id],
+            ['legal.approval.requested', (int) $asker->id, (string) $declined->id],
+            ['legal.approval.requested', (int) $asker->id, (string) $kept->id],
+            ['legal.approval.granted', (int) $decider->id, (string) $agreed->id],
+            ['legal.approval.refused', (int) $decider->id, (string) $declined->id],
+            ['legal.approval.decision_refused', (int) $bystander->id, (string) $kept->id],
+            ['legal.approval.withdrawn', (int) $asker->id, (string) $kept->id],
+        ], $rows->map(static fn (AuditLog $row): array => [$row->action, (int) $row->user_id, (string) $row->subject_id])->all());
+        self::assertSame([(int) $this->company->id], $rows->pluck('company_id')->unique()->values()->all());
+        self::assertSame([['not_permitted'], Approval::APPROVED], [$rows[5]->context['problems'], $rows[5]->context['attempted']]);
+
+        // Using it is an act of its own, and so is trying to use it twice.
+        $gate = app(ApprovalGate::class);
+        self::assertSame([], $gate->consume((int) $agreed->id, $asker, ['paper' => 'one'])[1]);
+        self::assertSame(['already_consumed'], $gate->consume((int) $agreed->id, $asker, ['paper' => 'one'])[1]);
+        $spent = AuditLog::query()->where('subject_id', (string) $agreed->id)->orderByDesc('id')->limit(2)->get();
+        self::assertSame(['legal.approval.decision_refused', 'legal.approval.used'], $spent->pluck('action')->all());
+        self::assertSame(['used', ['already_consumed']], [$spent[0]->context['attempted'], $spent[0]->context['problems']]);
     }
 
     #[Test]

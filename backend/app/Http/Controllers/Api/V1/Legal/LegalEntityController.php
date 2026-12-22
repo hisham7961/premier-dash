@@ -9,16 +9,25 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\FactField;
+use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Profile\IdentityConflicts;
 use App\Domain\Legal\Profile\IdentityRegister;
+use App\Domain\Legal\Profile\MinimumEvidence;
 use App\Domain\Legal\Profile\OwnershipRegister;
+use App\Domain\Legal\Profile\PlaceRegister;
+use App\Domain\Legal\Profile\RegistrationRegister;
+use App\Domain\Legal\Profile\ShareTransfers;
 use App\Domain\Legal\Profile\Statement;
 use App\Http\Controllers\Controller;
+use App\Http\Support\EntityLifecycle;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\Refusal;
+use App\Http\Support\Words;
+use App\Jobs\ReevaluateAfterChange;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
@@ -72,7 +81,7 @@ class LegalEntityController extends Controller
     {
         $query = LegalEntity::query()
             ->with(['jurisdiction:id,code,level,name,name_ar,country_code'])
-            ->withCount(['facts', 'establishments', 'registrations']);
+            ->withCount(['facts' => fn ($facts) => $facts->aboutTheEntity(), 'establishments', 'registrations']);
 
         if ($request->string('kind')->isNotEmpty()) {
             $query->where('kind', $request->string('kind')->value());
@@ -130,6 +139,7 @@ class LegalEntityController extends Controller
 
         $facts = LegalEntityFact::query()
             ->where('legal_entity_id', $row->id)
+            ->aboutTheEntity()
             ->current()
             ->orderBy('fact_key')
             ->orderByDesc('effective_from')
@@ -198,11 +208,15 @@ class LegalEntityController extends Controller
         }
 
         if ($moved !== []) {
-            $this->audit->log('legal.entity.updated', $updated, $moved, [
+            [$values, $fields] = ChangeLog::forTheTrail($moved);
+            $this->audit->log('legal.entity.updated', $updated, $values, [
+                'fields' => $fields,
                 'effective_on' => $said->effectiveOn,
                 'correction' => $said->isCorrection,
                 'caused_by_act_id' => $said->causedByActId,
             ], $actor);
+            // Its place, its form and its standing are read by the rules as its facts are.
+            ReevaluateAfterChange::ask($entity);
         }
 
         return response()->json(['data' => $this->present($updated->load('jurisdiction'), $this->linksOf($updated))]);
@@ -261,7 +275,7 @@ class LegalEntityController extends Controller
         /** @var User $actor */
         $actor = $request->user();
 
-        [$row, $problems] = $this->directory->verify($link, $actor);
+        [$row, $problems] = $this->directory->verify($entity, $link, $actor);
 
         if ($row === null) {
             return response()->json(
@@ -284,6 +298,7 @@ class LegalEntityController extends Controller
         $actor = $request->user();
 
         [$row, $problems] = $this->directory->unlink(
+            $entity,
             $link,
             $actor,
             $request->string('reason')->trim()->value() ?: null,
@@ -315,14 +330,23 @@ class LegalEntityController extends Controller
         foreach (LegalFactKey::catalogue() as $key => [$sensitive, $required, $optional]) {
             $keys[] = [
                 'key' => $key,
+                ...Words::name('legal_entities.asked.'.$key),
+                'section' => MinimumEvidence::sectionOf($key),
+                'evidence' => MinimumEvidence::behind($key),
                 'sensitive' => $sensitive,
                 'required' => $required,
                 'optional' => $optional,
                 'fields' => array_map(static fn (string $field): array => [
-                    'name' => $field,
+                    'key' => $field,
+                    // One word may mean different things: an identifier is a person's, or an account's.
+                    ...Words::name(trans()->has("legal_entities.fields_of.{$key}.{$field}")
+                        ? "legal_entities.fields_of.{$key}.{$field}"
+                        : 'legal_entities.fields.'.$field),
                     'type' => FactField::typeOf($key, $field),
                     'required' => in_array($field, $required, true),
-                    'choices' => FactField::choicesFor($key, $field),
+                    'choices' => array_map(static fn (string $choice): array => [
+                        'key' => $choice, ...Words::name('legal_entities.choices.'.$choice),
+                    ], FactField::choicesFor($key, $field)),
                 ], [...$required, ...$optional]),
                 // One row that later rows replace, as opposed to one row for each thing.
                 'one_state' => LegalFactKey::recordsOneStateOverTime($key),
@@ -337,12 +361,24 @@ class LegalEntityController extends Controller
                 'authoritative' => LegalFactKey::AUTHORITATIVE,
                 'entity_kinds' => LegalEntity::KINDS,
                 'entity_statuses' => LegalEntity::STATUSES,
-                'establishment_kinds' => LegalEntityEstablishment::KINDS,
+                'establishment_kinds' => array_map(static fn (string $kind): array => [
+                    'key' => $kind, ...Words::name('legal_entities.place_kinds.'.$kind),
+                ], LegalEntityEstablishment::KINDS),
                 'registration_kinds' => array_map(static fn (string $kind): array => [
-                    'kind' => $kind,
+                    'key' => $kind,
+                    ...Words::name('legal_entities.registration_kinds.'.$kind),
                     'is_tax' => LegalRegistrationKind::isTax($kind),
                 ], LegalRegistrationKind::KNOWN),
-                'registration_statuses' => LegalEntityRegistration::STATUSES,
+                'registration_statuses' => array_map(static fn (string $status): array => [
+                    'key' => $status, ...Words::name('legal_entities.registration_statuses.'.$status),
+                ], LegalEntityRegistration::STATUSES),
+                // Which decisions a form may offer as what a change came of. A fact's are with its kind.
+                'decided_by' => [
+                    'establishment' => PlaceRegister::DECISIONS,
+                    'registration' => RegistrationRegister::DECISIONS,
+                    'particulars' => IdentityRegister::decisions(),
+                    'transfer' => ShareTransfers::DECISIONS,
+                ],
             ],
         ]);
     }
@@ -353,6 +389,9 @@ class LegalEntityController extends Controller
      */
     private function present(LegalEntity $entity, array $links): array
     {
+        $nameable = $this->companies->nameableCompanyIds();
+        $named = static fn (LegalEntityCompany $link): bool => in_array((int) $link->company_id, $nameable, true);
+
         return [
             'id' => (int) $entity->id,
             'kind' => $entity->kind,
@@ -376,17 +415,19 @@ class LegalEntityController extends Controller
             'establishment_count' => $entity->establishments_count ?? null,
             'registration_count' => $entity->registrations_count ?? null,
             // The link history, not only the live one. §5 asks for audit history and a screen that
-            // shows only the current state cannot answer "what was this company before".
+            // shows only the current state cannot answer "what was this company before". One company
+            // of an entity opens the entity, and does not say what the others are called.
             'company_links' => array_map(static fn (LegalEntityCompany $link): array => [
                 'id' => (int) $link->id,
                 'company_id' => (int) $link->company_id,
-                'company_name' => $link->company?->displayName(),
+                'company_name' => $named($link) ? $link->company?->displayName() : null,
                 'odoo_connection_id' => (int) $link->odoo_connection_id,
-                'connection_name' => $link->connection?->name,
+                'connection_name' => $named($link) ? $link->connection?->name : null,
                 'link_state' => $link->link_state,
                 'verified_at' => $link->verified_at?->toIso8601String(),
                 'unlinked_at' => $link->unlinked_at?->toIso8601String(),
-                'reason' => $link->reason,
+                // Written about the company, and may say its name.
+                'reason' => $named($link) ? $link->reason : null,
             ], $links),
             // §5's four kinds of entity, said out loud rather than left for a client to infer from
             // an empty array — "no ERP" and "an ERP nobody has linked yet" are different states and
@@ -442,9 +483,14 @@ class LegalEntityController extends Controller
         $response = Refusal::because($problems, 'legal_entities');
         $twice = in_array('already_registered_in_that_country:registration_number', $problems, true);
 
+        $closing = $except !== null
+            && array_intersect(['a_registration_is_still_open:status', 'a_step_of_closing_is_still_open:status'], $problems) !== [];
+
         return $response->setData([
             ...$response->getData(true),
             ...($twice ? ['existing' => IdentityConflicts::holding($given, $except)] : []),
+            // Which ones, so that whoever is closing the company knows what is left to close.
+            ...($closing ? ['blocking' => EntityLifecycle::for(request()->user())->inTheWay(LifecycleCases::inTheWayOfClosing($except))] : []),
         ]);
     }
 

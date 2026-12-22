@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Chat;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Models\AiMessage;
 use App\Models\User;
 
@@ -13,16 +14,19 @@ use App\Models\User;
  *
  * V3 §42: *"Revalidate current permissions when retrieving historical content."* Not the
  * permissions the answer was written under — the ones the reader holds at the moment they open
- * the conversation. A stored turn is therefore re-authorised on every read against three
- * things, and a turn has to pass all three:
+ * the conversation. A stored turn is therefore re-authorised on every read against four
+ * things, and a turn has to pass every one:
  *
  * 1. **the company scope** — every company the turn covers is in the reader's scope now;
  * 2. **the connection scope** — every Odoo connection behind those companies is still one the
  *    reader may read;
- * 3. **the permissions the answer rested on** — every permission the tools behind it required
+ * 3. **the legal entities** — every one an answer about legal records could have spoken of. A
+ *    legal entity can have no company at all, and can be reached by name and for a time, so the
+ *    first two say nothing about it;
+ * 4. **the permissions the answer rested on** — every permission the tools behind it required
  *    is still held.
  *
- * The third is the one that was missing, and it is the one that fails quietly. A reader who
+ * The last is the one that fails quietly. A reader who
  * keeps all their companies and loses `finance.view_profit` passes the company check on every
  * turn, so a conversation about margins stayed open to them indefinitely: the figures were
  * gone from the dashboard and still sitting in the assistant's history. A permission is not a
@@ -41,16 +45,20 @@ final readonly class ReadScope
 
     public const CONNECTION = 'connection';
 
+    public const LEGAL_ENTITY = 'legal_entity';
+
     public const PERMISSION = 'permission';
 
     /**
      * @param  list<int>  $companyIds
      * @param  list<int>  $connectionIds
+     * @param  list<int>  $legalEntityIds
      * @param  list<string>  $permissions
      */
     private function __construct(
         public array $companyIds,
         public array $connectionIds,
+        public array $legalEntityIds,
         public array $permissions,
         public bool $isOwner,
     ) {}
@@ -69,6 +77,7 @@ final readonly class ReadScope
         return new self(
             array_values($companies->ids()),
             array_values($companies->connectionIds()),
+            app(LegalEntityContext::class)->ids(),
             $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
             (bool) $reader->is_owner,
         );
@@ -83,8 +92,8 @@ final readonly class ReadScope
     /**
      * Why this turn cannot be shown, or null when it can.
      *
-     * Checked in the order the scopes nest — company, then connection, then permission — so
-     * that a turn failing more than one is reported under the widest, which is the one the
+     * Checked in the order the scopes nest — company, then connection, then legal entity, then
+     * permission — so that a turn failing more than one is reported under the widest, which is the one the
      * reader would have to regain first.
      */
     public function refusedFor(AiMessage $message): ?string
@@ -100,6 +109,16 @@ final readonly class ReadScope
 
         if ($connections !== null && array_diff($connections, $this->connectionIds) !== []) {
             return self::CONNECTION;
+        }
+
+        $entities = $message->legalEntityIds();
+
+        // Null means nobody recorded whom the answer could have spoken of. That is no evidence that
+        // it spoke of nobody, so an answer that needed the legal centre is not shown on it.
+        if ($entities === null
+            ? $message->restsOnLegalRecords()
+            : array_diff($entities, $this->legalEntityIds) !== []) {
+            return self::LEGAL_ENTITY;
         }
 
         foreach ($message->requiredPermissions() as $permission) {

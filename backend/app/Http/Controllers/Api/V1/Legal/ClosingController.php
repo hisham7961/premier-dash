@@ -21,7 +21,9 @@ use App\Domain\Legal\Filings\SubmissionGate;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\PeriodName;
 use App\Http\Controllers\Controller;
+use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -63,6 +65,9 @@ use Illuminate\Http\Request;
  */
 class ClosingController extends Controller
 {
+    /** How many periods the list holds. `meta.total` says when there are more. */
+    private const LISTED = 100;
+
     public function __construct(
         private readonly ClosingWorkspace $workspace,
         private readonly ClosingReadiness $readiness,
@@ -109,15 +114,18 @@ class ClosingController extends Controller
     /** The periods within this reader's company selection, newest span first. */
     public function index(Request $request): JsonResponse
     {
+        // What is not finished comes first, so that no number of signed periods can push it off the list.
         $periods = ClosingPeriod::query()
             ->with(['company', 'opener'])
+            ->orderByRaw('(status = ?) asc', [ClosingLifecycle::APPROVED])
             ->orderByDesc('period_start')
             ->orderBy('scope')
-            ->limit(100)
+            ->limit(self::LISTED)
             ->get();
 
         $deadlines = ClosingDeadlines::nextFor($periods);
         $open = $this->readiness->openWork($periods);
+        $signed = $this->signatures($periods->where('status', ClosingLifecycle::APPROVED)->modelKeys());
 
         return response()->json([
             'data' => [
@@ -125,9 +133,11 @@ class ClosingController extends Controller
                     ...$this->summarise($p),
                     'next_filing' => $deadlines[(int) $p->id] ?? null,
                     'open_work' => $p->status === ClosingLifecycle::APPROVED ? null : $open[(int) $p->id],
+                    'approved' => $signed[(int) $p->id] ?? null,
                 ])->all(),
             ],
             'meta' => [
+                'total' => ClosingPeriod::query()->count(),
                 'disclaimer' => ClosingReadiness::disclaimer(),
             ],
         ]);
@@ -410,6 +420,8 @@ class ClosingController extends Controller
             'scope_label' => $scopeLabel,
             'scope_label_ar' => $scopeLabelAr,
             'label' => (string) $period->label,
+            'name' => PeriodName::of($period, 'en'),
+            'name_ar' => PeriodName::of($period, 'ar'),
             'period_start' => $period->period_start?->toDateString(),
             'period_end' => $period->period_end?->toDateString(),
             'fiscal_year_start_month' => $period->fiscal_year_start_month,
@@ -418,12 +430,35 @@ class ClosingController extends Controller
             'status_label' => $stateLabel,
             'status_label_ar' => $stateLabelAr,
             'may_move_to' => ClosingLifecycle::TRANSITIONS[(string) $period->status] ?? [],
-            'opened_by' => $period->opener?->signInLabel(),
+            'opened_by' => $period->opener?->name,
             'opened_at' => $period->opened_at?->toIso8601String(),
             'reopened_at' => $period->reopened_at?->toIso8601String(),
             'reopen_reason' => $period->reopen_reason,
             'source_fingerprint' => $period->source_fingerprint,
         ];
+    }
+
+    /**
+     * Who gave each of these its last approval, and when.
+     *
+     * @param  list<int>  $periodIds
+     * @return array<int, array{by: string|null, at: string|null}>
+     */
+    private function signatures(array $periodIds): array
+    {
+        return Approval::query()
+            ->where('subject_type', '=', ClosingPeriod::class)
+            ->whereIn('subject_id', $periodIds)
+            ->where('operation', '=', ClosingApproval::APPROVE)
+            ->where('status', '=', Approval::APPROVED)
+            ->with('decider')
+            ->orderBy('id')
+            ->get()
+            ->mapWithKeys(static fn (Approval $given): array => [(int) $given->subject_id => [
+                'by' => $given->decider?->name,
+                'at' => $given->decided_at?->toIso8601String(),
+            ]])
+            ->all();
     }
 
     /** The success status is the caller's, so each action states what it answers with. */

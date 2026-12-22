@@ -6,11 +6,10 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Legal\Obligations\EntityJurisdictions;
+use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
-use Carbon\CarbonImmutable;
 
 /**
  * The places that tax an entity's profit under an approved rule, and how much of it each may tax.
@@ -31,7 +30,7 @@ final readonly class ProfitTaxPlaces
     {
         $home = (string) Jurisdiction::query()->whereKey($entity->jurisdiction_id)->value('country_code');
         $present = Jurisdiction::query()
-            ->whereKey(EntityJurisdictions::places($entity, CarbonImmutable::parse($on)))
+            ->whereKey(EntityJurisdictions::idsOn($entity, $on))
             ->get()
             ->sortBy(static fn (Jurisdiction $place): array => [
                 $place->country_code === $home ? 0 : 1, (string) $place->country_code, $place->level === 'country' ? 0 : 1, (string) $place->code,

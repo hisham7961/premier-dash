@@ -35,7 +35,7 @@ use stdClass;
  *
  * Nothing is stored and nothing is written to the books.
  *
- * @phpstan-type Line array{document: array<string, mixed>, supplier: array{id: int|null, name: string|null, country: string|null}, paid_for: string|null, amount: string, code: string, base: Metric, state: string, settled: array<string, mixed>|null, domestic_rate: string|null, treaty: array<string, mixed>|null, why: array{0: string, 1: string}|null, meta: array<string, mixed>, company_id?: int, working: TaxWorking|Metric|null, withheld: Metric, from: string, to: string}
+ * @phpstan-type Line array{document: array<string, mixed>, supplier: array{id: int|null, name: string|null, country: string|null}, paid_for: string|null, amount: string, code: string, company: int, base: Metric, state: string, settled: array<string, mixed>|null, domestic_rate: string|null, treaty: array<string, mixed>|null, why: array{0: string, 1: string}|null, meta: array<string, mixed>, working: TaxWorking|Metric|null, withheld: Metric, from: string, to: string}
  */
 final readonly class WithholdingSchedule
 {
@@ -220,7 +220,7 @@ final readonly class WithholdingSchedule
                 return $line['withheld'];
             }
 
-            $sum->add((string) $line['withheld']->decimal(), $line['code'], CarbonImmutable::parse($line['document']['date']));
+            $sum->add((string) $line['withheld']->decimal(), $line['code'], CarbonImmutable::parse($line['document']['date']), $line['company']);
         }
 
         return Metric::summed($sum);
@@ -347,7 +347,7 @@ final readonly class WithholdingSchedule
         $sum = new MoneySum($this->books, CurrencyConverter::make());
 
         foreach ($lines as $line) {
-            $sum->add($line['amount'], $line['code'], CarbonImmutable::parse($line['document']['date']));
+            $sum->add($line['amount'], $line['code'], CarbonImmutable::parse($line['document']['date']), $line['company']);
         }
 
         return $sum;
@@ -371,6 +371,8 @@ final readonly class WithholdingSchedule
             'paid_for' => $kind,
             'amount' => (string) $row->amount,
             'code' => (string) $row->code,
+            // Whose books it is in, so that it is converted at the rates those books hold.
+            'company' => (int) $row->company_id,
             'base' => Metric::ok(Money::of((string) $row->amount, (string) $row->code)),
             'state' => self::NO_COUNTRY,
             'settled' => null, 'domestic_rate' => null, 'treaty' => null, 'why' => null, 'meta' => [], 'working' => null,
@@ -400,9 +402,8 @@ final readonly class WithholdingSchedule
             'settled' => $settled,
             'domestic_rate' => $settled['rate'],
             'treaty' => $treaty,
-            'company_id' => (int) $row->company_id,
             'working' => $in instanceof Metric ? $in : self::workedAt(
-                [...$line, 'company_id' => (int) $row->company_id], $in,
+                $line, $in,
                 ($treaty['rate'] ?? null) === null ? $settled : [...$settled, 'rate' => $rate, 'relief' => self::asARelief($treaty, $settled)],
             ),
         ];
@@ -433,7 +434,7 @@ final readonly class WithholdingSchedule
     private static function workedAt(array $line, TaxCurrency $in, array $settled): TaxWorking|Metric
     {
         return TaxWorking::at(
-            [['amount' => $line['amount'], 'code' => $line['code'], 'date' => $line['document']['date'], 'company_id' => $line['company_id']]],
+            [['amount' => $line['amount'], 'code' => $line['code'], 'date' => $line['document']['date'], 'company_id' => $line['company']]],
             ['kind' => 'supplier_documents', 'count' => 1, 'ids' => [$line['document']['id']]],
             $in, $settled,
         );

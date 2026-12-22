@@ -134,7 +134,7 @@ final readonly class TaxSettlements
 
             $held->forceFill(['withdrawn_at' => now(), 'withdrawn_by' => $by->id, 'withdrawal_reason' => trim($reason)])->save();
             $this->audit->log(self::TAKEN_OFF, $held, [
-                'legal_entity_id' => (int) $held->legal_entity_id, 'tax' => $held->tax_domain, 'reason' => trim($reason),
+                'legal_entity_id' => (int) $held->legal_entity_id, 'tax' => $held->tax_domain,
             ], actor: $by, companyId: (int) $held->company_id);
 
             return true;

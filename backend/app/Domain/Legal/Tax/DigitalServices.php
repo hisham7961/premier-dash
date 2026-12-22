@@ -63,7 +63,7 @@ final readonly class DigitalServices
         $sales = $this->sales($entity, $companies, $from, $to);
         $home = strtoupper(trim((string) $entity->country_code));
         $register = Jurisdiction::query()->where('level', 'country')->pluck('id', 'country_code');
-        [$placed, $waiting] = self::sorted($sales, $home, $register);
+        [$placed, $waiting] = self::sorted($entity, $sales, $home, $register);
 
         $places = [];
         $rules = [];
@@ -160,7 +160,7 @@ final readonly class DigitalServices
      * @param  Collection<string, int>  $register  country code => its entry on the register
      * @return array{0: array<int, list<\stdClass>>, 1: list<array{key: string, documents: int, names: list<string>, text: string, text_ar: string, where: int|null}>}
      */
-    private static function sorted(Collection $sales, string $home, Collection $register): array
+    private static function sorted(LegalEntity $entity, Collection $sales, string $home, Collection $register): array
     {
         $placed = [];
         $waiting = [];
@@ -191,7 +191,7 @@ final readonly class DigitalServices
         $told = [];
 
         foreach ($waiting as $key => $one) {
-            $why = $key === self::NOT_SETTLED ? self::whyNotSettled(array_values(array_filter($one['answers']))) : [];
+            $why = $key === self::NOT_SETTLED ? self::whyNotSettled($entity, array_values(array_filter($one['answers']))) : [];
             $count = count($one['documents']);
 
             $told[] = [
@@ -213,11 +213,12 @@ final readonly class DigitalServices
      * @param  list<int>  $answers
      * @return list<array{key: string, names: list<string>, text: string, text_ar: string}>
      */
-    private static function whyNotSettled(array $answers): array
+    private static function whyNotSettled(LegalEntity $entity, array $answers): array
     {
         $places = Jurisdiction::query()->get(['id', 'code', 'country_code', 'level', 'name', 'name_ar'])->keyBy('id');
 
-        return DB::table('cross_border_determinations')->whereIn('id', array_unique($answers))->orderBy('id')->pluck('result')
+        return DB::table('cross_border_determinations')->where('legal_entity_id', $entity->id)
+            ->whereIn('id', array_unique($answers))->orderBy('id')->pluck('result')
             ->flatMap(static fn (string $result): array => DeterminationView::reasons(json_decode($result, true)['reasons'] ?? [], $places))
             ->all();
     }

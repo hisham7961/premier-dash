@@ -1,0 +1,429 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Guardrails\GuardedOperation;
+use App\Domain\Legal\Guardrails\GuardrailGate;
+use App\Http\Guardrails\GuardedRequest;
+use App\Models\Approval;
+use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
+use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionProperty;
+use ReflectionType;
+use Tests\TestCase;
+
+/**
+ * What the guardrails cover, held to what this platform actually does.
+ *
+ * A guardrail is a promise that an operation will not happen unless a policy allows it. It is worth
+ * exactly as much as the least known way of doing that operation, so these look for the ways and
+ * not at the policies: a new route that writes a file, or a second place that grants an approval,
+ * fails here until somebody has either guarded it or said why it needs no guard.
+ */
+final class GuardrailBoundaryTest extends TestCase
+{
+    /**
+     * Routes that hand somebody a file and carry no guard, each with the reason.
+     *
+     * @var array<string, string>
+     */
+    private const OPENS_WHAT_IS_ALREADY_THERE = [
+        'api.v1.exports.download' => 'The file was produced under the guard. Its reader\'s permissions and companies are checked again here, which is what decides whether it may still be opened.',
+        'api.v1.legal.entities.documents.download' => 'Opens a document somebody put on file. Nothing is produced from the company\'s records, and the entity, the permission and the audit row are the route\'s own.',
+        'api.v1.legal.entities.correspondence.evidence.download' => 'The same document, opened from the letter it was sent with.',
+        'api.v1.legal.closing.documents.download' => 'Opens a paper somebody attached to a close, as it was attached.',
+        'api.v1.legal.closing.packages.download' => 'The package was made under the guard. What its reader may have is asked again here.',
+        'api.v1.legal.filings.documents.download' => 'The document was made under the guard. Whether its reader may have the figures in it is asked again here.',
+        'api.v1.ai.conversations.attachments.download' => 'Gives a person back the file they attached themselves.',
+    ];
+
+    /**
+     * Where an approval is granted, by the code that grants it and the operation the route names.
+     *
+     * The approvals page grants any of them. The others are pages of the record an approval is
+     * about, and what is granted there is the same approval.
+     *
+     * @var array<string, array<string, string|null>>
+     */
+    private const GRANTS = [
+        'app/Http/Controllers/Api/V1/Legal/LegalApprovalController.php' => ['api.v1.legal.approvals.approve' => null],
+        'app/Http/Controllers/Api/V1/Legal/ClosingDecisionController.php' => [
+            'api.v1.legal.closing.review.decide' => ApprovalOperation::CLOSING_REVIEW,
+            'api.v1.legal.closing.approval.decide' => ApprovalOperation::CLOSING_APPROVE,
+        ],
+        'app/Http/Controllers/Api/V1/Legal/FilingDecisionController.php' => [
+            'api.v1.legal.filings.review.decide' => ApprovalOperation::FILING_REVIEW,
+            'api.v1.legal.filings.approval.decide' => ApprovalOperation::FILING_APPROVE,
+        ],
+        'app/Domain/Legal/Status/StatusOverrides.php' => ['api.v1.legal.obligations.overrides.approve' => ApprovalOperation::STATUS_OVERRIDE],
+        'app/Domain/Legal/Status/EvidenceRegister.php' => ['api.v1.legal.obligations.evidence.accept' => ApprovalOperation::EVIDENCE_ACCEPT],
+    ];
+
+    /**
+     * Grants that are about the law and belong to no company and no legal person, which is as far as
+     * a policy reaches.
+     *
+     * @var array<string, array<string, string>>
+     */
+    private const GRANTS_ABOUT_THE_LAW = [
+        'app/Domain/Legal/Monitoring/SourceChanges.php' => ['api.v1.legal.changes.accept' => ApprovalOperation::SOURCE_CHANGE_ACCEPT],
+        'app/Domain/Legal/Monitoring/SourceCoverage.php' => ['api.v1.legal.sources.coverage.certify' => ApprovalOperation::JURISDICTION_CERTIFY],
+        'app/Domain/Legal/SourceRegistry.php' => ['api.v1.legal.sources.versions.accept' => ApprovalOperation::SOURCE_ACCEPT],
+    ];
+
+    /** The one grant that takes no password: a clerk accepts the evidence for a duty all day long. */
+    private const NEEDS_NO_PASSWORD = ['api.v1.legal.obligations.evidence.accept'];
+
+    /**
+     * Code that produces a file without a request, and what stands in for the route's guard.
+     *
+     * @var array<string, string>
+     */
+    private const PRODUCES_WITHOUT_A_REQUEST = [
+        'app/Jobs/RunReportExport.php' => 'Carries out one export the guarded route let through and queued. Asking again would hold a file somebody has already released.',
+    ];
+
+    #[Test]
+    public function every_operation_a_guardrail_covers_happens_inside_this_platform(): void
+    {
+        foreach (GuardedOperation::catalogue() as $key => $entry) {
+            self::assertSame(GuardedOperation::EFFECT_NONE, $entry['effect'], $key.' reaches outside this platform, and no guardrail may claim to stop that');
+            self::assertContains($entry['scope'], [GuardedOperation::PER_COMPANY, GuardedOperation::PER_ENTITY, GuardedOperation::PER_RECORD], $key);
+            self::assertNotSame([], $entry['touches'], $key.' does not say what it touches');
+            self::assertNull(GuardedOperation::refusal($key));
+        }
+
+        foreach (['odoo.write', 'sale.confirm', 'invoice.post', 'payment.send', 'customs.declare', 'authority.submit'] as $elsewhere) {
+            self::assertSame('operation_is_outside_this_platform', GuardedOperation::refusal($elsewhere));
+        }
+
+        self::assertSame('operation_is_not_one_a_guardrail_may_cover', GuardedOperation::refusal('something.else'));
+    }
+
+    #[Test]
+    public function every_operation_is_met_somewhere_and_every_guard_names_one(): void
+    {
+        $met = array_values(array_unique(array_map(
+            static fn (string $guard): string => explode(',', substr($guard, strlen('guardrail:')))[0],
+            array_filter(array_map(self::guardOf(...), $this->routes())),
+        )));
+
+        // The one that is not a route: the assistant's lookups, met in the registry every tool goes through.
+        self::assertStringContainsString('ToolGuard', (string) (new ReflectionClass(ToolRegistry::class))->getConstructor());
+        $met[] = GuardedOperation::TOOL_CALL;
+
+        self::assertEqualsCanonicalizing(GuardedOperation::keys(), $met, 'an operation in the catalogue that nothing meets is a promise nobody keeps, and a guard for one that is not there is a guard over nothing');
+
+        $reader = self::source(new ReflectionMethod(GuardedRequest::class, 'attempt'));
+
+        foreach (array_diff($met, [GuardedOperation::TOOL_CALL]) as $operation) {
+            $constant = array_search($operation, (new ReflectionClass(GuardedOperation::class))->getConstants(), true);
+            self::assertStringContainsString('GuardedOperation::'.$constant.' =>', $reader, 'nobody has taught GuardedRequest to read '.$operation);
+        }
+    }
+
+    /**
+     * After everything that decides who may, and with nothing after it.
+     *
+     * A guardrail that answered before the permission would tell somebody with no right to a thing
+     * that a policy covers it.
+     */
+    #[Test]
+    public function the_guard_is_the_last_thing_a_request_meets(): void
+    {
+        $guarded = 0;
+
+        foreach ($this->routes() as $route) {
+            if (self::guardOf($route) === null) {
+                continue;
+            }
+
+            $guarded++;
+            $middleware = array_values(array_filter($route->gatherMiddleware(), is_string(...)));
+            self::assertStringStartsWith('guardrail:', (string) end($middleware), $route->getName().' puts something after its guard');
+            self::assertContains('auth:sanctum', $middleware, (string) $route->getName());
+        }
+
+        self::assertGreaterThanOrEqual(10, $guarded);
+    }
+
+    #[Test]
+    public function every_route_that_produces_a_file_is_guarded_or_says_why_not(): void
+    {
+        $producing = [];
+
+        foreach ($this->routes() as $route) {
+            [$class, $method] = array_pad(explode('@', $route->getActionName()), 2, '__invoke');
+
+            if (! class_exists($class) || ! str_starts_with($class, 'App\\') || ! method_exists($class, $method)) {
+                continue;
+            }
+
+            if (! self::endsInAFile($class, $method)) {
+                continue;
+            }
+
+            $producing[(string) $route->getName()] = self::guardOf($route);
+        }
+
+        self::assertGreaterThanOrEqual(9, count($producing), 'the sweep still recognises what produces a file');
+
+        $unguarded = array_keys(array_filter($producing, static fn (?string $guard): bool => $guard === null || ! str_starts_with($guard, 'guardrail:export.produce')));
+
+        self::assertEqualsCanonicalizing(
+            array_keys(self::OPENS_WHAT_IS_ALREADY_THERE),
+            $unguarded,
+            'A route produces a file and no guardrail can hold it. Put `guardrail:export.produce,<what>` last on the route, or list it here with why it needs none.',
+        );
+    }
+
+    #[Test]
+    public function every_place_that_produces_a_file_without_a_request_asks_the_guardrails_itself(): void
+    {
+        $asking = [];
+        $silent = [];
+
+        foreach (self::files('app') as $path => $source) {
+            $code = self::withoutComments($source);
+
+            if (str_starts_with($path, 'app/Http/') || str_starts_with($path, 'app/Domain/Reporting/') || ! self::producesAFile($code, $code)) {
+                continue;
+            }
+
+            preg_match('/GuardrailGate::class\)->run\(|\$(?:this->)?guardrails?->run\(/', $code) === 1 ? $asking[] = $path : $silent[] = $path;
+        }
+
+        self::assertContains('app/Console/Commands/DeliverScheduledReports.php', $asking);
+        self::assertEqualsCanonicalizing(array_keys(self::PRODUCES_WITHOUT_A_REQUEST), $silent);
+    }
+
+    /** A signature that can be given at several doors is as strong as the weakest of them. */
+    #[Test]
+    public function an_approval_is_granted_only_where_a_policy_and_the_password_are_met(): void
+    {
+        $granting = [];
+
+        foreach (self::files('app') as $path => $source) {
+            if (! str_contains($source, 'use '.ApprovalGate::class.';')) {
+                continue;
+            }
+
+            preg_match_all('/ApprovalGate \$(\w+)/', $source, $names);
+
+            foreach (array_unique($names[1]) as $name) {
+                if (preg_match('/\$(?:this->)?'.$name.'->approve\(/', $source) === 1) {
+                    $granting[$path] = true;
+                }
+            }
+        }
+
+        self::assertEqualsCanonicalizing(
+            [...array_keys(self::GRANTS), ...array_keys(self::GRANTS_ABOUT_THE_LAW)],
+            array_keys($granting),
+            'Code grants an approval at a door nobody listed. Put `guardrail:approval.grant,<operation>` on its route and teach GuardedGrant to read it.',
+        );
+
+        foreach (array_merge(...array_values(self::GRANTS)) as $name => $operation) {
+            $route = Route::getRoutes()->getByName($name);
+            self::assertNotNull($route, $name);
+            self::assertSame('guardrail:approval.grant'.($operation === null ? '' : ','.$operation), self::guardOf($route), $name);
+            self::assertSame(! in_array($name, self::NEEDS_NO_PASSWORD, true), in_array('reauth', $route->gatherMiddleware(), true), $name);
+        }
+
+        foreach (array_merge(...array_values(self::GRANTS_ABOUT_THE_LAW)) as $name => $operation) {
+            $route = Route::getRoutes()->getByName($name);
+            self::assertNotNull($route, $name);
+            self::assertContains('reauth', $route->gatherMiddleware(), $name);
+            self::assertFalse(GuardrailGate::coversApproval(new Approval(['operation' => $operation, 'scope_kind' => Approval::SCOPE_GLOBAL])), $operation);
+        }
+    }
+
+    /**
+     * It decides from what is stored here. It asks no other system, calls no model, sends nothing
+     * and starts nothing.
+     */
+    #[Test]
+    public function the_guardrails_reach_nothing_outside_and_ask_no_model(): void
+    {
+        $read = 0;
+
+        foreach (self::files('app') as $path => $source) {
+            if (preg_match('~^app/(Domain/Legal/Guardrails/|Http/Guardrails/|Http/Middleware/EnforceGuardrail|Jobs/EscalateGuardrail|Console/Commands/EscalateGuardrail|Http/Controllers/Api/V1/Legal/Guardrail|Models/LegalGuardrail)~', $path) !== 1) {
+                continue;
+            }
+
+            $read++;
+            $code = self::withoutComments($source);
+
+            foreach ([
+                'Odoo\\', 'Http::', 'Guzzle', 'curl_', 'Mail::', 'Process::', 'Symfony\\Component\\Process', 'shell_exec', 'proc_open',
+                'Domain\\Ai\\', 'fsockopen', 'stream_socket', 'file_get_contents(', 'Notification::', 'Redis::',
+            ] as $outside) {
+                self::assertStringNotContainsString($outside, $code, $path);
+            }
+        }
+
+        self::assertGreaterThan(35, $read);
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    /**
+     * Whether this code writes or streams a file: through the one runner, whatever the variable that
+     * holds it is called, or by hand.
+     */
+    private static function producesAFile(string $code, string $whole): bool
+    {
+        preg_match_all('/Report(?:Runner|Writer) \$(\w+)/', $whole, $held);
+
+        foreach (array_unique($held[1]) as $name) {
+            if (preg_match('/\$(?:this->)?'.$name.'->(?:run|runView|queue|write)\(/', $code) === 1) {
+                return true;
+            }
+        }
+
+        return preg_match('/streamDownload\(|->download\(|response\(\)->(?:file|stream)\(|ReportWriter::write\(|new BinaryFileResponse/', $code) === 1;
+    }
+
+    /** @return list<RoutingRoute> */
+    private function routes(): array
+    {
+        return array_values(array_filter(
+            iterator_to_array(Route::getRoutes()),
+            static fn (RoutingRoute $route): bool => str_starts_with($route->uri(), 'api/v1/'),
+        ));
+    }
+
+    private static function guardOf(RoutingRoute $route): ?string
+    {
+        foreach ($route->gatherMiddleware() as $entry) {
+            if (is_string($entry) && str_starts_with($entry, 'guardrail:')) {
+                return $entry;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether an action comes to a file: itself, through the methods of its own class, or through
+     * whatever it hands the work to. A controller that says no more than `$this->packages->make(…)`
+     * makes one as surely as a controller that writes it.
+     */
+    private static function endsInAFile(string $class, string $method): bool
+    {
+        $seen = [];
+        $queue = [[$class, $method]];
+
+        while ($queue !== []) {
+            [$of, $next] = array_shift($queue);
+
+            if (isset($seen[$of.'::'.$next]) || ! method_exists($of, $next)) {
+                continue;
+            }
+
+            $seen[$of.'::'.$next] = true;
+            $made = new ReflectionMethod($of, $next);
+
+            if (! str_starts_with((string) $made->getFileName(), base_path('app'))) {
+                continue;
+            }
+
+            $body = self::withoutComments("<?php\n".self::source($made));
+
+            if (self::producesAFile($body, (string) file_get_contents((string) (new ReflectionClass($of))->getFileName()))) {
+                return true;
+            }
+
+            preg_match_all('/(?:\$this->|self::|static::)(\w+)\(/', $body, $own);
+
+            foreach ($own[1] as $called) {
+                $queue[] = [$of, $called];
+            }
+
+            preg_match_all('/\$(this->)?(\w+)->(\w+)\(/', $body, $handed, PREG_SET_ORDER);
+
+            foreach ($handed as [, $kept, $name, $called]) {
+                $to = $kept === '' ? self::typeOfGiven($made, $name) : self::typeOfKept($of, $name);
+
+                if ($to !== null) {
+                    $queue[] = [$to, $called];
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function typeOfGiven(ReflectionMethod $method, string $name): ?string
+    {
+        foreach ($method->getParameters() as $parameter) {
+            if ($parameter->getName() === $name) {
+                return self::ownClass($parameter->getType());
+            }
+        }
+
+        return null;
+    }
+
+    private static function typeOfKept(string $class, string $name): ?string
+    {
+        return property_exists($class, $name) ? self::ownClass((new ReflectionProperty($class, $name))->getType()) : null;
+    }
+
+    /** One of this application's own classes, or what stands behind one of its interfaces. */
+    private static function ownClass(?ReflectionType $type): ?string
+    {
+        if (! $type instanceof ReflectionNamedType || ! str_starts_with($type->getName(), 'App\\')) {
+            return null;
+        }
+
+        return interface_exists($type->getName()) && app()->bound($type->getName()) ? app($type->getName())::class : $type->getName();
+    }
+
+    private static function source(ReflectionMethod $method): string
+    {
+        return implode('', array_slice(
+            (array) file((string) $method->getFileName()),
+            $method->getStartLine() - 1,
+            $method->getEndLine() - $method->getStartLine() + 1,
+        ));
+    }
+
+    private static function withoutComments(string $source): string
+    {
+        $code = '';
+
+        foreach (token_get_all($source) as $token) {
+            if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+                continue;
+            }
+
+            $code .= is_array($token) ? $token[1] : $token;
+        }
+
+        return $code;
+    }
+
+    /** @return iterable<string, string> */
+    private static function files(string $under): iterable
+    {
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path($under), \FilesystemIterator::SKIP_DOTS));
+
+        /** @var \SplFileInfo $file */
+        foreach ($files as $file) {
+            if ($file->getExtension() === 'php') {
+                yield str_replace(base_path().'/', '', $file->getPathname()) => (string) file_get_contents($file->getPathname());
+            }
+        }
+    }
+}

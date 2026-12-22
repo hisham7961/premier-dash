@@ -1263,6 +1263,10 @@ class NotificationsRepository {
 
   Future<void> markRead({List<int>? ids}) =>
       _api.post('/notifications/read', body: {if (ids != null) 'ids': ids else 'all': true});
+
+  /// Takes the matter of a notice on, for everybody who was told of it.
+  Future<Map<String, dynamic>> takeOn(int id) async =>
+      mapOf((await _api.post('/notifications/$id/acknowledge'))['data']);
 }
 
 /// Product brands: Premier's own grouping over the mirror.
@@ -1391,6 +1395,28 @@ class LegalRepository {
   /// with no shareholders, which is a false fact about the company.
   Future<Map<String, dynamic>> entity(int entityId) => _api.get('/legal/entities/$entityId');
 
+  /// Who opens one entity's records, and how each of them got in. For whoever may let people in.
+  Future<Map<String, dynamic>> entityAccess(int entityId) =>
+      _api.get('/legal/entities/$entityId/access');
+
+  /// Lets one person in by name: this entity and no other, for a purpose, until a day.
+  Future<Map<String, dynamic>> giveEntityAccess(
+    int entityId, {
+    required String signInName,
+    required String kind,
+    required String purpose,
+    String? until,
+  }) => _api.post(
+    '/legal/entities/$entityId/access',
+    body: {'sign_in_name': signInName, 'kind': kind, 'purpose': purpose, 'until': until},
+  );
+
+  Future<Map<String, dynamic>> endEntityAccess(
+    int entityId,
+    int grantId, {
+    required String reason,
+  }) => _api.post('/legal/entities/$entityId/access/$grantId/revocation', body: {'reason': reason});
+
   /// One entity's tax position over one filing period.
   ///
   /// `from` and `to` are required by the server and are not defaulted anywhere: the first thing
@@ -1471,6 +1497,287 @@ class LegalRepository {
   /// When each of them is projected to be reached: an estimate, so a question of its own.
   Future<Map<String, dynamic>> thresholdForecast({required int entityId}) =>
       _api.get('/legal/entities/$entityId/thresholds/forecast');
+}
+
+/// What one legal entity is asked for, the registers that show it, and the checks it runs on itself:
+/// everything under the center's two compliance pages.
+///
+/// The server decides what this reader may see of it and withholds the rest by name. Nothing here
+/// sends anything outside: a notice is drafted, approved and then recorded as given by a person.
+class ComplianceRepository {
+  ComplianceRepository(this._api, this.entityId);
+
+  final ApiClient _api;
+  final int entityId;
+
+  String get _entity => '/legal/entities/$entityId';
+
+  /// The areas of one workspace, `controls` or `technology`, and whether each of them applies.
+  Future<Map<String, dynamic>> areas(String workspace) => _api.get(
+    '/legal/compliance-modules',
+    query: {'legal_entity_id': entityId, 'workspace': workspace},
+  );
+
+  Future<Map<String, dynamic>> area(String key) => _api.get('$_entity/compliance-modules/$key');
+
+  /// The areas of both workspaces this reader may open. One that is in both is one area.
+  Future<List<Map<String, dynamic>>> openAreas() async {
+    final halves = await Future.wait([areas('controls'), areas('technology')]);
+
+    return {
+      for (final half in halves)
+        for (final area in listOf(mapOf(half['data'])['modules']).map(mapOf))
+          if (area['permitted'] == true) area['key']: area,
+    }.values.toList();
+  }
+
+  /// Every date somebody has to meet within [withinDays], and those already missed.
+  Future<Map<String, dynamic>> due({String? workspace, String? area, int withinDays = 90}) =>
+      _api.get(
+        '$_entity/compliance-due-items',
+        query: {'within_days': withinDays, 'workspace': ?workspace, 'module': ?area},
+      );
+
+  // ─── What is asked ───
+
+  Future<Map<String, dynamic>> requirements({
+    String? workspace,
+    String? area,
+    bool withEnded = false,
+  }) => _api.get(
+    '$_entity/compliance-requirements',
+    query: {'workspace': ?workspace, 'module': ?area, if (withEnded) 'include_retired': 1},
+  );
+
+  Future<Map<String, dynamic>> requirement(int id) =>
+      _api.get('$_entity/compliance-requirements/$id');
+
+  Future<Map<String, dynamic>> addRequirement(Map<String, dynamic> asked) =>
+      _api.post('$_entity/compliance-requirements', body: asked);
+
+  /// Works out again what the approved rules ask of this entity.
+  Future<Map<String, dynamic>> askTheRules() =>
+      _api.post('$_entity/compliance-requirements/derivation');
+
+  Future<Map<String, dynamic>> reviseRequirement(int id, Map<String, dynamic> changed) =>
+      _api.patch('$_entity/compliance-requirements/$id', body: changed);
+
+  Future<Map<String, dynamic>> assess(int id, Map<String, dynamic> found) =>
+      _api.post('$_entity/compliance-requirements/$id/assessments', body: found);
+
+  Future<Map<String, dynamic>> linkControl(int id, int control) => _api.post(
+    '$_entity/compliance-requirements/$id/controls',
+    body: {'compliance_control_id': control},
+  );
+
+  Future<Map<String, dynamic>> unlinkControl(int id, int control) =>
+      _api.delete('$_entity/compliance-requirements/$id/controls/$control');
+
+  // ─── The registers ───
+
+  Future<Map<String, dynamic>> records(
+    String kind, {
+    String search = '',
+    bool withEnded = false,
+    int most = 25,
+  }) => _api.get(
+    '$_entity/compliance-records',
+    query: {
+      'kind': kind,
+      if (search.isNotEmpty) 'search': search,
+      if (withEnded) 'include_ended': 1,
+      'per_page': most,
+    },
+  );
+
+  Future<Map<String, dynamic>> record(int id) => _api.get('$_entity/compliance-records/$id');
+
+  Future<Map<String, dynamic>> addRecord(Map<String, dynamic> entry) =>
+      _api.post('$_entity/compliance-records', body: entry);
+
+  Future<Map<String, dynamic>> reviseRecord(int id, Map<String, dynamic> entry) =>
+      _api.patch('$_entity/compliance-records/$id', body: entry);
+
+  Future<Map<String, dynamic>> addVersion(int id, Map<String, dynamic> entry) =>
+      _api.post('$_entity/compliance-records/$id/versions', body: entry);
+
+  Future<Map<String, dynamic>> moveRecord(int id, String status) =>
+      _api.patch('$_entity/compliance-records/$id/status', body: {'status': status});
+
+  Future<Map<String, dynamic>> confirmRecord(int id) =>
+      _api.post('$_entity/compliance-records/$id/confirmation');
+
+  Future<Map<String, dynamic>> askForDecision(int id, Map<String, dynamic> asked) =>
+      _api.post('$_entity/compliance-records/$id/decision-request', body: asked);
+
+  // ─── Notices, which nobody sends from here ───
+
+  Future<Map<String, dynamic>> draftNotice(int record, Map<String, dynamic> draft) =>
+      _api.post('$_entity/compliance-records/$record/notices', body: draft);
+
+  Future<Map<String, dynamic>> reviseNotice(int id, Map<String, dynamic> draft) =>
+      _api.patch('$_entity/compliance-notices/$id', body: draft);
+
+  Future<Map<String, dynamic>> askForNoticeApproval(int id, Map<String, dynamic> asked) =>
+      _api.post('$_entity/compliance-notices/$id/approval-request', body: asked);
+
+  Future<Map<String, dynamic>> recordHandover(int id, Map<String, dynamic> given) =>
+      _api.post('$_entity/compliance-notices/$id/handover', body: given);
+
+  Future<Map<String, dynamic>> withdrawNotice(int id, Map<String, dynamic> why) =>
+      _api.post('$_entity/compliance-notices/$id/withdrawal', body: why);
+
+  // ─── Evidence and reviews, alike for an entry, a requirement and a step ───
+
+  /// [subject] is `compliance-records/12`, `compliance-requirements/12` or a step of a run.
+  Future<Map<String, dynamic>> attach(String subject, Map<String, dynamic> evidence) =>
+      _api.post('$_entity/$subject/evidence', body: evidence);
+
+  Future<Map<String, dynamic>> detach(String subject, int evidence) =>
+      _api.delete('$_entity/$subject/evidence/$evidence');
+
+  Future<Map<String, dynamic>> askForReview(String subject, Map<String, dynamic> asked) =>
+      _api.post('$_entity/$subject/review-task', body: asked);
+
+  // ─── Workflows ───
+
+  Future<Map<String, dynamic>> workflows() => _api.get('$_entity/compliance-workflows');
+
+  Future<Map<String, dynamic>> addWorkflow(Map<String, dynamic> workflow) =>
+      _api.post('$_entity/compliance-workflows', body: workflow);
+
+  Future<Map<String, dynamic>> reviseWorkflow(int id, Map<String, dynamic> workflow) =>
+      _api.patch('$_entity/compliance-workflows/$id', body: workflow);
+
+  Future<Map<String, dynamic>> workflowRun(int id) =>
+      _api.get('$_entity/compliance-workflows/runs/$id');
+
+  Future<Map<String, dynamic>> startRun(int workflow, Map<String, dynamic> about) =>
+      _api.post('$_entity/compliance-workflows/$workflow/runs', body: about);
+
+  Future<Map<String, dynamic>> stopRun(int id, Map<String, dynamic> why) =>
+      _api.post('$_entity/compliance-workflows/runs/$id/stop', body: why);
+
+  Future<Map<String, dynamic>> completeStep(int id, Map<String, dynamic> done) =>
+      _api.post('$_entity/compliance-workflows/run-steps/$id/completion', body: done);
+
+  // ─── Names compared with lists ───
+
+  Future<Map<String, dynamic>> screenings() => _api.get('$_entity/sanctions-runs');
+
+  Future<Map<String, dynamic>> screen(Map<String, dynamic> names) =>
+      _api.post('$_entity/sanctions-runs', body: names);
+
+  Future<Map<String, dynamic>> decideMatch(int id, Map<String, dynamic> decision) =>
+      _api.patch('$_entity/sanctions-matches/$id', body: decision);
+
+  // ─── Controls ───
+
+  Future<Map<String, dynamic>> controls() => _api.get('$_entity/internal-controls');
+
+  Future<Map<String, dynamic>> addControl(Map<String, dynamic> control) =>
+      _api.post('$_entity/internal-controls', body: control);
+
+  Future<Map<String, dynamic>> reviseControl(int id, Map<String, dynamic> control) =>
+      _api.patch('$_entity/internal-controls/$id', body: control);
+
+  Future<Map<String, dynamic>> recordTest(int control, Map<String, dynamic> found) =>
+      _api.post('$_entity/internal-controls/$control/tests', body: found);
+
+  Future<Map<String, dynamic>> planRemedy(int exception, Map<String, dynamic> plan) =>
+      _api.patch('$_entity/internal-controls/exceptions/$exception', body: plan);
+
+  Future<Map<String, dynamic>> closeException(int exception, Map<String, dynamic> proof) =>
+      _api.post('$_entity/internal-controls/exceptions/$exception/closure', body: proof);
+
+  // ─── The other tools ───
+
+  Future<Map<String, dynamic>> cases() => _api.get('$_entity/cases', query: {'open': 1});
+
+  Future<Map<String, dynamic>> changesInTheLaw() => _api.get('/legal/sources/pending-changes');
+
+  Future<Map<String, dynamic>> invoiceReadiness({required String from, required String to}) =>
+      _api.get('$_entity/invoice-readiness', query: {'from': from, 'to': to});
+
+  Future<Map<String, dynamic>> knowledge(String words) =>
+      _api.get('$_entity/legal-knowledge', query: {'q': words});
+
+  Future<Map<String, dynamic>> reports() => _api.get('$_entity/compliance-reports');
+
+  /// One entity's reports are at its own address. Several are asked about together at another, by
+  /// name.
+  String _reportsOf(Map<String, dynamic> question) =>
+      question['entities'] == null ? '$_entity/compliance-reports' : '/legal/compliance-reports';
+
+  /// One report: [question] is `{columns, module, status, jurisdiction_id, entities}`, null where it
+  /// was not narrowed.
+  Future<Map<String, dynamic>> report(
+    String dataset,
+    Map<String, dynamic> question, {
+    int most = 25,
+  }) => _api.get(
+    '${_reportsOf(question)}/$dataset',
+    query: {for (final MapEntry(:key, :value) in question.entries) key: ?value, 'per_page': most},
+  );
+
+  /// The same question answered into a file, written by the server. Returns where to fetch it and
+  /// what to call it.
+  Future<({String path, String name})> takeReport(
+    String dataset,
+    String format,
+    Map<String, dynamic> question,
+  ) async {
+    final answer = await _api.post(
+      '${_reportsOf(question)}/exports',
+      body: {...question, 'dataset': dataset, 'format': format},
+    );
+    final file = ExportRecord.from(mapOf(answer['data']));
+    if (file.downloadToken == null) {
+      throw ApiException(status: 0, code: 'export_unfinished', message: file.status);
+    }
+
+    return (
+      path: ExportsRepository.downloadPath(file),
+      name: 'compliance-$dataset-${DateTime.now().toIso8601String().substring(0, 10)}.$format',
+    );
+  }
+
+  /// Keeps a question under a name, and never its answer.
+  Future<Map<String, dynamic>> keepReport(Map<String, dynamic> question) =>
+      _api.post('$_entity/compliance-reports/saved', body: question);
+
+  Future<Map<String, dynamic>> forgetReport(int id) =>
+      _api.delete('$_entity/compliance-reports/saved/$id');
+
+  Future<Map<String, dynamic>> costs() => _api.get('$_entity/legal-costs');
+
+  Future<Map<String, dynamic>> costEntries({int most = 25}) =>
+      _api.get('$_entity/legal-cost-entries', query: {'per_page': most});
+
+  Future<Map<String, dynamic>> addCost(Map<String, dynamic> cost) =>
+      _api.post('$_entity/legal-cost-entries', body: cost);
+
+  Future<Map<String, dynamic>> reviseCost(int id, Map<String, dynamic> cost) =>
+      _api.patch('$_entity/legal-cost-entries/$id', body: cost);
+
+  Future<Map<String, dynamic>> removeCost(int id) => _api.delete('$_entity/legal-cost-entries/$id');
+
+  // ─── What a form chooses from ───
+
+  Future<Map<String, dynamic>> places() => _api.get('/legal/compliance-places');
+
+  Future<Map<String, dynamic>> jurisdictions() => _api.get('/legal/jurisdictions');
+
+  Future<Map<String, dynamic>> people() => _api.get('$_entity/responsible-people');
+
+  Future<Map<String, dynamic>> documents() => _api.get('$_entity/documents');
+
+  Future<Map<String, dynamic>> document(int id) => _api.get('$_entity/documents/$id');
+
+  Future<Map<String, dynamic>> duties() =>
+      _api.get('/legal/obligations', query: {'legal_entity_id': entityId, 'per_page': 200});
+
+  Future<Map<String, dynamic>> risks() => _api.get('$_entity/risks');
 }
 
 class QualityRepository {

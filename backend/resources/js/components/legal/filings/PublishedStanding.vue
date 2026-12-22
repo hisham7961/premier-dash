@@ -1,0 +1,85 @@
+<script setup>
+/*
+ * How one version of a form or a taxonomy stands: whether filings may use it, what it still needs
+ * first, and what this reader may do about that.
+ */
+import { computed } from 'vue';
+import FactList from '../FactList.vue';
+import StandingLead from '../StandingLead.vue';
+import UiButton from '../../UiButton.vue';
+import { usePublishedActs } from '../../../composables/usePublishedActs.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { periodsOf } from '../../../lib/filings.js';
+import { formatDate } from '../../../lib/format.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    kind: { type: String, required: true },
+    one: { type: Object, required: true },
+    dialog: { type: Object, required: true },
+    /** What else is true of it: a sentence each. */
+    notes: { type: Array, default: () => [] },
+    /** `FactList` rows of its own, after the ones every version has. */
+    facts: { type: Array, default: () => [] },
+});
+
+const { t, locale } = useI18n();
+const auth = useAuthStore();
+const acts = usePublishedActs(props.kind, () => props.one);
+
+const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
+const waiting = computed(() => props.one.request_id !== null);
+const needs = computed(() => props.one.still_needs);
+
+const standing = computed(() => {
+    const { status } = props.one;
+    const word = inLocale(props.one, 'status_label', locale.value);
+
+    if (waiting.value) return { word, tone: 'neutral', why: t('legal.filing.published.waitingWhy') };
+    if (status === 'draft') return { word, tone: needs.value.length > 0 ? 'warning' : 'neutral', why: t(needs.value.length > 0 ? 'legal.filing.published.needsWhy' : 'legal.filing.published.draftWhy') };
+    if (status === 'approved') return { word, tone: 'positive', why: t('legal.filing.published.approvedWhy') };
+
+    return { word, tone: 'neutral', why: t('legal.filing.published.withdrawnWhy') };
+});
+const lines = computed(() => [...needs.value.map((row) => inLocale(row, 'message', locale.value)), ...props.notes]);
+
+const known = computed(() => [
+    { key: 'authority', label: t('legal.filing.authority'), value: inLocale(props.one, 'authority', locale.value) },
+    { key: 'code', label: t('legal.filing.published.code'), value: props.one.code, mono: true },
+    { key: 'covers', label: t('legal.filing.published.covers'), value: periodsOf(props.one, { t, locale: locale.value }), sentence: true },
+    { key: 'approved', label: t('legal.filing.published.approvedBy'), value: props.one.approved_by && t('legal.filing.openedBy', { name: asWritten(props.one.approved_by), date: formatDate(props.one.approved_at, locale.value) }), sentence: true },
+    ...props.facts,
+    { key: 'at', label: t('legal.filing.published.at'), value: address.value === null ? props.one.published_at : null },
+]);
+/** Where a reader checks it against the authority's own. Only an address is a link. */
+const address = computed(() => (/^https?:\/\/\S+$/i.test(props.one.published_at) ? props.one.published_at : null));
+</script>
+
+<template>
+  <StandingLead :label="t('legal.filing.stage')" :standing="standing.word" :tone="standing.tone" :why="standing.why" :notes="lines">
+    <template #answer>
+      <div class="acts">
+        <router-link v-if="waiting" :to="{ name: 'legal.approvals' }" class="acts__link">{{ t('legal.filing.published.toApprovals') }}</router-link>
+        <template v-if="mayWrite">
+          <template v-if="one.may_change">
+            <UiButton :variant="needs.length === 0 ? 'primary' : 'secondary'" :disabled="needs.length > 0" @click="dialog.ask(acts.ask())">{{ t('legal.filing.published.ask') }}</UiButton>
+            <UiButton @click="dialog.ask(acts.change())">{{ t('legal.filing.published.change') }}</UiButton>
+            <UiButton variant="ghost" @click="dialog.ask(acts.discard())">{{ t('legal.filing.published.discard') }}</UiButton>
+          </template>
+          <UiButton v-else-if="!waiting" @click="dialog.ask(acts.another())">{{ t('legal.filing.published.another') }}</UiButton>
+        </template>
+        <UiButton v-if="one.status === 'approved' && auth.can('legal.approve_rules')" variant="ghost" @click="dialog.ask(acts.withdraw())">{{ t('legal.filing.published.withdraw') }}</UiButton>
+      </div>
+    </template>
+    <FactList :facts="known" />
+    <p v-if="address" class="source"><a :href="address" target="_blank" rel="noopener noreferrer">{{ t('legal.filing.published.read') }}</a></p>
+  </StandingLead>
+</template>
+
+<style scoped>
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-block-start: 14px; }
+.acts:empty { display: none; }
+.acts__link, .source a { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.source { margin: 8px 0 0; line-height: 1.7; }
+</style>

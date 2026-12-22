@@ -75,6 +75,12 @@ void main() {
     });
   });
 
+  test('a day and an hour are joined by the comma of the language they are read in', () {
+    const instant = '2026-12-22T02:10:00Z';
+    expect(const Formats('en').dateTime(instant), '22 Dec 2026, 05:10');
+    expect(const Formats('ar').dateTime(instant), '22 ديسمبر 2026، 05:10');
+  });
+
   group('a period', () {
     test('is localised, not two ISO dates around an arrow', () {
       expect(

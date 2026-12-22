@@ -1,0 +1,93 @@
+<script setup>
+/*
+ * How long a paper has left, or what stands in the way of saying so.
+ *
+ * Days are counted to a day somebody vouched for. One read off the paper is shown as the day it
+ * reads, with the button that settles it, because a count beside it would already have been believed.
+ */
+import { computed, ref } from 'vue';
+import DayDialog from './DayDialog.vue';
+import LeadFigure from '../../LeadFigure.vue';
+import RefusalNote from '../RefusalNote.vue';
+import StatusChip from '../../StatusChip.vue';
+import UiButton from '../../UiButton.vue';
+import { counted, daysTo } from '../../../lib/legalWords.js';
+import { formatDate } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { useDocumentActs } from './useDocumentActs.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ document: { type: Object, required: true } });
+const emit = defineEmits(['changed']);
+
+const { t, locale } = useI18n();
+const { busy, refusals, act, forget, mayFile, mayOblige } = useDocumentActs(props, emit);
+
+const expiry = computed(() => props.document.expiry);
+const day = computed(() => isolateFigures(formatDate(expiry.value.expires_on, locale.value)));
+const days = computed(() => daysTo(expiry.value.days_remaining));
+const current = computed(() => props.document.state === 'active');
+const TONES = { lapsed: 'danger', lapsing: 'warning' };
+
+const lead = computed(() => {
+    if (!expiry.value.expires_on) return { label: t('legal.document.field.ends'), statement: t('legal.document.ends.none') };
+    if (days.value === null) return { label: t('legal.document.field.ends'), statement: day.value };
+    if (days.value === 0) return { label: t('legal.document.ends.left'), statement: t('legal.document.ends.today') };
+
+    return { label: t(days.value > 0 ? 'legal.document.ends.left' : 'legal.document.ends.past'), metric: counted(Math.abs(days.value)) };
+});
+
+const renewing = ref(false);
+function renew() {
+    forget();
+    renewing.value = true;
+}
+async function record(on) {
+    if (await act('renewal-obligation', { due_on: on })) renewing.value = false;
+}
+</script>
+
+<template>
+  <LeadFigure :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" kind="count">
+    <template #answer>
+      <div v-if="days !== null" class="line">
+        <StatusChip v-if="current && TONES[expiry.position]" :tone="TONES[expiry.position]" :label="t(`legal.document.view.${expiry.position}`, { n: expiry.window_days })" />
+        <div class="figures">{{ day }}</div>
+        <div>{{ t(`legal.document.provenance.${expiry.provenance}`) }}</div>
+      </div>
+      <p v-else-if="expiry.expires_on" class="line">{{ t('legal.document.ends.why.unconfirmed') }}</p>
+      <p v-else class="line">{{ t('legal.document.ends.why.none') }}</p>
+
+      <div v-if="current" class="acts">
+        <UiButton v-if="expiry.proposed && mayFile" variant="primary" :loading="busy" @click="act('expiry-verification', { expires_on: expiry.expires_on })">
+          {{ t('legal.document.confirmDate') }}
+        </UiButton>
+        <UiButton v-else-if="days !== null && !document.renewal && mayOblige" variant="secondary" @click="renew">
+          {{ t('legal.document.renewal.record') }}
+        </UiButton>
+      </div>
+      <p v-if="document.renewal" class="line">
+        {{ isolateFigures(t('legal.document.renewal.done', { date: formatDate(document.renewal.due_on, locale) })) }}
+      </p>
+      <RefusalNote v-if="!renewing" :reasons="refusals" />
+    </template>
+  </LeadFigure>
+
+  <DayDialog
+    :open="renewing"
+    :title="t('legal.document.renewal.record')"
+    :action="t('app.save')"
+    :label="t('legal.document.dueOn')"
+    :body="t('legal.document.renewal.body')"
+    :busy="busy"
+    :refusals="refusals"
+    @close="renewing = false"
+    @chosen="record"
+  />
+</template>
+
+<style scoped>
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.acts:empty { display: none; }
+</style>
