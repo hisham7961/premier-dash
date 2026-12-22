@@ -13,36 +13,14 @@ import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
-import '../reports_screen.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
 import 'closing_finding_screen.dart';
 import 'compliance_pieces.dart' show StateChip;
+import 'filing_pieces.dart' show openReport;
 import 'legal_modules.dart';
 import 'market_pieces.dart' show NothingYet, RecordRow;
 import 'paper_pieces.dart';
-
-/// Opens a report of the centre on one company's books and these days, which are chosen there first.
-Future<void> openReport(
-  BuildContext context,
-  Desk desk,
-  String report, {
-  required int company,
-  required String from,
-  required String to,
-}) {
-  final filters = desk.filters
-    ..apply(
-      preset: 'custom',
-      customStart: DateTime.parse(from),
-      customEnd: DateTime.parse(to),
-      companies: {company},
-      tax: desk.filters.tax,
-      currency: desk.filters.currency,
-    );
-
-  return openPage<void>(context, ReportsScreen(auth: desk.auth, filters: filters, opening: report));
-}
 
 class ClosingFigures extends StatelessWidget {
   const ClosingFigures({super.key, required this.desk, required this.one});
