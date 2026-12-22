@@ -197,6 +197,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
     private function filings(LegalEntity $entity, string $from, string $to, bool $arabic): BundledTable
     {
         $say = $arabic ? 'ar' : 'en';
+        $books = $this->books->of($entity);
 
         return self::table('filings', [
             'form' => ['Form', 'النموذج', 'text'],
@@ -205,13 +206,13 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             'to' => ['Period to', 'الفترة إلى', 'date'],
             'version' => ['Version', 'النسخة', 'number'],
             'state' => ['State', 'الحالة', 'text'],
-        ], LegalFiling::query()
+        ], $this->books->opened($books, static fn (): Collection => LegalFiling::query()
             ->where('legal_entity_id', $entity->id)
-            ->whereIn('company_id', $this->books->of($entity))
+            ->whereIn('company_id', $books)
             ->where('period_from', '<=', $to)->where('period_to', '>=', $from)
             ->with(['jurisdiction', 'obligation.rule'])
             ->orderBy('period_from')->orderBy('id')
-            ->get()
+            ->get())
             ->map(static fn (LegalFiling $filing): array => [
                 'form' => $filing->form_code ?? $filing->obligation?->called()[$say],
                 'place' => $filing->jurisdiction?->displayName($say),
