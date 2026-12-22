@@ -2357,6 +2357,10 @@ const Map<String, String> _en = {
       'Nobody has recorded this here yet, so it is left empty and not read as nought.',
   'metric.reason.financial_year_not_recorded':
       'Nobody has recorded when this company\'s financial year opens, so a figure for the year has no first day. Record it on the company\'s page and the figure appears.',
+  'metric.reason.no_registration_on_record':
+      'No registration for this tax is on record, and nothing here says the business is not registered.',
+  'metric.reason.taxes_not_sorted':
+      'Some taxes have not been placed on a line of the return, so what they are is not known.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
@@ -6461,6 +6465,10 @@ const Map<String, String> _ar = {
       'لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً.',
   'metric.reason.financial_year_not_recorded':
       'لم يدوّن أحد متى تبدأ السنة المالية لهذه الشركة، فلا أول يوم لأي رقم عن السنة. دوّنه في صفحة الشركة ليظهر الرقم.',
+  'metric.reason.no_registration_on_record':
+      'لا يوجد في السجل تسجيل لهذه الضريبة، ولا شيء هنا يقول إن المنشأة غير مسجَّلة.',
+  'metric.reason.taxes_not_sorted':
+      'لم توضع بعض الضرائب في بند من بنود الإقرار، فلا يُعرف ما هي.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',
   'metric.reason.recurring_amount_not_recorded':
       'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها.',

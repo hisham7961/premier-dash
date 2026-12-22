@@ -292,6 +292,61 @@ final class CurrencyConverter
     }
 
     /**
+     * The published rates a `convert()` of this pair on this date uses, in the order it uses them.
+     *
+     * For a figure that has to be worked out again by somebody else. The amount is divided by the
+     * rate of its own currency and multiplied by the rate of the other, each against the base; where
+     * one of the two is the base there is one step. The same legs, base and account as `convert()`,
+     * so a working can never name a rate its figure was not made with.
+     *
+     * Null where the conversion would be refused, and empty where nothing has to be converted.
+     *
+     * @return list<array{does: string, currency: string, per: string, rate: string, published_on: string}>|null
+     */
+    public function legs(
+        string $from,
+        string $to,
+        DateTimeInterface $onDate,
+        ?int $companyId = null,
+        ?string $baseCurrency = null,
+        ?int $connectionId = null,
+    ): ?array {
+        $from = strtoupper($from);
+        $to = strtoupper($to);
+
+        if ($from === $to) {
+            return [];
+        }
+
+        $date = CarbonImmutable::parse($onDate)->startOfDay();
+        $base = strtoupper($baseCurrency ?? $this->baseCurrencyFor($companyId) ?? $to);
+        $connectionId = $this->connectionFor($companyId, $connectionId);
+        $legs = [];
+
+        foreach ([['divides', $from], ['multiplies', $to]] as [$does, $currency]) {
+            if ($currency === $base) {
+                continue;
+            }
+
+            $step = $this->resolveStep($currency, $base, $date, $companyId, $connectionId);
+
+            if ($step === null) {
+                return null;
+            }
+
+            $legs[] = [
+                'does' => $does,
+                'currency' => $currency,
+                'per' => $base,
+                'rate' => (string) $step[0],
+                'published_on' => $step[1],
+            ];
+        }
+
+        return $legs;
+    }
+
+    /**
      * Which Odoo account's rate table answers this conversion.
      *
      * Two databases publish their own series for the same currency pair, at rates maintained

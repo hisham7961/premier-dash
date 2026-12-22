@@ -173,6 +173,7 @@ final class TaxPositionTest extends TestCase
                 'pack_version' => '2026.01',
                 'rate' => '5',
                 'base' => '1000.000',
+                'tax' => '50.000',
                 'lines' => 1,
                 'from' => self::FROM,
                 'to' => self::TO,

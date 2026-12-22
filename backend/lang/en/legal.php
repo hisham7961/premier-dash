@@ -596,4 +596,6 @@ return [
         'nothing_settled' => 'Nothing is settled yet',
         'no_rule_speaks' => 'No approved rule says anything about this',
     ],
+
+    'tax_working_not_permitted' => 'This tax working is shown to people who may open the report of the same name.',
 ];

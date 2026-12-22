@@ -12,10 +12,11 @@ use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 
 /**
- * The approved percentage rates for one tax over a period, cut where the law changed inside it.
+ * The approved percentage rates for one tax over a period, and the reliefs from it, cut where the law
+ * changed inside it.
  *
- * Each stretch holds the rates that governed it from its first day to its last, so whatever happened
- * on a date is judged by the rate of that date. A period the law did not move in has one stretch.
+ * Each stretch holds the rules that governed it from its first day to its last, so whatever happened
+ * on a date is judged by the law of that date. A period the law did not move in has one stretch.
  *
  * A percentage and nothing else: a rate stated in days or in a count is a real rule about something
  * a tax figure is not. And of the tax asked about: {@see TaxType} says why a rule that names no tax
@@ -32,17 +33,66 @@ final readonly class RatesInForce
 
     public static function over(RulesInForce $rules, LegalEntity $entity, string $tax, string $from, string $to): self
     {
-        if ($entity->jurisdiction_id === null) {
-            return new self([['from' => $from, 'to' => $to, 'governing' => [], 'ambiguous' => []]]);
+        return $entity->jurisdiction_id === null
+            ? new self([['from' => $from, 'to' => $to, 'governing' => [], 'ambiguous' => []]])
+            : self::in($rules, (int) $entity->jurisdiction_id, $tax, $from, $to);
+    }
+
+    /**
+     * The tax on value added under the name this entity's place gives it, and its rates.
+     *
+     * One country calls it VAT, another GST, and none charges both. Where no approved rule states
+     * either, the answer is VAT with no rate.
+     *
+     * @return array{0: string, 1: self}
+     */
+    public static function onValueAdded(RulesInForce $rules, LegalEntity $entity, string $from, string $to): array
+    {
+        $found = [];
+
+        foreach (TaxType::VALUE_ADDED as $tax) {
+            $found[$tax] = self::over($rules, $entity, $tax, $from, $to);
+
+            if ($found[$tax]->listed() !== [] || self::contestedRates($tax, $found[$tax]->ambiguous()) !== []) {
+                return [$tax, $found[$tax]];
+            }
         }
 
+        return [TaxType::VAT, $found[TaxType::VAT]];
+    }
+
+    /** The same for one place, whichever entity is asking. */
+    public static function in(RulesInForce $rules, int $jurisdictionId, string $tax, string $from, string $to): self
+    {
+        $relieves = TaxRelief::from($tax);
+
         return new self($rules->stretchesOf(
-            (int) $entity->jurisdiction_id,
+            $jurisdictionId,
             $from,
             $to,
-            [RuleOutcome::RATE],
-            static fn (LegalRule $rule, LegalRuleVersion $version): bool => self::isARateFor($tax, $rule, $version),
+            [RuleOutcome::RATE, RuleOutcome::EXEMPTION],
+            static fn (LegalRule $rule, LegalRuleVersion $version): bool => $rule->kind === RuleOutcome::EXEMPTION
+                ? $relieves($rule, $version)
+                : self::isARateFor($tax, $rule, $version),
         ));
+    }
+
+    /**
+     * Every rule that governed some part of the period, each once.
+     *
+     * @return list<array{0: LegalRule, 1: LegalRuleVersion}>
+     */
+    public function governing(): array
+    {
+        $found = [];
+
+        foreach ($this->stretches as $stretch) {
+            foreach ($stretch['governing'] as $pair) {
+                $found[(int) $pair[1]->id] = $pair;
+            }
+        }
+
+        return array_values($found);
     }
 
     public static function isARateFor(string $tax, LegalRule $rule, LegalRuleVersion $version): bool
@@ -70,6 +120,10 @@ final readonly class RatesInForce
 
         foreach ($this->stretches as $stretch) {
             foreach ($stretch['governing'] as [$rule, $version]) {
+                if ($rule->kind !== RuleOutcome::RATE) {
+                    continue;
+                }
+
                 $id = (int) $version->id;
 
                 $listed[$id] ??= [
@@ -83,6 +137,25 @@ final readonly class RatesInForce
                     'to' => $stretch['to'],
                 ];
                 $listed[$id]['to'] = $stretch['to'];
+            }
+        }
+
+        return array_values($listed);
+    }
+
+    /**
+     * Every relief from the tax the period was judged by, with the part of it each governed.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function reliefs(): array
+    {
+        $listed = [];
+
+        foreach ($this->stretches as $stretch) {
+            foreach (TaxRelief::among($stretch['governing']) as $relief) {
+                $listed[$relief->versionId] ??= [...$relief->toArray(), 'from' => $stretch['from'], 'to' => $stretch['to']];
+                $listed[$relief->versionId]['to'] = $stretch['to'];
             }
         }
 
@@ -108,7 +181,7 @@ final readonly class RatesInForce
     }
 
     /**
-     * The dates inside the period on which a rate started, stopped or changed.
+     * The dates inside the period on which a rate or a relief started, stopped or changed.
      *
      * @return list<string>
      */
@@ -134,6 +207,41 @@ final readonly class RatesInForce
      */
     public static function contestedRates(string $tax, array $clashes): array
     {
+        return array_map(
+            static fn (array $versions): array => array_values(array_map(
+                static fn (LegalRuleVersion $version): string => (string) ((array) $version->outcome)['rate'],
+                array_filter($versions, static fn (LegalRuleVersion $version): bool => self::isARateFor($tax, $version->rule, $version)),
+            )),
+            self::contested($clashes, RuleOutcome::RATE),
+        );
+    }
+
+    /**
+     * What each version of a contested relief would leave, by rule key. A version that relieves a part
+     * and does not say how much leaves null.
+     *
+     * @param  list<Clash>  $clashes
+     * @return array<string, list<string|null>>
+     */
+    public static function contestedReliefs(array $clashes): array
+    {
+        return array_map(
+            static fn (array $versions): array => array_map(
+                static fn (LegalRuleVersion $version): ?string => TaxRelief::of($version->rule, $version)?->rate,
+                $versions,
+            ),
+            self::contested($clashes, RuleOutcome::EXEMPTION),
+        );
+    }
+
+    /**
+     * The versions that claim one date, by the key of their rule.
+     *
+     * @param  list<Clash>  $clashes
+     * @return array<string, list<LegalRuleVersion>>
+     */
+    private static function contested(array $clashes, string $kind): array
+    {
         if ($clashes === []) {
             return [];
         }
@@ -145,20 +253,18 @@ final readonly class RatesInForce
             ->get()
             ->keyBy('id');
 
-        $rates = [];
+        $found = [];
 
         foreach ($clashes as $clash) {
-            $rates[$clash['rule_key']] ??= [];
-
             foreach ($clash['version_ids'] as $id) {
                 $version = $versions->get($id);
 
-                if ($version?->rule !== null && self::isARateFor($tax, $version->rule, $version)) {
-                    $rates[$clash['rule_key']][] = (string) ((array) $version->outcome)['rate'];
+                if ($version?->rule !== null && $version->rule->kind === $kind) {
+                    $found[$clash['rule_key']][] = $version;
                 }
             }
         }
 
-        return $rates;
+        return $found;
     }
 }

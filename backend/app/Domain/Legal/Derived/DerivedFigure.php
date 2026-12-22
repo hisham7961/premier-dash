@@ -131,7 +131,8 @@ final class DerivedFigure
      * has an unambiguous meaning at a point in time. `day` and `half_year` are absent because
      * neither names a window without saying which one, and `per_transaction` is not a window at
      * all. A rule naming one of those is answered with a gap rather than with the nearest window
-     * that happens to be implemented.
+     * that happens to be implemented. A rolling window of any other length than twelve months is
+     * placed the same way and needs no entry of its own.
      *
      * @var list<string>
      */
@@ -157,7 +158,7 @@ final class DerivedFigure
 
     public static function isWindow(string $period): bool
     {
-        return in_array($period, self::WINDOWS, true);
+        return in_array($period, self::WINDOWS, true) || RuleOutcome::rollingMonths($period) !== null;
     }
 
     /**

@@ -120,9 +120,24 @@ final class BooksFilingFigures implements FilingFigures
 
         return [
             'figures' => $figures,
-            'currency' => strtoupper((string) $book->currency_code),
+            'currency' => self::currencyOf($figures) ?? strtoupper((string) $book->currency_code),
             'rule_version_ids' => array_values(array_unique($rules)),
         ];
+    }
+
+    /**
+     * A law may say its tax is worked out in a currency the books are not kept in, and the form is
+     * filled in that one. Where the figures are in more than one, each line names its own.
+     *
+     * @param  array<string, Metric>  $figures
+     */
+    private static function currencyOf(array $figures): ?string
+    {
+        $stated = array_values(array_unique(array_filter(array_map(
+            static fn (Metric $figure): ?string => $figure->money()?->currency, $figures,
+        ))));
+
+        return count($stated) === 1 ? $stated[0] : null;
     }
 
     public function reportsBehind(array $names): array

@@ -47,7 +47,10 @@ final readonly class TaxAdjustments
     }
 
     /**
-     * @param  array{company_id: int, period_from: string, period_to: string, direction: string, name: string, rule_key?: ?string, amount?: ?string, basis: string}  $input
+     * Whose tax it is an adjustment to follows from the rule named. Without one, or where two places
+     * have a rule under one name, it is the place asked for, or the entity's own.
+     *
+     * @param  array{company_id: int, period_from: string, period_to: string, direction: string, name: string, rule_key?: ?string, amount?: ?string, basis: string, jurisdiction_id?: ?int}  $input
      * @return array{0: ?LegalTaxAdjustment, 1: list<string>}
      */
     public function record(LegalEntity $entity, array $input, User $by): array
@@ -71,7 +74,12 @@ final readonly class TaxAdjustments
             $problems[] = 'more_decimals_than_the_currency_has';
         }
 
-        if ($ruleKey !== null && ! in_array($ruleKey, array_column($this->rulesFor($entity, $input['direction'], $input['period_to']), 'key'), true)) {
+        $under = array_values(array_filter(
+            $ruleKey === null ? [] : $this->rulesFor($entity, $input['direction'], $input['period_to']),
+            static fn (array $rule): bool => $rule['key'] === $ruleKey && in_array($input['jurisdiction_id'] ?? null, [null, $rule['jurisdiction_id']], true),
+        ));
+
+        if ($ruleKey !== null && $under === []) {
             $problems[] = 'not_an_approved_rule_for_this';
         }
 
@@ -79,11 +87,13 @@ final readonly class TaxAdjustments
             return [null, $problems];
         }
 
-        return [DB::transaction(function () use ($entity, $company, $input, $currency, $amount, $ruleKey, $by): LegalTaxAdjustment {
+        $place = $this->placeOf($entity, $input, array_column($under, 'jurisdiction_id'));
+
+        return [DB::transaction(function () use ($entity, $company, $input, $currency, $amount, $ruleKey, $place, $by): LegalTaxAdjustment {
             $row = LegalTaxAdjustment::query()->create([
                 'legal_entity_id' => $entity->id,
                 'company_id' => $company->id,
-                'jurisdiction_id' => $entity->jurisdiction_id,
+                'jurisdiction_id' => $place,
                 'tax_type' => TaxType::CORPORATE_INCOME,
                 'period_from' => $input['period_from'],
                 'period_to' => $input['period_to'],
@@ -104,6 +114,23 @@ final readonly class TaxAdjustments
 
             return $row;
         }), []];
+    }
+
+    /**
+     * @param  array{period_to: string, jurisdiction_id?: ?int}  $input
+     * @param  list<int>  $under  where the rule named is the law
+     */
+    private function placeOf(LegalEntity $entity, array $input, array $under): int
+    {
+        $own = (int) $entity->jurisdiction_id;
+        $taxing = $under !== [] ? $under : ProfitTaxPlaces::of($entity, $input['period_to'], $this->rates)->ids();
+        $asked = $input['jurisdiction_id'] ?? null;
+
+        return match (true) {
+            $asked !== null && in_array((int) $asked, $taxing, true) => (int) $asked,
+            in_array($own, $taxing, true) => $own,
+            default => $taxing[0] ?? $own,
+        };
     }
 
     /** Taken out of the working, and kept with who took it out and why. */
@@ -127,16 +154,27 @@ final readonly class TaxAdjustments
     }
 
     /**
-     * The approved rules an adjustment in this direction may be made under, for a period.
+     * The approved rules an adjustment in this direction may be made under, for a period, in every
+     * place that taxes the entity's profit.
      *
-     * @return list<array{key: string, title: string, title_ar: string, version_id: int|null, rate: string|null, verdict: string, missing: list<string>, clash: bool}>
+     * @return list<array{key: string, title: string, title_ar: string, version_id: int|null, rate: string|null, verdict: string, missing: list<string>, clash: bool, jurisdiction_id: int, place: string, place_ar: string}>
      */
     public function rulesFor(LegalEntity $entity, string $direction, string $on): array
     {
-        return $entity->jurisdiction_id === null ? [] : array_values(array_filter(
-            $this->rates->all($entity, (int) $entity->jurisdiction_id, $on, TaxType::CORPORATE_INCOME, self::basisOf($direction)),
-            static fn (array $rule): bool => $rule['verdict'] !== RuleEvaluator::NO,
-        ));
+        $found = [];
+
+        foreach ($entity->jurisdiction_id === null ? [] : ProfitTaxPlaces::of($entity, $on, $this->rates)->taxing as $place) {
+            foreach ($this->rates->all($entity, (int) $place->id, $on, TaxType::CORPORATE_INCOME, self::basisOf($direction)) as $rule) {
+                if ($rule['verdict'] !== RuleEvaluator::NO) {
+                    $found[] = [
+                        ...$rule, 'jurisdiction_id' => (int) $place->id,
+                        'place' => (string) $place->name, 'place_ar' => (string) ($place->name_ar ?? $place->name),
+                    ];
+                }
+            }
+        }
+
+        return $found;
     }
 
     public static function basisOf(string $direction): string

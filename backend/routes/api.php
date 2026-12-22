@@ -128,6 +128,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxRegistrationController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxWorkingController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
@@ -2705,6 +2706,24 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->name('entities.tax-standing.conclusion.store');
                     });
                 });
+
+                /*
+                 * How a tax was worked out, line by line, and the workings somebody kept.
+                 *
+                 * What each costs is what the report of the same name costs, which the controller
+                 * asks the report itself. Keeping one takes an obligation's own grant as well: a
+                 * kept working is what a return is later checked against.
+                 */
+                Route::get('entities/{entity}/tax-working', [LegalTaxWorkingController::class, 'show'])
+                    ->whereNumber('entity')->name('entities.tax-working');
+                Route::get('entities/{entity}/tax-workings', [LegalTaxWorkingController::class, 'index'])
+                    ->whereNumber('entity')->name('entities.tax-workings.index');
+                Route::post('entities/{entity}/tax-workings', [LegalTaxWorkingController::class, 'store'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.manage_obligations')
+                    ->name('entities.tax-workings.store');
+                Route::get('tax-workings/{working}', [LegalTaxWorkingController::class, 'opened'])
+                    ->whereNumber('working')->name('tax-workings.show');
 
                 /*
                  * What stands between the profit in the books and the taxable one. A modelled figure

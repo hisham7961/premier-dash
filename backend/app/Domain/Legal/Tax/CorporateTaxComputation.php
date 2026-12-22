@@ -37,9 +37,13 @@ final class CorporateTaxComputation
 
     public const ACCOUNTING_PROFIT = 'accounting_profit';
 
+    public const BEFORE_LOSSES = 'profit_before_losses';
+
     public const TAXABLE_PROFIT = 'taxable_profit';
 
     public const CHARGE = 'tax_on_profit';
+
+    public const CREDITS = 'credits_counted';
 
     public const DUE = 'corporate_tax_due';
 
@@ -67,9 +71,9 @@ final class CorporateTaxComputation
             );
         }
 
-        $jurisdiction = (int) $entity->jurisdiction_id;
+        $places = ProfitTaxPlaces::of($entity, $to, $this->rates);
 
-        if ($this->rates->all($entity, $jurisdiction, $to, TaxType::CORPORATE_INCOME, null) === []) {
+        if ($places->taxing === []) {
             return TaxComputation::refused(
                 self::KIND, $from, $to, $currency, 'no_approved_rate',
                 'No approved rule states a tax on profit for this place on the last day of this period.',
@@ -77,12 +81,43 @@ final class CorporateTaxComputation
             );
         }
 
+        $lines = [];
+
+        foreach ($places->taxing as $at => $place) {
+            $inPlace = $this->inPlace(
+                $book, $entity, (int) $place->id, $from, $to, $currency, $places->shareOf($profit, $place),
+                $at === 0 ? array_values(array_diff($places->ids(), [(int) $place->id])) : null,
+            );
+            $name = [(string) $place->name, (string) ($place->name_ar ?? $place->name)];
+
+            // The first keeps the plain keys, so what asks for the tax on profit is given the
+            // country's. A state's is asked for by its own code.
+            $lines = [...$lines, ...array_map(
+                static fn (TaxComputationLine $line): TaxComputationLine => $line->ofPlace($at === 0 ? '' : $place->code.':', ...$name), $inPlace,
+            )];
+        }
+
+        return new TaxComputation(self::KIND, $from, $to, $currency, [...self::aboutThePeriod($book, $from, $to), ...$lines]);
+    }
+
+    /**
+     * One place's tax on the profit, by its own rules from the first line to the last.
+     *
+     * What somebody recorded for a place that taxes no profit still has to be shown, so the first
+     * place lists it: `$elsewhere` names the places that list their own. The others pass null and list
+     * nothing but what is theirs.
+     *
+     * @param  list<int>|null  $elsewhere
+     * @return list<TaxComputationLine>
+     */
+    private function inPlace(Company $book, LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $profit, ?array $elsewhere): array
+    {
         $accounting = new TaxComputationLine(
             self::ACCOUNTING_PROFIT, TaxComputationLine::LINE, 'Net profit in the books', 'صافي الربح في الدفاتر', $profit,
             how: 'As the profit and loss for the same period states it.', howAr: 'كما يرد في قائمة الدخل للفترة نفسها.',
         );
 
-        $adjusting = $this->adjusting($entity, $book, $jurisdiction, $from, $to);
+        $adjusting = $this->adjusting($entity, $book, $jurisdiction, $from, $to, $elsewhere);
         $before = TaxComputation::total(
             [$accounting, ...$adjusting], $currency,
             'The profit in the books with each adjustment above.', 'الربح في الدفاتر بعد كل تعديل أعلاه.',
@@ -94,29 +129,44 @@ final class CorporateTaxComputation
             'The adjusted profit less the losses set against it.', 'الربح المعدَّل ناقص الخسائر المقابَلة به.',
         );
 
-        $charge = $this->charge($entity, $jurisdiction, $from, $to, $taxable);
-        [$credits, $counted] = $this->credits->against($entity, TaxType::CORPORATE_INCOME, $from, $to, $currency, $charge->amount ?? $taxable);
+        $charge = $this->charge($entity, $jurisdiction, $from, $to, $currency, $taxable);
+        [$credits, $counted] = $this->credits->against(
+            $entity, TaxType::CORPORATE_INCOME, $from, $to, $charge->amount?->money()?->currency ?? $currency, $charge->amount ?? $taxable,
+            $jurisdiction, $elsewhere,
+        );
 
-        return new TaxComputation(self::KIND, $from, $to, $currency, [
-            ...self::aboutThePeriod($book, $from, $to),
+        return [
             TaxComputationLine::heading('profit', 'From the profit in the books to the taxable profit', 'من الربح في الدفاتر إلى الربح الخاضع للضريبة'),
             $accounting,
             ...$adjusting,
-            new TaxComputationLine('profit_before_losses', TaxComputationLine::TOTAL, 'Profit before losses', 'الربح قبل الخسائر', $before),
+            new TaxComputationLine(
+                self::BEFORE_LOSSES, TaxComputationLine::TOTAL, 'Profit before losses', 'الربح قبل الخسائر', $before,
+                madeOf: TaxComputation::adding([$accounting, ...$adjusting]),
+            ),
             $setOff,
-            new TaxComputationLine(self::TAXABLE_PROFIT, TaxComputationLine::TOTAL, 'Taxable profit', 'الربح الخاضع للضريبة', $taxable),
+            new TaxComputationLine(
+                self::TAXABLE_PROFIT, TaxComputationLine::TOTAL, 'Taxable profit', 'الربح الخاضع للضريبة', $taxable,
+                madeOf: [self::BEFORE_LOSSES => 1, $setOff->key => 1],
+            ),
             ...$this->onRecord($entity, $jurisdiction, $from, $to, $before),
             TaxComputationLine::heading('tax', 'Tax', 'الضريبة'),
             $charge,
             ...$credits,
+            new TaxComputationLine(self::CREDITS, TaxComputationLine::TOTAL, 'Credits counted', 'الائتمانات المحتسبة', $counted, how: $counted->basis, howAr: $counted->basisAr),
             $this->due($entity, $charge->amount ?? $taxable, $counted),
-        ]);
+        ];
     }
 
-    /** @return list<TaxComputationLine> */
-    private function adjusting(LegalEntity $entity, Company $book, int $jurisdiction, string $from, string $to): array
+    /**
+     * @param  list<int>|null  $elsewhere
+     * @return list<TaxComputationLine>
+     */
+    private function adjusting(LegalEntity $entity, Company $book, int $jurisdiction, string $from, string $to, ?array $elsewhere): array
     {
-        $recorded = $this->adjustments->standing($entity, (int) $book->id, $from, $to);
+        $recorded = $this->adjustments->standing($entity, (int) $book->id, $from, $to)->filter(
+            static fn (LegalTaxAdjustment $row): bool => (int) $row->jurisdiction_id === $jurisdiction
+                || ($elsewhere !== null && ! in_array((int) $row->jurisdiction_id, $elsewhere, true)),
+        );
         $lines = [];
 
         foreach (LegalTaxAdjustment::DIRECTIONS as $direction) {
@@ -175,20 +225,30 @@ final class CorporateTaxComputation
             );
         }
 
-        $share = TaxComputation::shareOf($about, (string) $rule['rate']);
+        $working = TaxWorking::of(
+            [['amount' => $about->toDecimalString(), 'code' => $about->currency, 'date' => $row->period_to->toDateString(), 'company_id' => (int) $row->company_id]],
+            ['kind' => 'tax_adjustments', 'count' => 1, 'ids' => [(int) $row->id]],
+            TaxCurrency::ofTheBooks($about->currency, $row->period_to->toDateString()),
+            $rule['terms'], (string) $rule['rate'],
+            ['rule_key' => $rule['key'], 'rule_version_id' => $rule['version_id'], 'pack_version' => (string) $rule['pack_version'], 'title' => $rule['title'], 'title_ar' => $rule['title_ar']],
+        );
+
+        if ($working instanceof Metric) {
+            return new TaxComputationLine('adjustment:'.$row->id, TaxComputationLine::LINE, (string) $row->name, (string) $row->name, $working, $base, $rule['rate'], $row->rule_key, $rule['version_id']);
+        }
+
         $added = $row->direction === LegalTaxAdjustment::ADDED_BACK;
-        $worked = $about->toDecimalString().' '.$row->currency_code;
+        [$how, $howAr] = $working->inWords();
 
         return new TaxComputationLine(
             'adjustment:'.$row->id, TaxComputationLine::LINE, (string) $row->name, (string) $row->name,
             Metric::estimated(
-                $added ? $share : $share->negated(),
+                $added ? $working->tax : $working->tax->negated(),
                 $added ? 'Put back onto the profit.' : 'Left out of the profit.', [],
                 $added ? 'مضاف إلى الربح.' : 'مستبعد من الربح.',
             ),
             $base, $rule['rate'], $row->rule_key, $rule['version_id'],
-            $worked.' at '.$rule['rate'].'% by rule '.$rule['key'].', version '.$rule['version_id'].'. '.$row->basis,
-            $worked.' بنسبة '.$rule['rate'].'% وفق القاعدة '.$rule['key'].'، الإصدار '.$rule['version_id'].'. '.$row->basis,
+            $how.' '.$row->basis, $howAr.' '.$row->basis, working: $working, isTakenOff: ! $added,
         );
     }
 
@@ -250,11 +310,13 @@ final class CorporateTaxComputation
         );
     }
 
-    private function charge(LegalEntity $entity, int $jurisdiction, string $from, string $to, Metric $taxable): TaxComputationLine
+    private function charge(LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $taxable): TaxComputationLine
     {
-        $line = static fn (Metric $amount, ?array $rate = null, ?string $how = null, ?string $howAr = null): TaxComputationLine => new TaxComputationLine(
-            self::CHARGE, TaxComputationLine::LINE, 'Tax on the taxable profit', 'الضريبة على الربح الخاضع لها',
-            $amount, $taxable, $rate['rate'] ?? null, $rate['rule_key'] ?? null, $rate['rule_version_id'] ?? null, $how, $howAr,
+        $line = static fn (Metric $amount, ?array $rate = null, ?string $how = null, ?string $howAr = null, ?TaxWorking $working = null): TaxComputationLine => new TaxComputationLine(
+            self::CHARGE, TaxComputationLine::LINE, 'Tax on the taxable profit', 'الضريبة على الربح الخاضع لها', $amount,
+            // In the currency of the tax, so the rate beside it gives the amount beside it.
+            $working === null ? $taxable : Metric::estimated($working->base, (string) $taxable->basis, [], (string) $taxable->basisAr),
+            $rate['rate'] ?? null, $rate['rule_key'] ?? null, $rate['rule_version_id'] ?? null, $how, $howAr, working: $working,
         );
 
         $rate = $this->rateChangedInside($jurisdiction, $from, $to) ?? $this->rates->one($entity, $jurisdiction, $to, TaxType::CORPORATE_INCOME, null, [
@@ -272,18 +334,48 @@ final class CorporateTaxComputation
             return $line($taxable, $rate);
         }
 
+        $in = $this->currencyOf($jurisdiction, $from, $to, $currency);
+
+        if ($in instanceof Metric) {
+            return $line($in, $rate);
+        }
+
         if (! $profit->isPositive()) {
             return $line(Metric::estimated(
-                Money::zero($profit->currency), 'There is no profit for the rate to be charged on.', [], 'لا يوجد ربح تُحتسب عليه النسبة.',
+                Money::zero($in->code), 'There is no profit for the rate to be charged on.', [], 'لا يوجد ربح تُحتسب عليه النسبة.',
             ), $rate, 'There is no profit for the rate to be charged on.', 'لا يوجد ربح تُحتسب عليه النسبة.');
         }
 
-        return $line(
-            Metric::estimated(TaxComputation::shareOf($profit, $rate['rate']), 'The approved rate on the taxable profit.', [], 'النسبة المعتمدة على الربح الخاضع للضريبة.'),
-            $rate,
-            $profit->toDecimalString().' '.$profit->currency.' at '.$rate['rate'].'% by rule '.$rate['rule_key'].', version '.$rate['rule_version_id'].'.',
-            $profit->toDecimalString().' '.$profit->currency.' بنسبة '.$rate['rate'].'% وفق القاعدة '.$rate['rule_key'].'، الإصدار '.$rate['rule_version_id'].'.',
+        $working = TaxWorking::at(
+            [['amount' => $profit->toDecimalString(), 'code' => $profit->currency, 'date' => $to]],
+            ['kind' => self::TAXABLE_PROFIT, 'count' => 1], $in, $rate,
         );
+
+        return $working instanceof Metric ? $line($working, $rate) : $line(
+            Metric::estimated($working->tax, 'The approved rate on the taxable profit.', [], 'النسبة المعتمدة على الربح الخاضع للضريبة.'),
+            $rate, ...[...$working->inWords(), $working],
+        );
+    }
+
+    /**
+     * The currency the tax on profit is worked out in, or why it cannot be.
+     *
+     * The profit is one figure for the period and not a list of documents. So where the law brings
+     * each entry in at the rate of its own day, one conversion of the whole is not that law's figure.
+     */
+    private function currencyOf(int $jurisdiction, string $from, string $to, string $currency): TaxCurrency|Metric
+    {
+        $in = TaxCurrency::statedBy(RatesInForce::in($this->rules, $jurisdiction, TaxType::CORPORATE_INCOME, $from, $to)->governing(), $currency, $to);
+
+        return match (true) {
+            $in instanceof Metric, $in->code === $currency => $in,
+            $in->conversionIsStated && $in->conversion === RateTerms::ON_THE_DAY => Metric::unavailable(
+                Unavailable::RULES_DO_NOT_SETTLE_IT,
+                'The approved rule works this tax out in '.$in->code.' at the exchange rate of the day of each entry, and the profit here is one figure in '.$currency.'.', [],
+                'تُحتسب هذه الضريبة وفق القاعدة المعتمدة بعملة '.$in->code.' بسعر صرف يوم كل قيد، والربح هنا رقم واحد بعملة '.$currency.'.',
+            ),
+            default => $in,
+        };
     }
 
     /** A year that straddles two rates is charged by a rule of its own, and none here states one. */
@@ -322,7 +414,10 @@ final class CorporateTaxComputation
             ),
         };
 
-        return new TaxComputationLine(self::DUE, TaxComputationLine::TOTAL, 'Tax on profit after credits', 'الضريبة على الأرباح بعد الائتمانات', $due, how: $due->basis, howAr: $due->basisAr);
+        return new TaxComputationLine(
+            self::DUE, TaxComputationLine::TOTAL, 'Tax on profit after credits', 'الضريبة على الأرباح بعد الائتمانات', $due,
+            how: $due->basis, howAr: $due->basisAr, madeOf: [self::CHARGE => 1, self::CREDITS => -1],
+        );
     }
 
     /**

@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Monitoring\RuleProvenance;
+use App\Domain\Legal\Tax\InReadersCurrency;
 use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Http\Controllers\Controller;
+use App\Models\Company;
 use App\Models\LegalEntity;
+use App\Providers\Legal\TaxMissingData;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -45,7 +49,11 @@ use Illuminate\Validation\ValidationException;
  */
 class LegalTaxPositionController extends Controller
 {
-    public function __construct(private readonly TaxPosition $position) {}
+    public function __construct(
+        private readonly TaxPosition $position,
+        private readonly InReadersCurrency $readers,
+        private readonly TaxMissingData $missing,
+    ) {}
 
     public function show(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -60,9 +68,18 @@ class LegalTaxPositionController extends Controller
         $period = $this->period($request);
 
         $position = $this->position->for($entity, $period['from'], $period['to'], $disclosure);
+        // The books are all kept in one currency or the position states no figure, so any of them
+        // answers for what that currency was worth.
+        $book = Company::query()->find(EntityBooks::verifiedCompanies($entity)[0] ?? null);
 
         return response()->json([
-            'data' => $position,
+            'data' => [
+                ...$position,
+                'missing_data' => $this->missing->of($entity, $period['from'], $period['to'], $position, $disclosure),
+                'in_your_currency' => $book === null ? null : $this->readers->of(
+                    $position['figures'], $request->user()->effectiveReportingCurrency(), $period['to'], $book,
+                ),
+            ],
             'meta' => [
                 'rule_trust' => (object) RuleProvenance::of(array_column($position['basis']['rates_in_force'], 'rule_version_id')),
                 'recorded_note' => __('legal.tax_position_recorded_is_what_odoo_posted'),

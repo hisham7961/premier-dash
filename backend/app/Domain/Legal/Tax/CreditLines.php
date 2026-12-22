@@ -22,11 +22,14 @@ final readonly class CreditLines
 
     /**
      * @param  Metric  $before  what the credits are taken from
+     * @param  ?int  $place  the jurisdiction it is owed in, where that is not the entity's own
+     * @param  list<int>|null  $elsewhere  jurisdictions whose credits stand with a liability of their
+     *                                     own; null where every other one's do
      * @return array{0: list<TaxComputationLine>, 1: Metric} the lines, and what they come to
      */
-    public function against(LegalEntity $entity, string $tax, string $from, string $to, string $currency, Metric $before): array
+    public function against(LegalEntity $entity, string $tax, string $from, string $to, string $currency, Metric $before, ?int $place = null, ?array $elsewhere = []): array
     {
-        $register = $this->credits->against($entity, $tax, $from, $to, $before, $currency, new TaxDisclosure(recorded: true, modelled: true));
+        $register = $this->credits->against($entity, $tax, $from, $to, $before, $currency, new TaxDisclosure(recorded: true, modelled: true), $place, $elsewhere);
         $books = count(EntityBooks::verifiedCompanies($entity));
         $listed = [...$register['counted'], ...$register['review_required'], ...$register['excluded']];
 
