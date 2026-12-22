@@ -489,7 +489,11 @@ class _ShellScreenState extends State<ShellScreen> {
 
       final user = widget.auth.user;
       if (user == null) return false;
-      if (permission.startsWith('admin.') && !user.can(_adminSection)) return false;
+      // Brands are named after products and kept under `/admin` all the same.
+      if ((permission.startsWith('admin.') || permission == 'products.manage_brands') &&
+          !user.can(_adminSection)) {
+        return false;
+      }
 
       return user.can(permission);
     }
