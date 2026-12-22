@@ -83,6 +83,47 @@ List<AuditRow> worstFirst(List<AuditRow> checks, int Function(AuditRow check) re
       return urgency != 0 ? urgency : records(b).compareTo(records(a));
     });
 
+/// What several rows all say, to be said once over them. Null where they differ, or there is only one.
+String? saidByAll(List<AuditRow> rows, String? Function(AuditRow row) said) {
+  final words = rows.length > 1 ? said(rows.first) : null;
+
+  return words != null && rows.every((row) => said(row) == words) ? words : null;
+}
+
+/// What the books call the record: a month in words, and nothing where a finding is about none.
+String? recordName(Formats formats, AuditRow row) {
+  final reference = '${row['reference'] ?? ''}';
+  if (reference.isEmpty) return null;
+
+  return row['kind'] == 'month' ? monthLabel(formats, reference) : reference;
+}
+
+/// What every one of these records says of itself, to be said once over them: null where they
+/// differ, or where one of them has no name and is told from the others by what it says.
+String? noteOfAll(Strings strings, Formats formats, List<AuditRow> rows) =>
+    rows.every((row) => recordName(formats, row) != null)
+    ? saidByAll(rows, (row) => wordsOf(strings, row, 'note'))
+    : null;
+
+/// A stretch no record is held for: every check says so of itself, and there is one thing to tell.
+bool holdsNothing(AuditRow stretch) {
+  final checks = rowsOf(stretch['checks']);
+
+  return checks.isNotEmpty &&
+      checks.every(
+        (check) => check['state'] == 'not_checked' && check['code'] == 'outside_coverage',
+      );
+}
+
+/// How many periods could not be compared, or that none could, where there is anything to say.
+String? notComparedLine(Strings strings, AuditRow counts) {
+  final missed = countOf(counts['not_checked']);
+  if (missed == 0) return null;
+  final none = countOf(counts['examined']) == 0 && missed == countOf(counts['total']);
+
+  return strings.plural('legal.audit.law.${none ? 'noneCompared' : 'someNotCompared'}', missed);
+}
+
 /// `2024` for a whole year, and the days themselves for part of one.
 String stretchLabel(Formats formats, AuditRow stretch) {
   final from = '${stretch['from']}';

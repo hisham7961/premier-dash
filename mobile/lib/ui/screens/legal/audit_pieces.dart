@@ -810,10 +810,15 @@ class AuditOutcomes extends StatelessWidget {
                   SeverityChip(check['severity']),
                   if (standing) ...[
                     Counted(strings('legal.audit.col.open'), number(check['open'])),
-                    if (countOf(check['new']) > 0)
-                      Counted(strings('legal.audit.col.fresh'), number(check['new'])),
-                    if (countOf(check['explained']) > 0)
-                      Counted(strings('legal.audit.col.explained'), number(check['explained'])),
+                    for (final (key, count) in [
+                      ('freshHere', countOf(check['new'])),
+                      ('explainedHere', countOf(check['explained'])),
+                    ])
+                      if (count > 0)
+                        ProseText(
+                          strings.plural('legal.audit.$key', count),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                   ] else
                     Counted(
                       strings('legal.audit.col.records'),
@@ -834,7 +839,7 @@ class AuditOutcomes extends StatelessWidget {
                 ReasonRow(
                   names: [for (final check in group.rows) titled(check)],
                   reason: group.reason,
-                  more: mayClassify && group.code == 'not_classified'
+                  more: mayClassify && group.code == 'accounts_not_named'
                       ? strings('legal.audit.classifyOnTheWeb')
                       : null,
                 ),

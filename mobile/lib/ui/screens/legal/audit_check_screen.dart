@@ -184,14 +184,25 @@ class _FoundState extends State<_Found> {
   }
 
   Widget _rows(BuildContext context, Map<String, dynamic> answer) {
+    final strings = Strings.of(context);
     final rows = rowsOf(answer['data']);
     final meta = mapOf(answer['meta']);
+    final said = noteOfAll(strings, formatsOf(context), rows);
 
-    return AuditRows(empty: Strings.of(context)('legal.audit.check.empty.$_state'), [
+    return AuditRows(empty: strings('legal.audit.check.empty.$_state'), [
+      if (said != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: ProseText(
+            strings('legal.audit.each', {'said': said}),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
       for (final row in rows)
         _Finding(
           books: widget.books,
           row: row,
+          saidAbove: said != null,
           onChanged: () {
             SectionedPage.refresh(this.context);
             widget.onChanged?.call();
@@ -203,35 +214,42 @@ class _FoundState extends State<_Found> {
   }
 }
 
-/// One finding in the list: what was found, the record it is about, and what it comes to.
+/// One finding in the list, told from the others by the record it names: what was found there, and
+/// what it comes to. A finding about no record is told by what was found.
 class _Finding extends StatelessWidget {
-  const _Finding({required this.books, required this.row, required this.onChanged});
+  const _Finding({
+    required this.books,
+    required this.row,
+    required this.saidAbove,
+    required this.onChanged,
+  });
 
   final AuditBooks books;
   final AuditRow row;
+
+  /// What was found stands over the list, because every row of it says the same.
+  final bool saidAbove;
   final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final reference = '${row['reference'] ?? ''}';
+    final formats = formatsOf(context);
+    final name = recordName(formats, row);
     final note = wordsOf(strings, row, 'note');
 
     return AuditRowTile(
-      title: note ?? isolated(reference),
+      title: name == null ? note ?? '—' : isolated(name),
       onTap: () => openPage<void>(
         context,
         AuditFindingScreen(books: books, id: countOf(row['id']), onChanged: onChanged),
       ),
       children: [
-        if (note != null)
-          Text(
-            isolated(reference),
-            style: theme.textTheme.bodySmall?.copyWith(color: PremierColors.of(context).text),
-          ),
-        if (row['date'] != null)
-          Text(formatsOf(context).date('${row['date']}'), style: theme.textTheme.bodySmall),
+        if (name != null && note != null && !saidAbove)
+          ProseText(note, style: theme.textTheme.bodyMedium),
+        if (row['date'] != null && row['kind'] != 'month')
+          Text(formats.date('${row['date']}'), style: theme.textTheme.bodySmall),
         if (row['amount'] != null)
           MoneyText(
             row['amount'],
@@ -362,6 +380,11 @@ class _AskAgainState extends State<_AskAgain> with Acts {
     final affected = countOf(result?['affected']);
     final examined = result?['examined'];
     final table = mapOrNull(mapOf(result?['figures'])['table']);
+    final shared = noteOfAll(strings, formats, evidence);
+    // The months are in the table already, each with its figures.
+    final listed = table != null && evidence.every((row) => row['kind'] == 'month')
+        ? const <AuditRow>[]
+        : evidence;
     final reasons = {
       for (final row in rowsOf(answer['not_checked'])) ?wordsOf(strings, row, 'reason'),
     };
@@ -387,6 +410,7 @@ class _AskAgainState extends State<_AskAgain> with Acts {
                     '${strings.plural('legal.audit.examined', countOf(examined))}.',
                   if (evidence.length < affected)
                     strings('legal.audit.check.first', {'n': formats.count(evidence.length)}),
+                  if (shared != null) strings('legal.audit.each', {'said': shared}),
                 ].join(' '),
                 style: theme.textTheme.bodyLarge,
               ),
@@ -395,21 +419,22 @@ class _AskAgainState extends State<_AskAgain> with Acts {
         ),
       ),
       if (table != null) FigureTable(table),
-      for (final row in evidence)
+      for (final row in listed)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              RecordLink(
-                books: widget.books,
-                reference: '${row['reference'] ?? ''}',
-                link: mapOrNull(row['link']),
-                companyId: widget.books.companyId!,
-              ),
+              if (recordName(formats, row) case final name?)
+                RecordLink(
+                  books: widget.books,
+                  reference: name,
+                  link: mapOrNull(row['link']),
+                  companyId: widget.books.companyId!,
+                ),
               ProseText(
                 [
-                  ?wordsOf(strings, row, 'note'),
+                  if (shared == null) ?wordsOf(strings, row, 'note'),
                   if (row['date'] != null) isolated(formats.date('${row['date']}')),
                 ].join(strings('list.separator')),
                 style: theme.textTheme.bodyMedium,
