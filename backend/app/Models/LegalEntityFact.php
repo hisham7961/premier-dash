@@ -183,7 +183,19 @@ class LegalEntityFact extends Model
             });
     }
 
-    /** Neither replaced by another row nor taken back. */
+    /**
+     * What the record says held on a day, for an answer about that day.
+     *
+     * A row replaced since still held until the one after it began, and today's owner is still the owner
+     * when next month's is already on record. A model's proposal that somebody has answered never held.
+     */
+    public function scopeStandingOn(Builder $query, CarbonImmutable|string $date): Builder
+    {
+        return $query->effectiveOn($date)->where(static fn (Builder $held): Builder => $held
+            ->whereNull('superseded_by_id')->orWhere('provenance', '<>', LegalFactKey::AI_PROPOSED));
+    }
+
+    /** Neither replaced by another row nor taken back. What stands in the record now, whichever day it is about. */
     public function scopeCurrent(Builder $query): Builder
     {
         return $query->whereNull('superseded_by_id')->whereNull('withdrawn_at');
