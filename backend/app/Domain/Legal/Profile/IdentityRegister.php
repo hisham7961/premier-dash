@@ -7,6 +7,8 @@ namespace App\Domain\Legal\Profile;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Governance\GovernanceRegistry;
+use App\Domain\Legal\Governance\LifecycleCases;
+use App\Domain\Legal\Governance\Promotion;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -251,7 +253,7 @@ final class IdentityRegister
                 ? ['a_registered_company_is_not_planned_again:kind']
                 : array_map(
                     static fn (string $why): string => $why.':kind',
-                    $this->governance->existenceReadiness($entity)['problems'],
+                    Promotion::readiness($entity, $this->governance)['problems'],
                 );
         }
 
@@ -260,6 +262,15 @@ final class IdentityRegister
                 static fn (string $why): string => $why.':status',
                 $this->governance->lifecycleReadiness($entity, (string) $moved['status']['to'])['problems'],
             )];
+
+            if ($moved['status']['to'] === 'dissolved') {
+                $inTheWay = LifecycleCases::inTheWayOfClosing((int) $entity->id);
+                $problems = [
+                    ...$problems,
+                    ...($inTheWay['registrations'] === [] ? [] : ['a_registration_is_still_open:status']),
+                    ...($inTheWay['stages'] === [] ? [] : ['a_step_of_closing_is_still_open:status']),
+                ];
+            }
         }
 
         return $problems;

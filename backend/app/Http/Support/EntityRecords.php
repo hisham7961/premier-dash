@@ -203,7 +203,7 @@ final readonly class EntityRecords
     {
         $sensitive = match ($change->subject) {
             LegalEntityChange::FACT => LegalFactKey::isSensitive((string) $change->subject_key),
-            LegalEntityChange::OWNERSHIP, LegalEntityChange::CAPITAL => true,
+            LegalEntityChange::OWNERSHIP, LegalEntityChange::CAPITAL, LegalEntityChange::BANK_OPENING => true,
             default => false,
         };
         $masked = $sensitive && ! $this->mayReadParties;

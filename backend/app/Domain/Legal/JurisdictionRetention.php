@@ -98,6 +98,9 @@ final class JurisdictionRetention
         // be told there are live matters under it before the list goes quiet.
         'legal_cases',
 
+        // A bank was asked for an account there. The answer belongs to a place as the account does.
+        'legal_bank_openings',
+
         /*
          * §19's comparison content. Counted among the RECORDS rather than the knowledge, and the
          * distinction is worth stating: a country pack is knowledge about a jurisdiction's law, and

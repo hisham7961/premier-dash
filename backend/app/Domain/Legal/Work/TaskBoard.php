@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\Scopes\TaskScope;
@@ -343,6 +344,12 @@ final class TaskBoard
                 ],
                 [],
             ];
+        }
+
+        if ($subject instanceof LegalLifecycleStage) {
+            // No jurisdiction of its own: a step can be about a bank in one place and a register in
+            // another.
+            return [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
         }
 
         return ['', [], ['no_scope_rule_for_subject:'.$subject->getMorphClass()]];

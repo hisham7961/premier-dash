@@ -73,12 +73,17 @@ return [
         'the_incorporation_act_has_been_superseded' => 'A later decision replaced the one to form this company.',
         'the_incorporation_act_has_no_decision_date' => 'The decision to form this company does not say when it was taken.',
         'the_proof_was_withdrawn' => 'The proof that an authority registered it was taken back.',
+        'nobody_has_approved_it' => 'Nobody has approved the decision to form this company.',
+        'the_proof_has_no_paper' => 'The registration is on record without the paper that shows it. Attach the paper to the proof.',
         'no_lifecycle_act_for_this_move' => 'There is no decision on record for this move.',
         'the_lifecycle_act_is_still_a_draft' => 'The decision for this move is still a draft.',
         'the_lifecycle_act_was_withdrawn' => 'The decision for this move was withdrawn.',
         'the_lifecycle_act_has_been_superseded' => 'A later decision replaced the one for this move.',
         'the_lifecycle_act_has_no_decision_date' => 'The decision for this move does not say when it was taken.',
         'a_dissolution_needs_the_registrar_and_not_only_the_board' => 'A company is dissolved when the registrar removes it. No proof of that is on record.',
+        'a_registration_is_still_open' => 'An authority still has this company on its books. End that registration, or say why it is left standing.',
+        'a_step_of_closing_is_still_open' => 'The work of closing this company is not finished.',
+        'a_dissolved_company_is_on_no_register' => 'This company has been dissolved, so no registration of it can be in force.',
 
         // Places and registrations.
         'close_it_instead' => 'Close this place to give it a last day.',

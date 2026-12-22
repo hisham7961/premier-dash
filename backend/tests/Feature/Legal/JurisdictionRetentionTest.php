@@ -181,6 +181,7 @@ final class JurisdictionRetentionTest extends TestCase
             // running, so the guard has to stop the jurisdiction first.
             'legal_authorities.jurisdiction_id -> jurisdictions' => 'CASCADE',
 
+            'legal_bank_openings.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             /*
              * §21's case file, restricted twice over. Its jurisdiction is the law the matter is
              * under, and its authority is the forum the matter is BEFORE — nulling either leaves a

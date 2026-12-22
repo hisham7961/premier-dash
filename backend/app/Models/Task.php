@@ -76,6 +76,9 @@ class Task extends Model
      */
     public const RISK_CORRECTIVE_ACTION = 'risk_corrective_action';
 
+    /** One step of forming a company or closing one: who does it and by when. The step keeps its proof. */
+    public const LIFECYCLE_STAGE = 'lifecycle_stage';
+
     /** The kinds a subject may hold more than one live task of. */
     public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION];
 
@@ -88,7 +91,7 @@ class Task extends Model
     public const KINDS = [
         self::OBLIGATION_FILING, self::OBLIGATION_EVIDENCE, self::OBLIGATION_REVIEW,
         self::SOURCE_REVIEW, self::RULE_REVIEW, self::REGISTRATION_RENEWAL, self::GENERAL,
-        self::RISK_CORRECTIVE_ACTION,
+        self::RISK_CORRECTIVE_ACTION, self::LIFECYCLE_STAGE,
     ];
 
     public const SCOPE_GLOBAL = 'global';

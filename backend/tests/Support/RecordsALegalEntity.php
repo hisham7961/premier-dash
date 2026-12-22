@@ -200,8 +200,8 @@ trait RecordsALegalEntity
         return $act->refresh();
     }
 
-    /** What an authority issued for a decision. */
-    private function proofOf(LegalGovernanceAct $act, string $on = '2024-02-10'): LegalGovernanceActRegistration
+    /** What an authority issued for a decision, with its paper where the test has one. */
+    private function proofOf(LegalGovernanceAct $act, string $on = '2024-02-10', ?LegalDocument $paper = null): LegalGovernanceActRegistration
     {
         $this->numbers++;
 
@@ -215,6 +215,7 @@ trait RecordsALegalEntity
             'registered_on' => $on,
             'authority_reference' => 'EX-REG-'.$this->numbers,
             'instrument_kind' => 'certificate',
+            'evidence_document_id' => $paper?->id,
             'approval_id' => $this->spentApproval(
                 LegalEntity::query()->withoutLegalEntityScope()->findOrFail($act->legal_entity_id),
                 ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST,

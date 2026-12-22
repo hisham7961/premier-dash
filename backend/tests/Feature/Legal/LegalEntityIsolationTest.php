@@ -33,6 +33,7 @@ use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
+use App\Models\LegalBankOpening;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCost;
@@ -45,6 +46,8 @@ use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalLifecycleCase;
+use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
@@ -103,6 +106,9 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'establishment' => [LegalEntityEstablishment::class, 'legal_entity_id'];
         yield 'registration' => [LegalEntityRegistration::class, 'legal_entity_id'];
         yield 'change to a record' => [LegalEntityChange::class, 'legal_entity_id'];
+        yield 'work of forming or closing' => [LegalLifecycleCase::class, 'legal_entity_id'];
+        yield 'step of that work' => [LegalLifecycleStage::class, 'legal_entity_id'];
+        yield 'request to a bank' => [LegalBankOpening::class, 'legal_entity_id'];
         yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
         yield 'obligation contribution' => [LegalObligationContribution::class, 'legal_entity_id'];
@@ -185,6 +191,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->establishmentFor($entity);
         $this->registrationFor($entity);
         $this->changeFor($entity);
+        $this->lifecycleFor($entity);
         $obligation = $this->obligationFor($entity);
         $this->obligationEvidenceFor($obligation);
         $this->obligationContributionFor($obligation);
@@ -227,6 +234,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->establishmentFor($entity);
             $this->registrationFor($entity);
             $this->changeFor($entity);
+            $this->lifecycleFor($entity);
             $obligation = $this->obligationFor($entity);
             $this->obligationEvidenceFor($obligation);
             $this->obligationContributionFor($obligation);
@@ -793,6 +801,22 @@ final class LegalEntityIsolationTest extends TestCase
     }
 
     /** One line of an entity's own history. */
+    /** One step of closing a company, and a request to a bank. */
+    private function lifecycleFor(LegalEntity $entity): void
+    {
+        /** @var LegalLifecycleCase $case */
+        $case = LegalLifecycleCase::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'kind' => LegalLifecycleCase::DISSOLUTION, 'opened_on' => '2026-01-01',
+        ]);
+        LegalLifecycleStage::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'legal_lifecycle_case_id' => $case->id, 'stage' => 'tax_clearance', 'position' => 10,
+        ]);
+        LegalBankOpening::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'bank_name' => 'Example Bank', 'requested_on' => '2026-01-01',
+            'jurisdiction_id' => Jurisdiction::query()->firstOrCreate(['code' => 'ZZ'], ['level' => 'country', 'country_code' => 'ZZ', 'name' => 'Example place'])->id,
+        ]);
+    }
+
     private function changeFor(LegalEntity $entity): LegalEntityChange
     {
         /** @var LegalEntityChange $change */

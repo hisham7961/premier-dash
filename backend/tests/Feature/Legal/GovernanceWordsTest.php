@@ -8,15 +8,50 @@ use App\Domain\Legal\FactField;
 use App\Domain\Legal\Governance\ActField;
 use App\Domain\Legal\Governance\AuthorityRegister;
 use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\Governance\LifecyclePlan;
 use App\Domain\Legal\Governance\Meeting;
 use App\Domain\Legal\Profile\CapitalRegister;
 use App\Models\LegalGovernanceAct;
+use App\Models\LegalLifecycleCase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /** Everything a decision's record can say is a phrase in both languages, and no key reaches a reader. */
 final class GovernanceWordsTest extends TestCase
 {
+    #[Test]
+    public function every_reason_a_step_or_a_request_to_a_bank_can_be_refused_for_has_its_sentence(): void
+    {
+        $codes = [];
+
+        foreach (['LifecycleCases', 'LifecyclePlan', 'BankOpenings', 'Promotion'] as $class) {
+            // A problem is written as its code, a colon and the field it is about.
+            preg_match_all("/'([a-z][a-z_]+):[a-z_]+'/", (string) file_get_contents(app_path('Domain/Legal/Governance/'.$class.'.php')), $found);
+            $codes = [...$codes, ...$found[1]];
+        }
+
+        // Who may be given a step is answered as a word on its own.
+        preg_match_all("/= '(the_person_[a-z_]+)'/", (string) file_get_contents(app_path('Domain/Legal/Work/WorkHolder.php')), $people);
+        // A step belongs to a company and to none of the ERP's.
+        $codes = array_diff(array_unique([...$codes, ...$people[1], 'blocked_states_no_reason', 'nobody_has_approved_it', 'the_proof_has_no_paper']), ['the_person_does_not_reach_this_company']);
+
+        $this->assertGreaterThan(35, count($codes));
+
+        foreach (['en', 'ar'] as $locale) {
+            $words = trans('legal_lifecycle.problems', [], $locale);
+            $this->assertSame([], array_values(array_diff($codes, array_keys($words))), 'no words in '.$locale);
+        }
+
+        foreach (LegalLifecycleCase::KINDS as $kind) {
+            foreach (LifecyclePlan::stepsOf($kind) as $step) {
+                foreach (['steps.'.$step, 'proof.'.LifecyclePlan::proofOf($kind, $step), 'cases.'.$kind] as $key) {
+                    $this->assertNotSame('legal_lifecycle.'.$key, __('legal_lifecycle.'.$key, locale: 'en'), $key);
+                    $this->assertNotSame(__('legal_lifecycle.'.$key, locale: 'en'), __('legal_lifecycle.'.$key, locale: 'ar'), $key);
+                }
+            }
+        }
+    }
+
     #[Test]
     public function every_reason_a_decision_can_be_refused_for_has_its_sentence(): void
     {
