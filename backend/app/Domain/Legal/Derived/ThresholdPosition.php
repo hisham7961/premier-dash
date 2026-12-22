@@ -202,7 +202,7 @@ final class ThresholdPosition
             'reason_ar' => null,
         ];
 
-        [$measures, $why] = $this->figureMeasured($version, $outcome);
+        [$measures, $why] = self::figureMeasured($version, $outcome);
 
         if ($measures === null) {
             return $this->undecided($row, $why[0], $why[1]);
@@ -276,7 +276,7 @@ final class ThresholdPosition
      * @param  array<string, mixed>  $outcome
      * @return array{0: ?string, 1: array{0: string, 1: string}}
      */
-    private function figureMeasured(LegalRuleVersion $version, array $outcome): array
+    public static function figureMeasured(LegalRuleVersion $version, array $outcome): array
     {
         $named = $outcome['measures'] ?? null;
 

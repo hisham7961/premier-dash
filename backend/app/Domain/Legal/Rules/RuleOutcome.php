@@ -128,6 +128,10 @@ final class RuleOutcome
             // whose threshold means taxable supplies while the platform measured total turnover
             // would register a business that does not have to be registered.
             'measures' => ['derived_key', false],
+            // The `due_date` rule in this pack that says how long there is to register once the
+            // limit is passed, named for the reason a filing names its own below. Without one the
+            // limit is known and the time allowed is not, which is what a reader is told.
+            'dated_by' => ['rule_key', false],
         ],
 
         self::RATE => [

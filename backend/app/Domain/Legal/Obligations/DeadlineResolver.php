@@ -145,7 +145,7 @@ final readonly class DeadlineResolver
             return Deadline::none($fromReason ?? 'the_anchor_date_is_not_on_record:'.$anchor);
         }
 
-        $due = $this->apply($from, $outcome);
+        $due = self::countFrom($from, $outcome);
 
         return Deadline::on($due, $zone, $this->basis($version, $key, $anchor, $from, $outcome, $zone), (int) $version->id);
     }
@@ -240,9 +240,12 @@ final readonly class DeadlineResolver
     /**
      * The offsets, in the fixed order the class docblock states.
      *
+     * Public because a scenario counts a registration deadline from a day nobody has reached yet,
+     * and two readings of "within 30 days" is one too many.
+     *
      * @param  array<string, mixed>  $outcome
      */
-    private function apply(CarbonImmutable $from, array $outcome): CarbonImmutable
+    public static function countFrom(CarbonImmutable $from, array $outcome): CarbonImmutable
     {
         $due = $from->startOfDay();
 

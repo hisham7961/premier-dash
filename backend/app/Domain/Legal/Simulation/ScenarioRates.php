@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Simulation;
+
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\RateDecision;
+use App\Domain\Legal\Tax\TaxType;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+
+/**
+ * Which approved rate a supposed situation falls under, and what it comes to.
+ *
+ * Decided the way `RateDecision` decides a measured sale, in the same four words: when every rule
+ * that answers yes states one rate, that is the rate, and a rule that could not be settled is named
+ * beside it. Two that disagree decide nothing, because choosing between two approved rates is a
+ * finding about the facts and not about the arithmetic.
+ */
+final class ScenarioRates
+{
+    /** No approved rule of this tax exists here at all, which is not the same as none applying. */
+    public const NOBODY_WROTE_ONE = 'no_rate_rule';
+
+    /**
+     * The percentage rates of one tax among these readings.
+     *
+     * @param  list<RuleReading>  $readings
+     * @return list<RuleReading>
+     */
+    public static function ofTax(array $readings, string $tax): array
+    {
+        return array_values(array_filter(
+            $readings,
+            static fn (RuleReading $r): bool => $r->kind() === RuleOutcome::RATE
+                && TaxType::of($r->outcome(), $r->key()) === $tax,
+        ));
+    }
+
+    /**
+     * @param  list<RuleReading>  $readings  rate rules of one tax, already put to the situation
+     * @return array{status: string, rate: string|null, reading: RuleReading|null, applying: list<RuleReading>, undecided: list<RuleReading>}
+     */
+    public static function decide(array $readings): array
+    {
+        $rates = array_values(array_filter(
+            $readings,
+            static fn (RuleReading $r): bool => ($r->outcome()['unit'] ?? null) === 'percent' && isset($r->outcome()['rate']),
+        ));
+
+        $applying = array_values(array_filter($rates, static fn (RuleReading $r): bool => $r->verdict->isYes()));
+        $undecided = array_values(array_filter($rates, static fn (RuleReading $r): bool => $r->verdict->isUnknown()));
+
+        $answer = ['status' => self::NOBODY_WROTE_ONE, 'rate' => null, 'reading' => null, 'applying' => $applying, 'undecided' => $undecided];
+
+        if ($rates === []) {
+            return $answer;
+        }
+
+        if ($applying === []) {
+            return [...$answer, 'status' => $undecided === [] ? RateDecision::NO_RULE_APPLIES : RateDecision::NOT_SETTLED];
+        }
+
+        $first = BigDecimal::of((string) $applying[0]->outcome()['rate']);
+
+        foreach ($applying as $reading) {
+            // Compared as numbers: `5` and `5.00` are one rate written twice.
+            if (! BigDecimal::of((string) $reading->outcome()['rate'])->isEqualTo($first)) {
+                return [...$answer, 'status' => RateDecision::SEVERAL_RATES_APPLY];
+            }
+        }
+
+        return [...$answer, 'status' => RateDecision::DECIDED, 'rate' => (string) $applying[0]->outcome()['rate'], 'reading' => $applying[0]];
+    }
+
+    /**
+     * A percentage of an amount: multiplied first and divided once, and rounded only when it is shown.
+     */
+    public static function percentOf(string|BigDecimal $amount, string $rate): BigDecimal
+    {
+        return BigDecimal::of($amount)
+            ->multipliedBy(BigDecimal::of($rate))
+            ->dividedBy(100, 6, RoundingMode::HalfUp);
+    }
+
+    /**
+     * One rate rule as a line of the answer.
+     *
+     * @return array<string, mixed>
+     */
+    public static function entry(RuleReading $reading, string $kind, ?string $side = null): array
+    {
+        $outcome = $reading->outcome();
+
+        return [
+            ...ScenarioEntries::cite($reading),
+            'kind' => $kind,
+            'topic' => $reading->topic(),
+            'category' => ScenarioEntries::TAX,
+            'side' => $side,
+            'applies' => $reading->answer(),
+            'rate_percent' => ($outcome['unit'] ?? null) === 'percent' && isset($outcome['rate']) ? (string) $outcome['rate'] : null,
+            'charged_on' => $outcome['basis'] ?? null,
+            'tax_type' => TaxType::of($outcome, $reading->key()),
+            ...ScenarioEntries::why($reading),
+        ];
+    }
+
+    /**
+     * Why there is no rate, in both languages.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function whyNone(string $status, string $taxEn, string $taxAr, string $asOf, int $applying = 0): array
+    {
+        return match ($status) {
+            self::NOBODY_WROTE_ONE => [
+                'No approved rule states a rate of '.$taxEn.' here on '.$asOf.'. It is unknown, which is not nought.',
+                'لا توجد هنا قاعدة معتمدة تنصّ على نسبة '.$taxAr.' في '.$asOf.'. وهي غير معروفة، وهذا ليس صفراً.',
+            ],
+            RateDecision::NO_RULE_APPLIES => [
+                'Approved rules state rates of '.$taxEn.' here, and none of them covers what this scenario supposes. That is not a rate of nought.',
+                'تنصّ قواعد معتمدة هنا على نسب '.$taxAr.'، ولا يشمل أيٌّ منها ما يفترضه هذا السيناريو. وهذا ليس نسبةً بصفر.',
+            ],
+            RateDecision::SEVERAL_RATES_APPLY => [
+                $applying.' approved rules state different rates of '.$taxEn.' for what this scenario supposes, so none is applied.',
+                'تنصّ '.$applying.' قواعد معتمدة على نسب مختلفة من '.$taxAr.' لما يفترضه هذا السيناريو، فلا تُطبَّق أيٌّ منها.',
+            ],
+            default => [
+                'Which rate of '.$taxEn.' applies depends on questions this scenario has not answered yet.',
+                'أيُّ نسبة من '.$taxAr.' تنطبق يتوقّف على أسئلة لم يُجب عنها هذا السيناريو بعد.',
+            ],
+        };
+    }
+}
