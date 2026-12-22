@@ -27,7 +27,7 @@ return [
         'an_earlier_step_is_open' => 'A step before this one is not finished. Finish it, or say why it is not needed.',
 
         // What shows a step.
-        'needs_a_paper' => 'Choose the paper that shows it.',
+        'needs_a_paper' => 'Choose the document that shows it.',
         'needs_a_decision' => 'Choose the decision that shows it.',
         'needs_a_registration' => 'Choose the tax registration it led to.',
         'needs_an_open_account' => 'Choose the account the bank opened.',
@@ -86,11 +86,11 @@ return [
     ],
 
     'proof' => [
-        'paper' => 'The paper that shows it',
+        'paper' => 'A document that shows it was done',
         'decision' => 'The decision on record',
-        'registered_decision' => 'The decision, registered by its authority, with the paper that says so',
+        'registered_decision' => 'The decision, registered by its authority, with the document that says so',
         'registration' => 'A tax registration in force',
-        'ended_registration' => 'The registration ended by its authority, with the paper that says so',
+        'ended_registration' => 'The registration ended by its authority, with the document that says so',
         'open_account' => 'The account the bank opened',
     ],
 

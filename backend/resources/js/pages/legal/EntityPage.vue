@@ -57,14 +57,14 @@ const says = computed(() => (company.value === null ? null : [
 
 <template>
   <LegalPage :title="title" :subtitle="says">
-    <nav class="company__back" :aria-label="t('legal.entities.title')">
-      <router-link :to="{ name: 'legal.entities' }">{{ t('legal.entities.all') }}</router-link>
-    </nav>
-    <CompanyHere>
-      <div class="company__state">
-        <StatusChip v-if="company.status !== 'active'" tone="warning" :label="t(`legal.governance.entityStatus.${company.status}`)" />
+    <div class="company__state">
+      <nav :aria-label="t('legal.entities.title')"><router-link class="company__back" :to="{ name: 'legal.entities' }">{{ t('legal.entities.all') }}</router-link></nav>
+      <template v-if="company">
+        <StatusChip v-if="company.kind !== 'planned' && company.status !== 'active'" tone="warning" :label="t(`legal.governance.entityStatus.${company.status}`)" />
         <StatusChip :tone="SOURCE_TONES[company.source] ?? 'neutral'" :label="t(`legal.entities.source.${company.source}`)" />
-      </div>
+      </template>
+    </div>
+    <CompanyHere>
       <ModuleTabs :tabs="tabs" :label="title" />
       <ResourceState v-if="isOnRecord" :resource="held" :rows="8"><component :is="PARTS[part]" :key="entityId" /></ResourceState>
       <component :is="PARTS[part]" v-else :key="entityId" />
@@ -74,7 +74,6 @@ const says = computed(() => (company.value === null ? null : [
 </template>
 
 <style scoped>
-.company__back { font-size: 13.5px; font-weight: 600; }
-.company__back a { color: var(--brand-ink); }
-.company__state { display: flex; flex-wrap: wrap; gap: 8px; }
+.company__state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.company__back { margin-inline-end: 8px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 </style>

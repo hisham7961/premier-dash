@@ -1,0 +1,77 @@
+<script setup>
+/*
+ * Everything on record that belongs to a company, kept apart by what it is, each leading to where
+ * it is kept. A kind with nothing in it is still named: a branch nobody recorded is not a branch
+ * that does not exist.
+ */
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { countryName } from '../../../lib/countries.js';
+import { nameOf } from '../../../lib/entityWords.js';
+import { partPath } from '../../../lib/entityParts.js';
+import { useEntityRecord } from '../../../composables/useEntityRecord.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    /** `records` of the company's overview: the rows of each kind. */
+    records: { type: Object, required: true },
+});
+
+const { t, locale } = useI18n();
+const router = useRouter();
+const { entityId, catalogue } = useEntityRecord();
+
+const wordFor = (list, key) => nameOf((catalogue.offered[list] ?? []).find((one) => one.key === key), locale.value) ?? key;
+const PLANS = { study: ['legal.expansionStudy', 'study'], simulation: ['legal.scenario', 'scenario'] };
+const planPage = ({ of, id }) => (router.hasRoute(PLANS[of]?.[0]) ? { name: PLANS[of][0], params: { [PLANS[of][1]]: id }, query: { entity: entityId.value } } : null);
+const where = computed(() => partPath(entityId.value, 'who'));
+
+const SAYS = {
+    legal_entity: (row) => [nameOf(row, locale.value)],
+    erp_company: (row) => [row.name, row.connection],
+    branch: (row) => [nameOf(row, locale.value)],
+    establishment: (row) => [nameOf(row, locale.value), wordFor('establishment_kinds', row.use)],
+    // A place where goods are counted is evidence of a place of work and is not one.
+    warehouse: (row) => [row.name, t(row.stands_for === null ? 'legal.twin.standsForNothing' : 'legal.twin.standsForPlace')],
+    tax_registration: (row) => [wordFor('registration_kinds', row.kind), nameOf(row.where, locale.value) ?? countryName(row.where?.code, locale.value)],
+    planned_scenario: (row) => [nameOf(row, locale.value)],
+};
+const kinds = computed(() => Object.entries(SAYS).map(([kind, says]) => ({
+    key: kind,
+    label: t(`legal.twin.kind.${kind}`),
+    rows: props.records[kind].map((row) => {
+        const [name, about] = says(row);
+
+        return { id: `${row.of ?? ''}${row.id}`, name, about, to: kind === 'planned_scenario' ? planPage(row) : where.value };
+    }),
+})));
+</script>
+
+<template>
+  <dl class="kinds">
+    <div v-for="kind in kinds" :key="kind.key" class="kinds__row">
+      <dt>{{ kind.label }}</dt>
+      <dd>
+        <ul v-if="kind.rows.length > 0">
+          <li v-for="row in kind.rows" :key="row.id">
+            <router-link v-if="row.to" :to="row.to"><bdi>{{ row.name }}</bdi></router-link><bdi v-else>{{ row.name }}</bdi>
+            <span v-if="row.about" class="kinds__about"><bdi>{{ row.about }}</bdi></span>
+          </li>
+        </ul>
+        <span v-else class="kinds__about">{{ t('legal.record.none') }}</span>
+      </dd>
+    </div>
+  </dl>
+</template>
+
+<style scoped>
+.kinds { display: grid; margin: 0; font-size: 14px; line-height: 1.7; }
+.kinds__row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2px 14px; padding-block: 7px; border-block-end: 1px solid var(--border); }
+.kinds__row:last-child { border-block-end: 0; }
+.kinds dt { color: var(--text-muted); }
+.kinds dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.kinds ul { margin: 0; padding: 0; list-style: none; }
+.kinds li { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.kinds a { color: var(--brand-ink); }
+.kinds__about { color: var(--text-muted); }
+</style>

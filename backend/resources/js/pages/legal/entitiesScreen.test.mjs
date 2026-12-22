@@ -40,6 +40,8 @@ test('companies that exist and companies that are planned are counted apart', as
 
     inOrder(text, '2 registered companies', 'Example One', 'Example Two', '1 planned company', 'They do not exist yet.', 'Example Planned');
     assert.doesNotMatch(text, /\b3\b/, 'no count adds the two together');
+    assert.deepEqual([times(text, 'Standing'), times(text, 'Active')], [1, 2], 'a company that does not exist yet has no standing');
+    inOrder(text, 'Standing', 'They do not exist yet.', 'To be formed in');
 });
 
 test('each source of figures has its own words, and a company with no ERP is not a fault', async () => {
@@ -155,6 +157,18 @@ test('how often a return is due is never guessed', async () => {
     assert.match(await read(registration({ filing_period_days: 90, filing_cycle: 'known' })), /Every 90 days/);
 });
 
+test('a registration nobody compared with its document is not drawn as settled', async () => {
+    const answers = recordOf({ '/registrations': { data: [
+        registration(), registration({ kind_name: { name: 'Withholding tax', name_ar: null }, verified_at: '2026-05-01T08:00:00Z', verified_by: 'Second clerk' }),
+        registration({ kind_name: { name: 'Customs', name_ar: null }, status: 'suspended', status_name: { name: 'Suspended', name_ar: 'موقوف' } }),
+    ] } });
+
+    await visit('/legal/entities/1/who', answers, {}, (page) => {
+        const said = tones(page);
+        assert.deepEqual([said['Active, not checked'], said.Active, said.Suspended], ['neutral', 'positive', 'warning']);
+    });
+});
+
 test('a warehouse out of reach is not called absent, and none is not mentioned', async () => {
     const read = (over) => visit('/legal/entities/1/who', recordOf({ '/establishments': { data: [place(over)], meta: { warehouses: [] } } }));
 
@@ -178,7 +192,7 @@ test('what is missing is named and counted, and a part nobody filled in reads as
         record: { not_recorded: 2, to_check: 1 },
         sections: [
             section('tax', 'Tax standing', 'unknown', { not_recorded: 2, findings: [lack('Tax classification', 'nothing_recorded', 'Nobody has recorded this.'), lack('Tax residency', 'nothing_recorded', 'Nobody has recorded this.')] }),
-            section('people', 'Who runs it', 'warning', { to_check: 1, findings: [lack('Directors', 'no_paper', 'Recorded with no paper behind it.', { state: 'warning' })] }),
+            section('people', 'Who runs it', 'warning', { to_check: 1, findings: [lack('Directors', 'no_paper', 'Recorded with no document behind it.', { state: 'warning' })] }),
             section('identity', 'Who the company is', 'healthy', { on_record: 4 }),
         ],
     });
@@ -187,8 +201,12 @@ test('what is missing is named and counted, and a part nobody filled in reads as
         const said = tones(page);
         assert.deepEqual([said['Not known'], said['To check'], said['In order']], ['warning', 'info', 'positive']);
     });
-    inOrder(text, '2 things are missing', 'One more is on record and nobody has checked it.', 'Tax standing', '2 not recorded', 'Tax classification, Tax residency', 'Nobody has recorded this.');
+    inOrder(text, '2 things are missing', 'Tax classification, Tax residency', 'One more is on record and nobody has checked it.', 'Tax standing', '2 not recorded', 'Nobody has recorded this.');
     assert.doesNotMatch(text, /\d+\s?% (complete|compliant)/, 'a share of a list is not a measure of anything');
+
+    const many = Array.from({ length: 11 }, (_, at) => lack(`Thing ${at + 1}`, 'nothing_recorded', 'Nobody has recorded this.'));
+    const long = await overview(twin({ record: { not_recorded: 11 }, sections: [section('tax', 'Tax standing', 'unknown', { not_recorded: 11, findings: many })] }));
+    inOrder(long, '11 things are missing', 'Thing 8, 3 more');
 });
 
 test('a figure that cannot be given says why, and one from no books at all is not a zero', async () => {
@@ -210,15 +228,20 @@ test('a duty nobody could settle is said, and no duty on record is not a clean b
     assert.doesNotMatch(none, /\bMet\b|In order/);
 });
 
-test('the seven kinds of record stay seven, each named where there is none', async () => {
-    const text = await overview(twin({
+test('the seven kinds of record stay seven, each named where there is none and each leading to where it is kept', async () => {
+    const answer = twin({
         records: {
             branch: [{ id: 1, name: 'Example branch', name_ar: null }], establishment: [{ id: 2, name: 'Example store', name_ar: null, use: 'warehouse' }],
-            warehouse: [{ id: 3, name: 'Store in Odoo', stands_for: null }], tax_registration: [{ id: 4, kind: 'vat', where: { code: 'KW', name: 'Kuwait', name_ar: 'الكويت' } }],
+            warehouse: [{ id: 3, name: 'Store in Odoo', stands_for: null }, { id: 5, name: 'Second store in Odoo', stands_for: 2 }], tax_registration: [{ id: 4, kind: 'vat', where: { code: 'KW', name: 'Kuwait', name_ar: 'الكويت' } }],
         },
-    }));
+    });
 
-    inOrder(text, 'Legal entity', 'Example Trading', 'Company in Odoo', 'None recorded', 'Branches', 'Example branch', 'Other places of work', 'Example store (Warehouse)', 'Warehouses in Odoo', 'Store in Odoo', 'Tax registrations', 'Value added tax Kuwait', 'Planned companies', 'None recorded');
+    const text = await overview(answer, {}, (page) => {
+        const leads = page.all('a').filter((link) => ['Example Trading', 'Example branch', 'Example store', 'Store in Odoo', 'Value added tax'].includes(link.text())).map(({ props }) => props.href);
+        assert.deepEqual(leads, Array(5).fill('/legal/entities/1/who'));
+    });
+    inOrder(text, 'Legal entity', 'Example Trading', 'Company in Odoo', 'None recorded', 'Branches', 'Example branch', 'Other places of work', 'Example store', 'Warehouse',
+        'Warehouses in Odoo', 'Store in Odoo', 'Linked to no place on record', 'Second store in Odoo', 'Linked to a place on record', 'Tax registrations', 'Value added tax', 'Kuwait', 'Plans and scenarios', 'None recorded');
 });
 
 test('a part of the page that is refused, that fails, or that is on its way is not an empty one', async () => {
@@ -256,6 +279,16 @@ test('books kept outside Odoo keep their own currency and what could not be read
     const text = await visit('/legal/entities/1/money', answers);
     inOrder(text, 'Books kept outside Odoo', 'Kept apart from Odoo.', 'example-q2.csv', 'Read, not taken in', 'Could not be read', '1 entry', '3', 'Date', 'Write the date as 2026-01-31.');
     assert.doesNotMatch(text, /Take these entries in/, 'a file with a line nobody could read is not taken in');
+    assert.match(text, /It can be taken in once every line can be read\. Correct the file and add it again\./);
+
+    // Nothing relies on a file that was only read, so only taking back what was taken in needs a reason.
+    for (const [act, id, sent] of [['Discard', 2, ['POST /legal/entities/1/books/2/close']], ['Take back', 1, []]]) {
+        await visit('/legal/entities/1/money', { ...answers, [`POST /legal/entities/1/books/${id}/close`]: { data: {} } }, {}, async (page) => {
+            await page.click(act);
+            await press(page, act);
+            assert.deepEqual(written(page).map(([address]) => address), sent, act);
+        });
+    }
 
     const reader = await visit('/legal/entities/1/money', answers, { permissions: READER }, (page) => {
         assert.ok(!page.asked.some(({ path }) => path.endsWith('/books')), 'the books of a company are financial figures');

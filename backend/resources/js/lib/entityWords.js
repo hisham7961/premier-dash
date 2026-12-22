@@ -190,6 +190,7 @@ const REGISTERED_TONES = { active: 'positive', pending: 'info', suspended: 'warn
 
 export function registrationRow(registration, words) {
     const { t, tn, locale } = words;
+    const isUnchecked = registration.verified_at === null && REGISTERED_TONES[registration.status] === 'positive';
 
     return {
         key: `registration-${registration.id}`,
@@ -197,8 +198,9 @@ export function registrationRow(registration, words) {
         name: nameOf(registration.kind_name, locale),
         about: [nameOf(registration.authority, locale), nameOf(registration.jurisdiction, locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') || null,
         aside: registration.number,
-        state: nameOf(registration.status_name, locale),
-        tone: REGISTERED_TONES[registration.status] ?? 'neutral',
+        // Nobody has compared it with its document yet, so it is not drawn as settled.
+        state: isUnchecked ? t('legal.record.registration.unchecked', { status: nameOf(registration.status_name, locale) }) : nameOf(registration.status_name, locale),
+        tone: isUnchecked ? 'neutral' : REGISTERED_TONES[registration.status] ?? 'neutral',
         record: registration,
         facts: [
             { key: 'number', label: t('legal.record.registration.number'), value: registration.number },
@@ -215,6 +217,9 @@ export function registrationRow(registration, words) {
     };
 }
 
+/** What falls short before what is missing, and both before what is only waiting to be checked. */
+const WORST_FIRST = ['confirmed', 'unknown', 'warning'];
+
 /** What a part of the record lacks, one line for each reason with everything it holds for. */
 export function lacking(findings, locale) {
     const byReason = new Map();
@@ -227,7 +232,7 @@ export function lacking(findings, locale) {
         if (!names.includes(name)) names.push(name);
     }
 
-    return [...byReason.values()];
+    return [...byReason.values()].sort((a, b) => WORST_FIRST.indexOf(a.state) - WORST_FIRST.indexOf(b.state));
 }
 
 /** Where a company is registered, or the country it was entered under where nobody said more. */

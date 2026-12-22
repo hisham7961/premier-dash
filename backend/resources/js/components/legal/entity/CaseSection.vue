@@ -39,10 +39,12 @@ const about = (stage) => {
 const paperOf = (paper) => (paper ? (paper.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale.value, paper.title, paper.title_ar)) : null);
 const decisionOf = (act) => (act ? (act.masked ? t('legal.decision.titleWithheld') : inLanguage(locale.value, act.title, act.title_ar)) : null);
 
+/** Late is what matters about a step that is late, unless something holds it up. */
+const isLate = (stage) => Boolean(stage.task?.is_late) && !stage.is_settled && stage.status !== 'blocked';
 const rows = computed(() => props.one.stages.map((stage) => ({
     key: stage.id, stage,
     name: nameOf(stage, locale.value), about: about(stage),
-    state: nameOf(stage.status_name, locale.value), tone: stage.task?.is_late && !stage.is_settled ? 'danger' : TONES[stage.status],
+    state: isLate(stage) ? t('legal.lifecycle.late') : nameOf(stage.status_name, locale.value), tone: isLate(stage) ? 'danger' : TONES[stage.status],
     open: isOpen.value && stage.id === props.one.next,
     facts: [
         { key: 'needs', label: t('legal.lifecycle.shownBy'), value: textOf(stage.needs, locale.value), sentence: true },

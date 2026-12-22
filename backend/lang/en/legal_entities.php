@@ -48,7 +48,7 @@ return [
         'already_replaced' => 'Something later has already replaced this.',
         'already_withdrawn' => 'This was already taken back.',
         'already_verified' => 'This has already been checked.',
-        'a_proposal_is_recorded_by_a_person' => 'A model proposed this. Read the paper and record what it says.',
+        'a_proposal_is_recorded_by_a_person' => 'A model proposed this. Read the document and record what it says.',
         'dated_on_or_before_what_it_replaces' => 'What this follows began on or after that day. Give a later day, or say the earlier entry was wrong.',
 
         // Holdings and capital.
@@ -74,7 +74,7 @@ return [
         'the_incorporation_act_has_no_decision_date' => 'The decision to form this company does not say when it was taken.',
         'the_proof_was_withdrawn' => 'The proof that an authority registered it was taken back.',
         'nobody_has_approved_it' => 'Nobody has approved the decision to form this company.',
-        'the_proof_has_no_paper' => 'The registration is on record without the paper that shows it. Attach the paper to the proof.',
+        'the_proof_has_no_paper' => 'The registration is on record without the document that shows it. Attach the document to the proof.',
         'no_lifecycle_act_for_this_move' => 'There is no decision on record for this move.',
         'the_lifecycle_act_is_still_a_draft' => 'The decision for this move is still a draft.',
         'the_lifecycle_act_was_withdrawn' => 'The decision for this move was withdrawn.',
@@ -152,8 +152,8 @@ return [
 
     'gaps' => [
         'nothing_recorded' => 'Nobody has recorded this.',
-        'only_proposed' => 'A model proposed this from a paper. Nobody has confirmed it.',
-        'no_paper' => 'Recorded with no paper behind it.',
+        'only_proposed' => 'A model proposed this from a document. Nobody has confirmed it.',
+        'no_paper' => 'Recorded with no document behind it.',
         'no_source' => 'Recorded without saying where it was read.',
         'not_checked' => 'Nobody has checked this against its evidence, so no legal conclusion is drawn from it.',
         'on_record' => 'On record.',
@@ -170,7 +170,7 @@ return [
     ],
 
     'needs' => [
-        'paper' => 'A paper on file',
+        'paper' => 'A document on file',
         'source' => 'Where it was read',
         'word' => 'The word of whoever records it',
     ],

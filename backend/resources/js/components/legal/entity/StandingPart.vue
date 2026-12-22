@@ -13,24 +13,33 @@ import LeadFigure from '../../LeadFigure.vue';
 import OpeningRows from '../OpeningRows.vue';
 import OwnBooks from './OwnBooks.vue';
 import PageSection from '../../PageSection.vue';
+import RecordKinds from './RecordKinds.vue';
 import ResourceState from '../../ResourceState.vue';
-import { countryName } from '../../../lib/countries.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate, formatDateRange, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
-import { nameOf, PART_TONES } from '../../../lib/entityWords.js';
+import { lacking, nameOf, PART_TONES } from '../../../lib/entityWords.js';
 import { partOf, partPath } from '../../../lib/entityParts.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
-const { entityId, catalogue } = useEntityRecord();
+const { entityId } = useEntityRecord();
 
 const twin = useAbout((entity, signal) => api.twin(entity, signal));
 const data = computed(() => twin.data.value.data);
 
 const missing = computed(() => data.value.record.not_recorded + data.value.record.falls_short);
 const lead = computed(() => (missing.value > 0 ? tn('legal.twin.missing', missing.value) : t('legal.twin.nothingMissing')));
+/** What it lacks, by name. A long list names the first of them, and the parts below hold every one. */
+const NAMED = 8;
+const lacks = computed(() => {
+    const names = lacking(data.value.sections.flatMap(({ findings }) => findings).filter(({ state }) => ['confirmed', 'unknown'].includes(state)), locale.value)
+        .flatMap((line) => line.names);
+    const every = [...new Set(names)];
+
+    return formatList([...every.slice(0, NAMED), every.length > NAMED ? tn('legal.twin.others', every.length - NAMED) : null], locale.value);
+});
 
 const COUNTS = [['falls_short', 'fallsShort'], ['not_recorded', 'notRecorded'], ['to_check', 'toCheck'], ['on_record', 'onRecord']];
 const parts = computed(() => data.value.sections.map((section) => ({
@@ -39,7 +48,8 @@ const parts = computed(() => data.value.sections.map((section) => ({
     about: formatList(COUNTS.filter(([count]) => section[count] > 0).map(([count, word]) => tn(`legal.twin.${word}`, section[count])), locale.value),
     state: t(`legal.twin.state.${section.state}`),
     tone: PART_TONES[section.state],
-    open: ['confirmed', 'unknown'].includes(section.state),
+    // What is missing is named above. What is wrong is opened, because it has to be put right.
+    open: section.state === 'confirmed',
     section,
 })));
 
@@ -73,32 +83,13 @@ const dutyFacts = computed(() => [
         value: duties.value.places_without_rules.length > 0 ? formatList(duties.value.places_without_rules.map((place) => nameOf(place, locale.value)), locale.value) : null,
     },
 ]);
-
-/* ── The seven kinds of record ────────────────────────────────────────────────────────── */
-
-const wordFor = (list, key) => nameOf((catalogue.offered[list] ?? []).find((one) => one.key === key), locale.value);
-const SAYS = {
-    legal_entity: (row) => nameOf(row, locale.value),
-    erp_company: (row) => row.name,
-    branch: (row) => nameOf(row, locale.value),
-    establishment: (row) => `${nameOf(row, locale.value)} (${wordFor('establishment_kinds', row.use) ?? row.use})`,
-    warehouse: (row) => row.name,
-    tax_registration: (row) => [wordFor('registration_kinds', row.kind) ?? row.kind, nameOf(row.where, locale.value) ?? countryName(row.where?.code, locale.value)].filter(Boolean).join(' '),
-    planned_scenario: (row) => nameOf(row, locale.value),
-};
-const kinds = computed(() => Object.entries(SAYS).map(([kind, says]) => ({
-    key: kind,
-    label: t(`legal.twin.kind.${kind}`),
-    // Each kind is named even where there is none: a branch nobody recorded is not a branch that does not exist.
-    value: formatList(data.value.records[kind].map(says), locale.value) || t('legal.record.none'),
-    note: kind === 'warehouse' && data.value.records.warehouse.some(({ stands_for: place }) => place === null) ? t('legal.twin.warehouseNote') : null,
-})));
 </script>
 
 <template>
   <ResourceState :resource="twin" :rows="8">
     <LeadFigure :label="t('legal.twin.lead')" :statement="lead">
       <template #answer>
+        <p v-if="lacks" class="twin__lacks">{{ lacks }}</p>
         <p v-if="data.record.to_check > 0" class="twin__also">{{ tn('legal.twin.alsoToCheck', data.record.to_check) }}</p>
       </template>
       <FactList
@@ -134,12 +125,13 @@ const kinds = computed(() => Object.entries(SAYS).map(([kind, says]) => ({
     </PageSection>
 
     <PageSection :title="t('legal.twin.kinds')" :subtitle="t('legal.twin.kindsBody')">
-      <div class="twin__card"><FactList :facts="kinds" /></div>
+      <div class="twin__card"><RecordKinds :records="data.records" /></div>
     </PageSection>
   </ResourceState>
 </template>
 
 <style scoped>
+.twin__lacks { margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--text); }
 .twin__also { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .twin__go { display: inline-block; margin-block-start: 8px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .twin__card { padding: 8px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }

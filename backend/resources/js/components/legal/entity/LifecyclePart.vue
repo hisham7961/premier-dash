@@ -30,10 +30,8 @@ const data = computed(() => work.data.value.data);
 const plan = computed(() => work.data.value.meta.plans.find(({ kind }) => kind === (data.value.kind === 'planned' ? 'incorporation' : 'dissolution')));
 const mayOpen = computed(() => may.write && data.value.status !== 'dissolved' && !data.value.cases.some(({ kind, state }) => kind === plan.value.kind && state === 'open'));
 
-const inTheWay = computed(() => (data.value.closing === null ? [] : [
-    ...data.value.closing.registrations.map((row) => [nameOf(row.kind_name, locale.value), nameIn(row.number)].filter(Boolean).join(' ')),
-    ...data.value.closing.stages.map((stage) => nameOf(stage, locale.value)),
-]));
+/** Registrations an authority still holds open. The steps left are in the list of steps already. */
+const inTheWay = computed(() => (data.value.closing?.registrations ?? []).map((row) => [nameOf(row.kind_name, locale.value), nameIn(row.number)].filter(Boolean).join(' ')));
 /** What a closing waits for is worth reading only while somebody is closing the company. */
 const isClosing = computed(() => data.value.cases.some(({ kind, state }) => kind === 'dissolution' && state === 'open') || data.value.status === 'liquidating');
 
@@ -67,11 +65,10 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
       </div>
     </PageSection>
 
-    <CaseSection v-for="one in data.cases" :key="one.id" :one="one" />
+    <CaseSection v-for="one in data.cases.filter(({ state }) => state === 'open')" :key="one.id" :one="one" />
 
-    <PageSection v-if="mayOpen" :title="nameOf(plan, locale)" :subtitle="data.formation ? null : textOf(work.data.value.meta.note, locale)">
+    <PageSection v-if="mayOpen && plan.kind === 'incorporation'" :title="nameOf(plan, locale)" :subtitle="t('legal.lifecycle.open.incorporation')">
       <template #actions><UiButton size="sm" @click="open(plan)">{{ t('legal.lifecycle.open.action') }}</UiButton></template>
-      <p class="forming__says forming__says--quiet">{{ t(`legal.lifecycle.open.${plan.kind}`) }}</p>
     </PageSection>
 
     <PageSection v-if="isClosing && inTheWay.length > 0" :title="t('legal.lifecycle.inTheWay')" :subtitle="t('legal.lifecycle.inTheWayBody')">
@@ -82,7 +79,9 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
   <!-- What a planned company still needs to exist is said above, and it has no standing to change. -->
   <StandingSection v-if="company.kind !== 'planned'" />
 
-  <ResourceState :resource="successions" :rows="1">
+  <TimelineSection />
+
+  <ResourceState v-if="company.kind !== 'planned'" :resource="successions" :rows="1">
     <RecordRows :title="t('legal.succession.title')" :subtitle="t('legal.succession.body')" :rows="passed(true)" :earlier="passed(false)" :empty="t('legal.succession.none')">
       <template v-if="may.write" #actions>
         <UiButton size="sm" :loading="dialog.opening.value === 'succeed'" @click="succeed(successions.data.value.meta.structures)">{{ t('legal.succession.add') }}</UiButton>
@@ -93,13 +92,19 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
     </RecordRows>
   </ResourceState>
 
-  <TimelineSection />
+  <template v-if="work.data.value">
+    <CaseSection v-for="one in data.cases.filter(({ state }) => state !== 'open')" :key="one.id" :one="one" />
+
+    <!-- Few companies are ever closed, so the way to start on it comes last. -->
+    <PageSection v-if="mayOpen && plan.kind === 'dissolution'" :title="nameOf(plan, locale)" :subtitle="`${t('legal.lifecycle.open.dissolution')} ${textOf(work.data.value.meta.note, locale)}`">
+      <template #actions><UiButton size="sm" @click="open(plan)">{{ t('legal.lifecycle.open.action') }}</UiButton></template>
+    </PageSection>
+  </template>
 </template>
 
 <style scoped>
 .forming { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; }
 .forming__says { margin: 0; color: var(--text); }
-.forming__says--quiet { font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .forming__why { margin: 0; list-style: none; color: var(--text); }
 .forming > .forming__why { padding: 0; }
 .forming__acts { margin-block-start: 10px; }

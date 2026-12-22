@@ -266,7 +266,7 @@ export default {
             anyKind: 'Any kind',
             anyState: 'Any state',
             register: 'Decisions',
-            standing: 'What stands behind this company',
+            standing: 'Its standing',
             noActs: 'No decision is on record.',
             decidedOn: 'Decided on',
             decisionDateUnknown: 'The day it was decided is not known',
@@ -274,8 +274,8 @@ export default {
             // Never "not registered": this is what this platform holds, and not what the registry holds.
             noAuthorityRecord: 'Nothing an authority did about it is on record here.',
             registeredWithAuthority: 'Registered with {party}',
-            existenceSupported: 'An authority’s record stands behind its existence',
-            existenceUnsupported: 'Nothing on record here proves that it exists',
+            existenceSupported: 'The proof that it was formed is on record',
+            existenceUnsupported: 'The proof that it was formed is not on record',
             moves: 'Changes of standing it could make',
             moveReady: 'A decision on record names this.',
             kind: {
@@ -615,6 +615,7 @@ export default {
                 registered: { one: '{n} registered company', other: '{n} registered companies' },
                 planned: { one: '{n} planned company', other: '{n} planned companies' },
             },
+            plannedIn: 'To be formed in',
             plannedBody: 'They do not exist yet. Nothing is due from them and no other count includes them.',
             noneBody: 'No company is on record yet.',
             manyConnections: 'These companies are read from {n} Odoo systems. No figure adds one to another.',
@@ -662,7 +663,7 @@ export default {
             activities: 'Activities and licences',
             money: 'Year and accounts',
             decisions: 'Decisions',
-            lifecycle: 'Life of the company',
+            lifecycle: 'Lifecycle',
         },
         // "Recorded" is what somebody wrote here. "Registered" is what an authority did.
         record: {
@@ -766,6 +767,7 @@ export default {
                 cycleUnknown: 'Nobody has said how often',
                 everyDays: { one: 'Every day', other: 'Every {n} days' },
                 group: 'Files as a group',
+                unchecked: '{status}, not checked',
             },
             particulars: {
                 title: 'Who it is on paper',
@@ -812,6 +814,7 @@ export default {
             lead: 'Is its record complete?',
             missing: { one: '{n} thing is missing', other: '{n} things are missing' },
             nothingMissing: 'Nothing is missing',
+            others: { one: '{n} more', other: '{n} more' },
             alsoToCheck: { one: 'One more is on record and nobody has checked it.', other: '{n} more are on record and nobody has checked them.' },
             fallsShort: { one: '{n} falls short', other: '{n} fall short' },
             notRecorded: { one: '{n} not recorded', other: '{n} not recorded' },
@@ -856,7 +859,7 @@ export default {
                 compliant: 'Met',
                 not_applicable: 'Does not apply',
             },
-            kinds: 'Seven kinds of record',
+            kinds: 'The company and what belongs to it',
             kindsBody: 'Each is a thing of its own. A warehouse is not a branch, and neither is a company.',
             kind: {
                 legal_entity: 'Legal entity',
@@ -865,9 +868,10 @@ export default {
                 establishment: 'Other places of work',
                 warehouse: 'Warehouses in Odoo',
                 tax_registration: 'Tax registrations',
-                planned_scenario: 'Planned companies',
+                planned_scenario: 'Plans and scenarios',
             },
-            warehouseNote: 'Not every one of them is linked to a place on record.',
+            standsForPlace: 'Linked to a place on record',
+            standsForNothing: 'Linked to no place on record',
             own: {
                 title: 'What its own books say',
                 body: 'From the files taken in under “Year and accounts”. Never added to figures from Odoo.',
@@ -986,6 +990,8 @@ export default {
             },
             noSource: 'First record where this company’s accounts are kept, above.',
             none: 'No file has been read yet.',
+            notWhole: 'It can be taken in once every line can be read. Correct the file and add it again.',
+            nothingNew: 'Every entry in it is already taken in.',
         },
         bank: {
             title: 'Requests to open an account',
@@ -1041,7 +1047,8 @@ export default {
                 blocked: 'Held up',
             },
             bankRequest: 'Request to the bank',
-            shownBy: 'Shown by',
+            shownBy: 'What it needs',
+            late: 'Late',
             outcome: 'How it ended',
             outcomes: {
                 done: 'Done',
@@ -1071,8 +1078,8 @@ export default {
                 body: 'From now on it counts among the registered companies and what the rules ask of it is worked out. It cannot become a planned company again.',
                 action: 'Enter as registered',
             },
-            inTheWay: 'Still open before it can be dissolved',
-            inTheWayBody: 'A company leaves the record as dissolved only when nothing of this is left.',
+            inTheWay: 'Registrations to end first',
+            inTheWayBody: 'A company is recorded as dissolved only when its authorities have ended these and every step is finished.',
         },
         succession: {
             title: 'Mergers and takeovers',

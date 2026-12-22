@@ -17,7 +17,7 @@ return [
     'what' => [
         'in_odoo' => 'Choose the company in Odoo. Somebody else confirms that the two are one company, and until then none of its figures are read here.',
         'without_odoo' => 'It is registered and its books are kept somewhere else. No Odoo company is made for it.',
-        'planned' => 'It is being formed. It owes nothing here and becomes a registered company when its registrar\'s paper is on file.',
+        'planned' => 'It is being formed. It owes nothing here and becomes a registered company when the registrar\'s document is on file.',
     ],
 
     'problems' => [

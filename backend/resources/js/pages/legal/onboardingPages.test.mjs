@@ -123,6 +123,16 @@ test('it is taken up at the first part nobody went through', async () => {
 
     const later = await visit('/legal/onboarding/1/ownership', answers);
     assert.match(later, /Put off on Dec 20, 2026: The register is with the notary/);
+
+    // Where the parts do not fit beside the page they are a menu, which says where each one stands.
+    await visit('/legal/onboarding/1', answers, {}, async (page) => {
+        const menu = page.all('select').find(({ props }) => props.id === 'onboarding-part');
+        assert.deepEqual(menu.all('option').map((option) => option.text()).slice(0, 3), ['1. Who the company is (Gone through)', '2. Who owns it (Put off)', '3. Who runs and advises it (Not gone through)']);
+        Object.assign(menu, { value: 'ownership', _value: 'ownership' });
+        await page.fire(menu, 'change');
+        await page.settle();
+        assert.equal(page.where().params.step, 'ownership');
+    });
 });
 
 test('going through a part does not say that it is whole: what it lacks is said again', async () => {

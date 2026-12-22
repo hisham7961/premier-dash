@@ -41,7 +41,8 @@ const rows = computed(() => props.act.registrations.map((proof) => ({
     about: [proof.outcome === 'registered' ? null : proof.external_party, date(proof.registered_on ?? proof.filed_on)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
     state: proof.withdrawn_at === null ? null : t('legal.decision.proof.taken'),
     tone: proof.withdrawn_at === null ? TONES[proof.outcome] ?? 'neutral' : 'neutral',
-    proof,
+    // The page says that its proof is below, so it is there without being asked for.
+    proof, open: proof.standing,
     facts: [
         ...said(proof),
         { key: 'paper', label: t('legal.record.paper'), value: proof.evidence ? (proof.evidence.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale.value, proof.evidence.title, proof.evidence.title_ar)) : null },

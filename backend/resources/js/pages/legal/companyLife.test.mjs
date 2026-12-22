@@ -7,13 +7,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { act, proof, recordOf } from '../../testing/company.mjs';
-import { inOrder, press, visit, written } from '../../testing/visit.mjs';
+import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 
 const LIFE = '/legal/entities/1/lifecycle';
 const READER = ['legal.view'];
 const named = (key, name, name_ar = `${name} بالعربية`) => ({ key, name, name_ar });
 const NEEDS = {
-    paper: ['The paper that shows it', 'المستند الذي يثبتها', []], registered_decision: ['A decision the registrar entered', 'قرار قيَّده السجل', ['incorporation']],
+    paper: ['A document that shows it was done', 'مستند يثبت إتمامها', []], registered_decision: ['A decision the registrar entered', 'قرار قيَّده السجل', ['incorporation']],
     ended_registration: ['A registration that was ended', 'تسجيل انتهى', []], open_account: ['The account the bank opened', 'الحساب الذي فتحه البنك', []],
 };
 const STATUS = {
@@ -51,21 +51,22 @@ test('each step of forming a company says where it stands, who has it and what s
         stage('Name reserved', 'done', 'paper', { settled_on: '2026-11-20', settled_by: 'Test clerk', evidence: { id: 4, title: 'Reservation letter', title_ar: 'خطاب الحجز', title_masked: false } }),
         stage('Capital deposited', 'blocked', 'paper', { task: { id: 2, state: 'blocked', owner_id: 5, owner: 'Second clerk', due_on: '2026-12-19', is_late: true, blocked_reason: 'The bank asked for more' } }),
         stage('Commercial register', 'waiting', 'registered_decision', { waits_for: [named('capital', 'Capital deposited')], task: { id: 3, state: 'open', owner_id: null, owner: null, due_on: '2027-01-15', is_late: false, blocked_reason: null } }),
+        stage('Licence issued', 'waiting', 'paper', { task: { id: 4, state: 'open', owner_id: 5, owner: 'Second clerk', due_on: '2026-12-20', is_late: true, blocked_reason: null } }),
         stage('Chamber of commerce', 'not_needed', 'paper', { settled_on: '2026-11-21', note: 'Not asked for here' }),
     ];
     const answers = recordOf({ company: planned, '/lifecycle': lifecycle({ kind: 'planned', formation: forming, cases: [work('incorporation', stages)] }) });
 
     const text = await visit(LIFE, answers);
     inOrder(text,
-        'Becoming a registered company', NOTE.text, 'There is no decision on record to form this company.', 'Forming the company', '2 of 4 steps finished, started on Nov 12, 2026',
-        'Name reserved', 'Ended on Nov 20, 2026', 'Done', 'Reservation letter', 'Capital deposited', 'Second clerk, was due on Dec 19, 2026', 'Held up', 'The paper that shows it', 'The bank asked for more',
-        'Commercial register', 'Nobody has it, due on Jan 15, 2027', 'Not started', 'A decision the registrar entered', 'Waits for', 'Capital deposited', 'Chamber of commerce', 'Not needed', 'Not asked for here');
-    assert.doesNotMatch(text, /What stands behind this company|Closing the company/, 'a company that does not exist has no standing to change and nothing to close');
+        'Becoming a registered company', NOTE.text, 'There is no decision on record to form this company.', 'Forming the company', '2 of 5 steps finished, started on Nov 12, 2026',
+        'Name reserved', 'Ended on Nov 20, 2026', 'Done', 'Reservation letter', 'Capital deposited', 'Second clerk, was due on Dec 19, 2026', 'Held up', 'What it needs', 'A document that shows it was done', 'The bank asked for more',
+        'Commercial register', 'Nobody has it, due on Jan 15, 2027', 'Not started', 'A decision the registrar entered', 'Waits for', 'Capital deposited', 'Licence issued', 'Second clerk, was due on Dec 20, 2026', 'Late', 'Chamber of commerce', 'Not needed', 'Not asked for here');
+    assert.doesNotMatch(text, /Its standing|Closing the company|Mergers and takeovers/, 'a company that does not exist has no standing to change and nothing to close');
 
     const arabic = await visit(LIFE, answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), []));
     for (const [, said] of ['done', 'blocked', 'waiting', 'not_needed'].map((key) => STATUS[key])) assert.ok(arabic.includes(said), `${said} is not said`);
-    assert.match(arabic, /المستند الذي يثبتها/);
-    assert.doesNotMatch(arabic, /Not started|The paper that shows it|legal\.lifecycle/);
+    assert.match(arabic, /مستند يثبت إتمامها/);
+    assert.doesNotMatch(arabic, /Not started|A document that shows it|legal\.lifecycle/);
 });
 
 test('it is entered as registered only once the registrar has it, with the number they gave', async () => {
@@ -142,11 +143,12 @@ test('closing a company names what still stands in the way, and only while it is
     const read = (data) => visit(LIFE, recordOf({ '/lifecycle': lifecycle(data) }));
 
     const under = await read({ closing, cases: [work('dissolution', [stage('Debts settled')])] });
-    inOrder(under, 'Closing the company', '0 of 1 steps finished', 'Still open before it can be dissolved', 'Value added tax EXAMPLE-VAT-1', 'Debts settled');
+    inOrder(under, 'Closing the company', '0 of 1 steps finished', 'Debts settled', 'Registrations to end first', 'Value added tax EXAMPLE-VAT-1', 'Its standing');
+    assert.equal(times(under, 'Debts settled'), 1, 'a step is in the list of steps and is not listed again as in the way');
 
     const quiet = await read({ closing });
-    assert.doesNotMatch(quiet, /Still open before/, 'nobody is closing it');
-    assert.match(quiet, /Closing a company takes work with several authorities\./);
+    assert.doesNotMatch(quiet, /Registrations to end first/, 'nobody is closing it');
+    inOrder(quiet, 'Its standing', 'Everything that happened', 'Mergers and takeovers', 'Closing a company takes work with several authorities.');
 
     const over = await read({ status: 'dissolved', cases: [work('dissolution', [stage('Debts settled', 'done', 'paper', { settled_on: '2026-12-01' })], { state: 'finished', state_name: named('finished', 'Finished', 'انتهى'), closed_on: '2026-12-02' })] });
     inOrder(over, '1 of 1 steps finished', 'Finished Dec 02, 2026', 'Debts settled');

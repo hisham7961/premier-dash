@@ -63,7 +63,7 @@ const accept = (book) => dialog.ask({
 });
 const close = (book) => dialog.ask({
     title: t(`legal.books.close.${book.state}`), body: t(`legal.books.closeBody.${book.state}`), action: t(`legal.books.close.${book.state}`), danger: book.state === 'accepted',
-    fields: [{ key: 'reason', type: 'text', label: t('legal.shared.why'), required: true, wide: true }],
+    fields: [{ key: 'reason', type: 'text', label: t('legal.shared.why'), required: book.state === 'accepted', wide: true }],
     send: (sent) => api.closeBooks(entityId.value, book.id, sent),
 });
 </script>
@@ -78,6 +78,7 @@ const close = (book) => dialog.ask({
       <OpeningRows v-else-if="rows.length > 0" v-slot="{ row }" :rows="rows">
         <FactList :facts="row.facts" />
         <BookLines :key="row.key" :book="row.key" :start="row.book.state === 'read'" />
+        <p v-if="row.book.state === 'read' && !row.book.may_be_accepted" class="books__why">{{ t(row.book.rows.refused > 0 ? 'legal.books.notWhole' : 'legal.books.nothingNew') }}</p>
         <div v-if="may.write && ['read', 'accepted'].includes(row.book.state)" class="books__acts">
           <UiButton v-if="row.book.may_be_accepted" size="sm" variant="primary" @click="accept(row.book)">{{ t('legal.books.accept') }}</UiButton>
           <UiButton size="sm" variant="ghost" @click="close(row.book)">{{ t(`legal.books.close.${row.book.state}`) }}</UiButton>
@@ -90,5 +91,6 @@ const close = (book) => dialog.ask({
 
 <style scoped>
 .books__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.books__why { margin: 12px 0 0; font-size: 14px; line-height: 1.7; color: var(--text); }
 .books__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
 </style>

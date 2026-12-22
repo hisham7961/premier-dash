@@ -21,7 +21,9 @@ import RegistrationSection from '../../components/legal/entity/RegistrationSecti
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
+import UiField from '../../components/UiField.vue';
 import UiIcon from '../../components/UiIcon.vue';
+import UiSelect from '../../components/UiSelect.vue';
 import { entityRecord as api } from '../../api/endpoints.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -59,6 +61,9 @@ watch([data, () => route.params.step], () => {
 const title = computed(() => (data.value ? nameOf(data.value.entity, locale.value) : t('legal.onboarding.title')));
 const allGone = computed(() => steps.value.length > 0 && steps.value.every(({ state }) => state !== 'open'));
 const after = computed(() => steps.value[at.value + 1] ?? null);
+const choices = computed(() => steps.value.map((one, index) => ({
+    value: one.key, label: `${formatNumber(index + 1, { locale: locale.value })}. ${nameOf(one, locale.value)} (${t(`legal.onboarding.state.${one.state}`)})`,
+})));
 const go = (key) => router.push({ name: 'legal.onboarding.steps', params: { entity: entityId.value, step: key } });
 
 /** The kinds of fact this part of the record holds, in the order the server names them. */
@@ -96,6 +101,10 @@ const missing = computed(() => onboarding.error.value?.status === 404);
     <StateBlock v-if="missing" state="empty" :title="t('legal.onboarding.notHere')" :body="t('legal.onboarding.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="onboarding" :rows="8">
       <div v-if="step" class="entering">
+        <!-- Nine parts do not fit across a phone, so there they are a menu. -->
+        <UiField class="entering__pick" :label="t('legal.onboarding.parts')" for-id="onboarding-part">
+          <UiSelect id="onboarding-part" :model-value="step.key" :options="choices" @update:model-value="go" />
+        </UiField>
         <nav class="rail" :aria-label="t('legal.onboarding.parts')">
           <ol>
             <li v-for="(one, index) in steps" :key="one.key">
@@ -119,10 +128,6 @@ const missing = computed(() => onboarding.error.value?.status === 404);
             <p v-if="step.state === 'later'" class="entering__later">{{ step.note_masked ? t('legal.record.noteWithheld') : isolateFigures(t('legal.onboarding.putOff', { on: formatDate(step.at, locale), why: nameIn(step.note) })) }}</p>
           </header>
 
-          <PageSection v-if="step.lacks.length > 0" :title="t('legal.onboarding.lacks')">
-            <div class="entering__lacks"><LackList :findings="step.lacks" /></div>
-          </PageSection>
-
           <CompanyHere :rows="4"><ResourceState :resource="held" :rows="4">
             <ParticularsSection v-if="step.key === 'identity'" />
             <CompaniesSection v-if="step.key === 'identity' && company.company_links.length > 0" />
@@ -130,6 +135,10 @@ const missing = computed(() => onboarding.error.value?.status === 404);
             <RegistrationSection v-if="step.key === 'registrations'" />
             <FactSection v-for="kind in kinds" :key="kind" :kind="kind" />
           </ResourceState></CompanyHere>
+
+          <PageSection v-if="step.lacks.length > 0" :title="t('legal.onboarding.lacks')">
+            <div class="entering__lacks"><LackList :findings="step.lacks" /></div>
+          </PageSection>
 
           <footer class="entering__foot">
             <UiButton v-if="step.state !== 'done'" variant="primary" @click="done">{{ t('legal.onboarding.done') }}</UiButton>
@@ -147,15 +156,15 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 <style scoped>
 .entering__back { font-size: 13.5px; font-weight: 600; }
 .entering__back a { color: var(--brand-ink); }
-.entering { display: grid; gap: 24px; align-items: start; }
+.entering { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .entering__part { display: grid; gap: 20px; min-width: 0; }
 .entering__count { margin: 0; font-size: 13px; color: var(--text-muted); }
 .entering__title { margin: 2px 0 0; font-size: 1.25rem; font-weight: 700; line-height: 1.5; color: var(--text); }
 .entering__later { margin: 4px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .entering__lacks { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .entering__foot { display: flex; flex-wrap: wrap; gap: 8px; padding-block-start: 16px; border-block-start: 1px solid var(--border); }
-.rail ol { display: flex; gap: 4px; margin: 0; padding: 0; overflow-x: auto; list-style: none; scrollbar-width: none; }
-.rail ol::-webkit-scrollbar { display: none; }
+.rail { display: none; }
+.rail ol { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .rail__one { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; color: var(--text-muted); text-decoration: none; border-radius: var(--radius-md); }
 .rail__one:hover { color: var(--text); background: var(--surface-sunken); }
 .rail__one--on { color: var(--text); background: var(--brand-50); }
@@ -173,12 +182,11 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 .rail__mark--done { color: var(--text-on-brand); background: var(--brand-fill); border-color: var(--brand-fill); }
 .rail__mark--later { border-style: dashed; }
 .rail__one--on .rail__mark { border-color: var(--brand-ink); }
-.rail__name { font-size: 14px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.rail__name { font-size: 14px; font-weight: 600; line-height: 1.5; }
 .rail__state { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
 @media (min-width: 900px) {
     .entering { grid-template-columns: 17rem minmax(0, 1fr); gap: 32px; }
-    .rail { position: sticky; inset-block-start: 16px; }
-    .rail ol { flex-direction: column; overflow: visible; }
-    .rail__name { white-space: normal; }
+    .rail { display: block; position: sticky; inset-block-start: 16px; }
+    .entering__pick { display: none; }
 }
 </style>

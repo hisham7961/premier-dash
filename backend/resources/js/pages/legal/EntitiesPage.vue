@@ -40,12 +40,13 @@ const groups = computed(() => ['registered', 'planned'].map((kind) => ({
     kind, rows: rows(kind),
     columns: [
         { key: 'name', label: t('legal.entities.company'), primary: true },
-        { key: 'where', label: t('legal.entities.where') },
-        ...(kind === 'registered' ? [
+        // A company that is not formed yet is registered nowhere and has no standing.
+        ...(kind === 'planned' ? [{ key: 'where', label: t('legal.entities.plannedIn') }] : [
+            { key: 'where', label: t('legal.entities.where') },
             { key: 'registration_number', label: t('legal.entities.number') },
             { key: 'source', label: t('legal.entities.books') },
-        ] : []),
-        { key: 'status', label: t('legal.entities.standing') },
+            { key: 'status', label: t('legal.entities.standing') },
+        ]),
     ],
 })).filter(({ rows: held }) => held.length > 0));
 
