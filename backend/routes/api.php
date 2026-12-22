@@ -122,6 +122,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalRelatedPartyController;
 use App\Http\Controllers\Api\V1\Legal\LegalReplyController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskClosureController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
+use App\Http\Controllers\Api\V1\Legal\LegalRiskRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSettingsController;
 use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
@@ -1472,6 +1473,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{entity}/risks/{risk}/penalty-estimates', [LegalPenaltyEstimateController::class, 'index'])
                         ->whereNumber('entity')->whereNumber('risk')->name('risks.penalty-estimates');
 
+                    // Every approved rule of the place: what a risk may name as the one it breaks.
+                    Route::get('{entity}/risks/{risk}/rules', [LegalRiskRuleController::class, 'index'])
+                        ->whereNumber('entity')->whereNumber('risk')->name('risks.rules');
+
                     /*
                     | §22's documents and §23's correspondence, read side.
                     |
@@ -1546,6 +1551,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('/', [LegalRiskController::class, 'store'])->name('store');
                             Route::post('{risk}/evidence', [LegalRiskController::class, 'attachEvidence'])
                                 ->whereNumber('risk')->name('evidence.store');
+                            Route::put('{risk}/rule', [LegalRiskRuleController::class, 'update'])
+                                ->whereNumber('risk')->name('rule');
                             Route::post('{risk}/promotion', [LegalRiskController::class, 'promote'])
                                 ->whereNumber('risk')->name('promotion');
                             Route::post('{risk}/remediation', [LegalRiskController::class, 'moveRemediation'])

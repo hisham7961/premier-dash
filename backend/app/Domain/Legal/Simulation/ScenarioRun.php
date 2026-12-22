@@ -448,7 +448,7 @@ final class ScenarioRun
      */
     private function askedBy(RuleReading $reading, string $name, array $spec, ?array $already): array
     {
-        $question = $already ?? $this->question($reading->jurisdictionId, $name, $spec, $reading->gaps[$name] ?? null);
+        $question = $already ?? self::question($reading->jurisdictionId, $name, $spec, $reading->gaps[$name] ?? null);
 
         $question['asked_by'][(int) $reading->version->id] = [
             'rule_key' => $reading->key(),
@@ -469,10 +469,12 @@ final class ScenarioRun
     }
 
     /**
+     * One thing a rule asks, as a form puts it to somebody.
+     *
      * @param  array<string, mixed>  $spec
      * @return array<string, mixed>
      */
-    private function question(int $jurisdictionId, string $name, array $spec, ?string $gap): array
+    public static function question(int $jurisdictionId, string $name, array $spec, ?string $gap): array
     {
         [$label, $labelAr] = SuppositionName::called($name, $spec);
         $reads = (string) ($spec['reads'] ?? RuleInputs::READS_ONE);

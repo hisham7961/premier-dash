@@ -46,11 +46,13 @@ final class MissingFacts
 
     public const ASK_FOR_ACCESS = 'ask_for_access';
 
+    public const ANSWER = 'answer_it';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
-        self::ASK_FOR_ACCESS,
+        self::ASK_FOR_ACCESS, self::ANSWER,
     ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
@@ -73,6 +75,7 @@ final class MissingFacts
         'this_question_is_not_asked_of_a_sale' => self::CORRECT_RULE,
         'this_question_is_asked_of_a_record' => self::CORRECT_RULE,
         'nobody_supplied_it' => self::CORRECT_RULE,
+        'nobody_answered_it' => self::ANSWER,
         'what_was_read_does_not_fit_the_rule' => self::CORRECT_RULE,
         RuleVerdict::COULD_NOT_BE_EVALUATED => self::CORRECT_RULE,
         'no_company_is_linked_to_this_entity_with_a_verified_link' => self::LINK_COMPANY,
@@ -120,16 +123,7 @@ final class MissingFacts
         $found = [];
 
         if ($obligation->isUnknown()) {
-            foreach (array_unique([...$obligation->unreadInputs(), ...array_keys($gaps)]) as $input) {
-                $code = is_string($gaps[$input] ?? null) ? $gaps[$input] : 'nobody_recorded_it';
-                $found[] = self::entry(self::APPLICABILITY, (string) $input, $declared[$input] ?? null, 'gap', $code, self::GAPS, $entity);
-            }
-
-            foreach (is_array($reason['refused'] ?? null) ? $reason['refused'] : [] as $refused) {
-                $code = $refused === RuleVerdict::COULD_NOT_BE_EVALUATED ? $refused : 'what_was_read_does_not_fit_the_rule';
-                $input = is_string($refused) && str_contains($refused, ':') ? substr($refused, (int) strrpos($refused, ':') + 1) : null;
-                $found[] = self::entry(self::APPLICABILITY, $input, $input === null ? null : ($declared[$input] ?? null), 'gap', $code, self::GAPS, $entity);
-            }
+            $found = self::forARule($entity, $declared, $obligation->unreadInputs(), $gaps, is_array($reason['refused'] ?? null) ? $reason['refused'] : []);
         }
 
         $undated = is_string($reason['deadline'] ?? null) ? $reason['deadline'] : null;
@@ -137,6 +131,33 @@ final class MissingFacts
         if ($obligation->appliesTo() && $obligation->due_on === null && $undated !== null && $undated !== self::RUNS_ON) {
             [$code, $input] = [...explode(':', $undated, 2), null];
             $found[] = self::entry(self::DATE, $input, null, 'no_date', $code, self::NO_DATE, $entity);
+        }
+
+        return $found;
+    }
+
+    /**
+     * What one rule still has to be told about an entity, whatever asked it.
+     *
+     * @param  array<string, mixed>  $declared  what the rule says it reads
+     * @param  list<string>  $unread  what it read and nothing answered
+     * @param  array<string, string>  $gaps  why each was not there, by input
+     * @param  list<string>  $refused  what was there and could not be used
+     * @return list<array<string, mixed>>
+     */
+    public static function forARule(int $entity, array $declared, array $unread, array $gaps, array $refused): array
+    {
+        $found = [];
+
+        foreach (array_unique([...$unread, ...array_keys($gaps)]) as $input) {
+            $code = is_string($gaps[$input] ?? null) ? $gaps[$input] : 'nobody_recorded_it';
+            $found[] = self::entry(self::APPLICABILITY, (string) $input, $declared[$input] ?? null, 'gap', $code, self::GAPS, $entity);
+        }
+
+        foreach ($refused as $one) {
+            $code = $one === RuleVerdict::COULD_NOT_BE_EVALUATED ? $one : 'what_was_read_does_not_fit_the_rule';
+            $input = is_string($one) && str_contains($one, ':') ? substr($one, (int) strrpos($one, ':') + 1) : null;
+            $found[] = self::entry(self::APPLICABILITY, $input, $input === null ? null : ($declared[$input] ?? null), 'gap', $code, self::GAPS, $entity);
         }
 
         return $found;
@@ -217,7 +238,7 @@ final class MissingFacts
             'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
                 'path' => match (true) {
                     in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
-                    in_array($remedy, [self::ADD_RATE, self::ASK_FOR_ACCESS], true) => null,
+                    in_array($remedy, [self::ADD_RATE, self::ASK_FOR_ACCESS, self::ANSWER], true) => null,
                     default => '/legal/sources',
                 },
             ],

@@ -87,10 +87,10 @@ final class SupposedEvidence
             }
 
             if (array_key_exists($name, $this->answers)) {
-                [$value, $gap] = $this->render($spec, $this->answers[$name], closed: true);
+                [$value, $gap] = self::inShape($spec, $this->answers[$name], closed: true);
 
                 if ($gap === null) {
-                    $declared[$name] = $this->asSupplied($spec);
+                    $declared[$name] = self::asSupplied($spec);
                     $evidence[$name] = $value;
                     $basis[$name] = self::ANSWERED;
 
@@ -112,7 +112,7 @@ final class SupposedEvidence
                 continue;
             }
 
-            [$rendered, $gap] = $this->render($spec, $value, $closed);
+            [$rendered, $gap] = self::inShape($spec, $value, $closed);
 
             if ($gap !== null) {
                 $gaps[$name] = $gap;
@@ -121,7 +121,7 @@ final class SupposedEvidence
             }
 
             if ($closed && $this->countsOrListsTheRecord($spec)) {
-                $declared[$name] = $this->asSupplied($spec);
+                $declared[$name] = self::asSupplied($spec);
             }
 
             $evidence[$name] = $rendered;
@@ -244,12 +244,12 @@ final class SupposedEvidence
     }
 
     /**
-     * A supposed value in the shape the rule declared, or why it cannot take that shape.
+     * What a person said, in the shape the rule declared, or why it cannot take that shape.
      *
      * @param  array<string, mixed>  $spec
      * @return array{0: mixed, 1: string|null}
      */
-    private function render(array $spec, mixed $value, bool $closed): array
+    public static function inShape(array $spec, mixed $value, bool $closed): array
     {
         $type = (string) ($spec['type'] ?? '');
         $reads = (string) ($spec['reads'] ?? RuleInputs::READS_ONE);
@@ -276,7 +276,7 @@ final class SupposedEvidence
             // Several, and the rule reads one. Answering from the first would be an arbitrary pick
             // presented as the situation.
             return count($value) === 1
-                ? $this->render($spec, array_values($value)[0], $closed)
+                ? self::inShape($spec, array_values($value)[0], $closed)
                 : [null, 'several_were_supposed_and_the_rule_reads_one'];
         }
 
@@ -305,9 +305,9 @@ final class SupposedEvidence
      * @param  array<string, mixed>  $spec
      * @return array<string, mixed>
      */
-    private function asSupplied(array $spec): array
+    public static function asSupplied(array $spec): array
     {
-        unset($spec['fact_key'], $spec['derived_key'], $spec['sale_key']);
+        unset($spec['fact_key'], $spec['derived_key'], $spec['sale_key'], $spec['record_key']);
 
         return [...$spec, 'source' => RuleInputs::FROM_SUPPLIED];
     }

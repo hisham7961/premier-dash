@@ -182,6 +182,7 @@ return [
         'this_question_is_not_asked_of_a_sale' => 'The rule asks this of a single sale and it is being read for a whole entity.',
         'this_question_is_asked_of_a_record' => 'The rule asks this of a single record and it is being read for a whole entity.',
         'nobody_supplied_it' => 'The rule waits for somebody to supply this by hand, and a scheduled reading has nobody to ask.',
+        'nobody_answered_it' => 'The rule asks this about what happened, and nobody has answered yet.',
         'what_was_read_does_not_fit_the_rule' => 'What was read is not in the form the rule expects.',
         'the_stored_rule_could_not_be_evaluated' => 'The approved rule could not be run as it is written.',
         'no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this entity with a verified link, so its books cannot be read.',
@@ -220,6 +221,7 @@ return [
         'approve_a_rule' => 'A rule for these dates has to be reviewed and approved.',
         'state_the_time_zone' => 'Record the time zone of the jurisdiction.',
         'ask_for_access' => 'Ask whoever manages access for the entity\'s other companies.',
+        'answer_it' => 'Somebody who knows what happened has to answer it here.',
     ],
 
     // How far a source can still be relied on.
