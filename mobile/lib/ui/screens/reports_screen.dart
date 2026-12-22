@@ -18,17 +18,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formats.dart';
+import '../../core/money.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
-import '../../models/reports.dart';
 import '../../models/ask_about.dart';
+import '../../models/json.dart';
+import '../../models/papers.dart' show Json, inLanguage;
+import '../../models/reports.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/analysis.dart';
+import '../widgets/choice_menu.dart';
 import '../widgets/primitives.dart';
+import '../widgets/report_tables.dart';
 import '../widgets/states.dart';
 import 'ask_sheet.dart';
 import 'filter_sheet.dart';
+import 'record_detail_screens.dart';
 
 /// The cadences that name a day of the month: the quarter's first month, and January.
 const _onADayOfTheMonth = ['monthly', 'quarterly', 'annual'];
@@ -166,7 +172,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
       _grain = null;
       _sort = null;
       _direction = null;
-      _perPage = 25;
+      // A statement is read whole: its headings and the totals under them belong together.
+      _perPage = entry.shape == ReportShape.statement ? 100 : 25;
       _view = _defaultView(entry);
     });
     _run();
@@ -198,8 +205,36 @@ class _ReportsScreenState extends State<ReportsScreen> {
       setState(() {
         _error = cause;
         _running = false;
+        // Figures of the period before would stand under the one just chosen.
+        if (_page == 1) {
+          _answer = null;
+          _rows.clear();
+        }
       });
     }
+  }
+
+  String _said(ApiException cause) =>
+      inLanguage(Strings.of(context), cause.payload['message'], cause.payload['message_ar']) ??
+      cause.message;
+
+  /// Opens the document a row came from. Null where there is none, or this reader may not see it.
+  VoidCallback? _opens(Json row) {
+    final source = mapOf(row['source']);
+    if (source['type'] != 'invoice' || !(widget.auth.user?.can('finance.view') ?? false)) {
+      return null;
+    }
+
+    return () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RecordDetailScreen.invoice(
+          auth: widget.auth,
+          id: source['id'] as int,
+          title: '${row['entry'] ?? row['document'] ?? ''}',
+          filters: widget.filters,
+        ),
+      ),
+    );
   }
 
   // ---------------------------------------------------------------- the catalogue
@@ -440,7 +475,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       _say(strings('reports.savedOk'));
     } on ApiException catch (cause) {
       if (!mounted) return;
-      _say(cause.message, bad: true);
+      _say(_said(cause), bad: true);
     }
   }
 
@@ -661,7 +696,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       _say(strings('reports.scheduleSaved'));
     } on ApiException catch (cause) {
       if (!mounted) return;
-      _say(cause.message, bad: true);
+      _say(_said(cause), bad: true);
     }
   }
 
@@ -685,7 +720,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       _say(strings('reports.exportQueued'));
     } on ApiException catch (cause) {
       if (!mounted) return;
-      _say(cause.message, bad: true);
+      _say(_said(cause), bad: true);
     } finally {
       if (mounted) setState(() => _exporting = null);
     }
@@ -702,6 +737,33 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   // ---------------------------------------------------------------- the screen
 
+  /// A table of rows, each kind of it drawn as it is read.
+  List<Widget> _records(ReportAnswer answer, Strings strings) {
+    if (_rows.isEmpty) {
+      return [StateBlock(state: LoadState.empty, title: strings('reports.noRows'), body: '')];
+    }
+
+    return [
+      switch (shapeOf(answer.columns)) {
+        ReportShape.statement => StatementView(columns: answer.columns, rows: _rows),
+        ReportShape.ledger => LedgerView(columns: answer.columns, rows: _rows, opens: _opens),
+        ReportShape.records => _RecordList(
+          answer: answer,
+          rows: _rows,
+          oneCompany: widget.filters.companyIds.length == 1,
+          opens: _opens,
+        ),
+      },
+      if (shapeOf(answer.columns) != ReportShape.statement || _rows.length < answer.total) ...[
+        const SizedBox(height: 12),
+        Text(
+          strings('reports.showingOf', {'shown': '${_rows.length}', 'total': '${answer.total}'}),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -711,7 +773,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('reports.title')),
+        title: ScreenTitle(strings('reports.title')),
         actions: [
           IconButton(
             tooltip: strings('reports.deliveriesTitle'),
@@ -745,7 +807,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: _Chooser(
+                    child: ChooserRow(
                       label: strings('reports.catalogue'),
                       value: report?.name(arabic) ?? strings('reports.pickTitle'),
                       empty: report == null,
@@ -859,14 +921,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ],
 
                 const SizedBox(height: 16),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     OutlinedButton.icon(
                       onPressed: answer?.available == false ? null : _save,
                       icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                       label: Text(strings('reports.saveSetup')),
                     ),
-                    const SizedBox(width: 8),
                     if ((widget.auth.user?.can('reports.export') ?? false))
                       OutlinedButton.icon(
                         onPressed: answer?.available == false ? null : _schedule,
@@ -880,14 +943,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     answer != null &&
                     answer.available) ...[
                   const SizedBox(height: 12),
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(
-                        strings('reports.export'),
-                        style: Theme.of(context).textTheme.labelSmall,
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: Text(
+                          strings('reports.export'),
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      for (final format in answer.formats) ...[
+                      for (final format in answer.formats)
                         TextButton(
                           onPressed: _exporting == null ? () => _export(format) : null,
                           child: Text(
@@ -896,7 +962,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                 : format.toUpperCase(),
                           ),
                         ),
-                      ],
                     ],
                   ),
                 ],
@@ -923,45 +988,44 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ),
                   ),
                 ] else ...[
-                  if (_running) ...[
+                  if (_running && _page == 1) ...[
                     const SizedBox(height: 24),
                     const PanelSkeleton(panel: false, rows: 5, scrollable: false),
+                  ] else if (answer != null) ...[
+                    const SizedBox(height: 16),
+                    if (answer.isRecords)
+                      ..._records(answer, strings)
+                    else if (answer.analysis != null)
+                      SectionCard(
+                        child: AnalysisBlock(result: answer.analysis!, view: _view),
+                      ),
                   ],
-                  if (_error != null) ...[
+                  if (_error case final cause?) ...[
                     const SizedBox(height: 16),
                     SectionCard(
                       child: Text(
-                        _error!.message,
+                        _said(cause),
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: PremierColors.of(context).negative),
                       ),
                     ),
                   ],
-                  if (!_running && answer != null) ...[
-                    const SizedBox(height: 16),
-                    if (answer.isRecords)
-                      _RecordList(
-                        answer: answer,
-                        rows: _rows,
-                        arabic: arabic,
-                        locale: strings.locale.languageCode,
-                      )
-                    else if (answer.analysis != null)
-                      SectionCard(
-                        child: AnalysisBlock(result: answer.analysis!, view: _view),
+                  if (answer != null &&
+                      answer.isRecords &&
+                      answer.currentPage < answer.lastPage &&
+                      !(_running && _page == 1)) ...[
+                    const SizedBox(height: 12),
+                    Center(
+                      child: OutlinedButton(
+                        onPressed: _running
+                            ? null
+                            : () {
+                                setState(() => _page = answer.currentPage + 1);
+                                _run();
+                              },
+                        child: Text(strings(_running ? 'app.loading' : 'app.more')),
                       ),
-                    if (answer.isRecords && answer.currentPage < answer.lastPage) ...[
-                      const SizedBox(height: 12),
-                      Center(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            setState(() => _page = answer.currentPage + 1);
-                            _run();
-                          },
-                          child: Text(strings('app.more')),
-                        ),
-                      ),
-                    ],
+                    ),
                   ],
                 ],
 
@@ -1027,78 +1091,115 @@ class _RecordList extends StatelessWidget {
   const _RecordList({
     required this.answer,
     required this.rows,
-    required this.arabic,
-    required this.locale,
+    required this.oneCompany,
+    required this.opens,
   });
 
   final ReportAnswer answer;
-  final List<Map<String, dynamic>> rows;
-  final bool arabic;
-  final String locale;
+  final List<Json> rows;
+
+  /// One company is chosen. A column naming it would head every card with the same words.
+  final bool oneCompany;
+  final VoidCallback? Function(Json row) opens;
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final formats = Formats(locale);
+    final arabic = Strings.of(context).isArabic;
+    final formats = Formats(Strings.of(context).locale.languageCode);
+    final theme = Theme.of(context).textTheme;
 
-    if (rows.isEmpty) {
-      return StateBlock(state: LoadState.empty, title: strings('reports.noRows'), body: '');
-    }
-
-    // The first column names the row; the figures sit under it. Which four go under it is
-    // decided by what they are, not where they fall — see `HandsetColumns`.
-    final columns = HandsetColumns.of(answer.columns);
+    // One column names the row; the figures sit under it. Which four go under it is decided by
+    // what they are, not where they fall: see `HandsetColumns`.
+    final columns = HandsetColumns.of([
+      for (final column in answer.columns)
+        if (!oneCompany || column.id != 'company') column,
+    ]);
     final lead = columns.lead;
-    final rest = columns.shown;
 
     return Column(
+      spacing: 8,
       children: [
-        for (final row in rows) ...[
-          SectionCard(
+        for (final row in rows)
+          _RecordCard(
+            onTap: opens(row),
+            children: [
+              if (lead != null) _lead(lead, row, arabic, formats, theme.titleSmall),
+              const SizedBox(height: 4),
+              for (final column in columns.shown)
+                // What a total does not add up is not missing from it.
+                if (row['level'] != 'total' || row[column.id] != null)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    spacing: 14,
+                    children: [
+                      if (column.isNumeric)
+                        Expanded(child: Text(column.name(arabic), style: theme.bodySmall))
+                      else
+                        Text(column.name(arabic), style: theme.bodySmall),
+                      _Cell(
+                        column: column,
+                        row: row,
+                        currency: answer.currency,
+                        formats: formats,
+                        arabic: arabic,
+                        currencyShownAlready: columns.showsCurrencyFor(column),
+                      ),
+                    ],
+                  ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+Widget _lead(ReportColumn lead, Json row, bool arabic, Formats formats, TextStyle? style) {
+  final words = lead.type == 'date'
+      ? formats.date('${row[lead.id]}')
+      : '${cellOf(row, lead.id, arabic) ?? '—'}';
+
+  // In the direction of its own words, at the side of the page the reader starts from.
+  return Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(words, textDirection: directionOf(words), style: style),
+  );
+}
+
+/// One row of a record report, which opens the document it came from where there is one to open.
+class _RecordCard extends StatelessWidget {
+  const _RecordCard({required this.children, required this.onTap});
+
+  final List<Widget> children;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(16, 14, onTap == null ? 16 : 8, 14),
+      child: Row(
+        spacing: 6,
+        children: [
+          Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (lead != null)
-                  Text(
-                    '${row[lead.id] ?? '—'}',
-                    style: Theme.of(context).textTheme.titleSmall,
-                    textDirection: directionOf('${row[lead.id] ?? ''}'),
-                  ),
-                const SizedBox(height: 8),
-                for (final column in rest)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          column.name(arabic),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colors.muted),
-                        ),
-                        _Cell(
-                          column: column,
-                          row: row,
-                          currency: answer.currency,
-                          formats: formats,
-                          arabic: arabic,
-                          currencyShownAlready: columns.showsCurrencyFor(column),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 4,
+              children: children,
             ),
           ),
-          const SizedBox(height: 8),
+          if (onTap != null)
+            Icon(Icons.chevron_right_rounded, size: 20, color: PremierColors.of(context).subtle),
         ],
-        const SizedBox(height: 4),
-        Text(
-          strings('reports.showingOf', {'shown': '${rows.length}', 'total': '${answer.total}'}),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-        ),
-      ],
+      ),
+    );
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null
+          ? body
+          : Semantics(
+              button: true,
+              child: InkWell(onTap: onTap, child: body),
+            ),
     );
   }
 }
@@ -1116,7 +1217,7 @@ class _Cell extends StatelessWidget {
   });
 
   final ReportColumn column;
-  final Map<String, dynamic> row;
+  final Json row;
   final String? currency;
   final Formats formats;
   final bool arabic;
@@ -1127,12 +1228,7 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    // A localised cell carries its Arabic beside its English. Falling back to the English is
-    // deliberate: a sentence in the wrong language can still be read, and a blank cell reads
-    // as a finding that was never made.
-    final value = column.localised && arabic
-        ? (row['${column.id}_ar'] ?? row[column.id])
-        : row[column.id];
+    final value = cellOf(row, column.id, arabic);
 
     if (column.type == 'money') {
       // Where the report declares a currency column of its own and it is on screen, the
@@ -1142,7 +1238,7 @@ class _Cell extends StatelessWidget {
       return MoneyText(
         value,
         currency: currencyShownAlready ? null : (own ?? currency),
-        decimals: _decimalsOf(value),
+        decimals: decimalsOf([value], fallback: 0),
         style: Theme.of(context).textTheme.bodyMedium,
       );
     }
@@ -1158,7 +1254,7 @@ class _Cell extends StatelessWidget {
     if (column.isNumeric) {
       return MoneyText(
         value,
-        decimals: _decimalsOf(value),
+        decimals: decimalsOf([value], fallback: 0),
         style: Theme.of(context).textTheme.bodyMedium,
       );
     }
@@ -1171,16 +1267,6 @@ class _Cell extends StatelessWidget {
         style: Theme.of(context).textTheme.bodyMedium,
       ),
     );
-  }
-
-  /// How many decimals the figure has, taken from the figure itself. The server rounded it
-  /// to its own currency's precision — three for a dinar, two for a dirham — so counting
-  /// what it sent shows exactly that. Deciding again here is how a screen and a file end up
-  /// disagreeing about one amount.
-  static int _decimalsOf(Object? value) {
-    final text = value == null ? '' : '$value';
-    final dot = text.indexOf('.');
-    return dot < 0 ? 0 : text.length - dot - 1;
   }
 }
 
@@ -1266,56 +1352,6 @@ class _DeliveryTile extends StatelessWidget {
             onPressed: onRemove,
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A row that opens a picker and shows what is currently picked.
-class _Chooser extends StatelessWidget {
-  const _Chooser({required this.label, required this.value, required this.empty, this.onTap});
-
-  final String label;
-  final String value;
-  final bool empty;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11, color: colors.muted),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    value,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(fontSize: 13.5, color: empty ? colors.subtle : colors.text),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.expand_more_rounded, size: 20, color: colors.subtle),
-          ],
-        ),
       ),
     );
   }

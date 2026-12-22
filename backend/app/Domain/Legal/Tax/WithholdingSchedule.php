@@ -453,7 +453,7 @@ final readonly class WithholdingSchedule
             'rule_key' => 'treaty', 'rule_version_id' => $treaty['treaty_version_id'], 'pack_version' => null,
             'title' => implode(', ', array_filter([$treaty['title'], $treaty['article']])), 'title_ar' => implode('، ', array_filter([$treaty['title_ar'], $treaty['article']])),
             'scope' => 'treaty', 'treatment' => TaxRelief::REDUCED, 'rate' => $treaty['rate'],
-            'in_place_of' => ['rate' => $settled['rate'], 'rule_key' => $settled['rule_key'], 'rule_version_id' => $settled['rule_version_id']],
+            'in_place_of' => array_intersect_key($settled, array_flip(['rate', 'rule_key', 'rule_version_id', 'title', 'title_ar'])),
         ];
     }
 
