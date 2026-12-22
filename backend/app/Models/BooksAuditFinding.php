@@ -104,15 +104,36 @@ final class BooksAuditFinding extends Model
     }
 
     /**
+     * What is about any of these days, or was found in one of their months.
+     *
+     * Both, because the days of a finding are those its amount is about, and an account found in
+     * every one of six years has the amount of the last.
+     *
+     * @param  Builder<BooksAuditFinding>  $query
+     */
+    public function scopeConcerning(Builder $query, ?string $from, ?string $to): Builder
+    {
+        return $query->where(fn (Builder $about): Builder => $about
+            ->where(fn (Builder $days): Builder => $days
+                ->where($this->qualifyColumn('ends_on'), '>=', $from ?? '0001-01-01')
+                ->where($this->qualifyColumn('starts_on'), '<=', $to ?? '9999-12-31'))
+            ->orWhereRaw(
+                'exists (select 1 from jsonb_array_elements_text('.$this->qualifyColumn('affected_periods').') as m(month) where m.month between ? and ?)',
+                [substr($from ?? '0001-01-01', 0, 7), substr($to ?? '9999-12-31', 0, 7)],
+            ));
+    }
+
+    /**
      * What should not wait first, and the latest of each first.
      *
      * @param  Builder<BooksAuditFinding>  $query
      */
-    public function scopeWorstFirst(Builder $query): Builder
+    public function scopeWorstFirst(Builder $query, bool $byCheck = false): Builder
     {
         return $query
             ->orderByRaw("(select case m.severity when 'urgent' then 0 when 'notable' then 1 else 2 end
                 from books_audit_methods m where m.id = ".$this->qualifyColumn('books_audit_method_id').')')
+            ->when($byCheck, fn (Builder $grouped): Builder => $grouped->orderBy($this->qualifyColumn('check_key')))
             ->orderByRaw($this->qualifyColumn('on_date').' desc nulls last')
             ->orderByDesc($this->qualifyColumn('id'));
     }
