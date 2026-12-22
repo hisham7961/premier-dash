@@ -270,6 +270,8 @@ class _Paper {
               lines: [
                 for (final say in about)
                   if (!shared.contains(say)) ?say(row),
+                if (row['rejection_reason'] != null && row['quote_withheld'] != true)
+                  named(row['rejection_reason']),
                 if (row['decided_at'] != null) _decided(row['decided_by'], row['decided_at']),
               ],
               acts: [

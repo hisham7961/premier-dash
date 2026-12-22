@@ -205,6 +205,8 @@ final readonly class DocumentDisclosure
             ...$this->passage($fact->quote, $fact->cited_page, $fact->cited_line, $fact->cited_section),
             'decided_by' => ($fact->rejectedBy ?? $fact->verifiedBy)?->name,
             'decided_at' => ($fact->rejected_at ?? $fact->verified_at)?->toIso8601String(),
+            // Why it was turned down, for the next person to read it. It often says whose name it is.
+            'rejection_reason' => $this->parties || $fact->rejection_reason === null ? $fact->rejection_reason : self::MASK,
         ];
     }
 

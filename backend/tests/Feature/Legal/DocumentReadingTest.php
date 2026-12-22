@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentReadings;
 use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Domain\Legal\LegalFactKey;
@@ -179,6 +180,27 @@ final class DocumentReadingTest extends TestCase
         self::assertCount(1, collect($again['values'])->where('kind', 'expires'));
         self::assertSame('2027-07-31', $again['expires_on']);
         self::assertSame(2, LegalDocumentExtraction::query()->withoutLegalEntityScope()->whereNotNull('text')->count(), 'both readings keep their words');
+    }
+
+    /** The dialog asks for the reason "if it helps the next reader". The next reader was never shown it. */
+    #[Test]
+    public function why_a_value_was_turned_down_is_told_to_whoever_may_read_the_line_it_came_from(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $url = $this->documentsUrl().'/'.$filed['id'];
+        $this->decide($filed, $this->read($filed, 'licence'), 'rejection', ['reason' => 'That number is the former owner’s']);
+        $this->decide($filed, $this->read($filed, 'expires'), 'rejection');
+
+        $clerk = $this->actingAs($this->clerk())->getJson($url)->assertOk()->json('data');
+        $onlooker = $this->actingAs($this->onlooker())->getJson($url)->assertOk()->json('data');
+
+        self::assertSame(
+            ['That number is the former owner’s', DocumentDisclosure::MASK, null, null],
+            array_map(
+                fn (array $seen): ?string => $this->read(...$seen)['rejection_reason'],
+                [[$clerk, 'licence'], [$onlooker, 'licence'], [$clerk, 'expires'], [$onlooker, 'expires']],
+            ),
+        );
     }
 
     #[Test]

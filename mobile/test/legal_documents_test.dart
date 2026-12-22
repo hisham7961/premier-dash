@@ -363,6 +363,50 @@ void main() {
     expect(page.says('Correct'), isFalse);
   });
 
+  testWidgets('a value turned down says why, to whoever may read the line it came from', (
+    tester,
+  ) async {
+    Json turnedDown([Json over = const {}]) => paper({
+      'values': [
+        readValue({
+          'state': 'rejected',
+          'decided_by': 'A. Clerk',
+          'decided_at': '2026-12-22T09:00:00+00:00',
+          'rejection_reason': 'That is last year’s number.',
+          ...over,
+        }),
+      ],
+    });
+
+    final page = await _paper(
+      tester,
+      paper({
+        'values': [readValue()],
+      }),
+      more: {'POST $_one/values/5/rejection': turnedDown()},
+    );
+    await page.tap('Not right');
+    await page.enter('Reason, if it helps the next reader', 'That is last year’s number.');
+    await page.tap('Not right');
+
+    expect(page.last('$_one/values/5/rejection').body, {
+      'value_sha256': '5a' * 32,
+      'reason': 'That is last year’s number.',
+    });
+    expect(page.says('Marked not right'), isTrue);
+    expect(
+      page.reads(['Page 1, line 2', 'That is last year’s number.', 'A. Clerk, 22 Dec 2026']),
+      isTrue,
+    );
+
+    final reader = await _paper(
+      tester,
+      turnedDown({'quote': null, 'quote_withheld': true, 'rejection_reason': '•••'}),
+      permissions: const ['legal.view'],
+    );
+    expect(reader.says('•••'), isFalse);
+  });
+
   testWidgets('what the server would not do is said in words, and the button stays', (
     tester,
   ) async {

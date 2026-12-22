@@ -151,6 +151,24 @@ test('a value is confirmed with the hash it was shown with, and says who settled
     }, { [`POST ${ONE}/values/5/confirmation`]: settled });
 });
 
+test('a value turned down says why, to whoever may read the line it came from', async () => {
+    const turnedDown = (over = {}) => paper({
+        values: [readValue({ state: 'rejected', decided_by: 'A. Clerk', decided_at: '2026-12-22T09:00:00+00:00', rejection_reason: 'That is last year’s number.', ...over })],
+    });
+
+    await record(paper({ values: [readValue()] }), {}, async (page) => {
+        await page.click('Not right');
+        await page.fill('Reason, if it helps the next reader', 'That is last year’s number.');
+        await page.fire(page.all('button').filter((button) => button.text() === 'Not right').at(-1), 'click');
+        assert.deepEqual(last(page, `${ONE}/values/5/rejection`).body, { value_sha256: '5a'.repeat(32), reason: 'That is last year’s number.' });
+        assert.match(page.text(), /Marked not right/);
+        assert.match(page.text(), /That is last year’s number\.\nA\. Clerk, Dec 22, 2026/);
+    }, { [`POST ${ONE}/values/5/rejection`]: turnedDown() });
+
+    const reader = await record(turnedDown({ quote: null, quote_withheld: true, rejection_reason: '•••' }), { permissions: ['legal.view'] });
+    assert.ok(!reader.includes('•••'), 'the page says once that lines are withheld, and shows no mask');
+});
+
 test('what the server would not do is said in words, beside what was pressed', async () => {
     await record(paper({ values: [readValue()] }), {}, async (page) => {
         await page.click('Confirm');

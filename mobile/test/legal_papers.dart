@@ -220,6 +220,7 @@ Json readValue([Json over = const {}]) => {
   'cited_section': null,
   'decided_by': null,
   'decided_at': null,
+  'rejection_reason': null,
   ...over,
 };
 

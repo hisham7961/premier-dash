@@ -86,7 +86,7 @@ export const readValue = (over = {}) => ({
     id: 5, key: 'document_identifier', kind: 'licence', value: { number: 'EX-1234567' }, value_sha256: '5a'.repeat(32), masked: false,
     state: 'proposed', confidence: '0.9000', extraction_version: 1,
     quote: 'Licence No: EX-1234567', quote_withheld: false, cited_page: 1, cited_line: 2, cited_section: null,
-    decided_by: null, decided_at: null, ...over,
+    decided_by: null, decided_at: null, rejection_reason: null, ...over,
 });
 
 /** One clause a paper was searched for. */
