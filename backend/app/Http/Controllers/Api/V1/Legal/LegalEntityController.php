@@ -17,6 +17,9 @@ use App\Domain\Legal\Profile\IdentityConflicts;
 use App\Domain\Legal\Profile\IdentityRegister;
 use App\Domain\Legal\Profile\MinimumEvidence;
 use App\Domain\Legal\Profile\OwnershipRegister;
+use App\Domain\Legal\Profile\PlaceRegister;
+use App\Domain\Legal\Profile\RegistrationRegister;
+use App\Domain\Legal\Profile\ShareTransfers;
 use App\Domain\Legal\Profile\Statement;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EntityLifecycle;
@@ -352,12 +355,24 @@ class LegalEntityController extends Controller
                 'authoritative' => LegalFactKey::AUTHORITATIVE,
                 'entity_kinds' => LegalEntity::KINDS,
                 'entity_statuses' => LegalEntity::STATUSES,
-                'establishment_kinds' => LegalEntityEstablishment::KINDS,
+                'establishment_kinds' => array_map(static fn (string $kind): array => [
+                    'key' => $kind, ...Words::name('legal_entities.place_kinds.'.$kind),
+                ], LegalEntityEstablishment::KINDS),
                 'registration_kinds' => array_map(static fn (string $kind): array => [
-                    'kind' => $kind,
+                    'key' => $kind,
+                    ...Words::name('legal_entities.registration_kinds.'.$kind),
                     'is_tax' => LegalRegistrationKind::isTax($kind),
                 ], LegalRegistrationKind::KNOWN),
-                'registration_statuses' => LegalEntityRegistration::STATUSES,
+                'registration_statuses' => array_map(static fn (string $status): array => [
+                    'key' => $status, ...Words::name('legal_entities.registration_statuses.'.$status),
+                ], LegalEntityRegistration::STATUSES),
+                // Which decisions a form may offer as what a change came of. A fact's are with its kind.
+                'decided_by' => [
+                    'establishment' => PlaceRegister::DECISIONS,
+                    'registration' => RegistrationRegister::DECISIONS,
+                    'particulars' => IdentityRegister::decisions(),
+                    'transfer' => ShareTransfers::DECISIONS,
+                ],
             ],
         ]);
     }

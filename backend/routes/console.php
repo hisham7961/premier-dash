@@ -414,6 +414,16 @@ Schedule::command('premier:recheck-filings')
     ->onOneServer()
     ->description('Return a reviewed or approved filing to draft where what it rests on has moved since');
 
+// After the rules have been read and before anybody is reminded: a licence comes near its end
+// without anything being written, so the day itself is the reason to look.
+Schedule::command('premier:licence-renewals')
+    ->dailyAt('03:50')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-licence-renewals')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Put the renewal of every licence that is about to end on the register of duties');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

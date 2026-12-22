@@ -313,6 +313,40 @@ final class ObligationRegistry
     }
 
     /**
+     * A duty read off a dated record of the entity itself: a licence that ends on the day somebody wrote.
+     *
+     * No rule says so and nobody typed the duty, so it stands on the record and names it. It is judged
+     * like any other from its first day. Found by its identity, so asking again makes no second one.
+     *
+     * @param  array<string, mixed>  $identity
+     * @param  array<string, mixed>  $duty  its topic, its day, and what it was read off
+     */
+    public function recordFromARecord(array $identity, array $duty): bool
+    {
+        return DB::transaction(function () use ($identity, $duty): bool {
+            if (LegalObligation::query()->where($identity)->lockForUpdate()->exists()) {
+                return false;
+            }
+
+            $obligation = new LegalObligation;
+            $obligation->forceFill([
+                ...$identity,
+                ...$duty,
+                'recurrence' => 'one_off',
+                'origin' => LegalObligation::MANUAL,
+                'applicability' => 'yes',
+                'compliance_status' => LegalObligation::PENDING,
+                'lifecycle_state' => LegalObligation::DRAFT,
+                'determined_at' => CarbonImmutable::now(),
+            ]);
+            $obligation->save();
+            $this->judge->judge($obligation, LegalObligationEvaluation::FIRST);
+
+            return true;
+        });
+    }
+
+    /**
      * Record a duty a person took on, which no rule produced.
      *
      * Stands on its provenance and on the document that states its date, as a derived one stands on

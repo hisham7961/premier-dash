@@ -186,6 +186,7 @@ return [
         'no_rule' => 'No approved rule says how many it takes.',
         'rules_conflict' => 'More than one approved rule applies, and they are not settled between them.',
         'not_enough_recorded' => 'Too little is recorded about the company to tell whether the rule applies to it.',
+        'no_notice_rule' => 'No approved rule says how much notice is needed.',
         'the_rule_is_silent' => 'The approved rule does not say how much notice is needed.',
         'no_notice_date' => 'The day notice was given is not on record.',
     ],

@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+/** The books of a company that keeps them somewhere else, brought in as files. */
+return [
+    'not_saved' => 'Nothing was taken in. Some of this needs another look.',
+    'not_found' => 'That file was not found.',
+    'what_this_is' => 'Entries from this company\'s own books, as its files gave them. They are kept apart from everything read from Odoo and are never added to it.',
+
+    'columns' => [
+        'date' => 'Date',
+        'reference' => 'Reference',
+        'account_code' => 'Account code',
+        'account_name' => 'Account name',
+        'account_type' => 'Account type',
+        'description' => 'Description',
+        'debit' => 'Debit',
+        'credit' => 'Credit',
+        'currency' => 'Currency',
+    ],
+
+    'types' => [
+        'income' => 'Income',
+        'expense' => 'Expense',
+        'asset' => 'Asset',
+        'liability' => 'Liability',
+        'equity' => 'Equity',
+    ],
+
+    'states' => [
+        'read' => 'Read, not taken in',
+        'accepted' => 'Taken in',
+        'discarded' => 'Put aside',
+        'withdrawn' => 'Taken back',
+    ],
+
+    'problems' => [
+        'missing' => 'This is needed.',
+        'unknown' => 'This was not found.',
+        'not_a_table' => 'This could not be read as a table. Save it as csv or xlsx and choose it again.',
+        'too_large' => 'This file is larger than 10 MB. Split it by month or by quarter.',
+        'too_many' => 'This file has more than 20,000 lines. Split it by month or by quarter.',
+        'nothing_in_it' => 'There are no entries in this file.',
+        'no_such_column' => 'The file has no column for this. Its first line has to name its columns.',
+        'not_a_date' => 'Write the date as 2026-01-31.',
+        'not_an_amount' => 'Write the amount as 1234.50, with no more than four decimals.',
+        'no_amount' => 'This line has no amount on either side.',
+        'on_both_sides' => 'This line has an amount on both sides. Put each side on a line of its own.',
+        'not_a_currency' => 'Write the currency as its three letters.',
+        'too_long' => 'This is longer than what is kept here.',
+        'this_file_is_already_in' => 'This same file has already been taken in.',
+        'some_lines_cannot_be_read' => 'Some lines cannot be read, and a file is taken in whole or not at all. Put them right in the file and choose it again.',
+        'nothing_new_in_it' => 'Every line in this file is already here.',
+        'say_where_the_books_are_first' => 'Say first where this company\'s books are kept, on its record under Money.',
+        'not_the_next_state' => 'This file has already been answered.',
+    ],
+];

@@ -158,6 +158,8 @@ final class BankOpeningTest extends TestCase
 
         $opening = $this->ask(['requested_on' => '2026-02-01'])->json('data');
         $this->answer($opening['id'], ['status' => 'in_review', 'on' => '2026-01-31'])->assertUnprocessable()->assertJsonPath('problems', ['out_of_order:on']);
+        $this->answer($opening['id'], ['status' => 'in_review', 'on' => '2026-02-05', 'reason' => 'They asked for more'])
+            ->assertUnprocessable()->assertJsonPath('problems', ['nothing_is_decided_yet:reason']);
         $this->answer($opening['id'], ['status' => 'in_review', 'on' => '2026-02-05'])->assertOk();
         $this->answer($opening['id'], ['status' => 'requested'])->assertUnprocessable()->assertJsonPath('problems', ['not_the_next_state:status']);
         $this->answer($opening['id'], ['status' => 'withdrawn', 'on' => '2026-02-04', 'reason' => 'No longer needed'])->assertUnprocessable()->assertJsonPath('problems', ['out_of_order:on']);

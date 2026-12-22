@@ -95,6 +95,13 @@ return [
         'already_recorded' => 'This registration is already recorded for this company.',
         'same_tax_on_the_same_days' => 'This company already has a registration for this tax there on some of these days. End that one first, or correct the dates.',
         'held_by_another_entity' => 'Another company here holds this number. If they file together as a group, mark it as a group registration on both.',
+
+        // Entering a company.
+        'not_on_odoo' => 'A company that is not on Odoo has no Odoo company to choose.',
+        'say_why' => 'Say what it is waiting for, so whoever opens this next knows.',
+        'a_part_was_not_gone_through' => 'Some parts have not been opened yet. Go through each one, or say it is for later.',
+        'already_linked' => 'This Odoo company already belongs to this record.',
+        'company_belongs_to_another_legal_entity' => 'This Odoo company already has a record here.',
     ],
 
     // What the record is asked for, by part and by name.
@@ -277,5 +284,41 @@ return [
         'in_progress' => 'In progress',
         'renewed' => 'Renewed',
         'not_renewing' => 'Not being renewed',
+    ],
+
+    // What a place is, what a company is registered for, and how a registration stands.
+    'place_kinds' => [
+        'branch' => 'Branch',
+        'establishment' => 'Place of business',
+        'office' => 'Office',
+        'warehouse' => 'Warehouse',
+        'factory' => 'Factory',
+        'retail_outlet' => 'Shop',
+        'representative_office' => 'Representative office',
+    ],
+
+    'registration_kinds' => [
+        'vat' => 'Value added tax',
+        'gst' => 'Goods and services tax',
+        'sales_tax' => 'Sales tax',
+        'corporate_tax' => 'Corporate tax',
+        'income_tax' => 'Income tax',
+        'withholding' => 'Withholding tax',
+        'excise' => 'Excise tax',
+        'customs' => 'Customs',
+        'digital_services' => 'Digital services tax',
+        'payroll' => 'Payroll',
+        'social_insurance' => 'Social insurance',
+        'commercial_licence' => 'Commercial register',
+        'chamber_of_commerce' => 'Chamber of commerce',
+        'economic_substance' => 'Economic substance',
+    ],
+
+    'registration_statuses' => [
+        'pending' => 'Applied for',
+        'active' => 'Active',
+        'suspended' => 'Suspended',
+        'deregistered' => 'Cancelled',
+        'expired' => 'Expired',
     ],
 ];

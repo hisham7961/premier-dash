@@ -46,8 +46,9 @@ final class ChangeLog
             'after' => $after === [] ? null : $after,
             'effective_on' => $said->effectiveOn,
             'provenance' => $said->provenance,
-            // A reason is the note on a correction: it says why the earlier entry was wrong.
-            'source_note' => $said->sourceNote ?? $said->reason,
+            // A reason is the note on a correction: it says why the earlier entry was wrong. What was
+            // typed beside a protected value stays on that value's own row, and is read from there.
+            'source_note' => LegalEntityChange::protects($subject, $subjectKey) ? null : ($said->sourceNote ?? $said->reason),
             'evidence_document_id' => $said->evidenceDocumentId,
             'caused_by_act_id' => $said->causedByActId,
             'recorded_by' => $by?->id,

@@ -39,6 +39,7 @@ return [
         // Asking a bank.
         'the_bank_has_answered' => 'This request has already ended. To ask again, make a new one.',
         'not_the_next_state' => 'The request cannot go there from where it is.',
+        'nothing_is_decided_yet' => 'The bank has not decided, so there is no reason to keep yet.',
 
         // Who does it.
         'blocked_states_no_reason' => 'Say what is holding it up.',

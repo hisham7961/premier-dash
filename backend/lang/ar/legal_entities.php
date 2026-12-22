@@ -84,6 +84,12 @@ return [
         'already_recorded' => 'هذا التسجيل مدوَّن لهذه الشركة من قبل.',
         'same_tax_on_the_same_days' => 'لدى هذه الشركة هناك تسجيل لهذه الضريبة في بعض هذه الأيام. أنهِ ذلك التسجيل أولا أو صحّح التواريخ.',
         'held_by_another_entity' => 'لدى شركة أخرى هنا هذا الرقم. إن كانتا تقدمان إقراراتهما كمجموعة فعلّم التسجيل كتسجيل جماعي لديهما معا.',
+
+        'not_on_odoo' => 'الشركة التي ليست على أودو لا تُختار لها شركة فيه.',
+        'say_why' => 'اذكر ما تنتظره، ليعرفه من يفتح هذا بعدك.',
+        'a_part_was_not_gone_through' => 'بعض الأقسام لم يُفتح بعد. مرّ على كل قسم، أو أجّله واذكر السبب.',
+        'already_linked' => 'شركة أودو هذه مرتبطة بهذا السجل من قبل.',
+        'company_belongs_to_another_legal_entity' => 'لشركة أودو هذه سجل آخر هنا.',
     ],
 
     'sections' => [
@@ -263,5 +269,40 @@ return [
         'in_progress' => 'جارٍ',
         'renewed' => 'جُدِّد',
         'not_renewing' => 'لن يُجدَّد',
+    ],
+
+    'place_kinds' => [
+        'branch' => 'فرع',
+        'establishment' => 'مقر عمل',
+        'office' => 'مكتب',
+        'warehouse' => 'مستودع',
+        'factory' => 'مصنع',
+        'retail_outlet' => 'متجر',
+        'representative_office' => 'مكتب تمثيل',
+    ],
+
+    'registration_kinds' => [
+        'vat' => 'ضريبة القيمة المضافة',
+        'gst' => 'ضريبة السلع والخدمات',
+        'sales_tax' => 'ضريبة المبيعات',
+        'corporate_tax' => 'ضريبة الشركات',
+        'income_tax' => 'ضريبة الدخل',
+        'withholding' => 'ضريبة الاستقطاع',
+        'excise' => 'الضريبة الانتقائية',
+        'customs' => 'الجمارك',
+        'digital_services' => 'ضريبة الخدمات الرقمية',
+        'payroll' => 'الرواتب',
+        'social_insurance' => 'التأمينات الاجتماعية',
+        'commercial_licence' => 'السجل التجاري',
+        'chamber_of_commerce' => 'غرفة التجارة',
+        'economic_substance' => 'الوجود الاقتصادي الفعلي',
+    ],
+
+    'registration_statuses' => [
+        'pending' => 'قيد الطلب',
+        'active' => 'سارٍ',
+        'suspended' => 'موقوف',
+        'deregistered' => 'ملغى',
+        'expired' => 'منتهٍ',
     ],
 ];
