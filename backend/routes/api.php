@@ -2208,6 +2208,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('entities.tax-workings.store');
                 Route::get('tax-workings/{working}', [LegalTaxWorkingController::class, 'opened'])
                     ->whereNumber('working')->name('tax-workings.show');
+                Route::post('tax-workings/{working}/workpaper', [LegalTaxWorkingController::class, 'workpaper'])
+                    ->whereNumber('working')
+                    ->middleware(['permission:reports.export', 'throttle:exports'])
+                    ->name('tax-workings.workpaper');
 
                 /*
                  * What is owed on each tax for each period, what was paid to an authority and what was

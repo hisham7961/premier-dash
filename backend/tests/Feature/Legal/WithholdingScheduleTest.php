@@ -21,9 +21,11 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\HoldsAgreements;
 use Tests\Support\InventsATreaty;
+use Tests\Support\OpensAWorkpaper;
 use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
 
@@ -36,6 +38,7 @@ final class WithholdingScheduleTest extends TestCase
 {
     use HoldsAgreements;
     use InventsATreaty;
+    use OpensAWorkpaper;
     use RefreshDatabase;
     use SupersedesAnApprovedRule;
 
@@ -62,7 +65,7 @@ final class WithholdingScheduleTest extends TestCase
 
         $this->accountant = $this->someoneWith([
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
-            Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::REPORTS_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::LEGAL_MANAGE_OBLIGATIONS,
         ]);
     }
 
@@ -493,6 +496,14 @@ final class WithholdingScheduleTest extends TestCase
 
         self::assertTrue($opened['agrees']);
         self::assertSame('200.000', collect($opened['working']['lines'])->firstWhere('level', 'total')['amount']['value']);
+
+        // And as a file for whoever hands it in, which names a document by its number and nobody.
+        Storage::fake((string) config('premier.exports.disk', 'local'));
+        $made = $this->ask($this->accountant, 'POST', "tax-workings/{$kept['id']}/workpaper")->assertCreated()->json('data');
+        $files = $this->filesOf($made['id']);
+
+        self::assertSame('200.000', $this->assertOpensAsItWasKept($files, (int) $kept['id'])['withholding_due']);
+        self::assertStringNotContainsString((string) $this->abroad->name, implode("\n", $files));
     }
 
     #[Test]
