@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Business\Profiles\BusinessProfile;
+use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Industries\ActivityCoverage;
 use App\Domain\Legal\Industries\ActivityRequirements;
@@ -38,7 +39,7 @@ final class LegalIndustryController extends Controller
 
     public function __construct(private readonly BusinessScope $scope) {}
 
-    public function index(Request $request, int $entity, CompanyContext $companies): JsonResponse
+    public function index(Request $request, int $entity, CompanyContext $companies, RecordedDealings $records): JsonResponse
     {
         $asked = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
         $asOf = CarbonImmutable::parse($asked['as_of'] ?? 'now')->startOfDay();
@@ -51,7 +52,7 @@ final class LegalIndustryController extends Controller
         $activities = BusinessScope::activities($row, $asOf);
         $held = BusinessScope::readByRules($activities);
         $places = EntityJurisdictions::places($row, $asOf);
-        $markets = EntityJurisdictions::markets($row, $asOf, $places);
+        $markets = EntityJurisdictions::markets($row, $asOf, $places, $records->reach($row, $asOf));
 
         $requirements = ActivityRequirements::of($row, $asOf, $held, $markets);
         $asked = [...$places, ...array_keys($markets)];

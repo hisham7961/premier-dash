@@ -81,9 +81,10 @@ final class EntityJurisdictions
      * answers `unknown` until somebody has verified the fact. What a model proposed is not read.
      *
      * @param  list<int>  $present  the jurisdictions {@see self::places()} answered with
+     * @param  array<int, list<string>>  $recorded  countries reached by a shipment or a presence on record
      * @return array<int, list<string>>
      */
-    public static function markets(LegalEntity $entity, CarbonImmutable $asOf, array $present): array
+    public static function markets(LegalEntity $entity, CarbonImmutable $asOf, array $present, array $recorded = []): array
     {
         $facts = LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)
@@ -93,7 +94,7 @@ final class EntityJurisdictions
             ->orderBy('id')
             ->get(['id', 'legal_entity_id', 'fact_key', 'value']);
 
-        $found = [];
+        $found = array_diff_key($recorded, array_flip($present));
 
         foreach ($facts as $fact) {
             $value = is_array($fact->value) ? $fact->value : [];

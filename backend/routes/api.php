@@ -56,12 +56,14 @@ use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
+use App\Http\Controllers\Api\V1\Legal\LegalCrossingController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalIndustryController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
+use App\Http\Controllers\Api\V1\Legal\LegalPresenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductFileController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductPartyController;
@@ -2304,6 +2306,54 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('/', [LegalIndustryController::class, 'store'])->name('store');
                             Route::post('{fact}/confirmation', [LegalIndustryController::class, 'confirm'])->name('confirm');
                             Route::post('{fact}/end', [LegalIndustryController::class, 'end'])->name('end');
+                        });
+                    });
+
+                /*
+                 * Business across a border: each supply, what is recorded about it and what the
+                 * approved rules make of it; and what the entity has on the ground abroad.
+                 *
+                 *   `legal.view`                read. The customer's name and the amount cost
+                 *                               `legal.view_sensitive_parties` and `finance.view`.
+                 *   `legal.manage_obligations`  record, confirm and end what is known, and put the
+                 *                               questions to the rules.
+                 *   `legal.approve_actions`     record a conclusion on an establishment abroad.
+                 */
+                Route::prefix('entities/{entity}/crossings')->name('entities.crossings.')
+                    ->whereNumber(['entity', 'invoice', 'class', 'record', 'classification'])
+                    ->group(function (): void {
+                        Route::get('/', [LegalCrossingController::class, 'index'])->name('index');
+                        Route::get('documents/{invoice}', [LegalCrossingController::class, 'showDocument'])->name('documents.show');
+                        Route::get('classes/{class}', [LegalCrossingController::class, 'showClass'])->name('classes.show');
+                        Route::get('classifications', [LegalCrossingController::class, 'classifications'])->name('classifications.index');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('documents/{invoice}/description', [LegalCrossingController::class, 'describeDocument'])->name('documents.describe');
+                            Route::post('documents/{invoice}/determination', [LegalCrossingController::class, 'determineDocument'])->name('documents.determine');
+                            Route::post('classes', [LegalCrossingController::class, 'describeClass'])->name('classes.describe');
+                            Route::post('classes/{class}/determination', [LegalCrossingController::class, 'determineClass'])->name('classes.determine');
+                            Route::post('records/{record}/confirmation', [LegalCrossingController::class, 'confirm'])->name('records.confirm');
+                            Route::post('records/{record}/end', [LegalCrossingController::class, 'end'])->name('records.end');
+                            Route::post('classifications', [LegalCrossingController::class, 'classify'])->name('classifications.store');
+                            Route::post('classifications/{classification}/confirmation', [LegalCrossingController::class, 'confirmClassification'])->name('classifications.confirm');
+                        });
+                    });
+
+                Route::prefix('entities/{entity}/presences')->name('entities.presences.')
+                    ->whereNumber(['entity', 'presence', 'determination'])
+                    ->group(function (): void {
+                        Route::get('/', [LegalPresenceController::class, 'index'])->name('index');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('/', [LegalPresenceController::class, 'store'])->name('store');
+                            Route::post('determination', [LegalPresenceController::class, 'determine'])->name('determine');
+                            Route::post('{presence}/confirmation', [LegalPresenceController::class, 'confirm'])->name('confirm');
+                            Route::post('{presence}/end', [LegalPresenceController::class, 'end'])->name('end');
+                        });
+
+                        Route::middleware(['permission:legal.approve_actions', 'reauth'])->group(function (): void {
+                            Route::post('answers/{determination}/conclusion-request', [LegalPresenceController::class, 'requestConclusion'])->name('conclusion.request');
+                            Route::post('answers/{determination}/conclusion', [LegalPresenceController::class, 'conclude'])->name('conclusion.store');
                         });
                     });
             });

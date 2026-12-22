@@ -167,6 +167,11 @@ final class JurisdictionRetentionTest extends TestCase
             // still readable, still cited, and answering for nowhere.
             'country_packs.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
+            // An answer about a supply, and what an entity has on the ground, are about a country or
+            // about nothing.
+            'cross_border_determinations.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'cross_border_presences.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             /*
              * §19's comparison content: a figure somebody read out of a jurisdiction's own fee
              * schedule on a named day. Restricted, because detaching it leaves a formation cost
@@ -276,6 +281,9 @@ final class JurisdictionRetentionTest extends TestCase
             'product_site_certificates.authority_id -> legal_authorities' => 'RESTRICT',
 
             'tasks.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
+            // A treaty with one of its two countries gone is between nobody and nobody.
+            'tax_treaty_parties.jurisdiction_id -> jurisdictions' => 'RESTRICT',
         ], $rules);
     }
 

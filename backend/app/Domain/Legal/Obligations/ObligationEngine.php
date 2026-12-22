@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleReach;
@@ -81,6 +82,7 @@ final class ObligationEngine
         private readonly ObligationRegistry $registry,
         private readonly LegalEntityContext $context,
         private readonly DeadlineResolver $deadlines,
+        private readonly RecordedDealings $records,
     ) {}
 
     /**
@@ -109,7 +111,7 @@ final class ObligationEngine
 
         /** @var array<int, list<string>> $markets */
         $markets = $this->context->runUnscoped(
-            static fn (): array => EntityJurisdictions::markets($entity, $asOf, $jurisdictionIds),
+            fn (): array => EntityJurisdictions::markets($entity, $asOf, $jurisdictionIds, $this->records->reach($entity, $asOf)),
         );
 
         $summary = [
@@ -175,7 +177,9 @@ final class ObligationEngine
 
                         $summary['considered']++;
 
-                        $this->consider($entity, $jurisdiction, $pack, $rule, $version, $asOf, $summary);
+                        $this->consider(
+                            $entity, $jurisdiction, $pack, $rule, $version, $asOf, isset($markets[$jurisdictionId]), $summary,
+                        );
                     }
 
                     /*
@@ -247,6 +251,7 @@ final class ObligationEngine
         LegalRule $rule,
         LegalRuleVersion $version,
         CarbonImmutable $asOf,
+        bool $onlyDealsThere,
         array &$summary,
     ): void {
         $jurisdictionId = (int) $jurisdiction->id;
@@ -328,7 +333,18 @@ final class ObligationEngine
             return;
         }
 
+        // A duty that turns on a shipment or a presence is asked of each one recorded in its period.
+        $ofRecords = RecordedDealings::decide($version)
+            ? $this->records->put($version, $entity, $jurisdiction, $period->start, $period->end?->min($asOf) ?? $asOf)
+            : null;
+
+        if ($ofRecords === null && $onlyDealsThere && RecordedDealings::decide($version)) {
+            // The country was reached by a shipment of another period. It asks nothing about this one.
+            return;
+        }
+
         [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
+        $gaps = $ofRecords['gaps'] ?? $gaps;
 
         /*
          * One corrupted rule makes one obligation unknown. It does not abort the entity's walk.
@@ -355,7 +371,7 @@ final class ObligationEngine
          * served trace is the last place to find out. Same for the log line.
          */
         try {
-            $verdict = $version->evaluate($evidence);
+            $verdict = $ofRecords['verdict'] ?? $version->evaluate($evidence);
         } catch (Throwable $corrupted) {
             $verdict = RuleVerdict::couldNotBeEvaluated();
 
@@ -386,6 +402,9 @@ final class ObligationEngine
             ? $this->deadlines->resolve($entity, $jurisdiction, $rule, $outcome, $period, $asOf)
             : Deadline::none('this_kind_of_obligation_does_not_fall_due_on_a_date');
 
+        // Which shipments or presences the answer rests on, by row.
+        $behind = $ofRecords === null ? [] : ['records' => $ofRecords['records']];
+
         [$obligation, $problems, $what] = $this->registry->deriveOrRefresh(
             [
                 'legal_entity_id' => $entity->id,
@@ -410,6 +429,7 @@ final class ObligationEngine
                     // reads as something nobody got round to; §9 asks for the absence to be as
                     // explainable as the date would have been.
                     'deadline' => $deadline->absent,
+                    ...$behind,
                 ],
                 'determined_rule_version_id' => $version->id,
                 'compliance_status' => $this->statusFor($verdict->answer),
@@ -432,6 +452,7 @@ final class ObligationEngine
                     'refused' => $verdict->refused,
                     'unused' => $verdict->unused,
                     'gaps' => $gaps,
+                    ...$behind,
                 ],
             ],
         );
@@ -700,11 +721,12 @@ final class ObligationEngine
      * about employers. An always-true rule of a country nobody is in would otherwise put every
      * exporter under every duty its customers' countries have.
      *
-     * @param  list<string>|null  $dealings  the facts that led there, or null where the entity is
+     * @param  list<string>|null  $dealings  the facts and records that led there, or null where the entity is
      */
     private function reaches(LegalRuleVersion $version, ?array $dealings): bool
     {
-        return $dealings === null || array_intersect($dealings, RuleReach::facts($version)) !== [];
+        return $dealings === null
+            || array_intersect($dealings, [...RuleReach::facts($version), RuleReach::record($version)]) !== [];
     }
 
     private function statusFor(string $answer): string

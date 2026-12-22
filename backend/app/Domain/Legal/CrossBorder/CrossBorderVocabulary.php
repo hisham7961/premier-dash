@@ -94,6 +94,37 @@ final class CrossBorderVocabulary
         self::DATA_TRANSFER_BASIS, self::TRANSFER_PRICING,
     ];
 
+    /** Asked of a rate and a treaty together, so its answer is a figure and not one of the words above. */
+    public const WITHHOLDING = 'withholding';
+
+    /** @var list<string> the questions an answer is kept for */
+    public const DETERMINED_QUESTIONS = [
+        self::PLACE_OF_SUPPLY, self::CUSTOMS_AND_ORIGIN, self::PERMANENT_ESTABLISHMENT,
+        self::DATA_TRANSFER_BASIS, self::WITHHOLDING,
+    ];
+
+    /** What an answer is about: a document in the books, a class of them, a country, or a payment. */
+    public const ABOUT_AN_INVOICE = 'invoice';
+
+    public const ABOUT_A_CROSSING = 'crossing';
+
+    public const ABOUT_A_COUNTRY = 'country';
+
+    public const ABOUT_A_PAYMENT = 'payment';
+
+    /** @var list<string> */
+    public const DETERMINED_SUBJECTS = [
+        self::ABOUT_AN_INVOICE, self::ABOUT_A_CROSSING, self::ABOUT_A_COUNTRY, self::ABOUT_A_PAYMENT,
+    ];
+
+    /** What a qualified person may conclude about a permanent establishment. No rule may. */
+    public const ESTABLISHED = 'established';
+
+    public const NOT_ESTABLISHED = 'not_established';
+
+    /** @var list<string> */
+    public const CONCLUSIONS = [self::ESTABLISHED, self::NOT_ESTABLISHED];
+
     /** Answers that say nothing until the rule names the document or the safeguard. */
     public const NAMED_ANSWERS = ['document_required', 'permitted_with_safeguards'];
 
@@ -173,6 +204,122 @@ final class CrossBorderVocabulary
         'comparable_uncontrolled_price', 'resale_price', 'cost_plus', 'transactional_net_margin',
         'profit_split', 'other',
     ];
+
+    /** A treaty version is drafted, checked against the official text, and then put in force. */
+    public const TREATY_DRAFT = 'draft';
+
+    public const TREATY_VERIFIED = 'verified';
+
+    public const TREATY_ACTIVE = 'active';
+
+    public const TREATY_SUPERSEDED = 'superseded';
+
+    public const TREATY_WITHDRAWN = 'withdrawn';
+
+    /** @var list<string> */
+    public const TREATY_STATES = [
+        self::TREATY_DRAFT, self::TREATY_VERIFIED, self::TREATY_ACTIVE, self::TREATY_SUPERSEDED, self::TREATY_WITHDRAWN,
+    ];
+
+    /** The states a rate may be read in. A superseded version still answers for its own period. */
+    public const TREATY_GOVERNS = [self::TREATY_ACTIVE, self::TREATY_SUPERSEDED];
+
+    /** @var list<string> */
+    public const RELIEF_METHODS = ['credit', 'exemption'];
+
+    /** What is recorded about the other side because a reduced rate depends on it. */
+    public const TAX_RESIDENCY = 'tax_residency';
+
+    public const BENEFICIAL_OWNER = 'beneficial_owner';
+
+    /** @var list<string> */
+    public const PARTY_FACTS = [self::TAX_RESIDENCY, self::BENEFICIAL_OWNER];
+
+    /** Two entities may be read side by side only while this is in force. */
+    public const RELATIONSHIP_REQUESTED = 'requested';
+
+    public const RELATIONSHIP_IN_FORCE = 'in_force';
+
+    public const RELATIONSHIP_REVOKED = 'revoked';
+
+    /** @var list<string> */
+    public const RELATIONSHIP_STATES = [
+        self::RELATIONSHIP_REQUESTED, self::RELATIONSHIP_IN_FORCE, self::RELATIONSHIP_REVOKED,
+    ];
+
+    /** The side that lends, serves, licenses or distributes, and the side that pays for it. */
+    public const PROVIDER = 'provider';
+
+    public const RECEIVER = 'receiver';
+
+    /** @var list<string> */
+    public const SIDES = [self::PROVIDER, self::RECEIVER];
+
+    public const OURS = 'ours';
+
+    public const THEIRS = 'theirs';
+
+    /** @var list<string> */
+    public const EVIDENCE_SIDES = [self::OURS, self::THEIRS];
+
+    /** @var list<string> how many days a year of interest has, as the agreement states it */
+    public const DAY_COUNTS = ['actual_365', 'actual_360', 'thirty_360'];
+
+    /** @var list<string> */
+    public const PRICE_BASES = ['fixed', 'cost_plus', 'share_of_revenue', 'share_of_sales'];
+
+    public const DRAW = 'draw';
+
+    public const REPAYMENT = 'repayment';
+
+    public const POOLED_COST = 'pooled_cost';
+
+    /** What the percentage is taken of: the cost behind a fee, or the sales behind a royalty. */
+    public const PRICE_BASE = 'price_base';
+
+    /** A fee agreed as an amount. */
+    public const FIXED_FEE = 'fixed_fee';
+
+    /** @var list<string> */
+    public const ENTRY_KINDS = [self::DRAW, self::REPAYMENT, self::POOLED_COST, self::PRICE_BASE, self::FIXED_FEE];
+
+    /** What may be recorded under each arrangement. A dividend is one event and has no entries. */
+    public const ENTRIES_OF = [
+        self::LOAN => [self::DRAW, self::REPAYMENT],
+        self::SHARED_EXPENSE => [self::POOLED_COST],
+        self::MANAGEMENT_FEE => [self::PRICE_BASE, self::FIXED_FEE],
+        self::ROYALTY => [self::PRICE_BASE, self::FIXED_FEE],
+        self::DIVIDEND => [],
+    ];
+
+    /**
+     * The paper without which an arrangement is somebody's word.
+     *
+     * A contract says what was agreed. It does not say that the rate is one a stranger would have
+     * paid, that a service was rendered or how a share was counted, and each of those is asked for
+     * by name.
+     */
+    public const EVIDENCE_NEEDED = [
+        self::LOAN => [self::EVIDENCE_CONTRACT, self::EVIDENCE_RATE_BENCHMARK],
+        self::SHARED_EXPENSE => [self::EVIDENCE_CONTRACT, self::EVIDENCE_ALLOCATION_BASIS],
+        self::MANAGEMENT_FEE => [self::EVIDENCE_CONTRACT, self::EVIDENCE_SERVICE_RENDERED],
+        self::ROYALTY => [self::EVIDENCE_CONTRACT, self::EVIDENCE_RATE_BENCHMARK],
+        self::DIVIDEND => [self::EVIDENCE_CONTRACT],
+    ];
+
+    /** Goods and services traded between related parties are priced too, with no arrangement behind them. */
+    public const WORKPAPER_CATEGORIES = [
+        'goods', 'services', self::LOAN, self::SHARED_EXPENSE, self::MANAGEMENT_FEE, self::ROYALTY,
+    ];
+
+    public const WORKPAPER_DRAFT = 'draft';
+
+    public const WORKPAPER_APPROVED = 'approved';
+
+    public const WORKPAPER_SUPERSEDED = 'superseded';
+
+    /** @var list<string> */
+    public const WORKPAPER_STATES = [self::WORKPAPER_DRAFT, self::WORKPAPER_APPROVED, self::WORKPAPER_SUPERSEDED];
 
     /**
      * What is wrong with a rule's answer to one of these questions, or an empty list.
