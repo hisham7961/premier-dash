@@ -40,8 +40,11 @@ final readonly class SourceCoverage
 
     public function __construct(private ApprovalGate $gate) {}
 
-    /** @return list<array<string, mixed>> */
-    public function report(): array
+    /**
+     * @param  ?list<int>  $only  the places asked about, and every place where nobody named one
+     * @return list<array<string, mixed>>
+     */
+    public function report(?array $only = null): array
     {
         $sources = LegalSource::query()->where('review_state', '!=', LegalSource::REJECTED)->get();
         $inForce = LegalSourceVersion::query()
@@ -56,7 +59,8 @@ final readonly class SourceCoverage
         $toSign = Approval::query()->forOperation(ApprovalOperation::JURISDICTION_CERTIFY)
             ->where('status', Approval::PENDING)->with('requester:id,name')->orderBy('id')->get()->keyBy('subject_id');
 
-        return Jurisdiction::query()->orderBy('country_code')->orderBy('level')->orderBy('name')->get()
+        return Jurisdiction::query()->when($only !== null, static fn ($places) => $places->whereKey($only))
+            ->orderBy('country_code')->orderBy('level')->orderBy('name')->get()
             ->map(function (Jurisdiction $jurisdiction) use ($sources, $inForce, $asked, $changes, $toSign): array {
                 $own = $sources->where('jurisdiction_id', $jurisdiction->id);
                 $certification = $this->certificationOf($jurisdiction);

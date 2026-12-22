@@ -55,7 +55,7 @@ final class WidgetKind
 
     public const SCORECARD = 'scorecard';
 
-    /* The ten that show an engine's own answer. */
+    /* The ones that show an engine's own answer. */
     public const FINANCIAL_SUMMARY = 'financial_summary';
 
     public const SUBSCRIPTION_METRICS = 'subscription_metrics';
@@ -75,6 +75,8 @@ final class WidgetKind
     public const EXPENSE_ANALYSIS = 'expense_analysis';
 
     public const TARGETS = 'target_achievement';
+
+    public const LEGAL_STANDING = 'legal_standing';
 
     /**
      * key => definition.
@@ -287,6 +289,17 @@ final class WidgetKind
                 'description_ar' => 'التقدّم مقابل أهداف الفترة.',
                 'permission' => Permissions::TARGETS_VIEW,
                 'source' => 'targets',
+                'size' => ['w' => 2, 'h' => 1],
+            ],
+            // What wants somebody, and the way to it. The work itself is done in the Legal Center.
+            self::LEGAL_STANDING => [
+                'shape' => self::SHAPE_PANEL,
+                'label' => 'Legal and compliance',
+                'label_ar' => 'الشؤون القانونية والامتثال',
+                'description' => 'Confirmed breaches, what is late or waits for a decision, and the way to each.',
+                'description_ar' => 'المخالفات المؤكدة، وما تأخر أو ينتظر قراراً، والطريق إلى كل منها.',
+                'permission' => Permissions::LEGAL_VIEW,
+                'source' => 'legal.control-tower',
                 'size' => ['w' => 2, 'h' => 1],
             ],
         ];

@@ -1,0 +1,172 @@
+<script setup>
+/*
+ * One country or place: how much of its law is held here, subject by subject, what each rests on and
+ * when it was last read, the rules in force on the chosen day, and who applies them.
+ *
+ * A subject with nothing on record is said to have nothing on record. It is not said to ask nothing.
+ */
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import ActForm from '../../components/legal/ActForm.vue';
+import Authorities from '../../components/legal/law/Authorities.vue';
+import ExplainNotes from '../../components/ExplainNotes.vue';
+import FactList from '../../components/legal/FactList.vue';
+import LeadFigure from '../../components/LeadFigure.vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import NothingYet from '../../components/legal/NothingYet.vue';
+import PageSection from '../../components/PageSection.vue';
+import ResourceState from '../../components/ResourceState.vue';
+import RulesOfPlace from '../../components/legal/law/RulesOfPlace.vue';
+import StateBlock from '../../components/StateBlock.vue';
+import StatusChip from '../../components/StatusChip.vue';
+import SubjectTable from '../../components/legal/law/SubjectTable.vue';
+import UiButton from '../../components/UiButton.vue';
+import UntouchedSubjects from '../../components/legal/law/UntouchedSubjects.vue';
+import { legalPlaces as api } from '../../api/endpoints.js';
+import { isolateFigures } from '../../components/figureText.js';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { formatNumber } from '../../lib/format.js';
+import { counted, inOneLine, said } from '../../lib/legalDuty.js';
+import { inTree, placeBody, placeFields, SUPPORT_TONES } from '../../lib/legalLaw.js';
+import { useAuthStore } from '../../stores/auth.js';
+import { useCompanyResource, useLegalView, useRecordId } from '../../composables/useLegalScope.js';
+import { useLegalPlaceStore } from '../../stores/legalPlaces.js';
+import { useResource } from '../../composables/useResource.js';
+import { useI18n } from '../../i18n/index.js';
+
+const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
+const router = useRouter();
+const id = useRecordId('place');
+const mayKeep = computed(() => auth.can('legal.manage_jurisdictions'));
+
+const { view } = useLegalView(['day']);
+const record = useCompanyResource((signal) => api.one(id.value, signal), () => id.value);
+const law = useCompanyResource((signal) => api.law(id.value, view.value, signal), () => JSON.stringify([id.value, view.value]));
+
+const place = computed(() => record.data.value?.data ?? null);
+const held = computed(() => law.data.value?.data ?? null);
+const nameOf = (one) => inLocale(one, 'name', locale.value);
+const title = computed(() => (place.value ? nameOf(place.value) : t('legal.trail.place')));
+const above = computed(() => place.value?.lineage.slice(1) ?? []);
+
+const begun = computed(() => held.value.topics.filter((subject) => subject.standing.code !== 'nothing' || subject.waiting || subject.test_only));
+const untouched = computed(() => held.value.topics.filter((subject) => !begun.value.includes(subject)));
+const scope = computed(() => [
+    t('legal.place.ofSubjects', { n: formatNumber(held.value.summary.of, { locale: locale.value }) }),
+    held.value.summary.in_preparation > 0 && tn('legal.place.inPreparation', held.value.summary.in_preparation),
+].filter(Boolean));
+
+const facts = computed(() => [
+    { key: 'level', label: t('legal.place.level'), value: inOneLine([said(place.value.level_name, locale.value), ...above.value.map(nameOf)], locale.value) },
+    { key: 'code', label: t('legal.place.code'), value: place.value.code },
+    { key: 'currency', label: t('legal.place.currency'), value: place.value.currency_code },
+    { key: 'zone', label: t('legal.place.timezone'), value: place.value.timezone },
+    { key: 'notes', label: t('legal.place.notes'), value: place.value.notes },
+]);
+
+/* ── Keeping it ────────────────────────────────────────────────────────────────────────── */
+
+/** What a place can be and lie in is asked for when somebody opens a form that needs it. */
+const list = useResource((signal) => api.tree(signal));
+const doing = ref(null);
+const isFree = computed(() => record.data.value?.meta.dependents.records_total + record.data.value?.meta.dependents.knowledge_total + place.value?.children.length === 0);
+
+async function begin(act) {
+    if (!list.data.value) await list.load();
+    if (list.data.value) doing.value = act;
+}
+
+function changed() {
+    record.load();
+    law.load();
+    useLegalPlaceStore().load();
+}
+
+const form = computed(() => {
+    const places = inTree(list.data.value?.data ?? [], locale.value).filter((one) => String(one.id) !== String(id.value));
+
+    return doing.value && {
+        correct: () => ({
+            title: t('legal.source.correctOf', { name: asWritten(title.value) }),
+            action: t('app.save'),
+            size: 'lg',
+            fields: placeFields(list.data.value.meta.levels, places, { t, locale: locale.value }),
+            held: { ...place.value, parent_id: place.value.parent_id ? String(place.value.parent_id) : '' },
+            send: (body) => api.correct(id.value, placeBody(body, places)),
+        }),
+        remove: () => ({
+            title: t('legal.place.removeOf', { name: asWritten(title.value) }),
+            action: t('legal.place.remove'),
+            danger: true,
+            body: t('legal.place.removeBody'),
+            send: () => api.remove(id.value),
+        }),
+    }[doing.value]();
+});
+
+function done() {
+    if (doing.value === 'remove') {
+        useLegalPlaceStore().load();
+        router.push({ name: 'legal.jurisdictions' });
+    } else changed();
+}
+</script>
+
+<template>
+  <LegalPage :title="title" :follows="['day']">
+    <template v-if="mayKeep && place" #actions>
+      <UiButton variant="ghost" @click="begin('correct')">{{ t('legal.source.correct') }}</UiButton>
+      <UiButton v-if="isFree" variant="ghost" @click="begin('remove')">{{ t('legal.place.remove') }}</UiButton>
+    </template>
+
+    <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.place.notHere')" :body="t('legal.place.notHereBody')" :retryable="false" />
+    <template v-else>
+      <ResourceState :resource="law" :rows="8">
+        <LeadFigure :label="t('legal.place.withRules')" :metric="counted(held.summary.in_force)" kind="count">
+          <ul class="lines"><li v-for="line in scope" :key="line">{{ isolateFigures(line) }}</li></ul>
+          <template #answer>
+            <p class="support"><StatusChip :tone="SUPPORT_TONES[held.support.code] ?? 'neutral'" :label="said(held.support, locale)" /></p>
+            <p class="means">{{ said(held.support.means, locale) }}</p>
+          </template>
+        </LeadFigure>
+
+        <PageSection :title="t('legal.place.bySubject')" :framed="begun.length > 0">
+          <SubjectTable v-if="begun.length > 0" :subjects="begun" />
+          <NothingYet v-else :text="t('legal.place.nothingBegun')" />
+        </PageSection>
+
+        <PageSection v-if="untouched.length > 0" :title="t('legal.place.untouched')" :subtitle="t('legal.place.untouchedNote')">
+          <UntouchedSubjects v-if="place" :place="place" :subjects="untouched" :may-begin="mayKeep" />
+        </PageSection>
+      </ResourceState>
+
+      <RulesOfPlace :place-id="id" :on="view.as_of ?? null" :above="above" />
+
+      <ResourceState :resource="record" :rows="4">
+        <PageSection v-if="place.children.length > 0" :title="t('legal.place.partsOfIt')">
+          <p class="parts"><router-link v-for="part in place.children" :key="part.id" :to="{ name: 'legal.jurisdiction', params: { place: part.id } }"><bdi>{{ nameOf(part) }}</bdi></router-link></p>
+        </PageSection>
+        <Authorities :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
+        <PageSection :title="t('legal.place.about')"><div class="boxed"><FactList :facts="facts" /></div></PageSection>
+        <p class="onward">
+          <router-link :to="{ name: 'legal.sources', query: { jurisdiction_id: id } }">{{ t('legal.place.toSources') }}</router-link>
+          <router-link :to="{ name: 'legal.calendar', query: { jurisdiction_id: id } }">{{ t('legal.place.toCalendar') }}</router-link>
+        </p>
+      </ResourceState>
+
+      <ExplainNotes :title="t('legal.place.howItWorks')" :notes="[t('legal.place.howWord'), t('legal.place.howInForce'), t('legal.place.howRead')]" />
+    </template>
+
+    <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="done" />
+  </LegalPage>
+</template>
+
+<style scoped>
+.lines { margin: 0; padding: 0; list-style: none; }
+.support { margin: 6px 0 0; }
+.means { margin: 6px 0 0; max-width: 34rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.boxed { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.parts, .onward { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; font-size: 14px; line-height: 1.9; }
+.parts a, .onward a { font-weight: 600; color: var(--brand-ink); }
+</style>

@@ -103,6 +103,7 @@ class LegalDocument extends Model
             'legal_hold' => 'boolean',
             'privileged_at' => 'datetime',
             'version' => 'integer',
+            'redaction' => 'array',
             'classification_confidence' => 'decimal:4',
             'expiry_confidence' => 'decimal:4',
         ];

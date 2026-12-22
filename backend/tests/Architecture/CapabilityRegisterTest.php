@@ -80,7 +80,7 @@ final class CapabilityRegisterTest extends TestCase
         $web = $this->read('resources/js/lib/legalModules.js');
         $phone = $this->read('../mobile/lib/ui/screens/legal/legal_modules.dart');
 
-        preg_match_all("/\\{ key: '(\\w+)', to: '/", $web, $onTheWeb);
+        preg_match_all("/\\{ to: '[^']+', key: '(\\w+)'/", $web, $onTheWeb);
         preg_match_all('/^  (\w+)\(LegalGroup\.\w+, \[/m', $phone, $onThePhone);
         preg_match_all("/^  '(\\w+)':$/m", $phone, $atADesk);
 

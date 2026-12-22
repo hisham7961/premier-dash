@@ -448,6 +448,12 @@ return [
             'invitation_days' => (int) env('LEGAL_ADVISER_INVITATION_DAYS', 7),
         ],
 
+        'data_rooms' => [
+            // The longest a room of papers for somebody outside may stand open, counted from the day
+            // it is agreed to. Chosen here, not by any law.
+            'longest_days' => (int) env('LEGAL_DATA_ROOM_LONGEST_DAYS', 180),
+        ],
+
         'access' => [
             // The longest somebody from outside the business may be let in at one go. Long enough
             // for a year's audit, and then somebody looks at it again.

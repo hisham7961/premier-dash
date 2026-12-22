@@ -6,14 +6,15 @@
  * back. The one that matters most is the third:
  *
  *   ok           — the engine answered. Drawn as a figure, a chart or a table.
- *   panel        — an engine's own screen. Named, with the way through to it.
+ *   panel        — an engine's own screen. Named, with the way through to it. The legal one says
+ *                  what wants somebody first, because a name alone would not.
  *   not_permitted / no_company_in_scope — SAID, not hidden. A dashboard that silently dropped
  *                  what a reader may not see would leave them believing they had the whole
  *                  picture, which is worse than telling them a tile is closed to them.
  *   failed       — this one question could not be answered, and the eleven beside it still were.
  *   pending      — added in the builder and not saved yet, so it has no answer at all.
  */
-import { computed } from 'vue';
+import { computed, defineAsyncComponent } from 'vue';
 import AnalysisView from './AnalysisView.vue';
 import MetricTile from './MetricTile.vue';
 import StatusChip from './StatusChip.vue';
@@ -21,6 +22,9 @@ import UiIcon from './UiIcon.vue';
 import { figureOf, isChart, isFigure, metricsOf, panelRoute, viewFor } from '../lib/widgets.js';
 import { definitionsOf, metricKind, metricLabel } from '../lib/analysis.js';
 import { useI18n } from '../i18n/index.js';
+
+/* The one panel that says something of its own here. Fetched with the first dashboard that has it. */
+const LegalBrief = defineAsyncComponent(() => import('./legal/LegalBrief.vue'));
 
 const props = defineProps({
     widget: { type: Object, required: true },
@@ -173,7 +177,8 @@ const showTitle = computed(() => ! bare.value || named.value);
         </div>
 
         <div v-else-if="state === 'panel'" class="widget__panel">
-            <p class="widget__panelBody" dir="auto">{{ panelBody }}</p>
+            <LegalBrief v-if="widget.source === 'legal.control-tower'" :companies="widget.companies" />
+            <p v-else class="widget__panelBody" dir="auto">{{ panelBody }}</p>
             <router-link v-if="route" :to="route" class="widget__go">
                 {{ t('builder.openPanel', { name: kindLabel }) }}
             </router-link>

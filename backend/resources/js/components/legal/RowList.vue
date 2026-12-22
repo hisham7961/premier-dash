@@ -11,9 +11,10 @@ import { useI18n } from '../../i18n/index.js';
 
 defineProps({
     /**
-     * `{ key, name?, to?, followed?, about?, quote?, state?, tone?, done? }`. `about` is a list of
+     * `{ key, id?, marked?, name?, to?, followed?, about?, quote?, state?, tone?, done? }`. `about` is a list of
      * sentences, or `{ text, tone }` for one that wants attention; `quote` is what a person wrote;
      * `done` gives the row a mark, ticked or not. `followed()` runs as the link in `to` is followed.
+     * `id` lets a link name the row, and `marked` shows which one it named (`useNamedRow`).
      */
     rows: { type: Array, required: true },
     /** Without a frame of its own, inside a region that has one. */
@@ -26,7 +27,7 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 
 <template>
   <ul class="rows" :class="{ 'rows--bare': bare }">
-    <li v-for="row in rows" :key="row.key" class="rows__row">
+    <li v-for="row in rows" :id="row.id" :key="row.key" class="rows__row" :class="{ 'rows__row--marked': row.marked }">
       <span v-if="row.done !== undefined" class="rows__mark" :class="{ 'rows__mark--done': row.done }">
         <UiIcon v-if="row.done" name="check" :size="13" />
         <span class="sr-only">{{ t(row.done ? 'legal.frame.done' : 'legal.frame.notDone') }}</span>
@@ -60,6 +61,8 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 .rows--bare > .rows__row { padding-inline: 0; }
 .rows__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; padding: 12px 16px; }
 .rows__row + .rows__row { border-block-start: 1px solid var(--border); }
+.rows__row[id] { scroll-margin-block: 80px; }
+.rows__row--marked { background: var(--brand-50); }
 .rows__mark {
     flex: none;
     display: grid;

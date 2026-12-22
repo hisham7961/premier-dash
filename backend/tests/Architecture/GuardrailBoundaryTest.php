@@ -44,6 +44,8 @@ final class GuardrailBoundaryTest extends TestCase
         'api.v1.legal.closing.documents.download' => 'Opens a paper somebody attached to a close, as it was attached.',
         'api.v1.legal.portal.documents.download' => 'Gives an adviser back a paper they brought in, or one a person here handed them in answer to their request.',
         'api.v1.legal.portal.reviews.file' => 'The file was produced under the guard and put to the adviser by whoever made it. Its bytes are compared with the digest in the question first.',
+        'api.v1.outside.room.read' => 'What is in a room went out by an approval on the exact list, which met the guard. Somebody with a link and no account opens one paper of it, stamped.',
+        'api.v1.outside.room.take' => 'The same paper, to keep, where that was agreed to and copies are left.',
         'api.v1.legal.closing.packages.download' => 'The package was made under the guard. What its reader may have is asked again here.',
         'api.v1.legal.filings.documents.download' => 'The document was made under the guard. Whether its reader may have the figures in it is asked again here.',
         'api.v1.ai.conversations.attachments.download' => 'Gives a person back the file they attached themselves.',
@@ -72,6 +74,7 @@ final class GuardrailBoundaryTest extends TestCase
             'api.v1.legal.portal.reviews.sign-rule' => ApprovalOperation::ADVISER_RULE_SIGN_OFF,
             'api.v1.legal.portal.reviews.approve-report' => ApprovalOperation::ADVISER_REPORT_APPROVAL,
         ],
+        'app/Domain/Legal/DataRooms/RoomReleases.php' => ['api.v1.legal.entities.data-rooms.release' => ApprovalOperation::DOCUMENT_SHARE_EXTERNAL],
         'app/Domain/Legal/Status/StatusOverrides.php' => ['api.v1.legal.obligations.overrides.approve' => ApprovalOperation::STATUS_OVERRIDE],
         'app/Domain/Legal/Status/EvidenceRegister.php' => ['api.v1.legal.obligations.evidence.accept' => ApprovalOperation::EVIDENCE_ACCEPT],
     ];

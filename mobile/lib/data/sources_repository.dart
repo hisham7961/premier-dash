@@ -16,13 +16,15 @@ class SourcesRepository {
 
   // ─── Sources ───
 
-  Future<Json> sources() => _api.get(_sources);
+  Future<Json> sources([Map<String, String> view = const {}]) => _api.get(_sources, query: view);
 
   /// For each country and place: what is on record about it, and who signed for that.
-  Future<Json> places() => _api.get('$_sources/coverage');
+  Future<Json> places([Map<String, String> view = const {}]) =>
+      _api.get('$_sources/coverage', query: view);
 
   /// Texts somebody has to bring, because their source could not be read.
-  Future<Json> askedFor() => _api.get('$_sources/requests');
+  Future<Json> askedFor([Map<String, String> view = const {}]) =>
+      _api.get('$_sources/requests', query: view);
 
   Future<Json> source(int id) => _api.get('$_sources/$id');
 
@@ -74,11 +76,12 @@ class SourcesRepository {
 
   // ─── Changed texts ───
 
-  Future<Json> changes({required String state, int? source}) =>
-      _api.get(_changes, query: {'state': state, 'source_id': ?source?.toString()});
+  Future<Json> changes({required String state, int? source, Map<String, String> view = const {}}) =>
+      _api.get(_changes, query: {...view, 'state': state, 'source_id': ?source?.toString()});
 
   /// Announced, and not in force yet.
-  Future<Json> toCome() => _api.get('$_changes/forthcoming');
+  Future<Json> toCome([Map<String, String> view = const {}]) =>
+      _api.get('$_changes/forthcoming', query: view);
 
   Future<Json> change(int id) => _api.get('$_changes/$id');
 
@@ -104,10 +107,12 @@ class SourcesRepository {
       _api.post('$_changes/$id/recommendations/$step/$act', body: body);
 
   /// Approved rules that answer one question differently.
-  Future<Json> disagreeing() => _api.get('/legal/rules/conflicts');
+  Future<Json> disagreeing([Map<String, String> view = const {}]) =>
+      _api.get('/legal/rules/conflicts', query: view);
 
   /// What was settled under a rule that has changed since.
-  Future<Json> settledEarlier() => _api.get('/legal/restatements', query: {'state': 'open'});
+  Future<Json> settledEarlier([Map<String, String> view = const {}]) =>
+      _api.get('/legal/restatements', query: {...view, 'state': 'open'});
 
   Future<void> answerSettled(int id, Json body) =>
       _api.post('/legal/restatements/$id/answer', body: body);

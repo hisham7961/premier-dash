@@ -160,29 +160,8 @@ final class RulesInForce
      */
     public function covers(int $jurisdictionId, string $date): bool
     {
-        $byPack = CountryPackVersion::query()
-            ->whereIn('country_pack_id', CountryPack::query()->real()
-                ->where('jurisdiction_id', $jurisdictionId)->select('id'))
-            ->whereIn('status', CountryPackVersion::READABLE)
-            ->orderBy('id')
-            ->get()
-            ->groupBy('country_pack_id');
-
-        foreach ($byPack as $versions) {
-            $links = $versions->mapWithKeys(static fn (CountryPackVersion $version): array => [
-                (int) $version->id => $version->superseded_by_id === null ? null : (int) $version->superseded_by_id,
-            ])->all();
-            $speaking = $versions->filter(static fn (CountryPackVersion $version): bool => $version->spokeOn($date));
-            $ids = $speaking->modelKeys();
-
-            foreach ($speaking as $version) {
-                if (array_intersect(self::successorsOf((int) $version->id, $links), $ids) === [] && ! $version->wasWithdrawn()) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return CountryPack::query()->real()->where('jurisdiction_id', $jurisdictionId)->with('versions')->get()
+            ->contains(static fn (CountryPack $pack): bool => LawOnADay::of($pack, $date)->isInForce());
     }
 
     /**

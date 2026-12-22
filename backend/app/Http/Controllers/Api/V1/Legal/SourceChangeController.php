@@ -82,11 +82,14 @@ final class SourceChangeController extends Controller
     }
 
     /** Announced, and not in force yet. Nothing here applies to today. */
-    public function forthcoming(): JsonResponse
+    public function forthcoming(Request $request): JsonResponse
     {
+        $place = $request->validate(['jurisdiction_id' => ['sometimes', 'nullable', 'integer']])['jurisdiction_id'] ?? null;
+
         return response()->json([
             'data' => ChangeView::many(LegalSourceChange::query()
                 ->forthcoming(BusinessTime::today()->toDateString())
+                ->when($place, fn ($q, $id) => $q->whereHas('source', fn ($s) => $s->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id))))
                 ->with(ChangeView::LOADS)
                 ->orderBy('takes_effect_on')
                 ->orderBy('id')

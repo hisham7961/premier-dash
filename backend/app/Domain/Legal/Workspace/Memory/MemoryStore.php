@@ -26,6 +26,8 @@ interface MemoryStore
 
     public const PAPER = 'paper';
 
+    public const REVIEW = 'review';
+
     /** One of the words above, which is what the history is narrowed by. */
     public function kind(): string;
 

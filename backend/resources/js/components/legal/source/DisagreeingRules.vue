@@ -10,8 +10,13 @@ import { daysCovered, rateText } from '../../../lib/legalSources.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
 
+const props = defineProps({
+    /** The place the center is narrowed to, as the parameters of a request. */
+    within: { type: Object, default: () => ({}) },
+});
+
 const { t, locale } = useI18n();
-const found = useCompanyResource((signal) => api.disagreeing(signal));
+const found = useCompanyResource((signal) => api.disagreeing(props.within, signal), () => JSON.stringify(props.within));
 const rows = computed(() => found.data.value?.data ?? []);
 
 const placeOf = (row) => inLocale(row.jurisdiction, 'name', locale.value);

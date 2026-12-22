@@ -14,6 +14,7 @@ use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\Refusal;
+use App\Domain\Legal\Rules\RuleWords;
 use App\Domain\Legal\Status\EvidenceRegister;
 use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Status\ObligationJudge;
@@ -192,7 +193,7 @@ class LegalObligationController extends Controller
                 // source that version cites — provenance on the obligation rather than collapsed.
                 'contributions' => fn ($q) => $q->with([
                     'rule:id,key,obligation_identity,kind,title,title_ar',
-                    'ruleVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
+                    'ruleVersion:id,legal_rule_id,version_label,status,effective_from,effective_to,inputs',
                     'ruleVersion.citations:id,legal_rule_version_id,legal_source_version_id,article_note',
                     'ruleVersion.citations.sourceVersion:id,legal_source_id,version_label,status',
                     'ruleVersion.citations.sourceVersion.source:id,name,name_ar',
@@ -313,6 +314,11 @@ class LegalObligationController extends Controller
                         'applicability' => $line->applicability,
                         'applicability_reason' => $line->applicability_reason ?? [],
                         'applies_because' => StatusView::appliesBecause($line->applicability, $line->applicability_reason),
+                        // The same way to the answer as sentences, the one the rule's own page draws.
+                        'trace_in_words' => RuleWords::trace(
+                            is_array($line->applicability_reason['trace'] ?? null) ? $line->applicability_reason['trace'] : null,
+                            (array) ($line->ruleVersion?->inputs ?? []),
+                        ),
                         'determined_at' => $line->determined_at?->toJSON(),
                     ])
                     ->values()
