@@ -284,6 +284,30 @@ final class RiskRegisterTest extends TestCase
     }
 
     #[Test]
+    public function a_deadline_before_the_detection_is_refused_by_name(): void
+    {
+        // `legal_risks_dates_are_ordered` refuses it and nothing in front of it said so, so a writer
+        // who typed the two dates the wrong way round met a constraint violation and a 500. A
+        // register whose dates run backwards is one whose overdue count means nothing — which is
+        // why the constraint exists, and the guard is what lets somebody fix it.
+        [$refused, $problems] = $this->register()->record($this->attributes([
+            'detected_on' => '2026-11-01',
+            'statutory_deadline' => '2026-10-01',
+        ]), $this->reviewer());
+
+        self::assertNull($refused);
+        self::assertContains('dates_are_ordered', $problems);
+
+        [$accepted, $none] = $this->register()->record($this->attributes([
+            'detected_on' => '2026-11-01',
+            'statutory_deadline' => '2026-12-01',
+        ]), $this->reviewer());
+
+        self::assertSame([], $none);
+        self::assertInstanceOf(LegalRisk::class, $accepted);
+    }
+
+    #[Test]
     public function a_potential_penalty_is_never_an_imposed_one(): void
     {
         /*

@@ -146,6 +146,20 @@ final class CaseVocabulary
     public const CLOSED_STAGES = [self::DECIDED, self::SETTLED, self::WITHDRAWN, self::LAPSED];
 
     /**
+     * The closing stages a case may reach from anywhere, skipping whatever is between.
+     *
+     * A draft can be withdrawn; a window to object can lapse before anybody files; a matter can be
+     * settled during pleadings without passing through a judgment. `decided` is NOT among them, and
+     * the omission is the correction: it was, so `draft → decided` was open on every type — skipping
+     * `lodged` and with it the filing date `CaseFile::moveStage()` insists on, which let a case
+     * record an authority's decision without recording that anything was ever put to one. A
+     * decision is reached forward through the type's own list, like the stages it needs.
+     *
+     * @var list<string>
+     */
+    public const REACHABLE_FROM_ANYWHERE = [self::SETTLED, self::WITHDRAWN, self::LAPSED];
+
+    /**
      * Which stages each type may be in, in the order a case moves through them.
      *
      * A type's own list, because the stages genuinely differ: an objection is reviewed by the
@@ -166,10 +180,11 @@ final class CaseVocabulary
     /**
      * Whether a case of this type may move from one stage to another.
      *
-     * Forward along the type's own list, or to any closing stage that list holds — a case can be
-     * withdrawn or lapse from anywhere, and a matter settled during pleadings did not pass through
-     * a judgment to get there. Backwards is refused: a case that went back a stage is a case
-     * somebody is rewriting, and a correction belongs in that stage's own note.
+     * Forward along the type's own list, or to one of {@see self::REACHABLE_FROM_ANYWHERE} — a case
+     * can be withdrawn or lapse from anywhere, and a matter settled during pleadings did not pass
+     * through a judgment to get there. `decided` is deliberately not among those: an authority
+     * cannot decide a matter nobody put to it. Backwards is refused, because a case that went back
+     * a stage is a case somebody is rewriting, and a correction belongs in that stage's own note.
      */
     public static function mayMoveTo(string $type, string $from, string $to): bool
     {
@@ -185,7 +200,7 @@ final class CaseVocabulary
             return false;
         }
 
-        if (in_array($to, self::CLOSED_STAGES, true)) {
+        if (in_array($to, self::REACHABLE_FROM_ANYWHERE, true)) {
             return true;
         }
 

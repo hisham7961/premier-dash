@@ -529,6 +529,213 @@ final class LegalCaseApiTest extends TestCase
             ->assertForbidden();
     }
 
+    #[Test]
+    public function a_decision_cannot_ride_along_with_a_move_to_another_stage(): void
+    {
+        /*
+         * Found by a review of this commit. The decision's four columns were written by EVERY stage
+         * move, while both guards that protect them — §33's proposal check and "a decision names its
+         * date and what it held" — fire for `decided` alone. So a move to `under_review` could carry
+         * a decision summary and a decision date onto a case whose stage says nothing has been
+         * decided, and `problemsWith()`'s refusal does not run on this path at all.
+         */
+        $case = $this->openCase([
+            'type' => CaseVocabulary::OBJECTION,
+            'contests_risk_id' => (int) $this->riskWithPenalty()->id,
+        ]);
+
+        $this->actingAs($this->writer())->postJson($this->url().'/'.$case->id.'/stage', [
+            'stage' => CaseVocabulary::LODGED,
+            'filed_on' => '2026-11-20',
+        ])->assertOk();
+
+        $this->actingAs($this->writer())->postJson($this->url().'/'.$case->id.'/stage', [
+            'stage' => CaseVocabulary::UNDER_REVIEW,
+            'decision_on' => '2026-12-15',
+            'decision_summary' => 'The objection was refused.',
+            'decision_summary_ar' => 'رُفض الاعتراض.',
+        ])->assertOk();
+
+        $fresh = LegalCase::query()->whereKey($case->id)->sole();
+
+        self::assertSame(CaseVocabulary::UNDER_REVIEW, (string) $fresh->stage);
+        self::assertNull($fresh->decision_on);
+        self::assertNull($fresh->decision_summary);
+        self::assertNull($fresh->decision_summary_ar);
+    }
+
+    #[Test]
+    public function a_decision_cannot_skip_the_filing_it_was_a_decision_on(): void
+    {
+        /*
+         * `decided` sat among the closing stages reachable from anywhere, so `draft → decided` was
+         * open on every type — a case recording an authority's decision without ever recording that
+         * anything had been put to one, and skipping `lodged`'s filing date on the way.
+         *
+         * The fix is stated as a requirement rather than as a path, because stages are legitimately
+         * skipped: a decision needs the filing on the record, not a particular route to it.
+         */
+        $case = $this->openCase([
+            'type' => CaseVocabulary::OBJECTION,
+            'contests_risk_id' => (int) $this->riskWithPenalty()->id,
+        ]);
+
+        $refused = $this->actingAs($this->writer())->postJson($this->url().'/'.$case->id.'/stage', [
+            'stage' => CaseVocabulary::DECIDED,
+            'decision_on' => '2026-12-15',
+            'decision_summary' => 'Refused.',
+            'decision_summary_ar' => 'مرفوض.',
+        ]);
+
+        $refused->assertStatus(422);
+        self::assertSame(['missing:filed_on'], $refused->json('problems'));
+
+        // Withdrawal and lapse still reach from anywhere, which is what that shortcut is for.
+        $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$case->id.'/stage', ['stage' => CaseVocabulary::WITHDRAWN])
+            ->assertOk();
+    }
+
+    #[Test]
+    public function a_violation_needs_no_filing_date_to_be_determined(): void
+    {
+        // A violation has no `lodged` stage at all: it is something the business is said to have
+        // done, and nobody files it. Demanding a filing date for its determination would be
+        // demanding a date that does not exist, which is why the requirement reads the type's own
+        // stage list rather than applying to every type.
+        $case = $this->openCase(['type' => CaseVocabulary::VIOLATION]);
+
+        $this->actingAs($this->writer())->postJson($this->url().'/'.$case->id.'/stage', [
+            'stage' => CaseVocabulary::UNDER_REVIEW,
+        ])->assertOk();
+
+        $this->actingAs($this->writer())->postJson($this->url().'/'.$case->id.'/stage', [
+            'stage' => CaseVocabulary::DECIDED,
+            'decision_on' => '2026-12-15',
+            'decision_summary' => 'The authority found the conduct in breach.',
+            'decision_summary_ar' => 'رأت الجهة أن التصرُّف مخالف.',
+        ])->assertOk()->assertJsonPath('data.is_closed', true);
+    }
+
+    #[Test]
+    public function a_revision_that_erases_what_a_contest_contests_is_refused(): void
+    {
+        /*
+         * `$attributes[$field] ?? $existing?->$field` falls through to the stored value when the
+         * request sends the field EXPLICITLY as null — so the guard read the old contested id while
+         * `writable()` wrote the new null, and an objection could be revised into one that contests
+         * nothing while its own check passed by reading what it was about to erase.
+         */
+        $case = $this->openCase([
+            'type' => CaseVocabulary::OBJECTION,
+            'contests_case_id' => (int) $this->openCase(['title' => 'The decision', 'title_ar' => 'القرار'])->id,
+        ]);
+
+        $refused = $this->actingAs($this->writer())->patchJson($this->url().'/'.$case->id, [
+            ...$this->payload(),
+            'type' => CaseVocabulary::OBJECTION,
+            'contests_case_id' => null,
+        ]);
+
+        $refused->assertStatus(422);
+        self::assertContains('a_contest_names_what_it_contests', $refused->json('problems'));
+
+        // Still contesting what it contested, because nothing was written.
+        self::assertNotNull(LegalCase::query()->whereKey($case->id)->value('contests_case_id'));
+    }
+
+    #[Test]
+    public function a_revision_cannot_point_a_draft_at_a_case_outside_the_scope_or_round_a_loop(): void
+    {
+        // `reviseDraft()` wrote `contests_case_id` straight from the request through `writable()`,
+        // making neither of the two checks `open()` makes: the scope resolution and the cycle walk.
+        $a = $this->openCase(['title' => 'A', 'title_ar' => 'أ']);
+        $b = $this->openCase(['title' => 'B', 'title_ar' => 'ب', 'contests_case_id' => (int) $a->id]);
+
+        $loop = $this->actingAs($this->writer())->patchJson($this->url().'/'.$a->id, [
+            ...$this->payload(),
+            'contests_case_id' => (int) $b->id,
+        ]);
+
+        $loop->assertStatus(422);
+        self::assertSame(['a_contest_chain_does_not_loop'], $loop->json('problems'));
+
+        $stray = $this->actingAs($this->writer())->patchJson($this->url().'/'.$a->id, [
+            ...$this->payload(),
+            'contests_case_id' => 999_999,
+        ]);
+
+        $stray->assertStatus(422);
+        self::assertSame(['contested_case_not_found'], $stray->json('problems'));
+    }
+
+    #[Test]
+    public function dates_out_of_order_are_refused_by_name_rather_than_by_the_database(): void
+    {
+        // `legal_cases_dates_are_ordered` refuses a hearing before the filing, and nothing in front
+        // of it said so — a writer who typed them the wrong way round met a 500.
+        $refused = $this->actingAs($this->writer())->postJson($this->url(), [
+            ...$this->payload(),
+            'filed_on' => '2026-12-01',
+            'hearing_on' => '2026-11-01',
+        ]);
+
+        $refused->assertStatus(422);
+        self::assertContains('dates_are_ordered:hearing_on', $refused->json('problems'));
+    }
+
+    #[Test]
+    public function one_entitys_risk_cannot_be_linked_to_another_entitys_case(): void
+    {
+        /*
+         * The scope alone does not say this: it is a `whereIn` over every entity the reader holds,
+         * so a reader with two of them passed it for both — and the link's composite foreign key
+         * then refused the insert with a 500 where a named problem belonged.
+         */
+        $case = $this->openCase();
+
+        /** @var LegalEntity $second */
+        $second = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Cedarline Logistics WLL',
+            'name_ar' => 'سيدارلاين للخدمات اللوجستية',
+            'country_code' => 'KW',
+            'status' => 'active',
+            'functional_currency' => 'KWD',
+        ]);
+
+        UserLegalEntityAccess::query()->create([
+            'user_id' => $this->fullReader()->id,
+            'legal_entity_id' => $second->id,
+        ]);
+
+        app(LegalEntityContext::class)->resolve($this->fullReader()->fresh());
+
+        $theirRisk = (int) LegalRisk::query()->withoutLegalEntityScope()->insertGetId([
+            'legal_entity_id' => $second->id,
+            'title' => 'A risk of the second company',
+            'title_ar' => 'مخاطرة على الشركة الثانية',
+            'description' => 'Recorded against the other legal person.',
+            'description_ar' => 'مسجَّلة على الشخص الاعتباري الآخر.',
+            'severity' => RiskVocabulary::HIGH,
+            'likelihood' => RiskVocabulary::LIKELY,
+            'provenance' => 'observed',
+            'determination' => RiskVocabulary::POSSIBLE,
+            'remediation_state' => RiskVocabulary::OPEN,
+            'detected_on' => '2026-11-01',
+            'recorded_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $refused = $this->actingAs($this->writer())->postJson($this->url().'/'.$case->id.'/risks', [
+            'legal_risk_id' => $theirRisk,
+            'link' => CaseVocabulary::CONCERNS,
+        ]);
+
+        $refused->assertStatus(422);
+        self::assertSame(['risk_not_found'], $refused->json('problems'));
+    }
+
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
 
     private function url(): string

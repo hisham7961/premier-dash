@@ -96,8 +96,8 @@ final class CaseFile
          * purpose, because most courts are not in this database.
          */
         if ($forum !== CaseVocabulary::BETWEEN_THE_PARTIES
-            && blank($attributes['authority_id'] ?? $existing?->authority_id)
-            && blank($attributes['forum_name'] ?? $existing?->forum_name)) {
+            && blank(self::settling($attributes, $existing, 'authority_id'))
+            && blank(self::settling($attributes, $existing, 'forum_name'))) {
             $problems[] = 'a_forum_is_named';
         }
 
@@ -107,10 +107,28 @@ final class CaseFile
          * with — the one thing a case file exists to hold.
          */
         if (in_array($type, CaseVocabulary::CONTESTS_SOMETHING, true)
-            && blank($attributes['contests_case_id'] ?? $existing?->contests_case_id)
+            && blank(self::settling($attributes, $existing, 'contests_case_id'))
             && ($attributes['contests_risk_id'] ?? null) === null
             && ! $this->alreadyContestsARisk($existing)) {
             $problems[] = 'a_contest_names_what_it_contests';
+        }
+
+        /*
+         * ── Dates in order, before the database says so (the guard that was missing) ──
+         *
+         * `legal_cases_dates_are_ordered` refuses a hearing before the filing and a decision before
+         * the filing, and nothing in front of it said the same thing — so a writer who typed the
+         * dates out of sequence met a `check_violation` and a 500 instead of a named problem. A
+         * guard narrower than its constraint is how a refusal becomes a crash.
+         */
+        $filed = self::settling($attributes, $existing, 'filed_on');
+
+        foreach (['hearing_on', 'decision_on'] as $field) {
+            $later = self::settling($attributes, $existing, $field);
+
+            if (filled($filed) && filled($later) && self::asDate($later) < self::asDate($filed)) {
+                $problems[] = 'dates_are_ordered:'.$field;
+            }
         }
 
         /*
@@ -163,7 +181,7 @@ final class CaseFile
             }
         }
 
-        if ($contestedRiskId !== null && ! $this->riskIsReachable((int) $contestedRiskId)) {
+        if ($contestedRiskId !== null && ! $this->riskIsReachable((int) $contestedRiskId, null)) {
             return [null, ['contested_risk_not_found']];
         }
 
@@ -224,6 +242,28 @@ final class CaseFile
             return [null, $problems];
         }
 
+        /*
+         * The same two checks `open()` makes on a contested case, which this did not: it wrote
+         * `contests_case_id` straight from the request through `writable()`, so a revision could
+         * point a draft at a case id the reader's scope does not reach, or close a loop that
+         * `contests()` refuses by name.
+         */
+        if (array_key_exists('contests_case_id', $attributes) && filled($attributes['contests_case_id'])) {
+            $contested = LegalCase::query()->whereKey((int) $attributes['contests_case_id'])->first();
+
+            if (! $contested instanceof LegalCase) {
+                return [null, ['contested_case_not_found']];
+            }
+
+            if ((int) $contested->id === (int) $case->id) {
+                return [null, ['a_case_does_not_contest_itself']];
+            }
+
+            if ($this->wouldCycle($case, $contested)) {
+                return [null, ['a_contest_chain_does_not_loop']];
+            }
+        }
+
         $case->forceFill($this->writable($attributes))->save();
 
         return [$case->fresh(), []];
@@ -259,6 +299,22 @@ final class CaseFile
             return [null, ['a_proposal_records_no_decision']];
         }
 
+        if ($to === CaseVocabulary::DECIDED
+            && in_array(CaseVocabulary::LODGED, CaseVocabulary::STAGES_BY_TYPE[(string) $case->type] ?? [], true)
+            && blank($attributes['filed_on'] ?? $case->filed_on)) {
+            /*
+             * A decision on a matter that was filed needs the filing on the record. Stated as a
+             * requirement rather than as a path, because stages are legitimately skipped — an
+             * authority may decide without a visible review — and what a decision actually needs is
+             * not to have passed through `lodged` but for something to have been put to the forum.
+             *
+             * Only for the types that HAVE a lodged stage. A violation has none: it is something
+             * the business is said to have done, and nobody files it, so demanding a filing date
+             * for its determination would be demanding a date that does not exist.
+             */
+            return [null, ['missing:filed_on']];
+        }
+
         if ($to === CaseVocabulary::DECIDED) {
             /*
              * A decision names the day it was made and says what it held, in both languages. A
@@ -281,11 +337,20 @@ final class CaseFile
         }
 
         return DB::transaction(function () use ($case, $to, $by, $attributes, $from): array {
+            /*
+             * The decision's own four columns are written ONLY by the move that records a decision.
+             * Written on every move they slipped past both guards above — the §33 proposal check
+             * and the "a decision names its date and what it held" check each fire for `decided`
+             * alone — so a move to `under_review` could carry a decision summary and a decision
+             * date onto a case whose stage says nothing has been decided.
+             */
+            $dates = ['filed_on', 'hearing_on', 'action_deadline', 'reference'];
+            $decision = ['decision_on', 'decision_summary', 'decision_summary_ar', 'decision_document'];
+
             $case->forceFill([
-                ...array_intersect_key($attributes, array_flip([
-                    'filed_on', 'hearing_on', 'decision_on', 'action_deadline',
-                    'decision_summary', 'decision_summary_ar', 'decision_document', 'reference',
-                ])),
+                ...array_intersect_key($attributes, array_flip(
+                    $to === CaseVocabulary::DECIDED ? [...$dates, ...$decision] : $dates,
+                )),
                 'stage' => $to,
             ])->save();
 
@@ -320,7 +385,7 @@ final class CaseFile
             return [null, ['unknown:link']];
         }
 
-        if (! $this->riskIsReachable($riskId)) {
+        if (! $this->riskIsReachable($riskId, $case)) {
             return [null, ['risk_not_found']];
         }
 
@@ -555,9 +620,51 @@ final class CaseFile
      * Through the scoped model, so "absent" and "not yours" are the same answer — saying which
      * would tell a reader that a risk they may not see exists.
      */
-    private function riskIsReachable(int $riskId): bool
+    private function riskIsReachable(int $riskId, ?LegalCase $case = null): bool
     {
-        return LegalRisk::query()->whereKey($riskId)->exists();
+        $query = LegalRisk::query()->whereKey($riskId);
+
+        if ($case instanceof LegalCase) {
+            /*
+             * And belongs to the case's OWN entity, which the scope alone does not say: the scope is
+             * a `whereIn` over every entity the reader holds, so a reader with two of them passed it
+             * for both — and the link's composite foreign key then refused the insert with a
+             * `foreign_key_violation` and a 500, where a named problem belonged.
+             */
+            $query->where('legal_entity_id', $case->legal_entity_id);
+        }
+
+        return $query->exists();
+    }
+
+    /**
+     * The value a write would leave in a field: the request's where it says, the stored one where
+     * it is silent.
+     *
+     * `$attributes[$field] ?? $existing?->$field` is the shape this replaced, and it is wrong in one
+     * case that matters: a request sending the field EXPLICITLY as null falls through to the stored
+     * value, so the guard reads the old value while `writable()` writes the new null. An objection
+     * revised to contest nothing passed its own check by reading what it was about to erase.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private static function settling(array $attributes, ?LegalCase $existing, string $field): mixed
+    {
+        if (array_key_exists($field, $attributes)) {
+            return $attributes[$field];
+        }
+
+        return $existing?->{$field};
+    }
+
+    /** A date as a comparable string, whatever shape it arrived in. */
+    private static function asDate(mixed $value): string
+    {
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        return CarbonImmutable::parse((string) $value)->toDateString();
     }
 
     private function alreadyContestsARisk(?LegalCase $existing): bool

@@ -12,15 +12,24 @@ Read this file first. It is short on purpose. The long version is
 - **Done:** M0, M1, M2, M3, **M4a–M4e**, **M5a–M5d**, and all three of the owner's standing
   decisions (hostname privacy, evidence privacy, obligation-engine fault isolation). §13's P1 is
   closed; P2's blocking half is built.
-- **Next:** **M5e** — the governance registry (the one writer for `legal_governance_acts` and their
-  registrations), its HTTP surface and its two screens. M5d built the schema and the catalogue and
-  deliberately stopped there, the way M4a/M4b were the engine and M4c the surface, so **nothing but
-  a test writes those two tables today**.
-- **Then:** M5's remainder (§15's verified industry activities, obligation merging with provenance,
-  intercompany relationships whose consolidation half waits on §10's open owner decision, §16's
-  product compliance), then M6–M10, P1's adjacent limitations, P2's guided setup flow, and the
-  matrix's 878 dispositions.
-- **Not merged, not deployed.** Both need the owner's explicit word.
+- **Next:** **M6c** — §19's expansion advisor and §20's simulator. M6a and M6b are done: §21's risk
+  register, the penalty roll-up with its bands and exclusivity groups, the server-side heatmap, the
+  per-risk history, corrective actions on the shared task board, the §33 guardrails, the statutory
+  deadline detector, the case file with the chain violation → penalty → objection → appeal, and the
+  explainable projection. §21's SCREENS are deliberately not in M6: they are R21.23 and R21.24,
+  which the matrix puts in M9 with the rest of the unified UX.
+- **The one thing M6b left open, deliberately and on the record:** R21.13's dual control. A risk
+  closure today refuses a missing required document by name and records the closer, the moment, the
+  reason and a digest of the evidence set they saw — but not a SECOND person's approval, which the
+  requirement asks for. `ApprovalGate`, `legal.approve_actions` and the digest all exist, so the
+  remaining work is one operation and one pair of routes in M5c's `activation`/`activate` shape.
+  The matrix records it as `partial` with exactly that, rather than counted as done.
+- **Then:** M5's remainder (obligation merging with provenance, intercompany relationships whose
+  consolidation half waits on §10's open owner decision, §16's product compliance), M6's remainder
+  (§19, §20, §24, R4.10 and R4.18), then M7–M10, P1's adjacent limitations, P2's guided setup flow,
+  and the matrix's 878 dispositions.
+- **Merged into `main` under the owner's explicit authorization; not deployed.** Deployment still
+  needs their word, and no deployment verification has been fabricated in its place.
 - **The repository is PUBLIC**, and now carries no owner-specific identifier: see §9 of the tracker
   for the mapping, the two that were kept deliberately, and the historical exposure that no edit to
   the tip can undo.

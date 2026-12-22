@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Work\TaskBoard;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalObligation;
+use App\Models\LegalRisk;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
@@ -447,6 +449,85 @@ final class LegalTaskApiTest extends TestCase
     // -------------------------------------------------------------------------------
 
     /** @return array{0: User, 1: LegalObligation} */
+    #[Test]
+    public function a_corrective_actions_words_are_masked_on_the_shared_board_too(): void
+    {
+        /*
+         * Found by a review of this commit, and it is a gate removed rather than narrowed. Until
+         * §21 arrived, no task on this board could name the people a matter is about: an obligation
+         * task says "file the Q4 return". A corrective action on a risk says "write to the registrar
+         * about the Al-Rayyan filing", and the risk register masks exactly these fields behind
+         * `legal.view_sensitive_parties` — so published here in the clear they were the same words
+         * at a second address for less.
+         *
+         * Masked by KIND, not for every task: masking an obligation's title would blank the board
+         * for a reader the words were never about.
+         */
+        [$reader, $obligation] = $this->readerWithObligation(write: true);
+
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->whereKey($obligation->legal_entity_id)->sole();
+
+        /** @var LegalRisk $risk */
+        $risk = LegalRisk::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'title' => 'The quarterly return was filed late',
+            'title_ar' => 'قُدِّم الإقرار الربع سنوي متأخراً',
+            'description' => 'Filed after the statutory date.',
+            'description_ar' => 'قُدِّم بعد الموعد النظامي.',
+            'severity' => 'high',
+            'likelihood' => 'likely',
+            'provenance' => 'observed',
+            'determination' => 'possible',
+            'remediation_state' => 'open',
+            'detected_on' => '2026-11-01',
+            'recorded_at' => now(),
+        ]);
+
+        [$action, $problems] = app(TaskBoard::class)->openCorrectiveAction(
+            $risk,
+            [
+                'title' => 'Write to the registrar about the Al-Rayyan filing',
+                'detail' => 'Al-Rayyan Trading WLL has no tax number on file.',
+            ],
+            $reader,
+            $reader,
+        );
+
+        self::assertSame([], $problems, var_export($problems, true));
+        self::assertInstanceOf(Task::class, $action);
+
+        // An obligation task beside it, which must NOT be masked.
+        $this->openTask($reader, $obligation, 'File the Q4 return');
+
+        $masked = $this->actingAs($reader)->getJson('/api/v1/legal/tasks');
+
+        $masked->assertOk();
+
+        $rows = collect($masked->json('data'))->keyBy('kind');
+
+        self::assertNull($rows[Task::RISK_CORRECTIVE_ACTION]['title']);
+        self::assertNull($rows[Task::RISK_CORRECTIVE_ACTION]['detail']);
+        self::assertTrue($rows[Task::RISK_CORRECTIVE_ACTION]['masked']);
+        self::assertStringNotContainsString('Al-Rayyan', $masked->getContent() ?: '');
+
+        self::assertSame('File the Q4 return', $rows[Task::OBLIGATION_FILING]['title']);
+        self::assertFalse($rows[Task::OBLIGATION_FILING]['masked']);
+
+        // And with the grant, the words are there.
+        $entitled = $this->userWith([
+            Permissions::LEGAL_VIEW,
+            Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
+        ], [(int) $this->firstCompanyId()]);
+
+        $open = $this->actingAs($entitled)->getJson('/api/v1/legal/tasks');
+
+        self::assertSame(
+            'Write to the registrar about the Al-Rayyan filing',
+            collect($open->json('data'))->firstWhere('kind', Task::RISK_CORRECTIVE_ACTION)['title'],
+        );
+    }
+
     private function readerWithObligation(bool $write = false, bool $withDueDate = false): array
     {
         $this->seedPermissions();

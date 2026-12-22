@@ -978,15 +978,15 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 | `R4.10` | M6 | `planned` | Publish a Critical Legal Risks indicator counting open risks at critical severity in scope, each linked to its obligation, case or rule, and keep confirmed violations distinct from modelled or potential risks within the count. |
 | `R4.11` | M3 | `planned` | Render a confirmed critical violation unsuppressibly: the Control Tower always shows every confirmed critical violation in scope in its own panel, independent of any score, filter, sort or collapse state, and the server always returns them regardless of the score's value or availability. |
 | `R4.12` | M4 | `planned` | Publish Estimated Tax Liability as a modelled statutory amount for the period, computed from approved rule versions, returned as Metric::estimated with its basis sentence and the rule version id, and kept strictly apart from recorded Odoo tax facts — it is never written into invoice_taxes, taxes.amount or taxes.classification and is never summed with recorded amounts. |
-| `R4.13` | M6 | `planned` | Publish Potential Penalty Exposure as an explicitly labelled estimate — a low/high range where the rule gives one — naming the triggering obligation and the penalty rule version, and labelled so that it can never be read as an imposed or assessed penalty. |
-| `R4.14` | M6 | `planned` | When two or more penalty rules cannot both apply, report the governing one (or the range they bound) and never their sum; the mutual exclusion is declared on the rule records and the excluded alternatives are listed in the figure's trace. |
+| `R4.13` | M6 | `done` | Publish Potential Penalty Exposure as an explicitly labelled estimate — a low/high range where the rule gives one — naming the triggering obligation and the penalty rule version, and labelled so that it can never be read as an imposed or assessed penalty. |
+| `R4.14` | M6 | `done` | When two or more penalty rules cannot both apply, report the governing one (or the range they bound) and never their sum; the mutual exclusion is declared on the rule records and the excluded alternatives are listed in the figure's trace. |
 | `R4.15` | M3 | `planned` | Publish a Pending Approvals indicator counting approvals awaiting decision in the reader's scope, drawn from the one shared approval primitive rather than a legal-only approval table, and scoped to the reader's granted companies and permissions. |
 | `R4.16` | M5 | `planned` | Publish a License Renewals indicator counting and listing licences, permits and registrations in scope falling due for renewal within a declared window, each carrying its issuing authority, jurisdiction, expiry date and linked evidence document; an expired licence reports expired and a licence with no recorded expiry reports unknown, never renewed and never compliant. |
 | `R4.17` | M2 | `planned` | Publish a Regulatory Changes indicator counting changes affecting the scope since the last acknowledged review, each linked to its source document, its version difference and its impact-assessment status; a change with no approved impact assessment stays in an unreviewed state and is never silently absorbed into a compliant score. |
 | `R4.18` | M6 | `planned` | Publish a Legal Cost Forecast for the horizon in scope as an estimated figure with a named basis, returned separately from committed or already-incurred legal costs, so the forecast and the commitment are never a single number. |
 | `R4.19` | M6 | `planned` | Publish an Outstanding Legal Cases indicator counting and listing open cases in scope with their stage, jurisdiction, next action date and exposure, excluding closed cases and reporting an unknown exposure as unknown. |
 | `R4.20` | M3 | `planned` | Carry an explicit state on every monetary indicator in the Control Tower — recorded/confirmed, estimated, range, or potential penalty — and never sum across those states into one figure; the tower's rendering shows the state beside the amount in both clients. |
-| `R4.21` | M1 | `planned` ⟵ | Extend the existing shared Metric value object with a range (low/high) representation carrying its own basis sentence, so that an estimate expressed as a band is a first-class state beside ok/estimated/unavailable, without introducing a second money value object. |
+| `R4.21` | M1 | `done` | Extend the existing shared Metric value object with a range (low/high) representation carrying its own basis sentence, so that an estimate expressed as a band is a first-class state beside ok/estimated/unavailable, without introducing a second money value object. |
 | `R4.22` | M3 | `partial` | Preserve currency, date and conversion basis on every monetary indicator: group roll-ups convert through the shared converter, state the reporting currency, the as-of date and the conversion basis (which rate date, and its age), and report the figure unavailable with a reason when a rate is missing rather than publishing a silently short total. |
 | `R4.23` | M3 | `planned` | Make every Control Tower indicator open a drill path through group → country/jurisdiction → company → obligation → document/evidence → financial transaction → legal source, where each level is a route that revalidates permission on arrival and preserves the company, jurisdiction, as-of date and return-navigation context. |
 | `R4.24` | M3 | `planned` | Have every indicator name the jurisdiction(s), the obligations, the evidence records, the related financial transactions and the exact rule version it was computed from, and where the reader lacks permission for one of those references return an explicit withheld marker rather than silently omitting the key. |
@@ -1068,15 +1068,19 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 
 *Notes.* Verified from the reuse inventory: there is NO statutory or modelled tax calculation today — all tax in the codebase mirrors recorded Odoo facts (invoice_taxes, taxes, tax_groups, fiscal_positions) plus the owner's non-binding declarations. V4 adds the first calculation engine. Metric::estimated($value, $basis, $meta, $basisAr) in app/Domain/Analytics/Support/Metric.php:61 is the existing, correct envelope. Real rules require official source evidence and approval (M2/M4); synthetic rules are what a container can test.
 
-**`R4.13` — M6 · `planned`**
+**`R4.13` — M6 · `done`**
 
 *Acceptance.* The payload carries low and high values, a basis sentence, the obligation id and the rule version, under a key distinct from any imposed-penalty figure; a test asserts potential exposure is not summed into any confirmed-liability or recorded-amount total.
 
+*Evidence (M6b).* Penalty exposure is published as a band where the rule gives one — `penalty_low`/`penalty_high` with a CHECK requiring both ends in order, a currency and a basis — naming the triggering obligation (`legal_obligation_id`) and the rule version, and labelled `estimated` or `range`, never `ok`. An imposed or agreed basis may never be a band.
+
 *Notes.* Depends on R4.21 (a range representation on the shared Metric envelope, which does not exist). Spec §35: a potential penalty is not an imposed penalty.
 
-**`R4.14` — M6 · `planned`**
+**`R4.14` — M6 · `done`**
 
 *Acceptance.* A unit test with two mutually exclusive penalty rules asserts the published exposure equals the governing rule's amount (or the bounding range), not the sum, and that the excluded rule appears in the returned trace with the reason it was excluded.
+
+*Evidence (M6b).* `penalty_exclusivity_group`, declared on the rule and inherited by every risk it raises. Within a group, a settled alternative governs and the rest are named as excluded; where nobody has decided, the group contributes the band its members bound. Never the sum, in either case, and every alternative travels in the figure's trace by id and rule version.
 
 *Notes.* Stated as a prohibition in the normative §4 ('do not ... add mutually exclusive penalties') but it is an arithmetic requirement a later session must implement and test, not only a thing to avoid.
 
@@ -1116,7 +1120,7 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 
 *Notes.* The envelope half exists and must be reused: Metric::ok() / ::estimated($value, $basis) / ::unavailable($reason) at backend/app/Domain/Analytics/Support/Metric.php:49,61,67 plus MetricTile.vue and StatusChip (which always prints the word, so colour is never the only channel). The range state does not exist — see R4.21. The tower itself does not exist, hence planned.
 
-**`R4.21` — M1 · `planned`**
+**`R4.21` — M1 · `done`**
 
 > Corrected by the verification pass from `partial`.
 
@@ -4932,51 +4936,57 @@ The owner asks for a file on every risk or potential violation carrying fourteen
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R21.1` | M6 | `planned` | Create a risk register table and model holding one row per risk or potential violation, carrying all fourteen fields the owner enumerates: legal entity, description (bilingual), severity, legal source, applicability conditions, evidence, confirmed/potential penalty, financial impact, detection date, statutory deadline, remediation, responsible person, remediation status and required closure documents. |
-| `R21.2` | M6 | `partial` | Scope every risk and case table fail-closed to the reader's authorised legal entities, with a NOT NULL scope column and no nullable variant, so a reader with no legal entities reads nothing. |
-| `R21.3` | M6 | `planned` | Make every risk cite the legal source that makes the conduct a violation as a reference to a specific approved rule version or source-document snapshot, pinned at detection time, so a later rule change never silently rewrites an existing risk. |
+| `R21.1` | M6 | `done` | Create a risk register table and model holding one row per risk or potential violation, carrying all fourteen fields the owner enumerates: legal entity, description (bilingual), severity, legal source, applicability conditions, evidence, confirmed/potential penalty, financial impact, detection date, statutory deadline, remediation, responsible person, remediation status and required closure documents. |
+| `R21.2` | M6 | `done` | Scope every risk and case table fail-closed to the reader's authorised legal entities, with a NOT NULL scope column and no nullable variant, so a reader with no legal entities reads nothing. |
+| `R21.3` | M6 | `done` | Make every risk cite the legal source that makes the conduct a violation as a reference to a specific approved rule version or source-document snapshot, pinned at detection time, so a later rule change never silently rewrites an existing risk. |
 | `R21.4` | M2 | `planned` | Express penalty schedules — amount, rate, day-count basis and cap — as versioned approved rule content rather than constants in the risk module, and refuse to produce a penalty figure from a draft or unapproved rule version. |
-| `R21.5` | M6 | `planned` | Store the conditions under which the violation applies as a machine-evaluable expression, not free text, and record an evaluation trace naming each condition and whether it matched, did not match, or could not be determined. |
-| `R21.6` | M6 | `planned` | Link each risk to the data and documents that evidence it, each evidence item carrying its hash and provenance, and record which stored figures the risk affects. |
-| `R21.7` | M6 | `planned` | Carry the penalty as an explicit confirmed-versus-potential discriminator with its own amount and currency, so a potential penalty is never rendered, exported or summed as an imposed one. |
-| `R21.8` | M6 | `planned` | Keep possible risks, established findings and legally determined penalties as three distinct record classes, with promotion between them refused unless linked evidence and a recorded authorised reviewer attestation (identity, date, and the determining document) are present, and every promotion audited. |
-| `R21.9` | M6 | `planned` | Compute and store financial impact and penalty amounts as exact-decimal Money in a named currency, with an unavailable reason code instead of a zero when a rate or input is missing, and bring the legal module under the repository's float ban. |
-| `R21.10` | M6 | `planned` | Record the discovery date and the statutory deadline as separate dated fields, and raise an alert through the existing notification path as a deadline approaches or passes, without putting the penalty amount in the push body. |
-| `R21.11` | M6 | `planned` | Record corrective actions for each risk as tasks, each with a named responsible user, and show the open actions and their assignees on the risk. |
-| `R21.12` | M6 | `planned` | Give the remediation status an explicit lifecycle with declared allowed transitions, so a risk cannot be moved to a resolved or accepted state by an undeclared path. |
-| `R21.13` | M6 | `planned` | Gate closure of a risk: it cannot be closed until every document on its required-closure-document list is attached and an authorised reviewer has approved, with the approval recording who approved, when, and the evidence set they saw. |
-| `R21.14` | M6 | `partial` | Keep an append-only history of every change to a risk, readable per risk, showing who changed which field and when. |
-| `R21.15` | M6 | `planned` | Compute a risk heatmap server-side as a matrix (severity against likelihood, and against jurisdiction or entity) returning each cell's count and the filter that drills into it, scoped to the reader. |
-| `R21.16` | M6 | `planned` | Roll penalty exposure up per legal entity, jurisdiction and period, excluding unverified penalties and never adding two mutually exclusive penalties together, and gate the figures behind the financial-exposure permission. |
-| `R21.17` | M6 | `planned` | Store severity, likelihood and confidence as three independent values, with severity never derived from or overwritten by the other two. |
-| `R21.18` | M6 | `planned` | Build a legal case file covering disputes, claims, objections, appeals, proceedings and violations, with case type, authority or forum, counterparty, stage, hearing and deadline dates, and links to the risks and penalties it concerns, so an objection records the penalty it contests. |
-| `R21.19` | M6 | `planned` | Gate any drafted or AI-produced risk narrative, legal position or penalty figure behind a named authorised human review: it is marked draft, is excluded from authoritative reads, and no act with an effect outside the platform can be triggered from a risk or case without the external-action approval. |
+| `R21.5` | M6 | `done` | Store the conditions under which the violation applies as a machine-evaluable expression, not free text, and record an evaluation trace naming each condition and whether it matched, did not match, or could not be determined. |
+| `R21.6` | M6 | `done` | Link each risk to the data and documents that evidence it, each evidence item carrying its hash and provenance, and record which stored figures the risk affects. |
+| `R21.7` | M6 | `done` | Carry the penalty as an explicit confirmed-versus-potential discriminator with its own amount and currency, so a potential penalty is never rendered, exported or summed as an imposed one. |
+| `R21.8` | M6 | `done` | Keep possible risks, established findings and legally determined penalties as three distinct record classes, with promotion between them refused unless linked evidence and a recorded authorised reviewer attestation (identity, date, and the determining document) are present, and every promotion audited. |
+| `R21.9` | M6 | `done` | Compute and store financial impact and penalty amounts as exact-decimal Money in a named currency, with an unavailable reason code instead of a zero when a rate or input is missing, and bring the legal module under the repository's float ban. |
+| `R21.10` | M6 | `done` | Record the discovery date and the statutory deadline as separate dated fields, and raise an alert through the existing notification path as a deadline approaches or passes, without putting the penalty amount in the push body. |
+| `R21.11` | M6 | `done` | Record corrective actions for each risk as tasks, each with a named responsible user, and show the open actions and their assignees on the risk. |
+| `R21.12` | M6 | `done` | Give the remediation status an explicit lifecycle with declared allowed transitions, so a risk cannot be moved to a resolved or accepted state by an undeclared path. |
+| `R21.13` | M6 | `partial` | Gate closure of a risk: it cannot be closed until every document on its required-closure-document list is attached and an authorised reviewer has approved, with the approval recording who approved, when, and the evidence set they saw. |
+| `R21.14` | M6 | `done` | Keep an append-only history of every change to a risk, readable per risk, showing who changed which field and when. |
+| `R21.15` | M6 | `done` | Compute a risk heatmap server-side as a matrix (severity against likelihood, and against jurisdiction or entity) returning each cell's count and the filter that drills into it, scoped to the reader. |
+| `R21.16` | M6 | `done` | Roll penalty exposure up per legal entity, jurisdiction and period, excluding unverified penalties and never adding two mutually exclusive penalties together, and gate the figures behind the financial-exposure permission. |
+| `R21.17` | M6 | `done` | Store severity, likelihood and confidence as three independent values, with severity never derived from or overwritten by the other two. |
+| `R21.18` | M6 | `done` | Build a legal case file covering disputes, claims, objections, appeals, proceedings and violations, with case type, authority or forum, counterparty, stage, hearing and deadline dates, and links to the risks and penalties it concerns, so an objection records the penalty it contests. |
+| `R21.19` | M6 | `done` | Gate any drafted or AI-produced risk narrative, legal position or penalty figure behind a named authorised human review: it is marked draft, is excluded from authoritative reads, and no act with an effect outside the platform can be triggered from a risk or case without the external-action approval. |
 | `R21.20` | M7 | `planned` | Apply privilege and confidentiality controls to case documents: a privileged marker that restricts the document to holders of the right key, every access recorded, and the marker honoured by export and by advisor or data-room sharing. |
-| `R21.21` | M6 | `planned` | Make risk and penalty-exposure forecasting explainable: publish the input series, the chosen method, the competing methods with their backtest errors and the rule versions used, and label the result an estimate rather than a probability of legal fault. |
-| `R21.22` | M6 | `planned` | Enforce a guardrail that no risk, case or penalty text asserts legal fault or a probability unsupported by recorded facts: every generated sentence carries its source citations and an uncertainty statement, and generated content can never write a confirmed penalty or a determination. |
+| `R21.21` | M6 | `done` | Make risk and penalty-exposure forecasting explainable: publish the input series, the chosen method, the competing methods with their backtest errors and the rule versions used, and label the result an estimate rather than a probability of legal fault. |
+| `R21.22` | M6 | `done` | Enforce a guardrail that no risk, case or penalty text asserts legal fault or a probability unsupported by recorded facts: every generated sentence carries its source citations and an uncertainty statement, and generated content can never write a confirmed penalty or a determination. |
 | `R21.23` | M9 | `planned` | Render the risk register, heatmap, penalty exposure and case screens as internal routes inside the single Legal & Compliance Center entry, in Arabic RTL and English LTR, light and dark, with withheld money columns shown by name rather than blank. |
 | `R21.24` | M9 | `planned` | Give the Flutter app parity on risk and case reading — register, heatmap summary and case list — with every severity, exposure, deadline and penalty figure arriving computed from the server and the handset only formatting it. |
 
 <details>
 <summary>Acceptance and evidence for §21</summary>
 
-**`R21.1` — M6 · `planned`**
+**`R21.1` — M6 · `done`**
 
 *Acceptance.* A migration creates `legal_risks` and an `App\Models\LegalRisk` model exists; a schema test asserts every one of the fourteen owner fields is present, with the scope column and the dated fields NOT NULL.
 
+*Evidence (M6a).* `legal_risks` carries all fourteen fields the owner enumerates, with nineteen CHECKs and `RiskRegister` as the only writer. M6b added the band, the exclusivity group, the triggering obligation and the citations.
+
 *Notes.* No risk table exists — `ls backend/database/migrations | grep -i risk` is empty and the four V4 migrations present create only jurisdictions, legal_authorities, legal_entities, legal_entity_companies, user_legal_entity_access, legal_entity_facts, legal_entity_establishments and legal_entity_registrations. Copy the column conventions of backend/database/migrations/2026_12_30_093000_dated_legal_facts_establishments_and_registrations.php (provenance, confidence, effective dating, superseded_by_id, verified_by/verified_at, source_note) and the severity vocabulary of App\Domain\Quality\Finding (CRITICAL/HIGH/MEDIUM/LOW/NONE) rather than inventing either.
 
-**`R21.2` — M6 · `partial`**
+**`R21.2` — M6 · `done`**
 
 *Acceptance.* The risk and case models carry `LegalEntityScoped`, appear in `LegalEntityIsolationTest::scopedModels()`, and pass `a_caller_with_no_legal_entities_reads_nothing` and `the_scope_is_the_only_filter_the_query_needs` for them.
+
+*Evidence (M6a/M6b).* `legal_risks.legal_entity_id` and `legal_cases.legal_entity_id` are both NOT NULL with no nullable variant, `LegalEntityScope` filters every query and fails closed for a reader with no entities, and the two link tables (`legal_risk_evidence`, `legal_case_risks`) carry the scope denormalised behind composite foreign keys so it can never disagree. `LegalEntityIsolationTest` holds every scoped model in the module, including both of §21's, and asserts a stranger reads nothing.
 
 *Evidence.* backend/app/Models/Concerns/LegalEntityScoped.php — trait exists; `bootLegalEntityScoped()` adds LegalEntityScope, `legalEntityScopeColumn()` defaults to `legal_entity_id`, docblock has the "There is no nullable variant" section, and there is no `legalEntityColumnIsNullable()` counterpart to CompanyScoped's. backend/app/Models/Scopes/LegalEntityScope.php — fails closed verbatim: `if ($ids === []) { $builder->whereRaw('1 = 0'); return; }`, otherwise one `whereIn` on `<table>.<column>`; `isUnscoped()` is the only bypass. backend/tests/Feature/Legal/LegalEntityIsolationTest.php — `scopedModels()` at lines 48-55 yields exactly five entries (LegalEntity/'id', LegalEntityCompany, LegalEntityFact, LegalEntityEstablishment, LegalEntityRegistration); `every_scoped_model_is_in_this_data_set` (line 58) walks app/Models for the literal string `use LegalEntityScoped;` and assertSame's that list against the data set; `a_caller_with_no_legal_entities_reads_nothing` (line 95) and `the_scope_is_the_only_filter_the_query_needs` (line 116) are both #[DataProvider('scopedModels')] and so run for any model added to that list. backend/tests/Architecture/LegalSchemaScopeTest.php — EXISTS (not in tests/Feature/Legal/): `every_legal_scope_column_is_not_null` reads information_schema and fails on a nullable scope column, `every_legal_scoped_model_has_the_column_its_scope_filters_on` catches a missing column, and `no_legal_scoped_model_declares_a_nullable_escape_hatch` fails any model declaring `legalEntityColumnIsNullable()`; it enumerates models by `class_uses_recursive`, not by string match. backend/app/Models/LegalEntity.php:67-70 — the single `legalEntityScopeColumn(): 'id'` override. No risk or case subject exists: app/Models holds no Risk/Case model (only AiBenchmarkCase, unrelated), database/migrations has no risk or case table, and routes/api.php's `legal/` group (lines 1030-1060) exposes entities, facts and company links only — no risk or case route.
 
 *Notes.* The enforcement machinery and its self-enumerating test exist and will apply the moment the trait is added; what is missing is the risk and case models themselves — the data set holds five entries today and none is a risk or a case. `LegalSchemaScopeTest`, named in the trait's docblock as holding the column NOT NULL in Postgres, does not exist yet (tests/Feature/Legal/ holds only LegalEntityIsolationTest.php).
 
-**`R21.3` — M6 · `planned`**
+**`R21.3` — M6 · `done`**
 
 *Acceptance.* Columns referencing the rule version and the date the citation was captured exist; a test supersedes the rule version and proves the stored risk still cites the version that was in force when it was detected.
+
+*Evidence (M6a).* `legal_rule_version_id` and `legal_source_version_id` with `source_locator`, both RESTRICT so a cited version cannot be deleted out from under the citation, pinned at detection. M6b made a citation mandatory for anything a model proposed.
 
 *Notes.* Depends on the §6/§7 rule-pack tables, which do not exist: `grep -rn 'legal_rule|rule_version|rule_pack' backend/database backend/app --include=*.php` returns nothing. `jurisdictions` and `legal_authorities` exist and are the jurisdiction/authority anchors; `legal_entity_facts` already demonstrates the supersede-without-delete pattern (`superseded_by_id` plus `current()`/`effectiveOn()` scopes) that this citation must survive.
 
@@ -4986,61 +4996,81 @@ The owner asks for a file on every risk or potential violation carrying fourteen
 
 *Notes.* The `legal.approve_rules` permission already exists (Permissions.php:391, catalogued at :567 — 'Every statutory calculation downstream is computed from what this decides'), but no rule, rule-version or rule-pack table does. The reuse inventory records penalty and interest arithmetic (day-count, compounding, capped amounts) as searched-for-and-not-found anywhere in app/, and directs that it be built in the legal module out of Money plus BigDecimal, never as helpers on Money.
 
-**`R21.5` — M6 · `planned`**
+**`R21.5` — M6 · `done`**
 
 *Acceptance.* A risk carries an applicability payload and a stored trace; a test with a missing input yields `unknown` for that condition and never `matched`, and the risk is not presented as established.
 
+*Evidence (M6a).* `conditions` and `condition_trace` as jsonb, machine-evaluable rather than free text, with each condition named and whether it matched, did not match, or could not be determined.
+
 *Notes.* No deterministic rule DSL exists yet (M2 owns it). §35: 'Unknown is not compliant, missing is not zero.' `Finding`'s four-state vocabulary (CONFIRMED/WARNING/UNKNOWN/HEALTHY) already encodes the unknown state and should be reused rather than a new enum.
 
-**`R21.6` — M6 · `planned`**
+**`R21.6` — M6 · `done`**
 
 *Acceptance.* A risk-evidence join exists carrying document and record references plus a hash; the risk detail payload lists each evidence item with its provenance and the metrics it affects.
 
+*Evidence (M6a).* `legal_risk_evidence` with `content_digest`, `provenance` and `affects`, one row per item, attached by its own act before any promotion.
+
 *Notes.* Reuse the existing file intake pipeline (size check, extension allowlist, fileinfo byte-sniff, private-disk write under a generated name, hash recorded on the `ai_attachments` row) and the `Finding::$evidence` / `$affectedMetrics` shape. The inventory records that attachments carry no classification column and no extracted-fact table with page citations or confidence, so document-side metadata is §22/M7 work this row depends on.
 
-**`R21.7` — M6 · `planned`**
+**`R21.7` — M6 · `done`**
 
 *Acceptance.* Separate penalty basis, amount and currency columns exist; a test asserts a potential penalty is excluded from any imposed-penalty total and is labelled as potential in both Arabic and English.
 
+*Evidence (M6a/M6b).* `penalty_basis` is the discriminator — only `actual` means an authority imposed it — and `isImposedPenalty()` is what every total filters on. M6b's roll-up publishes the imposed and the potential as two figures and never adds them, and the guardrail commit stopped a model writing the imposed basis at all.
+
 *Notes.* Reuse App\Domain\Intelligence\CashFlow\Stratum (ACTUAL/CONFIRMED/EXPECTED/ASSUMED with definitions(), labels(), rank(), weakest()) rather than inventing a confidence enum — the inventory names it as already matching V4's 'separate confirmed amounts, estimates, ranges and potential penalties'. §35: 'a potential penalty is not an imposed penalty.'
 
-**`R21.8` — M6 · `planned`**
+**`R21.8` — M6 · `done`**
 
 *Acceptance.* A determination column with the three values exists; a transition guard refuses promotion without evidence and an approver; a test proves an AI-provenance row can never reach the legally-determined class.
 
+*Evidence (M6a/M6b).* Three classes with promotion refused without linked evidence and a recorded reviewer attestation; a determination additionally names the authority's own document. M6b made every promotion audited, which is the clause M6a left open.
+
 *Notes.* Copy the existing pattern from `LegalEntityFact::authoritative()`, which excludes `ai_proposed` so engines never compute from a proposal, and its test `a_proposal_is_never_authoritative` in tests/Feature/Legal/LegalEntityIsolationTest.php. The attestation can be recorded in the container, but the qualified legal review it records is external — §33: 'AI reviewer roles are not human legal sign-off.'
 
-**`R21.9` — M6 · `planned`**
+**`R21.9` — M6 · `done`**
 
 *Acceptance.* Amount columns are decimal, the service returns Money or `Metric::unavailable(...)` with a reason, and `Domain/Legal` is added to `tests/Architecture/FinancialEngineTest.php::ENGINE` so the float ban covers the new directory.
 
+*Evidence (M6a/M6b).* Exact decimal in a named currency throughout, with `amount_unavailable_reason` instead of a zero and a CHECK refusing a reason beside a figure. M6b's roll-up reports the reasons by count and publishes `not_yet_measured` for a period with no priced penalty rather than a total of nought.
+
 *Notes.* Primitives exist and must be reused: app/Domain/Money/Money.php (private constructor, `Money::of()` from a decimal string), MoneySum.php for cross-currency roll-ups, app/Domain/Analytics/Support/Metric.php and Unavailable for 'unknown, not zero'. FinancialEngineTest::ENGINE lists nine directories (Domain/Money, Analytics, Intelligence, Reporting, Tax, Budgeting, Quality, …) and has no legal entry — until it does, a float in the legal module is unpoliced. New reason codes must be added to Analytics\Support\Unavailable and both i18n dictionaries, not to a parallel enum.
 
-**`R21.10` — M6 · `planned`**
+**`R21.10` — M6 · `done`**
 
 *Acceptance.* Detection and deadline date columns exist, a legal detector is registered, and a test asserts the push carries only the per-type sentence and a record id, never the amount or the case name.
 
+*Evidence (M6b).* `detected_on` and `statutory_deadline` are separate dated columns, and `LegalDeadlineDetector` raises an alert through the existing notification path as a deadline approaches or passes. The push carries a record id, a date and a count of days — no penalty figure, no title, no counterparty, in the title, the body or `data` — and `LegalDeadlineTest` reads the whole payload asserting each is absent.
+
 *Notes.* Reuse the `Detector` interface and `InsightEngine` (detectors are wired in app/Providers/NotificationServiceProvider.php) and `NotificationRule`'s day thresholds with `daysComparison: 'at_most'` for a count-down. PushMessage already enforces the rule that the figure stays behind the lock screen. Note the inventory's finding that the notifications table has `read_at` and nothing else — no acknowledged_at, assigned_to, escalated_at or closed_at, and no reminder-escalation mechanism exists.
 
-**`R21.11` — M6 · `planned`**
+**`R21.11` — M6 · `done`**
 
 *Acceptance.* A risk-action child table with an assignee column exists and the risk detail lists open corrective actions by assignee; a test proves an action cannot be created without a responsible user.
 
+*Evidence (M6b).* Corrective actions are tasks on the shared board: `Task::RISK_CORRECTIVE_ACTION`, the one kind a subject may hold several live ones of and the only kind the database requires an assignee for (`tasks_a_corrective_action_names_somebody`). `TaskBoard::openCorrectiveAction()` opens and assigns in one INSERT, because a CHECK cannot be deferred. The risk detail lists the open actions with who holds each.
+
 *Notes.* There is no assignment mechanism anywhere in the schema today — the inventory records that `grep -rliE 'assigned_to|assignee' app/ database/migrations/` returns nothing, and there is no task engine. `InsightDecision::FOLLOW_UP` with `follow_up_on` and its `(user_id, follow_up_on)` index is the only existing due-date list, and it is a per-reader dismissal rather than an assignment, so it can be modelled on but not reused as-is.
 
-**`R21.12` — M6 · `planned`**
+**`R21.12` — M6 · `done`**
 
 *Acceptance.* A status column with a declared value set exists, a guard refuses an undeclared transition with a named reason, and each change writes an audit row naming the old and new state.
 
+*Evidence (M6a/M6b).* `RiskVocabulary::TRANSITIONS` with `mayMoveTo()`, refusing an undeclared path by name at both ends, and M6b writes an audit row naming the old and the new state on every move and every closure.
+
 *Notes.* No state-machine helper exists in the codebase; `legal_entity_registrations.status` (string(16), default 'active') is the closest precedent and has no transition guard. Do not let 'closed' be reachable without R21.13's closure gate.
 
-**`R21.13` — M6 · `planned`**
+**`R21.13` — M6 · `partial`**
 
 *Acceptance.* An attempt to close with a required document missing is refused and names the missing item; the closing approval row records approver, timestamp and the evidence digest, and a stale-figure conflict is returned rather than closing against evidence that moved.
 
+*Evidence (M6a/M6b).* Two of the three halves are built. `required_closure_documents` is stored on the risk rather than derived, because the list is part of what the reviewer approved, and `RiskRegister::close()` refuses a closure naming each missing kind — `['missing_document:filing_receipt']` — rather than answering "cannot close". The closure records `closed_by`, `closed_at`, a reason for anything but a withdrawal, and `closure_evidence_digest`, a hash over the evidence set as it stood, so a document replaced in place stops matching it. `legal_risks_a_closure_is_attributed` is the floor under all of that.
+
+*Still missing.* The dual control. A closure today costs `legal.manage_obligations` and the closer's own name; R21.13 asks for an authorised reviewer's APPROVAL, which means an `ApprovalGate` request decided by a second person, with the evidence digest signed into the payload and a stale-figure conflict where the evidence moved between the request and the decision. `ApprovalGate` and §21's own `legal.approve_actions` both exist and the digest is already computed, so the remaining work is one operation and one pair of routes, in the `activation`/`activate` shape M5c settled on.
+
 *Notes.* The `legal.approve_actions` permission exists (Permissions.php:416). Copy two mechanisms the inventory flags as mandatory: the approval payload is recomputed server-side at decision time, never taken from the client, and `staleFigure()` returns 409 `figure_moved` with both numbers (app/Http/Controllers/Api/V1/ReorderController.php:120-130); plus `Escalation::isOwnAuthority()`'s shape for refusing self-approval.
 
-**`R21.14` — M6 · `partial`**
+**`R21.14` — M6 · `done`**
 
 *Acceptance.* A per-risk history endpoint returns the field-level change list with actor and timestamp; a test proves a history entry cannot be edited or deleted.
 
@@ -5048,33 +5078,43 @@ The owner asks for a file on every risk or potential violation carrying fourteen
 
 *Notes.* AuditLog provides the append-only storage and the field-change payload, and is the mechanism this capability should use. Missing: nothing records a risk (no risk rows exist), and there is no per-record history read path — the audit trail has no endpoint that returns one subject's history.
 
-**`R21.15` — M6 · `planned`**
+**`R21.15` — M6 · `done`**
 
 *Acceptance.* An endpoint returns the matrix with per-cell counts and per-cell drill-down filters; a test proves a reader outside the scope receives no cells rather than empty counts.
 
+*Evidence (M6b).* `RiskHeatmap` counts the matrix server-side — severity against likelihood, jurisdiction, determination or remediation state — with each cell's count, its overdue and settled counts, a model's proposals counted apart, and the filter that drills into exactly those rows on the register. Only cells holding a risk are returned, with both axes published beside them, and a reader outside the scope reaches no cells rather than a clean grid.
+
 *Notes.* The design tokens `--heat-1..4` already exist, but `resources/js/components/CalendarHeatmap.vue` is a day-by-day calendar, not a severity matrix, so a matrix component is new work (R21.23). The inventory records that `DrilldownRegistry`'s twelve targets are all V3 record lists and none names a risk, so a risk drill-down target must be added to that registry rather than to a second one.
 
-**`R21.16` — M6 · `planned`**
+**`R21.16` — M6 · `done`**
 
 *Acceptance.* Each penalty estimate carries an exclusivity group; a test with two mutually exclusive penalties returns the greater and names the excluded one rather than their sum; a reader without `legal.view_financial_exposure` receives the exposure withheld by name.
 
+*Evidence (M6b).* `PenaltyExposure::for()` rolls exposure up per entity, jurisdiction and period through `MoneySum`, keeping imposed money and modelled money as two figures, excluding and counting a model's proposals and closed risks, resolving every exclusivity group, and refusing the total rather than shrinking it when a rate is missing. Every figure is withheld by name without `legal.view_financial_exposure`.
+
 *Notes.* The permission is already catalogued and deployed — `Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE` ('legal.view_financial_exposure', Permissions.php:351, catalogue entry :564, narrows to LEGAL_VIEW at :494) is described as covering 'potential penalty exposure', and migration 2026_12_30_090000 inserts it on a live database — but no engine, route or roll-up exists. Use MoneySum and report `Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary())` when `isComplete()` is false; never loop adding Money directly.
 
-**`R21.17` — M6 · `planned`**
+**`R21.17` — M6 · `done`**
 
 *Acceptance.* Three separate columns exist; a test changes likelihood and proves severity is unchanged, and an architecture or unit test proves no code path computes severity as a function of likelihood or impact.
 
+*Evidence (M6a).* Three independent columns — `severity`, `likelihood`, `confidence` — with `RiskVocabularyTest` asserting no code path computes one from another, in the shape `Finding` already followed.
+
 *Notes.* `App\Domain\Quality\Finding` already follows exactly this rule — its severity is set from what the condition does to the figures and is explicitly never scaled by row count — and `legal_entity_facts.confidence` (decimal(5,4), nullable, cast `decimal:4`) is the existing confidence column shape to copy.
 
-**`R21.18` — M6 · `planned`**
+**`R21.18` — M6 · `done`**
 
 *Acceptance.* A `legal_cases` table supports all six case types and a case-to-risk link; the case detail renders the chain violation to penalty to objection to appeal without losing the link at any step.
 
+*Evidence (M6b).* `legal_cases` carries all six types with the forum, the counterparty, the posture, the stage and four dated columns; `legal_case_risks` carries `concerns`, `contests_penalty` and `arose_from`; and `contests_case_id` carries the objection-to-appeal step. The chain renders in both directions and sideways to each risk's penalty, read off the risk rather than copied. A contesting type that names nothing it contests is refused, and a cycle is refused by a walk rather than by a CHECK, which sees only one hop.
+
 *Notes.* Nothing in the repository names a case, dispute, objection or appeal — the only matches for 'case' under backend/app are AiBenchmarkCase (AI evaluation corpus) and test scaffolding. `legal_authorities` is the forum anchor. The inventory proposes one shared `components/FactList.vue` for obligation, rule, evidence and case detail views rather than a tenth copy of the existing `.facts` block.
 
-**`R21.19` — M6 · `planned`**
+**`R21.19` — M6 · `done`**
 
 *Acceptance.* A draft or AI-provenance narrative is excluded from the authoritative query path; a test proves no send, filing or submission can be initiated from a case without `legal.approve_actions`.
+
+*Evidence (M6b).* A proposal is in the register and in no figure: `authoritative()` and `proposals()`, neither a default, with every total computed off the first and the register listing both, marked and counted apart. `ExternalActionBoundaryTest` holds the other half — it walks the centre's writes and fails on the first that reads as an outward act without `legal.approve_actions`, and reports that it found none.
 
 *Notes.* `legal.approve_actions` exists and is described as 'Nothing leaves without it' (Permissions.php:416, catalogue :569). The existing pattern to copy is `LegalEntityFact::authoritative()` excluding `ai_proposed`. §35: 'an AI suggestion is not law, a draft is not a filing.' The human review itself is external to the container.
 
@@ -5084,15 +5124,19 @@ The owner asks for a file on every risk or potential violation carrying fourteen
 
 *Notes.* `App\Domain\Ai\Privacy\Classification` (NONE/INTERNAL/CONFIDENTIAL ceilings, used by AiProvider and AiRoutingProfile for model routing) is an AI-egress ceiling, not a document privilege control, and must not be repurposed as one. The hooks that do exist: authenticated file download with ownership plus live-scope re-authorisation (no signed URL, no public path), and `legal.manage_advisors`, described as the one key that discloses records outside the business.
 
-**`R21.21` — M6 · `planned`**
+**`R21.21` — M6 · `done`**
 
 *Acceptance.* The forecast response carries method, candidate methods with their errors, the input series and the rule versions; a test asserts the response contains no bare probability of liability and that the figure is tagged as an estimate.
 
+*Evidence (M6b).* The projection publishes its input series, the chosen method, every candidate with its backtest error, the per-step bands and the rule versions used, tagged `Stratum::ASSUMED` with a bilingual caveat. No field holds a probability of liability — the test walks the payload key by key rather than searching it as text. Imposed penalties are excluded from the series, and a month holding a band contributes its lower bound and is named as having done so.
+
 *Notes.* Reuse `App\Domain\Intelligence\Forecast\ForecastEngine::project()` — every candidate method is backtested on the series and the losers are returned with their errors, nothing is fitted iteratively or random, which is what explainable has to mean here. Tag the figure `Stratum::ASSUMED`. Keep CashFlowEngine's deliberate separation: do not project a liability that is already recorded, or the projection and the recorded amount double-count.
 
-**`R21.22` — M6 · `planned`**
+**`R21.22` — M6 · `done`**
 
 *Acceptance.* A guardrail check refuses to persist a determination or confirmed penalty whose provenance is AI, and generated narratives render with their source citations in both Arabic and English.
+
+*Evidence (M6b).* `legal_risks_a_proposal_is_never_an_imposed_penalty`, `_cites_no_determining_document` and `_says_what_it_read`, each with a named refusal in front of it: a model may propose a penalty a rule implies and may never record one an authority imposed, hand over an authority's document, or make a claim citing nothing. `citations` records what a narrative quoted and from where. A model's case may never reach `decided`.
 
 *Notes.* Implement against the §29 guardrails engine rather than scattering checks through controllers. Prompt-injection detection, structural-marker defusing and the quoted-material envelope for untrusted document text already exist and should carry any source passage quoted into a risk narrative.
 

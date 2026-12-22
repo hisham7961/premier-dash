@@ -90,12 +90,33 @@ final class RiskHeatmap
                  * one grid is how a cell's count and its overdue count come to disagree, and the
                  * disagreement shows on screen as an overdue count larger than the cell.
                  */
+                /*
+                 * Over the SAME population as the cell's count, which is the part that was wrong:
+                 * `total` filtered out a model's proposals and `overdue` did not, so a cell holding
+                 * one human finding and two overdue proposals published `{count: 1, overdue: 2}` —
+                 * an overdue count larger than the cell it sits in, read by an owner as two missed
+                 * statutory deadlines that nobody has reviewed.
+                 *
+                 * `proposed_overdue` counts the other population, beside it rather than folded in,
+                 * because a proposal with a date in the past is worth seeing — and worth seeing as
+                 * what it is.
+                 */
                 DB::raw(
-                    'count(*) filter (where statutory_deadline is not null'
+                    "count(*) filter (where provenance <> 'ai_proposed'"
+                    .' and statutory_deadline is not null'
                     .' and statutory_deadline < current_date'
                     ." and remediation_state not in ('resolved', 'accepted', 'withdrawn')) as overdue"
                 ),
-                DB::raw("count(*) filter (where determination <> 'possible') as settled"),
+                DB::raw(
+                    "count(*) filter (where provenance = 'ai_proposed'"
+                    .' and statutory_deadline is not null'
+                    .' and statutory_deadline < current_date'
+                    ." and remediation_state not in ('resolved', 'accepted', 'withdrawn')) as proposed_overdue"
+                ),
+                DB::raw(
+                    "count(*) filter (where provenance <> 'ai_proposed'"
+                    ." and determination <> 'possible') as settled"
+                ),
             ])
             ->get();
 
@@ -103,6 +124,7 @@ final class RiskHeatmap
         $total = 0;
         $proposed = 0;
         $overdue = 0;
+        $proposedOverdue = 0;
 
         foreach ($rows as $row) {
             $axis = $row->axis === null ? null : (string) $row->axis;
@@ -113,6 +135,7 @@ final class RiskHeatmap
                 'count' => (int) $row->total,
                 'proposed' => (int) $row->proposed,
                 'overdue' => (int) $row->overdue,
+                'proposed_overdue' => (int) $row->proposed_overdue,
                 'settled' => (int) $row->settled,
 
                 /*
@@ -134,6 +157,7 @@ final class RiskHeatmap
             $total += (int) $row->total;
             $proposed += (int) $row->proposed;
             $overdue += (int) $row->overdue;
+            $proposedOverdue += (int) $row->proposed_overdue;
         }
 
         return [
@@ -146,12 +170,13 @@ final class RiskHeatmap
             // Both axes, so a client draws the whole grid and leaves the cells this did not
             // return blank rather than printing a nought in them.
             'severities' => RiskVocabulary::SEVERITIES,
-            'axis_values' => $this->axisValues($against, $entity, $from, $to),
+            'axis_values' => $this->axisValues($against, $entity, $from, $to, $openOnly),
 
             'cells' => $cells,
             'counted' => $total,
             'proposed' => $proposed,
             'overdue' => $overdue,
+            'proposed_overdue' => $proposedOverdue,
 
             /*
              * §4's sentence about coverage, said about this grid. An owner reading a pale heatmap
@@ -175,12 +200,24 @@ final class RiskHeatmap
      *
      * @return list<array<string, mixed>>
      */
-    private function axisValues(string $against, LegalEntity $entity, string $from, string $to): array
-    {
+    private function axisValues(
+        string $against,
+        LegalEntity $entity,
+        string $from,
+        string $to,
+        bool $openOnly,
+    ): array {
         if ($against === 'jurisdiction') {
             return LegalRisk::query()
                 ->where('legal_risks.legal_entity_id', $entity->id)
                 ->whereBetween('detected_on', [$from, $to])
+                /*
+                 * The same narrowing the cells got. Without it, asking for the open risks drew a
+                 * column for a jurisdiction whose risks had all been resolved — a fully blank
+                 * column under a note saying a blank cell means nothing was recorded there, which
+                 * is the opposite of what happened.
+                 */
+                ->when($openOnly, fn ($q) => $q->whereNotIn('remediation_state', RiskVocabulary::CLOSED_STATES))
                 ->leftJoin('jurisdictions', 'jurisdictions.id', '=', 'legal_risks.jurisdiction_id')
                 ->distinct()
                 ->select([

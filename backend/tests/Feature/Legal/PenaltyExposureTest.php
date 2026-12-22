@@ -413,6 +413,159 @@ final class PenaltyExposureTest extends TestCase
         self::assertSame('late_filing_q3', $answer['excluded']['mutually_exclusive'][0]['group']);
     }
 
+    #[Test]
+    public function an_imposed_alternative_ends_the_question_and_is_not_banded_with_the_rest(): void
+    {
+        /*
+         * Found by an adversarial review of this very commit, and reproduced by its verifier before
+         * it was fixed. Two alternatives, one of them imposed by an authority, neither settled: the
+         * group was handed whole to `bandAcross()`, so KWD 1,000 an authority had actually imposed
+         * was published as the TOP of a potential estimate while the imposed figure — the only one
+         * in this module a reader reads as a liability — reported that nothing had been imposed.
+         * Two §35 breaches in one payload, in the module built to keep those two kinds of money
+         * apart.
+         */
+        $imposed = $this->penalty('1000.000', basis: RiskVocabulary::IMPOSED, group: 'late_filing_q3');
+        $estimated = $this->penalty('500.000', group: 'late_filing_q3');
+
+        $answer = $this->exposure();
+
+        self::assertSame('1000.000', $answer['imposed']->decimal(), 'the imposed penalty is the one that is owed');
+        self::assertFalse($answer['imposed']->isEstimated());
+
+        // And it is in no potential figure at all — not as a bound, not as an estimate.
+        self::assertFalse($answer['potential']->isAvailable());
+        self::assertSame(Unavailable::NOT_YET_MEASURED, $answer['potential']->reason);
+
+        // The excluded alternative is named, and the reason says the authority decided it.
+        $excluded = $answer['excluded']['mutually_exclusive'];
+
+        self::assertCount(1, $excluded);
+        self::assertSame('imposed', $excluded[0]['because']);
+        self::assertSame($imposed->id, $excluded[0]['governing_risk_id']);
+        self::assertSame([$estimated->id], array_column($excluded[0]['alternatives'], 'risk_id'));
+    }
+
+    #[Test]
+    public function a_settled_estimate_does_not_govern_over_an_imposed_sibling(): void
+    {
+        /*
+         * The same group, one step worse: a reviewer establishes the CHEAPER alternative, and the
+         * governing member used to be chosen by determination alone — so the imposed amount
+         * vanished from every figure, appearing only as a masked line in the trace. Somebody
+         * establishing an estimate cannot discharge a penalty an authority has imposed.
+         */
+        $imposed = $this->penalty('1000.000', basis: RiskVocabulary::IMPOSED, group: 'late_filing_q3');
+        $estimated = $this->penalty('500.000', group: 'late_filing_q3');
+
+        $this->settle($estimated);
+
+        $answer = $this->exposure();
+
+        self::assertSame('1000.000', $answer['imposed']->decimal());
+        self::assertFalse($answer['potential']->isAvailable());
+        self::assertSame($imposed->id, $answer['excluded']['mutually_exclusive'][0]['governing_risk_id']);
+    }
+
+    #[Test]
+    public function the_series_resolves_the_alternatives_the_total_resolves(): void
+    {
+        /*
+         * Two reviewers found this independently. The forecast's input series was built from the
+         * raw risks rather than from the resolved contributions, so it summed two alternatives and
+         * published — for the same register, over the same period — a monthly figure above the
+         * exposure screen's own band ceiling. A figure the statute makes unreachable, fitted and
+         * projected forward, with nothing on either payload saying which of them had resolved the
+         * group.
+         */
+        $this->penalty('500.000', group: 'late_filing_q3');
+        $this->penalty('1000.000', group: 'late_filing_q3');
+
+        $series = app(PenaltyExposure::class)->seriesFor($this->entity(), '2026-10-01', '2026-12-31');
+
+        self::assertSame(['2026-11'], array_keys($series['buckets']));
+
+        /*
+         * 500, not 1,500. The group resolves to the band [500 .. 1,000] and a series takes the
+         * band's FLOOR, because a series is one number per bucket and the floor is the one the
+         * register can stand behind. The number that must never appear is their sum, which is what
+         * the series published before the resolution moved into one place.
+         */
+        self::assertSame('500.000000', $series['buckets']['2026-11']);
+        self::assertNotSame('1500.000000', $series['buckets']['2026-11']);
+        self::assertSame(1, $series['contributions'], 'one group, one contribution');
+
+        // A band in the month, so the series says the line is a floor there.
+        self::assertSame(['2026-11'], $series['banded_buckets']);
+        self::assertSame('KWD', $series['currency']);
+    }
+
+    #[Test]
+    public function the_series_says_why_it_is_empty_rather_than_showing_an_empty_register(): void
+    {
+        // The currency was tested inside the loop, so every priced penalty was dropped without
+        // being counted: an entity with recorded penalties and no reporting currency reported zero
+        // observations, zero contributions and nothing unpriceable, and the forecast then said the
+        // register held no exposure history at all.
+        $entity = $this->entity();
+        $entity->forceFill(['functional_currency' => null])->save();
+
+        $this->linkCompanies(['KWD', 'AED']);
+        $this->penalty('400.000');
+
+        $series = app(PenaltyExposure::class)->seriesFor($entity->fresh() ?? $entity, '2026-10-01', '2026-12-31');
+
+        self::assertSame([], $series['buckets']);
+        self::assertNull($series['currency']);
+        self::assertSame(1, $series['unpriceable'], 'the penalty that could not be priced is counted');
+        self::assertSame(Unavailable::DATA_NOT_AVAILABLE, $series['unavailable_reason']);
+    }
+
+    #[Test]
+    public function an_empty_jurisdiction_row_denies_nothing_about_the_entity(): void
+    {
+        /*
+         * `total()` answers both the entity's figure and each jurisdiction row, and its empty-set
+         * sentence was written entity-wide — so a jurisdiction holding no imposed penalty published
+         * "no authority has imposed a penalty on this entity in this period" beside a sibling row
+         * showing one. Clients render the server's own `detail` in preference to any dictionary
+         * entry, so that sentence reached the screen verbatim.
+         */
+        $bahrain = $this->jurisdiction('BH', 'Bahrain', 'البحرين');
+
+        $this->penalty('900.000', basis: RiskVocabulary::IMPOSED);
+        $this->penalty('600.000', jurisdiction: $bahrain);
+
+        $rows = collect($this->exposure()['by_jurisdiction'])->keyBy('jurisdiction');
+
+        self::assertSame('900.000', $rows['Kuwait']['imposed']->decimal());
+
+        $empty = $rows['Bahrain']['imposed'];
+
+        self::assertFalse($empty->isAvailable());
+        self::assertStringContainsString('Bahrain', (string) $empty->detail);
+        self::assertStringNotContainsString('this entity', (string) $empty->detail);
+        self::assertSame('Bahrain', $empty->meta['within'] ?? null);
+    }
+
+    #[Test]
+    public function the_reasons_for_no_figure_describe_the_risks_the_total_tried_to_price(): void
+    {
+        // Read off every row in scope, the reasons described risks the total never attempted — and
+        // double-counted rows already reported as closed, so the exclusion buckets summed to more
+        // than the number of risks set aside.
+        $this->penalty('400.000');
+        $this->close($this->risk());
+        $this->close($this->risk());
+        $this->risk();
+
+        $answer = $this->exposure();
+
+        self::assertSame(2, $answer['excluded']['closed']);
+        self::assertSame(['not_recorded' => 1], $answer['excluded']['no_amount']);
+        self::assertSame(2, $answer['counted']);
+    }
+
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
 
     /** @return array<string, mixed> */

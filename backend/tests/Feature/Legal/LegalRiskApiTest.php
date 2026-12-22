@@ -558,6 +558,73 @@ final class LegalRiskApiTest extends TestCase
     }
 
     #[Test]
+    public function a_cell_never_reports_more_overdue_than_it_reports_risks(): void
+    {
+        /*
+         * Found by a review of this commit. The cell's count filtered out a model's proposals and
+         * the overdue count did not, so a cell holding one human finding and two overdue proposals
+         * published `{count: 1, overdue: 2}` — an overdue count larger than the cell it sits in,
+         * read by an owner as two missed statutory deadlines nobody has reviewed.
+         */
+        $this->risk(['severity' => RiskVocabulary::CRITICAL]);
+
+        foreach ([1, 2] as $n) {
+            $this->risk([
+                'severity' => RiskVocabulary::CRITICAL,
+                'provenance' => 'ai_proposed',
+                'legal_rule_version_id' => $this->citedRuleVersion(),
+                'statutory_deadline' => '2026-11-0'.$n,
+                'detected_on' => '2026-10-15',
+            ]);
+        }
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31');
+
+        $response->assertOk();
+
+        $cell = $response->json('data.cells.0');
+
+        self::assertSame(1, $cell['count']);
+        self::assertSame(0, $cell['overdue'], 'the findings are not overdue');
+        self::assertSame(2, $cell['proposed']);
+        self::assertSame(2, $cell['proposed_overdue'], 'the proposals are, and are counted as proposals');
+        self::assertLessThanOrEqual($cell['count'], $cell['overdue']);
+        self::assertSame(0, $response->json('data.overdue'));
+        self::assertSame(2, $response->json('data.proposed_overdue'));
+    }
+
+    #[Test]
+    public function the_open_grid_draws_no_column_for_a_jurisdiction_whose_risks_all_closed(): void
+    {
+        // The axis was derived from every row in the period while the cells held only the open
+        // ones, so a jurisdiction whose risks were all resolved drew a fully blank column — under
+        // a note saying a blank cell means nothing was recorded there, which is the opposite of
+        // what had happened.
+        $bahrain = $this->jurisdiction('BH', 'Bahrain', 'البحرين');
+
+        $this->risk();
+        $closed = $this->risk(['jurisdiction_id' => (int) $bahrain->id]);
+
+        $closed->forceFill([
+            'remediation_state' => RiskVocabulary::ACCEPTED,
+            'closed_by' => $this->fullReader()->id,
+            'closed_at' => now(),
+            'closure_note' => 'Accepted.',
+        ])->save();
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31&against=jurisdiction&open=1');
+
+        $response->assertOk();
+
+        self::assertSame(
+            [(string) $this->jurisdiction()->id],
+            array_column($response->json('data.axis_values'), 'key'),
+        );
+    }
+
+    #[Test]
     public function the_heatmap_refuses_an_axis_it_cannot_draw(): void
     {
         $this->actingAs($this->fullReader())
@@ -1180,6 +1247,7 @@ final class LegalRiskApiTest extends TestCase
         $response->assertOk();
 
         self::assertSame(['2026-09'], $response->json('data.banded_buckets'));
+        self::assertSame('KWD', $response->json('data.currency'));
 
         // The stored precision, as the register holds it. Not the midpoint, which is the point.
         self::assertSame('1000.000000', $response->json('data.series.2026-09'));
@@ -1208,6 +1276,10 @@ final class LegalRiskApiTest extends TestCase
 
         self::assertNull($response->json('data.projection'));
         self::assertNull($response->json('data.series'));
+
+        // The band months are the exposure gate's own bit: a bucket is listed there exactly when a
+        // risk in it carries a band, which is what `penalty.is_band` says on the register.
+        self::assertNull($response->json('data.banded_buckets'));
         self::assertTrue($response->json('data.exposure_withheld'));
         self::assertStringNotContainsString('500.000', $response->getContent() ?: '');
 
@@ -1341,23 +1413,27 @@ final class LegalRiskApiTest extends TestCase
         ]);
     }
 
-    private function jurisdiction(): Jurisdiction
+    private function jurisdiction(string $code = 'KW', string $name = 'Kuwait', string $nameAr = 'الكويت'): Jurisdiction
     {
-        if ($this->jurisdictionRow !== null) {
+        if ($code === 'KW' && $this->jurisdictionRow !== null) {
             return $this->jurisdictionRow;
         }
 
         /** @var Jurisdiction $jurisdiction */
         $jurisdiction = Jurisdiction::query()->create([
-            'code' => 'KW',
+            'code' => $code,
             'level' => 'country',
-            'country_code' => 'KW',
-            'name' => 'Kuwait',
-            'name_ar' => 'الكويت',
+            'country_code' => $code,
+            'name' => $name,
+            'name_ar' => $nameAr,
             'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
         ]);
 
-        return $this->jurisdictionRow = $jurisdiction;
+        if ($code === 'KW') {
+            $this->jurisdictionRow = $jurisdiction;
+        }
+
+        return $jurisdiction;
     }
 
     private function entity(): LegalEntity

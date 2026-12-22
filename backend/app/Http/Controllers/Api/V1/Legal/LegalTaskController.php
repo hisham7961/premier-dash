@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Http\Controllers\Controller;
 use App\Models\LegalObligation;
@@ -94,7 +95,9 @@ class LegalTaskController extends Controller
             ->paginate(min(200, max(1, (int) $request->integer('per_page', 50))));
 
         return response()->json([
-            'data' => collect($rows->items())->map(fn (Task $t): array => $this->present($t))->all(),
+            'data' => collect($rows->items())
+                ->map(fn (Task $t): array => $this->present($t, $this->maySeeParties($request)))
+                ->all(),
             'meta' => [
                 'total' => $rows->total(),
                 'per_page' => $rows->perPage(),
@@ -165,7 +168,7 @@ class LegalTaskController extends Controller
         ], $request->user());
 
         return response()->json([
-            'data' => $this->present($task),
+            'data' => $this->present($task, $this->maySeeParties($request)),
             'meta' => [
                 'assignment_problems' => $assignmentProblems,
                 'deadline_note' => __('legal.task_deadline_belongs_to_the_obligation'),
@@ -228,7 +231,7 @@ class LegalTaskController extends Controller
             return response()->json([
                 'message' => __('legal.task_rejected'),
                 'problems' => $problems,
-                'data' => $this->present($current->fresh() ?? $current),
+                'data' => $this->present($current->fresh() ?? $current, $this->maySeeParties($request)),
             ], 422);
         }
 
@@ -237,7 +240,7 @@ class LegalTaskController extends Controller
             'progress_percent' => $validated['progress_percent'] ?? null,
         ], static fn ($v): bool => $v !== null), $request->user());
 
-        return response()->json(['data' => $this->present($current->fresh() ?? $current)]);
+        return response()->json(['data' => $this->present($current->fresh() ?? $current, $this->maySeeParties($request))]);
     }
 
     /** Assign a task, recording who assigned it. */
@@ -281,7 +284,12 @@ class LegalTaskController extends Controller
             'assigned_to' => $assignee->id,
         ], $actor);
 
-        return response()->json(['data' => $this->present($assigned instanceof Task ? $assigned : $subject)]);
+        return response()->json([
+            'data' => $this->present(
+                $assigned instanceof Task ? $assigned : $subject,
+                $this->maySeeParties($request),
+            ),
+        ]);
     }
 
     // ---------------------------------------------------------------- presentation
@@ -296,18 +304,45 @@ class LegalTaskController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function present(Task $task): array
+    /**
+     * Whether this reader may read the words of a task that names people.
+     *
+     * Resolved once per action and handed to the presenter, rather than asked inside it: a
+     * presenter that reaches for the request is one that answers "nobody" when there is no request,
+     * which is how a background export comes to publish what a screen withholds.
+     */
+    private function maySeeParties(Request $request): bool
     {
+        return $request->user()?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true;
+    }
+
+    private function present(Task $task, bool $maySeeParties): array
+    {
+        /*
+         * ── One kind of task names the people a dispute is about ──
+         *
+         * Until §21 arrived, no task on this board could: an obligation task says "file the Q4
+         * return", and a rule review says which rule. A corrective action on a risk says "write to
+         * the registrar about the Al-X filing", and the register masks exactly these four fields
+         * behind `legal.view_sensitive_parties` — so published here in the clear they were the
+         * same words at a second address for less, which is a gate removed rather than narrowed.
+         *
+         * Masked by kind rather than for every task, because masking an obligation's title would
+         * blank the board for a reader the words were never about.
+         */
+        $masked = (string) $task->kind === Task::RISK_CORRECTIVE_ACTION && ! $maySeeParties;
+
         return [
             'id' => (int) $task->id,
             'kind' => (string) $task->kind,
-            'title' => (string) $task->title,
-            'detail' => $task->detail,
+            'title' => $masked ? null : (string) $task->title,
+            'detail' => $masked ? null : $task->detail,
+            'masked' => $masked,
             'state' => (string) $task->state,
             'is_settled' => $task->isSettled(),
-            'blocked_reason' => $task->blocked_reason,
+            'blocked_reason' => $masked ? null : $task->blocked_reason,
             'progress_percent' => $task->progress_percent === null ? null : (int) $task->progress_percent,
-            'progress_note' => $task->progress_note,
+            'progress_note' => $masked ? null : $task->progress_note,
             'scope_kind' => (string) $task->scope_kind,
             'legal_entity_id' => $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
             'jurisdiction_id' => $task->jurisdiction_id === null ? null : (int) $task->jurisdiction_id,

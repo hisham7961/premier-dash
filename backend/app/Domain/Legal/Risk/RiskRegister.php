@@ -116,6 +116,22 @@ final class RiskRegister
             $problems[] = 'missing:detected_on';
         }
 
+        /*
+         * The deadline cannot precede the detection, said before the database says it.
+         * `legal_risks_dates_are_ordered` refuses it and nothing in front of it did, so a writer
+         * who typed the two dates the wrong way round met a `check_violation` and a 500 where a
+         * named problem belonged. A register whose dates run backwards is one whose overdue count
+         * means nothing, which is why the constraint exists — and the guard is what lets somebody
+         * fix it.
+         */
+        $deadline = array_key_exists('statutory_deadline', $attributes)
+            ? $attributes['statutory_deadline']
+            : $existing?->statutory_deadline;
+
+        if (filled($detected) && filled($deadline) && self::asDate($deadline) < self::asDate($detected)) {
+            $problems[] = 'dates_are_ordered';
+        }
+
         $problems = [
             ...$problems,
             ...$this->moneyProblems($attributes, $existing),
@@ -123,6 +139,16 @@ final class RiskRegister
         ];
 
         return array_values(array_unique($problems));
+    }
+
+    /** A date as a comparable string, whatever shape it arrived in. */
+    private static function asDate(mixed $value): string
+    {
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        return CarbonImmutable::parse((string) $value)->toDateString();
     }
 
     /**

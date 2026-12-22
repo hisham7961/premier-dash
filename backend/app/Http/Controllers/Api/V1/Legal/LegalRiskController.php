@@ -385,10 +385,14 @@ final class LegalRiskController extends Controller
                 'actions' => RiskRegister::ACTIONS,
 
                 /*
-                 * Said rather than assumed. A history that began when the register did cannot show
-                 * what happened to a risk before that, and an owner reading a short trail should
-                 * know whether it is short because little happened or because the trail starts
-                 * late.
+                 * What the note claims is what it says, which a review of this commit found it did
+                 * not: the comment here promised a reader could tell a short trail from a
+                 * late-starting one, and the sentence below says nothing of the kind. The claim is
+                 * withdrawn rather than the sentence extended, because no risk this code can
+                 * produce HAS a late-starting trail — `RiskRegister::record()` is the only writer
+                 * of `legal_risks` and logs `legal.risk_recorded` in the same call, so every row
+                 * has at least one entry. A caveat about rows that cannot exist would be a second
+                 * untrue sentence rather than a repair of the first.
                  */
                 'note' => 'This trail is append-only and cannot be edited or deleted. It records '
                     .'what changed and who changed it, and deliberately not the words of a risk or '
@@ -582,6 +586,21 @@ final class LegalRiskController extends Controller
 
                 // R21.21's "input series", so a reader can see what was fitted rather than trust it.
                 'series' => $disclosure->exposure ? $series['buckets'] : null,
+
+                /*
+                 * The unit the series and the projection are in. Published because every other
+                 * money figure in this module carries one, and a chart of bare decimal strings is a
+                 * chart a reader supplies their own currency for — on a screen that sits beside an
+                 * exposure total in a named one.
+                 */
+                'currency' => $series['currency'],
+
+                /*
+                 * Why there is no series, where there is none. An entity whose verified companies
+                 * disagree on a currency and which declares none has nothing to state a figure in,
+                 * and an empty series with no reason reads as a register with no penalties in it.
+                 */
+                'unavailable_reason' => $series['unavailable_reason'],
                 'observations' => count($series['buckets']),
                 'contributions' => $series['contributions'],
 
@@ -589,8 +608,14 @@ final class LegalRiskController extends Controller
                  * A month holding a band contributed its LOW bound — a series is one number per
                  * bucket and the honest one is the floor — and the months that did are named, so a
                  * reader knows the line is a floor there rather than a figure.
+                 *
+                 * Behind the exposure gate with the series it describes. A bucket is listed here
+                 * exactly when a contributing risk carries a band, which is the same bit the
+                 * register publishes as `penalty.is_band` and withholds without this grant; left
+                 * ungated it told a reader which months hold a penalty, and that only a range of
+                 * it is known.
                  */
-                'banded_buckets' => $series['banded_buckets'],
+                'banded_buckets' => $disclosure->exposure ? $series['banded_buckets'] : null,
                 'unpriceable' => $series['unpriceable'],
 
                 // R21.21's "rule versions used". Not a courtesy: it is what makes the figure

@@ -110,14 +110,22 @@ final class PenaltyExposure
 
         $risks = $this->risks($entity, $from, $to, $jurisdictionId);
 
+        $counted = $risks->reject(static fn (LegalRisk $r): bool => $r->isProposal() || $r->isClosed());
+
         $excluded = [
             'unverified' => $risks->filter(static fn (LegalRisk $r): bool => $r->isProposal())->count(),
             'closed' => $risks->filter(static fn (LegalRisk $r): bool => $r->isClosed())->count(),
-            'no_amount' => $this->reasonsForNoAmount($risks),
+
+            /*
+             * From the counted population, not from every row in scope. Read off `$risks` it
+             * described rows the total never tried to price — eight resolved risks with no penalty
+             * recorded were reported as eight figures missing from a complete two-risk estimate, and
+             * each of them was already counted under `closed`, so the buckets summed to more than
+             * the number of risks set aside.
+             */
+            'no_amount' => $this->reasonsForNoAmount($counted),
             'mutually_exclusive' => [],
         ];
-
-        $counted = $risks->reject(static fn (LegalRisk $r): bool => $r->isProposal() || $r->isClosed());
 
         if ($currency === null) {
             // No single currency to state a total in. An entity whose verified companies disagree
@@ -210,46 +218,69 @@ final class PenaltyExposure
      * from is the floor. A forecaster handed midpoints would be fitting a trend through figures
      * nobody computed.
      *
-     * @return array{buckets: array<string, string>, rule_versions: list<int>, banded_buckets: list<string>, contributions: int, unpriceable: int}
+     * ## And the alternatives are resolved first
+     *
+     * The series is built from {@see self::resolveExclusivity()}'s contributions, not from the raw
+     * risks, and that is a correction: built from the risks it summed two penalties the law offers
+     * as alternatives, publishing — in the same register, for the same period — a monthly figure
+     * higher than the exposure screen's own band ceiling, with nothing in either payload saying
+     * which of them had resolved the group. R4.14's refusal is not about one endpoint; it is about
+     * the arithmetic, and the arithmetic now happens in one place.
+     *
+     * @return array{buckets: array<string, string>, currency: string|null, rule_versions: list<int>, banded_buckets: list<string>, contributions: int, unpriceable: int, unavailable_reason: string|null}
      */
     public function seriesFor(LegalEntity $entity, string $from, string $to, ?int $jurisdictionId = null): array
     {
         $currency = EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
-        $converter = $this->converter ?? CurrencyConverter::make();
+        $risks = $this->risks($entity, $from, $to, $jurisdictionId);
+
+        $priceable = $risks->filter(static fn (LegalRisk $r): bool => $r->hasPenalty()
+            && ! $r->isProposal()
+            && ! $r->isClosed()
+            && ! $r->isImposedPenalty()
+            && (string) $r->penalty_basis !== RiskVocabulary::AGREED);
+
+        if ($currency === null) {
+            /*
+             * No currency to state the series in, and said rather than shown as an empty one. Every
+             * priced penalty used to be dropped silently here — the loop tested the currency per
+             * risk and `continue`d — so an entity whose verified companies disagree reported a
+             * register full of recorded penalties as having nothing to project, with
+             * `contributions: 0` and no reason beside it.
+             */
+            return [
+                'buckets' => [],
+                'currency' => null,
+                'rule_versions' => [],
+                'banded_buckets' => [],
+                'contributions' => 0,
+                'unpriceable' => $priceable->count(),
+                'unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE,
+            ];
+        }
+
+        // The alternatives resolved before anything is added, in the one place that resolves them.
+        $resolved = $this->resolveExclusivity(
+            $priceable,
+            $currency,
+            new RiskDisclosure(exposure: false, parties: false),
+        );
 
         $buckets = [];
-        $ruleVersions = [];
         $banded = [];
         $contributions = 0;
         $unpriceable = 0;
+        $converter = $this->converter ?? CurrencyConverter::make();
 
-        foreach ($this->risks($entity, $from, $to, $jurisdictionId) as $risk) {
-            if ($risk->isProposal() || $risk->isClosed() || $risk->isImposedPenalty()) {
-                continue;
-            }
-
-            if ((string) $risk->penalty_basis === RiskVocabulary::AGREED) {
-                continue;
-            }
-
-            $bounds = $risk->penaltyBounds();
-
-            if ($bounds === null || $currency === null || ! is_string($risk->penalty_currency)) {
-                continue;
-            }
-
-            $bucket = $risk->detected_on?->format('Y-m');
-
-            if ($bucket === null) {
-                continue;
-            }
+        foreach ($resolved['potential'] as $contribution) {
+            $bucket = CarbonImmutable::parse((string) $contribution['date'])->format('Y-m');
 
             try {
                 $priced = $converter->convertRaw(
-                    $bounds[0],
-                    strtoupper($risk->penalty_currency),
+                    (string) $contribution['low'],
+                    (string) $contribution['currency'],
                     $currency,
-                    $risk->detected_on,
+                    CarbonImmutable::parse((string) $contribution['date']),
                 );
             } catch (\Throwable) {
                 // Counted, not dropped: a series missing an unknown number of months is a trend
@@ -259,15 +290,11 @@ final class PenaltyExposure
                 continue;
             }
 
-            $buckets[$bucket] = (string) ($priced->amount->plus($buckets[$bucket] ?? '0'));
+            $buckets[$bucket] = (string) $priced->amount->plus($buckets[$bucket] ?? '0');
             $contributions++;
 
-            if ($risk->isPenaltyBand() && ! in_array($bucket, $banded, true)) {
+            if (($contribution['band'] ?? false) === true && ! in_array($bucket, $banded, true)) {
                 $banded[] = $bucket;
-            }
-
-            if ($risk->legal_rule_version_id !== null) {
-                $ruleVersions[(int) $risk->legal_rule_version_id] = true;
             }
         }
 
@@ -276,11 +303,38 @@ final class PenaltyExposure
 
         return [
             'buckets' => $buckets,
-            'rule_versions' => array_map(intval(...), array_keys($ruleVersions)),
+
+            // The unit. Published because every other money figure in this module carries one, and
+            // a bare decimal string on a chart is a number a reader supplies their own currency for.
+            'currency' => $currency,
+            'rule_versions' => $this->ruleVersionsOf($priceable),
             'banded_buckets' => $banded,
             'contributions' => $contributions,
             'unpriceable' => $unpriceable,
+            'unavailable_reason' => null,
         ];
+    }
+
+    /**
+     * The rule versions a set of risks cites, in order — R21.21's "rule versions used".
+     *
+     * @param  Collection<int, LegalRisk>  $risks
+     * @return list<int>
+     */
+    private function ruleVersionsOf(Collection $risks): array
+    {
+        $versions = [];
+
+        foreach ($risks as $risk) {
+            if ($risk->legal_rule_version_id !== null) {
+                $versions[(int) $risk->legal_rule_version_id] = true;
+            }
+        }
+
+        $out = array_map(intval(...), array_keys($versions));
+        sort($out);
+
+        return $out;
     }
 
     /**
@@ -369,16 +423,6 @@ final class PenaltyExposure
         }
 
         foreach ($grouped as $key => $members) {
-            /*
-             * An imposed penalty inside an exclusivity group ends the question: the authority has
-             * elected which alternative applies, so it is the one that is owed and the others are
-             * excluded by that decision rather than by a judgement of this engine's.
-             */
-            $settled = array_values(array_filter(
-                $members,
-                static fn (LegalRisk $r): bool => $r->isSettled() && $r->hasPenalty(),
-            ));
-
             $withFigures = array_values(array_filter(
                 $members,
                 static fn (LegalRisk $r): bool => $r->hasPenalty(),
@@ -388,12 +432,46 @@ final class PenaltyExposure
                 continue;
             }
 
-            if (count($settled) === 1) {
+            /*
+             * ── An imposed alternative ends the question ──
+             *
+             * The authority has elected which of the alternatives applies, so that one is owed and
+             * the others are excluded by their decision rather than by a judgement of this
+             * engine's. This branch is read FIRST, before the settled one, and both the order and
+             * the branch were missing: without it a settled *potential* alternative governed over
+             * an authority-imposed sibling, and the imposed amount then appeared in no figure at
+             * all — not in `imposed`, not in `potential` — while a band drawn across the group
+             * published it as the top of an estimate. Two §35 breaches at once, in a module whose
+             * whole point is keeping those two kinds of money apart.
+             */
+            $decided = array_values(array_filter(
+                $withFigures,
+                static fn (LegalRisk $r): bool => $r->isImposedPenalty()
+                    || (string) $r->penalty_basis === RiskVocabulary::AGREED,
+            ));
+
+            $settled = array_values(array_filter(
+                $withFigures,
+                static fn (LegalRisk $r): bool => $r->isSettled(),
+            ));
+
+            $governing = null;
+            $because = 'settled';
+
+            if ($decided !== []) {
+                /*
+                 * More than one imposed penalty in one exclusivity group is a contradiction nobody
+                 * can resolve from here: either the group is wrong or the authority imposed both,
+                 * and both answers need a person. The largest governs — the conservative reading —
+                 * and every one of them is named in the trace, so the contradiction is visible
+                 * rather than averaged away.
+                 */
+                $governing = $this->largestOf($decided, $currency);
+                $because = 'imposed';
+            } elseif (count($settled) === 1) {
                 $governing = $settled[0];
             } elseif (count($withFigures) === 1) {
                 $governing = $withFigures[0];
-            } else {
-                $governing = null;
             }
 
             if ($governing instanceof LegalRisk) {
@@ -410,7 +488,7 @@ final class PenaltyExposure
                             (string) $key,
                             $governing,
                             $others,
-                            'settled',
+                            $because,
                             $disclosure,
                         );
                     }
@@ -428,7 +506,8 @@ final class PenaltyExposure
             /*
              * Nobody has decided which of these applies, so the group contributes the band its
              * members bound. Every member is named in the trace — none of them is "the excluded
-             * one", because the answer assumed none of them in particular.
+             * one", because the answer assumed none of them in particular. By here no member can be
+             * imposed or agreed: the branch above took every group that held one.
              */
             $band = $this->bandAcross($withFigures, $currency);
 
@@ -499,6 +578,54 @@ final class PenaltyExposure
             'risk_ids' => [(int) $risk->id],
             'band' => $risk->isPenaltyBand(),
         ];
+    }
+
+    /**
+     * The largest of several decided alternatives, priced into the reporting currency.
+     *
+     * Used only where one exclusivity group holds more than one imposed or agreed penalty, which is
+     * a contradiction: either the group is wrong or an authority imposed two alternatives. The
+     * conservative reading governs, and the trace names every one of them, so a person can see the
+     * contradiction rather than meeting an average of it.
+     *
+     * An unpriceable member cannot be compared, so the first decided member is returned and the
+     * total refuses on its own — which is the right failure, because a figure chosen from a partial
+     * comparison is a figure chosen by which currency had a rate on file.
+     *
+     * @param  list<LegalRisk>  $decided
+     */
+    private function largestOf(array $decided, string $currency): LegalRisk
+    {
+        $converter = $this->converter ?? CurrencyConverter::make();
+
+        $largest = $decided[0];
+        $largestAmount = null;
+
+        foreach ($decided as $risk) {
+            $bounds = $risk->penaltyBounds();
+
+            if ($bounds === null || ! is_string($risk->penalty_currency)) {
+                continue;
+            }
+
+            try {
+                $priced = $converter->convertRaw(
+                    $bounds[1],
+                    strtoupper($risk->penalty_currency),
+                    $currency,
+                    $risk->detected_on ?? CarbonImmutable::now(),
+                );
+            } catch (\Throwable) {
+                return $decided[0];
+            }
+
+            if ($largestAmount === null || $priced->amount->isGreaterThan($largestAmount)) {
+                $largestAmount = $priced->amount;
+                $largest = $risk;
+            }
+        }
+
+        return $largest;
     }
 
     /**
@@ -637,26 +764,40 @@ final class PenaltyExposure
      *
      * @param  list<array<string, mixed>>  $contributions
      */
-    private function total(array $contributions, string $currency, bool $imposed = false): Metric
-    {
+    private function total(
+        array $contributions,
+        string $currency,
+        bool $imposed = false,
+        ?string $within = null,
+    ): Metric {
         if ($contributions === []) {
             /*
              * Nothing to total. Not a penalty of nought: a register with no priced penalties in a
              * period and a register whose penalties come to nothing are different facts, and §4
              * forbids publishing the second when the first is true.
+             *
+             * `$within` names what the sentence is about, and it is not decoration. The same method
+             * answers the entity's total and each jurisdiction row, and with one entity-wide
+             * sentence a jurisdiction holding no imposed penalty published "no authority has
+             * imposed a penalty on this entity" — beside a sibling row showing one, in the same
+             * payload, which every client renders verbatim because the server's own `detail` wins
+             * over any dictionary entry.
              */
+            $scope = $within ?? 'this entity';
+            $scopeAr = $within === null ? 'هذه الجهة' : $within;
+
             return $imposed
                 ? Metric::unavailable(
                     Unavailable::NOT_YET_MEASURED,
-                    'No authority has imposed a penalty on this entity in this period, and none has been agreed.',
-                    ['contributions' => 0],
-                    'لم تفرض أي جهة غرامةً على هذه الجهة في هذه الفترة، ولم يُتفق على أي غرامة.',
+                    'No authority has imposed a penalty on '.$scope.' in this period, and none has been agreed.',
+                    ['contributions' => 0, 'within' => $within],
+                    'لم تفرض أي جهة غرامةً على '.$scopeAr.' في هذه الفترة، ولم يُتفق على أي غرامة.',
                 )
                 : Metric::unavailable(
                     Unavailable::NOT_YET_MEASURED,
-                    'No penalty figure is recorded against any risk in this period.',
-                    ['contributions' => 0],
-                    'لا توجد أي غرامة مسجَّلة على أي مخاطرة في هذه الفترة.',
+                    'No penalty figure is recorded against any risk of '.$scope.' in this period.',
+                    ['contributions' => 0, 'within' => $within],
+                    'لا توجد أي غرامة مسجَّلة على أي مخاطرة في '.$scopeAr.' في هذه الفترة.',
                 );
         }
 
@@ -747,10 +888,15 @@ final class PenaltyExposure
             $id = (string) $key;
             $matches = static fn (array $c): bool => ($c['jurisdiction_id'] === null ? 'none' : (string) $c['jurisdiction_id']) === $id;
 
+            // The jurisdiction's own name in the sentence, so an empty row says what is empty.
+            $within = is_string($names['jurisdiction']) && $names['jurisdiction'] !== ''
+                ? $names['jurisdiction']
+                : 'this jurisdiction';
+
             $rows[] = [
                 ...$names,
-                'potential' => $this->total(array_values(array_filter($potential, $matches)), $currency),
-                'imposed' => $this->total(array_values(array_filter($imposed, $matches)), $currency, imposed: true),
+                'potential' => $this->total(array_values(array_filter($potential, $matches)), $currency, within: $within),
+                'imposed' => $this->total(array_values(array_filter($imposed, $matches)), $currency, imposed: true, within: $within),
             ];
         }
 
