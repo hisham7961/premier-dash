@@ -187,7 +187,8 @@ final class ProblemWords
         if (isset(self::ABOUT_A_FIELD[$what]) && $field !== null) {
             [$en, $ar] = self::nameOf($field, $kind);
 
-            return [sprintf(self::ABOUT_A_FIELD[$what][0], $en), sprintf(self::ABOUT_A_FIELD[$what][1], $ar)];
+            // Quoted, because a name such as "Keep the personal data until" is not a noun.
+            return [sprintf(self::ABOUT_A_FIELD[$what][0], '“'.$en.'”'), sprintf(self::ABOUT_A_FIELD[$what][1], '«'.$ar.'»')];
         }
 
         return self::ALONE[$what] ?? [

@@ -75,6 +75,8 @@ final class RegistersTest extends TestCase
                 RecordField::AMOUNT => self::assertSame([$sent['currency'], 0], [$back['currency'], bccomp($sent['amount'], (string) $back['amount'], 6)], $name),
                 RecordField::MOMENT => self::assertSame(strtotime($sent), strtotime((string) $back), $name),
                 RecordField::JURISDICTIONS => self::assertSame($sent, array_column($back, 'id'), $name),
+                RecordField::PLACE => self::assertSame($sent, $back['code'], $name),
+                RecordField::PLACES => self::assertSame($sent, array_column($back, 'code'), $name),
                 default => self::assertEquals($sent, $back, $name),
             };
         }
@@ -266,10 +268,21 @@ final class RegistersTest extends TestCase
         $line = $this->reading($id)->json('data.findings.0');
         self::assertSame('place_mismatch', $line['key']);
 
-        foreach (['AE', 'DE', 'Fixture rule 7'] as $named) {
-            self::assertStringContainsString($named, $line['en']);
-            self::assertStringContainsString($named, $line['ar']);
-        }
+        self::assertSame('Stored in Germany, but it has to be in United Arab Emirates. Asked for by: Fixture rule 7.', $line['en']);
+        self::assertSame('محفوظة في ألمانيا، ويجب أن تكون في الإمارات العربية المتحدة. الجهة الطالبة: Fixture rule 7.', $line['ar']);
+
+        // The entry itself names the places too, beside the codes a form sends back.
+        $fields = collect($this->reading($id)->json('data.fields'))->pluck('value', 'key');
+        self::assertSame(['code' => 'DE', 'name' => 'Germany', 'name_ar' => 'ألمانيا'], $fields['actual_place']);
+        self::assertSame(['AE'], array_column($fields['required_places'], 'code'));
+
+        // A form chooses from the server's own list, and a code that is no country is refused.
+        $places = array_column($this->getJson('/api/v1/legal/compliance-places')->assertOk()->json('data'), 'label', 'value');
+        self::assertSame('European Union', $places['EU']);
+        self::assertSame('Kuwait', $places['KW']);
+        self::assertArrayNotHasKey('ZZ', $places);
+        $this->recording('residency_record', 'Nowhere', ['required_places' => ['AE'], 'actual_place' => 'ZZ', 'asked_by' => 'statute', 'asked_by_reference' => 'Fixture rule 7'])
+            ->assertStatus(422)->assertJsonPath('problems', ['invalid:fields.actual_place']);
     }
 
     #[Test]

@@ -13,6 +13,7 @@ use App\Domain\Legal\Modules\Due\DueItems;
 use App\Domain\Legal\Modules\ModuleApplicability;
 use App\Domain\Legal\Modules\ModuleStanding;
 use App\Domain\Legal\Modules\OnFile\EntityFile;
+use App\Domain\Legal\Modules\Records\Places;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
 use App\Domain\Legal\Modules\Requirements\PrivacyRegime;
@@ -189,6 +190,12 @@ class ComplianceModuleController extends Controller
             'party_documents' => $shows(ComplianceModuleRegistry::PANEL_PARTIES) ? $this->file->partyDocuments($entity, $reader) : null,
             'cases' => $shows(ComplianceModuleRegistry::PANEL_CASES) ? $this->file->cases($entity) : null,
         ], static fn (?array $part): bool => $part !== null);
+    }
+
+    /** The countries and regions a register accepts. Geography: it says nothing about any law. */
+    public function places(): JsonResponse
+    {
+        return response()->json(['data' => Places::options()]);
     }
 
     /** Every date of the registers, controls, cases and workflows of one entity, soonest first. */

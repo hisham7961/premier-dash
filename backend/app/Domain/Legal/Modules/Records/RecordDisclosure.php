@@ -213,6 +213,8 @@ final readonly class RecordDisclosure
         return match ($field->type) {
             RecordField::DATE => $field->column === null ? $value : $value?->toDateString(),
             RecordField::MOMENT => $field->column === null ? $value : $value?->toIso8601String(),
+            RecordField::PLACE => is_string($value) ? Places::named($value) : null,
+            RecordField::PLACES => is_array($value) ? array_map(Places::named(...), array_values($value)) : null,
             default => $value,
         };
     }

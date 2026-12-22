@@ -167,15 +167,19 @@ final class RecordFindings
         }
 
         $rule = (string) ($data['asked_by_reference'] ?? '');
+        $here = Places::named($actual);
+        $allowed = array_map(Places::named(...), $required);
+        $en = implode(' or ', array_column($allowed, 'name'));
+        $ar = implode(' أو ', array_column($allowed, 'name_ar'));
 
         return match (Places::within($actual, $required)) {
             true => [],
             null => [self::say(self::PLACE_UNCERTAIN,
-                sprintf('Stored in %s, and it has to be in %s. Record the country to be sure. Asked for by: %s.', $actual, implode(', ', $required), $rule),
-                sprintf('محفوظة في %s ويجب أن تكون في %s. سجّل الدولة للتأكد. الجهة الطالبة: %s.', $actual, implode('، ', $required), $rule))],
+                sprintf('Stored in %s, and it has to be in %s. Record the country to be sure. Asked for by: %s.', $here['name'], $en, $rule),
+                sprintf('محفوظة في %s ويجب أن تكون في %s. سجّل الدولة للتأكد. الجهة الطالبة: %s.', $here['name_ar'], $ar, $rule))],
             false => [self::say(self::PLACE_MISMATCH,
-                sprintf('Stored in %s, but it has to be in %s. Asked for by: %s.', $actual, implode(', ', $required), $rule),
-                sprintf('محفوظة في %s، ويجب أن تكون في %s. الجهة الطالبة: %s.', $actual, implode('، ', $required), $rule))],
+                sprintf('Stored in %s, but it has to be in %s. Asked for by: %s.', $here['name'], $en, $rule),
+                sprintf('محفوظة في %s، ويجب أن تكون في %s. الجهة الطالبة: %s.', $here['name_ar'], $ar, $rule))],
         };
     }
 

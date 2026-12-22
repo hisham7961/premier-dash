@@ -1862,6 +1862,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('compliance-modules', [ComplianceModuleController::class, 'index'])
                     ->name('compliance-modules.index');
 
+                // The countries and regions a register accepts, by name in both languages.
+                Route::get('compliance-places', [ComplianceModuleController::class, 'places'])
+                    ->name('compliance-places.index');
+
                 Route::get('entities/{entity}/compliance-modules/{module}', [ComplianceModuleController::class, 'show'])
                     ->whereNumber('entity')->name('entities.compliance-modules.show');
 
