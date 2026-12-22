@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Workspace;
 
+use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalRuleVersion;
 
 /**
@@ -76,6 +77,9 @@ final class GroundingGate
      * rule asks about this entity. A reading that does not know passes `false`: the default for
      * an unanswered question is doubt, never confidence.
      *
+     * `$governs` is the rules' own answer to whether this version is the law on the date the claim is
+     * about ({@see RulesInForce::governs()}). Without it only an `active` version passes.
+     *
      * @param  list<int>  $citedSourceVersionIds
      * @return array{state: string, reason: string, said: array{en: string, ar: string},
      *               rule_version_id: ?int, rule_version_status: ?string}
@@ -84,6 +88,7 @@ final class GroundingGate
         ?LegalRuleVersion $version,
         array $citedSourceVersionIds,
         bool $evidenceComplete,
+        ?bool $governs = null,
     ): array {
         if (! $version instanceof LegalRuleVersion) {
             return self::verdict(self::REFUSED, self::NO_RULE_VERSION, null, null, [
@@ -94,14 +99,22 @@ final class GroundingGate
             ]);
         }
 
-        // `ACTIVE` and nothing else. `SUPERSEDED` is readable — the registry serves it so a past
-        // period can be re-answered on the law that governed it — but a claim about today made on
-        // a superseded version is the "outdated law" failure mode, and `READABLE` includes it.
-        if ($version->status !== LegalRuleVersion::ACTIVE) {
+        // A claim about today made on a version that has been replaced is the "outdated law" failure
+        // mode, and a status alone does not settle it: a version whose replacement is approved and
+        // starts next year is `superseded` and still the law, and the replacement is `active` and is
+        // not yet.
+        if (! ($governs ?? $version->status === LegalRuleVersion::ACTIVE)) {
+            $approved = $version->status === LegalRuleVersion::ACTIVE;
+
             return self::verdict(self::REFUSED, self::NOT_IN_FORCE, $version->id, $version->status, [
-                'en' => 'The rule version behind this is recorded as '.$version->status
-                    .' rather than in force, so the position cannot be stated from it.',
-                'ar' => 'نسخة القاعدة خلف هذا مسجَّلة بحالة غير السريان، فلا يمكن تقرير الموقف منها.',
+                'en' => $approved
+                    ? 'The rule version behind this is approved and does not apply on this date, so the '
+                        .'position cannot be stated from it.'
+                    : 'The rule version behind this is recorded as '.$version->status
+                        .' rather than in force, so the position cannot be stated from it.',
+                'ar' => $approved
+                    ? 'نسخة القاعدة خلف هذا معتمدة ولا تسري في هذا التاريخ، فلا يمكن تقرير الموقف منها.'
+                    : 'نسخة القاعدة خلف هذا مسجَّلة بحالة غير السريان، فلا يمكن تقرير الموقف منها.',
             ]);
         }
 

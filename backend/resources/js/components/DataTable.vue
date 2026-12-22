@@ -375,6 +375,11 @@ html[dir='rtl'] .table td.num { text-align: left; }
         text-align: start;
         min-width: 0;
     }
+    /* A figure's cell is left to right in both languages, so in Arabic its label would lead from
+       the wrong edge of the card and read as the value of the row above. */
+    html[dir='rtl'] .table td.num {
+        flex-direction: row-reverse;
+    }
     .table td::before {
         content: attr(data-label);
         /*

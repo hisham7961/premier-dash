@@ -17,7 +17,7 @@ namespace App\Domain\Legal\Audit;
  *
  * ## Only the types this engine can actually produce
  *
- * Six, and that is the whole list, because a vocabulary that names findings nothing emits is a
+ * Five, and that is the whole list, because a vocabulary that names findings nothing emits is a
  * promise the payload does not keep. §11 enumerates seventeen areas of the books; the ledger
  * mechanics of those (duplicates, missing invoices, unreconciled payments) belong to the
  * deterministic ledger checks in `BooksAudit` (in `Domain\Intelligence\Audit`) and are registered
@@ -43,18 +43,6 @@ final class FindingType
      * incomplete, or the pack may be wrong — and this engine can tell none of those apart.
      */
     public const RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE = 'recorded_tax_differs_from_rule_in_force';
-
-    /**
-     * The rule version in force changed part-way through the period.
-     *
-     * Reported rather than resolved. Blending two rates across a period by weighting them on the
-     * days each was in force would be this platform inventing an apportionment the law may not
-     * make, and the owner's standing rule forbids fabricating a figure. So the period says the law
-     * moved inside it, names the date and both versions, and the estimate for that period is
-     * withheld rather than guessed. A reader who needs the answer splits the period at the date
-     * the finding gives them.
-     */
-    public const RULE_IN_FORCE_CHANGED_WITHIN_PERIOD = 'rule_in_force_changed_within_period';
 
     /**
      * Several versions of one rule cover the period and nothing on record says which replaced which.
@@ -98,7 +86,6 @@ final class FindingType
     /** @var list<string> */
     public const ALL = [
         self::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE,
-        self::RULE_IN_FORCE_CHANGED_WITHIN_PERIOD,
         self::SEVERAL_RULE_VERSIONS_COVER_THE_PERIOD,
         self::SALES_WITHOUT_A_DECIDED_RATE,
         self::PERIOD_PRECEDES_MIRRORED_HISTORY,
@@ -125,10 +112,6 @@ final class FindingType
             self::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE => [
                 'en' => 'The tax recorded in the books for this period differs from the tax the rule version in force during this period states. Both figures are given; neither is asserted to be the correct one.',
                 'ar' => 'تختلف الضريبة المسجَّلة في الدفاتر لهذه الفترة عن الضريبة التي تنص عليها نسخة القاعدة النافذة خلالها. وكلا الرقمين مذكور، ولا يُؤكَّد أيٌّ منهما بوصفه الصحيح.',
-            ],
-            self::RULE_IN_FORCE_CHANGED_WITHIN_PERIOD => [
-                'en' => 'A rule version took effect part-way through this period, so no single rate governed the whole of it. The change date and both versions are named, and no blended rate was computed.',
-                'ar' => 'سرت نسخة قاعدة في أثناء هذه الفترة، فلم تحكمها نسبة واحدة بكاملها. وتاريخ التغيير وكلتا النسختين مذكوران، ولم تُحتسب نسبة مُمزَّجة.',
             ],
             self::SEVERAL_RULE_VERSIONS_COVER_THE_PERIOD => [
                 'en' => 'More than one version of the same rule covers this period, and nothing on record says which of them replaced the other. This is a defect in the rule pack. Every competing version is listed, none was chosen, and no tax was compared.',

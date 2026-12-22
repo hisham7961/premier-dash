@@ -136,17 +136,15 @@ final class ActivitiesAndMarketsTest extends TestCase
     #[DataProvider('howAnExemptionStops')]
     public function an_exemption_ends_when_what_it_rested_on_does(string $what, string $because): void
     {
-        $exemption = $this->exemptedReturn();
-        $this->scan();
+        $this->exemptedReturn(until: $what === 'lapsed' ? '2026-12-10' : null);
+        $this->engine()->evaluateEntity($this->entity(), CarbonImmutable::parse('2026-12-05'));
         self::assertSame('exempt', $this->only()->applicability);
 
         // Somebody picked it up while it was exempt. Their status rested on the exemption too, and
         // the database refuses it beside a duty that applies.
         $this->obligations()->update(['lifecycle_state' => LegalObligation::ASSIGNED]);
 
-        if ($what === 'lapsed') {
-            LegalRuleVersion::query()->whereKey($exemption->id)->update(['status' => LegalRuleVersion::SUPERSEDED]);
-        } else {
+        if ($what !== 'lapsed') {
             $this->stopped($this->activity('cosmetics'), '2026-12-10');
         }
 
@@ -170,6 +168,26 @@ final class ActivitiesAndMarketsTest extends TestCase
         $again = $this->scan();
 
         self::assertSame([0, 0], [$again['exemptions_ended'], $again['refreshed']], 'and the next scan writes nothing');
+    }
+
+    #[Test]
+    public function an_exemption_whose_rule_is_contested_is_neither_ended_nor_confirmed(): void
+    {
+        $exemption = $this->exemptedReturn();
+        $this->scan();
+
+        // What a data repair can leave behind and the registry cannot: a second version of the same
+        // dates, neither having replaced the other. Which of them is the law is not settled, and
+        // that is no reason to tell somebody the exemption is gone.
+        $exemption->replicate()->forceFill(['version_label' => '2026.01-repaired', 'status' => LegalRuleVersion::SUPERSEDED])->save();
+
+        $summary = $this->scan();
+
+        self::assertSame(0, $summary['exemptions_ended']);
+        self::assertSame(['two_versions_of_the_rule_claim_the_date'], array_column($summary['declined'], 'reason'));
+        self::assertFalse($summary['complete']);
+        self::assertSame('exempt', $this->only()->applicability);
+        self::assertTrue($this->only()->exceptions()->sole()->isStanding());
     }
 
     #[Test]

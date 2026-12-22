@@ -260,6 +260,15 @@ final class Unavailable
     public const BASE_NOT_MIRRORED = 'base_not_mirrored';
 
     /**
+     * Documents charged tax and the lines saying how much have not been copied from Odoo.
+     *
+     * Not {@see self::BASE_NOT_MIRRORED}, which is about records this platform never keeps: these it
+     * does keep, and another run of the step that reads them settles it. Adding up the lines that did
+     * arrive would state a tax lower than the one posted, and nought where none arrived.
+     */
+    public const TAX_LINES_NOT_MIRRORED = 'tax_lines_not_mirrored';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -415,6 +424,10 @@ final class Unavailable
             self::BASE_NOT_MIRRORED => [
                 'en' => 'This platform holds no records of the kind this figure is measured on, so it cannot be worked out from any period. The rules may still be in force; what is missing is the base, not the law.',
                 'ar' => 'لا تحتفظ هذه المنصة بسجلات من النوع الذي يُقاس عليه هذا الرقم، فلا يمكن استخراجه من أي فترة. وقد تكون القواعد سارية؛ فالناقص هو الوعاء لا الحكم.',
+            ],
+            self::TAX_LINES_NOT_MIRRORED => [
+                'en' => 'Some documents of this period charged tax in Odoo and their tax lines have not been copied here, so the tax posted is not known in full and no part of it is shown as the whole. Synchronising the invoice taxes again settles it.',
+                'ar' => 'حُمِّلت ضريبة في أودو على بعض مستندات هذه الفترة ولم تُنسخ سطورها الضريبية إلى هنا، فالضريبة المرحَّلة غير معروفة كاملةً، ولا يُعرض جزء منها على أنه الكل. وتُحسم بمزامنة ضرائب الفواتير من جديد.',
             ],
             default => [
                 'en' => 'This figure is not available.',

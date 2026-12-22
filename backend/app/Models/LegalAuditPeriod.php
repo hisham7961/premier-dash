@@ -31,8 +31,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * R11.21 asks a historical conclusion to be reproducible. The conclusion "2024 Q2 was examined
  * against version 41 and nothing was found" needs the version as much as a finding does — more,
  * arguably, because an agreement nobody can reproduce is the one people act on without checking.
- * `rules_resolved_on` is the date the walk was made at, which is the period's own first day and not
- * today's.
+ * `rules_resolved_on` is the first date the rules were read at, which is the period's own first day
+ * and not today's. A version that took over later in the period is named beside it, and decided the
+ * sales from its own start.
  */
 class LegalAuditPeriod extends Model
 {

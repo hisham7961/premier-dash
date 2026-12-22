@@ -266,6 +266,9 @@ return [
     'tax_position_estimate_is_not_a_filing' => 'The estimate is the sales in this period at the '
         .'rate an approved rule states for each of them. It is this platform’s arithmetic over '
         .'approved rules, not a return, not an assessment, and not advice.',
+    'other_taxes_estimate_is_not_a_filing' => 'The estimate is supplier documents of this period at '
+        .'the rate an approved rule states on the date of each. It is this platform’s arithmetic over '
+        .'approved rules, not a return, not an assessment, and not advice.',
     'other_taxes_some_bases_are_not_mirrored' => 'Payroll, customs and corporate income are '
         .'reported as unavailable because this platform holds no record of what each is charged '
         .'on: no employee records or payroll runs, no customs values or tariff codes, and no '

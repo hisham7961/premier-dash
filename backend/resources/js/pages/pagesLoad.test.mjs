@@ -1,21 +1,13 @@
 /*
  * Every screen the router can reach is a module that loads.
  *
- * The one CI job with the dashboard's name on it is "Dashboard — Vue 3", and what it proves
- * is that 31 helper modules behave and that the bundle compiles. No component is rendered
- * anywhere in CI. The tool that does render them — `tools/screens/shoot.mjs`, 57 screens
- * with the console read afterwards — is run when somebody remembers, and
- * `tools/screens/check.mjs` beside it now asserts over the same renders; neither is wired
- * into the workflow, and a workflow file is not mine to change (it is in the handoff).
+ * This imports every page the router names, in the order the app would, with the module-level
+ * work each one does at evaluation actually run. It catches a missing import, a bad module-level
+ * reference and a circular import: the class that takes a screen to a blank panel.
  *
- * This is the cheap half that is: every page the router names is imported, in the order the
- * app would import it, with the module-level work each one does at evaluation actually run.
- * It catches a missing import, a bad module-level reference and a circular import — the
- * class that takes a screen to a blank panel — at the cost of one node test and no browser.
- *
- * It does NOT mount anything, and does not claim to. A component that throws in `setup()` or
- * renders nothing still passes here, which is exactly why the screenshot pass belongs in CI
- * too.
+ * It mounts nothing. A component that throws in `setup()` still passes here; what opens a page,
+ * answers its requests and reads it is `testing/openPage.mjs`. What a page looks like is still for
+ * eyes: `tools/screens/README.md`.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

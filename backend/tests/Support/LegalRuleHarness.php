@@ -255,7 +255,7 @@ trait LegalRuleHarness
      * refuses `pack_version_is_already_published`. So every rule is recorded and activated first
      * and the pack is published once, which is also the order a real curator works in.
      *
-     * @param  list<array{expression: array<string, mixed>, outcome?: array<string, mixed>|null, ruleOverrides?: array<string, mixed>, effectiveFrom?: string}>  $specs
+     * @param  list<array{expression: array<string, mixed>, outcome?: array<string, mixed>|null, ruleOverrides?: array<string, mixed>, effectiveFrom?: string, effectiveTo?: string|null}>  $specs
      * @param  array<string, mixed>  $packOverrides
      * @return list<LegalRuleVersion>
      */
@@ -311,6 +311,7 @@ trait LegalRuleHarness
                         : ['form' => 'VAT-201', 'frequency' => 'quarter']
                 ),
                 'effective_from' => $spec['effectiveFrom'] ?? '2026-01-01',
+                'effective_to' => $spec['effectiveTo'] ?? null,
             ], $this->curator());
 
             self::assertSame([], $recordProblems);
@@ -349,8 +350,9 @@ trait LegalRuleHarness
      * call, because publishing a pack version freezes it.
      *
      * @param  array<string, mixed>|null  $outcome
+     * @param  string|null  $until  the last day the exemption itself is the law
      */
-    private function exemptedReturn(?array $outcome = null, string $activityCode = 'cosmetics'): LegalRuleVersion
+    private function exemptedReturn(?array $outcome = null, string $activityCode = 'cosmetics', ?string $until = null): LegalRuleVersion
     {
         [, $exemption] = $this->activeFilingRules([
             [
@@ -365,6 +367,7 @@ trait LegalRuleHarness
                     'obligation_identity' => 'vat.return',
                 ],
                 'outcome' => $outcome ?? ['scope' => 'Cosmetics importers', 'full' => true],
+                'effectiveTo' => $until,
             ],
         ]);
 
