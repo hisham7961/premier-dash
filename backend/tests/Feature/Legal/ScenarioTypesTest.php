@@ -438,6 +438,56 @@ final class ScenarioTypesTest extends TestCase
         self::assertSame(['A service', 'خدمة'], [$supposed['product_kind']['says'], $supposed['product_kind']['says_ar']]);
     }
 
+    #[Test]
+    public function what_the_author_answers_is_said_back_as_theirs_and_is_a_question_no_longer(): void
+    {
+        $rules = $this->pack($this->here, 'company_formation', [
+            'formation.branch' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['compare' => ['input' => 'establishment_kind', 'op' => '=', 'value' => 'branch']],
+                ['establishment_kind' => $this->supplied('string')],
+            ],
+            'formation.name' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['compare' => ['input' => 'establishment_kind', 'op' => '=', 'value' => 'subsidiary']],
+                ['establishment_kind' => $this->supplied('string')],
+            ],
+            'formation.passport' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['in' => ['input' => 'manager_country', 'values' => ['LB', 'JO']]],
+                ['manager_country' => ['type' => 'country_code', 'source' => 'supplied', 'label' => 'Country of the manager', 'label_ar' => 'دولة المدير']],
+            ],
+            'formation.seal' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['compare' => ['input' => 'has_a_seal', 'op' => '=', 'value' => true]],
+                ['has_a_seal' => $this->supplied('boolean')],
+            ],
+        ]);
+
+        $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_MARKET, [
+            'jurisdiction_ids' => [$this->here->id],
+            'answers' => ['establishment_kind' => 'branch', 'manager_country' => 'LB', 'has_a_seal' => false, 'colour_of_the_door' => 'blue'],
+        ]);
+        $said = array_column($answer['answered'], null, 'input');
+
+        self::assertSame([], $answer['open_questions']);
+        self::assertSame(['colour_of_the_door'], $answer['answers_nobody_asked_for']);
+        self::assertEqualsCanonicalizing(['establishment_kind', 'manager_country', 'has_a_seal'], array_keys($said));
+
+        self::assertSame(['branch', 'Branch', 'فرع'], [$said['establishment_kind']['value'], $said['establishment_kind']['says'], $said['establishment_kind']['says_ar']]);
+        self::assertSame(['Branch or separate company', 'فرع أم شركة مستقلة'], [$said['establishment_kind']['label'], $said['establishment_kind']['label_ar']]);
+        self::assertSame(['Country of the manager', 'Lebanon', 'لبنان'], [$said['manager_country']['label'], $said['manager_country']['says'], $said['manager_country']['says_ar']]);
+
+        // "No" is an answer, and it has no words of its own to be given.
+        self::assertSame([false, null], [$said['has_a_seal']['value'], $said['has_a_seal']['says']]);
+
+        // Two rules asked the first one, and it is still one answer.
+        self::assertEqualsCanonicalizing(
+            [(int) $rules['formation.branch']->id, (int) $rules['formation.name']->id],
+            array_column($said['establishment_kind']['asked_by'], 'rule_version_id'),
+        );
+    }
+
     // ───────────────────────────────────── importing ──────────────────────────────────────────
 
     #[Test]

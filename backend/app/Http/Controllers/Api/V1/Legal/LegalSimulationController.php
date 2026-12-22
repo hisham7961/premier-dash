@@ -191,6 +191,7 @@ final class LegalSimulationController extends Controller
             $financial,
             $legal,
             isset($payload['legal_entity_id']) ? (int) $payload['legal_entity_id'] : null,
+            (bool) ($payload['is_new'] ?? false),
         );
 
         if ($saved === null) {
@@ -510,6 +511,10 @@ final class LegalSimulationController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string', 'max:500'],
             'shared' => ['sometimes', 'boolean'],
+
+            // A name is one slot, so saving under it again changes that scenario. A form writing a new
+            // one says so, and is told when the name is taken.
+            'is_new' => ['sometimes', 'boolean'],
             'legal_entity_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
 
             // Any word. The library refuses one it does not know by name, where an `in:` rule would

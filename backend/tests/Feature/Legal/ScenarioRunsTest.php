@@ -346,6 +346,31 @@ final class ScenarioRunsTest extends TestCase
         self::assertSame(['Next year'], array_column($this->actingAs($planner)->getJson('/api/v1/legal/simulations')->json('data'), 'name'));
     }
 
+    #[Test]
+    public function a_new_scenario_is_refused_a_name_its_author_already_uses(): void
+    {
+        $this->law();
+        $planner = $this->planner([$this->companyId]);
+        $written = fn (string $amount, array $more = []) => $this->actingAs($planner)->postJson('/api/v1/legal/simulations', [
+            'name' => 'Paying out', 'scenario_type' => LegalScenarioType::DIVIDENDS,
+            'legal_definition' => ['as_of' => '2026-06-15', 'jurisdiction_ids' => [$this->home->id], 'distribution_amount' => $amount, 'currency' => 'KWD'],
+            ...$more,
+        ]);
+        $first = $written('1000', ['is_new' => true])->assertCreated()->json('data.id');
+
+        $refused = $written('2000', ['is_new' => true])->assertStatus(422);
+        self::assertSame(['name_is_taken'], $refused->json('problems'));
+        self::assertStringContainsString('already have a scenario of this name', (string) $refused->json('details.0.en'));
+        self::assertSame('1000', WhatIfScenario::query()->findOrFail($first)->legal_definition['distribution_amount']);
+
+        // Changing it on purpose is saving under its own name, and another person's name is their own.
+        $written('3000')->assertCreated()->assertJsonPath('data.id', $first);
+        $this->actingAs($this->planner([$this->companyId]))->postJson('/api/v1/legal/simulations', [
+            'name' => 'Paying out', 'is_new' => true, 'scenario_type' => LegalScenarioType::DIVIDENDS,
+            'legal_definition' => ['as_of' => '2026-06-15', 'jurisdiction_ids' => [$this->home->id], 'distribution_amount' => '1', 'currency' => 'KWD'],
+        ])->assertCreated();
+    }
+
     // ─────────────────────────────────── the codes a form offers ──────────────────────────────
 
     #[Test]

@@ -109,6 +109,7 @@ final class ScenarioOutcome
             'costs' => $this->costs->for($run, $form),
             'researched' => $this->costs->worthReading($run),
             'assumptions' => $run->stated(),
+            'answered' => $run->answered(),
             'taken_as' => $run->takenAs(),
             'open_questions' => $run->questions(),
             'answers_nobody_asked_for' => $this->unread($run),

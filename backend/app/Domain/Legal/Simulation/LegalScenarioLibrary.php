@@ -74,6 +74,7 @@ final class LegalScenarioLibrary
      * it rather than accumulating "threshold test 2".
      *
      * @param  array<string, mixed>  $financialDefinition  as the what-if engine serialises one
+     * @param  bool  $isNew  the author means to write another one, so a name already used is refused
      * @return array{0: WhatIfScenario|null, 1: list<string>}
      */
     public function save(
@@ -84,6 +85,7 @@ final class LegalScenarioLibrary
         array $financialDefinition,
         LegalScenarioDefinition $legal,
         ?int $legalEntityId = null,
+        bool $isNew = false,
     ): array {
         $problems = [];
 
@@ -120,10 +122,14 @@ final class LegalScenarioLibrary
             $problems[] = 'legal_entity_not_found';
         }
 
-        if (WhatIfScenario::query()->where('user_id', $author->id)->where('name', $name)->whereNull('legal_scenario_type')->exists()) {
+        $held = WhatIfScenario::query()->where('user_id', $author->id)->where('name', $name)->first(['id', 'legal_scenario_type']);
+
+        if ($held !== null && $held->legal_scenario_type === null) {
             // The finance simulator keeps its scenarios in the same table, and a name is one slot
             // across both. Overwriting that one would lose a question asked somewhere else.
             $problems[] = 'name_is_taken_by_a_finance_scenario';
+        } elseif ($held !== null && $isNew) {
+            $problems[] = 'name_is_taken';
         }
 
         if ($problems !== []) {

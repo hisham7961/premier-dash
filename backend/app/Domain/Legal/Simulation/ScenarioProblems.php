@@ -17,6 +17,7 @@ final class ScenarioProblems
         'missing:name' => ['Give the scenario a name.', 'أعطِ السيناريو اسماً.'],
         'legal_entity_not_found' => ['The company chosen could not be found among those you can open.', 'لم يُعثر على الشركة المختارة ضمن ما يمكنك فتحه.'],
         'name_is_taken_by_a_finance_scenario' => ['You already have a scenario of this name under What if. Choose another name.', 'لديك سيناريو بهذا الاسم في «ماذا لو». اختر اسماً آخر.'],
+        'name_is_taken' => ['You already have a scenario of this name. Choose another name, or open that one and change it.', 'لديك سيناريو بهذا الاسم. اختر اسماً آخر، أو افتح ذلك السيناريو وغيّره.'],
         'supposes_nothing' => ['Say what would change: the price, the discount, the volume or a cost.', 'اذكر ما الذي يتغيّر: السعر أو الخصم أو حجم المبيعات أو إحدى التكاليف.'],
         'a_price_change_says_nothing_about_volume' => ['A change in price needs a sales volume beside it. If people would buy exactly as much, add the volume with a change of 0.', 'يحتاج تغيّر السعر إلى حجم مبيعات بجانبه. فإن كان الشراء سيبقى كما هو فأضف الحجم بتغيّر مقداره 0.'],
 

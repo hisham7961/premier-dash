@@ -6,6 +6,8 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\Records\Places;
+use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Tax\SaleAttribute;
 
 /**
@@ -148,6 +150,38 @@ final class SuppositionName
             static fn (string $value): array => ['value' => $value, ...($words[$value] ?? ['en' => $value, 'ar' => $value])],
             is_array($spec['values'] ?? null) ? array_values($spec['values']) : array_keys($words),
         );
+    }
+
+    /**
+     * What a value is called where the value itself is a code: one of a closed list, or a country.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return array{says: string|null, says_ar: string|null}
+     */
+    public static function says(string $name, array $spec, mixed $value): array
+    {
+        $words = array_column(self::choices($name, $spec), null, 'value');
+        $isACountry = ($spec['type'] ?? null) === RuleInputs::COUNTRY_CODE;
+        $says = [];
+
+        foreach (is_array($value) ? $value : [$value] as $one) {
+            $word = match (true) {
+                ! is_string($one) => null,
+                $isACountry => array_combine(['value', 'en', 'ar'], array_values(Places::named(mb_strtoupper($one)))),
+                default => $words[$one] ?? null,
+            };
+
+            if ($word === null) {
+                return ['says' => null, 'says_ar' => null];
+            }
+
+            $says[] = $word;
+        }
+
+        return $says === [] ? ['says' => null, 'says_ar' => null] : [
+            'says' => implode(', ', array_column($says, 'en')),
+            'says_ar' => implode('، ', array_column($says, 'ar')),
+        ];
     }
 
     /**
