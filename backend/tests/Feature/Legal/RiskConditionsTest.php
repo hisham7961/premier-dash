@@ -140,12 +140,13 @@ final class RiskConditionsTest extends TestCase
 
         // Asked again with nothing sent, the answer is kept. Taken back, the condition is open again.
         self::assertSame('matched', $this->check($one)->assertOk()->json('data.answer'));
-        self::assertSame('unknown', $this->check($one, ['answers' => []])->assertOk()->json('data.answer'));
+        self::assertSame('matched', $this->check($one, ['answers' => []])->assertOk()->json('data.answer'));
+        self::assertSame('unknown', $this->check($one, ['answers' => ['late_by' => null]])->assertOk()->json('data.answer'));
 
         // The words of an answer are for whoever may read what the risk itself says.
         $this->check($one, ['answers' => ['late_by' => '12']])->assertOk();
         $clerk = $this->shown($one, $this->person('clerk', []));
-        self::assertSame(['matched', null], [$clerk->json('data.applicability.answer'), $clerk->json('data.applicability.asks.0.value')]);
+        self::assertSame(['matched', null, true], [$clerk->json('data.applicability.answer'), $clerk->json('data.applicability.asks.0.value'), $clerk->json('data.applicability.asks.0.is_answered')]);
         self::assertStringNotContainsString('12', (string) json_encode($clerk->json('data.applicability.trace.because')));
 
         // And the history says how it came out, never what was said.
