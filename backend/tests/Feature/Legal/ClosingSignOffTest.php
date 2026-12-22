@@ -90,8 +90,8 @@ final class ClosingSignOffTest extends TestCase
         $review = $this->decide($this->reviewer, $id, 'review', note: 'Agreed to the statements.')->assertOk()->json('data');
 
         self::assertSame(ClosingReadiness::REVIEW_RECORDED, $review['state']);
-        self::assertSame($this->reviewer->signInLabel(), $review['approval']['chain'][0]['decided_by']);
-        self::assertSame($this->closer->signInLabel(), $review['approval']['chain'][0]['requested_by']);
+        self::assertSame($this->reviewer->name, $review['approval']['chain'][0]['decided_by']);
+        self::assertSame($this->closer->name, $review['approval']['chain'][0]['requested_by']);
         self::assertSame('Agreed to the statements.', $review['approval']['chain'][0]['note']);
 
         // Whoever does the work asks for the approval. Only the approver can give it.
@@ -103,6 +103,24 @@ final class ClosingSignOffTest extends TestCase
 
         self::assertSame(ClosingReadiness::APPROVAL_RECORDED, $signed['state']);
         self::assertSame(ClosingLifecycle::APPROVED, $this->period($id)->status);
+    }
+
+    /** However many periods are signed, the ones still to do are the first on the list. */
+    #[Test]
+    public function the_list_begins_with_what_is_open_and_names_who_signed_the_rest(): void
+    {
+        $signed = $this->signedNovember();
+        $open = (int) $this->callAs($this->closer, 'POST', self::URL, [
+            'company_id' => $this->company->id, 'scope' => ClosingScope::MONTH, 'as_of' => '2026-10-15',
+        ])->assertCreated()->json('data.id');
+
+        $answer = $this->callAs($this->closer, 'GET', self::URL)->assertOk()->json();
+        [$first, $second] = $answer['data']['periods'];
+
+        self::assertSame([$open, null, 'October 2026', 'أكتوبر 2026'], [$first['id'], $first['approved'], $first['name'], $first['name_ar']]);
+        self::assertSame([$signed, $this->approver->name, null], [$second['id'], $second['approved']['by'], $second['open_work']]);
+        self::assertNotNull($second['approved']['at']);
+        self::assertSame(2, $answer['meta']['total']);
     }
 
     /** The page offers what the server takes, to whoever it would take it from, and nothing else. */
@@ -347,6 +365,8 @@ final class ClosingSignOffTest extends TestCase
         $found = $this->finding($id, 'entries_balance');
 
         self::assertContains('entries_balance', $this->holds($id));
+        // A dinar is written with three decimals, on the finding and on the entry behind it.
+        self::assertSame([3, 3], [$found['decimals'], $found['evidence'][0]['decimals']]);
 
         $this->callAs($this->closer, 'PUT', self::URL.$id.'/findings/entries_balance/explanation', [
             'finding_digest' => $found['finding_digest'],
@@ -358,7 +378,7 @@ final class ClosingSignOffTest extends TestCase
         self::assertSame($found['status'], $after['status']);
         self::assertSame($found['evidence'], $after['evidence']);
         self::assertSame('A rounding entry the auditor asked for.', $after['explanation']['explanation']);
-        self::assertSame($this->closer->signInLabel(), $after['explanation']['explained_by']);
+        self::assertSame($this->closer->name, $after['explanation']['explained_by']);
 
         // The accountant is told how many findings were answered for rather than corrected.
         $this->callAs($this->closer, 'POST', self::URL.$id.'/review')->assertCreated();

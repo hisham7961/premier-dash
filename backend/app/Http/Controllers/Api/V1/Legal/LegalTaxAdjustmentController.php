@@ -78,7 +78,7 @@ class LegalTaxAdjustmentController extends Controller
                     'amount' => $row->money()?->toResponseString(),
                     'currency' => $row->currency_code,
                     'basis' => $row->basis,
-                    'recorded_by' => $row->recorder?->signInLabel(),
+                    'recorded_by' => $row->recorder?->name,
                     'recorded_at' => $row->recorded_at->toIso8601String(),
                 ])->all(),
             'rules' => $rules,

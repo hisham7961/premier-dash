@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Filings;
 
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingReadiness;
+use App\Domain\Legal\Closing\PeriodName;
 use App\Models\ClosingPeriod;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -48,7 +49,8 @@ final class FilingCloses
 
         $listed = $periods->map(static fn (ClosingPeriod $period): array => [
             'id' => (int) $period->id,
-            'label' => (string) $period->label,
+            'name' => PeriodName::of($period, 'en'),
+            'name_ar' => PeriodName::of($period, 'ar'),
             'from' => $period->period_start->toDateString(),
             'to' => $period->period_end->toDateString(),
             'status' => (string) $period->status,
@@ -91,12 +93,12 @@ final class FilingCloses
             $reasons[] = [
                 'code' => 'close_not_approved',
                 'message' => implode(' ', [
-                    'The close of '.$period->label.' is not approved.',
+                    'The close of '.PeriodName::of($period, 'en').' is not approved.',
                     ...array_column($said, 'detail'),
                     ...($more > 0 ? ['And '.$more.' more on the close itself.'] : []),
                 ]),
                 'message_ar' => implode(' ', [
-                    'إقفال '.$period->label.' غير معتمد.',
+                    'إقفال '.PeriodName::of($period, 'ar').' غير معتمد.',
                     ...array_column($said, 'detail_ar'),
                     ...($more > 0 ? ['وبنود أخرى عددها '.$more.' في صفحة الإقفال.'] : []),
                 ]),
