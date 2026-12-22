@@ -155,6 +155,7 @@ final class BudgetController extends Controller
             return response()->json([
                 'error' => 'budget_exists',
                 'message' => 'A budget is already set for this company, figure, scope and period. Edit that one instead.',
+                'message_ar' => 'توجد موازنة محددة لهذه الشركة وهذا الرقم والنطاق والفترة. عدّلها بدلاً من إضافة أخرى.',
                 'existing_id' => $clash->id,
             ], 422);
         }
@@ -258,6 +259,7 @@ final class BudgetController extends Controller
             return response()->json([
                 'error' => 'plan_exists',
                 'message' => 'A plan is already set for this company, figure, scope and year. Edit that one instead.',
+                'message_ar' => 'توجد خطة محددة لهذه الشركة وهذا الرقم والنطاق والسنة. عدّلها بدلاً من إضافة أخرى.',
                 'existing_id' => $clash->id,
             ], 422);
         }
