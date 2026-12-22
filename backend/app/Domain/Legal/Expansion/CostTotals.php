@@ -36,6 +36,9 @@ use Carbon\CarbonImmutable;
  * in an unusual currency is the one most likely to be large. The total comes back unavailable,
  * naming what could not be priced.
  *
+ * Nor is a total given where a step of the way out has no cost on file. What is missing is said, and
+ * the steps are listed as they are.
+ *
  * ## And an itemless cell is not a zero
  *
  * A cell with a stated amount and no items publishes that amount with its own date and a trace
@@ -81,6 +84,7 @@ final class CostTotals
         }
 
         $converter = $this->converter ?? CurrencyConverter::make();
+        $unpriced = self::withoutACost($fact);
 
         $sum = null;
         $trace = [];
@@ -154,6 +158,22 @@ final class CostTotals
             ];
         }
 
+        if ($unpriced > 0) {
+            $all = count($items) + $unpriced;
+
+            return [
+                'total' => Metric::missing(
+                    Unavailable::NOT_YET_MEASURED,
+                    'The cost of '.$unpriced.' of the '.$all.' steps has not been looked up, so there is no total.',
+                    'لم تُبحث تكلفة كل الخطوات: ينقص '.$unpriced.' من '.$all.'، فلا إجمالي.',
+                    ['unpriced' => $unpriced, 'items' => $all],
+                ),
+                'items' => $trace,
+                'oldest_as_of' => $oldest?->toDateString(),
+                'unpriceable' => [],
+            ];
+        }
+
         return [
             'total' => Metric::estimated(
                 Money::of($sum ?? '0', $currency),
@@ -178,10 +198,27 @@ final class CostTotals
         ];
     }
 
+    /** The steps somebody listed without knowing what they cost. */
+    private static function withoutACost(ExpansionFact $fact): int
+    {
+        return count(array_filter(
+            is_array($fact->items) ? $fact->items : [],
+            static fn (mixed $item): bool => is_array($item) && is_string($item['label'] ?? null) && ($item['amount'] ?? null) === null,
+        ));
+    }
+
     /** A cell with a figure and no breakdown. */
     private function stated(ExpansionFact $fact, string $currency, ?int $ratesOf): Metric
     {
         $bounds = $fact->bounds();
+
+        if ($bounds === null && self::withoutACost($fact) > 0) {
+            return Metric::missing(
+                Unavailable::NOT_YET_MEASURED,
+                'The steps are on file. What they cost has not been looked up.',
+                'الخطوات مسجَّلة، ولم يُبحث ما تكلّفه.',
+            );
+        }
 
         if ($bounds === null) {
             return Metric::unavailable(

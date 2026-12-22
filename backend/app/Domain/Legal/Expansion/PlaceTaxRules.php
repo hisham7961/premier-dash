@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Risk\PenaltySchedule;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleExpression;
@@ -17,7 +19,8 @@ use App\Models\LegalRuleVersion;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * What the approved rules of a place say about its taxes and its reliefs, and what they leave unsaid.
+ * What the approved rules of a place say about its taxes, its reliefs and its penalties, and what
+ * they leave unsaid.
  *
  * The advisor has no list of rates of its own. Everything here is read from the versions that govern
  * the day, through the same walk the tax centre uses, so the two cannot quote different law for one
@@ -53,6 +56,7 @@ final class PlaceTaxRules
      *     topics: list<array<string, mixed>>,
      *     taxes: list<array<string, mixed>>,
      *     reliefs: list<array<string, mixed>>,
+     *     penalties: list<array<string, mixed>>,
      * }
      */
     public function for(int $jurisdictionId, string $on): array
@@ -73,7 +77,43 @@ final class PlaceTaxRules
             // No silent row per tax here. That a place states no relief is one sentence, and five
             // rows of it would read as five separate findings.
             'reliefs' => $this->byTax(self::RELIEF_KINDS, [], $governing, $contested, $jurisdictionId),
+            'penalties' => self::penalties($governing, $jurisdictionId),
         ];
+    }
+
+    /**
+     * The penalty rules somebody may name beside a risk they have read about: those in force today.
+     * By name alone. What one charges is said beside the risk, to whoever may see it.
+     *
+     * @return list<array{rule_id: int, title: string, title_ar: string}>
+     */
+    public function penaltyRulesOf(int $jurisdictionId): array
+    {
+        $settled = $this->rules->governingOn($jurisdictionId, BusinessTime::today()->toDateString(), [RuleOutcome::PENALTY]);
+
+        return array_map(static fn (array $line): array => [
+            'rule_id' => (int) $line[0]->id, 'title' => (string) $line[0]->title, 'title_ar' => (string) $line[0]->title_ar,
+        ], $settled['governing']);
+    }
+
+    /**
+     * What each penalty rule charges, as it states it. Nothing here has been imposed on anybody.
+     *
+     * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $governing
+     * @return list<array<string, mixed>>
+     */
+    private static function penalties(array $governing, int $jurisdictionId): array
+    {
+        $lines = [];
+
+        foreach ($governing as [$rule, $version]) {
+            if ((string) $rule->kind === RuleOutcome::PENALTY) {
+                [$schedule] = PenaltySchedule::read(is_array($version->outcome) ? $version->outcome : []);
+                $lines[] = [...RuleCitation::of($rule, $version, $jurisdictionId), 'depends_on' => self::dependsOn($version), 'terms' => $schedule?->terms()];
+            }
+        }
+
+        return $lines;
     }
 
     /**

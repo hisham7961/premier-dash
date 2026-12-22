@@ -135,6 +135,8 @@ final class ExpansionReading
                 'as_of' => $cell['as_of'],
                 'holds_where' => $cell['applicability'],
                 'legal_source_version_id' => $cell['legal_source_version_id'],
+                ...($cell['takes'] === null ? [] : ['days_it_takes' => $cell['takes'], 'steps' => $cell['steps']]),
+                ...($cell['risks'] === [] ? [] : ['potential_risks' => $cell['risks']]),
                 ...($forAStudy ? ['for_this_study' => $cell['for_this_study']] : []),
             ];
         }
