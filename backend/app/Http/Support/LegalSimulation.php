@@ -35,7 +35,6 @@ use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Closure;
-use Illuminate\Support\Facades\DB;
 
 /**
  * One reader's answer to one legal scenario, put together from the two modules that each know half.
@@ -49,7 +48,8 @@ use Illuminate\Support\Facades\DB;
  * A scenario about a legal entity is answered from that entity's own companies and from no others,
  * all of them or none: a limit tested against half of an entity's sales is tested against nothing
  * the law recognises. A scenario about no entity is answered from the companies the reader is
- * looking at, and says which period its figures cover.
+ * looking at, and says which period its figures cover. Either way they are one Odoo account's books:
+ * what two of them come to together is not worked out, here or anywhere else.
  */
 final class LegalSimulation
 {
@@ -382,6 +382,12 @@ final class LegalSimulation
             }
         }
 
+        $apart = EntityBooks::whyKeptApart($companies, $entity === null ? EntityBooks::CHOOSE_ONE : EntityBooks::READ_APART);
+
+        if ($apart !== null) {
+            return $apart;
+        }
+
         $context = $context->withCompanies($companies)->withCurrency($currency);
         sort($companies);
 
@@ -443,7 +449,7 @@ final class LegalSimulation
             $companies = [...$companies, ...($entity === null ? [] : EntityBooks::verifiedCompanies($entity))];
         }
 
-        return DB::table('companies')->whereIn('id', $companies)->distinct()->count('odoo_connection_id') <= 1;
+        return count(EntityBooks::connectionsOf($companies)) <= 1;
     }
 
     private static function outOfReach(): Metric
