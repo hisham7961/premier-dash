@@ -215,7 +215,62 @@ final class EnginePassTest extends TestCase
         self::assertSame(1, Notification::query()->count());
     }
 
+    /** A type may have several detectors: a deadline is read from risks, from registers and from duties. */
+    #[Test]
+    public function the_detectors_of_one_type_read_the_same_window_and_one_that_breaks_holds_it_for_all(): void
+    {
+        $seen = [];
+        $broken = false;
+        $engine = $this->engine(
+            $this->watcher(function (DetectionWindow $window) use (&$seen): void {
+                $seen[] = $window->since?->toIso8601String();
+            }),
+            $this->watcher(function (DetectionWindow $window) use (&$seen, &$broken): void {
+                $seen[] = $window->since?->toIso8601String();
+
+                if ($broken) {
+                    throw new \RuntimeException('the register could not be read');
+                }
+            }),
+        );
+
+        $first = $engine->run();
+        self::assertSame([null, null], $seen);
+
+        // The second is not told that its window was read a moment ago by the first.
+        [$seen, $broken] = [[], true];
+        $this->travel(10)->minutes();
+        $engine->run();
+        self::assertSame([$first['started_at'], $first['started_at']], $seen);
+
+        [$seen, $broken] = [[], false];
+        $this->travel(10)->minutes();
+        $engine->run();
+        self::assertSame([$first['started_at'], $first['started_at']], $seen, 'one of them has not read that window yet');
+    }
+
     // ── Builders ─────────────────────────────────────────────────────────────────
+
+    /** @param  \Closure(DetectionWindow): void  $look */
+    private function watcher(\Closure $look): Detector
+    {
+        return new class($look) implements Detector
+        {
+            public function __construct(private readonly \Closure $look) {}
+
+            public function type(): string
+            {
+                return NotificationTypes::LEGAL_DEADLINE_APPROACHING;
+            }
+
+            public function detect(DetectionWindow $window): iterable
+            {
+                ($this->look)($window);
+
+                return [];
+            }
+        };
+    }
 
     private function engine(Detector ...$detectors): NotificationEngine
     {

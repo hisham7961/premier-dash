@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\LegalWritesLeaveATrace;
+use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
 
 /**
@@ -37,6 +38,7 @@ use Tests\TestCase;
 final class LegalWriteTrailTest extends TestCase
 {
     use RefreshDatabase;
+    use SignsInAfresh;
 
     /** Typed into every act below, and never to be found on the trail. */
     private const WORDS = 'Fatima Example sells her part';
@@ -97,8 +99,14 @@ final class LegalWriteTrailTest extends TestCase
             'legal_entity_id' => $this->entity->id, 'classification' => DocumentCategory::COMMERCIAL_LICENCE, 'title' => 'Licence', 'title_ar' => 'رخصة',
             'reference' => 'REF-1', 'issued_on' => '2026-01-04', 'expires_on' => '2027-01-03', 'expiry_provenance' => 'asserted', 'state' => LegalDocument::ACTIVE, 'ai_attachment_id' => $file->id,
         ]);
-        $this->asClerk('post', "documents/{$paper->id}/hold", ['legal_hold' => true, 'reason' => self::WORDS])->assertOk();
-        $this->asClerk('post', "documents/{$paper->id}/hold", ['legal_hold' => false, 'reason' => self::WORDS])->assertOk();
+        // Whoever decides when a file may be destroyed is not, by that, whoever files one.
+        $keeper = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_SETTINGS]);
+        $keeper->legalEntities()->attach($this->entity->id);
+
+        foreach ([true, false] as $held) {
+            $this->callAs($keeper, 'POST', "/api/v1/legal/entities/{$this->entity->id}/documents/{$paper->id}/hold", ['legal_hold' => $held, 'reason' => self::WORDS])->assertOk();
+        }
+
         $this->asClerk('post', "documents/{$paper->id}/expiry-verification", ['expires_on' => '2027-01-03'])->assertOk();
         self::assertSame(['legal.document.hold_placed', 'legal.document.hold_lifted', 'legal.document.expiry_verified'], $this->trailOf($paper->id));
 

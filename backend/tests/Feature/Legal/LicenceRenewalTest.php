@@ -12,6 +12,7 @@ use App\Jobs\RenewLicences;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationEvaluation;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -62,6 +63,13 @@ final class LicenceRenewalTest extends TestCase
         );
         $this->assertSame([null, null], [$duty->legal_rule_id, $duty->due_rule_version_id], 'no rule said so, and none is claimed');
         $this->assertStringNotContainsString('Zephyr', (string) json_encode($duty->getAttributes()), 'what the licence is called stays on the record');
+
+        // Its history starts the day it was put on, like any other duty's.
+        $first = LegalObligationEvaluation::query()->withoutLegalEntityScope()->sole();
+        $this->assertSame(
+            [(int) $duty->id, 1, LegalObligation::PENDING, LegalObligationEvaluation::FIRST],
+            [(int) $first->legal_obligation_id, $first->sequence, $first->compliance_status, $first->cause],
+        );
     }
 
     #[Test]

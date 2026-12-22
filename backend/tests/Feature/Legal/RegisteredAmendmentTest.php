@@ -89,14 +89,14 @@ final class RegisteredAmendmentTest extends TestCase
         $this->assertSame('registered', $this->read((int) $act['id'])['effect']['state']);
         Queue::assertPushed(ReevaluateAfterChange::class, 1);
 
-        // Who, and what each of them said before.
+        // The trail says who, and what of the company moved. What each of them said is the register's.
         $line = AuditLog::query()->where('action', 'legal.entity.amended')->sole();
         $this->assertSame($this->clerk->id, $line->user_id);
-        $this->assertEquals([
-            'name' => ['from' => 'Example Trading', 'to' => 'Example Holdings'],
-            'entity_form' => ['from' => 'Limited company', 'to' => 'Joint stock company'],
-            'registered_address' => ['from' => 'Old Street 1', 'to' => 'New Street 2'],
-        ], $line->changes);
+        $this->assertSame(['name', 'entity_form', 'registered_address'], $line->context['fields']);
+        $this->assertNull($line->changes);
+        $kept = LegalEntityChange::query()->withoutLegalEntityScope()->where('subject', LegalEntityChange::IDENTITY)->sole();
+        $this->assertEquals(['name' => 'Example Trading', 'entity_form' => 'Limited company'], $kept->before);
+        $this->assertEquals(['name' => 'Example Holdings', 'entity_form' => 'Joint stock company'], $kept->after);
 
         // The day before, the company is still what it was.
         $twin = fn (string $on): array => $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'twin', 'as_of='.$on))->assertOk()->json('data.entity');

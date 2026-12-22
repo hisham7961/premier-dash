@@ -106,6 +106,12 @@ return [
         'what_if_scenarios' => 'What-if scenarios',
         'budget_variance' => 'Budget against actual',
         'reconciliation' => 'Reconciliation with Odoo',
+        'custom_report' => 'Custom report',
+        'compliance_report' => 'Compliance report',
+        'audit_findings' => 'Findings of the books audit',
+        'transfer_pricing_workpaper' => 'Transfer pricing workpaper',
+        'closing_package' => 'Closing package',
+        'filing_document' => 'Document of a filing',
     ],
 
     'what' => [
