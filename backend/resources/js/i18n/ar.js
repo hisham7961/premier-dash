@@ -11529,6 +11529,7 @@ export default {
                     budget_saved: 'حفظ ميزانية المساعد',
                     gateway_configured: 'إعداد اتصال المساعد',
                     gateway_probed: 'اختبار اتصال المساعد',
+                    legal_consulted: 'اطّلاع على السجلات القانونية عبر المساعد',
                     model_generation_verified: 'اختبار نموذج المساعد',
                     model_saved: 'حفظ نموذج المساعد',
                     models_discovered: 'جلب نماذج المساعد',
