@@ -7,6 +7,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AlertBanner from '../../components/AlertBanner.vue';
+import AskButton from '../../components/AskButton.vue';
 import DocumentClauses from '../../components/legal/documents/DocumentClauses.vue';
 import DocumentDetails from '../../components/legal/documents/DocumentDetails.vue';
 import DocumentFile from '../../components/legal/documents/DocumentFile.vue';
@@ -77,6 +78,8 @@ const hidden = computed(() => t('legal.document.privileged.by', {
     who: named(paper.value.privilege.by), date: formatDate(paper.value.privilege.at, locale.value), reason: named(paper.value.privilege.reason),
 }));
 const maySave = computed(() => auth.can('legal.manage_documents'));
+/** A contract can be asked about. One that is privileged is given to no assistant. */
+const isAskedAbout = computed(() => paper.value.classification === 'contract' && !paper.value.privilege);
 
 const fetching = useAct();
 const download = () => fetching.run(async () => {
@@ -94,6 +97,7 @@ function replaced(document) {
   <LegalPage :title="title" :subtitle="kind" whose>
     <template #actions>
       <template v-if="paper">
+        <AskButton v-if="isAskedAbout" kind="agreement" :id="paper.id" :label="title" />
         <UiButton v-if="paper.may_download" variant="secondary" :loading="fetching.busy.value" @click="download">{{ t('legal.document.download') }}</UiButton>
         <UiButton v-if="maySave && paper.state === 'active'" variant="secondary" @click="replacing = true">{{ t('legal.document.upload.newer') }}</UiButton>
       </template>
