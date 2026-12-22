@@ -42,6 +42,9 @@ final class NotificationTypes
     /** V4 §21 R21.10: a risk's statutory deadline is approaching, or has passed. */
     public const LEGAL_DEADLINE_APPROACHING = 'legal_deadline_approaching';
 
+    /** A guardrail warned about an operation, held it for a person or refused it. */
+    public const LEGAL_GUARDRAIL = 'legal_guardrail';
+
     public const ODOO_KEY_EXPIRING = 'odoo_key_expiring';
 
     public const ODOO_KEY_EXPIRED = 'odoo_key_expired';
@@ -151,6 +154,17 @@ final class NotificationTypes
                  */
                 'push_body' => 'A compliance deadline needs attention.',
                 'push_body_ar' => 'موعد نظامي للامتثال يحتاج انتباهك.',
+            ],
+            self::LEGAL_GUARDRAIL => [
+                'name' => 'Guardrail notice',
+                'name_ar' => 'تنبيه من الضوابط',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'An operation on this platform went ahead with a warning, is waiting for somebody to release it, or was refused.',
+                'description_ar' => 'عملية على هذه المنصة مضت مع تنبيه، أو تنتظر من يأذن بها، أو رُفضت.',
+                'push_body' => 'A guardrail has something for you to look at.',
+                'push_body_ar' => 'لدى الضوابط ما يستحق نظرك.',
             ],
             self::TARGET_REACHED => [
                 'name' => 'Target reached',

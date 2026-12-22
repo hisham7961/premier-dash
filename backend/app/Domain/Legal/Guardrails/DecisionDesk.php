@@ -205,6 +205,41 @@ final class DecisionDesk
         });
     }
 
+    /**
+     * Holds nobody has answered within the hours their policy gives, oldest first.
+     *
+     * The hours are the ones the policy said when it held the operation, not the ones it says now.
+     *
+     * @return list<array{id: int, legal_entity_id: int|null}>
+     */
+    public function waitingTooLong(int $limit = 500): array
+    {
+        return LegalGuardrailDecision::query()
+            ->join('legal_guardrail_policy_versions as said', 'said.id', '=', 'legal_guardrail_decisions.legal_guardrail_policy_version_id')
+            ->where('legal_guardrail_decisions.effect', LegalGuardrailDecision::HELD)
+            ->whereNotNull('said.escalate_after_hours')
+            ->whereRaw('legal_guardrail_decisions.decided_at + make_interval(hours => said.escalate_after_hours) <= ?', [now()])
+            ->whereDoesntHave('releases')
+            ->whereIn('legal_guardrail_decisions.id', Approval::query()
+                ->pending()
+                ->forOperation(ApprovalOperation::GUARDRAIL_RELEASE)
+                ->where('subject_type', '=', LegalGuardrailDecision::SUBJECT_TYPE)
+                ->select('subject_id'))
+            ->whereNotIn('legal_guardrail_decisions.id', Task::query()
+                ->where('kind', Task::GUARDRAIL_ESCALATION)
+                ->where('subject_type', '=', (new LegalGuardrailDecision)->getMorphClass())
+                ->select('subject_id'))
+            ->orderBy('legal_guardrail_decisions.decided_at')
+            ->limit($limit)
+            ->toBase()
+            ->get(['legal_guardrail_decisions.id', 'legal_guardrail_decisions.legal_entity_id'])
+            ->map(static fn (object $row): array => [
+                'id' => (int) $row->id,
+                'legal_entity_id' => $row->legal_entity_id === null ? null : (int) $row->legal_entity_id,
+            ])
+            ->all();
+    }
+
     /** Whether somebody has already said yes or no to a hold. */
     public function isAnswered(LegalGuardrailDecision $decision): bool
     {

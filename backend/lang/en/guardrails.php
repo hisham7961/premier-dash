@@ -58,6 +58,26 @@ return [
         ],
     ],
 
+    // Said outside the page, so neither names whose operation it was nor what was on record.
+    'alert' => [
+        'warned' => [
+            'title' => 'An operation went ahead with a warning',
+            'body' => 'A guardrail policy had something to say about this: :operation.',
+        ],
+        'held' => [
+            'title' => 'An operation is waiting to be released',
+            'body' => 'A guardrail policy holds this until somebody releases it: :operation.',
+        ],
+        'blocked' => [
+            'title' => 'A guardrail refused an operation',
+            'body' => 'A guardrail policy refused this: :operation.',
+        ],
+        'unanswered' => [
+            'title' => 'A held operation has waited too long',
+            'body' => 'Nobody has answered this within the time its policy allows: :operation.',
+        ],
+    ],
+
     'not_found' => 'No such guardrail record.',
     'policy_rejected' => 'This policy could not be saved. The reasons are listed.',
     'activation_rejected' => 'This version could not be put in force. The reasons are listed.',

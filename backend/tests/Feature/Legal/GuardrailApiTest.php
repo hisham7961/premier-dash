@@ -10,6 +10,7 @@ use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\Guardrails\EntityStanding;
 use App\Domain\Legal\Guardrails\FindingKind;
 use App\Domain\Legal\Guardrails\GuardedOperation;
+use App\Domain\Legal\Guardrails\GuardrailAudit;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\PolicyRegistry;
 use App\Domain\Legal\Guardrails\PolicyState;
@@ -27,7 +28,9 @@ use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -378,13 +381,7 @@ final class GuardrailApiTest extends TestCase
         // With the registers unreadable the same policy asks for a person, and the way past it works
         // without them.
         LegalGuardrailRelease::query()->withoutGlobalScopes()->update(['revoked_at' => now(), 'revoked_by' => $officer->id, 'revoked_reason' => 'fixture']);
-        $this->app->instance(ReadsFindings::class, new class implements ReadsFindings
-        {
-            public function about(int $legalEntityId, CarbonImmutable $asOf): EntityStanding
-            {
-                throw new RuntimeException('down');
-            }
-        });
+        $this->registersDown();
         $down = $this->askForAReport($clerk, 'sales_by_product')->assertStatus(409);
         $waiting = $this->actingAs($officer)->getJson(self::API.'guardrails/holds')->assertOk();
         self::assertSame(FindingKind::ENGINE_UNAVAILABLE, $waiting->json('data.0.finding'));
@@ -409,6 +406,73 @@ final class GuardrailApiTest extends TestCase
         $first = $this->actingAs($keeper)->postJson(self::API.'guardrails/decisions/'.$id.'/escalation')->assertOk()->json('data.task_id');
         self::assertSame($first, $this->actingAs($keeper)->postJson(self::API.'guardrails/decisions/'.$id.'/escalation')->assertOk()->json('data.task_id'));
         self::assertTrue($this->actingAs($keeper)->getJson(self::API.'guardrails/holds')->json('data.0.escalated'));
+    }
+
+    /**
+     * Every act there is, done over the API, and one row for each on the company it belongs to. The
+     * ones that change what this platform will stop, or let something past it, are on the security
+     * log as well.
+     */
+    #[Test]
+    public function every_act_is_on_the_companys_trail_and_the_serious_ones_reach_the_security_log(): void
+    {
+        $logged = [];
+        Log::listen(static function (MessageLogged $message) use (&$logged): void {
+            $logged[] = $message->message;
+        });
+
+        $rule = $this->ruleInForce();
+        $this->establishedBreach($rule);
+        $clerk = $this->clerk();
+        $officer = $this->officer();
+
+        // Seen, held, turned down, held again, released and used.
+        $this->askForAReport($clerk)->assertCreated();
+        $this->policyInForce($this->about(), self::says('approval'));
+        $first = $this->askForAReport($clerk)->assertStatus(409)->json('guardrail.release.approval_id');
+        $this->actingAs($officer)->postJson(self::API.'guardrails/decisions/'.LegalGuardrailDecision::query()->withoutGlobalScopes()->latest('id')->value('id').'/escalation')->assertOk();
+        $this->actingAs($officer)->postJson(self::API.'approvals/'.$first.'/refusal', ['seen_digest' => $this->digestOf($first), 'note' => 'Not today.'])->assertOk();
+        $second = $this->askForAReport($clerk, 'sales_by_product')->assertStatus(409)->json('guardrail.release.approval_id');
+        $this->actingAs($officer)->postJson(self::API.'approvals/'.$second.'/approval', ['seen_digest' => $this->digestOf($second)])->assertOk();
+        $this->askForAReport($clerk, 'sales_by_product')->assertCreated();
+
+        // Refused outright, let past three ways, one of them taken back, and the refusal taken off.
+        $blocking = $this->policyInForce($this->about('export.produce', ['legal_rule_version_id' => $rule->id]), self::says('enforcement', ['on_outage' => 'block']));
+        $blocked = $this->askForAReport($clerk, 'sales_by_brand')->assertStatus(423)->json('guardrail.decision_id');
+        $said = ['reason' => 'The auditor needs it today.', 'hours' => 1];
+        $release = $this->actingAs($officer)->postJson(self::API.'guardrails/decisions/'.$blocked.'/override', $said)->assertCreated()->json('data.id');
+        $this->actingAs($officer)->postJson(self::API.'guardrails/releases/'.$release.'/revocation', ['reason' => 'The auditor has gone home.'])->assertOk();
+        $this->actingAs($officer)->postJson(self::API.'guardrails/decisions/'.$blocked.'/correction', $said)->assertCreated();
+        $this->registersDown();
+        $unread = $this->askForAReport($clerk, 'sales_by_category')->assertStatus(423)->json('guardrail.decision_id');
+        $this->actingAs($officer)->postJson(self::API.'guardrails/decisions/'.$unread.'/emergency-release', $said)->assertCreated();
+        $this->actAs($this->owner);
+        [$end] = app(PolicyRegistry::class)->end($blocking->policy()->firstOrFail(), 'It is no longer needed here.', $this->owner);
+        $this->putInForce($end);
+
+        $rows = AuditLog::query()->where('action', 'like', 'legal.%')->get()->groupBy('action');
+
+        foreach ([...GuardrailAudit::ACTIONS, 'legal.approval.granted', 'legal.approval.refused'] as $action) {
+            self::assertNotEmpty($rows[$action] ?? [], $action.' left nothing on the trail');
+
+            foreach ($rows[$action] as $row) {
+                self::assertSame((int) $this->company->id, (int) $row->company_id, $action);
+                self::assertLessThanOrEqual(64, strlen($action));
+            }
+        }
+
+        foreach ([
+            GuardrailAudit::ENFORCEMENT_ON, GuardrailAudit::ENFORCEMENT_OFF, GuardrailAudit::BLOCKED, GuardrailAudit::OVERRIDDEN,
+            GuardrailAudit::CORRECTED, GuardrailAudit::EMERGENCY, GuardrailAudit::REVOKED, 'legal.approval.granted',
+        ] as $serious) {
+            self::assertContains($serious, $logged, $serious.' is not on the security log');
+        }
+
+        // Who, and on what ground. Never what the record behind it says.
+        $emergency = $rows[GuardrailAudit::EMERGENCY]->first();
+        self::assertSame((int) $officer->id, (int) $emergency?->user_id);
+        self::assertSame('engine_unavailable', $emergency?->context['basis'] ?? null);
+        self::assertStringNotContainsString('Zephyr', (string) $rows->toJson());
     }
 
     // ------------------------------------------------------------------ trying a policy
@@ -646,6 +710,22 @@ final class GuardrailApiTest extends TestCase
             'report' => $report, 'format' => 'csv', 'range' => 'custom',
             'from' => '2026-06-01', 'to' => '2026-06-30', 'mode' => 'sync',
         ]);
+    }
+
+    private function digestOf(int $approvalId): string
+    {
+        return (string) $this->actingAs($this->officer())->getJson(self::API.'approvals/'.$approvalId)->assertOk()->json('data.payload_digest');
+    }
+
+    private function registersDown(): void
+    {
+        $this->app->instance(ReadsFindings::class, new class implements ReadsFindings
+        {
+            public function about(int $legalEntityId, CarbonImmutable $asOf): EntityStanding
+            {
+                throw new RuntimeException('down');
+            }
+        });
     }
 
     /** What an export for the first entity would meet, asked of the API. */

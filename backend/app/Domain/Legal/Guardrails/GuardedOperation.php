@@ -14,7 +14,7 @@ namespace App\Domain\Legal\Guardrails;
  * though it stopped a sale and did not would be worse than none.
  *
  * `scope` says whose operation it is, `touches` which records it reads or writes, and `effect` what
- * changes outside this platform, which is always nothing. `GuardedOperationTest` holds that, and
+ * changes outside this platform, which is always nothing. `GuardrailBoundaryTest` holds that, and
  * holds every route that carries a guard to an entry here.
  *
  * `subject` says what one attempt is about, so that an override covers the report somebody was

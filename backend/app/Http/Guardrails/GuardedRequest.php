@@ -54,7 +54,7 @@ final class GuardedRequest
             GuardedOperation::CLOSING => $this->closing($request, $user),
             GuardedOperation::REOPENING => $this->reopening($request, $user),
             // A route that names an operation nobody taught this class to read would be a guard that
-            // guards nothing. It fails on the first request, and `GuardedRouteTest` before that.
+            // guards nothing. It fails on the first request, and `GuardrailBoundaryTest` before that.
             default => throw new LogicException('No request is read for the guarded operation '.$operation),
         };
     }

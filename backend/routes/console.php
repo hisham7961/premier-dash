@@ -130,6 +130,23 @@ Schedule::command('notifications:evaluate --type=legal_deadline_approaching')
     ->onOneServer()
     ->description('Warn about statutory deadlines on the risk register');
 
+// Every ten minutes and not with the deadlines above: somebody is standing at a button that did
+// not work, and the person who can release it has to hear while they are still there.
+Schedule::command('notifications:evaluate --type=legal_guardrail')
+    ->everyTenMinutes()
+    ->name('notifications-guardrails')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Say that an operation was warned about, held or refused');
+
+// Hourly, because the time a policy gives somebody to answer in is counted in hours.
+Schedule::command('premier:escalate-guardrail-holds')
+    ->hourly()
+    ->name('guardrail-escalation')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Put a held operation nobody has answered in front of more people');
+
 Schedule::command('notifications:evaluate --type=daily_summary --type=target_reached --type=target_at_risk')
     ->dailyAt('07:10')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))

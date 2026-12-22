@@ -15,6 +15,7 @@ use App\Domain\Notifications\Detectors\BudgetDetector;
 use App\Domain\Notifications\Detectors\DailySummaryDetector;
 use App\Domain\Notifications\Detectors\ExecutiveBriefDetector;
 use App\Domain\Notifications\Detectors\ExpiringStockDetector;
+use App\Domain\Notifications\Detectors\GuardrailDetector;
 use App\Domain\Notifications\Detectors\LargeOrderDetector;
 use App\Domain\Notifications\Detectors\LargePaymentDetector;
 use App\Domain\Notifications\Detectors\LegalDeadlineDetector;
@@ -57,6 +58,7 @@ class NotificationServiceProvider extends ServiceProvider
             new LowStockDetector($app->make(InventoryMetrics::class)),
             new ExpiringStockDetector($app->make(InventoryMetrics::class)),
             new LegalDeadlineDetector,
+            new GuardrailDetector,
             new TargetDetector($app->make(TargetMetrics::class)),
             new BudgetDetector($app->make(BudgetProgress::class)),
             new DailySummaryDetector(

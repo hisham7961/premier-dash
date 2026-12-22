@@ -141,6 +141,19 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'the lookup alone, and everything the job then decides is decided by the engine '
                 .'against that one entity.',
         ],
+        'Jobs/EscalateGuardrailHold.php::handle' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'One held operation, by its id and the entity it was queued for. The queue runs as '
+                .'nobody, and under the scope the approval that answered a hold would be invisible: the '
+                .'job would then escalate what somebody had already decided. It reads that decision and '
+                .'its answers, and writes the task about it, which takes its scope from the decision.',
+        ],
+        'Console/Commands/EscalateGuardrailHolds.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A schedule has no reader, so under the scope no hold would ever be found waiting. It '
+                .'reads ids and queues a job each; the job asks again whether the hold was answered, and '
+                .'nothing about a decision is shown or changed here.',
+        ],
         'Console/Commands/EvaluateObligations.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The schedule has to choose which entities to evaluate, and that choice cannot '
