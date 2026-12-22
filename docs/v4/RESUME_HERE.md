@@ -7,8 +7,7 @@ The scope is `docs/specifications/MASTER_V4.md`; every requirement with its stat
 
 - Branch `claude/intelligent-wright-6fygyy`, pushed, holds everything: also what was unfinished when the work stopped. No other branch, worktree or file is needed. `main` (`d61d8c7`) is far behind and untouched.
 - Of 878 requirements 774 are built (303 verified, 261 tested, 210 written and never tested), 10 wait for an outside service, **94 are open** (18 not begun, 76 in part). `python3 tools/v4/rows.py 6 7 9 --open` lists the open rows of the sections you name.
-- What was checked at the end, in seconds and not by tests: every migration in order on an empty database, every PHP and Vue file compiles, pint, `dart analyze`, the web build, and all 128 pages of the center opened in Arabic against the demonstration world: no server error
-  is left. **No test suite has been run on this tree**, neither server, web nor phone, and the isolation gate has not either.
+- What was checked at the end, in seconds and not by tests: every migration in order on an empty database, every PHP and Vue file compiles, pint, `dart analyze`, the web build, and 127 pages opened in Arabic against the demonstration world: one failed, the page of a duty, and was corrected. **No test suite has been run on this tree**, neither server, web nor phone, and the isolation gate has not either.
 
 ## What the owner has said, and still holds
 
@@ -45,7 +44,7 @@ Each piece has a brief in `handoff/briefs/`, and what its last engineer left beh
 | Proof of access and architecture | R2.19, R2.23, R31.1, R33.4, .6, .17, .24, .26, .29 | places and the boundary tests are settled; the matrix of attacks, the inventory of reuse and the walk of each permission are open | `left/q2.md` |
 | Proof of figures | R33.2, R33.12 | the invented world and its tests are written, never run | `left/q1.md` |
 | Every page opened by a machine; each part by its real address | R33.27, R33.8, R35.19 | not begun as a tool of the repository; `tools/v4/lead/tour.mjs` does most of it | `briefs/q3.md` |
-| Operations and measurements | R33.30, R33.32, R34.14 | scripts in `tools/bench/`, two of them half written | `left/r1.md` |
+| Operations and measurements | R33.30, R33.32, R34.14 | scripts in `tools/bench/`; `every-address.php` and `legal-records.php` were still being written when the work stopped | `left/r1.md` |
 | One center | R35.21 | the document and its tests are in; the phone's missing pages above keep the row open | `left/s1.md` |
 | Documents | R34.4 to .6, .8, .10, .13, R33.28 | `DATA_MODEL_AND_MIGRATION.md` is rewritten, its last check against the code was not finished; the others are open | `briefs/w1.md` |
 
@@ -61,7 +60,7 @@ To be brought up to date: `TAX_CALCULATION_AND_RECONCILIATION.md`, `FILING_VALID
 - `/legal/entities/<id>/from-file/...` on a phone: a card of its own for each column with one word in it: plain rows.
 - `/admin/data-quality` names checks and datasets by their code.
 - Arabic: one spelling of the tanwin throughout ("اً"; about 700 words are written "ًا"). By a script, when nobody has files open.
-- Only the four pages above and those of 22 December's evening were looked at in English and at phone width.
+- Only the pages named here were looked at in English and at phone width; the others were last seen in Arabic.
 
 ## Decisions that wait for the owner
 
