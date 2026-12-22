@@ -88,7 +88,7 @@ test('a scenario that cannot be laid in is said to be missing, and the statement
     const why = 'A rule has been replaced since this was worked out: Customs duty.';
     const stopped = { error: 'unprocessable', message: why, message_ar: 'استُبدلت قاعدة.', problems: ['a_pinned_rule_version_is_no_longer_in_force'], details: [{ code: 'a_pinned_rule_version_is_no_longer_in_force', en: why, ar: 'استُبدلت قاعدة.' }] };
 
-    for (const [status, body, reason] of [[422, stopped, why], [404, { error: 'not_found', message: 'That does not exist.' }, 'It was deleted, or it is not shared with you.']]) {
+    for (const [status, body, reason] of [[422, stopped, why], [404, { error: 'not_found', message: 'That does not exist.' }, 'or it is about a company you are not viewing now.']]) {
         const page = await openPage('/cash-flow?scenario=13', { answers: refused(status, body) });
         try {
             assert.match(page.text(), /This scenario cannot be laid beside your bills/);

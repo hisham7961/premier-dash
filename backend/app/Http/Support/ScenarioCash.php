@@ -45,15 +45,9 @@ final class ScenarioCash
             return [null, $replay['problems']];
         }
 
-        $entity = $scenario->legal_entity_id === null ? null : LegalEntity::query()->find((int) $scenario->legal_entity_id);
-
-        if ($scenario->legal_entity_id !== null && $entity === null) {
-            return [null, [[
-                'code' => 'the_entity_of_this_scenario_is_out_of_reach',
-                'en' => 'This scenario is about a legal entity that is not among the companies of this statement.',
-                'ar' => 'هذا السيناريو عن كيان قانوني ليس ضمن شركات هذا البيان.',
-            ]]];
-        }
+        // Found only by a reader who reaches the entity it is about, so an entity that is not here is
+        // never answered as if the scenario named none.
+        $entity = $scenario->legal_entity_id === null ? null : LegalEntity::query()->findOrFail((int) $scenario->legal_entity_id);
 
         $worked = $this->simulation->answer(
             $replay['definition'],

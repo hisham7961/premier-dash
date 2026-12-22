@@ -194,7 +194,7 @@ final class ScenarioCashFlowTest extends TestCase
         $elsewhere = $this->entityIn('Second Entity', $this->home, $this->otherCompanyId, 'KWD');
         $both = $this->treasurer(companies: [$this->companyId, $this->otherCompanyId]);
         $about = $this->saved($both, LegalScenarioType::NEW_ACTIVITY, ['jurisdiction_ids' => [$this->home->id], 'activity_codes' => ['trading']], ['legal_entity_id' => $elsewhere->id], '?companies=all');
-        $this->statement($both, $about)->assertStatus(422)->assertJsonPath('problems', ['the_entity_of_this_scenario_is_out_of_reach']);
+        $this->statement($both, $about)->assertNotFound();
     }
 
     /** @return array<string, LegalRuleVersion> */

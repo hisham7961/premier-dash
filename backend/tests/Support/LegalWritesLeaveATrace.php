@@ -41,6 +41,7 @@ trait LegalWritesLeaveATrace
         'cache_locks' => 'kept to be thrown away',
         'jobs' => 'work handed on, which leaves its own entry when it is done',
         'legal_guardrail_decisions' => 'what a policy said about an operation, which is a record of its own',
+        'what_if_scenario_runs' => 'that somebody asked a scenario, when, and from which rules, kept for them alone; it changes nothing',
     ];
 
     /**

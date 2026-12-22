@@ -17,7 +17,9 @@ use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
+use App\Models\Scopes\LegalScenarioScope;
 use App\Models\User;
+use App\Models\WhatIfScenario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -433,7 +435,14 @@ final class ScenarioMoneyTest extends TestCase
 
         $author = $this->planner([$this->companyId, $this->secondId]);
         $id = $this->saved($author, LegalScenarioType::RELOCATION, $this->moving('25'), [...self::YEAR, 'shared' => true], '?companies=all');
-        $given = $this->outcomeOf($this->planner([$this->secondId]), $id)->assertOk();
+
+        // Sharing the question shares neither company, so a reader of one does not find it.
+        $reader = $this->planner([$this->secondId]);
+        $this->outcomeOf($reader, $id)->assertNotFound();
+
+        // The answer keeps the two apart by itself as well, whoever comes to be shown it.
+        WhatIfScenario::addGlobalScope(LegalScenarioScope::class, static fn (): null => null);
+        $given = $this->outcomeOf($reader, $id)->assertOk();
         $answer = $given->json('data');
 
         // Both companies exist, so a move is not about one that nobody has formed.
