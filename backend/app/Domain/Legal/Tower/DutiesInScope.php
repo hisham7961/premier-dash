@@ -8,7 +8,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Status\ComplianceScore;
 use App\Models\LegalObligation;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -33,33 +32,27 @@ final class DutiesInScope
 
     public function __construct(TowerScope $scope, int $soonIs)
     {
-        $this->rows = self::open()
+        $this->rows = self::open($scope)
             ->orderByRaw('due_on asc nulls last')
             ->orderBy('id')
             ->toBase()
             ->get(['id', 'legal_entity_id', 'jurisdiction_id', 'applicability', 'compliance_status', 'status_because', 'determined_rule_version_id', 'due_on'])
             ->keyBy('id');
-        $this->late = array_fill_keys(self::overdue($scope->now)->pluck('id')->all(), true);
-        $this->soon = array_fill_keys(self::dueWithin($scope->now, $soonIs)->pluck('id')->all(), true);
-        $this->evidence = new EvidenceBehind(self::open(), $scope);
+        $this->late = array_fill_keys(self::overdue($scope)->pluck('id')->all(), true);
+        $this->soon = array_fill_keys(self::unmet(self::open($scope))->dueWithin($scope->now, $soonIs)->pluck('id')->all(), true);
+        $this->evidence = new EvidenceBehind(self::open($scope), $scope);
     }
 
     /** @return Builder<LegalObligation> */
-    public static function open(): Builder
+    private static function open(TowerScope $scope): Builder
     {
-        return LegalObligation::query()->where('lifecycle_state', '<>', LegalObligation::CLOSED);
+        return $scope->narrow(LegalObligation::query()->where('lifecycle_state', '<>', LegalObligation::CLOSED));
     }
 
     /** @return Builder<LegalObligation> they apply, their day has passed where they are owed, and nothing shows them met */
-    public static function overdue(CarbonImmutable $at): Builder
+    private static function overdue(TowerScope $scope): Builder
     {
-        return self::unmet(self::open())->pastDueAt($at);
-    }
-
-    /** @return Builder<LegalObligation> */
-    public static function dueWithin(CarbonImmutable $at, int $days): Builder
-    {
-        return self::unmet(self::open())->dueWithin($at, $days);
+        return self::unmet(self::open($scope))->pastDueAt($scope->now);
     }
 
     /**

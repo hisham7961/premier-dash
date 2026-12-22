@@ -104,9 +104,10 @@ final readonly class ControlTower
         bool $maySeeFinancialExposure = true,
         ?Metric $legalCostForecast = null,
         ?User $reader = null,
+        ?int $placeId = null,
     ): array {
         $asOf ??= CarbonImmutable::now();
-        $scope = TowerScope::read($asOf, $reader, $maySeeFinancialExposure);
+        $scope = TowerScope::read($asOf, $reader, $maySeeFinancialExposure, $placeId);
         $duties = new DutiesInScope($scope, self::DUE_SOON_DAYS);
 
         $places = array_values($scope->places());
@@ -136,6 +137,8 @@ final readonly class ControlTower
             'confirmed_critical' => $critical->findings(),
             'today' => $today,
             'scope' => [
+                'place' => TowerScope::placed($placeId === null ? null : Jurisdiction::query()->find($placeId)),
+                ...$placeId === null ? [] : self::defined('of_the_whole_company', as: 'of_the_whole_company'),
                 'legal_entities' => $scope->entities->count(),
                 'jurisdictions' => count($places),
                 'jurisdictions_covered' => count($covered),
@@ -186,12 +189,12 @@ final readonly class ControlTower
                 'licences_to_renew' => $licences['figure'],
                 'regulatory_changes' => $this->changes->of($scope),
                 'cases_open' => $cases['figure'],
-                'critical_legal_risks' => $this->criticalRisks(),
-                'cross_border_to_review' => $this->crossBorderToReview(),
-                'source_changes_to_review' => $this->sourceChanges(),
-                'tasks_open' => $this->tasks(Task::query()->live()),
-                'tasks_blocked' => $this->tasks(Task::query()->where('state', Task::BLOCKED)),
-                'approvals_pending' => $this->pendingApprovals($today['counts']),
+                'critical_legal_risks' => $this->criticalRisks($scope),
+                'cross_border_to_review' => $this->crossBorderToReview($scope),
+                'source_changes_to_review' => $this->sourceChanges($scope),
+                'tasks_open' => $this->tasks($scope->narrow(Task::query()->live())),
+                'tasks_blocked' => $this->tasks($scope->narrow(Task::query()->where('state', Task::BLOCKED))),
+                'approvals_pending' => $this->pendingApprovals($scope, $today['counts']),
 
                 // Seven amounts, each of one kind, and no key that adds two of them.
                 'estimated_tax_liability' => $maySeeFinancialExposure
@@ -214,7 +217,12 @@ final readonly class ControlTower
                 'penalties_possible' => StandingOfEach::part($penalties['companies'], 'possible'),
                 'penalties_imposed' => StandingOfEach::part($penalties['companies'], 'imposed'),
                 ...$costs['companies'],
-            ]),
+            ], array_keys(array_filter(
+                $scope->everyone->all(),
+                static fn (int $id): bool => $cases['companies'][$id]['open'] > 0 || $licences['companies'][$id]['on_record'] > 0
+                    || GroupMoney::hasAmount($penalties['companies'][$id]['possible']) || GroupMoney::hasAmount($penalties['companies'][$id]['imposed']),
+                ARRAY_FILTER_USE_KEY,
+            ))),
             'places' => $each->places(),
             'coverage_by_kind' => $this->coverageByKind->of($scope),
         ];
@@ -261,9 +269,12 @@ final readonly class ControlTower
      *
      * @param  array<string, int>  $inbox
      */
-    private function pendingApprovals(array $inbox): Metric
+    private function pendingApprovals(TowerScope $scope, array $inbox): Metric
     {
-        return Metric::ok((int) Approval::query()->pending()->count(), [
+        // An approval names a company and no place.
+        $waiting = Approval::query()->pending()->when($scope->within !== null, static fn ($all) => $all->whereIn('legal_entity_id', $scope->ids()));
+
+        return Metric::ok((int) $waiting->count(), [
             ...self::defined('approvals'),
             'yours_to_decide' => $inbox[Inbox::DECISION] ?? 0,
             'link' => '/legal/approvals',
@@ -277,13 +288,15 @@ final readonly class ControlTower
      * `changed` has three answers, and only a definite yes is counted. A check that could not tell is
      * counted beside it, because uncertainty reported as change is one the reader learns to ignore.
      */
-    private function sourceChanges(): Metric
+    private function sourceChanges(TowerScope $scope): Metric
     {
-        $waiting = LegalSourceCheck::query()->where('changed', true)->whereNull('reviewed_at');
+        $checks = LegalSourceCheck::query()
+            ->when($scope->within !== null, static fn ($all) => $all->whereHas('source', static fn ($source) => $scope->narrow($source)));
+        $waiting = $checks->clone()->where('changed', true)->whereNull('reviewed_at');
 
         return Metric::ok((int) $waiting->count(), [
             ...self::defined('source_checks'),
-            'undetermined' => (int) LegalSourceCheck::query()->whereNull('changed')->count(),
+            'undetermined' => (int) $checks->clone()->whereNull('changed')->count(),
             ...self::defined('source_checks_undetermined', as: 'undetermined_is'),
             'references' => References::of([
                 References::JURISDICTIONS => LegalSource::query()->whereIn('id', $waiting->clone()->select('legal_source_id'))
@@ -293,9 +306,9 @@ final readonly class ControlTower
     }
 
     /** Questions about a crossing, a presence or a payment that no rule settled and no person has. */
-    private function crossBorderToReview(): Metric
+    private function crossBorderToReview(TowerScope $scope): Metric
     {
-        $open = CrossBorderDetermination::query()->standing()->open()->get(['id', 'jurisdiction_id', 'rule_version_ids']);
+        $open = $scope->narrow(CrossBorderDetermination::query())->standing()->open()->get(['id', 'jurisdiction_id', 'rule_version_ids']);
 
         return Metric::ok($open->count(), [
             ...self::defined('cross_border'),
@@ -314,9 +327,9 @@ final readonly class ControlTower
      * Added together they would read as four critical risks where one is established and three are
      * suspicions.
      */
-    private function criticalRisks(): Metric
+    private function criticalRisks(TowerScope $scope): Metric
     {
-        $critical = LegalRisk::query()->where('severity', RiskVocabulary::CRITICAL)->stillOpen();
+        $critical = $scope->narrow(LegalRisk::query())->where('severity', RiskVocabulary::CRITICAL)->stillOpen();
         $confirmed = $critical->clone()->authoritative()->whereIn('determination', RiskVocabulary::SETTLED);
         $modelled = $critical->clone()->authoritative()->where('determination', RiskVocabulary::POSSIBLE);
         $count = (int) $confirmed->clone()->count();
@@ -380,10 +393,11 @@ final readonly class ControlTower
      *
      * @return array{currency: string, history: array<string, string>, months_without_a_rate: list<string>}|null
      */
-    public function legalCostHistory(?CarbonImmutable $asOf = null): ?array
+    public function legalCostHistory(?CarbonImmutable $asOf = null, ?int $placeId = null): ?array
     {
         $asOf ??= CarbonImmutable::now();
-        $currency = self::sharedCurrency(LegalEntity::query()->registered()->live()->get()->all());
+        $scope = TowerScope::read($asOf, null, true, $placeId);
+        $currency = self::sharedCurrency($scope->entities->values()->all());
 
         if ($currency === null) {
             return null;
@@ -393,8 +407,8 @@ final readonly class ControlTower
 
         return [
             'currency' => $currency,
-            'history' => $this->costs->monthlyIncurredHistory($currency, $from, $asOf),
-            'months_without_a_rate' => $this->costs->monthsWithoutARate($currency, $from, $asOf),
+            'history' => $this->costs->monthlyIncurredHistory($currency, $from, $asOf, $scope->ids()),
+            'months_without_a_rate' => $this->costs->monthsWithoutARate($currency, $from, $asOf, $scope->ids()),
         ];
     }
 
@@ -426,7 +440,7 @@ final readonly class ControlTower
         $companies = ['cost_incurred' => [], 'cost_committed' => []];
 
         foreach ($entities as $id => $entity) {
-            [$companies['cost_incurred'][$id], $companies['cost_committed'][$id]] = $this->recordedCosts([$entity], $scope->now, (int) $id);
+            [$companies['cost_incurred'][$id], $companies['cost_committed'][$id]] = $this->recordedCosts([$entity], $scope->now);
         }
 
         [$incurred, $committed] = $this->recordedCosts(array_values($entities), $scope->now);
@@ -435,7 +449,7 @@ final readonly class ControlTower
             'figures' => [
                 'legal_cost_incurred' => $incurred,
                 'legal_cost_committed' => $committed,
-                'legal_cost_forecast' => $this->forecast($forecast, $on),
+                'legal_cost_forecast' => $this->forecast($scope, $forecast),
             ],
             'companies' => $companies,
         ];
@@ -448,9 +462,10 @@ final readonly class ControlTower
      * @param  list<LegalEntity>  $entities
      * @return array{0: Metric, 1: Metric}
      */
-    private function recordedCosts(array $entities, CarbonImmutable $asOf, ?int $only = null): array
+    private function recordedCosts(array $entities, CarbonImmutable $asOf): array
     {
         $currency = self::sharedCurrency($entities);
+        $ids = array_map(static fn (LegalEntity $entity): int => (int) $entity->id, $entities);
         $answers = [];
 
         foreach ([
@@ -463,7 +478,7 @@ final readonly class ControlTower
                     Unavailable::DATA_NOT_AVAILABLE, $en, ['legal_entities_in_scope' => count($entities), 'state' => $state], $ar,
                 );
             } else {
-                $figure = $this->costs->recorded($currency, self::costsFrom($asOf), $until, $only)[$key];
+                $figure = $this->costs->recorded($currency, self::costsFrom($asOf), $until, $ids)[$key];
             }
 
             $answers[] = $figure->withMeta([
@@ -482,16 +497,17 @@ final readonly class ControlTower
     }
 
     /** The projection where one was handed in, or which of the two reasons there is none. */
-    private function forecast(?Metric $supplied, string $on): Metric
+    private function forecast(TowerScope $scope, ?Metric $supplied): Metric
     {
         if ($supplied === null) {
-            [$en, $ar] = TowerWords::pair(LegalCost::query()->incurred()->exists() ? 'costs.not_projected' : 'costs.nothing_to_forecast_from');
+            $spent = LegalCost::query()->incurred()->whereIn('legal_entity_id', $scope->ids())->exists();
+            [$en, $ar] = TowerWords::pair($spent ? 'costs.not_projected' : 'costs.nothing_to_forecast_from');
             $supplied = Metric::unavailable(Unavailable::NOT_YET_MEASURED, $en, [], $ar);
         }
 
         return $supplied->withMeta([
             ...AmountState::said(AmountState::ESTIMATED),
-            'as_of' => $on,
+            'as_of' => $scope->now->toDateString(),
             'currency' => $supplied->money()?->currency,
             'conversion' => GroupMoney::conversion('nothing_to_convert'),
             'references' => References::of([]),

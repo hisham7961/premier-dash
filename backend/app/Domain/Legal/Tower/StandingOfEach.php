@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tower;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Status\ComplianceScore;
+use App\Domain\Legal\Status\StatusReport;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
@@ -23,35 +24,38 @@ final readonly class StandingOfEach
     public const ASKS = [
         'in_breach' => 'status='.LegalObligation::NON_COMPLIANT,
         'at_risk' => 'status='.LegalObligation::AT_RISK,
-        'overdue' => 'due=overdue',
-        'due_soon' => 'due=soon',
+        'overdue' => 'due='.StatusReport::OVERDUE,
+        'due_soon' => 'due='.StatusReport::DUE_SOON,
         'unknown' => 'status='.LegalObligation::UNKNOWN,
     ];
 
     public function __construct(private TowerScope $scope, private DutiesInScope $duties) {}
 
     /**
-     * Every company in view, and any that no longer runs and still has a duty on the register.
+     * The companies present, and any other with something on record there: one that no longer runs and
+     * still owes a duty, or one that is elsewhere and has a case in this place.
      *
      * @param  array<int, int>  $confirmed  confirmed findings, by company
      * @param  array<string, array<int, mixed>>  $parts  what each engine said of each company, by part
+     * @param  list<int>  $also  companies with something else than a duty on record
      * @return list<array<string, mixed>>
      */
-    public function companies(array $confirmed, array $parts): array
+    public function companies(array $confirmed, array $parts, array $also = []): array
     {
-        $ended = LegalEntity::query()->registered()->with('jurisdiction')->orderBy('id')
-            ->whereKey(array_diff($this->duties->entityIds(), $this->scope->ids()))->get();
+        $others = LegalEntity::query()->registered()->with('jurisdiction')->orderBy('id')
+            ->whereKey(array_diff([...$this->duties->entityIds(), ...$also], $this->scope->ids()))->get();
 
         $rows = [];
 
-        foreach ([...$this->scope->entities->values()->all(), ...$ended->all()] as $entity) {
+        foreach ([...$this->scope->entities->values()->all(), ...$others->all()] as $entity) {
             $id = (int) $entity->id;
             [$covered, $without] = $this->covered($this->scope->placesOf($entity));
 
             $rows[] = [
                 ...TowerScope::named($entity),
                 'place' => TowerScope::placed($entity->jurisdiction),
-                'is_running' => $this->scope->entities->has($id),
+                'is_running' => $entity->isRegisteredAndLive(),
+                'is_present' => $this->scope->entities->has($id),
                 'link' => (string) RecordPage::of(RecordPage::about($entity), $id),
                 'places' => ['covered' => count($covered), 'without_rules' => array_map(TowerScope::placed(...), $without)],
                 'confirmed' => $confirmed[$id] ?? 0,
