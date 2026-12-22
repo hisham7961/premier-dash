@@ -86,6 +86,7 @@ and held by `ModuleBoundaryTest`.
 | `Navigation` | Drilldown targets and the map from a figure to the list behind it | `Access` |
 | `Notifications` | Detectors, rule resolution, thresholds, quiet hours, dedupe, push transports | `Access`, `Analytics`, `Budgeting`, `Intelligence`, `Money` |
 | `Odoo` | JSON-2 client, providers, method allowlist, discovery, capability map, the SSRF guard | `Business` |
+| `Platform` | Outside-service connections the owner configures themselves (monitoring, social sign-in), the platform's own error store, served locale bundles, and the state stamp the clients watch | `Access` |
 | `Quality` | The Data Quality Center's conditions | `Analytics`, `Business`, `Money`, `Odoo`, `Reconciliation`, `Tax` |
 | `Reconciliation` | What Odoo and the mirror each make the money add up to | `Money`, `Odoo`, `Sync` |
 | `Reporting` | Report definitions, record sources, PDF/XLSX/CSV exporters, export jobs | `Access`, `Analytics`, `Budgeting`, `Business`, `Intelligence`, `Money`, `Quality`, `Tax` |
