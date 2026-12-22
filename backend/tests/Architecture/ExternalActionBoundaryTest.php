@@ -80,7 +80,8 @@ final class ExternalActionBoundaryTest extends TestCase
 
             $name = (string) $route->getName();
             $action = (string) ($route->getActionName());
-            $haystack = mb_strtolower($uri.' '.$name.' '.$action);
+            // What is brought in from a file is on its way in, and `file` is a thing there and no verb.
+            $haystack = str_replace('from-file', '', mb_strtolower($uri.' '.$name.' '.$action));
 
             foreach (self::OUTWARD as $verb) {
                 if (! $this->namesTheVerb($haystack, $verb)) {

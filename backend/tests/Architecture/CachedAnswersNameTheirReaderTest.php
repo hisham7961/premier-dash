@@ -38,17 +38,27 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Ai/Gateway/AiSettings.php' => 'forgets a platform setting it has changed',
         'Domain/Ai/Gateway/Breaker.php' => 'how often the assistant has failed lately',
         'Domain/Analytics/KpiCacheVersion.php' => 'a number that moves when new figures arrive',
+        'Domain/Legal/Capabilities/CapabilityStates.php' => 'which parts of the centre are off, for everybody, a place or an entity by its number; it is only asked about one the reader holds',
+        'Domain/Legal/DataRooms/RoomGuests.php' => 'that a link nobody made was already written down this hour, and no answer',
         'Domain/Money/CurrencyConverter.php' => 'the currency a company keeps its books in',
         'Domain/Money/CurrencyPrecision.php' => 'how many decimals each currency has',
         'Domain/Notifications/Push/GoogleServiceAccount.php' => 'the platform\'s own key for sending to phones',
         'Domain/Odoo/CircuitBreaker.php' => 'how often a connection has failed lately',
         'Domain/Platform/PlatformState.php' => 'whether the platform is set up',
+        'Domain/Platform/Restore/KeptInRedis.php' => 'keeps nothing: it empties the cache after a restore',
         'Domain/Reporting/Definition/ReportAvailability.php' => 'whether the books hold what a report needs, and never a figure',
         'Domain/Sync/DataSource.php' => 'whether a connection holds demo rows beside live ones',
         'Http/Controllers/Api/V1/Auth/LoginController.php' => 'a made-up password hash, so that an unknown name takes as long as a known one',
+        'Http/Middleware/KeepAdvisersToTheirEngagement.php' => 'that a page an adviser opened was already written down this hour, and no answer',
         'Models/AppSetting.php' => 'platform settings',
         'Models/Currency.php' => 'which currencies are in use',
     ];
+
+    /** Of the centre, and keeps only that something was done: a mark that says yes, with no answer in it. */
+    private const ONLY_A_MARK = ['Domain/Legal/DataRooms/RoomGuests.php', 'Http/Middleware/KeepAdvisersToTheirEngagement.php'];
+
+    /** Of the centre, and keeps switches: tables with nothing in them but a part, a number and whether it is on. */
+    private const ONLY_SWITCHES = ['Domain/Legal/Capabilities/CapabilityStates.php'];
 
     #[Test]
     public function every_use_of_the_cache_is_listed_with_what_its_key_is_made_of(): void
@@ -80,7 +90,13 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         foreach ($this->uses() as $file => $source) {
             $legal = str_starts_with($file, 'Domain/Legal/') || preg_match('/^use App\\\\(Models\\\\Legal|Domain\\\\Legal\\\\)/m', $source) === 1;
 
-            if ($legal && ! str_contains($source, 'cacheFingerprint(')) {
+            if (in_array($file, self::ONLY_A_MARK, true)) {
+                self::assertDoesNotMatchRegularExpression('/\bCache::(?!add\([^;]*, true, )/', $source, $file.' keeps something other than a mark');
+            } elseif (in_array($file, self::ONLY_SWITCHES, true)) {
+                self::assertSame(1, preg_match('/Cache::remember\((.*?)\n        \}\);/s', $source, $kept), $file);
+                preg_match_all('/::table\(\'(\w+)\'\)|\b(\w+)::query\(/', $kept[1], $read);
+                self::assertSame(['legal_module_switches', 'legal_entity_module_switches'], $read[1], $file.' keeps something other than switches');
+            } elseif ($legal && ! str_contains($source, 'cacheFingerprint(')) {
                 $unnamed[] = $file;
             }
         }

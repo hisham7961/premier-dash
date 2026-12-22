@@ -89,7 +89,7 @@ final class CoverageIsDerivedTest extends TestCase
                     .'contribute, so the engine neither restates the list nor writes the column.',
             ],
         'Domain/Legal/ControlTower.php::'
-            ."'coverage_status' => (string) \$j->coverage_status," => [
+            ."'coverage_status' => (string) \$place->coverage_status," => [
                 'kind' => 'echoes',
                 'times' => 1,
                 'why' => 'The Control Tower names each jurisdiction in scope that has no published '

@@ -112,7 +112,8 @@ final class LegalStatusVocabularyTest extends TestCase
         foreach (['en', 'ar'] as $locale) {
             $said = self::said($locale);
 
-            self::assertEqualsCanonicalizing([...StatusJudgement::REASONS, 'an_approved_override'], array_keys($said['because']), $locale);
+            // Two that are not of the rules: a person decided, and nobody has yet.
+            self::assertEqualsCanonicalizing([...StatusJudgement::REASONS, 'an_approved_override', 'nobody_has_worked_it_out_yet'], array_keys($said['because']), $locale);
             self::assertEqualsCanonicalizing(RuleStanding::ALL, array_keys($said['rule_standing']), $locale);
             self::assertEqualsCanonicalizing(EvidenceStanding::ALL, array_keys($said['evidence_standing']), $locale);
             self::assertEqualsCanonicalizing(array_keys(MissingFacts::GAPS), array_keys($said['gap']), $locale);
