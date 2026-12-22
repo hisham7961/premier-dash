@@ -610,4 +610,42 @@ void main() {
       });
     }
   }
+
+  testWidgets('a duty recorded from a paper says which in the reader’s language, and leads to it', (
+    tester,
+  ) async {
+    Map<String, dynamic> byHand(Map<String, dynamic> over) => dutyAnswer(
+      'pending',
+      over: {
+        'origin': 'manual',
+        'recorded_by': 'Fixture Clerk',
+        'manual_provenance': 'Renewal of document 37, version 1.',
+        'contributions': <dynamic>[],
+        ...over,
+      },
+    );
+    final from = byHand({
+      'came_from': {
+        'en': 'It rests on document 37, which ends on 28 February 2027.',
+        'ar': 'يستند إلى المستند رقم 37، وآخر يوم فيه 28 فبراير 2027.',
+        'link': '/legal/documents/37?entity=1',
+      },
+    });
+
+    final page = await _open(tester, from);
+    expect(page.says('Renewal of document 37'), isFalse, reason: 'the stored note repeats it');
+    await page.tap('It rests on document 37, which ends on 28 February 2027.');
+    expect(page.asked.any((one) => one.path == '/legal/entities/1/documents/37'), isTrue);
+
+    final arabic = await _open(tester, from, locale: 'ar');
+    expect(arabic.says('يستند إلى المستند رقم 37، وآخر يوم فيه 28 فبراير 2027.'), isTrue);
+    expect(arabic.says('Renewal'), isFalse);
+
+    // What a person wrote about it is shown as they wrote it.
+    final said = await _open(
+      tester,
+      byHand({'came_from': null, 'manual_provenance': 'Asked for by the landlord.'}),
+    );
+    expect(said.says('Asked for by the landlord.'), isTrue);
+  });
 }

@@ -64,8 +64,8 @@ final class ReadLegalDocument implements ShouldBeUnique, ShouldQueue
         LegalEntityContext $context,
     ): void {
         // The queue runs as nobody. The person who asked was allowed to, and everything below is
-        // about the one document of the one legal person they named.
-        $context->runOnly($this->legalEntityId, function () use ($files, $readings, $letters): void {
+        // about the one document of the one legal person they named, privileged or not.
+        $context->runUpkeepOf($this->legalEntityId, function () use ($files, $readings, $letters): void {
             $document = LegalDocument::query()->with('attachment')->find($this->documentId);
             $attachment = $document?->attachment;
 
@@ -93,7 +93,7 @@ final class ReadLegalDocument implements ShouldBeUnique, ShouldQueue
     /** Somebody was told that the file is being read again. Its history says that it was not. */
     public function failed(?Throwable $e): void
     {
-        app(LegalEntityContext::class)->runOnly($this->legalEntityId, function (): void {
+        app(LegalEntityContext::class)->runUpkeepOf($this->legalEntityId, function (): void {
             $document = LegalDocument::query()->find($this->documentId);
 
             if ($document instanceof LegalDocument) {

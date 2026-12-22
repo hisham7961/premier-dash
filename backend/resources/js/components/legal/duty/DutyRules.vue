@@ -52,7 +52,11 @@ const exemptions = computed(() => props.duty.exceptions.map((one) => ({
     <div class="answer">
       <p class="answer__word"><StatusChip :tone="TONES[duty.applicability]" :label="t(`legal.duty.applicability.${duty.applicability}`)" /></p>
       <p class="answer__why">{{ said(duty.applies_because, locale) }}</p>
-      <p v-if="duty.origin === 'manual'" class="answer__quiet">{{ t('legal.duty.byHand', { name: asWritten(duty.recorded_by) }) }} <bdi>{{ duty.manual_provenance }}</bdi></p>
+      <p v-if="duty.origin === 'manual'" class="answer__quiet">
+        {{ t('legal.duty.byHand', { name: asWritten(duty.recorded_by) }) }}
+        <router-link v-if="duty.came_from?.link" class="answer__source" :to="duty.came_from.link">{{ isolateFigures(said(duty.came_from, locale)) }}</router-link>
+        <bdi v-else-if="duty.manual_provenance">{{ duty.manual_provenance }}</bdi>
+      </p>
     </div>
     <ul class="rules">
       <li v-for="line in duty.contributions" :key="line.id" class="rule">
@@ -81,6 +85,7 @@ const exemptions = computed(() => props.duty.exceptions.map((one) => ({
 .answer p, .rule p { margin: 0; }
 .answer__why { margin-block-start: 6px; font-size: 14px; line-height: 1.8; color: var(--text); }
 .answer__quiet { margin: 4px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.answer__source { font-weight: 600; color: var(--brand-ink); }
 .rules { margin: 10px 0 0; padding: 0; list-style: none; }
 .rule { padding-block: 10px; border-block-start: 1px solid var(--border); }
 .rule__name { font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }

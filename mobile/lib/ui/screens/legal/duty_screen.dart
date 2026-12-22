@@ -17,6 +17,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'duty_pieces.dart';
+import 'legal_links.dart';
 import 'paper_pieces.dart';
 
 class DutyScreen extends StatelessWidget {
@@ -382,6 +383,8 @@ class _Duty {
   Widget _rules() {
     final lines = rowsOf(duty['contributions']);
     final trust = mapOf(meta['rule_trust']);
+    // The paper or the licence behind a duty no rule produced.
+    final from = saidOf(strings, duty['came_from']);
 
     String rule(Object? one) {
       final read = mapOf(one);
@@ -403,13 +406,25 @@ class _Duty {
             ),
             if (saidOf(strings, duty['applies_because']) case final why?)
               ProseText(why, style: _text.bodyMedium),
-            if (duty['origin'] == 'manual')
+            if (duty['origin'] == 'manual') ...[
               _quiet(
                 [
                   _w('byHand', {'name': named(duty['recorded_by'])}),
-                  if (duty['manual_provenance'] != null) quoted(duty['manual_provenance']),
+                  if (from == null && duty['manual_provenance'] != null)
+                    quoted(duty['manual_provenance']),
                 ].join(' '),
               ),
+              if (from != null)
+                switch (legalLink(
+                  context,
+                  mapOf(duty['came_from'])['link'] as String?,
+                  auth: desk.auth,
+                  filters: desk.filters,
+                )) {
+                  final open? => LinkText(from, onTap: open),
+                  null => _quiet(from),
+                },
+            ],
           ],
         ),
         for (final line in lines)

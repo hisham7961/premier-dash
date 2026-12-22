@@ -148,6 +148,8 @@ final readonly class DocumentDisclosure
             'supersedes_id' => $document->supersedes_id === null ? null : (int) $document->supersedes_id,
             'superseded_by_id' => $document->superseded_by_id === null ? null : (int) $document->superseded_by_id,
             'state' => (string) $document->state,
+            // Only ever said to somebody who may read one. For everybody else the document is not here.
+            'is_privileged' => $document->privileged_at !== null,
 
             'legal_hold' => (bool) $document->legal_hold,
             // Why it is being kept, to a reader who may see parties: a hold usually names a dispute.
