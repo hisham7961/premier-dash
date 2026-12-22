@@ -106,7 +106,7 @@ const pageOf = (row) => (row.operation === 'legal.correspondence.send' && row.su
           <dl class="approval-row__facts">
             <div>
               <dt>{{ t('legal.approval.requestedBy') }}</dt>
-              <dd>{{ row.requested_by ?? '—' }}</dd>
+              <dd><bdi>{{ row.requested_by ?? '—' }}</bdi></dd>
             </div>
             <div v-if="when(row.requested_at)">
               <dt>{{ t('legal.approval.requestedAt') }}</dt>
@@ -114,7 +114,7 @@ const pageOf = (row) => (row.operation === 'legal.correspondence.send' && row.su
             </div>
             <div v-if="row.decided_by">
               <dt>{{ t('legal.approval.decidedBy') }}</dt>
-              <dd>{{ row.decided_by }}</dd>
+              <dd><bdi>{{ row.decided_by }}</bdi></dd>
             </div>
             <div v-if="when(row.expires_at)">
               <dt>{{ t('legal.approval.expiresAt') }}</dt>
@@ -122,8 +122,8 @@ const pageOf = (row) => (row.operation === 'legal.correspondence.send' && row.su
             </div>
           </dl>
 
-          <p v-if="row.request_note" class="approval-row__why">{{ row.request_note }}</p>
-          <p v-if="row.decision_note" class="approval-row__why">{{ row.decision_note }}</p>
+          <p v-if="row.request_note" class="approval-row__why"><bdi>{{ row.request_note }}</bdi></p>
+          <p v-if="row.decision_note" class="approval-row__why"><bdi>{{ row.decision_note }}</bdi></p>
 
           <!--
             Drawn from the server's own per-row answer. A request needing a second person cannot be

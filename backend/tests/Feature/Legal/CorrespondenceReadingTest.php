@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Documents\Reading\ClauseReader;
+use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -179,6 +182,21 @@ final class CorrespondenceReadingTest extends TestCase
         self::assertSame($place, $letter['jurisdiction_id'], 'an authority is somewhere');
         self::assertSame('Asia/Dubai', $letter['response_due_zone']);
         self::assertSame('2027-02-28', $letter['deadline']['on']);
+    }
+
+    #[Test]
+    public function an_order_to_pay_or_to_put_something_right_is_a_demand_and_a_courtesy_is_not(): void
+    {
+        $read = static fn (string $line): bool => (new ClauseReader)
+            ->read(new DocumentText('extracted', hash('sha256', $line), $line), DocumentCategory::GOVERNMENT_CORRESPONDENCE)[0]->passage !== null;
+
+        foreach (['Please settle the amount of the fine.', 'Kindly renew the licence of the branch.', 'يرجى تصحيح بيانات السجل.', 'نأمل منكم تسديد المبلغ.'] as $asked) {
+            self::assertTrue($read($asked), $asked);
+        }
+
+        foreach (['Please accept our regards.', 'The fine was settled in May.', 'وتفضلوا بقبول التحية.'] as $nothing) {
+            self::assertFalse($read($nothing), $nothing);
+        }
     }
 
     #[Test]
