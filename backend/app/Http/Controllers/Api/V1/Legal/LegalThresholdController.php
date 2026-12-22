@@ -135,15 +135,11 @@ class LegalThresholdController extends Controller
              * crossing DATE without the figure behind it is not: it is this business's own
              * turnover expressed as a date, which is the same disclosure in a different unit.
              */
-            return response()->json([
-                'message' => __('legal.threshold_forecast_needs_finance_view'),
-            ], 403);
+            return self::refused('legal.threshold_forecast_needs_finance_view');
         }
 
         if (EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) !== null) {
-            return response()->json([
-                'message' => __('legal.threshold_forecast_needs_every_company'),
-            ], 403);
+            return self::refused('legal.threshold_forecast_needs_every_company');
         }
 
         $asOf = $this->clock->date($entity);
@@ -182,6 +178,15 @@ class LegalThresholdController extends Controller
                 'crossing_note' => __('legal.threshold_crossing_is_not_an_obligation'),
             ],
         ]);
+    }
+
+    private static function refused(string $why): JsonResponse
+    {
+        return response()->json([
+            'error' => 'not_permitted',
+            'message' => __($why, [], 'en'),
+            'message_ar' => __($why, [], 'ar'),
+        ], 403);
     }
 
     /**
