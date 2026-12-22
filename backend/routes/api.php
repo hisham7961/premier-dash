@@ -145,6 +145,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
 use App\Http\Controllers\Api\V1\Legal\LegalWithholdingController;
+use App\Http\Controllers\Api\V1\Legal\LegalWorkHealthController;
 use App\Http\Controllers\Api\V1\Legal\LegalWorkspaceController;
 use App\Http\Controllers\Api\V1\Legal\MonitoringRunController;
 use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
@@ -4029,6 +4030,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::put('{locale}/offered', [LocaleController::class, 'setOffered'])
                             ->whereNumber('locale')->name('offered');
                     });
+
+                // How the legal work is running: what is watched, from how many somebody is told, and what gave up.
+                Route::get('legal-work', LegalWorkHealthController::class)
+                    ->middleware('permission:admin.view_errors')->name('legal-work');
 
                 Route::prefix('errors')->name('errors.')->group(function (): void {
                     Route::get('/', [ErrorExplorerController::class, 'index'])

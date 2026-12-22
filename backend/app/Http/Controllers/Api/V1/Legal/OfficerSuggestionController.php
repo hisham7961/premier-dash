@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\Officer\OfficerProposals;
+use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
@@ -47,7 +48,10 @@ final class OfficerSuggestionController extends Controller
 
         return response()->json([
             'data' => array_map(fn (LegalOfficerProposal $row): array => $this->view->proposal($row, $request->user()), $page->items()),
-            'meta' => ListQuery::meta($page, $request, self::SORTS, 'found_at'),
+            'meta' => ListQuery::meta($page, $request, self::SORTS, 'found_at') + [
+                'severities' => RiskVocabulary::SEVERITIES,
+                'likelihoods' => RiskVocabulary::LIKELIHOODS,
+            ],
         ]);
     }
 
