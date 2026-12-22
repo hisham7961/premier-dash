@@ -6,7 +6,6 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RunProgress from '../../components/legal/audit/RunProgress.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { useBooksOf, useHistoryRun } from '../../composables/useBooks.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
@@ -38,9 +37,7 @@ const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: chec
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="subtitle">
-    <WhoseRecord list="legal.audit" :label="t('legal.audit.years.back')" :query="{ ...address, view: 'years' }" />
-
+  <LegalPage :title="title" :subtitle="subtitle" whose :within="{ label: t('legal.audit.years.back'), query: address }">
     <RecordState :resource="history" :title="t('legal.audit.years.notHere')" :body="t('legal.audit.years.notHereBody')">
       <StateBlock
         v-if="stretch === null"

@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/legal_products.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
@@ -40,22 +41,25 @@ class ProductsScreen extends StatelessWidget {
     title: Strings.of(context)('legal.products.title'),
     auth: auth,
     filters: filters,
-    regions: (context, _) => [
+    follows: const {ViewPart.place, ViewPart.day},
+    regions: (context, subject) => [
       AsyncSection<Json>(
-        load: () => ProductFilesRepository(auth.api).summary(),
+        load: () => ProductFilesRepository(auth.api).summary(subject.view),
         panel: true,
         rows: 4,
-        builder: (context, summary) => _Summary(summary, auth: auth, filters: filters),
+        builder: (context, summary) =>
+            _Summary(summary, viewed: subject.viewed, auth: auth, filters: filters),
       ),
-      _EveryProduct(auth: auth, filters: filters),
+      _EveryProduct(view: subject.view, auth: auth, filters: filters),
     ],
   );
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary(this.summary, {required this.auth, required this.filters});
+  const _Summary(this.summary, {required this.viewed, required this.auth, required this.filters});
 
   final Json summary;
+  final bool viewed;
   final AuthController auth;
   final FiltersController filters;
 
@@ -129,7 +133,7 @@ class _Summary extends StatelessWidget {
             page: () => ProductMakersScreen(auth: auth, filters: filters),
           ),
         ]),
-        _RunningOut(summary, auth: auth, filters: filters),
+        _RunningOut(summary, viewed: viewed, auth: auth, filters: filters),
       ],
     );
   }
@@ -137,9 +141,15 @@ class _Summary extends StatelessWidget {
 
 /// What runs out soon, or already has: the soonest first, and each opens the file it belongs to.
 class _RunningOut extends StatelessWidget {
-  const _RunningOut(this.summary, {required this.auth, required this.filters});
+  const _RunningOut(
+    this.summary, {
+    required this.viewed,
+    required this.auth,
+    required this.filters,
+  });
 
   final Json summary;
+  final bool viewed;
   final AuthController auth;
   final FiltersController filters;
 
@@ -157,7 +167,9 @@ class _RunningOut extends StatelessWidget {
       builder: (context, shown, more) => RowsCard(
         title: strings('legal.products.expiring'),
         note: rows.isEmpty ? null : strings('legal.products.expiringNote', within),
-        empty: strings('legal.products.expiringNone', within),
+        empty: viewed
+            ? strings('legal.view.nothing')
+            : strings('legal.products.expiringNone', within),
         rows: [
           for (final row in rows.take(shown))
             RecordRow(
@@ -193,8 +205,9 @@ class _RunningOut extends StatelessWidget {
 }
 
 class _EveryProduct extends StatelessWidget {
-  const _EveryProduct({required this.auth, required this.filters});
+  const _EveryProduct({required this.view, required this.auth, required this.filters});
 
+  final Map<String, String> view;
   final AuthController auth;
   final FiltersController filters;
 
@@ -215,19 +228,10 @@ class _EveryProduct extends StatelessWidget {
       note: strings('legal.products.allNote'),
       hint: strings('legal.products.search'),
       ask: (query) =>
-          ProductFilesRepository(auth.api).products({'sort': 'name', 'direction': 'asc', ...query}),
-      filters: (meta) => [
-        FormAsk.choice('jurisdiction_id', strings('legal.products.market'), [
-          for (final row in rowsOf(meta['markets']))
-            ('${row['id']}', nameOf(strings, row) ?? '', null),
-        ]),
-        FormAsk.yes('on_file', strings('legal.products.onlyOnFile')),
-      ],
-      said: (name, value, meta) => switch (name) {
-        'jurisdiction_id' => market(value, meta),
-        'on_file' => strings('legal.products.onlyOnFile'),
-        _ => null,
-      },
+          ProductFilesRepository(auth.api)
+              .products({'sort': 'name', 'direction': 'asc', ...view, ...query}),
+      filters: (_) => [FormAsk.yes('on_file', strings('legal.products.onlyOnFile'))],
+      said: (name, _, _) => name == 'on_file' ? strings('legal.products.onlyOnFile') : null,
       none: (_) => strings('legal.products.noneFound'),
       notes: (meta) {
         final (shown, total) = (
@@ -236,7 +240,7 @@ class _EveryProduct extends StatelessWidget {
         );
 
         return [
-          if (total > shown && shown > 1)
+          if (total > shown)
             strings('legal.products.marketsLeftOut', {
               'shown': formats.count(shown),
               'total': formats.count(total),

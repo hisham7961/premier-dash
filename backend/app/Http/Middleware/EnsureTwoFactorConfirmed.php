@@ -43,6 +43,7 @@ class EnsureTwoFactorConfirmed
         if (TwoFactorPolicy::requiredForAdministration() && ! $user->hasTwoFactorEnabled()) {
             return response()->json([
                 'message' => 'Two-factor authentication is required for this action.',
+                'message_ar' => 'يحتاج هذا الإجراء إلى تفعيل التحقق بخطوتين.',
                 'error' => 'two_factor_required',
                 'setup_url' => '/settings/security',
             ], 403);

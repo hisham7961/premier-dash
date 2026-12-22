@@ -13,6 +13,7 @@ use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\LegalRisk;
@@ -366,7 +367,7 @@ final class PenaltyExposure
         return LegalRisk::query()
             ->where('legal_entity_id', $entity->id)
             ->whereBetween('detected_on', [$from, $to])
-            ->when($jurisdictionId !== null, fn ($q) => $q->where('jurisdiction_id', $jurisdictionId))
+            ->when($jurisdictionId !== null, fn ($q) => $q->whereIn('jurisdiction_id', Jurisdiction::idsWithin($jurisdictionId)))
             ->with(['jurisdiction:id,name,name_ar', 'ruleVersion:id,legal_rule_id,version_label'])
             ->orderBy('id')
             ->get();

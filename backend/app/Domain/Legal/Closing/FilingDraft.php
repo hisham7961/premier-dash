@@ -74,6 +74,7 @@ final class FilingDraft
         ['output_tax_modelled', 'Output tax from approved rules', 'ضريبة المخرجات وفق القواعد المعتمدة', 'tax_estimated', true],
         ['sales_base', 'Sales in the period', 'المبيعات خلال الفترة', 'sales_base', false],
         ['base_at_a_decided_rate', 'Sales a rule decided a rate for', 'المبيعات التي قرّرت قاعدة نسبتها', 'base_at_a_decided_rate', false],
+        ['base_relieved', 'Sales an approved relief takes the tax off', 'المبيعات التي يرفع عنها إعفاء معتمد الضريبة', 'base_relieved', false],
         ['base_without_a_decided_rate', 'Sales no rule decided a rate for', 'المبيعات التي لم تقرّر قاعدة نسبتها', 'base_without_a_decided_rate', false],
         ['modelled_less_recorded', 'Approved rules less recorded', 'القواعد المعتمدة ناقص المسجَّل', 'estimate_difference', true],
     ];

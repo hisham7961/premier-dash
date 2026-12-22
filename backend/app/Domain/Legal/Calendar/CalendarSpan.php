@@ -24,6 +24,7 @@ final readonly class CalendarSpan
         public ?int $entityId = null,
         public ?array $companyIds = null,
         public bool $withSettled = false,
+        public bool $withPrivileged = false,
     ) {}
 
     public static function forTheReader(CarbonImmutable $from, CarbonImmutable $to, bool $withSettled = false): self
@@ -40,6 +41,15 @@ final readonly class CalendarSpan
             EntityBooks::verifiedCompanies($entity),
             $withSettled,
         );
+    }
+
+    /**
+     * The same days with the papers marked privileged among them, for a pass that tells people of a day and
+     * asks each of them what the entry says it needs.
+     */
+    public function withPrivileged(): self
+    {
+        return new self($this->from, $this->to, $this->entityId, $this->companyIds, $this->withSettled, true);
     }
 
     /** @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query */

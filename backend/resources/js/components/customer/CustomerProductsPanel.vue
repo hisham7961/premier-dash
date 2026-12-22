@@ -315,12 +315,12 @@ watch(() => filters.query, () => load(), { deep: true });
 
 <style scoped>
 /*
- * The head is padded and the table is not, because the card around this panel is `padded="false"`
+ * The head is padded and the table is not, because the card around this panel is `:padded="false"`
  * so that `DataTable` can run to its edges — the same arrangement the three document tabs have.
  * The bottom border is what separates the two without a second card's worth of chrome.
  */
 .products__head {
-    padding: 14px 16px;
+    padding: 0 20px 14px;
     border-bottom: 1px solid var(--border);
 }
 .note {

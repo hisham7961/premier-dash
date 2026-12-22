@@ -78,6 +78,23 @@ final class ExpansionAdvisorTest extends TestCase
     }
 
     #[Test]
+    public function a_company_to_be_opened_later_is_compared_by_the_rules_of_that_day(): void
+    {
+        $old = $this->rate('7');
+        $new = $this->supersedeApprovedRule($old, $this->percent('9'));
+        $study = $this->save()->assertCreated()->json('data.id');
+
+        foreach ([['2026-07-15', $old, '7'], ['2027-01-10', $new, '9']] as [$day, $version, $rate]) {
+            $answer = $this->getJson("/api/v1/legal/expansion-studies/{$study}/comparison?as_of={$day}")->assertOk()->json('data');
+            $line = array_column($this->cellIn($answer, 'taxes', $this->here)['rules']['groups'], null, 'tax')[TaxType::VAT]['lines'][0];
+
+            self::assertSame([$day, (int) $version->id, $rate], [$answer['rules_as_of'], $line['rule_version_id'], $line['rate']]);
+        }
+
+        $this->getJson("/api/v1/legal/expansion-studies/{$study}/comparison?as_of=next-year")->assertUnprocessable();
+    }
+
+    #[Test]
     public function every_tax_is_listed_and_the_ones_no_rule_states_are_shown_as_unstated(): void
     {
         $this->rate('7');

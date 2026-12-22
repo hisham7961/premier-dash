@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/tax_repository.dart' show TaxRegister;
 import '../../../l10n/strings.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
@@ -40,11 +41,39 @@ import 'product_file_screen.dart';
 import 'product_markets_screen.dart';
 import 'risk_screen.dart';
 import 'source_screen.dart';
+import 'tax_alternatives_screen.dart';
+import 'tax_matters_screen.dart';
+import 'tax_reconciliation_screen.dart';
+import 'tax_register_screen.dart';
+import 'tax_standing_screen.dart';
+import 'tax_withholding_screen.dart';
+import 'tax_working_screen.dart';
+import 'tax_workings_screen.dart';
 import 'treaty_screen.dart';
 
 final _numbered = RegExp(r'^(/legal/.+)/(\d+)$');
 final _access = RegExp(r'^/legal/entities/(\d+)/access$');
 final _life = RegExp(r'^/legal/entities/(\d+)/lifecycle$');
+
+/// A page of the tax centre behind one of its leading pages. Null where this reader may not see
+/// figures worked out from rules and the page holds nothing else.
+Widget? _ofTax(Uri address, AuthController auth, FiltersController filters) {
+  final register = TaxRegister.values
+      .where((one) => address.path == '/legal/tax-ledger/${one.name}')
+      .firstOrNull;
+
+  return switch (address.path) {
+    '/legal/tax-position/reconciliation' => TaxReconciliationScreen(auth: auth, filters: filters),
+    '/legal/other-taxes/withholding' => TaxWithholdingScreen(auth: auth, filters: filters),
+    '/legal/tax-registrations/standing' => TaxStandingScreen(auth: auth, filters: filters),
+    '/legal/tax-registrations/matters' => TaxMattersScreen(auth: auth, filters: filters),
+    _ when !(auth.user?.can('legal.view_financial_exposure') ?? false) => null,
+    '/legal/tax-position/workings' => TaxWorkingsScreen(auth: auth, filters: filters),
+    '/legal/tax-position/alternatives' => TaxAlternativesScreen(auth: auth, filters: filters),
+    _ when register != null => TaxRegisterScreen(auth: auth, filters: filters, register: register),
+    _ => null,
+  };
+}
 
 /// Null where no page of this phone is about a record at that address, or where it does not say
 /// whose record it is and the page has to know.
@@ -100,6 +129,8 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     );
   }
 
+  if (_ofTax(address, auth, filters) case final page?) return page;
+
   final match = _numbered.firstMatch(address.path);
   if (match == null) return complianceAt(address, auth: auth, filters: filters);
   final id = int.parse(match[2]!);
@@ -122,6 +153,8 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     ),
     '/legal/filings' => FilingScreen(desk: desk, id: id, view: address.queryParameters['view']),
     '/legal/filings/reports' => CustomReportScreen(desk: desk, id: id),
+    '/legal/tax-position/workings' when auth.user?.can('legal.view_financial_exposure') ?? false =>
+      TaxWorkingScreen(auth: auth, filters: filters, id: id),
     '/legal/audit/findings' => withItsNumber(
       (entity) => AuditFindingScreen(
         books: AuditBooks(auth: auth, filters: filters, entityId: entity),

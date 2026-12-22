@@ -8,6 +8,7 @@ import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
+import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
@@ -225,6 +226,8 @@ FormSheet findingSheet(
 
   String subjectOf(Json answers) => '${cell?['dimension'] ?? answers['subject'] ?? ''}';
   bool isCost(Json answers) => mapOf(subjects[subjectOf(answers)])['shape'] == 'money';
+  // The way out is written step by step, whether or not anybody knows what a step costs.
+  bool isExit(Json answers) => subjectOf(answers) == 'dissolution';
   bool bySize(Json answers) =>
       subjectOf(answers) == 'audit_requirements' && answers['outcome'] == 'permitted';
 
@@ -240,7 +243,10 @@ FormSheet findingSheet(
     held: {'as_of': today(), 'currency': currency, if (cell != null) ..._onFile(cell, currency)},
     // The answers to one subject are not answers to another.
     settle: (name, answers) {
-      if (name == 'subject') answers['outcome'] = null;
+      if (name != 'subject') return;
+      for (final own in const ['outcome', 'written', 'items']) {
+        answers[own] = null;
+      }
     },
     asks: (answers) {
       final subject = subjectOf(answers);
@@ -297,15 +303,31 @@ FormSheet findingSheet(
             other: orWritten(strings),
             required: true,
           ),
+        if (isExit(answers)) ...[
+          for (final (name, label, hint) in const [
+            ('days_low', 'legal.expansion.form.takesFrom', 'legal.expansion.form.takesHint'),
+            ('days_high', 'legal.expansion.form.takesTo', null),
+          ])
+            FormAsk.words(
+              name,
+              strings(label),
+              hint: hint == null ? null : strings(hint),
+              number: true,
+            ),
+          _exitSteps(strings, currency),
+        ],
         if (isCost(answers)) ...[
           FormAsk.choice(
             'written',
-            strings('legal.expansion.form.cost'),
-            worded(const [
+            strings(
+              isExit(answers) ? 'legal.expansion.form.wholeCost' : 'legal.expansion.form.cost',
+            ),
+            worded([
               _one,
               _range,
-              _parts,
+              if (!isExit(answers)) _parts,
             ], (one) => strings('legal.expansion.form.costAs.$one')),
+            hint: isExit(answers) ? strings('legal.expansion.form.wholeCostHint') : null,
           ),
           if (answers['written'] == _one)
             FormAsk.words(
@@ -337,6 +359,15 @@ FormSheet findingSheet(
             number: true,
           ),
         if (_trade.contains(subject)) _requirements(strings, countries),
+        if (subject == 'risks')
+          _whatCouldGoWrong(
+            strings,
+            places
+                    .where((one) => cell != null || '${one['id']}' == '${answers['place']}')
+                    .firstOrNull ??
+                places.first,
+            known: cell != null || answers['place'] != null,
+          ),
         FormAsk.choice(
           'zone',
           strings('legal.expansion.form.zone'),
@@ -385,7 +416,9 @@ FormSheet findingSheet(
         if (subject == 'permitted_activities') 'activities': picked(answers['activities']),
         if (written == _one) ...figures(const ['amount']),
         if (written == _range) ...figures(const ['amount_low', 'amount_high']),
-        if (written == _parts) 'items': rowsOf(answers['items']),
+        if (written == _parts || isExit(answers)) 'items': rowsOf(answers['items']),
+        if (isExit(answers)) ...figures(const ['days_low', 'days_high']),
+        if (subject == 'risks') 'risks': rowsOf(answers['risks']),
         if (bySize(answers)) ...figures(const ['turnover_threshold', 'headcount_threshold']),
         if (written == _one || written == _range || bySize(answers))
           'currency': answers['currency'],
@@ -436,6 +469,94 @@ FormAsk _costParts(Strings strings, String currency) => rowsAsk(
   detail: (row) => isolated('${row['amount']} ${row['currency']}'),
 );
 
+/// The way out of a place: each step with the days it takes and what it costs, where that is known.
+FormAsk _exitSteps(Strings strings, String currency) => rowsAsk(
+  'items',
+  strings('legal.expansion.steps'),
+  add: strings('legal.expansion.form.addStep'),
+  hint: strings('legal.expansion.form.stepsHint'),
+  of: (_) => [
+    ...bothAsks(strings, 'label', strings('legal.expansion.form.step'), required: true),
+    FormAsk.words('days', strings('legal.expansion.form.stepDays'), number: true),
+    amountAsk(strings, 'cost', strings('legal.expansion.form.stepCost'), currency: currency),
+    FormAsk.day(
+      'as_of',
+      strings('legal.expansion.form.readOn'),
+      hint: strings('legal.expansion.form.partDay'),
+    ),
+  ],
+  row: (answers) {
+    final cost = amountOf(answers, 'cost', 'code');
+    final days = figureTyped(answers['days']);
+
+    return {
+      ...saidOf(answers, const ['label', 'label_ar', 'as_of']),
+      if (days.isNotEmpty) 'days': days,
+      if (cost.isNotEmpty) ...{'amount': cost['cost'], 'currency': cost['code']},
+    };
+  },
+  held: (row) => {
+    ...row,
+    if (row['days'] != null) 'days': '${row['days']}',
+    if (row['amount'] != null) 'cost': {'amount': row['amount'], 'currency': row['currency']},
+  },
+  said: (row) => written(wordsOf(strings, row, 'label') ?? ''),
+  detail: (row) => row['amount'] == null
+      ? strings('legal.expansion.noCost')
+      : isolated('${row['amount']} ${row['currency']}'),
+);
+
+/// What could go wrong at a place. Each says where it was read, and takes an amount from an approved
+/// rule or none at all.
+FormAsk _whatCouldGoWrong(Strings strings, Json place, {required bool known}) {
+  final rules = [
+    if (known)
+      for (final rule in rowsOf(place['penalty_rules']))
+        ('${rule['rule_id']}', named(wordsOf(strings, rule, 'title')), null),
+  ];
+
+  return rowsAsk(
+    'risks',
+    strings('legal.expansion.form.risks'),
+    add: strings('legal.expansion.form.addRisk'),
+    hint: strings('legal.expansion.form.risksHint'),
+    of: (_) => [
+      FormAsk.choice('category', strings('legal.expansion.form.riskAbout'), [
+        for (final one in rowsOf(place['topics']))
+          if (one['topic'] != 'penalties')
+            ('${one['topic']}', wordsOf(strings, one, 'label') ?? '', null),
+      ], required: true),
+      FormAsk.choice(
+        'severity',
+        strings('legal.expansion.form.riskSeverity'),
+        worded(const [
+          'critical',
+          'high',
+          'medium',
+          'low',
+        ], (one) => strings('legal.risk.severity.$one')),
+        required: true,
+      ),
+      ...bothAsks(strings, 'statement', strings('legal.expansion.form.risk'), required: true),
+      FormAsk.words(
+        'source_locator',
+        strings('legal.expansion.form.where'),
+        hint: strings('legal.expansion.form.whereHint'),
+        required: true,
+      ),
+      if (rules.isNotEmpty)
+        FormAsk.choice(
+          'legal_rule_id',
+          strings('legal.expansion.form.riskRule'),
+          rules,
+          hint: strings('legal.expansion.form.riskRuleHint'),
+        ),
+    ],
+    said: (row) => written(wordsOf(strings, row, 'statement') ?? ''),
+    detail: (row) => strings('legal.risk.severity.${row['severity']}'),
+  );
+}
+
 /// What a company that trades must do, and for which markets.
 FormAsk _requirements(Strings strings, List<Choice> countries) => rowsAsk(
   'requirements',
@@ -482,6 +603,9 @@ Json _onFile(Json cell, String currency) {
   final conditions = mapOf(cell['applicability']);
   final cost = mapOf(mapOf(cell['figure'])['meta']);
   final parts = partsOf(cell);
+  final steps = stepsOf(cell);
+  final takes = Metric.from(cell['takes']);
+  final (shortest, longest) = (takes.low ?? takes.raw, takes.high ?? takes.raw);
 
   return {
     for (final key in const [
@@ -499,6 +623,9 @@ Json _onFile(Json cell, String currency) {
     'cap_percent': _typed(cell['cap_percent']),
     'written': parts.isNotEmpty
         ? _parts
+        // What the steps come to is worked out, and was not written as one amount.
+        : steps.any((step) => Metric.from(step['cost']).isAvailable)
+        ? null
         : cost['native_low'] != null
         ? _range
         : cost['native_amount'] != null
@@ -517,6 +644,33 @@ Json _onFile(Json cell, String currency) {
           'as_of': part['as_of'],
           'amount': _typed(part['native_amount'] ?? part['amount']),
           'currency': part['native_currency'] ?? part['currency'],
+        },
+      for (final step in steps)
+        {
+          'label': step['label'],
+          'label_ar': step['label_ar'],
+          'as_of': step['as_of'],
+          if (step['days'] != null) 'days': step['days'],
+          if (Metric.from(step['cost']) case final cost when cost.isAvailable) ...{
+            'amount': _typed(cost.raw),
+            'currency': cost.currency,
+          },
+        },
+    ],
+    if (shortest != null) 'days_low': '$shortest',
+    if (longest != null) 'days_high': '$longest',
+    'risks': [
+      for (final risk in risksOf(cell))
+        {
+          for (final key in const [
+            'category',
+            'severity',
+            'statement',
+            'statement_ar',
+            'source_locator',
+          ])
+            key: risk[key],
+          if (mapOf(risk['penalty'])['rule_id'] case final rule?) 'legal_rule_id': '$rule',
         },
     ],
     'checked': cell['needs_expert_verification'] == false,

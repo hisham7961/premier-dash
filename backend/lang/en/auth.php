@@ -28,4 +28,14 @@ return [
     'federated_link_failed' => 'That account could not be linked.',
     'federated_link_missing' => 'There is no such link on this account.',
     'throttle_generic' => 'Too many login attempts. Please try again later.',
+
+    'attempt_expired' => 'This sign-in attempt has expired. Please sign in again.',
+    'attempt_over' => 'This sign-in attempt is no longer valid. Please sign in again.',
+    'code_missing' => 'Enter the code from your authenticator app.',
+    'code_wrong' => 'That code is not correct.',
+    'code_wrong_at_setup' => 'That code is not correct. Check your authenticator and try again.',
+    'password_same' => 'Choose a password you have not used here before.',
+    'password_wrong' => 'That password is not correct.',
+    'recovery_code_wrong' => 'That recovery code is not correct.',
+    'too_many_codes' => 'Too many incorrect codes. Please sign in again.',
 ];

@@ -1,15 +1,18 @@
 <script setup>
 /*
  * How this business runs the center: which decisions take two people, how often each subject is
- * looked at, and whether a look may cost money.
+ * looked at, whether a look may cost money, which parts are on, and what is needed from outside.
  *
- * Nothing is saved until somebody says so, and then all of it at once: one recent sign-in covers it
- * and the trail has one line for what was decided together.
+ * Turning a part on or off is saved by itself. Of the rest nothing is saved until somebody says so,
+ * and then all of it at once: one recent sign-in covers it and the trail has one line for what was
+ * decided together.
  */
 import { computed, ref, watch } from 'vue';
 import HowOften from '../../components/legal/settings/HowOften.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import NeededFromOutside from '../../components/legal/settings/NeededFromOutside.vue';
 import PageSection from '../../components/PageSection.vue';
+import PartsOfTheCenter from '../../components/legal/settings/PartsOfTheCenter.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import TwoPeople from '../../components/legal/settings/TwoPeople.vue';
@@ -92,6 +95,8 @@ function leaveIt() {
         </div>
       </template>
     </ResourceState>
+    <PartsOfTheCenter />
+    <NeededFromOutside />
   </LegalPage>
 </template>
 

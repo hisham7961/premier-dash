@@ -6,6 +6,8 @@ namespace App\Providers;
 
 use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Ai\Research\ChangeExplainer;
+use App\Domain\Ai\Tools\AdvisorPackOffer;
+use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
@@ -13,6 +15,8 @@ use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\ActivityNames;
+use App\Domain\Legal\Capabilities\CapabilityStates;
+use App\Domain\Legal\Capabilities\TellsWhatIsThere;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -37,19 +41,24 @@ use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Work\WorkFailures;
 use App\Domain\Legal\Workspace\LegalSearch;
 use App\Domain\Notifications\LegalNotices;
+use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Jobs\Contracts\LegalWork;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Providers\Legal\AdvisorPacks;
 use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
+use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
+use App\Providers\Legal\TaxesOwedOnRecord;
+use App\Providers\Legal\WhatIsThere;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Queue;
@@ -116,6 +125,10 @@ class LegalServiceProvider extends ServiceProvider
         // The cash statement reads no law, so which taxes fall due is told to it.
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);
 
+        // What the assistant is told by things it may not reach for itself.
+        $this->app->bind(TaxesOwed::class, TaxesOwedOnRecord::class);
+        $this->app->bind(AdvisorPackOffer::class, AdvisorPacks::class);
+
         $this->app->bind(FilingFigures::class, BooksFilingFigures::class);
         // Where a maintained validator is installed, it is named here.
         $this->app->bind(TaxonomyValidator::class, NoTaxonomyValidator::class);
@@ -152,6 +165,11 @@ class LegalServiceProvider extends ServiceProvider
 
         // What the centre has to tell anybody, for the one place that tells people.
         $this->app->bind(LegalNotices::class, CentreNotices::class);
+
+        // Which parts of the centre are on, read once for each request, and what they stand on.
+        $this->app->scoped(CapabilityStates::class);
+        $this->app->bind(PartsAtRest::class, CentrePartsAtRest::class);
+        $this->app->scoped(TellsWhatIsThere::class, WhatIsThere::class);
     }
 
     public function boot(): void

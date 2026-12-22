@@ -7,17 +7,18 @@ namespace App\Domain\Ai\Tools\Definitions;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
-use App\Domain\Ai\Tools\Argument;
+use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
-use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Legal\Workspace\StandingReading;
+use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * "What is this company's legal standing?" — a window onto the legal entity records, not a view.
@@ -108,56 +109,42 @@ final class LegalStandingTool implements AiTool
 
     public function run(array $arguments, ToolContext $context): ToolResult
     {
-        $asOf = $this->asOf($arguments);
-
-        $reading = $this->standing->read($asOf);
-        $version = $this->governingVersion($reading);
-        $governs = $version instanceof LegalRuleVersion && $this->rules->governs($version, $reading['as_of']);
-
-        /*
-         * The grounding decision, for the same reason the figure check exists.
-         *
-         * A standing answer is a claim about what is required of a company. R27.17 forbids making
-         * one definitively without an approved rule version and a cited source behind it, and the
-         * rule version behind *standing* is whichever pack covers the entity's jurisdictions — so
-         * when any jurisdiction is uncovered, there is no version to cite and the verdict refuses
-         * rather than reporting an empty gap list as a clean bill.
-         */
-        $grounding = GroundingGate::decide(
-            $version,
-            self::citedSources($version),
-            (bool) $reading['evidence_complete'],
-            $governs,
-        );
-
+        $day = LegalGround::day($arguments, 'as_of');
+        $reading = $this->standing->read($day === null ? null : CarbonImmutable::parse($day));
         $arabic = $context->isArabic();
+        $entities = LegalEntity::query()->whereKey(array_column($reading['entities'], 'legal_entity_id'))->orderBy('id')->get()->keyBy('id');
+        $versions = $this->versionsBehind($reading);
 
-        $disclosure = new LegalDisclosure(
-            evidence: $this->citations($reading),
-            sourceVersion: self::sourceVersion($version, $governs),
+        // A standing answer says what is required of a company, so it may be stated only from approved
+        // rule versions with their sources. While a jurisdiction in scope is uncovered there is none to
+        // cite for the whole of it, and an empty list of gaps must not read as a clean bill.
+        $grounding = $reading['coverage_unknown'] === []
+            ? LegalGround::decide($versions, $reading['as_of'], (bool) $reading['evidence_complete'], $this->rules)
+            : GroundingGate::decide(null, [], false);
+        $citations = [
+            ...$entities->map(static fn (LegalEntity $entity): array => LegalGround::citeEntity($entity, $arabic))->values()->all(),
+            ...LegalGround::citeRules($versions, $arabic),
+        ];
+
+        $disclosure = LegalGround::disclosure(
+            evidence: $citations,
+            versions: $reading['coverage_unknown'] === [] ? $versions : [],
+            grounding: $grounding,
+            basis: [
+                'en' => 'The legal entities you reach, and the jurisdictions their records, establishments and registrations name.',
+                'ar' => 'الكيانات القانونية التي تصل إليها، والولايات القضائية الواردة في سجلاتها ومنشآتها وتسجيلاتها.',
+            ],
+            lawAsOf: $reading['as_of'],
+            dataAsOf: $reading['as_of'],
             assumptions: [[
-                'en' => 'Standing is read as of '.$reading['as_of'].' from the registrations, '
-                    .'establishments and dated facts in force on that date.',
-                'ar' => 'يُقرأ الموقف بتاريخ '.$reading['as_of'].' من التسجيلات والمنشآت والوقائع '
-                    .'المؤرَّخة السارية في ذلك التاريخ.',
+                'en' => 'Standing is read as of '.$reading['as_of'].' from the registrations, establishments and dated facts in force on that day.',
+                'ar' => 'يُقرأ الموقف بتاريخ '.$reading['as_of'].' من التسجيلات والمنشآت والوقائع المؤرَّخة السارية في ذلك اليوم.',
             ]],
-            applicabilityBasis: [
-                'en' => 'The legal entities this reader\'s own scope resolves to, and the '
-                    .'jurisdictions their entity record, establishments and registrations name.',
-                'ar' => 'الكيانات القانونية التي ينتهي إليها نطاق هذا القارئ، والولايات القضائية '
-                    .'التي يسمّيها سجل الكيان ومنشآته وتسجيلاته.',
+            missing: $reading['coverage_unknown'] === [] ? null : [
+                'en' => 'One or more jurisdictions in scope have no approved rule pack, so no position is stated for them.',
+                'ar' => 'ولاية قضائية أو أكثر ضمن النطاق بلا حزمة قواعد معتمدة، فلا يُقرَّر موقف بشأنها.',
             ],
-            freshness: [
-                'law_as_of' => $reading['as_of'],
-                'data_as_of' => $reading['as_of'],
-            ],
-            uncertainty: $grounding['said'],
-            missingPrerequisite: $reading['coverage_unknown'] === [] ? null : [
-                'en' => 'One or more jurisdictions in scope have no approved rule pack, so no '
-                    .'position is stated for them.',
-                'ar' => 'ولاية قضائية أو أكثر ضمن النطاق بلا حزمة قواعد معتمدة، فلا يُقرَّر موقف '
-                    .'بشأنها.',
-            ],
+            rules: $this->rules,
         );
 
         return new ToolResult(
@@ -165,55 +152,23 @@ final class LegalStandingTool implements AiTool
                 'as_of' => $reading['as_of'],
                 'verdict' => $reading['verdict'],
                 'verdict_reason' => $reading['reason'],
-                'grounding' => [
-                    'state' => $grounding['state'],
-                    'reason' => $grounding['reason'],
-                    'why' => $arabic ? $grounding['said']['ar'] : $grounding['said']['en'],
-                ],
+                'grounding' => LegalGround::told($grounding, $arabic),
                 'columns' => $this->columns(),
-                'rows' => $this->rows($reading, $arabic),
+                'rows' => $this->rows($reading, $entities, $arabic),
                 'findings' => $reading['gaps'],
                 'coverage_unknown' => $reading['coverage_unknown'],
                 'entities' => $reading['entities'],
                 'disclosure' => $disclosure->toArray(),
             ],
             classification: Classification::CONFIDENTIAL,
-            entities: $this->identities($reading),
-            sources: $this->citations($reading),
+            entities: LegalGround::identities($entities, $arabic),
+            sources: $citations,
             note: LegalDisclosure::statement(),
             direction: 'Carry the disclosure fields and the standing statement into your answer. '
                 .'Do not state that anything is required, permitted, compliant or due unless '
                 .'grounding.state is "grounded"; where it is not, say what is missing in the words '
                 .'the payload gives you.',
         );
-    }
-
-    /**
-     * The as-of date, refused by name rather than defaulted on a bad one.
-     *
-     * `EngineReading::range()` sets the house convention here: an unrecognised period is refused
-     * instead of being quietly replaced with a default, because a model that asked about 2024 and
-     * was answered about today has been answered about the wrong thing without being told.
-     *
-     * @param  array<string, mixed>  $arguments
-     */
-    private function asOf(array $arguments): ?CarbonImmutable
-    {
-        $raw = Argument::text($arguments, 'as_of');
-
-        if ($raw === null) {
-            return null;
-        }
-
-        if (preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $raw) !== 1) {
-            throw ToolRefused::badArguments('as_of must be a date as YYYY-MM-DD; received: '.$raw.'.');
-        }
-
-        try {
-            return CarbonImmutable::createFromFormat('!Y-m-d', $raw);
-        } catch (\Throwable) {
-            throw ToolRefused::badArguments('as_of is not a date that exists: '.$raw.'.');
-        }
     }
 
     /** @return list<array<string, mixed>> */
@@ -229,9 +184,10 @@ final class LegalStandingTool implements AiTool
 
     /**
      * @param  array<string, mixed>  $reading
+     * @param  Collection<int, LegalEntity>  $entities
      * @return list<array<string, mixed>>
      */
-    private function rows(array $reading, bool $arabic): array
+    private function rows(array $reading, Collection $entities, bool $arabic): array
     {
         $rows = [];
 
@@ -239,23 +195,24 @@ final class LegalStandingTool implements AiTool
             $registrations = (array) ($entity['registrations'] ?? []);
             $lapsed = array_filter($registrations, static fn (array $one): bool => ($one['lapsed'] ?? false) === true);
 
-            $uncovered = array_filter(
-                (array) $reading['coverage_unknown'],
+            $of = static fn (string $list): array => array_filter(
+                (array) $reading[$list],
                 static fn (array $one): bool => ($one['legal_entity_id'] ?? null) === ($entity['legal_entity_id'] ?? null),
             );
+            $uncovered = $of('coverage_unknown');
 
             // Per entity rather than from the overall verdict: a group answer that reported one
             // entity's uncovered jurisdiction as the whole group's standing would be presenting
             // one entity's fact as another's, which R27.5 forbids by name.
             $standing = match (true) {
                 $uncovered !== [] => $arabic ? 'غير معلوم' : 'unknown',
-                $lapsed !== [] => $arabic ? 'بنود مفتوحة' : 'open items',
+                $of('gaps') !== [] => $arabic ? 'بنود مفتوحة' : 'open items',
                 default => $arabic ? 'لا بنود مفتوحة مسجَّلة' : 'no open items on record',
             };
 
             $rows[] = [
                 'group' => [
-                    'entity' => (string) ($entity['name'] ?? ''),
+                    'entity' => $entities->get((int) $entity['legal_entity_id'])?->displayName($arabic ? 'ar' : 'en') ?? (string) $entity['name'],
                     'standing' => $standing,
                 ],
                 'metrics' => [
@@ -269,104 +226,16 @@ final class LegalStandingTool implements AiTool
     }
 
     /**
-     * The citations, built here from record ids.
+     * Every rule version the entities' duties were worked out from.
      *
      * @param  array<string, mixed>  $reading
-     * @return list<array{kind: string, id: int|string, label: string}>
+     * @return Collection<int, LegalRuleVersion>
      */
-    private function citations(array $reading): array
+    private function versionsBehind(array $reading): Collection
     {
-        $out = [];
-
-        foreach ((array) $reading['entities'] as $entity) {
-            $out[] = [
-                'kind' => 'legal_entity',
-                'id' => (int) ($entity['legal_entity_id'] ?? 0),
-                'label' => (string) ($entity['name'] ?? ''),
-            ];
-        }
-
-        return $out;
-    }
-
-    /**
-     * What the minimiser must learn before any of this leaves.
-     *
-     * Same records as the citations: the tool knows which id each name belongs to, which is what
-     * makes tokenising exact rather than a regex over finished text.
-     *
-     * @param  array<string, mixed>  $reading
-     * @return list<array{kind: string, id: int|string, name: ?string}>
-     */
-    private function identities(array $reading): array
-    {
-        $out = [];
-
-        foreach ((array) $reading['entities'] as $entity) {
-            $out[] = [
-                'kind' => 'legal_entity',
-                'id' => (int) ($entity['legal_entity_id'] ?? 0),
-                'name' => (string) ($entity['name'] ?? ''),
-            ];
-        }
-
-        return $out;
-    }
-
-    /**
-     * The rule version a standing claim would rest on, or null when there is none.
-     *
-     * Null whenever any jurisdiction in scope is uncovered: a standing answer is about the whole
-     * of what is required, so one uncovered jurisdiction means the answer cannot be grounded even
-     * if every other pack is in force. `GroundingGate` turns that into a named refusal.
-     *
-     * @param  array<string, mixed>  $reading
-     */
-    private function governingVersion(array $reading): ?LegalRuleVersion
-    {
-        if ($reading['coverage_unknown'] !== [] || $reading['entities'] === []) {
-            return null;
-        }
-
-        $obligations = LegalObligation::query()
-            ->whereIn('legal_entity_id', array_map(
-                static fn (array $entity): int => (int) ($entity['legal_entity_id'] ?? 0),
-                (array) $reading['entities'],
-            ))
+        return LegalGround::versions(LegalObligation::query()
+            ->whereIn('legal_entity_id', array_column($reading['entities'], 'legal_entity_id'))
             ->whereNotNull('determined_rule_version_id')
-            ->orderByDesc('determined_at')
-            ->first();
-
-        return $obligations?->determinedByVersion;
-    }
-
-    /** @return list<int> */
-    private static function citedSources(?LegalRuleVersion $version): array
-    {
-        return $version === null
-            ? []
-            : array_map(static fn ($source): int => (int) $source->id, $version->sourceVersions()->get()->all());
-    }
-
-    /** @return array<string, mixed>|null */
-    private static function sourceVersion(?LegalRuleVersion $version, bool $governs): ?array
-    {
-        if ($version === null) {
-            return null;
-        }
-
-        return [
-            'rule' => (string) ($version->rule?->key ?? ''),
-            'version_id' => (int) $version->id,
-            // The answer a reader needs. The registry's own word for a version whose replacement is
-            // approved and starts later is `superseded`, and it is still the law until then.
-            'status' => $governs ? 'in_force' : (string) $version->status,
-            'in_force_from' => $version->effective_from?->toDateString(),
-            'in_force_to' => $version->effective_to?->toDateString(),
-            'sources' => array_map(
-                static fn (int $id): string => 'legal_source_version:'.$id,
-                self::citedSources($version),
-            ),
-        ];
+            ->distinct()->pluck('determined_rule_version_id'));
     }
 }

@@ -6,6 +6,8 @@ namespace App\Console\Commands;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Recurrence;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
 use App\Jobs\WatchLegalEntity;
@@ -27,7 +29,7 @@ final class WatchLegalEntities extends Command
 
     protected $description = 'Look at each legal entity on schedule, and record what was seen and what could not be looked at';
 
-    public function handle(LegalEntityContext $context): int
+    public function handle(LegalEntityContext $context, CapabilityStates $parts): int
     {
         $cadence = (string) $this->option('cadence');
 
@@ -53,6 +55,7 @@ final class WatchLegalEntities extends Command
             ->mapWithKeys(static fn (LegalEntity $entity): array => [(int) $entity->id => EntityBooks::verifiedCompanies($entity)])
             ->all());
 
+        $entities = array_intersect_key($entities, array_flip($parts->awake(CapabilityRegister::MONITORING, array_keys($entities))));
         $now = CarbonImmutable::now()->toIso8601String();
 
         foreach ($entities as $id => $companyIds) {

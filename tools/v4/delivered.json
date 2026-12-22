@@ -141,6 +141,19 @@
   "remaining": "The reuse constraint is fully satisfied, but §11's continuous compliance audit itself is not built (tracker task 'M4: §11's continuous compliance audit' is still pending), so 'continuous compliance monitoring' today means only the nightly obligation evaluation, the source checks and the one deadline detector.",
   "landed": "reconciliation"
  },
+ "R2.26": {
+  "state": "verified",
+  "landed": "M9",
+  "evidence": "app/Domain/Legal/Guardrails/GuardrailMode.php lists the three levels and a check constraint in 2027_02_07_090000_a_guardrail_is_a_policy_with_versions_nobody_edits.php refuses a fourth. app/Domain/Legal/Guardrails/GuardrailGate.php is the one place an operation is asked about; every route that sends a file out, grants an approval, closes or reopens a period, marks a letter ready or shows the assistant a protected figure stands behind it, and tests/Feature/Legal/GuardedDoorsTest.php and tests/Architecture/GuardrailBoundaryTest.php fail when one does not. Which level is in force is a policy with versions, written under `legal.manage_settings`, agreed to by somebody else and put in force as a third act. Seen on the running application: on one entity an export was held and a closing refused while every other operation was only advised on.",
+  "tests": [
+   "there_are_exactly_three_modes",
+   "advice_lets_the_operation_through_and_changes_nothing",
+   "a_hold_does_nothing_and_asks_for_a_person",
+   "a_policy_is_written_agreed_and_put_in_force_by_three_separate_acts",
+   "each_act_asks_for_its_own_authority_and_for_the_password_again",
+   "what_one_person_released_happens_exactly_once"
+  ]
+ },
  "R2.29": {
   "remaining": "No legal report definition is registered, no legal export creates a report_exports row, and no legal route under backend/routes/api.php is an export route — the two §10 routes (entities/{entity}/tax-position, entities/{entity}/thresholds) are JSON reads only.",
   "state": "partial"
@@ -1361,158 +1374,391 @@
   "remaining": "Only the jurisdiction dimension is reported: there is no coverage-unknown report per entity classification or per obligation family, so 'no active rule covers this entity's legal form' or 'no rule covers payroll filings here' is not named anywhere.",
   "landed": "reconciliation"
  },
+ "R10.1": {
+  "state": "tested",
+  "evidence": "legal_entity_registrations carries the tax, the authority, the number, its dates, its state and a nullable fiscal position (backend/database/migrations/2027_02_09_091000_a_registration_says_which_tax_it_is_for.php), and an exclusion constraint keeps two registrations for one tax in one place from sharing a day. One register and one write path, k1's Profile/RegistrationRegister.php; Tax/TaxRegistrations.php reads it for the tax centre and sets each number beside what Odoo holds for the company at home and for the fiscal position abroad. Whether a company was registered on a day is asked of CompanyTaxSetting::registeredOn(). Pages: pages/legal/TaxRegistrationsPage.vue and lib/ui/screens/legal/tax_registrations_screen.dart.",
+  "tests": [
+   "one_entity_registered_in_two_countries_keeps_two_numbers",
+   "two_registrations_for_one_tax_in_one_country_cannot_share_a_day",
+   "whether_a_company_was_registered_is_what_its_owner_recorded_and_never_worked_out_from_here",
+   "the_fiscal_position_somebody_named_is_the_one_that_is_asked"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
+ },
+ "R10.2": {
+  "state": "tested",
+  "evidence": "Tax/UsClassification.php is the bilingual list of federal classifications; the classification is a dated fact of the entity's own record and ownership is the dated register of holders. Derived/OwnershipFigure.php adds the share held abroad only from a record that is whole, and the percentage never reaches a trace. Two companies with different records get different answers from one rule.",
+  "tests": [
+   "every_classification_has_a_name_in_both_languages",
+   "one_rule_answers_each_company_from_its_own_record",
+   "a_company_nobody_classified_is_not_given_a_classification_from_its_form",
+   "the_share_held_abroad_is_summed_only_from_a_record_that_is_whole",
+   "two_entries_for_one_holder_are_one_holding"
+  ]
+ },
+ "R10.3": {
+  "state": "tested",
+  "evidence": "Architecture/LegalTaxMirrorBoundaryTest.php scans everything under app/Domain/Legal, app/Providers/Legal and the legal controllers for a write to invoice_taxes, taxes, tax_groups or fiscal_positions, by query and by model, and reads the schema for a modelled figure in the mirror. It was shown a planted write of each form and found it. The tax code is part of the Legal module, which the boundary map, the architecture table and the float ban already cover.",
+  "tests": [
+   "nothing_legal_writes_to_what_odoo_recorded_about_tax",
+   "the_scan_can_tell_a_write_from_a_read",
+   "no_modelled_figure_has_a_column_in_the_mirror_to_be_written_to"
+  ]
+ },
  "R10.4": {
-  "remaining": "No tax-domain registry exists — backend/app/Domain/Tax holds only TaxCategory, TaxClassification, TaxRate, TaxConsistency, EnabledTaxCategories and TaxReportVisibility, none of which enumerates the owner's twenty-five domains, and economic_nexus / permanent_establishment / digital_services appear only as LegalEntityRegistration kinds; CountryPack::TOPICS is thirteen research topics, not the twenty-five domains, so both the bilingual registry and the per-entity domain offer remain unbuilt.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "Tax/TaxDomain.php names each matter of the owner's list once in both languages, with what it waits for: a rule, a source of facts or a person. Tax/DomainCoverage.php answers for one entity on one day which are covered, and one with no approved rule is listed as not covered. Pages: pages/legal/TaxMattersPage.vue and lib/ui/screens/legal/tax_matters_screen.dart.",
+  "tests": [
+   "every_matter_on_the_owners_list_has_a_key_and_a_name_in_both_languages",
+   "a_matter_nobody_has_approved_a_rule_on_is_not_covered_and_still_listed",
+   "a_draft_covers_nothing",
+   "a_rule_covers_from_the_day_it_takes_effect"
+  ],
+  "remaining": "The owner's text says twenty-five and names twenty-four; the twenty-four are here. The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.5": {
-  "state": "partial",
-  "evidence": "legal_rule_versions are immutable once active (premier_rule_version_is_immutable()), effective-dated (effective_from/effective_to with legal_rule_versions_period_ordered), carry an approval state (status + legal_rule_versions_active_is_approved) and a source citation (legal_rule_version_sources + premier_rule_version_cites_its_source()); backend/app/Domain/Legal/Rules/RulesInForce.php is the one class answering which version governs a given date; backend/app/Domain/Legal/Rules/RuleOutcome.php::FIELDS declares the rate contract (rate, unit, basis, applies_per) and the threshold contract (amount, unit, measured_over, basis, measures), with tax currency expressible as `currency:XXX` via RuleInputs::problemsWithUnit(); backend/app/Domain/Legal/Tax/TaxPosition.php refuses an estimate from anything but an active, in-force version.",
-  "remaining": "The enumerated rate fields are incomplete: RuleOutcome's rate contract has no tax-inclusive/exclusive treatment, no structured taxable-base definition (only a free-text `basis`), no rolling-window length beyond the fixed `rolling_12_months` period and no conversion basis, so a rule cannot state several of the things the requirement says a version must carry.",
-  "landed": "reconciliation"
+  "state": "tested",
+  "evidence": "A rate version states what it is charged on, whether the price holds the tax, its currency, the day whose exchange rate counts and a window of any length (Tax/RateTerms.php, Rules/RuleOutcome.php), checked when it is written and frozen with the version. Tax/RatesInForce.php answers which version governs each day of a period: an amendment cuts the period in two, a repeal leaves a named gap, two versions that claim one day settle neither, and a draft is never read.",
+  "tests": [
+   "a_rate_that_was_repealed_charges_nothing_after_its_last_day_and_the_gap_is_said",
+   "the_old_period_is_worked_out_by_the_old_law_after_the_law_changes",
+   "each_sale_is_taken_at_the_rate_in_force_on_its_own_date",
+   "a_rule_that_takes_effect_after_the_period_states_no_rate_for_it",
+   "a_rate_two_approved_versions_disagree_about_is_named_and_neither_is_used",
+   "a_rule_version_that_is_not_active_states_no_rate"
+  ]
  },
  "R10.6": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Legal/Rules/RuleOutcome.php::PERIODS is the closed vocabulary day / month / quarter / half_year / year / rolling_12_months / calendar_year / fiscal_year / since_inception / per_transaction and ::ANCHORS gives what a due date is counted from, each validated per outcome field; backend/app/Domain/Legal/Obligations/ObligationPeriod.php derives the period from the rule's own `recurs`/`measured_over` rather than from any request filter, and backend/app/Domain/Legal/Obligations/ObligationEngine.php declines a fiscal-year rule for an entity with no declared fiscal period (LegalFactKey::FISCAL_PERIOD, jurisdictions.fiscal_year_start_month/day); backend/app/Domain/Legal/Derived/ThresholdPosition.php resolves the threshold window from the rule's `measured_over`.",
+  "evidence": "Rules/RuleOutcome.php holds the closed list of periods and anchors, and now rolling windows of any number of months written one way. Obligations/ObligationPeriod.php and Derived/DerivedFigures.php derive the period from the rule's own words and the entity's own financial year, never from a filter; a fiscal-year rule is declined where no financial year is on record.",
   "tests": [
    "the_period_keys_are_what_a_person_would_recognise",
    "a_fiscal_year_follows_the_entitys_own_year_and_is_declined_without_one",
    "a_registration_threshold_is_owed_once_rather_than_once_a_quarter",
    "every_recurrence_this_engine_can_produce_is_one_the_column_accepts",
-   "a_period_and_an_anchor_come_from_their_vocabularies"
+   "a_period_and_an_anchor_come_from_their_vocabularies",
+   "a_window_of_any_length_starts_on_the_day_that_makes_it_that_long"
   ],
   "landed": "reconciliation"
  },
  "R10.7": {
-  "state": "implemented",
-  "evidence": "backend/app/Domain/Legal/Tax/TaxPosition.php::for() computes the modelled liability for a legal entity over a period from approved rule versions resolved by backend/app/Domain/Legal/Rules/RulesInForce.php::forJurisdiction() (RuleOutcome::RATE, active versions only, effective-dated) applied to posted sale lines classified by Tax/RateDecision.php; arithmetic is Brick\\Math\\BigDecimal with Money::of at the edge; it is returned as Metric::estimated, distinct from the Metric::OK recorded figures, and nothing is written. Authorised route GET api/v1/legal/entities/{entity}/thresholds' sibling GET api/v1/legal/entities/{entity}/tax-position at backend/routes/api.php:1683 behind legal.view + legal.view_financial_exposure. `Domain/Legal/Tax` is inside FinancialEngineTest::ENGINE (backend/tests/Architecture/FinancialEngineTest.php:59).",
-  "remaining": "Two clauses are unbuilt: there is no tax-domain axis — `for()` takes only (entity, from, to) and reaches rate rules by jurisdiction, so no (legal entity, jurisdiction, tax domain, period) key exists — and no tax-inclusive/exclusive treatment exists anywhere in the module (the phrase appears only in a Tax/SaleAttribute.php:12 docblock quoting the spec), so the acceptance's tax-inclusive case cannot be computed at all.",
-  "landed": "reconciliation"
+  "state": "tested",
+  "evidence": "Tax/TaxPosition.php works out the tax on sales group by group at the approved rate of each day in exact decimals, as an estimate that names its rule versions and never as a recorded amount. Tax/TaxWorking.php does the arithmetic once for every tax: a price that holds the tax is split, one that does not has it added, and an amount is rounded once, at the end. Served at entities/{entity}/tax-position with the grant for modelled figures.",
+  "tests": [
+   "a_price_that_already_holds_the_tax_is_split_and_nothing_is_added_to_it",
+   "one_approved_rate_gives_an_estimate_that_names_the_version_it_came_from",
+   "an_amount_is_rounded_once_at_the_end",
+   "the_estimate_is_what_its_groups_add_up_to_as_they_are_printed"
+  ]
  },
  "R10.8": {
-  "state": "partial",
-  "evidence": "A partial trace is published with the figure: backend/app/Domain/Legal/Tax/TaxPosition.php returns `classification.shapes[]` with each shape's read attributes, line count, base, state, rule_key, rule_version_id, rate, agreed_with and gaps, plus `basis.rates_in_force` naming every rate rule version asked, `basis.sale_attributes_read` and `basis.undecided_by_reason`; the estimate's own meta carries `rates` with the base and rate per group.",
-  "remaining": "Most of the named inputs are absent from the trace: the posted fact rows are not referenced (RateDecision.php:287 selects `count(*) as lines`, so the trace carries a count, not row references), there is no inclusive/exclusive treatment, no relief is named, the FX rate and its date are not published (MoneySum::contributions() returns only an integer count, and that is all TaxPosition puts in the metric's meta), and the rounding step (dividedBy(100, 6, RoundingMode::HalfUp)) is not stated. Nothing is stored, so no archived trace can be re-run to reproduce a decimal string.",
-  "landed": "reconciliation"
+  "state": "tested",
+  "evidence": "Tax/TaxWorking.php keeps every step of a figure: the records by number, the rule version, the base, the rate, whether the price held the tax, each relief, each exchange rate with its date, and the rounding. The figure is computed from those steps, so again() gives the same digits. Providers/Legal/TaxWorkingRecords.php keeps a working as an artifact; a copy whose figures no longer follow from its steps says so. Nobody is named in it. Pages: pages/legal/TaxWorkingsPage.vue, pages/legal/TaxWorkingPage.vue, lib/ui/screens/legal/tax_workings_screen.dart and lib/ui/screens/legal/tax_working_screen.dart.",
+  "tests": [
+   "a_working_says_what_was_read_which_rule_and_every_step_to_the_figure",
+   "a_kept_working_gives_the_same_digits_after_everything_it_was_made_from_has_moved",
+   "the_rate_is_the_rules_own_and_never_what_the_recorded_tax_divides_into",
+   "a_working_somebody_changed_no_longer_gives_the_figure_beside_it",
+   "a_working_names_records_by_number_and_nobody_by_name",
+   "what_was_kept_opens_as_it_was_after_the_books_and_the_rules_have_moved"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.9": {
-  "remaining": "Three of the six gap kinds the row enumerates are not surfaced in the tax answer at all: unmapped tax and absent registration live only in backend/app/Domain/Tax/TaxConsistency.php, which the tax position never consults, and incomplete source period is not checked (nothing in TaxPosition reads Freshness or HistoricalCoverage); there is still no Unavailable reason for an unknown registration.",
-  "state": "partial"
+  "state": "tested",
+  "evidence": "Providers/Legal/TaxMissingData.php gives, with the tax position, the list of what was missing: the exchange rate and its day, taxes nobody sorted, documents whose tax lines did not arrive, days not read from Odoo, a sale no rate could be settled for, no approved rule, no registration recorded. Each has a reason, a count and both languages. Books whose sales carry no tax and windows reaching past what was read are unknown, not nought. Shown by components/legal/tax/MissingData.vue and lib/ui/screens/legal/tax_position_pieces.dart.",
+  "tests": [
+   "a_period_with_no_exchange_rate_has_no_figure_and_the_list_says_which_rate",
+   "with_no_approved_rule_the_answer_is_not_nought_and_the_list_says_why",
+   "books_read_for_part_of_the_period_are_said_to_be",
+   "taxes_nobody_sorted_are_counted",
+   "a_registration_nobody_recorded_is_unknown_and_neither_yes_nor_no",
+   "an_entity_with_no_books_says_that_and_does_not_look_like_one_that_owes_nothing"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.10": {
-  "remaining": "Three of the five recorded measures are still missing: 'charged' is not distinguished from collected, 'recoverable' has no measure (TaxCategory::RECOVERABLE remains an owner declaration with nothing over it), and 'outstanding' has no representation at all and cannot be derived because no remittance record exists (R10.28 is unbuilt).",
-  "state": "partial"
+  "state": "tested",
+  "evidence": "Tax/TaxReconciliation.php and Providers/Legal/TaxMeasures.php give collected, charged, recoverable, paid and outstanding beside the modelled tax, each in a column of its own, for each set of books by itself. What is recorded comes from posted tax lines alone; outstanding is the liability less what was paid to the authority. Each half costs its own grant and the difference costs both. Pages: pages/legal/TaxReconciliationPage.vue and lib/ui/screens/legal/tax_reconciliation_screen.dart.",
+  "tests": [
+   "every_measure_stands_in_a_column_of_its_own",
+   "what_is_recorded_is_the_posted_tax_lines_and_nothing_else",
+   "a_change_of_the_rule_moves_what_is_worked_out_and_nothing_that_was_recorded",
+   "what_is_still_owed_is_the_liability_less_what_was_paid_and_never_the_net_of_the_period",
+   "each_half_costs_its_own_grant_and_the_difference_costs_both"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.11": {
-  "remaining": "The requirement itself is unbuilt: a repo-wide grep for tax_currency, conversion_basis and filing_currency over backend/app and backend/database returns nothing, so no rule version names a tax currency or a legally required conversion basis, nothing computes a liability in the jurisdiction's own tax currency, and there is no display-only conversion step.",
-  "state": "partial"
+  "state": "tested",
+  "evidence": "Tax/TaxCurrency.php works a tax out in the currency its rule names, at the rate of the day of each document or of the end of the period, whichever the rule says; rates an authority publishes are not replaced by those of the books. Tax/InReadersCurrency.php shows the result in the reader's currency beside it, through CurrencyConverter with the base currency passed, and never instead of it.",
+  "tests": [
+   "the_tax_is_worked_out_in_the_currency_the_law_names_and_not_in_that_of_the_books",
+   "a_law_that_converts_at_the_end_of_the_period_takes_one_rate_for_all_of_it",
+   "rates_an_authority_publishes_are_not_replaced_by_the_ones_in_the_books",
+   "the_figures_are_also_shown_in_the_currency_the_reader_works_in",
+   "with_no_exchange_rate_the_figures_are_not_repeated_under_another_currencys_name"
+  ]
  },
  "R10.12": {
-  "state": "implemented",
-  "evidence": "backend/app/Domain/Legal/Derived/ThresholdPosition.php::for()/stand() returns, per entity and per threshold rule in force, the governing rule_version_id, the limit amount with its unit/currency/decimals, `measured_over`, the resolved `measures`, window_from/window_to, the computed figure and the signed `headroom`; the window measure itself is computed from posted facts by backend/app/Domain/Legal/Derived/DerivedFigures.php (rolling year, calendar year, fiscal year, since inception). Published on GET api/v1/legal/entities/{entity}/thresholds (backend/routes/api.php:1703) by backend/app/Http/Controllers/Api/V1/Legal/LegalThresholdController.php, limits at legal.view and the figure at finance.view.",
-  "remaining": "There is no `approaching` position — the payload reports only crossed = true / false / null plus a headroom string, with no proximity band anywhere in backend/app, backend/resources/js or mobile/lib (grep for \"approaching\" finds only obligation-deadline prose) — and there is no tax-domain axis, only entity and jurisdiction.",
-  "landed": "reconciliation"
+  "state": "tested",
+  "evidence": "Derived/ThresholdPosition.php compares the figure each approved limit measures over its own window with the limit, and answers under, near, reached or unknown with the share used and what is left, naming the tax and the place. Near is from four fifths of the limit, which is the platform's own mark and is called that. A window reaching past what Odoo has been read to, or sales that carry no tax against a limit on taxable sales, is unknown. Pages: pages/legal/ThresholdsPage.vue and lib/ui/screens/legal/thresholds_screen.dart.",
+  "tests": [
+   "a_figure_at_or_over_the_limit_is_crossed",
+   "a_limit_is_below_near_or_reached_and_says_how_much_of_it_is_used",
+   "a_window_only_part_of_which_has_been_read_is_unknown_and_not_below",
+   "sales_that_carry_no_tax_are_unknown_against_a_limit_on_taxable_sales_and_never_nought",
+   "a_jurisdiction_with_no_threshold_rule_says_so_rather_than_answering_empty",
+   "a_limit_names_the_tax_and_the_place_it_is_of"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.13": {
   "state": "tested",
-  "evidence": "`GET /api/v1/legal/entities/{entity}/thresholds/forecast`, `LegalThresholdController::forecast()`. Three modules composed in the controller because §2 permits nothing else: the monthly series from `DerivedFigures::seriesFor()` (the same rows and the same money engine `sum()` reads), the projection from `ForecastEngine::project()`, and the window fold from `ThresholdCrossing::fold()`. R21.21's penalty projection is the precedent followed; no boundary-map change was needed or made.\n\nThe fold re-sums each window from its own start at every evaluated month rather than carrying a running total — the correctness requirement this row turns on. Proven by `ThresholdCrossingTest` (13 tests, 93 assertions): `a_rolling_window_does_not_accumulate` pins `2027-03` at `315000` where an accumulator gives `390000`; `a_rolling_window_can_fall_while_every_projected_month_is_positive`; `a_calendar_year_resets_and_does_not_carry_december_into_january`. On the worked fixtures an accumulator dates the crossing eleven months early (rolling-12) and eight months early (calendar year), both toward premature registration.\n\nAssumptions and coverage both on the wire, which is the second half of the row: the projection object travels whole, carrying `method`, `methodology`, `accuracy` and `caveat` in both languages, and `coverage` carries `months_in_span`, `months_measured`, `months_not_imported`, `imported_from`, `companies_counted` and `companies_excluded_unverified`. Where the engine published an error band the same fold runs against its upper bound, returned as `earliest_crossing_in_band`; where the engine withheld the band it is withheld, not invented.\n\nRefusals, each tested: too little history carries the engine's own `observations_needed`/`observations_available` rather than a bare no (`too_little_history_carries_the_engine_own_refusal_rather_than_a_bare_no`); a limit already reached gets no date; a window measured `since_inception` is refused; a gap inside a future window stops the walk; a fiscal year not starting on the first is refused by name rather than folded in whole months; and a month the backfill has only partly reached leaves the series with the months before it, compared against the month's **first** day — the straddling defect an independent design pass found and the fix for it.\n\nThe crossing is published as `YYYY-MM`, never a day: a monthly history cannot locate a crossing inside a month, and `meta.is_estimate` plus `legal.threshold_forecast_is_an_estimate` state in both languages that it is not a due date (`a_rising_history_is_projected_and_the_crossing_is_dated_to_a_month`, `the_payload_says_it_is_an_estimate_and_publishes_what_it_rested_on`). `finance.view` gates the whole payload rather than per field, because a crossing date without the figure behind it is this business's turnover expressed as a date.\n\nFour published claims that there is no forecast were revised rather than left to contradict the new route: `ThresholdPosition`'s and `DerivedFigure`'s docblocks now say why those classes still hold none, and `legal.threshold_has_no_forecast` and the position route's OpenAPI description now say the figures are measured and the projection is served separately.\n\n`ThresholdForecastApiTest` 7 tests / 125 assertions; `ThresholdCrossingTest` 13 / 93; 1,554 Legal and Architecture tests pass. Negative checks 237 (accumulate instead of re-sum, 6 of 13 failed), 238 (skip an unknown window instead of stopping), 239 (drop the mid-month fiscal guard) and 240 (admit the part-traded current month) each bit and were restored byte-identical."
+  "evidence": "Http/Controllers/Api/V1/Legal/LegalThresholdController.php::forecast() projects each limit from the monthly series and the existing forecast engine; Derived/ThresholdCrossing.php folds each window again from its own start. The month is an estimate that travels with its assumptions and its coverage in both languages, and too short a history, a gap or a partly read month gives a reason instead.",
+  "tests": [
+   "a_rising_history_is_projected_and_the_crossing_is_dated_to_a_month",
+   "the_payload_says_it_is_an_estimate_and_publishes_what_it_rested_on",
+   "too_little_history_carries_the_engine_own_refusal_rather_than_a_bare_no",
+   "a_rolling_window_does_not_accumulate",
+   "a_gap_inside_a_future_window_stops_the_walk_rather_than_skipping_it"
+  ],
+  "landed": "reconciliation"
  },
  "R10.14": {
-  "remaining": "No new finding code was added and the engine still has no jurisdiction or tax-domain dimension — a case-insensitive grep for jurisdiction in TaxConsistency.php returns zero hits, and nothing extends it to the per-jurisdiction registration.",
-  "state": "partial"
+  "state": "tested",
+  "evidence": "The existing engine, backend/app/Domain/Tax/TaxConsistency.php, now finds tax charged in a country with no registration there, outside the dates of the one there is, none charged under a registration, and a number Odoo does not hold there. Each names its country, its severity, its amount as a decimal string and its evidence, on the tax screen and on the registrations page, for the entity's own books alone.",
+  "tests": [
+   "tax_of_a_country_with_no_registration_there_is_found",
+   "tax_charged_outside_the_dates_of_the_registration_there_is_found_whenever_it_was",
+   "a_registration_with_nothing_charged_under_it_is_found_and_a_tax_that_names_no_country_silences_it",
+   "a_number_odoo_does_not_hold_there_is_said_and_neither_is_changed",
+   "another_companys_tax_is_no_finding_of_this_entity"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.15": {
-  "state": "partial",
-  "evidence": "The rule-side foundation exists: backend/app/Domain/Legal/Rules/RuleOutcome.php:54 declares the EXEMPTION kind with its own outcome contract (:138) and validation that a full exemption states no rate (:298), and backend/app/Domain/Legal/Obligations/ObligationEngine.php:454 is a working consumer that reads exemption rule versions in force for a date.",
-  "remaining": "No exemption or relief is applied to a taxable base: backend/app/Domain/Legal/Tax/TaxPosition.php::RATE_KINDS is [RuleOutcome::RATE] only and its docblock says \"An exemption narrows one; it does not create one\", so no relief reaches the base and no applied relief or rule reference appears in any calculation trace.",
-  "landed": "reconciliation"
+  "state": "tested",
+  "evidence": "Tax/TaxRelief.php and Tax/ReliefOnSales.php read an approved exemption: exempt, taxed at nought, outside the tax or at a lower rate. An exempt sale leaves the taxable base and a sale taxed at nought stays in it; each relief is named with its rule version in the working, on the return's own line and on the tax position. Nothing is taken off without an approved version, and two that disagree settle neither.",
+  "tests": [
+   "exempt_goods_leave_the_taxable_base_and_the_relief_is_named",
+   "zero_rated_goods_stay_in_the_taxable_base_at_nought",
+   "a_reduced_rate_is_the_one_the_relief_states",
+   "a_relief_nobody_approved_takes_nothing_off",
+   "a_relief_nobody_could_place_leaves_the_sale_without_a_figure_and_says_what_is_missing",
+   "a_return_shows_the_relief_on_its_own_line_and_the_rate_it_stood_in_for"
+  ]
  },
  "R10.16": {
   "state": "tested",
-  "evidence": "TaxCredits.php and Tax/CreditsApplied.php: a register per entity, jurisdiction, tax and period on the shared Tax/TaxLedger.php lifecycle (proposed, approved against a digest, superseded, never edited; frozen by a database trigger). Approved and eligible credits reduce the estimate and all three figures are shown; a credit of uncertain eligibility is left out and put up for review; one that runs outside the period, or is in another currency or jurisdiction, is named and not applied.",
+  "evidence": "Tax/TaxCredits.php and Tax/CreditsApplied.php: a register per entity, jurisdiction, tax and period on the shared lifecycle of Tax/TaxLedger.php. An approved and eligible credit reduces the estimate and the three figures are shown; one of uncertain eligibility is left out and put up for review. A carried entry with a mistyped period can now be taken off with an approval of its own (backend/database/migrations/2027_02_09_090000_a_carried_tax_figure_can_be_taken_off_with_an_approval.php). Pages: pages/legal/TaxLedgerRegisterPage.vue and lib/ui/screens/legal/tax_register_screen.dart; the credits stand on the tax position too.",
   "tests": [
    "an_approved_credit_reduces_the_computed_liability_and_all_three_figures_are_shown",
    "a_credit_of_uncertain_eligibility_is_left_out_of_the_figure_and_put_up_for_review",
    "a_credit_that_runs_outside_the_period_is_named_and_not_divided",
-   "two_businesses_keep_two_registers_even_for_somebody_who_runs_both"
+   "two_businesses_keep_two_registers_even_for_somebody_who_runs_both",
+   "a_figure_recorded_against_the_wrong_period_comes_off_and_the_right_one_goes_on",
+   "nothing_comes_off_without_an_approval_to_take_it_off"
   ],
-  "remaining": "No screen shows the register yet (R10.33). An approved entry with a mistyped period cannot be released.",
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run.",
   "landed": "M4"
  },
  "R10.17": {
   "state": "tested",
-  "evidence": "Tax/LossSchedule.php derives the schedule on each read from the approved period results (TaxPeriodResults.php) and the loss relief in force (Tax/LossRelief.php, a kind of rule of its own): oldest loss first, the ceiling and the expiry the rule states, and a stop where a year is missing, a relief is disputed or a currency differs. A carry-back is named with the profit it could reach and is never applied by itself.",
+  "evidence": "Tax/LossSchedule.php derives the schedule on each read from the approved period results and the loss relief in force: oldest loss first, the ceiling and the expiry the rule states, and a stop where a year is missing. A carry-back is named and never applied by itself. A result that is taken off leaves the schedule. Shown under the results on pages/legal/TaxLedgerRegisterPage.vue and lib/ui/screens/legal/tax_register_screen.dart.",
   "tests": [
    "the_oldest_loss_is_used_first",
    "a_ceiling_leaves_part_of_a_loss_unused_and_it_is_carried_on",
    "what_is_left_of_a_loss_expires_when_the_rule_says_so",
    "a_year_nobody_recorded_stops_the_schedule_there",
-   "a_carry_back_is_named_with_the_profit_left_to_reach_and_never_applied"
+   "a_carry_back_is_named_with_the_profit_left_to_reach_and_never_applied",
+   "a_released_result_leaves_the_loss_schedule"
   ],
-  "remaining": "No screen shows the schedule yet (R10.33).",
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run.",
   "landed": "M4"
  },
  "R10.18": {
   "state": "tested",
-  "evidence": "Tax/TaxProvisions.php on the shared Tax/TaxLedger.php: an estimate per entity, jurisdiction, tax and period, carried only once an approval of its exact content is spent on it, one carried figure for any one day by a database constraint, and served as an estimate with its basis in both languages. Nothing in it reaches a table Odoo owns.",
+  "evidence": "Tax/TaxProvisions.php on Tax/TaxLedger.php: an estimate per entity, jurisdiction, tax and period, carried only once an approval of its exact content is spent on it, one for any one day by a database constraint, served as an estimate with its basis in both languages, and in no table Odoo owns. It can be taken off again with an approval. Pages: pages/legal/TaxLedgerRegisterPage.vue and lib/ui/screens/legal/tax_register_screen.dart.",
   "tests": [
    "an_approved_entry_is_carried_as_an_estimate_with_its_basis_in_both_languages",
    "an_approval_is_for_every_part_of_what_was_signed",
    "the_database_refuses_two_carried_entries_that_share_a_day",
-   "nothing_here_reaches_what_odoo_owns"
+   "nothing_here_reaches_what_odoo_owns",
+   "the_database_keeps_a_released_row_as_it_keeps_an_approved_one"
   ],
-  "remaining": "No screen shows the provisions yet (R10.33).",
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run.",
   "landed": "M4"
  },
  "R10.19": {
-  "state": "partial",
-  "evidence": "A modelled output-tax figure now exists for the transaction-tax case: backend/app/Domain/Legal/Tax/TaxPosition.php applies the approved rate rule to posted sale lines (credit notes signed, drafts and removed rows excluded — RateDecisionTest::a_draft_or_removed_line_is_not_a_sale_and_a_credit_note_reduces_the_base) and names the rule version it came from, alongside the recorded totals read from invoice_taxes. The recorded side also still exists in backend/app/Domain/Reporting/Definition/ReportCatalogue.php keyed to TaxCategory's return lines.",
-  "remaining": "There is no return-line structure at all: the payload carries single period totals with no per-return-line base and tax, no input-tax position computed from the rule, and no recoverable / non-recoverable split taken from the owner's declared return line; reverse-charge (negative repartition) lines are not handled.",
-  "landed": "reconciliation"
+  "state": "tested",
+  "evidence": "Tax/VatReturn.php and Tax/SalesTaxByPlace.php work the return out line by line for each place and period: tax on sales by rate and relief, tax on purchases divided by what the owner declared each tax to be, a reverse charge on both sides, a supplier's credit note on the line it was charged on, and what the books recorded beside it. It can be done again from what was kept, and value added tax goes by the name its country gives it.",
+  "tests": [
+   "tax_declared_not_recoverable_is_shown_and_left_out",
+   "a_reverse_charge_is_owed_on_one_side_and_recovered_on_the_other",
+   "a_suppliers_credit_note_takes_away_on_the_line_it_was_charged_on",
+   "the_parts_add_up_to_the_tax_the_books_recorded",
+   "the_return_can_be_done_again_from_what_was_kept",
+   "every_line_of_a_return_names_the_approved_rule_it_was_worked_out_from"
+  ]
  },
  "R10.20": {
-  "remaining": "No corporate income tax module exists: there is no book-to-tax adjustment concept anywhere in the codebase and no sub-jurisdiction (state) layer — country_packs are keyed to a jurisdiction and legal_rules carry only a kind, with no federal/state layering.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "Tax/CorporateTaxComputation.php goes from the profit in the books, through each adjustment under an approved rule (a1's register), losses and credits, to the tax; Tax/ProfitTaxPlaces.php does it for the country and for a state in it, each with its own rule, rate and total, and the two are never added. An entity in two states, or with a branch abroad, is told that one set of books does not divide the profit. Reports and the other taxes page give the same figures.",
+  "tests": [
+   "a_country_and_a_state_in_it_each_charge_their_own_tax_on_the_same_profit",
+   "the_working_runs_from_the_profit_in_the_books_to_the_tax",
+   "an_adjustment_with_no_approved_rule_leaves_no_final_liability",
+   "an_entity_in_two_states_is_charged_on_the_whole_profit_by_neither",
+   "the_tax_page_gives_the_tax_on_profit_the_report_gives_for_each_place"
+  ],
+  "remaining": "How a profit is divided between two states is not worked out: no approved kind of rule states an apportionment, and the page says so."
  },
  "R10.21": {
-  "remaining": "No withholding arithmetic exists: TaxCategory::WITHHOLDING remains a return-line vocabulary constant, and the only 'withholding' occurrences in the legal tree are prose in TaxPosition.php:518 and RuleEvaluator.php:613 about withholding a figure, not about withholding tax.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "Tax/WithholdingSchedule.php lists each supplier document with its supplier, what it was for, the approved rate of its day, the tax to hold back and what the document itself shows as withheld, and says why nothing is held back where no rule covers it. A supplier with no country is listed and left out of the total. Pages: pages/legal/TaxWithholdingPage.vue and lib/ui/screens/legal/tax_withholding_screen.dart.",
+  "tests": [
+   "each_document_is_listed_with_its_supplier_the_rate_and_the_tax_to_hold_back",
+   "a_payment_no_rule_covers_has_nothing_held_back_and_says_why",
+   "each_document_goes_by_the_rate_of_its_own_day",
+   "the_tax_page_the_report_the_balance_and_the_kept_working_give_one_figure",
+   "what_was_bought_who_was_paid_and_the_tax_each_cost_a_grant_of_their_own"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.22": {
-  "remaining": "No digital services tax module exists — no DST base, no place-of-supply or customer-location determination to consume, and nothing that refuses a figure for want of that evidence.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "Tax/DigitalServices.php works the tax out for each country the customers are in, from c1's confirmed classification and place of supply and the approved rate of the day. Until the service is classified, the customer has a country, and whether the customer is a business is known where the rule asks, there is no figure and the missing thing is named. On both clients' pages of the other taxes.",
+  "tests": [
+   "the_tax_is_the_rate_of_the_country_the_sale_was_placed_in",
+   "a_service_nobody_has_classified_leaves_the_figure_unknown_and_says_so",
+   "a_customer_with_no_country_is_named_as_what_is_missing",
+   "whether_the_customer_is_a_business_is_named_where_the_rule_turns_on_it",
+   "with_no_approved_rate_anywhere_there_is_no_estimate_and_no_nought"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.23": {
-  "remaining": "Only a 'customs' authority kind exists (backend/app/Models/LegalAuthority.php:24); there is no tariff rule, no import-declaration source in the Odoo mirror, no duty computation and nothing that reports the absence of those facts.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "Tax/OtherTaxPosition.php answers customs duty as unavailable, naming the import declarations no connected source provides, in both languages, with the approved rule still shown where there is one. The overview and the balance do not read it as nothing owed.",
+  "tests": [
+   "it_names_the_record_that_is_missing_and_is_never_nought",
+   "the_overview_and_the_balance_do_not_read_it_as_nothing_owed",
+   "wages_and_duties_have_no_source_whatever_the_rules_say",
+   "payroll_and_customs_say_the_base_is_not_mirrored_and_the_tax_on_profit_whom_it_is_for"
+  ],
+  "remaining": "A figure needs a source of import declarations, which nothing connected provides."
  },
  "R10.24": {
-  "remaining": "No payroll source, model or mapper exists in the repository, and nothing declares the absence of one — the only 'payroll' hits are budget subjects and role names.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "Tax/OtherTaxPosition.php answers payroll taxes as unavailable, naming the missing payroll source, in both languages, for a company with salary cost in its ledger as for any other. The overview and the balance do not read it as nothing owed.",
+  "tests": [
+   "it_names_the_record_that_is_missing_and_is_never_nought",
+   "the_overview_and_the_balance_do_not_read_it_as_nothing_owed",
+   "wages_and_duties_have_no_source_whatever_the_rules_say"
+  ],
+  "remaining": "Figures for employer and employee need a payroll source, which nothing connected provides."
  },
  "R10.25": {
-  "remaining": "Nothing models tax residency, treaty benefit, economic nexus or permanent establishment — a grep for treaty, nexus and permanent_establishment over backend/app and backend/database returns nothing, so there is no determination record, no uncertainty field and no reviewer.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "Tax/TaxStanding.php asks the approved rules about residence, economic nexus and a treaty claim and stores each answer in c1's register of determinations with the facts, the rule and what is not known. A rule only indicates; a qualified person concludes through an approval of those very words (CrossBorder/EstablishmentConclusions.php). Tax/TreatyClaims.php leaves the whole rate on a payment until its claim is concluded, with the waiting claim beside it. Pages: pages/legal/TaxStandingPage.vue and lib/ui/screens/legal/tax_standing_screen.dart.",
+  "tests": [
+   "a_rule_indicates_and_never_settles",
+   "with_no_approved_rule_somebody_has_to_look_and_it_is_not_a_no",
+   "a_qualified_person_concludes_it_through_an_approval",
+   "a_claim_waits_for_a_person_and_the_whole_rate_stands_until_then",
+   "a_new_rule_brings_a_new_answer_with_no_conclusion_on_it"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.26": {
-  "remaining": "No US form applicability exists — no 5472 or 1120 reference anywhere, no applicability rule evaluated against classification and ownership facts, and no form registry.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "Tax/FormsAskedFor.php asks the approved filing rules of an entity's places against its own dated classification and ownership: applies, does not, or not known with the missing fact named. No form of any country is written into the program, and a test scans for one. Shown with the matters of the tax centre on both clients.",
+  "tests": [
+   "one_rule_answers_each_company_from_its_own_record",
+   "with_no_approved_rule_no_form_is_named_however_the_company_is_classified",
+   "not_known_names_the_fact_nobody_recorded",
+   "no_form_of_any_country_is_written_into_the_program",
+   "a_classification_is_the_one_that_stood_on_the_day_asked_about"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.27": {
-  "remaining": "No workpaper exists — a repo-wide grep for workpaper over backend/app returns nothing, no legal report definition is registered in ReportCatalogue, and no new ReportWriter format arm was added.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "Providers/Legal/TaxWorkpapers.php turns a kept working into a file through the existing export service, with its figures, every step, the rule versions, the records by number and the provenance block. It opens as the same figures and can be done again by itself, is called a working paper on every file and in both languages, and making it files and sends nothing.",
+  "tests": [
+   "the_file_opens_as_the_figures_that_were_kept_and_can_be_done_again_by_itself",
+   "it_is_a_working_paper_on_every_file_and_in_both_languages",
+   "making_it_files_nothing_and_sends_nothing",
+   "a_file_made_after_the_books_moved_still_has_the_figures_that_were_kept",
+   "the_workpaper_of_each_return_holds_the_same_figures_with_the_steps_to_them"
+  ]
  },
  "R10.28": {
-  "remaining": "No remittance to an authority is recorded anywhere (grep for remittance returns nothing), so there is no payment-against-liability tracking and no derived outstanding balance; backend/app/Models/Payment.php remains the read-only Odoo mirror of customer and supplier payments.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "Tax/TaxSettlements.php records what was paid to an authority, on which day, in which currency, with its reference and its paper; a payment is never edited, by a database trigger, and one recorded wrongly comes off and stays readable. Tax/TaxBalance.php and Providers/Legal/TaxBalances.php derive what is still owed from what the return handed in says, or from the estimate, less the payments. Silence about payment is not nought paid. Pages: pages/legal/TaxLedgerPage.vue and lib/ui/screens/legal/tax_ledger_screen.dart.",
+  "tests": [
+   "what_is_owed_is_what_is_due_less_what_was_paid_to_the_authority",
+   "with_nothing_recorded_paid_is_not_nought",
+   "the_tax_suppliers_charged_is_never_taken_for_a_payment",
+   "nothing_is_paid_asked_or_sent_by_recording_it",
+   "what_a_return_said_when_it_was_handed_in_is_what_is_due"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.29": {
-  "remaining": "No refund position exists — no claim amount, status lifecycle, authority correspondence or evidence reference, and nothing distinguishes a claim from a credit note in the accounting mirror.",
-  "state": "planned"
+  "state": "tested",
+  "evidence": "The same register follows a refund from being asked for to the money arriving, with its amount, its steps, the letters about it and its evidence (backend/database/migrations/2027_02_09_092000_what_was_paid_to_an_authority_and_what_was_asked_back.php). It stands beside the balance on both clients, and a supplier's credit note is never one.",
+  "tests": [
+   "a_refund_is_followed_from_being_asked_for_to_the_money_arriving",
+   "a_suppliers_credit_note_is_no_refund_from_an_authority",
+   "a_claim_that_was_refused_or_dropped_is_awaited_no_more_and_says_why",
+   "a_step_out_of_turn_out_of_time_or_beyond_the_claim_is_refused",
+   "a_claim_names_the_letters_about_it_and_only_this_entitys"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
  },
  "R10.30": {
-  "remaining": "No tax or liability schedule was added — the directory still holds thirteen files with no seventh constructor dependency and no liability input, and the only tax mention in CashFlowEngine is the purchase_tax_not_included warning at :532.",
-  "state": "partial"
+  "state": "tested",
+  "evidence": "The cash statement carries a schedule of the taxes still to be paid (Providers/Legal/TaxDueInCash.php, backend/app/Domain/Intelligence/CashFlow/TaxLiabilitySchedule.php): assumed while a tax is only worked out, confirmed once its return is handed in, and counted from the books alone where somebody named the entry that already carries it. A tax nobody can work out stops the balance that would assume it. The forecast engine is never asked. The simulator, which is the existing what-if engine, gives the profit left after the approved tax on it (backend/app/Domain/Intelligence/WhatIf/SimulationEngine.php, Simulation/ProfitTax.php).",
+  "tests": [
+   "a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone",
+   "once_its_return_is_handed_in_the_same_tax_is_owed_on_the_record_and_counted_once",
+   "a_tax_that_is_an_entry_in_the_books_is_counted_from_the_books_alone",
+   "a_tax_nobody_can_work_out_stops_the_balance_that_would_assume_it_and_no_other",
+   "the_forecast_engine_is_never_asked"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
+ },
+ "R10.31": {
+  "state": "tested",
+  "evidence": "Tax/Lateness.php and Tax/LatenessCharge.php put the approved penalty rules of the day against each return and payment that was late, with the rule version, the days, the share and the cap, as an estimate; e1's register prices the same delay the same. A penalty an authority imposed is another record with other words. Asking records nothing. Shown on both clients' tax ledger.",
+  "tests": [
+   "what_paying_late_could_cost_names_the_rule_the_days_and_the_cap",
+   "an_estimate_and_a_penalty_an_authority_imposed_never_share_a_word",
+   "the_risk_register_prices_the_same_delay_the_same",
+   "the_law_is_the_law_of_the_day_it_was_due",
+   "asking_records_nothing"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
+ },
+ "R10.32": {
+  "state": "tested",
+  "evidence": "Providers/Legal/TaxAlternatives.php sets each relief and treaty the approved rules offer beside the ordinary tax: its conditions, what the record shows of each, the estimated difference and a review state. One nobody has shown is not established and is no saving. Every figure is an estimate and every suggestion is for review; asking chooses and records nothing. Pages: pages/legal/TaxAlternativesPage.vue and lib/ui/screens/legal/tax_alternatives_screen.dart.",
+  "tests": [
+   "a_relief_the_record_shows_says_what_it_takes_off_and_still_asks_for_a_review",
+   "a_relief_nobody_has_shown_is_not_established_and_is_no_saving",
+   "every_figure_is_an_estimate_and_every_suggestion_is_for_review",
+   "asking_chooses_nothing_and_records_nothing",
+   "what_a_treaty_would_take_off_is_an_if_until_somebody_concludes_it"
+  ],
+  "remaining": "The phone page that shows it is built and has not been run: its tests are left for the full run."
+ },
+ "R10.33": {
+  "state": "implemented",
+  "evidence": "Web, group tax: pages/legal/TaxPositionPage.vue, pages/legal/TaxReconciliationPage.vue, pages/legal/TaxWorkingsPage.vue, pages/legal/TaxWorkingPage.vue, pages/legal/TaxAlternativesPage.vue, pages/legal/OtherTaxesPage.vue, pages/legal/TaxWithholdingPage.vue, pages/legal/ThresholdsPage.vue, pages/legal/TaxLedgerPage.vue, pages/legal/TaxLedgerRegisterPage.vue, pages/legal/TaxRegistrationsPage.vue, pages/legal/TaxStandingPage.vue and pages/legal/TaxMattersPage.vue. The same pages stand on the phone under lib/ui/screens/legal/: tax_position_screen, tax_reconciliation_screen, tax_workings_screen, tax_working_screen, tax_alternatives_screen, other_taxes_screen, tax_withholding_screen, thresholds_screen, tax_ledger_screen, tax_register_screen, tax_registrations_screen, tax_standing_screen and tax_matters_screen. The existing tax reports open from the tax position with the company and the period kept (components/legal/tax/TaxReports.vue, lib/ui/screens/legal/tax_position_pieces.dart). One exception, an administrator's: tax settings are changed on the web, and the phone says so (lib/ui/screens/legal/legal_modules.dart). The web's pages passed their tests when they were built (taxLedgerPages 21, taxRegistrationPages 17, taxFigurePages 25) and have not been run since the last merges.",
+  "tests": [],
+  "remaining": "The phone's new pages have never been run: their tests (thirteen of the ledger, five of the cash flow, nine beside them) are written and wait for the full run. No picture of them has been looked at, and nothing has been seen on a real device."
  },
  "R11.1": {
   "state": "tested",
@@ -1834,199 +2080,610 @@
   ],
   "landed": "M4"
  },
+ "R12.1": {
+  "state": "tested",
+  "landed": "M1",
+  "evidence": "app/Domain/Approvals/ApprovalGate.php and app/Domain/Approvals/ApprovalDigest.php are the one workflow, on the table created by backend/database/migrations/2026_12_30_094000_approvals_the_one_record_an_official_act_hangs_on.php: a subject, an operation, who asked, who decided and when, a digest of what was shown, and supersession. app/Domain/Legal/Closing/ClosingApproval.php only names the two stages of a close and their order. The two older logs (the cash plan and the reorder decision) keep their own tables, and nothing here was changed in them.",
+  "tests": [
+   "an_approval_cannot_be_requested_before_a_review_is_standing",
+   "the_two_stages_in_order_reach_an_approved_close",
+   "a_changed_payload_invalidates_the_approval",
+   "superseding_closes_a_pending_request_so_nobody_approves_a_stale_description"
+  ]
+ },
  "R12.2": {
-  "remaining": "No closing period record exists — no table, model or class; the 116 migrations under backend/database/migrations/ contain no closing_period table and no lifecycle vocabulary.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Models/ClosingPeriod.php holds one company's close of one month, quarter or year. app/Domain/Legal/Closing/ClosingScope.php works out the exact first and last day from the financial year on the record of the entity the books are linked to (app/Domain/Legal/Closing/FiscalAnchor.php), and app/Domain/Legal/Closing/ClosingLifecycle.php declares the five states and the only moves between them; the table holds the same list. Without a recorded financial year a quarter or a year cannot be opened. Seen on the running application: the list and the periods on both clients, a month and a year opened, and a year refused while nobody had recorded when the financial year begins.",
+  "tests": [
+   "a_fiscal_year_opening_in_april_resolves_exact_bounds",
+   "the_four_quarters_tile_the_fiscal_year_exactly",
+   "an_undeclared_lifecycle_move_is_refused_by_name",
+   "a_company_with_no_recorded_fiscal_period_cannot_open_a_quarter_or_a_year"
+  ]
  },
  "R12.3": {
-  "remaining": "No financial closing checklist exists anywhere; grep for 'checklist' over backend/app returns only app/Domain/Ai/Agents/AgentProfile.php and AgentRegistry.php, which are unrelated AI agent definitions.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Legal/Closing/ChecklistRegistry.php declares every step for each length of period with its two names, the evidence it needs and the permission of whoever does it; app/Models/ClosingChecklistItem.php keeps only completions, with who and when. No request can add a step. Seen on the running application: the steps on both clients, and one recorded and taken back.",
+  "tests": [
+   "the_catalogue_publishes_the_declared_steps_and_the_closed_vocabularies",
+   "completing_an_item_costs_that_items_own_permission",
+   "an_item_cannot_be_completed_by_a_reader_lacking_that_items_permission",
+   "an_item_that_this_scope_does_not_declare_is_refused"
+  ]
  },
  "R12.4": {
-  "remaining": "The LedgerCheck interface and its three-valued outcome exist, but there is no closing period to run them for and nothing records a check outcome against a period.",
-  "state": "partial"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Legal/Closing/LedgerReview.php is what a close asks and app/Providers/Legal/BooksLedgerReview.php answers it with the ledger checks the platform already had, over the days of the period and the one company. What was clean, what was found with its records, what could not be checked and what a reader may not see are four different things on the period, and a check that could not run holds the close. A finding that is right as it stands is answered for by name (app/Domain/Legal/Closing/ClosingExplanations.php) and stays a finding. Seen on the running application on both clients.",
+  "tests": [
+   "books_that_agree_with_themselves_hold_nothing",
+   "an_entry_that_does_not_balance_holds_the_close_and_is_named",
+   "a_check_that_could_not_run_holds_the_close",
+   "a_check_that_did_not_run_is_never_counted_as_clean",
+   "an_explained_finding_stays_a_finding_and_stops_holding_the_close"
+  ]
  },
  "R12.5": {
-  "remaining": "No bank-and-cash reconciliation view for a period exists; the liquidity journal (app/Models/Journal.php) and app/Domain/Reconciliation/ exist but nothing assembles a period view, states the source-balance-not-statement-balance caveat, or returns a named unavailable reason for absent statement evidence.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Http/Controllers/Api/V1/Legal/ClosingFiguresController.php gives, for each bank and cash journal of the books, the balance the ledger holds (app/Domain/Reporting/Statements/LiquidityJournals.php), what is not reconciled, and a comparison with the bank's statement that is unavailable with its reason, because no bank statement is mirrored. The page calls the balances the ledger's own. Seen on the running application on both clients.",
+  "tests": [
+   "bank_and_cash_say_whose_figure_it_is_and_what_nobody_can_say",
+   "each_bank_journal_states_the_ledgers_balance_and_that_no_statement_was_compared",
+   "the balances are called the ledger\\'s own, and tax recorded stands apart from what the rules give"
+  ],
+  "remaining": "Comparing with a bank's own statement needs statements, which the accounting source does not send here. Until then the comparison says it was not made."
  },
  "R12.6": {
-  "remaining": "The recorded-versus-modelled separation exists per filing period but not per closing period, and the recorded side provides no charged, recoverable or outstanding figures — only collected, paid and net.",
-  "state": "partial"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Reporting/Statements/RecordedTax.php states what the books recorded for the days of the period: charged, collected, recoverable, paid and outstanding. The tax the approved rules give is a second figure from app/Domain/Legal/Tax/TaxPosition.php, and the difference is a third with its reason; nothing nets one into the other. Seen on the running application, beside each other on the period's page.",
+  "tests": [
+   "recorded_and_worked_out_are_two_figures_and_their_difference_is_a_third",
+   "each_figure_is_what_the_books_say_it_is",
+   "tax_is_collected_as_far_as_the_invoice_has_been_paid",
+   "what_was_paid_to_the_authority_is_read_from_the_tax_accounts",
+   "the_books_side_agrees_with_the_tax_position_of_the_entity"
+  ]
  },
  "R12.7": {
-  "remaining": "No missing-data register exists: no table, no model, no class; grep for 'missing_data' over backend/app, database/migrations and routes returns nothing.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Models/ClosingBlocker.php is the register of what the accountant still needs: what it is in both languages, what it touches, who was asked, by when, and what was answered. It has no amount column, so nothing missing can be read as nought. An open one that the close cannot do without holds it. Seen on the running application on both clients.",
+  "tests": [
+   "an_unanswered_blocking_entry_holds_the_close_and_answering_it_releases_the_close",
+   "the_missing_data_register_holds_no_amount_column",
+   "an_entry_cannot_be_answered_without_an_answer",
+   "the_register_takes_both_languages_or_nothing"
+  ]
  },
  "R12.8": {
-  "remaining": "There are no missing-data entries or checklist items to alert on, and no declared lead-time rule tied to a closing period's filing deadline.",
-  "state": "planned"
+  "state": "tested",
+  "landed": "M4",
+  "evidence": "app/Providers/Legal/ClosingDeadlineDetector.php gives the existing notification dispatcher what is still open in a period 30 days ahead of the filing that waits for it, and app/Domain/Legal/Closing/ClosingDeadlines.php reads that day from the duties on record and never works one out. It goes to whoever runs the closing and holds the company, once per mark on the way to the day. The list of periods shows the same day.",
+  "tests": [
+   "whoever_runs_the_closing_is_told_how_much_is_open_and_by_when",
+   "nobody_else_is_told",
+   "each_set_of_books_is_spoken_of_on_its_own",
+   "it_is_said_on_the_way_to_the_day_and_not_every_morning",
+   "a_link_nobody_verified_brings_no_deadline",
+   "the_list_of_periods_shows_the_day_and_what_is_open"
+  ]
  },
  "R12.9": {
-  "remaining": "The accepted-type gate and text extraction exist (backend/app/Domain/Ai/Attachments/AcceptedTypes.php, Extraction.php, Readers/) but there is no closing period or checklist item to attach a document to, and no withheld-copy response path.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Models/ClosingDocument.php binds a file to a period or to one step, and app/Domain/Legal/Closing/ClosingDocuments.php sends it through the one pipeline every upload takes: accepted kinds, text reading, sealing, and the state of its scan. Somebody who lost the company or the permission gets the same words and no file name. A signed period keeps the files it was signed with. Seen on the running application on both clients.",
+  "tests": [
+   "a_file_is_kept_with_the_step_it_supports_and_given_back_unchanged",
+   "a_kind_of_file_that_is_not_taken_is_refused_by_name",
+   "somebody_who_lost_access_is_told_only_that_it_is_withheld",
+   "a_file_that_a_scan_set_aside_is_listed_and_never_handed_over",
+   "a_signed_period_keeps_the_files_it_was_signed_with"
+  ]
  },
  "R12.10": {
-  "remaining": "No tax working paper exists; grep for 'working_paper' and 'workpaper' over backend/app, database/migrations and routes returns nothing.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Reporting/Statements/TaxWorkingPaper.php is declared as metrics, dimensions and grain, worked out by the one engine and shown on the period's page; the report `tax_working_paper` lists every entry behind it with the rate it was recorded at, its currency and the rate the converter used for that day. A day no rate is held for says so and states none. Seen on the running application, on the period's page and in the report centre.",
+  "tests": [
+   "every_figure_in_it_is_a_declared_one",
+   "a_line_names_the_entries_behind_it",
+   "the_exchange_rate_stated_is_the_converters_own",
+   "totals_are_worked_out_again_and_not_added_up",
+   "every_row_of_the_register_leads_to_its_entry",
+   "a_day_no_rate_is_held_for_says_so_and_states_none"
+  ]
  },
  "R12.11": {
-  "remaining": "No closing period exists to assign a reviewer to, and no accountant-review record bound to a period state exists.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Legal/Closing/ClosingReviewers.php names who a close waits for, and app/Http/Controllers/Api/V1/Legal/ClosingDecisionController.php records that person's review with notes and a stated standing, bound to a digest of the figures, the steps and the answers as they stood. Any change to them ends the review and the page names what did. Seen on the running application on both clients.",
+  "tests": [
+   "the_named_reviewer_reviews_and_the_approver_signs",
+   "only_the_named_reviewer_or_a_holder_of_the_review_permission_may_review",
+   "a_review_does_not_survive_a_change_to_the_state_it_was_recorded_against",
+   "somebody_who_cannot_read_the_figures_cannot_be_named"
+  ],
+  "remaining": "The qualified accountant is a person: the platform records the review and does not supply one."
  },
  "R12.12": {
-  "remaining": "No final approval stage exists, and no payload hash is stored or recomputed anywhere — grep for 'payload_hash', 'approval_hash' and 'content_hash' over backend/app and database/migrations returns nothing.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "`legal.approve_closing` (backend/database/migrations/2027_02_01_090000_who_may_approve_a_close_is_a_grant_of_its_own.php) is given to no role. The approver signs the digest of what the page showed; the state is worked out again at that moment and a different one answers 409. The password is asked for on every page a signature can be given on. An approved period takes no further work until it is reopened. Seen on the running application on both clients.",
+  "tests": [
+   "no_role_ships_with_the_final_approval",
+   "a_period_that_moved_since_it_was_asked_about_cannot_be_signed",
+   "every_signature_asks_for_the_password_again_whichever_page_it_is_given_on",
+   "an_approved_period_takes_no_further_work",
+   "a_decision_on_something_else_than_what_is_waiting_is_a_conflict"
+  ]
  },
  "R12.13": {
-  "remaining": "There is no closing period to reopen and no readiness approval to invalidate.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Legal/Closing/ClosingWorkspace.php reopens a period with a reason, and the check that runs after each reading of the books sends a signed period whose figures moved back to review by itself. The approval stays on record with the digest it was given to, marked as no longer binding. A finding on figures that did not move is shown beside the signature and does not end it. Seen on the running application: a reopened quarter with its approval kept and marked as no longer binding.",
+  "tests": [
+   "reopening_keeps_the_approval_and_marks_it_as_no_longer_binding",
+   "an_invoice_posted_into_a_signed_month_ends_the_signature",
+   "a_signed_period_whose_books_moved_goes_back_to_review_without_anybody_opening_it",
+   "what_does_not_belong_to_the_month_leaves_the_signature_standing"
+  ]
  },
  "R12.14": {
-  "remaining": "MetricRegistry::version() exists (backend/app/Domain/Intelligence/MetricRegistry.php:73) but no calculation artifact is stored: no table holds a computed payload keyed by scope fingerprint, rule-pack version and as-of instant, and no evidence package can be regenerated.",
-  "state": "planned"
+  "state": "tested",
+  "landed": "M4",
+  "evidence": "app/Domain/Support/CalculationArtifacts.php and app/Models/CalculationArtifact.php are a shared store, not a legal one: a computed answer is kept under the metrics, the scope, the definitions' version, the rules in force and the instant, with its inputs and the records behind it, and the database refuses to change it. app/Providers/Legal/BooksSnapshot.php takes the one a signature rests on.",
+  "tests": [
+   "what_a_signature_rests_on_is_stored_with_everything_needed_to_repeat_it",
+   "the_same_books_give_the_same_bytes",
+   "a_new_rule_version_gives_a_new_artifact_and_leaves_the_old_one",
+   "a_stored_answer_cannot_be_rewritten",
+   "what_is_stored_does_not_depend_on_who_asked"
+  ]
  },
  "R12.15": {
-  "remaining": "The Metric/Unavailable envelope exists and is used by the tax and threshold engines, but there is no closing workspace, so no balance or reconciliation figure in one returns anything.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "Every figure of a close is a `Metric` with a reason in both languages where it has no value: books that start later, books nobody has read, tax lines that never arrived, a currency with no rate, or a permission this reader lacks. app/Domain/Reporting/Statements/LedgerCoverage.php and app/Domain/Reporting/Statements/StatementBooks.php decide it once for every statement. Seen on the running application: balances with their reason, and one sentence for a reader without the permission.",
+  "tests": [
+   "a_figure_without_its_source_names_why_and_is_not_nought",
+   "the_tax_position_of_a_period_read_in_part_has_no_figures",
+   "a_month_before_the_books_begin_is_unknown_in_every_figure",
+   "books_nobody_has_read_have_no_tax_figures_at_all",
+   "a_reader_without_the_tax_grant_is_told_so_and_given_no_accounts"
+  ]
  },
  "R12.16": {
-  "remaining": "No filing-readiness state is computed; backend/app/Domain/Legal/ControlTower.php:157 returns 'audit_readiness' as notYetMeasured with the stated reason that the figures it combines are not measured yet.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Legal/Closing/ClosingReadiness.php answers from the steps, the ledger checks, the open requests and the signatures, and names each thing that holds a period; app/Domain/Legal/Filings/FilingReadiness.php does the same for a filing. A check that did not run holds it like one that failed. There is no score and no percentage, and the answer says why. Seen on the running application on both clients.",
+  "tests": [
+   "a_new_period_is_blocked_by_every_declared_item_and_by_checks_that_never_ran",
+   "a_complete_checklist_and_a_clean_ledger_reach_ready_for_review",
+   "readiness_publishes_no_score_and_says_why",
+   "a_period_with_one_unknown_is_not_ready",
+   "a_filing_names_everything_that_holds_it"
+  ]
  },
  "R12.17": {
-  "remaining": "There is no readiness surface, payload or exported file to carry the bilingual statement, and no closing vocabulary exists to check for the forbidden names.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "The statement that a finished checklist is neither a compliant filing nor audited accounts is in every readiness answer, on both clients and in every file of a package, in both languages. None of the five states is called compliant, audited or filed. Seen on the running application, and in the files of the packages made there.",
+  "tests": [
+   "no_closing_state_is_named_compliant_audited_or_filed",
+   "every_readiness_payload_carries_the_disclaimer_in_both_languages",
+   "every_file_in_it_carries_the_statement_in_both_languages"
+  ]
  },
  "R12.18": {
-  "remaining": "No evidence package exists; none of its seven contents (checklist state, reconciliation results, tax working papers, document index, calculation traces, rule versions, review chain) is built.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Providers/Legal/ClosingPackages.php makes one file of the steps, the checks, the tax working paper, the index of documents, the calculation traces, the rule versions in force and the signatures, from the figures that were signed. It is an ordinary export (row, link, audit entry), kept past the usual removal while the close rests on it, and refused at download to somebody who lost the company. Seen on the running application: made in both languages, downloaded and opened, and refused while a policy held files back.",
+  "tests": [
+   "a_package_of_a_signed_close_is_made_from_what_was_signed",
+   "it_names_every_record_it_rests_on",
+   "it_goes_through_the_one_export_link_and_stops_with_the_company",
+   "made_again_from_the_same_figures_it_is_the_same_package",
+   "what_people_typed_and_attached_is_carried_safely"
+  ]
+ },
+ "R12.19": {
+  "state": "tested",
+  "landed": "M1",
+  "evidence": "Every closing table names a company and none of them carries a column of Odoo's; the models use the company scope. A stored record asks for the company, the connection and the permission again whenever it is read, and says the same words whichever of them was lost.",
+  "tests": [
+   "a_reader_of_another_company_cannot_read_a_period_by_id",
+   "a_reader_of_another_company_cannot_write_to_a_period_either",
+   "every_closing_table_belongs_to_a_company_and_none_of_them_to_odoo",
+   "somebody_who_lost_access_is_told_only_that_it_is_withheld",
+   "another_connections_books_never_reach_this_close"
+  ]
  },
  "R12.20": {
-  "remaining": "The closing and readiness workspace does not exist on either shell, so there is nothing to place inside the centre: backend/resources/js/lib/legalModules.js declares six modules (overview, approvals, tax-position, thresholds, governance, tax) and none is closing or readiness, mobile/lib/ui/screens/legal/legal_modules.dart has fewer still, and §12's closing workspaces are an explicitly pending M4 task.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M3",
+  "evidence": "`closing` is a page of the one legal centre, in its audit group, on the web (lib/legalModules.js) and on the handset (lib/ui/screens/legal/legal_modules.dart). The main menu has one legal entry and no second place for closing or tax work. Seen on the running application.",
+  "tests": [
+   "the closing is reached through the one legal entry of the main menu",
+   "the main navigation has one way in, and no second place for tax or audit work",
+   "every page the center lists is a route of the center, and every route of it is listed"
+  ]
+ },
+ "R12.21": {
+  "state": "verified",
+  "landed": "M9",
+  "evidence": "backend/resources/js/pages/legal/ClosingPage.vue and backend/resources/js/pages/legal/ClosingPeriodPage.vue, with the parts under components/legal/closing: the list, where a period stands and what holds it, the steps, the checks, bank and cash, tax, what is missing, the documents, the signatures and the package. Seen on the running application in both languages and themes, on a desktop and at the width of a phone, as the owner and as a reader without the figures.",
+  "tests": [
+   "a period says how it stands and what holds it: the books, a step, somebody who has not answered",
+   "a step is recorded and taken back by whoever may do that step, and by nobody else",
+   "the approval signs what the page showed, and a refusal says why in the reader\\'s language",
+   "a package is made on request, and what stands in its way is said where it cannot be"
+  ]
+ },
+ "R12.22": {
+  "state": "verified",
+  "landed": "M9",
+  "evidence": "mobile/lib/ui/screens/legal/closing_screen.dart, mobile/lib/ui/screens/legal/closing_period_screen.dart, mobile/lib/ui/screens/legal/closing_figures.dart, mobile/lib/ui/screens/legal/closing_work.dart, mobile/lib/ui/screens/legal/closing_signing.dart and mobile/lib/ui/screens/legal/closing_finding_screen.dart read the same endpoints and take the same acts as the web, with the same states, reasons and permissions; nothing of the closing is kept to the web. Seen on the running application's own answers in both languages and themes, and laid out at one and a half times the text size.",
+  "tests": [
+   "says where it stands, why, and which filing waits on it",
+   "a step is marked as done with what shows it",
+   "is not offered over figures that have moved since",
+   "a figure this reader may not see is said to be withheld, once"
+  ],
+  "remaining": "Drawn by the handset's own code from the answers of the running application. A real iPhone and a real Android device are an outside prerequisite."
  },
  "R12.23": {
-  "remaining": "The dotted-action audit logger exists and is used elsewhere (e.g. 'export.downloaded' in app/Http/Controllers/Api/V1/ExportController.php), but none of the seven §12 events exists to be logged.",
-  "state": "planned"
+  "state": "tested",
+  "landed": "M4",
+  "evidence": "app/Domain/Access/AuditLogger.php takes one entry, with the company on it, for a period opened, a step recorded or taken back, something asked for or answered, a review, an approval given or refused, a reopening, a finding answered for, a file attached and a package made or downloaded.",
+  "tests": [
+   "every_act_leaves_one_audit_entry_naming_the_company",
+   "sending_a_period_back_needs_a_reason_and_returns_it_to_work",
+   "anybody_entitled_to_the_figures_may_take_it_and_nobody_else"
+  ]
  },
  "R13.1": {
-  "remaining": "No trial-balance report exists; the 53 report ids in backend/app/Domain/Reporting/Definition/ReportCatalogue.php contain no trial balance, and grep for 'trial_balance' over backend/app, database/migrations and routes returns nothing.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "The report `trial_balance` (app/Domain/Reporting/Statements/TrialBalance.php): for each company and account what it carried in, its debits and credits of the period and what it carries out, in the currency the books are kept in. Books that do not balance have the difference on a line of its own. Seen on the running application in the report centre on both clients.",
+  "tests": [
+   "a_trial_balance_adds_up_and_carries_each_account_in_and_out",
+   "books_that_do_not_balance_say_by_how_much_on_every_statement",
+   "two_companies_are_two_statements_and_nothing_adds_them"
+  ]
  },
  "R13.2": {
-  "remaining": "No general-ledger report exists; app/Http/Controllers/Api/V1/LedgerController.php::entryLines is a per-account drilldown whose own docblock states each row is its line's posted balance and not a running residual, it is not a catalogue report, and it returns only the ledger segments the reader may read.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "The report `general_ledger`, from app/Domain/Reporting/Definition/RecordSource.php, so the page and the file read one query in one order: every posted line, account by account and by date, narrowed by company, days, account and journal, with the balance after it carried on from page to page. A row opens the document it came from. Seen on the running application on both clients.",
+  "tests": [
+   "the_general_ledger_carries_its_balance_across_pages_and_from_before_the_period",
+   "a ledger is read account by account, with each entry on the side it stands on",
+   "an entry opens the invoice it came from, for a reader who may see invoices"
+  ]
  },
  "R13.3": {
-  "remaining": "No balance sheet exists; ReportCatalogue.php has no balance-sheet id and nothing classifies account balances into assets, liabilities and equity or declares an unclassified section.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "The report `balance_sheet` (app/Domain/Reporting/Statements/BalanceSheet.php) places each account by the type Odoo gives it. An account with no type, or one the statement has no place for, is listed on its own with the reason. Profit not yet distributed is worked out and stands in equity. Seen on the running application.",
+  "tests": [
+   "a_balance_sheet_balances_and_puts_undistributed_profit_in_equity",
+   "an_account_odoo_does_not_classify_is_listed_with_the_reason_and_not_guessed_at",
+   "books_read_back_to_a_date_do_not_give_a_balance_they_cannot_know"
+  ]
  },
  "R13.4": {
-  "remaining": "No profit-and-loss statement exists; the net_profit metric exists in app/Domain/Analytics/KpiDefinitions.php but no report reconciles to it and there is no comparative prior-period statement.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "The report `profit_and_loss` (app/Domain/Reporting/Statements/ProfitAndLoss.php), with the period before beside it. Its last line is the net profit of the metric registry, asked for by name. Seen on the running application on both clients.",
+  "tests": [
+   "profit_and_loss_ends_on_the_figure_the_finance_screen_gives",
+   "whole_months_are_compared_with_whole_months",
+   "a_total_that_cannot_be_stated_is_empty_with_its_reason_and_never_zero"
+  ]
  },
  "R13.5": {
-  "remaining": "No statutory cash-flow statement exists; ReportCatalogue.php holds only the forward-looking 'cash_flow_forecast' that R13.5 asks this to be distinct from.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "The report `cash_flow_statement` (app/Domain/Reporting/Statements/CashMovement.php): opening cash, operating, investing and financing movements and closing cash, from posted lines of the cash accounts. The forecast is not read. Seen on the running application.",
+  "tests": [
+   "cash_starts_and_ends_on_what_the_ledger_holds",
+   "the_cash_statement_takes_nothing_from_the_forecast"
+  ]
  },
  "R13.6": {
-  "remaining": "No VAT return report exists; ReportCatalogue.php has no VAT-return id and nothing produces output tax, input tax, adjustments and net payable with a per-line explainable trace.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "The report `vat_return` (app/Domain/Legal/Tax/VatReturn.php, app/Providers/Legal/RuleReportRows.php): tax on sales, tax on purchases, credits and the balance, each line with the approved rule version it was worked out from and the steps to it, in exact decimals and the currency of the books. Purchases come back only under an approved rule, a rate that changed inside the period cuts it in two, and without an approved rule the report is refused with the reason. Seen on the running application on both clients with invented rules.",
+  "tests": [
+   "every_line_of_a_return_names_the_approved_rule_it_was_worked_out_from",
+   "without_an_approved_rule_the_report_is_refused_and_never_nought",
+   "tax_on_purchases_is_not_assumed_to_come_back",
+   "a_rate_that_changed_inside_the_period_cuts_it_in_two",
+   "a_credit_counts_once_it_is_approved_and_eligible"
+  ],
+  "remaining": "Real rates come from a reviewed and approved rule pack. None is shipped."
  },
  "R13.7": {
-  "remaining": "No sales-tax report exists and nothing answers 'not applicable' for an entity whose jurisdiction has no sales-tax regime.",
-  "state": "planned"
+  "state": "tested",
+  "landed": "M4",
+  "evidence": "The report `sales_tax` (app/Domain/Legal/Tax/SalesTaxByPlace.php) gives the base and the tax of each place that charges it, by the approved rule of that place. Where sales are taxed through value added tax it says it does not apply, and a sale nobody can place leaves the total open with the reason.",
+  "tests": [
+   "sales_tax_is_worked_out_for_each_place_that_charges_it",
+   "where_sales_are_taxed_through_value_added_tax_it_does_not_apply",
+   "a_sale_nobody_can_place_leaves_the_total_open"
+  ],
+  "remaining": "Real rates of real places come from a reviewed and approved rule pack. None is shipped."
  },
  "R13.8": {
-  "remaining": "No corporate-tax report exists; nothing computes accounting profit, adjustments, taxable income or a tax charge for a tax year.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "The report `corporate_tax` (app/Domain/Legal/Tax/CorporateTaxComputation.php, app/Domain/Legal/Tax/TaxAdjustments.php) starts from the net profit of the metric registry and takes each adjustment under the approved rule it answers. One with no approved rule or no amount, and an approved one nobody answered, are unknown, and the total is then not called a final liability. The adjustments have a page of their own. Seen on the running application on both clients.",
+  "tests": [
+   "the_working_runs_from_the_profit_in_the_books_to_the_tax",
+   "an_adjustment_with_no_approved_rule_leaves_no_final_liability",
+   "an_approved_adjustment_nobody_answered_is_open_and_nought_answers_it",
+   "an_adjustment_taken_out_is_kept_with_who_took_it_out"
+  ],
+  "remaining": "Real adjustments and rates come from a reviewed and approved rule pack. None is shipped."
  },
  "R13.9": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Legal/LegalFactKey.php — LegalFactKey::RELATED_PARTY is a declared dated fact key (required name; optional relationship, country, identifier) stored on legal_entity_facts, which carries provenance, verified_by and effective_from/effective_to; backend/app/Domain/Reporting/Definition/ReportCatalogue.php and backend/app/Domain/Reporting/ReportExecutor.php are the shared report pipeline",
-  "remaining": "No related-party report exists — ReportCatalogue declares only company, finance, sales, inventory, subscriptions, tax, quality and intelligence reports — and no transaction is ever joined to a declared related-party record, so nothing lists counterparty, relationship basis, transaction class, amount and currency for a period.",
-  "landed": "reconciliation"
+  "state": "verified",
+  "landed": "M5",
+  "evidence": "The report `related_party` (app/Providers/Legal/RelatedDealingsRows.php, app/Providers/Legal/DeclaredParties.php) lists what was done in the period with the parties somebody declared and linked to a contact: the party, on what basis it is related, the kind, the document, the amount and its currency, with a total for each kind and each currency. Nobody is found by a name that looks alike. A register nobody filled in and what the list cannot cover are said in it. Seen on the running application on both clients.",
+  "tests": [
+   "a_counterparty_nobody_declared_is_not_in_the_report",
+   "a_reader_of_one_side_is_told_nothing_of_the_other",
+   "the_dealings_of_each_party_stand_together",
+   "each_kind_is_added_up_by_itself_and_so_is_each_currency",
+   "a_register_nobody_filled_in_is_not_an_empty_list"
+  ]
  },
  "R13.10": {
-  "remaining": "Nothing exists: no transfer-pricing report, workpaper, pricing-method field or reviewer-note record anywhere in backend/app or backend/database/migrations; a repo-wide search for transfer_pricing or TransferPricing returns hits only inside docs/v4/REQUIREMENT_COMPLETION_MATRIX.md itself.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M5",
+  "evidence": "The report `transfer_pricing` (app/Providers/Legal/TransferPricingRows.php) reads the approved pricing files: the transactions each covers, the method its preparer stated, the evidence it names and the reviewer's note, and then the transactions no file covers. It writes nothing anywhere, and the conclusion about a price stays the preparer's. Seen on the running application on both clients.",
+  "tests": [
+   "the_file_carries_the_method_the_evidence_and_the_reviewers_note_as_columns",
+   "the_books_are_the_same_after_as_before",
+   "a_pricing_file_brings_its_method_its_evidence_and_its_reviewers_note",
+   "a_transfer_pricing_workpaper_changes_no_figure_in_the_books"
+  ]
  },
  "R13.11": {
-  "remaining": "No annual report pack exists, and none of the four statements it would bundle (balance sheet, P&L, cash-flow statement, governance facts pack) is built.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Providers/Legal/ClosingPackages.php makes an annual report of a closed year: the balance sheet, profit and loss, the cash flow and what is on record about the entity's governance (app/Domain/Legal/Closing/GovernanceFacts.php), with an index naming for each its days, the rule versions and the stored figures it was written from, and a copy to read. Less than a year is refused by name. Seen on the running application: made for a year in both languages, downloaded and opened.",
+  "tests": [
+   "an_annual_report_names_what_each_statement_was_made_from",
+   "part_of_a_year_is_not_an_annual_report",
+   "made_again_from_the_same_figures_it_is_the_same_package",
+   "the_copy_for_reading_is_the_same_tables_printed"
+  ]
  },
  "R13.12": {
-  "remaining": "No audit package exists; grep for 'audit_package' over backend/app, database/migrations and routes returns nothing, and there is no stored period snapshot to reproduce one from.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "The same builder makes the audit package of a period: the statements, the reconciliations, the calculation traces, the rule versions in force and the records behind them, from the stored figures. Made again it is the same file; once the period says something else it is marked as overtaken. It gives no opinion. Seen on the running application: made in both languages, downloaded and opened.",
+  "tests": [
+   "nothing_in_it_reads_as_an_opinion",
+   "a_package_is_marked_once_the_period_says_something_else",
+   "made_again_from_the_same_figures_it_is_the_same_package",
+   "it_names_every_record_it_rests_on"
+  ]
  },
  "R13.13": {
-  "remaining": "No form definitions exist: no table or class carries authority, country, form code, version and field list, and nothing renders an unmapped field.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Models/LegalFormDefinition.php and app/Domain/Legal/Filings/PublishedLibrary.php keep an authority's forms, version by version, each with the days it is used for and its fields; app/Domain/Legal/Filings/FormField.php fills a field from a figure, a fact on record or an answer. One that nothing fills is marked as such in the document and in what the filing still needs, and holds it. A version is approved whole and never edited after. Seen on the running application with invented forms.",
+  "tests": [
+   "the_registry_says_which_forms_an_authority_has_and_from_when_each_is_used",
+   "an_unmapped_field_is_marked_in_the_document_and_holds_the_filing",
+   "a_form_is_approved_whole_and_does_not_change_afterwards",
+   "describing_a_form_and_approving_one_are_two_permissions"
+  ],
+  "remaining": "The real layouts and field codes of an authority are an outside prerequisite. None is shipped and none is invented."
  },
  "R13.14": {
-  "remaining": "No custom government report definition exists; app/Domain/Reporting/AdHocView.php and ReportAvailability.php provide the ad-hoc and named-reason machinery but nothing saves or replays a government-report definition.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Reporting/CustomReport.php: the figures, what they are split by, the days and the format, kept as a definition and answered for whoever opens it with their own companies and permissions. A figure that was withdrawn stops the report and is named; one the reader may not see is not named to them. Seen on the running application on both clients.",
+  "tests": [
+   "a_colleague_is_answered_for_their_own_companies",
+   "a_figure_that_was_withdrawn_stops_the_report_and_is_named",
+   "a_figure_a_reader_may_not_see_is_not_named_to_them",
+   "the_file_is_the_same_table_and_says_it_is_a_draft"
+  ]
  },
  "R13.15": {
-  "remaining": "The single writer and the single export lifecycle exist but no §13 report is wired to them, and the provenance block carries period, companies and currency only — grep for 'rule_pack' and 'taxonomy' over app/Domain/Reporting returns nothing.",
-  "state": "partial"
+  "state": "tested",
+  "landed": "M4",
+  "evidence": "app/Domain/Reporting/ReportWriter.php is still the only writer, with one way to make each format, and app/Models/ReportExport.php the only lifecycle. app/Domain/Reporting/ReportMeta.php puts the period, the entity, the companies, the currency, the versions of the rules and the taxonomy on the file.",
+  "tests": [
+   "the_file_says_whose_it_is_and_which_rules_made_it",
+   "in_every_format_the_file_opens_as_the_figures_on_the_screen",
+   "a_spreadsheet_says_what_period_currency_and_sync_it_came_from",
+   "a_file_nobody_is_waiting_for_is_the_same_file"
+  ]
  },
  "R13.16": {
-  "remaining": "ReportWriter::write() is still a three-arm match on csv/xlsx/pdf (app/Domain/Reporting/ReportWriter.php:47-49); no xml or json arm exists, and no XSD or documented JSON schema is declared or validated against.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "`xml` and `json` are formats of the one writer. app/Domain/Reporting/Files/ReportShape.php publishes the shape of each report as a schema, and the finished file is read back against it before the row may say completed; one that departs from it is thrown away and the export marked as failed. Amounts are written as text with their own decimals. Seen on the running application: a trial balance as XML and a balance sheet as JSON, downloaded and read.",
+  "tests": [
+   "an_xml_file_is_what_the_published_schema_says_it_is",
+   "a_json_file_is_what_the_published_schema_says_it_is",
+   "a_file_that_departs_from_its_shape_is_not_kept",
+   "the_checker_refuses_a_schema_it_cannot_check"
+  ]
  },
  "R13.17": {
-  "remaining": "No taxonomy records exist at all — grepping backend/database/migrations and backend/app/Models for taxonom / linkbase / entry_point / xbrl returns nothing, and the only occurrence of the word in backend/app is a prose aside at RuleExpression.php:130.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M2",
+  "evidence": "app/Models/LegalTaxonomy.php and app/Models/LegalTaxonomyFile.php keep each version of an authority's taxonomy with its files, its entry point, the days it is used for and whether it was approved. A document is written in the approved version that was named, and never in another. Seen on the running application with an invented taxonomy.",
+  "tests": [
+   "a_document_is_written_in_the_version_that_was_named_or_not_at_all",
+   "only_the_parts_of_a_taxonomy_are_taken_in",
+   "describing_a_form_and_approving_one_are_two_permissions"
+  ],
+  "remaining": "The published taxonomies themselves are an outside prerequisite."
  },
  "R13.18": {
-  "remaining": "No taxonomy concept mapping exists; grep for 'taxonomy' over backend/app returns only an unrelated mention in app/Domain/Legal/Rules/RuleExpression.php, and no table stores a mapping per taxonomy version.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Models/LegalTaxonomyMapping.php ties one figure to one concept of one version, with its context, unit, decimals and sign; app/Domain/Legal/Filings/TaxonomyLibrary.php refuses one the taxonomy's own files do not allow. Carrying the names over to a new version is an act somebody takes, and a figure without a name in the version used is listed and stops the document. Seen on the running application.",
+  "tests": [
+   "a_figure_without_a_name_in_this_version_is_listed_and_stops_the_document",
+   "a_mapping_has_to_fit_what_the_taxonomy_declares",
+   "a figure is given one of the names its own kind can have, and the rest is carried over"
+  ]
  },
  "R13.19": {
-  "remaining": "No XBRL or iXBRL generation exists; grep for 'xbrl' and 'ixbrl' over backend/app, database/migrations, routes, backend/resources/js and mobile/lib returns nothing.",
-  "state": "planned"
+  "state": "tested",
+  "landed": "M4",
+  "evidence": "app/Domain/Reporting/Files/XbrlDocument.php writes the instance and the readable page with the facts in it from app/Domain/Legal/Filings/InstanceFacts.php, which supplies nothing the mapping does not state. Each mapped figure is reported once, and the readable page holds the figures of the printed document.",
+  "tests": [
+   "an_instance_reports_each_mapped_figure_once",
+   "the_readable_document_holds_the_same_figures_as_the_printed_one"
+  ]
  },
  "R13.20": {
-  "remaining": "No instance document exists to validate, no validator is integrated, and nothing records a validator name, version or result.",
-  "state": "planned"
+  "state": "tested",
+  "landed": "M4",
+  "evidence": "app/Domain/Legal/Filings/InstanceCheck.php reads the finished bytes back beside the taxonomy and names the rule a document breaks, a sum that does not add up among them. app/Domain/Legal/Filings/TaxonomyValidator.php is where a maintained validator goes, with its name and version kept beside the document; app/Domain/Legal/Filings/NoTaxonomyValidator.php is what is installed, so a document nothing was found wrong with says it was not validated, is never called valid and cannot be made ready to file.",
+  "tests": [
+   "a_sum_that_does_not_add_up_makes_the_document_invalid",
+   "without_a_maintained_validator_nothing_is_called_valid"
+  ],
+  "remaining": "A maintained validator is an outside prerequisite. The contract is there and nothing is installed behind it."
  },
  "R13.21": {
-  "remaining": "No filing register exists; grep for 'filing_register' over backend/app, database/migrations and routes returns nothing, and there is no filing status vocabulary class.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Models/LegalFiling.php: one filing for one duty, one authority and one period, from one set of books, with its states declared on that class and the files made for it (app/Models/LegalFilingArtifact.php). It is read only by somebody who reaches both the entity and the books, whichever way they reach it. Seen on the running application on both clients.",
+  "tests": [
+   "a_filing_is_opened_for_a_duty_with_an_authority_that_can_take_it",
+   "a_filing_stays_with_its_own_books",
+   "a_filing_stays_with_its_entity_when_the_books_leave_it",
+   "the_scope_is_the_only_filter_the_query_needs",
+   "a_grant_on_one_odoo_account_does_not_reach_the_other_accounts_legal_entity",
+   "every_legal_route_answers_for_somebody_elses_record_as_for_one_that_never_was"
+  ]
  },
  "R13.22": {
-  "remaining": "The 48-hour pruner exists (app/Console/Commands/PruneExports.php, premier.exports.retention_hours default 48) but it has no exemption mechanism, and there are no filing artifacts whose bytes would be preserved.",
-  "state": "planned"
+  "state": "tested",
+  "landed": "M4",
+  "evidence": "A file a filing rests on is held (backend/database/migrations/2027_02_01_092000_an_export_says_what_it_is_and_whether_it_is_kept.php), and app/Console/Commands/PruneExports.php passes it over; an ordinary one of the same age is still removed. The hash of the bytes is on the row.",
+  "tests": [
+   "a_document_of_a_filing_is_kept_when_an_ordinary_export_is_cleared_away",
+   "a_held_file_outlives_the_retention_window_and_an_ordinary_one_does_not"
+  ]
  },
  "R13.23": {
-  "remaining": "No filing exists, so no amendment versioning, supersession link or reason is recorded; grep for 'filing_version' over backend/app and database/migrations returns nothing.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "An amendment is another filing that names the one it replaces and why; the first keeps its documents, its state and what was heard back, and the register lists both. Seen on the running application.",
+  "tests": [
+   "an_amendment_is_another_filing_and_the_first_one_stays_as_it_was",
+   "a filing that was handed in is amended with a reason, and the new version is opened",
+   "it is amended with a reason, and the new version is opened"
+  ]
  },
  "R13.24": {
-  "remaining": "No content hash of rendered bytes is computed or stored anywhere, and there is no filing review or approval record to bind to an artifact.",
-  "state": "planned"
+  "state": "tested",
+  "landed": "M4",
+  "evidence": "app/Domain/Legal/Filings/FilingApproval.php binds a review and an approval to the hash of one document, worked out from the file as it lies in storage each time it matters (app/Domain/Legal/Filings/FilingDecision.php), and to the figures behind it. Making the document again, or figures that move, takes the approval away and the filing back to a draft.",
+  "tests": [
+   "an_approval_names_the_file_it_was_given_to",
+   "making_the_document_again_takes_the_approval_away",
+   "a_file_that_is_not_the_one_that_was_made_cannot_be_approved",
+   "figures_that_moved_send_an_approved_filing_back"
+  ]
  },
  "R13.25": {
-  "remaining": "No submission attempt record exists; nothing stores an authority reference id, acknowledgement receipt, acceptance or rejection outcome or its timestamp.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Models/LegalFilingSubmission.php keeps each attempt: the authority's reference, the receipt as a file, what was decided with the authority's own reason and when, and where that was learned. app/Domain/Legal/Filings/FilingSubmissions.php is the only place a filing becomes submitted, accepted or rejected, and what somebody was only told stays marked as that. Seen on the running application on both clients.",
+  "tests": [
+   "a_submission_somebody_made_is_written_down_with_its_reference_and_receipt",
+   "what_the_authority_decided_is_recorded_with_where_it_was_learned",
+   "what_somebody_was_only_told_stays_marked_as_that",
+   "only_a_recorded_submission_can_say_submitted"
+  ]
  },
  "R13.26": {
-  "remaining": "The five-class artifact vocabulary does not exist; app/Domain/Reporting/Definition/ReportDefinition.php declares only KIND_ANALYSIS and KIND_RECORDS, and no class is carried on a stored row or printed on a rendered file.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Support/ArtifactClass.php names the five kinds. Every export row carries one and every file says it at its head; a draft says on each page and each sheet that nothing was sent; and a file is called an accepted submission only once the acceptance is on record. Seen on the running application, in the list of files and in files made there.",
+  "tests": [
+   "every_file_says_what_it_is_and_the_row_carries_the_same",
+   "every_document_says_it_is_a_draft_and_that_nothing_was_sent",
+   "every_printed_page_and_the_sheet_say_it_is_a_draft",
+   "no_file_is_called_an_accepted_submission_without_its_acceptance"
+  ]
  },
  "R13.27": {
-  "remaining": "The bilingual named-reason machinery exists for V1–V3 reports, but there is no §13 report whose evidence or mapping completeness it could gate.",
-  "state": "partial"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "A report that lacks an approved rule, a name in the taxonomy, a figure or its evidence answers with its columns, no rows and the reason in both languages, and its file carries the same reason. An unavailable figure stops a filing's document instead of becoming nought (app/Domain/Legal/Closing/FilingDraft.php). Seen on the running application.",
+  "tests": [
+   "without_an_approved_rule_the_report_is_refused_and_never_nought",
+   "a_figure_without_a_name_in_this_version_is_listed_and_stops_the_document",
+   "an_unavailable_figure_blocks_the_export",
+   "a_file_with_nothing_in_it_says_why",
+   "a_report_that_cannot_be_drawn_says_why_in_the_same_shape"
+  ]
  },
  "R13.28": {
-  "remaining": "No configuration flag for external submission exists, there is no per-submission approval, and there is no §13 artifact or filing status — only the legal.approve_actions permission and tests/Architecture/ExternalActionBoundaryTest.php, which asserts that today zero legal routes read as outward acts.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Legal/Filings/SubmissionGate.php is the one door, shut as shipped: the setting `external_submission` is off, and opening it also takes `legal.approve_actions`, an address confirmed and allowed, a connection, an approved document and an approval of that one sending, which is spent before the bytes leave. Everything missing is named. Making, downloading or approving a file changes no state. Seen on the running application: every way of sending refuses and says why.",
+  "tests": [
+   "as_shipped_every_way_of_sending_refuses_and_says_why",
+   "what_is_missing_is_named_one_by_one",
+   "a_finished_document_leaves_the_filing_where_it_was",
+   "only_a_recorded_submission_can_say_submitted",
+   "an_approval_of_sending_goes_with_the_document_it_was_given_for"
+  ]
  },
  "R13.29": {
-  "remaining": "No connector interface for filing APIs exists: no authority endpoint record, no submit/poll/receipt workflow, no connection state, and no local render-validate-approve-record workflow, because nothing renders or validates a filing.",
-  "state": "planned"
+  "state": "verified",
+  "landed": "M4",
+  "evidence": "app/Domain/Legal/Filings/FilingConnector.php is what a connection to an authority has to do, app/Domain/Legal/Filings/FilingConnectors.php lists them (none is shipped) and app/Domain/Legal/Filings/FilingEndpoints.php keeps the addresses, each confirmed with where that was seen and allowed separately. The whole of the local work runs without one, and a stand-in connection takes a filing all the way in the tests with no network. No answer is not a submission. Seen on the running application: every authority with how far a connection has come.",
+  "tests": [
+   "every_authority_is_listed_with_how_far_a_connection_has_come",
+   "a_filing_goes_out_once_on_an_approval_of_its_own",
+   "no_answer_is_not_a_submission",
+   "as_shipped_every_way_of_sending_refuses_and_says_why"
+  ],
+  "remaining": "A connection to a real authority needs its address, its credentials and its agreement, all from outside."
+ },
+ "R13.30": {
+  "state": "verified",
+  "landed": "M9",
+  "evidence": "`filings` is a page of the one legal centre on both clients: the register, one filing with what it still needs, its documents, its signatures and what the authority said, the reports, reports put together here, and the adjustments (backend/resources/js/pages/legal/FilingsPage.vue, backend/resources/js/pages/legal/FilingPage.vue, mobile/lib/ui/screens/legal/filings_screen.dart, mobile/lib/ui/screens/legal/filing_screen.dart). It opens the existing report centre and list of files. Describing forms, taxonomies and addresses stays at a desk, and the handset says so. Seen on the running application in both languages and themes, on a desktop and on a phone.",
+  "tests": [
+   "the next filing to hand in leads, and every other says where it stands",
+   "a filing says what it still needs, with a way to each thing, and then what it says",
+   "the reports say what kind of document each is, and open in the report centre over these books",
+   "every page the center lists is a route of the center, and every route of it is listed",
+   "every declared permission is one the server catalogue defines",
+   "says what it needs with a way to each thing, and then what it says"
+  ]
+ },
+ "R13.31": {
+  "state": "externally blocked",
+  "landed": "M10",
+  "evidence": "What the platform can hold is here. Each version of a form or a taxonomy says that nobody has proven it until an authority accepted a filing made with it and that answer is on record (app/Domain/Legal/Filings/PublishedProof.php, backend/database/migrations/2027_02_01_097000_a_published_version_is_proven_by_a_filing_its_authority_accepted.php), and for a taxonomy only where a maintained validator had found the document valid. Both lists and both pages say it, with the filings behind it for whoever may open them. A form was seen going from the one to the other on the running application; the taxonomy's half and the three tests have not been run.",
+  "tests": [
+   "a_form_is_proven_only_by_what_its_authority_accepted",
+   "an_acceptance_somebody_was_only_told_of_proves_no_form",
+   "a_taxonomy_is_proven_by_a_valid_document_that_was_accepted"
+  ],
+  "remaining": "The authorities' own taxonomy files, representative filings of theirs and a maintained validator all come from outside. Until they are here no format is proven, and every one says so."
  },
  "R14.1": {
   "state": "verified",
@@ -5635,14 +6292,14 @@
   "landed": "reconciliation"
  },
  "R35.7": {
-  "remaining": "None of country, sub-jurisdiction, activity or as-of date was added to the store's state, persist(), restore() validation or query getter, and none is exposed through the existing filter sheet.",
-  "state": "planned"
+  "state": "implemented",
+  "landed": "M9",
+  "evidence": "A country, a part of it, an activity and a day are four values in the scope both clients already had, and in no second store. Web: backend/resources/js/stores/filters.js keeps them with the companies, drops one it does not recognise on the way back in, and hands them over in `legalQuery`; backend/resources/js/components/DateFilterSheet.vue has a `'jurisdiction'` section (components/legal/ViewChoices.vue) that offers the parts the page behind it follows. Handset: mobile/lib/state/legal_scope.dart holds the same three beside the entity and the period, and mobile/lib/ui/screens/legal/legal_view.dart is the sheet. What there is to choose from is GET /legal/choices/view, which marks where the reader's own entities have something; a place means everything inside it (Jurisdiction::idsWithin), and none of it widens what a reader may see. The tests are written in stores/filters.test.mjs, stores/legalPlaces.test.mjs, legal_view_test.dart and LegalViewTest.php and wait for the run at the end of V4."
  },
  "R35.8": {
-  "state": "partial",
-  "evidence": "The company leg holds: filters.js is a persisted Pinia store every legal page reads, so a company selection survives navigation, and ControlTowerPage.vue:70 does `watch(() => filters.companies, () => tower.load(), { deep: true })` so the tower refetches on a scope change rather than showing the previous company's figures.",
-  "remaining": "Jurisdiction and date/as-of context cannot survive navigation because neither is in the scope store at all (see R35.7), and the tower watches only filters.companies, not the period.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "landed": "M9",
+  "evidence": "Fifteen registers on the web and fourteen on the handset follow the place, and the activity or the day where their answer has one: the calendar, the inbox, cases, risks with their exposure and grid, documents, letters, filings, entities, the status report, activities, their coverage, presence abroad, products and tax registrations; treaties are seen from the chosen country. `useLegalView` and `useLegalList` ask again when a part changes and clear the old answer first; `LegalPage` on the handset builds its regions anew for another entity, period, view or company, so one country's rows never stand under another's name. backend/resources/js/lib/legalView.test.mjs reads the pages of both clients and fails when a page says it is narrowed by something it does not send, or when the two clients differ. That test and those of the pages are written and wait for the run at the end of V4."
  },
  "R35.10": {
   "state": "implemented",

@@ -163,7 +163,8 @@ final readonly class RelatedParties
         return [
             'partner' => static fn ($q) => $q->withoutCompanyScope()->withRemoved()->select(['id', 'name', 'country_code', 'odoo_connection_id']),
             'recordedBy:id,name',
-            'facts' => static fn ($q) => $q->whereNull('superseded_by_id')->orderBy('id'),
+            'document:id',
+            'facts' => static fn ($q) => $q->whereNull('superseded_by_id')->with('document:id')->orderBy('id'),
         ];
     }
 
@@ -191,7 +192,7 @@ final readonly class RelatedParties
             // related party, and nothing tells them that its books are on this platform.
             'entity' => $other === null ? null : ['id' => (int) $other->id, 'name' => $other->name, 'name_ar' => $other->name_ar],
             'link' => $link === null ? null : ['id' => (int) $link->id, 'state' => $link->state],
-            'legal_document_id' => $row->legal_document_id === null ? null : (int) $row->legal_document_id,
+            'legal_document_id' => $row->document === null ? null : (int) $row->document->id,
             'stands' => ! $row->isProposal() && $row->effective_from->toDateString() <= $on->toDateString()
                 && ($row->effective_to === null || $row->effective_to->toDateString() >= $on->toDateString()),
             ...$row->provenanceBlock(),
@@ -211,7 +212,7 @@ final readonly class RelatedParties
             'country_code' => $fact->country_code,
             'holds' => $isMasked ? null : $fact->holds,
             'withheld' => $isMasked,
-            'legal_document_id' => $fact->legal_document_id === null ? null : (int) $fact->legal_document_id,
+            'legal_document_id' => $fact->document === null ? null : (int) $fact->document->id,
             ...$fact->provenanceBlock(),
         ];
     }

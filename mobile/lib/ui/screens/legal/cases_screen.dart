@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
@@ -44,6 +45,7 @@ class _CasesScreenState extends State<CasesScreen> {
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
+      follows: const {ViewPart.place},
       floatingAction: widget.auth.user?.can('legal.manage_obligations') ?? false
           ? FloatingActionButton.extended(
               onPressed: () => _file.currentState?.open(),
@@ -56,10 +58,11 @@ class _CasesScreenState extends State<CasesScreen> {
 
         return [
           AsyncSection<Json>(
-            load: () => casesOf(desk).list(_asked(const {})),
+            load: () => casesOf(desk).list({...subject.view, ..._asked(const {})}),
             panel: true,
             rows: 4,
-            builder: (context, read) => _File(key: _file, desk: desk, first: read),
+            builder: (context, read) =>
+                _File(key: _file, desk: desk, view: subject.view, first: read),
           ),
         ];
       },
@@ -76,9 +79,10 @@ Map<String, String> _asked(Map<String, String> filters) => {
 };
 
 class _File extends StatefulWidget {
-  const _File({super.key, required this.desk, required this.first});
+  const _File({super.key, required this.desk, required this.view, required this.first});
 
   final Desk desk;
+  final Map<String, String> view;
 
   /// The open cases, by the day each has to be answered.
   final Json first;
@@ -239,11 +243,11 @@ class _FileState extends State<_File> with Acts {
                 ),
               ),
               if (_filters.isEmpty)
-                _Rows(widget.first, narrowed: false, onOpen: _read)
+                _Rows(widget.first, narrowed: widget.view.isNotEmpty, onOpen: _read)
               else
                 AsyncSection<Json>(
                   key: ValueKey('$_filters'),
-                  load: () => casesOf(widget.desk).list(_asked(_filters)),
+                  load: () => casesOf(widget.desk).list({...widget.view, ..._asked(_filters)}),
                   builder: (context, read) => _Rows(read, narrowed: true, onOpen: _read),
                 ),
             ],

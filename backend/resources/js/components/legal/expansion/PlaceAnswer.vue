@@ -12,9 +12,9 @@ import FigureValue from '../../FigureValue.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatList } from '../../../lib/format.js';
-import { isAnswered, outcomeTone, rateInWords } from '../../../lib/legalExpansion.js';
-import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
-import { isAvailable, isRange } from '../../../lib/metric.js';
+import { isAnswered, lengthInWords, outcomeTone, penaltyInWords, rateInWords } from '../../../lib/legalExpansion.js';
+import { inLanguage, nameIn, SEVERITY_TONES } from '../../../lib/legalRisk.js';
+import { isAvailable, isRange, unavailableText } from '../../../lib/metric.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -33,10 +33,19 @@ const answered = computed(() => isAnswered(props.cell));
 const mine = computed(() => (props.cell.outcome === null ? null : props.cell.for_this_study));
 /** Where the place itself gives no answer, what was found says more than that none can be drawn from it. */
 const reasoned = computed(() => mine.value !== null && props.cell.outcome !== 'unknown');
-const parts = computed(() => [...(props.cell.breakdown?.items ?? []), ...(props.cell.breakdown?.unpriceable ?? [])]);
+/** The way out is read step by step, in order. Its steps are not also listed as parts of a cost. */
+const steps = computed(() => props.cell.steps ?? []);
+const priced = computed(() => steps.value.some(({ cost }) => isAvailable(cost) || cost.reason === 'not_permitted'));
+const parts = computed(() => (steps.value.length > 0 ? [] : [...(props.cell.breakdown?.items ?? []), ...(props.cell.breakdown?.unpriceable ?? [])]));
 /** Parts quoted in several currencies have no one amount on file, only what they come to. */
-const figure = computed(() => props.cell.figure ?? (parts.value.length > 0 ? props.cell.breakdown.total : null));
+const figure = computed(() => props.cell.figure ?? (parts.value.length > 0 || steps.value.length > 0 ? props.cell.breakdown?.total : null));
 const known = computed(() => isAvailable(figure.value) || isRange(figure.value));
+const noFigure = computed(() => ({
+    not_permitted: t('legal.risk.withheld'),
+    not_yet_measured: unavailableText(figure.value, t, locale.value),
+}[figure.value?.reason] ?? t('metric.unavailable')));
+const takes = computed(() => lengthInWords(props.cell.takes, { t, tn, locale: locale.value }));
+const risks = computed(() => props.cell.risks ?? []);
 
 /** Why nothing stands here, in as few words as a cell has room for. */
 const nothing = computed(() => {
@@ -51,7 +60,7 @@ const taxes = computed(() => (props.cell.rules?.groups ?? []).filter(({ state })
     label: words(group, 'label'),
     lines: group.lines.map((line) => ({
         id: line.rule_version_id,
-        says: line.rate ? rateInWords(line, { t, locale: locale.value }) : nameIn(words(line, 'title')),
+        says: line.rate ? rateInWords(line, { t, tn, locale: locale.value }) : nameIn(words(line, 'title')),
         title: words(line, 'title'),
         depends: line.depends_on.map((one) => words(one, 'label')),
     })),
@@ -76,7 +85,7 @@ const facts = computed(() => [
     { key: 'where', label: t('legal.expansion.source.where'), value: props.cell.source_locator },
     { key: 'who', label: t('legal.expansion.source.standing'), value: props.cell.provenance ? t(`legal.expansion.standing.${props.cell.provenance}`) : null },
 ]);
-const read = computed(() => isolateFigures(t('legal.expansion.source.read', { date: formatDate(props.cell.as_of, locale.value) })));
+const readOn = (day) => isolateFigures(t('legal.expansion.source.read', { date: formatDate(day, locale.value) }));
 </script>
 
 <template>
@@ -88,10 +97,11 @@ const read = computed(() => isolateFigures(t('legal.expansion.source.read', { da
     <template v-if="figure">
       <p v-if="known" class="answer__figure"><FigureValue :metric="figure" /></p>
       <p v-else-if="cell.native_figure" class="answer__figure"><FigureValue :metric="cell.native_figure" /></p>
-      <p v-else class="answer__none">{{ t(figure.reason === 'not_permitted' ? 'legal.risk.withheld' : 'metric.unavailable') }}</p>
+      <p v-else class="answer__none">{{ noFigure }}</p>
       <p v-if="known && cell.native_figure" class="answer__quiet">{{ t('legal.expansion.quoted') }} <FigureValue :metric="cell.native_figure" /></p>
       <p v-else-if="cell.native_figure" class="answer__quiet">{{ isolateFigures(t('legal.expansion.noRate', { date: formatDate(cell.as_of, locale) })) }}</p>
     </template>
+    <p v-if="takes" :class="cell.takes.reason ? 'answer__quiet' : 'answer__says'">{{ takes }}</p>
     <p v-if="!reasoned && cell.statement" class="answer__says">{{ nameIn(words(cell, 'statement')) }}</p>
     <p v-if="near.length > 0" class="answer__under">{{ names(near) }}</p>
 
@@ -102,6 +112,18 @@ const read = computed(() => isolateFigures(t('legal.expansion.source.read', { da
       </li>
     </ul>
     <p v-if="aside" class="answer__quiet">{{ aside }}</p>
+
+    <ul v-if="risks.length > 0" class="answer__list">
+      <li v-for="(one, at) in risks" :key="at">
+        <span class="risk__head">
+          <StatusChip :tone="SEVERITY_TONES[one.severity]" :label="t(`legal.risk.severity.${one.severity}`)" />
+          {{ words(one, 'category_label') }}
+        </span>
+        {{ nameIn(words(one, 'statement')) }}
+        <span v-if="one.penalty" class="answer__quiet">{{ penaltyInWords(one.penalty, { t, locale }) }}</span>
+        <span class="answer__quiet">{{ t('legal.expansion.source.where') }}: <bdi>{{ one.source_locator }}</bdi></span>
+      </li>
+    </ul>
 
     <dl v-if="taxes.length > 0" class="taxes">
       <template v-for="tax in taxes" :key="tax.key">
@@ -116,7 +138,7 @@ const read = computed(() => isolateFigures(t('legal.expansion.source.read', { da
     <p v-if="!cell.rules && cell.needs_expert_verification" class="answer__quiet">{{ t('legal.expansion.unchecked') }}</p>
 
     <details class="more">
-      <summary>{{ cell.rules ? t('legal.expansion.source.rules') : read }}</summary>
+      <summary>{{ cell.rules ? t('legal.expansion.source.rules') : readOn(cell.as_of) }}</summary>
       <template v-if="cell.rules">
         <ul class="answer__list">
           <template v-for="tax in taxes" :key="tax.key">
@@ -133,9 +155,20 @@ const read = computed(() => isolateFigures(t('legal.expansion.source.read', { da
           <li v-for="part in parts" :key="part.label">
             {{ nameIn(words(part, 'label')) }}
             <span class="parts__cost"><FigureValue :metric="part.native_figure" /></span>
-            <span class="answer__quiet parts__day">{{ isolateFigures(t('legal.expansion.source.read', { date: formatDate(part.as_of, locale) })) }}</span>
+            <span class="answer__quiet parts__day">{{ readOn(part.as_of) }}</span>
           </li>
         </ul>
+        <ol v-if="steps.length > 0" class="parts steps" :aria-label="t('legal.expansion.steps')">
+          <li v-for="(step, at) in steps" :key="at">
+            <span>{{ nameIn(words(step, 'label')) }}</span>
+            <span v-if="isAvailable(step.cost)" class="parts__cost"><FigureValue :metric="step.cost" /></span>
+            <span v-else-if="priced" class="answer__quiet">{{ t(step.cost.reason === 'not_permitted' ? 'legal.risk.withheld' : 'legal.expansion.noCost') }}</span>
+            <span class="answer__quiet parts__day">
+              <span v-if="step.days">{{ isolateFigures(tn('legal.expansion.stepDays', step.days)) }}</span>
+              <span>{{ readOn(step.as_of) }}</span>
+            </span>
+          </li>
+        </ol>
         <FactList :facts="facts" />
         <button v-if="writable" type="button" class="more__correct" @click="emit('correct')">{{ t('legal.expansion.correct') }}</button>
       </template>
@@ -154,6 +187,7 @@ const read = computed(() => isolateFigures(t('legal.expansion.source.read', { da
 .answer__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
 .answer__list li { padding-inline-start: 10px; border-inline-start: 2px solid var(--border); }
 .answer__list .answer__quiet { display: block; }
+.risk__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-block-end: 2px; color: var(--text-muted); }
 .taxes { margin: 0; }
 .taxes dt { font-size: 13px; color: var(--text-muted); }
 .taxes dd { margin: 0 0 8px; font-variant-numeric: tabular-nums; }
@@ -175,5 +209,9 @@ const read = computed(() => isolateFigures(t('legal.expansion.source.read', { da
 .parts { display: grid; gap: 6px; margin: 0 0 6px; padding: 0; list-style: none; }
 .parts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-block-end: 6px; border-block-end: 1px solid var(--border); }
 .parts__cost { font-weight: 600; }
-.parts__day { grid-column: 1 / -1; }
+.parts__day { display: flex; flex-wrap: wrap; gap: 0 14px; grid-column: 1 / -1; }
+.steps { counter-reset: step; }
+.steps li { grid-template-columns: 1.5em minmax(0, 1fr) auto; }
+.steps li::before { counter-increment: step; content: counter(step) '.'; color: var(--text-muted); }
+.steps .parts__day { grid-column: 2 / -1; }
 </style>

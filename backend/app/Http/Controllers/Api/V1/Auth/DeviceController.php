@@ -98,7 +98,7 @@ class DeviceController extends Controller
         $token = $user->deviceTokens()->whereKey($device)->first();
 
         if ($token === null) {
-            return response()->json(['message' => 'That device is not registered.'], 404);
+            return response()->json(['message' => 'That device is not registered.', 'message_ar' => 'هذا الجهاز غير مسجّل.'], 404);
         }
 
         $token->forceFill(['revoked_at' => now()])->save();

@@ -73,7 +73,7 @@ final readonly class ProductFileView
             'legalEntity', 'jurisdiction', 'classificationSource.source', 'records.authority', 'records.document',
             'parties.party', 'parties.site', 'parties.document', 'labels.document', 'safetyDocuments.document',
             'importRestrictions.ruleVersion.rule', 'siteCertificateCoverages.certificate.site',
-            'siteCertificateCoverages.certificate.document', 'formulation.ingredients',
+            'siteCertificateCoverages.certificate.document', 'formulation.ingredients', 'formulation.document:id',
         ]);
 
         $asked = $this->requirements->of($file, $asOf);
@@ -371,7 +371,7 @@ final readonly class ProductFileView
             'version' => (int) $formulation->version,
             'reason' => $formulation->reason,
             'recorded_at' => $formulation->created_at?->toIso8601String(),
-            'legal_document_id' => $formulation->legal_document_id === null ? null : (int) $formulation->legal_document_id,
+            'legal_document_id' => $formulation->document === null ? null : (int) $formulation->document->id,
             'ingredients' => $ingredients->sortBy('position')->values()->map(static fn (ProductFormulationIngredient $row): array => [
                 'name' => $row->name,
                 'identifier' => $row->identifier,

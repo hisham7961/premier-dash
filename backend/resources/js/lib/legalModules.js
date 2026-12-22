@@ -73,6 +73,12 @@ export const LEGAL_MODULES = [
 ];
 
 /**
+ * The parts that need nothing from outside. The others say at the foot of their page what they do.
+ * `CapabilityRegisterTest` holds this to the server's list.
+ */
+export const NEEDS_NOTHING = ['overview', 'inbox', 'approvals', 'settings'];
+
+/**
  * The page an address belongs to: its own, or the list a record was opened from.
  *
  * Matched on whole segments, because `/legal/tax` is not a parent of `/legal/tax-position`.
@@ -90,15 +96,16 @@ export function legalModuleAt(path) {
  *
  * @param {(permission: string) => boolean} can
  * @param {string} path
+ * @param {string[]} off the parts that are turned off for everything this reader can open
  * @returns {Array<{key: string, to: string, current: boolean, pages: Array<{to: string, key: string, current: boolean}>}>}
  */
-export function legalNavigation(can, path) {
+export function legalNavigation(can, path, off = []) {
     const here = legalModuleAt(path);
 
     return LEGAL_GROUPS
         .map((key) => {
             const pages = LEGAL_MODULES
-                .filter((module) => module.group === key && module.permission.every((held) => can(held)))
+                .filter((module) => module.group === key && !off.includes(module.key) && module.permission.every((held) => can(held)))
                 .map((module) => ({ to: module.to, key: module.key, current: module === here }));
 
             return { key, to: pages[0]?.to ?? null, current: pages.some((page) => page.current), pages };

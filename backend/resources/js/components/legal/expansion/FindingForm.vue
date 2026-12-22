@@ -5,11 +5,11 @@
  * The day it was read and where are asked for every time: an answer without them looks current for
  * ever and cannot be checked by anybody else.
  */
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ActForm from '../ActForm.vue';
 import { expansion as api } from '../../../api/endpoints.js';
 import { useResource } from '../../../composables/useResource.js';
-import { inLanguage, today } from '../../../lib/legalRisk.js';
+import { inLanguage, SEVERITY_TONES, today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -49,8 +49,22 @@ const OUTCOMES = {
 const TRADE = ['import_export', 'domestic_and_international_sales'];
 
 const isCost = ({ subject }) => shapeOf(subject) === 'money';
+/** The way out is written step by step, whether or not anybody knows what a step costs. */
+const isExit = ({ subject }) => subject === 'dissolution';
 const isAudit = ({ subject, outcome }) => subject === 'audit_requirements' && outcome === 'permitted';
+const costAs = (...ways) => ways.map((value) => ({ value, label: t(`legal.expansion.form.costAs.${value}`) }));
 const outcomesOf = (subject) => (OUTCOMES[subject] ?? []).map((value) => ({ value, label: t(`legal.expansion.finding.${subject}.${value}`) }));
+
+/** What has been filled in so far: the penalty rules a risk may name are those of the place chosen. */
+const typed = ref({});
+const penaltyRules = computed(() => {
+    const id = props.correcting?.place.id ?? typed.value.place;
+
+    return (props.places.find((place) => String(place.id) === String(id))?.penalty_rules ?? [])
+        .map((rule) => ({ value: rule.rule_id, label: words(rule, 'title') }));
+});
+const matters = computed(() => (props.places[0]?.topics ?? []).filter(({ topic }) => topic !== 'penalties').map((one) => ({ value: one.topic, label: words(one, 'label') })));
+const severities = computed(() => Object.keys(SEVERITY_TONES).filter((key) => key !== 'none').map((value) => ({ value, label: t(`legal.risk.severity.${value}`) })));
 
 const held = computed(() => {
     if (!props.correcting) return {};
@@ -62,13 +76,24 @@ const held = computed(() => {
         label: part.label, label_ar: part.label_ar, as_of: part.as_of,
         amount: plain(part.native_amount ?? part.amount), amount_currency: part.native_currency ?? part.currency,
     }));
+    const steps = (cell.steps ?? []).map((step) => ({
+        label: step.label, label_ar: step.label_ar, as_of: step.as_of, days: step.days ?? '',
+        amount: plain(step.cost.value), amount_currency: step.cost.currency ?? '',
+    }));
+    const inParts = cell.dimension === 'dissolution' ? '' : 'parts';
+    const added = parts.length > 0 || steps.some(({ amount }) => amount !== '');
 
     return {
         place: place.id, subject: cell.dimension, statement: cell.statement, statement_ar: cell.statement_ar, outcome: cell.outcome,
         cap_percent: cell.cap_percent === null ? '' : String(Number(cell.cap_percent)),
-        written: parts.length > 0 ? 'parts' : (cost.native_low ? 'range' : (cost.native_amount ? 'one' : '')),
+        written: added ? inParts : (cost.native_low ? 'range' : (cost.native_amount ? 'one' : '')),
         amount: plain(cost.native_amount), amount_low: plain(cost.native_low), amount_high: plain(cost.native_high), currency: cost.native_currency ?? '',
-        items: parts, activities: conditions.activities ?? [], zone: conditions.zone, entity_form: conditions.entity_form,
+        items: steps.length > 0 ? steps : parts, activities: conditions.activities ?? [], zone: conditions.zone, entity_form: conditions.entity_form,
+        days_low: cell.takes?.low ?? cell.takes?.value ?? '', days_high: cell.takes?.high ?? cell.takes?.value ?? '',
+        risks: (cell.risks ?? []).map((one) => ({
+            category: one.category, severity: one.severity, statement: one.statement, statement_ar: one.statement_ar,
+            source_locator: one.source_locator, legal_rule_id: one.penalty?.rule_id ?? '',
+        })),
         turnover_threshold: conditions.turnover_threshold ?? '', headcount_threshold: conditions.headcount_threshold ?? '',
         requirements: conditions.requirements ?? [], source_locator: cell.source_locator, provenance: cell.provenance,
         checked: !cell.needs_expert_verification,
@@ -84,7 +109,10 @@ const fields = computed(() => [
     { key: 'cap_percent', type: 'percent', label: t('legal.expansion.form.limit'), required: true, when: (values) => values[`outcome_${values.subject}`] === 'capped' },
     { key: 'statement', type: 'bothLong', label: t('legal.expansion.form.found'), required: true },
     { key: 'activities', type: 'words', label: t('legal.expansion.form.lookedUpFor'), hint: t('legal.expansion.form.lookedUpForHint'), options: activities.value, required: true, when: ({ subject }) => subject === 'permitted_activities' },
-    { key: 'written', type: 'choice', label: t('legal.expansion.form.cost'), options: ['one', 'range', 'parts'].map((value) => ({ value, label: t(`legal.expansion.form.costAs.${value}`) })), placeholder: t('legal.expansion.form.costAs.none'), when: isCost },
+    { key: 'days_low', type: 'number', label: t('legal.expansion.form.takesFrom'), hint: t('legal.expansion.form.takesHint'), when: isExit },
+    { key: 'days_high', type: 'number', label: t('legal.expansion.form.takesTo'), when: isExit },
+    { key: 'written', type: 'choice', label: t('legal.expansion.form.cost'), options: costAs('one', 'range', 'parts'), placeholder: t('legal.expansion.form.costAs.none'), when: (values) => isCost(values) && !isExit(values) },
+    { key: 'written', type: 'choice', label: t('legal.expansion.form.wholeCost'), hint: t('legal.expansion.form.wholeCostHint'), options: costAs('one', 'range'), placeholder: t('legal.expansion.form.costAs.fromSteps'), wide: true, when: isExit },
     { key: 'amount', type: 'number', label: t('legal.expansion.form.amount'), required: true, when: (values) => isCost(values) && values.written === 'one' },
     { key: 'amount_low', type: 'number', label: t('legal.expansion.form.from'), required: true, when: (values) => isCost(values) && values.written === 'range' },
     { key: 'amount_high', type: 'number', label: t('legal.expansion.form.to'), required: true, when: (values) => isCost(values) && values.written === 'range' },
@@ -92,10 +120,27 @@ const fields = computed(() => [
     { key: 'currency', type: 'choice', label: t('legal.frame.currency'), options: currencies.value, start: props.currency, required: true, when: (values) => (isCost(values) && ['one', 'range'].includes(values.written)) || isAudit({ ...values, outcome: values.outcome_audit_requirements }) },
     { key: 'headcount_threshold', type: 'number', label: t('legal.expansion.form.fromHeadcount'), when: (values) => isAudit({ ...values, outcome: values.outcome_audit_requirements }) },
     {
-        key: 'items', type: 'rows', label: t('legal.expansion.form.parts'), add: t('legal.expansion.form.addPart'), when: (values) => isCost(values) && values.written === 'parts', of: [
+        key: 'items', type: 'rows', label: t('legal.expansion.form.parts'), add: t('legal.expansion.form.addPart'), when: (values) => isCost(values) && !isExit(values) && values.written === 'parts', of: [
             { key: 'label', type: 'both', label: t('legal.expansion.form.part'), required: true },
             { key: 'amount', type: 'money', currency: 'amount_currency', startCurrency: props.currency, label: t('legal.expansion.form.amount'), required: true },
             { key: 'as_of', type: 'date', label: t('legal.expansion.form.readOn'), hint: t('legal.expansion.form.partDay') },
+        ],
+    },
+    {
+        key: 'items', type: 'rows', label: t('legal.expansion.steps'), hint: t('legal.expansion.form.stepsHint'), add: t('legal.expansion.form.addStep'), when: isExit, of: [
+            { key: 'label', type: 'both', label: t('legal.expansion.form.step') },
+            { key: 'days', type: 'number', label: t('legal.expansion.form.stepDays') },
+            { key: 'amount', type: 'money', currency: 'amount_currency', startCurrency: props.currency, label: t('legal.expansion.form.stepCost') },
+            { key: 'as_of', type: 'date', label: t('legal.expansion.form.readOn'), hint: t('legal.expansion.form.partDay') },
+        ],
+    },
+    {
+        key: 'risks', type: 'rows', label: t('legal.expansion.form.risks'), hint: t('legal.expansion.form.risksHint'), add: t('legal.expansion.form.addRisk'), when: ({ subject }) => subject === 'risks', of: [
+            { key: 'category', type: 'choice', label: t('legal.expansion.form.riskAbout'), options: matters.value },
+            { key: 'severity', type: 'choice', label: t('legal.expansion.form.riskSeverity'), options: severities.value },
+            { key: 'statement', type: 'both', label: t('legal.expansion.form.risk') },
+            { key: 'source_locator', type: 'text', label: t('legal.expansion.form.where'), hint: t('legal.expansion.form.whereHint'), wide: true },
+            ...(penaltyRules.value.length > 0 ? [{ key: 'legal_rule_id', type: 'choice', label: t('legal.expansion.form.riskRule'), hint: t('legal.expansion.form.riskRuleHint'), options: penaltyRules.value, placeholder: t('legal.expansion.form.noRule'), wide: true }] : []),
         ],
     },
     {
@@ -146,6 +191,7 @@ function send({ place, subject, written, checked, items, ...body }) {
     :held="opened"
     :send="send"
     :said="t('legal.expansion.form.recorded')"
+    @typed="typed = $event"
     @close="emit('close')"
     @done="emit('done')"
   />

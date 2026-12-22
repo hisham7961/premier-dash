@@ -480,6 +480,17 @@ final class ExportTest extends TestCase
     }
 
     #[Test]
+    public function a_range_named_as_the_figures_name_it_is_the_range_of_the_file(): void
+    {
+        $this->actingAs($this->userWithEverything([$this->companyId]))->postJson('/api/v1/exports', [
+            'report' => 'trial_balance', 'format' => 'csv', 'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-06-30',
+        ])->assertCreated();
+
+        $covered = ReportExport::query()->latest('id')->firstOrFail()->filters;
+        self::assertSame(['2026-06-01', '2026-06-30'], [$covered['from'], $covered['to']]);
+    }
+
+    #[Test]
     public function a_finished_file_is_listed_under_its_name_and_what_kind_of_document_it_is(): void
     {
         $user = $this->userWithEverything([$this->companyId]);

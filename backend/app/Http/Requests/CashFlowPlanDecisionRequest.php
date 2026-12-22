@@ -31,7 +31,7 @@ class CashFlowPlanDecisionRequest extends AnalyticsRequest
     {
         return [
             ...parent::messages(),
-            'status.in' => 'A plan is approved, rejected or withdrawn.',
+            'status.in' => (string) __('requests.plan_decision'),
         ];
     }
 

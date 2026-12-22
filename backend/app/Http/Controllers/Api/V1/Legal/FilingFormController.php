@@ -174,6 +174,12 @@ class FilingFormController extends Controller
     {
         $form = ($form->fresh() ?? $form)->load(self::RELATIONS);
 
-        return [...ReferencePresenter::row($form), 'still_needs' => $this->library->stillNeeds($form), 'field_count' => count($form->fields), 'fields' => $form->fields];
+        return [
+            ...ReferencePresenter::row($form),
+            'proven_by' => ReferencePresenter::provenBy($form),
+            'still_needs' => $this->library->stillNeeds($form),
+            'field_count' => count($form->fields),
+            'fields' => $form->fields,
+        ];
     }
 }

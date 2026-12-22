@@ -45,7 +45,15 @@ either language.
 
 - `subject.entityId`, `subject.entity`, `subject.period` (`from`, `to`, `label`) are what the reader
   chose. The choice is kept while they move between pages and is dropped when they sign out.
-- **Every region is built anew when the entity, the period or the companies change.** One company's
+- `subject.view` is the country, the activity and the day the center is narrowed to, as the
+  parameters of a request, and `subject.viewed` says whether anything is. A page names the parts its
+  answer can be narrowed by, `follows: const {ViewPart.place, ViewPart.day}`, and the frame draws the
+  choice in words above the page (`ViewPicker`). Spread `...subject.view` into **every** request behind
+  the page, the first page of a list and the narrowed one alike, and while `viewed` is true an empty
+  list says `legal.view.nothing`. The parts are the web's, page by page (`legalView.test.mjs` there). A
+  company's own page narrows nothing. A page outside the frame puts a `ViewPicker` in a `Card` itself
+  and listens to `filters.legal`, as `industry_coverage_screen.dart` does.
+- **Every region is built anew when the entity, the period, the view or the companies change.** One company's
   figures never stand under another's name, not even while the next answer is on its way.
 - `AsyncSection` draws its own waiting, refusal and stale states. What else its question depends on
   goes into its `key`: `AsyncSection(key: ValueKey(status), …)`.

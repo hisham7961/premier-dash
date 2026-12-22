@@ -7,16 +7,18 @@
  */
 import { computed, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useEntityResource, useLegalEntity } from './useLegalScope.js';
+import { useEntityResource, useLegalEntity, useLegalView } from './useLegalScope.js';
 
 /**
  * @param {(entity: number, params: object, signal: AbortSignal) => Promise<object>} loader
  * @param {string[]} names the filters this list understands
+ * @param {Array<'place'|'activity'|'day'>} follows what the whole center is narrowed to that this list follows
  */
-export function useLegalList(loader, names) {
+export function useLegalList(loader, names, follows = []) {
     const route = useRoute();
     const router = useRouter();
     const { entityId } = useLegalEntity();
+    const { view, viewed, forget } = useLegalView(follows);
 
     const here = route.path;
     const known = [...names, 'page', 'per_page'];
@@ -28,9 +30,12 @@ export function useLegalList(loader, names) {
         : Object.fromEntries(known.filter((name) => route.query[name]).map((name) => [name, String(route.query[name])]))));
 
     const resource = useEntityResource(
-        (entity, signal) => loader(entity, asked.value, signal),
-        () => JSON.stringify(asked.value),
+        (entity, signal) => loader(entity, { ...view.value, ...asked.value }, signal),
+        () => JSON.stringify([view.value, asked.value]),
     );
+
+    // The third page of one country's letters is no page of another's.
+    watch(() => JSON.stringify(view.value), () => { if (route.path === here && route.query.page) router.replace(address({})); });
 
     const meta = shallowRef(null);
     watch(resource.data, (answer) => { if (answer) meta.value = answer.meta; });
@@ -48,13 +53,20 @@ export function useLegalList(loader, names) {
 
     return {
         resource,
+        /** What the whole center is narrowed to, for what else the page asks. */
+        view,
+        viewed,
         meta,
         filters,
         rows: computed(() => resource.data.value?.data ?? []),
         /** How many filters narrow the list, among these or among all of them. */
-        narrowed: (among = names) => among.filter((name) => asked.value[name]).length,
+        narrowed: (among = null) => (among ?? names).filter((name) => asked.value[name]).length + (among === null ? Object.keys(view.value).length : 0),
         address,
         set: (changes) => router.replace(address(changes)),
-        clear: () => router.replace(address({}, { alone: true })),
+        clear() {
+            forget();
+
+            return router.replace(address({}, { alone: true }));
+        },
     };
 }

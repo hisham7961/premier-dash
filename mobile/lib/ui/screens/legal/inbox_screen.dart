@@ -12,6 +12,7 @@ import '../../../data/work_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../models/work.dart';
@@ -48,15 +49,19 @@ class InboxScreen extends StatelessWidget {
       title: strings('legal.inbox.title'),
       auth: auth,
       filters: filters,
-      regions: (context, _) => [
+      follows: const {ViewPart.place},
+      regions: (context, subject) => [
         AsyncSection<(Json, Json)>(
           rows: 5,
           panel: true,
-          load: () =>
-              bothOf(WorkRepository(auth.api).inbox(), LegalRepository(auth.api).entities()),
+          load: () => bothOf(
+            WorkRepository(auth.api).inbox(subject.view),
+            LegalRepository(auth.api).entities(),
+          ),
           builder: (context, answers) => _Inbox(
             auth: auth,
             filters: filters,
+            view: subject.view,
             answer: answers.$1,
             entities: rowsOf(answers.$2['data']),
             task: task,
@@ -76,6 +81,7 @@ class _Inbox extends StatefulWidget {
   const _Inbox({
     required this.auth,
     required this.filters,
+    required this.view,
     required this.answer,
     required this.entities,
     this.task,
@@ -83,8 +89,9 @@ class _Inbox extends StatefulWidget {
 
   final AuthController auth;
   final FiltersController filters;
+  final Map<String, String> view;
 
-  /// All that waits, with nothing left out. How much there is stays on screen while the list under
+  /// All that waits there, with nothing else left out. How much there is stays on screen while the list under
   /// it is narrowed.
   final Json answer;
   final List<Json> entities;
@@ -186,7 +193,9 @@ class _InboxState extends State<_Inbox> {
             child: StateBlock(
               state: LoadState.empty,
               title: strings(elsewhere == null ? 'legal.inbox.none' : 'legal.inbox.noneHere'),
-              body: elsewhere ?? strings('legal.inbox.noneBody'),
+              body:
+                  elsewhere ??
+                  strings(widget.view.isEmpty ? 'legal.inbox.noneBody' : 'legal.view.nothing'),
             ),
           )
         else ...[
@@ -214,7 +223,7 @@ class _InboxState extends State<_Inbox> {
             AsyncSection<Json>(
               key: ValueKey('$_filters'),
               rows: 4,
-              load: () => _work.inbox(_filters),
+              load: () => _work.inbox({...widget.view, ..._filters}),
               builder: (context, answer) => _list(context, strings, answer),
             ),
         ],

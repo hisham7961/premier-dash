@@ -1,10 +1,11 @@
 <script setup>
 /*
- * The states every list and panel must implement: loading, empty, error, forbidden, offline, stale
- * and unknown. Putting them in one component is how they stay consistent — and how a forbidden page
- * explains the missing permission instead of pretending the page is missing.
+ * The states every list and panel must implement: loading, empty, error, forbidden, off, offline,
+ * stale and unknown. Putting them in one component is how they stay consistent — and how a
+ * forbidden page explains the missing permission instead of pretending the page is missing.
  *
- * Unknown is not empty. Empty says there is nothing; unknown says that nobody can tell yet.
+ * Unknown is not empty. Empty says there is nothing; unknown says that nobody can tell yet. Off is
+ * neither, and no refusal: the reader may open it, and somebody turned that part of the center off.
  *
  * What the reader can do about it instead goes into the slot.
  */
@@ -12,7 +13,7 @@ import { useI18n } from '../i18n/index.js';
 import UiButton from './UiButton.vue';
 
 defineProps({
-    state: { type: String, required: true }, // loading | empty | error | forbidden | offline | unknown
+    state: { type: String, required: true }, // loading | empty | error | forbidden | off | offline | unknown
     title: { type: String, default: null },
     body: { type: String, default: null },
     retryable: { type: Boolean, default: true },

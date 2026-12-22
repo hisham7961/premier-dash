@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Support\RefusedInBoth;
 use App\Domain\Tax\EnabledTaxCategories;
 use App\Domain\Tax\TaxCategory;
 use App\Domain\Tax\TaxClassification;
@@ -209,7 +210,10 @@ final class TaxController extends Controller
         $category = $validated['category'] ?? null;
 
         if ($category !== null && ! in_array($category, TaxCategory::candidatesFor($tax->classification), true)) {
-            abort(422, 'Odoo recorded this tax as '.TaxClassification::label($tax->classification).', which rules that category out.');
+            throw new RefusedInBoth(
+                'Odoo recorded this tax as '.TaxClassification::label($tax->classification).', which rules that category out.',
+                'هذه الضريبة مسجَّلة في أودو على أنها «'.TaxClassification::labelAr($tax->classification).'»، ولا تصلح لها هذه الفئة.',
+            );
         }
 
         /*
@@ -221,7 +225,10 @@ final class TaxController extends Controller
         $settings = CompanyTaxSetting::forCompany((int) $tax->company_id);
 
         if ($category !== null && ! in_array($category, EnabledTaxCategories::narrow(TaxCategory::ALL, $settings), true)) {
-            abort(422, TaxCategory::label($category).' is not one of the return lines enabled for this company.');
+            throw new RefusedInBoth(
+                TaxCategory::label($category).' is not one of the return lines enabled for this company.',
+                '«'.TaxCategory::labelAr($category).'» ليست من بنود الإقرار المفعَّلة لهذه الشركة.',
+            );
         }
 
         if ($category === null) {

@@ -38,7 +38,7 @@ const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const selection = useFilterStore();
 
-const list = useAcrossEntities((params, signal) => api.inbox(params, signal), ['entity', 'company', 'kind', 'due', 'state']);
+const list = useAcrossEntities((params, signal) => api.inbox(params, signal), ['entity', 'company', 'kind', 'due', 'state'], ['place']);
 const { filters, answer } = list;
 
 const items = computed(() => answer.value?.data ?? []);
@@ -100,7 +100,7 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && !asking('done
 </script>
 
 <template>
-  <LegalPage :title="t('legal.inbox.title')" :subtitle="t('legal.inbox.subtitle')">
+  <LegalPage :title="t('legal.inbox.title')" :subtitle="t('legal.inbox.subtitle')" :follows="['place']">
     <LeadFigure v-if="answer && meta.counts.total > 0" :label="t('legal.inbox.waiting')" :metric="counted(meta.counts.total)" kind="count">
       <ul class="lines figures"><li v-for="line in [...lines, elsewhere].filter(Boolean)" :key="line">{{ line }}</li></ul>
     </LeadFigure>

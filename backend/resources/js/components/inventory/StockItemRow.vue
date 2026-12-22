@@ -116,7 +116,7 @@ const value = computed(() => props.item?.value ?? null);
     grid-template-columns: 1fr;
     gap: 6px 16px;
     align-items: center;
-    padding: 12px 14px;
+    padding: 12px 20px;
     cursor: pointer;
     min-height: 44px;
 }

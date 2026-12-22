@@ -80,6 +80,23 @@ test('a reader is offered what they may open and nothing else', () => {
     assert.deepEqual(admin.map((g) => [g.key, g.to]), [['tax', '/legal/tax']]);
 });
 
+test('a part that is turned off is not offered, and neither is a group with nothing left in it', () => {
+    const offered = (off) => legalNavigation(everything, '/legal', off);
+
+    assert.ok(!offered(['risks']).flatMap((g) => g.pages).some((p) => p.key === 'risks'));
+    assert.deepEqual(offered(['industries', 'products', 'technology']).filter((g) => g.key === 'industry'), []);
+    assert.equal(offered([]).flatMap((g) => g.pages).length, LEGAL_MODULES.length);
+});
+
+test('the server calls every part what the menu calls it', () => {
+    for (const [language, words] of [['en', en], ['ar', ar]]) {
+        const file = readFileSync(new URL(`../../../lang/${language}/legal_modules.php`, import.meta.url), 'utf8');
+        const names = Object.fromEntries([...file.split("'name' => [")[1].split('],')[0].matchAll(/'(\w+)' => '([^']+)'/g)].map((m) => [m[1], m[2]]));
+
+        for (const { key } of LEGAL_MODULES) assert.equal(names[key], words.legal.modules[key], `${language}: ${key}`);
+    }
+});
+
 test('the main navigation has one way in, and no second place for tax or audit work', () => {
     // The administrator's audit log is who did what in this application, not an audit of the books.
     const sideNav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');

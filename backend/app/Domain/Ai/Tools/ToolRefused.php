@@ -34,6 +34,8 @@ final class ToolRefused extends \RuntimeException
     /** A policy refuses it. */
     public const BLOCKED = 'guardrail_blocked';
 
+    public const NOT_TURNED_ON = 'not_turned_on';
+
     public function __construct(
         public readonly string $reason,
         string $message,
@@ -104,6 +106,15 @@ final class ToolRefused extends \RuntimeException
         return new self(self::BLOCKED, 'A compliance guardrail refuses this lookup.', [
             'en' => 'A compliance guardrail refuses this lookup.',
             'ar' => 'ترفض ضوابط الامتثال هذا البحث.',
+        ]);
+    }
+
+    /** The part of the compliance centre it reads for is turned off here. */
+    public static function notTurnedOn(): self
+    {
+        return new self(self::NOT_TURNED_ON, 'That part of the compliance centre is not turned on here.', [
+            'en' => 'That part of the compliance center is not turned on here.',
+            'ar' => 'ذلك القسم من مركز الالتزام غير مفعَّل هنا.',
         ]);
     }
 

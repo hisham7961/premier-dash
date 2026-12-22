@@ -119,6 +119,20 @@ final class EntityBooks
     }
 
     /**
+     * The Odoo accounts these companies' books come from. Figures out of two of them are never added:
+     * nothing says that a record in one is not also in the other.
+     *
+     * @param  list<int>  $companies
+     * @return list<int>
+     */
+    public static function connectionsOf(array $companies): array
+    {
+        return DB::table('companies')->whereIn('id', $companies)->whereNotNull('odoo_connection_id')
+            ->distinct()->orderBy('odoo_connection_id')->pluck('odoo_connection_id')
+            ->map(static fn ($id): int => (int) $id)->all();
+    }
+
+    /**
      * Why no figure of this entity's can be stated at all, or null where they can.
      *
      * Said on every figure it applies to. A nought in one of them would be read as a period with

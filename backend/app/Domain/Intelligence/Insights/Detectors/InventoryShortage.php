@@ -128,7 +128,7 @@ final class InventoryShortage implements Detector
         $empty = $recommendation->risk === ReorderRecommendation::OUT_OF_STOCK;
         $name = $recommendation->productName;
         $nameAr = Figures::name($name);
-        $onHand = (string) $recommendation->position->onHand->toScale(3);
+        $onHand = (string) $this->quantity((string) $recommendation->position->onHand);
         $unit = $recommendation->position->unit;
         $quantity = $unit === null ? $onHand : $onHand.' '.$unit;
         $late = $recommendation->recommendedOrderDate !== null

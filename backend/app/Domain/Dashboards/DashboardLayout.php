@@ -57,7 +57,11 @@ final class DashboardLayout
     public static function validate(array $widgets): array
     {
         if (count($widgets) > self::MAX_WIDGETS) {
-            throw new InvalidWidget('widgets', 'A dashboard holds at most '.self::MAX_WIDGETS.' widgets.');
+            throw new InvalidWidget(
+                'widgets',
+                'A dashboard holds at most '.self::MAX_WIDGETS.' widgets.',
+                'أكبر عدد من العناصر في اللوحة الواحدة هو '.self::MAX_WIDGETS.'.',
+            );
         }
 
         $clean = [];
@@ -65,13 +69,17 @@ final class DashboardLayout
 
         foreach (array_values($widgets) as $index => $widget) {
             if (! is_array($widget)) {
-                throw new InvalidWidget("widgets.{$index}", 'A widget must be an object.');
+                throw new InvalidWidget("widgets.{$index}", 'A widget must be an object.', 'عنصر في اللوحة أُرسل بصيغة غير مفهومة.');
             }
 
             $row = self::one($widget, $index);
 
             if (isset($seen[$row['id']])) {
-                throw new InvalidWidget("widgets.{$index}.id", 'Two widgets share the identifier '.$row['id'].'.');
+                throw new InvalidWidget(
+                    "widgets.{$index}.id",
+                    'Two widgets share the identifier '.$row['id'].'.',
+                    'لعنصرين في اللوحة المعرّف نفسه: '.$row['id'].'.',
+                );
             }
 
             $seen[$row['id']] = true;
@@ -93,7 +101,7 @@ final class DashboardLayout
         $kind = is_string($widget['kind'] ?? null) ? $widget['kind'] : '';
 
         if (! WidgetKind::has($kind)) {
-            throw new InvalidWidget("{$at}.kind", "Unknown widget '{$kind}'.");
+            throw new InvalidWidget("{$at}.kind", "Unknown widget '{$kind}'.", "لا يوجد عنصر باسم '{$kind}'.");
         }
 
         $spec = WidgetKind::get($kind);
@@ -178,7 +186,7 @@ final class DashboardLayout
 
         foreach ($list as $metric) {
             if (! MetricRegistry::has($metric)) {
-                throw new InvalidWidget("{$at}.metrics", "Unknown metric '{$metric}'.");
+                throw new InvalidWidget("{$at}.metrics", "Unknown metric '{$metric}'.", "لا يوجد مقياس باسم '{$metric}'.");
             }
         }
 
@@ -190,6 +198,9 @@ final class DashboardLayout
                 $min === $max
                     ? "This widget takes exactly {$min} ".($min === 1 ? 'figure.' : 'figures.')
                     : "This widget takes between {$min} and {$max} figures.",
+                $min === $max
+                    ? "عدد الأرقام في هذا العنصر يجب أن يكون {$min}."
+                    : "عدد الأرقام في هذا العنصر يجب أن يكون بين {$min} و{$max}.",
             );
         }
 
@@ -208,7 +219,7 @@ final class DashboardLayout
 
         foreach ($list as $dimension) {
             if (! DimensionRegistry::has($dimension)) {
-                throw new InvalidWidget("{$at}.dimensions", "Unknown grouping '{$dimension}'.");
+                throw new InvalidWidget("{$at}.dimensions", "Unknown grouping '{$dimension}'.", "لا يوجد تقسيم باسم '{$dimension}'.");
             }
         }
 
@@ -220,6 +231,9 @@ final class DashboardLayout
                 $max === 0
                     ? 'This widget takes no grouping.'
                     : "This widget takes between {$min} and {$max} groupings.",
+                $max === 0
+                    ? 'لا يقبل هذا العنصر أي تقسيم.'
+                    : "عدد التقسيمات في هذا العنصر يجب أن يكون بين {$min} و{$max}.",
             );
         }
 
@@ -263,7 +277,7 @@ final class DashboardLayout
         if ($grain !== null) {
             foreach ($metrics as $metric) {
                 if (($refusal = AnalyticsQuery::refusesTimeGrain($metric, $grain)) !== null) {
-                    throw new InvalidWidget("{$at}.grain", $refusal);
+                    throw new InvalidWidget("{$at}.grain", $refusal['en'], $refusal['ar']);
                 }
             }
         }
@@ -284,6 +298,8 @@ final class DashboardLayout
                     "'{$definition->label}' ({$definition->labelAr}) is not a figure whose parts add up "
                         .'to the whole, so it cannot be shown as shares of a total. Choose a figure that '
                         .'is summed, such as a total amount or a count.',
+                    "'{$definition->labelAr}' ليس رقماً تُجمع أجزاؤه إلى الكل، فلا يُعرض حصصاً من إجمالي. "
+                        .'اختر رقماً يُجمع، مثل مبلغ إجمالي أو عدد.',
                 );
             }
         }
@@ -296,7 +312,7 @@ final class DashboardLayout
         }
 
         if (! is_string($given) || ! in_array($given, Grain::all(), true)) {
-            throw new InvalidWidget("{$at}.grain", 'That is not a period this chart can be drawn over.');
+            throw new InvalidWidget("{$at}.grain", 'That is not a period this chart can be drawn over.', 'لا يُرسم هذا المخطط على هذا التقسيم الزمني.');
         }
 
         return $given;
@@ -310,7 +326,7 @@ final class DashboardLayout
         }
 
         if (! is_string($given) || ! in_array($given, ComparisonMode::all(), true)) {
-            throw new InvalidWidget("{$at}.compare", 'That is not a comparison this product offers.');
+            throw new InvalidWidget("{$at}.compare", 'That is not a comparison this product offers.', 'لا تقدّم المنصة هذه المقارنة.');
         }
 
         // A custom comparison needs two dates, which a widget has nowhere to keep: a dashboard
@@ -326,7 +342,7 @@ final class DashboardLayout
         }
 
         if (! is_string($given) || ! in_array($given, TaxPresentation::all(), true)) {
-            throw new InvalidWidget("{$at}.tax", 'That is not a tax presentation.');
+            throw new InvalidWidget("{$at}.tax", 'That is not a tax presentation.', 'هذه ليست طريقة لعرض الضريبة.');
         }
 
         return $given;
@@ -356,7 +372,7 @@ final class DashboardLayout
         )->fails();
 
         if ($failed) {
-            throw new InvalidWidget("{$at}.currency", 'That is not a currency this installation has synchronised.');
+            throw new InvalidWidget("{$at}.currency", 'That is not a currency this installation has synchronised.', 'لم تصل إلى المنصة أي مبالغ بهذه العملة.');
         }
 
         return $value;
@@ -391,14 +407,18 @@ final class DashboardLayout
             $end = self::date($given['end'] ?? null);
 
             if ($start === null || $end === null || $start > $end) {
-                throw new InvalidWidget("{$at}.range", 'A fixed period needs a start and an end, in that order.');
+                throw new InvalidWidget(
+                    "{$at}.range",
+                    'A fixed period needs a start and an end, in that order.',
+                    'تحتاج الفترة المحددة إلى بداية ونهاية بعدها.',
+                );
             }
 
             return ['preset' => 'custom', 'start' => $start, 'end' => $end];
         }
 
         if (! in_array($preset, DateRange::presets(), true)) {
-            throw new InvalidWidget("{$at}.range", "Unknown period '{$preset}'.");
+            throw new InvalidWidget("{$at}.range", "Unknown period '{$preset}'.", "لا توجد فترة باسم '{$preset}'.");
         }
 
         return ['preset' => $preset];
@@ -427,7 +447,7 @@ final class DashboardLayout
         // Sorting is by one of the widget's own figures. Naming a metric the widget does not
         // draw would make the order unexplainable from what is on the screen.
         if (! in_array($value, self::tokens($metrics), true)) {
-            throw new InvalidWidget("{$at}.sort", 'A widget is ordered by one of the figures it shows.');
+            throw new InvalidWidget("{$at}.sort", 'A widget is ordered by one of the figures it shows.', 'يُرتَّب العنصر بأحد الأرقام التي يعرضها.');
         }
 
         return $value;

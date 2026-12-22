@@ -553,8 +553,8 @@ void main() {
   Future<LegalScreen> countries(WidgetTester tester) => openLegalScreen(
     tester,
     LegalModule.industries,
-    page: (auth, _) => IndustryCoverageScreen(auth: auth),
-    answers: {'/legal/activity-coverage': _coverage},
+    page: (auth, filters) => IndustryCoverageScreen(auth: auth, filters: filters),
+    answers: {'/legal/activity-coverage': _coverage, '/legal/choices/view': legalChoices()},
   );
 
   testWidgets('a country with nothing researched is listed like the others and says so', (
@@ -587,8 +587,10 @@ void main() {
 
   testWidgets('one activity is read across every country', (tester) async {
     final page = await countries(tester);
+    await page.tap('Every country');
     await page.tap('Every activity');
     await page.tap('Import and export');
+    await page.tap('Apply');
 
     _inOrder(page, [
       'Countries with approved rules about Import and export',
@@ -612,7 +614,8 @@ void main() {
         'يترتب عليه متطلب واحد',
       ),
       'the countries': (
-        (dynamic auth, dynamic _) => IndustryCoverageScreen(auth: auth) as Widget,
+        (dynamic auth, dynamic filters) =>
+            IndustryCoverageScreen(auth: auth, filters: filters) as Widget,
         'الكويت',
         '3 مسجَّلة، 2 لها مصدر، 2 معتمدة',
       ),

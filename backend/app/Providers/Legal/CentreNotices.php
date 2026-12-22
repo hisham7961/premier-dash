@@ -31,6 +31,7 @@ final class CentreNotices implements LegalNotices
         private readonly FoundNotices $found,
         private readonly WaitingNotices $waiting,
         private readonly OfficerNotices $officer,
+        private readonly CentrePartsAtRest $resting,
     ) {}
 
     public function candidates(string $type, DetectionWindow $window): iterable
@@ -61,6 +62,10 @@ final class CentreNotices implements LegalNotices
         $ofTheOfficer = isset($data['officer_run_id']) || isset($data['outward_attempt_id']);
 
         if ($legalEntityId === null || (! $ofTheOfficer && ! isset($data['kind']) && ! isset($data['run_id']))) {
+            return false;
+        }
+
+        if ($this->resting->silences($type, $legalEntityId, null)) {
             return false;
         }
 

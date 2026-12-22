@@ -3,7 +3,9 @@ library;
 
 import '../core/api_client.dart';
 import '../models/json.dart';
+import '../models/legal_view.dart';
 import '../models/papers.dart';
+import '../models/records.dart';
 
 class LegalChoices {
   const LegalChoices(this._api);
@@ -14,6 +16,13 @@ class LegalChoices {
       rowsOf((await _api.get(path, query: query))['data']);
 
   Future<List<Json>> entities() => _rows('/legal/entities');
+
+  /// The center's own records by a word in them, and the kinds this reader may not search.
+  Future<SearchAnswer> search(String term, {int perGroup = 5}) async =>
+      SearchAnswer.from(await _api.get('/legal/search', query: {'q': term, 'per_group': perGroup}));
+
+  /// What the registers can be narrowed to.
+  Future<ViewChoices> view() async => ViewChoices(await _api.get('/legal/choices/view'));
 
   /// Countries and the parts of them, as the center has them on record.
   Future<List<Json>> places() => _rows('/legal/jurisdictions');

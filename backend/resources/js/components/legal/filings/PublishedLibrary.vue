@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Every version of the authorities' forms, or of their taxonomies, that is described here: whose it
- * is, which periods it is for and whether filings may use it.
+ * is, which periods it is for, whether filings may use it and whether one ever proved it right.
  */
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -19,6 +19,7 @@ import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { usePublishedActs } from '../../../composables/usePublishedActs.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { periodsOf } from '../../../lib/filings.js';
+import { formatDate } from '../../../lib/format.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -57,6 +58,7 @@ const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
     <FilingsTabs />
 
     <ResourceState :resource="library" :rows="6">
+      <p v-if="rows.some(({ status }) => status === 'approved')" class="proof">{{ t(`legal.filing.${kind}.proof`) }}</p>
       <div v-if="rows.length > 0" class="framed">
         <DataTable :columns="columns" :rows="rows" :row-to="(row) => acts.page(row.id)">
           <template #cell-title="{ row }">
@@ -66,7 +68,11 @@ const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
           </template>
           <template #cell-authority="{ row }"><bdi>{{ said(row, 'authority') }}</bdi></template>
           <template #cell-covers="{ row }">{{ periodsOf(row, { t, locale }) }}</template>
-          <template #cell-status="{ row }"><StatusChip :tone="row.request_id === null ? TONES[row.status] : 'info'" :label="said(row, 'status_label')" /></template>
+          <template #cell-status="{ row }">
+            <StatusChip :tone="row.request_id === null ? TONES[row.status] : 'info'" :label="said(row, 'status_label')" />
+            <span v-if="row.proven_on" class="under">{{ t('legal.filing.published.provenOn', { date: formatDate(row.proven_on, locale) }) }}</span>
+            <span v-else-if="row.status === 'approved'" class="under">{{ t('legal.filing.published.notProvenYet') }}</span>
+          </template>
         </DataTable>
       </div>
       <NothingYet v-else :text="t(`legal.filing.${kind}.none`)">
@@ -81,6 +87,7 @@ const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
 <style scoped>
 .what { font-weight: 600; color: var(--text); text-decoration: none; }
 .what:hover { color: var(--brand-ink); text-decoration: underline; }
+.proof { margin: 0 0 12px; max-width: 44rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
 @media (min-width: 641px) {
     .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }

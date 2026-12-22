@@ -86,6 +86,17 @@ export function excludedSuppliers(row) {
     };
 }
 
+/** What the credits on the register do to an estimate. Empty where the register holds none against the tax. */
+export function creditFigures(held, t) {
+    if (![held?.counted, held?.review_required, held?.excluded].some((list) => list?.length > 0)) return [];
+
+    return [
+        { key: 'applied', label: t('legal.otherTax.creditsApplied'), metric: held.credits_applied },
+        { key: 'after', label: t('legal.otherTax.afterCredits'), metric: held.liability_after_credits },
+        { key: 'unused', label: t('legal.otherTax.creditUnused'), metric: held.credit_unused },
+    ];
+}
+
 /** The row the page leads with: the one that gets furthest. */
 export function leadRow(rows) {
     return rows.find((row) => row.state === 'estimated')

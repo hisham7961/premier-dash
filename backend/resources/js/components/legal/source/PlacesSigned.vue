@@ -1,13 +1,16 @@
 <script setup>
 /*
- * For each country and place: what is on record, how much of it a person compared with the official
- * text, and who signed for it.
+ * For each country and place: how far it is supported, what is on record, how much of it a person
+ * compared with the official text, and who signed for it.
  *
- * Adding a source certifies nothing. A place with nothing on record is unknown, and says so.
+ * Adding a source certifies nothing. A place with nothing on record is unknown, and says so. The word
+ * for how far a place is supported is worked out by the server from what is on record, and the
+ * highest needs a signature, rules in force and a filing the authority accepted.
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import DataTable from '../../DataTable.vue';
+import ExplainNotes from '../../ExplainNotes.vue';
 import PageSection from '../../PageSection.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
@@ -20,6 +23,8 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     places: { type: Array, required: true },
+    /** Every word for how far a place is supported, with what it means, the lowest first. */
+    levels: { type: Array, default: () => [] },
     maySign: { type: Boolean, default: false },
 });
 const emit = defineEmits(['changed']);
@@ -28,11 +33,13 @@ const { t, tn, locale } = useI18n();
 
 const columns = computed(() => [
     { key: 'place', label: t('legal.source.place'), primary: true },
+    { key: 'support', label: t('legal.source.support') },
     { key: 'on', label: t('legal.source.onRecord') },
     { key: 'compared', label: t('legal.source.compared') },
     { key: 'signature', label: t('legal.source.signature') },
     { key: 'acts', label: '', align: 'end' },
 ]);
+const SUPPORT_TONES = { certified: 'positive', rules_approved: 'info' };
 const TONES = { certified: 'positive', lapsed: 'warning', uncertified: 'neutral', unknown: 'neutral' };
 
 const nameOf = (row) => inLocale(row.jurisdiction, 'name', locale.value);
@@ -42,6 +49,12 @@ const onRecord = ({ sources }) => formatList([
     sources.stale > 0 ? tn('legal.source.lateOf', sources.stale) : null,
 ], locale.value);
 const textsOf = ({ texts }) => Object.values(texts).reduce((sum, n) => sum + n, 0);
+
+/** What earned the word: the approved rules in force, and the filings the authority said yes to. */
+const earnedBy = ({ support }) => (support.rule_versions.length === 0 ? null : formatList([
+    tn('legal.source.rulesInForce', support.rule_versions.length),
+    support.accepted_filings === 0 ? t('legal.source.noneAccepted') : tn('legal.source.filingsAccepted', support.accepted_filings),
+], locale.value));
 
 /** Who signed, and who is asking for the next signature. */
 const aboutIt = ({ certification: signed, request }) => [
@@ -80,6 +93,12 @@ const form = computed(() => {
   <PageSection :title="t('legal.source.places')" :subtitle="t('legal.source.placesIntro')" framed>
     <DataTable :columns="columns" :rows="places.map((row) => ({ ...row, id: row.jurisdiction.id }))">
       <template #cell-place="{ row }"><bdi>{{ nameOf(row) }}</bdi></template>
+      <template #cell-support="{ row }">
+        <span class="cell">
+          <StatusChip :tone="SUPPORT_TONES[row.support.level.code] ?? 'neutral'" :label="said(row.support.level, locale)" />
+          <span v-if="earnedBy(row)" class="under">{{ isolateFigures(earnedBy(row)) }}</span>
+        </span>
+      </template>
       <template #cell-on="{ row }">{{ isolateFigures(onRecord(row)) }}</template>
       <template #cell-compared="{ row }">
         <template v-if="textsOf(row) > 0">{{ isolateFigures(t('legal.source.comparedOf', { n: count(row.texts.human_verified), total: count(textsOf(row)) })) }}</template>
@@ -100,6 +119,7 @@ const form = computed(() => {
     </DataTable>
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
   </PageSection>
+  <ExplainNotes :title="t('legal.source.supportMeans')" :notes="levels.map((level) => t('legal.source.supportIs', { word: said(level, locale), means: said(level.means, locale) }))" />
 </template>
 
 <style scoped>

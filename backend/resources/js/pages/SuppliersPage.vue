@@ -116,7 +116,7 @@ watch(() => filters.query, () => load(), { deep: true });
             <p class="note note--basis">{{ t('suppliers.committedNote') }}</p>
         </UiCard>
 
-        <UiCard padded="false">
+        <UiCard :padded="false">
             <DataTable
                 :columns="columns"
                 :rows="rows"

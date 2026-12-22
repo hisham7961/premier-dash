@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Chat;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
 use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
@@ -45,6 +48,18 @@ final class Conversations
 
     /** Nobody types a question longer than this; a prompt-stuffing attempt is longer still. */
     public const MAX_QUESTION = 4000;
+
+    private const READS_A_FILE = 'read_attachment';
+
+    /**
+     * What stands in the place of anything stored that its reader may no longer see.
+     *
+     * One sentence whatever was lost, because which of them it was is itself something to learn.
+     */
+    public const WITHHELD = [
+        'en' => 'This part of the conversation covers a company you no longer have access to, so it cannot be shown.',
+        'ar' => 'هذا الجزء من المحادثة يخصّ شركة لم تعد ضمن صلاحيتك، فلا يمكن عرضه.',
+    ];
 
     public function __construct(
         private readonly Answers $answerer,
@@ -110,6 +125,13 @@ final class Conversations
         );
 
         $permissions = $this->permissionsBehind($answer);
+        $entities = $this->legalEntitiesBehind($permissions);
+
+        if ($entities !== []) {
+            // The question was put to the records of these entities, and it closes with them as it
+            // closes with its companies. An entity can have no company to close it by.
+            $asked->update(['legal_entity_ids' => $entities]);
+        }
 
         $reply = $this->record($conversation, [
             'role' => AiMessage::ASSISTANT,
@@ -140,7 +162,8 @@ final class Conversations
             'failure' => $answer->failure,
             'company_ids' => $answer->companyIds,
             'connection_ids' => $this->connectionsBehind($answer->companyIds, $companies),
-            'legal_entity_ids' => $this->legalEntitiesBehind($permissions),
+            'legal_entity_ids' => $entities,
+            'legal_basis' => $answer->legal,
             'required_permissions' => $permissions,
             'ai_model_id' => $answer->model?->id,
             'prompt_tokens' => $answer->promptTokens,
@@ -159,6 +182,7 @@ final class Conversations
                 'label' => (string) ($source['label'] ?? ''),
                 'href' => isset($source['href']) ? (string) $source['href'] : null,
                 'company_id' => isset($source['company_id']) ? (int) $source['company_id'] : null,
+                'legal_entity_id' => isset($source['legal_entity_id']) ? (int) $source['legal_entity_id'] : null,
             ]);
         }
 
@@ -169,14 +193,27 @@ final class Conversations
             // access — a reader who gained a company and asked about it here would otherwise
             // have the title checked against a scope the question was never asked under.
             $conversation->title_company_ids = $companies->ids();
+            $conversation->title_entity_ids = $entities;
         }
 
         $conversation->forceFill([
+            // Every entity any of its turns was about, for whoever has to find what an entity's
+            // records were used for. Each turn is still judged by its own.
+            'legal_entity_ids' => array_values(array_unique([...$conversation->legalEntityIds(), ...$entities])),
             'message_count' => $conversation->messages()->count(),
             'last_message_at' => now(),
             'locale' => $locale,
             'profile_key' => $profileKey,
         ])->save();
+
+        if ($entities !== []) {
+            // Who consulted the records of which legal person, and through what. Never the question.
+            app(AuditLogger::class)->log('ai.legal_consulted', $conversation, [], [
+                'legal_entity_ids' => $entities,
+                'tools' => array_values(array_unique(array_column($answer->evidence, 'tool'))),
+                'standing' => $answer->legal['standing'] ?? null,
+            ] + (count($entities) === 1 ? ['legal_entity_id' => $entities[0]] : []), $user);
+        }
 
         return new AskedTurn(
             $asked->load('attachments'),
@@ -257,6 +294,8 @@ final class Conversations
             'connection_ids' => $message->connection_ids,
             // Nor the legal entities: which ones there are is part of what was lost.
             'legal_entity_ids' => null,
+            // Nor what the answer stood on, which names the records.
+            'legal_basis' => null,
             // Not copied: the classification and the permission list describe what the answer
             // was and what it needed, and a reader who may not see the answer has no business
             // learning that it was confidential or which permission would unlock it.
@@ -272,10 +311,12 @@ final class Conversations
             'routed_why' => null,
             'tool_calls' => $message->tool_calls,
             'created_at' => $message->created_at,
-            'blocks' => [Block::note($arabic
-                ? 'هذا الجزء من المحادثة يخصّ شركة لم تعد ضمن صلاحيتك، فلا يمكن عرضه.'
-                : 'This part of the conversation covers a company you no longer have access to, so it cannot be shown.',
-                'warning')],
+            'blocks' => [
+                Block::note($arabic ? self::WITHHELD['ar'] : self::WITHHELD['en'], 'warning'),
+                // What it said is gone and what it was is not: a legal answer carries this wherever
+                // it is kept.
+                ...($message->restsOnLegalRecords() ? [Block::note(LegalDisclosure::statement()[$arabic ? 'ar' : 'en'])] : []),
+            ],
         ]);
         $copy->exists = true;
         $copy->setRelation('sources', collect());
@@ -364,6 +405,12 @@ final class Conversations
             ];
         }
 
+        // Whom a contract names is not kept on the question, so it is read off the contract again.
+        // One the reader can no longer open has no turn here to replay.
+        if (in_array($about['kind'] ?? null, AskedAbout::LEGAL, true) && ($about['id'] ?? null) !== null) {
+            $out = [...$out, ...app(Subjects::class)->namedIn((string) $about['kind'], (string) $about['id'])];
+        }
+
         return $out;
     }
 
@@ -443,7 +490,9 @@ final class Conversations
                 continue;
             }
 
-            $permission = $this->tools->permissionOf($tool);
+            // Built for one question out of its files, so the registry has never heard of it. What it
+            // costs is what putting a file on a question costs.
+            $permission = $tool === self::READS_A_FILE ? Permissions::AI_USE_ATTACHMENTS : $this->tools->permissionOf($tool);
 
             if ($permission !== null) {
                 $out[$permission] = true;

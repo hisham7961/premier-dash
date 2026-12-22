@@ -113,7 +113,7 @@ final class AbcEngine
         $range = ComparisonMode::resolve($mode, $context->range, $start, $end);
 
         if ($range === null) {
-            throw new InvalidAnalyticsQuery('compare', 'No comparison was asked for.');
+            throw new InvalidAnalyticsQuery('compare', 'No comparison was asked for.', arabic: 'لم تُختر فترة للمقارنة.');
         }
 
         $now = $this->run($query, $context, $thresholds)['ranking'];
@@ -157,6 +157,7 @@ final class AbcEngine
             throw new InvalidAnalyticsQuery(
                 'compare',
                 "'{$definition->label}' is stock as it stands now, not a flow. Two periods of it are the same balance read twice, so every entity would report the same class in both and nothing in the answer would say why.",
+                arabic: "«{$definition->labelAr}» رصيد قائم الآن وليس حركة على مدى فترة، فلا يُعرف كم كان في فترة سابقة حتى يُقارن به.",
             );
         }
     }
@@ -229,15 +230,15 @@ final class AbcEngine
     private function eligibleMetric(AnalyticsQuery $query): MetricDefinition
     {
         if ($query->grain !== null) {
-            throw new InvalidAnalyticsQuery('grain', 'An ABC classification ranks entities against each other over one period. Cutting it by time instead asks which months account for most of the year, which is a different question and is answered by the ordinary query.');
+            throw new InvalidAnalyticsQuery('grain', 'An ABC classification ranks entities against each other over one period. Cutting it by time instead asks which months account for most of the year, which is a different question and is answered by the ordinary query.', arabic: 'يرتّب هذا التصنيف العناصر خلال فترة واحدة، فلا يُقسَّم على الأشهر أو الأيام.');
         }
 
         if ($query->dimensions === []) {
-            throw new InvalidAnalyticsQuery('dimension', 'An ABC classification needs something to classify. Name the entity to rank — products, customers, suppliers, brands or categories.');
+            throw new InvalidAnalyticsQuery('dimension', 'An ABC classification needs something to classify. Name the entity to rank — products, customers, suppliers, brands or categories.', arabic: 'اختر ما تريد تصنيفه: المنتجات أو العملاء أو المورّدين أو العلامات التجارية أو الفئات.');
         }
 
         if (count($query->metrics) !== 1) {
-            throw new InvalidAnalyticsQuery('metric', 'An ABC classification ranks one figure. Two figures are two rankings, and an entity that is class A by revenue may be class C by gross profit — which is worth seeing side by side rather than averaged into one letter.');
+            throw new InvalidAnalyticsQuery('metric', 'An ABC classification ranks one figure. Two figures are two rankings, and an entity that is class A by revenue may be class C by gross profit — which is worth seeing side by side rather than averaged into one letter.', arabic: 'يُبنى التصنيف على مؤشر واحد. اختر مؤشراً واحداً، ثم أعد التصنيف بغيره إن أردت المقارنة.');
         }
 
         // The columns the answer actually carries, not the figures computed to get there: a ratio
@@ -248,13 +249,13 @@ final class AbcEngine
         $resolved = $query->resolvedMetrics();
 
         if (count($resolved) !== 1) {
-            throw new InvalidAnalyticsQuery('tax', 'The tax breakdown shows a figure net, gross and as tax at once, which is three rankings of the same entities. Ask for one side of tax and classify that.');
+            throw new InvalidAnalyticsQuery('tax', 'The tax breakdown shows a figure net, gross and as tax at once, which is three rankings of the same entities. Ask for one side of tax and classify that.', arabic: 'اختر المبالغ مع الضريبة أو من دونها، لأن التصنيف يُبنى على رقم واحد.');
         }
 
         $definition = MetricRegistry::get($resolved[0]);
 
         if (! in_array($definition->aggregation, [Aggregation::ADDITIVE, Aggregation::SEMI_ADDITIVE], true)) {
-            throw new InvalidAnalyticsQuery('metric', $this->whyNot($definition));
+            throw new InvalidAnalyticsQuery('metric', $this->whyNot($definition), arabic: $this->whyNotInArabic($definition));
         }
 
         return $definition;
@@ -276,6 +277,15 @@ final class AbcEngine
             Aggregation::NON_ADDITIVE => "'{$definition->label}' counts distinct things, so the parts do not add to the whole: an entity counted under two groups is one entity in the total and two in the rows. Ranking it by share would understate every share by the overlap, and nothing on the screen would show by how much.",
             Aggregation::RATIO => "'{$definition->label}' is a ratio. Ratios have no parts to apportion — two entities at 30% do not make 60% of anything — so there is no cumulative contribution to rank. Classify by the figure underneath it instead, and read the ratio beside the class.",
             default => "'{$definition->label}' cannot be apportioned across entities.",
+        };
+    }
+
+    private function whyNotInArabic(MetricDefinition $definition): string
+    {
+        return match ($definition->aggregation) {
+            Aggregation::NON_ADDITIVE => "«{$definition->labelAr}» عدد لأشياء قد يتكرر الواحد منها في أكثر من مجموعة، فلا يصح توزيعه حصصاً بينها.",
+            Aggregation::RATIO => "«{$definition->labelAr}» نسبة، والنسب لا تُجمع ولا تُوزَّع حصصاً. صنّف بالرقم الذي تُحسب منه، واقرأ النسبة إلى جانبه.",
+            default => "لا يمكن توزيع «{$definition->labelAr}» حصصاً بين العناصر.",
         };
     }
 

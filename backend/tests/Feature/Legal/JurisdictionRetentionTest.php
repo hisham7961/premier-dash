@@ -252,6 +252,7 @@ final class JurisdictionRetentionTest extends TestCase
 
             // A guardrail about one country's law. Removing the country would switch it off.
             'legal_guardrail_policies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_module_switches.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // A list of holidays that belonged to nowhere would answer for nowhere.
             'legal_holiday_years.jurisdiction_id -> jurisdictions' => 'RESTRICT',

@@ -32,4 +32,10 @@ class RelatedParty extends Model
     {
         return $this->hasMany(RelatedPartyFact::class, 'related_party_id');
     }
+
+    /** @return BelongsTo<LegalDocument, $this> the paper behind it, absent for whoever may not be told of it */
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'legal_document_id');
+    }
 }
