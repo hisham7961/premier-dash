@@ -27,7 +27,8 @@ export function useRecordActs(given = null) {
     const authorities = shallowReactive({});
 
     const named = (rows, value = 'key') => (rows ?? []).map((row) => ({ value: String(row[value]), label: nameOf(row, locale.value) }));
-    const places = () => catalogue.placeRows
+    const places = (country = null) => catalogue.placeRows
+        .filter((place) => country === null || place.country_code === country)
         .map((place) => ({ value: String(place.id), label: placeName(place, locale.value) }))
         .sort((a, b) => a.label.localeCompare(b.label, locale.value));
 
@@ -147,12 +148,13 @@ export function useRecordActs(given = null) {
     }
 
     const isOver = ({ status }) => ['deregistered', 'expired'].includes(status);
-    const registrationBoxes = () => [
+    /** One that is on record with an authority keeps that box, so that moving it can say it has none there. */
+    const registrationBoxes = (held = {}) => [
         { key: 'kind', type: 'choice', label: t('legal.record.registration.kind'), required: true, options: named(catalogue.offered.registration_kinds) },
         { key: 'number', type: 'text', label: t('legal.record.registration.number') },
         { key: 'status', type: 'choice', label: t('legal.record.registration.status'), required: true, options: named(catalogue.offered.registration_statuses) },
         { key: 'jurisdiction_id', type: 'choice', label: t('legal.record.place.where'), required: true, options: places() },
-        { key: 'authority_id', type: 'choice', label: t('legal.record.registration.authority'), options: authoritiesOf, when: (values) => authoritiesOf(values).length > 0 },
+        { key: 'authority_id', type: 'choice', label: t('legal.record.registration.authority'), options: authoritiesOf, when: (values) => authoritiesOf(values).length > 0 || Boolean(held.authority_id) },
         { key: 'registered_on', type: 'date', label: t('legal.record.registration.registered') },
         { key: 'effective_from', type: 'date', label: t('legal.record.registration.from') },
         { key: 'effective_to', type: 'date', label: t('legal.record.registration.to'), required: true, when: isOver },
@@ -174,7 +176,7 @@ export function useRecordActs(given = null) {
     const changeRegistration = (registration) => dialog.ask(async () => {
         await ready();
         // What it is for never changes: that would be another registration.
-        const boxes = registrationBoxes().filter(({ key }) => key !== 'kind');
+        const boxes = registrationBoxes(registration).filter(({ key }) => key !== 'kind');
 
         return {
             title: nameOf(registration.kind_name, locale.value), action: t('app.save'), size: 'lg',
@@ -188,10 +190,11 @@ export function useRecordActs(given = null) {
 
     /* ── What the company is ───────────────────────────────────────────────────────────── */
 
-    const particulars = () => [
+    const particulars = (company) => [
         { key: 'name', type: 'text', label: t('legal.record.particulars.name'), required: true, wide: true },
         { key: 'name_ar', type: 'text', label: t('legal.record.particulars.name_ar'), wide: true },
-        { key: 'jurisdiction_id', type: 'choice', label: t('legal.record.particulars.jurisdiction_id'), options: places() },
+        { key: 'country_code', type: 'choice', label: t('legal.record.particulars.country_code'), required: true, options: countryOptions(locale.value) },
+        { key: 'jurisdiction_id', type: 'choice', label: t('legal.record.particulars.within'), options: ({ country_code: country = company.country_code }) => places(country) },
         { key: 'entity_form', type: 'text', label: t('legal.record.particulars.entity_form') },
         { key: 'registration_number', type: 'text', label: t('legal.record.particulars.registration_number') },
         { key: 'tax_identification_number', type: 'text', label: t('legal.record.particulars.tax_identification_number') },
@@ -202,7 +205,7 @@ export function useRecordActs(given = null) {
     const isBlank = (company, key) => [null, undefined, ''].includes(company[key]);
 
     /** Fields nobody has said anything of. Filling one in departs from nothing, so it needs no decision. */
-    const blanksOf = (company) => particulars().filter(({ key }) => isBlank(company, key));
+    const blanksOf = (company) => particulars(company).filter(({ key }) => isBlank(company, key));
 
     const fillIn = (company) => dialog.ask(async () => {
         await ready();
@@ -216,7 +219,7 @@ export function useRecordActs(given = null) {
 
     const changeParticulars = (company) => dialog.ask(async () => {
         await ready();
-        const boxes = particulars().filter(({ key }) => !isBlank(company, key));
+        const boxes = particulars(company).filter(({ key }) => !isBlank(company, key));
 
         return {
             title: t('legal.record.particulars.change'), body: t('legal.record.particulars.changeBody'), action: t('app.save'), size: 'lg',
