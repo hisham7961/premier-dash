@@ -2557,8 +2557,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::prefix('approvals')->name('approvals.')->group(function (): void {
                     Route::get('/', [LegalApprovalController::class, 'index'])->name('index');
-                    // Two numbers for the frame around every page.
-                    Route::get('waiting', [LegalApprovalController::class, 'waiting'])->name('waiting');
                     Route::get('{approval}', [LegalApprovalController::class, 'show'])
                         ->whereNumber('approval')->name('show');
 

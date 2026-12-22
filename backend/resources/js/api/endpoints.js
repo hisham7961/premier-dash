@@ -486,8 +486,6 @@ export const legal = {
     // The decision surface. `seenDigest` is echoed back from what the screen rendered, never
     // read from the row: reading it from the row would compare the payload with itself.
     approvals: (params, signal) => api.get('/legal/approvals', { params, signal }),
-    // How many wait, and how many of those for this reader. For the number beside the menu.
-    approvalsWaiting: (signal) => api.get('/legal/approvals/waiting', { signal }),
     approval: (id, signal) => api.get(`/legal/approvals/${id}`, { signal }),
     approveRequest: (id, payload) => api.post(`/legal/approvals/${id}/approval`, payload),
     rejectRequest: (id, payload) => api.post(`/legal/approvals/${id}/refusal`, payload),

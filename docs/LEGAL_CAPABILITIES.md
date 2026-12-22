@@ -26,6 +26,8 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 | Entities (الكيانات) | nothing | an Odoo account that has been read once in full, a commercial or ownership register |
 | **Governance** (الحوكمة) | nothing | an approved rule, a qualified person’s judgement, the document the authority issued |
 | **Add a company** (إضافة شركة) | nothing | an Odoo account that has been read once in full |
+| Countries & places (الدول والأماكن) | the official text, an approved rule | a qualified person’s judgement, a language model |
+| Rules (القواعد) | the official text, a qualified person’s judgement | a language model |
 | Official sources (المصادر الرسمية) | the official text, a qualified person’s judgement | permission to read a source over the network, a language model |
 | **Tax position** (الموقف الضريبي) | an Odoo account that has been read once in full, an approved rule | a qualified person’s judgement |
 | **Other taxes** (ضرائب أخرى) | an Odoo account that has been read once in full, an approved rule | a qualified person’s judgement |
@@ -53,6 +55,8 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 | **Monitoring** (المتابعة) | nothing | an Odoo account that has been read once in full, an approved rule, permission to read a source over the network, a language model |
 | **Legal officer** (المسؤول القانوني) | nothing | an approved rule, an Odoo account that has been read once in full |
 | **Advisers** (المستشارون) | a qualified person’s judgement | a professional body’s register, a service that sends mail |
+| **Data rooms** (غرف البيانات) | nothing | a service that sends mail |
+| **Legal assistant** (المساعد القانوني) | nothing | a language model, an approved rule, an Odoo account that has been read once in full |
 | Center settings (إعدادات المركز) | nothing | nothing |
 | Guardrails (الضوابط) | an approved rule | nothing |
 

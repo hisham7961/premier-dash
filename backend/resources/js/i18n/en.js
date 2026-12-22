@@ -145,7 +145,6 @@ export default {
         adminAccounts: 'Account categories',
         legal: 'Legal & Compliance',
         waiting: { one: '1 waits for you', other: '{n} wait for you' },
-        legalWaiting: { one: '1 request waits for your decision', other: '{n} requests wait for your decision' },
         groupAnalytics: 'Overview',
         groupRecords: 'Records',
         groupPlanning: 'Planning',
