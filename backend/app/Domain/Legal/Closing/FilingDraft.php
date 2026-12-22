@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Closing;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\PackVersions;
+use App\Domain\Support\ArtifactClass;
 use App\Models\ClosingPeriod;
 use Carbon\CarbonImmutable;
 

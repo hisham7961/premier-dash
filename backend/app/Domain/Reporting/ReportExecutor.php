@@ -264,6 +264,8 @@ final class ReportExecutor
             'currency' => $context->reportingCurrency,
             'warehouse_id' => $options['warehouse_id'] ?? null,
             'kind' => $options['kind'] ?? null,
+            'account' => $options['account'] ?? null,
+            'journal' => $options['journal'] ?? null,
         ];
     }
 
@@ -358,6 +360,15 @@ final class ReportExecutor
              */
             if ($column->localised && array_key_exists($column->id.'_ar', $row)) {
                 $cells[$column->id.'_ar'] = $row[$column->id.'_ar'];
+            }
+        }
+
+        // Two things about the line and not about a figure in it: whether it is a heading, an
+        // account or a total, without which a statement reads as a flat list, and the document it
+        // came from, so it can be opened. That page asks for its own permission.
+        foreach (['level', 'source'] as $about) {
+            if (isset($row[$about])) {
+                $cells[$about] = $row[$about];
             }
         }
 

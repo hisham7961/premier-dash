@@ -7,6 +7,7 @@ namespace App\Domain\Reporting\Definition;
 use App\Domain\Access\DimensionPermissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Business\LedgerDisclosure;
 use App\Domain\Intelligence\AnalysisDefinition;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\FactSource;
@@ -14,6 +15,7 @@ use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\TaxPresentation;
+use App\Domain\Support\ArtifactClass;
 use App\Models\User;
 use JsonSerializable;
 
@@ -140,6 +142,18 @@ final class ReportDefinition implements JsonSerializable
          * and a list invites a definition to accumulate gates nobody can reason about.
          */
         public readonly ?string $alsoRequires = null,
+        /**
+         * The segments of the ledger this statement lays open, by `LedgerDisclosure`'s own names.
+         *
+         * A trial balance shows every account, so its reader has to be somebody who may open every
+         * segment. Leaving a segment out of the rows instead would give it away: what is missing is
+         * the total less what is shown.
+         *
+         * @var list<string>
+         */
+        public readonly array $ledgerSegments = [],
+        /** What kind of thing the finished file is, printed on it: one of `ArtifactClass`. */
+        public readonly string $artifactClass = ArtifactClass::MANAGEMENT_REPORT,
     ) {}
 
     /**
@@ -299,6 +313,10 @@ final class ReportDefinition implements JsonSerializable
         }
 
         if ($this->alsoRequires !== null && ! $user->hasPermission($this->alsoRequires)) {
+            return false;
+        }
+
+        if (array_diff($this->ledgerSegments, LedgerDisclosure::visibleTo($user)) !== []) {
             return false;
         }
 
@@ -471,6 +489,7 @@ final class ReportDefinition implements JsonSerializable
             'permission' => $this->permission,
             'sensitive_permission' => $this->sensitiveHint,
             'also_requires' => $this->alsoRequires,
+            'artifact_class' => $this->artifactClass,
             'sort' => $this->sort,
             'direction' => $this->direction,
             'visualisation' => $this->visualisation,

@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Legal\Closing\ArtifactClass;
+use App\Domain\Support\ArtifactClass;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingLifecycle;

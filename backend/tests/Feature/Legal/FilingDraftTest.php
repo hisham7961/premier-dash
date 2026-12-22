@@ -6,12 +6,12 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Legal\Closing\ArtifactClass;
 use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Money\Money;
+use App\Domain\Support\ArtifactClass;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;

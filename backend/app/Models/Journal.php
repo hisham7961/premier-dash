@@ -16,6 +16,9 @@ class Journal extends Model
 {
     use CompanyScoped, HasFactory;
 
+    /** Odoo's own kinds of journal. */
+    public const TYPES = ['sale', 'purchase', 'bank', 'cash', 'credit', 'general'];
+
     protected $table = 'journals';
 
     protected $guarded = ['id'];
@@ -28,6 +31,20 @@ class Journal extends Model
             'odoo_create_date' => 'datetime',
             'synced_at' => 'datetime',
         ];
+    }
+
+    /** @return array{en: string, ar: string} */
+    public static function describeType(?string $type): array
+    {
+        return match ($type) {
+            'sale' => ['en' => 'Sales', 'ar' => 'المبيعات'],
+            'purchase' => ['en' => 'Purchases', 'ar' => 'المشتريات'],
+            'bank' => ['en' => 'Bank', 'ar' => 'البنك'],
+            'cash' => ['en' => 'Cash', 'ar' => 'الصندوق'],
+            'credit' => ['en' => 'Credit card', 'ar' => 'بطاقة ائتمان'],
+            'general' => ['en' => 'General', 'ar' => 'عام'],
+            default => ['en' => 'Not recorded', 'ar' => 'غير مسجَّل'],
+        };
     }
 
     public function company(): BelongsTo

@@ -2,32 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Legal\Closing;
+namespace App\Domain\Support;
 
 /**
- * What kind of thing a produced artefact is — V4 §13 R13.26.
+ * What kind of thing a produced file is: exactly one of five, carried on its row and printed on it.
  *
- * R13.26: "Classify every artifact this centre produces as exactly one of management report,
- * accounting statement, workpaper, draft, or official accepted submission; carry that class on the
- * stored row and print it on the rendered file, so a management figure can never be read as a filed
- * statement."
+ * A value and not a sentence in a header, because a sentence does not survive being pasted into an
+ * e-mail, while a class is something a test can assert on, a register can filter and a renderer has
+ * to print. A management figure read as a filed statement is the mistake this exists to prevent.
  *
- * ## Why a vocabulary and not a sentence in a header
+ * {@see self::ACCEPTED_SUBMISSION} is a fact about an authority and not about this platform: nothing
+ * may carry it without that authority's acceptance on record, and exporting a file is not one.
  *
- * The existing tax reports already draw the line in prose — `tax_as_recorded`'s methodology says
- * "This is evidence, not interpretation" — and prose does not survive being pasted into an e-mail.
- * A class is a value a test can assert on, a column a register can filter, and a line a renderer
- * must print.
- *
- * ## `ACCEPTED_SUBMISSION` is unreachable from this codebase, by construction
- *
- * {@see self::needsRecordedAcceptance()} is true only of that one class, and nothing in this module
- * can satisfy it: an acceptance comes from an authority, is recorded as the authority's own
- * evidence, and §13 defaults external submission to disabled. R13.26's acceptance criterion says an
- * artifact "cannot be classed 'official accepted submission' without a recorded acceptance", and
- * the honest state of this repository is that no acceptance can be recorded here yet — so the class
- * exists to be refused rather than to be reached. §35: "a draft is never submitted or accepted
- * merely because it was exported."
+ * In the shared kernel because the writer that prints it and the filings that are bound by it are
+ * two modules that may not import each other.
  */
 final class ArtifactClass
 {

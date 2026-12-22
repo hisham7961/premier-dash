@@ -6,6 +6,7 @@ namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\FactSource;
+use App\Domain\Support\ArtifactClass;
 use App\Domain\Tax\TaxReportVisibility;
 use App\Models\User;
 
@@ -97,6 +98,26 @@ final class ReportCatalogue
             static fn (ReportDefinition $report): bool => $report->permits($user)
                 && ! ($taxIsHidden && $report->category === TaxReportVisibility::CATEGORY),
         );
+    }
+
+    /** Every segment `LedgerDisclosure` knows, for the statements that show every account. */
+    private const WHOLE_LEDGER = ['expenses', 'payroll', 'income', 'receivables', 'payables', 'bank'];
+
+    /**
+     * The columns every financial statement shares, around its own figures.
+     *
+     * @return list<ReportColumn>
+     */
+    private static function statementColumns(ReportColumn ...$figures): array
+    {
+        return [
+            ReportColumn::text('company', 'Company', 'الشركة'),
+            ReportColumn::text('account', 'Account', 'الحساب'),
+            ReportColumn::localisedText('line', 'Line', 'البند'),
+            ...array_values($figures),
+            ReportColumn::text('currency', 'Currency', 'العملة'),
+            ReportColumn::localisedText('note', 'Note', 'ملاحظة'),
+        ];
     }
 
     /** @return array<string, ReportDefinition> */
@@ -514,6 +535,127 @@ final class ReportCatalogue
                 sensitiveHint: Permissions::FINANCE_VIEW_PROFIT,
                 methodology: 'Every figure the finance screen computes, including the unavailable ones. A figure that could not be computed is listed with its reason rather than omitted, because an export that drops them reads as a complete picture. The value column is not a column to add up: it carries amounts, percentages, the five receivables-ageing buckets and their own subtotal, and each comparison figure is repeated beside its previous period. Read the "what this row is" column before totalling anything — only rows marked as an amount are additive.',
                 methodologyAr: 'كل رقم تحسبه شاشة المالية، بما فيها غير المتاح. والرقم الذي تعذّر حسابه يُدرج مع سببه بدل حذفه، لأن تقريراً يحذفها يبدو صورة كاملة وليس كذلك. وعمود القيمة ليس عموداً يُجمع: فهو يضم مبالغ ونسباً مئوية وشرائح أعمار الذمم الخمس ومجموعها الفرعي، كما يتكرر كل رقم مقارنة بجانب فترته السابقة. راجع عمود «ما يمثله هذا الصف» قبل جمع أي شيء — فالصفوف المعلَّمة كمبلغ وحدها قابلة للجمع.',
+            ),
+
+            // ------------------------------------------------- financial statements
+            new ReportDefinition(
+                id: 'trial_balance',
+                category: 'finance',
+                label: 'Trial balance',
+                labelAr: 'ميزان المراجعة',
+                description: 'Every account of each company: what it carried in, what was debited and credited in the period, and what it carries out.',
+                descriptionAr: 'كل حساب في كل شركة: رصيده الافتتاحي، وما قُيّد مديناً ودائناً في الفترة، ورصيده الختامي.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'ledger',
+                permission: Permissions::FINANCE_VIEW,
+                filters: ['period', 'companies'],
+                columns: self::statementColumns(
+                    ReportColumn::money('opening', 'Opening', 'الرصيد الافتتاحي'),
+                    ReportColumn::money('debit', 'Debit', 'مدين'),
+                    ReportColumn::money('credit', 'Credit', 'دائن'),
+                    ReportColumn::money('closing', 'Closing', 'الرصيد الختامي'),
+                ),
+                requires: ['ledger'],
+                respondsToCurrency: false,
+                methodology: 'Posted entries only, each company in the currency its books are kept in and never added to another. Opening and closing are debit less credit. Where debits and credits do not agree the difference has a line of its own.',
+                methodologyAr: 'القيود المرحَّلة فقط، وكل شركة بعملة دفاترها ولا تُجمع مع غيرها. والرصيدان الافتتاحي والختامي هما المدين ناقص الدائن. وإذا لم يتساوَ المدين والدائن ظهر الفرق في سطر مستقل.',
+                ledgerSegments: self::WHOLE_LEDGER,
+                artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
+            ),
+            new ReportDefinition(
+                id: 'general_ledger',
+                category: 'finance',
+                label: 'General ledger',
+                labelAr: 'دفتر الأستاذ العام',
+                description: 'Every posted line, account by account in date order, with what the account stood at after it.',
+                descriptionAr: 'كل بند مرحَّل، حساباً حساباً وبترتيب التاريخ، مع رصيد الحساب بعده.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'ledger',
+                permission: Permissions::FINANCE_VIEW,
+                filters: ['period', 'companies', 'account', 'journal'],
+                columns: [
+                    ReportColumn::text('company', 'Company', 'الشركة'),
+                    ReportColumn::text('account', 'Account', 'الحساب', sortable: true),
+                    ReportColumn::text('account_name', 'Account name', 'اسم الحساب'),
+                    ReportColumn::date('date', 'Date', 'التاريخ', sortable: false),
+                    ReportColumn::text('entry', 'Entry', 'القيد'),
+                    ReportColumn::text('description', 'Description', 'البيان'),
+                    ReportColumn::text('counterparty', 'Counterparty', 'الطرف المقابل'),
+                    ReportColumn::localisedText('journal', 'Journal', 'دفتر اليومية'),
+                    ReportColumn::money('debit', 'Debit', 'مدين'),
+                    ReportColumn::money('credit', 'Credit', 'دائن'),
+                    ReportColumn::money('balance', 'Balance after', 'الرصيد بعده'),
+                    ReportColumn::text('currency', 'Currency', 'العملة'),
+                ],
+                requires: ['ledger'],
+                sort: 'account',
+                direction: 'asc',
+                respondsToCurrency: false,
+                methodology: 'The balance after each line starts from what the account carried into the period and is worked out over the whole account, so it carries on from page to page. It stays the account\'s balance when only one journal is shown. It is left empty for a company whose books were not imported back to their beginning.',
+                methodologyAr: 'يبدأ الرصيد بعد كل بند من رصيد الحساب عند بداية الفترة، ويُحتسب على الحساب كله فيستمر من صفحة إلى أخرى. ويبقى رصيد الحساب نفسه عند عرض دفتر يومية واحد. ويُترك فارغاً لشركة لم تُستورد دفاترها من بدايتها.',
+                drilldown: 'ledger-lines',
+                ledgerSegments: self::WHOLE_LEDGER,
+                artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
+            ),
+            new ReportDefinition(
+                id: 'balance_sheet',
+                category: 'finance',
+                label: 'Balance sheet',
+                labelAr: 'الميزانية العمومية',
+                description: 'What each company owned, owed and was worth on the last day of the period.',
+                descriptionAr: 'ما تملكه كل شركة وما عليها وصافي حقوقها في آخر يوم من الفترة.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'ledger',
+                permission: Permissions::FINANCE_VIEW,
+                filters: ['period', 'companies'],
+                columns: self::statementColumns(ReportColumn::money('amount', 'Amount', 'المبلغ')),
+                requires: ['ledger'],
+                respondsToCurrency: false,
+                methodology: 'Balances on the last day of the period, placed by the type Odoo gives each account. Odoo posts no closing entries, so profit not yet distributed is worked out from the income and expense accounts and split at the first day of the period. An account with no type, or one this statement has no place for, is listed on its own with the reason.',
+                methodologyAr: 'الأرصدة في آخر يوم من الفترة، وموضع كل حساب بحسب نوعه في أودو. ولا يرحّل أودو قيود إقفال، فتُحتسب الأرباح غير الموزعة من حسابات الإيرادات والمصروفات وتُقسم عند أول يوم من الفترة. والحساب الذي لا نوع له، أو لا موضع له في هذه القائمة، يُدرج وحده مع السبب.',
+                ledgerSegments: self::WHOLE_LEDGER,
+                artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
+            ),
+            new ReportDefinition(
+                id: 'profit_and_loss',
+                category: 'finance',
+                label: 'Profit and loss',
+                labelAr: 'قائمة الأرباح والخسائر',
+                description: 'What each company earned and spent in the period, beside the period before it.',
+                descriptionAr: 'ما كسبته كل شركة وما أنفقته في الفترة، مقارنةً بالفترة التي قبلها.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'ledger',
+                permission: Permissions::FINANCE_VIEW,
+                filters: ['period', 'companies'],
+                columns: self::statementColumns(
+                    ReportColumn::money('amount', 'This period', 'هذه الفترة'),
+                    ReportColumn::money('prior', 'Period before', 'الفترة السابقة'),
+                ),
+                requires: ['ledger'],
+                respondsToCurrency: false,
+                methodology: 'The totals are the finance screen\'s own figures and the accounts under them are the ledger\'s, both in the currency of the books. A period of whole months is compared with as many whole months before it. Where no cost of sales was posted, gross and net profit are not stated, because sales with no cost behind them would look like profit.',
+                methodologyAr: 'الإجماليات هي أرقام شاشة المالية نفسها، والحسابات تحتها من دفتر الأستاذ، وكلها بعملة الدفاتر. وتُقارَن الفترة المكوّنة من أشهر كاملة بعدد مماثل من الأشهر الكاملة قبلها. وإذا لم تُقيَّد أي تكلفة مبيعات فلا يُذكر مجمل الربح ولا صافيه، لأن المبيعات بلا تكلفة تبدو ربحاً.',
+                ledgerSegments: ['income', 'expenses', 'payroll'],
+                artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
+            ),
+            new ReportDefinition(
+                id: 'cash_flow_statement',
+                category: 'finance',
+                label: 'Cash flow statement',
+                labelAr: 'قائمة التدفقات النقدية',
+                description: 'Where each company\'s money came from and went in the period, from what it held at the start to what it held at the end.',
+                descriptionAr: 'من أين جاءت أموال كل شركة وإلى أين ذهبت في الفترة، من رصيدها في البداية إلى رصيدها في النهاية.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'ledger',
+                permission: Permissions::FINANCE_VIEW,
+                filters: ['period', 'companies'],
+                columns: self::statementColumns(ReportColumn::money('amount', 'Amount', 'المبلغ')),
+                requires: ['ledger'],
+                respondsToCurrency: false,
+                methodology: 'What happened, from posted entries, and not a forecast. Each movement is placed by the type of the account on the other side of the entry, which is not the same as an accountant\'s classification under a reporting standard. Moving money between two of a company\'s own accounts is not a movement here. The balances are the ledger\'s and have not been compared with a bank statement.',
+                methodologyAr: 'ما حدث فعلاً من القيود المرحَّلة، وليس توقعاً. وتُصنَّف كل حركة بحسب نوع الحساب في الطرف المقابل من القيد، وهذا ليس تصنيف محاسب وفق معيار للتقارير. ونقل المال بين حسابين للشركة نفسها ليس حركة هنا. والأرصدة هي أرصدة دفتر الأستاذ ولم تُقارَن بكشف حساب بنكي.',
+                ledgerSegments: self::WHOLE_LEDGER,
+                artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
             ),
 
             // ------------------------------------------------------------ inventory

@@ -10,6 +10,8 @@ use App\Domain\Analytics\KpiDefinitions;
 use App\Domain\Analytics\KpiService;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Reporting\Statements\FinancialStatements;
+use App\Domain\Reporting\Statements\StatementBooks;
 use App\Domain\Tax\TaxConsistency;
 use App\Domain\Tax\TaxRate;
 use App\Models\AccountingEntryLine;
@@ -19,6 +21,7 @@ use App\Models\InventoryLot;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\InvoiceTax;
+use App\Models\Journal;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
@@ -54,6 +57,7 @@ final class RecordSource
         private readonly CompanyContext $companies,
         private readonly KpiService $kpis,
         private readonly EngineRows $engines,
+        private readonly FinancialStatements $statements,
     ) {}
 
     /**
@@ -101,6 +105,16 @@ final class RecordSource
             'tax_documents' => $this->taxDocuments($filters),
             'tax_reconciliation' => $this->taxReconciliation($filters),
             'tax_settings_review' => $this->taxSettingsReview($filters),
+            'general_ledger' => $this->generalLedger($filters),
+            'trial_balance', 'balance_sheet', 'profit_and_loss', 'cash_flow_statement' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->statements->rows($report->id, (string) $filters['from'], (string) $filters['to']),
+            ),
 
             /*
              * §47's families whose figures are not rows of the mirror: an engine's answer, or
@@ -308,6 +322,97 @@ final class RecordSource
             'default_direction' => $direction,
             'key' => $key,
         ];
+    }
+
+    /**
+     * Every posted line, account by account in date order, with what the account stood at after it.
+     *
+     * The balance is worked out by the database over the whole account and not over the page, so the
+     * tenth page carries on from the ninth, and it starts from what the account carried into the
+     * period. Books that do not reach back to their beginning have no such figure, so for those the
+     * running balance is left empty and the row says what the account moved by.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function generalLedger(array $filters): array
+    {
+        $from = (string) ($filters['from'] ?? '');
+        $to = (string) ($filters['to'] ?? '');
+        $whole = [];
+
+        foreach ($this->companies->companies() as $company) {
+            if (StatementBooks::of($company, $from, $to, balances: true)->problem === null) {
+                $whole[] = (int) $company->id;
+            }
+        }
+
+        $opening = DB::table('accounting_entry_lines as before')
+            ->select('before.company_id', 'before.account_odoo_id')
+            ->selectRaw('sum(before.debit - before.credit) as carried_in')
+            ->whereIn('before.company_id', $whole)
+            ->where('before.move_state', 'posted')
+            ->whereNull('before.removed_at')
+            ->where('before.date', '<', $from)
+            ->groupBy('before.company_id', 'before.account_odoo_id');
+
+        $query = AccountingEntryLine::query()
+            ->with(['partner:id,name', 'account:id,name', 'company:id,name,display_name_override'])
+            ->leftJoinSub($opening, 'opening', static fn ($join) => $join
+                ->on('opening.company_id', '=', 'accounting_entry_lines.company_id')
+                ->on('opening.account_odoo_id', '=', 'accounting_entry_lines.account_odoo_id'))
+            ->where('accounting_entry_lines.move_state', 'posted')
+            ->whereBetween('accounting_entry_lines.date', [$from, $to])
+            ->when($filters['account'] ?? null, static fn ($q, $code) => $q->where('accounting_entry_lines.account_code', (string) $code))
+            ->select('accounting_entry_lines.*')
+            ->selectRaw(
+                'case when accounting_entry_lines.company_id = any(?::bigint[]) then coalesce(opening.carried_in, 0) '
+                .'+ sum(accounting_entry_lines.debit - accounting_entry_lines.credit) over ('
+                .'partition by accounting_entry_lines.company_id, accounting_entry_lines.account_odoo_id '
+                .'order by accounting_entry_lines.date, accounting_entry_lines.move_name, accounting_entry_lines.id) end as running_balance',
+                ['{'.implode(',', $whole).'}'],
+            );
+
+        // One journal, narrowed after the balance is worked out: an account's balance does not
+        // depend on which of its journals is being looked at.
+        if (($filters['journal'] ?? null) !== null) {
+            $query = AccountingEntryLine::query()
+                ->with(['partner:id,name', 'account:id,name', 'company:id,name,display_name_override'])
+                ->fromSub($query->toBase(), 'accounting_entry_lines')
+                ->where('accounting_entry_lines.journal_type', (string) $filters['journal']);
+        }
+
+        return $this->shape(
+            $query,
+            static fn (AccountingEntryLine $line): array => [
+                'id' => $line->id,
+                'company' => $line->company?->displayName(),
+                'account' => $line->account_code,
+                'account_name' => $line->account?->name,
+                'date' => $line->date?->toDateString(),
+                'entry' => $line->move_name,
+                'description' => $line->name,
+                'counterparty' => $line->partner?->name,
+                'journal' => Journal::describeType($line->journal_type)['en'],
+                'journal_ar' => Journal::describeType($line->journal_type)['ar'],
+                'debit' => (string) $line->debit,
+                'credit' => (string) $line->credit,
+                'balance' => $line->getAttribute('running_balance') === null ? null : (string) $line->getAttribute('running_balance'),
+                'currency' => $line->company_currency_code,
+                'source' => $line->invoice_id === null ? null : ['type' => 'invoice', 'id' => $line->invoice_id],
+            ],
+            [
+                // The order the balance was worked out in. Any other order would print balances
+                // that jump about, so it is the only one there is.
+                'account' => DB::raw(
+                    '(accounting_entry_lines.company_id, coalesce(accounting_entry_lines.account_code, \'\'), '
+                    .'coalesce(accounting_entry_lines.account_odoo_id, 0), accounting_entry_lines.date, '
+                    .'accounting_entry_lines.move_name, accounting_entry_lines.id)',
+                ),
+            ],
+            'account',
+            'asc',
+            'accounting_entry_lines.id',
+        );
     }
 
     private function salesOrders(array $filters): array
