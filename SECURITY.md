@@ -160,7 +160,14 @@ integration user the right to manage keys, which is a larger permission than rea
 Every sign-in, sign-out, permission change, role change, user change, key installation, key
 removal, provider switch, export and sync run is recorded with the actor, the subject, the IP
 and the change. The log is **append-only**: there is no endpoint that edits or deletes an
-entry, because a trail someone can tidy up is not a trail.
+entry, because a trail someone can tidy up is not a trail. The database refuses it as well.
+
+Somebody who holds the database can still get past that, so a change is also **found**. Every entry
+carries a mark made with a key, and every five minutes the new ones are sealed in a batch that
+answers for the one before it. Every night the whole log is read again. An entry that was changed,
+removed or put there by hand is counted on the audit page, written to the security log and reported
+to the owner. `AUDIT_SEAL_KEY` is that key. Keep a copy of it, and keep it away from the database's
+backups. [docs/RUNBOOK.md](docs/RUNBOOK.md) §7 says what to do when something was found.
 
 ---
 
@@ -233,6 +240,7 @@ process. If you have been given access and you find something, tell the owner di
       detail about real records once the mirror holds any
 - [ ] `PREMIER_DEMO_MODE=false`
 - [ ] `APP_KEY` generated on the server, not copied from anywhere
+- [ ] `AUDIT_SEAL_KEY` generated on the server, with a copy kept where the database's backups are not
 - [ ] `.env` readable only by the application user (`chmod 600`)
 - [ ] PostgreSQL listening on localhost or a private network only
 - [ ] Redis password-protected and not exposed

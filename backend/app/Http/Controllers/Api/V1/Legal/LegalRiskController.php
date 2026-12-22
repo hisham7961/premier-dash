@@ -335,9 +335,9 @@ final class LegalRiskController extends Controller
      *
      * `admin.view_audit_log` is a different authority: it opens every subject in the platform, and
      * a compliance officer reading one risk's history should not need it. So this reads the same
-     * table filtered to one subject — and the filtering is safe precisely because the subject was
-     * resolved through the scoped model first. `audit_logs` carries no `legal_entity_id` of its
-     * own, so a route that took a risk id straight off the URL would read any entity's history.
+     * table filtered to one subject — and the filtering is safe because the subject was resolved
+     * through the scoped model first. An entry about a risk is found by the risk's number, so a
+     * route that took one straight off the URL would read any entity's history.
      *
      * Two guards, and each catches what the other does not. Route-model binding resolves `{risk}`
      * through `LegalEntityScope`, which refuses a risk of an entity this reader cannot see.
