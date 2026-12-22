@@ -2405,6 +2405,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereAlpha('dataset')->name('show');
                         Route::post('exports', [ComplianceReportController::class, 'export'])
                             ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,compliance_report'])->name('export');
+                        Route::post('evidence-package', [ComplianceReportController::class, 'package'])
+                            ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,evidence_package'])->name('package');
 
                         Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                             Route::post('saved', [ComplianceReportController::class, 'store'])->name('saved.store');

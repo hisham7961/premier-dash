@@ -52,6 +52,8 @@ final class GuardedExport
 
     public const TAX_WORKPAPER = ReportPackages::TAX_WORKPAPER;
 
+    public const EVIDENCE_PACKAGE = ReportPackages::EVIDENCE;
+
     public function __construct(private readonly CompanyContext $companies) {}
 
     /** @param  string  $subject  what the route itself is about; `report` where the request names it */
@@ -64,6 +66,7 @@ final class GuardedExport
             self::CLOSING_PACKAGE => $this->package($request, $user),
             self::FILING_DOCUMENT => $this->ofAFiling($request, $user),
             self::TAX_WORKPAPER => $this->ofATaxWorking($request, $user),
+            self::EVIDENCE_PACKAGE => $this->ofTheRegisters($request, $user),
             default => $this->ofTheSelection($request, $user, $subject),
         };
     }
@@ -204,6 +207,18 @@ final class GuardedExport
         return self::file($user, self::TAX_WORKPAPER, ReportDefinition::PACKAGE_FORMAT, [$asked['from'], $asked['to']], [(int) $found['artifact']->company_id], [(int) $found['entity']->id], [
             'working' => (int) $found['artifact']->id, 'language' => app()->getLocale(),
         ]);
+    }
+
+    /** What the compliance registers of one legal person rest on, as it is that day. */
+    private function ofTheRegisters(Request $request, User $user): ?GuardrailAttempt
+    {
+        $entity = $request->route('entity');
+
+        if (! $entity instanceof LegalEntity || ! ReportPackages::permits(ReportPackages::EVIDENCE, $user)) {
+            return null;
+        }
+
+        return self::file($user, self::EVIDENCE_PACKAGE, ReportDefinition::PACKAGE_FORMAT, [null, null], [], [(int) $entity->id], ['language' => app()->getLocale()]);
     }
 
     private function reaches(LegalEntity $entity, int $company): bool

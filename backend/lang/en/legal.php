@@ -637,4 +637,6 @@ return [
     ],
 
     'tax_working_not_permitted' => 'This tax working is shown to people who may open the report of the same name.',
+
+    'evidence_package_not_permitted' => 'The evidence package holds every area, so it goes only to somebody who may see names and amounts as well.',
 ];

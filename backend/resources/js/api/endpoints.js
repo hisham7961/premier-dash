@@ -734,6 +734,7 @@ export const compliance = {
     reports: (entity, signal) => api.get(`${entityAt(entity)}/compliance-reports`, { signal }),
     report: (entity, dataset, params, signal) => api.get(`${reportsAt(entity, params)}/${dataset}`, { params, signal }),
     exportReport: (entity, payload) => api.post(`${reportsAt(entity, payload)}/exports`, payload),
+    evidencePackage: (entity) => api.post(`${entityAt(entity)}/compliance-reports/evidence-package`, {}),
     saveReport: (entity, payload) => api.post(`${entityAt(entity)}/compliance-reports/saved`, payload),
     forgetReport: (entity, report) => api.delete(`${entityAt(entity)}/compliance-reports/saved/${report}`),
 
