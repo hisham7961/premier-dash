@@ -388,7 +388,7 @@ final readonly class ComplianceRequirements
     private function provenance(LegalEntity $entity, string $class, array $input): array
     {
         if ($class === Words::STATUTE) {
-            return $this->fromRule($entity, (int) $input['legal_rule_version_id']);
+            return $this->fromRule($entity, (string) $input['module_key'], (int) $input['legal_rule_version_id']);
         }
 
         if ($class === Words::CONTRACT) {
@@ -439,11 +439,11 @@ final readonly class ComplianceRequirements
      *
      * @return array{0: array<string, mixed>, 1: list<string>}
      */
-    private function fromRule(LegalEntity $entity, int $versionId): array
+    private function fromRule(LegalEntity $entity, string $module, int $versionId): array
     {
         $today = CarbonImmutable::now();
 
-        foreach ($this->rules->jurisdictionsOf($entity, $today) as $jurisdictionId) {
+        foreach ($this->rules->jurisdictionsOf($entity, $today, $module) as $jurisdictionId) {
             foreach ($this->rules->governing($jurisdictionId, $today, owned: false) as [$rule, $version]) {
                 if ((int) $version->id === $versionId) {
                     return [[

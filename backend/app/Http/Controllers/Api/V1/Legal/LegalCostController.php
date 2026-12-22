@@ -125,7 +125,7 @@ class LegalCostController extends Controller
         $page = LegalCost::query()
             ->where('legal_entity_id', $entity->id)
             ->when($data['state'] ?? null, static fn ($query, string $state) => $query->where('state', $state))
-            ->with(['obligation', 'legalCase', 'registration', 'recorder:id,name'])
+            ->with(['obligation.rule', 'legalCase', 'registration', 'recorder:id,name'])
             ->orderByRaw('coalesce(incurred_on, due_on) desc')->orderByDesc('id')
             ->paginate(50);
 
@@ -203,8 +203,12 @@ class LegalCostController extends Controller
             'reference' => $cost->reference,
             'description' => $cost->description,
             'description_ar' => $cost->description_ar,
+            // An obligation is named by the rule it comes from. One entered by hand has no rule, and
+            // its key is all there is to call it by.
             'obligation' => $cost->obligation === null ? null : [
-                'id' => (int) $cost->obligation->id, 'title' => $cost->obligation->title, 'title_ar' => $cost->obligation->title_ar ?? $cost->obligation->title,
+                'id' => (int) $cost->obligation->id,
+                'title' => $cost->obligation->rule->title ?? $cost->obligation->obligation_key,
+                'title_ar' => $cost->obligation->rule->title_ar ?? $cost->obligation->rule->title ?? $cost->obligation->obligation_key,
             ],
             'legal_case' => $cost->legalCase === null ? null : [
                 'id' => (int) $cost->legalCase->id,

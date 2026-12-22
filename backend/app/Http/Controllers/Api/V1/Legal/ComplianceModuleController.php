@@ -16,6 +16,7 @@ use App\Domain\Legal\Modules\OnFile\EntityFile;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
+use App\Domain\Legal\Modules\Requirements\PrivacyRegime;
 use App\Domain\Legal\Modules\Requirements\RequiredVersusHeld;
 use App\Domain\Legal\Modules\Requirements\RequirementSummary;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
@@ -176,6 +177,7 @@ class ComplianceModuleController extends Controller
         $shows = static fn (string $panel): bool => in_array($panel, $module->panels, true);
 
         return array_filter([
+            'regime' => $shows(ComplianceModuleRegistry::PANEL_REGIME) ? PrivacyRegime::of($entity) : null,
             'registrations' => $shows(ComplianceModuleRegistry::PANEL_REGISTRATIONS) ? $this->file->registrations($entity, $module) : null,
             'parties' => $shows(ComplianceModuleRegistry::PANEL_PARTIES) ? $this->file->parties($entity, $reader) : null,
             'party_documents' => $shows(ComplianceModuleRegistry::PANEL_PARTIES) ? $this->file->partyDocuments($entity, $reader) : null,

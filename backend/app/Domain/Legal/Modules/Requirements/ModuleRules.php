@@ -54,25 +54,49 @@ final readonly class ModuleRules
         private RulesInForce $rules,
     ) {}
 
-    /** @return list<int> The countries whose rules reach this entity, as the obligation engine finds them. */
-    public function jurisdictionsOf(LegalEntity $entity, CarbonImmutable $asOf): array
+    /**
+     * The countries whose rules reach this entity, as the obligation engine finds them.
+     *
+     * For privacy also the bloc whose regulation somebody determined reaches it from abroad.
+     *
+     * @return list<int>
+     */
+    public function jurisdictionsOf(LegalEntity $entity, CarbonImmutable $asOf, ?string $module = null): array
     {
-        return $this->engine->jurisdictionsFor($entity, $asOf);
+        $own = $this->engine->jurisdictionsFor($entity, $asOf);
+
+        return $module === ComplianceModuleRegistry::PRIVACY ? $this->andTheBloc($own, $entity, $asOf) : $own;
+    }
+
+    /**
+     * @param  list<int>  $own
+     * @return list<int>
+     */
+    private function andTheBloc(array $own, LegalEntity $entity, CarbonImmutable $asOf): array
+    {
+        $bloc = PrivacyRegime::blocFor($entity, $asOf);
+
+        return $bloc === null || in_array($bloc, $own, true) ? $own : [...$own, $bloc];
     }
 
     /**
      * Every duty rule of every module in force for this entity, answered.
      *
-     * @param  list<int>|null  $jurisdictionIds
      * @return list<RuleAnswer>
      */
-    public function answersFor(LegalEntity $entity, CarbonImmutable $asOf, ?array $jurisdictionIds = null): array
+    public function answersFor(LegalEntity $entity, CarbonImmutable $asOf): array
     {
         $held = $this->activityCodes($entity, $asOf);
+        $own = $this->jurisdictionsOf($entity, $asOf);
         $answers = [];
 
-        foreach ($jurisdictionIds ?? $this->jurisdictionsOf($entity, $asOf) as $jurisdictionId) {
+        foreach ($this->andTheBloc($own, $entity, $asOf) as $jurisdictionId) {
             foreach ($this->governing($jurisdictionId, $asOf) as [$rule, $version, $topic, $module]) {
+                if ($module->key !== ComplianceModuleRegistry::PRIVACY && ! in_array($jurisdictionId, $own, true)) {
+                    // The determination was about data protection, not about every law of the bloc.
+                    continue;
+                }
+
                 $declared = is_array($version->inputs) ? $version->inputs : [];
                 $subjects = $this->subjectsOf($entity, $module->kinds(), $declared, $jurisdictionId);
 

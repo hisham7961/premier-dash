@@ -111,6 +111,9 @@ final class ComplianceModuleRegistry
 
     public const PANEL_PARTIES = 'parties';
 
+    /** Whether the European data protection regulation reaches the entity, and who said so. */
+    public const PANEL_REGIME = 'regime';
+
     public const PANEL_REQUIRED_AND_HELD = 'required_and_held';
 
     public const PANEL_INVOICE_READINESS = 'invoice_readiness';
@@ -355,6 +358,7 @@ final class ComplianceModuleRegistry
                 about: 'What personal data is used for, who asked about theirs, what went wrong, and where data travels.',
                 aboutAr: 'فيمَ تُستخدم البيانات الشخصية، ومَن سأل عن بياناته، وما الذي حدث لها، وإلى أين تنتقل.',
                 workspaces: [ComplianceModule::CONTROLS, ComplianceModule::TECHNOLOGY],
+                panels: [self::PANEL_REGIME],
                 topics: ['data_and_privacy'],
                 rulePrefixes: ['privacy'],
             ),

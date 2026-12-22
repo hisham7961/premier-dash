@@ -100,7 +100,7 @@ final readonly class ModuleApplicability
         $asOf ??= CarbonImmutable::now();
         $covered = $this->jurisdictionHasCoverage($entity);
         $jurisdictions = $this->rules->jurisdictionsOf($entity, $asOf);
-        $ruled = $this->byModule($this->rules->answersFor($entity, $asOf, $jurisdictions));
+        $ruled = $this->byModule($this->rules->answersFor($entity, $asOf));
 
         $registrations = $this->liveRegistrationKinds($entity, $asOf);
         $deregistered = $this->deregisteredKinds($entity);
@@ -109,7 +109,8 @@ final readonly class ModuleApplicability
         $answers = [];
 
         foreach (array_keys($modules ?? ComplianceModuleRegistry::all()) as $key) {
-            $byRule = $this->byRule($ruled[$key] ?? [], count($jurisdictions));
+            $reach = $key === ComplianceModuleRegistry::PRIVACY ? $this->rules->jurisdictionsOf($entity, $asOf, $key) : $jurisdictions;
+            $byRule = $this->byRule($ruled[$key] ?? [], count($reach));
 
             $answers[$key] = match (true) {
                 $byRule !== null && $byRule['state'] === self::APPLICABLE => $byRule,
@@ -131,11 +132,11 @@ final readonly class ModuleApplicability
     public function lines(LegalEntity $entity, ComplianceModule $module, ?CarbonImmutable $asOf = null): array
     {
         $asOf ??= CarbonImmutable::now();
-        $jurisdictions = $this->rules->jurisdictionsOf($entity, $asOf);
+        $jurisdictions = $this->rules->jurisdictionsOf($entity, $asOf, $module->key);
         $activities = array_values(array_unique(array_merge(...array_values($this->rules->activityCodes($entity, $asOf)))));
         sort($activities);
 
-        $answers = $this->byModule($this->rules->answersFor($entity, $asOf, $jurisdictions))[$module->key] ?? [];
+        $answers = $this->byModule($this->rules->answersFor($entity, $asOf))[$module->key] ?? [];
         $names = Jurisdiction::query()->whereIn('id', $jurisdictions)->get(['id', 'name', 'name_ar'])->keyBy('id');
         $lines = [];
 

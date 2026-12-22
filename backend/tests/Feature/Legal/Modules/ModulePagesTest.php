@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal\Modules;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\Company;
+use App\Models\LegalCase;
 use App\Models\LegalCost;
+use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceVersion;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -112,6 +116,58 @@ final class ModulePagesTest extends TestCase
         }
 
         self::assertSame(0, LegalCost::query()->withoutLegalEntityScope()->count());
+    }
+
+    #[Test]
+    public function a_cost_names_the_duty_and_the_case_it_was_spent_on(): void
+    {
+        $neighbour = $this->entityIn($this->country(), 'Neighbour Fixture LLC');
+        $rule = $this->rule('privacy.notice');
+        [$derived, $byHand, $theirs] = [$this->owes($this->entity(), $rule), $this->owes($this->entity(), null), $this->owes($neighbour, null)];
+        [$case, $theirCase] = [$this->caseOf($this->entity()), $this->caseOf($neighbour)];
+        $person = $this->bookkeeper();
+
+        foreach (['legal_obligation_id' => $theirs, 'legal_case_id' => $theirCase] as $link => $id) {
+            $refused = $this->actingAs($person)->postJson($this->url('legal-cost-entries'), $this->cost('10', [$link => $id]))->assertStatus(422);
+            self::assertSame(['unknown:'.$link], $refused->json('problems'));
+        }
+
+        // Named by the rule it comes from; one entered by hand has only its key.
+        $first = $this->actingAs($person)->postJson($this->url('legal-cost-entries'), $this->cost('10', ['legal_obligation_id' => $derived, 'legal_case_id' => $case]))->assertCreated();
+        self::assertSame($rule->rule->title, $first->json('data.obligation.title'));
+        self::assertSame($rule->rule->title_ar, $first->json('data.obligation.title_ar'));
+        $this->actingAs($person)->postJson($this->url('legal-cost-entries'), $this->cost('20', ['legal_obligation_id' => $byHand]))->assertCreated()
+            ->assertJsonPath('data.obligation.title', 'manual:privacy.notice');
+
+        // What a case is about can be a person, and it stays with those who may read about people.
+        $listed = $this->actingAs($person)->getJson($this->url('legal-cost-entries'))->assertOk();
+        self::assertSame([true], array_values(array_filter(array_column(array_column($listed->json('data'), 'legal_case'), 'withheld'))));
+        self::assertStringNotContainsString('Dismissal of a fixture person', $listed->getContent());
+
+        $trusted = $this->person('trusted', [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]);
+        self::assertStringContainsString('Dismissal of a fixture person', $this->actingAs($trusted)->getJson($this->url('legal-cost-entries'))->assertOk()->getContent());
+    }
+
+    private function owes(LegalEntity $entity, ?LegalRuleVersion $rule): int
+    {
+        return (int) DB::table('legal_obligations')->insertGetId([
+            'legal_entity_id' => $entity->id, 'jurisdiction_id' => $this->country()->id,
+            'obligation_key' => ($rule === null ? 'manual' : 'data_and_privacy').':privacy.notice', 'topic' => 'data_and_privacy',
+            'period_key' => $rule === null ? '2026-05' : '2026-06', 'trigger_key' => '', 'recurrence' => 'periodic',
+            'origin' => $rule === null ? 'manual' : 'derived', 'manual_provenance' => $rule === null ? 'Entered by the fixture.' : null,
+            'legal_rule_id' => $rule?->legal_rule_id, 'determined_rule_version_id' => $rule?->id, 'determined_at' => now(),
+            'applicability' => 'yes', 'applicability_reason' => '{}', 'compliance_status' => 'pending', 'lifecycle_state' => 'draft',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function caseOf(LegalEntity $entity): int
+    {
+        return (int) LegalCase::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'type' => CaseVocabulary::DISPUTE, 'forum' => CaseVocabulary::BETWEEN_THE_PARTIES,
+            'posture' => CaseVocabulary::BROUGHT_AGAINST_US, 'title' => 'Dismissal of a fixture person', 'title_ar' => 'فصل شخص تجريبي',
+            'description' => 'Fixture.', 'description_ar' => 'تجريبي.', 'recorded_at' => now(),
+        ])->id;
     }
 
     #[Test]

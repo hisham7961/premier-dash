@@ -167,7 +167,7 @@ final readonly class RecordClock
         $named = $record->fieldValue('jurisdictions');
         $ids = is_array($named) && $named !== []
             ? array_map(intval(...), $named)
-            : $this->modules->jurisdictionsOf($entity, $knownAt);
+            : $this->modules->jurisdictionsOf($entity, $knownAt, (string) $record->module_key);
 
         sort($ids);
 

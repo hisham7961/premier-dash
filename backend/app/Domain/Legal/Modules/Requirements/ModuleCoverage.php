@@ -39,7 +39,7 @@ final readonly class ModuleCoverage
     public function of(LegalEntity $entity, ComplianceModule $module, ?CarbonImmutable $asOf = null): array
     {
         $asOf ??= CarbonImmutable::now();
-        $ids = $this->rules->jurisdictionsOf($entity, $asOf);
+        $ids = $this->rules->jurisdictionsOf($entity, $asOf, $module->key);
         $names = Jurisdiction::query()->whereIn('id', $ids)->get()->keyBy('id');
         $lines = [];
 

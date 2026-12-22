@@ -12,6 +12,7 @@ use App\Domain\Legal\Modules\Notices\NoticeDisclosure;
 use App\Domain\Legal\Modules\Records\ComplianceRecords;
 use App\Domain\Legal\Modules\Records\RecordDecision;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
+use App\Domain\Legal\Modules\Records\RecordField;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
 use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
@@ -26,6 +27,7 @@ use App\Models\LegalEntity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Every register of every compliance module, through one set of endpoints.
@@ -51,6 +53,9 @@ class ComplianceRegisterController extends Controller
             'module' => ['sometimes', 'string', 'in:'.implode(',', array_keys(ComplianceModuleRegistry::every()))],
             'parent_record_id' => ['sometimes', 'integer'],
             'search' => ['sometimes', 'nullable', 'string', 'max:120'],
+            // By the answer of one of the register's own closed lists: a language, a type, a class.
+            'filter' => ['sometimes', 'array', 'max:4'],
+            'filter.*' => ['string', 'max:64'],
             'include_ended' => ['sometimes', 'boolean'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
@@ -59,6 +64,7 @@ class ComplianceRegisterController extends Controller
         $reader = $this->reader($request);
         $disclosure = RecordDisclosure::visibleTo($reader);
         $search = trim((string) ($data['search'] ?? ''));
+        $chosen = $this->choicesOf($data['kind'] ?? null, $data['filter'] ?? []);
 
         $scope = ComplianceRecord::query()
             ->where('legal_entity_id', $entity->id)
@@ -66,6 +72,11 @@ class ComplianceRegisterController extends Controller
             ->when($data['kind'] ?? null, fn (Builder $q, string $kind) => $q->where('kind', $kind))
             ->when($data['module'] ?? null, fn (Builder $q, string $module) => $q->where('module_key', $module))
             ->when($data['parent_record_id'] ?? null, fn (Builder $q, int $id) => $q->where('parent_record_id', $id))
+            ->when($chosen !== [], function (Builder $q) use ($chosen): void {
+                foreach ($chosen as $field => $value) {
+                    $q->where('data->'.$field, $value);
+                }
+            })
             // Titles and reference numbers only. A name inside a record is encrypted, and finding
             // it here would tell a reader it is there.
             ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $any) => $any
@@ -221,6 +232,27 @@ class ComplianceRegisterController extends Controller
         return $task === null
             ? $this->refused($problems)
             : response()->json(['data' => ['task_id' => (int) $task->id, 'state' => $task->state]], 201);
+    }
+
+    /**
+     * Only a closed list of the register asked about, and never one that describes a person.
+     *
+     * @param  array<string, string>  $filter
+     * @return array<string, string>
+     */
+    private function choicesOf(?string $kind, array $filter): array
+    {
+        $declared = $kind === null ? null : RecordKindRegistry::get($kind);
+
+        foreach ($filter as $key => $value) {
+            $field = $declared?->field((string) $key);
+
+            if ($field === null || $field->type !== RecordField::CHOICE || $field->personal || ! isset($field->options[$value])) {
+                throw ValidationException::withMessages(['filter.'.$key => __('validation.in', ['attribute' => (string) $key])]);
+            }
+        }
+
+        return $filter;
     }
 
     private function reachable(Request $request, LegalEntity $entity, ComplianceRecord $record): void
