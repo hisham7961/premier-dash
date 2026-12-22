@@ -27,13 +27,15 @@ use Brick\Math\Exception\MathException;
  *
  * ## An input declares where its evidence comes from
  *
- * A rule asks about a company or about one of its sales, and the answer comes from one of four
- * places. `fact` reads a dated row in `legal_entity_facts` under a declared `LegalFactKey`.
- * `derived` is computed from recorded figures — turnover over a rolling twelve months, say — by
+ * A rule asks about a company, about one of its sales or about one record somebody keeps here, and
+ * the answer comes from one of five places. `fact` reads a dated row in `legal_entity_facts` under
+ * a declared `LegalFactKey`. `derived` is computed from recorded figures — turnover over a rolling twelve months, say — by
  * `DerivedFigures`, naming which figure it means with a `derived_key` from that catalogue and which
  * window with a `period`. `supplied` is given by the caller, which
  * is what a simulator does. `sale` is a property of the sale being taxed, read off the mirror
- * under a declared `SaleAttribute`, which is how a rate rule asks what was sold.
+ * under a declared `SaleAttribute`, which is how a rate rule asks what was sold. `record` is a
+ * field of one recorded row - a product's file in a market, a supply that crosses a border - under
+ * a declared {@see RecordAttribute}.
  *
  * The source matters to §7's trace: "missing inputs" reads very differently depending on whether
  * nobody recorded the fact, nobody computed the figure, nobody passed it in, or Odoo holds nothing
@@ -92,8 +94,18 @@ final class RuleInputs
      */
     public const FROM_SALE = 'sale';
 
+    /**
+     * A field of one record somebody keeps here, under a declared {@see RecordAttribute}.
+     *
+     * Not `fact`: a fact is about the entity and holds for all of it, while the destination of one
+     * shipment or the class of one product is true of that row alone.
+     */
+    public const FROM_RECORD = 'record';
+
     /** @var list<string> */
-    public const SOURCES = [self::FROM_FACT, self::FROM_DERIVED, self::FROM_SUPPLIED, self::FROM_SALE];
+    public const SOURCES = [
+        self::FROM_FACT, self::FROM_DERIVED, self::FROM_SUPPLIED, self::FROM_SALE, self::FROM_RECORD,
+    ];
 
     /** An input name is referenced from the expression, so it is a readable identifier or nothing. */
     /**
@@ -185,6 +197,7 @@ final class RuleInputs
         }
 
         $problems = [];
+        $subjects = [];
 
         foreach ($inputs as $name => $spec) {
             if (! is_string($name) || preg_match(self::NAME_SHAPE, $name) !== 1) {
@@ -194,6 +207,16 @@ final class RuleInputs
             }
 
             $problems = array_merge($problems, self::problemsWithSpec($name, $spec));
+
+            if (is_array($spec) && is_string($spec['record_key'] ?? null)) {
+                $subjects[] = RecordAttribute::subjectOf($spec['record_key']);
+            }
+        }
+
+        // One rule asks about one record. No row is both a product's file and a shipment, so a rule
+        // mixing the two could never be answered and would read `unknown` for ever.
+        if (count(array_unique(array_filter($subjects))) > 1) {
+            $problems[] = 'a_rule_asks_about_one_kind_of_record:inputs';
         }
 
         return array_values(array_unique($problems));
@@ -209,7 +232,7 @@ final class RuleInputs
         }
 
         $problems = [];
-        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'derived_key', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit'];
+        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'record_key', 'derived_key', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit'];
 
         if (array_diff(array_keys($spec), $known) !== []) {
             $problems[] = 'unknown_keys:'.$name;
@@ -256,6 +279,22 @@ final class RuleInputs
             }
         } elseif (array_key_exists('sale_key', $spec)) {
             $problems[] = 'sale_key_without_a_sale_source:'.$name;
+        }
+
+        if ($source === self::FROM_RECORD) {
+            $key = $spec['record_key'] ?? null;
+
+            if (! is_string($key) || ! RecordAttribute::exists($key)) {
+                $problems[] = 'unknown_record_key:'.$name;
+            } elseif (! RecordAttribute::answersType($key, $type)) {
+                $problems[] = 'record_key_does_not_answer_this_type:'.$name;
+            } elseif ($type === self::DECIMAL && ($spec['unit'] ?? null) !== RecordAttribute::unitOf($key)) {
+                // The field's own meaning fixes the unit, so a rule stating another one could never
+                // be compared with it.
+                $problems[] = 'record_key_is_recorded_in_another_unit:'.$name;
+            }
+        } elseif (array_key_exists('record_key', $spec)) {
+            $problems[] = 'record_key_without_a_record_source:'.$name;
         }
 
         // §7's "explicit ... units". A decimal with no unit is a number whose meaning depends on who
@@ -371,6 +410,11 @@ final class RuleInputs
             // One line has one category. `RateDecision` groups lines *by* the attribute's value, so
             // a set read has no meaning inside that grouping.
             $problems[] = 'a_sale_attribute_is_not_a_set:'.$name;
+        }
+
+        if ($source === self::FROM_RECORD) {
+            // One row holds one value of each field.
+            $problems[] = 'a_recorded_field_is_not_a_set:'.$name;
         }
 
         if (! in_array($type, self::SETTABLE_TYPES, true)) {

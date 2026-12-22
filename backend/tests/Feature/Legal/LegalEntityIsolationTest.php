@@ -28,6 +28,15 @@ use App\Models\ComplianceControlTest;
 use App\Models\Concerns\CompanyScoped;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
+use App\Models\CrossBorderDetermination;
+use App\Models\CrossBorderFact;
+use App\Models\CrossBorderPresence;
+use App\Models\IntercompanyAllocationShare;
+use App\Models\IntercompanyArrangement;
+use App\Models\IntercompanyArrangementEntry;
+use App\Models\IntercompanyArrangementEvidence;
+use App\Models\IntercompanyLink;
+use App\Models\IntercompanyRelationship;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
@@ -56,11 +65,33 @@ use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
 use App\Models\Product;
+use App\Models\ProductAdverseEvent;
+use App\Models\ProductClaim;
+use App\Models\ProductClaimVerdict;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
+use App\Models\ProductFormulation;
+use App\Models\ProductFormulationIngredient;
+use App\Models\ProductImportRestriction;
+use App\Models\ProductLabel;
+use App\Models\ProductMarketParty;
+use App\Models\ProductParty;
+use App\Models\ProductRecall;
+use App\Models\ProductRecallBatch;
+use App\Models\ProductRecallEvent;
+use App\Models\ProductRecallMarket;
+use App\Models\ProductRecallText;
+use App\Models\ProductSafetyDocument;
+use App\Models\ProductSite;
+use App\Models\ProductSiteCertificate;
+use App\Models\ProductSiteCertificateCoverage;
+use App\Models\RelatedParty;
+use App\Models\RelatedPartyFact;
 use App\Models\SanctionsListVersion;
 use App\Models\SanctionsPotentialMatch;
 use App\Models\SanctionsScreeningRun;
+use App\Models\SupplyClassification;
+use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -119,6 +150,38 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'audit remediation request' => [LegalAuditRemediationRequest::class, 'legal_entity_id'];
         yield 'product compliance file' => [ProductComplianceProfile::class, 'legal_entity_id'];
         yield 'product compliance record' => [ProductComplianceRecord::class, 'legal_entity_id'];
+        yield 'product party' => [ProductParty::class, 'legal_entity_id'];
+        yield 'product site' => [ProductSite::class, 'legal_entity_id'];
+        yield 'product market party' => [ProductMarketParty::class, 'legal_entity_id'];
+        yield 'product site certificate' => [ProductSiteCertificate::class, 'legal_entity_id'];
+        yield 'product site certificate coverage' => [ProductSiteCertificateCoverage::class, 'legal_entity_id'];
+        yield 'product formulation' => [ProductFormulation::class, 'legal_entity_id'];
+        yield 'product formulation ingredient' => [ProductFormulationIngredient::class, 'legal_entity_id'];
+        yield 'product label' => [ProductLabel::class, 'legal_entity_id'];
+        yield 'product claim' => [ProductClaim::class, 'legal_entity_id'];
+        yield 'product claim verdict' => [ProductClaimVerdict::class, 'legal_entity_id'];
+        yield 'product safety document' => [ProductSafetyDocument::class, 'legal_entity_id'];
+        yield 'product import restriction' => [ProductImportRestriction::class, 'legal_entity_id'];
+        yield 'product adverse event' => [ProductAdverseEvent::class, 'legal_entity_id'];
+        yield 'product recall' => [ProductRecall::class, 'legal_entity_id'];
+        yield 'product recall market' => [ProductRecallMarket::class, 'legal_entity_id'];
+        yield 'product recall batch' => [ProductRecallBatch::class, 'legal_entity_id'];
+        yield 'product recall event' => [ProductRecallEvent::class, 'legal_entity_id'];
+        yield 'product recall text' => [ProductRecallText::class, 'legal_entity_id'];
+
+        yield 'supply classification' => [SupplyClassification::class, 'legal_entity_id'];
+        yield 'supply across a border' => [CrossBorderFact::class, 'legal_entity_id'];
+        yield 'presence abroad' => [CrossBorderPresence::class, 'legal_entity_id'];
+        yield 'cross-border answer' => [CrossBorderDetermination::class, 'legal_entity_id'];
+        yield 'related party' => [RelatedParty::class, 'legal_entity_id'];
+        yield 'fact about a related party' => [RelatedPartyFact::class, 'legal_entity_id'];
+        yield 'relationship between two entities' => [IntercompanyRelationship::class, 'legal_entity_id'];
+        yield 'link between two documents' => [IntercompanyLink::class, 'legal_entity_id'];
+        yield 'arrangement with a related party' => [IntercompanyArrangement::class, 'legal_entity_id'];
+        yield 'entry under an arrangement' => [IntercompanyArrangementEntry::class, 'legal_entity_id'];
+        yield 'share of a cost' => [IntercompanyAllocationShare::class, 'legal_entity_id'];
+        yield 'evidence for an arrangement' => [IntercompanyArrangementEvidence::class, 'legal_entity_id'];
+        yield 'transfer pricing workpaper' => [TransferPricingWorkpaper::class, 'legal_entity_id'];
 
         // §22 and §23. `LegalCorrespondenceEvent` is deliberately absent: it carries a
         // `legal_entity_id` for the composite foreign key that pins each event to its own thread's
@@ -1191,7 +1254,118 @@ final class LegalEntityIsolationTest extends TestCase
             'recorded_at' => now(),
         ]);
 
+        $this->restOfTheProductFileFor($profile);
+        $this->businessAcrossBordersFor($profile);
+
         return $profile;
+    }
+
+    /** One row of everything recorded about business abroad and with related parties. */
+    private function businessAcrossBordersFor(ProductComplianceProfile $profile): void
+    {
+        $entity = ['legal_entity_id' => (int) $profile->legal_entity_id];
+        $said = $entity + ['provenance' => LegalFactKey::ASSERTED, 'effective_from' => '2026-01-01', 'recorded_at' => now()];
+        $write = static fn (string $model, array $values) => $model::query()->withoutGlobalScopes()->create($values);
+
+        $write(SupplyClassification::class, $said + ['product_id' => $profile->product_id, 'kind' => 'goods', 'basis' => 'A fixture reading']);
+        $write(CrossBorderFact::class, $said + ['transaction_class' => 'A fixture class']);
+        $write(CrossBorderPresence::class, $said + ['jurisdiction_id' => $profile->jurisdiction_id, 'kind' => 'office']);
+        $write(CrossBorderDetermination::class, $entity + [
+            'question' => 'permanent_establishment', 'subject_type' => 'country', 'subject_id' => $profile->jurisdiction_id,
+            'jurisdiction_id' => $profile->jurisdiction_id, 'status' => 'undetermined', 'result' => [], 'case_put' => [],
+            'rule_version_ids' => [], 'as_of' => '2026-01-01', 'engine_version' => '1', 'fingerprint' => str_repeat('0', 64),
+            'reviewer_permission' => 'legal.manage_obligations', 'determined_at' => now(),
+        ]);
+
+        $party = $write(RelatedParty::class, $said + ['name' => 'A fixture affiliate', 'basis' => 'common_ownership']);
+        $write(RelatedPartyFact::class, $said + ['related_party_id' => $party->id, 'kind' => 'tax_residency', 'country_code' => 'KW']);
+
+        $terms = $entity + ['currency_code' => 'KWD', 'effective_from' => '2026-01-01', 'our_side' => 'provider', 'title' => 'A fixture arrangement'];
+        $shared = $write(IntercompanyArrangement::class, $terms + ['kind' => 'shared_expense', 'allocation_basis' => 'headcount']);
+        $entry = $write(IntercompanyArrangementEntry::class, $entity + [
+            'intercompany_arrangement_id' => $shared->id, 'kind' => 'pooled_cost', 'entry_on' => '2026-01-31', 'amount' => '1',
+        ]);
+        $write(IntercompanyAllocationShare::class, $entity + ['intercompany_arrangement_entry_id' => $entry->id, 'quantity' => '1']);
+        $write(IntercompanyArrangementEvidence::class, $entity + [
+            'intercompany_arrangement_id' => $shared->id, 'purpose' => 'contract', 'side' => 'ours',
+            'legal_document_id' => $this->documentFor(LegalEntity::query()->withoutLegalEntityScope()->findOrFail($profile->legal_entity_id))->id,
+        ]);
+        $write(TransferPricingWorkpaper::class, $entity + [
+            'related_party_id' => $party->id, 'category' => 'services', 'period_from' => '2026-01-01', 'period_to' => '2026-12-31',
+            'tested_transactions' => [], 'rule_version_ids' => [],
+        ]);
+
+        // A relationship is between two entities and is kept under the one with the lower id, so
+        // each fixture entity is given a neighbour above it.
+        $neighbour = LegalEntity::query()->withoutGlobalScopes()->create(['name' => 'A fixture neighbour '.$profile->id, 'country_code' => 'KW']);
+        $relationship = $write(IntercompanyRelationship::class, $entity + [
+            'counterparty_legal_entity_id' => $neighbour->id, 'state' => 'requested', 'purpose' => 'A fixture purpose',
+        ]);
+        $company = Company::query()->findOrFail($profile->company_id);
+        $payment = static fn (): int => (int) DB::table('payments')->insertGetId([
+            'odoo_connection_id' => $company->odoo_connection_id, 'odoo_id' => random_int(5_000_000, 9_000_000),
+            'company_id' => $company->id, 'name' => 'A fixture payment', 'payment_type' => 'outbound', 'partner_type' => 'supplier',
+            'state' => 'paid', 'date' => '2026-01-31', 'amount' => '1', 'currency_code' => 'KWD', 'company_currency_code' => 'KWD',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $write(IntercompanyLink::class, $entity + [
+            'intercompany_relationship_id' => $relationship->id, 'payment_id' => $payment(), 'counterparty_payment_id' => $payment(),
+        ]);
+    }
+
+    /** One row of everything else a product's file can hold, so that each is proved to fail closed. */
+    private function restOfTheProductFileFor(ProductComplianceProfile $profile): void
+    {
+        $entity = ['legal_entity_id' => (int) $profile->legal_entity_id];
+        $owned = $entity + ['company_id' => (int) $profile->company_id];
+        $ofTheProduct = $owned + ['product_id' => (int) $profile->product_id];
+        $ofTheFile = $entity + ['product_compliance_profile_id' => (int) $profile->id];
+
+        $write = static fn (string $model, array $values) => $model::query()->withoutGlobalScopes()->create($values);
+
+        $party = $write(ProductParty::class, $owned + ['name' => 'Isolation fixture maker '.$profile->id, 'country_code' => 'KW']);
+        $site = $write(ProductSite::class, $owned + ['product_party_id' => $party->id, 'name' => 'Isolation fixture plant']);
+        $write(ProductMarketParty::class, $ofTheFile + ['product_party_id' => $party->id, 'product_site_id' => $site->id, 'role' => 'manufacturer']);
+
+        $certificate = $write(ProductSiteCertificate::class, $owned + [
+            'product_site_id' => $site->id, 'kind' => 'good_manufacturing_practice',
+            'standard_reference' => 'FIXTURE-STANDARD-1', 'number' => 'FX-1', 'issued_by' => 'A fixture body',
+        ]);
+        $write(ProductSiteCertificateCoverage::class, $ofTheFile + [
+            'product_site_certificate_id' => $certificate->id, 'recorded_at' => now(),
+        ]);
+
+        $formulation = $write(ProductFormulation::class, $ofTheProduct + ['version' => 1]);
+        $write(ProductFormulationIngredient::class, $entity + [
+            'product_formulation_id' => $formulation->id, 'position' => 1, 'name' => 'Fixture ingredient',
+        ]);
+        $write(ProductLabel::class, $ofTheFile + ['version' => 1, 'language' => 'en', 'elements' => []]);
+
+        $claim = $write(ProductClaim::class, $ofTheProduct + ['text' => 'A fixture claim']);
+        $write(ProductClaimVerdict::class, $ofTheFile + ['product_claim_id' => $claim->id]);
+        $write(ProductSafetyDocument::class, $ofTheFile + [
+            'kind' => 'safety_assessment', 'title' => 'A fixture assessment',
+            'reviewed_by' => 'A fixture assessor', 'reviewed_on' => '2026-01-01',
+        ]);
+        $write(ProductImportRestriction::class, $ofTheFile + [
+            'kind' => 'prohibited', 'summary' => 'A fixture restriction', 'effective_from' => '2026-01-01',
+            'legal_rule_version_id' => $this->ruleVersionForIsolation()->id,
+        ]);
+
+        $event = $write(ProductAdverseEvent::class, $ofTheProduct + [
+            'reference' => 'AE-FIXTURE-'.$profile->id, 'reported_on' => '2026-01-01', 'source' => 'consumer',
+            'severity' => 'not_known', 'state' => 'recorded',
+        ]);
+        $recall = $write(ProductRecall::class, $ofTheProduct + [
+            'reference' => 'RC-FIXTURE-'.$profile->id, 'kind' => 'recall', 'title' => 'A fixture recall',
+            'reason' => 'A fixture reason', 'state' => 'open', 'product_adverse_event_id' => $event->id, 'opened_at' => now(),
+        ]);
+        $ofTheRecall = $entity + ['product_recall_id' => (int) $recall->id];
+
+        $write(ProductRecallMarket::class, $ofTheRecall + ['jurisdiction_id' => $profile->jurisdiction_id]);
+        $write(ProductRecallBatch::class, $ofTheRecall + ['batch' => 'FIXTURE-1']);
+        $write(ProductRecallEvent::class, $ofTheRecall + ['action' => 'opened', 'note' => 'A fixture note', 'occurred_at' => now()]);
+        $write(ProductRecallText::class, $ofTheRecall + ['audience' => 'customers', 'language' => 'en', 'body' => 'A fixture draft']);
     }
 
     /** One case under that entity — §21's file, scoped like everything else here. */

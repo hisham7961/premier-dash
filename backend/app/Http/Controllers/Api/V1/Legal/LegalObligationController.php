@@ -226,6 +226,9 @@ class LegalObligationController extends Controller
                         'is_full' => $e->is_full,
                         'effective_from' => $e->effective_from?->toDateString(),
                         'effective_to' => $e->effective_to?->toDateString(),
+                        // One that ended stays on the list and excuses nothing any more.
+                        'ended_on' => $e->ended_on?->toDateString(),
+                        'ended_because' => $e->ended_because,
                         'activity_code' => $e->activity_code,
                         'determined_at' => $e->determined_at?->toJSON(),
                     ])

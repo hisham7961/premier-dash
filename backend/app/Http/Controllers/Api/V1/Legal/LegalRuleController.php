@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalRuleRegistry;
+use App\Domain\Legal\Products\ProductRequirement;
 use App\Domain\Legal\Rules\Ordering;
+use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -535,6 +538,10 @@ class LegalRuleController extends Controller
                 // catalogue, so an attribute added there reaches the curator's editor without
                 // a second list to keep in step.
                 'sale_attributes' => SaleAttribute::catalogue(),
+                // What a rule of source `record` may ask, and of which kind of record.
+                'record_attributes' => RecordAttribute::catalogue(),
+                'product_requirements' => ProductRequirement::ALLOWED,
+                'cross_border_questions' => CrossBorderVocabulary::ANSWERS,
                 // And the figures this platform computes, which a `derived` input names with a
                 // `derived_key` and a `registration_threshold` outcome names with `measures`.
                 'derived_figures' => DerivedFigure::catalogue(),

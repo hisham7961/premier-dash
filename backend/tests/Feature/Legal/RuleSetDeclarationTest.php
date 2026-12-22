@@ -101,6 +101,11 @@ final class RuleSetDeclarationTest extends TestCase
             'a_sale_attribute_is_not_a_set:subject',
         ];
 
+        yield 'a field of one record' => [
+            ['source' => RuleInputs::FROM_RECORD, 'record_key' => 'classification_code'],
+            'a_recorded_field_is_not_a_set:subject',
+        ];
+
         yield 'a type with no set story' => [
             ['type' => RuleInputs::BOOLEAN],
             'a_set_of_this_type_is_not_defined:subject',

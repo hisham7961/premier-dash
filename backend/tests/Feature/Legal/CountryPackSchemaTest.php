@@ -123,6 +123,20 @@ final class CountryPackSchemaTest extends TestCase
     }
 
     #[Test]
+    public function every_kind_the_validator_accepts_is_a_kind_the_database_stores(): void
+    {
+        // The two lists are written in two places. A kind in one and not the other is a rule that
+        // passes its review and then cannot be saved.
+        $pack = $this->pack($this->jurisdiction(), 'value_added_tax');
+
+        foreach (RuleOutcome::KINDS as $kind) {
+            $this->rule($pack, 'kind.'.$kind, $kind);
+        }
+
+        self::assertSame(count(RuleOutcome::KINDS), DB::table('legal_rules')->count());
+    }
+
+    #[Test]
     public function only_one_version_of_a_pack_may_be_in_force(): void
     {
         // Two live versions of one topic is two different answers to one question, with nothing to say

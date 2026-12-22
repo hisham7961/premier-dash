@@ -133,6 +133,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'the lookup alone, and everything the job then decides is decided by the engine '
                 .'against that one entity.',
         ],
+        'Domain/Legal/CrossBorder/CrossBorderReview.php::again' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'Asks an entity\'s cross-border questions again in the nightly run, which has no '
+                .'signed-in caller. The entity is a parameter handed over by the job, every query '
+                .'names it, and each answer written carries its `legal_entity_id`.',
+        ],
         'Console/Commands/EvaluateObligations.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The schedule has to choose which entities to evaluate, and that choice cannot '

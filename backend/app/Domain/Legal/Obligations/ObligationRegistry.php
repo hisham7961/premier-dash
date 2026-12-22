@@ -140,87 +140,168 @@ final class ObligationRegistry
 
             if ($contribution !== null) {
                 $this->contribute($existing, $contribution);
-
-                [$answer, $deciding] = ObligationMerge::decide(
-                    LegalObligationContribution::query()
-                        ->where('legal_obligation_id', $existing->id)
-                        ->get(),
-                );
-
-                /*
-                 * §15's exceptions, applied here rather than only where they are written.
-                 *
-                 * The duty rule still says the filing is required, and on the next nightly scan it
-                 * would say so again — so without this the merge would quietly refresh an exempt
-                 * obligation back to `yes` and the exemption would last exactly until the next run.
-                 * Deciding it in the one place that writes the applicability also means the order
-                 * the engine walks rules in cannot change the answer.
-                 */
-                if ($this->standsFullyExempt($existing)) {
-                    $answer = 'exempt';
-                }
-
-                $derived['applicability'] = $answer;
-                $derived['compliance_status'] = $answer === 'exempt'
-                    ? LegalObligation::NOT_APPLICABLE
-                    : ObligationMerge::statusFor($answer);
-
-                if ($deciding instanceof LegalObligationContribution) {
-                    // The row cites the rule whose answer it actually is. An obligation reading
-                    // `yes` whose cited version answered `no` would be unexplainable.
-                    $derived['legal_rule_id'] = $deciding->legal_rule_id;
-                    $derived['determined_rule_version_id'] = $deciding->legal_rule_version_id;
-
-                    /*
-                     * And the reason is that rule's reason — except for why there is no deadline,
-                     * which is a property of the obligation rather than of anybody's verdict. A
-                     * record-keeping duty has no date because of what kind of duty it is, and the
-                     * rule that decided it applies has nothing to say about that.
-                     *
-                     * Keeping the caller's value for that one key is also what makes a re-run
-                     * idempotent: drop it and every scan would find the stored reason and the
-                     * merged reason differing by exactly this, and report a refresh for ever.
-                     */
-                    $reason = is_array($deciding->applicability_reason) ? $deciding->applicability_reason : [];
-                    $caller = is_array($derived['applicability_reason'] ?? null) ? $derived['applicability_reason'] : [];
-
-                    if (array_key_exists('deadline', $caller)) {
-                        $reason['deadline'] = $caller['deadline'];
-                    }
-
-                    $derived['applicability_reason'] = $reason;
-                }
+                $derived = $this->answeredByItsLines($existing, $derived);
             }
 
-            $changes = [];
+            return [$existing, [], $this->refresh($existing, $derived) ? 'refreshed' : 'unchanged'];
+        });
+    }
 
-            foreach (self::REFRESHABLE as $column) {
-                if (! array_key_exists($column, $derived)) {
-                    continue;
-                }
+    /**
+     * What an obligation's own lines come to: the combined answer, the status that answer implies,
+     * and the rule whose answer it is.
+     *
+     * @param  array<string, mixed>  $derived
+     * @return array<string, mixed>
+     */
+    private function answeredByItsLines(LegalObligation $existing, array $derived): array
+    {
+        [$answer, $deciding] = ObligationMerge::decide(
+            LegalObligationContribution::query()
+                ->where('legal_obligation_id', $existing->id)
+                ->get(),
+        );
 
-                if (! self::sameValue($existing->getAttribute($column), $derived[$column])) {
-                    $changes[$column] = $derived[$column];
-                }
+        /*
+         * §15's exceptions, applied here rather than only where they are written.
+         *
+         * The duty rule still says the filing is required, and on the next nightly scan it
+         * would say so again — so without this the merge would quietly refresh an exempt
+         * obligation back to `yes` and the exemption would last exactly until the next run.
+         * Deciding it in the one place that writes the applicability also means the order
+         * the engine walks rules in cannot change the answer.
+         */
+        if ($this->standsFullyExempt($existing)) {
+            $answer = 'exempt';
+        }
+
+        $derived['applicability'] = $answer;
+        $derived['compliance_status'] = $answer === 'exempt'
+            ? LegalObligation::NOT_APPLICABLE
+            : ObligationMerge::statusFor($answer);
+
+        if ($deciding instanceof LegalObligationContribution) {
+            // The row cites the rule whose answer it actually is. An obligation reading
+            // `yes` whose cited version answered `no` would be unexplainable.
+            $derived['legal_rule_id'] = $deciding->legal_rule_id;
+            $derived['determined_rule_version_id'] = $deciding->legal_rule_version_id;
+
+            /*
+             * And the reason is that rule's reason — except for why there is no deadline,
+             * which is a property of the obligation rather than of anybody's verdict. A
+             * record-keeping duty has no date because of what kind of duty it is, and the
+             * rule that decided it applies has nothing to say about that.
+             *
+             * Keeping the caller's value for that one key is also what makes a re-run
+             * idempotent: drop it and every scan would find the stored reason and the
+             * merged reason differing by exactly this, and report a refresh for ever.
+             */
+            $reason = is_array($deciding->applicability_reason) ? $deciding->applicability_reason : [];
+            $caller = is_array($derived['applicability_reason'] ?? null) ? $derived['applicability_reason'] : [];
+
+            if (array_key_exists('deadline', $caller)) {
+                $reason['deadline'] = $caller['deadline'];
             }
 
-            // The status follows the law only while the work has not been picked up. After that it
-            // is the reviewer's, and a nightly job that overwrote it would be reporting its own
-            // opinion as theirs.
-            if ($existing->lifecycle_state === LegalObligation::DRAFT
-                && array_key_exists('compliance_status', $derived)
-                && ! self::sameValue($existing->compliance_status, $derived['compliance_status'])) {
-                $changes['compliance_status'] = $derived['compliance_status'];
+            $derived['applicability_reason'] = $reason;
+        }
+
+        return $derived;
+    }
+
+    /**
+     * Write what changed, and say whether anything did.
+     *
+     * @param  array<string, mixed>  $derived
+     */
+    private function refresh(LegalObligation $existing, array $derived): bool
+    {
+        $changes = [];
+
+        foreach (self::REFRESHABLE as $column) {
+            if (! array_key_exists($column, $derived)) {
+                continue;
             }
 
-            if ($changes === []) {
-                return [$existing, [], 'unchanged'];
+            if (! self::sameValue($existing->getAttribute($column), $derived[$column])) {
+                $changes[$column] = $derived[$column];
+            }
+        }
+
+        // The status follows the law only while the work has not been picked up. After that it
+        // is the reviewer's, and a nightly job that overwrote it would be reporting its own
+        // opinion as theirs. The exception is a status the new answer leaves nothing to stand on.
+        if (array_key_exists('compliance_status', $derived)
+            && ($existing->lifecycle_state === LegalObligation::DRAFT
+                || self::cannotStandBeside($existing->compliance_status, (string) $derived['applicability']))
+            && ! self::sameValue($existing->compliance_status, $derived['compliance_status'])) {
+            $changes['compliance_status'] = $derived['compliance_status'];
+        }
+
+        if ($changes === []) {
+            return false;
+        }
+
+        return $existing->forceFill([...$changes, 'determined_at' => CarbonImmutable::now()])->save();
+    }
+
+    /**
+     * Whether the database would refuse this status beside this answer.
+     *
+     * "Not applicable" beside a duty that applies, or "compliant" beside one nobody can answer any
+     * more, is not a reviewer's opinion worth keeping: its ground has gone. Keeping it would also
+     * throw, and one obligation would stop everything else the entity owes from being worked out.
+     */
+    private static function cannotStandBeside(string $status, string $answer): bool
+    {
+        return match ($status) {
+            LegalObligation::NOT_APPLICABLE => ! in_array($answer, ['no', 'exempt'], true),
+            LegalObligation::COMPLIANT => $answer !== 'yes',
+            LegalObligation::UNKNOWN, LegalObligation::UNDER_REVIEW, LegalObligation::PENDING => false,
+            default => $answer === 'unknown',
+        };
+    }
+
+    /**
+     * End every exemption this scan did not find standing, and put the duty back.
+     *
+     * An exemption rests on an activity, a rule and a date, and each of them can stop. The row
+     * stays and says when it ended and why; what it no longer does is excuse anything.
+     *
+     * @param  array<int, string>  $notFound  rule id => why this scan did not find its exemption
+     * @param  list<int>  $found  the rules whose exemption it did find
+     */
+    public function endExemptions(LegalObligation $obligation, array $found, array $notFound, CarbonImmutable $asOf): bool
+    {
+        return DB::transaction(function () use ($obligation, $found, $notFound, $asOf): bool {
+            $row = LegalObligation::query()->whereKey($obligation->id)->lockForUpdate()->first();
+
+            if (! $row instanceof LegalObligation || in_array($row->lifecycle_state, LegalObligation::FILED_STATES, true)) {
+                return false;
             }
 
-            $existing->forceFill([...$changes, 'determined_at' => CarbonImmutable::now()]);
-            $existing->save();
+            $standing = LegalObligationException::query()
+                ->where('legal_obligation_id', $row->id)
+                ->whereNull('ended_on')
+                ->whereNotIn('legal_rule_id', $found)
+                ->get();
 
-            return [$existing, [], 'refreshed'];
+            foreach ($standing as $exception) {
+                $exception->forceFill([
+                    'ended_on' => $asOf->toDateString(),
+                    'ended_because' => $notFound[(int) $exception->legal_rule_id] ?? LegalObligationException::RULE_NOT_IN_FORCE,
+                ])->save();
+            }
+
+            if (! $standing->contains('is_full', true)) {
+                return $standing->isNotEmpty();
+            }
+
+            $reason = is_array($row->applicability_reason) ? $row->applicability_reason : [];
+
+            $this->refresh($row, $this->answeredByItsLines($row, ['applicability_reason' => $reason]));
+
+            return true;
         });
     }
 
@@ -299,20 +380,20 @@ final class ObligationRegistry
                 return [$obligation, ['already_filed:'.$obligation->lifecycle_state], 'left_as_filed'];
             }
 
-            $row = LegalObligationException::query()->updateOrCreate(
+            $row = $this->oneLinePerRule(
+                LegalObligationException::class,
+                $obligation,
+                (int) $exemption['legal_rule_id'],
+                $exemption['activity_code'] ?? LegalObligationException::NO_ACTIVITY,
                 [
-                    'legal_obligation_id' => $obligation->id,
-                    'legal_rule_id' => $exemption['legal_rule_id'],
-                    'activity_code' => $exemption['activity_code'] ?? LegalObligationException::NO_ACTIVITY,
-                ],
-                [
-                    'legal_entity_id' => $obligation->legal_entity_id,
                     'legal_rule_version_id' => $exemption['legal_rule_version_id'],
                     'scope' => $exemption['scope'],
                     'is_full' => $exemption['is_full'],
                     'effective_from' => $exemption['effective_from'],
                     'effective_to' => $exemption['effective_to'],
-                    'determined_at' => CarbonImmutable::now(),
+                    // It holds again, whatever ended it before.
+                    'ended_on' => null,
+                    'ended_because' => null,
                 ],
             );
 
@@ -355,6 +436,7 @@ final class ObligationRegistry
         return LegalObligationException::query()
             ->where('legal_obligation_id', $obligation->id)
             ->where('is_full', true)
+            ->whereNull('ended_on')
             ->exists();
     }
 
@@ -369,22 +451,61 @@ final class ObligationRegistry
      */
     private function contribute(LegalObligation $obligation, array $contribution): void
     {
-        LegalObligationContribution::query()->updateOrCreate(
+        $this->oneLinePerRule(
+            LegalObligationContribution::class,
+            $obligation,
+            (int) $contribution['legal_rule_id'],
+            $contribution['activity_code'] ?? LegalObligationContribution::NO_ACTIVITY,
             [
-                'legal_obligation_id' => $obligation->id,
-                'legal_rule_id' => $contribution['legal_rule_id'],
-                'activity_code' => $contribution['activity_code'] ?? LegalObligationContribution::NO_ACTIVITY,
-            ],
-            [
-                // Denormalised for the scope, and the composite foreign key refuses a value that
-                // disagrees with the obligation's own.
-                'legal_entity_id' => $obligation->legal_entity_id,
                 'legal_rule_version_id' => $contribution['legal_rule_version_id'],
                 'applicability' => $contribution['applicability'],
                 'applicability_reason' => $contribution['applicability_reason'] ?? [],
-                'determined_at' => CarbonImmutable::now(),
             ],
         );
+    }
+
+    /**
+     * Write a rule's line on an obligation, replacing the one it wrote before.
+     *
+     * A rule gives one answer, so it keeps one line. The activity it is credited to can change: the
+     * business takes one up or gives one up. Left behind under the old activity, yesterday's answer
+     * would stand beside today's and go on deciding what is owed.
+     *
+     * @template TLine of LegalObligationContribution|LegalObligationException
+     *
+     * @param  class-string<TLine>  $kind
+     * @param  array<string, mixed>  $values
+     * @return TLine
+     */
+    private function oneLinePerRule(
+        string $kind,
+        LegalObligation $obligation,
+        int $ruleId,
+        string $activity,
+        array $values,
+    ): LegalObligationContribution|LegalObligationException {
+        $lines = $kind::query()
+            ->where('legal_obligation_id', $obligation->id)
+            ->where('legal_rule_id', $ruleId)
+            ->orderBy('id')
+            ->get();
+
+        $line = $lines->firstWhere('activity_code', $activity) ?? $lines->first() ?? new $kind;
+
+        $lines->where('id', '<>', $line->id)->each->delete();
+
+        $line->forceFill([
+            'legal_obligation_id' => $obligation->id,
+            'legal_rule_id' => $ruleId,
+            // Denormalised for the scope, and the composite foreign key refuses a value that
+            // disagrees with the obligation's own.
+            'legal_entity_id' => $obligation->legal_entity_id,
+            'activity_code' => $activity,
+            'determined_at' => CarbonImmutable::now(),
+            ...$values,
+        ])->save();
+
+        return $line;
     }
 
     public function markCompliant(LegalObligation $obligation, ?User $by = null): array

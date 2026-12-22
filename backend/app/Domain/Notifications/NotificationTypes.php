@@ -42,6 +42,8 @@ final class NotificationTypes
     /** V4 §21 R21.10: a risk's statutory deadline is approaching, or has passed. */
     public const LEGAL_DEADLINE_APPROACHING = 'legal_deadline_approaching';
 
+    public const PRODUCT_PAPER_EXPIRING = 'product_paper_expiring';
+
     public const ODOO_KEY_EXPIRING = 'odoo_key_expiring';
 
     public const ODOO_KEY_EXPIRED = 'odoo_key_expired';
@@ -151,6 +153,18 @@ final class NotificationTypes
                  */
                 'push_body' => 'A compliance deadline needs attention.',
                 'push_body_ar' => 'موعد نظامي للامتثال يحتاج انتباهك.',
+            ],
+            self::PRODUCT_PAPER_EXPIRING => [
+                'name' => 'Product document running out',
+                'name_ar' => 'وثيقة منتج توشك على الانتهاء',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => ['threshold_days'],
+                'description' => 'A registration, licence, certificate, safety review or appointment kept for a product runs out within the number of days you set, or has run out.',
+
+                // Which product, which market and whose name is on it are read on the screen.
+                'push_body' => 'A document kept for a product needs attention.',
+                'push_body_ar' => 'وثيقة محفوظة لمنتج تحتاج انتباهك.',
             ],
             self::TARGET_REACHED => [
                 'name' => 'Target reached',

@@ -226,6 +226,33 @@ final class ApprovalOperation
 
     public const CLOSING_APPROVE = 'legal.closing_period.approve';
 
+    /** Accept a verdict on a marketing claim in one market, whoever or whatever put it forward. */
+    public const PRODUCT_CLAIM_DECIDE = 'legal.product_claim.decide';
+
+    /**
+     * Let a person use a text drafted for an authority, for customers or for the public.
+     *
+     * It moves a draft to approved and does nothing else. There is no connector behind it.
+     */
+    public const RECALL_TEXT_APPROVE = 'legal.product_recall_text.approve';
+
+    /**
+     * Let records of two of the owner's own entities be read side by side.
+     *
+     * An authority over what may be shown together, not over access: each side still costs the
+     * reader their own grant on it, and revoking this stops the link on the next read.
+     */
+    public const INTERCOMPANY_RELATE = 'legal.intercompany_relationship.approve';
+
+    /** Accept a transfer pricing workpaper as the business's position, without touching a ledger. */
+    public const TRANSFER_PRICING_APPROVE = 'legal.transfer_pricing_workpaper.approve';
+
+    /** Put a verified treaty version in force, which is what lets a reduced rate be read from it. */
+    public const TREATY_ACTIVATE = 'legal.treaty_version.activate';
+
+    /** Record a qualified person's conclusion on a permanent establishment in one country. */
+    public const ESTABLISHMENT_CONCLUDE = 'legal.permanent_establishment.conclude';
+
     /**
      * Every operation, with the four properties above.
      *
@@ -441,6 +468,58 @@ final class ApprovalOperation
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => false,
+            ],
+
+            // Whether a claim may be made in a country is a reading of its law, so the decider says
+            // what qualifies them to read it.
+            self::PRODUCT_CLAIM_DECIDE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+
+            // A week. Words about a recall that nobody used in a week describe last week's recall.
+            self::RECALL_TEXT_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+
+            self::INTERCOMPANY_RELATE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
+            ],
+
+            self::TRANSFER_PRICING_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+
+            // The same terms as activating a rule: every rate read from it downstream rests on this.
+            self::TREATY_ACTIVATE => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+
+            self::ESTABLISHMENT_CONCLUDE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
             ],
         ];
     }
