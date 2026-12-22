@@ -24,7 +24,7 @@ const yours = computed(() => (props.today?.items ?? []).map((item) => ({
     key: item.key,
     title: item.is_title_withheld ? t('legal.calendar.withheld') : said(item.title, locale.value),
     // Work that is about no record is read where it is listed.
-    to: item.link ?? `${props.today.link}?task=${encodeURIComponent(item.key)}`,
+    to: item.link ?? `${props.today.link}?task=${item.id}`,
     about: inOneLine([
         said(item.what ?? item.kind, locale.value),
         item.about && t('legal.inbox.forDuty', { duty: asWritten(said(item.about, locale.value)) }),
