@@ -1,7 +1,8 @@
 <script setup>
 /*
  * The legal officer for one entity: whether it works by itself and on whose authority, what it put
- * forward, what each run did, and the one list of what it may do alone.
+ * forward, what each run did, and the one list of what it may do alone. Where it was never let work
+ * there is nothing it did, so its state and that list are the page.
  *
  * `?suggestion=` marks one of the suggestions, which is where a run and a notice lead.
  */
@@ -37,8 +38,8 @@ function changed() {
   <LegalPage :title="t('legal.officer.title')" :subtitle="t('legal.officer.subtitle')" entity>
     <ResourceState :resource="officer" :rows="6">
       <OfficerLeave :entity="entityId" :standing="standing" :meta="meta" @changed="changed" />
-      <OfficerSuggestions :key="entityId" :entity="entityId" @decided="officer.load()" />
-      <OfficerRuns ref="runs" />
+      <OfficerSuggestions v-if="standing.leave !== null" :key="entityId" :entity="entityId" @decided="officer.load()" />
+      <OfficerRuns v-if="standing.last_run !== null" ref="runs" />
       <OfficerMayDo :operations="meta.operations" :allowed="allowed" />
       <ListNotes :notes="[said(meta.note, locale)]" />
     </ResourceState>

@@ -1,5 +1,6 @@
 /// The legal officer for one entity: whether it works by itself and on whose authority, what it put
-/// forward, what each run did, and the one list of what it may do alone.
+/// forward, what each run did, and the one list of what it may do alone. Where it was never let work
+/// there is nothing it did, so its state and that list are the page.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -66,8 +67,8 @@ class OfficerScreen extends StatelessWidget {
               spacing: 14,
               children: [
                 _Leave(desk: desk, api: api, leave: leave, standing: standing, meta: meta),
-                _Suggestions(desk: desk, api: api, followed: suggestion),
-                _Runs(desk: desk, api: api),
+                if (leave != null) _Suggestions(desk: desk, api: api, followed: suggestion),
+                if (standing['last_run'] != null) _Runs(desk: desk, api: api),
                 _MayDo(
                   operations: rowsOf(meta['operations']),
                   allowed: leave?['stands'] == true ? listOf(leave!['operations']) : null,
@@ -168,7 +169,7 @@ class _Leave extends StatelessWidget {
               : said('some', {'n': formats.count(may), 'all': formats.count(_alone.length)}),
         ],
       ],
-      facts: [_LastRun(desk: desk, run: last)],
+      facts: [if (leave != null) _LastRun(desk: desk, run: last)],
     );
   }
 
@@ -334,13 +335,9 @@ class _SuggestionsState extends State<_Suggestions> {
         // Followed to nowhere, it must not be looked for in silence.
         if (isGone) NoteBox(lines: [_said('gone')]),
         if (rows.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            child: StateBlock(
-              state: LoadState.empty,
-              title: _said(_view == _views.first ? 'none' : 'noneOfThese'),
-              body: _view == _views.first ? _said('noneBody') : null,
-            ),
+          ProseText(
+            _said(_view == _views.first ? 'none' : 'noneOfThese'),
+            style: Theme.of(context).textTheme.bodySmall,
           )
         else
           LedList(
@@ -474,6 +471,7 @@ class _SuggestionsState extends State<_Suggestions> {
 
 // ─── What each run did ───
 
+/// Shown once it has worked here.
 class _Runs extends StatelessWidget {
   const _Runs({required this.desk, required this.api});
 
@@ -495,7 +493,6 @@ class _Runs extends StatelessWidget {
         child: PagedRows(
           first: first,
           page: (page) => api.runs(page: page),
-          empty: ProseText(strings('legal.officer.runs.none'), style: text.bodyMedium),
           row: (row) => PanelRow(
             onTap: linkerOf(context, desk)('${row['to']}'),
             children: [
