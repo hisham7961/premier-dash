@@ -14,6 +14,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
+import '../record_detail_screens.dart';
 import 'act_sheet.dart';
 import 'answer_pieces.dart';
 import 'dated_records.dart';
@@ -160,6 +161,14 @@ class CrossingScreen extends StatelessWidget {
             Fact(strings('legal.shared.company'), named(mapOf(document['company'])['name'])),
             if (document['amount'] != null)
               Fact(said('amount'), amountText(strings, document['amount'])),
+            if (auth.may('finance.view'))
+              LinkText(
+                said('inTheBooks'),
+                onTap: () => openPage<void>(
+                  context,
+                  RecordDetailScreen.invoice(auth: auth, id: id, title: '${document['name']}'),
+                ),
+              ),
           ],
         ],
       ),

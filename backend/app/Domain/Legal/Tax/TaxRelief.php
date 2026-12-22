@@ -36,6 +36,22 @@ final readonly class TaxRelief
     public const TREATMENTS = [self::ZERO_RATED, self::EXEMPT, self::OUTSIDE_SCOPE, self::REDUCED];
 
     /**
+     * What a sale or a profit becomes under each, as a reader is told it.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    public static function called(?string $treatment): ?array
+    {
+        return match ($treatment) {
+            self::ZERO_RATED => ['en' => 'Taxed at nought', 'ar' => 'خاضع بنسبة صفر'],
+            self::EXEMPT => ['en' => 'Exempt', 'ar' => 'معفى'],
+            self::OUTSIDE_SCOPE => ['en' => 'Outside the tax', 'ar' => 'خارج نطاق الضريبة'],
+            self::REDUCED => ['en' => 'Taxed at a lower rate', 'ar' => 'خاضع بنسبة مخفّضة'],
+            default => null,
+        };
+    }
+
+    /**
      * @param  string|null  $treatment  null where the rule does not say what becomes of the sale
      * @param  string|null  $rate  the percentage left on the sale, or null where a rule that relieves
      *                             a part does not say which

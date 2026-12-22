@@ -1272,6 +1272,38 @@ void main() {
     expect(outside.says('not recorded in any market'), isFalse);
   });
 
+  testWidgets('a product leads back to its sales and stock, for who may open them', (tester) async {
+    final page = await _open(
+      tester,
+      _theProduct,
+      {
+        '/legal/products/39': _whole,
+        '/legal/products/39/batches': _batches(),
+        '/products/39': {
+          'data': {
+            'id': 39,
+            'name': 'Example Hand Gel 50ml',
+            'active': true,
+            'currency': 'KWD',
+            'performance': {'state': 'unavailable', 'reason': 'not_permitted'},
+          },
+          'meta': <String, Object>{},
+        },
+      },
+      permissions: const ['legal.view', 'products.view'],
+    );
+    await page.tap('Sales and stock');
+    expect(page.asked.map((one) => one.path), contains('/products/39'));
+
+    final outside = await _open(
+      tester,
+      _theProduct,
+      {'/legal/products/39': _whole, '/legal/products/39/batches': _batches()},
+      permissions: const ['legal.view'],
+    );
+    expect(outside.says('Sales and stock'), isFalse);
+  });
+
   testWidgets('an address that names a record opens the page of that record', (tester) async {
     late AuthController known;
     late FiltersController chosen;

@@ -65,6 +65,22 @@ final class OnboardingTest extends TestCase
             ->assertUnprocessable()->assertJsonPath('problems', ['company_belongs_to_another_legal_entity:company_id']);
     }
 
+    /** The page is often narrowed to one company, and the others have a record all the same. */
+    #[Test]
+    public function a_company_somebody_has_a_record_for_is_not_offered_again_whatever_is_on_show(): void
+    {
+        $this->begin(['way_in' => 'in_odoo', 'name' => 'Example Trading', 'country_code' => 'AE', 'company_id' => $this->company->id])->assertCreated();
+
+        $offered = fn (string $shown): array => array_column(
+            $this->actingAs($this->ownerUser())->getJson('/api/v1/legal/onboarding'.$shown)->assertOk()->json('data.companies'), 'id',
+        );
+
+        $this->assertSame([(int) $this->other->id], $offered(''));
+
+        $this->entityOf($this->other);
+        $this->assertSame([[], []], [$offered(''), $offered("?companies[]={$this->other->id}")]);
+    }
+
     #[Test]
     public function a_company_that_is_not_on_odoo_gets_no_odoo_company(): void
     {

@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\Calendar\HolidayLists;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRuleRegistry;
@@ -33,6 +34,7 @@ use App\Models\UserLegalEntityAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -131,12 +133,63 @@ final class DeadlineResolverTest extends TestCase
         // 2026-12-31 plus 1 day is 2027-01-01, a Friday — the Gulf weekend. §9 forbids adjusting a
         // deadline by a generic holiday assumption, so a shift here would be this platform inventing
         // a legal fact, and the direction of the invention makes a filing look later than it is.
+        // Knowing which days are off changes nothing: this rule does not say what follows from it.
+        $this->daysOff([5, 6], [2027 => ['2027-01-03']]);
         $this->scenario(dueOutcome: ['anchor' => 'period_end', 'offset_days' => 1]);
 
         $due = $this->filingObligation()->due_on;
 
         self::assertSame('2027-01-01', $due?->toDateString());
         self::assertSame('Friday', $due?->format('l'));
+    }
+
+    /** @return array<string, array{0: string, 1: int, 2: string, 3: ?string, 4: string}> */
+    public static function whereADayOffLeads(): array
+    {
+        return [
+            'on, past a weekend and the holiday after it' => [RuleOutcome::NEXT_WORKING_DAY, 1, '2027-01-04', '2027-01-01', 'Moved from 2027-01-01, a day off there, to the next working day, as this version states.'],
+            'back, past a holiday in the year before' => [RuleOutcome::PREVIOUS_WORKING_DAY, 1, '2026-12-30', '2027-01-01', 'Moved from 2027-01-01, a day off there, to the previous working day, as this version states.'],
+            'nowhere, where people work that day' => [RuleOutcome::NEXT_WORKING_DAY, 5, '2027-01-05', null, 'This version moves it off a day off to the next working day, and it is a working day there.'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('whereADayOffLeads')]
+    public function a_date_moves_off_a_day_off_where_its_own_rule_moves_it_and_names_that_version(string $move, int $offset, string $due, ?string $from, string $because): void
+    {
+        // Friday and Saturday are off, and so are the Thursday before them and the Sunday after.
+        $this->daysOff([5, 6], [2026 => ['2026-12-31'], 2027 => ['2027-01-03']]);
+        $version = $this->scenario(dueOutcome: ['anchor' => 'period_end', 'offset_days' => $offset, 'on_a_day_off' => $move]);
+
+        $duty = $this->filingObligation();
+
+        self::assertSame([$due, $from], [$duty->due_on?->toDateString(), $duty->due_moved_from?->toDateString()]);
+        self::assertSame((int) $version->id, (int) $duty->due_rule_version_id);
+        self::assertStringEndsWith($because, (string) $duty->due_basis);
+        self::assertSame('2026-12-31', DeadlineResolver::countedFrom($duty->due_basis)['on'] ?? null, 'the day it is counted from is still read out of the sentence');
+    }
+
+    #[Test]
+    public function a_date_its_rule_would_move_stays_where_it_is_while_nobody_can_say_which_days_are_off(): void
+    {
+        // The weekend is on record and the holidays are not, so the Sunday after it could be one.
+        $this->daysOff([5, 6], []);
+        $this->scenario(dueOutcome: ['anchor' => 'period_end', 'offset_days' => 1, 'on_a_day_off' => RuleOutcome::NEXT_WORKING_DAY]);
+
+        $duty = $this->filingObligation();
+
+        self::assertSame(['2027-01-01', null], [$duty->due_on?->toDateString(), $duty->due_moved_from]);
+        self::assertStringEndsWith('the days off there are not on record, so it was left.', (string) $duty->due_basis);
+    }
+
+    #[Test]
+    public function the_database_refuses_a_moved_date_that_no_rule_version_moved(): void
+    {
+        $this->scenario(dueOutcome: null);
+        $duty = $this->filingObligation();
+
+        $this->assertRefused(fn (): int => DB::table('legal_obligations')->where('id', $duty->id)
+            ->update(['due_moved_from' => '2027-01-01']), 'legal_obligations_moved_date_is_dated');
     }
 
     #[Test]
@@ -507,7 +560,7 @@ final class DeadlineResolverTest extends TestCase
         $absent = Deadline::none('because')->columns();
 
         self::assertSame(
-            ['due_on' => null, 'due_timezone' => null, 'due_basis' => null, 'due_rule_version_id' => null],
+            ['due_on' => null, 'due_moved_from' => null, 'due_timezone' => null, 'due_basis' => null, 'due_rule_version_id' => null],
             $absent,
         );
 
@@ -566,6 +619,28 @@ final class DeadlineResolverTest extends TestCase
         $this->engine()->evaluateEntity($this->entity(), $this->asOf());
 
         return $due ?? $filing;
+    }
+
+    /**
+     * The days nobody works in the fixture's country: its weekend, and the whole of some years.
+     *
+     * @param  list<int>  $weekend
+     * @param  array<int, list<string>>  $holidays
+     */
+    private function daysOff(array $weekend, array $holidays): void
+    {
+        $place = $this->jurisdiction();
+        $place->forceFill(['weekend_days' => $weekend, 'weekend_reference' => 'Fixture decree on the working week'])->save();
+
+        foreach ($holidays as $year => $days) {
+            [$list, $problems] = app(HolidayLists::class)->record($place, $year, true, 'Fixture decree on holidays', null, array_map(
+                static fn (string $on): array => ['on' => $on, 'name' => 'Fixture day', 'name_ar' => 'يوم اختباري'],
+                $days,
+            ), $this->curator());
+
+            self::assertSame([], $problems);
+            self::assertNotNull($list);
+        }
     }
 
     private function engine(): ObligationEngine

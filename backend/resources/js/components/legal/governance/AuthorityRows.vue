@@ -8,14 +8,18 @@ import { computed } from 'vue';
 import FactList from '../FactList.vue';
 import OpeningRows from '../OpeningRows.vue';
 import ResourceState from '../../ResourceState.vue';
+import UiButton from '../../UiButton.vue';
 import { amount, nameOf, textOf } from '../../../lib/entityWords.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate } from '../../../lib/format.js';
+import { REVOCATION, useDecisionActs } from '../../../composables/useDecisionActs.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
-const { entityId } = useEntityRecord();
+const record = useEntityRecord();
+const { entityId, may } = record;
+const { draft } = useDecisionActs(record);
 
 const authorities = useAbout((entity, signal) => api.authorities(entity, {}, signal));
 
@@ -33,6 +37,7 @@ const rows = computed(() => (authorities.data.value?.data ?? []).map((one) => {
         state: nameOf(one.state_name, locale.value),
         tone: TONES[one.state] ?? 'neutral',
         act: one.act_id,
+        over,
         facts: [
             { key: 'scope', label: t('legal.decision.covers'), value: one.scope },
             { key: 'signs', label: t('legal.decision.signs'), value: nameOf(one.signs_name, locale.value) },
@@ -52,13 +57,17 @@ const rows = computed(() => (authorities.data.value?.data ?? []).map((one) => {
   <ResourceState :resource="authorities" :rows="2">
     <OpeningRows v-if="rows.length > 0" v-slot="{ row }" :rows="rows">
       <FactList :facts="row.facts" />
-      <router-link class="authority__act" :to="{ name: 'legal.decision', params: { act: row.act }, query: { entity: entityId } }">{{ t('legal.decision.open') }}</router-link>
+      <div class="authority__acts">
+        <router-link class="authority__act" :to="{ name: 'legal.decision', params: { act: row.act }, query: { entity: entityId } }">{{ t('legal.decision.open') }}</router-link>
+        <UiButton v-if="may.write && !row.over" size="sm" @click="draft([REVOCATION], { supersedes_act_id: String(row.act) })">{{ t('legal.decision.endAuthority') }}</UiButton>
+      </div>
     </OpeningRows>
     <p v-else class="authority__none">{{ t('legal.decision.nobodySigns') }}</p>
   </ResourceState>
 </template>
 
 <style scoped>
-.authority__act { display: inline-block; margin-block-start: 8px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.authority__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-block-start: 8px; }
+.authority__act { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .authority__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 </style>

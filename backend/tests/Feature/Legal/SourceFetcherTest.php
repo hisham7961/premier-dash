@@ -10,8 +10,10 @@ use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Legal\SourceRegistry;
 use App\Models\LegalSource;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -124,6 +126,36 @@ final class SourceFetcherTest extends TestCase
         Http::assertNothingSent();
     }
 
+    #[Test]
+    public function another_port_on_an_allowed_host_is_another_service_and_is_not_asked(): void
+    {
+        Http::fake();
+        $source = $this->source();
+        $source->forceFill(['url' => 'https://tax.example.gov:8443/vat'])->save();
+
+        self::assertSame('host_not_allowed', $this->fetcher()->fetch($source->fresh())->reason);
+        Http::assertNothingSent();
+    }
+
+    /** It answers whoever holds its credentials, and nobody has given this platform any. */
+    #[Test]
+    public function a_government_service_is_not_asked_without_credentials(): void
+    {
+        Http::fake();
+        $source = $this->source();
+
+        $outcome = $this->fetcher()->fetch($source->forceFill(['kind' => LegalSource::GOVERNMENT_API]));
+
+        self::assertSame('needs_credentials', $outcome->reason);
+        self::assertTrue($outcome->wasRefusedBeforeLeaving());
+        Http::assertNothingSent();
+
+        // And the permission it was asked under cannot be on record at all.
+        $this->expectException(QueryException::class);
+        $this->expectExceptionMessage('legal_sources_service_needs_credentials');
+        $source->save();
+    }
+
     // ── Where the name actually points ───────────────────────────────────────────────
 
     #[Test]
@@ -192,6 +224,29 @@ final class SourceFetcherTest extends TestCase
         self::assertSame('host_moved', $outcome->reason);
         self::assertSame(1, $outcome->hops);
         self::assertSame('https://cdn.example.gov/vat.html', $outcome->finalUrl);
+    }
+
+    /** An address nobody may follow is refused, and not taken for the name of a page on the same site. */
+    #[Test]
+    public function a_redirect_to_an_address_that_may_not_be_followed_is_refused_as_it_stands(): void
+    {
+        foreach ([
+            'https://tax.example.gov:8443/vat' => 'host_not_allowed',
+            'https://tax.example.gov:secret@elsewhere.example.org/vat' => 'host_not_allowed',
+            'http://169.254.169.254/latest/meta-data' => 'host_not_allowed',
+            'file:///etc/passwd' => 'host_not_allowed',
+            '//elsewhere.example.org/vat' => 'host_moved',
+        ] as $address => $reason) {
+            Http::swap(new HttpFactory);
+            Http::fake(['*' => Http::response('', 302, ['Location' => $address])]);
+
+            $outcome = $this->fetcher()->fetch($this->source());
+
+            self::assertSame($reason, $outcome->reason, $address);
+            self::assertSame(1, $outcome->hops, $address);
+            self::assertStringNotContainsString('secret', (string) $outcome->finalUrl, 'a check is read by everybody');
+            Http::assertSentCount(1);
+        }
     }
 
     #[Test]

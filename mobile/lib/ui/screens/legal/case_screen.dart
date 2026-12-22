@@ -18,6 +18,7 @@ import 'record_trail.dart';
 import 'risk_acts.dart';
 import 'risk_screen.dart';
 import 'risk_words.dart';
+import 'searched_list.dart' show bothOf;
 
 class CaseScreen extends StatelessWidget {
   const CaseScreen({super.key, required this.desk, required this.id});
@@ -28,7 +29,7 @@ class CaseScreen extends StatelessWidget {
   /// The case, what is said about all of it, and what was done to it: an act on a case adds to its
   /// history.
   Future<Json> _load() async {
-    final (read, trail) = await (casesOf(desk).read(id), casesOf(desk).history(id)).wait;
+    final (read, trail) = await bothOf(casesOf(desk).read(id), casesOf(desk).history(id));
 
     return {...mapOf(read['data']), 'trail': trail};
   }

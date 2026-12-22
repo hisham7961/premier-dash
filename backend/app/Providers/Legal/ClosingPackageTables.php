@@ -509,9 +509,11 @@ final readonly class ClosingPackageTables
                 'name' => $step !== null && ! ReportPackages::takes(ReportPackages::AUDIT, $step->responsibility)
                     ? $this->say('Name withheld', 'الاسم محجوب')
                     : $row['name'],
-                'step' => $step === null
-                    ? $this->say('The period as a whole', 'الفترة كلها')
-                    : $this->say($step->label, $step->labelAr),
+                'step' => match (true) {
+                    ($row['set_aside'] ?? false) => $this->say('Nothing: a malware scan set it aside, so nobody has read it', 'لا شيء: عُزل بعد فحص البرمجيات الخبيثة ولم يقرأه أحد'),
+                    $step === null => $this->say('The period as a whole', 'الفترة كلها'),
+                    default => $this->say($step->label, $step->labelAr),
+                },
                 'bytes' => $row['bytes'],
                 'sha256' => $row['sha256'],
             ];

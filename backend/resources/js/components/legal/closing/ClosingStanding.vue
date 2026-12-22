@@ -9,7 +9,7 @@ import UiButton from '../../UiButton.vue';
 import { closing as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { STANDING_TONES } from '../../../lib/closing.js';
+import { STANDING_TONES, standingName, undoneBy } from '../../../lib/closing.js';
 import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -40,8 +40,9 @@ const why = computed(() => {
         ready_for_review: () => t('legal.closing.why.ready'),
         review_recorded: () => t('legal.closing.why.reviewed', signedBy(approval.standing)),
         approval_recorded: () => t('legal.closing.why.approved', signedBy(approval.standing)),
-        approval_invalidated: () => t('legal.closing.why.invalidated', signedBy(approval.chain.find((row) => row.operation.endsWith('approve') && row.status === 'approved') ?? approval.chain[0] ?? {})),
-    }[state]?.() ?? null;
+        approval_invalidated: () => t('legal.closing.why.invalidated', signedBy(undoneBy(readiness.value) ?? {})),
+        review_invalidated: () => t('legal.closing.why.reviewInvalidated', signedBy(undoneBy(readiness.value))),
+    }[standingName(readiness.value)]?.() ?? null;
 });
 
 /** Sent back since the last time it was asked about, and not asked about again. */
@@ -113,7 +114,7 @@ const reopen = () => ({
 </script>
 
 <template>
-  <StandingLead :label="t('legal.closing.state.label')" :standing="t(`legal.closing.state.${readiness.state}`)" :tone="STANDING_TONES[readiness.state]" :why="why">
+  <StandingLead :label="t('legal.closing.state.label')" :standing="t(`legal.closing.state.${standingName(readiness)}`)" :tone="STANDING_TONES[readiness.state]" :why="why">
     <template #answer>
       <p v-for="note in notes" :key="note" class="also">{{ isolateFigures(note) }}</p>
       <div v-if="mayDecide || readyToAsk || one.may.reopen" class="next">

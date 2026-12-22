@@ -10,6 +10,7 @@ use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Reporting\ReportWriter;
 use App\Domain\Support\ArtifactClass;
+use App\Models\AiAttachment;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\CalculationArtifact;
@@ -300,11 +301,12 @@ final class ClosingPackageTest extends TestCase
         ])->assertOk();
 
         // The second belongs to a step kept by whoever manages the entities, which this package does not take.
-        foreach (['bank_and_cash_reconciled' => 'statement.csv', 'related_parties_declared' => 'private-letter.csv'] as $step => $name) {
+        foreach (['statement.csv' => 'bank_and_cash_reconciled', 'private-letter.csv' => 'related_parties_declared', 'count.csv' => 'bank_and_cash_reconciled'] as $name => $step) {
             $this->actingAs($this->owner)->post(self::URL.$id.'/documents', [
                 'file' => UploadedFile::fake()->createWithContent($name, "a,b\n1,2\n".$step), 'item_key' => $step,
             ], ['Accept' => 'application/json'])->assertCreated();
         }
+        AiAttachment::query()->where('original_name', 'count.csv')->sole()->forceFill(['scan_state' => 'quarantined'])->save();
 
         $files = $this->opened($this->make($id, 'audit_package'));
 
@@ -312,6 +314,8 @@ final class ClosingPackageTest extends TestCase
         self::assertStringContainsString('statement.csv', $files['15-documents.csv']);
         self::assertStringContainsString('Name withheld', $files['15-documents.csv']);
         self::assertStringNotContainsString('private-letter', implode("\n", $files));
+        // A file that a scan set aside supports nothing: nobody can have read it.
+        self::assertSame(1, preg_match('/count\.csv,"?Nothing: a malware scan set it aside/', $files['15-documents.csv']));
     }
 
     // ── The annual report ─────────────────────────────────────────────────────────────

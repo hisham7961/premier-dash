@@ -540,6 +540,15 @@ void main() {
     expect(page.says('What can be compared'), isTrue, reason: 'the new study is not opened');
   });
 
+  testWidgets('a form whose choices cannot be fetched says so and does not stay silent', (
+    tester,
+  ) async {
+    final page = await _list(tester, more: {'/legal/expansion-choices': 500});
+    await page.tap('Start a study');
+
+    expect(page.says('This could not be done. Try again in a moment.'), isTrue);
+  });
+
   testWidgets('a reader who may not write is offered no form that would be refused', (
     tester,
   ) async {

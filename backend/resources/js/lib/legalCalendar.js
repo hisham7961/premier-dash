@@ -57,6 +57,12 @@ export function weekdayName(day, locale, width = 'long') {
 /** The weekday a date falls on, by name. */
 export const weekdayOf = (on, locale) => weekdayName(((at(on).getUTCDay() + 6) % 7) + 1, locale);
 
+/** What makes one date uncertain: what it rests on, and a day off that may still move it. */
+const doubts = ({ because, day_off: dayOff }) => [
+    because,
+    dayOff?.code === 'may_move' && because?.code !== 'it_may_move_off_a_day_off' && dayOff,
+].filter(Boolean);
+
 /**
  * Each reason a date is not certain, once, with how many dates it stands for.
  *
@@ -64,13 +70,16 @@ export const weekdayOf = (on, locale) => weekdayName(((at(on).getUTCDay() + 6) %
  */
 export function whyNotCertain(entries) {
     const reasons = new Map();
-    entries.filter((entry) => entry.standing.code === 'uncertain' && entry.because).forEach(({ because }) => {
-        const held = reasons.get(because.code) ?? { code: because.code, words: because, count: 0 };
-        reasons.set(because.code, { ...held, count: held.count + 1 });
+    entries.filter((entry) => entry.standing.code === 'uncertain').flatMap(doubts).forEach((why) => {
+        const held = reasons.get(why.code) ?? { code: why.code, words: why, count: 0 };
+        reasons.set(why.code, { ...held, count: held.count + 1 });
     });
 
     return [...reasons.values()].sort((a, b) => b.count - a.count);
 }
+
+/** The dates that fall on a day off under a rule that does not say what follows from it. */
+export const leftThere = (entries) => entries.filter((entry) => entry.day_off?.needs_a_look).length;
 
 /** What is on record about the days nobody works, a line for each place. */
 export function byPlace(workingDays) {

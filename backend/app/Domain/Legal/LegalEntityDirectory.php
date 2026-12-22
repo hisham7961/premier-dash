@@ -258,6 +258,25 @@ final class LegalEntityDirectory
     }
 
     /**
+     * Those of these Odoo companies that the reader holds and nobody has claimed for an entity.
+     *
+     * Asked of every entity, as `propose()` asks it: a page that is narrowed to one company would
+     * otherwise offer the companies of all the others, and each would be refused.
+     *
+     * @param  list<int>  $companyIds
+     * @return list<int>
+     */
+    public function unclaimed(array $companyIds): array
+    {
+        $held = array_filter($companyIds, fn (int $id): bool => $this->companies->isGranted($id));
+        $claimed = LegalEntityCompany::query()->withoutLegalEntityScope()
+            ->whereIn('company_id', $held)->live()
+            ->pluck('company_id')->map(intval(...))->all();
+
+        return array_values(array_diff($held, $claimed));
+    }
+
+    /**
      * Confirm a claim. The act that actually grants anything.
      *
      * @return array{0: ?LegalEntityCompany, 1: list<string>}

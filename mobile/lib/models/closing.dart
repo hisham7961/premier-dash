@@ -24,6 +24,27 @@ Signal readinessSignal(Object? state) => switch (state) {
   _ => Signal.none,
 };
 
+/// The signature a later change undid: the final approval where one was given, else the review.
+Json? undoneBy(Json readiness) {
+  final given = [
+    for (final row in rowsOf(mapOf(readiness['approval'])['chain']))
+      if (row['status'] == 'approved') row,
+  ];
+
+  return given.where((row) => '${row['operation']}'.endsWith('approve')).firstOrNull ??
+      given.firstOrNull;
+}
+
+/// The name of where it stands. A change can undo a review before anybody approves the close.
+String standingName(Json readiness) {
+  final state = '${readiness['state']}';
+
+  return state == 'approval_invalidated' &&
+          '${undoneBy(readiness)?['operation']}'.endsWith('review')
+      ? 'review_invalidated'
+      : state;
+}
+
 String periodName(Strings strings, Json one) =>
     inLanguage(strings, one['name'], one['name_ar']) ?? '${one['label'] ?? ''}';
 

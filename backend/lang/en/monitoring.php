@@ -250,8 +250,16 @@ return [
         'official_gazette' => 'Official gazette',
         'government_api' => 'Government data service',
         'legal_pdf' => 'Legal text in a file',
+        'other_official' => 'Another official website',
         'user_supplied' => 'Text a person brought',
         'expert_rule' => 'Opinion of an expert',
+    ],
+
+    // How the text of a source gets here.
+    'source_access' => [
+        'by_hand' => 'A person brings its text.',
+        'network' => 'It is read at its own address.',
+        'credentials' => 'This is a government data service. It answers only with credentials, and there are none here, so a person brings its text.',
     ],
 
     'trust_tier' => [
@@ -349,6 +357,7 @@ return [
     // Why somebody is asked to bring a text themselves.
     'why_asked' => [
         'not_authorised' => 'Nobody has allowed this source to be read automatically.',
+        'needs_credentials' => 'This is a government data service, and there are no credentials here to read it with.',
         'host_not_allowed' => 'The address of this source is not on the list that may be read.',
         'host_moved' => 'The source moved to an address nobody has allowed.',
         'not_encrypted' => 'The address is not a secure one, so it is not read.',
@@ -458,6 +467,7 @@ return [
         'rule_change' => 'A rule was put in force or taken back',
         'source_change' => 'A change in the law was accepted',
         'fact_change' => 'A fact about the entity was recorded',
+        'days_off_change' => 'The days off of a place were recorded',
         'asked' => 'Somebody asked for it',
     ],
 
@@ -588,6 +598,7 @@ return [
         'a_rule_only_a_machine_checked' => 'Worked out from an approved rule whose text only a machine has checked.',
         'nobody_checked_its_text' => 'Worked out from a rule whose text nobody has checked.',
         'nobody_knows_if_it_applies' => 'Nobody knows yet whether this duty applies.',
+        'it_may_move_off_a_day_off' => 'Its rule moves it off a day off, and nobody has recorded the days off there, so it may still move.',
         'nobody_recorded_a_date' => 'Nobody has recorded a date.',
         'no_last_day_is_on_record' => 'No last day is on record, so it could run out without anybody hearing.',
         'a_person_checked_it' => 'A person checked it.',
@@ -609,6 +620,14 @@ return [
         'weekend' => 'Weekend',
         'holiday' => 'Official holiday',
         'unknown' => 'Nobody has recorded whether this is a working day.',
+    ],
+
+    // What a day off does to a date that a rule worked out.
+    'day_off' => [
+        'moved_on' => 'It would have fallen on a day off there. The rule that dates it moves it to the next working day.',
+        'moved_back' => 'It would have fallen on a day off there. The rule that dates it brings it forward to the working day before.',
+        'stays' => 'This is a day off there. The rule that dates it does not say whether the date moves, so it has not been moved.',
+        'may_move' => 'The rule that dates it moves it off a day off, and nobody has recorded the days off there, so it may still move.',
     ],
 
     'registration' => [
@@ -808,6 +827,7 @@ return [
         'supersedes_another_source' => 'It replaces a version of a different source.',
         'the_person_may_not_decide_a_change' => 'That person may not decide a change in an official text, so it cannot be left with them.',
         'no_host_to_fetch' => 'This source has no address to read, so it cannot be read automatically.',
+        'needs_credentials' => 'This is a government data service. It answers only with credentials, and there are none here, so it cannot be read automatically.',
         'source_not_accepted' => 'Nobody has accepted this source yet, so nothing may be read from it.',
         'not_a_draft' => 'This version is no longer a draft, so it cannot be changed. Record a new version.',
         'not_awaiting_acceptance' => 'This version is not waiting to be accepted.',

@@ -160,6 +160,8 @@ class _Duty {
     final due = duty['due_on'];
     final from = mapOrNull(duty['due_from']);
     final by = mapOf(duty['due_by_rule']);
+    final version = mapOf(duty['due_by_version'])['version_label'];
+    final dayOff = mapOf(duty['due_day']);
     final away = due is String && !settled
         ? howFar(strings, daysBetween('${meta['today']}', due))
         : null;
@@ -182,6 +184,7 @@ class _Duty {
               SaidText((text: away, tone: duty['is_overdue'] == true ? Urgency.danger : null))
             else if (due == null && undated != null)
               ProseText(undated, style: _text.bodyMedium),
+            if (saidOf(strings, dayOff['says']) case final said?) _quiet(said),
           ],
         ),
         PanelRow(
@@ -195,12 +198,33 @@ class _Duty {
                 ]),
               ),
             if (inLanguage(strings, by['title'], by['title_ar']) case final rule?)
-              Fact(_w('datedBy'), isolated(rule)),
+              Fact(
+                _w('datedBy'),
+                version == null
+                    ? isolated(rule)
+                    : _w('datedByVersion', {
+                        'rule': isolated(rule),
+                        'version': isolated('$version'),
+                      }),
+              ),
+            if (mapOrNull(dayOff['moved_from']) case final moved?)
+              Fact(_w('movedFrom'), together(strings, [?_dayOffOf(moved), _day(moved['on'])])),
             Fact(_w('stage'), _w('stages.${duty['lifecycle_state']}')),
           ],
         ),
       ],
     );
+  }
+
+  /// The day off a date was moved from, by the name of the holiday where it has one.
+  String? _dayOffOf(Json moved) {
+    final day = mapOf(moved['day']);
+
+    return switch (day['code']) {
+      'holiday' => named(nameOf(strings, day['holiday'])),
+      'weekend' => saidOf(strings, day),
+      _ => null,
+    };
   }
 
   // ─── What it rests on ───

@@ -156,6 +156,14 @@ void main() {
     expect(page.says('The return and the ledger differ.'), isTrue);
   });
 
+  testWidgets('a case that is gone is said to be gone, whatever else is asked beside it', (
+    tester,
+  ) async {
+    final page = await _case(tester, 404);
+
+    expect(page.says('This case is not here'), isTrue);
+  });
+
   testWidgets('nobody without the right learns that there are privileged papers', (tester) async {
     final page = await _case(tester, oneCase());
 

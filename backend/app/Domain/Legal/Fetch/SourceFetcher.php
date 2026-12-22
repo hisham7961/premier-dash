@@ -81,6 +81,10 @@ class SourceFetcher
             return FetchOutcome::refused('not_authorised');
         }
 
+        if ($source->access() === LegalSource::WITH_CREDENTIALS) {
+            return FetchOutcome::refused('needs_credentials');
+        }
+
         $url = (string) $source->url;
         $hops = 0;
         $limit = max(0, (int) config('premier.legal.fetch.max_redirects'));
@@ -254,8 +258,14 @@ class SourceFetcher
             return null;
         }
 
-        if (PublicUrl::hostOf($location) !== null) {
+        // A whole address is judged as it stands. One that may not be followed is not the name of a
+        // page either, and reading it as one would ask the authority's site for what it never named.
+        if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $location) === 1) {
             return $location;
+        }
+
+        if (str_starts_with($location, '//')) {
+            return parse_url($from, PHP_URL_SCHEME).':'.$location;
         }
 
         // A relative target. Resolved against the current URL rather than refused, because a site

@@ -79,6 +79,7 @@ class GuardrailDecisionScreen extends StatelessWidget {
       _since(context, strings, decision, words),
       _tried(context, strings, decision, words),
       HowReached(
+        desk: desk,
         words: words,
         title: strings('legal.guardrail.how'),
         answer: mapOf(decision['trace']),

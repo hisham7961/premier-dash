@@ -15,9 +15,11 @@ import 'change_screen.dart';
 import 'closing_period_screen.dart';
 import 'compliance_links.dart';
 import 'crossing_screen.dart';
+import 'custom_report_screen.dart';
 import 'document_screen.dart';
 import 'duty_screen.dart';
 import 'entity_access_screen.dart';
+import 'filing_screen.dart';
 import 'guardrail_decision_screen.dart';
 import 'guardrail_pieces.dart';
 import 'guardrail_policy_screen.dart';
@@ -96,6 +98,8 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
       id: id,
       view: address.queryParameters['view'],
     ),
+    '/legal/filings' => FilingScreen(desk: desk, id: id, view: address.queryParameters['view']),
+    '/legal/filings/reports' => CustomReportScreen(desk: desk, id: id),
     '/legal/audit/findings' => withItsNumber(
       (entity) => AuditFindingScreen(
         books: AuditBooks(auth: auth, filters: filters, entityId: entity),

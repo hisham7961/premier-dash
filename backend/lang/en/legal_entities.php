@@ -26,6 +26,8 @@ return [
         'out_of_range' => 'This is outside what is possible.',
         'too_precise' => 'This has more decimal places than are kept.',
         'not_an_amount' => 'This is not an amount.',
+        'not_a_number' => 'This is not a number.',
+        'not_a_whole_number' => 'This has to be a whole number.',
         'not_a_reference' => 'This does not point at a record.',
         'not_a_country_code' => 'This is not a country.',
         'not_a_currency_code' => 'This is not a currency.',
@@ -34,6 +36,7 @@ return [
         'not_four_characters' => 'Give the last four characters and no more.',
         'no_such_day_in_that_month' => 'That month has no such day.',
         'out_of_order' => 'This day comes before the one it has to follow.',
+        'before_it_was_decided' => 'The decision behind it was taken after this day.',
         'not_yet' => 'This day has not come yet.',
 
         // Since when, on whose word, by which decision.
@@ -57,6 +60,7 @@ return [
         'more_than_they_hold' => 'That is more than they hold.',
         'the_same_holder' => 'The one giving and the one receiving are the same.',
         'another_class' => 'That holding is in another class of shares.',
+        'the_currency_of_its_books_is_not_recorded' => 'Record the currency of its books first. Its capital is held in that currency.',
         'not_the_functional_currency' => 'Capital is recorded in the currency the company keeps its accounts in.',
         'more_than_was_authorised' => 'More was issued than was authorised.',
         'more_than_was_issued' => 'More was paid up than was issued.',
@@ -101,6 +105,8 @@ return [
         'say_why' => 'Say what it is waiting for, so whoever opens this next knows.',
         'a_part_was_not_gone_through' => 'Some parts have not been opened yet. Go through each one, or say it is for later.',
         'already_linked' => 'This Odoo company already belongs to this record.',
+        'not_proposed' => 'This was already confirmed, or taken back. There is nothing left to confirm.',
+        'not_linked' => 'This Odoo company no longer belongs to this record.',
         'company_belongs_to_another_legal_entity' => 'This Odoo company already has a record here.',
     ],
 
@@ -167,7 +173,8 @@ return [
         'no_start' => 'Recorded without the day it began.',
         'not_licensed' => 'The company does this and no licence on record carries its code.',
         'not_matched' => 'The company does this and no licence on record names it in the same words. Compare the two.',
-        'link_to_confirm' => 'An Odoo company is proposed as its books. A second person has to confirm it.',
+        'link_to_confirm' => 'An Odoo company is proposed as its books, and nobody has confirmed it yet.',
+        'no_odoo_company' => 'Its books are said to be in Odoo, and no company there is linked to it.',
     ],
 
     'needs' => [

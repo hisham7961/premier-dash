@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Legal\Modules\ComplianceModule;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\TaskBoard;
+use App\Models\LegalAuditFinding;
+use App\Models\LegalAuditRemediationRequest;
+use App\Models\LegalRuleVersion;
+use App\Models\LegalStandingTask;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -17,6 +24,12 @@ use Tests\TestCase;
  */
 final class RecordPagesTest extends TestCase
 {
+    /** What a task can be about and no page is. */
+    private const HAS_NO_PAGE = [
+        LegalRuleVersion::class => 'the rules of a country are read with their pack',
+        LegalStandingTask::class => 'the task says all there is, and who set it up changes it in the settings',
+    ];
+
     #[Test]
     public function every_address_in_the_book_is_a_page_of_the_web(): void
     {
@@ -35,6 +48,39 @@ final class RecordPagesTest extends TestCase
                 "{$path} leads nowhere: resources/js/router.js has no such page",
             );
         }
+    }
+
+    /** Whoever is given work is taken to what it is about, whatever kind of thing that is. */
+    #[Test]
+    public function every_kind_of_thing_a_task_can_be_about_leads_to_a_page(): void
+    {
+        preg_match_all('/\$subject instanceof (\w+)/', (string) file_get_contents((string) (new \ReflectionClass(TaskBoard::class))->getFileName()), $named);
+        $kinds = array_map(static fn (string $name): string => 'App\\Models\\'.$name, array_values(array_unique($named[1])));
+        self::assertGreaterThan(12, count($kinds), 'what the board opens tasks about could not be read');
+
+        foreach ($kinds as $class) {
+            $record = new $class;
+            $record->forceFill(['id' => 41, 'legal_entity_id' => 7, 'module_key' => array_key_first(ComplianceModuleRegistry::every())]);
+
+            foreach ($record instanceof LegalAuditRemediationRequest ? self::requests() : [$record] as $about) {
+                $path = RecordPage::about($about);
+                self::assertSame(! isset(self::HAS_NO_PAGE[$class]), $path !== null, "{$class} has no page: ".(self::HAS_NO_PAGE[$class] ?? 'give it one in RecordPage'));
+
+                if ($path !== null) {
+                    $on = (string) parse_url($path, PHP_URL_PATH);
+                    self::assertNotEmpty(array_filter(self::pages(), static fn (string $page): bool => preg_match($page, $on) === 1), "{$path} leads nowhere");
+                }
+            }
+        }
+    }
+
+    /** What was asked about a finding in the books, and about one in a past period. */
+    private static function requests(): array
+    {
+        $aboutAPastPeriod = (new LegalAuditRemediationRequest)->forceFill(['id' => 41, 'legal_audit_finding_id' => 5]);
+        $aboutAPastPeriod->setRelation('finding', (new LegalAuditFinding)->forceFill(['id' => 5, 'legal_audit_run_id' => 9]));
+
+        return [(new LegalAuditRemediationRequest)->forceFill(['id' => 41, 'books_audit_finding_id' => 5]), $aboutAPastPeriod];
     }
 
     #[Test]
@@ -56,7 +102,16 @@ final class RecordPagesTest extends TestCase
     /** @return list<string> the web's paths, each as a pattern */
     private static function pages(): array
     {
-        preg_match_all("~path: '(/legal/[^']+)'~", (string) file_get_contents(resource_path('js/router.js')), $found);
+        $routes = (string) file_get_contents(resource_path('js/router.js'));
+        preg_match_all("~path: '(/legal/[^']+)'~", $routes, $found);
+        // The pages the two compliance workspaces share are written once, under a name for each.
+        preg_match_all("~\\['(:module[^']*)', '\\w+'~", $routes, $shared);
+
+        foreach (ComplianceModule::WORKSPACES as $workspace) {
+            foreach ($shared[1] as $within) {
+                $found[1][] = "/legal/{$workspace}/{$within}";
+            }
+        }
 
         return array_map(static function (string $path): string {
             // `/legal/entities/:entity(\\\\d+)/:part?`, as the file writes it.

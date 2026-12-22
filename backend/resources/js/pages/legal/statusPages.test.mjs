@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
 import { legalEntities, unavailable } from '../../testing/legal.mjs';
+import { movedOn, stays } from '../../testing/legalCalendar.mjs';
 import {
     counts, dutyRow, evaluation, everyEntity, evidence, finding, findings, piece, place, proof, statusReport, wholeDuty, worded,
 } from '../../testing/legalDuty.mjs';
@@ -140,6 +141,18 @@ test('every entity has a line, the one with a confirmed breach first, and choosi
     });
 });
 
+test('an entity nothing was worked out for has no counts, because zeros would say that it owes nothing', async () => {
+    const entities = everyEntity(
+        { id: 1, name: 'First Trading' },
+        { id: 2, name: 'Second Trading', planned: true, counts: counts(), score: unavailable('no_obligations_on_record') },
+    );
+    const text = await status(statusReport(), {}, undefined, {
+        '/legal/entities': legalEntities({ name: 'First Trading' }, { name: 'Second Trading' }), '/legal/status': entities,
+    });
+
+    assert.match(text.split('Every entity')[1], /First Trading\s*0\s*0\s*0\s*0\.00%\s*Second Trading\s*Planned\s*—\s*—\s*—\s*Nobody can say yet/);
+});
+
 test('in Arabic the report reads in Arabic and no figure drifts', async () => {
     const report = statusReport({ rows: mixed(), confirmed_critical: findings(finding()) });
     const text = await status(report, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), []));
@@ -175,7 +188,23 @@ test('a duty opens on its status, why, and how far off its date is', async () =>
     assert.match(text, /Pending\s*Kuwait, Q3 2026\nThe duty applies and nothing accepted shows yet that it was met\./);
     assert.match(text, /Due\nDec 31, 2026\nIn 9 days/);
     assert.match(text, /Counted from\nThe end of the period, Sep 30, 2026/);
-    assert.match(text, /Dated by\nDate of the return/);
+    assert.match(text, /Dated by\nDate of the return, version 2026\.02/);
+    assert.ok(!text.includes('Moved from'));
+});
+
+test('a date its rule moved says from which day off, and one the rule leaves there says so', async () => {
+    const holiday = { ...worded('holiday', 'Official holiday', 'عطلة رسمية'), holiday: { name: 'Example holiday', name_ar: 'عطلة تجريبية' } };
+    const moved = { day: { ...worded('working', 'Working day'), holiday: null }, moved_from: { on: '2026-12-30', day: holiday }, says: movedOn };
+
+    const text = await duty(wholeDuty({ due_day: moved }));
+    assert.match(text, /Dec 31, 2026\nIn 9 days\nIt would have fallen on a day off there\. The rule that dates it moves it to the next working day\./);
+    assert.match(text, /Dated by\nDate of the return, version 2026\.02\nMoved from\nExample holiday, Dec 30, 2026/);
+
+    const kept = await duty(wholeDuty({ due_day: { day: holiday, moved_from: null, says: stays } }));
+    assert.match(kept, /In 9 days\nThis is a day off there\. The rule that dates it does not say whether the date moves, so it has not been moved\./);
+    assert.ok(!kept.includes('Moved from'));
+
+    assert.match(await duty(wholeDuty({ due_day: moved }), { locale: 'ar' }), /نُقل من\nعطلة تجريبية، 30 ديسمبر 2026/);
 });
 
 test('a date that passed says how long ago, and a duty that is met says nothing of the kind', async () => {

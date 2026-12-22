@@ -253,12 +253,7 @@ class LegalEntityController extends Controller
         );
 
         if ($link === null) {
-            $notFound = array_intersect($problems, ['unknown:legal_entity', 'unknown:company']) !== [];
-
-            return response()->json(
-                ['message' => __('legal.link_rejected'), 'problems' => $problems],
-                $notFound ? 404 : 409,
-            );
+            return self::linkRefused($problems);
         }
 
         $this->audit->log('legal.link.proposed', $link, [], [
@@ -278,10 +273,7 @@ class LegalEntityController extends Controller
         [$row, $problems] = $this->directory->verify($entity, $link, $actor);
 
         if ($row === null) {
-            return response()->json(
-                ['message' => __('legal.link_rejected'), 'problems' => $problems],
-                in_array('unknown:link', $problems, true) || in_array('unknown:company', $problems, true) ? 404 : 409,
-            );
+            return self::linkRefused($problems);
         }
 
         $this->audit->log('legal.link.verified', $row, [], [
@@ -305,10 +297,7 @@ class LegalEntityController extends Controller
         );
 
         if ($row === null) {
-            return response()->json(
-                ['message' => __('legal.link_rejected'), 'problems' => $problems],
-                in_array('unknown:link', $problems, true) ? 404 : 409,
-            );
+            return self::linkRefused($problems);
         }
 
         $this->audit->log('legal.link.unlinked', $row, [], [
@@ -317,6 +306,18 @@ class LegalEntityController extends Controller
         ], $actor);
 
         return response()->json(['data' => $row]);
+    }
+
+    /**
+     * Why two companies were not made one, or parted. What is out of reach is not here.
+     *
+     * @param  list<string>  $problems
+     */
+    private static function linkRefused(array $problems): JsonResponse
+    {
+        $isHere = array_filter($problems, static fn (string $problem): bool => str_starts_with($problem, 'unknown:')) === [];
+
+        return Refusal::because($problems, 'legal_entities', $isHere ? 409 : 404);
     }
 
     /**

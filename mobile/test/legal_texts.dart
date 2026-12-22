@@ -111,6 +111,7 @@ Json sourceRow({
   'url': 'https://tax.example.gov/kw/sales-tax',
   'fetch_host': 'tax.example.gov',
   'fetch_allowed': true,
+  'access': both('It is read at its own address.', 'يُقرأ في عنوانه.', 'network'),
   'document_identifier': null,
   'original_language': 'en',
   'trust_tier': 'official',
