@@ -13,8 +13,8 @@ import { isolateFigures } from '../../../figureText.js';
 import { compliance as api } from '../../../../api/endpoints.js';
 import { useEntityResource } from '../../../../composables/useLegalScope.js';
 import { useI18n } from '../../../../i18n/index.js';
-import { choicesFrom, isTool, said, toneOf, wordFor } from '../../../../lib/compliance.js';
-import { workflowFields, workflowHeld, workflowPayload } from '../../../../lib/complianceForms.js';
+import { choicesFrom, isTool, runIsFor, said, toneOf, wordFor } from '../../../../lib/compliance.js';
+import { startFields, workflowFields, workflowHeld, workflowPayload } from '../../../../lib/complianceForms.js';
 import { formatDate, formatNumber } from '../../../../lib/format.js';
 
 const props = defineProps({
@@ -52,10 +52,18 @@ async function write(workflow = null) {
             : api.addWorkflow(props.entity, workflowPayload(values))),
     });
 }
-const start = (workflow) => props.actions.act(`start-${workflow.id}`, async () => {
-    const answer = await api.startRun(props.entity, workflow.id, {});
-    shown.value = answer.data.id;
-}, 'legal.compliance.workflow.started');
+const start = (workflow) => props.actions.ask({
+    title: said(workflow, locale.value, 'title'),
+    fields: startFields(t),
+    saveLabel: t('legal.compliance.workflow.start'),
+    save: async (values) => {
+        const answer = await api.startRun(props.entity, workflow.id, values);
+        shown.value = answer.data.id;
+
+        return answer;
+    },
+    done: () => t('legal.compliance.workflow.started'),
+});
 </script>
 
 <template>
@@ -77,6 +85,7 @@ const start = (workflow) => props.actions.act(`start-${workflow.id}`, async () =
           <p v-if="workflow.purpose" class="quiet"><bdi>{{ workflow.purpose }}</bdi></p>
           <ul v-if="workflow.runs.length > 0" class="runs">
             <li v-for="run in workflow.runs" :key="run.id">
+              <p v-if="run.about" class="about">{{ runIsFor(t, run.about, locale) }}</p>
               <div class="run">
                 <span>{{ t('legal.compliance.workflow.startedOn', { date: formatDate(run.started_on, locale) }) }}</span>
                 <StatusChip :tone="toneOf(run.state)" :label="wordFor(words.run_states, run.state, locale)" />
@@ -97,7 +106,7 @@ const start = (workflow) => props.actions.act(`start-${workflow.id}`, async () =
           </ol>
 
           <p v-if="actions.mayWrite.value" class="do">
-            <UiButton size="sm" :loading="actions.busy.value === `start-${workflow.id}`" @click="start(workflow)">{{ t('legal.compliance.workflow.start') }}</UiButton>
+            <UiButton size="sm" @click="start(workflow)">{{ t('legal.compliance.workflow.start') }}</UiButton>
             <UiButton size="sm" variant="ghost" @click="write(workflow)">{{ t('legal.compliance.revise') }}</UiButton>
           </p>
         </FoldedRow>
@@ -113,6 +122,7 @@ const start = (workflow) => props.actions.act(`start-${workflow.id}`, async () =
 .bad { font-weight: 600; color: var(--danger-text); }
 .runs { margin: 0; padding: 0; list-style: none; }
 .runs > li { padding-block: 8px; border-block-start: 1px solid var(--border); }
+.about { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
 .run { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; color: var(--text); }
 .run__now { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 13.5px; }
 .plan { margin: 0; padding-inline-start: 1.5rem; font-size: 14px; line-height: 1.8; color: var(--text); }

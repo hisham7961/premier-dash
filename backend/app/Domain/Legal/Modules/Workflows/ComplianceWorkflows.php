@@ -23,6 +23,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -121,9 +122,10 @@ final readonly class ComplianceWorkflows
      * Open a run because somebody asked for one now.
      *
      * @param  array<string, mixed>  $about  What it is about: a record, a requirement or an obligation.
+     * @param  list<string>  $open  The areas this person may read. What is in another one is not known to them.
      * @return array{0: ComplianceWorkflowRun|null, 1: list<string>}
      */
-    public function start(ComplianceWorkflow $workflow, array $about, User $by, CarbonImmutable $on): array
+    public function start(ComplianceWorkflow $workflow, array $about, User $by, CarbonImmutable $on, array $open): array
     {
         if (! $this->entities->isGranted((int) $workflow->legal_entity_id)) {
             return [null, ['unknown:legal_entity']];
@@ -133,7 +135,7 @@ final readonly class ComplianceWorkflows
             return [null, ['not_active']];
         }
 
-        $problems = $this->problemsWithSubject((int) $workflow->legal_entity_id, $about);
+        $problems = $this->problemsWithSubject((int) $workflow->legal_entity_id, $about, $open);
 
         return $problems === [] ? $this->open($workflow, $about, $by, $on) : [null, $problems];
     }
@@ -506,26 +508,34 @@ final readonly class ComplianceWorkflows
 
     /**
      * @param  array<string, mixed>  $about
+     * @param  list<string>  $open
      * @return list<string>
      */
-    private function problemsWithSubject(int $entityId, array $about): array
+    private function problemsWithSubject(int $entityId, array $about, array $open): array
     {
-        $problems = [];
-
-        foreach ([
+        $named = array_filter([
             'compliance_record_id' => ComplianceRecord::class,
             'compliance_requirement_id' => ComplianceRequirement::class,
             'legal_obligation_id' => LegalObligation::class,
-        ] as $column => $model) {
-            if (filled($about[$column] ?? null) && ! $model::query()
+        ], static fn (string $column): bool => filled($about[$column] ?? null), ARRAY_FILTER_USE_KEY);
+
+        if (count($named) > 1) {
+            return ['one_subject_only'];
+        }
+
+        foreach ($named as $column => $model) {
+            $found = $model::query()
                 ->where('legal_entity_id', $entityId)
                 ->whereKey((int) $about[$column])
-                ->exists()) {
-                $problems[] = 'unknown:'.$column;
+                ->when($model !== LegalObligation::class, static fn (Builder $q) => $q->whereIn('module_key', $open))
+                ->exists();
+
+            if (! $found) {
+                return ['unknown:'.$column];
             }
         }
 
-        return $problems;
+        return [];
     }
 
     /** @return array<string, mixed> */

@@ -5,7 +5,7 @@
  * languages. Nothing here knows the name of a module or of a field, so a register added on the
  * server is drawn without a change to this client.
  */
-import { formatDate, formatDateTime, formatList, formatNumber, toApiDate } from './format.js';
+import { formatDate, formatDateRange, formatDateTime, formatList, formatNumber, toApiDate } from './format.js';
 import { plainNumber } from './formFields.js';
 
 const ZONE = globalThis.__PREMIER__?.timezone ?? 'Asia/Kuwait';
@@ -56,6 +56,30 @@ const TONES = {
 };
 
 export const toneOf = (state) => TONES[state] ?? 'neutral';
+
+/**
+ * How a set of requirements stands, from the server's count of each status.
+ *
+ * What nobody has assessed is among the ones asked for and never among the ones met.
+ *
+ * @param {Record<string, number>} by
+ * @param {{value: string}[]} statuses the closed list, in the order it is told in
+ */
+export function standingOf(by, statuses) {
+    return {
+        met: by.met,
+        owed: Object.values(by).reduce((all, n) => all + n, 0) - by.not_applicable,
+        counts: statuses.filter(({ value }) => value !== 'met' && by[value] > 0).map(({ value }) => ({ value, n: by[value] })),
+    };
+}
+
+/** The same duty falls due every quarter, so its period is part of its name. */
+export const forPeriod = (title, { period_start: from, period_end: to }, locale) => together([title, from && to && formatDateRange(from, to, locale)], locale);
+
+/** What one time through a workflow is for, or that the reader may not open the area it is in. */
+export const runIsFor = (t, about, locale) => (about.withheld
+    ? t('legal.compliance.workflow.isForHidden')
+    : t('legal.compliance.workflow.isFor', { what: forPeriod(said(about, locale, 'title'), about, locale) }));
 
 /* ── Addresses ────────────────────────────────────────────────────────────────────────── */
 

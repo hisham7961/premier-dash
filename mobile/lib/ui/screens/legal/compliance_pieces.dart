@@ -411,6 +411,7 @@ class RowsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
+    final clear = MediaQuery.textScalerOf(context).scale(14);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -438,8 +439,12 @@ class RowsCard extends StatelessWidget {
                     padding: const EdgeInsetsDirectional.only(top: 2, end: 8),
                     child: ProseText(words, style: small),
                   ),
-                for (final part in head)
-                  Padding(padding: const EdgeInsetsDirectional.only(top: 10, end: 8), child: part),
+                for (final (at, part) in head.indexed)
+                  Padding(
+                    // A field's name stands on its top edge, so the first keeps clear of the words above.
+                    padding: EdgeInsetsDirectional.only(top: at == 0 ? clear : 10, end: 8),
+                    child: part,
+                  ),
                 if (empty case final words? when rows.isEmpty)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(top: 6, end: 8, bottom: 2),

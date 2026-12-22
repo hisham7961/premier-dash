@@ -9,6 +9,7 @@ import ReportTable from '../ReportTable.vue';
 import ResourceState from '../../../ResourceState.vue';
 import UiButton from '../../../UiButton.vue';
 import UiField from '../../../UiField.vue';
+import UiInput from '../../../UiInput.vue';
 import UiSelect from '../../../UiSelect.vue';
 import { compliance as api, exportsApi } from '../../../../api/endpoints.js';
 import { useEntityResource } from '../../../../composables/useLegalScope.js';
@@ -33,7 +34,8 @@ const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const ui = useUiStore();
 
-const asked = reactive({ dataset: props.only ?? 'requirements', columns: [], module: '', status: '', jurisdiction_id: '' });
+const everything = { columns: [], module: '', status: '', jurisdiction_id: '', documents: '', from: '', to: '' };
+const asked = reactive({ dataset: props.only ?? 'requirements', ...everything });
 const page = ref(1);
 const perPage = ref(50);
 
@@ -42,27 +44,36 @@ const catalogue = useEntityResource((entity, signal) => Promise.all([
 ]).then(([reports, controls, technology, places]) => ({
     ...reports.data,
     formats: reports.meta.formats,
+    documents: reports.meta.documents,
     // A module of both workspaces is one module.
     modules: [...new Map([...controls.data.modules, ...technology.data.modules].map((one) => [one.key, one])).values()]
         .filter((one) => one.permitted).map((one) => ({ ...one, value: one.key })),
     places: places.data.map((one) => ({ value: String(one.id), label: one.name, label_ar: one.name_ar })),
 })), () => props.version);
 
-const known = computed(() => catalogue.data.value ?? { reports: [], saved: [], modules: [], places: [], formats: [] });
+const known = computed(() => catalogue.data.value ?? { reports: [], saved: [], modules: [], places: [], formats: [], documents: [] });
 const report = computed(() => known.value.reports.find((one) => one.key === asked.dataset));
+const hasCountry = (one) => one.columns.some((column) => column.key === 'jurisdiction');
+/** A period that ends before it begins is no question: no list is shown for it, and none is kept or taken. */
+const backwards = computed(() => asked.from !== '' && asked.to !== '' && asked.to < asked.from);
 const question = computed(() => ({
     columns: asked.columns, module: asked.module || null, status: asked.status || null, jurisdiction_id: asked.jurisdiction_id || null,
+    documents: asked.documents || null, from: asked.from || null, to: (!backwards.value && asked.to) || null,
 }));
 
 const answer = useEntityResource(
     (entity, signal) => api.report(entity, asked.dataset, { ...question.value, page: page.value, per_page: perPage.value }, signal),
-    () => JSON.stringify([asked, page.value, perPage.value, props.version]),
+    () => JSON.stringify([asked.dataset, question.value, page.value, perPage.value, props.version]),
 );
 watch([() => JSON.stringify(asked), perPage], () => { page.value = 1; });
 
-/** Another question has other columns and other statuses. */
+/** Another question has other columns and other statuses, and may know no country and no papers. */
 function ask(dataset) {
-    Object.assign(asked, { dataset, columns: [], status: '' });
+    const next = known.value.reports.find((one) => one.key === dataset);
+    Object.assign(asked, {
+        dataset, columns: [], status: '',
+        jurisdiction_id: hasCountry(next) ? asked.jurisdiction_id : '', documents: next.counts_documents ? asked.documents : '',
+    });
 }
 const shows = (column) => asked.columns.length === 0 || asked.columns.includes(column.key);
 function toggle(column) {
@@ -72,7 +83,7 @@ function toggle(column) {
     asked.columns = next.length === all.length ? [] : next;
 }
 const recall = (saved) => Object.assign(asked, {
-    dataset: saved.dataset, columns: saved.columns, module: saved.filters.module ?? '', status: saved.filters.status ?? '',
+    ...everything, ...saved.filters, dataset: saved.dataset, columns: saved.columns,
     jurisdiction_id: saved.filters.jurisdiction_id ? String(saved.filters.jurisdiction_id) : '',
 });
 
@@ -114,13 +125,13 @@ async function take(format) {
 
     <PageSection :title="report ? said(report, locale) : ''" :subtitle="report ? said(report, locale, 'about') : null" framed>
       <template #actions>
-        <UiButton v-if="!only && actions.mayWrite.value" size="sm" @click="keep">{{ t('legal.compliance.report.keep') }}</UiButton>
+        <UiButton v-if="!only && actions.mayWrite.value" size="sm" :disabled="backwards" @click="keep">{{ t('legal.compliance.report.keep') }}</UiButton>
         <template v-if="auth.can('reports.export')">
-          <UiButton v-for="format in known.formats" :key="format" size="sm" :loading="taking === format" :aria-label="t('legal.compliance.report.take', { format: format.toUpperCase() })" @click="take(format)">{{ format.toUpperCase() }}</UiButton>
+          <UiButton v-for="format in known.formats" :key="format" size="sm" :disabled="backwards" :loading="taking === format" :aria-label="t('legal.compliance.report.take', { format: format.toUpperCase() })" @click="take(format)">{{ format.toUpperCase() }}</UiButton>
         </template>
       </template>
       <div v-if="report" class="choices">
-        <UiField v-if="!only" :label="t('legal.compliance.report.which')" for-id="report-which">
+        <UiField v-if="!only" :label="t('legal.compliance.report.which')" for-id="report-which" class="choices__wide">
           <UiSelect id="report-which" :model-value="asked.dataset" :options="known.reports.map((one) => ({ value: one.key, label: said(one, locale) }))" @update:model-value="ask" />
         </UiField>
         <UiField :label="t('legal.compliance.report.module')" for-id="report-module">
@@ -129,9 +140,19 @@ async function take(format) {
         <UiField :label="t('legal.compliance.report.status')" for-id="report-status">
           <UiSelect id="report-status" v-model="asked.status" :options="choicesFrom(report.statuses, locale)" :placeholder="t('legal.compliance.report.every')" />
         </UiField>
-        <UiField v-if="report.columns.some((column) => column.key === 'jurisdiction')" :label="t('legal.compliance.form.country')" for-id="report-country">
+        <UiField v-if="hasCountry(report)" :label="t('legal.compliance.form.country')" for-id="report-country">
           <UiSelect id="report-country" v-model="asked.jurisdiction_id" :options="choicesFrom(known.places, locale)" :placeholder="t('legal.compliance.report.every')" />
         </UiField>
+        <UiField v-if="report.counts_documents" :label="t('legal.compliance.report.documents')" for-id="report-documents">
+          <UiSelect id="report-documents" v-model="asked.documents" :options="choicesFrom(known.documents, locale)" :placeholder="t('legal.compliance.report.every')" />
+        </UiField>
+        <UiField :label="t('legal.compliance.report.from')" for-id="report-from">
+          <UiInput id="report-from" v-model="asked.from" type="date" :max="asked.to || null" />
+        </UiField>
+        <UiField :label="t('legal.compliance.report.to')" for-id="report-to" :error="backwards ? t('legal.compliance.report.backwards') : null">
+          <UiInput id="report-to" v-model="asked.to" type="date" :min="asked.from || null" :invalid="backwards" />
+        </UiField>
+        <p v-if="asked.from || asked.to" class="choices__wide quiet">{{ said(report, locale, 'period') }}</p>
         <details class="columns">
           <summary>{{ isolateFigures(t('legal.compliance.report.columns', { shown: formatNumber(report.columns.filter(shows).length, { locale }), of: formatNumber(report.columns.length, { locale }) })) }}</summary>
           <div class="columns__all" role="group" :aria-label="t('legal.compliance.report.chooseColumns')">
@@ -139,7 +160,7 @@ async function take(format) {
           </div>
         </details>
       </div>
-      <ResourceState :resource="answer" :rows="4">
+      <ResourceState v-if="!backwards" :resource="answer" :rows="4">
         <p class="total">{{ isolateFigures(tn('legal.compliance.report.lines', answer.data.value.meta.total, { n: formatNumber(answer.data.value.meta.total, { locale }) })) }}</p>
         <ReportTable :answer="answer.data.value" @page="page = $event" @per-page="perPage = $event" />
       </ResourceState>
@@ -148,7 +169,8 @@ async function take(format) {
 </template>
 
 <style scoped>
-.choices { display: grid; gap: 12px 16px; padding: 14px 16px; border-block-end: 1px solid var(--border); }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 14px 16px; border-block-end: 1px solid var(--border); }
+.choices__wide { grid-column: 1 / -1; margin: 0; }
 .columns { grid-column: 1 / -1; font-size: 13.5px; color: var(--text-muted); }
 .columns summary { width: fit-content; min-height: 32px; cursor: pointer; }
 .columns__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 16px; padding-block-start: 4px; color: var(--text); }
@@ -160,5 +182,8 @@ async function take(format) {
 .kept li + li { border-block-start: 1px solid var(--border); }
 .kept__name { min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
 .quiet { font-size: 13px; color: var(--text-muted); }
-@media (min-width: 640px) { .choices { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } }
+@media (min-width: 640px) {
+    .choices { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+    .field.choices__wide { grid-column: auto; }
+}
 </style>

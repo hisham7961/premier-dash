@@ -43,7 +43,7 @@ const alike = (share) => formatPercent(Number(share) * 100, { locale: locale.val
 /** Likenesses that wait for a person, before the history of what was compared. */
 const waiting = computed(() => rows.value.flatMap((run) => run.matches
     .filter((match) => match.adjudication === 'pending')
-    .map((match) => ({ ...match, compared: run.subject_label, list: run.list }))));
+    .map((match) => ({ ...match, compared: run.subject_label, as: run.subject_kind, list: run.list }))));
 /** With nothing compared there is no count to print: a nought would read as "nothing found". */
 const position = computed(() => (meta.value.position?.state === 'unavailable' ? meta.value.position : { state: 'ok', value: String(waiting.value.length) }));
 
@@ -125,7 +125,7 @@ const addList = () => props.actions.ask({
 
     <PageSection v-if="waiting.length > 0" :title="t('legal.compliance.screening.toDecide')" framed>
       <DataTable :columns="matchColumns" :rows="waiting">
-        <template #cell-compared="{ value }"><bdi>{{ value }}</bdi></template>
+        <template #cell-compared="{ row }"><bdi>{{ row.compared }}</bdi><span class="quiet block">{{ wordFor(meta.words.subject_kinds, row.as, locale) }}</span></template>
         <template #cell-name_on_list="{ row }"><bdi>{{ row.name_on_list }}</bdi> <span class="quiet mono"><bdi>{{ row.reference }}</bdi></span></template>
         <template #cell-likeness="{ value }">{{ alike(value) }}</template>
         <template #cell-list="{ value }"><span class="quiet">{{ listNamed(value) }}</span></template>

@@ -133,6 +133,8 @@ class ScreeningPanel extends StatelessWidget {
                 RowTile(
                   title: isolated('${run['subject_label']}'),
                   lines: [
+                    // One person can be both an owner and a director, and is decided about as each.
+                    wordFor(strings, words['subject_kinds'], run['subject_kind']),
                     strings('legal.compliance.countOf', {
                       'what': strings('legal.compliance.screening.onTheList'),
                       'n': together(strings, [match['name_on_list'], match['reference']]),

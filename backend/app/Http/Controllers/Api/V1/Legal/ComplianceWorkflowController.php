@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Workflows\ComplianceWorkflows;
@@ -32,6 +33,10 @@ class ComplianceWorkflowController extends Controller
         'steps.approval.decider:id,name', 'steps.evidence.document',
     ];
 
+    private const WORKFLOW_WITH = [
+        'owner:id,name', 'steps.owner:id,name', 'runs.steps', 'runs.record', 'runs.requirement', 'runs.obligation.rule',
+    ];
+
     public function __construct(
         private readonly ComplianceWorkflows $workflows,
         private readonly EvidenceLinks $evidence,
@@ -42,12 +47,13 @@ class ComplianceWorkflowController extends Controller
         $rows = ComplianceWorkflow::query()
             ->where('legal_entity_id', $entity->id)
             ->when(! $request->boolean('include_retired'), fn ($q) => $q->active())
-            ->with(['owner:id,name', 'steps.owner:id,name', 'runs' => fn ($runs) => $runs->orderByDesc('id'), 'runs.steps'])
+            ->with(self::WORKFLOW_WITH)
             ->orderBy('id')
             ->get();
+        $reader = $this->reader($request);
 
         return response()->json([
-            'data' => $rows->map($this->workflow(...))->all(),
+            'data' => $rows->map(fn (ComplianceWorkflow $workflow): array => $this->workflow($workflow, $reader))->all(),
             'meta' => ['legal_entity_id' => (int) $entity->id, 'words' => self::words()],
         ]);
     }
@@ -59,7 +65,7 @@ class ComplianceWorkflowController extends Controller
 
         return $workflow === null
             ? $this->refused($problems)
-            : response()->json(['data' => $this->workflow($workflow->load(['owner:id,name', 'steps.owner:id,name', 'runs.steps']))], 201);
+            : response()->json(['data' => $this->workflow($workflow->load(self::WORKFLOW_WITH), $this->reader($request))], 201);
     }
 
     public function update(Request $request, LegalEntity $entity, ComplianceWorkflow $workflow): JsonResponse
@@ -76,7 +82,7 @@ class ComplianceWorkflowController extends Controller
 
         return $revised === null
             ? $this->refused($problems)
-            : response()->json(['data' => $this->workflow($revised->load(['owner:id,name', 'steps.owner:id,name', 'runs.steps']))]);
+            : response()->json(['data' => $this->workflow($revised->load(self::WORKFLOW_WITH), $this->reader($request))]);
     }
 
     public function start(Request $request, LegalEntity $entity, ComplianceWorkflow $workflow): JsonResponse
@@ -91,7 +97,7 @@ class ComplianceWorkflowController extends Controller
         ]);
 
         $on = isset($data['started_on']) ? CarbonImmutable::parse($data['started_on'], BusinessTime::zone()) : BusinessTime::today();
-        [$run, $problems] = $this->workflows->start($workflow, $data, $this->reader($request), $on);
+        [$run, $problems] = $this->workflows->start($workflow, $data, $this->reader($request), $on, $this->readableModules($this->reader($request)));
 
         return $run === null ? $this->refused($problems) : $this->answer($request, $run, 201);
     }
@@ -150,10 +156,9 @@ class ComplianceWorkflowController extends Controller
 
         $body = [
             'data' => [
-                ...$this->runLine($run),
+                ...$this->runLine($run, $this->reader($request)),
                 'workflow' => ['id' => (int) $run->workflow->id, 'title' => $run->workflow->title, 'title_ar' => $run->workflow->title_ar ?? $run->workflow->title],
                 'stopped_because' => $run->stopped_because,
-                'about' => $this->about($run),
                 'steps' => $run->steps->map(fn (ComplianceWorkflowRunStep $step): array => $this->step($step, $documents))->all(),
             ],
             'meta' => ['legal_entity_id' => (int) $run->legal_entity_id, 'words' => self::words()],
@@ -163,9 +168,9 @@ class ComplianceWorkflowController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function workflow(ComplianceWorkflow $workflow): array
+    private function workflow(ComplianceWorkflow $workflow, User $reader): array
     {
-        $runs = $workflow->runs;
+        $runs = $workflow->runs->sortByDesc('id');
 
         return [
             'id' => (int) $workflow->id,
@@ -188,12 +193,12 @@ class ComplianceWorkflowController extends Controller
                 'needs_approval' => (bool) $step->needs_approval,
             ])->all(),
             'running' => $runs->filter(static fn (ComplianceWorkflowRun $run): bool => $run->isRunning())->count(),
-            'runs' => $runs->take(12)->map($this->runLine(...))->values()->all(),
+            'runs' => $runs->take(12)->map(fn (ComplianceWorkflowRun $run): array => $this->runLine($run, $reader))->values()->all(),
         ];
     }
 
     /** @return array<string, mixed> */
-    private function runLine(ComplianceWorkflowRun $run): array
+    private function runLine(ComplianceWorkflowRun $run, User $reader): array
     {
         $now = $run->steps->first(static fn (ComplianceWorkflowRunStep $step): bool => in_array($step->state, [Words::CURRENT, Words::AWAITING_APPROVAL], true));
 
@@ -202,6 +207,7 @@ class ComplianceWorkflowController extends Controller
             'state' => $run->state,
             'started_on' => $run->started_on->toDateString(),
             'period' => $run->slot,
+            'about' => $this->about($run, $reader),
             'ended_at' => $run->ended_at?->toIso8601String(),
             'done' => $run->steps->where('state', Words::DONE)->count(),
             'of' => $run->steps->count(),
@@ -243,15 +249,40 @@ class ComplianceWorkflowController extends Controller
         ];
     }
 
-    /** @return array<string, mixed>|null */
-    private function about(ComplianceWorkflowRun $run): ?array
+    /**
+     * What this time through is about. An entry or a requirement of an area the reader may not open
+     * is said to exist and is not named.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function about(ComplianceWorkflowRun $run, User $reader): ?array
     {
-        return match (true) {
-            $run->record !== null => ['subject' => 'record', 'id' => (int) $run->record->id, 'title' => $run->record->label, 'title_ar' => $run->record->label_ar ?? $run->record->label],
-            $run->requirement !== null => ['subject' => 'requirement', 'id' => (int) $run->requirement->id, 'title' => $run->requirement->title, 'title_ar' => $run->requirement->title_ar ?? $run->requirement->title],
-            $run->obligation !== null => ['subject' => 'obligation', 'id' => (int) $run->obligation->id, 'title' => $run->obligation->rule?->title, 'title_ar' => $run->obligation->rule?->title_ar ?? $run->obligation->rule?->title],
-            default => null,
+        [$subject, $row, $en, $ar] = match (true) {
+            $run->record !== null => ['record', $run->record, $run->record->label, $run->record->label_ar],
+            $run->requirement !== null => ['requirement', $run->requirement, $run->requirement->title, $run->requirement->title_ar],
+            // One entered by hand has no rule, and its key is all there is to call it by.
+            $run->obligation !== null => ['obligation', $run->obligation, $run->obligation->rule->title ?? $run->obligation->obligation_key, $run->obligation->rule?->title_ar],
+            default => [null, null, null, null],
         };
+
+        if ($row === null) {
+            return null;
+        }
+
+        $module = $subject === 'obligation' ? null : (string) $row->module_key;
+        $withheld = $module !== null && ! in_array($module, $this->readableModules($reader), true);
+
+        return [
+            'subject' => $subject,
+            'id' => $withheld ? null : (int) $row->id,
+            'module' => $withheld ? null : $module,
+            'title' => $withheld ? LegalFactKey::MASK : $en,
+            'title_ar' => $withheld ? LegalFactKey::MASK : ($ar ?? $en),
+            // The same duty falls due every quarter, so its period is part of its name.
+            'period_start' => $subject === 'obligation' ? $row->period_start?->toDateString() : null,
+            'period_end' => $subject === 'obligation' ? $row->period_end?->toDateString() : null,
+            'withheld' => $withheld,
+        ];
     }
 
     /** @return array{id: int, name: string}|null */

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\Requirements;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary as Words;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;
@@ -102,7 +101,7 @@ final readonly class RequirementDerivation
     {
         $rules = [];
 
-        foreach ($this->rules->jurisdictionsOf($entity, $asOf, ComplianceModuleRegistry::PRIVACY) as $id) {
+        foreach (array_keys($this->rules->reach($entity, $asOf)) as $id) {
             foreach ($this->rules->contested($id, $asOf) as [$rule]) {
                 $rules[] = (int) $rule->id;
             }
