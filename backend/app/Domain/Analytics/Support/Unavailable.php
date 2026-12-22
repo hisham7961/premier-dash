@@ -293,6 +293,22 @@ final class Unavailable
     public const NOBODY_RECORDED_IT = 'nobody_recorded_it';
 
     /**
+     * Whether a business is registered for a tax somewhere is on no record.
+     *
+     * Neither registered nor unregistered. Which of the two it is decides whether a tax is owed at
+     * all, so nothing is worked out as though the question had been answered.
+     */
+    public const NO_REGISTRATION_ON_RECORD = 'no_registration_on_record';
+
+    /**
+     * Taxes are recorded under names nobody has placed on a line of a return.
+     *
+     * Their amounts are held. Whether one may be recovered, or is a reverse charge, or was withheld
+     * from a supplier is what the owner of the books has to say.
+     */
+    public const TAXES_NOT_SORTED = 'taxes_not_sorted';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -464,6 +480,14 @@ final class Unavailable
             self::NOBODY_RECORDED_IT => [
                 'en' => 'Nobody has recorded this here yet, so it is left empty and not read as nought.',
                 'ar' => 'لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً.',
+            ],
+            self::NO_REGISTRATION_ON_RECORD => [
+                'en' => 'No registration for this tax is on record, and nothing here says the business is not registered.',
+                'ar' => 'لا يوجد في السجل تسجيل لهذه الضريبة، ولا شيء هنا يقول إن المنشأة غير مسجَّلة.',
+            ],
+            self::TAXES_NOT_SORTED => [
+                'en' => 'Some taxes have not been placed on a line of the return, so what they are is not known.',
+                'ar' => 'لم توضع بعض الضرائب في بند من بنود الإقرار، فلا يُعرف ما هي.',
             ],
             default => [
                 'en' => 'This figure is not available.',

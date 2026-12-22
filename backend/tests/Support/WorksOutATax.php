@@ -40,6 +40,9 @@ trait WorksOutATax
     /** @var array<string, int> a product of each category, by its name */
     private array $goods = [];
 
+    /** @var array<string, array{0: int, 1: int}> a tax declared to be of each kind */
+    private array $declared = [];
+
     private function openTheBooks(string $country = 'AE'): void
     {
         $this->seedPermissions();
@@ -76,6 +79,53 @@ trait WorksOutATax
             sign: str_ends_with($type, 'refund') ? -1 : 1, date: $on, currency: $currency,
             on: ['product' => $this->of($category), 'customer' => $customer],
         );
+    }
+
+    /**
+     * A posted supplier's document and the tax lines Odoo wrote on it, each under a tax the owner
+     * declared to be of a kind, or under one nobody has sorted.
+     *
+     * @param  list<array{0: ?string, 1: string}>  $taxes  what the tax was declared as, and its amount
+     */
+    private function bought(string $amount, array $taxes, string $on = '2026-02-10', string $type = 'in_invoice'): int
+    {
+        $sign = str_ends_with($type, 'refund') ? -1 : 1;
+        $odooId = $this->aSale($this->connectionId, (int) $this->book->id, $type, $amount, sign: $sign, date: $on);
+        $invoiceId = (int) DB::table('invoices')->where('odoo_id', $odooId)->value('id');
+
+        foreach ($taxes as [$declared, $tax]) {
+            [$taxId, $taxOdooId] = $this->taxDeclaredAs($declared);
+            DB::table('invoice_taxes')->insert([
+                'odoo_connection_id' => $this->connectionId, 'odoo_id' => $this->anOdooId(), 'invoice_id' => $invoiceId,
+                'move_odoo_id' => $odooId, 'company_id' => $this->book->id, 'tax_id' => $taxId, 'tax_odoo_id' => $taxOdooId,
+                'name' => 'Fixture tax', 'base_amount_company' => $amount, 'tax_amount_company' => $tax, 'tax_amount' => $tax,
+                'currency_code' => 'KWD', 'company_currency_code' => 'KWD', 'move_type' => $type, 'move_state' => 'posted',
+                'invoice_date' => $on, 'sign' => $sign, 'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        return $odooId;
+    }
+
+    /** @return array{0: int, 1: int} the tax that stands for a declaration, made once: its id and Odoo's */
+    private function taxDeclaredAs(?string $category): array
+    {
+        return $this->declared[$category ?? ''] ??= (function () use ($category): array {
+            $odooId = $this->anOdooId();
+            $id = DB::table('taxes')->insertGetId([
+                'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId, 'company_id' => $this->book->id,
+                'name' => 'Fixture purchase tax '.($category ?? 'nobody sorted'), 'type_tax_use' => 'purchase', 'amount_type' => 'percent',
+                'amount' => '5', 'classification' => 'rated', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+
+            if ($category !== null) {
+                DB::table('tax_category_assignments')->insert([
+                    'company_id' => $this->book->id, 'tax_id' => $id, 'category' => $category, 'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
+
+            return [$id, $odooId];
+        })();
     }
 
     /** The product that stands for a category, made once. */

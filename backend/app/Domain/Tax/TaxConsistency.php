@@ -572,6 +572,12 @@ final class TaxConsistency
         return $this->uncategorised($companyId);
     }
 
+    /** How many of a company's taxes nobody has placed on a line of a return. */
+    public function unsortedTaxes(int $companyId): int
+    {
+        return $this->unmappedTaxes($companyId)['count'];
+    }
+
     /** @return array{count: int, examples: list<string>} */
     private function ambiguousZeroRates(int $companyId): array
     {

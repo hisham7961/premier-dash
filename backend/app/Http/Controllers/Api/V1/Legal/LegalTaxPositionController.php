@@ -12,6 +12,7 @@ use App\Domain\Legal\Tax\TaxPosition;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\LegalEntity;
+use App\Providers\Legal\TaxMissingData;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,6 +51,7 @@ class LegalTaxPositionController extends Controller
     public function __construct(
         private readonly TaxPosition $position,
         private readonly InReadersCurrency $readers,
+        private readonly TaxMissingData $missing,
     ) {}
 
     public function show(Request $request, LegalEntity $entity): JsonResponse
@@ -72,6 +74,7 @@ class LegalTaxPositionController extends Controller
         return response()->json([
             'data' => [
                 ...$position,
+                'missing_data' => $this->missing->of($entity, $period['from'], $period['to'], $position, $disclosure),
                 'in_your_currency' => $book === null ? null : $this->readers->of(
                     $position['figures'], $request->user()->effectiveReportingCurrency(), $period['to'], $book,
                 ),

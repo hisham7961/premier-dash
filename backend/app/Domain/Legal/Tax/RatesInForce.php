@@ -38,6 +38,29 @@ final readonly class RatesInForce
             : self::in($rules, (int) $entity->jurisdiction_id, $tax, $from, $to);
     }
 
+    /**
+     * The tax on value added under the name this entity's place gives it, and its rates.
+     *
+     * One country calls it VAT, another GST, and none charges both. Where no approved rule states
+     * either, the answer is VAT with no rate.
+     *
+     * @return array{0: string, 1: self}
+     */
+    public static function onValueAdded(RulesInForce $rules, LegalEntity $entity, string $from, string $to): array
+    {
+        $found = [];
+
+        foreach (TaxType::VALUE_ADDED as $tax) {
+            $found[$tax] = self::over($rules, $entity, $tax, $from, $to);
+
+            if ($found[$tax]->listed() !== [] || self::contestedRates($tax, $found[$tax]->ambiguous()) !== []) {
+                return [$tax, $found[$tax]];
+            }
+        }
+
+        return [TaxType::VAT, $found[TaxType::VAT]];
+    }
+
     /** The same for one place, whichever entity is asking. */
     public static function in(RulesInForce $rules, int $jurisdictionId, string $tax, string $from, string $to): self
     {

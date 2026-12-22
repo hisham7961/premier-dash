@@ -16,6 +16,7 @@ use App\Domain\Money\MoneySum;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
 
 /**
@@ -89,26 +90,28 @@ final class VatReturn
             return TaxComputation::refused(self::KIND, $from, $to, $currency, 'currency_not_settled', (string) $why->detail, (string) $why->detailAr);
         }
 
-        $sales = $this->onSales($position, $currency);
+        $in ??= TaxCurrency::ofTheBooks($currency, $to);
+        [$purchases, $selfAssessed] = $this->onPurchases($book, $entity, (string) $position['tax'], $from, $to, $in, $naming);
+        $sales = [...$this->onSales($position, $currency), ...$selfAssessed];
         $output = TaxComputation::total(
             $sales, $currency,
-            'Each kind of sale at the rate the rule approved for it.',
-            'كل نوع من المبيعات بالنسبة التي اعتمدتها القاعدة له.',
+            'Each kind of sale at the rate the rule approved for it'.($selfAssessed === [] ? '.' : ', and the tax the business owes on its own purchases.'),
+            'كل نوع من المبيعات بالنسبة التي اعتمدتها القاعدة له'.($selfAssessed === [] ? '.' : '، والضريبة المستحقة على المنشأة عن مشترياتها.'),
         );
 
-        $purchases = $this->onPurchases($book, $entity, $from, $to, $in ?? TaxCurrency::ofTheBooks($currency, $to), $naming);
         $input = TaxComputation::total(
             $purchases, $currency,
             'The tax suppliers charged, in the part an approved rule lets the business recover.',
             'الضريبة التي حمّلها الموردون، بالقدر الذي تسمح قاعدة معتمدة باسترداده.',
         );
 
-        [$adjustments, $adjusted, $net] = $this->settle($entity, $from, $to, $currency, $output, $input);
+        [$adjustments, $adjusted, $net] = $this->settle($entity, (string) $position['tax'], $from, $to, $currency, $output, $input);
 
         return new TaxComputation(self::KIND, $from, $to, $currency, [
             TaxComputationLine::heading('sales', 'Tax on sales', 'الضريبة على المبيعات'),
             ...$sales,
             new TaxComputationLine(self::OUTPUT_TAX, TaxComputationLine::TOTAL, 'Output tax', 'ضريبة المخرجات', $output, madeOf: TaxComputation::adding($sales)),
+            ...self::besideTheBooks($position),
             TaxComputationLine::heading('purchases', 'Tax on purchases', 'الضريبة على المشتريات'),
             ...$purchases,
             new TaxComputationLine(self::INPUT_TAX, TaxComputationLine::TOTAL, 'Input tax that may be recovered', 'ضريبة المدخلات القابلة للاسترداد', $input, madeOf: TaxComputation::adding($purchases)),
@@ -151,61 +154,174 @@ final class VatReturn
     }
 
     /**
-     * What suppliers charged and how much of it comes back, cut where that rule changed.
+     * What the books recorded on the same sales and how far it is from the total above.
      *
+     * Beside it and in no total: one was posted by Odoo and the other is worked out here.
+     *
+     * @param  array<string, mixed>  $position
      * @return list<TaxComputationLine>
      */
-    private function onPurchases(Company $book, LegalEntity $entity, string $from, string $to, TaxCurrency $in, bool $naming): array
+    private static function besideTheBooks(array $position): array
+    {
+        return [
+            new TaxComputationLine(
+                'sales:recorded', TaxComputationLine::MEMO,
+                'Tax on these sales, as recorded in the books', 'الضريبة على هذه المبيعات كما سُجّلت في الدفاتر',
+                $position['figures']['tax_collected'], $position['figures']['taxable_base'],
+            ),
+            new TaxComputationLine(
+                'sales:difference', TaxComputationLine::MEMO,
+                'Worked out here less what is recorded', 'المحتسب هنا ناقص المسجَّل', $position['figures']['estimate_difference'],
+            ),
+        ];
+    }
+
+    /**
+     * What purchases bring to the return, cut where the rule on recovering it changed.
+     *
+     * What the owner declared of each tax decides which line it is on: one that may not be recovered
+     * is shown and left out, one withheld from a supplier is no part of this return, and a reverse
+     * charge is owed on one side and recovered on the other.
+     *
+     * @return array{0: list<TaxComputationLine>, 1: list<TaxComputationLine>} what is recovered, and
+     *                                                                         what the business owes on its own purchases
+     */
+    private function onPurchases(Company $book, LegalEntity $entity, string $tax, string $from, string $to, TaxCurrency $in, bool $naming): array
     {
         $jurisdiction = (int) $entity->jurisdiction_id;
-        $stretches = $this->rules->stretchesOf($jurisdiction, $from, $to, [RuleOutcome::RATE], RatesForEntity::about(TaxType::VAT, RateBasis::INPUT_TAX));
+        $stretches = $this->rules->stretchesOf($jurisdiction, $from, $to, [RuleOutcome::RATE], RatesForEntity::about($tax, RateBasis::INPUT_TAX));
         $lines = [];
+        $owed = [];
 
         foreach ($stretches as ['from' => $first, 'to' => $last]) {
             [$during, $duringAr] = self::during($first, $last, count($stretches) > 1);
-            $rows = PostedTax::rows([(int) $book->id], $first, $last, Invoice::SUPPLIER_TYPES, $naming);
-            $charged = $this->charged((int) $book->id, $first, $last, $rows, $in);
-            $money = $charged->money()?->rounded();
+            $parts = PostedTax::onPurchases([(int) $book->id], $first, $last, $naming)->groupBy('part');
+            $short = PostedTax::whyIncomplete([(int) $book->id], $first, $last, Invoice::SUPPLIER_TYPES);
+            $of = static fn (string ...$named): Collection => $parts->only($named)->flatten(1)->sortBy('date')->values();
+            $come = fn (Collection $rows, string $side = 'tax'): Metric => $short ?? $this->added($rows, $side, $in);
 
             $lines[] = new TaxComputationLine(
                 'purchases:'.$first.':charged', TaxComputationLine::MEMO,
-                'Charged by suppliers, as recorded'.$during, 'ما حمّله الموردون كما هو مسجَّل'.$duringAr, $charged,
+                'Charged by suppliers, as recorded'.$during, 'ما حمّله الموردون كما هو مسجَّل'.$duringAr,
+                $come($of(PostedTax::RECOVERABLE, PostedTax::UNDECLARED, PostedTax::NOT_RECOVERABLE)),
+                $come($of(PostedTax::RECOVERABLE, PostedTax::UNDECLARED, PostedTax::NOT_RECOVERABLE), 'base'),
             );
 
-            // Nothing was charged, so there is nothing for a rule to give back.
-            $rate = $money?->isZero() === true ? null : $this->rates->one($entity, $jurisdiction, $last, TaxType::VAT, RateBasis::INPUT_TAX, [
-                'No approved rule states how much of the tax on purchases may be recovered.',
-                'لا توجد قاعدة معتمدة تبيّن كم يمكن استرداده من الضريبة على المشتريات.',
-            ]);
+            foreach (self::apartFromIt() as $part => [$label, $labelAr]) {
+                $rows = $of($part);
 
-            $lines[] = match (true) {
-                $money === null => self::recoverable($first, $during, $duringAr, $charged, $charged),
-                $rate instanceof Metric => self::recoverable($first, $during, $duringAr, $rate, $charged),
-                $rate === null => self::recoverable($first, $during, $duringAr, Metric::estimated(
-                    $money, 'No tax was charged on purchases in these days.', [], 'لم تُحمَّل ضريبة على المشتريات في هذه المدة.',
-                ), $charged),
-                default => self::recoverable($first, $during, $duringAr, null, $charged, $rate, TaxWorking::at(
-                    $rows->map(static fn (\stdClass $row): array => [
-                        'amount' => (string) $row->tax, 'code' => (string) $row->code,
-                        'date' => (string) $row->date, 'company_id' => (int) $row->company_id,
-                    ])->all(),
-                    PostedTax::named($rows), $in, $rate,
-                )),
-            };
+                if (self::holdsTax($rows)) {
+                    $lines[] = new TaxComputationLine(
+                        'purchases:'.$first.':'.$part, TaxComputationLine::MEMO, $label.$during, $labelAr.$duringAr, $come($rows), $come($rows, 'base'),
+                    );
+                }
+            }
+
+            $asked = [PostedTax::RECOVERABLE => $of(PostedTax::RECOVERABLE, PostedTax::UNDECLARED)];
+            $reverse = $of(PostedTax::REVERSE_CHARGE);
+
+            if (self::holdsTax($reverse)) {
+                $asked[PostedTax::REVERSE_CHARGE] = $reverse;
+            }
+
+            foreach ($asked as $part => $rows) {
+                $lines[] = $this->recovered($entity, $jurisdiction, $tax, $part, $first, $last, $during, $duringAr, $rows, $come($rows), $in);
+            }
+
+            $due = $of(PostedTax::REVERSE_CHARGE_DUE);
+
+            if (self::holdsTax($due)) {
+                $owed[] = $this->owedByTheBuyer($first, $during, $duringAr, $due, $come($due), $come($reverse, 'base'));
+            }
         }
 
-        return $lines;
+        return [$lines, $owed];
+    }
+
+    /**
+     * The parts of what suppliers' documents carry that are named and recovered nowhere.
+     *
+     * @return array<string, array{0: string, 1: string}>
+     */
+    private static function apartFromIt(): array
+    {
+        return [
+            PostedTax::NOT_RECOVERABLE => ['Of it, tax declared not recoverable, left out', 'منها ضريبة مُصرَّح بأنها غير قابلة للاسترداد، وهي مستبعدة'],
+            PostedTax::UNDECLARED => ['Of it, under taxes nobody has sorted onto a line of the return', 'منها ما هو تحت ضرائب لم يحدد أحد بندها في الإقرار'],
+            PostedTax::UNDECLARED_TAKEN_OFF => ['Taken off suppliers\' documents under taxes nobody has sorted, and left out', 'ما خُصم من مستندات الموردين تحت ضرائب لم يحدد أحد بندها، وهو مستبعد'],
+            PostedTax::WITHHELD => ['Withheld from suppliers, and no part of this return', 'ما استُقطع من الموردين، وليس جزءاً من هذا الإقرار'],
+        ];
+    }
+
+    /**
+     * One kind of tax on purchases at the share an approved rule lets the business recover.
+     *
+     * @param  Collection<int, \stdClass>  $rows
+     */
+    private function recovered(LegalEntity $entity, int $jurisdiction, string $tax, string $part, string $first, string $last, string $during, string $duringAr, Collection $rows, Metric $charged, TaxCurrency $in): TaxComputationLine
+    {
+        $money = $charged->money()?->rounded();
+
+        // Nothing was charged, so there is nothing for a rule to give back.
+        $rate = $money?->isZero() === true ? null : $this->rates->one($entity, $jurisdiction, $last, $tax, RateBasis::INPUT_TAX, [
+            'No approved rule states how much of the tax on purchases may be recovered.',
+            'لا توجد قاعدة معتمدة تبيّن كم يمكن استرداده من الضريبة على المشتريات.',
+        ]);
+
+        return match (true) {
+            $money === null => self::recoverable($part, $first, $during, $duringAr, $charged, $charged),
+            $rate instanceof Metric => self::recoverable($part, $first, $during, $duringAr, $rate, $charged),
+            $rate === null => self::recoverable($part, $first, $during, $duringAr, Metric::estimated(
+                $money, 'No tax was charged on purchases in these days.', [], 'لم تُحمَّل ضريبة على المشتريات في هذه المدة.',
+            ), $charged),
+            default => self::recoverable($part, $first, $during, $duringAr, null, $charged, $rate, TaxWorking::at(
+                $rows->map(static fn (\stdClass $row): array => [
+                    'amount' => (string) $row->tax, 'code' => (string) $row->code,
+                    'date' => (string) $row->date, 'company_id' => (int) $row->company_id,
+                ])->all(),
+                PostedTax::named($rows), $in, $rate,
+            )),
+        };
+    }
+
+    /**
+     * Tax the business owes on its own purchases because the supplier charged none.
+     *
+     * Read and not worked out: Odoo posted it, and no rule about sales speaks to a purchase.
+     *
+     * @param  Collection<int, \stdClass>  $rows
+     */
+    private function owedByTheBuyer(string $first, string $during, string $duringAr, Collection $rows, Metric $posted, Metric $base): TaxComputationLine
+    {
+        $owed = $posted->money()?->negated();
+        $count = (int) $rows->sum('lines');
+
+        return new TaxComputationLine(
+            'purchases:'.$first.':'.PostedTax::REVERSE_CHARGE_DUE, TaxComputationLine::LINE,
+            'Owed on purchases under reverse charge'.$during, 'المستحق على المشتريات بالتكليف العكسي'.$duringAr,
+            $owed === null ? $posted : Metric::estimated(
+                $owed, 'As the books recorded it on '.$count.' tax line(s) of supplier documents.', [],
+                'كما سجّلته الدفاتر في سطور ضريبية من مستندات الموردين، وعددها '.$count.'.',
+            ),
+            $base,
+            how: $owed === null ? null : 'Recorded in the books: the supplier charged no tax and the business accounts for it.',
+            howAr: $owed === null ? null : 'مسجَّل في الدفاتر: لم يحمّل المورد ضريبة، وتحتسبها المنشأة بنفسها.',
+        );
     }
 
     /** @param  array{rate: string, rule_key: string, rule_version_id: int, title: string, title_ar: string}|null  $rate */
-    private static function recoverable(string $from, string $during, string $duringAr, ?Metric $amount, Metric $charged, ?array $rate = null, TaxWorking|Metric|null $working = null): TaxComputationLine
+    private static function recoverable(string $part, string $from, string $during, string $duringAr, ?Metric $amount, Metric $charged, ?array $rate = null, TaxWorking|Metric|null $working = null): TaxComputationLine
     {
         $worked = $working instanceof TaxWorking ? $working : null;
         [$how, $howAr] = $worked?->inWords() ?? [null, null];
 
+        [$label, $labelAr] = $part === PostedTax::REVERSE_CHARGE
+            ? ['Recoverable of the reverse charge', 'القابل للاسترداد من التكليف العكسي']
+            : ['Recoverable', 'القابل للاسترداد'];
+
         return new TaxComputationLine(
-            'purchases:'.$from.':recoverable', TaxComputationLine::LINE,
-            'Recoverable'.$during, 'القابل للاسترداد'.$duringAr,
+            'purchases:'.$from.':'.$part, TaxComputationLine::LINE,
+            $label.$during, $labelAr.$duringAr,
             $amount ?? ($worked === null ? $charged : Metric::estimated(
                 $worked->tax, 'The approved share of the tax suppliers charged.', [],
                 'النسبة المعتمدة من الضريبة التي حمّلها الموردون.',
@@ -216,26 +332,32 @@ final class VatReturn
     }
 
     /**
-     * The tax on supplier documents of these days, or why it cannot be added up.
+     * One side of these tax lines added up in the currency of the tax, or why it cannot be.
      *
      * @param  Collection<int, \stdClass>  $rows
+     * @param  string  $side  `tax`, or the `base` it was charged on
      */
-    private function charged(int $companyId, string $from, string $to, Collection $rows, TaxCurrency $in): Metric
+    private function added(Collection $rows, string $side, TaxCurrency $in): Metric
     {
-        $short = PostedTax::whyIncomplete([$companyId], $from, $to, Invoice::SUPPLIER_TYPES)
-            ?? $in->refusal($rows->pluck('code')->all());
+        $refused = $in->refusal($rows->pluck('code')->all());
 
-        if ($short !== null) {
-            return $short;
+        if ($refused !== null) {
+            return $refused;
         }
 
         $sum = new MoneySum($in->code, CurrencyConverter::make());
 
         foreach ($rows as $row) {
-            $sum->add((string) $row->tax, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);
+            $sum->add((string) $row->{$side}, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);
         }
 
         return Metric::summed($sum);
+    }
+
+    /** @param  Collection<int, \stdClass>  $rows */
+    private static function holdsTax(Collection $rows): bool
+    {
+        return $rows->contains(static fn (\stdClass $row): bool => ! BigDecimal::of((string) $row->tax)->isZero());
     }
 
     /**
@@ -243,7 +365,7 @@ final class VatReturn
      *
      * @return array{0: list<TaxComputationLine>, 1: Metric, 2: TaxComputationLine}
      */
-    private function settle(LegalEntity $entity, string $from, string $to, string $currency, Metric $output, Metric $input): array
+    private function settle(LegalEntity $entity, string $tax, string $from, string $to, string $currency, Metric $output, Metric $input): array
     {
         $before = $output->money() === null || $input->money() === null
             ? Metric::unavailable(
@@ -259,7 +381,7 @@ final class VatReturn
                 'ضريبة المخرجات ناقص ضريبة المدخلات القابلة للاسترداد.',
             );
 
-        [$lines, $adjusted] = $this->credits->against($entity, TaxType::VAT, $from, $to, $currency, $before);
+        [$lines, $adjusted] = $this->credits->against($entity, $tax, $from, $to, $currency, $before);
         $books = count(EntityBooks::verifiedCompanies($entity));
 
         $net = match (true) {

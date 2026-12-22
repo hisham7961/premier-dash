@@ -1676,6 +1676,8 @@ export default {
             rules_do_not_settle_it: 'The approved rules do not settle this figure, and none is chosen on the business’s behalf.',
             worked_out_from_an_unknown: 'A figure this one is worked out from is not known, so this one is not either.',
             nobody_recorded_it: 'Nobody has recorded this here yet, so it is left empty and not read as nought.',
+            no_registration_on_record: 'No registration for this tax is on record, and nothing here says the business is not registered.',
+            taxes_not_sorted: 'Some taxes have not been placed on a line of the return, so what they are is not known.',
             recurring_amount_not_recorded: 'This Odoo database keeps the subscriptions but records no monthly amount against them.',
             units_do_not_convert: 'Units of measure that do not convert into one another',
         },

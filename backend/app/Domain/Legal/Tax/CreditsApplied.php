@@ -127,7 +127,7 @@ final class CreditsApplied
         ?array $elsewhere = [],
     ): array {
         $place ??= $entity->jurisdiction_id === null ? null : (int) $entity->jurisdiction_id;
-        [$note, $noteAr] = $tax === TaxType::VAT ? self::SALES_TAX_NOTE : [null, null];
+        [$note, $noteAr] = in_array($tax, TaxType::VALUE_ADDED, true) ? self::SALES_TAX_NOTE : [null, null];
 
         if (! $disclosure->modelled) {
             $withheld = TaxDisclosure::withheld(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);

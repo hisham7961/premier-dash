@@ -123,10 +123,10 @@ final class TaxPosition
             $currency = strtoupper((string) $book->currency_code);
         }
 
-        // Sales tax and no other. A withholding rate laid over the sales base would produce an
-        // estimate simply larger than the law asks for, with every rule version cited correctly
+        // Tax on value added and no other. A withholding rate laid over the sales base would produce
+        // an estimate simply larger than the law asks for, with every rule version cited correctly
         // underneath it.
-        $rates = RatesInForce::over($this->rules, $entity, TaxType::VAT, $from, $to);
+        [$tax, $rates] = RatesInForce::onValueAdded($this->rules, $entity, $from, $to);
         $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency);
 
         // A tax is worked out in the currency its law names, and what the books recorded of it is
@@ -139,7 +139,7 @@ final class TaxPosition
         [$collected, $base] = $this->posted($companies, $from, $to, Invoice::CUSTOMER_TYPES, $in, $refused);
         [$paid] = $this->posted($companies, $from, $to, Invoice::SUPPLIER_TYPES, $in, $refused);
 
-        $sales = $this->judged($rates, $companies, $in, $entity, $naming);
+        $sales = $this->judged($tax, $rates, $companies, $in, $entity, $naming);
         $classified = $this->classified($sales, $refused, $currency);
         $estimated = $stated instanceof Metric
             ? $stated
@@ -147,7 +147,7 @@ final class TaxPosition
 
         // Against the estimate itself, before it is withheld from anybody: what a reader may see of
         // the credits is settled there, for the figures and the lists together.
-        $credits = $this->credits->against($entity, TaxType::VAT, $from, $to, $estimated, $currency, $disclosure);
+        $credits = $this->credits->against($entity, $tax, $from, $to, $estimated, $currency, $disclosure);
 
         // Withheld at the end rather than skipped at the start, so that a reader holding one half
         // still gets the other's shape: the basis counts, the rules in force and the reasons a
@@ -169,6 +169,8 @@ final class TaxPosition
                 'country_code' => (string) $entity->country_code,
             ],
             'period' => ['from' => $from, 'to' => $to],
+            // The name the approved rules give this tax: value added tax, or goods and services tax.
+            'tax' => $tax,
             'currency' => $currency,
             // Which currency the law works this tax out in, who says so, and the one the books are
             // kept in. They differ where a country taxes in money the business does not account in.
@@ -337,7 +339,7 @@ final class TaxPosition
      *     attributes_read: list<string>, too_many: ?array{0: string, 1: string}, unpriced: ?Metric,
      * }
      */
-    private function judged(RatesInForce $rates, array $companies, ?TaxCurrency $in, LegalEntity $entity, bool $naming): array
+    private function judged(string $tax, RatesInForce $rates, array $companies, ?TaxCurrency $in, LegalEntity $entity, bool $naming): array
     {
         $groups = [];
         $uncounted = [];
@@ -354,7 +356,7 @@ final class TaxPosition
                 $stretch['to'],
                 $stretch['governing'],
                 $in,
-                RatesInForce::contestedRates(TaxType::VAT, $stretch['ambiguous']),
+                RatesInForce::contestedRates($tax, $stretch['ambiguous']),
                 contestedReliefs: RatesInForce::contestedReliefs($stretch['ambiguous']),
                 entity: $entity,
                 naming: $naming,

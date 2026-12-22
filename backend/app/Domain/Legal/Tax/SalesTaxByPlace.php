@@ -125,7 +125,7 @@ final class SalesTaxByPlace
     /** No approved sales tax here: because the country taxes sales another way, or because nobody has said. */
     private function noRegime(LegalEntity $entity, string $from, string $to, string $currency): TaxComputation
     {
-        $vat = RatesInForce::over($this->rules, $entity, TaxType::VAT, $from, $to)->listed()[0] ?? null;
+        $vat = RatesInForce::onValueAdded($this->rules, $entity, $from, $to)[1]->listed()[0] ?? null;
 
         return $vat === null
             ? TaxComputation::refused(
