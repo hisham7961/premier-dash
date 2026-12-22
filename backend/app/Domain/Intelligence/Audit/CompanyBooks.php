@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Freshness;
 use App\Domain\Business\AccountRoles;
 use App\Models\Company;
 use App\Models\Currency;
+use App\Models\OdooCapability;
 use App\Models\SyncCheckpoint;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -170,6 +171,9 @@ final readonly class CompanyBooks
      *
      * A stricter question than `hasRead()`, and the one a check about something missing has to ask:
      * a number nobody holds is a gap in the books only once the reading has reached the end.
+     *
+     * Either mark will do. The first import sets one, and the nightly reading of everything the other,
+     * which is the only one a dataset added after the first import ever gets.
      */
     public function holdsAll(string ...$steps): bool
     {
@@ -178,9 +182,22 @@ final readonly class CompanyBooks
             ->where('odoo_connection_id', $this->connectionId)
             ->where(fn ($query) => $query->whereNull('company_id')->orWhere('company_id', $this->companyId))
             ->whereNotNull('last_success_at')
-            ->where('backfill_complete', true)
+            ->where(fn ($query) => $query->where('backfill_complete', true)->orWhereNotNull('full_import_completed_at'))
             ->distinct()
             ->count('step_key') === count(array_unique($steps));
+    }
+
+    /**
+     * Why Odoo does not offer this model to the company's account, as one of the words of
+     * `OdooCapability`. Null where it does, and where nobody has asked it yet.
+     */
+    public function obstacleTo(string $model): ?string
+    {
+        return OdooCapability::query()
+            ->where('odoo_connection_id', $this->connectionId)
+            ->where('model', $model)
+            ->first()
+            ?->obstacle();
     }
 
     /** The day these datasets were last read from Odoo, by the one read longest ago. Nothing later is here. */
@@ -195,6 +212,25 @@ final readonly class CompanyBooks
         return $last === null
             ? $this->today()
             : min($this->today(), BusinessTime::dayOf(CarbonImmutable::parse($last)));
+    }
+
+    /**
+     * When this dataset was last read from beginning to end.
+     *
+     * What hangs on a document is passed over while the document itself is not here yet, and only
+     * the next whole reading comes back for it. So of a document that came here after that moment
+     * nobody can say that nothing hangs on it.
+     */
+    public function readWholeAt(string $step): ?CarbonImmutable
+    {
+        $marks = SyncCheckpoint::query()
+            ->where('step_key', $step)
+            ->where('odoo_connection_id', $this->connectionId)
+            ->where(fn ($query) => $query->whereNull('company_id')->orWhere('company_id', $this->companyId))
+            ->first(['full_import_completed_at', 'last_success_at']);
+        $moment = $marks?->full_import_completed_at ?? $marks?->last_success_at;
+
+        return $moment === null ? null : CarbonImmutable::parse($moment);
     }
 
     /** The smallest amount this company's currency can express, for a comparison between rounded figures. */
