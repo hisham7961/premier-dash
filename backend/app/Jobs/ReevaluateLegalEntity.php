@@ -73,22 +73,14 @@ class ReevaluateLegalEntity implements ShouldBeUnique, ShouldQueue
             }
 
             try {
-                $before = (int) LegalObligationEvaluation::query()->where('legal_entity_id', $entity->id)->max('id');
+                $before = LegalObligationEvaluation::latestFor($entity);
 
                 $engine->evaluateEntity($entity, null, match ($this->cause) {
                     LegalMonitoringRun::BY_FACT => LegalObligationEvaluation::FACT_CHANGE,
                     default => LegalObligationEvaluation::RULE_CHANGE,
                 });
 
-                $touched = LegalObligationEvaluation::query()
-                    ->where('legal_entity_id', $entity->id)
-                    ->where('id', '>', $before)
-                    ->orderBy('id')
-                    ->pluck('legal_obligation_id')
-                    ->unique()
-                    ->map(static fn (mixed $id): array => ['kind' => 'legal_obligation', 'id' => (int) $id])
-                    ->values()
-                    ->all();
+                $touched = LegalObligationEvaluation::dutiesMovedSince($entity, $before);
 
                 $rule = $this->ruleVersionId === null ? null : LegalRuleVersion::query()->find($this->ruleVersionId);
 

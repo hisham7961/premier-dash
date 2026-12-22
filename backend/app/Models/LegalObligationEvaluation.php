@@ -82,4 +82,24 @@ class LegalObligationEvaluation extends Model
     {
         return $this->belongsTo(User::class, 'caused_by');
     }
+
+    /** The last line of the entity's history, to compare with after a walk. */
+    public static function latestFor(LegalEntity $entity): int
+    {
+        return (int) self::query()->where('legal_entity_id', $entity->id)->max('id');
+    }
+
+    /** @return list<array{kind: string, id: int}> the duties whose history gained a line since that one */
+    public static function dutiesMovedSince(LegalEntity $entity, int $line): array
+    {
+        return self::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('id', '>', $line)
+            ->orderBy('id')
+            ->pluck('legal_obligation_id')
+            ->unique()
+            ->map(static fn (mixed $id): array => ['kind' => 'legal_obligation', 'id' => (int) $id])
+            ->values()
+            ->all();
+    }
 }

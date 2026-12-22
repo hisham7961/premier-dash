@@ -215,9 +215,11 @@ final class FactRegister
                 'verified_at' => CarbonImmutable::now(),
                 'evidence_document_id' => $evidenceDocumentId ?? $fact->evidence_document_id,
             ])->save();
-            // A rule reads an asserted fact and a verified one alike, so this asks for nothing.
+            // A rule reads most facts alike whoever stands behind them. What a business does and where
+            // it sells it reads only once somebody has checked, so checking one of those changes answers.
             $this->changes->write(
-                $entity, LegalEntityChange::FACT, (int) $fact->id, (string) $fact->fact_key, LegalEntityChange::VERIFIED, $said, $by, material: false,
+                $entity, LegalEntityChange::FACT, (int) $fact->id, (string) $fact->fact_key, LegalEntityChange::VERIFIED, $said, $by,
+                material: LegalFactKey::needsVerification((string) $fact->fact_key),
             );
 
             return [$fact->fresh(), []];

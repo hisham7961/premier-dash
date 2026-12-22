@@ -15,10 +15,10 @@ use App\Domain\Legal\Industries\ActivityCoverage;
 use App\Domain\Legal\Industries\ActivityRequirements;
 use App\Domain\Legal\Industries\BusinessScope;
 use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
+use App\Jobs\ReevaluateAfterChange;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -38,7 +38,7 @@ final class LegalIndustryController extends Controller
 {
     private const CATALOGUE = 'legal_industries';
 
-    public function __construct(private readonly BusinessScope $scope, private readonly ReEvaluation $again) {}
+    public function __construct(private readonly BusinessScope $scope) {}
 
     public function index(Request $request, int $entity, CompanyContext $companies, RecordedDealings $records): JsonResponse
     {
@@ -157,7 +157,7 @@ final class LegalIndustryController extends Controller
             return Refusal::because($problems, self::CATALOGUE);
         }
 
-        $this->again->afterFact($row, (int) $fact->id, $request->user());
+        ReevaluateAfterChange::ask((int) $row->id);
 
         return response()->json(['data' => self::fact($fact)], 201);
     }
@@ -245,7 +245,7 @@ final class LegalIndustryController extends Controller
             return Refusal::because($problems, self::CATALOGUE);
         }
 
-        $this->again->afterFact(LegalEntity::query()->findOrFail($entity), (int) $settled->id, $request->user());
+        ReevaluateAfterChange::ask($entity);
 
         return response()->json(['data' => self::fact($settled)]);
     }

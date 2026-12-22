@@ -284,13 +284,6 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'is nobody signed in to scope that to. It reads two ids a row and queues a job each; '
                 .'the job reads one period under the one company it belongs to and decides there.',
         ],
-        'Jobs/ReevaluateAfterChange.php::handle' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'One entity and one change to it, both by the id the writer\'s own scope had just '
-                .'reached when the job was queued. The queue has no signed-in reader, so without the lift '
-                .'it could read neither. Everything it writes is on that entity: what the entity owes, '
-                .'through the engine that names it in every query, and the answer on the change itself.',
-        ],
     ];
 
     /** @var list<string> */

@@ -18,6 +18,7 @@ use App\Models\AuditLog;
 use App\Models\CompanyBusinessActivity;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityChange;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityFact;
 use App\Models\LegalObligation;
@@ -375,6 +376,42 @@ final class IndustryApiTest extends TestCase
             AuditLog::query()->where('action', 'like', 'legal.fact.%')->orderBy('id')->pluck('action')->all(),
         );
         self::assertStringNotContainsString('SYN-44', (string) AuditLog::query()->get()->toJson());
+    }
+
+    /**
+     * A rule reads an activity only once somebody has checked it, so the check is what brings the duty.
+     */
+    #[Test]
+    public function checking_an_activity_works_the_duties_out_again_from_either_page(): void
+    {
+        $this->activeFilingRules([
+            $this->filing('cosmetics', ['any_in' => ['input' => 'activities', 'values' => ['cosmetics']]]),
+            $this->filing('hosting', ['any_in' => ['input' => 'activities', 'values' => ['hosting']]]),
+        ]);
+        $record = fn (string $code): int => $this->ask('POST', 'activities', [
+            'kind' => LegalFactKey::ACTUAL_ACTIVITY, 'code' => $code, 'effective_from' => '2026-02-01',
+        ])->assertCreated()->json('data.id');
+        $applies = fn (): array => collect($this->ask('GET', 'activities')->json('data.requirements'))->pluck('applicability', 'title')->sortKeys()->all();
+
+        $cosmetics = $record('cosmetics');
+        self::assertSame(['cosmetics' => 'unknown', 'hosting' => 'unknown'], $applies());
+
+        $this->ask('POST', "activities/{$cosmetics}/confirmation", ['checked_against' => 'Licence SYN-46'])->assertOk();
+        // What is on record is not known to be the whole of it, so nobody is told that hosting is no.
+        self::assertSame(['cosmetics' => 'yes', 'hosting' => 'unknown'], $applies());
+
+        // One that nobody has checked puts every answer in doubt, until the entity's own page checks it.
+        $hosting = $record('hosting');
+        self::assertSame(['cosmetics' => 'unknown', 'hosting' => 'unknown'], $applies());
+
+        $this->ask('POST', "facts/{$hosting}/verify")->assertOk();
+        self::assertSame(['cosmetics' => 'yes', 'hosting' => 'yes'], $applies());
+
+        $this->ask('POST', "activities/{$hosting}/end", ['last_day' => '2026-12-31'])->assertOk();
+
+        $changes = LegalEntityChange::query()->withoutLegalEntityScope()->orderBy('id')->get();
+        self::assertSame(['recorded', 'verified', 'recorded', 'verified', 'ended'], $changes->pluck('action')->all());
+        self::assertSame([], $changes->whereNull('evaluated_at')->modelKeys(), 'a change was left unanswered');
     }
 
     #[Test]

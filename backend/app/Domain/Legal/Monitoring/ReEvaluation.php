@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Monitoring;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
+use App\Jobs\ReevaluateAfterChange;
 use App\Jobs\ReevaluateLegalEntity;
 use App\Models\CountryPackVersion;
 use App\Models\LegalChangeImpact;
@@ -20,7 +21,8 @@ use App\Models\User;
  * Which entities have to be looked at again after something moved, and the queueing of it.
  *
  * It chooses whom to ask about and decides nothing about them: each entity is worked out on its own,
- * by the same engine the nightly run uses.
+ * by the same engine the nightly run uses. A change to what one entity is asks for itself, through
+ * {@see ReevaluateAfterChange::ask()}.
  */
 final readonly class ReEvaluation
 {
@@ -61,17 +63,6 @@ final readonly class ReEvaluation
             'change:'.$change->id,
             $by,
             changeId: (int) $change->id,
-        );
-    }
-
-    /** A dated fact about one entity was recorded, corrected or verified. */
-    public function afterFact(LegalEntity $entity, int $factId, User $by): int
-    {
-        return $entity->isPlanned() ? 0 : $this->ask(
-            [(int) $entity->id],
-            LegalMonitoringRun::BY_FACT,
-            'fact:'.$factId.':'.now()->format('YmdHisv'),
-            $by,
         );
     }
 

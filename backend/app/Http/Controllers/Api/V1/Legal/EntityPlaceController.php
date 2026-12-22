@@ -92,6 +92,7 @@ class EntityPlaceController extends EntityRecordController
             'opened_on' => $row->opened_on?->toDateString(),
             'closed_on' => $row->closed_on?->toDateString(),
         ], $this->actor($request));
+        $this->workOutAgain((int) $row->legal_entity_id);
 
         return $this->records($request)->place($row);
     }

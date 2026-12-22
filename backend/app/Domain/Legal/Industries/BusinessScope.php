@@ -6,15 +6,16 @@ namespace App\Domain\Legal\Industries;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Profile\FactRegister;
 use App\Domain\Legal\Profile\Statement;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityChange;
 use App\Models\LegalEntityFact;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * What a legal entity does and which countries it deals with, on a date.
@@ -41,7 +42,7 @@ final readonly class BusinessScope
         self::LICENSED_AND_CARRIED_ON, self::NO_LICENCE_ON_RECORD, self::LICENSED_ONLY, self::NOT_CONFIRMED,
     ];
 
-    public function __construct(private FactRegister $facts, private AuditLogger $audit) {}
+    public function __construct(private FactRegister $facts, private ChangeLog $changes, private AuditLogger $audit) {}
 
     /**
      * What the entity does, one row for each activity, the licence and the practice kept apart.
@@ -171,7 +172,9 @@ final readonly class BusinessScope
             return [null, $problems];
         }
 
-        return [DB::transaction(function () use ($fact, $against, $by): LegalEntityFact {
+        $entity = LegalEntity::query()->findOrFail($fact->legal_entity_id);
+
+        return [$this->facts->alone($entity, function (LegalEntity $entity) use ($fact, $against, $by): LegalEntityFact {
             $was = $fact->provenance;
             $signed = [
                 'provenance' => LegalFactKey::VERIFIED,
@@ -191,6 +194,13 @@ final readonly class BusinessScope
             } else {
                 $fact->forceFill($signed)->save();
             }
+
+            // A rule reads these once somebody has checked them, and not before.
+            $this->changes->write(
+                $entity, LegalEntityChange::FACT, (int) $fact->id, (string) $fact->fact_key,
+                $was === LegalFactKey::AI_PROPOSED ? LegalEntityChange::RECORDED : LegalEntityChange::VERIFIED,
+                new Statement($fact->effective_from->toDateString(), LegalFactKey::VERIFIED, $against), $by, material: true,
+            );
 
             $this->audit->log('legal.fact.confirmed', $fact, [], [
                 'legal_entity_id' => (int) $fact->legal_entity_id,
@@ -220,15 +230,20 @@ final readonly class BusinessScope
             return [null, $problems];
         }
 
-        $fact->forceFill(['effective_to' => $on])->save();
+        [$ended] = $this->facts->end((int) $fact->legal_entity_id, (int) $fact->id, $on, null, $by);
 
-        $this->audit->log('legal.fact.ended', $fact, [], [
+        // Followed or taken back by somebody else since this was read: it has ended all the same.
+        if (! $ended instanceof LegalEntityFact) {
+            return [null, ['it_has_already_ended']];
+        }
+
+        $this->audit->log('legal.fact.ended', $ended, [], [
             'legal_entity_id' => (int) $fact->legal_entity_id,
             'fact_key' => $fact->fact_key,
             'effective_to' => $on,
         ], $by);
 
-        return [$fact, []];
+        return [$ended, []];
     }
 
     private static function standing(bool $licensed, bool $actual): string

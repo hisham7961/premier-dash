@@ -10,6 +10,7 @@ use App\Domain\Legal\Profile\Statement;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\Refusal;
+use App\Jobs\ReevaluateAfterChange;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -51,6 +52,16 @@ abstract class EntityRecordController extends Controller
     protected function statement(Request $request, string $dateField): Statement
     {
         return Statement::read($request->all(), $this->today(), $dateField);
+    }
+
+    /**
+     * What the entity owes is worked out again, because the rules read what was just written.
+     *
+     * Once for a request, however many rows it moved, and by whoever answers it.
+     */
+    protected function workOutAgain(int $entity): void
+    {
+        ReevaluateAfterChange::ask($entity);
     }
 
     protected function today(): string

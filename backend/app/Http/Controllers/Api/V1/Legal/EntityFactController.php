@@ -6,10 +6,8 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Profile\FactRegister;
 use App\Domain\Legal\Profile\OwnershipRegister;
-use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,7 +25,6 @@ class EntityFactController extends EntityRecordController
     public function __construct(
         AuditLogger $audit,
         private readonly FactRegister $facts,
-        private readonly ReEvaluation $again,
     ) {
         parent::__construct($audit);
     }
@@ -93,7 +90,7 @@ class EntityFactController extends EntityRecordController
             'correction' => $said->isCorrection,
             'caused_by_act_id' => $said->causedByActId,
         ], $this->actor($request));
-        $this->workOutAgain($fact, $request);
+        $this->workOutAgain($entity);
 
         return response()->json(['data' => $this->records($request)->fact($fact->refresh())], 201);
     }
@@ -194,15 +191,8 @@ class EntityFactController extends EntityRecordController
             'fact_key' => $row->fact_key,
             'effective_to' => $row->effective_to?->toDateString(),
         ], $this->actor($request));
-        $this->workOutAgain($row, $request);
+        $this->workOutAgain((int) $row->legal_entity_id);
 
         return response()->json(['data' => $this->records($request)->fact($row)]);
-    }
-
-    private function workOutAgain(LegalEntityFact $fact, Request $request): void
-    {
-        $this->again->afterFact(
-            LegalEntity::query()->findOrFail($fact->legal_entity_id), (int) $fact->id, $this->actor($request),
-        );
     }
 }

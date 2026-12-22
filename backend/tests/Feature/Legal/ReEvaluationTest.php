@@ -121,7 +121,6 @@ final class ReEvaluationTest extends TestCase
     #[Test]
     public function a_dated_fact_written_over_http_has_its_entity_looked_at_again(): void
     {
-        Queue::fake();
         $this->returnsAreDue();
         $manager = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES]);
         UserLegalEntityAccess::query()->create(['user_id' => $manager->id, 'legal_entity_id' => $this->entity()->id]);
@@ -130,8 +129,13 @@ final class ReEvaluationTest extends TestCase
             'fact_key' => LegalFactKey::EMPLOYEE_COUNT, 'value' => ['count' => 9], 'provenance' => LegalFactKey::ASSERTED, 'effective_from' => '2026-12-01',
         ])->assertCreated();
 
-        Queue::assertPushed(ReevaluateLegalEntity::class, fn (ReevaluateLegalEntity $job): bool => $job->cause === LegalMonitoringRun::BY_FACT
-            && $job->legalEntityId === (int) $this->entity()->id);
+        $run = LegalMonitoringRun::query()->withoutLegalEntityScope()->sole();
+        self::assertSame(
+            [(int) $this->entity()->id, LegalMonitoringRun::BY_FACT, LegalMonitoringRun::FINISHED, (int) $manager->id],
+            [(int) $run->legal_entity_id, $run->cause, $run->state, (int) $run->asked_by],
+        );
+        self::assertSame($run->found, count($run->touched));
+        self::assertEqualsCanonicalizing($this->obligations()->pluck('id')->all(), array_column($run->touched, 'id'));
     }
 
     #[Test]

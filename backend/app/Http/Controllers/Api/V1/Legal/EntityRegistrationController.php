@@ -106,6 +106,7 @@ class EntityRegistrationController extends EntityRecordController
             'effective_from' => $row->effective_from?->toDateString(),
             'effective_to' => $row->effective_to?->toDateString(),
         ], $this->actor($request));
+        $this->workOutAgain((int) $row->legal_entity_id);
 
         return $this->records($request)->registration($row);
     }

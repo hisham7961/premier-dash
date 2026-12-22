@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Profile;
 
-use App\Jobs\ReevaluateAfterChange;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityChange;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 
 /**
- * Writes down that something about an entity changed, and asks for its duties to be worked out again.
+ * Writes down that something about an entity changed, and whether what it owes may change with it.
  *
- * One row for one thing that happened. A transfer moves two holdings and is one row, so it asks once.
+ * One row for one thing that happened. A transfer moves two holdings and is one row.
+ *
+ * It asks for nothing. Whoever finished the request asks, once, when everything it wrote is written:
+ * a register that asked for itself would ask again for each of the rows one decision moves.
  */
 final class ChangeLog
 {
@@ -33,8 +35,8 @@ final class ChangeLog
         array $before = [],
         array $after = [],
     ): LegalEntityChange {
-        /** @var LegalEntityChange $change */
-        $change = LegalEntityChange::query()->create([
+        /** @var LegalEntityChange */
+        return LegalEntityChange::query()->create([
             'legal_entity_id' => $entity->id,
             'subject' => $subject,
             'subject_id' => $subjectId,
@@ -53,11 +55,5 @@ final class ChangeLog
             // A company nobody has formed owes nothing, so there is nothing to work out again.
             'material' => $material && ! $entity->isPlanned(),
         ]);
-
-        if ($change->material) {
-            ReevaluateAfterChange::dispatch((int) $entity->id, (int) $change->id)->afterCommit();
-        }
-
-        return $change;
     }
 }

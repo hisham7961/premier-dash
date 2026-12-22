@@ -21,6 +21,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\Refusal;
 use App\Http\Support\Words;
+use App\Jobs\ReevaluateAfterChange;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
@@ -206,6 +207,8 @@ class LegalEntityController extends Controller
                 'correction' => $said->isCorrection,
                 'caused_by_act_id' => $said->causedByActId,
             ], $actor);
+            // Its place, its form and its standing are read by the rules as its facts are.
+            ReevaluateAfterChange::ask($entity);
         }
 
         return response()->json(['data' => $this->present($updated->load('jurisdiction'), $this->linksOf($updated))]);
