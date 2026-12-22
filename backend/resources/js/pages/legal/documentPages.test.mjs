@@ -331,7 +331,14 @@ test('whoever may read a privileged paper is told that it is one, why, and for w
     assert.match(text, /Only people who may read privileged papers see this one\.\s+Marked as privileged by Counsel on Jan 12, 2027: Advice on the objection/);
     assert.ok(!(await record(paper())).includes('privileged'));
 
-    const listed = await register(papers([paperRow({ id: 1 }), paperRow({ id: 2, title: 'Advice of counsel', is_privileged: true })]));
+    // On a phone a row leaves out what is so of most papers. This is not, nor is any of the others.
+    const uncommon = [{ is_privileged: true }, { legal_hold: true }, { content_flags: ['instructions'] }, { state: 'retired' }];
+    const rows = [paperRow({ id: 1 }), ...uncommon.map((over, at) => paperRow({ id: at + 2, title: at === 0 ? 'Advice of counsel' : `Paper ${at + 2}`, ...over }))];
+    const listed = await register(papers(rows), {}, (page) => {
+        const files = page.all('div').filter((cell) => /\bstack\b/.test(cell.props.class) && /^Read\b/.test(cell.text()));
+
+        assert.deepEqual(files.map((cell) => /\busual\b/.test(cell.props.class)), [true, false, false, false, false]);
+    });
     assert.equal(times(listed, 'Privileged'), 1);
     assert.match(listed, /Advice of counsel[\s\S]*Privileged/);
 });
