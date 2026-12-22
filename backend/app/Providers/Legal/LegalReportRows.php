@@ -14,11 +14,13 @@ final readonly class LegalReportRows implements LegalReports
         private RuleReports $rules,
         private RelatedDealingsRows $dealings,
         private TransferPricingRows $pricing,
+        private RegisterRows $registers,
     ) {}
 
     public function answers(string $report): bool
     {
-        return $this->rules->answers($report) || $this->dealings->answers($report) || $this->pricing->answers($report);
+        return $this->rules->answers($report) || $this->dealings->answers($report)
+            || $this->pricing->answers($report) || $this->registers->answers($report);
     }
 
     public function unmet(string $report, string $from, string $to): ?array
@@ -41,6 +43,7 @@ final readonly class LegalReportRows implements LegalReports
         return match (true) {
             $this->dealings->answers($report) => $this->dealings,
             $this->pricing->answers($report) => $this->pricing,
+            $this->registers->answers($report) => $this->registers,
             default => $this->rules,
         };
     }

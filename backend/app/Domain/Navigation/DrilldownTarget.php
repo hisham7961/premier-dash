@@ -33,6 +33,9 @@ final class DrilldownTarget
      *                                        back" from the same endpoint, and a returns figure
      *                                        that opened the first would hand the reader a list its
      *                                        own total is a small part of.
+     * @param  string|null  $under  What the address itself names before the record, by the name the
+     *                              route has for it. A legal paper is read under its company, and
+     *                              nowhere else.
      */
     public function __construct(
         public readonly string $id,
@@ -44,6 +47,7 @@ final class DrilldownTarget
         public readonly array $filters = [],
         public readonly bool $ranged = true,
         public readonly array $fixed = [],
+        public readonly ?string $under = null,
     ) {}
 
     /** @return array<string, mixed> */
@@ -59,6 +63,7 @@ final class DrilldownTarget
             'filters' => $this->filters,
             'ranged' => $this->ranged,
             'fixed' => $this->fixed,
+            'under' => $this->under,
         ];
     }
 }
