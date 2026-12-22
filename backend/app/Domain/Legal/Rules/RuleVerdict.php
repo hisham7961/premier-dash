@@ -69,6 +69,19 @@ final readonly class RuleVerdict
         );
     }
 
+    /**
+     * The same answer left open, because what the rule was asked about may not be what it seems: a
+     * first sale that nobody can say was the first. A plain no stays one, whatever is in doubt.
+     *
+     * @param  string  $why  a fixed code, for the reason above
+     */
+    public function leftOpenBecause(string $why): self
+    {
+        return $this->isNo() ? $this : new self(
+            RuleEvaluator::UNKNOWN, $this->trace, $this->missing, [...$this->refused, $why], $this->unused,
+        );
+    }
+
     public function isYes(): bool
     {
         return $this->answer === RuleEvaluator::YES;

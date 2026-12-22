@@ -25,7 +25,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
-import { comma, daysBetween, howFar, placeAndPeriod, said, STATUS_TONES } from '../../lib/legalDuty.js';
+import { comma, daysBetween, howFar, inOneLine, placeAndPeriod, said, STATUS_TONES } from '../../lib/legalDuty.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -96,10 +96,15 @@ const movedFrom = computed(() => {
     return [off, day(from.on)].filter(Boolean).join(comma(locale.value));
 });
 
+/** When it comes back, as far as an approved rule reaches. */
+const after = computed(() => inOneLine((duty.value.next_dates ?? []).filter((one) => one.due_on).map((one) => (one.moved_from
+    ? t('legal.duty.nextMoved', { date: day(one.due_on), from: day(one.moved_from) }) : day(one.due_on))), locale.value));
+
 const about = computed(() => [
     { key: 'from', label: t('legal.duty.countedFrom'), value: countedFrom.value },
     { key: 'by', label: t('legal.duty.datedBy'), value: datedBy.value },
     { key: 'moved', label: t('legal.duty.movedFrom'), value: movedFrom.value },
+    { key: 'next', label: t('legal.duty.next'), value: after.value },
     { key: 'stage', label: t('legal.duty.stage'), value: t(`legal.duty.stages.${duty.value.lifecycle_state}`) },
 ].filter(({ value }) => value));
 </script>
