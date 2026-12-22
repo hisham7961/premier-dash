@@ -84,7 +84,7 @@ return [
         'official_forms' => [
             'name' => 'The authority’s own form',
             'who' => 'Somebody who records the form or the taxonomy as the authority published it, and a second person who approves it.',
-            'until_then' => 'A filing can be planned and its papers gathered. No form is filled in.',
+            'until_then' => 'A filing can be planned and its documents gathered. No form is filled in.',
         ],
         'qualified_review' => [
             'name' => 'A qualified person’s judgement',
@@ -97,7 +97,7 @@ return [
             'until_then' => 'A change in the text is noticed only when somebody records it.',
         ],
         'authority_papers' => [
-            'name' => 'The paper the authority issued',
+            'name' => 'The document the authority issued',
             'who' => 'Whoever applied to the authority, by adding its certificate, licence or receipt.',
             'until_then' => 'It is shown as asked for, and never as granted.',
         ],
@@ -144,7 +144,7 @@ return [
         'language_model' => [
             'name' => 'A language model',
             'who' => 'Whoever administers the assistant, with a provider’s key and a spending limit.',
-            'until_then' => 'Papers and changed texts are read by a person. Nothing is put into plain words.',
+            'until_then' => 'Documents and changed texts are read by a person. Nothing is put into plain words.',
         ],
         'odoo_account' => [
             'name' => 'An Odoo account that has been read once in full',

@@ -10,6 +10,7 @@ use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Reporting\Statements\LedgerCoverage;
 use App\Domain\Reporting\Statements\PeriodFigures;
+use App\Domain\Support\PeriodName;
 use App\Models\ClosingPeriod;
 
 /**
@@ -114,8 +115,8 @@ final class BooksLedgerReview implements LedgerReview
         if ($heldFrom !== null && ! $coverage->reachesBackTo($range->startDate())) {
             $gaps[] = [
                 'key' => 'books_before_coverage',
-                'reason' => 'The ledger has only been read back to '.$heldFrom.', so part of this period is missing from it.',
-                'reason_ar' => 'لم يُقرأ دفتر الأستاذ إلا رجوعاً إلى '.$heldFrom.'، فجزء من هذه الفترة ناقص منه.',
+                'reason' => 'The ledger has only been read back to '.PeriodName::day($heldFrom, 'en').', so part of this period is missing from it.',
+                'reason_ar' => 'لم يُقرأ دفتر الأستاذ إلا رجوعاً إلى '.PeriodName::day($heldFrom, 'ar').'، فجزء من هذه الفترة ناقص منه.',
             ];
         }
 

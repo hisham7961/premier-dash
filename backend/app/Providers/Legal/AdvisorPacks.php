@@ -54,7 +54,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
         'obligations' => ['Duties', 'الالتزامات'],
         'filings' => ['Returns and filings', 'الإقرارات'],
         'figures' => ['Tax for the period', 'ضرائب الفترة'],
-        'documents' => ['Papers on file', 'المستندات المحفوظة'],
+        'documents' => ['Documents on file', 'المستندات المحفوظة'],
         'rules' => ['Rules relied on', 'القواعد المستند إليها'],
     ];
 
@@ -63,7 +63,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
         'obligations' => ['No duty is on record for this period. That is not proof that nothing was owed.', 'لا التزام مسجَّلاً لهذه الفترة، وليس ذلك دليلاً على أنه لم يكن شيء مستحقاً.'],
         'filings' => ['No return was prepared here for this period.', 'لم يُعَدّ هنا إقرار لهذه الفترة.'],
         'figures' => ['No tax figure could be read for this period.', 'تعذَّرت قراءة أي رقم ضريبي لهذه الفترة.'],
-        'documents' => ['No paper is on file.', 'لا مستند محفوظاً.'],
+        'documents' => ['No document is on file.', 'لا مستند محفوظاً.'],
         'rules' => ['Nothing here rests on an approved rule.', 'لا يستند شيء هنا إلى قاعدة معتمدة.'],
     ];
 
@@ -296,7 +296,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             'sha256' => $document->attachment?->sha256,
         ])->values()->all(), $arabic, $left === 0 ? [] : [$arabic
             ? 'تُركت مستندات أخرى خارج هذا الملف لأنها سرية أو لا يحق لمعدّه تسليمها، وعددها '.$left.'.'
-            : 'Other papers were left out, because they are privileged or not this reader’s to hand on: '.$left.' of them.']);
+            : 'Other documents were left out, because they are privileged or not this reader’s to hand on: '.$left.' of them.']);
     }
 
     /** @param Collection<int, LegalRuleVersion> $versions */

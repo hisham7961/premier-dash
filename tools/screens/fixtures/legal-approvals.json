@@ -14,7 +14,7 @@
       "payload_digest": "0000000000000000000000000000000000000000000000000000000000abc14c",
       "requested_by": "Rawan Al-Saleh",
       "requested_at": "2026-12-21T09:12:00+03:00",
-      "request_note": "تم التحقق من النسبة الأساسية مقابل جريدة ٢٠٢٦، المادة ٣.",
+      "request_note": "تم التحقق من النسبة الأساسية مقابل جريدة 2026، المادة 3.",
       "decided_by": null,
       "decided_at": null,
       "decision_note": null,
@@ -55,7 +55,7 @@
     {
       "id": 43,
       "operation": "legal.policy.enforcement_activate",
-      "operation_label": "تحويل سياسة من إرشادية إلى مُلزِمة",
+      "operation_label": "تفعيل الرفض في سياسة ضوابط أو تغييره أو إلغاؤه",
       "subject_type": "legal_policy",
       "subject_id": 7,
       "subject_version": null,

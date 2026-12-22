@@ -108,8 +108,8 @@ final class LossScheduleTest extends TestCase
 
         self::assertSame(Metric::ESTIMATED, $closing['state']);
         self::assertSame('KWD', $closing['currency']);
-        self::assertStringContainsString('2025-12-31', $closing['basis']);
-        self::assertStringContainsString('2025-12-31', $closing['basis_ar']);
+        self::assertStringContainsString('31 December 2025', $closing['basis']);
+        self::assertStringContainsString('31 ديسمبر 2025', $closing['basis_ar']);
         self::assertMatchesRegularExpression('/\p{Arabic}/u', $closing['basis_ar']);
         self::assertStringContainsString('transitional provisions are not modelled', $response->json('data.methodology'));
         self::assertStringContainsString('الأحكام الانتقالية', $response->json('data.methodology_ar'));
@@ -394,8 +394,8 @@ final class LossScheduleTest extends TestCase
 
         $this->assertRows([['0.000', '100.000', '0.000', '0.000', '100.000']], $schedule);
         $this->assertStoppedAt(['from' => '2022-01-01', 'to' => '2022-12-31'], Unavailable::TAXABLE_RESULT_NOT_RECORDED, 2, $schedule);
-        self::assertStringContainsString('Nothing is recorded from 2022-01-01 to 2022-12-31.', $schedule['closing_balance']['detail']);
-        self::assertStringContainsString('2022-01-01', $schedule['closing_balance']['detail_ar']);
+        self::assertStringContainsString('Nothing is recorded for the year 2022.', $schedule['closing_balance']['detail']);
+        self::assertStringContainsString('سنة 2022', $schedule['closing_balance']['detail_ar']);
 
         // The years before it are in no doubt, and are answered.
         $this->assertClosesAt('100.000', '2021-12-31', $this->schedule(['up_to' => '2022-06-30']));
@@ -428,7 +428,7 @@ final class LossScheduleTest extends TestCase
         self::assertNull($schedule['stopped']);
 
         $this->year(2025, '-1');
-        self::assertStringContainsString('2024-12-31', $this->schedule(['up_to' => '2024-12-31'])['closing_balance']['detail']);
+        self::assertStringContainsString('31 December 2024', $this->schedule(['up_to' => '2024-12-31'])['closing_balance']['detail']);
     }
 
     #[Test]
@@ -709,8 +709,8 @@ final class LossScheduleTest extends TestCase
         $this->entity->forceFill(['formation_date' => '2019-05-01'])->save();
         $schedule = $this->schedule();
         self::assertFalse($schedule['begins']['is_complete']);
-        self::assertStringContainsString('formed on 2019-05-01', $schedule['closing_balance']['basis']);
-        self::assertStringContainsString('2019-05-01', $schedule['closing_balance']['basis_ar']);
+        self::assertStringContainsString('formed on 1 May 2019', $schedule['closing_balance']['basis']);
+        self::assertStringContainsString('1 مايو 2019', $schedule['closing_balance']['basis_ar']);
 
         // Formed inside it, so there was no earlier year to lose anything in.
         $this->entity->forceFill(['formation_date' => '2024-03-01'])->save();

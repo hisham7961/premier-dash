@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
+use App\Domain\Support\PeriodName;
 use App\Models\ExpansionFact;
 use Carbon\CarbonImmutable;
 
@@ -184,13 +185,13 @@ final class CostTotals
                  * total look fresher than its weakest part, which is the specific way a cost
                  * comparison misleads — the figure right, the belief about its currency wrong.
                  */
-                'Added up from its parts, the oldest read on '.($oldest?->toDateString() ?? 'an unknown day').'.',
+                'Added up from its parts, the oldest read on '.($oldest === null ? 'an unknown day' : PeriodName::day($oldest->toDateString(), 'en')).'.',
                 [
                     'items' => count($trace),
                     'oldest_as_of' => $oldest?->toDateString(),
                     'as_of' => $oldest?->toDateString(),
                 ],
-                'مجموع بنوده، وأقدمها قُرئ في '.($oldest?->toDateString() ?? 'يوم غير معروف').'.',
+                'مجموع بنوده، وأقدمها قُرئ في '.($oldest === null ? 'يوم غير معروف' : PeriodName::day($oldest->toDateString(), 'ar')).'.',
             ),
             'items' => $trace,
             'oldest_as_of' => $oldest?->toDateString(),
@@ -238,9 +239,9 @@ final class CostTotals
         } catch (\Throwable) {
             return Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,
-                'No exchange rate on file from '.$fact->currency.' to '.$currency.' for '.$on->toDateString().'.',
+                'No exchange rate on file from '.$fact->currency.' to '.$currency.' for '.PeriodName::day($on->toDateString(), 'en').'.',
                 ['from' => $fact->currency, 'to' => $currency],
-                'لا يوجد سعر صرف مسجَّل من '.$fact->currency.' إلى '.$currency.'.',
+                'لا يوجد سعر صرف مسجَّل من '.$fact->currency.' إلى '.$currency.' بتاريخ '.PeriodName::day($on->toDateString(), 'ar').'.',
             );
         }
 
@@ -249,18 +250,18 @@ final class CostTotals
         if ($bounds[0] === $bounds[1]) {
             return Metric::estimated(
                 Money::of($low->amount, $currency),
-                'Given as one figure, as read on '.$on->toDateString().'.',
+                'Given as one figure, as read on '.PeriodName::day($on->toDateString(), 'en').'.',
                 $meta,
-                'ورد رقماً واحداً، كما قُرئ في '.$on->toDateString().'.',
+                'ورد رقماً واحداً، كما قُرئ في '.PeriodName::day($on->toDateString(), 'ar').'.',
             );
         }
 
         return Metric::range(
             Money::of($low->amount, $currency),
             Money::of($high->amount, $currency),
-            'Given as a range, as read on '.$on->toDateString().'.',
+            'Given as a range, as read on '.PeriodName::day($on->toDateString(), 'en').'.',
             $meta,
-            'ورد نطاقاً، كما قُرئ في '.$on->toDateString().'.',
+            'ورد نطاقاً، كما قُرئ في '.PeriodName::day($on->toDateString(), 'ar').'.',
         );
     }
 

@@ -154,8 +154,15 @@ class ExportRecord {
 
   /// What the file should be called once it is on the handset. A page with facts in it opens as the
   /// page it is.
-  String get filename =>
-      '$report-${createdAt?.toIso8601String().split('T').first ?? id}'
+  String get filename => _saved(report);
+
+  /// The same, in the reader's words where every view of every screen shares one key.
+  String savedAs(bool arabic) => report == 'analytics.view'
+      ? _saved(title(arabic).replaceAll(RegExp(r'[\s\\/:*?"<>|%]+'), ' ').trim())
+      : filename;
+
+  String _saved(String name) =>
+      '$name-${createdAt?.toIso8601String().split('T').first ?? id}'
       '.${format == 'ixbrl' ? 'xhtml' : format}';
 
   factory ExportRecord.from(Map<String, dynamic> map) => ExportRecord(

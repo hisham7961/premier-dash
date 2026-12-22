@@ -292,7 +292,7 @@ final class WithholdingScheduleTest extends TestCase
         $row = collect($this->report())->firstWhere('level', 'line');
 
         self::assertNull($row['amount']);
-        self::assertStringContainsString('2026-03-10', (string) $row['note']);
+        self::assertStringContainsString('10 March 2026', (string) $row['note']);
     }
 
     // ── What the books already show ─────────────────────────────────────────────────────

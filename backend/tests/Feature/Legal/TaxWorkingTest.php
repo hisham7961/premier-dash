@@ -212,8 +212,8 @@ final class TaxWorkingTest extends TestCase
         self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $shape['tax']->reason);
         self::assertNull($shape['tax']->money());
         self::assertNull($shape['working'], 'There is no working of a figure that does not exist.');
-        self::assertStringContainsString('2026-01-05', (string) $shape['tax']->detail);
-        self::assertStringNotContainsString('2026-03-05', (string) $shape['tax']->detail);
+        self::assertStringContainsString('5 January 2026', (string) $shape['tax']->detail);
+        self::assertStringNotContainsString('5 March 2026', (string) $shape['tax']->detail);
     }
 
     #[Test]

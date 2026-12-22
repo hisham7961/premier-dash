@@ -55,7 +55,7 @@
     {
       "id": 43,
       "operation": "legal.policy.enforcement_activate",
-      "operation_label": "Turn a policy from advisory into enforcing",
+      "operation_label": "Turn a guardrail refusal on or off, or change it",
       "subject_type": "legal_policy",
       "subject_id": 7,
       "subject_version": null,

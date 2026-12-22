@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -226,9 +227,9 @@ final class EntityBooks
 
         return Metric::unavailable(
             Unavailable::BEFORE_COVERAGE,
-            'Sales and purchase documents have only been read back to '.$day.', so part of this period is missing.',
+            'Sales and purchase documents have only been read back to '.PeriodName::day($day, 'en').', so part of this period is missing.',
             ['held_from' => $day],
-            'لم تُقرأ مستندات البيع والشراء إلا رجوعاً إلى '.$day.'، فجزء من هذه الفترة ناقص.',
+            'لم تُقرأ مستندات البيع والشراء إلا رجوعاً إلى '.PeriodName::day($day, 'ar').'، فجزء من هذه الفترة ناقص.',
         );
     }
 

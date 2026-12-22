@@ -50,7 +50,7 @@ final class TaxBeforeCoverageTest extends TestCase
         }
 
         self::assertSame(Unavailable::BEFORE_COVERAGE, $this->position()['figures']['tax_estimated']->reason);
-        self::assertStringContainsString('2026-11-10', (string) $this->position()['figures']['tax_collected']->detailAr);
+        self::assertStringContainsString('10 نوفمبر 2026', (string) $this->position()['figures']['tax_collected']->detailAr);
 
         // The kinds of sale that are held are still listed, and none of them has an amount.
         $shapes = $this->position()['classification']['shapes'];
@@ -105,7 +105,7 @@ final class TaxBeforeCoverageTest extends TestCase
 
         $return = $this->callAs($this->owner, 'GET', '/api/v1/reports/vat_return?range=custom&start=2026-11-01&end=2026-11-30')->assertOk();
         self::assertSame([], $return->json('data.rows'));
-        self::assertStringContainsString('2026-11-10', (string) json_encode($return->json(), JSON_THROW_ON_ERROR));
+        self::assertStringContainsString('10 November 2026', (string) json_encode($return->json(), JSON_THROW_ON_ERROR));
     }
 
     /** Books that were connected and never read have no tax, which is not the same as none being due. */

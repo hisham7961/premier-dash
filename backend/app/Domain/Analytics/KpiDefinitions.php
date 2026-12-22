@@ -17,6 +17,9 @@ use App\Domain\Access\Permissions;
  */
 final class KpiDefinitions
 {
+    /** A comparison opens with the figure it compares. */
+    private const FOLLOWS_THE_FIGURE = 'Follows the figure being compared.';
+
     /**
      * Every field that carries prose is given twice, in English and in Arabic, because this
      * page is read in whichever language the person signed in with — a half-translated
@@ -433,11 +436,21 @@ final class KpiDefinitions
                 'currency_ar' => 'عملة التقارير.',
                 'unavailable_when' => 'The previous period was zero. With nothing in either period it reads "no activity"; with activity only now it reads "New". It is never shown as an infinite or 100% increase.',
                 'unavailable_when_ar' => 'كانت الفترة السابقة صفراً. فإن لم يكن في الفترتين نشاط يُقرأ «لا نشاط»، وإن كان النشاط في الحالية وحدها يُقرأ «جديد». ولا يُعرض أبداً كزيادة لا نهائية أو بنسبة مئة بالمئة.',
-                'permission' => 'Follows the figure being compared.',
+                'permission' => self::FOLLOWS_THE_FIGURE,
                 'caution' => 'Calendar periods compare against the same stretch of the previous calendar period — "this month" on the 9th compares against the first 9 days of last month, not against an arbitrary nine-day window.',
                 'caution_ar' => 'الفترات التقويمية تُقارن بالمدة نفسها من الفترة التقويمية السابقة، فـ«هذا الشهر» في اليوم التاسع يُقارن بالأيام التسعة الأولى من الشهر الماضي، لا بنافذة تسعة أيام اعتباطية.',
             ],
         ];
+    }
+
+    /**
+     * What stands where a definition names no permission, beside the names of those that do.
+     *
+     * @return array<string, array{name: string, name_ar: string}>
+     */
+    public static function withNoPermissionOfItsOwn(): array
+    {
+        return [self::FOLLOWS_THE_FIGURE => ['name' => self::FOLLOWS_THE_FIGURE, 'name_ar' => 'تتبع صلاحية الرقم محل المقارنة.']];
     }
 
     /**
@@ -452,7 +465,7 @@ final class KpiDefinitions
         return array_filter(
             self::all(),
             static fn (array $definition) => $isOwner
-                || $definition['permission'] === 'Follows the figure being compared.'
+                || $definition['permission'] === self::FOLLOWS_THE_FIGURE
                 || in_array($definition['permission'], $permissionKeys, true),
         );
     }
