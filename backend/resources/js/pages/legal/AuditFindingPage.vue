@@ -169,7 +169,7 @@ function asked() {
       </PageSection>
 
       <PageSection v-if="finding.explanation" :title="t('legal.audit.finding.explanation')">
-        <p class="prose" dir="auto">{{ finding.explanation.withheld ? t('legal.audit.finding.wordsWithheld') : finding.explanation.words }}</p>
+        <p class="prose prose--theirs"><bdi>{{ finding.explanation.withheld ? t('legal.audit.finding.wordsWithheld') : finding.explanation.words }}</bdi></p>
         <p class="by">
           {{ isolateFigures(t('legal.audit.finding.saidBy', { name: finding.explanation.by ?? '—', when: date(finding.explanation.at) })) }}
         </p>
@@ -238,15 +238,17 @@ function asked() {
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .facts dd.quiet { color: var(--text-muted); }
-.facts--framed { overflow: hidden; padding-inline-start: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.facts--framed { overflow: hidden; padding-inline: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 /* The frame is the first rule, over however many cells the first row has. */
 .facts--framed > div { margin-block-start: -1px; }
 .standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .prose { margin: 0; max-width: 72ch; font-size: 14.5px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
+.prose--theirs { white-space: pre-line; }
 .by { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
 @media (max-width: 640px) {
     .lead { padding: 14px 16px; }
-    .facts--framed { padding-inline-start: 16px; }
+    .facts > div { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); padding-inline-end: 0; }
+    .facts--framed { padding-inline: 16px; }
 }
 </style>

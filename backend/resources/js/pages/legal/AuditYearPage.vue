@@ -28,11 +28,17 @@ const subtitle = computed(() => (stretch.value === null ? null : isolateFigures(
     company: run.value.company.name,
 }))));
 
+const title = computed(() => {
+    const label = stretch.value === null ? year.value : stretchLabel(stretch.value, locale.value);
+
+    return label === year.value ? t('legal.audit.years.one', { year: label }) : label;
+});
+
 const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: check.check }, query: booksQuery(run.value.company.id, { year: year.value }) });
 </script>
 
 <template>
-  <LegalPage :title="stretch ? stretchLabel(stretch, locale) : year" :subtitle="subtitle">
+  <LegalPage :title="title" :subtitle="subtitle">
     <WhoseRecord list="legal.audit" :label="t('legal.audit.years.back')" :query="booksQuery(companyId, { view: 'years' })" />
 
     <RecordState :resource="history" :title="t('legal.audit.years.notHere')" :body="t('legal.audit.years.notHereBody')">

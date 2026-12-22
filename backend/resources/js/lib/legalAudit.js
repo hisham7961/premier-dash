@@ -56,6 +56,13 @@ export function byReason(rows, locale) {
     return [...groups.values()].sort((a, b) => b.rows.length - a.rows.length);
 }
 
+/** What several rows all say, to be said once over them. Null where they differ, or there is only one. */
+export function saidByAll(rows, said) {
+    const words = rows.length > 1 ? said(rows[0]) : null;
+
+    return words && rows.every((row) => said(row) === words) ? words : null;
+}
+
 /** `2024` for a whole year, and the days themselves for part of one. */
 export function stretchLabel({ from, to }, locale) {
     const year = String(from).slice(0, 4);

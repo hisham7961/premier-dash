@@ -98,7 +98,7 @@ const quiet = computed(() => [
     <ReasonList :groups="unread" />
   </PageSection>
 
-  <div v-if="quiet.length > 0" class="quiet">
+  <div v-if="quiet.length > 0 || $slots.about" class="quiet">
     <ExplainNotes v-for="one in quiet" :key="one.key" :title="isolateFigures(one.title)">
       <ul class="quiet__names">
         <li v-for="check in one.checks" :key="check.check">
@@ -107,6 +107,8 @@ const quiet = computed(() => [
         </li>
       </ul>
     </ExplainNotes>
+    <!-- The page's own explanation, last among what is folded away. -->
+    <slot name="about" />
   </div>
 
   <p v-if="withheld.length > 0" class="withheld">{{ t('legal.audit.withheld', { checks: names(withheld) }) }}</p>

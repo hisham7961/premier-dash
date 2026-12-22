@@ -151,6 +151,30 @@ test('one company is read at a time, and the entity\'s others are chosen and nev
     });
 });
 
+test('an address naming a company the reader holds and is not looking at opens on that company', async () => {
+    const reader = {
+        id: 1, name: 'Test reader', is_owner: true, permissions: [], security: { must_change_password: false, two_factor_enabled: true },
+        preferences: { locale: 'en', reporting_currency: 'KWD' },
+        companies: [{ id: 1, name: 'First Trading' }, { id: 7, name: 'Second Trading' }], selected_company_ids: [1],
+    };
+    const [first, second] = legalEntities({}, { name: 'Second Trading L.L.C.', company_links: [{ id: 2, company_id: 7, company_name: 'Second Trading', link_state: 'verified' }] }).data;
+    const answers = {
+        '/auth/me': { user: reader, demo_mode: false, server_time: '2026-12-22T09:00:00Z' },
+        '/legal/entities': ({ query }) => ({ ...legalEntities(), data: query.getAll('companies[]').includes('7') ? [second] : [first] }),
+        [BOOKS]: books(),
+        [BOOKS.replace('/1/', '/2/')]: books({ company: { id: 7, name: 'Second Trading', currency_code: 'AED' }, open: 4 }),
+    };
+
+    await read('/legal/audit?entity=2&company=7', answers, {}, (page) => {
+        assert.match(page.text(), /Second Trading L\.L\.C\.[\s\S]*Open findings\n4\n/);
+        assert.ok(!page.asked.some(({ path }) => path === BOOKS), 'the first entity is not asked about on the way');
+    });
+    await read('/legal/audit?entity=2&company=99', answers, {}, (page) => {
+        assert.ok(page.asked.every(({ query }) => !query.getAll('companies[]').includes('99')), 'a company the reader does not hold is not asked for');
+        assert.match(page.text(), /Open findings\n12\n/);
+    });
+});
+
 test('an entity with no books says so, and a failure can be tried again', async () => {
     const none = books({ companies: [], company: null, last_run: null, checks: [] });
     assert.match(await audit(none), /No books to look at\nNo company that you may open is linked to this legal entity\./);
@@ -191,7 +215,8 @@ const line = (id, over = {}) => ({
 const list = (rows, over = {}) => ({ data: rows, meta: { ...said, may: may(), check: about, company, page: 1, per_page: 25, total: rows.length, last_page: 1, ...over } });
 
 test('a check says what to do before it lists what it found', async () => {
-    const text = await read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list([line(1, { new: true }), line(2)]) }, {}, (page) => {
+    const other = { note: 'It is marked unpaid and nothing is owed.', note_ar: 'مسجَّل غير مدفوع ولا شيء مستحق.' };
+    const text = await read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list([line(1, { new: true }), line(2, other)]) }, {}, (page) => {
         const { query } = page.asked.at(-1);
         assert.deepEqual([query.get('check'), query.get('state')], ['payment_status', 'open']);
         assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/findings/1'));
@@ -199,7 +224,24 @@ test('a check says what to do before it lists what it found', async () => {
 
     assert.match(text, /Payment state against what is owed/);
     assert.ok(text.indexOf('look at its reconciliation') < text.indexOf('INV/2026/1'));
-    assert.match(text, /It is marked paid and 40\.500 is still owed\.INV\/2026\/1 New\nMar 04, 2026\n−40\.500 ?KWD/);
+    assert.match(text, /\nRecord\nDate\nAmount\n/);
+    assert.match(text, /INV\/2026\/1 NewIt is marked paid and 40\.500 is still owed\.\nMar 04, 2026\n−40\.500 ?KWD/);
+    assert.match(text, /INV\/2026\/2It is marked unpaid and nothing is owed\.\n/, 'two things were found, so each record says which');
+    assert.doesNotMatch(text, /In each of these/);
+});
+
+test('what every record of a check says is said once over them, and a finding about no record says it itself', async () => {
+    const opened = (rows) => read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list(rows) });
+    const note = { note: 'The ledger and the invoices differ for this month.', note_ar: 'يختلف الدفتر عن الفواتير في هذا الشهر.' };
+
+    const months = await opened(['2026-03', '2026-04'].map((reference, at) => line(at + 1, { ...note, kind: 'month', reference, date: `${reference}-30`, link: null })));
+    assert.match(months, /What was found\nIn each of these: The ledger and the invoices differ for this month\./);
+    assert.equal(times(months, note.note), 1);
+    assert.match(months, /\nMonth\nAmount\nFirst found\nMar 2026\n−40\.500/, 'the day a month ends on is not a second thing to read');
+
+    const nameless = await opened([1, 2].map((id) => line(id, { ...note, kind: 'tax_setting', reference: '', date: null, amount: null, link: null })));
+    assert.doesNotMatch(nameless, /In each of these|\nRecord\n/);
+    assert.equal(times(nameless, note.note), 2, 'nothing else tells one row from the other');
 });
 
 test('a check keeps what was asked of it in the address, and says which kind of nothing it shows', async () => {
@@ -225,7 +267,7 @@ test('the same check answers about other days, with its figures month by month',
         data: {
             company, from: '2026-01-01', to: '2026-02-28', not_checked: [], coverage: null,
             result: {
-                affected: 1, examined: 2, evidence: [{ kind: 'month', reference: '2026-02', note: 'The two differ.', note_ar: 'يختلفان.', date: null, link: null }],
+                affected: 2, examined: 2, evidence: ['2026-01', '2026-02'].map((reference) => ({ kind: 'month', reference, note: 'The two differ.', note_ar: 'يختلفان.', date: null, link: null })),
                 figures: { table: {
                     title: 'Sales and the ledger', title_ar: 'المبيعات والدفتر', currency: 'KWD', currency_decimals: 3,
                     columns: [
@@ -248,7 +290,9 @@ test('the same check answers about other days, with its figures month by month',
         assert.deepEqual([query.get('company_id'), query.get('from'), query.get('to')], ['1', '2026-01-01', '2026-02-28']);
     });
 
-    assert.match(text, /1 record was found in this period\. 2 records looked at\./);
+    assert.match(text, /2 records were found in this period\. 2 records looked at\. In each of these: The two differ\./);
+    assert.equal(times(text, 'The two differ.'), 1);
+    assert.equal(times(text, 'Feb 2026'), 1, 'a month in the table is not listed under it again');
     assert.match(text, /Feb 2026\n1,250\.500 ?KWD\n—/);
 });
 
@@ -420,7 +464,7 @@ test('one year opens on what every check said about it', async () => {
         assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/checks/payment_status?company=1&year=2025'));
     });
 
-    assert.match(text, /^2025$/m);
+    assert.match(text, /^The year 2025$/m, 'a title of figures alone would stand at the wrong side of an Arabic page');
     assert.match(text, /3 of 7 checks could be made in the books of First Trading/);
     assert.match(text, /Records\n/);
     assert.match(await read('/legal/audit/years/2011', answers), /This year has not been looked at/);
@@ -461,10 +505,14 @@ test('a comparison says how many periods it reached and why the others are not a
     });
 
     assert.match(text, /Past periods compared\n5\n3 periods could not be compared\.\n/);
-    assert.match(text, /Q3 2025\nThe tax on record differs from the rule in force then\n500\.000 ?KWD\n412\.500 ?KWD\n87\.500 ?KWD/);
+    assert.match(text, /Q3 2025\nThe tax on record differs from the rule in force then\.\n500\.000 ?KWD\n412\.500 ?KWD\n87\.500 ?KWD/);
     assert.match(text, /Periods that were not compared\nNone of this is reported as right\.\nQ1 2024, Q2 2024, Q3 2024\nThis period ends before the earliest document held\./);
     assert.equal(times(text, before[0]), 1);
-    assert.doesNotMatch(text, /Before the first record held/, 'the periods say that themselves, with their reason');
+    assert.doesNotMatch(text, /before the first record held/, 'the periods say that themselves, with their reason');
+
+    const alike = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared({ findings: [differs(), differs({ id: 73, affected_periods: ['2025-Q4'] })] }) });
+    assert.match(alike, /What was found\nIn each of these: The tax on record differs from the rule in force then\./);
+    assert.match(alike, /Q3 2025\n500\.000 ?KWD\n412\.500 ?KWD\n87\.500 ?KWD\nQ4 2025\n500\.000/);
 });
 
 test('a comparison that could compare nothing does not say that no difference was found', async () => {
@@ -486,6 +534,10 @@ test('the amounts of a comparison are withheld whole, and it says from whom', as
     const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared({ findings: [differs(kept)] }) });
 
     assert.match(text, /What was found\nSeeing them needs two rights\./);
+    assert.match(
+        await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared({ findings: [differs(kept), differs({ ...kept, id: 73, affected_periods: ['2025-Q4'] })] }) }),
+        /In each of these: The tax on record differs from the rule in force then\. Seeing them needs two rights\./,
+    );
     assert.doesNotMatch(text, /Tax on record\n|KWD/);
 });
 

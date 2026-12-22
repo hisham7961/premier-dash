@@ -23,7 +23,7 @@ import { useLegalList } from '../../composables/useLegalList.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
-import { booksQuery, inLanguage, recordName, SEVERITY_TONES } from '../../lib/legalAudit.js';
+import { booksQuery, inLanguage, recordName, saidByAll, SEVERITY_TONES } from '../../lib/legalAudit.js';
 
 const STATES = ['open', 'explained', 'gone'];
 
@@ -46,13 +46,24 @@ const state = computed(() => (STATES.includes(filters.value.state) ? filters.val
 const options = computed(() => STATES.map((value) => ({ value, label: t(`legal.audit.state.${value}`) })));
 const words = (of, key) => inLanguage(locale.value, of?.[key], of?.[`${key}_ar`]);
 
-/** What was found, in the check's own words, or the record's own name where it has none. */
 const called = (row) => recordName(row, locale.value);
-const said = (row) => words(row, 'note') ?? called(row);
+const said = (row) => words(row, 'note');
+
+/* A row is told from the others by the record it names, and what was found stands under it, or once
+   over all of them where it is the same. A finding about no record is told by what was found. */
+const named = computed(() => rows.value.every((row) => called(row) !== null));
+const months = computed(() => rows.value.every((row) => row.kind === 'month'));
+const saidOnce = computed(() => (named.value ? saidByAll(rows.value, said) : null));
+
+const naming = computed(() => {
+    if (months.value) return 'legal.audit.col.month';
+
+    return named.value ? 'legal.audit.finding.record' : 'legal.audit.col.note';
+});
 
 const columns = computed(() => [
-    { key: 'note', label: t('legal.audit.col.note'), primary: true, prose: true },
-    ...(rows.value.some((row) => row.date !== null) ? [{ key: 'date', label: t('legal.audit.col.date'), nowrap: true }] : []),
+    { key: 'record', label: t(naming.value), primary: true, prose: true },
+    ...(!months.value && rows.value.some((row) => row.date !== null) ? [{ key: 'date', label: t('legal.audit.col.date'), nowrap: true }] : []),
     ...(rows.value.some((row) => row.amount !== null) ? [{ key: 'amount', label: t('legal.audit.col.amount'), numeric: true }] : []),
     { key: 'first', label: t('legal.audit.col.firstFound'), nowrap: true },
 ]);
@@ -76,7 +87,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
       </section>
       <p class="standing">{{ t('legal.audit.notAnOpinion') }}</p>
 
-      <PageSection :title="t('legal.audit.found')" framed>
+      <PageSection :title="t('legal.audit.found')" :subtitle="saidOnce && isolateFigures(t('legal.audit.each', { said: saidOnce }))" framed>
         <template #actions>
           <SegmentedTabs :model-value="state" :options="options" :aria-label="t('legal.audit.col.state')" @update:model-value="set({ state: $event === 'open' ? null : $event })" />
         </template>
@@ -86,12 +97,14 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
         </p>
         <NothingFound v-if="rows.length === 0" :text="t(`legal.audit.check.empty.${state}`)" />
         <DataTable v-else :columns="columns" :rows="rows" :row-to="findingPage">
-          <template #cell-note="{ row }">
-            <router-link :to="findingPage(row)" class="note" @click.stop>{{ isolateFigures(said(row)) }}</router-link>
-            <span class="note__more">
-              <bdi v-if="called(row) !== null && said(row) !== called(row)" :class="{ mono: row.kind !== 'month' }">{{ called(row) }}</bdi>
+          <template #cell-record="{ row }">
+            <span class="one">
+              <router-link :to="findingPage(row)" class="one__name" :class="{ mono: called(row) !== null && row.kind !== 'month' }" @click.stop>
+                <bdi>{{ called(row) ?? isolateFigures(said(row) ?? '—') }}</bdi>
+              </router-link>
               <StatusChip v-if="row.new" tone="info" :label="t('legal.audit.state.new')" />
             </span>
+            <span v-if="called(row) !== null && saidOnce === null && said(row)" class="one__said">{{ isolateFigures(said(row)) }}</span>
           </template>
           <template #cell-date="{ row }">{{ row.date === null ? '—' : formatDate(row.date, locale) }}</template>
           <template #cell-amount="{ row }"><MoneyText v-if="row.amount !== null" :value="row.amount" :currency="row.currency" :decimals="row.currency_decimals" /><template v-else>—</template></template>
@@ -115,9 +128,10 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 .standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .narrowed { margin: 0; padding: 10px 14px; font-size: 13.5px; color: var(--text-muted); background: var(--surface-sunken); }
 .link { padding: 0; font: inherit; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
-.note { display: block; font-weight: 500; color: var(--text); }
-.note:hover { color: var(--brand-ink); }
-.note__more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--text-muted); }
-.note__more .mono { font-size: 12px; }
+.one { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.one__name { font-weight: 600; color: var(--text); }
+.one__name.mono { font-size: 13px; }
+.one__name:hover { color: var(--brand-ink); }
+.one__said { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); }
 .pager { padding-inline: 14px; padding-block-end: 12px; }
 </style>

@@ -28,7 +28,7 @@ import { useAct } from '../../composables/useAct.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
-import { byReason, counted, inLanguage, notComparedLine, periodLabel } from '../../lib/legalAudit.js';
+import { byReason, counted, inLanguage, notComparedLine, periodLabel, saidByAll } from '../../lib/legalAudit.js';
 
 /** Said by the periods themselves, each with its reason, under what was not compared. */
 const SAID_BY_THE_PERIODS = ['period_precedes_mirrored_history', 'period_precedes_formation'];
@@ -86,9 +86,18 @@ onBeforeUnmount(() => { left = true; });
 const findings = computed(() => (run.value?.findings ?? []).filter((row) => !SAID_BY_THE_PERIODS.includes(row.finding_type)));
 const withheld = computed(() => findings.value.find((row) => row.figures_state === 'not_permitted') ?? null);
 
+const said = (row) => t(`legal.audit.law.type.${row.finding_type}`);
+const saidOnce = computed(() => saidByAll(findings.value, said));
+
+/** What holds for every one of them: what was found, and why no amount is shown. */
+const overAll = computed(() => [
+    saidOnce.value && t('legal.audit.each', { said: saidOnce.value }),
+    withheld.value && words(withheld.value, 'figures_reason'),
+].filter(Boolean).join(' ') || null);
+
 const columns = computed(() => [
     { key: 'period', label: t('legal.audit.col.period'), primary: true },
-    { key: 'type', label: t('legal.audit.col.note'), prose: true },
+    ...(saidOnce.value === null ? [{ key: 'type', label: t('legal.audit.col.note'), prose: true }] : []),
     ...(withheld.value === null
         ? [['recorded', 'tax_recorded'], ['byRule', 'tax_estimated'], ['difference', 'difference']]
             .filter(([, figure]) => findings.value.some((row) => row.figures?.[figure] !== undefined))
@@ -143,13 +152,13 @@ function asked() {
 
       <p class="standing">{{ t('legal.audit.notAnOpinion') }}</p>
 
-      <PageSection v-if="counts.examined > 0 || findings.length > 0" :title="t('legal.audit.found')" :subtitle="withheld ? words(withheld, 'figures_reason') : null" framed>
+      <PageSection v-if="counts.examined > 0 || findings.length > 0" :title="t('legal.audit.found')" :subtitle="isolateFigures(overAll)" framed>
         <NothingFound v-if="findings.length === 0" :text="t('legal.audit.law.foundNone')" />
         <DataTable v-else :columns="columns" :rows="findings">
           <template #cell-period="{ row }">
             <button type="button" class="open" @click="opened = row.id">{{ row.affected_periods.map(period).join(locale === 'ar' ? '، ' : ', ') }}</button>
           </template>
-          <template #cell-type="{ row }">{{ t(`legal.audit.law.type.${row.finding_type}`) }}</template>
+          <template #cell-type="{ row }">{{ said(row) }}</template>
           <template v-for="column in columns.filter((one) => one.figure)" :key="column.key" #[`cell-${column.key}`]="{ row }">
             <MoneyText v-if="row.figures?.[column.figure] !== undefined" :value="row.figures[column.figure]" :currency="row.currency" :decimals="row.currency_decimals" />
             <template v-else>—</template>

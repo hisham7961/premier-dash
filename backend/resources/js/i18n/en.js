@@ -218,6 +218,7 @@ export default {
             stopped: 'Stopped. What was already looked at is kept.',
             found: 'What was found',
             foundNone: 'Nothing is open from the checks that could be made.',
+            each: 'In each of these: {said}',
             notMade: 'What could not be looked at',
             notMadeBody: 'None of this is reported as right.',
             classify: 'Say what each account is for',
@@ -240,6 +241,7 @@ export default {
                 records: 'Records',
                 note: 'What was found',
                 date: 'Date',
+                month: 'Month',
                 amount: 'Amount',
                 state: 'State',
                 firstFound: 'First found',
@@ -323,6 +325,7 @@ export default {
             // The same checks over the years
             years: {
                 lead: 'Years looked at',
+                one: 'The year {year}',
                 never: 'Nobody has looked back yet',
                 neverBody: 'The daily checks cover the last twelve months. Looking back goes over every year before them as well.',
                 lookBack: 'Look back',
@@ -386,11 +389,11 @@ export default {
                 salesWithoutARate: 'Sales under no approved rate',
                 period: { quarter: 'Q{quarter} {year}' },
                 type: {
-                    recorded_tax_differs_from_rule_in_force: 'The tax on record differs from the rule in force then',
-                    several_rule_versions_cover_the_period: 'Two versions of a rule cover the same dates',
-                    sales_without_a_decided_rate: 'Some sales fell under no approved rate',
-                    period_precedes_mirrored_history: 'Before the first record held',
-                    period_precedes_formation: 'Before the entity was formed',
+                    recorded_tax_differs_from_rule_in_force: 'The tax on record differs from the rule in force then.',
+                    several_rule_versions_cover_the_period: 'Two versions of a rule cover the same dates.',
+                    sales_without_a_decided_rate: 'Some sales fell under no approved rate.',
+                    period_precedes_mirrored_history: 'It is before the first record held.',
+                    period_precedes_formation: 'It is before the entity was formed.',
                 },
             },
             file: {

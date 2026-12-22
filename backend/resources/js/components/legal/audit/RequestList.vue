@@ -19,7 +19,7 @@ const where = (task) => [
 <template>
   <ul class="asked">
     <li v-for="request in requests" :key="request.id">
-      <p class="asked__note" dir="auto">{{ request.withheld ? t('legal.audit.finding.wordsWithheld') : request.note }}</p>
+      <p class="asked__note"><bdi>{{ request.withheld ? t('legal.audit.finding.wordsWithheld') : request.note }}</bdi></p>
       <p class="asked__by">
         {{ isolateFigures(t('legal.audit.finding.saidBy', { name: request.requested_by ?? '—', when: formatDate(request.requested_at, locale) })) }}
       </p>
@@ -37,7 +37,7 @@ const where = (task) => [
 .asked li:first-child { padding-block-start: 0; }
 .asked li:last-child { padding-block-end: 0; border-block-end: 0; }
 .asked p { margin: 0; line-height: 1.7; }
-.asked__note { font-size: 14px; color: var(--text); overflow-wrap: anywhere; }
+.asked__note { font-size: 14px; color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
 .asked__by { font-size: 13px; color: var(--text-muted); }
 .asked__task { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-block-start: 6px; font-size: 13px; color: var(--text-muted); }
 </style>
