@@ -49,6 +49,17 @@ class _FakeStore extends SecureStore {
   Future<void> writeDeviceId(String id) async {}
 }
 
+/// Pages the web has and this app is still to get. V4 is not finished while a name stands here.
+const _stillToCome = {
+  'status',
+  'industries',
+  'products',
+  'expansion',
+  'risks',
+  'cases',
+  'calendar',
+};
+
 const _longName = 'Fixture International General Trading and Contracting Company W.L.L.';
 const _longNameAr = 'شركة المثال الدولية للتجارة العامة والمقاولات ذات المسؤولية المحدودة';
 
@@ -244,6 +255,11 @@ void main() {
       for (final page in web) {
         if (legalWebOnly.containsKey(page.key)) {
           expect(here, isNot(contains(page.key)), reason: '${page.key} is no longer web-only');
+          continue;
+        }
+
+        if (_stillToCome.contains(page.key)) {
+          expect(here, isNot(contains(page.key)), reason: '${page.key} is here: off the list');
           continue;
         }
 
