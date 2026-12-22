@@ -10,25 +10,32 @@ import '../../l10n/strings.dart';
 import '../../models/papers.dart' show Json;
 import '../../models/reports.dart';
 import '../../theme/app_theme.dart';
+import 'figure_text.dart';
 import 'primitives.dart';
 
-/// A financial statement, or a tax worked out line by line: the lines in their order under their
-/// headings, a total under what it adds up, and one figure beside each name.
+/// A financial statement, a tax worked out line by line, or what was done with one party after
+/// another: the lines in their order under their headings, a total under what it adds up, and one
+/// figure beside each name.
 ///
 /// Whose it is and the money it is in stand once, over the figures. A heading has no figure, so it
-/// shows none, and a line that should have one and does not says why beneath its name.
+/// shows none, and a line that should have one and does not says why beneath its name. What somebody
+/// argued about the lines under a heading stands once, between the two.
 class StatementView extends StatelessWidget {
-  const StatementView({super.key, required this.columns, required this.rows});
+  const StatementView({super.key, required this.columns, required this.rows, required this.opens});
 
   final List<ReportColumn> columns;
   final List<Json> rows;
 
-  /// What says something about a line. Every other column is a figure of it.
-  static const _about = {
+  /// Opens what a line came from. Null where there is nothing this reader can open.
+  final VoidCallback? Function(Json line) opens;
+
+  /// What a line is and whose. Any other column of words is something somebody said about it.
+  static const _named = {
     'company',
     'account',
     'line',
     'place',
+    'kind',
     'currency',
     'rule',
     'rule_version',
@@ -38,7 +45,8 @@ class StatementView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final arabic = Strings.of(context).isArabic;
-    final figures = columns.where((column) => !_about.contains(column.id)).toList();
+    final (:columns, :rows) = linesOf(this.columns, this.rows);
+    final figures = columns.where((column) => column.type != 'text').toList();
     final leading =
         figures.where((column) => column.id == 'amount').firstOrNull ?? figures.lastOrNull;
 
@@ -51,7 +59,11 @@ class StatementView extends StatelessWidget {
             line,
             leading: leading,
             others: figures.where((column) => column != leading).toList(),
+            argued: columns
+                .where((column) => column.type == 'text' && !_named.contains(column.id))
+                .toList(),
             sharesCurrency: book.currency != null,
+            onTap: opens(line),
           ),
       ],
     );
@@ -63,16 +75,20 @@ class _Line extends StatelessWidget {
     this.line, {
     required this.leading,
     required this.others,
+    required this.argued,
     required this.sharesCurrency,
+    required this.onTap,
   });
 
   final Json line;
   final ReportColumn? leading;
   final List<ReportColumn> others;
+  final List<ReportColumn> argued;
   final bool sharesCurrency;
+  final VoidCallback? onTap;
 
-  /// What an amount was worked out from. A line that was not worked out that way has none.
-  static const _workedFrom = {'base', 'rate'};
+  /// What not every line has: the day it was dated, and what its amount was worked out from.
+  static const _notAlways = {'date', 'base', 'rate'};
 
   bool _has(ReportColumn column) => line[column.id] != null;
 
@@ -106,7 +122,8 @@ class _Line extends StatelessWidget {
     );
     final small = theme.bodySmall?.copyWith(color: muted);
 
-    return MergeSemantics(
+    // The name says that it opens something, and the figures stay in line with those that do not.
+    final body = MergeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -131,7 +148,9 @@ class _Line extends StatelessWidget {
                             TextSpan(text: written('${cellOf(line, 'line', strings.isArabic)}')),
                           ],
                         ),
-                        style: style,
+                        style: onTap == null
+                            ? style
+                            : style?.copyWith(color: Theme.of(context).colorScheme.primary),
                       ),
                     ),
                     if (!alone && leading != null) _figure(leading!, style),
@@ -139,23 +158,44 @@ class _Line extends StatelessWidget {
                 ),
                 if (!alone)
                   for (final column in others)
-                    if (_has(column) || !_workedFrom.contains(column.id))
+                    if (_has(column) || !_notAlways.contains(column.id))
                       _Pair(column.name(strings.isArabic), _figure(column, small), style: small),
                 for (final words in _beneath(strings)) Text(words, style: small),
+                for (final column in argued)
+                  if (cellOf(line, column.id, strings.isArabic) case final String words) ...[
+                    const SizedBox(height: 6),
+                    Text(column.name(strings.isArabic), style: small),
+                    // Several sentences, each fenced where it was written, in the page's own order.
+                    Text(isolateFiguresInProse(words), style: theme.bodyMedium),
+                  ],
               ],
             ),
           ),
         ],
       ),
     );
+
+    return onTap == null
+        ? body
+        : Semantics(
+            button: true,
+            child: InkWell(onTap: onTap, child: body),
+          );
   }
 
-  Widget _figure(ReportColumn column, TextStyle? style) => column.type == 'money'
-      ? _Amount(line, column.id, style, sharesCurrency: sharesCurrency)
-      : Text(
-          isolated('${line[column.id] ?? '—'}'),
-          style: style?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-        );
+  Widget _figure(ReportColumn column, TextStyle? style) => switch (column.type) {
+    'money' => _Amount(line, column.id, style, sharesCurrency: sharesCurrency),
+    'date' => Builder(
+      builder: (context) => Text(
+        Formats(Strings.of(context).locale.languageCode).date('${line[column.id]}'),
+        style: style,
+      ),
+    ),
+    _ => Text(
+      isolated('${line[column.id] ?? '—'}'),
+      style: style?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    ),
+  };
 }
 
 /// A general ledger as one is kept: each account with its entries under it in date order, what each

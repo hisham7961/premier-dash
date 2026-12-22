@@ -32,6 +32,7 @@ use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Workspace\LegalSearch;
 use App\Domain\Notifications\LegalNotices;
+use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -40,6 +41,7 @@ use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
+use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
 use Illuminate\Contracts\Foundation\Application;
@@ -95,6 +97,7 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(ClosingSnapshot::class, BooksSnapshot::class);
 
         $this->app->scoped(RuleReports::class, RuleReportRows::class);
+        $this->app->scoped(LegalReports::class, LegalReportRows::class);
 
         // The cash statement reads no law, so which taxes fall due is told to it.
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);

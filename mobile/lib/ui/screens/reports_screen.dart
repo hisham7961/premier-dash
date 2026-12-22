@@ -34,6 +34,7 @@ import '../widgets/report_tables.dart';
 import '../widgets/states.dart';
 import 'ask_sheet.dart';
 import 'filter_sheet.dart';
+import 'legal/legal_links.dart';
 import 'record_detail_screens.dart';
 
 /// The cadences that name a day of the month: the quarter's first month, and January.
@@ -221,6 +222,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
   /// Opens the document a row came from. Null where there is none, or this reader may not see it.
   VoidCallback? _opens(Json row) {
     final source = mapOf(row['source']);
+    if (source['type'] == 'page') {
+      return legalLink(
+        context,
+        source['page'] as String?,
+        auth: widget.auth,
+        filters: widget.filters,
+      );
+    }
     if (source['type'] != 'invoice' || !(widget.auth.user?.can('finance.view') ?? false)) {
       return null;
     }
@@ -230,7 +239,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         builder: (_) => RecordDetailScreen.invoice(
           auth: widget.auth,
           id: source['id'] as int,
-          title: '${row['entry'] ?? row['document'] ?? ''}',
+          title: '${row['entry'] ?? row['document'] ?? row['line'] ?? ''}',
           filters: widget.filters,
         ),
       ),
@@ -745,7 +754,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     return [
       switch (shapeOf(answer.columns)) {
-        ReportShape.statement => StatementView(columns: answer.columns, rows: _rows),
+        ReportShape.statement => StatementView(columns: answer.columns, rows: _rows, opens: _opens),
         ReportShape.ledger => LedgerView(columns: answer.columns, rows: _rows, opens: _opens),
         ReportShape.records => _RecordList(
           answer: answer,

@@ -238,6 +238,38 @@ return [
         'not_stated' => 'Not stated',
     ],
 
+    /** What the reports on related parties say about a dealing, and about how it was priced. */
+    'dealings' => [
+        'withheld' => 'Name withheld (entry :entry on the register)',
+        'somebody' => 'a related party whose name is withheld',
+        'nobody_declared' => 'Nobody was declared as a related party for this period, so there is nothing to list. That does not mean there were none: somebody has to add them to the register.',
+        'no_contact_chosen' => 'No contact is chosen for this party in this company\'s Odoo account, so what was done with it cannot be listed.',
+        'nothing_posted' => '{1}Nothing was posted in this period with one of the declared related parties.|[2,*]Nothing was posted in this period with :count of the declared related parties.',
+        'bases' => [
+            'common_ownership' => 'Common ownership', 'control' => 'Control',
+            'common_key_management' => 'The same people run both', 'group_membership' => 'Same group',
+        ],
+        'kinds' => [
+            'sold' => 'Sold', 'bought' => 'Bought', 'credit_sold' => 'Credit note given', 'credit_bought' => 'Credit note received',
+            'received' => 'Received', 'paid' => 'Paid',
+        ],
+        'priced' => ':what with :party',
+        'totals' => [
+            'sold' => 'Total sold', 'bought' => 'Total bought', 'draw' => 'Total drawn', 'repayment' => 'Total repaid',
+            'pooled_cost' => 'Total cost shared', 'price_base' => 'Total base of the price', 'fixed_fee' => 'Total fees',
+            'received' => 'Total received', 'paid' => 'Total paid',
+        ],
+        'for_a_period' => ':what, :period',
+        'no_file' => 'No transfer pricing file covers these',
+        'without_a_file' => ['sold' => 'Sold to :party', 'bought' => 'Bought from :party'],
+        'documents' => '{1}One document|[2,*]:count documents',
+        'agreement' => 'Agreement: :title',
+        'document' => 'Document: :title',
+        'tested' => 'Result tested: :result.',
+        'range' => 'Range found: :low to :high.',
+        'estimate_withheld' => 'Your permissions do not include figures worked out here.',
+    ],
+
     /** What one side's silence means before anything is made of it. */
     'ledgers' => [
         'ours_has_no_books' => 'No company\'s books are linked to this entity, so there is nothing of its own to compare.',

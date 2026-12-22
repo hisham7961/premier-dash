@@ -7,6 +7,7 @@ namespace Tests\Feature\Access;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\Roles;
 use App\Domain\Dashboards\WidgetKind;
+use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\RuleReports;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -312,6 +313,9 @@ final class NarrowedGrantTest extends TestCase
             static fn ($definition): bool => $definition->alsoRequires !== null,
         ));
         sort($withSecond);
-        self::assertEqualsCanonicalizing(['demand_forecast', 'scenario_comparison', ...RuleReports::ALL], $withSecond);
+        self::assertEqualsCanonicalizing(
+            ['demand_forecast', 'scenario_comparison', LegalReports::RELATED_PARTY, LegalReports::TRANSFER_PRICING, ...RuleReports::ALL],
+            $withSecond,
+        );
     }
 }
