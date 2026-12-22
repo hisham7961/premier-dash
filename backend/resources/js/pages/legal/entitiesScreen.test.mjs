@@ -423,6 +423,32 @@ test('a company entered in the wrong country is put right, and a place it cannot
     });
 });
 
+test('a registration that moves to another country leaves its authority behind', async () => {
+    const where = (id, code, name) => ({ id, code, level: 'country', country_code: code, name, name_ar: null, parent: null });
+    const authority = { id: 8, code: 'EXA', name: 'Example Tax Authority', name_ar: null };
+    const held = registration({ authority_id: 8, authority });
+    const answers = {
+        ...recordOf({ '/registrations': { data: [held] }, [`PATCH /legal/entities/1/registrations/${held.id}`]: { data: held } }),
+        '/legal/jurisdictions': { data: [where(1, 'KW', 'Kuwait'), where(2, 'AE', 'United Arab Emirates')] },
+        '/legal/jurisdictions/1': { data: { authorities: [authority] } },
+        '/legal/jurisdictions/2': { data: { authorities: [] } },
+    };
+
+    await visit('/legal/entities/1/who', answers, {}, async (page) => {
+        const change = async (place) => {
+            const within = page.all('details').find((piece) => piece.text().includes('Value added tax'));
+            await page.fire(within.all('button').find((button) => button.text() === 'Change'), 'click');
+            await page.fill('Changed on', '2026-08-01');
+            await page.fill('Place', place);
+            await press(page, 'Save');
+        };
+
+        await change('1');
+        await change('2');
+        assert.deepEqual(written(page).map(([, { jurisdiction_id: place, authority_id: whose }]) => [place, whose]), [[1, 8], [2, null]]);
+    });
+});
+
 test('a share passes on by a decision, and with the document that shows it', async () => {
     const holder = fact('shareholder', { name: 'Example Holder', percentage: '60' });
     const answers = recordOf({

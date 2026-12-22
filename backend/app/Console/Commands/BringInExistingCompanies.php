@@ -79,7 +79,11 @@ final class BringInExistingCompanies extends Command
     private function undo(ExistingCompanies $companies, AuditLogger $audit, User $by): int
     {
         $done = $companies->takeAway();
-        $audit->log('legal.entity.brought_in_undone', null, [], ['taken_away' => count($done['gone']), 'kept' => count($done['kept'])], $by);
+
+        foreach ($done['gone'] as $entity) {
+            $audit->log('legal.entity.brought_in_undone', null, [], ['legal_entity_id' => $entity], $by);
+        }
+
         $this->info('Records taken away: '.count($done['gone']).'.');
 
         foreach ($done['kept'] as $name) {

@@ -538,6 +538,12 @@ void main() {
         tester,
         'registrations',
         more: {
+          '/legal/jurisdictions': {
+            'data': [
+              {'id': 2, 'code': 'KW', 'parent': null, ...called('Kuwait')},
+              {'id': 3, 'code': 'AE', 'parent': null, ...called('United Arab Emirates')},
+            ],
+          },
           '/legal/jurisdictions/2': {
             'data': {
               'authorities': [
@@ -553,7 +559,12 @@ void main() {
       await page.tap('Place');
       await page.tap('Kuwait');
       await page.tap('Authority');
+      await page.tap('Example Tax Authority');
       expect(page.says('Example Tax Authority'), isTrue);
+
+      await page.tap('Kuwait');
+      await page.tap('United Arab Emirates');
+      expect(page.says('Example Tax Authority'), isFalse, reason: 'it has no say in that place');
     });
   });
 

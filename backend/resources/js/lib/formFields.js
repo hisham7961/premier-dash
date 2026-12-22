@@ -3,10 +3,9 @@
  *
  * A field is `{ key, type, label, hint?, required?, wide?, options?, placeholder?, when? }`. The
  * options of a `choice` may be a function of what the other boxes hold, and an answer that is no
- * longer among them is no answer. A field's
- * value is held as the text in its box until it is sent, and a box left empty is not sent at all:
- * the server tells "not said" from "none". One that opened with something and was emptied is sent
- * as none, or what it held would stay.
+ * longer among them is no answer. A field's value is held as the text in its box until it is sent,
+ * and a box left empty is not sent at all: the server tells "not said" from "none". One that opened
+ * with something and was emptied is sent as none, or what it held would stay.
  *
  * | type | what it asks for |
  * |---|---|
@@ -29,10 +28,14 @@ export const UNCHOSEN = Symbol('typed and not chosen');
 
 const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
 
+/** Commas that part the thousands, as in `1,234,567.8`. */
+const GROUPED = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+
 /**
- * A figure as somebody typed or pasted it, in the one form the server reads. A comma that does not
- * part thousands stays, and the server refuses it: `1,5` is one and a half to one person and
- * fifteen without its comma.
+ * A figure as somebody typed or pasted it, in the one form the server reads.
+ *
+ * `100,5` is a hundred and a half to one person and a thousand and five to a program that drops the
+ * comma, so it is sent as it was typed and the server refuses it.
  */
 export function plainNumber(typed) {
     const latin = String(typed ?? '')
@@ -41,14 +44,7 @@ export function plainNumber(typed) {
         .replace(/\u066c/g, ',')
         .replace(/\s/g, '');
 
-    return /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(latin) ? latin.replace(/,/g, '') : latin;
-}
-
-/** A percentage as a part of one, or as it was typed where it is not a figure. */
-function partOfOne(typed) {
-    const figure = plainNumber(typed);
-
-    return figure === '' || Number.isNaN(Number(figure)) ? figure : Number(figure) / 100;
+    return latin.includes(',') && !GROUPED.test(latin) ? latin : latin.replaceAll(',', '');
 }
 
 const LISTS = ['several', 'words'];
@@ -82,6 +78,21 @@ export function openWith(fields, held = {}) {
 /** The fields on show for these values. */
 export const shownFields = (fields, values) => fields.filter((field) => !field.when || field.when(values));
 
+/** Whether the list of a choice has this answer. A list that never changes is not asked. */
+const offers = (field, values, answer) => typeof field.options !== 'function'
+    || field.options(values).some(({ value }) => String(value) === String(answer));
+
+/**
+ * What a choice says. Where its list has changed since, the box shows nothing, and that is what it
+ * says. What is on record and was never on the list stays as it is.
+ */
+function chosen(field, values, held) {
+    const answer = values[field.key];
+    const wasNeverListed = String(answer) === String(held[field.key]) && !offers(field, { ...values, ...held }, answer);
+
+    return wasNeverListed || offers(field, values, answer) ? String(answer ?? '').trim() : '';
+}
+
 const isUnchosen = (field, values) => (field.type === 'rows'
     ? values[field.key].some((row) => field.of.some((one) => isUnchosen(one, row)))
     : values[field.key] === UNCHOSEN);
@@ -94,19 +105,8 @@ export const stillNeeded = (fields, values) => shownFields(fields, values)
     .filter((field) => field.required && !isUnchosen(field, values) && Object.keys(sendable([field], values)).length === 0)
     .map(({ label }) => label);
 
-/** Whether its list has what the box holds. */
-const offers = (field, values) => typeof field.options !== 'function'
-    || field.options(values).some(({ value }) => String(value) === String(values[field.key]));
-
-/**
- * What a choice says. Where its list has changed since, the box shows nothing, and that is what it
- * says. What is on record and was never on the list stays as it is.
- */
-function chosen(field, values, held) {
-    const isKept = String(values[field.key]) === String(held[field.key]) && !offers(field, { ...values, ...held });
-
-    return isKept || offers(field, values) ? values[field.key] : '';
-}
+/** A percentage as a part of one, or as it was typed where it is no figure. */
+const partOfOne = (percent) => (percent === '' || !Number.isFinite(Number(percent)) ? percent : Number(percent) / 100);
 
 /** The body of the request: only the fields on show, and only what somebody filled in or took away. */
 export function sendable(fields, values, held = {}) {
@@ -122,7 +122,7 @@ export function sendable(fields, values, held = {}) {
 
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach(words);
         else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
-        else if (field.type === 'share') put(field.key, partOfOne(value));
+        else if (field.type === 'share') put(field.key, partOfOne(plainNumber(value)));
         else if (field.type === 'yes_no') put(field.key, { yes: true, no: false }[value]);
         else if (LISTS.includes(field.type)) { if (value.length > 0 || held[field.key]?.length > 0) body[field.key] = [...value]; }
         else if (field.type === 'rows') {
@@ -134,7 +134,7 @@ export function sendable(fields, values, held = {}) {
             put(field.key, amount);
             put(field.currency, amount === '' ? '' : String(values[field.currency] ?? '').trim().toUpperCase());
         } else if (field.type === 'pick' || field.type === 'file') put(field.key, value === UNCHOSEN ? '' : value);
-        else if (field.type === 'choice') put(field.key, String(chosen(field, values, held) ?? '').trim());
+        else if (field.type === 'choice') put(field.key, chosen(field, values, held));
         else words(field.key);
     }
 

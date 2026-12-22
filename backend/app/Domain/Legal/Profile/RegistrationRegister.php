@@ -221,7 +221,7 @@ final class RegistrationRegister
             ...self::placeProblems(['jurisdiction_id' => $given['jurisdiction_id'] ?? null], null),
             ...self::dateProblems($given, ['effective_from', 'effective_to'], $existing, mayBeAhead: ['effective_from', 'effective_to']),
             ...self::dateProblems($given, ['registered_on', 'effective_to'], $existing, mayBeAhead: ['effective_to']),
-            ...$this->authorityProblems($given, $place),
+            ...$this->authorityProblems($given, $value('authority_id'), $place),
             ...$this->evidenceProblems($entity, $given),
             ...$this->numberProblems($entity, $existing, $value('kind'), $value('number'), $place?->country_code, (bool) $value('group_registration')),
         ];
@@ -230,18 +230,19 @@ final class RegistrationRegister
     /**
      * Whether the authority named has any business in the place named.
      *
-     * One above it does, as a federal tax authority does in every emirate, and so does one below.
+     * One above it does, as a federal tax authority does in every emirate, and so does one below. A
+     * registration that moves to another place is asked again about the authority it already has.
      *
      * @param  array<string, mixed>  $given
      * @return list<string>
      */
-    private function authorityProblems(array $given, ?Jurisdiction $place): array
+    private function authorityProblems(array $given, mixed $named, ?Jurisdiction $place): array
     {
-        if (($given['authority_id'] ?? null) === null) {
+        if ($named === null || array_intersect_key($given, ['authority_id' => true, 'jurisdiction_id' => true]) === []) {
             return [];
         }
 
-        $authority = LegalAuthority::query()->whereKey($given['authority_id'])->first();
+        $authority = LegalAuthority::query()->whereKey($named)->first();
 
         if (! $authority instanceof LegalAuthority) {
             return ['unknown:authority_id'];
