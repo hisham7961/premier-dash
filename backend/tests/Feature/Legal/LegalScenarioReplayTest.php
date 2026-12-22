@@ -131,37 +131,34 @@ final class LegalScenarioReplayTest extends TestCase
     }
 
     #[Test]
-    public function an_unmodelled_type_is_refused_by_name_and_an_undeclared_one_differently(): void
+    public function only_a_type_this_platform_cannot_run_has_a_refusal(): void
     {
-        $unmodelled = LegalScenarioType::refusal(LegalScenarioType::IMPORT);
+        foreach (LegalScenarioType::MODELLED as $type) {
+            self::assertNull(LegalScenarioType::refusal($type), $type.' runs and still has a refusal');
+        }
 
-        self::assertSame('a_scenario_type_is_not_modelled', $unmodelled['code']);
-        self::assertStringContainsString('tariff', $unmodelled['en']);
-        self::assertStringContainsString('تصنيف', $unmodelled['ar']);
-
-        // An undeclared type gets a different code and the list of what IS declared, because the
-        // caller's next move differs: one is "ask something else", the other is "fix your client".
         $undeclared = LegalScenarioType::refusal('sell_the_company');
 
-        self::assertSame('a_scenario_type_is_not_declared', $undeclared['code']);
-        self::assertStringContainsString('sell_the_company', $undeclared['en']);
-        self::assertStringContainsString(LegalScenarioType::DIVIDENDS, $undeclared['en']);
+        self::assertSame('a_scenario_type_is_not_declared', $undeclared['code'] ?? null);
+        self::assertStringContainsString('sell_the_company', (string) $undeclared['en']);
+        self::assertStringContainsString(LegalScenarioType::DIVIDENDS, (string) $undeclared['en']);
+        self::assertStringContainsString('sell_the_company', (string) $undeclared['ar']);
     }
 
     #[Test]
-    public function saving_an_unmodelled_scenario_is_refused_rather_than_stored(): void
+    public function saving_a_scenario_nothing_can_run_is_refused_rather_than_stored(): void
     {
         [$scenario, $problems] = $this->library()->save(
             $this->author(),
-            'Importing from Shenzhen',
+            'Selling up',
             null,
             false,
             $this->financialDefinition(),
-            LegalScenarioDefinition::of(LegalScenarioType::IMPORT, $this->inputs()),
+            LegalScenarioDefinition::of('sell_the_company', $this->inputs()),
         );
 
         self::assertNull($scenario);
-        self::assertContains('a_scenario_type_is_not_modelled:'.LegalScenarioType::IMPORT, $problems);
+        self::assertContains('a_scenario_type_is_not_declared:sell_the_company', $problems);
         self::assertSame(0, WhatIfScenario::query()->count(), 'an unrunnable scenario was stored anyway');
     }
 
@@ -455,13 +452,17 @@ final class LegalScenarioReplayTest extends TestCase
         sort($keys);
 
         self::assertSame([
-            'author', 'definition', 'definition_version', 'description', 'id',
-            'is_a_compliance_status', 'is_a_decided_outcome', 'is_about_a_prospect', 'is_mine',
+            'adoption', 'author', 'definition', 'definition_version', 'description',
+            'financial_definition', 'id', 'is_a_compliance_status', 'is_a_decided_outcome',
+            'is_about_a_prospect', 'is_mine',
             'last_run_at', 'legal_entity_id', 'may_edit', 'name', 'pinned_rule_versions',
             'planning_note', 'planning_note_ar', 'planning_status', 'problems', 'runnable',
             'scenario_type', 'scenario_type_label', 'scenario_type_label_ar', 'shared',
             'updated_at',
         ], $keys);
+
+        // The financial half is what somebody typed: percentages, a range and a currency.
+        self::assertSame([], array_diff(array_keys($presented['financial_definition']), ['version', 'assumptions', 'currency', 'range']));
     }
 
     #[Test]

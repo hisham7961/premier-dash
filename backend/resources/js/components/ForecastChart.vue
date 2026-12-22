@@ -32,7 +32,7 @@ import { chrome, seriesColour, seriesWash } from '../lib/chartPalette.js';
 echarts.use([LineChart, GridComponent, TooltipComponent, MarkLineComponent, CanvasRenderer]);
 
 const props = defineProps({
-    /** `[{ bucket, value }]` — what was measured. */
+    /** `[{ bucket, value }]` — what was measured. A `value` of null is a period with nothing recorded. */
     history: { type: Array, default: () => [] },
     /** `[{ bucket, value, lower, upper }]` — what is projected. */
     points: { type: Array, default: () => [] },
@@ -69,13 +69,16 @@ const flagged = computed(() => new Set(props.anomalies.map((anomaly) => anomaly.
  */
 const axis = computed(() => [...props.history, ...props.points].map((point) => point.bucket));
 
+/** A month with nothing recorded in it is a break in the line, and not a nought. */
+const read = (value) => (value === null || value === undefined ? null : Number(value));
+
 const measured = computed(() => [
-    ...props.history.map((point) => Number(point.value)),
+    ...props.history.map((point) => read(point.value)),
     ...props.points.map(() => null),
 ]);
 
 const projected = computed(() => {
-    const last = props.history.length ? Number(props.history[props.history.length - 1].value) : null;
+    const last = props.history.length ? read(props.history[props.history.length - 1].value) : null;
     return [
         ...props.history.map((_, index) => (index === props.history.length - 1 ? last : null)),
         ...props.points.map((point) => Number(point.value)),
@@ -130,7 +133,7 @@ function buildOption() {
                 const ahead_ = index > cut;
                 const point = ahead_ ? props.points[index - props.history.length] : props.history[index];
                 const rows = [`<strong>${formatDate(bucket, locale.value)}</strong>`];
-                rows.push(`${ahead_ ? t('outlook.projected') : t('outlook.measured')}: ${printed(Number(point?.value))}`);
+                rows.push(`${ahead_ ? t('outlook.projected') : t('outlook.measured')}: ${printed(read(point?.value))}`);
                 if (ahead_ && point?.lower != null) {
                     rows.push(`${t('outlook.range')}: ${printed(Number(point.lower))} – ${printed(Number(point.upper))}`);
                 }
@@ -263,27 +266,29 @@ watch(
 
         <!-- The same figures as a table: a screen reader, and a printed page, get the
              values rather than a picture of them, and the projection is labelled as one. -->
-        <table v-if="hasAnything" class="sr-only">
-            <caption>{{ label }}</caption>
-            <thead>
-                <tr>
-                    <th scope="col">{{ t('explorer.rowLabel') }}</th>
-                    <th scope="col">{{ label }}</th>
-                    <th scope="col">{{ t('outlook.basis') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="point in history" :key="`h-${point.bucket}`">
-                    <th scope="row">{{ formatDate(point.bucket, locale) }}</th>
-                    <td>{{ printed(Number(point.value)) }}</td>
-                    <td>{{ t('outlook.measured') }}</td>
-                </tr>
-                <tr v-for="point in points" :key="`p-${point.bucket}`">
-                    <th scope="row">{{ formatDate(point.bucket, locale) }}</th>
-                    <td>{{ printed(Number(point.value)) }}</td>
-                    <td>{{ t('outlook.projected') }}</td>
-                </tr>
-            </tbody>
-        </table>
+        <div v-if="hasAnything" class="sr-only">
+            <table>
+                <caption>{{ label }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ t('explorer.rowLabel') }}</th>
+                        <th scope="col">{{ label }}</th>
+                        <th scope="col">{{ t('outlook.basis') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="point in history" :key="`h-${point.bucket}`">
+                        <th scope="row">{{ formatDate(point.bucket, locale) }}</th>
+                        <td>{{ printed(read(point.value)) }}</td>
+                        <td>{{ t('outlook.measured') }}</td>
+                    </tr>
+                    <tr v-for="point in points" :key="`p-${point.bucket}`">
+                        <th scope="row">{{ formatDate(point.bucket, locale) }}</th>
+                        <td>{{ printed(Number(point.value)) }}</td>
+                        <td>{{ t('outlook.projected') }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>

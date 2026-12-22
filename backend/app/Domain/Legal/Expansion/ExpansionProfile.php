@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use Brick\Math\BigDecimal;
+use Brick\Math\Exception\MathException;
+
 /**
  * The eight things a study declares about the business it is asking for — V4 §19 R19.1.
  *
@@ -81,7 +84,9 @@ final readonly class ExpansionProfile
 
         $share = $raw['intended_ownership_percent'] ?? null;
 
-        if (! is_numeric($share) || (float) $share <= 0 || (float) $share > 100) {
+        $percent = self::decimal($share);
+
+        if ($percent === null || ! $percent->isPositive() || $percent->isGreaterThan(100)) {
             $problems[] = 'malformed:intended_ownership_percent';
             $share = '0';
         }
@@ -198,18 +203,35 @@ final readonly class ExpansionProfile
             return [null, null];
         }
 
-        if (! is_array($raw) || ! is_numeric($raw['low'] ?? null) || ! is_numeric($raw['high'] ?? null)) {
+        $low = self::decimal(is_array($raw) ? $raw['low'] ?? null : null);
+        $high = self::decimal(is_array($raw) ? $raw['high'] ?? null : null);
+
+        if ($low === null || $high === null) {
             $problems[] = 'malformed:turnover_band';
 
             return [null, null];
         }
 
-        if ((float) $raw['low'] > (float) $raw['high']) {
+        if ($low->isGreaterThan($high)) {
             $problems[] = 'turnover_band_runs_low_to_high';
 
             return [null, null];
         }
 
         return [(string) $raw['low'], (string) $raw['high']];
+    }
+
+    /** An amount as somebody typed it, exactly, or null where it is not one. */
+    private static function decimal(mixed $typed): ?BigDecimal
+    {
+        if (! is_numeric($typed)) {
+            return null;
+        }
+
+        try {
+            return BigDecimal::of(trim((string) $typed));
+        } catch (MathException) {
+            return null;
+        }
     }
 }

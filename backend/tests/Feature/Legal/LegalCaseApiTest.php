@@ -178,6 +178,29 @@ final class LegalCaseApiTest extends TestCase
 
         self::assertSame(CaseVocabulary::CONCERNS, $fromViolation->json('data.chain.risks.0.link'));
         self::assertSame((int) $penalty->id, $fromViolation->json('data.chain.risks.0.risk_id'));
+
+        // Whichever step is opened, the whole matter is there in its order and says which step this is.
+        $whole = [['case', (int) $violation->id], ['penalty', (int) $penalty->id], ['case', (int) $objection->id], ['case', (int) $appeal->id]];
+
+        foreach ([[$fromViolation, 0], [$fromObjection, 2], [$response, 3]] as [$answer, $here]) {
+            $steps = $answer->json('data.chain.whole');
+
+            self::assertSame($whole, array_map(static fn (array $step): array => [$step['step'], $step['id']], $steps));
+            self::assertSame([$here], array_keys(array_filter($steps, static fn (array $step): bool => $step['is_this'] ?? false)));
+            self::assertTrue($steps[1]['is_contested']);
+            self::assertSame('4500.000', $steps[1]['penalty']['figure']['value']);
+        }
+
+        // And the penalty itself leads back to every case about it.
+        $cases = $this->actingAs($this->fullReader())
+            ->getJson("/api/v1/legal/entities/{$this->entity()->id}/risks/{$penalty->id}")
+            ->assertOk()
+            ->json('data.cases');
+
+        self::assertSame(
+            [[(int) $violation->id, CaseVocabulary::CONCERNS], [(int) $objection->id, CaseVocabulary::CONTESTS_PENALTY]],
+            array_map(static fn (array $case): array => [$case['id'], $case['link']], $cases),
+        );
     }
 
     #[Test]
@@ -350,12 +373,29 @@ final class LegalCaseApiTest extends TestCase
 
         self::assertNull($risk['penalty']);
         self::assertTrue($risk['exposure_withheld']);
+        self::assertTrue($response->json('data.chain.whole.0.exposure_withheld'));
+        self::assertNull($response->json('data.chain.whole.0.penalty'));
         self::assertStringNotContainsString('4500', $response->getContent() ?: '');
 
         // The link and the severity are not gated: that there IS a penalty being contested, and
         // how serious the risk behind it is, is the shape of the matter rather than its figures.
         self::assertSame(CaseVocabulary::CONTESTS_PENALTY, $response->json('data.chain.risks.0.link'));
         self::assertSame(RiskVocabulary::HIGH, $risk['severity']);
+    }
+
+    /** What a screen leads with: how many to answer, how many late, and how many nobody has dated. */
+    #[Test]
+    public function the_file_says_how_many_open_cases_are_late_and_how_many_have_no_deadline(): void
+    {
+        $this->openCase(['action_deadline' => '2026-01-15']);
+        $this->openCase(['action_deadline' => null]);
+        $over = $this->openCase(['action_deadline' => null]);
+        $over->forceFill(['stage' => CaseVocabulary::WITHDRAWN])->save();
+
+        $meta = $this->actingAs($this->fullReader())->getJson($this->url())->assertOk()->json('meta');
+
+        // The withdrawn one has no deadline either, and nobody is waiting for it to have one.
+        self::assertSame([2, 1, 1], [$meta['open'], $meta['overdue'], $meta['no_deadline']]);
     }
 
     #[Test]
@@ -737,6 +777,51 @@ final class LegalCaseApiTest extends TestCase
     }
 
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_case_tells_what_happened_to_it_and_never_repeats_its_words(): void
+    {
+        $risk = $this->riskWithPenalty();
+        $earlier = $this->openCase(['type' => CaseVocabulary::VIOLATION]);
+        $id = $this->actingAs($this->writer())
+            ->postJson($this->url(), [...$this->payload(), 'counterparty' => 'Example Contractor W.L.L.'])
+            ->assertCreated()->json('data.id');
+
+        $this->patchJson($this->url()."/{$id}", [...$this->payload(), 'counterparty' => 'Another Contractor W.L.L.'])->assertOk();
+        $this->postJson($this->url()."/{$id}/contest", ['contests_case_id' => $earlier->id])->assertOk();
+        $this->postJson($this->url()."/{$id}/risks", ['legal_risk_id' => $risk->id, 'link' => CaseVocabulary::CONCERNS])->assertCreated();
+        $this->postJson($this->url()."/{$id}/stage", ['stage' => CaseVocabulary::UNDER_REVIEW])->assertOk();
+
+        // Nothing in it is withheld, so somebody who may only read the register reads all of it.
+        $answer = $this->actingAs($this->readerWith([Permissions::LEGAL_VIEW]))
+            ->getJson($this->url()."/{$id}/history")->assertOk();
+
+        self::assertSame(
+            [CaseFile::STAGE_MOVED, CaseFile::RISK_LINKED, CaseFile::CONTESTED, CaseFile::REVISED, CaseFile::OPENED],
+            array_column($answer->json('data'), 'action'),
+        );
+        self::assertEquals(['from' => 'draft', 'to' => 'under_review'], $answer->json('data.0.changes.stage'));
+        self::assertSame((int) $earlier->id, $answer->json('data.2.changes.contests_case_id.to'));
+        self::assertContains('counterparty', $answer->json('data.3.context.fields'));
+        self::assertSame($this->writer()->name, $answer->json('data.0.actor_name'));
+
+        foreach (['Contractor', 'questioned the Q3 return', 'A matter with the tax authority'] as $words) {
+            self::assertStringNotContainsString($words, (string) $answer->getContent());
+        }
+    }
+
+    #[Test]
+    public function a_history_is_reached_through_its_own_entity(): void
+    {
+        $case = $this->openCase();
+        $other = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Second Example Company', 'name_ar' => 'الشركة الثانية', 'country_code' => 'KW', 'status' => 'active', 'functional_currency' => 'KWD',
+        ]);
+        $reader = $this->fullReader();
+        UserLegalEntityAccess::query()->create(['user_id' => $reader->id, 'legal_entity_id' => $other->id]);
+
+        $this->actingAs($reader)->getJson("/api/v1/legal/entities/{$other->id}/cases/{$case->id}/history?entities=all")->assertNotFound();
+    }
 
     private function url(): string
     {

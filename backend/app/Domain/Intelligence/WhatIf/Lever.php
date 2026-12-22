@@ -53,7 +53,7 @@ final class Lever
     /** Needs the currency mix of the period's revenue, which no figure here publishes yet. */
     public const EXCHANGE_RATE = 'exchange_rate';
 
-    /** Needs tax to be a line in the profit chain, which it is not: §21 reports tax separately. */
+    /** Charged by approved rules on one legal entity, so the legal simulator works it out. */
     public const TAX = 'tax';
 
     /** Changes stock and cash rather than a period's profit; the forecast is §35's, not this. */
@@ -191,13 +191,13 @@ final class Lever
                 'touches' => 'nothing yet',
                 'en' => 'Tax assumptions',
                 'ar' => 'افتراضات الضريبة',
-                'reason' => 'Tax is not a line in this profit chain: revenue, cost of sales and '
-                    .'operating expenses are, and tax is reported separately because what is '
-                    .'recoverable depends on each company\'s registration. A tax lever here would '
-                    .'be changing a figure that is not in the answer.',
-                'reason_ar' => 'الضريبة ليست بنداً في سلسلة الربح هنا — البنود هي الإيراد وتكلفة '
-                    .'المبيعات والمصروفات التشغيلية — وتُعرض الضريبة على حدة لأن القابل للاسترداد '
-                    .'منها يتوقّف على تسجيل كل شركة. ورافعة ضريبية هنا تغيّر رقماً ليس في الجواب.',
+                'reason' => 'Tax is charged on one legal entity under the rules in force where it is, '
+                    .'and is not a percentage to be supposed here. The tax and compliance simulator '
+                    .'in the legal centre works out the tax on a simulated profit from approved '
+                    .'rules, and shows what would be left after it.',
+                'reason_ar' => 'تُفرض الضريبة على كيان قانوني واحد بموجب القواعد النافذة حيث هو، وليست '
+                    .'نسبةً تُفترض هنا. ومحاكي الضرائب والامتثال في المركز القانوني يحسب الضريبة على '
+                    .'الربح المحاكى من قواعد معتمدة، ويعرض ما يبقى بعدها.',
             ],
             self::INVENTORY_PURCHASING => [
                 'group' => 'inventory',

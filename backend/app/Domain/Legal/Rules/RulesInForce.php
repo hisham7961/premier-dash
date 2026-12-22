@@ -90,17 +90,6 @@ final class RulesInForce
     }
 
     /**
-     * The governing versions alone, for a caller with nowhere to report a rule nobody can settle.
-     *
-     * @param  list<string>  $kinds
-     * @return list<array{0: LegalRule, 1: LegalRuleVersion}>
-     */
-    public function forJurisdiction(int $jurisdictionId, string $date, array $kinds): array
-    {
-        return $this->governingOn($jurisdictionId, $date, $kinds)['governing'];
-    }
-
-    /**
      * One rule on one date, for a caller that was told which rule to ask.
      *
      * @return array{

@@ -38,6 +38,10 @@ final class CashFlowRequest extends AnalyticsRequest
             'grain' => ['sometimes', Rule::in(Horizon::grains())],
             'basis' => ['sometimes', Rule::in(CashFlowEngine::BASES)],
             'scenario' => ['sometimes', Rule::in(Scenario::ALL)],
+
+            // A saved legal scenario to lay beside the bills. Not the case above, which says how
+            // late customers pay.
+            'legal_scenario' => ['sometimes', 'nullable', 'integer', 'min:1'],
         ];
     }
 
@@ -73,5 +77,10 @@ final class CashFlowRequest extends AnalyticsRequest
     public function scenario(): string
     {
         return (string) $this->input('scenario', Scenario::BASE);
+    }
+
+    public function legalScenario(): ?int
+    {
+        return $this->filled('legal_scenario') ? $this->integer('legal_scenario') : null;
     }
 }

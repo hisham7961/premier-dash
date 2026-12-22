@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Models\Approval;
@@ -89,13 +90,12 @@ final class LegalScenarioLibrary
             $problems[] = 'missing:name';
         }
 
-        if (! LegalScenarioType::modelled($legal->type)) {
-            /*
-             * R20.2: refused by name, not accepted and answered with empty blocks. A scenario that
-             * came back with no obligations because nobody wrote the rules is indistinguishable, on
-             * a screen, from one that came back with no obligations because there are none.
-             */
-            $problems[] = LegalScenarioType::refusal($legal->type)['code'].':'.$legal->type;
+        $refusal = LegalScenarioType::refusal($legal->type);
+
+        if ($refusal !== null) {
+            // By name, never accepted and answered with empty blocks: a scenario that came back with
+            // no duties because nothing models it looks exactly like one that has none.
+            $problems[] = $refusal['code'].':'.$legal->type;
         }
 
         foreach ($legal->problems as $problem) {
@@ -106,10 +106,23 @@ final class LegalScenarioLibrary
             $problems[] = $problem['code'];
         }
 
-        if ($legalEntityId !== null && ! LegalEntity::query()->whereKey($legalEntityId)->exists()) {
+        // Every entity the scenario names, whether it is the one it is about or one side of a move.
+        $named = array_filter([
+            $legalEntityId,
+            $legal->integer('from_legal_entity_id'),
+            $legal->integer('to_legal_entity_id'),
+        ]);
+
+        if ($named !== [] && LegalEntity::query()->whereKey(array_unique($named))->count() !== count(array_unique($named))) {
             // Out of scope or absent: the same answer either way, because saying which would tell a
             // reader that an entity they may not reach exists.
             $problems[] = 'legal_entity_not_found';
+        }
+
+        if (WhatIfScenario::query()->where('user_id', $author->id)->where('name', $name)->whereNull('legal_scenario_type')->exists()) {
+            // The finance simulator keeps its scenarios in the same table, and a name is one slot
+            // across both. Overwriting that one would lose a question asked somewhere else.
+            $problems[] = 'name_is_taken_by_a_finance_scenario';
         }
 
         if ($problems !== []) {
@@ -144,6 +157,8 @@ final class LegalScenarioLibrary
             ],
         );
 
+        $this->closeWaiting($scenario, $author, 'The question was changed after this was asked.', ApprovalDigest::of($this->approvalPayload($scenario)));
+
         return [$scenario->fresh(['user:id,name']) ?? $scenario, []];
     }
 
@@ -172,7 +187,7 @@ final class LegalScenarioLibrary
             $problems = [
                 ...$problems,
                 ...$definition->missingJurisdictions(),
-                ...$this->pins->problemsWith($scenario->pinned_rule_versions, $definition->asOf),
+                ...$this->pins->problemsWith($scenario->pinned_rule_versions, $definition->asOf, $scenario->last_run_at),
             ];
         }
 
@@ -269,7 +284,100 @@ final class LegalScenarioLibrary
             ])->save();
         });
 
-        return [$scenario->fresh(['user:id,name']), []];
+        return [$scenario->fresh(['user:id,name', 'planningApproval.decider:id,name']), []];
+    }
+
+    /** A legal scenario this reader wrote or was shown, or nothing. */
+    public function readableBy(User $reader, int $id): ?WhatIfScenario
+    {
+        $scenario = WhatIfScenario::query()
+            ->with(['user:id,name', 'planningApproval.decider:id,name'])
+            ->whereNotNull('legal_scenario_type')
+            ->whereKey($id)
+            ->first();
+
+        return $scenario instanceof WhatIfScenario && $scenario->isVisibleTo($reader) ? $scenario : null;
+    }
+
+    /** Remove a question. Only its author may, and its runs go with it. */
+    public function forget(WhatIfScenario $scenario, User $author): bool
+    {
+        if ($scenario->legal_scenario_type === null || ! $scenario->isOwnedBy($author)) {
+            return false;
+        }
+
+        $this->closeWaiting($scenario, $author, 'The scenario was removed.');
+
+        return (bool) $scenario->delete();
+    }
+
+    /**
+     * Close a request that is still waiting on a question that has changed or gone.
+     *
+     * Left open, somebody would be asked to decide about a plan nobody can show them.
+     */
+    private function closeWaiting(WhatIfScenario $scenario, User $by, string $note, ?string $stillGood = null): void
+    {
+        $waiting = Approval::query()
+            ->pending()
+            ->forOperation(ApprovalOperation::PLANNING_SCENARIO_APPROVE)
+            ->forSubject(WhatIfScenario::class, (int) $scenario->id)
+            ->when($stillGood !== null, static fn ($query) => $query->where('payload_digest', '<>', $stillGood))
+            ->pluck('id');
+
+        foreach ($waiting as $id) {
+            $this->approvals->supersede((int) $id, $by, $note);
+        }
+    }
+
+    /**
+     * Where the plan stands: asked for, decided, or adopted, and by whom.
+     *
+     * @return array{state: string, approval_id: int|null, decided_by: string|null, decided_at: string|null}
+     */
+    private function adoptionOf(WhatIfScenario $scenario): array
+    {
+        $none = ['state' => 'not_asked', 'approval_id' => null, 'decided_by' => null, 'decided_at' => null];
+
+        if ($scenario->planning_status === self::APPROVED_PLANNING) {
+            $approval = $scenario->planningApproval;
+
+            return [
+                'state' => 'adopted',
+                'approval_id' => $approval === null ? null : (int) $approval->id,
+                'decided_by' => $approval?->decider?->name,
+                'decided_at' => $approval?->decided_at?->toJSON(),
+            ];
+        }
+
+        $latest = Approval::query()
+            ->with('decider:id,name')
+            ->forOperation(ApprovalOperation::PLANNING_SCENARIO_APPROVE)
+            ->forSubject(WhatIfScenario::class, (int) $scenario->id)
+            ->latest('id')
+            ->first();
+
+        // An approval of an earlier wording is an approval of something else.
+        if (! $latest instanceof Approval || $latest->payload_digest !== ApprovalDigest::of($this->approvalPayload($scenario))) {
+            return $none;
+        }
+
+        return match (true) {
+            $latest->isPending() => [...$none, 'state' => 'waiting', 'approval_id' => (int) $latest->id],
+            $latest->isUsable() => [
+                'state' => 'approved',
+                'approval_id' => (int) $latest->id,
+                'decided_by' => $latest->decider?->name,
+                'decided_at' => $latest->decided_at?->toJSON(),
+            ],
+            $latest->status === Approval::REJECTED => [
+                'state' => 'rejected',
+                'approval_id' => (int) $latest->id,
+                'decided_by' => $latest->decider?->name,
+                'decided_at' => $latest->decided_at?->toJSON(),
+            ],
+            default => $none,
+        };
     }
 
     /**
@@ -300,6 +408,7 @@ final class LegalScenarioLibrary
             'may_edit' => $scenario->isOwnedBy($reader),
             'author' => $scenario->user?->name,
             'planning_status' => (string) ($scenario->planning_status ?? self::DRAFT),
+            'adoption' => $this->adoptionOf($scenario),
 
             // Said plainly, in both languages, on every scenario. §20: a simulation is never a
             // filing, a liability or a ledger change, whoever approved the plan.
@@ -313,6 +422,9 @@ final class LegalScenarioLibrary
 
             'definition' => $replay['definition'],
             'definition_version' => (int) $scenario->legal_definition_version,
+
+            // The financial half as it was typed, so that a form can be filled in with it again.
+            'financial_definition' => is_array($scenario->definition) ? $scenario->definition : [],
             'pinned_rule_versions' => $replay['pinned_rule_versions'],
             'runnable' => $replay['runnable'],
             'problems' => $replay['problems'],

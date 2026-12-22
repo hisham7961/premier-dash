@@ -70,6 +70,7 @@ class AuditLogger
          */
         'legal.document.downloaded',
         'legal.document.integrity_failed',
+        'legal.document.privileged_read',
 
         // Two of the owner's businesses may now be read side by side, or no longer. Either is a
         // change in who can see what, and nobody's own permissions were touched to make it.

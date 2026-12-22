@@ -347,6 +347,7 @@ return [
         'legal.source_version.accept' => 'Accept a source version as the text a rule may cite',
         'legal.country_pack.publish' => 'Publish a country pack version',
         'legal.obligation.close' => 'Close an obligation',
+        'legal.risk.close' => 'Close a risk',
         'legal.filing.submit_external' => 'Submit a filing to an authority',
         'legal.correspondence.send' => 'Send correspondence to an authority',
         'legal.document.share_external' => 'Share a document outside this installation',
