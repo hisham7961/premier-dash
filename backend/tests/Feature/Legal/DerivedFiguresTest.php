@@ -321,6 +321,7 @@ final class DerivedFiguresTest extends TestCase
         $entity = $this->linkedEntity(currency: null);
         $other = $this->secondCompany(currency: 'AED');
         $this->link($entity, 'verified', $other);
+        $this->reader->companies()->attach($other);
 
         $answer = $this->answer($entity, DerivedFigure::TURNOVER, 'rolling_12_months');
 

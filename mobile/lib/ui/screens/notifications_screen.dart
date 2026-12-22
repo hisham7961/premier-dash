@@ -17,7 +17,6 @@ import 'legal/act_sheet.dart';
 import 'legal/legal_links.dart';
 import 'legal/paper_pieces.dart';
 import 'list_screens.dart';
-import 'legal/legal_links.dart';
 import 'record_detail_screens.dart';
 
 class NotificationsScreen extends StatefulWidget {

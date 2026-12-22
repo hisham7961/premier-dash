@@ -31,7 +31,7 @@ const KINDS = [
     kind('employee_count', 'presence', 'Number of employees', [['count', 'Number', 'whole']], [], { one_state: true }),
     kind('licensed_activity', 'activities', 'Licensed activities', [LABEL], [['classification', 'Classification']]),
     kind('actual_activity', 'activities', 'What it actually does', [LABEL], [['classification', 'Classification']], { evidence: 'source' }),
-    kind('market', 'activities', 'Markets it sells in', [COUNTRY], [], { evidence: 'source' }),
+    kind('market', 'activities', 'Markets it sells in', [COUNTRY], [['since', 'Since', 'date']], { evidence: 'source' }),
     kind('customer_country', 'activities', 'Countries of its customers', [COUNTRY], [], { evidence: 'source' }),
     kind('supplier_country', 'activities', 'Countries of its suppliers', [COUNTRY], [], { evidence: 'source' }),
     kind('licence', 'licences', 'Licences', [LABEL], [['number', 'Number'], PLACE, ['expires_on', 'Runs out on', 'date']]),

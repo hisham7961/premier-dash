@@ -10,10 +10,9 @@ import '../../../models/closing.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import 'act_sheet.dart';
-import 'case_acts.dart' show sheetOf;
 import 'choosing.dart' show yesNoAsk;
 import 'common_asks.dart' show today;
-import 'form_asks.dart' show bothAsks;
+import 'form_asks.dart' show bothAsks, sheetOf;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart';
 

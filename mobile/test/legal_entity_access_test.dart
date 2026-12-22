@@ -11,6 +11,7 @@ import 'package:premier_dashboard/ui/screens/legal/entity_access_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'layout_fit.dart';
+import 'legal_company.dart' show openCompany, recordOf;
 import 'legal_papers.dart';
 import 'legal_screen.dart';
 
@@ -118,21 +119,10 @@ void main() {
       (['legal.view', 'legal.manage_advisors'], true),
       (['legal.view', 'legal.approve_actions'], false),
     ]) {
-      final page = await openLegalScreen(
-        tester,
-        LegalModule.entities,
-        answers: {
-          '/legal/entities/1': {
-            'data': {
-              ...(legalEntities()['data'] as List).first as Json,
-              'registrations': <Json>[],
-              'provenance': <String, dynamic>{},
-            },
-          },
-          _path: _access(),
-        },
-        permissions: permissions,
-      );
+      final page = await openCompany(tester, {
+        ...recordOf(),
+        _path: _access(),
+      }, permissions: permissions);
       expect(page.says('Who can open it'), offered, reason: '$permissions');
       if (!offered) continue;
 
