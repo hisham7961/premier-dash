@@ -50,12 +50,19 @@ final class DocumentReading
     /**
      * Kinds whose words never reach a model, whoever is asking.
      *
-     * The four whose very title names somebody, and the papers a company is founded on: those list
-     * the partners, their nationalities and their identity numbers.
+     * Papers that exist to name somebody, and the ones a company is founded on: those list the
+     * partners, their nationalities and their identity numbers. An authority's letter is not one of
+     * them. What it asks for is what a reader wants explained, and the names in it are taken out.
      *
      * @var list<string>
      */
-    public const NEVER_QUOTED = [...DocumentCategory::NAMES_A_PARTY, DocumentCategory::INCORPORATION_DOCUMENT];
+    public const NEVER_QUOTED = [
+        DocumentCategory::CONTRACT,
+        DocumentCategory::BANK_DOCUMENT,
+        DocumentCategory::SHAREHOLDER_DOCUMENT,
+        DocumentCategory::LEGAL_OPINION,
+        DocumentCategory::INCORPORATION_DOCUMENT,
+    ];
 
     public function __construct(
         private readonly LegalEntityContext $entities,

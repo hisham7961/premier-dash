@@ -18,6 +18,7 @@ use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentLinks;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Money\CurrencyPrecision;
 use App\Models\Approval;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceDraft;
@@ -169,7 +170,8 @@ final class LegalCorrespondenceView
             'tasks' => $this->tasks($letter, $disclosure),
             'evidence' => $this->evidence($letter, $reader),
             'letters' => $letters->map(fn (LegalCorrespondence $one): array => $this->mention($one, $disclosure))->all(),
-            'timeline' => $history,
+            // Approving a letter is what moves it, so it is told once: by the decision and its note.
+            'timeline' => array_values(array_filter($history, static fn (array $entry): bool => $entry['kind'] !== 'moved' || $entry['to'] !== CorrespondenceVocabulary::APPROVED)),
             'next_deadline' => $next,
             // The moves of this letter alone, for whoever asks about it and not the exchange.
             'history' => array_values(array_map(static fn (array $entry): array => [
@@ -269,6 +271,7 @@ final class LegalCorrespondenceView
             'stated_amount' => $letter->stated_amount === null || ! $visible ? null : [
                 'amount' => (string) $letter->stated_amount,
                 'currency' => (string) $letter->stated_currency,
+                'decimals' => CurrencyPrecision::for((string) $letter->stated_currency),
             ],
             'stated_amount_withheld' => $letter->stated_amount !== null && ! $visible,
         ];

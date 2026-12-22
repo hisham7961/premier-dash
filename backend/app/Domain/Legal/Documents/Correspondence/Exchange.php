@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents\Correspondence;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\LegalCorrespondence;
@@ -93,6 +94,7 @@ final class Exchange
         $moves = LegalCorrespondenceEvent::query()
             ->whereIn('legal_correspondence_id', $ids)
             ->with('actedBy:id,name')
+            ->orderBy('id')
             ->get()
             ->map(static fn (LegalCorrespondenceEvent $event): array => self::entry('moved', (int) $event->legal_correspondence_id, $event->acted_at, $event->actedBy?->name) + [
                 'from' => $event->from_state,
@@ -111,6 +113,7 @@ final class Exchange
         $drafts = LegalCorrespondenceDraft::query()
             ->whereIn('legal_correspondence_id', $ids)
             ->with('author:id,name')
+            ->orderBy('version')
             ->get(['id', 'legal_entity_id', 'legal_correspondence_id', 'version', 'method', 'authored_by', 'authored_at'])
             ->map(static fn (LegalCorrespondenceDraft $draft): array => self::entry('draft_saved', (int) $draft->legal_correspondence_id, $draft->authored_at, $draft->author?->name) + [
                 'version' => (int) $draft->version,
@@ -144,7 +147,7 @@ final class Exchange
             ]));
 
         return collect([...$moves, ...$drafts, ...$settled, ...$found, ...$tasks, ...$this->decisions($ids)])
-            ->sortBy([['at', 'asc'], ['correspondence_id', 'asc']])
+            ->sortBy([['at', 'asc'], static fn (array $one, array $other): int => self::step($one) <=> self::step($other), ['correspondence_id', 'asc']])
             ->values()
             ->all();
     }
@@ -188,6 +191,7 @@ final class Exchange
             // Spending it is the letter being recorded as sent, which is there already.
             ->whereNotIn('action', [ApprovalEvent::CONSUMED, ApprovalEvent::REFUSED])
             ->with('actor:id,name')
+            ->orderBy('id')
             ->get()
             ->map(static fn (ApprovalEvent $event): array => self::entry('approval_'.$event->action, (int) $approvals[$event->approval_id], $event->occurred_at, $event->actor?->name) + [
                 'approval_id' => (int) $event->approval_id,
@@ -198,6 +202,27 @@ final class Exchange
                     : ['words' => array_filter(['note' => $event->note])]),
             ])
             ->all();
+    }
+
+    /**
+     * Where an event stands among others of the same second.
+     *
+     * One act can record several, and a letter can only be written after it was opened, approved
+     * after it was written and sent after it was approved.
+     *
+     * @param  array<string, mixed>  $entry
+     */
+    private static function step(array $entry): int
+    {
+        return match (true) {
+            in_array($entry['to'] ?? null, [CorrespondenceVocabulary::RECEIVED, CorrespondenceVocabulary::INTERNAL_DRAFT], true) && $entry['from'] === null => 0,
+            str_ends_with((string) $entry['kind'], '_settled') => 1,
+            $entry['kind'] === 'draft_saved' => 3,
+            $entry['kind'] === 'approval_requested' => 4,
+            str_starts_with((string) $entry['kind'], 'approval_') => 5,
+            $entry['kind'] === 'moved' => 6,
+            default => 2,
+        };
     }
 
     /** @return array<string, mixed> */

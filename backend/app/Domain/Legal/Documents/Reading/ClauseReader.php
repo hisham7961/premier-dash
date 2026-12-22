@@ -61,9 +61,9 @@ final class ClauseReader
             'وفق(?:ا)?\s+(?:ل)?تقديره\s+(?:ال)?(?:مطلق|منفرد)', 'باراد(?:ه|ته)\s+(?:ال)?منفرده',
         ],
         Clause::DEMAND => [
-            '\byou\s+are\s+(?:\S+\s+)?(?:requested|required|asked|instructed)\s+to\b', '\b(?:please|kindly)\s+(?:provide|submit|furnish|send|supply|confirm|attend|pay|file)\b',
+            '\byou\s+are\s+(?:\S+\s+)?(?:requested|required|asked|instructed)\s+to\b', '\b(?:please|kindly)\s+(?:provide|submit|furnish|send|supply|present|produce|confirm|attend|pay|settle|remit|file|complete|correct|rectify|update|renew|return)\b',
             '\bwe\s+(?:request|require)\s+(?:that\s+)?(?:you|the\s+company)\b', '\b(?:must|shall)\s+(?:be\s+)?(?:submit|provide|furnish|pay)',
-            '(?<!\p{L})(?:يرجي|نرجو|نامل)\s+(?:\S+\s+){0,2}?(?:تزويد|موافا|تقديم|ارسال|مراجع|سداد|التكرم|الحضور|توفير)',
+            '(?<!\p{L})(?:يرجي|نرجو|نامل)\s+(?:\S+\s+){0,2}?(?:تزويد|موافا|تقديم|ارسال|مراجع|سداد|تسديد|تسويه|تصحيح|تحديث|تجديد|استكمال|احضار|ابراز|التكرم|الحضور|توفير)',
             '(?<!\p{L})(?:يتعين|يتوجب|يجب)\s+علي(?:كم|\s+(?:ال)?(?:شركه|منشاه))', 'نطلب\s+منكم|مطلوب\s+منكم',
         ],
     ];

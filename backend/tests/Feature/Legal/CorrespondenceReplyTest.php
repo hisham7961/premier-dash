@@ -367,6 +367,23 @@ final class CorrespondenceReplyTest extends TestCase
     }
 
     #[Test]
+    public function what_happened_is_told_in_the_order_it_can_happen_in_even_within_one_second(): void
+    {
+        $this->freezeSecond();
+        ['reply' => $reply, 'approval' => $approval] = $this->approvedReply();
+        $this->onLetter($reply, 'state', ['to' => 'sent', 'approval_id' => $approval] + self::RECEIPT)->assertOk();
+
+        $told = [];
+        foreach ($this->letter($reply)['timeline'] as $entry) {
+            if ($entry['correspondence_id'] === $reply) {
+                $told[] = $entry['kind'].' '.($entry['to'] ?? $entry['version'] ?? '');
+            }
+        }
+
+        self::assertSame(['moved internal_draft', 'draft_saved 1', 'draft_saved 2', 'approval_requested ', 'approval_approved ', 'moved sent'], $told);
+    }
+
+    #[Test]
     public function a_paper_added_after_the_approval_is_a_paper_nobody_approved(): void
     {
         ['notice' => $notice, 'reply' => $reply, 'approval' => $approval] = $this->approvedReply();

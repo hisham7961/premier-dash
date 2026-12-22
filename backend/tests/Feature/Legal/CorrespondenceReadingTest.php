@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Documents\Reading\ClauseReader;
+use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -182,6 +185,21 @@ final class CorrespondenceReadingTest extends TestCase
     }
 
     #[Test]
+    public function an_order_to_pay_or_to_put_something_right_is_a_demand_and_a_courtesy_is_not(): void
+    {
+        $read = static fn (string $line): bool => (new ClauseReader)
+            ->read(new DocumentText('extracted', hash('sha256', $line), $line), DocumentCategory::GOVERNMENT_CORRESPONDENCE)[0]->passage !== null;
+
+        foreach (['Please settle the amount of the fine.', 'Kindly renew the licence of the branch.', 'يرجى تصحيح بيانات السجل.', 'نأمل منكم تسديد المبلغ.'] as $asked) {
+            self::assertTrue($read($asked), $asked);
+        }
+
+        foreach (['Please accept our regards.', 'The fine was settled in May.', 'وتفضلوا بقبول التحية.'] as $nothing) {
+            self::assertFalse($read($nothing), $nothing);
+        }
+    }
+
+    #[Test]
     public function what_a_person_settled_on_the_paper_is_not_asked_a_second_time(): void
     {
         $file = $this->file($this->noticePaper(), 'letter.pdf', ['classification' => 'government_correspondence']);
@@ -254,6 +272,7 @@ final class CorrespondenceReadingTest extends TestCase
     {
         $letter = $this->letterArrives();
         $seen = $this->letter($letter['id'], $this->onlooker());
+        self::assertSame(['•••', false], [$seen['paper']['document']['title'], $seen['paper']['document']['may_download']], 'the paper is filed under the subject that is withheld');
         $said = json_encode($seen, JSON_UNESCAPED_UNICODE);
 
         self::assertTrue($seen['masked']);
@@ -280,6 +299,7 @@ final class CorrespondenceReadingTest extends TestCase
         ]));
 
         self::assertSame('KWD', $seen['stated_amount']['currency']);
+        self::assertSame(3, $seen['stated_amount']['decimals']);
         self::assertSame(0, bccomp('1250.5', $seen['stated_amount']['amount'], 6));
         self::assertFalse($seen['stated_amount_withheld']);
     }
