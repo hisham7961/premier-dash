@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Status;
 
+use App\Domain\Legal\ControlTower;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
+use App\Domain\Legal\Tower\DutiesInScope;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -28,6 +31,15 @@ final readonly class StatusReport
     ];
 
     public const LIMIT = 200;
+
+    /** Their day has passed and nothing shows them met. */
+    public const OVERDUE = 'overdue';
+
+    /** They fall due within the days the control tower calls soon. */
+    public const DUE_SOON = 'soon';
+
+    /** @var list<string> */
+    public const DUE = [self::OVERDUE, self::DUE_SOON];
 
     public function __construct(
         private EntityClock $clock,
@@ -66,9 +78,10 @@ final readonly class StatusReport
 
     /**
      * A place and an activity are what the whole report is about, so every count follows them. A
-     * status and a subject only narrow its list. What is confirmed wrong is said whatever was asked.
+     * status, a subject and whether the day has passed only narrow its list. What is confirmed wrong
+     * is said whatever was asked.
      *
-     * @param  array{status?: ?string, topic?: ?string, jurisdiction_id?: ?int, activity_code?: ?string}  $only
+     * @param  array{status?: ?string, topic?: ?string, due?: ?string, jurisdiction_id?: ?int, activity_code?: ?string}  $only
      * @return array<string, mixed>
      */
     public function of(LegalEntity $entity, array $only = []): array
@@ -82,7 +95,11 @@ final readonly class StatusReport
 
         $rows = $this->live($entity, $about)
             ->when(($only['status'] ?? null) !== null, fn ($q) => $q->where('compliance_status', $only['status']))
-            ->when(($only['topic'] ?? null) !== null, fn ($q) => $q->where('topic', $only['topic']));
+            ->when(($only['topic'] ?? null) !== null, fn ($q) => $q->where('topic', $only['topic']))
+            // As the control tower counts them, so that its count and this list are the same duties.
+            ->when(($only['due'] ?? null) === self::OVERDUE, static fn ($q) => DutiesInScope::unmet($q)->pastDueAt(CarbonImmutable::now()))
+            ->when(($only['due'] ?? null) === self::DUE_SOON, static fn ($q) => DutiesInScope::unmet($q)
+                ->dueWithin(CarbonImmutable::now(), ControlTower::DUE_SOON_DAYS));
 
         $total = $rows->clone()->count();
 

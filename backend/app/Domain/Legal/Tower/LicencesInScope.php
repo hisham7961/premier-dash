@@ -43,8 +43,11 @@ final class LicencesInScope
     {
         $rows = [];
 
-        foreach ($scope->entities as $entity) {
-            array_push($rows, ...$this->rowsOf($entity, $scope));
+        foreach ($scope->everyone as $entity) {
+            array_push($rows, ...array_filter(
+                $this->rowsOf($entity, $scope),
+                static fn (array $row): bool => $scope->covers($row['place']['id'] ?? null),
+            ));
         }
 
         usort($rows, static fn (array $one, array $other): int => [array_search($one['state'], self::ORDER, true), $one['expires_on'] ?? '', $one['id']]
@@ -52,7 +55,7 @@ final class LicencesInScope
 
         $companies = [];
 
-        foreach ($scope->ids() as $id) {
+        foreach ($scope->everybodysIds() as $id) {
             $companies[$id] = self::counted(array_filter($rows, static fn (array $row): bool => $row['company']['id'] === $id));
         }
 

@@ -161,7 +161,7 @@ final class CoverageByKind
         $found = [];
 
         foreach ($scope->entities as $entity) {
-            foreach ($this->register->of($entity, $scope->dayOf($entity))['jurisdictions'] as $place) {
+            foreach ($this->register->of($entity, $scope->dayOf($entity), $scope->within)['jurisdictions'] as $place) {
                 $without = array_column($place['topics'], 'why', 'topic');
 
                 foreach (CountryPack::TOPICS as $topic) {

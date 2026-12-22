@@ -19,7 +19,8 @@ use Illuminate\Http\Request;
  * without it gets `not_permitted` on each of them by name: a figure that vanishes reads as nought.
  *
  * The group and one company are the same request. The company selector decides which companies are in
- * view and the figures are worked out over those, so there is one set of definitions and not two.
+ * view and the figures are worked out over those, so there is one set of definitions and not two. A
+ * place, `jurisdiction_id`, means that place and everything inside it.
  *
  * Nothing is kept between requests. A figure held back for an hour can disagree with the list it
  * stands above.
@@ -34,6 +35,8 @@ class LegalControlTowerController extends Controller
     /** Every figure with its state, its reason where there is none, and what it was read from. */
     public function show(Request $request): JsonResponse
     {
+        $only = $request->validate(['jurisdiction_id' => ['sometimes', 'nullable', 'integer', 'min:1']]);
+        $place = isset($only['jurisdiction_id']) ? (int) $only['jurisdiction_id'] : null;
         $reader = $request->user();
         // Not `can()`: that asks Laravel's gate, which knows none of these permissions by name.
         $maySeeExposure = $reader?->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE) === true;
@@ -44,8 +47,9 @@ class LegalControlTowerController extends Controller
                 $maySeeExposure,
                 // The legal module may not reach the forecast engine, so the line is fitted here and
                 // handed in as a figure of its own. It never meets the two costs on record.
-                $maySeeExposure ? $this->legalCostForecast() : null,
+                $maySeeExposure ? $this->legalCostForecast($place) : null,
                 $reader,
+                $place,
             ),
             'meta' => [
                 'coverage_note' => __('legal.tower_no_coverage_is_not_compliance'),
@@ -57,9 +61,9 @@ class LegalControlTowerController extends Controller
     }
 
     /** Null where there is no one set of books to project: the tower says which reason applies. */
-    private function legalCostForecast(): ?Metric
+    private function legalCostForecast(?int $place): ?Metric
     {
-        $basis = $this->tower->legalCostHistory();
+        $basis = $this->tower->legalCostHistory(placeId: $place);
 
         return $basis === null || $basis['history'] === [] ? null : $this->outlook->project(
             $basis['history'],

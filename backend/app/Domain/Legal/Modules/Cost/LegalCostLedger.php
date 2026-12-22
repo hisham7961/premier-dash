@@ -6,11 +6,14 @@ namespace App\Domain\Legal\Modules\Cost;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
 use App\Models\LegalCost;
+use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * What legal compliance has cost and what it already owes — V4 §4 (R4.18), §24 (R24.25).
@@ -46,6 +49,8 @@ final readonly class LegalCostLedger
      * The keys are deliberately not `total` and a breakdown. A caller handed a total will print the
      * total; a caller handed two figures has to choose which to print, and choosing is the point.
      *
+     *
+     * @param  int|list<int>|null  $entityId  one entity, several, or everything the reader holds
      * @return array{
      *     currency: string,
      *     from: string,
@@ -58,7 +63,7 @@ final readonly class LegalCostLedger
         string $currency,
         CarbonImmutable $from,
         CarbonImmutable $to,
-        ?int $entityId = null,
+        int|array|null $entityId = null,
     ): array {
         return [
             'currency' => $currency,
@@ -89,20 +94,21 @@ final readonly class LegalCostLedger
         string $currency,
         CarbonImmutable $from,
         CarbonImmutable $to,
-        ?int $entityId = null,
+        int|array|null $entityId = null,
     ): array {
         $rows = self::costsOf($entityId)
             ->incurred()
             ->whereNotNull('incurred_on')
             ->whereDate('incurred_on', '>=', $from->toDateString())
             ->whereDate('incurred_on', '<=', $to->toDateString())
-            ->selectRaw("date_trunc('month', incurred_on)::date as bucket, currency, incurred_on, sum(amount) as amount")
-            ->groupBy('bucket', 'currency', 'incurred_on')
+            ->selectRaw("date_trunc('month', incurred_on)::date as bucket, legal_entity_id, currency, incurred_on, sum(amount) as amount")
+            ->groupBy('bucket', 'legal_entity_id', 'currency', 'incurred_on')
             ->orderBy('bucket')
             ->get();
 
         /** @var array<string, MoneySum> $buckets */
         $buckets = [];
+        $ratesOf = self::ratesOf($rows, $currency);
 
         foreach ($rows as $row) {
             $bucket = (string) $row->bucket;
@@ -112,6 +118,7 @@ final readonly class LegalCostLedger
                 (string) $row->amount,
                 (string) $row->currency,
                 CarbonImmutable::parse((string) $row->incurred_on),
+                $ratesOf[(int) $row->legal_entity_id] ?? null,
             );
         }
 
@@ -144,7 +151,7 @@ final readonly class LegalCostLedger
         string $currency,
         CarbonImmutable $from,
         CarbonImmutable $to,
-        ?int $entityId = null,
+        int|array|null $entityId = null,
     ): array {
         $measured = array_keys($this->monthlyIncurredHistory($currency, $from, $to, $entityId));
 
@@ -163,16 +170,32 @@ final readonly class LegalCostLedger
     }
 
     /**
-     * One entity's costs, or everything the reader holds where a page asks across entities.
+     * One entity's costs, those of several, or everything the reader holds.
      *
      * The entity is named here and not left to the scope, which lets through every entity the
      * reader holds: one entity's page would otherwise add up its neighbours' money as its own.
      *
+     * @param  int|list<int>|null  $entityId
      * @return Builder<LegalCost>
      */
-    private static function costsOf(?int $entityId): Builder
+    private static function costsOf(int|array|null $entityId): Builder
     {
-        return LegalCost::query()->when($entityId !== null, static fn (Builder $query) => $query->where('legal_entity_id', $entityId));
+        return LegalCost::query()->when($entityId !== null, static fn (Builder $query) => $query->whereIn('legal_entity_id', (array) $entityId));
+    }
+
+    /**
+     * Whose exchange rates each entity's costs are converted at: its own books'. Odoo keeps rates per
+     * company, and a rate asked for on nobody's behalf is mostly not found.
+     *
+     * @param  Collection<int, LegalCost>  $rows
+     * @return array<int, int|null>
+     */
+    private static function ratesOf(Collection $rows, string $currency): array
+    {
+        return LegalEntity::query()->whereKey($rows->pluck('legal_entity_id')->unique()->all())->get()
+            ->mapWithKeys(static fn (LegalEntity $entity): array => [
+                (int) $entity->id => EntityBooks::ratesOf(EntityBooks::verifiedCompanies($entity), $currency),
+            ])->all();
     }
 
     /**
@@ -188,7 +211,7 @@ final readonly class LegalCostLedger
         string $currency,
         CarbonImmutable $from,
         CarbonImmutable $to,
-        ?int $entityId,
+        int|array|null $entityId,
     ): Metric {
         $dateColumn = $state === LegalCostVocabulary::INCURRED ? 'incurred_on' : 'due_on';
 
@@ -197,8 +220,8 @@ final readonly class LegalCostLedger
             ->whereNotNull($dateColumn)
             ->whereDate($dateColumn, '>=', $from->toDateString())
             ->whereDate($dateColumn, '<=', $to->toDateString())
-            ->selectRaw("currency, {$dateColumn} as on_date, category, sum(amount) as amount")
-            ->groupBy('currency', 'on_date', 'category')
+            ->selectRaw("legal_entity_id, currency, {$dateColumn} as on_date, category, sum(amount) as amount")
+            ->groupBy('legal_entity_id', 'currency', 'on_date', 'category')
             ->get();
 
         if ($rows->isEmpty()) {
@@ -221,6 +244,7 @@ final readonly class LegalCostLedger
         }
 
         $sum = new MoneySum($currency, CurrencyConverter::make());
+        $ratesOf = self::ratesOf($rows, $currency);
         $byCategory = [];
 
         foreach ($rows as $row) {
@@ -228,6 +252,7 @@ final readonly class LegalCostLedger
                 (string) $row->amount,
                 (string) $row->currency,
                 CarbonImmutable::parse((string) $row->on_date),
+                $ratesOf[(int) $row->legal_entity_id] ?? null,
             );
 
             $category = (string) $row->category;

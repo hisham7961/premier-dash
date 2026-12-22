@@ -24,7 +24,7 @@ final readonly class WaitingToday
             return ['items' => [], 'counts' => [], 'waiting' => 0, 'link' => '/legal/inbox'];
         }
 
-        $read = $this->inbox->of($scope->reader);
+        $read = $this->inbox->of($scope->reader, ['jurisdiction' => $scope->placeId]);
         // What has no day of its own waits too, where somebody is held up by it.
         $soon = array_values(array_filter($read['items'], static fn (array $item): bool => in_array($item['due']['code'], [Inbox::OVERDUE, Inbox::THIS_WEEK], true)
             || ($item['due']['code'] === Inbox::NO_DATE && $item['kind']['code'] !== Inbox::TASK)));

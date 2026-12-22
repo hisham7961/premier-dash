@@ -95,6 +95,7 @@ return [
     ],
 
     'definitions' => [
+        'of_the_whole_company' => 'Tax, legal costs, how complete a record is and how ready the books are belong to a company as a whole. They are shown for the companies present in the place you chose.',
         'overdue' => 'Duties that apply, whose day has passed where they are owed, and that nothing shows to have been met.',
         'due_soon' => 'Duties that apply, fall due within :days days, and are not yet shown to have been met.',
         'source_checks' => 'Official pages whose text differed from the version on record and that nobody has looked at.',
