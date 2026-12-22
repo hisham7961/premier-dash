@@ -103,6 +103,8 @@ use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalEntitySuccession;
+use App\Models\LegalExecutiveRun;
+use App\Models\LegalExecutiveStep;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingEndpoint;
@@ -361,6 +363,9 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'suggestion of the legal officer' => [LegalOfficerProposal::class, 'legal_entity_id'];
         yield 'attempt to do something outside' => [LegalOutwardAttempt::class, 'legal_entity_id'];
         yield 'something done outside' => [LegalOutwardOutcome::class, 'legal_entity_id'];
+
+        yield 'review by the executives together' => [LegalExecutiveRun::class, 'legal_entity_id'];
+        yield 'step of such a review' => [LegalExecutiveStep::class, 'legal_entity_id'];
 
         yield 'filing' => [LegalFiling::class, 'legal_entity_id'];
         yield 'filing document' => [LegalFilingArtifact::class, 'legal_entity_id'];
@@ -1699,6 +1704,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->complianceFor($entity);
         $this->filingFor($obligation, $company);
         $this->officerFor($entity, $obligation);
+        $this->executiveReviewFor($entity);
     }
 
     /** The officer's leave, one turn of it with a step, what it read and what it suggested, and one act outside. */
@@ -1736,6 +1742,22 @@ final class LegalEntityIsolationTest extends TestCase
                 'operation' => ApprovalOperation::PAYMENT_AUTHORISE, 'scope_kind' => 'legal_entity', 'payload' => '{}', 'payload_digest' => $digest,
             ]),
             'evidence_document_id' => LegalDocument::query()->withoutLegalEntityScope()->where('legal_entity_id', $entity->id)->value('id'),
+        ]);
+    }
+
+    /** One review the executives went through, with the step that checked the records. */
+    private function executiveReviewFor(LegalEntity $entity): void
+    {
+        $its = ['legal_entity_id' => $entity->id, 'created_at' => now(), 'updated_at' => now()];
+        $run = DB::table('legal_executive_runs')->insertGetId($its + [
+            'slot' => 'month:2026-06', 'cause' => LegalExecutiveRun::BY_SCHEDULE, 'period_from' => '2026-01-01', 'period_to' => '2026-06-15',
+            'days_ahead' => 90, 'locale' => 'en', 'state' => LegalExecutiveRun::FINISHED, 'conclusion' => LegalExecutiveRun::NOTHING_FOUND,
+            'because' => '[]', 'open' => '[]', 'started_at' => now(), 'seen_at' => now(), 'finished_at' => now(),
+        ]);
+        DB::table('legal_executive_steps')->insert($its + [
+            'legal_executive_run_id' => $run, 'position' => 1, 'step' => 'evidence', 'role' => 'internal_auditor', 'agent_key' => 'fixture',
+            'state' => LegalExecutiveStep::DONE, 'engine' => 'quality_center', 'engine_version' => 'fixture', 'basis' => LegalExecutiveStep::MEASURED,
+            'permissions' => json_encode([Permissions::LEGAL_VIEW]), 'started_at' => now(), 'finished_at' => now(),
         ]);
     }
 
