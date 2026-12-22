@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\AiChatController;
 use App\Http\Controllers\Api\V1\AiController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\Auth\DeviceController;
+use App\Http\Controllers\Api\V1\Auth\FederatedSignInController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\ReauthenticationController;
@@ -105,6 +106,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('login/two-factor', TwoFactorChallengeController::class)
             ->middleware('throttle:two-factor')
             ->name('login.two-factor');
+
+        /*
+         * V4-OPS. On the login throttle bucket, not a bucket of its own. The password path and
+         * this one reach the same accounts, so a separate allowance would mean the lockout a
+         * password attacker hits can be waited out by switching endpoints.
+         */
+        Route::post('login/federated', FederatedSignInController::class)
+            ->middleware('throttle:login')
+            ->name('login.federated');
     });
 
     /*
@@ -133,6 +143,20 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('reauthenticate', ReauthenticationController::class)
                 ->middleware('throttle:login')
                 ->name('reauthenticate');
+
+            /*
+             * V4-OPS. Listing and removing a link need only the session; CREATING one needs
+             * `reauth`. Adding a new way to sign in to an account is the sensitive act — somebody
+             * at an unlocked laptop could otherwise attach their own Google account and keep
+             * access for ever, having changed no password and tripped no lockout. Removal is
+             * deliberately easier than creation, because it can only narrow access.
+             */
+            Route::get('federated', [FederatedSignInController::class, 'index'])->name('federated.index');
+            Route::post('federated', [FederatedSignInController::class, 'store'])
+                ->middleware('reauth')
+                ->name('federated.store');
+            Route::delete('federated/{provider}', [FederatedSignInController::class, 'destroy'])
+                ->name('federated.destroy');
 
             Route::prefix('two-factor')->name('two-factor.')->group(function (): void {
                 Route::post('begin', [TwoFactorSetupController::class, 'begin'])

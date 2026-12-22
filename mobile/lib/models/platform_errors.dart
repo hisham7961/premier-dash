@@ -201,3 +201,32 @@ class PlatformErrorList {
     );
   }
 }
+
+/// A Google or Apple account that can open this account — V4-OPS.
+///
+/// The provider's `subject` is deliberately NOT a field: the server does not publish it. It
+/// identifies a person across every app that uses the same provider, and the screen's question
+/// is *which account is linked*, which the address answers.
+class FederatedIdentity {
+  const FederatedIdentity({
+    required this.provider,
+    this.emailAtLink,
+    this.linkedAt,
+    this.lastUsedAt,
+  });
+
+  factory FederatedIdentity.from(Map<String, dynamic> json) => FederatedIdentity(
+    provider: _str(json['provider']) ?? '',
+
+    // Absent is ordinary rather than exceptional: Apple lets a user hide behind a per-app relay
+    // address, and an empty string would put `''` on screen where "no address given" belongs.
+    emailAtLink: _str(json['email_at_link']),
+    linkedAt: _str(json['linked_at']),
+    lastUsedAt: _str(json['last_used_at']),
+  );
+
+  final String provider;
+  final String? emailAtLink;
+  final String? linkedAt;
+  final String? lastUsedAt;
+}

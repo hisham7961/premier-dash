@@ -64,6 +64,47 @@ class AuthRepository {
     body: {'challenge_token': challenge, 'code': ?code, 'recovery_code': ?recoveryCode},
   );
 
+  /// Sign in with a Google or Apple ID token — V4-OPS.
+  ///
+  /// Answers exactly what [signIn] answers: a token, or a two-factor challenge to exchange at
+  /// the same [twoFactor] endpoint. Not a parallel flow — the same one, because a second path
+  /// to the same challenge is a second path to get it wrong.
+  ///
+  /// **The `idToken` cannot be obtained by this app today.** Getting one means completing
+  /// Google's or Apple's own native flow, which needs a platform plugin this app does not
+  /// depend on, native signing configuration, and a device or simulator to verify on — none of
+  /// which exist here. So this method is written and the sign-in screen offers no button:
+  /// a button that cannot produce a token is a worse answer than no button, and the owner's own
+  /// rule is not to ship a control whose adapter is missing. What IS usable today is the other
+  /// half — [federatedIdentities] and [unlinkFederated] — because revoking a way into an
+  /// account must not wait on a plugin.
+  Future<Map<String, dynamic>> signInWithProvider({
+    required String provider,
+    required String idToken,
+    String? deviceName,
+  }) => _api.post(
+    '/auth/login/federated',
+    body: {'provider': provider, 'id_token': idToken, 'device_name': ?deviceName},
+  );
+
+  /// The Google and Apple accounts that can open this account.
+  Future<List<FederatedIdentity>> federatedIdentities() async {
+    // `listOf` answers `List<dynamic>`, and `whereType` is what narrows it — a plain `.map`
+    // would hand `FederatedIdentity.from` a `dynamic` and fail to compile.
+    final rows = listOf((await _api.get('/auth/federated'))['data']);
+
+    return rows
+        .whereType<Map<String, dynamic>>()
+        .map(FederatedIdentity.from)
+        .toList(growable: false);
+  }
+
+  /// Remove one. Needs no password reconfirmation: it can only narrow access, and making
+  /// revocation harder than linking is how a compromised link stays live.
+  Future<void> unlinkFederated(String provider) async {
+    await _api.delete('/auth/federated/$provider');
+  }
+
   Future<SessionUser> me() async => SessionUser.from(await _api.get('/auth/me'));
 
   /// Proves, mid-session, that the person holding this token still holds the credentials.

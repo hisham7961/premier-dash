@@ -2780,6 +2780,18 @@ const Map<String, String> _en = {
   // `shell_screen.dart` belongs to another cluster. Settings reaches the screen meanwhile.
   'nav.odooAccounts': 'Odoo accounts',
   'nav.errors': 'Errors',
+  // V4-OPS: the Google and Apple accounts that can open this one.
+  'settings.federated.title': 'Linked sign-in accounts',
+  'settings.federated.hint':
+      'These can open this account. They never replace your password or your second factor — an '
+      'account with a second factor is still asked for a code.',
+  'settings.federated.noAddress': 'No address was given',
+  'settings.federated.google_sign_in': 'Google',
+  'settings.federated.apple_sign_in': 'Apple',
+  'settings.federated.remove': 'Remove',
+  'settings.federated.confirmRemove':
+      'Signing in with that account will stop working. Your password still works.',
+  'settings.federated.removeFailed': 'The link could not be removed.',
 
   // V4-OPS: the fault explorer. Scrubbed on the server before storage, so what a reader sees is a
   // shape rather than a record — which is why `title` can be drawn at all.
@@ -5649,6 +5661,17 @@ const Map<String, String> _ar = {
   'nav.dataQuality': 'جودة البيانات',
   'nav.odooAccounts': 'حسابات أودو',
   'nav.errors': 'الأعطال',
+  // V4-OPS: حسابات جوجل وآبل التي يمكنها فتح هذا الحساب.
+  'settings.federated.title': 'حسابات الدخول المربوطة',
+  'settings.federated.hint':
+      'هذه الحسابات يمكنها فتح حسابك. ولا تحل محل كلمة المرور ولا العامل الثاني — والحساب الذي '
+      'له عامل ثانٍ يُطلب منه الرمز كذلك.',
+  'settings.federated.noAddress': 'لم يُعطَ عنوان',
+  'settings.federated.google_sign_in': 'جوجل',
+  'settings.federated.apple_sign_in': 'آبل',
+  'settings.federated.remove': 'إزالة',
+  'settings.federated.confirmRemove': 'سيتوقف الدخول بذلك الحساب. وتبقى كلمة المرور تعمل.',
+  'settings.federated.removeFailed': 'تعذَّرت إزالة الربط.',
 
   // V4-OPS: مستكشف الأعطال. تُنظَّف الرسائل على الخادم قبل تخزينها، فما يراه القارئ نمطٌ لا سجل —
   // ولهذا يمكن عرض العنوان أصلاً.

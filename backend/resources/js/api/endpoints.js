@@ -20,6 +20,12 @@ export const auth = {
     twoFactorBegin: (payload) => api.post('/auth/two-factor/begin', payload),
     twoFactorConfirm: (payload) => api.post('/auth/two-factor/confirm', payload),
     twoFactorDisable: (payload) => api.delete('/auth/two-factor', { body: payload }),
+
+    // V4-OPS. `federatedLink` is behind reauthentication on the server, so a 403 carrying
+    // `reauth_required` is the ordinary answer here and not a fault.
+    federatedIdentities: () => api.get('/auth/federated'),
+    federatedLink: (payload) => api.post('/auth/federated', payload),
+    federatedUnlink: (provider) => api.delete(`/auth/federated/${provider}`),
     recoveryCodes: (payload) => api.post('/auth/two-factor/recovery-codes', payload),
     devices: () => api.get('/auth/devices'),
     registerDevice: (payload) => api.post('/auth/devices', payload),

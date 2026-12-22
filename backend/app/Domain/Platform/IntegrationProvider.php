@@ -32,6 +32,18 @@ final class IntegrationProvider
     public const ALL = [self::SENTRY, self::GOOGLE_SIGN_IN, self::APPLE_SIGN_IN];
 
     /**
+     * The subset that is a way to SIGN IN.
+     *
+     * Kept apart from `ALL` because the difference matters at a route: `sentry` is an
+     * integration the owner configures, and a sign-in endpoint that accepted it as a provider
+     * would be asking a monitoring service who somebody is. The same list is a CHECK constraint
+     * on `federated_identities`, so the database refuses what this would have to remember to.
+     *
+     * @var list<string>
+     */
+    public const SIGN_IN_PROVIDERS = [self::GOOGLE_SIGN_IN, self::APPLE_SIGN_IN];
+
+    /**
      * What each provider is, what it needs, and what it must never be sent.
      *
      * `public_fields` go in `public_config` and are readable without a decrypt. `secret_field` is

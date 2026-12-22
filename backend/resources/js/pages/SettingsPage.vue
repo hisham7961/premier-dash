@@ -148,7 +148,40 @@ async function revokeAll() {
     router.push('/login');
 }
 
+/*
+ * V4-OPS. The Google and Apple accounts that can open this one.
+ *
+ * Read-only here, with one destructive action. There is deliberately no "link" button: linking
+ * needs an ID token, which means completing the provider's own sign-in flow in a browser, and
+ * the server refuses the link without the password typed again. A button that opened a provider
+ * popup and then met a 403 would be a worse experience than not offering it, so until the
+ * provider flow is wired into the sign-in page this screen shows what is linked and lets it be
+ * removed.
+ *
+ * Removal is offered without reauthentication because it can only NARROW access — making it
+ * harder than linking is how a compromised link stays live while somebody hunts for a password.
+ */
+const identities = useResource(() => authApi.federatedIdentities(), { initial: [] });
+
+const identityRows = computed(() => (identities.data.value ?? []).map((row) => ({
+    ...row,
+    label: t(`settings.federated.${row.provider}`, {}, row.provider),
+})));
+
+async function unlink(provider) {
+    if (!window.confirm(t('settings.federated.confirmRemove'))) return;
+
+    try {
+        await authApi.federatedUnlink(provider);
+        ui.toast(t('settings.federated.removed'), 'success');
+        await identities.load();
+    } catch (cause) {
+        ui.toast(cause instanceof ApiError ? cause.message : t('settings.federated.removeFailed'), 'danger');
+    }
+}
+
 onMounted(sessions.load);
+onMounted(identities.load);
 </script>
 
 <template>
@@ -227,6 +260,38 @@ onMounted(sessions.load);
                 </template>
                 <p v-if="twoFactorErrors._" class="t-body-sm error">{{ twoFactorErrors._ }}</p>
             </div>
+        </UiCard>
+
+        <UiCard :title="t('settings.federated.title')">
+            <p class="t-body-sm federated__hint">{{ t('settings.federated.hint') }}</p>
+
+            <p v-if="!identityRows.length" class="t-body-sm federated__empty">
+                {{ t('settings.federated.none') }}
+            </p>
+
+            <ul v-else class="federated">
+                <li v-for="row in identityRows" :key="row.provider" class="federated__item">
+                    <div>
+                        <p class="federated__name">{{ row.label }}</p>
+                        <!-- The address the provider gave when the link was made, not a current
+                             one, and never the provider's subject: the subject identifies this
+                             person across every app that uses the same provider. -->
+                        <p class="t-body-sm federated__meta">
+                            <bdi v-if="row.email_at_link">{{ row.email_at_link }}</bdi>
+                            <span v-else>{{ t('settings.federated.noAddress') }}</span>
+                        </p>
+                        <p class="t-body-sm federated__meta datetime">
+                            {{ t('settings.federated.linkedAt') }}: {{ formatDateTime(row.linked_at, locale) }}
+                            <template v-if="row.last_used_at">
+                                &middot; {{ t('settings.lastUsed') }}: {{ formatDateTime(row.last_used_at, locale) }}
+                            </template>
+                        </p>
+                    </div>
+                    <UiButton size="sm" variant="danger" @click="unlink(row.provider)">
+                        {{ t('settings.federated.remove') }}
+                    </UiButton>
+                </li>
+            </ul>
         </UiCard>
 
         <UiCard :title="t('settings.sessions')">
@@ -326,5 +391,23 @@ onMounted(sessions.load);
 .sessions__item:last-child { border-bottom: 0; }
 .sessions__name { margin: 0; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
 .sessions__meta { margin: 2px 0 0; color: var(--text-muted); }
+
+/* V4-OPS. The same rhythm as the session list: these two cards answer the same question —
+   what can open this account — and a reader comparing them should not have to re-learn the
+   shape. */
+.federated { list-style: none; margin: 0; padding: 0; }
+.federated__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+.federated__item:last-child { border-bottom: 0; }
+.federated__name { margin: 0; font-weight: 600; font-size: 14px; }
+.federated__meta { margin: 2px 0 0; color: var(--text-muted); }
+.federated__hint { margin: 0 0 10px; color: var(--text-muted); }
+.federated__empty { margin: 0; color: var(--text-subtle); }
 .error { color: var(--danger-text); margin: 0; }
 </style>

@@ -9,6 +9,8 @@ import 'package:local_auth/local_auth.dart';
 import '../../core/env.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
+import '../../data/repositories.dart' show AuthRepository;
+import '../../models/platform_errors.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -28,10 +30,65 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  /// V4-OPS. The Google and Apple accounts that can open this one.
+  ///
+  /// Loaded rather than taken from the session, because the session payload does not carry it
+  /// and a revocation must be answered by the server rather than by a cached list.
+  List<FederatedIdentity> _identities = const [];
+
   @override
   void initState() {
     super.initState();
     _checkBiometrics();
+    _loadIdentities();
+  }
+
+  Future<void> _loadIdentities() async {
+    try {
+      final rows = await AuthRepository(widget.auth.api).federatedIdentities();
+      if (!mounted) return;
+      setState(() => _identities = rows);
+    } catch (_) {
+      // Silent, and the card simply does not appear. A reader who has linked nothing — which
+      // is everybody until the provider flow ships — should not meet an error banner on a
+      // screen they opened to change the theme.
+      if (!mounted) return;
+      setState(() => _identities = const []);
+    }
+  }
+
+  Future<void> _unlink(String provider) async {
+    final strings = Strings.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings('settings.federated.remove')),
+        content: ProseText(strings('settings.federated.confirmRemove')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings('app.cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(strings('settings.federated.remove')),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      await AuthRepository(widget.auth.api).unlinkFederated(provider);
+      await _loadIdentities();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(Strings.of(context)('settings.federated.removeFailed'))),
+      );
+    }
   }
 
   /// Whether this handset can perform the lock at all.
@@ -195,6 +252,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         ),
                       ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+
+            /*
+             * V4-OPS. Shown only when something is linked, which until the provider flow ships
+             * is never — and that is the honest state rather than a gap. Getting an ID token
+             * needs Google's or Apple's native flow, which needs a platform plugin this app does
+             * not depend on and a device to verify on; a "Sign in with Google" button that
+             * cannot produce a token is worse than no button. Revoking a link does not wait on
+             * any of that, so the half that can work is here and works.
+             */
+            if (_identities.isNotEmpty) ...[
+              SectionCard(
+                title: strings('settings.federated.title'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ProseText(strings('settings.federated.hint')),
+                    for (final identity in _identities) ...[
+                      const SizedBox(height: 10),
+                      FigureRow(
+                        start: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              strings('settings.federated.${identity.provider}'),
+                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                            ),
+                            // The address the provider gave when the link was made. Absent is
+                            // ordinary: Apple lets a user hide behind a per-app relay address.
+                            Text(
+                              identity.emailAtLink ?? strings('settings.federated.noAddress'),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: PremierColors.of(context).muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                        end: TextButton(
+                          onPressed: () => _unlink(identity.provider),
+                          child: Text(strings('settings.federated.remove')),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
