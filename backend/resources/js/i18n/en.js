@@ -4112,7 +4112,7 @@ export default {
         title: 'Account categories',
         subtitle: 'Which of this company\u2019s accounts mean what. Classification is local to Premier and is never written to Odoo.',
         sideLabel: 'Which accounts',
-        side: { expenses: 'Expenses', revenues: 'Revenues', roles: 'Owners, loans and stock' },
+        side: { expenses: 'Expenses', revenues: 'Revenues', roles: 'Account roles' },
         ofAccounts: '{n} accounts',
         category: 'Category',
         catalogue: 'What each category means',
