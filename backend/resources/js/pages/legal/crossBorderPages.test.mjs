@@ -514,10 +514,20 @@ test('a pair of countries nobody looked at is not a pair without a treaty', asyn
     assert.match(text, /No treaty is on record\. Each one is entered from its official text and approved before any rate is used\./);
 });
 
-test('a rate is read with its article and its conditions, from a version that says how far it has come', async () => {
-    const text = await read('/treaties', looked('in_force', treaty(version(), version({ id: 3, version_label: '2027', state: 'draft', source: null }))));
+test('an entity in a part of a country is looked at from the whole of it, which is what a treaty binds', async () => {
+    const dubai = { id: 3, code: 'AE-DU', level: 'emirate', country_code: 'AE', name: 'Dubai', name_ar: 'دبي' };
+    const answers = { ...looked('none_on_record', treaty(version())), '/legal/entities': legalEntities({ jurisdiction: dubai }), '/legal/jurisdictions': { data: [KUWAIT, EMIRATES, { ...dubai, parent: EMIRATES }] } };
 
-    inOrder(text, 'Example treaty', 'In force', '2020', 'Example gazette', 'Tax paid abroad is credited (article 23)', 'Dividend', '5%', 'article 10', 'if at least 25% is held', 'if the income is the recipient’s own', '2027', 'A draft', 'No text cited');
+    await read('/treaties', answers, {}, (page) => {
+        const asked = page.asked.filter(({ path }) => path === '/legal/treaties/coverage').map(({ query }) => query.get('jurisdiction_id'));
+        assert.deepEqual(asked, ['2']);
+    });
+});
+
+test('a rate is read with its article and its conditions, from a version that says how far it has come', async () => {
+    const text = await read('/treaties', looked('in_force', treaty(version(), version({ id: 3, version_label: '2199', state: 'draft', effective_from: '2199-01-01', source: null }))));
+
+    inOrder(text, 'Example treaty', 'In force', '2020', 'Since Jan 01, 2020', 'Example gazette', 'Tax paid abroad is credited (article 23)', 'Dividend', '5%', 'article 10', 'if at least 25% is held', 'if the income is the recipient’s own', '2199', 'A draft', 'From Jan 01, 2199', 'No text cited');
 });
 
 test('a version is checked, approved by somebody else and put in force, one step at a time', async () => {

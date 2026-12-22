@@ -3591,6 +3591,7 @@ export default {
             standing: 'Standing',
             correct: 'Correct',
             estimatesWithheld: 'Figures worked out here are withheld. They need the permission to see estimated liability and exposure.',
+            starting: 'From {on}',
         },
         // Products and what each market makes of them.
         products: {
@@ -8273,9 +8274,9 @@ export default {
                         withdrawn: 'Version of a tax treaty withdrawn',
                     },
                     transfer_pricing_workpaper: {
-                        drafted: 'Transfer pricing paper drafted',
-                        revised: 'Transfer pricing paper changed',
-                        approved: 'Transfer pricing paper approved',
+                        drafted: 'Transfer pricing file drawn up',
+                        revised: 'Transfer pricing file changed',
+                        approved: 'Transfer pricing file approved',
                     },
                     intercompany_arrangement: {
                         recorded: 'Arrangement between companies recorded',

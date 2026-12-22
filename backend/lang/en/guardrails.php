@@ -109,7 +109,7 @@ return [
         'custom_report' => 'Custom report',
         'compliance_report' => 'Compliance report',
         'audit_findings' => 'Findings of the books audit',
-        'transfer_pricing_workpaper' => 'Transfer pricing workpaper',
+        'transfer_pricing_workpaper' => 'Transfer pricing file',
         'closing_package' => 'Closing package',
         'filing_document' => 'Document of a filing',
     ],

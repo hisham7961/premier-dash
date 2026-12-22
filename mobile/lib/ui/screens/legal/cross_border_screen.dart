@@ -19,6 +19,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'agreements_screen.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'crossing_screen.dart';
 import 'dated_records.dart';
@@ -27,9 +28,11 @@ import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'presence_screen.dart';
+import 'pricing_files_screen.dart';
 import 'related_parties_screen.dart';
 import 'supply_acts.dart';
 import 'supply_kinds_screen.dart';
+import 'treaties_screen.dart';
 
 class CrossBorderScreen extends StatelessWidget {
   const CrossBorderScreen({super.key, required this.auth, required this.filters});
@@ -118,6 +121,9 @@ class _Summary extends StatelessWidget {
             ('kinds', () => SupplyKindsScreen(auth: auth, filters: filters)),
             ('presence', () => PresenceScreen(auth: auth, filters: filters)),
             ('parties', () => RelatedPartiesScreen(auth: auth, filters: filters)),
+            ('agreements', () => AgreementsScreen(auth: auth, filters: filters)),
+            ('pricing', () => PricingFilesScreen(auth: auth, filters: filters)),
+            ('treaties', () => TreatiesScreen(auth: auth, filters: filters)),
           ])
             (
               title: strings('legal.crossBorder.tabs.$key'),
@@ -233,18 +239,24 @@ class _Documents extends StatelessWidget {
               document['counterparty'] == null
                   ? strings('legal.shared.notRecorded')
                   : named(document['counterparty']),
-            together(strings, [
-              strings('legal.crossBorder.supply.type.${document['type']}'),
-              formats.date('${document['date']}'),
-            ]),
-            if (row['is_described'] == true) missingText(strings, row['missing']),
           ],
           children: [
             FigureRow(
-              start: ProseText(routeText(strings, row['countries']) ?? '', style: small),
+              start: ProseText(
+                together(strings, [
+                  strings('legal.crossBorder.supply.type.${document['type']}'),
+                  formats.date('${document['date']}'),
+                ]),
+                style: small,
+              ),
               // Most have no direction yet, so that is said quietly and the settled ones stand out.
               end: settled ? StateChip(direction, Signal.none) : Text(direction, style: small),
             ),
+            for (final line in [
+              routeText(strings, row['countries']),
+              if (row['is_described'] == true) missingText(strings, row['missing']),
+            ])
+              if (line != null) ProseText(line, style: small),
           ],
           onTap: () => openAndReturn(
             context,

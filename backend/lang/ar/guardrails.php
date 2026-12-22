@@ -104,7 +104,7 @@ return [
         'custom_report' => 'تقرير مخصص',
         'compliance_report' => 'تقرير الامتثال',
         'audit_findings' => 'نتائج تدقيق الدفاتر',
-        'transfer_pricing_workpaper' => 'ورقة عمل تسعير المعاملات',
+        'transfer_pricing_workpaper' => 'ملف تسعير المعاملات',
         'closing_package' => 'حزمة الإغلاق',
         'filing_document' => 'مستند من إقرار',
     ],

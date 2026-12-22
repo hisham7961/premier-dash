@@ -28,7 +28,10 @@ String periodOf(BuildContext context, Json record) {
 
   return switch ((record['effective_from'], record['effective_to'])) {
     (final String from, final String to) => formats.range(from, to) ?? '',
-    (final String from, _) => strings('legal.shared.since', {'on': formats.date(from)}),
+    (final String from, _) => strings(
+      from.compareTo(today) > 0 ? 'legal.shared.starting' : 'legal.shared.since',
+      {'on': formats.date(from)},
+    ),
     (_, final String to) => '${strings('legal.shared.until')} ${formats.date(to)}',
     _ => '',
   };
