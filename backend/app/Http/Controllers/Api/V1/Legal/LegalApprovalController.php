@@ -10,6 +10,7 @@ use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Filings\FilingWords;
+use App\Domain\Legal\RecordPage;
 use App\Http\Controllers\Controller;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
@@ -336,6 +337,8 @@ class LegalApprovalController extends Controller
             'subject_type' => $row->subject_type,
             'subject_id' => $row->subject_id === null ? null : (int) $row->subject_id,
             'subject_version' => $row->subject_version,
+            // Where it can be read before it is decided.
+            'page' => RecordPage::ofApproval($row),
             'scope_kind' => $row->scope_kind,
             'company_id' => $row->company_id === null ? null : (int) $row->company_id,
             'legal_entity_id' => $row->legal_entity_id === null ? null : (int) $row->legal_entity_id,

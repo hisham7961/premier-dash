@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal;
 
 use App\Domain\Legal\Modules\Due\DueItem;
+use App\Models\Approval;
 use App\Models\BooksAuditFinding;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -64,6 +65,16 @@ final class RecordPage
         TransferPricingWorkpaper::class => '/legal/cross-border/transfer-pricing/',
     ];
 
+    /** What an approval calls the record it is about, where it says it in a word and not by its class. */
+    private const CALLED = [
+        'country_pack_version' => CountryPackVersion::class,
+        'jurisdiction' => Jurisdiction::class,
+        'legal_governance_act' => LegalGovernanceAct::class,
+        LegalGuardrailDecision::SUBJECT_TYPE => LegalGuardrailDecision::class,
+        'legal_rule_version' => LegalRuleVersion::class,
+        'legal_source_change' => LegalSourceChange::class,
+    ];
+
     public static function of(?string $path, ?int $legalEntityId): ?string
     {
         if ($path === null || $legalEntityId === null || ! str_starts_with($path, '/legal/') || str_contains($path, 'entity=')) {
@@ -71,6 +82,24 @@ final class RecordPage
         }
 
         return $path.(str_contains($path, '?') ? '&' : '?').'entity='.$legalEntityId;
+    }
+
+    /** The page of what an approval was asked for, or null where that is read on no page of its own. */
+    public static function ofApproval(Approval $approval): ?string
+    {
+        $record = self::CALLED[$approval->subject_type] ?? $approval->subject_type;
+
+        if ($approval->subject_id === null || ! is_string($record)) {
+            return null;
+        }
+
+        if ($record === CountryPackVersion::class) {
+            return self::about(CountryPackVersion::query()->whereKey($approval->subject_id)->first(['id', 'country_pack_id']));
+        }
+
+        return isset(self::PAGES[$record])
+            ? self::of(self::PAGES[$record].$approval->subject_id, $approval->legal_entity_id === null ? null : (int) $approval->legal_entity_id)
+            : null;
     }
 
     /** The page a record is read on: its own, or the page of what it is a part of. */

@@ -52,10 +52,6 @@ function when(value) {
     return value ? formatDateTime(value, locale.value) : null;
 }
 
-/** The page of what the request is about, where it has one. */
-const pageOf = (row) => (row.operation === 'legal.correspondence.send' && row.subject_id
-    ? { name: 'legal.letter', params: { letter: row.subject_id }, query: { entity: row.legal_entity_id } }
-    : null);
 </script>
 
 <template>
@@ -93,7 +89,7 @@ const pageOf = (row) => (row.operation === 'legal.correspondence.send' && row.su
             <div>
               <p class="approval-row__title">{{ labelFor(row) }}</p>
               <p class="approval-row__meta">
-                <router-link v-if="pageOf(row)" :to="pageOf(row)">{{ t('legal.letter.openOne') }}</router-link>
+                <router-link v-if="row.page" :to="row.page">{{ t(row.operation === 'legal.correspondence.send' ? 'legal.letter.openOne' : 'legal.approval.openIt') }}</router-link>
                 <template v-else-if="row.subject_id">{{ isolateFigures(t('legal.approval.record', { id: row.subject_id })) }}</template>
               </p>
             </div>

@@ -3637,6 +3637,7 @@ export default {
             },
         },
         approval: {
+            openIt: 'Open what it is about',
             record: 'Record {id}',
             title: 'Approvals',
             subtitle: 'What is waiting for a decision, and what the decision was.',
@@ -5029,6 +5030,7 @@ export default {
                 unknown: 'Nobody can say yet',
                 exempt: 'An exemption lets it go',
             },
+            howAnswered: 'How it came to this answer',
             readFrom: 'It rests on {texts}.',
             textAt: '{article} of {text}',
             exemptionFull: 'Lets the whole duty go',

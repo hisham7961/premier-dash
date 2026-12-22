@@ -3871,6 +3871,7 @@ export default {
             },
         },
         approval: {
+            openIt: 'افتح ما يتعلق به',
             record: 'السجل رقم {id}',
             title: 'الموافقات',
             subtitle: 'ما ينتظر قراراً، وما كان القرار.',
@@ -5396,6 +5397,7 @@ export default {
                 unknown: 'لا أحد يستطيع الجزم بعد',
                 exempt: 'أعفاه استثناء معتمد',
             },
+            howAnswered: 'كيف وصلت إلى هذا الجواب',
             readFrom: 'تستند إلى {texts}.',
             textAt: '{article} من «{text}»',
             exemptionFull: 'يُسقط الالتزام كله',
