@@ -1644,6 +1644,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  * that *are* guarded are the ones that put a text or a rule in force, and they live
                  * under `sources` and, from M2, under the packs.
                  */
+                // Every authority with the place it belongs to: what a form that files a letter or a
+                // document chooses from.
+                Route::get('authorities', [JurisdictionController::class, 'authorities'])->name('authorities.index');
+
                 Route::prefix('jurisdictions')->name('jurisdictions.')->group(function (): void {
                     Route::get('/', [JurisdictionController::class, 'index'])->name('index');
                     Route::get('{jurisdiction}', [JurisdictionController::class, 'show'])
