@@ -10,6 +10,7 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use Symfony\Component\Finder\Finder;
 
 /**
  * The catalogue of computed figures, held from the other side.
@@ -54,6 +55,27 @@ final class DerivedFigureCoverageTest extends TestCase
                 .'is read through, and both have to exist for either flag to mean anything.'
             );
         }
+    }
+
+    /**
+     * What the books of an entity come to is asked for in somebody's name, except by a rule.
+     *
+     * A rule's answer is the entity's and may not depend on who asked for it, so the one reader that
+     * puts evidence to a rule does not ask who is reading, and what it read is masked in the trace.
+     * Anywhere else that way in would answer somebody who does not hold every company.
+     */
+    #[Test]
+    public function only_the_evidence_of_a_rule_is_read_without_asking_who_reads_it(): void
+    {
+        $asking = [];
+
+        foreach (Finder::create()->files()->name('*.php')->notName('DerivedFigures.php')->in(dirname(__DIR__, 2).'/app') as $file) {
+            if (preg_match('/DerivedFigures::forARule\(|isForAReader:|new DerivedFigures\([^)]*,/', $file->getContents()) === 1) {
+                $asking[] = $file->getRelativePathname();
+            }
+        }
+
+        self::assertSame(['Domain/Legal/Obligations/FactEvidence.php'], $asking);
     }
 
     #[Test]

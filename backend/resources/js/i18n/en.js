@@ -3551,6 +3551,7 @@ export default {
             date: 'Date',
             details: 'Details',
             withheld: 'Withheld',
+            companyOutside: 'A company outside your access',
             namesWithheld: 'Names are withheld. They need the permission to see sensitive parties.',
             amountsWithheld: 'Amounts are withheld. They need the permission to see financial figures.',
             confirm: 'Confirm',
@@ -7971,9 +7972,10 @@ export default {
                         amended: 'Legal entity changed by a governance act',
                         promoted: 'Planned legal entity formed',
                         put_back: 'Legal entity records put back from a backup',
-                        entered: 'Entry of a company begun',
+                        entered: 'Entry of a company finished',
                         brought_in: 'Legal record made for an existing company',
                         brought_in_undone: 'Legal record of an existing company taken away',
+                        entry_marked: 'Part of a company\'s entry marked',
                     },
                     fact: {
                         recorded: 'Fact about a legal entity recorded',
@@ -8451,6 +8453,7 @@ export default {
                         changed: 'Custom report changed',
                         deleted: 'Custom report deleted',
                     },
+                    tax_working_kept: 'Tax working kept',
                 },
                 notifications: {
                     rule_created: 'Alert rule created',

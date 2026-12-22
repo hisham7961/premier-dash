@@ -303,11 +303,31 @@ final class ModulePagesTest extends TestCase
         self::assertSame('blocked', $page->json('data.clearance.state'));
         self::assertDoesNotMatchRegularExpression('/"(cleared|submitted|accepted)"\s*:\s*true/', (string) $page->getContent());
 
-        // Somebody who may not open the company's books is told how many, not which.
+        // Somebody who may not open the company's books is told that they are left out. How many
+        // invoices are in them is something about the company as well.
         $outside = $this->actingAs($this->reader())->getJson($this->url('invoice-readiness').'?entities='.$this->entity()->id)->assertOk();
-        self::assertSame(1, $outside->json('data.ready.value'));
+        self::assertSame(['unavailable', 'not_permitted', null], [$outside->json('data.ready.state'), $outside->json('data.ready.reason'), $outside->json('data.checked')]);
+        self::assertNull($this->field($outside->json('data.fields'), 'buyer_tax_number')['blank']);
         self::assertSame([], $outside->json('data.invoices.data'));
         self::assertSame(1, $outside->json('data.withheld_companies'));
+    }
+
+    /** Every company in the books has invoices with something blank. Only this entity's are its own. */
+    #[Test]
+    public function the_invoices_listed_are_of_the_companies_asked_about_and_of_no_other(): void
+    {
+        [, $books, $beside, , $inAnotherAccount] = $this->seedTwoConnections();
+        $this->owns($books);
+
+        foreach ([$books, $beside, $inAnotherAccount] as $company) {
+            $this->aSale((int) $company->odoo_connection_id, (int) $company->id, 'out_invoice', '100', date: '2026-06-02');
+        }
+
+        $owner = $this->userWith([], [], true);
+        $page = $this->actingAs($owner)->getJson($this->url('invoice-readiness').'?entities='.$this->entity()->id)->assertOk();
+
+        self::assertSame([1, 1], [$page->json('data.checked'), $page->json('data.invoices.total')]);
+        self::assertSame([(int) $books->id], array_column(array_column($page->json('data.invoices.data'), 'company'), 'id'));
     }
 
     #[Test]

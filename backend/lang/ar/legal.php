@@ -190,6 +190,7 @@ return [
     'rule_gap_a_holder_has_no_country_on_record' => 'أحد المالكين بلا دولة مسجَّلة.',
     'rule_gap_the_recorded_holdings_do_not_come_to_a_hundred' => 'لا يبلغ مجموع الحصص المسجَّلة 100%.',
     'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا توجد شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
+    'rule_gap_not_every_company_of_this_entity_is_open_to_the_reader' => 'يجمع الرقم دفاتر كل شركات الكيان القانوني، وليست كلها ضمن صلاحيتك.',
     'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'لا يحدد هذا الكيان عملة، وشركاته تمسك دفاترها بعملات مختلفة.',
     'rule_gap_the_figures_could_not_be_stated_in_one_currency' => 'تعذّر التعبير عن كل الأرقام بعملة واحدة.',
     'rule_gap_no_formation_date_is_recorded_for_this_entity' => 'لم يُسجَّل تاريخ تأسيس لهذا الكيان القانوني.',
@@ -279,6 +280,8 @@ return [
     'threshold_forecast_needs_finance_view' => 'لا يقرأ الإسقاط إلا من يملك صلاحية قراءة أرقام '
         .'هذه المنشأة. أما الحدود نفسها فهي معرفة قانونية عامة تُقرأ في شاشة الحدود دون هذه '
         .'الصلاحية.',
+    'threshold_forecast_needs_every_company' => 'يُحسب الإسقاط من دفاتر كل شركات هذا الكيان '
+        .'القانوني، وليست كلها ضمن صلاحيتك. أما الحدود نفسها فتُقرأ في شاشة الحدود.',
     'threshold_crossed_so_the_trajectory_is_shown' => 'بُلغ هذا الحدّ فعلاً، فلا يُسقَط تاريخ '
         .'لبلوغه. وإنما يُسقَط مسار النافذة: فهذه النافذة تُسقِط شهرًا كلما كسبت شهرًا، والمنشأة '
         .'التي تجاوزت الحدّ اليوم قد تعود دونه خلال أشهر، والإجماليات أدناه تبيّن إن كانت هذه '

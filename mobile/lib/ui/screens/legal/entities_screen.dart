@@ -473,7 +473,10 @@ class _Link extends StatelessWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('${link['company_name'] ?? ''}', style: theme.textTheme.bodyMedium),
+              Text(
+                '${link['company_name'] ?? strings('legal.entity.companyOutside')}',
+                style: theme.textTheme.bodyMedium,
+              ),
               StatusChip(
                 _word(strings, 'legal.entity.link.$state', state),
                 tone: live && state == 'verified' ? colors.positive : null,

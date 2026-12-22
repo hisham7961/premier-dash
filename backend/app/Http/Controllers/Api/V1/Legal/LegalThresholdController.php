@@ -12,6 +12,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
@@ -46,6 +47,9 @@ use Illuminate\Http\Request;
  * there the recorded figure *is* posted tax, and here it is turnover. Each surface costs what the
  * figure it serves costs elsewhere, which is the whole point of §2's rule against a parallel
  * system.
+ *
+ * The figure adds up every company of the entity, so it costs every one of those companies too. A
+ * reader who holds only some of them is told so in the figure's place and still reads the limits.
  */
 class LegalThresholdController extends Controller
 {
@@ -64,6 +68,7 @@ class LegalThresholdController extends Controller
         $mayReadFigures = $request->user()?->hasPermission(Permissions::FINANCE_VIEW) === true;
 
         $position = $this->thresholds->for($entity, CarbonImmutable::now(), $mayReadFigures);
+        $everyBookIsOpen = EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) === null;
 
         return response()->json([
             'data' => $position,
@@ -71,7 +76,7 @@ class LegalThresholdController extends Controller
                 'rule_trust' => (object) RuleProvenance::of(array_column($position['thresholds'] ?? [], 'rule_version_id')),
                 'crossing_note' => __('legal.threshold_crossing_is_not_an_obligation'),
                 'no_forecast_note' => __('legal.threshold_has_no_forecast'),
-                'may_read_figures' => $mayReadFigures,
+                'may_read_figures' => $mayReadFigures && $everyBookIsOpen,
                 // What a curator may write a threshold against, so a screen can name a figure it
                 // has never seen before without a dictionary entry per key.
                 'figures' => DerivedFigure::catalogue(),
@@ -128,6 +133,12 @@ class LegalThresholdController extends Controller
              */
             return response()->json([
                 'message' => __('legal.threshold_forecast_needs_finance_view'),
+            ], 403);
+        }
+
+        if (EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) !== null) {
+            return response()->json([
+                'message' => __('legal.threshold_forecast_needs_every_company'),
             ], 403);
         }
 

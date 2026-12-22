@@ -165,8 +165,8 @@ final class LegalApprovalApiTest extends TestCase
 
         // Using it is an act of its own, and so is trying to use it twice.
         $gate = app(ApprovalGate::class);
-        self::assertSame([], $gate->consume((int) $agreed->id, $asker, ['letter' => 'one'])[1]);
-        self::assertSame(['already_consumed'], $gate->consume((int) $agreed->id, $asker, ['letter' => 'one'])[1]);
+        self::assertSame([], $gate->consume((int) $agreed->id, $asker, ['paper' => 'one'])[1]);
+        self::assertSame(['already_consumed'], $gate->consume((int) $agreed->id, $asker, ['paper' => 'one'])[1]);
         $spent = AuditLog::query()->where('subject_id', (string) $agreed->id)->orderByDesc('id')->limit(2)->get();
         self::assertSame(['legal.approval.decision_refused', 'legal.approval.used'], $spent->pluck('action')->all());
         self::assertSame(['used', ['already_consumed']], [$spent[0]->context['attempted'], $spent[0]->context['problems']]);

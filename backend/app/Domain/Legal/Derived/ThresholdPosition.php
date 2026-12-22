@@ -240,11 +240,13 @@ final class ThresholdPosition
         $row['figure'] = $metric;
 
         if (! $metric->isAvailable()) {
-            return $this->undecided(
-                $row,
-                'The figure this threshold is measured on could not be worked out, so it is not compared.',
-                'تعذّر استخراج الرقم الذي يُقاس عليه هذا الحدّ، فلا يُقارَن.',
-            );
+            return $metric->reason === Unavailable::NOT_PERMITTED
+                ? $this->undecided($row, (string) $metric->detail, (string) $metric->detailAr)
+                : $this->undecided(
+                    $row,
+                    'The figure this threshold is measured on could not be worked out, so it is not compared.',
+                    'تعذّر استخراج الرقم الذي يُقاس عليه هذا الحدّ، فلا يُقارَن.',
+                );
         }
 
         $limitUnit = $row['unit'];

@@ -12,6 +12,7 @@ use App\Models\AuditLog;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationEvaluation;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -126,6 +127,13 @@ final class DocumentClauseTest extends TestCase
         self::assertStringContainsString('Clause 1.2 on page 1 of document '.$contract['id'], (string) $row->manual_provenance);
         self::assertSame('Asia/Kuwait', $row->due_timezone);
         self::assertSame($contract['id'], (int) $row->due_document_id, 'the date names the paper that states it');
+
+        // Its history begins with the day it was recorded, like that of a duty a rule derived.
+        $history = LegalObligationEvaluation::query()->withoutLegalEntityScope()->where('legal_obligation_id', $row->id)->sole();
+        self::assertSame(
+            [1, LegalObligationEvaluation::FIRST, LegalObligation::PENDING, '2028-12-31', null],
+            [$history->sequence, $history->cause, $history->compliance_status, $history->due_on?->toDateString(), $history->rule_version_id],
+        );
 
         // Once is enough.
         $this->actingAs($this->clerk())->postJson($url, ['due_on' => '2028-12-31'])

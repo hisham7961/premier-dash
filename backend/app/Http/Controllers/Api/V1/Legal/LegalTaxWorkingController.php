@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\InReadersCurrency;
@@ -66,11 +67,17 @@ class LegalTaxWorkingController extends Controller
             ->values()->all()]);
     }
 
-    public function store(Request $request, LegalEntity $entity): JsonResponse
+    public function store(Request $request, LegalEntity $entity, AuditLogger $audit): JsonResponse
     {
         [$kind, $book, $from, $to] = $this->asked($request, $entity);
+        $kept = $this->records->keep($kind, $entity, $book, $from, $to, $request->user());
 
-        return response()->json(['data' => self::entry($this->records->keep($kind, $entity, $book, $from, $to, $request->user()))], 201);
+        // Which working, of which days. What it came to is in the working, for whoever may read that.
+        $audit->log('legal.tax_working_kept', $kept, [], [
+            'legal_entity_id' => (int) $entity->id, 'kind' => $kind, 'from' => $from, 'to' => $to, 'digest' => $kept->payload_digest,
+        ], $request->user(), (int) $book->id);
+
+        return response()->json(['data' => self::entry($kept)], 201);
     }
 
     /** One that was kept, and whether its sums still come to the figures in it. */

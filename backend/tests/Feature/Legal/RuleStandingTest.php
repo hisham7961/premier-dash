@@ -287,7 +287,9 @@ final class RuleStandingTest extends TestCase
         /** @var LegalSourceChange $change */
         $change = LegalSourceChange::query()->sole();
 
-        $reader = $this->person([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], $entity);
+        $money = [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
+        $reader = $this->person($money, $entity);
+        $reader->companies()->attach($company->id);
         $path = "/api/v1/legal/changes/{$change->id}/impact?entity={$entity->id}&entities={$entity->id}&from=2026-01-01&to=2026-03-31";
 
         // Nobody has said what the new rate is, so there is no figure and not a figure of nought.
@@ -316,6 +318,11 @@ final class RuleStandingTest extends TestCase
             // It owes nothing yet under the rule, and the rule applies where it is.
             ->assertJsonPath('data.entities.0.reasons.0.code', 'a_rule_in_force_there_quotes_it');
         self::assertStringNotContainsString('40.000', (string) $plain->getContent());
+
+        // Nor by somebody who may read money and was let into the entity without its company.
+        $let = $this->actingAs($this->person($money, $entity))->getJson($path)->assertOk()
+            ->assertJsonPath('data.figure.total.reason', Unavailable::NOT_PERMITTED);
+        self::assertStringNotContainsString('40.000', (string) $let->getContent());
     }
 
     #[Test]

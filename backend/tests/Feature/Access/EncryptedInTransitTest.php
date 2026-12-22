@@ -39,6 +39,23 @@ final class EncryptedInTransitTest extends TestCase
         'Domain/Platform/SentryVerifier.php' => 'the address SentryForwarder has already judged',
     ];
 
+    /**
+     * The names of the XML vocabularies a file is written in.
+     *
+     * They are spelt like addresses, `http` included, because the standards that gave them out did
+     * so. They are written into a file and compared as text, and are never opened: whoever uses one
+     * may not be on the list above.
+     *
+     * @var list<string>
+     */
+    private const NAMES_OF_A_VOCABULARY = [
+        'http://www.w3.org/1999/xhtml', 'http://www.w3.org/1999/xlink',
+        'http://www.w3.org/2001/XMLSchema', 'http://www.w3.org/2001/XMLSchema-instance',
+        'http://www.xbrl.org/2003/arcrole/summation-item', 'http://www.xbrl.org/2003/instance',
+        'http://www.xbrl.org/2003/iso4217', 'http://www.xbrl.org/2003/linkbase',
+        'http://www.xbrl.org/2013/inlineXBRL',
+    ];
+
     /** @return array<string, array{string, string|null, bool|null}> */
     public static function environments(): array
     {
@@ -86,6 +103,7 @@ final class EncryptedInTransitTest extends TestCase
     {
         $found = [];
         $clear = [];
+        $names = [];
 
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)) as $file) {
             $name = str_replace(app_path().'/', '', (string) $file);
@@ -99,14 +117,19 @@ final class EncryptedInTransitTest extends TestCase
                 $found[] = $name;
             }
 
-            if (preg_match('~[\'"]http://(?!localhost|127\.0\.0\.1)~', $code) === 1) {
+            preg_match_all('~([\'"])(http://(?!localhost|127\.0\.0\.1).*?)\1~', $code, $written);
+
+            if (array_diff($written[2], self::NAMES_OF_A_VOCABULARY) !== []) {
                 $clear[] = $name;
+            } elseif ($written[2] !== []) {
+                $names[] = $name;
             }
         }
 
         sort($found);
         self::assertSame(array_keys(self::OPENS_A_CONNECTION), $found, 'Say what holds a new connection to https.');
         self::assertSame([], $clear, 'an address that is not encrypted is written in the code');
+        self::assertSame([], array_intersect($names, $found), 'a class that names an XML vocabulary opens connections too, so the name may be opened');
     }
 
     /**

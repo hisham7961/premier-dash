@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Monitoring\Watch;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\ThresholdPosition;
+use App\Domain\Legal\EntityBooks;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
@@ -14,7 +15,7 @@ use Carbon\CarbonImmutable;
  * How near this entity is to a limit an approved rule states.
  *
  * That a business is over a limit is the same disclosure as its turnover, in one bit, so being told
- * costs the same permission as reading the figure.
+ * costs what reading the figure does: the permission, and every company it adds up.
  */
 final class LimitWatcher implements Watcher
 {
@@ -59,6 +60,7 @@ final class LimitWatcher implements Watcher
                 Sighting::records('legal_rule_version', $versions),
                 needs: [Permissions::FINANCE_VIEW],
                 link: '/legal/thresholds',
+                needsCompanies: EntityBooks::verifiedCompanies($at->entity),
             ));
         }
 

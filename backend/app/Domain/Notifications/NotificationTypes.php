@@ -304,6 +304,7 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_days'],
                 'description' => 'A filing is due within 30 days, or fewer if you say so, and the closing it is made from still has open steps or missing information.',
+                'description_ar' => 'يحين موعد تقديم إقرار خلال 30 يوماً، أو أقل إن حدّدت ذلك، وما زال في الإقفال الذي يُعَدّ منه خطوات مفتوحة أو معلومات ناقصة.',
                 'push_body' => 'A closing period is not finished and its filing is due soon.',
                 'push_body_ar' => 'فترة إقفال لم تكتمل وموعد تقديم إقرارها قريب.',
             ],

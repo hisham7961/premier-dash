@@ -215,6 +215,7 @@ final class CombinedExportDownloadScopeTest extends TestCase
             'budget variance' => ['budget_variance', [Permissions::TARGETS_VIEW]],
             'reorder list' => ['reorder', [Permissions::INVENTORY_VIEW]],
             'compliance report' => ['compliance_report', [Permissions::LEGAL_VIEW]],
+            'audit findings' => ['audit_findings', [Permissions::LEGAL_VIEW]],
         ];
     }
 

@@ -197,8 +197,10 @@ class AuditLogger
      * Record a model change as before/after, with unchanged attributes omitted.
      *
      * @param  array<string, mixed>  $before
+     * @param  list<string>  $unsaid  the ones a person writes in: the entry says that they changed,
+     *                                and what they say stays with the record and its own readers
      */
-    public function logChange(string $action, Model $subject, array $before, ?User $actor = null): AuditLog
+    public function logChange(string $action, Model $subject, array $before, ?User $actor = null, array $unsaid = []): AuditLog
     {
         $after = $subject->getAttributes();
         $changes = [];
@@ -211,7 +213,15 @@ class AuditLogger
             }
         }
 
-        return $this->log($action, $subject, $changes, actor: $actor);
+        $kept = array_intersect_key($changes, array_flip($unsaid));
+
+        return $this->log(
+            $action,
+            $subject,
+            array_diff_key($changes, $kept),
+            $kept === [] ? [] : ['fields' => array_keys($changes)],
+            $actor,
+        );
     }
 
     /**

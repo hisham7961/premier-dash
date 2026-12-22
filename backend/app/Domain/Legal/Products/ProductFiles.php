@@ -197,7 +197,7 @@ final readonly class ProductFiles
 
         $before = $file->getAttributes();
         $file->fill($changes)->save();
-        $this->audit->logChange('legal.product_market_researched', $file, $before, $by);
+        $this->audit->logChange('legal.product_market_researched', $file, $before, $by, unsaid: ['notes']);
 
         return [$file, []];
     }
@@ -264,11 +264,11 @@ final readonly class ProductFiles
 
         $record->save();
 
-        // Everything that changed except who holds it: the holder's name costs its own permission
-        // and the audit trail is read by people who may not have it.
+        // Everything that changed except who holds it and what was written beside it: the holder's
+        // name costs its own permission, and the audit trail is read by people who may not have it.
         $changes = [];
 
-        foreach (array_diff_key($record->getAttributes(), ['holder_name' => true]) as $field => $value) {
+        foreach (array_diff_key($record->getAttributes(), ['holder_name' => true, 'notes' => true]) as $field => $value) {
             if (($before[$field] ?? null) !== $value) {
                 $changes[$field] = ['from' => $before[$field] ?? null, 'to' => $value];
             }

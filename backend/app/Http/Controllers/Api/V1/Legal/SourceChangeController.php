@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityClock;
@@ -44,7 +45,7 @@ final class SourceChangeController extends Controller
 
     public const LIMIT = 200;
 
-    public function __construct(private readonly SourceChanges $changes) {}
+    public function __construct(private readonly SourceChanges $changes, private readonly AuditLogger $audit) {}
 
     /** The queue, and what was decided before it. */
     public function index(Request $request): JsonResponse
@@ -204,6 +205,15 @@ final class SourceChangeController extends Controller
         if ($version === null) {
             return $this->refused($problems);
         }
+
+        // The text itself stays with the source. Its digest says which text it was.
+        $this->audit->log('legal.source_version.recorded', $version, [], [
+            'legal_source_id' => (int) $version->legal_source_id,
+            'legal_source_change_id' => (int) $change->id,
+            'version_label' => $version->version_label,
+            'content_digest' => $version->content_digest,
+            'change_kind' => $version->change_kind,
+        ], $request->user());
 
         return response()->json(['data' => $this->whole($change->fresh() ?? $change)], 201);
     }
