@@ -4,20 +4,28 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Audit\AuditFinding;
 use App\Domain\Legal\Audit\AuditPeriod;
+use App\Domain\Legal\Audit\AuditProblems;
 use App\Domain\Legal\Audit\FindingConfidence;
 use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Audit\HistoricalAudit;
+use App\Domain\Legal\Audit\RemediationRequests;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RemediationRequestResource;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -42,6 +50,9 @@ use Illuminate\Validation\ValidationException;
  * been costs `legal.view_financial_exposure` — so {@see TaxDisclosure} decides them here as well. A
  * legal surface must not be a second, cheaper address for figures a narrower grant already gates.
  *
+ * A sweep adds up every company of the entity, so its figures cost every one of those companies as
+ * well, and so does running one: what it finds is kept, and was read for whoever asked.
+ *
  * What a reader lacking a grant gets is the finding **with its figures named as withheld**, not a
  * finding with no figures: §4's rule about coverage applies to money, and a figure absent from a
  * payload reads as a figure that is nought. `withheld` lists what was held back and which grant
@@ -56,7 +67,10 @@ use Illuminate\Validation\ValidationException;
  */
 class LegalAuditController extends Controller
 {
-    public function __construct(private readonly HistoricalAudit $audit) {}
+    public function __construct(
+        private readonly HistoricalAudit $audit,
+        private readonly RemediationRequests $requests,
+    ) {}
 
     /** Every sweep recorded for this entity, newest first. */
     public function index(Request $request, LegalEntity $entity): JsonResponse
@@ -70,7 +84,7 @@ class LegalAuditController extends Controller
 
         return response()->json([
             'data' => $runs->map(fn (LegalAuditRun $run): array => $this->runPayload($run))->all(),
-            'meta' => $this->meta(),
+            'meta' => $this->meta($request, $entity),
         ]);
     }
 
@@ -81,7 +95,7 @@ class LegalAuditController extends Controller
      * period is indistinguishable, on a screen, from a run that found nothing — and the caller who
      * just asked for an audit is the one most likely to read it that way.
      */
-    public function store(Request $request, LegalEntity $entity): JsonResponse
+    public function store(Request $request, LegalEntity $entity, AuditLogger $trail): JsonResponse
     {
         $validated = $request->validate([
             'frequency' => ['required', 'string', 'in:'.implode(',', AuditPeriod::FREQUENCIES)],
@@ -96,6 +110,10 @@ class LegalAuditController extends Controller
             throw ValidationException::withMessages(['to' => __('legal.audit_window_ends_before_it_starts')]);
         }
 
+        if (! self::everyBookIsOpen($entity)) {
+            return $this->refused(['not_every_company_is_open'], 403);
+        }
+
         [$run, $problems] = $this->audit->open(
             $entity,
             $validated['frequency'],
@@ -105,22 +123,20 @@ class LegalAuditController extends Controller
         );
 
         if (! $run instanceof LegalAuditRun) {
-            return response()->json([
-                'message' => __('legal.audit_run_rejected'),
-                'problems' => $problems,
-            ], 422);
+            return $this->refused($problems, 422);
         }
 
+        $trail->log('legal.audit.run_opened', $run, context: ['frequency' => $validated['frequency'], 'from' => $validated['from'] ?? null, 'to' => $validated['to']]);
         $pass = $this->audit->advance($run);
 
         return response()->json([
             'data' => $this->runPayload($run->fresh() ?? $run),
-            'meta' => array_merge($this->meta(), ['pass' => $pass]),
+            'meta' => array_merge($this->meta($request, $entity), ['pass' => $pass]),
         ], 201);
     }
 
     /** Settle the next bounded batch of periods. */
-    public function advance(Request $request, LegalEntity $entity, LegalAuditRun $run): JsonResponse
+    public function advance(Request $request, LegalEntity $entity, LegalAuditRun $run, AuditLogger $trail): JsonResponse
     {
         if ((int) $run->legal_entity_id !== (int) $entity->id) {
             // The scope already refuses a run belonging to an entity this reader cannot reach; this
@@ -130,11 +146,16 @@ class LegalAuditController extends Controller
             return response()->json(['message' => __('legal.audit_run_not_found')], 404);
         }
 
+        if (! self::everyBookIsOpen($entity)) {
+            return $this->refused(['not_every_company_is_open'], 403);
+        }
+
         $pass = $this->audit->advance($run);
+        $trail->log('legal.audit.run_advanced', $run);
 
         return response()->json([
             'data' => $this->runPayload($run->fresh() ?? $run),
-            'meta' => array_merge($this->meta(), ['pass' => $pass]),
+            'meta' => array_merge($this->meta($request, $entity), ['pass' => $pass]),
         ]);
     }
 
@@ -152,7 +173,7 @@ class LegalAuditController extends Controller
             return response()->json(['message' => __('legal.audit_run_not_found')], 404);
         }
 
-        $disclosure = TaxDisclosure::visibleTo($request->user());
+        $withheld = self::whyFiguresAreWithheld(TaxDisclosure::visibleTo($request->user()), $run);
 
         $periods = LegalAuditPeriod::query()
             ->where('legal_audit_run_id', $run->id)
@@ -161,8 +182,14 @@ class LegalAuditController extends Controller
 
         $findings = LegalAuditFinding::query()
             ->where('legal_audit_run_id', $run->id)
+            ->with(['remediationRequests' => static fn ($rows) => $rows->with(['requester', 'task.assignee'])->orderByDesc('id')])
             ->orderBy('id')
             ->get();
+
+        $versions = LegalRuleVersion::query()
+            ->with('rule')
+            ->findMany($findings->flatMap(static fn (LegalAuditFinding $finding): array => array_column($finding->rulesRead(), 'rule_version_id'))->unique())
+            ->keyBy('id');
 
         return response()->json([
             'data' => array_merge($this->runPayload($run), [
@@ -197,21 +224,28 @@ class LegalAuditController extends Controller
                     ->all(),
 
                 'findings' => $findings
-                    ->map(fn (LegalAuditFinding $finding): array => $this->findingPayload($finding, $disclosure))
+                    ->map(fn (LegalAuditFinding $finding): array => [
+                        ...$this->findingPayload($finding, $withheld),
+                        'rules' => $this->rulesPayload($finding, $versions),
+                        'requests' => $finding->remediationRequests
+                            ->map(static fn (LegalAuditRemediationRequest $row): array => RemediationRequestResource::one($row, $request->user()))
+                            ->all(),
+                    ])
                     ->all(),
 
-                'withheld' => $this->withheld($disclosure),
+                // What this reader was not shown, named with what would show it.
+                'withheld' => $withheld === null ? [] : [['what' => 'finding_figures', ...$withheld]],
             ]),
-            'meta' => $this->meta(),
+            'meta' => $this->meta($request, $entity),
         ]);
     }
 
     /**
      * Record a request for somebody to do something about a finding.
      *
-     * R11.25's other half. It writes one row in Premier's own table and nothing else happens: no
-     * correction is queued, nothing is sent to the accounting source, and the next sweep is what
-     * decides whether the condition is still there.
+     * It writes the request and a task on the board, both of them Premier's
+     * own, and nothing else happens: no correction is queued, nothing is sent to the accounting
+     * source, and the next sweep is what decides whether the condition is still there.
      */
     public function requestRemediation(Request $request, LegalEntity $entity, LegalAuditFinding $finding): JsonResponse
     {
@@ -221,28 +255,37 @@ class LegalAuditController extends Controller
 
         $validated = $request->validate([
             'note' => ['required', 'string', 'min:3', 'max:4000'],
-            'state' => ['nullable', 'string', 'in:'.implode(',', LegalAuditRemediationRequest::STATES)],
+            // Where it stands is said on the task it opens, by whoever does it.
+            'state' => ['prohibited'],
+            'target_on' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
-        /** @var LegalAuditRemediationRequest $recorded */
-        $recorded = LegalAuditRemediationRequest::query()->create([
-            'legal_audit_finding_id' => $finding->id,
-            'legal_entity_id' => $entity->id,
-            'note' => $validated['note'],
-            'state' => $validated['state'] ?? LegalAuditRemediationRequest::REQUESTED,
-            'requested_by' => $request->user()?->id,
-            'requested_at' => now(),
-        ]);
+        [$recorded, $problems] = $this->requests->open(
+            $entity,
+            $finding,
+            $validated['note'],
+            $request->user(),
+            targetOn: $validated['target_on'] ?? null,
+        );
+
+        if (! $recorded instanceof LegalAuditRemediationRequest) {
+            return response()->json([
+                'message' => __('legal.audit_remediation_rejected'),
+                'problems' => $problems,
+                'details' => AuditProblems::explain($problems),
+            ], 422);
+        }
 
         return response()->json([
             'data' => [
                 'id' => (int) $recorded->id,
                 'legal_audit_finding_id' => (int) $finding->id,
+                'task_id' => (int) $recorded->task?->id,
                 'note' => (string) $recorded->note,
                 'state' => (string) $recorded->state,
                 'requested_at' => $recorded->requested_at?->toIso8601String(),
             ],
-            'meta' => array_merge($this->meta(), [
+            'meta' => array_merge($this->meta($request, $entity), [
                 'nothing_was_sent_to_the_source' => __('legal.audit_remediation_is_a_request_only', [], 'en'),
                 'nothing_was_sent_to_the_source_ar' => __('legal.audit_remediation_is_a_request_only', [], 'ar'),
             ]),
@@ -270,7 +313,8 @@ class LegalAuditController extends Controller
             // used — and a reader is never left to infer that an empty early year means a clean one.
             'formation_on_record' => $run->formation_on_record?->toDateString(),
             'earliest_mirrored_document' => $run->earliest_mirrored_document?->toDateString(),
-            'periods' => [
+            // Under a name of its own. The periods themselves, on the answer about one run, are a list.
+            'period_counts' => [
                 'total' => (int) $run->periods_total,
                 'examined' => (int) $run->periods_examined,
                 'not_checked' => (int) $run->periods_not_checked,
@@ -285,18 +329,15 @@ class LegalAuditController extends Controller
     /**
      * One finding, with its seven attributes and its figures gated.
      *
+     * @param  array{needs: string, reason: string, reason_ar: string}|null  $withheld  why this reader is
+     *                                                                                  not shown the figures
      * @return array<string, mixed>
      */
-    private function findingPayload(LegalAuditFinding $finding, TaxDisclosure $disclosure): array
+    private function findingPayload(LegalAuditFinding $finding, ?array $withheld): array
     {
         $type = (string) $finding->finding_type;
         $confidence = (string) $finding->confidence;
-
-        // Both halves, because a finding of this kind puts a figure Odoo posted beside a figure a
-        // rule produced and there is no useful half of that pair. A reader holding one grant gets
-        // the finding, its periods, its evidence and its methodology — everything except the two
-        // numbers — and is told which grant would open them.
-        $maySeeFigures = $disclosure->recorded && $disclosure->modelled;
+        $maySeeFigures = $withheld === null;
 
         return [
             'id' => (int) $finding->id,
@@ -326,9 +367,10 @@ class LegalAuditController extends Controller
             // ── The figures and the law behind them ──
             'figures' => $maySeeFigures ? $finding->figures : null,
             'figures_state' => $maySeeFigures ? 'ok' : 'not_permitted',
-            'figures_reason' => $maySeeFigures ? null : __('legal.audit_figures_need_both_grants', [], 'en'),
-            'figures_reason_ar' => $maySeeFigures ? null : __('legal.audit_figures_need_both_grants', [], 'ar'),
+            'figures_reason' => $withheld['reason'] ?? null,
+            'figures_reason_ar' => $withheld['reason_ar'] ?? null,
             'currency' => $maySeeFigures ? $finding->currency_code : null,
+            'currency_decimals' => $maySeeFigures ? AuditFinding::decimalsFor($finding->currency_code) : null,
 
             // Never gated. Which approved rule version decided a period is public legal knowledge
             // already readable through the rule registry, and withholding it would leave a reader
@@ -339,32 +381,73 @@ class LegalAuditController extends Controller
     }
 
     /**
-     * What this reader was not shown, named with the grant that would show it.
+     * The rules a period was read under, by the names a person knows them by, and for which days.
      *
-     * @return list<array<string, string>>
+     * @param  Collection<int, LegalRuleVersion>  $versions
+     * @return list<array<string, mixed>>
      */
-    private function withheld(TaxDisclosure $disclosure): array
+    private function rulesPayload(LegalAuditFinding $finding, Collection $versions): array
     {
-        if ($disclosure->recorded && $disclosure->modelled) {
-            return [];
+        return array_map(static function (array $read) use ($versions): array {
+            $version = $versions->get($read['rule_version_id']);
+
+            return [
+                'rule_version_id' => $read['rule_version_id'],
+                'title' => $version?->rule?->titleIn('en'),
+                'title_ar' => $version?->rule?->titleIn('ar'),
+                'version' => $version?->version_label,
+                // The days it answered for. Where several versions stood over the same days, which is
+                // the finding, each is given with the days it claims.
+                'from' => $read['from'] ?? $version?->effective_from?->toDateString(),
+                'to' => $read['to'] ?? $version?->effective_to?->toDateString(),
+            ];
+        }, $finding->rulesRead());
+    }
+
+    /**
+     * Why the figures of a sweep are kept from this reader, or null where they are not.
+     *
+     * Both permissions, because a finding puts a figure Odoo posted beside a figure a rule produced and
+     * there is no useful half of that pair. And every company the sweep read, because neither figure is
+     * of one of them. The finding, its periods, its evidence and its methodology are shown either way.
+     *
+     * @return array{needs: string, reason: string, reason_ar: string}|null
+     */
+    private static function whyFiguresAreWithheld(TaxDisclosure $disclosure, LegalAuditRun $run): ?array
+    {
+        $missing = array_keys(array_filter([
+            Permissions::FINANCE_VIEW_TAX => ! $disclosure->recorded,
+            Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE => ! $disclosure->modelled,
+        ]));
+
+        if ($missing !== []) {
+            return [
+                'needs' => implode(', ', $missing),
+                'reason' => __('legal.audit_figures_need_both_grants', [], 'en'),
+                'reason_ar' => __('legal.audit_figures_need_both_grants', [], 'ar'),
+            ];
         }
 
-        $missing = [];
+        $unread = EntityBooks::whyNotReadable($run->companyIds());
 
-        if (! $disclosure->recorded) {
-            $missing[] = 'finance.view_tax';
-        }
+        return $unread === null ? null : [
+            'needs' => 'every_company_of_the_entity', 'reason' => (string) $unread->detail, 'reason_ar' => (string) $unread->detailAr,
+        ];
+    }
 
-        if (! $disclosure->modelled) {
-            $missing[] = 'legal.view_financial_exposure';
-        }
+    private static function everyBookIsOpen(LegalEntity $entity): bool
+    {
+        return EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) === null;
+    }
 
-        return [[
-            'what' => 'finding_figures',
-            'needs' => implode(', ', $missing),
-            'reason' => __('legal.audit_figures_need_both_grants', [], 'en'),
-            'reason_ar' => __('legal.audit_figures_need_both_grants', [], 'ar'),
-        ]];
+    /** @param  list<string>  $problems */
+    private function refused(array $problems, int $status): JsonResponse
+    {
+        return response()->json([
+            'message' => __('legal.audit_run_rejected'),
+            'problems' => $problems,
+            'details' => AuditProblems::explain($problems),
+        ], $status);
     }
 
     /**
@@ -378,9 +461,13 @@ class LegalAuditController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function meta(): array
+    private function meta(Request $request, LegalEntity $entity): array
     {
+        $mayAct = $request->user()->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS);
+
         return [
+            'may' => ['run' => $mayAct && self::everyBookIsOpen($entity), 'act' => $mayAct],
+
             // R11.26, on every response. See the class docblock for why this is not decoration.
             'not_an_audit_opinion' => __('legal.audit_is_not_an_audit_opinion', [], 'en'),
             'not_an_audit_opinion_ar' => __('legal.audit_is_not_an_audit_opinion', [], 'ar'),

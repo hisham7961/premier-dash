@@ -229,6 +229,11 @@ export const useTerminologyStore = defineStore('terminology', {
         load() {
             this.followScope();
 
+            // The catalogue is one permission, and a reader known not to have it would be refused
+            // on every page they open. They keep the default words, as they do after a refusal.
+            const auth = useAuthStore();
+            if (auth.user && !auth.can('dashboard.view')) return Promise.resolve();
+
             const selected = [...(useFilterStore().companies ?? [])];
             const key = scopeKey(selected);
 

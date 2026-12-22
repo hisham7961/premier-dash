@@ -1,7 +1,7 @@
 /*
  * The table under the chart agrees with the chart.
  *
- * `TrendChart` renders its series twice: once on a canvas, and once as a `<table class="sr-only">`
+ * `TrendChart` renders its series twice: once on a canvas, and once as a hidden `<table>`
  * so the figures are reachable without reading pixels. Five screens draw it. The table had
  * two defects, both on the default path for a non-visual reader, and Arabic is this
  * product's default language:
@@ -75,7 +75,7 @@ test('a measured figure is grouped and carries its code, as the tooltip does', (
 });
 
 test('the table\'s column headings come from the translator', () => {
-    const table = chart.slice(chart.indexOf('<table class="sr-only">'));
+    const table = chart.slice(chart.indexOf('<div class="sr-only">'));
 
     for (const [, heading] of table.matchAll(/<th scope="col">([^<]*)<\/th>/g)) {
         assert.match(
@@ -126,7 +126,7 @@ test('the cell goes through the same formatter the canvas uses', () => {
     // The two readings of one series must not disagree about grouping or decimals, which is
     // what calling `figure()` on the raw value did.
     assert.match(chart, /function cell\(value\)[\s\S]{0,400}formatDecimal\(value, \{ decimals: props\.decimals/);
-    const table = chart.slice(chart.indexOf('<table class="sr-only">'));
+    const table = chart.slice(chart.indexOf('<div class="sr-only">'));
     assert.ok(
         !/figure\(point\.value/.test(table),
         'the table still prints the raw payload value',

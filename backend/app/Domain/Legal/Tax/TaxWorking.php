@@ -1,0 +1,303 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Tax;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Rules\RatesForEntity;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\CurrencyPrecision;
+use App\Domain\Money\Money;
+use App\Domain\Money\MoneySum;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use InvalidArgumentException;
+use JsonSerializable;
+
+/**
+ * How one modelled amount of tax was reached, as steps a person can do again.
+ *
+ * The figure is worked out from these steps and from nothing else: {@see self::again()} takes what
+ * is written here and does the sums, and the figure on the screen is what it gave. So a working that
+ * was kept gives the same digits years later, whatever has become of the books, the exchange rates
+ * and the rules since, and a figure cannot say one thing while its working says another.
+ *
+ * Records are named by number. No name, address or tax number of anybody is in a working.
+ */
+final readonly class TaxWorking implements JsonSerializable
+{
+    /** What the shape of a kept working is called. A different shape gets a number of its own. */
+    public const SHAPE = 1;
+
+    /** The decimals an amount keeps after it is divided by an exchange rate, as `CurrencyConverter` does. */
+    private const DIVIDED_TO = Money::SCALE + 6;
+
+    /** @param  array<string, mixed>  $steps */
+    private function __construct(
+        public array $steps,
+        public Money $price,
+        public Money $base,
+        public Money $tax,
+    ) {}
+
+    /**
+     * Work an amount out, and keep how.
+     *
+     * @param  list<array{amount: string, code: string, date: string, company_id?: int|null}>  $amounts
+     * @param  array{kind: string, count: int, ids?: list<int>}  $records  what was read, by number
+     * @param  string|null  $rate  the percentage, as the rule writes it, or null where a relief leaves no tax
+     * @param  array<string, mixed>|null  $rule  the rule the rate is from
+     * @param  list<array<string, mixed>>  $reliefs  each by name
+     */
+    public static function of(
+        array $amounts,
+        array $records,
+        TaxCurrency $in,
+        RateTerms $terms,
+        ?string $rate,
+        ?array $rule,
+        array $reliefs = [],
+        ?CurrencyConverter $converter = null,
+    ): self|Metric {
+        $read = self::readInto($in, $amounts, $converter ?? CurrencyConverter::make());
+
+        if ($read instanceof Metric) {
+            return $read;
+        }
+
+        return self::fromSteps([
+            'shape' => self::SHAPE,
+            'currency' => $in->jsonSerialize(),
+            'records' => $records,
+            'amounts' => $read,
+            'charged_on' => $terms->base,
+            'price_treatment' => $terms->treatment,
+            'stated' => $terms->stated,
+            'rule' => $rule,
+            'reliefs' => $reliefs,
+            'rate' => $rate,
+            'rounding' => ['places' => CurrencyPrecision::for($in->code), 'mode' => 'half_up'],
+        ]);
+    }
+
+    /**
+     * A working at the percentage {@see RatesForEntity} settled, or under the relief that covers the
+     * entity in place of one.
+     *
+     * @param  list<array{amount: string, code: string, date: string, company_id?: int|null}>  $amounts
+     * @param  array{kind: string, count: int, ids?: list<int>}  $records
+     * @param  array{rate: string|null, rule_key: string, rule_version_id: int, pack_version: string, title: string, title_ar: string, terms: RateTerms, relief: array<string, mixed>|null}  $settled
+     */
+    public static function at(array $amounts, array $records, TaxCurrency $in, array $settled): self|Metric
+    {
+        return self::of(
+            $amounts, $records, $in, $settled['terms'], $settled['rate'],
+            $settled['rate'] === null ? null : self::citing($settled),
+            $settled['relief'] === null ? [] : [$settled['relief']],
+        );
+    }
+
+    /**
+     * An approved rule as a working names it.
+     *
+     * @param  array{rule_key: string, rule_version_id: int, pack_version: string, title: string, title_ar: string}  $rate
+     * @return array<string, mixed>
+     */
+    public static function citing(array $rate): array
+    {
+        return array_intersect_key($rate, array_flip(['rule_key', 'rule_version_id', 'pack_version', 'title', 'title_ar']));
+    }
+
+    /**
+     * Do a working again from what was kept of it.
+     *
+     * @param  array<string, mixed>  $steps
+     */
+    public static function again(array $steps): self
+    {
+        if (($steps['shape'] ?? null) !== self::SHAPE || ($steps['rounding']['mode'] ?? null) !== 'half_up') {
+            throw new InvalidArgumentException('This working was kept in a shape that is not known here.');
+        }
+
+        return self::fromSteps(array_diff_key($steps, ['price' => true, 'base' => true, 'tax' => true]));
+    }
+
+    /** Whether the figures kept beside a working are the ones it gives when it is done again. */
+    public static function stillGivesItsFigures(array $steps): bool
+    {
+        $again = self::again($steps)->steps;
+
+        return $again['price'] === ($steps['price'] ?? null)
+            && $again['base'] === ($steps['base'] ?? null)
+            && $again['tax'] === ($steps['tax'] ?? null);
+    }
+
+    /**
+     * The working for a screen: how many records were read, and not which. The list belongs to the
+     * copy that is kept, and may run to thousands.
+     *
+     * @return array<string, mixed>
+     */
+    public function jsonSerialize(): array
+    {
+        [$words, $wordsAr] = $this->inWords();
+
+        return [
+            ...$this->steps,
+            'records' => array_diff_key($this->steps['records'], ['ids' => true]),
+            'in_words' => $words,
+            'in_words_ar' => $wordsAr,
+        ];
+    }
+
+    /**
+     * What was done, in a sentence somebody can check with a pencil.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public function inWords(): array
+    {
+        $price = $this->steps['price'].' '.$this->price->currency;
+        $rule = $this->steps['rule'];
+        $relief = $this->steps['reliefs'][0] ?? null;
+
+        if (($relief['scope'] ?? null) === 'treaty') {
+            $instead = $relief['in_place_of'];
+
+            return [
+                $price.' at '.$this->steps['rate'].'%, the rate of "'.$relief['title'].'", in place of '.$instead['rate'].'% by rule '.$instead['rule_key'].', version '.$instead['rule_version_id'].'.',
+                $price.' بنسبة '.$this->steps['rate'].'%، وهي نسبة «'.$relief['title_ar'].'»، بدلاً من '.$instead['rate'].'% وفق القاعدة '.$instead['rule_key'].'، الإصدار '.$instead['rule_version_id'].'.',
+            ];
+        }
+
+        if ($relief !== null) {
+            $named = $relief['rule_key'].', version '.$relief['rule_version_id'];
+            $namedAr = $relief['rule_key'].'، الإصدار '.$relief['rule_version_id'];
+
+            return $this->steps['rate'] === null
+                ? [
+                    $price.', on which the approved relief "'.$relief['title'].'" ('.$named.') leaves no tax.',
+                    $price.'، ولا يترك عليه الإعفاء المعتمد «'.$relief['title_ar'].'» ('.$namedAr.') أي ضريبة.',
+                ]
+                : [
+                    $price.' at '.$this->steps['rate'].'%, the rate the approved relief "'.$relief['title'].'" ('.$named.') leaves.',
+                    $price.' بنسبة '.$this->steps['rate'].'%، وهي النسبة التي يتركها الإعفاء المعتمد «'.$relief['title_ar'].'» ('.$namedAr.').',
+                ];
+        }
+
+        $rate = $this->steps['rate'];
+
+        return $this->steps['price_treatment'] === RateTerms::INCLUSIVE
+            ? [
+                $price.' with the tax in it, at '.$rate.'% by rule '.$rule['rule_key'].', version '.$rule['rule_version_id'].'.',
+                $price.' شاملاً الضريبة، بنسبة '.$rate.'% وفق القاعدة '.$rule['rule_key'].'، الإصدار '.$rule['rule_version_id'].'.',
+            ]
+            : [
+                $price.' at '.$rate.'% by rule '.$rule['rule_key'].', version '.$rule['rule_version_id'].'.',
+                $price.' بنسبة '.$rate.'% وفق القاعدة '.$rule['rule_key'].'، الإصدار '.$rule['rule_version_id'].'.',
+            ];
+    }
+
+    /**
+     * The sums. Everything above only gathers what goes into them.
+     *
+     * Rounded twice and no more: the price once it is added up, and the tax once it is worked out,
+     * each to the places its currency is written in.
+     *
+     * @param  array<string, mixed>  $steps
+     */
+    private static function fromSteps(array $steps): self
+    {
+        $currency = (string) $steps['currency']['code'];
+        $places = (int) $steps['rounding']['places'];
+        $added = BigDecimal::zero();
+
+        foreach ($steps['amounts'] as $at => $amount) {
+            $into = self::brought($amount);
+            $steps['amounts'][$at]['comes_to'] = (string) $into;
+            $added = $added->plus($into);
+        }
+
+        $price = $added->toScale($places, RoundingMode::HalfUp);
+        $rate = BigDecimal::of((string) ($steps['rate'] ?? '0'));
+        $holdsTheTax = $steps['price_treatment'] === RateTerms::INCLUSIVE;
+
+        // On top of the price, so many hundredths of it. Inside it, so many parts of a hundred and
+        // that many.
+        $tax = $price->multipliedBy($rate)
+            ->dividedBy($holdsTheTax ? $rate->plus(100) : 100, $places, RoundingMode::HalfUp);
+        $base = $holdsTheTax ? $price->minus($tax) : $price;
+
+        return new self(
+            [...$steps, 'price' => (string) $price, 'base' => (string) $base, 'tax' => (string) $tax],
+            Money::of($price, $currency),
+            Money::of($base, $currency),
+            Money::of($tax, $currency),
+        );
+    }
+
+    /** One amount in the currency of the tax, through the rates written beside it. */
+    private static function brought(array $amount): BigDecimal
+    {
+        $into = BigDecimal::of((string) $amount['amount']);
+
+        foreach ($amount['rates'] as $leg) {
+            $into = $leg['does'] === 'divides'
+                ? $into->dividedBy((string) $leg['rate'], self::DIVIDED_TO, RoundingMode::HalfUp)
+                : $into->multipliedBy((string) $leg['rate']);
+        }
+
+        return $into->toScale(Money::SCALE, RoundingMode::HalfUp);
+    }
+
+    /**
+     * The amounts with the exchange rates each is brought in at, or the rates that are missing.
+     *
+     * Amounts already in the currency need no rate and are added into one. The rest stay one for
+     * each day, because each day has a rate of its own.
+     *
+     * @param  list<array{amount: string, code: string, date: string, company_id?: int|null}>  $amounts
+     * @return list<array{amount: string, currency: string, day: string|null, rates: list<array<string, string>>}>|Metric
+     */
+    private static function readInto(TaxCurrency $in, array $amounts, CurrencyConverter $converter): array|Metric
+    {
+        $refused = $in->refusal(array_column($amounts, 'code'));
+
+        if ($refused !== null) {
+            return $refused;
+        }
+
+        $already = BigDecimal::zero();
+        $brought = [];
+        $sum = new MoneySum($in->code, $converter);
+
+        foreach ($amounts as $row) {
+            $code = strtoupper(trim($row['code']));
+            $company = $row['company_id'] ?? null;
+            $day = $in->dayFor($row['date']);
+            $sum->add($row['amount'], $code, $day, $company);
+
+            if ($code === $in->code || trim($row['amount']) === '' || BigDecimal::of($row['amount'])->isZero()) {
+                $already = $already->plus(trim($row['amount']) === '' ? 0 : $row['amount']);
+
+                continue;
+            }
+
+            $brought[] = [
+                'amount' => $row['amount'],
+                'currency' => $code,
+                'day' => $day->toDateString(),
+                'rates' => $converter->legs($code, $in->code, $day, $company) ?? [],
+            ];
+        }
+
+        if (! $sum->isComplete()) {
+            return Metric::summed($sum);
+        }
+
+        return $already->isZero() && $brought !== []
+            ? $brought
+            : [['amount' => (string) $already, 'currency' => $in->code, 'day' => null, 'rates' => []], ...$brought];
+    }
+}

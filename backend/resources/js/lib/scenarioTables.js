@@ -1,0 +1,463 @@
+/*
+ * The figures of a scenario's answer as tables, one kind of scenario at a time.
+ *
+ * Every table is `{ key, title, columns, rows, total?, notes? }`. A column is `{ key, label, kind }`,
+ * and `kind` says what its cells hold: `money`, `count` or `percent` a metric, `answer` a word with
+ * its tone, and nothing for words. `none` is what an empty cell of figures says, if anything.
+ */
+import { figure } from '../components/figureText.js';
+import { formatBucket, formatDateRange, formatList, formatNumber } from './format.js';
+import { inLanguage, nameIn } from './legalRisk.js';
+import { isAvailable, unavailableText } from './metric.js';
+import { decimalsOf, formatPercent } from './money.js';
+
+const LINES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit'];
+const TONES = { yes: 'positive', no: 'neutral', unknown: 'warning' };
+
+/** An amount somebody supposed, as the metric a figure is printed from. */
+const supposed = (value, currency) => (value === null || value === undefined ? null : { state: 'ok', value, currency, decimals: decimalsOf(value, 0) });
+
+const unique = (list) => [...new Set(list.filter(Boolean))];
+
+/** @param {object} answer `data` of an outcome or of a run */
+export function scenarioTables(answer, reader) {
+    return [
+        ...sales(answer, reader),
+        ...moved(answer, reader),
+        ...employment(answer, reader),
+        ...destinations(answer, reader),
+        ...border(answer, reader),
+        ...withheld(answer, reader),
+        ...limits(answer, reader),
+        ...rates(answer, reader),
+    ].filter(({ rows }) => rows.length > 0);
+}
+
+/* A place is a column only where there is more than one to tell apart. */
+function placeColumn(rows, { t }) {
+    return new Set(rows.map(({ jurisdiction_id: place }) => place)).size > 1 ? [{ key: 'place', label: t('legal.scenario.where') }] : [];
+}
+
+/** "5%" for a rate written as "5.00": how many noughts it was kept with says nothing about it. */
+function share(rate, { locale }) {
+    if (rate === null || rate === undefined) return null;
+    const plain = String(rate).includes('.') ? String(rate).replace(/\.?0+$/, '') : String(rate);
+
+    return figure(formatPercent(plain, { locale, decimals: decimalsOf(plain, 0) }));
+}
+const titled = (row, { locale }) => inLanguage(locale, row.title ?? row.label, row.title_ar ?? row.label_ar) ?? row.rule_key;
+
+/**
+ * What a duty comes to in practice, a line for each thing its rule states: the return and how often,
+ * how long records are kept, the rate, and the questions it is still waiting for.
+ *
+ * @param {object} entry a row of `legal_impact`
+ * @param {object} answer the scenario's answer, for the names of what it was asked
+ */
+export function termsOf(entry, { open_questions: open, answered }, reader) {
+    const { t, tn, locale } = reader;
+    const by = entry.crossing?.register_by;
+    const waits = (entry.waiting_for ?? [])
+        .map((input) => [...open, ...answered].find((one) => one.input === input))
+        .filter(Boolean)
+        .map((one) => inLanguage(locale, one.label, one.label_ar));
+
+    return [
+        entry.form && t('legal.scenario.files', { form: nameIn(entry.form), often: t(`legal.scenario.every.${entry.frequency}`) }),
+        entry.years && tn('legal.scenario.keptYears', entry.years),
+        entry.months && tn('legal.scenario.keptMonths', entry.months),
+        entry.rate_percent && share(entry.rate_percent, reader),
+        by?.to && t('legal.scenario.registerBetween', { days: formatDateRange(by.from, by.to, locale) }),
+        entry.because_of && t('legal.scenario.becauseOf', { activity: nameIn(entry.because_of) }),
+        entry.applies === 'unknown' && waits.length > 0 && t('legal.expansion.turnsOn', { questions: formatList(waits, locale) }),
+    ].filter(Boolean);
+}
+
+/** `[{ what, why }]` as sentences: each reason once, after everything it is the reason for. */
+export function sayOnce(pairs, locale) {
+    const reasons = new Map();
+    for (const { what, why } of pairs) if (why) reasons.set(why, [...(reasons.get(why) ?? []), what]);
+
+    return [...reasons].map(([why, all]) => `${formatList([...new Set(all)], locale)}: ${why}`);
+}
+
+const beforeAndAfter = ({ t }) => [
+    { key: 'what', label: t('whatIf.column.line'), primary: true },
+    { key: 'before', label: t('legal.scenario.now'), kind: 'money' },
+    { key: 'after', label: t('legal.scenario.then'), kind: 'money' },
+    { key: 'change', label: t('whatIf.column.change'), kind: 'money', signed: true },
+];
+
+const linesOf = ({ baseline, scenario, impact }, { t }) => LINES
+    .filter((line) => baseline?.[line])
+    .map((line) => ({ key: line, what: t(`whatIf.line.${line}`), before: baseline[line], after: scenario[line], change: impact[line].change, kind: line === 'gross_margin_percent' ? 'percent' : null }));
+
+/** Higher sales or another price: the period's own figures, then what the tax leaves of them. */
+function sales({ financial, tax }, reader) {
+    if (!financial?.baseline) return [];
+
+    const { t, locale } = reader;
+    const taxed = tax.net_profit_after_tax;
+
+    return [{
+        key: 'sales',
+        title: t('legal.scenario.table.sales'),
+        columns: beforeAndAfter(reader),
+        rows: [
+            ...linesOf(financial, reader),
+            ...(tax.baseline ? [{ key: 'tax', what: t('legal.scenario.table.tax'), before: tax.baseline, after: tax.scenario, change: tax.change }] : []),
+        ],
+        total: taxed ? { key: 'left', what: t('legal.scenario.table.left'), before: taxed.baseline, after: taxed.scenario, change: taxed.change } : null,
+        notes: [
+            inLanguage(locale, tax.note, tax.note_ar),
+            isAvailable(financial.break_even?.revenue) && t('legal.scenario.table.breakEven', { amount: reader.money(financial.break_even.revenue) }),
+        ],
+    }];
+}
+
+/** Both companies of a move, each in its own currency and never added together. */
+function moved({ scenario_type: kind, financial, legs }, reader) {
+    if (kind !== 'relocation' || !financial) return [];
+
+    return ['from', 'to'].filter((side) => financial[side]).map((side) => {
+        const leg = legs.find((one) => one.side === side);
+
+        return {
+            key: `moved-${side}`,
+            title: inLanguage(reader.locale, leg?.name, leg?.name_ar),
+            columns: beforeAndAfter(reader),
+            rows: linesOf(financial[side], reader),
+            notes: side === 'from' ? [inLanguage(reader.locale, financial.note, financial.note_ar)] : [],
+        };
+    });
+}
+
+/** What each contribution adds to a salary or takes from it, and each place's total where there are several. */
+function employment({ employment: places = [] }, reader) {
+    const { t, locale, placeOf } = reader;
+    const contributions = places.flatMap((place) => place.contributions.map((one) => ({
+        ...one,
+        key: `${place.jurisdiction_id}-${one.rule_version_id}-${one.borne_by}`,
+        place: placeOf(place.jurisdiction_id),
+        what: titled(one, reader),
+        who: t(`legal.scenario.table.borneBy.${one.borne_by}`),
+        rate: one.rate_percent !== null
+            ? t('legal.scenario.table.ofSalary', { share: share(one.rate_percent, reader) })
+            : [
+                t('legal.scenario.table.eachPerson', { amount: reader.money(supposed(one.amount_per_person, place.currency)) }),
+                one.per && t(`legal.scenario.every.${one.per}`),
+            ].filter(Boolean).join(' '),
+    })));
+
+    return [
+        ...(places.length > 1 ? [{
+            key: 'places',
+            title: t('legal.scenario.table.eachPlace'),
+            columns: [
+                { key: 'what', label: t('legal.scenario.where'), primary: true },
+                { key: 'people', label: t('legal.scenario.form.people'), numeric: true },
+                { key: 'salaries', label: t('legal.scenario.table.salaries'), kind: 'money' },
+                { key: 'onTop', label: t('legal.scenario.table.onTop'), kind: 'money' },
+                { key: 'cost', label: t('legal.scenario.table.cost'), kind: 'money' },
+            ],
+            rows: places.map((one) => ({
+                key: one.jurisdiction_id, what: placeOf(one.jurisdiction_id), people: formatNumber(one.headcount, { locale }),
+                salaries: one.salaries, onTop: one.employer_contributions, cost: one.employer_cost,
+            })),
+        }] : []),
+        {
+            key: 'contributions',
+            title: t('legal.scenario.table.contributions'),
+            columns: [
+                { key: 'what', label: t('legal.scenario.table.contribution'), primary: true },
+                ...placeColumn(contributions, reader),
+                { key: 'who', label: t('legal.scenario.table.paidBy') },
+                { key: 'rate', label: t('legal.scenario.table.rate') },
+                { key: 'amount', label: t('legal.scenario.table.inAYear'), kind: 'money' },
+            ],
+            rows: contributions,
+        },
+    ];
+}
+
+/** Selling into places: whether each would ask for a registration, and what would be charged there. */
+function destinations({ destinations: places = [] }, reader) {
+    const { t, locale, placeOf } = reader;
+
+    return [{
+        key: 'destinations',
+        title: t('legal.scenario.table.destinations'),
+        columns: [
+            { key: 'what', label: t('legal.scenario.form.destination'), primary: true },
+            { key: 'sales', label: t('legal.scenario.form.salesThere'), kind: 'money' },
+            { key: 'registration', label: t('legal.scenario.table.registration'), kind: 'answer' },
+            { key: 'rate', label: t('legal.scenario.table.rate') },
+            { key: 'tax', label: t('legal.scenario.table.charged'), kind: 'money' },
+        ],
+        rows: places.map((one) => ({
+            key: one.jurisdiction_id,
+            what: placeOf(one.jurisdiction_id),
+            sales: supposed(one.sales, one.currency),
+            registration: { tone: one.registration === 'yes' ? 'info' : TONES[one.registration], label: t(`legal.scenario.table.registers.${one.registration}`) },
+            rate: share(one.rate_percent, reader) ?? t('legal.scenario.table.noRate'),
+            tax: one.tax,
+        })),
+        notes: unique(places.map(({ tax }) => inLanguage(locale, tax?.meta?.reading, tax?.meta?.reading_ar))),
+    }];
+}
+
+/** What is charged as goods come in, and on what. */
+function border({ tax }, reader) {
+    const { t, placeOf } = reader;
+    const charges = (tax?.components ?? []).map((one, at) => ({ ...one, key: at, place: placeOf(one.jurisdiction_id), what: titled(one, reader), rate: share(one.rate_percent, reader) }));
+    const place = placeColumn(charges, reader);
+
+    return [{
+        key: 'border',
+        title: t('legal.scenario.table.border'),
+        columns: [
+            { key: 'what', label: t('legal.scenario.table.charge'), primary: true },
+            ...place,
+            { key: 'rate', label: t('legal.scenario.table.rate') },
+            { key: 'amount', label: t('legal.scenario.amount'), kind: 'money' },
+        ],
+        rows: charges,
+        total: place.length === 0 && charges.length > 1 ? { key: 'all', what: t('legal.scenario.table.all'), amount: tax.liability } : null,
+    }];
+}
+
+/** A distribution made from several places: what each withholds, and what is left of it. One place is the lead itself. */
+function withheld({ legal_impact: impact }, reader) {
+    const { t, placeOf } = reader;
+    const rows = impact.filter((one) => one.net_to_shareholder).map((one) => ({
+        key: `${one.jurisdiction_id}-${one.rule_version_id}`, jurisdiction_id: one.jurisdiction_id, place: placeOf(one.jurisdiction_id),
+        what: titled(one, reader), rate: share(one.rate_percent, reader), left: one.net_to_shareholder,
+    }));
+
+    return [{
+        key: 'withheld',
+        title: t('legal.scenario.table.withheld'),
+        columns: [
+            { key: 'what', label: t('legal.scenario.table.rule'), primary: true },
+            ...placeColumn(rows, reader),
+            { key: 'rate', label: t('legal.scenario.table.rate') },
+            { key: 'left', label: t('legal.scenario.table.reaches'), kind: 'money' },
+        ],
+        rows: rows.length > 1 ? rows : [],
+    }];
+}
+
+const HOW_IT_STANDS = { passed: 'warning', below: 'positive', elsewhere: 'neutral', unknown: 'warning' };
+
+function standingOfLimit({ crossed, covers }) {
+    if (crossed === false) return 'below';
+    if (covers === 'no') return 'elsewhere';
+
+    return crossed ? 'passed' : 'unknown';
+}
+
+/** A limit the supposed sales were held against, or may be. One written for others, with nothing held against it, is not. */
+export const isALimitHere = ({ kind, rule_version_id: rule, crossed, covers }) => kind === 'registration_threshold' && rule !== null
+    && (typeof crossed === 'boolean' || covers !== 'no');
+
+/** Each registration limit against what was supposed, except the one the page leads with. */
+function limits({ scenario_type: kind, legal_impact: impact }, reader) {
+    const { t, locale, placeOf } = reader;
+    const found = impact.filter(isALimitHere);
+    const rows = found.map((one) => {
+        const standing = standingOfLimit(one);
+
+        return {
+            key: `${one.jurisdiction_id}-${one.rule_version_id}-${one.side}`,
+            jurisdiction_id: one.jurisdiction_id,
+            place: placeOf(one.jurisdiction_id),
+            what: titled(one, reader),
+            limit: supposed(one.limit, one.limit_currency),
+            against: one.supposed ?? one.unavailable ?? one.measured,
+            room: one.headroom,
+            standing: { tone: HOW_IT_STANDS[standing], label: t(`legal.scenario.table.limitIs.${standing}`) },
+            month: one.crossing?.month ? formatBucket(`${one.crossing.month}-01`, 'month', locale, { long: true }) : null,
+        };
+    });
+    const some = (key) => rows.some((row) => row[key]);
+
+    return kind === 'threshold_crossing' && found.length === 1 ? [] : [{
+        key: 'limits',
+        title: t('legal.scenario.table.limits'),
+        columns: [
+            { key: 'what', label: t('legal.threshold.limitName'), primary: true },
+            ...placeColumn(rows, reader),
+            { key: 'limit', label: t('legal.threshold.limit'), kind: 'money' },
+            ...(some('against') ? [{ key: 'against', label: t('legal.scenario.table.against'), kind: 'money', none: t('legal.scenario.notSupposed') }] : []),
+            ...(some('room') ? [{ key: 'room', label: t('legal.threshold.headroom'), kind: 'money' }] : []),
+            ...(some('month') ? [{ key: 'month', label: t('legal.scenario.table.month') }] : []),
+            { key: 'standing', label: t('legal.scenario.stands'), kind: 'answer' },
+        ],
+        rows,
+    }];
+}
+
+/** "9%", "1,200 AED each year", or what a relief leaves of it. */
+function rateInWords(one, reader) {
+    const { t } = reader;
+    const amount = one.amount ? reader.money(supposed(one.amount, one.amount_currency)) : null;
+
+    if (one.relief === 'full') return t('legal.scenario.table.exempt');
+    if (amount) return one.per ? t(`legal.risk.terms.per.${one.per}`, { charge: amount }, amount) : amount;
+
+    return share(one.rate_percent, reader) ?? (one.relief ? t('legal.scenario.table.reduced') : null);
+}
+
+/** The rates a business of the supposed shape would fall under, where nothing says how much they come to. */
+function rates({ tax }, reader) {
+    const { t, placeOf } = reader;
+    const rows = (tax?.rates ?? []).map((one) => ({
+        key: `${one.jurisdiction_id}-${one.rule_version_id}`, jurisdiction_id: one.jurisdiction_id, place: placeOf(one.jurisdiction_id),
+        what: titled(one, reader), rate: rateInWords(one, reader), on: one.relief ? '' : reader.charged(one.charged_on),
+        applies: { tone: TONES[one.applies], label: t(`legal.scenario.applies.${one.applies}`) },
+    }));
+
+    return [{
+        key: 'rates',
+        title: t('legal.scenario.table.rates'),
+        columns: [
+            { key: 'what', label: t('legal.scenario.table.rule'), primary: true },
+            ...placeColumn(rows, reader),
+            { key: 'rate', label: t('legal.scenario.table.rate') },
+            ...(rows.some(({ on }) => on) ? [{ key: 'on', label: t('legal.scenario.table.chargedOn'), none: t('legal.scenario.table.notStated') }] : []),
+            ...((tax?.rates ?? []).some(({ applies }) => applies !== 'yes') ? [{ key: 'applies', label: t('legal.scenario.stands'), kind: 'answer' }] : []),
+        ],
+        rows,
+        notes: rows.length > 0 ? [t('legal.scenario.table.ratesNote')] : [],
+    }];
+}
+
+/* ── One thing beside another ──────────────────────────────────────────────────────────── */
+
+const DIFFERS = ['only_first', 'only_second', 'not_settled'];
+
+/**
+ * A branch beside a company, or a company before and after: the duties that are not the same for
+ * both, or may not be, then those that apply either way.
+ */
+export function differences(answer, reader) {
+    const { comparisons, scenario_type: kind, legal_impact: impact } = answer;
+    const { t, locale, placeOf } = reader;
+
+    return comparisons.map((one, at) => {
+        const dutyOf = (row) => impact.find((entry) => entry.rule_version_id === row.rule_version_id && entry.jurisdiction_id === row.jurisdiction_id && (one.side === undefined || entry.side === one.side));
+        const rows = one.rows.map((row) => ({
+            key: `${row.jurisdiction_id}-${row.rule_version_id}`,
+            jurisdiction_id: row.jurisdiction_id,
+            place: placeOf(row.jurisdiction_id),
+            what: titled(row, reader),
+            under: dutyOf(row) ? termsOf(dutyOf(row), answer, reader) : [share(row.rate_percent, reader)].filter(Boolean),
+            effect: row.effect,
+            kind: row.kind,
+            ...Object.fromEntries(one.sides.map(({ key }) => [key, { tone: row.answers[key] === 'yes' ? 'info' : TONES[row.answers[key]], label: t(`legal.scenario.owed.${row.answers[key]}`) }])),
+        }));
+        const order = (row) => DIFFERS.indexOf(row.effect);
+
+        return {
+            key: at,
+            title: inLanguage(locale, one.title, one.title_ar) ?? t(`legal.scenario.differs.${kind === 'new_branch' ? 'choice' : 'change'}`),
+            columns: [
+                { key: 'what', label: t('legal.scenario.duty'), primary: true },
+                ...placeColumn(rows, reader),
+                ...one.sides.map(({ key, en, ar }) => ({ key, label: inLanguage(locale, en, ar), kind: 'answer' })),
+            ],
+            rows: rows.filter((row) => row.effect !== 'both').sort((a, b) => order(a) - order(b)),
+            // A rate that applies either way is in the table of rates.
+            same: rows.filter((row) => row.effect === 'both' && row.kind !== 'rate').map(({ what, under }) => [nameIn(what), ...under].join(': ')),
+        };
+    });
+}
+
+/* ── If the figures were different ─────────────────────────────────────────────────────── */
+
+/** What the amount a scenario comes to is, where it is not a tax. */
+const CHARGED = { hiring: 'hiring', dividends: 'dividends', import: 'import' };
+
+const varies = (points, read) => new Set(points.map((point) => JSON.stringify(read(point)))).size > 1;
+const amountOf = (metric) => (isAvailable(metric) ? metric.value : null);
+const isWithheld = ({ points }) => points.some(({ liability }) => liability.reason === 'not_permitted');
+
+/**
+ * What moves with one figure, a row for each step either side of it.
+ *
+ * A column that is the same on every row says nothing a sentence does not, so it is left out. Where
+ * none is left the page says that nothing changes, unless the amounts are withheld from this reader:
+ * they may well change, and that is what the page says.
+ */
+export function ifDifferent({ scenario_type: kind, financial, sensitivity }, reader) {
+    const { t, locale } = reader;
+    const charge = t(`legal.scenario.different.charge.${CHARGED[kind] ?? 'tax'}`);
+    /* An amount moves by a share of itself. A handful of people moves by one of them. */
+    const stepOf = ({ change_percent: change, value, is_the_assumption: supposed }) => {
+        if (change === null) return supposed ? t('legal.scenario.different.asSupposedBy', { by: formatNumber(value, { locale }) }) : formatNumber(value, { locale });
+        if (supposed) return t('legal.scenario.different.asSupposed');
+
+        return t(String(change).startsWith('-') ? 'legal.scenario.different.lower' : 'legal.scenario.different.higher', { by: share(String(change).replace('-', ''), reader) });
+    };
+
+    const levers = (financial?.sensitivity ?? []).map((one) => ({
+        key: one.lever,
+        title: inLanguage(locale, one.label, one.label_ar),
+        columns: [
+            { key: 'what', label: t('whatIf.column.change'), primary: true },
+            { key: 'revenue', label: t('whatIf.line.revenue'), kind: 'money' },
+            { key: 'net_profit', label: t('whatIf.line.net_profit'), kind: 'money' },
+            { key: 'net_profit_after_tax', label: t('legal.scenario.table.left'), kind: 'money' },
+        ].filter(({ key, kind }) => !kind || one.points.some((point) => amountOf(point[key]) !== null)),
+        rows: one.points.map((point) => ({
+            ...point,
+            key: point.change_percent,
+            what: point.is_the_assumption ? t('legal.scenario.different.asSupposedBy', { by: share(point.change_percent, reader) }) : share(point.change_percent, reader),
+            supposed: point.is_the_assumption,
+        })),
+    }));
+
+    const figures = sensitivity.filter(({ points }) => points.length > 0).map((one) => {
+        const columns = [
+            ['liability', 'money', (point) => amountOf(point.liability)],
+            ['limits_crossed', 'count', (point) => point.limits_crossed],
+            ['would_apply', 'count', (point) => point.would_apply],
+        ].filter(([, , read]) => varies(one.points, read));
+
+        return {
+            key: one.input,
+            title: inLanguage(locale, one.label, one.label_ar),
+            columns: [
+                { key: 'what', label: t('legal.scenario.different.ifIt'), primary: true },
+                ...columns.map(([key, of]) => ({ key, label: key === 'liability' ? charge : t(`legal.scenario.different.${key}`), kind: of })),
+            ],
+            rows: columns.length === 0 ? [] : one.points.map((point) => ({
+                key: point.change_percent ?? point.change,
+                what: stepOf(point),
+                supposed: point.is_the_assumption,
+                liability: point.liability,
+                limits_crossed: { state: 'ok', value: point.limits_crossed },
+                would_apply: { state: 'ok', value: point.would_apply },
+            })),
+            steady: columns.length > 0 || isWithheld(one) ? null : t(...(one.points[0].change_percent === null
+                ? ['legal.scenario.different.steadyBetween', { what: inLanguage(locale, one.label, one.label_ar), low: formatNumber(one.points[0].value, { locale }), high: formatNumber(one.points.at(-1).value, { locale }) }]
+                : ['legal.scenario.different.steady', { what: inLanguage(locale, one.label, one.label_ar), by: share(String(one.points[0].change_percent).replace('-', ''), reader) }])),
+        };
+    });
+
+    const hidden = sensitivity.filter(isWithheld).map((one) => inLanguage(locale, one.label, one.label_ar));
+
+    return {
+        tables: [...levers, ...figures.filter(({ columns }) => columns.length > 1)],
+        steady: figures.map(({ steady }) => steady).filter(Boolean),
+        withheld: hidden.length > 0 ? t('legal.scenario.different.withheld', { what: formatList(hidden, locale) }) : null,
+        fixed: sayOnce(sensitivity.filter(({ points }) => points.length === 0).map((one) => ({
+            what: inLanguage(locale, one.label, one.label_ar), why: inLanguage(locale, one.reason, one.reason_ar),
+        })), locale),
+    };
+}
+
+/** Why the figures of a move or of a sales scenario could not be worked out, where that is the answer. */
+export function whyNoFigures({ financial }, { t, locale }) {
+    return financial && !financial.baseline && !financial.from && financial.revenue ? unavailableText(financial.revenue, t, locale) : null;
+}

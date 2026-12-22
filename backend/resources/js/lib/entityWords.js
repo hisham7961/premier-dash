@@ -1,0 +1,247 @@
+/*
+ * A company's records as a list prints them: what each one is called, how it stands, and what it
+ * says when it is opened.
+ *
+ * A colour only ever repeats the word beside it. Nothing here turns something unknown into a word
+ * that reads as good news.
+ */
+import { countryName } from './countries.js';
+import { formatDate, formatNumber } from './format.js';
+import { monthOptions } from './entityForms.js';
+import { inLanguage, nameIn } from './legalRisk.js';
+import { isolateFigures } from '../components/figureText.js';
+
+export const nameOf = (row, locale) => inLanguage(locale, row?.name, row?.name_ar);
+/** A sentence of the server's. A date inside an Arabic one is turned round unless it is kept whole. */
+export const textOf = (row, locale) => isolateFigures(inLanguage(locale, row?.text, row?.text_ar));
+
+/** The mark the server puts where a value is withheld. */
+export const isWithheld = (value) => typeof value === 'string' && /^\u2022+$/.test(value);
+
+const plain = (digits) => (String(digits).includes('.') ? String(digits).replace(/\.?0+$/, '') : String(digits));
+
+/** `12.5` as `12.5%`, for a reader who should not have to guess what the figure is. */
+export const percentage = (value) => (value === null || value === undefined || value === '' ? null : `${plain(value)}%`);
+
+/** A recorded amount in its own currency. It is a figure somebody wrote, so it is printed as written. */
+export const amount = (value, currency, locale) => (value === null || value === undefined || value === ''
+    ? null
+    : `${formatNumber(plain(value), { locale, decimals: (plain(value).split('.')[1] ?? '').length })}${currency ? ` ${currency}` : ''}`);
+
+/** One value of a record in words, or null where there is none. */
+export function valueText(field, value, { value: all, names = {}, locale, t }) {
+    if (value === null || value === undefined || value === '') return null;
+    if (isWithheld(value)) return value;
+
+    switch (field.type) {
+        case 'amount': return amount(value, all?.currency, locale);
+        case 'choice': return nameOf(field.choices.find(({ key }) => key === value), locale) ?? String(value);
+        case 'country': return countryName(String(value), locale);
+        case 'date': return formatDate(value, locale);
+        case 'month': return monthOptions(locale)[Number(value) - 1]?.label ?? String(value);
+        case 'percentage': return percentage(value);
+        case 'yes_no': return t(value === true || value === 'yes' ? 'app.yes' : 'app.no');
+        case 'entity':
+        case 'user':
+        case 'jurisdiction': return names[field.key]?.withheld ? t('legal.shared.withheld') : nameOf(names[field.key], locale) ?? String(value);
+        case 'whole': return formatNumber(value, { locale });
+        default: return String(value);
+    }
+}
+
+/** What a row of a list says beside the name, by kind. */
+const BESIDE = {
+    actual_activity: ['classification', 'code'],
+    assigned_advisor: ['role'],
+    bank_account: ['account_label', 'currency'],
+    certificate: ['number'],
+    director: ['role'],
+    employee_count: ['jurisdiction_code'],
+    licence: ['number'],
+    licensed_activity: ['classification', 'code'],
+    market: ['channel'],
+    related_party: ['relationship'],
+    share_capital: ['class'],
+    shareholder: ['percentage'],
+    ultimate_beneficial_owner: ['percentage'],
+};
+
+/** How long a licence that ends has before somebody has to act on it. */
+export const SOON = 90;
+
+const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+
+/** "Since 1 March 2015", or the days a record held. */
+export function heldFor({ effective_from: from, effective_to: to }, { t, locale }) {
+    if (from && to) return t('legal.record.heldBetween', { from: formatDate(from, locale), to: formatDate(to, locale) });
+    if (to) return t('legal.record.heldUntil', { on: formatDate(to, locale) });
+
+    return from ? t('legal.shared.since', { on: formatDate(from, locale) }) : null;
+}
+
+/** How a record stands, in one word and its colour. */
+export function standingOf(record, { t, tn, today }) {
+    const state = record.state ?? (record.withdrawn_at ? 'withdrawn' : 'in_force');
+    if (state !== 'in_force') return { label: t(`legal.record.state.${state}`), tone: state === 'proposed' ? 'info' : 'neutral' };
+
+    if (record.expiry?.state === 'expired') return { label: t('legal.record.state.expired'), tone: 'danger' };
+    if (record.expiry?.on) {
+        const left = daysBetween(today, record.expiry.on);
+        if (left <= SOON) return { label: left === 0 ? t('legal.record.endsToday') : tn('legal.record.endsIn', left), tone: 'warning' };
+    }
+
+    if (record.verified_at || record.provenance === 'verified') return { label: t('legal.record.checked'), tone: 'positive' };
+
+    return record.provenance === 'observed'
+        ? { label: t('legal.record.fromOdoo'), tone: 'info' }
+        : { label: t('legal.record.notChecked'), tone: 'neutral' };
+}
+
+const paperOf = (paper, { t, locale }) => {
+    if (!paper) return null;
+
+    return paper.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale, paper.title, paper.title_ar);
+};
+
+/** Who stands behind a record and since when, as lines of a list of facts. */
+export function behind(record, { t, locale }) {
+    const by = (name, at) => (name ? t('legal.record.byOn', { who: nameIn(name), on: formatDate(at, locale) }) : formatDate(at, locale));
+
+    return [
+        { key: 'held', label: t('legal.record.true'), value: heldFor(record, { t, locale }), sentence: true },
+        { key: 'recorded', label: t('legal.record.writtenDown'), value: record.recorded_at ? by(record.recorded_by, record.recorded_at) : null, sentence: true },
+        { key: 'checked', label: t('legal.record.checkedBy'), value: record.verified_at ? by(record.verified_by, record.verified_at) : null, sentence: true },
+        { key: 'source', label: t('legal.record.source'), value: record.source_note_masked ? t('legal.record.noteWithheld') : record.source_note },
+        { key: 'paper', label: t('legal.record.paper'), value: paperOf(record.evidence, { t, locale }) },
+        { key: 'closing', label: t('legal.record.whyOver'), value: record.closing_note_masked ? t('legal.record.noteWithheld') : record.closing_note },
+    ];
+}
+
+/**
+ * One fact as a row that opens.
+ *
+ * @param {object} fact a row of `/legal/entities/{id}/facts`
+ * @param {object} kind its kind, from `/legal/fact-keys`
+ */
+export function factRow(fact, kind, words) {
+    const { locale } = words;
+    const value = fact.value ?? {};
+    const said = (key) => {
+        const field = kind.fields.find((one) => one.key === key);
+
+        return field ? valueText(field, value[key], { value, names: fact.names, locale, t: words.t }) : null;
+    };
+    const [first] = kind.fields;
+    const beside = (BESIDE[kind.key] ?? []).map(said).filter(Boolean)[0] ?? null;
+    const { label, tone } = standingOf(fact, words);
+    const name = fact.masked && isWithheld(value[first.key])
+        ? words.t(first.type === 'text' ? 'legal.record.nameWithheld' : 'legal.shared.withheld')
+        : nameOfFact(kind, value, said, words) ?? '';
+
+    return {
+        key: `${fact.fact_key}-${fact.id}`,
+        id: fact.id,
+        name,
+        about: fact.expiry?.on && fact.state === 'in_force'
+            ? words.t('legal.record.goodUntil', { on: formatDate(fact.expiry.on, locale) })
+            : heldFor(fact, words),
+        aside: fact.masked && isWithheld(beside) ? null : beside,
+        state: label,
+        tone,
+        record: fact,
+        facts: [
+            // The row is already called by its first field, or says that it is withheld.
+            ...kind.fields.filter(({ key }) => key !== first.key || (said(key) !== name && !isWithheld(value[key])))
+                .map((field) => ({ key: field.key, label: nameOf(field, locale), value: said(field.key) })),
+            ...behind(fact, words),
+        ],
+    };
+}
+
+function nameOfFact(kind, value, said, { t }) {
+    if (kind.key === 'fiscal_period') return t('legal.record.yearStarts', { on: `${said('start_day')} ${said('start_month')}` });
+
+    return said(kind.fields[0].key);
+}
+
+export function placeRow(place, words) {
+    const { t, locale } = words;
+    const { label, tone } = standingOf({ ...place, state: place.is_open ? 'in_force' : 'ended' }, words);
+
+    return {
+        key: `place-${place.id}`,
+        id: place.id,
+        name: inLanguage(locale, place.name, place.name_ar),
+        about: [nameOf(place.kind_name, locale), nameOf(place.jurisdiction, locale) ?? countryName(place.country_code, locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', '),
+        aside: null,
+        state: place.is_open ? label : t('legal.record.state.closed'),
+        tone,
+        record: place,
+        facts: [
+            { key: 'address', label: t('legal.record.place.address'), value: place.address },
+            { key: 'licence', label: t('legal.record.place.licence'), value: place.licence_number },
+            { key: 'warehouse', label: t('legal.record.place.warehouse'), value: place.warehouse_withheld ? t('legal.record.place.warehouseWithheld') : place.warehouse },
+            { key: 'opened', label: t('legal.record.place.opened'), value: place.opened_on ? formatDate(place.opened_on, locale) : null },
+            { key: 'closed', label: t('legal.record.place.closed'), value: place.closed_on ? formatDate(place.closed_on, locale) : null },
+            ...behind(place, words),
+        ],
+    };
+}
+
+const REGISTERED_TONES = { active: 'positive', pending: 'info', suspended: 'warning', deregistered: 'neutral', expired: 'danger' };
+
+export function registrationRow(registration, words) {
+    const { t, tn, locale } = words;
+    const isUnchecked = registration.verified_at === null && REGISTERED_TONES[registration.status] === 'positive';
+
+    return {
+        key: `registration-${registration.id}`,
+        id: registration.id,
+        name: nameOf(registration.kind_name, locale),
+        about: [nameOf(registration.authority, locale), nameOf(registration.jurisdiction, locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') || null,
+        aside: registration.number,
+        // Nobody has compared it with its document yet, so it is not drawn as settled.
+        state: isUnchecked ? t('legal.record.registration.unchecked', { status: nameOf(registration.status_name, locale) }) : nameOf(registration.status_name, locale),
+        tone: isUnchecked ? 'neutral' : REGISTERED_TONES[registration.status] ?? 'neutral',
+        record: registration,
+        facts: [
+            { key: 'number', label: t('legal.record.registration.number'), value: registration.number },
+            { key: 'registered', label: t('legal.record.registration.registered'), value: registration.registered_on ? formatDate(registration.registered_on, locale) : null },
+            {
+                key: 'cycle', label: t('legal.record.registration.cycle'),
+                // Never "yearly": an event-driven cycle and one nobody looked up are both unknown here.
+                value: registration.filing_period_days ? tn('legal.record.registration.everyDays', registration.filing_period_days) : t('legal.record.registration.cycleUnknown'),
+            },
+            { key: 'group', label: t('legal.record.registration.group'), value: registration.group_registration ? t('app.yes') : null },
+            { key: 'notes', label: t('legal.shared.note'), value: registration.notes },
+            ...behind(registration, words),
+        ],
+    };
+}
+
+/** What falls short before what is missing, and both before what is only waiting to be checked. */
+const WORST_FIRST = ['confirmed', 'unknown', 'warning'];
+
+/** What a part of the record lacks, one line for each reason with everything it holds for. */
+export function lacking(findings, locale) {
+    const byReason = new Map();
+
+    for (const finding of findings ?? []) {
+        const why = textOf(finding, locale);
+        if (!byReason.has(why)) byReason.set(why, { key: `${finding.because}-${byReason.size}`, state: finding.state, why, names: [] });
+        const names = byReason.get(why).names;
+        const name = nameOf(finding, locale);
+        if (!names.includes(name)) names.push(name);
+    }
+
+    return [...byReason.values()].sort((a, b) => WORST_FIRST.indexOf(a.state) - WORST_FIRST.indexOf(b.state));
+}
+
+/** Where a company is registered, or the country it was entered under where nobody said more. */
+export const whereOf = (company, locale) => (company.jurisdiction ? nameOf(company.jurisdiction, locale) : countryName(company.country_code, locale));
+
+/** Where a company's figures come from, where that changes what a figure elsewhere means. */
+export const SOURCE_TONES = { link_proposed: 'warning', multi_source: 'info' };
+
+/** The colour beside the word for how a part of the record stands. A full record is not a duty met. */
+export const PART_TONES = { confirmed: 'danger', unknown: 'warning', warning: 'info', healthy: 'positive' };

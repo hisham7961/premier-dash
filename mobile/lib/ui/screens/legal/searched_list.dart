@@ -1,0 +1,442 @@
+/// A list a reader finds something in: the figures that open part of it, the search, the filters it
+/// is narrowed by, and its rows, page after page.
+library;
+
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/json.dart';
+import '../../../models/papers.dart';
+import '../../widgets/figures.dart';
+import '../../widgets/metrics.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+
+/// Two answers a page cannot be drawn without, asked for at once.
+Future<(A, B)> bothOf<A, B>(Future<A> first, Future<B> second) async {
+  final [a as A, b as B] = await Future.wait<Object?>([first, second]);
+
+  return (a, b);
+}
+
+/// What a list leaves out and has to say so: rows nobody searched, rows with no words to look
+/// through, and rows of a company since lost.
+/// [named] is where its words are, `legal.document` or `legal.letter`.
+List<String> leftOut(Strings strings, String named, Json meta) => [
+  for (final (count, words) in [
+    ((meta['not_searched_count'] as num?)?.toInt() ?? 0, 'notSearched'),
+    ((meta['without_words_count'] as num?)?.toInt() ?? 0, 'withoutWords'),
+    ((meta['withheld_count'] as num?)?.toInt() ?? 0, 'withheldCount'),
+  ])
+    if (count > 0) strings.plural('$named.$words', count),
+];
+
+/// Scrolls to a list once it has been drawn: the one a figure opens starts further down the page
+/// than the figure.
+void bringIntoView(GlobalKey key) => WidgetsBinding.instance.addPostFrameCallback((_) {
+  final list = key.currentContext;
+  if (list == null || !list.mounted) return;
+  Scrollable.ensureVisible(
+    list,
+    duration: MediaQuery.disableAnimationsOf(list)
+        ? Duration.zero
+        : const Duration(milliseconds: 220),
+  );
+});
+
+/// A figure over the list, and the view it opens.
+typedef ViewCount = ({String view, Object? count, Urgency? tone});
+
+class SearchedList extends StatefulWidget {
+  const SearchedList({
+    super.key,
+    required this.named,
+    required this.first,
+    required this.ask,
+    required this.views,
+    required this.viewName,
+    required this.figures,
+    required this.filters,
+    required this.said,
+    required this.row,
+    required this.notes,
+    this.together = const {},
+    this.lead = const [],
+  });
+
+  /// Where its words are: `legal.document` or `legal.letter`.
+  final String named;
+
+  /// The first page of all of it, as it was answered.
+  final Json first;
+  final Future<Json> Function(Map<String, String> filters, int page) ask;
+
+  /// What each figure asks for, by the name of its view. The server counts the same rows.
+  final Map<String, Map<String, String>> views;
+  final String Function(String view) viewName;
+  final List<ViewCount> figures;
+
+  /// What it can be narrowed by besides words, as a sheet asks for it.
+  final List<FormAsk> filters;
+
+  /// What one filter is set to, in words. Null for one that is never named on its own.
+  final String? Function(String name, String value) said;
+
+  /// The filter that has to go when another one does.
+  final Map<String, String> together;
+
+  /// Over the figures.
+  final List<Widget> lead;
+  final Widget Function(Json row) row;
+  final List<String> Function(Json meta, List<Json> rows) notes;
+
+  @override
+  State<SearchedList> createState() => _SearchedListState();
+}
+
+class _SearchedListState extends State<SearchedList> {
+  final _list = GlobalKey();
+  Map<String, String> _filters = const {};
+
+  void _narrow(Map<String, String> filters) => setState(
+    () => _filters = {
+      for (final MapEntry(key: name, :value) in filters.entries)
+        if (value.isNotEmpty) name: value,
+    },
+  );
+
+  void _show(Map<String, String> filters) {
+    _narrow(filters);
+    bringIntoView(_list);
+  }
+
+  Future<void> _more() async {
+    final strings = Strings.of(context);
+    final answers = await showSheet<Json>(
+      context,
+      FormSheet(
+        title: strings('filters.title'),
+        action: strings('filters.apply'),
+        held: _filters,
+        send: (answers) async => answers,
+        asks: (_) => widget.filters,
+      ),
+    );
+    if (answers != null && mounted) {
+      _narrow({for (final MapEntry(key: name, :value) in answers.entries) name: '${value ?? ''}'});
+    }
+  }
+
+  /// What the list is narrowed by, in words, beyond what its title says already.
+  Map<String, String> _said(String? view) => {
+    for (final MapEntry(key: name, :value) in _filters.entries)
+      if (widget.views[view]?.containsKey(name) != true) name: ?widget.said(name, value),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final view = viewOf(widget.views, _filters);
+
+    Figure figure(ViewCount one) {
+      final metric = counted(one.count);
+
+      return Figure(
+        widget.viewName(one.view),
+        metric,
+        kind: MetricKind.count,
+        tone: toneColor(context, one.tone),
+        onTap: metric.decimal?.isZero ?? true ? null : () => _show(widget.views[one.view]!),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final part in widget.lead) ...[part, const SizedBox(height: 14)],
+        FigureStrip(figures: [for (final one in widget.figures) figure(one)]),
+        const SizedBox(height: 16),
+        SearchField(
+          label: strings('legal.document.search'),
+          hint: strings('${widget.named}.searchHint'),
+          value: _filters['q'] ?? '',
+          onChanged: (words) => _narrow({..._filters, 'q': words}),
+        ),
+        const SizedBox(height: 10),
+        NarrowedBy(
+          said: _said(view),
+          onMore: _more,
+          onDrop: (name) => _narrow({..._filters, name: '', ?widget.together[name]: ''}),
+        ),
+        const SizedBox(height: 14),
+        FoundList(
+          key: _list,
+          title: view != null
+              ? widget.viewName(view)
+              : strings('${widget.named}.${_filters.isEmpty ? 'all' : 'found'}'),
+          onAll: _filters.isEmpty ? null : () => _narrow(const {}),
+          all: strings('${widget.named}.showAll'),
+          child: AsyncSection<Json>(
+            key: ValueKey(_filters.toString()),
+            initial: _filters.isEmpty ? widget.first : null,
+            load: () => widget.ask(_filters, 1),
+            rows: 4,
+            builder: (context, answer) => PagedRows(
+              first: answer,
+              page: (page) => widget.ask(_filters, page),
+              row: widget.row,
+              notes: (rows) => widget.notes(mapOf(answer['meta']), rows),
+              empty: StateBlock(
+                state: LoadState.empty,
+                title: strings('${widget.named}.noMatchTitle'),
+                body: strings('${widget.named}.noMatchBody'),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A box that asks once its reader has stopped typing.
+class SearchField extends StatefulWidget {
+  const SearchField({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String hint;
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<SearchField> {
+  late final _words = TextEditingController(text: widget.value);
+  Timer? _pause;
+
+  @override
+  void didUpdateWidget(SearchField old) {
+    super.didUpdateWidget(old);
+    // Cleared from elsewhere on the page. What is being typed is never replaced.
+    if (widget.value.isEmpty && old.value.isNotEmpty) _words.clear();
+  }
+
+  @override
+  void dispose() {
+    _pause?.cancel();
+    _words.dispose();
+    super.dispose();
+  }
+
+  void _tell(String words) {
+    _pause?.cancel();
+    widget.onChanged(words.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _words,
+    builder: (context, written, _) => TextField(
+      controller: _words,
+      textInputAction: TextInputAction.search,
+      textDirection: written.text.trim().isEmpty ? null : directionOf(written.text),
+      onSubmitted: _tell,
+      onChanged: (words) {
+        _pause?.cancel();
+        _pause = Timer(const Duration(milliseconds: 400), () => _tell(words));
+      },
+      decoration: InputDecoration(
+        labelText: widget.label,
+        hintText: widget.hint,
+        hintMaxLines: 2,
+        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+        suffixIcon: written.text.isEmpty
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.close_rounded, size: 18),
+                tooltip: Strings.of(context)('app.clear'),
+                onPressed: () {
+                  _words.clear();
+                  _tell('');
+                },
+              ),
+      ),
+    ),
+  );
+}
+
+/// What a list is narrowed by, each with a way out of it, and the button to the rest.
+class NarrowedBy extends StatelessWidget {
+  const NarrowedBy({super.key, required this.said, required this.onDrop, required this.onMore});
+
+  /// By name: what the filter is set to, in words.
+  final Map<String, String> said;
+  final ValueChanged<String> onDrop;
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 6,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+        ),
+        onPressed: onMore,
+        icon: const Icon(Icons.tune_rounded, size: 18),
+        label: Text(Strings.of(context)('filters.title')),
+      ),
+      for (final MapEntry(key: name, value: words) in said.entries)
+        InputChip(
+          label: ProseText(words),
+          onDeleted: () => onDrop(name),
+          deleteButtonTooltipMessage: Strings.of(context)('app.clear'),
+        ),
+    ],
+  );
+}
+
+/// The rows a search found, under what they have in common and with the way back to all of them.
+class FoundList extends StatelessWidget {
+  const FoundList({
+    super.key,
+    required this.title,
+    required this.all,
+    required this.onAll,
+    required this.child,
+  });
+
+  final String title;
+  final String all;
+
+  /// Null while all of them are shown.
+  final VoidCallback? onAll;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: ProseText(title, style: Theme.of(context).textTheme.titleMedium),
+                  ),
+                ),
+                if (onAll != null) TextButton(onPressed: onAll, child: Text(all)),
+              ],
+            ),
+          ),
+        ),
+        child,
+      ],
+    ),
+  );
+}
+
+/// The rows of a list, and the pages after the first on request.
+class PagedRows extends StatefulWidget {
+  const PagedRows({
+    super.key,
+    required this.first,
+    required this.page,
+    required this.row,
+    this.notes,
+    this.empty,
+  });
+
+  /// The first page as it was answered: `data` and `meta`.
+  final Json first;
+  final Future<Json> Function(int page) page;
+  final Widget Function(Json row) row;
+
+  /// What has to be said about these rows, given all of them. An answer with no rows needs it the
+  /// most: finding nothing among papers nobody could look through is not finding that it is in none.
+  final List<String> Function(List<Json> rows)? notes;
+
+  /// In place of the rows, where there are none. Null where whoever holds this list has said so.
+  final Widget? empty;
+
+  @override
+  State<PagedRows> createState() => _PagedRowsState();
+}
+
+class _PagedRowsState extends State<PagedRows> with Acts {
+  late List<Json> _rows = rowsOf(widget.first['data']);
+  late int _page = _of('current_page');
+
+  int _of(String name) => (mapOf(widget.first['meta'])[name] as num?)?.toInt() ?? 1;
+
+  @override
+  void didUpdateWidget(PagedRows old) {
+    super.didUpdateWidget(old);
+    if (identical(old.first, widget.first)) return;
+    _rows = rowsOf(widget.first['data']);
+    _page = _of('current_page');
+  }
+
+  Future<void> _more() => act(() async {
+    final next = await widget.page(_page + 1);
+    if (!mounted) return;
+    setState(() {
+      _page += 1;
+      _rows = [..._rows, ...rowsOf(next['data'])];
+    });
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (widget.empty case final said? when _rows.isEmpty)
+        Padding(padding: const EdgeInsets.fromLTRB(16, 20, 16, 28), child: said),
+      for (final row in _rows) ...[const Divider(), widget.row(row)],
+      if (_page < _of('last_page')) ...[
+        const Divider(),
+        TextButton(
+          onPressed: busy ? null : _more,
+          style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          child: Text(Strings.of(context)('app.more')),
+        ),
+      ],
+      if (refusals.isNotEmpty)
+        Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 14), child: RefusalNote(refusals)),
+      if (widget.notes?.call(_rows) case final said? when said.isNotEmpty) ...[
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 4,
+            children: [
+              for (final note in said)
+                ProseText(note, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ),
+      ],
+    ],
+  );
+}

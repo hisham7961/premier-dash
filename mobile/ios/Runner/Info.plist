@@ -16,10 +16,14 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>Premier Dashboard</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Premier Dashboard uses the camera when you photograph a document to file it. The picture is removed from this phone once it is filed.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Confirm it is you before the dashboard opens.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Premier Dashboard uses the microphone only while you hold the record button, to turn a spoken question into text. Nothing is recorded at any other time.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Premier Dashboard does not read your photo library. A document is photographed with the camera, or chosen from your files.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundlePackageType</key>

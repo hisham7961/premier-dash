@@ -1,0 +1,123 @@
+<script setup>
+/*
+ * What legal work cost, what is owed for it, and what the recorded months say about the next ones.
+ *
+ * Spent, owed and forecast are three different kinds of figure. They stand beside one another and are
+ * added to nothing.
+ */
+import { computed, ref, watch } from 'vue';
+import DataTable from '../../../DataTable.vue';
+import FigureStrip from '../../../FigureStrip.vue';
+import LeadFigure from '../../../LeadFigure.vue';
+import MoneyText from '../../../MoneyText.vue';
+import PageSection from '../../../PageSection.vue';
+import ResourceState from '../../../ResourceState.vue';
+import StateBlock from '../../../StateBlock.vue';
+import TablePager from '../../../TablePager.vue';
+import UiButton from '../../../UiButton.vue';
+import MethodsTried from './MethodsTried.vue';
+import { compliance as api } from '../../../../api/endpoints.js';
+import { useEntityResource } from '../../../../composables/useLegalScope.js';
+import { useI18n } from '../../../../i18n/index.js';
+import { pagerOf, said, together, wordFor } from '../../../../lib/compliance.js';
+import { costFields, costHeld, costPayload } from '../../../../lib/complianceForms.js';
+import { formatDate } from '../../../../lib/format.js';
+
+const props = defineProps({
+    entity: { type: Number, required: true },
+    actions: { type: Object, required: true },
+    version: { type: Number, default: 0 },
+});
+
+const { t, locale } = useI18n();
+
+const page = ref(1);
+const perPage = ref(50);
+watch([() => props.entity, perPage], () => { page.value = 1; });
+
+const costs = useEntityResource((entity, signal) => api.costs(entity, signal), () => props.version);
+const entries = useEntityResource((entity, signal) => api.costEntries(entity, { page: page.value, per_page: perPage.value }, signal), () => [props.version, page.value, perPage.value].join());
+const rows = computed(() => entries.data.value?.data ?? []);
+const meta = computed(() => entries.data.value?.meta ?? {});
+
+const columns = computed(() => [
+    { key: 'category', label: t('legal.compliance.cost.category'), primary: true },
+    { key: 'on_date', label: t('legal.compliance.cost.when') },
+    { key: 'about', label: t('legal.compliance.cost.about') },
+    { key: 'amount', label: t('legal.compliance.cost.amount'), numeric: true },
+    ...(props.actions.mayWrite.value ? [{ key: 'do', label: t('legal.compliance.actions') }] : []),
+]);
+const others = computed(() => {
+    const { committed, forecast } = costs.data.value.data;
+
+    return [
+        { key: 'committed', label: t('legal.compliance.cost.committed'), metric: committed },
+        { key: 'forecast', label: t('legal.compliance.cost.forecast', { months: costs.data.value.meta.horizon_months }), metric: forecast },
+    ];
+});
+const about = (row) => together([
+    said(row, locale.value, 'description'),
+    row.obligation && said(row.obligation, locale.value, 'title'),
+    row.legal_case && (row.legal_case.withheld ? t('legal.compliance.cost.caseWithheld') : said(row.legal_case, locale.value, 'title')),
+], locale.value);
+
+const write = (row = null) => props.actions.ask({
+    title: t(row ? 'legal.compliance.cost.revise' : 'legal.compliance.cost.add'),
+    fields: costFields(t, meta.value),
+    held: row ? costHeld(row) : [],
+    save: (values) => (row ? api.reviseCost(props.entity, row.id, costPayload(values)) : api.addCost(props.entity, costPayload(values))),
+});
+const remove = (row) => props.actions.ask({
+    title: t('legal.compliance.cost.remove'),
+    note: t('legal.compliance.cost.removeNote'),
+    fields: [],
+    save: () => api.removeCost(props.entity, row.id),
+    saveLabel: t('legal.compliance.cost.remove'),
+    danger: true,
+});
+</script>
+
+<template>
+  <ResourceState :resource="costs" :rows="3">
+    <StateBlock v-if="costs.data.value.data.currency === null" state="empty" :title="t('legal.compliance.cost.noCurrency')" :body="said(costs.data.value.meta, locale, 'reason')" />
+    <template v-else>
+      <LeadFigure :label="t('legal.compliance.cost.incurred')" :metric="costs.data.value.data.incurred">
+        <p class="line">{{ t('legal.compliance.cost.since', { date: formatDate(costs.data.value.data.window.from, locale) }) }}</p>
+        <p class="line">{{ t('legal.compliance.cost.apart') }}</p>
+      </LeadFigure>
+      <FigureStrip :figures="others" basis />
+      <MethodsTried :metric="costs.data.value.data.forecast" />
+    </template>
+  </ResourceState>
+
+  <PageSection :title="t('legal.compliance.cost.entries')" framed>
+    <template v-if="actions.mayWrite.value && entries.state.value === 'ready'" #actions><UiButton size="sm" @click="write()">{{ t('legal.compliance.cost.add') }}</UiButton></template>
+    <ResourceState :resource="entries" :rows="4">
+      <DataTable :columns="columns" :rows="rows" :empty-text="t('legal.compliance.cost.none')">
+        <template #cell-category="{ row }">
+          {{ wordFor(meta.categories, row.category, locale) }}
+          <span class="quiet">{{ wordFor(meta.states, row.state, locale) }}</span>
+        </template>
+        <template #cell-on_date="{ value }">{{ formatDate(value, locale) }}</template>
+        <template #cell-about="{ row }">
+          <bdi v-if="about(row)">{{ about(row) }}</bdi>
+          <span v-if="row.reference" class="quiet mono"><bdi>{{ row.reference }}</bdi></span>
+        </template>
+        <template #cell-amount="{ row }"><MoneyText :value="row.amount" :currency="row.currency" /></template>
+        <template #cell-do="{ row }">
+          <span class="do">
+            <UiButton size="sm" variant="ghost" @click="write(row)">{{ t('legal.compliance.revise') }}</UiButton>
+            <UiButton size="sm" variant="ghost" @click="remove(row)">{{ t('legal.compliance.remove') }}</UiButton>
+          </span>
+        </template>
+      </DataTable>
+      <TablePager v-if="(meta.pages ?? 1) > 1" :meta="pagerOf(meta)" @page="page = $event" @per-page="perPage = $event" />
+    </ResourceState>
+  </PageSection>
+</template>
+
+<style scoped>
+.line { margin: 0; }
+.quiet { display: block; font-size: 13px; font-weight: 450; color: var(--text-muted); }
+.do { display: inline-flex; gap: 4px; }
+</style>

@@ -88,6 +88,7 @@ Map<String, dynamic> _tower({
       'tasks_blocked': _ok(1),
       'approvals_pending': _ok(2),
       'source_changes_to_review': _ok(0),
+      'cross_border_to_review': _ok(2),
       // The six §4 names and does not yet measure. Each says so for itself.
       'estimated_tax_liability': _unavailable(
         'not_yet_measured',
@@ -408,7 +409,8 @@ void main() {
         locale: 'ar',
       );
 
-      final line = drawn(tester).firstWhere((t) => t.contains('التزام'));
+      // Its own form of the word: the navigation above it names a page about duties as well.
+      final line = drawn(tester).firstWhere((t) => t.contains('التزاماً'));
 
       expect(plain(line).contains('احتُسب'), isTrue);
       expect(line.contains('\u2066'), isTrue, reason: 'each figure is isolated for the bidi pass');

@@ -7,10 +7,27 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\FactField;
+use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Profile\ChangeLog;
+use App\Domain\Legal\Profile\IdentityConflicts;
+use App\Domain\Legal\Profile\IdentityRegister;
+use App\Domain\Legal\Profile\MinimumEvidence;
+use App\Domain\Legal\Profile\OwnershipRegister;
+use App\Domain\Legal\Profile\PlaceRegister;
+use App\Domain\Legal\Profile\RegistrationRegister;
+use App\Domain\Legal\Profile\ShareTransfers;
+use App\Domain\Legal\Profile\Statement;
 use App\Http\Controllers\Controller;
+use App\Http\Support\EntityLifecycle;
+use App\Http\Support\EntityRecords;
+use App\Http\Support\Refusal;
+use App\Http\Support\Words;
+use App\Jobs\ReevaluateAfterChange;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
@@ -40,10 +57,8 @@ use Illuminate\Http\Request;
  * ## Masking
  *
  * `legal.view_sensitive_parties` decides whether a shareholding, a beneficial owner, a bank account
- * or an advisor comes back with its values or with `•••`. Masked, not omitted: a shareholder list
- * that is absent reads as a company with no shareholders, which is a false fact about the company;
- * one that is masked reads as a company whose shareholders this reader may not see, which is true.
- * {@see LegalEntityFact::maskedValue()} keeps the keys and the count for exactly that reason.
+ * or an advisor comes back with its values or with `•••`. {@see EntityRecords} applies it, for this
+ * page and for every other one that shows the same rows.
  */
 class LegalEntityController extends Controller
 {
@@ -51,6 +66,7 @@ class LegalEntityController extends Controller
         private readonly LegalEntityContext $entities,
         private readonly CompanyContext $companies,
         private readonly LegalEntityDirectory $directory,
+        private readonly IdentityRegister $identity,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -65,7 +81,7 @@ class LegalEntityController extends Controller
     {
         $query = LegalEntity::query()
             ->with(['jurisdiction:id,code,level,name,name_ar,country_code'])
-            ->withCount(['facts', 'establishments', 'registrations']);
+            ->withCount(['facts' => fn ($facts) => $facts->aboutTheEntity(), 'establishments', 'registrations']);
 
         if ($request->string('kind')->isNotEmpty()) {
             $query->where('kind', $request->string('kind')->value());
@@ -121,28 +137,22 @@ class LegalEntityController extends Controller
             return response()->json(['message' => __('legal.entity_not_found')], 404);
         }
 
-        $links = LegalEntityCompany::query()
-            ->with(['company:id,name,display_name_override,odoo_connection_id', 'connection:id,name'])
-            ->where('legal_entity_id', $row->id)
-            ->orderByDesc('id')
-            ->get()
-            ->all();
-
         $facts = LegalEntityFact::query()
             ->where('legal_entity_id', $row->id)
+            ->aboutTheEntity()
             ->current()
             ->orderBy('fact_key')
             ->orderByDesc('effective_from')
             ->get();
 
+        $records = EntityRecords::for($request->user());
+
         return response()->json([
-            'data' => $this->present($row, $links) + [
-                'facts' => $facts->map(fn (LegalEntityFact $fact): array => $this->presentFact($fact, $request))->all(),
-                'establishments' => $row->establishments()->orderBy('name')->get()
-                    ->map($this->presentEstablishment(...))->all(),
-                'registrations' => $row->registrations()->orderBy('kind')->get()
-                    ->map($this->presentRegistration(...))->all(),
-                'shareholding' => $this->presentShareholding($this->directory->shareholdingTotal($row->id), $request),
+            'data' => $this->present($row, $this->linksOf($row)) + [
+                'facts' => $records->facts($facts),
+                'establishments' => $records->places($row->establishments()->orderByRaw('closed_on is not null')->orderBy('name')->get()),
+                'registrations' => $records->registrations($row->registrations()->orderBy('kind')->get()),
+                'shareholding' => $records->shareholding(OwnershipRegister::on((int) $row->id, BusinessTime::today()->toDateString())),
             ],
         ]);
     }
@@ -150,10 +160,13 @@ class LegalEntityController extends Controller
     public function store(Request $request): JsonResponse
     {
         $attributes = $request->all();
-        $problems = $this->directory->problemsWith($attributes);
+        $problems = [
+            ...$this->directory->problemsWith($attributes),
+            ...$this->identity->placeProblems(null, $attributes),
+        ];
 
         if ($problems !== []) {
-            return response()->json(['message' => __('legal.entity_rejected'), 'problems' => $problems], 422);
+            return $this->refused($problems, $attributes);
         }
 
         /** @var User $actor */
@@ -174,39 +187,56 @@ class LegalEntityController extends Controller
         return response()->json(['data' => $this->present($entity->fresh(), [])], 201);
     }
 
+    /**
+     * Change what is recorded about who the entity is.
+     *
+     * {@see IdentityRegister} decides what each field needs first. A registered company's name is not
+     * changed by typing another one.
+     */
     public function update(Request $request, int $entity): JsonResponse
     {
-        $existing = LegalEntity::query()->whereKey($entity)->first();
-
-        if ($existing === null) {
-            return response()->json(['message' => __('legal.entity_not_found')], 404);
-        }
-
-        $problems = $this->directory->problemsWith($request->all(), $existing);
-
-        if ($problems !== []) {
-            return response()->json(['message' => __('legal.entity_rejected'), 'problems' => $problems], 422);
-        }
-
         /** @var User $actor */
         $actor = $request->user();
 
-        $updated = $this->directory->update($entity, $request->all(), $actor);
+        $said = Statement::read($request->all(), BusinessTime::today()->toDateString(), 'effective_on');
+        [$updated, $problems, $moved] = $this->identity->change($entity, $request->all(), $said, $actor);
 
         if ($updated === null) {
-            return response()->json(['message' => __('legal.entity_not_found')], 404);
+            return $problems === ['unknown:legal_entity']
+                ? response()->json(['message' => __('legal.entity_not_found')], 404)
+                : $this->refused($problems, $request->all(), $entity);
         }
 
-        $this->audit->log('legal.entity.updated', $updated, [], [
-            'changed' => array_values(array_intersect(
-                array_keys($request->all()),
-                ['kind', 'status', 'name', 'name_ar', 'short_name', 'country_code', 'jurisdiction_id',
-                    'entity_form', 'registration_number', 'tax_identification_number', 'formation_date',
-                    'dissolution_date', 'functional_currency', 'tax_residency_country', 'accent_color', 'notes'],
-            )),
-        ], $actor);
+        if ($moved !== []) {
+            [$values, $fields] = ChangeLog::forTheTrail($moved);
+            $this->audit->log('legal.entity.updated', $updated, $values, [
+                'fields' => $fields,
+                'effective_on' => $said->effectiveOn,
+                'correction' => $said->isCorrection,
+                'caused_by_act_id' => $said->causedByActId,
+            ], $actor);
+            // Its place, its form and its standing are read by the rules as its facts are.
+            ReevaluateAfterChange::ask($entity);
+        }
 
-        return response()->json(['data' => $this->present($updated, [])]);
+        return response()->json(['data' => $this->present($updated->load('jurisdiction'), $this->linksOf($updated))]);
+    }
+
+    /**
+     * Who might already be this company, before anybody saves it a second time.
+     *
+     * Names only what the reader's own scope reaches. That a number is taken by somebody out of it
+     * is one bit, about a number an authority published.
+     */
+    public function duplicates(Request $request): JsonResponse
+    {
+        $given = $request->all();
+        $except = $request->filled('except') ? $request->integer('except') : null;
+
+        return response()->json(['data' => [
+            'candidates' => IdentityConflicts::for($given, $except),
+            'number_is_taken' => $this->numberIsTaken($given, $except),
+        ]]);
     }
 
     /** Claim that a company and this entity are the same legal person. */
@@ -245,7 +275,7 @@ class LegalEntityController extends Controller
         /** @var User $actor */
         $actor = $request->user();
 
-        [$row, $problems] = $this->directory->verify($link, $actor);
+        [$row, $problems] = $this->directory->verify($entity, $link, $actor);
 
         if ($row === null) {
             return response()->json(
@@ -268,6 +298,7 @@ class LegalEntityController extends Controller
         $actor = $request->user();
 
         [$row, $problems] = $this->directory->unlink(
+            $entity,
             $link,
             $actor,
             $request->string('reason')->trim()->value() ?: null,
@@ -288,45 +319,10 @@ class LegalEntityController extends Controller
         return response()->json(['data' => $row]);
     }
 
-    /** Record a dated fact. */
-    public function recordFact(Request $request, int $entity): JsonResponse
-    {
-        /** @var User $actor */
-        $actor = $request->user();
-
-        /** @var array<string, mixed> $value */
-        $value = is_array($request->input('value')) ? $request->input('value') : [];
-
-        [$fact, $problems] = $this->directory->recordFact(
-            $entity,
-            (string) $request->input('fact_key'),
-            $value,
-            (string) $request->input('provenance', LegalFactKey::ASSERTED),
-            (string) $request->input('effective_from', now()->toDateString()),
-            $actor,
-            $request->filled('supersedes') ? (int) $request->input('supersedes') : null,
-            $request->string('source_note')->trim()->value() ?: null,
-        );
-
-        if ($fact === null) {
-            return response()->json(
-                ['message' => __('legal.fact_rejected'), 'problems' => $problems],
-                in_array('unknown:legal_entity', $problems, true) ? 404 : 422,
-            );
-        }
-
-        // Deliberately without the value. §29 forbids keeping private raw content in the audit
-        // log, and a shareholding is the most disclosive thing V4 holds.
-        $this->audit->log('legal.fact.recorded', $fact, [], [
-            'legal_entity_id' => $entity,
-            'fact_key' => $fact->fact_key,
-            'provenance' => $fact->provenance,
-        ], $actor);
-
-        return response()->json(['data' => $this->presentFact($fact, $request)], 201);
-    }
-
-    /** The fact keys a client may offer, with their shapes and which of them are masked. */
+    /**
+     * What a form about an entity may offer: each kind of fact with its fields and their types, and
+     * the words the other records take.
+     */
     public function factKeys(): JsonResponse
     {
         $keys = [];
@@ -334,9 +330,27 @@ class LegalEntityController extends Controller
         foreach (LegalFactKey::catalogue() as $key => [$sensitive, $required, $optional]) {
             $keys[] = [
                 'key' => $key,
+                ...Words::name('legal_entities.asked.'.$key),
+                'section' => MinimumEvidence::sectionOf($key),
+                'evidence' => MinimumEvidence::behind($key),
                 'sensitive' => $sensitive,
                 'required' => $required,
                 'optional' => $optional,
+                'fields' => array_map(static fn (string $field): array => [
+                    'key' => $field,
+                    // One word may mean different things: an identifier is a person's, or an account's.
+                    ...Words::name(trans()->has("legal_entities.fields_of.{$key}.{$field}")
+                        ? "legal_entities.fields_of.{$key}.{$field}"
+                        : 'legal_entities.fields.'.$field),
+                    'type' => FactField::typeOf($key, $field),
+                    'required' => in_array($field, $required, true),
+                    'choices' => array_map(static fn (string $choice): array => [
+                        'key' => $choice, ...Words::name('legal_entities.choices.'.$choice),
+                    ], FactField::choicesFor($key, $field)),
+                ], [...$required, ...$optional]),
+                // One row that later rows replace, as opposed to one row for each thing.
+                'one_state' => LegalFactKey::recordsOneStateOverTime($key),
+                'needs_verification' => LegalFactKey::needsVerification($key),
             ];
         }
 
@@ -347,6 +361,24 @@ class LegalEntityController extends Controller
                 'authoritative' => LegalFactKey::AUTHORITATIVE,
                 'entity_kinds' => LegalEntity::KINDS,
                 'entity_statuses' => LegalEntity::STATUSES,
+                'establishment_kinds' => array_map(static fn (string $kind): array => [
+                    'key' => $kind, ...Words::name('legal_entities.place_kinds.'.$kind),
+                ], LegalEntityEstablishment::KINDS),
+                'registration_kinds' => array_map(static fn (string $kind): array => [
+                    'key' => $kind,
+                    ...Words::name('legal_entities.registration_kinds.'.$kind),
+                    'is_tax' => LegalRegistrationKind::isTax($kind),
+                ], LegalRegistrationKind::KNOWN),
+                'registration_statuses' => array_map(static fn (string $status): array => [
+                    'key' => $status, ...Words::name('legal_entities.registration_statuses.'.$status),
+                ], LegalEntityRegistration::STATUSES),
+                // Which decisions a form may offer as what a change came of. A fact's are with its kind.
+                'decided_by' => [
+                    'establishment' => PlaceRegister::DECISIONS,
+                    'registration' => RegistrationRegister::DECISIONS,
+                    'particulars' => IdentityRegister::decisions(),
+                    'transfer' => ShareTransfers::DECISIONS,
+                ],
             ],
         ]);
     }
@@ -357,6 +389,9 @@ class LegalEntityController extends Controller
      */
     private function present(LegalEntity $entity, array $links): array
     {
+        $nameable = $this->companies->nameableCompanyIds();
+        $named = static fn (LegalEntityCompany $link): bool => in_array((int) $link->company_id, $nameable, true);
+
         return [
             'id' => (int) $entity->id,
             'kind' => $entity->kind,
@@ -380,13 +415,14 @@ class LegalEntityController extends Controller
             'establishment_count' => $entity->establishments_count ?? null,
             'registration_count' => $entity->registrations_count ?? null,
             // The link history, not only the live one. §5 asks for audit history and a screen that
-            // shows only the current state cannot answer "what was this company before".
+            // shows only the current state cannot answer "what was this company before". One company
+            // of an entity opens the entity, and does not say what the others are called.
             'company_links' => array_map(static fn (LegalEntityCompany $link): array => [
                 'id' => (int) $link->id,
                 'company_id' => (int) $link->company_id,
-                'company_name' => $link->company?->displayName(),
+                'company_name' => $named($link) ? $link->company?->displayName() : null,
                 'odoo_connection_id' => (int) $link->odoo_connection_id,
-                'connection_name' => $link->connection?->name,
+                'connection_name' => $named($link) ? $link->connection?->name : null,
                 'link_state' => $link->link_state,
                 'verified_at' => $link->verified_at?->toIso8601String(),
                 'unlinked_at' => $link->unlinked_at?->toIso8601String(),
@@ -424,127 +460,48 @@ class LegalEntityController extends Controller
         return count($connections) > 1 ? 'multi_source' : 'odoo_linked';
     }
 
-    /**
-     * A place the entity operates from.
-     *
-     * Field by field rather than the model serialized whole. Two reasons, and the second is the one
-     * that bites: a raw model publishes every column it happens to have, so adding one to the table
-     * silently changes the API contract; and `SchemaColumnUseTest` holds every column in the schema
-     * to being named somewhere outside the migrations, which a `->get()->all()` does not do. That
-     * test caught `licence_number` here — a column the migration promised and nothing read.
-     *
-     * @return array<string, mixed>
-     */
-    private function presentEstablishment(LegalEntityEstablishment $place): array
+    /** @return list<LegalEntityCompany> */
+    private function linksOf(LegalEntity $entity): array
     {
-        return [
-            'id' => (int) $place->id,
-            'kind' => $place->kind,
-            'name' => $place->name,
-            'name_ar' => $place->name_ar,
-            'display_name' => $place->displayName(app()->getLocale()),
-            'jurisdiction_id' => $place->jurisdiction_id === null ? null : (int) $place->jurisdiction_id,
-            'country_code' => $place->country_code,
-            'licence_number' => $place->licence_number,
-            'address' => $place->address,
-            // The link into the existing mirror, not a copy of it. Null for a branch that is not a
-            // warehouse, and for one whose warehouse this reader's company scope does not reach.
-            'warehouse_id' => $place->warehouse_id === null ? null : (int) $place->warehouse_id,
-            'opened_on' => $place->opened_on?->toDateString(),
-            'closed_on' => $place->closed_on?->toDateString(),
-        ];
+        return LegalEntityCompany::query()
+            ->with(['company:id,name,display_name_override,odoo_connection_id', 'connection:id,name'])
+            ->where('legal_entity_id', $entity->id)
+            ->orderByDesc('id')
+            ->get()
+            ->all();
     }
 
     /**
-     * One registration with one authority.
+     * A refusal that names the entity already holding a number, where the reader may see it.
      *
-     * `filing_period_days` is null where the cycle is event-driven or has not been researched, and
-     * the client must show that as unknown rather than as annual — §9: "no implicit conversion of
-     * unknown to not applicable."
-     *
-     * @return array<string, mixed>
+     * @param  list<string>  $problems
+     * @param  array<string, mixed>  $given
      */
-    private function presentRegistration(LegalEntityRegistration $registration): array
+    private function refused(array $problems, array $given, ?int $except = null): JsonResponse
     {
-        return [
-            'id' => (int) $registration->id,
-            'kind' => $registration->kind,
-            'number' => $registration->number,
-            'status' => $registration->status,
-            'jurisdiction_id' => $registration->jurisdiction_id === null ? null : (int) $registration->jurisdiction_id,
-            'authority_id' => $registration->authority_id === null ? null : (int) $registration->authority_id,
-            'registered_on' => $registration->registered_on?->toDateString(),
-            'effective_from' => $registration->effective_from?->toDateString(),
-            'effective_to' => $registration->effective_to?->toDateString(),
-            'filing_period_days' => $registration->filing_period_days,
-            'notes' => $registration->notes,
-        ];
+        $response = Refusal::because($problems, 'legal_entities');
+        $twice = in_array('already_registered_in_that_country:registration_number', $problems, true);
+
+        $closing = $except !== null
+            && array_intersect(['a_registration_is_still_open:status', 'a_step_of_closing_is_still_open:status'], $problems) !== [];
+
+        return $response->setData([
+            ...$response->getData(true),
+            ...($twice ? ['existing' => IdentityConflicts::holding($given, $except)] : []),
+            // Which ones, so that whoever is closing the company knows what is left to close.
+            ...($closing ? ['blocking' => EntityLifecycle::for(request()->user())->inTheWay(LifecycleCases::inTheWayOfClosing($except))] : []),
+        ]);
     }
 
-    /**
-     * Whether the recorded holdings add up, for a reader who may know what they are.
-     *
-     * The total is the masked percentages added together, and with one holder it IS the masked
-     * percentage. So it goes with them, and so does the direction it is out by: "under one hundred"
-     * beside one bulleted holder already says he does not own all of it.
-     *
-     * Null is nothing recorded. `withheld` is something recorded that this reader may not see. §9
-     * keeps the two apart: a cap table nobody has entered is a different fact from a private one.
-     *
-     * @param  array{total: string, problem: ?string}|null  $held
-     * @return array{total: ?string, problem: ?string, withheld: bool}|null
-     */
-    private function presentShareholding(?array $held, Request $request): ?array
+    /** @param  array<string, mixed>  $given */
+    private function numberIsTaken(array $given, ?int $except): bool
     {
-        if ($held === null) {
-            return null;
-        }
+        $existing = $except === null ? null : LegalEntity::query()->whereKey($except)->first();
 
-        $mayRead = $request->user()?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true;
-
-        return $mayRead
-            ? $held + ['withheld' => false]
-            : ['total' => null, 'problem' => null, 'withheld' => true];
-    }
-
-    /**
-     * One dated fact, masked for a reader without `legal.view_sensitive_parties`.
-     *
-     * **The note is masked with the value.** `source_note` is free text a person types beside the
-     * fact, and the natural thing to type beside a shareholding is where it was read and whose it
-     * is — so publishing it while bulleting the value returns the protected name one field lower
-     * down, and does it on a payload that visibly looks masked. Everything else here is metadata
-     * about the record rather than the fact: a key, a provenance, two clocks and a confidence
-     * disclose that somebody recorded a shareholder, which is what `sensitive` already says.
-     *
-     * `source_note_masked` is published rather than left to be inferred from a null, because "there
-     * is no note" and "there is a note you may not read" are different facts and a screen that
-     * cannot tell them apart will show the first.
-     *
-     * @return array<string, mixed>
-     */
-    private function presentFact(LegalEntityFact $fact, Request $request): array
-    {
-        $mayRead = $request->user()?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true;
-        $masked = $fact->isSensitive() && ! $mayRead;
-        $noteMasked = $masked && $fact->source_note !== null && $fact->source_note !== '';
-
-        return [
-            'id' => (int) $fact->id,
-            'fact_key' => $fact->fact_key,
-            'sensitive' => $fact->isSensitive(),
-            'masked' => $masked,
-            'source_note_masked' => $noteMasked,
-            'value' => $masked ? $fact->maskedValue() : $fact->value,
-            'provenance' => $fact->provenance,
-            'confidence' => $fact->confidence,
-            'effective_from' => $fact->effective_from?->toDateString(),
-            'effective_to' => $fact->effective_to?->toDateString(),
-            // §8's two clocks, both published, so a screen can show "true since March, told in
-            // December" rather than picking one and implying it is the other.
-            'recorded_at' => $fact->recorded_at?->toIso8601String(),
-            'verified_at' => $fact->verified_at?->toIso8601String(),
-            'source_note' => $masked ? null : $fact->source_note,
-        ];
+        return in_array(
+            'already_registered_in_that_country:registration_number',
+            $this->directory->problemsWith($given, $existing),
+            true,
+        );
     }
 }

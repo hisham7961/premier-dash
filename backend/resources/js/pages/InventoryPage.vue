@@ -207,8 +207,11 @@ watch(() => filters.query, () => load(), { deep: true });
                     <ul v-if="(attention.expiring_lots ?? []).length" class="rows">
                         <li v-for="row in attention.expiring_lots" :key="row.lot" class="row">
                             <span class="row__main">
-                                <span class="row__name">{{ row.product }}</span>
-                                <span class="row__meta mono">{{ row.lot }} &middot; {{ formatDate(row.expiry_date, locale) }}</span>
+                                <span class="row__name" dir="auto">{{ row.product }}</span>
+                                <span class="row__meta">
+                                    <span class="mono">{{ row.lot }}</span>
+                                    <span>{{ formatDate(row.expiry_date, locale) }}</span>
+                                </span>
                             </span>
                             <span class="row__numbers">
                                 <StatusChip

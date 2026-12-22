@@ -639,6 +639,7 @@ final class RuleOrderedQuantifierTest extends TestCase
         foreach ([
             RuleInputs::FROM_DERIVED => 'a_derived_figure_is_not_a_set:holders',
             RuleInputs::FROM_SALE => 'a_sale_attribute_is_not_a_set:holders',
+            RuleInputs::FROM_RECORD => 'a_recorded_field_is_not_a_set:holders',
         ] as $source => $problem) {
             $spec = $this->inputs();
             $spec['holders']['source'] = $source;

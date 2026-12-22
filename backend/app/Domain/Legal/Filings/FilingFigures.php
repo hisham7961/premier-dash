@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Filings;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Models\Company;
+use App\Models\Jurisdiction;
 use App\Models\User;
 
 /**
@@ -20,10 +21,13 @@ interface FilingFigures
     public function catalogue(): array;
 
     /**
+     * Where a tax is charged by several places, a form is one place's and states that place's tax.
+     *
      * @param  list<string>  $names
+     * @param  Jurisdiction|null  $place  whose form it is, or null for a statement of no one place
      * @return array{figures: array<string, Metric>, currency: ?string, rule_version_ids: list<int>}
      */
-    public function of(array $names, Company $book, string $from, string $to): array;
+    public function of(array $names, Company $book, string $from, string $to, ?Jurisdiction $place = null): array;
 
     /**
      * The reports these figures are on. Whoever may not open one of them may not read its figures

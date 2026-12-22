@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleEvaluator;
@@ -47,7 +47,7 @@ class LegalTaxAdjustmentController extends Controller
         ],
     ];
 
-    public function __construct(private readonly TaxAdjustments $adjustments) {}
+    public function __construct(private readonly TaxAdjustments $adjustments, private readonly ReadableBooks $books) {}
 
     /** The adjustments of one period, and the approved rules one may be made under. */
     public function index(Request $request, LegalEntity $entity): JsonResponse
@@ -58,7 +58,7 @@ class LegalTaxAdjustmentController extends Controller
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
-        abort_unless(in_array((int) $asked['company_id'], EntityBooks::verifiedCompanies($entity), true), 404);
+        abort_unless($this->books->one($entity, (int) $asked['company_id']) !== null, 404);
 
         $rules = [];
 
@@ -66,6 +66,8 @@ class LegalTaxAdjustmentController extends Controller
             $rules[$direction] = array_map(static fn (array $rule): array => [
                 ...self::whyNotSettled($rule),
                 'key' => $rule['key'], 'title' => $rule['title'], 'title_ar' => $rule['title_ar'], 'rate' => $rule['rate'],
+                // A country and a state in it may each make an adjustment of its own.
+                'jurisdiction_id' => $rule['jurisdiction_id'], 'place' => $rule['place'], 'place_ar' => $rule['place_ar'],
             ], $this->adjustments->rulesFor($entity, $direction, $asked['to']));
         }
 
@@ -78,6 +80,7 @@ class LegalTaxAdjustmentController extends Controller
             'adjustments' => $this->adjustments->standing($entity, (int) $asked['company_id'], $asked['from'], $asked['to'])
                 ->map(static fn (LegalTaxAdjustment $row): array => [
                     'id' => (int) $row->id,
+                    'jurisdiction_id' => (int) $row->jurisdiction_id,
                     'direction' => $row->direction,
                     'name' => $row->name,
                     'rule_key' => $row->rule_key,
@@ -122,11 +125,14 @@ class LegalTaxAdjustmentController extends Controller
             // Both may be left out: that an adjustment is wanted is worth recording before anybody
             // knows the rule or the amount. The tax is then unknown, and says so.
             'rule_key' => ['nullable', 'string', 'max:160'],
+            'jurisdiction_id' => ['nullable', 'integer'],
             'amount' => ['nullable', 'decimal:0,6', 'min:0', 'max:'.self::WIDEST],
             'basis' => ['required', 'string', 'min:12', 'max:4000'],
         ]);
 
-        [$row, $problems] = $this->adjustments->record($entity, $input, $request->user());
+        [$row, $problems] = $this->books->one($entity, (int) $input['company_id']) === null
+            ? [null, ['not_these_books']]
+            : $this->adjustments->record($entity, $input, $request->user());
 
         if (! $row instanceof LegalTaxAdjustment) {
             $said = ProblemSentences::explain(self::PROBLEMS, ['This could not be recorded as it was given.', 'تعذّر تسجيل هذا بالصورة المذكورة.'], $problems);

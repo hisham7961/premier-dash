@@ -64,6 +64,10 @@ class AuthController extends ChangeNotifier {
   /// refresh with no screen of its own at all.
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+  /// Where the app speaks from when it is the API layer that has something to say, for the same
+  /// reason.
+  final GlobalKey<ScaffoldMessengerState> messengerKey = GlobalKey<ScaffoldMessengerState>();
+
   /// How the password prompt is raised. Replaced in tests, which have no navigator and no
   /// sheet to drive: a test sets this to a function that answers straight away, and so can
   /// assert what the retry does without rendering anything.
@@ -90,6 +94,12 @@ class AuthController extends ChangeNotifier {
   /// The web client coalesces for the same reason; this is the same promise, kept with a
   /// future rather than with a chain of resolvers.
   Future<bool>? _pendingReauth;
+
+  /// What a policy of this platform had to say about something it let through: a sentence or two,
+  /// so it stays for as long as that takes to read. A second one waits its turn.
+  void _sayWhatAPolicySaid(String message) => messengerKey.currentState?.showSnackBar(
+    SnackBar(content: Text(message), duration: const Duration(seconds: 10), showCloseIcon: true),
+  );
 
   /// Called when a session ends, however it ends.
   ///
@@ -355,6 +365,7 @@ class AuthController extends ChangeNotifier {
         notifyListeners();
       },
       onReauthRequired: (refusal) => confirmIdentity(refusal, AuthRepository(client)),
+      onAdvised: _sayWhatAPolicySaid,
     )..readCompanies = () => companiesInScope?.call() ?? const [];
 
     _api = client;

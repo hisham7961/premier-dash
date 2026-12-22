@@ -1,0 +1,41 @@
+<script setup>
+/*
+ * Words copied from a paper, and where in it they stand. Always a quotation, never an instruction.
+ *
+ * Words withheld from this reader are said to be withheld once, above the list they belong to, and
+ * each row still says where in the paper it was found.
+ */
+import { computed } from 'vue';
+import { isolateFigures } from '../figureText.js';
+import { placeOf } from '../../lib/legalWords.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    /** `{ quote, quote_withheld, cited_page, cited_line, cited_section }`. */
+    passage: { type: Object, required: true },
+});
+
+const { t } = useI18n();
+const place = computed(() => placeOf(props.passage, t));
+</script>
+
+<template>
+  <figure class="quote">
+    <blockquote v-if="passage.quote" dir="auto">{{ passage.quote }}</blockquote>
+    <figcaption v-if="place">{{ isolateFigures(place) }}</figcaption>
+  </figure>
+</template>
+
+<style scoped>
+.quote { margin: 0; }
+.quote blockquote {
+    margin: 0;
+    padding-inline-start: 10px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    border-inline-start: 2px solid var(--border-strong);
+}
+.quote figcaption { margin-block-start: 2px; font-size: 12.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

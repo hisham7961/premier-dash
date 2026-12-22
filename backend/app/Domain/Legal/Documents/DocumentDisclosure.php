@@ -5,8 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\Reading\Clause;
+use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentDecision;
+use App\Models\LegalDocumentExtraction;
+use App\Models\LegalDocumentFinding;
+use App\Models\LegalEntityFact;
 use App\Models\User;
 
 /**
@@ -23,6 +29,8 @@ use App\Models\User;
  * | Part | Grant |
  * |---|---|
  * | the title and the reference number, on the kinds that name a party | `legal.view_sensitive_parties` |
+ * | a name read off any document, and every quoted passage | `legal.view_sensitive_parties` |
+ * | the original file | `legal.manage_documents` and `legal.view_sensitive_parties` |
  * | the extracted text, ever, to anybody, through this payload | nothing — it is never here |
  *
  * ## Masked in place, never dropped
@@ -42,6 +50,11 @@ use App\Models\User;
  * audited route, or not at all. So {@see payload()} has no branch that adds `text` — there is no
  * permission that turns it on, and a later reader looking for the flag to flip will find none.
  *
+ * A quoted passage is the narrow exception, and it is why a passage carries its own gate. Somebody
+ * asked to confirm an expiry date has to see the line it was read from, so the line is given to a
+ * reader who may see parties, and withheld from one who may not: a line of a licence can carry its
+ * owner's name whatever the value beside it is.
+ *
  * What the payload *does* carry is the injection-scan flags, because R22.13 is explicit that a
  * detection nobody renders is a detection wasted: a letter that tried to address the assistant is
  * something the human reader must be told about, and the warning is a fact about the file rather
@@ -59,17 +72,27 @@ final readonly class DocumentDisclosure
      */
     public const MASK = LegalFactKey::MASK;
 
+    /** What a clause is drawn with beside the finding itself, for whoever loads a list of them. */
+    public const CLAUSE_WITH = ['reviewer:id,name', 'extraction:id,version', 'obligation:id,legal_entity_id,due_on'];
+
     public function __construct(
         /** The title and reference of a document whose kind names a party. */
         public bool $parties,
+        /** The original itself. */
+        public bool $files = false,
     ) {}
 
     public static function visibleTo(User $user): self
     {
         // `hasPermission`, which is how this platform asks; `can()` goes through a gate that
         // registers no such ability and would answer false for everybody.
+        $parties = $user->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+
         return new self(
-            parties: $user->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
+            parties: $parties,
+            // Any line of a paper can carry a name, so somebody who is refused the lines is refused
+            // the file they are in. Filing papers is not a way round what may be read in them.
+            files: $parties && $user->hasPermission(Permissions::LEGAL_MANAGE_DOCUMENTS),
         );
     }
 
@@ -106,6 +129,8 @@ final readonly class DocumentDisclosure
             'classification_confidence' => $document->classification_confidence === null
                 ? null
                 : (string) $document->classification_confidence,
+            // A classifier's word and not yet a person's.
+            'classification_is_suggested' => $document->classifiedByMachine(),
 
             // The words, or the mark that says a reader may not have them. Both languages together:
             // masking one and publishing the other would disclose the same facts in Arabic.
@@ -125,8 +150,16 @@ final readonly class DocumentDisclosure
             'state' => (string) $document->state,
 
             'legal_hold' => (bool) $document->legal_hold,
+            // Why it is being kept, to a reader who may see parties: a hold usually names a dispute.
+            'legal_hold_reason' => $this->parties ? $document->legal_hold_reason : ($document->legal_hold_reason === null ? null : self::MASK),
+            'legal_hold_reason_withheld' => ! $this->parties && $document->legal_hold_reason !== null,
+            'legal_hold_at' => $document->legal_hold_at?->toIso8601String(),
             'retain_until' => $document->retain_until?->toDateString(),
+            // What keeps a file whose day has passed: a letter, a hold, or nothing but the next purge.
+            'removal_waits_for' => DocumentRegister::removalWaitsFor($document),
+            'bytes_discarded_at' => $document->bytes_discarded_at?->toIso8601String(),
             'bytes_available' => ! $document->bytesAreGone(),
+            'may_download' => $this->files && $attachment !== null && ! $attachment->isQuarantined() && ! $document->bytesAreGone(),
 
             // R22.10: the hash is published so a holder of the original can check the platform's
             // copy against their own, which is the only form of byte verification a client can do.
@@ -134,9 +167,149 @@ final readonly class DocumentDisclosure
             'original_name' => $words ? $attachment?->original_name : ($attachment === null ? null : self::MASK),
             'bytes' => $attachment === null ? null : (int) $attachment->bytes,
             'extraction_state' => $attachment?->state,
+            'scan_state' => $attachment?->scan_state,
+            // How the file is stored, where there is one. A file that was removed is not stored at all.
+            'encrypted_at_rest' => $document->bytesAreGone() ? null : $attachment?->encryption !== null,
 
             // R22.13: the detection, rendered. Never the text it was detected in.
             'content_flags' => $attachment?->flags ?? [],
+        ];
+    }
+
+    /**
+     * One value read off the document, with the place it was read from.
+     *
+     * The hash is what a confirmation names. It goes only to a reader who can see the value: a
+     * digest of somebody's name is a way of checking a guess at it.
+     *
+     * @return array<string, mixed>
+     */
+    public function value(LegalEntityFact $fact, LegalDocument $document): array
+    {
+        $held = (array) $fact->value;
+        $masked = ! $this->parties
+            && ($fact->fact_key === LegalFactKey::DOCUMENT_PARTY || ! $this->showsWordsOf($document));
+
+        return [
+            'id' => (int) $fact->id,
+            'key' => (string) $fact->fact_key,
+            // What sort of number, date or person this is. Never masked: it is this platform's word.
+            'kind' => (string) ($held['kind'] ?? $held['role'] ?? ''),
+            'value' => $masked ? null : array_diff_key($held, ['kind' => true, 'role' => true]),
+            'value_sha256' => $masked ? null : ProposedValue::identityOf((string) $fact->fact_key, $held),
+            'masked' => $masked,
+            'state' => match (true) {
+                $fact->rejected_at !== null => 'rejected',
+                $fact->isProposal() => 'proposed',
+                default => 'confirmed',
+            },
+            'confidence' => $fact->confidence === null ? null : (string) $fact->confidence,
+            'extraction_version' => $fact->extraction?->version === null ? null : (int) $fact->extraction->version,
+            ...$this->passage($fact->quote, $fact->cited_page, $fact->cited_line, $fact->cited_section),
+            'decided_by' => ($fact->rejectedBy ?? $fact->verifiedBy)?->name,
+            'decided_at' => ($fact->rejected_at ?? $fact->verified_at)?->toIso8601String(),
+            // Why it was turned down, for the next person to read it. It often says whose name it is.
+            'rejection_reason' => $this->parties || $fact->rejection_reason === null ? $fact->rejection_reason : self::MASK,
+        ];
+    }
+
+    /**
+     * One clause that was found, or the statement that none of its kind was.
+     *
+     * @return array<string, mixed>
+     */
+    public function clause(LegalDocumentFinding $finding, LegalDocument $document): array
+    {
+        return [
+            'id' => (int) $finding->id,
+            'clause' => (string) $finding->clause,
+            'risky' => Clause::isRisky((string) $finding->clause),
+            'found' => (bool) $finding->found,
+            'stated_on' => $finding->stated_on?->toDateString(),
+            'stated_days' => $finding->stated_days === null ? null : (int) $finding->stated_days,
+            'review_state' => (string) $finding->review_state,
+            'review_note' => $this->parties ? $finding->review_note : ($finding->review_note === null ? null : self::MASK),
+            'reviewed_by' => $finding->reviewer?->name,
+            'reviewed_at' => $finding->reviewed_at?->toIso8601String(),
+            'extraction_version' => $finding->extraction?->version === null ? null : (int) $finding->extraction->version,
+            'legal_obligation_id' => $finding->legal_obligation_id === null ? null : (int) $finding->legal_obligation_id,
+            'obligation_due_on' => $finding->obligation?->due_on?->toDateString(),
+            ...$this->passage($finding->quote, $finding->cited_page, $finding->cited_line, $finding->cited_section),
+        ];
+    }
+
+    /**
+     * One reading of the file: who read it, when, and how it ended. Never what it said.
+     *
+     * @return array<string, mixed>
+     */
+    public function reading(LegalDocumentExtraction $extraction): array
+    {
+        return [
+            'version' => (int) $extraction->version,
+            'state' => (string) $extraction->state,
+            'failure' => $extraction->failure,
+            'reader' => $extraction->reader,
+            'reader_version' => $extraction->reader_version,
+            'recogniser' => $extraction->recogniser,
+            'recogniser_version' => $extraction->recogniser_version,
+            'pages' => $extraction->pages,
+            'characters' => (int) $extraction->characters,
+            'truncated' => (bool) $extraction->truncated,
+            'source_sha256' => (string) $extraction->source_sha256,
+            'suggested_classification' => $extraction->suggested_classification,
+            'classifier' => $extraction->classifier,
+            'classifier_version' => $extraction->classifier_version,
+            'classifier_confidence' => $extraction->classifier_confidence === null ? null : (string) $extraction->classifier_confidence,
+            'words_removed_at' => $extraction->text_discarded_at?->toIso8601String(),
+            'read_at' => $extraction->read_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Who decided something about keeping the document, when, and why for a reader who may see parties.
+     *
+     * @return array{by: ?string, at: ?string, reason: ?string, reason_withheld: bool}
+     */
+    public function decision(LegalDocumentDecision $decision): array
+    {
+        return [
+            'by' => $decision->decider?->name,
+            'at' => $decision->decided_at?->toIso8601String(),
+            'reason' => $this->parties ? $decision->reason : null,
+            'reason_withheld' => ! $this->parties && $decision->reason !== null,
+        ];
+    }
+
+    /**
+     * Another document in one line, where a page mentions it.
+     *
+     * @return array<string, mixed>
+     */
+    public function mention(LegalDocument $document): array
+    {
+        $words = $this->showsWordsOf($document);
+
+        return [
+            'id' => (int) $document->id,
+            'classification' => (string) $document->classification,
+            'title' => $words ? (string) $document->title : null,
+            'title_ar' => $words ? (string) $document->title_ar : null,
+            'masked' => ! $words,
+            'version' => (int) $document->version,
+            'state' => (string) $document->state,
+        ];
+    }
+
+    /** @return array{quote: ?string, quote_withheld: bool, cited_page: ?int, cited_line: ?int, cited_section: ?string} */
+    private function passage(?string $quote, ?int $page, ?int $line, ?string $section): array
+    {
+        return [
+            'quote' => $this->parties ? $quote : null,
+            'quote_withheld' => ! $this->parties && $quote !== null,
+            'cited_page' => $page,
+            'cited_line' => $line,
+            'cited_section' => $section,
         ];
     }
 }

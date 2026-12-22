@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Cases;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Risk\RiskMoney;
 use App\Models\LegalCase;
 use App\Models\LegalCaseRisk;
 use App\Models\LegalRisk;
@@ -48,8 +49,14 @@ final class CaseFile
 
     public const DECIDED = 'legal.case_decided';
 
+    public const REVISED = 'legal.case_revised';
+
+    public const CONTESTED = 'legal.case_contested';
+
     /** @var list<string> */
-    public const ACTIONS = [self::OPENED, self::STAGE_MOVED, self::RISK_LINKED, self::DECIDED];
+    public const ACTIONS = [
+        self::OPENED, self::STAGE_MOVED, self::RISK_LINKED, self::DECIDED, self::REVISED, self::CONTESTED,
+    ];
 
     /** How far to walk looking for a cycle. A chain longer than this is already a mistake. */
     private const MAX_CHAIN = 24;
@@ -264,9 +271,21 @@ final class CaseFile
             }
         }
 
-        $case->forceFill($this->writable($attributes))->save();
+        return DB::transaction(function () use ($case, $attributes, $by): array {
+            $case->forceFill($this->writable($attributes));
+            $changed = array_keys($case->getDirty());
+            $case->save();
 
-        return [$case->fresh(), []];
+            // Which parts were rewritten, and never the words: they name the other side.
+            if ($changed !== []) {
+                $this->audit->log(self::REVISED, $case, [], [
+                    'legal_entity_id' => (int) $case->legal_entity_id,
+                    'fields' => $changed,
+                ], $by);
+            }
+
+            return [$case->fresh(), []];
+        });
     }
 
     /**
@@ -430,9 +449,16 @@ final class CaseFile
             return [null, ['a_contest_chain_does_not_loop']];
         }
 
-        $case->forceFill(['contests_case_id' => $contestedId])->save();
+        return DB::transaction(function () use ($case, $contestedId, $by): array {
+            $before = $case->contests_case_id === null ? null : (int) $case->contests_case_id;
+            $case->forceFill(['contests_case_id' => $contestedId])->save();
 
-        return [$case->fresh(), []];
+            $this->audit->log(self::CONTESTED, $case, [
+                'contests_case_id' => ['from' => $before, 'to' => $contestedId],
+            ], ['legal_entity_id' => (int) $case->legal_entity_id], $by);
+
+            return [$case->fresh(), []];
+        });
     }
 
     /**
@@ -514,7 +540,7 @@ final class CaseFile
     {
         return LegalCaseRisk::query()
             ->where('legal_case_id', $case->id)
-            ->with(['risk:id,title,title_ar,severity,determination,penalty_amount,penalty_low,penalty_high,penalty_currency,penalty_basis,provenance'])
+            ->with(['risk:id,title,title_ar,severity,determination,penalty_amount,penalty_low,penalty_high,penalty_currency,penalty_basis,amount_unavailable_reason,provenance'])
             ->orderBy('id')
             ->get()
             ->map(static fn (LegalCaseRisk $row): array => [
@@ -528,6 +554,7 @@ final class CaseFile
                     'severity' => (string) $row->risk->severity,
                     'determination' => (string) $row->risk->determination,
                     'is_proposal' => $row->risk->isProposal(),
+                    'penalty_figure' => RiskMoney::penalty($row->risk),
                     'penalty_amount' => $row->risk->penalty_amount === null ? null : (string) $row->risk->penalty_amount,
                     'penalty_low' => $row->risk->penalty_low === null ? null : (string) $row->risk->penalty_low,
                     'penalty_high' => $row->risk->penalty_high === null ? null : (string) $row->risk->penalty_high,
@@ -535,6 +562,24 @@ final class CaseFile
                     'penalty_basis' => $row->risk->penalty_basis,
                 ],
             ])
+            ->all();
+    }
+
+    /**
+     * The cases that concern one risk, and how: the way back along the same links.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function casesAbout(LegalRisk $risk): array
+    {
+        return LegalCaseRisk::query()
+            ->where('legal_risk_id', $risk->id)
+            ->with('legalCase')
+            ->orderBy('id')
+            ->get()
+            ->filter(static fn (LegalCaseRisk $row): bool => $row->legalCase instanceof LegalCase)
+            ->map(fn (LegalCaseRisk $row): array => ['link' => (string) $row->link, ...$this->step($row->legalCase)])
+            ->values()
             ->all();
     }
 

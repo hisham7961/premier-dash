@@ -201,19 +201,13 @@ class _TradingCalendarState extends State<TradingCalendar> {
     ];
   }
 
-  Color? _colour(int level, PremierColors colors, bool dark) {
-    // The brand ramp is not monotonic in the dark theme, so the heat steps are their own
-    // four values in each theme: a step that is paler than the one below it reads as a
-    // quieter day, which would be the wrong fact.
-    const light = [Color(0xFFE0E7FF), Color(0xFFA5B4FC), Color(0xFF6366F1), Color(0xFF4338CA)];
-    const night = [Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF6366F1), Color(0xFFA5B4FC)];
+  Color? _colour(int level, PremierColors colors) {
     // A day with no trade is drawn as an empty outline rather than a filled square. Any
     // fill has to be quieter than the quietest step of the scale in both themes, and a grey
     // that manages it on white is lighter than a dark indigo on black — which would say a
     // day of no trade was busier than a day of some.
     if (level <= 0) return null;
-    final ramp = dark ? night : light;
-    return ramp[(level - 1).clamp(0, ramp.length - 1)];
+    return colors.heat[(level - 1).clamp(0, colors.heat.length - 1)];
   }
 
   @override
@@ -221,7 +215,6 @@ class _TradingCalendarState extends State<TradingCalendar> {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
     final colors = PremierColors.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final formats = Formats(arabic ? 'ar' : 'en');
     final days = _days;
 
@@ -301,7 +294,7 @@ class _TradingCalendarState extends State<TradingCalendar> {
                                           size: cell,
                                           colour: weeks[w][d] == null
                                               ? null
-                                              : _colour(_level(weeks[w][d]!, steps), colors, dark),
+                                              : _colour(_level(weeks[w][d]!, steps), colors),
                                           outlined:
                                               weeks[w][d] != null &&
                                               _level(weeks[w][d]!, steps) <= 0,
@@ -338,7 +331,7 @@ class _TradingCalendarState extends State<TradingCalendar> {
                     padding: const EdgeInsets.only(right: 3),
                     child: _Cell(
                       size: 12,
-                      colour: _colour(level, colors, dark),
+                      colour: _colour(level, colors),
                       outlined: level == 0,
                       border: colors.subtle.withValues(alpha: 0.35),
                     ),

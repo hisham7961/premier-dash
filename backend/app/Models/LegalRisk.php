@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
@@ -87,6 +88,23 @@ class LegalRisk extends Model
     public function sourceVersion(): BelongsTo
     {
         return $this->belongsTo(LegalSourceVersion::class, 'legal_source_version_id');
+    }
+
+    /** The approved rule the penalty was worked out from, where it was worked out at all. */
+    public function penaltyRuleVersion(): BelongsTo
+    {
+        return $this->belongsTo(LegalRuleVersion::class, 'penalty_rule_version_id');
+    }
+
+    public function penaltyEstimates(): HasMany
+    {
+        return $this->hasMany(LegalPenaltyEstimate::class, 'legal_risk_id');
+    }
+
+    /** What a second person agreed to when this was closed. */
+    public function closureApproval(): BelongsTo
+    {
+        return $this->belongsTo(Approval::class, 'closure_approval_id');
     }
 
     public function evidence(): HasMany
@@ -238,6 +256,6 @@ class LegalRisk extends Model
         }
 
         return $this->statutory_deadline->toDateString()
-            < ($asOf ?? CarbonImmutable::now())->toDateString();
+            < ($asOf ?? BusinessTime::today())->toDateString();
     }
 }

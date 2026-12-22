@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  * **either** of these holds:
  *
  *  1. they hold company access to a company that is **verified-linked** to the entity, or
- *  2. they hold a direct `user_legal_entity_access` row for it.
+ *  2. they hold a direct `user_legal_entity_access` grant for it that still stands.
  *
  * The first is derived, every time, from the grants `user_company_access` already carries. That is
  * the whole point: a staff member given access to a company reaches that company's legal entity
@@ -66,9 +66,8 @@ use Illuminate\Support\Facades\DB;
  * make one permanently unreachable, which is §5's standalone case not working. And including it is
  * not a group view across companies, because it belongs to no company's books.
  *
- * The explicit selector that overrides this default, and the permission gating a genuine
- * multi-entity group view, are M3's work with the rest of §3's shell. This class carries
- * `isCombined()` so that work has the fact to gate on.
+ * Naming several entities, or all of them, overrides this default and is a group view: `isCombined()`
+ * says that it was asked for, {@see GroupView} says who may, and `ResolveLegalEntityContext` asks.
  *
  * ## It reads a CompanyContext that must already be resolved
  *
@@ -231,7 +230,7 @@ final class LegalEntityContext
             ->distinct()
             ->pluck('l.legal_entity_id');
 
-        $direct = DB::table('user_legal_entity_access')
+        $direct = StandingGrant::only(DB::table(StandingGrant::TABLE))
             ->where('user_id', $this->user->id)
             ->distinct()
             ->pluck('legal_entity_id');
@@ -249,6 +248,23 @@ final class LegalEntityContext
     public function isGranted(int $entityId): bool
     {
         return in_array($entityId, $this->grantedIds(), true);
+    }
+
+    /**
+     * Every entity one named person may reach, without touching this request's own scope.
+     *
+     * For the questions asked about somebody who is not the caller: who may be told of a deadline,
+     * who may be given a task. A context of its own answers them, so there is one definition of a
+     * grant and the request keeps the scope it was resolved with.
+     *
+     * @return list<int>
+     */
+    public static function grantedTo(User $user): array
+    {
+        $context = new self(new CompanyContext);
+        $context->user = $user;
+
+        return $context->grantedIds();
     }
 
     /**
@@ -371,26 +387,19 @@ final class LegalEntityContext
     }
 
     /**
-     * Run something over exactly these entities on nobody's behalf, and put the scope back.
+     * Run a callback held to one legal entity, on nobody's behalf.
      *
-     * The twin of `CompanyContext::runOver()`, for work a schedule started: the entity is the
-     * record's own, so what is read is that entity's rows and nobody else's. Nothing in the HTTP
-     * layer may call it. `HttpCompanyScopeTest` lists what does.
-     *
-     * @param  list<int>  $entityIds
+     * For work that a schedule started and that is about one entity from its first line. The scope
+     * is narrowed and not lifted, so a query that forgets to name the entity still reads no other.
+     * What was resolved before comes back afterwards, whatever the callback did.
      */
-    public function runOver(array $entityIds, callable $callback): mixed
+    public function runOnly(int $legalEntityId, callable $callback): mixed
     {
         $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds];
+        [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds]
+            = [null, [$legalEntityId], false, false, [$legalEntityId], null];
 
         try {
-            $this->user = null;
-            $this->entityIds = array_values(array_unique(array_map(intval(...), $entityIds)));
-            $this->combined = count($this->entityIds) > 1;
-            $this->unscoped = false;
-            $this->grantedIds = $this->entityIds;
-            $this->connectionIds = null;
-
             return $callback();
         } finally {
             [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds] = $before;
@@ -437,10 +446,20 @@ final class LegalEntityContext
         // entity and then proposed its first link watched it disappear from the screen they were
         // standing on, mid-way through the two-step flow §5 asks for. The entity was still theirs,
         // still granted, and invisible.
+        //
+        // And by the companies **this reader holds**. Somebody let into one legal person directly,
+        // and into none of its companies, has no selection that would show it: it was granted, it
+        // was theirs, and every page answered that it did not exist.
+        $holder = $this->user?->is_owner === true ? null : $this->user?->id;
+
         $unattached = DB::table('legal_entities as e')
-            ->leftJoin('legal_entity_companies as l', function ($join) {
+            ->leftJoin('legal_entity_companies as l', function ($join) use ($holder): void {
                 $join->on('l.legal_entity_id', '=', 'e.id')
                     ->where('l.link_state', '=', 'verified');
+
+                if ($holder !== null) {
+                    $join->whereIn('l.company_id', DB::table('user_company_access')->where('user_id', $holder)->select('company_id'));
+                }
             })
             ->whereIn('e.id', $allowed)
             ->whereNull('l.id')

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Risk;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +69,12 @@ final class RiskHeatmap
     ): array {
         $column = $against === 'jurisdiction' ? 'jurisdiction_id' : $against;
 
+        // The day it is where the business is: the database's own day is three hours behind it.
+        $today = BusinessTime::today()->toDateString();
+        $overdueWhere = "count(*) filter (where provenance %s 'ai_proposed'"
+            .' and statutory_deadline is not null and statutory_deadline < ?::date'
+            ." and remediation_state not in ('resolved', 'accepted', 'withdrawn')) as %s";
+
         $rows = LegalRisk::query()
             ->where('legal_entity_id', $entity->id)
             ->whereBetween('detected_on', [$from, $to])
@@ -85,39 +92,21 @@ final class RiskHeatmap
                 DB::raw("count(*) filter (where provenance <> 'ai_proposed') as total"),
                 DB::raw("count(*) filter (where provenance = 'ai_proposed') as proposed"),
 
-                /*
-                 * Overdue counted in the same pass rather than in a second query. Two queries over
-                 * one grid is how a cell's count and its overdue count come to disagree, and the
-                 * disagreement shows on screen as an overdue count larger than the cell.
-                 */
-                /*
-                 * Over the SAME population as the cell's count, which is the part that was wrong:
-                 * `total` filtered out a model's proposals and `overdue` did not, so a cell holding
-                 * one human finding and two overdue proposals published `{count: 1, overdue: 2}` —
-                 * an overdue count larger than the cell it sits in, read by an owner as two missed
-                 * statutory deadlines that nobody has reviewed.
-                 *
-                 * `proposed_overdue` counts the other population, beside it rather than folded in,
-                 * because a proposal with a date in the past is worth seeing — and worth seeing as
-                 * what it is.
-                 */
-                DB::raw(
-                    "count(*) filter (where provenance <> 'ai_proposed'"
-                    .' and statutory_deadline is not null'
-                    .' and statutory_deadline < current_date'
-                    ." and remediation_state not in ('resolved', 'accepted', 'withdrawn')) as overdue"
-                ),
-                DB::raw(
-                    "count(*) filter (where provenance = 'ai_proposed'"
-                    .' and statutory_deadline is not null'
-                    .' and statutory_deadline < current_date'
-                    ." and remediation_state not in ('resolved', 'accepted', 'withdrawn')) as proposed_overdue"
-                ),
                 DB::raw(
                     "count(*) filter (where provenance <> 'ai_proposed'"
                     ." and determination <> 'possible') as settled"
                 ),
             ])
+            /*
+             * Overdue in the same pass and over the SAME population as the cell's count. Two queries
+             * over one grid, or a filter one side forgets, is how a cell comes to read `{count: 1,
+             * overdue: 2}`: more missed statutory deadlines than risks.
+             *
+             * `proposed_overdue` counts the other population, beside it rather than folded in,
+             * because a proposal with a date in the past is worth seeing as what it is.
+             */
+            ->selectRaw(sprintf($overdueWhere, '<>', 'overdue'), [$today])
+            ->selectRaw(sprintf($overdueWhere, '=', 'proposed_overdue'), [$today])
             ->get();
 
         $cells = [];
@@ -150,7 +139,7 @@ final class RiskHeatmap
                     $against === 'jurisdiction' ? 'jurisdiction_id' : $against => $axis,
                     'detected_from' => $from,
                     'detected_to' => $to,
-                    'open' => $openOnly ? 'true' : null,
+                    'open' => $openOnly ? 1 : null,
                 ], static fn (mixed $value): bool => $value !== null),
             ];
 

@@ -76,11 +76,40 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'`company_belongs_to_another_legal_entity` — are both about that company. The insert '
                 .'then creates the very link the grant would be derived from.',
         ],
-        'Domain/Legal/LegalEntityDirectory.php::recordFact' => [
-            'kinds' => ['rechecks', 'creates'],
-            'why' => '`allows($entityId)` is the first statement in the method and returns '
-                .'`unknown:legal_entity` when it fails. The insert that follows is inside the '
-                .'transaction and carries that id.',
+        'Domain/Legal/Profile/RegistrationRegister.php::numberProblems' => [
+            'kinds' => ['probes'],
+            'why' => 'Whether an authority has already given this number to another company, asked of '
+                .'every entity because the case it exists for is the one the writer cannot see. It asks '
+                .'`exists()` and nothing else, and the answer names no entity: that a number an '
+                .'authority issued is taken is what somebody needs to find a mistake, and whose it is '
+                .'would be a fact about a company they do not hold.',
+        ],
+        'Domain/Legal/CrossBorder/TwoSides.php::held' => [
+            'kinds' => ['rechecks'],
+            'why' => 'The scope of a request is the entities the reader has selected, and a comparison '
+                .'names a second one they may not have. `isGranted()` is the first statement, and the '
+                .'entity is handed on only when every company behind it is theirs as well.',
+        ],
+        'Domain/Legal/CrossBorder/TwoSides.php::between' => [
+            'kinds' => ['rechecks'],
+            'why' => 'Reads the link between two entities, whose row carries only the lower id. Both '
+                .'have to be held whole first, and a reader who holds one gets the same null as if '
+                .'there were no link.',
+        ],
+        'Domain/Legal/CrossBorder/TwoSides.php::open' => [
+            'kinds' => ['rechecks'],
+            'why' => 'Reads the pairs somebody made under a link, whose rows carry only the lower id. '
+                .'It asks for the grant and then for the link in force, on every read.',
+        ],
+        'Domain/Legal/CrossBorder/TwoSides.php::document' => [
+            'kinds' => ['rechecks'],
+            'why' => 'One document in the file of the other entity of a link that `open()` has just '
+                .'found in force. The grant is asked for again here, and the row is held to that entity.',
+        ],
+        'Domain/Legal/CrossBorder/TwoSides.php::relationships' => [
+            'kinds' => ['rechecks'],
+            'why' => 'Lists links between entities, each filtered to those whose two sides this reader '
+                .'holds whole. A link they hold one side of is left out and not mentioned.',
         ],
         'Domain/Access/LegalEntityContext.php::grantedIds' => [
             'kinds' => ['derives'],
@@ -113,11 +142,25 @@ final class LegalEntityScopeOptOutTest extends TestCase
      *   change. It queues work that derives its own boundary again.
      *
      * A method that both enumerated and wrote would be one that picked its own scope and then acted
-     * on it, which is the shape neither kind permits.
+     * on it, which is the shape neither kind permits. One thing here does that and says so:
+     *
+     * - **`run_by_hand`** — a command about the installation and not about a reader, run once by
+     *   somebody at a terminal. It writes nothing unless told to, in the name of a person whose
+     *   permission it asks for, and nothing schedules it.
      *
      * @var array<string, array{kinds: list<string>, why: string}>
      */
     private const LIFT_ALLOWED = [
+        'Domain/Legal/Restore/EntityRestore.php::run' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'A command run on the server puts one named entity back from a backup, with nobody '
+                .'signed in. The lift reads that entity, by its number, to name it in the audit log.',
+        ],
+        'Domain/Legal/Restore/EntityRestore.php::checkFiles' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'The same command holds each file it copied to what was recorded when it arrived. It '
+                .'reads the papers of the one entity being put back, and only those whose file it copied.',
+        ],
         'Domain/Legal/Obligations/ObligationEngine.php::evaluateEntity' => [
             'kinds' => ['given_its_subject'],
             'why' => 'The scheduled evaluation §9 requires. A nightly scan has no signed-in caller, so '
@@ -126,12 +169,38 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'parameter, the lift covers one entity\'s walk, and every obligation written carries '
                 .'its `legal_entity_id` so that reading one back is scoped as normal.',
         ],
-        'Jobs/EvaluateLegalObligations.php::handle' => [
+        'Providers/Audit/ApprovedDeductionRules.php::of' => [
             'kinds' => ['given_its_subject'],
-            'why' => 'The queue runs as nobody, so the entity this job was handed could not be read '
-                .'at all under the scope. The id came from the command that queued it, the lift covers '
-                .'the lookup alone, and everything the job then decides is decided by the engine '
-                .'against that one entity.',
+            'why' => 'The books of a company are examined by a queue that runs as nobody, and under the '
+                .'scope no rule would ever be found to cover it. The one entity is named by the verified '
+                .'link to that company, nothing is written, and what comes out is which approved rules '
+                .'covered it on which days, never the facts about it that decided so.',
+        ],
+        'Domain/Legal/Guardrails/FindingReader.php::about' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'A guardrail governs people who may not read the registers: the person exporting '
+                .'a report often holds no legal permission, and a protection that failed closed for '
+                .'exactly those people would let every one of them through. The one legal person is '
+                .'a parameter, nothing is written, and what comes out names which record and never '
+                .'what it says.',
+        ],
+        'Console/Commands/PruneLegalDocuments.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which entities hold a document whose '
+                .'retention has ended, and no caller exists to scope that to. It reads entity ids '
+                .'and hands each one to the method below, which is where anything is removed.',
+        ],
+        'Console/Commands/GradeCorrespondence.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which entities have a letter waiting for an '
+                .'answer, and no caller exists to scope that to. It reads entity ids and hands each '
+                .'one to the method below.',
+        ],
+        'Console/Commands/EscalateGuardrailHolds.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A schedule has no reader, so under the scope no hold would ever be found waiting. It '
+                .'reads ids and queues a job each; the job asks again whether the hold was answered, and '
+                .'nothing about a decision is shown or changed here.',
         ],
         'Console/Commands/EvaluateObligations.php::handle' => [
             'kinds' => ['enumerates'],
@@ -139,6 +208,59 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'itself be scoped to a caller who does not exist. It reads ids and queues a job each; '
                 .'the job re-reads the entity and the engine re-derives everything, so nothing here '
                 .'decides what an entity owes.',
+        ],
+        'Domain/Legal/Modules/Due/DueNotices.php::worthSaying' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The alert pass has no signed-in caller, so under the scope no permit would ever be '
+                .'announced as running out. It walks every live entity, names each in every query, and '
+                .'hands back a register\'s name and a date. Who hears it is the dispatcher\'s decision.',
+        ],
+        'Console/Commands/KeepComplianceRegisters.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule has to choose which entities to look at and there is no caller to '
+                .'scope the choice to. It reads ids alone and queues one job for each.',
+        ],
+        'Domain/Legal/Work/Inbox.php::elsewhere' => [
+            'kinds' => ['enumerates'],
+            'why' => 'Choosing one company narrows every legal page to it, and a person\'s own list would '
+                .'then read as empty while work for another of their entities waits. This counts only what '
+                .'is assigned to the reader, only in entities they are granted, and answers a number.',
+        ],
+        'Console/Commands/OpenStandingTasks.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The hourly choice of which recurring work is due, made by a schedule that has no '
+                .'signed-in reader. It reads ids and queues a job each; the job asks again whether whoever '
+                .'set the work may still give it out for that entity.',
+        ],
+        'Console/Commands/WatchLegalEntities.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule chooses which entities are looked at, and no reader is signed in to be '
+                .'scoped by. It reads ids and the companies linked to each, and queues a job for each; the '
+                .'job is held to its one entity and to the companies that are still authorised when it runs.',
+        ],
+        'Providers/Legal/CentreNotices.php::enumerate' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The scheduler works out what there is to tell for every entity, and no reader is signed '
+                .'in to be scoped by. This lists the entities and nothing about them; what each has to say '
+                .'is then read held to that one entity, and who may hear it is asked of every recipient.',
+        ],
+        'Domain/Legal/Monitoring/ReEvaluation.php::entitiesUnder' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A rule put in force applies to every entity in its jurisdiction, whoever approved '
+                .'it. The approver may not reach all of them, so the ids are read without the scope and '
+                .'one job each is queued. Only how many there are goes back to the approver.',
+        ],
+        'Domain/Legal/Monitoring/ReEvaluation.php::entitiesConcernedBy' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The entities a changed text concerns were worked out when it was noticed. Whoever '
+                .'accepts the change may not reach all of them, so the ids are read without the scope and '
+                .'one job each is queued. Only how many there are goes back to that person.',
+        ],
+        'Domain/Legal/Monitoring/ChangeImpact.php::entitiesConcerned' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A source is read on a schedule by nobody, and which entities a change in it concerns '
+                .'has to be complete or a missing one would read as unconcerned. The rows it leads to '
+                .'carry their entity, and a reader sees them only through their own grant.',
         ],
         'Console/Commands/RecheckApprovedCloses.php::handle' => [
             'kinds' => ['enumerates'],
@@ -152,10 +274,22 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'queues a job each; the job reads one filing under the one company and the one entity '
                 .'it belongs to and decides there.',
         ],
+        'Console/Commands/RaiseLicenceRenewals.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A licence comes near its end because a day has passed, so nobody is signed in and '
+                .'nothing about the company has changed. This reads the ids of the registered companies '
+                .'and queues one look for each, which is held to that company and to nothing else.',
+        ],
+        'Console/Commands/BringInExistingCompanies.php::handle' => [
+            'kinds' => ['run_by_hand'],
+            'why' => 'Gives each company that was here before there were legal records one of its own. '
+                .'It is about every company there is, so no reader\'s scope answers it. It says what it '
+                .'would do and writes nothing until it is told to, and it can be undone.',
+        ],
     ];
 
     /** @var list<string> */
-    private const LIFT_KINDS = ['given_its_subject', 'enumerates'];
+    private const LIFT_KINDS = ['given_its_subject', 'enumerates', 'run_by_hand'];
 
     #[Test]
     public function every_place_that_drops_the_legal_entity_scope_is_named_here(): void
@@ -391,6 +525,23 @@ final class LegalEntityScopeOptOutTest extends TestCase
                     .'forbid: queue the work instead, so its boundary is derived again.',
                 );
             }
+        }
+    }
+
+    #[Test]
+    public function a_lift_run_by_hand_is_a_command_nobody_schedules_and_writes_only_when_told_to(): void
+    {
+        $schedule = (string) file_get_contents(base_path('routes/console.php'));
+
+        foreach (array_keys($this->liftSitesOfKind('run_by_hand')) as $site) {
+            $file = app_path(explode('::', $site)[0]);
+            $code = (string) file_get_contents($file);
+
+            self::assertStringStartsWith('Console/Commands/', $site);
+            self::assertMatchesRegularExpression('/{--write\b/', $code, $site.' writes without being told to');
+            self::assertStringContainsString('hasPermission(', $code, $site.' does not ask whether the person it acts for may');
+            self::assertSame(1, preg_match("/\\\$signature = '([a-z:-]+)/", $code, $named));
+            self::assertStringNotContainsString($named[1], $schedule, $site.' runs on its own, and so is not run by hand');
         }
     }
 

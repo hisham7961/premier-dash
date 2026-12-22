@@ -173,6 +173,7 @@ final class TaxPositionTest extends TestCase
                 'pack_version' => '2026.01',
                 'rate' => '5',
                 'base' => '1000.000',
+                'tax' => '50.000',
                 'lines' => 1,
                 'from' => self::FROM,
                 'to' => self::TO,
@@ -617,7 +618,6 @@ final class TaxPositionTest extends TestCase
 
         self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $figures['base_at_a_decided_rate']->reason);
         self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $figures['tax_estimated']->reason);
-        self::assertStringContainsString('A rate was settled for these sales', (string) $figures['tax_estimated']->detail);
         self::assertSame('0.000', $figures['base_without_a_decided_rate']->decimal());
 
         self::assertSame(1, $position['basis']['sale_shapes']);
@@ -625,6 +625,45 @@ final class TaxPositionTest extends TestCase
         self::assertSame(1, $position['basis']['sale_shapes_decided_without_a_value']);
         self::assertSame(0, $position['basis']['sale_shapes_undecided']);
         self::assertSame([], $position['basis']['undecided_by_reason']);
+    }
+
+    /**
+     * The rates to record are the period's, whichever figure waits for them: before and after a
+     * change of rate, settled or not. One sentence names them, so a reader is told it once.
+     */
+    #[Test]
+    public function every_figure_that_waits_for_an_exchange_rate_names_the_same_missing_rates(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->rateFor('All / Food', '5');
+
+        $food = $this->aProduct($this->connectionId, category: 'All / Food');
+        $tools = $this->aProduct($this->connectionId, category: 'All / Tools');
+        $sale = fn (string $currency, string $date, int $product) => $this->aSale(
+            connectionId: $this->connectionId,
+            companyId: $this->companyId,
+            moveType: 'out_invoice',
+            base: '100.000',
+            currency: $currency,
+            date: $date,
+            on: ['product' => $product],
+        );
+        $sale('XPF', '2026-02-10', $food);
+        $sale('XOF', '2026-02-12', $food);
+        $sale('XOF', '2026-02-12', $tools);
+        $sale('XAF', '2026-03-03', $tools);
+
+        $figures = $this->position($entity)['figures'];
+
+        foreach (['sales_base', 'base_at_a_decided_rate', 'base_without_a_decided_rate', 'tax_estimated'] as $name) {
+            self::assertStringEndsWith(
+                'Missing XAF, XOF, XPF exchange rates on 3 dates between 2026-02-10 and 2026-03-03.',
+                (string) $figures[$name]->detail,
+                $name,
+            );
+            self::assertSame($figures['sales_base']->detailAr, $figures[$name]->detailAr, $name);
+        }
     }
 
     /** One kind of sale at 5% in dinars and another at 10% in a currency with no rate on file. */

@@ -44,6 +44,15 @@ final class GlobalSearch
     public const DEFAULT_PER_GROUP = 5;
 
     /**
+     * Records other modules let this box find, a family at a time. Each family says what it holds in
+     * the shape `definitions()` uses, and is told who is asking, because what may be searched can
+     * depend on more than one permission.
+     *
+     * @param  array<string, callable(User): array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}>>  $families
+     */
+    public function __construct(private readonly array $families = []) {}
+
+    /**
      * @return array{groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}
      */
     public function run(User $user, string $term, int $perGroup = self::DEFAULT_PER_GROUP): array
@@ -55,8 +64,8 @@ final class GlobalSearch
         $searched = [];
         $skipped = [];
 
-        foreach ($this->definitions() as $type => $definition) {
-            if (! $user->hasPermission($definition['permission'])) {
+        foreach ($this->askedOf($user) as $type => $definition) {
+            if ($definition === null) {
                 $skipped[] = ['type' => $type, 'reason' => 'not_permitted'];
 
                 continue;
@@ -88,6 +97,31 @@ final class GlobalSearch
             'searched' => $searched,
             'skipped' => $skipped,
         ];
+    }
+
+    /**
+     * Every group by its type, with null where this reader may not search it.
+     *
+     * A family of which nothing may be searched is one line and not one for each of its kinds: a
+     * storekeeper told they may not search seven sorts of legal record has been told nothing twice.
+     *
+     * @return array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}|null>
+     */
+    private function askedOf(User $user): array
+    {
+        $permitted = static fn (array $definitions): array => array_map(
+            static fn (array $definition): ?array => $user->hasPermission($definition['permission']) ? $definition : null,
+            $definitions,
+        );
+
+        $asked = $permitted($this->definitions());
+
+        foreach ($this->families as $name => $family) {
+            $its = $permitted($family($user));
+            $asked += array_filter($its) === [] ? [$name => null] : $its;
+        }
+
+        return $asked;
     }
 
     /**

@@ -58,6 +58,7 @@ class AiMessage extends Model
             'blocks' => 'array',
             'company_ids' => 'array',
             'connection_ids' => 'array',
+            'legal_entity_ids' => 'array',
             'asked_about' => 'array',
             'evidence' => 'array',
             'required_permissions' => 'array',
@@ -112,6 +113,25 @@ class AiMessage extends Model
         return $this->connection_ids === null
             ? null
             : array_map(intval(...), $this->connection_ids);
+    }
+
+    /**
+     * The legal entities in scope when an answer about legal records was written, and none for an
+     * answer about anything else. Null where nobody wrote it down.
+     *
+     * @return ?list<int>
+     */
+    public function legalEntityIds(): ?array
+    {
+        return $this->legal_entity_ids === null
+            ? null
+            : array_map(intval(...), $this->legal_entity_ids);
+    }
+
+    /** Whether a tool behind this answer read the legal centre. */
+    public function restsOnLegalRecords(): bool
+    {
+        return array_filter($this->requiredPermissions(), static fn (string $key): bool => str_starts_with($key, 'legal.')) !== [];
     }
 
     /**

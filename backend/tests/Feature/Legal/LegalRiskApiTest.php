@@ -17,9 +17,11 @@ use App\Models\LegalRiskEvidence;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\ClosesARisk;
 use Tests\TestCase;
 
 /**
@@ -32,6 +34,8 @@ use Tests\TestCase;
  */
 final class LegalRiskApiTest extends TestCase
 {
+    use BuildsAnApprovedRule;
+    use ClosesARisk;
     use RefreshDatabase;
 
     private ?LegalEntity $entity = null;
@@ -142,6 +146,42 @@ final class LegalRiskApiTest extends TestCase
         self::assertSame(RiskVocabulary::HIGH, $row['severity']);
         self::assertNotNull($row['detected_on']);
         self::assertFalse($response->json('meta.may_read_parties'));
+    }
+
+    #[Test]
+    public function the_amount_on_a_risk_says_what_kind_of_figure_it_is(): void
+    {
+        $this->seedCurrency();
+        $kwd = ['penalty_currency' => 'KWD'];
+        $rows = [
+            'imposed' => [...$kwd, 'penalty_amount' => '4500', 'penalty_basis' => RiskVocabulary::IMPOSED],
+            'agreed' => [...$kwd, 'penalty_amount' => '1200', 'penalty_basis' => RiskVocabulary::AGREED],
+            'estimated' => [...$kwd, 'penalty_amount' => '300', 'penalty_basis' => RiskVocabulary::ESTIMATED_FROM_A_RULE],
+            'band' => [...$kwd, 'penalty_low' => '500', 'penalty_high' => '2000', 'penalty_basis' => RiskVocabulary::ASSUMED],
+            'no_rule' => ['amount_unavailable_reason' => Unavailable::NO_RATE_RULE_IN_FORCE],
+            'silent' => [],
+        ];
+
+        $figures = [];
+
+        foreach ($rows as $name => $row) {
+            $id = $this->risk($row)->id;
+            $figures[$name] = $this->actingAs($this->fullReader())->getJson($this->url()."/{$id}")->assertOk()->json('data.penalty.figure');
+        }
+
+        self::assertSame(['ok', 'ok', 'estimated', 'range', 'unavailable', 'unavailable'], array_column($figures, 'state'));
+        self::assertSame('4500.000', $figures['imposed']['value']);
+        self::assertSame(['500.000', '2000.000'], [$figures['band']['low'], $figures['band']['high']]);
+
+        foreach (['estimated', 'band'] as $modelled) {
+            self::assertNotEmpty($figures[$modelled]['basis']);
+            self::assertNotEmpty($figures[$modelled]['basis_ar']);
+        }
+
+        // Two reasons there is no figure, and neither of them is a nought.
+        self::assertNotSame($figures['no_rule']['detail'], $figures['silent']['detail']);
+        self::assertNull($figures['silent']['value']);
+        self::assertNotEmpty($figures['silent']['detail_ar']);
     }
 
     #[Test]
@@ -377,13 +417,15 @@ final class LegalRiskApiTest extends TestCase
             ->assertOk();
 
         $refused = $this->actingAs($this->writer())
-            ->postJson($this->url().'/'.$risk->id.'/remediation', [
-                'remediation_state' => RiskVocabulary::RESOLVED,
+            ->postJson($this->url().'/'.$risk->id.'/closure-approval', [
+                'close_as' => RiskVocabulary::RESOLVED,
                 'note' => 'Filed and the penalty paid.',
             ]);
 
         $refused->assertStatus(422);
         self::assertSame(['missing_document:filing_receipt'], $refused->json('problems'));
+        self::assertStringContainsString('the filing receipt', (string) $refused->json('details.0.en'));
+        self::assertStringContainsString('إيصال التقديم', (string) $refused->json('details.0.ar'));
 
         // And with the document attached it closes, recording the digest of what was seen.
         $this->actingAs($this->writer())->postJson($this->url().'/'.$risk->id.'/evidence', [
@@ -392,11 +434,19 @@ final class LegalRiskApiTest extends TestCase
             'provenance' => 'the authority portal',
         ])->assertCreated();
 
-        $closed = $this->actingAs($this->writer())
-            ->postJson($this->url().'/'.$risk->id.'/remediation', [
-                'remediation_state' => RiskVocabulary::RESOLVED,
+        $asked = $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$risk->id.'/closure-approval', [
+                'close_as' => RiskVocabulary::RESOLVED,
                 'note' => 'Filed and the penalty paid.',
-            ]);
+            ])->assertCreated();
+
+        $this->actingAs($this->approver())
+            ->postJson('/api/v1/legal/approvals/'.$asked->json('data.approval_id').'/approval', [
+                'seen_digest' => $asked->json('data.payload_digest'),
+            ])->assertOk();
+
+        $closed = $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$risk->id.'/closure', ['approval_id' => $asked->json('data.approval_id')]);
 
         $closed->assertOk();
         self::assertTrue($closed->json('data.is_closed'));
@@ -498,6 +548,38 @@ final class LegalRiskApiTest extends TestCase
             ->getJson($this->url().'?'.http_build_query($filter));
 
         $drilled->assertOk()->assertJsonCount(2, 'data');
+    }
+
+    #[Test]
+    public function a_cell_of_open_risks_opens_the_risks_it_counted(): void
+    {
+        $this->risk(['severity' => RiskVocabulary::HIGH, 'likelihood' => RiskVocabulary::LIKELY]);
+        $this->close($this->risk(['severity' => RiskVocabulary::HIGH, 'likelihood' => RiskVocabulary::LIKELY]));
+
+        $filter = $this->actingAs($this->fullReader())
+            ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31&open=1')->assertOk()
+            ->assertJsonPath('data.cells.0.count', 1)->json('data.cells.0.filter');
+
+        $this->getJson($this->url().'?'.http_build_query($filter))->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    #[Test]
+    public function a_deadline_passes_when_the_day_ends_where_the_business_is(): void
+    {
+        $this->risk(['severity' => RiskVocabulary::HIGH, 'likelihood' => RiskVocabulary::LIKELY, 'detected_on' => '2026-11-02', 'statutory_deadline' => '2026-12-01']);
+        $reader = $this->fullReader();
+
+        // 02:00 on the second in Kuwait, and still the first by the server's clock.
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 23:00:00', 'UTC'));
+
+        $this->actingAs($reader)->getJson($this->url().'?overdue=1')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.is_overdue', true);
+        $this->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31')->assertOk()->assertJsonPath('data.cells.0.overdue', 1);
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 20:00:00', 'UTC'));
+
+        $this->getJson($this->url().'?overdue=1')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31')->assertOk()->assertJsonPath('data.cells.0.overdue', 0);
     }
 
     #[Test]
@@ -606,12 +688,7 @@ final class LegalRiskApiTest extends TestCase
         $this->risk();
         $closed = $this->risk(['jurisdiction_id' => (int) $bahrain->id]);
 
-        $closed->forceFill([
-            'remediation_state' => RiskVocabulary::ACCEPTED,
-            'closed_by' => $this->fullReader()->id,
-            'closed_at' => now(),
-            'closure_note' => 'Accepted.',
-        ])->save();
+        $this->close($closed);
 
         $response = $this->actingAs($this->fullReader())
             ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31&against=jurisdiction&open=1');
@@ -712,9 +789,9 @@ final class LegalRiskApiTest extends TestCase
     #[Test]
     public function the_history_of_another_entitys_risk_is_not_reachable(): void
     {
-        // `audit_logs` carries no legal_entity_id of its own, so the only thing standing between a
-        // reader and any entity's trail is that the risk is resolved through its scoped model
-        // first. This is the case that proves it.
+        // The entries are found by the risk's number, so what stands between a reader and any
+        // entity's trail is that the risk is resolved through its scoped model first. This is the
+        // case that proves it.
         $this->risk();
 
         /** @var LegalEntity $theirs */
@@ -829,6 +906,30 @@ final class LegalRiskApiTest extends TestCase
     }
 
     #[Test]
+    public function work_is_offered_and_given_only_to_somebody_who_can_open_it(): void
+    {
+        $risk = $this->risk();
+        $officer = $this->fullReader();
+        $outsider = $this->userWith([Permissions::LEGAL_VIEW]);
+        $elsewhere = $this->userWith([Permissions::FINANCE_VIEW]);
+
+        $people = $this->actingAs($officer)->getJson($this->url().'/people')->assertOk()->json('data');
+
+        self::assertContains((int) $officer->id, array_column($people, 'id'));
+        self::assertNotContains((int) $outsider->id, array_column($people, 'id'), 'somebody with no access to this entity was offered');
+        self::assertNotContains((int) $elsewhere->id, array_column($people, 'id'), 'somebody who cannot open the centre was offered');
+
+        $refused = $this->postJson($this->url()."/{$risk->id}/actions", ['title' => 'File the late return', 'responsible_user_id' => $outsider->id])
+            ->assertUnprocessable();
+
+        self::assertSame(['the_person_does_not_reach_this_entity'], $refused->json('problems'));
+        self::assertStringContainsString('would never see this', (string) $refused->json('details.0.en'));
+
+        // Colleagues' names are for whoever may give work out.
+        $this->actingAs($this->readerWith([Permissions::LEGAL_VIEW]))->getJson($this->url().'/people')->assertForbidden();
+    }
+
+    #[Test]
     public function a_risk_holds_as_many_live_corrective_actions_as_its_plan_has_steps(): void
     {
         /*
@@ -908,12 +1009,7 @@ final class LegalRiskApiTest extends TestCase
         // list for ever with nothing on the risk explaining why.
         $risk = $this->risk();
 
-        $this->actingAs($this->writer())
-            ->postJson($this->url().'/'.$risk->id.'/remediation', [
-                'remediation_state' => RiskVocabulary::ACCEPTED,
-                'note' => 'Accepted: the exposure is below the cost of fixing it.',
-            ])
-            ->assertOk();
+        $this->close($risk);
 
         $refused = $this->actingAs($this->writer())
             ->postJson($this->url().'/'.$risk->id.'/actions', [
@@ -1109,6 +1205,11 @@ final class LegalRiskApiTest extends TestCase
         self::assertTrue($response->json('data.projection.available'));
         self::assertNotNull($response->json('data.projection.method'));
         self::assertNotSame([], $response->json('data.projection.considered'));
+
+        // The rules the amounts rest on, by name as well as by number.
+        self::assertSame([$version], array_column($response->json('data.rules'), 'rule_version_id'));
+        self::assertNotEmpty($response->json('data.rules.0.title'));
+        self::assertNotEmpty($response->json('data.rules.0.title_ar'));
 
         foreach ($response->json('data.projection.considered') as $candidate) {
             self::assertArrayHasKey('method', $candidate);
@@ -1359,58 +1460,41 @@ final class LegalRiskApiTest extends TestCase
         cache()->forget('currency_codes');
     }
 
-    /**
-     * A rule version a proposal can cite — R21.22 requires one.
-     *
-     * Left a draft: activation needs a cited source, and what these cases are about is what a model
-     * may write, not the publication workflow.
-     */
+    /** An approved penalty rule. A figure said to be estimated from one cannot rest on a draft. */
     private function citedRuleVersion(): int
     {
         if ($this->citedVersion !== null) {
             return $this->citedVersion;
         }
 
-        $packId = (int) DB::table('country_packs')->insertGetId([
-            'jurisdiction_id' => $this->jurisdiction()->id,
-            'topic' => 'penalties',
-            'code' => 'KW.vat.penalties',
-            'title' => 'Kuwait VAT penalties',
-            'title_ar' => 'غرامات ضريبة القيمة المضافة في الكويت',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $this->citedVersion = (int) $this->approvedRule(
+            $this->jurisdiction(),
+            'penalty',
+            ['amount' => '1000', 'unit' => 'currency:KWD'],
+            key: 'penalty.late_filing',
+            packCode: 'KW.penalties',
+            topic: 'penalties',
+        )->id;
 
-        $packVersionId = (int) DB::table('country_pack_versions')->insertGetId([
-            'country_pack_id' => $packId,
-            'version_label' => '1.0.0',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // Approving a rule was somebody else's session; what follows is the reader's again.
+        app(LegalEntityContext::class)->resolve($this->fullReader()->fresh());
 
-        $ruleId = (int) DB::table('legal_rules')->insertGetId([
-            'country_pack_id' => $packId,
-            'key' => 'late_filing_penalty',
-            'kind' => 'penalty',
-            'title' => 'Penalty for filing the return late',
-            'title_ar' => 'غرامة تأخير تقديم الإقرار',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        return $this->citedVersion;
+    }
 
-        return $this->citedVersion = (int) DB::table('legal_rule_versions')->insertGetId([
-            'legal_rule_id' => $ruleId,
-            'country_pack_version_id' => $packVersionId,
-            'version_label' => '1.0.0',
-            'status' => 'draft',
-            'expression' => json_encode(['all' => []]),
-            'expression_digest' => hash('sha256', 'late_filing_penalty'),
-            'inputs' => json_encode([]),
-            'outcome' => json_encode(['penalty' => 'fixed']),
-            'provenance' => 'human',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+    private function close(LegalRisk $risk): void
+    {
+        $asker = $this->writer();
+        $approver = $this->approver();
+        app(LegalEntityContext::class)->resolve($asker->fresh());
+
+        $this->closeRisk($risk, $asker, $approver);
+    }
+
+    /** The second person. Holds the one permission that agrees to a closure, and did not ask. */
+    private function approver(): User
+    {
+        return $this->readerWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS]);
     }
 
     private function jurisdiction(string $code = 'KW', string $name = 'Kuwait', string $nameAr = 'الكويت'): Jurisdiction

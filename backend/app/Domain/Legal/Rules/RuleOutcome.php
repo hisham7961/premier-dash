@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\Products\ProductRequirement;
+use App\Domain\Legal\Tax\RateTerms;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use Brick\Math\BigDecimal;
 
@@ -59,9 +64,23 @@ final class RuleOutcome
 
     public const PENALTY = 'penalty';
 
+    /**
+     * A kind of cost a tax on profit may be reduced by, and what has to be shown for it.
+     *
+     * It makes a cost one that somebody should look at. Whether a cost is deducted is never decided
+     * here, so the outcome has no figure that could decide it.
+     */
+    public const DEDUCTIBLE_COST = 'deductible_cost';
+
     public const FILING_REQUIREMENT = 'filing_requirement';
 
     public const RECORD_KEEPING = 'record_keeping';
+
+    /** What a market asks of a product: a document, a label element, a limit on an ingredient. */
+    public const PRODUCT_REQUIREMENT = 'product_requirement';
+
+    /** What a country makes of a supply, a presence or a transfer that crosses its border. */
+    public const CROSS_BORDER_TREATMENT = 'cross_border_treatment';
 
     /**
      * How long a loss may be carried, and how much of a later profit it may absorb — V4 §10, R10.17.
@@ -73,11 +92,21 @@ final class RuleOutcome
      */
     public const LOSS_RELIEF = 'loss_relief';
 
+    /**
+     * How much of a company has to be represented for its owners to decide anything, and how long
+     * before the day they have to be told.
+     *
+     * A law's to state, and different for an ordinary meeting and an extraordinary one. Without an
+     * approved rule of this kind a meeting's quorum is unknown, whoever was in the room.
+     */
+    public const MEETING_QUORUM = 'meeting_quorum';
+
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
+        self::DEDUCTIBLE_COST,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
-        self::LOSS_RELIEF,
+        self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT, self::LOSS_RELIEF, self::MEETING_QUORUM,
     ];
 
     /**
@@ -87,12 +116,19 @@ final class RuleOutcome
      * three packs are three strings nothing can group, and a coverage report that cannot group them
      * reports three regimes where there is one.
      *
+     * A law that looks back over some other number of months than twelve is written the same way as
+     * the one that does: `rolling_6_months`, `rolling_24_months`. One spelling for each length, so
+     * two packs that mean the same window still say the same word. {@see self::isPeriod()} knows both.
+     *
      * @var list<string>
      */
     public const PERIODS = [
         'day', 'month', 'quarter', 'half_year', 'year',
         'rolling_12_months', 'calendar_year', 'fiscal_year', 'since_inception', 'per_transaction',
     ];
+
+    /** The longest a window may look back, in months. A longer one is a mistyped number. */
+    public const LONGEST_WINDOW = 120;
 
     /**
      * What a due date is counted from.
@@ -105,6 +141,20 @@ final class RuleOutcome
     public const ANCHORS = [
         'period_end', 'period_start', 'financial_year_end', 'event_date',
         'registration_date', 'notice_date', 'invoice_date', 'incorporation_date', 'fixed_date',
+    ];
+
+    /**
+     * The kinds of cost a rule may speak about.
+     *
+     * They are the kinds a company sorts its expense accounts into, because a rule about any other
+     * would match nothing it has posted. The business module holds that list and may not be asked
+     * from here, so a test holds the two to each other.
+     *
+     * @var list<string>
+     */
+    public const COSTS = [
+        'operating', 'administrative', 'selling_and_marketing', 'payroll', 'hosting_and_software',
+        'rent', 'logistics', 'utilities', 'financial', 'direct_costs', 'depreciation', 'other',
     ];
 
     /** A loss is good for the period it arose in and no other. */
@@ -127,6 +177,25 @@ final class RuleOutcome
      */
     public const CARRY_TERMS = [self::CARRY_NONE, self::CARRY_YEARS, self::CARRY_INDEFINITE];
 
+    /** A period that has begun is charged in full. */
+    public const PART_IN_FULL = 'counts_in_full';
+
+    /** A period is charged once it has ended. */
+    public const PART_NOT_COUNTED = 'does_not_count';
+
+    /** A part is charged for its days, over the number of days the rule gives a period. */
+    public const PART_BY_THE_DAY = 'by_the_day';
+
+    /** @var list<string> */
+    public const PART_PERIODS = [self::PART_IN_FULL, self::PART_NOT_COUNTED, self::PART_BY_THE_DAY];
+
+    /**
+     * The periods a part of which can be measured from two dates.
+     *
+     * @var list<string>
+     */
+    public const DATED_PERIODS = ['month', 'quarter', 'half_year', 'year'];
+
     /**
      * The most years a rule may state. Past a century the word is `indefinite`, and a mistyped
      * year is refused here instead of becoming a date nothing can compute.
@@ -137,9 +206,15 @@ final class RuleOutcome
      * kind => field => [type, required]
      *
      * Types: `decimal` (exact string or int, never a float), `integer`, `text` (a short label),
+     * `cost_kind` (one of `COSTS`),
      * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `tax_type` (one of `TaxType`'s),
      * `period`, `anchor`, `boolean`, `carry_term` (one of `CARRY_TERMS`), `years` (0 to a century),
-     * `month` (1-12), `day` (1-28, so a date exists in every month of every year).
+     * `product_subject` and `product_requirement` (one of `ProductRequirement`'s),
+     * `cross_border_question` (one of `CrossBorderVocabulary`'s), `month` (1-12), `day` (1-28, so a
+     * date exists in every month of every year), `part_period` (one of `PART_PERIODS`),
+     * `period_days` (1-366), `currency` (three capital letters), `price_treatment`, `taxable_base`
+     * and `conversion_basis` (one of `RateTerms`'), `relief_treatment` (one of `TaxRelief`'s),
+     * `body` (who met, as a recorded decision names them).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -148,6 +223,20 @@ final class RuleOutcome
         // riding along on a yes/no — which is how a rate comes to be displayed without ever having
         // been approved as a rate.
         self::APPLICABILITY => [],
+
+        self::DEDUCTIBLE_COST => [
+            'tax' => ['tax_type', true],
+            // One kind to a rule, so that each is cited and approved on its own.
+            'scope' => ['cost_kind', true],
+            // What the law wants to see. Required, because a rule that left it out would read as
+            // one that asks for nothing. In both languages, because a reader is shown these words.
+            'evidence' => ['text', true],
+            'evidence_ar' => ['text', true],
+            // What it is held to, where the law sets a limit: a share of the cost, or of the profit.
+            // Words and not a figure, because nothing here works out what may be deducted.
+            'restriction' => ['text', false],
+            'restriction_ar' => ['text', false],
+        ],
 
         self::REGISTRATION_THRESHOLD => [
             'amount' => ['decimal', true],
@@ -166,6 +255,10 @@ final class RuleOutcome
             // whose threshold means taxable supplies while the platform measured total turnover
             // would register a business that does not have to be registered.
             'measures' => ['derived_key', false],
+            // The `due_date` rule in this pack that says how long there is to register once the
+            // limit is passed, named for the reason a filing names its own below. Without one the
+            // limit is known and the time allowed is not, which is what a reader is told.
+            'dated_by' => ['rule_key', false],
         ],
 
         self::LOSS_RELIEF => [
@@ -208,6 +301,14 @@ final class RuleOutcome
             // simply larger than the law asks for, with every rule version cited correctly
             // underneath it.
             'tax' => ['tax_type', false],
+            // What the rate is a share of, whether the price already holds the tax, and the
+            // currency the tax is worked out in with the day whose exchange rate brings an amount
+            // into it. All optional for the reason `tax` is. Where a rule does not say, the
+            // ordinary reading is used and the working says that the rule did not.
+            'taxable_base' => ['taxable_base', false],
+            'price_treatment' => ['price_treatment', false],
+            'tax_currency' => ['currency', false],
+            'conversion_basis' => ['conversion_basis', false],
         ],
 
         self::EXEMPTION => [
@@ -215,6 +316,13 @@ final class RuleOutcome
             'full' => ['boolean', false],
             'rate' => ['decimal', false],
             'unit' => ['unit', false],
+            // Which tax it relieves, and what it does to a sale it covers. An exempt sale and one
+            // taxed at nought both bear no tax, and only the second is still a taxable sale: which
+            // of the two it is decides what a registration limit counts and what tax on purchases
+            // may be recovered, so it is for the rule to say. An exemption that names no treatment
+            // may be from a duty and not from a charge.
+            'tax' => ['tax_type', false],
+            'treatment' => ['relief_treatment', false],
         ],
 
         self::DUE_DATE => [
@@ -233,11 +341,19 @@ final class RuleOutcome
             'per' => ['period', false],
             'cap' => ['decimal', false],
             'basis' => ['text', false],
+            // What a part of a period costs, for a charge counted in months or longer: all of one,
+            // nothing, or by the day over the number of days stated beside it. Without this the
+            // law's answer is not on record, and an estimate is the range between the first two.
+            'part_period' => ['part_period', false],
+            'period_days' => ['period_days', false],
         ],
 
         self::FILING_REQUIREMENT => [
             'form' => ['text', true],
             'frequency' => ['period', true],
+            // The tax the return is of. With it, what is owed for a period has the day it is due.
+            // An annual information return is of none and leaves it out.
+            'tax' => ['tax_type', false],
             'channel' => ['text', false],
             'first_period_after_registration' => ['boolean', false],
             // The `due_date` rule in this pack that dates this filing, by its key. Optional: most
@@ -255,11 +371,38 @@ final class RuleOutcome
             'dated_by' => ['rule_key', false],
         ],
 
+        self::MEETING_QUORUM => [
+            // Of the whole company, as a percentage.
+            'share' => ['decimal', true],
+            'unit' => ['unit', true],
+            // Left out where the law says one thing for every meeting.
+            'body' => ['body', false],
+            'notice_days' => ['integer', false],
+            'basis' => ['text', false],
+        ],
+
         self::RECORD_KEEPING => [
             'years' => ['integer', false],
             'months' => ['integer', false],
             'from' => ['anchor', false],
             'scope' => ['text', false],
+        ],
+
+        self::PRODUCT_REQUIREMENT => [
+            'subject' => ['product_subject', true],
+            'requirement' => ['product_requirement', true],
+            // Which one: the standard, the element, the ingredient, the claim. Not needed where the
+            // subject is already the whole of it, as a registration is.
+            'names' => ['text', false],
+            'limit' => ['decimal', false],
+            'unit' => ['unit', false],
+        ],
+
+        self::CROSS_BORDER_TREATMENT => [
+            'question' => ['cross_border_question', true],
+            'answer' => ['text', true],
+            // The document required or the safeguard that makes a transfer lawful.
+            'names' => ['text', false],
         ],
     ];
 
@@ -320,16 +463,20 @@ final class RuleOutcome
         return match ($type) {
             'decimal' => RuleInputs::problemsWithValue(RuleInputs::DECIMAL, $value, $field),
             'integer' => is_int($value) && $value >= 0 ? [] : $wrong,
+            'cost_kind' => is_string($value) && in_array($value, self::COSTS, true) ? [] : $wrong,
             'text' => is_string($value) && $value !== '' && mb_strlen($value) <= 120 ? [] : $wrong,
             'unit' => is_string($value) && RuleInputs::problemsWithUnit($value) === [] ? [] : $wrong,
-            'period' => is_string($value) && in_array($value, self::PERIODS, true) ? [] : $wrong,
+            'period' => self::isPeriod($value) ? [] : $wrong,
             'anchor' => is_string($value) && in_array($value, self::ANCHORS, true) ? [] : $wrong,
             'boolean' => is_bool($value) ? [] : $wrong,
             // A tax this platform knows. An unknown name is refused rather than stored: a rate
             // filed under a tax nobody reads is a rate that silently applies to nothing.
             'tax_type' => is_string($value) && in_array($value, TaxType::ALL, true) ? [] : $wrong,
             'carry_term' => is_string($value) && in_array($value, self::CARRY_TERMS, true) ? [] : $wrong,
+            'part_period' => is_string($value) && in_array($value, self::PART_PERIODS, true) ? [] : $wrong,
+            'period_days' => is_int($value) && $value >= 1 && $value <= 366 ? [] : $wrong,
             'years' => is_int($value) && $value >= 0 && $value <= self::MOST_YEARS ? [] : $wrong,
+            'body' => is_string($value) && in_array($value, GovernanceActKind::BODIES, true) ? [] : $wrong,
             'month' => is_int($value) && $value >= 1 && $value <= 12 ? [] : $wrong,
             // Capped at 28 so the date exists in every month of every year. A statutory "last day of
             // the month" is an anchor with an offset, not a day number, and saying it as `31` is how
@@ -342,6 +489,14 @@ final class RuleOutcome
             // The catalogue is closed and pure, so this one is checked for real rather than for
             // shape: a figure nothing computes is a threshold nothing can test.
             'derived_key' => is_string($value) && DerivedFigure::exists($value) ? [] : $wrong,
+            'product_subject' => in_array($value, ProductRequirement::SUBJECTS, true) ? [] : $wrong,
+            'product_requirement' => in_array($value, ProductRequirement::REQUIREMENTS, true) ? [] : $wrong,
+            'cross_border_question' => in_array($value, CrossBorderVocabulary::QUESTIONS, true) ? [] : $wrong,
+            'currency' => is_string($value) && preg_match('/^[A-Z]{3}$/', $value) === 1 ? [] : $wrong,
+            'price_treatment' => in_array($value, RateTerms::PRICE_TREATMENTS, true) ? [] : $wrong,
+            'taxable_base' => is_string($value) && array_key_exists($value, RateTerms::BASES) ? [] : $wrong,
+            'conversion_basis' => in_array($value, RateTerms::CONVERSIONS, true) ? [] : $wrong,
+            'relief_treatment' => in_array($value, TaxRelief::TREATMENTS, true) ? [] : $wrong,
             default => ['unknown_field_type:'.$field],
         };
     }
@@ -358,7 +513,7 @@ final class RuleOutcome
         $has = static fn (string $field): bool => array_key_exists($field, $outcome) && $outcome[$field] !== null;
 
         // A figure with no unit is a number whose meaning depends on the reader.
-        foreach (['amount', 'rate', 'cap'] as $figure) {
+        foreach (['amount', 'rate', 'cap', 'limit'] as $figure) {
             if ($has($figure) && ! $has('unit')) {
                 $problems[] = 'needs_a_unit:'.$figure;
             }
@@ -373,6 +528,25 @@ final class RuleOutcome
         if ($kind === self::PENALTY && $has('cap') && ! $has('per')) {
             // A cap only means something on something that accrues.
             $problems[] = 'a_cap_needs_a_period:penalty';
+        }
+
+        if ($kind === self::PRODUCT_REQUIREMENT) {
+            $problems = array_merge($problems, ProductRequirement::problemsWith($outcome));
+        }
+
+        if ($kind === self::CROSS_BORDER_TREATMENT) {
+            $problems = array_merge($problems, CrossBorderVocabulary::problemsWithTreatment($outcome));
+        }
+
+        if ($kind === self::PENALTY) {
+            if ($has('part_period') && ! in_array($outcome['per'] ?? null, self::DATED_PERIODS, true)) {
+                $problems[] = 'a_part_needs_a_period_of_months:penalty';
+            }
+
+            // Either without the other is half a day count.
+            if ($has('period_days') !== (($outcome['part_period'] ?? null) === self::PART_BY_THE_DAY)) {
+                $problems[] = 'by_the_day_needs_the_days_in_a_period:penalty';
+            }
         }
 
         if ($kind === self::LOSS_RELIEF) {
@@ -400,6 +574,24 @@ final class RuleOutcome
 
             if ($has('cap') && ! self::isAShareOfAWhole($outcome['cap'])) {
                 $problems[] = 'a_ceiling_is_between_0_and_100:loss_relief';
+            }
+        }
+
+        if ($kind === self::RATE) {
+            $problems = array_merge($problems, RateTerms::problemsWith($outcome));
+        }
+
+        if ($kind === self::EXEMPTION) {
+            $problems = array_merge($problems, TaxRelief::problemsWith($outcome));
+        }
+
+        if ($kind === self::MEETING_QUORUM) {
+            if ($has('unit') && $outcome['unit'] !== 'percent') {
+                $problems[] = 'a_quorum_is_a_percentage:meeting_quorum';
+            }
+
+            if ($has('share') && ! self::isAShareOfAWhole($outcome['share'])) {
+                $problems[] = 'a_quorum_is_between_0_and_100:meeting_quorum';
             }
         }
 
@@ -432,7 +624,34 @@ final class RuleOutcome
             }
         }
 
+        if ($kind === self::DEDUCTIBLE_COST) {
+            $tax = $outcome['tax'] ?? null;
+
+            // Only a tax charged on a result is lowered by a cost.
+            if (is_string($tax) && in_array($tax, TaxType::ALL, true) && ! TaxType::bearsLosses($tax)) {
+                $problems[] = 'this_tax_is_not_on_a_profit:deductible_cost';
+            }
+
+            if ($has('restriction') !== $has('restriction_ar')) {
+                $problems[] = 'needs_both_languages:restriction';
+            }
+        }
+
         return $problems;
+    }
+
+    /** Whether a rule may state this as the period something is measured over or repeats on. */
+    public static function isPeriod(mixed $value): bool
+    {
+        return is_string($value) && (in_array($value, self::PERIODS, true) || self::rollingMonths($value) !== null);
+    }
+
+    /** How many months a rolling window looks back over, or null for a period that is not one. */
+    public static function rollingMonths(string $period): ?int
+    {
+        return preg_match('/^rolling_([1-9][0-9]{0,2})_months$/', $period, $found) === 1 && (int) $found[1] <= self::LONGEST_WINDOW
+            ? (int) $found[1]
+            : null;
     }
 
     /**

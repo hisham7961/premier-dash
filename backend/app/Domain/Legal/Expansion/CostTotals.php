@@ -51,7 +51,7 @@ final class CostTotals
      *
      * @return array{total: Metric, items: list<array<string, mixed>>, oldest_as_of: string|null, unpriceable: list<array<string, mixed>>}
      */
-    public function for(?ExpansionFact $fact, string $currency): array
+    public function for(?ExpansionFact $fact, string $currency, ?int $ratesOf = null): array
     {
         if (! $fact instanceof ExpansionFact) {
             return [
@@ -73,7 +73,7 @@ final class CostTotals
             // A stated figure with no breakdown. Published with its own date and a trace that says
             // the figure was stated rather than built, so a reader is not told it was itemised.
             return [
-                'total' => $this->stated($fact, $currency),
+                'total' => $this->stated($fact, $currency, $ratesOf),
                 'items' => [],
                 'oldest_as_of' => $fact->as_of?->toDateString(),
                 'unpriceable' => [],
@@ -98,12 +98,15 @@ final class CostTotals
                     (string) $item['currency'],
                     $currency,
                     $on,
+                    $ratesOf,
                 );
             } catch (\Throwable) {
                 $unpriceable[] = [
                     'label' => $item['label'],
+                    'label_ar' => $item['label_ar'],
                     'amount' => (string) $item['amount'],
                     'currency' => (string) $item['currency'],
+                    'native_figure' => Metric::ok(Money::of((string) $item['amount'], (string) $item['currency'])),
                     'as_of' => $on->toDateString(),
                 ];
 
@@ -114,11 +117,13 @@ final class CostTotals
 
             $trace[] = [
                 'label' => $item['label'],
+                'label_ar' => $item['label_ar'],
 
                 // Both: what the schedule says, and what it comes to in the reader's money. A
                 // converted figure alone hides which way the rate went.
                 'native_amount' => (string) $item['amount'],
                 'native_currency' => (string) $item['currency'],
+                'native_figure' => Metric::ok(Money::of((string) $item['amount'], (string) $item['currency'])),
                 'amount' => (string) $priced->amount,
                 'currency' => $currency,
                 'as_of' => $on->toDateString(),
@@ -159,13 +164,13 @@ final class CostTotals
                  * total look fresher than its weakest part, which is the specific way a cost
                  * comparison misleads — the figure right, the belief about its currency wrong.
                  */
-                'itemised_schedule_as_of_'.($oldest?->toDateString() ?? 'unknown'),
+                'Added up from its parts, the oldest read on '.($oldest?->toDateString() ?? 'an unknown day').'.',
                 [
                     'items' => count($trace),
                     'oldest_as_of' => $oldest?->toDateString(),
                     'as_of' => $oldest?->toDateString(),
                 ],
-                'جدول مفصَّل، أقدم بنوده بتاريخ '.($oldest?->toDateString() ?? 'غير معروف'),
+                'مجموع بنوده، وأقدمها قُرئ في '.($oldest?->toDateString() ?? 'يوم غير معروف').'.',
             ),
             'items' => $trace,
             'oldest_as_of' => $oldest?->toDateString(),
@@ -174,7 +179,7 @@ final class CostTotals
     }
 
     /** A cell with a figure and no breakdown. */
-    private function stated(ExpansionFact $fact, string $currency): Metric
+    private function stated(ExpansionFact $fact, string $currency, ?int $ratesOf): Metric
     {
         $bounds = $fact->bounds();
 
@@ -191,8 +196,8 @@ final class CostTotals
         $on = $fact->as_of ?? CarbonImmutable::now();
 
         try {
-            $low = $converter->convertRaw($bounds[0], (string) $fact->currency, $currency, $on);
-            $high = $converter->convertRaw($bounds[1], (string) $fact->currency, $currency, $on);
+            $low = $converter->convertRaw($bounds[0], (string) $fact->currency, $currency, $on, $ratesOf);
+            $high = $converter->convertRaw($bounds[1], (string) $fact->currency, $currency, $on, $ratesOf);
         } catch (\Throwable) {
             return Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,
@@ -207,18 +212,18 @@ final class CostTotals
         if ($bounds[0] === $bounds[1]) {
             return Metric::estimated(
                 Money::of($low->amount, $currency),
-                'stated_schedule_as_of_'.$on->toDateString(),
+                'Given as one figure, as read on '.$on->toDateString().'.',
                 $meta,
-                'جدول منشور بتاريخ '.$on->toDateString(),
+                'ورد رقماً واحداً، كما قُرئ في '.$on->toDateString().'.',
             );
         }
 
         return Metric::range(
             Money::of($low->amount, $currency),
             Money::of($high->amount, $currency),
-            'stated_schedule_as_of_'.$on->toDateString(),
+            'Given as a range, as read on '.$on->toDateString().'.',
             $meta,
-            'جدول منشور بتاريخ '.$on->toDateString(),
+            'ورد نطاقاً، كما قُرئ في '.$on->toDateString().'.',
         );
     }
 
@@ -229,7 +234,7 @@ final class CostTotals
      * not a conversion failure — it is a row somebody typed incompletely, and the honest place to
      * surface that is the research screen rather than an owner's comparison.
      *
-     * @return list<array{label: string, amount: string, currency: string, as_of: string|null}>
+     * @return list<array{label: string, label_ar: string|null, amount: string, currency: string, as_of: string|null}>
      */
     private function itemsOf(ExpansionFact $fact): array
     {
@@ -243,6 +248,7 @@ final class CostTotals
 
             $out[] = [
                 'label' => is_string($item['label'] ?? null) ? $item['label'] : 'Unnamed item',
+                'label_ar' => is_string($item['label_ar'] ?? null) ? $item['label_ar'] : null,
                 'amount' => (string) $item['amount'],
                 'currency' => mb_strtoupper((string) $item['currency']),
                 'as_of' => is_string($item['as_of'] ?? null) ? $item['as_of'] : null,

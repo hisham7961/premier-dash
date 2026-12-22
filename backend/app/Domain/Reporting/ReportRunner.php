@@ -88,7 +88,9 @@ final class ReportRunner
             'queued_at' => CarbonImmutable::now(),
         ]);
 
-        RunReportExport::dispatch($export->id);
+        // After the row is there to be read. A guardrail that releases an export does so in one
+        // transaction with it, and a worker that started sooner would find nothing.
+        RunReportExport::dispatch($export->id)->afterCommit();
 
         return $export;
     }

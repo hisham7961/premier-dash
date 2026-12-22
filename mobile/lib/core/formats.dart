@@ -71,7 +71,8 @@ class Formats {
   String dateTime(String? iso) {
     final parsed = _parse(iso);
     if (parsed == null) return '—';
-    return _latinDigits(DateFormat('d MMM y, HH:mm', locale).format(parsed));
+    final comma = arabic ? '،' : ',';
+    return _latinDigits(DateFormat('d MMM y$comma HH:mm', locale).format(parsed));
   }
 
   String time(String? iso) {
@@ -155,7 +156,8 @@ class Formats {
 
   static DateTime? _parse(String? iso) {
     if (iso == null || iso.isEmpty) return null;
-    final parsed = DateTime.tryParse(iso);
+    // A month arrives as `2027-03`, which `tryParse` does not take for a date.
+    final parsed = DateTime.tryParse(iso.length == 7 ? '$iso-01' : iso);
     if (parsed == null) return null;
     /*
      * Shift only what named a zone.

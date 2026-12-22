@@ -8,6 +8,7 @@
 /// currency code on the far side of the digits.
 library;
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/money.dart';
@@ -97,6 +98,12 @@ void main() {
         isolateFiguresInProse('إيراد مرتفع بشكل غير معتاد في 2026-12-11'),
         'إيراد مرتفع بشكل غير معتاد في ${wrap('2026-12-11')}',
       );
+    });
+
+    test('a reference stays whole, and its hyphen is not read as a minus', () {
+      expect(isolateFiguresInProse('رقم السجل CR-1001.'), 'رقم السجل ${lri}CR-1001$pdi.');
+      expect(isolateFiguresInProse('AED, SAR'), 'AED, SAR');
+      expect(isolateFiguresInProse('أقل بمقدار KWD -1,250.500'), 'أقل بمقدار KWD $lri-1,250.500$pdi');
     });
 
     test('a sentence with no figure in it is handed back unchanged', () {
@@ -226,6 +233,28 @@ void widgetFacts() {
     // The code was a separate child of a row, which an Arabic layout moved to the other
     // end of the figure; nothing is left holding it on its own.
     expect(find.text('KWD'), findsNothing);
+  });
+
+  testWidgets('MetricTile prints a missing figure’s reason to its last word', (tester) async {
+    const missing = Metric(state: MetricState.unavailable, reason: 'missing_exchange_rate');
+
+    await pumpArabic(
+      tester,
+      const SizedBox(
+        width: 120,
+        child: MetricTile(label: 'صافي المبيعات المفوترة', dense: true, metric: missing),
+      ),
+    );
+
+    final strings = Strings.of(tester.element(find.byType(MetricTile)));
+    final said = find.text(strings('metric.reason.missing_exchange_rate'));
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: said, matching: find.byType(RichText)),
+    );
+
+    // More lines than the two it used to be cut at, and nothing after the last of them.
+    expect(paragraph.size.height, greaterThan(40));
+    expect(paragraph.didExceedMaxLines, isFalse);
   });
 
   group('the compact abbreviation', () {

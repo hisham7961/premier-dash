@@ -55,7 +55,10 @@ final class ReportDefinition implements JsonSerializable
     public const VISUALISATIONS = ['table', 'bar', 'line', 'area', 'donut'];
 
     /** What the export engine can write. A report offers the ones that suit it. */
-    public const FORMATS = [...self::DATA_FORMATS, 'zip', ...self::TAXONOMY_FORMATS];
+    public const FORMATS = [...self::DATA_FORMATS, self::PACKAGE_FORMAT, ...self::TAXONOMY_FORMATS];
+
+    /** Several tables in one file. Only a package is written as this. */
+    public const PACKAGE_FORMAT = 'zip';
 
     /** Any table can be saved as these, a view somebody built on screen included. */
     public const TABLE_FORMATS = ['csv', 'xlsx', 'pdf'];
@@ -252,7 +255,7 @@ final class ReportDefinition implements JsonSerializable
     public function definition(DateRange $range, string $tax = TaxPresentation::EXCLUDING, ?User $user = null): AnalysisDefinition
     {
         if (! $this->isAnalysis()) {
-            throw new InvalidAnalyticsQuery("Report '{$this->id}' lists records and is not an engine question.");
+            throw new InvalidAnalyticsQuery('report', "Report '{$this->id}' lists records and is not an engine question.");
         }
 
         $metrics = $user === null ? $this->metrics : $this->metricsFor($user);

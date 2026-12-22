@@ -114,6 +114,9 @@ final class ExpansionDimension
         self::RISKS,
     ];
 
+    /** @var list<string> */
+    private const FROM_RULES = [self::TAXES, self::RELIEFS];
+
     // ── The shapes a cell's value may take ──
 
     /** An amount in a currency, as of a date; may be a low/high range. */
@@ -168,6 +171,15 @@ final class ExpansionDimension
         }
 
         return $out;
+    }
+
+    /**
+     * Whether a dimension is answered by the approved rules of the place instead of by a researched
+     * cell. There is one list of tax rates on this platform, and it is not the advisor's.
+     */
+    public static function isReadFromRules(string $key): bool
+    {
+        return in_array($key, self::FROM_RULES, true);
     }
 
     /** Whether a key is one of the sixteen. */
@@ -240,12 +252,12 @@ final class ExpansionDimension
                 'note_ar' => 'هل تتاح الإقامة عبر هذا الشكل القانوني، وبأي شرط.',
             ],
             self::TAXES => [
-                'shape' => self::MONEY,
+                'shape' => self::PERCENTAGE,
                 'group' => 'tax',
                 'en' => 'Taxes',
                 'ar' => 'الضرائب',
-                'note' => 'From the same approved rule versions the Tax Compliance Center reads. No second rate table.',
-                'note_ar' => 'من إصدارات القواعد المعتمدة نفسها التي يقرأها مركز الامتثال الضريبي. ولا جدول أسعار ثانٍ.',
+                'note' => 'The rates the approved rules state, as the tax pages read them. Not what this company would pay.',
+                'note_ar' => 'النسب التي تنصّ عليها القواعد المعتمدة، كما تقرؤها صفحات الضريبة. وليست ما ستدفعه هذه الشركة.',
             ],
             self::RELIEFS => [
                 'shape' => self::REQUIREMENT,
@@ -276,7 +288,7 @@ final class ExpansionDimension
                 'group' => 'trade',
                 'en' => 'Import and export',
                 'ar' => 'الاستيراد والتصدير',
-                'note' => 'Computed against the target markets this study declares, and names the market behind each item.',
+                'note' => 'Worked out against the target markets this study declares, and names the market behind each item.',
                 'note_ar' => 'تُحسب بحسب الأسواق المستهدفة في هذه الدراسة، وتسمّي السوق وراء كل بند.',
             ],
             self::DOMESTIC_AND_INTERNATIONAL_SALES => [

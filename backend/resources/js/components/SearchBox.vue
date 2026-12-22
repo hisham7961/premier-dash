@@ -11,6 +11,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { search as searchApi } from '../api/endpoints.js';
+import { hitAddress } from '../lib/searchHits.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -103,7 +104,7 @@ function go(result) {
     open.value = false;
     term.value = '';
     reset();
-    router.push(`${result.route}/${result.id}`);
+    router.push(hitAddress(result));
 }
 
 function move(delta) {

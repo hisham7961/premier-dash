@@ -97,10 +97,22 @@ final class StatusLabels
     /** Where a budget stands against its plan, as `BudgetProgress::status()` writes it. */
     public const BUDGET_STATUS = 'budget_status';
 
+    /** Whether a legal duty is met, as a legal obligation's own vocabulary writes it. */
+    public const COMPLIANCE_STATUS = 'compliance_status';
+
     /** @return array<string, array<string, array{en: string, ar: string}>> */
     public static function sets(): array
     {
         return [
+            self::COMPLIANCE_STATUS => [
+                'compliant' => ['en' => 'Compliant', 'ar' => 'ملتزم'],
+                'pending' => ['en' => 'Pending', 'ar' => 'لم يُستوفَ بعد'],
+                'at_risk' => ['en' => 'At risk', 'ar' => 'معرّض للمخالفة'],
+                'non_compliant' => ['en' => 'Non-compliant', 'ar' => 'مخالف'],
+                'unknown' => ['en' => 'Unknown', 'ar' => 'غير معروف'],
+                'not_applicable' => ['en' => 'Not applicable', 'ar' => 'لا ينطبق'],
+                'under_review' => ['en' => 'Under review', 'ar' => 'قيد المراجعة'],
+            ],
             self::ORDER_STATE => [
                 'draft' => ['en' => 'Quotation', 'ar' => 'عرض سعر'],
                 'sent' => ['en' => 'Quotation sent', 'ar' => 'عرض سعر مُرسل'],

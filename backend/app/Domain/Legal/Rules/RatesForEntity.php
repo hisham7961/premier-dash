@@ -9,10 +9,13 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\RatesInForce;
+use App\Domain\Legal\Tax\RateTerms;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use Carbon\CarbonImmutable;
 use Closure;
 
 /**
@@ -24,6 +27,8 @@ use Closure;
  *
  * Read from the rules that governed the day, replaced ones included, so a past year is worked out
  * under its own law.
+ *
+ * @phpstan-type Settled array{rate: string|null, rule_key: string, rule_version_id: int, pack_version: string, title: string, title_ar: string, terms: RateTerms, relief: array<string, mixed>|null}
  */
 final readonly class RatesForEntity
 {
@@ -35,7 +40,7 @@ final readonly class RatesForEntity
      * `verdict` is `yes`, `no` or `unknown`; `clash` names a rule two of whose versions start on one
      * day with nothing to say which governs.
      *
-     * @return list<array{key: string, title: string, title_ar: string, version_id: int|null, rate: string|null, verdict: string, missing: list<string>, clash: bool}>
+     * @return list<array{key: string, title: string, title_ar: string, version_id: int|null, pack_version: string|null, rate: string|null, terms: RateTerms|null, verdict: string, missing: list<string>, clash: bool}>
      */
     public function all(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, ?string $basis): array
     {
@@ -43,16 +48,13 @@ final readonly class RatesForEntity
         $rows = [];
 
         foreach ($found['ambiguous'] as $clash) {
-            $rows[] = self::row(LegalRule::query()->find($clash['rule_id']), $clash['rule_key'], null, null, RuleEvaluator::UNKNOWN, clash: true);
+            $rows[] = self::row(LegalRule::query()->find($clash['rule_id']), $clash['rule_key'], null, $tax, RuleEvaluator::UNKNOWN, clash: true);
         }
 
         foreach ($found['governing'] as [$rule, $version]) {
             $verdict = EntityVerdict::of($entity, $version, $on);
 
-            $rows[] = self::row(
-                $rule, (string) $rule->key, (int) $version->id, (string) $version->outcome['rate'],
-                $verdict->answer, $verdict->isUnknown() ? $verdict->missing : [],
-            );
+            $rows[] = self::row($rule, (string) $rule->key, $version, $tax, $verdict->answer, $verdict->isUnknown() ? $verdict->missing : []);
         }
 
         return $rows;
@@ -62,12 +64,116 @@ final readonly class RatesForEntity
      * The one percentage that covers the entity, or why there is none to cite.
      *
      * Two rules that agree on the number are one answer. Two that do not are a doubt, and a doubt is
-     * refused and never settled by taking the first.
+     * refused and never settled by taking the first. A percentage of something this platform does not
+     * hold, turnover where it holds profit, is not one it may apply to what it does hold.
+     *
+     * A relief that covers the entity is an exception to the rate, so it is asked first and stands
+     * whatever the rate would have been. `rate` is then what it leaves, or null where it leaves the
+     * entity out of the tax altogether.
      *
      * @param  array{0: string, 1: string}  $none  what it means that no approved rule states one
-     * @return array{rate: string, rule_key: string, rule_version_id: int, title: string, title_ar: string}|Metric
+     * @return Settled|Metric
      */
     public function one(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, ?string $basis, array $none): array|Metric
+    {
+        $relief = $basis === null ? $this->reliefOn($entity, $jurisdictionId, $on, $tax) : null;
+
+        if ($relief instanceof Metric) {
+            return $relief;
+        }
+
+        $settled = $this->rate($entity, $jurisdictionId, $on, $tax, $basis, $none);
+
+        if ($relief === null) {
+            return $settled;
+        }
+
+        return self::under($relief, is_array($settled) ? $settled['terms'] : RateTerms::of([], $tax));
+    }
+
+    /**
+     * What is left of a tax under a relief that covers the case, in the shape of a settled rate.
+     *
+     * @return Settled
+     */
+    public static function under(TaxRelief $relief, RateTerms $terms): array
+    {
+        return [
+            'rate' => $relief->leavesARate ? $relief->rate : null,
+            'rule_key' => $relief->key, 'rule_version_id' => $relief->versionId, 'pack_version' => $relief->packVersion,
+            'title' => $relief->title, 'title_ar' => $relief->titleAr,
+            'terms' => $terms,
+            'relief' => $relief->toArray(),
+        ];
+    }
+
+    /**
+     * The relief from a tax that covers the entity on a day, null where none does, or the doubt.
+     *
+     * One that may cover it and could not be answered leaves the tax open: it might be nothing.
+     *
+     * @param  array<string, mixed>  $record  of the payment asked about, keyed by {@see RecordAttribute}
+     */
+    public function reliefOn(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, array $record = []): TaxRelief|Metric|null
+    {
+        $found = $this->rules->governingOn($jurisdictionId, $on, [RuleOutcome::EXEMPTION], TaxRelief::from($tax));
+        $covering = null;
+        $doubt = null;
+
+        foreach ($found['ambiguous'] as $clash) {
+            $doubt ??= self::notSettled(self::row(null, $clash['rule_key'], null, $tax, RuleEvaluator::UNKNOWN, clash: true));
+        }
+
+        foreach ($found['governing'] as [$rule, $version]) {
+            $relief = TaxRelief::of($rule, $version);
+            $verdict = self::askedOf($version, $entity, $on, $record);
+
+            if ($relief === null || $verdict->isNo()) {
+                continue;
+            }
+
+            if ($verdict->isUnknown()) {
+                $doubt ??= self::notSettled(self::row($rule, $relief->key, null, $tax, $verdict->answer, $verdict->missing));
+
+                continue;
+            }
+
+            if ($relief->rate === null || ($covering !== null && ! RatesInForce::isTheSameRate((string) $covering->rate, $relief->rate))) {
+                return Metric::unavailable(
+                    Unavailable::RULES_DO_NOT_SETTLE_IT,
+                    $relief->rate === null
+                        ? 'Approved relief '.$relief->key.' covers this entity and does not say how much of the tax it leaves.'
+                        : 'Two approved reliefs cover this entity and leave different percentages: '.$covering->key.' and '.$relief->key.'.',
+                    ['rule_version_ids' => array_values(array_filter([$covering?->versionId, $relief->versionId]))],
+                    $relief->rate === null
+                        ? 'يشمل الإعفاء المعتمد '.$relief->key.' هذا الكيان ولا يبيّن كم يُبقي من الضريبة.'
+                        : 'يشمل هذا الكيانَ إعفاءان معتمدان ولا يتركان النسبة نفسها: '.$covering->key.' و'.$relief->key.'.',
+                );
+            }
+
+            $covering ??= $relief;
+        }
+
+        return $doubt ?? $covering;
+    }
+
+    /**
+     * What a rule says of the entity, and of one payment where it asks about one.
+     *
+     * @param  array<string, mixed>  $record
+     */
+    public static function askedOf(LegalRuleVersion $version, LegalEntity $entity, string $on, array $record = []): RuleVerdict
+    {
+        return $record === []
+            ? EntityVerdict::of($entity, $version, $on)
+            : RecordQuestion::ask($version, $record, $entity, CarbonImmutable::parse($on))['verdict'];
+    }
+
+    /**
+     * @param  array{0: string, 1: string}  $none
+     * @return Settled|Metric
+     */
+    private function rate(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, ?string $basis, array $none): array|Metric
     {
         $settled = null;
 
@@ -89,9 +195,16 @@ final readonly class RatesForEntity
                 );
             }
 
+            if ($basis === null && ! $row['terms']->isOnTheUsualBase($tax)) {
+                [$why, $whyAr] = $row['terms']->whyNotApplied($row['key']);
+
+                return Metric::unavailable(Unavailable::BASE_NOT_MIRRORED, $why, ['rule_version_id' => $row['version_id']], $whyAr);
+            }
+
             $settled ??= [
                 'rate' => (string) $row['rate'], 'rule_key' => $row['key'], 'rule_version_id' => $row['version_id'],
-                'title' => $row['title'], 'title_ar' => $row['title_ar'],
+                'pack_version' => (string) $row['pack_version'], 'title' => $row['title'], 'title_ar' => $row['title_ar'],
+                'terms' => $row['terms'], 'relief' => null,
             ];
         }
 
@@ -135,16 +248,20 @@ final readonly class RatesForEntity
 
     /**
      * @param  list<string>  $missing
-     * @return array{key: string, title: string, title_ar: string, version_id: int|null, rate: string|null, verdict: string, missing: list<string>, clash: bool}
+     * @return array{key: string, title: string, title_ar: string, version_id: int|null, pack_version: string|null, rate: string|null, terms: RateTerms|null, verdict: string, missing: list<string>, clash: bool}
      */
-    private static function row(?LegalRule $rule, string $key, ?int $versionId, ?string $rate, string $verdict, array $missing = [], bool $clash = false): array
+    private static function row(?LegalRule $rule, string $key, ?LegalRuleVersion $version, string $tax, string $verdict, array $missing = [], bool $clash = false): array
     {
+        $outcome = $version === null ? null : (array) $version->outcome;
+
         return [
             'key' => $key,
             'title' => (string) ($rule->title ?? $key),
             'title_ar' => (string) ($rule->title_ar ?? $rule->title ?? $key),
-            'version_id' => $versionId,
-            'rate' => $rate,
+            'version_id' => $version === null ? null : (int) $version->id,
+            'pack_version' => $version?->packVersion?->version_label,
+            'rate' => $outcome === null ? null : (string) $outcome['rate'],
+            'terms' => $outcome === null ? null : RateTerms::of($outcome, $tax),
             'verdict' => $verdict,
             'missing' => $missing,
             'clash' => $clash,

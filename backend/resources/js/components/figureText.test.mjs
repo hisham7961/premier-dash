@@ -52,6 +52,13 @@ test('a date is one run, so its parts neither change places nor part at the end 
     assert.equal(isolateFigures('أقل بمقدار -11.5%'), `أقل بمقدار ${wrap('-11.5%')}`, 'a sign is not a date');
 });
 
+test('a reference stays whole, and its hyphen is not read as a minus', () => {
+    assert.equal(isolateFigures('رقم السجل CR-1001، والضريبة VAT-9/2026.'), `رقم السجل ${wrap('CR-1001')}، والضريبة ${wrap('VAT-9/2026')}.`);
+    assert.equal(isolateFigures('EXAMPLE-1001'), wrap('EXAMPLE-1001'));
+    assert.equal(isolateFigures('AED, SAR'), 'AED, SAR', 'a word with no digit in it needs nothing');
+    assert.equal(isolateFigures('أقل بمقدار KWD -1,250.500'), `أقل بمقدار KWD ${wrap('-1,250.500')}`, 'a sign after a space is still a sign');
+});
+
 test('a figure the server isolated is left exactly as it arrived', () => {
     const body = `المستحق الآن: ${wrap('463,332.392 KWD')}. نسبة التحصيل: 26.2%.`;
 

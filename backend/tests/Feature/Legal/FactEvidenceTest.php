@@ -523,14 +523,13 @@ final class FactEvidenceTest extends TestCase
     }
 
     #[Test]
-    public function one_unverified_activity_makes_the_whole_set_unknown(): void
+    public function one_unverified_activity_is_left_out_of_the_set_and_no_rule_answers_no_because_of_it(): void
     {
         /*
-         * The half-verified case, and the reason the check is asked of the kind rather than of
-         * what survived the filter. Were it the other way round, this rule would be handed
-         * `['trading']`, "is any of this entity's activities a cosmetics activity?" would come
-         * back **no**, and that no would have been reached by ignoring what the owner told us —
-         * §9's forbidden conversion of unknown into not-applicable, arrived at quietly.
+         * The half-verified case. What was checked still counts, so an unchecked claim does not take
+         * away what the confirmed activities bring; and "is any of these a cosmetics activity?"
+         * comes back unknown rather than **no**, which would have been reached by ignoring what the
+         * owner told us — §9's forbidden conversion of unknown into not-applicable.
          */
         $this->fact(
             LegalFactKey::LICENSED_ACTIVITY,
@@ -543,17 +542,32 @@ final class FactEvidenceTest extends TestCase
             provenance: LegalFactKey::ASSERTED,
         );
 
-        [$evidence, $gaps] = $this->gather([
+        $declared = [
             'activities' => [
                 'type' => RuleInputs::STRING,
                 'source' => RuleInputs::FROM_FACT,
                 'fact_key' => LegalFactKey::LICENSED_ACTIVITY,
                 'reads' => RuleInputs::READS_SET,
             ],
-        ]);
+        ];
+        [$evidence, $gaps] = $this->gather($declared);
 
-        self::assertSame([], $evidence);
+        self::assertSame(['trading'], $evidence['activities']['members']);
         self::assertSame(['activities' => 'recorded_but_not_verified'], $gaps);
+
+        $asked = static fn (string $activity) => RuleEvaluator::evaluate(
+            ['any_in' => ['input' => 'activities', 'values' => [$activity]]], $declared, $evidence,
+        );
+        self::assertTrue($asked('trading')->isYes());
+        self::assertTrue($asked('cosmetics')->isUnknown());
+
+        // The claim could settle the second question and has nothing to add to the first.
+        self::assertSame([], FactEvidence::outstanding($asked('trading'), $gaps, $evidence));
+        self::assertSame($gaps, FactEvidence::outstanding($asked('cosmetics'), $gaps, $evidence));
+
+        // A rule that reads one value has no way to say that there may be another, so it gets none.
+        unset($declared['activities']['reads']);
+        self::assertSame([[], $gaps], $this->gather($declared));
     }
 
     #[Test]
@@ -691,7 +705,7 @@ final class FactEvidenceTest extends TestCase
         // closes a row by writing `effective_to`; narrowing by `superseded_by_id is null` as well
         // would drop, for a past date, exactly the row that was in force then — §9's "preserve
         // obligations already filed under historical versions" broken for every fact read.
-        // Superseded the way `LegalEntityDirectory::recordFact()` supersedes: `superseded_by_id`
+        // Superseded the way `FactRegister::record()` supersedes: `superseded_by_id`
         // AND `effective_to`, in one update. A fixture that writes only the date passes whether or
         // not `->current()` is composed into the query, so it asserts the right answer while
         // proving nothing — which is what the negative check for this test found.
@@ -738,11 +752,10 @@ final class FactEvidenceTest extends TestCase
     }
 
     #[Test]
-    public function one_row_that_does_not_carry_the_field_refuses_the_whole_set(): void
+    public function a_row_that_does_not_carry_the_field_is_left_out_of_the_set_and_named(): void
     {
-        // What the scalar path does with one unrenderable row, for the same reason: an activity
-        // with no code dropped from the set would let a rule answer over the rows that happened to
-        // be complete and call that the entity.
+        // An activity recorded by name only, with no code a rule could compare. The set is open
+        // either way, so the coded one may establish a duty and nothing may rule one out.
         $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Retail trade', 'code' => 'retail'], provenance: LegalFactKey::VERIFIED);
         $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Something nobody coded'], provenance: LegalFactKey::VERIFIED);
 
@@ -755,7 +768,7 @@ final class FactEvidenceTest extends TestCase
             ],
         ]);
 
-        self::assertSame([], $evidence);
+        self::assertSame(['retail'], $evidence['activities']['members']);
         self::assertSame(['activities' => 'the_recorded_fact_does_not_answer_this_input'], $gaps);
     }
 

@@ -7,16 +7,14 @@ namespace App\Domain\Legal\Derived;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Profile\FiscalCalendar;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Money\CurrencyConverter;
-use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\LegalEntity;
-use App\Models\LegalEntityFact;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -55,9 +53,24 @@ use Illuminate\Support\Facades\DB;
  */
 final class DerivedFigures
 {
+    private const NO_FISCAL_YEAR = 'no_fiscal_period_is_recorded_for_this_entity';
+
+    /** @param  bool  $isForAReader  whether somebody is to be shown the figure, and so has to hold every book behind it */
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
+        private readonly bool $isForAReader = true,
     ) {}
+
+    /**
+     * To decide what a rule says, where nobody is shown the figure.
+     *
+     * A rule's answer is about the entity, and it may not change with whoever caused it to be read.
+     * What it read is masked in the trace it leaves behind.
+     */
+    public static function forARule(): self
+    {
+        return new self(isForAReader: false);
+    }
 
     /**
      * One figure over one window, as at a date.
@@ -100,7 +113,9 @@ final class DerivedFigures
         [$from, $windowGap] = $this->windowStart($entity, $window, $asOf);
 
         if ($windowGap !== null) {
-            return $this->gap($answer, $windowGap);
+            return $this->gap($answer, $windowGap, $windowGap === self::NO_FISCAL_YEAR
+                ? Unavailable::FINANCIAL_YEAR_NOT_RECORDED
+                : Unavailable::DATA_NOT_AVAILABLE);
         }
 
         $answer['from'] = $from?->toDateString();
@@ -112,6 +127,18 @@ final class DerivedFigures
                 Unavailable::NO_COMPANY_IN_SCOPE,
                 'No company is linked to this legal entity with a verified link.',
                 'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
+            );
+        }
+
+        $withheld = $this->isForAReader ? EntityBooks::whyNotReadable($companies) : null;
+
+        if ($withheld !== null) {
+            return $this->gap(
+                $answer,
+                'not_every_company_of_this_entity_is_open_to_the_reader',
+                (string) $withheld->reason,
+                $withheld->detail,
+                $withheld->detailAr,
             );
         }
 
@@ -208,6 +235,10 @@ final class DerivedFigures
             return $empty + ['unavailable_reason' => Unavailable::NO_COMPANY_IN_SCOPE];
         }
 
+        if ($this->isForAReader && EntityBooks::whyNotReadable($companies) !== null) {
+            return $empty + ['unavailable_reason' => Unavailable::NOT_PERMITTED];
+        }
+
         if ($currency === null) {
             return $empty + ['unavailable_reason' => Unavailable::MISSING_EXCHANGE_RATE];
         }
@@ -236,7 +267,7 @@ final class DerivedFigures
             $bucket = CarbonImmutable::parse((string) $row->date)->format('Y-m');
 
             $sums[$bucket] ??= new MoneySum($currency, $this->converter ?? CurrencyConverter::make());
-            $sums[$bucket]->add((string) $row->base, (string) $row->code, CarbonImmutable::parse((string) $row->date));
+            $sums[$bucket]->add((string) $row->base, (string) $row->code, CarbonImmutable::parse((string) $row->date), (int) $row->company_id);
         }
 
         $buckets = [];
@@ -366,15 +397,6 @@ final class DerivedFigures
     }
 
     /**
-     * The first day of the window, or why it has none.
-     *
-     * Every window ends on the date being asked about. `since_inception` and `fiscal_year` are the
-     * two that need something recorded about the entity, and both are refused by name rather than
-     * falling back to a window somebody else's business has.
-     *
-     * @return array{0: ?CarbonImmutable, 1: ?string}
-     */
-    /**
      * The entity's own recorded formation date, or null where nobody recorded one.
      *
      * The same column `windowStart()` reads for `since_inception`. There it refuses when absent,
@@ -388,13 +410,38 @@ final class DerivedFigures
             : CarbonImmutable::parse($entity->formation_date->toDateString());
     }
 
+    /**
+     * The first of the so many months that end on a date, both ends counted.
+     *
+     * A date that ends its month closes whole months, so six months to 30 June begin on 1 January
+     * and a year to 29 February begins on 1 March. Any other date begins the day after its own
+     * number in the month that many before.
+     */
+    private static function monthsEndingOn(CarbonImmutable $day, int $months): CarbonImmutable
+    {
+        return $day->isLastOfMonth()
+            ? $day->startOfMonth()->subMonthsNoOverflow($months - 1)
+            : $day->subMonthsNoOverflow($months)->addDay();
+    }
+
+    /**
+     * The first day of the window, or why it has none.
+     *
+     * Every window ends on the date being asked about. `since_inception` and `fiscal_year` are the
+     * two that need something recorded about the entity, and both are refused by name rather than
+     * falling back to a window somebody else's business has.
+     *
+     * @return array{0: ?CarbonImmutable, 1: ?string}
+     */
     private function windowStart(LegalEntity $entity, string $window, CarbonImmutable $asOf): array
     {
+        $months = RuleOutcome::rollingMonths($window);
+
+        if ($months !== null) {
+            return [self::monthsEndingOn($asOf, $months), null];
+        }
+
         return match ($window) {
-            // The twelve months ending on the date, inclusive of both ends: a rolling year is
-            // "the last twelve months", and starting it a day later would drop the day that
-            // matters most on the morning a threshold is crossed.
-            'rolling_12_months' => [$asOf->subYear()->addDay(), null],
             'calendar_year' => [$asOf->startOfYear(), null],
             'quarter' => [$asOf->startOfQuarter(), null],
             'month' => [$asOf->startOfMonth(), null],
@@ -407,46 +454,19 @@ final class DerivedFigures
     }
 
     /**
-     * The start of the fiscal year this date falls in, from the entity's own recorded period.
+     * The start of the fiscal year this date falls in, from the entity's own calendar.
      *
-     * Read from `legal_entity_facts` under `fiscal_period`, which records `start_month` and
-     * `start_day` — the same fact {@see FactEvidence} answers an
-     * integer input from. Refused where nobody recorded one: a business whose year ends in March,
-     * measured against a calendar year, is measured against a window its own accounts do not
-     * have, and a threshold crossed in the wrong window is an obligation asserted on the wrong
-     * day.
+     * Refused where nobody recorded one: a business whose year ends in March, measured against a
+     * calendar year, is measured against a window its own accounts do not have, and a threshold
+     * crossed in the wrong window is an obligation asserted on the wrong day.
      *
      * @return array{0: ?CarbonImmutable, 1: ?string}
      */
     private function fiscalYearStart(LegalEntity $entity, CarbonImmutable $asOf): array
     {
-        // Through the scope, not around it. `FactEvidence` reads the same table the same way, and
-        // a second reader that dropped the guard would be a second answer to *whose facts may this
-        // caller see* — the one question §29 is about. A caller that reaches the entity reaches its
-        // facts; one that does not gets a gap, which is the correct answer and not a bug.
-        $fact = LegalEntityFact::query()
-            ->where('legal_entity_id', $entity->id)
-            ->ofKind(LegalFactKey::FISCAL_PERIOD)
-            ->authoritative()
-            ->effectiveOn($asOf)
-            ->orderByDesc('effective_from')
-            ->orderByDesc('id')
-            ->first();
+        $year = FiscalCalendar::of($entity)->yearOf($asOf);
 
-        $value = is_array($fact?->value) ? $fact->value : null;
-        $month = isset($value['start_month']) ? (int) $value['start_month'] : null;
-        $day = isset($value['start_day']) ? (int) $value['start_day'] : 1;
-
-        if ($month === null || $month < 1 || $month > 12 || $day < 1 || $day > 28) {
-            return [null, 'no_fiscal_period_is_recorded_for_this_entity'];
-        }
-
-        $start = $asOf->setDate($asOf->year, $month, $day);
-
-        // A year that began this calendar year but after the date being asked about began last
-        // one. Checked rather than assumed, because a December year-start and a January question
-        // is the ordinary case for half the businesses that have one.
-        return [$start->greaterThan($asOf) ? $start->subYear() : $start, null];
+        return $year === null ? [null, self::NO_FISCAL_YEAR] : [$year->from, null];
     }
 
     /**
@@ -482,17 +502,11 @@ final class DerivedFigures
                 (string) $row->base,
                 (string) $row->code,
                 CarbonImmutable::parse((string) $row->date),
+                (int) $row->company_id,
             );
         }
 
-        if (! $sum->isComplete()) {
-            return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
-        }
-
-        return Metric::ok(
-            Money::of($sum->total()->amount, $currency),
-            ['contributions' => $sum->contributions()],
-        );
+        return Metric::summed($sum);
     }
 
     /**
@@ -513,8 +527,8 @@ final class DerivedFigures
         InvoiceItem::commercialLineCondition($query, 'li.display_type');
 
         return $query
-            ->selectRaw('li.currency_code as code, li.invoice_date as date, sum(li.price_subtotal * li.sign) as base')
-            ->groupBy('li.currency_code', 'li.invoice_date')
+            ->selectRaw('li.company_id, li.currency_code as code, li.invoice_date as date, sum(li.price_subtotal * li.sign) as base')
+            ->groupBy('li.company_id', 'li.currency_code', 'li.invoice_date')
             ->get();
     }
 

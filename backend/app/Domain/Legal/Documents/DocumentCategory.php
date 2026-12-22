@@ -94,11 +94,15 @@ final class DocumentCategory
      * every invoice it issues; a shareholder register names people who did not agree to be in this
      * database, and a bank document names an account.
      *
+     * An authority's letter is among them because the register of letters withholds its subject from
+     * the same reader, and the paper is filed under that subject.
+     *
      * @var list<string>
      */
     public const NAMES_A_PARTY = [
         self::CONTRACT,
         self::BANK_DOCUMENT,
+        self::GOVERNMENT_CORRESPONDENCE,
         self::SHAREHOLDER_DOCUMENT,
         self::LEGAL_OPINION,
     ];

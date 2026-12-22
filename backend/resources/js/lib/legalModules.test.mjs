@@ -34,6 +34,11 @@ test('every page the center lists is a route of the center, and every route of i
         .flatMap((file) => [...readFileSync(new URL(file, tabsIn), 'utf8').matchAll(/to: '(\/legal[^']*)'/g)].map((m) => m[1]))
         .filter((path) => legalModuleAt(path) !== null);
 
+    // A module of several pages is one entry, and its own tabs lead to the rest of them.
+    const tabbed = readdirSync(tabsIn, { recursive: true }).filter((file) => file.endsWith('Tabs.vue'))
+        .flatMap((file) => [...readFileSync(new URL(file, tabsIn), 'utf8').matchAll(/to: '(\/legal[^']*)'/g)].map((m) => m[1]))
+        .filter((path) => legalModuleAt(path) !== null);
+
     assert.deepEqual(LEGAL_MODULES.map((m) => m.to).filter((to) => !routed.includes(to)), []);
     assert.deepEqual(tabbed.filter((to) => !routed.includes(to)), []);
     assert.deepEqual([...new Set(routed)].filter((path) => !tabbed.includes(path) && !LEGAL_MODULES.some((m) => m.to === path)), []);
@@ -46,6 +51,16 @@ test('an address belongs to its own page, and a record to the list it came from'
     assert.equal(legalModuleAt('/legal/tax-position')?.key, 'taxPosition');
     assert.equal(legalModuleAt('/legal/entities/7')?.key, 'entities');
     assert.equal(legalModuleAt('/legal/nowhere'), null, 'the overview does not claim every address under it');
+});
+
+test('the center has one inbox, and the notifications page is still its own', () => {
+    const inboxes = LEGAL_MODULES.filter(({ key, to }) => /inbox|work$|tasks/.test(`${key} ${to}`));
+    assert.deepEqual(inboxes.map(({ to }) => to), ['/legal/inbox']);
+    assert.equal(router.match(/InboxPage\.vue/g).length, 1);
+
+    // Being told of something and having to do it are two lists, each at its own address.
+    assert.match(router, /path: '\/notifications',[^}]*NotificationsPage\.vue/);
+    assert.doesNotMatch(router, /path: '\/notifications',\s*redirect/);
 });
 
 test('one page and one group are marked, and they are the ones being read', () => {
@@ -68,4 +83,17 @@ test('a reader is offered what they may open and nothing else', () => {
     // A group is entered by the first page inside it that opens.
     const admin = legalNavigation((key) => key.startsWith('admin.'), '/legal/tax');
     assert.deepEqual(admin.map((g) => [g.key, g.to]), [['tax', '/legal/tax']]);
+});
+
+test('the main navigation has one way in, and no second place for tax or audit work', () => {
+    // The administrator's audit log is who did what in this application, not an audit of the books.
+    const sideNav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
+    const entries = [...sideNav.matchAll(/\{ to: '([^']+)'/g)].map((m) => m[1]);
+
+    assert.ok(entries.length > 20, 'the list was found');
+    assert.deepEqual(entries.filter((to) => to.startsWith('/legal')), ['/legal']);
+    assert.deepEqual(entries.filter((to) => /tax|audit|filing|complian|closing/.test(to)), ['/admin/audit']);
+
+    // Inside the center there is one page for the books and one for each tax question.
+    assert.deepEqual(LEGAL_MODULES.filter((m) => m.group === 'audit' && m.key === 'audit').map((m) => m.to), ['/legal/audit']);
 });

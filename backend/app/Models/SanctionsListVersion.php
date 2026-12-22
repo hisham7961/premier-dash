@@ -38,6 +38,12 @@ class SanctionsListVersion extends Model
         ];
     }
 
+    /** The names it gives. None means the list was only cited and there is nothing to compare with. */
+    public function entries(): HasMany
+    {
+        return $this->hasMany(SanctionsListEntry::class, 'sanctions_list_version_id');
+    }
+
     public function runs(): HasMany
     {
         return $this->hasMany(SanctionsScreeningRun::class, 'sanctions_list_version_id');
@@ -75,12 +81,12 @@ class SanctionsListVersion extends Model
         if ($this->published_at === null) {
             return [
                 'en' => sprintf(
-                    'The %s list carries no publication date, so a screening against it cannot be '
-                    .'reported as clear.',
+                    'The %s list carries no publication date, so nobody can say what it is missing. '
+                    .'No likeness on it is not a clearance.',
                     (string) $this->list_key,
                 ),
                 'ar' => sprintf(
-                    'لا تحمل قائمة %s تاريخ نشر، فلا يمكن اعتبار الفحص عليها خالياً من المطابقات.',
+                    'لا تحمل قائمة %s تاريخ نشر، فلا يُعرف ما الذي ينقصها. وعدم وجود تشابه فيها ليس تبرئة.',
                     (string) $this->list_key,
                 ),
             ];
@@ -90,14 +96,14 @@ class SanctionsListVersion extends Model
 
         return [
             'en' => sprintf(
-                'The %s list was published %d days ago, beyond the %d-day bound a screening is '
-                .'judged against.',
+                'The %s list was published %d days ago. Older than %d days counts as out of date, so '
+                .'no likeness on it is not a clearance.',
                 (string) $this->list_key,
                 $days,
                 SanctionsVocabulary::STALE_AFTER_DAYS,
             ),
             'ar' => sprintf(
-                'نُشرت قائمة %s قبل %d يوماً، وهو ما يتجاوز حدّ %d يوماً الذي يُحاكم إليه الفحص.',
+                'نُشرت قائمة %s قبل %d يوماً. وما زاد على %d يوماً يُعدّ قديماً، فعدم وجود تشابه فيها ليس تبرئة.',
                 (string) $this->list_key,
                 $days,
                 SanctionsVocabulary::STALE_AFTER_DAYS,

@@ -1,0 +1,257 @@
+/// What the pages about duties are drawn with on a handset: a status as a word, what is confirmed
+/// wrong, what nobody has recorded, and a sheet that first has to ask who can be chosen.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/duties.dart';
+import '../../../models/json.dart';
+import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'legal_links.dart';
+import 'paper_pieces.dart';
+
+Color? statusTone(BuildContext context, Object? status) {
+  final colors = PremierColors.of(context);
+
+  return switch (status) {
+    'non_compliant' => colors.negative,
+    'at_risk' => colors.warning,
+    'under_review' => colors.info,
+    'compliant' => colors.positive,
+    _ => null,
+  };
+}
+
+class StatusWord extends StatelessWidget {
+  const StatusWord(this.status, {super.key});
+
+  final Object? status;
+
+  @override
+  Widget build(BuildContext context) =>
+      StatusChip(Strings.of(context)('legal.status.$status'), tone: statusTone(context, status));
+}
+
+/// Duties shown not to be met, and critical risks a person or an authority has confirmed.
+///
+/// Above every share and every filter. A share can be high while one of these stands, and a filter
+/// that hid one would look exactly like its being over.
+class ConfirmedFindings extends StatelessWidget {
+  const ConfirmedFindings(this.found, {super.key, required this.link, this.named = false});
+
+  /// The `confirmed_critical` block of an answer.
+  final Json found;
+
+  /// Opens a record by its address, or null where this phone has no page for it.
+  final VoidCallback? Function(String address) link;
+
+  /// Name the entity on each line, where the answer covers more than one.
+  final bool named;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = (found['count'] as num?)?.toInt() ?? 0;
+    if (count == 0) return const SizedBox.shrink();
+
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final color = PremierColors.of(context).negative;
+    final items = rowsOf(found['items']);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: color.withValues(alpha: 0.55)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 3,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    strings('legal.duty.confirmed'),
+                    style: theme.textTheme.titleMedium?.copyWith(color: color),
+                  ),
+                ),
+                Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          for (final item in items) ...[const Divider(), _line(context, strings, item)],
+          if (count > items.length) ...[
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              child: Text(
+                strings.plural('legal.duty.confirmedMore', count - items.length),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _line(BuildContext context, Strings strings, Json item) {
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+    final risk = item['kind'] == 'risk';
+    final entity = mapOf(item['legal_entity']);
+    final place = nameOf(strings, item['place']);
+    final where = risk ? place : placeAndPeriod(strings, place, item['period_key']);
+    final page = risk ? 'risks' : 'status';
+
+    return PanelRow(
+      onTap: link('/legal/$page/${item['id']}?entity=${entity['id']}'),
+      children: [
+        // A risk's own words can name people, so it is called what it is and read where they may be.
+        Text(
+          risk
+              ? strings('legal.duty.confirmedRisk')
+              : isolated(saidOf(strings, item['title']) ?? ''),
+          style: theme.textTheme.titleMedium,
+        ),
+        if (named) Text(isolated(nameOf(strings, entity) ?? ''), style: small),
+        if (where != null) ProseText(where, style: small),
+        if (saidOf(strings, item['because']) case final why?) ProseText(why, style: small),
+        if (item['due_on'] case final String due)
+          LabelledDay(strings('legal.duty.due'), due, tone: Urgency.danger),
+      ],
+    );
+  }
+}
+
+/// A day after the word that says what it is the day of.
+class LabelledDay extends StatelessWidget {
+  const LabelledDay(this.label, this.day, {super.key, this.tone});
+
+  final String label;
+  final String day;
+  final Urgency? tone;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      text: '$label ',
+      children: [
+        TextSpan(
+          text: isolated(formatsOf(context).date(day)),
+          style: TextStyle(
+            color: toneColor(context, tone) ?? PremierColors.of(context).text,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    ),
+    style: Theme.of(context).textTheme.bodyMedium,
+  );
+}
+
+/// What nobody has told this platform, and where to go and tell it.
+///
+/// One piece can hold up nine filings, so it is one line and names them.
+class MissingPieces extends StatelessWidget {
+  const MissingPieces(this.pieces, {super.key, required this.title, required this.link, this.note});
+
+  final List<Json> pieces;
+  final String title;
+  final String? note;
+  final VoidCallback? Function(String address) link;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Panel(
+      title: title,
+      note: note,
+      rows: [for (final piece in pieces) _line(context, strings, piece)],
+    );
+  }
+
+  Widget _line(BuildContext context, Strings strings, Json piece) {
+    final theme = Theme.of(context);
+    final cure = mapOf(piece['remediation']);
+    final waiting = {
+      for (final duty in rowsOf(piece['obligations'])) named(saidOf(strings, duty['title'])),
+    }.toList();
+    final path = cure['path'];
+    final open = path is String ? link(path) : null;
+
+    return PanelRow(
+      children: [
+        Text(isolated(pieceName(strings, piece)), style: theme.textTheme.titleMedium),
+        ProseText(
+          [?saidOf(strings, piece['why']), ?saidOf(strings, cure)].join(' '),
+          style: theme.textTheme.bodySmall,
+        ),
+        if (waiting.isNotEmpty)
+          ProseText(
+            strings('legal.duty.holdsUp', {'duties': formatsOf(context).list(waiting)}),
+            style: theme.textTheme.bodySmall,
+          ),
+        if (open != null)
+          LinkText(
+            strings(
+              '$path'.startsWith('/legal/entities')
+                  ? 'legal.duty.openEntity'
+                  : 'legal.duty.openSources',
+            ),
+            onTap: open,
+          ),
+      ],
+    );
+  }
+}
+
+/// A sheet that cannot be drawn before the server has said something: whom a duty can be given to.
+class LoadedSheet<T> extends StatefulWidget {
+  const LoadedSheet({super.key, required this.load, required this.builder});
+
+  final Future<T> Function() load;
+  final Widget Function(BuildContext context, T value) builder;
+
+  @override
+  State<LoadedSheet<T>> createState() => _LoadedSheetState<T>();
+}
+
+class _LoadedSheetState<T> extends State<LoadedSheet<T>> with Acts {
+  T? _value;
+
+  @override
+  void initState() {
+    super.initState();
+    act(() async {
+      final read = await widget.load();
+      if (mounted) setState(() => _value = read);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => switch (_value) {
+    final value? => widget.builder(context, value),
+    null => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+      child: refusals.isEmpty
+          ? const PanelSkeleton(rows: 2, panel: false, scrollable: false)
+          : RefusalNote(refusals),
+    ),
+  };
+}
+
+/// Opens an address on this phone, for a page that knows whose it is.
+VoidCallback? Function(String address) linkerOf(BuildContext context, Desk desk) =>
+    (address) => legalLink(context, address, auth: desk.auth, filters: desk.filters);

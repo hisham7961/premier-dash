@@ -41,8 +41,8 @@ class ClosingPackageController extends Controller
         $stateNow = $made->isEmpty() ? '' : $this->readiness->stateNow($period);
 
         return response()->json(['data' => [
-            'may_be_made' => array_map(function (string $kind) use ($period, $user): array {
-                $problems = $this->packages->problemsMaking($period, $kind, $user);
+            'may_be_made' => array_map(static function (string $kind) use ($period, $user): array {
+                $problems = ClosingPackages::problemsMaking($period, $kind, $user);
 
                 return ['kind' => $kind, ...self::named($kind), 'problems' => $problems, 'details' => ClosingProblems::explain($problems)];
             }, ClosingPackages::KINDS),

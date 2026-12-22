@@ -18,6 +18,14 @@ interface Reader
     public function kind(): string;
 
     /**
+     * Which revision of this reader did the reading.
+     *
+     * Raised when the same file would come out differently, so that two readings of one document can
+     * be told apart by what read them and not only by when.
+     */
+    public function version(): string;
+
+    /**
      * Read it.
      *
      * @param  string  $path  an absolute path to a file this process may read

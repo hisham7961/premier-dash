@@ -1,0 +1,101 @@
+<script setup>
+/* Letters, a row each: what it is about, when it has to be answered, and where it stands. */
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import DataTable from '../../DataTable.vue';
+import StatusChip from '../../StatusChip.vue';
+import { answerBy, inLanguage, nameOf, subjectOf } from '../../../lib/legalWords.js';
+import { formatDate, formatList } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { SEVERITY_TONES } from './letterTones.js';
+import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
+import { useI18n } from '../../../i18n/index.js';
+
+defineProps({ rows: { type: Array, required: true } });
+
+const { t, tn, locale } = useI18n();
+const words = useLegalVocabulary();
+const route = useRoute();
+
+const columns = computed(() => [
+    { key: 'subject', label: t('legal.letter.column.subject'), primary: true, prose: true },
+    { key: 'deadline', label: t('legal.letter.column.deadline') },
+    { key: 'severity', label: t('legal.letter.column.severity') },
+    { key: 'state', label: t('legal.letter.column.state') },
+]);
+
+const open = (row) => (row.withheld
+    ? route.fullPath
+    : { name: 'legal.letter', params: { letter: row.id }, query: { entity: row.legal_entity_id } });
+
+const kindOf = (row) => words.label('letters', 'classification_labels', row.classification);
+const answer = (row) => answerBy(row.deadline, { t, tn });
+/** Our own letters wait for nobody, and one answered or closed has stopped waiting. */
+const settled = (row) => ['not_ours', 'closed', 'answered'].includes(row.deadline?.position);
+const foundIn = (row) => t('legal.document.matched', {
+    places: formatList(row.matched_in.map((place) => t(`legal.letter.matchedIn.${place}`)), locale.value),
+});
+</script>
+
+<template>
+  <DataTable :columns="columns" :rows="rows" :row-to="open">
+    <template #cell-subject="{ row }">
+      <p v-if="row.withheld" class="withheld">{{ inLanguage(locale, row.reason, row.reason_ar) }}</p>
+      <template v-else>
+        <router-link :to="open(row)" class="name" @click.stop>
+          <bdi v-if="subjectOf(row, locale)">{{ subjectOf(row, locale) }}</bdi>
+          <template v-else>{{ t('legal.letter.subjectWithheld') }}</template>
+        </router-link>
+        <div class="about">
+          <div v-if="row.direction === 'outgoing'">{{ t('legal.letter.direction.outgoing') }}</div>
+          <div>{{ kindOf(row) }}</div>
+          <div v-if="row.authority"><bdi>{{ nameOf(row.authority, locale) }}</bdi></div>
+          <div v-if="row.authority_reference && !row.masked"><bdi>{{ row.authority_reference }}</bdi></div>
+        </div>
+        <div v-if="row.matched_in?.length" class="about">{{ foundIn(row) }}</div>
+      </template>
+    </template>
+
+    <template #cell-deadline="{ row }">
+      <div v-if="!row.withheld && !settled(row)" class="stack">
+        <div v-if="row.deadline.on" class="figures">{{ isolateFigures(formatDate(row.deadline.on, locale)) }}</div>
+        <div class="figures quiet" :class="answer(row).tone ? `tone--${answer(row).tone}` : null">{{ isolateFigures(answer(row).text) }}</div>
+      </div>
+      <span v-else class="quiet usual">{{ row.withheld ? '' : answer(row).text }}</span>
+    </template>
+
+    <template #cell-severity="{ row }">
+      <StatusChip v-if="row.severity && !settled(row)" :tone="SEVERITY_TONES[row.severity]" :label="words.label('letters', 'severity_labels', row.severity)" />
+      <span v-else class="quiet usual" aria-hidden="true">{{ row.withheld ? '' : '—' }}</span>
+    </template>
+
+    <template #cell-state="{ row }">
+      <span v-if="!row.withheld">{{ words.label('letters', 'state_labels', row.state) }}</span>
+      <span v-else class="usual" />
+    </template>
+  </DataTable>
+</template>
+
+<style scoped>
+.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name:hover { text-decoration: underline; }
+.about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    margin-block-start: 2px;
+    font-size: 13px;
+    font-weight: 450;
+    line-height: 1.7;
+    color: var(--text-muted);
+}
+.withheld { margin: 0; font-size: 13.5px; font-weight: 450; color: var(--text-muted); }
+.stack { display: grid; justify-items: start; gap: 4px; }
+.quiet { color: var(--text-muted); }
+.tone--danger { font-weight: 600; color: var(--danger-text); }
+.tone--warning { font-weight: 600; color: var(--warning-text); }
+@media (max-width: 640px) {
+    .stack { justify-items: end; text-align: end; }
+    :deep(td:has(.usual)) { display: none; }
+}
+</style>

@@ -9,13 +9,17 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
+use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Gateway\AiSettings;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
+use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\LegalEntity;
+use App\Models\LegalSource;
 use App\Models\Permission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -294,6 +298,37 @@ final class AttachmentApiTest extends TestCase
         $this->actingAs($other)
             ->deleteJson('/api/v1/ai/conversations/attachments/'.$attachment->id)
             ->assertNotFound();
+    }
+
+    /**
+     * The one store also holds the originals of legal documents, published texts and closes. Their
+     * registers say who may open one, write that down, and say how long it is kept.
+     */
+    #[Test]
+    public function a_file_another_register_keeps_is_not_reached_through_a_conversation_by_whoever_uploaded_it(): void
+    {
+        $uploader = $this->reader([$this->alpha->id]);
+        $files = app(Attachments::class);
+        $entity = LegalEntity::query()->create(['name' => 'Filed Trading', 'country_code' => 'KW', 'status' => 'active']);
+        $source = LegalSource::query()->create([
+            'country_code' => 'KW', 'name' => 'Gazette', 'kind' => 'tax_authority', 'original_language' => 'ar', 'trust_tier' => 'official',
+        ]);
+        $close = ClosingPeriod::query()->create([
+            'company_id' => $this->alpha->id, 'scope' => 'month', 'label' => '2026-11',
+            'period_start' => '2026-11-01', 'period_end' => '2026-11-30', 'status' => 'open', 'opened_at' => now(),
+        ]);
+
+        $kept = [
+            'a legal document' => $files->storeForLegalEntity((int) $entity->id, $uploader, [], $this->csv('licence.csv')),
+            'a published text' => $files->storeForLegalSource((int) $source->id, $uploader, $this->csv('law.csv')),
+            'a closing paper' => $files->storeForClosingPeriod((int) $close->id, $uploader, (int) $this->alpha->id, $this->csv('bank.csv')),
+        ];
+
+        foreach ($kept as $what => $file) {
+            $this->actingAs($uploader)->getJson("/api/v1/ai/conversations/attachments/{$file->id}/download")->assertNotFound();
+            $this->actingAs($uploader)->deleteJson("/api/v1/ai/conversations/attachments/{$file->id}")->assertNotFound();
+            self::assertTrue(Storage::disk($file->disk())->exists((string) $file->refresh()->path), $what);
+        }
     }
 
     #[Test]

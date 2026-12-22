@@ -102,6 +102,22 @@ export function setReauthHandler(handler) {
     onReauthRequired = handler;
 }
 
+/*
+ * A policy that advises lets the operation through and says so beside the answer, which may be a
+ * file with no room in it for a sentence. The shell registers what shows it, so that no page has to
+ * remember to. An operation that was stopped needs nothing here: it is an error with a message.
+ */
+let onAdvised = () => {};
+
+export function setAdviceHandler(handler) {
+    onAdvised = handler;
+}
+
+function passOnAdvice(response) {
+    const said = response.headers?.get('X-Guardrail-Message');
+    if (said) onAdvised(decodeURIComponent(said));
+}
+
 export function getToken() {
     return sessionStorage.getItem(TOKEN_KEY);
 }
@@ -174,6 +190,8 @@ async function request(method, path, { body = null, params = null, signal = null
         // A network failure is not a server error: the UI says "no connection", not "500".
         throw new ApiError(0, { error: 'network', message: 'network_unreachable' });
     }
+
+    if (response.ok) passOnAdvice(response);
 
     if (raw) {
         if (response.ok) return response;

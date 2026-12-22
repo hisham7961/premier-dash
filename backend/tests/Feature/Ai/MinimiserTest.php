@@ -65,6 +65,35 @@ final class MinimiserTest extends TestCase
         $this->assertStringContainsString('شركة النور للتجارة', $minimiser->restore($outbound));
     }
 
+    /**
+     * What a lookup returns is encoded before its names are taken out, and JSON writes some letters
+     * of a name another way.
+     */
+    #[Test]
+    public function a_name_is_found_however_the_payload_writes_it(): void
+    {
+        $names = [1 => 'شركة "الصقر" للتجارة', 2 => 'North/South Trading', 3 => 'O\'Neil & Sons "Est. 1961"', 4 => 'École Générale', 5 => '1961'];
+
+        foreach ([0, JSON_UNESCAPED_UNICODE, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES, JSON_PRETTY_PRINT] as $flags) {
+            $minimiser = new Minimiser;
+
+            foreach ($names as $id => $name) {
+                $minimiser->learn('customer', $id, $name);
+            }
+
+            $payload = ['rows' => array_values($names), 'said' => mb_strtoupper($names[2]).' and '.$names[1]];
+            $encoded = json_encode($payload, $flags | JSON_THROW_ON_ERROR);
+            $this->assertEqualsCanonicalizing(array_values($names), $minimiser->surviving($encoded), 'a name is there and was not seen');
+
+            $outbound = $minimiser->apply($encoded);
+            $this->assertSame([], $minimiser->surviving($outbound));
+            $this->assertSame(
+                ['rows' => ['[[C1]]', '[[C2]]', '[[C3]]', '[[C4]]', '[[C5]]'], 'said' => '[[C2]] and [[C1]]'],
+                json_decode($outbound, true, flags: JSON_THROW_ON_ERROR),
+            );
+        }
+    }
+
     #[Test]
     public function the_same_entity_is_always_the_same_token(): void
     {

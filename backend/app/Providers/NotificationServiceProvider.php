@@ -9,22 +9,36 @@ use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Kpi\TargetMetrics;
 use App\Domain\Budgeting\BudgetProgress;
+use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Insights\InsightEngine;
-use App\Domain\Money\CurrencyConverter;
+use App\Domain\Legal\Modules\Due\DueNotice;
+use App\Domain\Legal\Modules\Due\DueNotices;
+use App\Domain\Notifications\Channels\ChannelRegistry;
+use App\Domain\Notifications\Channels\EmailChannel;
+use App\Domain\Notifications\Channels\InAppChannel;
+use App\Domain\Notifications\Channels\PushChannel;
+use App\Domain\Notifications\Channels\WhatsAppChannel;
+use App\Domain\Notifications\Detectors\BooksAuditDetector;
 use App\Domain\Notifications\Detectors\BudgetDetector;
+use App\Domain\Notifications\Detectors\ComplianceDateDetector;
 use App\Domain\Notifications\Detectors\DailySummaryDetector;
 use App\Domain\Notifications\Detectors\ExecutiveBriefDetector;
 use App\Domain\Notifications\Detectors\ExpiringStockDetector;
+use App\Domain\Notifications\Detectors\GuardrailDetector;
 use App\Domain\Notifications\Detectors\LargeOrderDetector;
 use App\Domain\Notifications\Detectors\LargePaymentDetector;
-use App\Domain\Notifications\Detectors\LegalDeadlineDetector;
+use App\Domain\Notifications\Detectors\LegalNoticeDetector;
 use App\Domain\Notifications\Detectors\LowStockDetector;
 use App\Domain\Notifications\Detectors\OverdueInvoiceDetector;
+use App\Domain\Notifications\Detectors\ProductPaperExpiryDetector;
 use App\Domain\Notifications\Detectors\SecurityEventDetector;
 use App\Domain\Notifications\Detectors\SyncFailingDetector;
 use App\Domain\Notifications\Detectors\TargetDetector;
+use App\Domain\Notifications\LegalNotices;
+use App\Domain\Notifications\NoLegalNotices;
 use App\Domain\Notifications\NotificationDispatcher;
 use App\Domain\Notifications\NotificationEngine;
+use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Notifications\Push\FcmPushTransport;
 use App\Domain\Notifications\Push\GoogleServiceAccount;
 use App\Domain\Notifications\Push\LogPushTransport;
@@ -36,36 +50,73 @@ use Illuminate\Support\ServiceProvider;
 
 class NotificationServiceProvider extends ServiceProvider
 {
+    /** @var list<string> the alert types the compliance centre answers for */
+    private const LEGAL_TYPES = [
+        NotificationTypes::LEGAL_DEADLINE_APPROACHING,
+        NotificationTypes::LEGAL_OBLIGATION_OVERDUE,
+        NotificationTypes::LEGAL_RENEWAL_DUE,
+        NotificationTypes::LEGAL_REGULATION_CHANGED,
+        NotificationTypes::LEGAL_APPROVAL_PENDING,
+        NotificationTypes::LEGAL_MONITORING,
+        NotificationTypes::LEGAL_SOURCE_UNREACHABLE,
+    ];
+
     public function register(): void
     {
         $this->app->scoped(RuleResolver::class, fn () => new RuleResolver);
 
-        $this->app->bind(NotificationDispatcher::class, fn ($app) => new NotificationDispatcher(
-            $app->make(RuleResolver::class),
-            $app->make(CurrencyConverter::class),
+        // One implementation per word in the vocabulary. The registry refuses to be built with a
+        // word missing, so a channel cannot be offered before something stands behind it.
+        $this->app->bind(ChannelRegistry::class, fn ($app) => new ChannelRegistry(
+            new InAppChannel,
+            new PushChannel($app->make(PushTransport::class)),
+            new EmailChannel,
+            new WhatsAppChannel,
         ));
+
+        $this->app->bindIf(LegalNotices::class, NoLegalNotices::class);
 
         // The order is the order the owner reads them in when several fire at once:
         // the platform's own health first, then money, then stock, then the digest.
         $this->app->bind(NotificationEngine::class, fn ($app) => new NotificationEngine(
             $app->make(NotificationDispatcher::class),
             $app->make(RuleResolver::class),
-            new SyncFailingDetector,
-            new SecurityEventDetector,
-            new LargeOrderDetector,
-            new LargePaymentDetector,
-            new OverdueInvoiceDetector,
-            new LowStockDetector($app->make(InventoryMetrics::class)),
-            new ExpiringStockDetector($app->make(InventoryMetrics::class)),
-            new LegalDeadlineDetector,
-            $app->make(ClosingDeadlineDetector::class),
-            new TargetDetector($app->make(TargetMetrics::class)),
-            new BudgetDetector($app->make(BudgetProgress::class)),
-            new DailySummaryDetector(
-                $app->make(SalesMetrics::class),
-                $app->make(FinanceMetrics::class),
-            ),
-            new ExecutiveBriefDetector($app->make(InsightEngine::class)),
+            ...[
+                new SyncFailingDetector,
+                new SecurityEventDetector,
+                new LargeOrderDetector,
+                new LargePaymentDetector,
+                new OverdueInvoiceDetector,
+                new LowStockDetector($app->make(InventoryMetrics::class)),
+                new ExpiringStockDetector($app->make(InventoryMetrics::class)),
+                ...array_map(
+                    static fn (string $type): LegalNoticeDetector => new LegalNoticeDetector(
+                        $type,
+                        $app->make(LegalNotices::class),
+                    ),
+                    self::LEGAL_TYPES,
+                ),
+                new ProductPaperExpiryDetector,
+                new BooksAuditDetector($app->make(BooksAudit::class)),
+                new ComplianceDateDetector(static fn ($now): array => array_map(
+                    static fn (DueNotice $notice): array => [
+                        'key' => $notice->key, 'entity' => $notice->legalEntityId, 'days' => $notice->item->daysLeft,
+                        'title' => $notice->title, 'title_ar' => $notice->titleAr,
+                        'body' => $notice->body, 'body_ar' => $notice->bodyAr,
+                        'link' => $notice->link, 'data' => $notice->data(), 'requires' => $notice->requires,
+                    ],
+                    $app->make(DueNotices::class)->worthSaying($now),
+                )),
+                $app->make(ClosingDeadlineDetector::class),
+                new GuardrailDetector,
+                new TargetDetector($app->make(TargetMetrics::class)),
+                new BudgetDetector($app->make(BudgetProgress::class)),
+                new DailySummaryDetector(
+                    $app->make(SalesMetrics::class),
+                    $app->make(FinanceMetrics::class),
+                ),
+                new ExecutiveBriefDetector($app->make(InsightEngine::class)),
+            ],
         ));
 
         // Null by default. A push transport is only as safe as the credential behind it, so

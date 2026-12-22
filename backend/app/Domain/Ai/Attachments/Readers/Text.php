@@ -179,4 +179,25 @@ final class Text
 
         return [rtrim($cut), true];
     }
+
+    /**
+     * Split long text into parts a model can take one at a time.
+     *
+     * Six parts is more of one file than any answer needs; past that the file is described as
+     * longer than what was read.
+     *
+     * @return list<string>
+     */
+    public static function parts(string $text, int $characters, int $most = 6): array
+    {
+        $parts = [];
+
+        do {
+            [$chunk, $cut] = self::cap($text, $characters);
+            $parts[] = $chunk;
+            $text = ltrim(mb_substr($text, mb_strlen($chunk)));
+        } while ($cut && $text !== '' && count($parts) < $most);
+
+        return $parts;
+    }
 }

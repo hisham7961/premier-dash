@@ -1,0 +1,259 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Guardrails;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Guardrails\GuardedOperation;
+use App\Domain\Legal\Guardrails\GuardrailAttempt;
+use App\Domain\Reporting\CustomReport;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\Definition\ReportPackages;
+use App\Models\ClosingPeriod;
+use App\Models\LegalEntity;
+use App\Models\LegalFiling;
+use App\Models\LegalTaxonomy;
+use App\Models\SavedAnalysis;
+use App\Models\TransferPricingWorkpaper;
+use App\Models\User;
+use App\Providers\Legal\ClosingPackages;
+use App\Providers\Legal\FilingDocuments;
+use App\Providers\Legal\TaxWorkingRecords;
+use App\Providers\Legal\TaxWorkpapers;
+use Carbon\CarbonInterface;
+use Illuminate\Http\Request;
+
+/**
+ * The file somebody is asking for, read off the request before the controller sees it.
+ *
+ * Which companies and which legal person it is about, what it is called and the days it covers.
+ * Null for anything the controller would refuse or would not find, so that a policy is never the
+ * first thing somebody hears about a file they may not have.
+ */
+final class GuardedExport
+{
+    public const COMPLIANCE_REPORT = 'compliance_report';
+
+    public const AUDIT_FINDINGS = 'audit_findings';
+
+    public const WORKPAPER = 'transfer_pricing_workpaper';
+
+    public const CUSTOM_REPORT = 'custom_report';
+
+    public const CLOSING_PACKAGE = 'closing_package';
+
+    public const FILING_DOCUMENT = ReportPackages::FILING;
+
+    public const TAX_WORKPAPER = ReportPackages::TAX_WORKPAPER;
+
+    public function __construct(private readonly CompanyContext $companies) {}
+
+    /** @param  string  $subject  what the route itself is about; `report` where the request names it */
+    public function attempt(Request $request, User $user, string $subject): ?GuardrailAttempt
+    {
+        return match ($subject) {
+            self::COMPLIANCE_REPORT, self::AUDIT_FINDINGS, self::WORKPAPER => $this->aboutAnEntity($request, $user, $subject),
+            self::CUSTOM_REPORT => $this->custom($request, $user),
+            self::CLOSING_PACKAGE => $this->package($request, $user),
+            self::FILING_DOCUMENT => $this->ofAFiling($request, $user),
+            self::TAX_WORKPAPER => $this->ofATaxWorking($request, $user),
+            default => $this->ofTheSelection($request, $user, $subject),
+        };
+    }
+
+    private function ofTheSelection(Request $request, User $user, string $subject): ?GuardrailAttempt
+    {
+        $report = $subject === 'report' ? (string) $request->string('report') : $subject;
+        $format = (string) $request->string('format', 'csv');
+
+        if ($this->companies->isEmpty()) {
+            return null;
+        }
+
+        if ($subject === 'report') {
+            $definition = in_array($report, ReportCatalogue::ids(), true) ? ReportCatalogue::get($report) : null;
+
+            if ($definition === null || ! $definition->permits($user) || ! in_array($format, $definition->formats, true)) {
+                return null;
+            }
+        } elseif (! in_array($format, ReportDefinition::TABLE_FORMATS, true)) {
+            return null;
+        }
+
+        return self::file($user, $report, $format, self::days($request), $this->companies->ids(), [], self::asked($request));
+    }
+
+    /** A file about one legal person. The one that is about its books names the company they are of. */
+    private function aboutAnEntity(Request $request, User $user, string $subject): ?GuardrailAttempt
+    {
+        $entity = $request->route('entity');
+        $paper = $request->route('workpaper');
+        $company = $request->filled('company_id') ? $request->integer('company_id') : null;
+        $format = (string) $request->string('format');
+
+        if (! $entity instanceof LegalEntity
+            || ! in_array($format, ReportDefinition::TABLE_FORMATS, true)
+            || ($company === null && $subject === self::AUDIT_FINDINGS)
+            || ($company !== null && ! $this->reaches($entity, $company))) {
+            return null;
+        }
+
+        if ($subject !== self::WORKPAPER) {
+            return self::file($user, $subject, $format, [null, null], $company === null ? [] : [$company], [(int) $entity->id], self::asked($request));
+        }
+
+        if (! $paper instanceof TransferPricingWorkpaper || (int) $paper->legal_entity_id !== (int) $entity->id) {
+            return null;
+        }
+
+        // The version as well: what was released is the paper as it stood.
+        return self::file($user, $subject, $format, self::between($paper->period_from, $paper->period_to), [], [(int) $entity->id], [
+            ...self::asked($request), 'workpaper' => (int) $paper->id, 'version' => (int) $paper->version,
+        ]);
+    }
+
+    /** A report somebody put together and kept. The request says nothing about it but its number. */
+    private function custom(Request $request, User $user): ?GuardrailAttempt
+    {
+        $kept = $request->route('report');
+
+        if ($this->companies->isEmpty() || ! $kept instanceof SavedAnalysis || $kept->kind !== SavedAnalysis::KIND_CUSTOM || ! $kept->isVisibleTo($user)) {
+            return null;
+        }
+
+        $report = CustomReport::fromStored($kept);
+
+        if ($report->problemsFor($user) !== []) {
+            return null;
+        }
+
+        $range = $report->dateRange();
+
+        // What it asks can be changed after it was released, and is then another question.
+        return self::file($user, self::CUSTOM_REPORT, $report->format, self::between($range->start, $range->end), $this->companies->ids(), [], [
+            'report' => (int) $kept->id, 'question' => $report->toArray(),
+        ]);
+    }
+
+    /** Everything behind a close, in one file. */
+    private function package(Request $request, User $user): ?GuardrailAttempt
+    {
+        $period = $request->route('period');
+        $kind = (string) $request->string('kind');
+
+        if (! $period instanceof ClosingPeriod || ClosingPackages::problemsMaking($period, $kind, $user) !== []) {
+            return null;
+        }
+
+        return self::file($user, $kind, ReportDefinition::PACKAGE_FORMAT, self::between($period->period_start, $period->period_end), [(int) $period->company_id], [], [
+            'period' => (int) $period->id, 'language' => app()->getLocale(),
+        ]);
+    }
+
+    /** The document that is reviewed, approved and handed to an authority. */
+    private function ofAFiling(Request $request, User $user): ?GuardrailAttempt
+    {
+        $filing = $request->route('filing');
+        $format = (string) $request->string('format');
+        $taxonomy = $request->filled('taxonomy_id') ? LegalTaxonomy::query()->find($request->integer('taxonomy_id')) : null;
+
+        if (! $filing instanceof LegalFiling
+            || ($request->filled('taxonomy_id') && $taxonomy === null)
+            || app(FilingDocuments::class)->problemsMaking($filing, $format, $taxonomy, $user) !== []) {
+            return null;
+        }
+
+        return self::file($user, self::FILING_DOCUMENT, $format, self::between($filing->period_from, $filing->period_to), [(int) $filing->company_id], [(int) $filing->legal_entity_id], [
+            'filing' => (int) $filing->id, 'taxonomy' => $taxonomy === null ? null : (int) $taxonomy->id, 'language' => app()->getLocale(),
+        ]);
+    }
+
+    /** A tax working somebody kept. What was kept does not change, so its number says what is in the file. */
+    private function ofATaxWorking(Request $request, User $user): ?GuardrailAttempt
+    {
+        $found = app(TaxWorkingRecords::class)->open((int) $request->route('working'));
+
+        if ($found === null || ! TaxWorkpapers::mayMake((string) $found['artifact']->inputs['kind'], $user)) {
+            return null;
+        }
+
+        $asked = $found['artifact']->inputs;
+
+        return self::file($user, self::TAX_WORKPAPER, ReportDefinition::PACKAGE_FORMAT, [$asked['from'], $asked['to']], [(int) $found['artifact']->company_id], [(int) $found['entity']->id], [
+            'working' => (int) $found['artifact']->id, 'language' => app()->getLocale(),
+        ]);
+    }
+
+    private function reaches(LegalEntity $entity, int $company): bool
+    {
+        return $this->companies->isGranted($company) && in_array($company, EntityBooks::verifiedCompanies($entity), true);
+    }
+
+    /**
+     * @param  array{0: string|null, 1: string|null}  $days
+     * @param  list<int>  $companyIds
+     * @param  list<int>  $legalEntityIds
+     * @param  array<array-key, mixed>  $asked
+     */
+    private static function file(User $user, string $report, string $format, array $days, array $companyIds, array $legalEntityIds, array $asked): GuardrailAttempt
+    {
+        [$from, $to] = $days;
+
+        return new GuardrailAttempt(
+            operation: GuardedOperation::EXPORT,
+            actor: $user,
+            companyIds: $companyIds,
+            legalEntityIds: $legalEntityIds,
+            subjectKey: 'report:'.$report,
+            // The days as well as the name of the period. "This month" released on the last day of
+            // one is not the next one.
+            request: ['asked' => $asked, 'from' => $from, 'to' => $to],
+            summary: ['report' => $report, 'format' => $format, 'from' => $from, 'to' => $to],
+        );
+    }
+
+    /**
+     * What was asked, without how it was asked for.
+     *
+     * @return array<array-key, mixed>
+     */
+    private static function asked(Request $request): array
+    {
+        return $request->except(['mode', 'locale', 'companies', 'entities']);
+    }
+
+    /** @return array{0: string|null, 1: string|null} */
+    private static function between(?CarbonInterface $from, ?CarbonInterface $to): array
+    {
+        return [$from?->toDateString(), $to?->toDateString()];
+    }
+
+    /**
+     * The first and last day a request covers, where it says so in a way anybody can read.
+     *
+     * @return array{0: string|null, 1: string|null}
+     */
+    private static function days(Request $request): array
+    {
+        $preset = (string) $request->string('range');
+
+        if (in_array($preset, DateRange::presets(), true)) {
+            $range = DateRange::preset($preset);
+
+            return self::between($range->start, $range->end);
+        }
+
+        $day = static function (string $key) use ($request): ?string {
+            $given = $request->input($key);
+
+            // Read before anything is validated, and shown to whoever releases it: a date or nothing.
+            return is_string($given) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $given) === 1 ? $given : null;
+        };
+
+        return [$day('from'), $day('to')];
+    }
+}

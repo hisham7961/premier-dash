@@ -210,4 +210,75 @@ final class ProductComplianceVocabulary
     {
         return in_array($status, self::STATUSES, true);
     }
+
+    /*
+     * ── A market nobody has opened a file for ─────────────────────────────────────────────────
+     *
+     * Not one of the statuses above, because those are answers about a file and here there is none.
+     * It is the default for every product in every market, and it never permits marketing:
+     * {@see self::permitsMarketing()} is a positive test and does not name it.
+     */
+    public const NOT_RECORDED = 'not_recorded';
+
+    /*
+     * ── What a certificate says about a manufacturing site ────────────────────────────────────
+     */
+    public const GOOD_MANUFACTURING_PRACTICE = 'good_manufacturing_practice';
+
+    public const QUALITY_MANAGEMENT = 'quality_management';
+
+    public const FACTORY_LICENCE = 'factory_licence';
+
+    public const HALAL_SITE = 'halal_site';
+
+    public const OTHER_SITE_CERTIFICATE = 'other';
+
+    /** @var list<string> */
+    public const SITE_CERTIFICATE_KINDS = [
+        self::GOOD_MANUFACTURING_PRACTICE, self::QUALITY_MANAGEMENT, self::FACTORY_LICENCE,
+        self::HALAL_SITE, self::OTHER_SITE_CERTIFICATE,
+    ];
+
+    /**
+     * What a label can be recorded as showing.
+     *
+     * Closed, because a rule that requires an element and a person who recorded one have to be
+     * using the same word. Free text on both sides would report a missing "expiry date" on a label
+     * that shows a "best before".
+     *
+     * @var list<string>
+     */
+    public const LABEL_ELEMENTS = [
+        'product_name', 'manufacturer', 'importer', 'authorised_representative', 'country_of_origin',
+        'ingredients', 'net_quantity', 'batch_number', 'production_date', 'expiry_date',
+        'directions_for_use', 'warnings', 'storage_conditions', 'registration_number',
+        'conformity_mark', 'nutrition_facts', 'allergens', 'age_limit', 'contact_details',
+    ];
+
+    /*
+     * ── What a market's rules make of a marketing claim ───────────────────────────────────────
+     */
+    public const CLAIM_NOT_RESEARCHED = 'not_researched';
+
+    public const CLAIM_PERMITTED = 'permitted';
+
+    public const CLAIM_PROHIBITED = 'prohibited';
+
+    public const CLAIM_REQUIRES_SUBSTANTIATION = 'requires_substantiation';
+
+    /** @var list<string> */
+    public const CLAIM_VERDICTS = [
+        self::CLAIM_NOT_RESEARCHED, self::CLAIM_PERMITTED, self::CLAIM_PROHIBITED,
+        self::CLAIM_REQUIRES_SUBSTANTIATION,
+    ];
+
+    /**
+     * What stands between a product and a border.
+     *
+     * @var list<string>
+     */
+    public const IMPORT_RESTRICTION_KINDS = [
+        ProductRequirement::PROHIBITED, ProductRequirement::RESTRICTED,
+        ProductRequirement::QUOTA, ProductRequirement::PRE_IMPORT_APPROVAL,
+    ];
 }

@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Notifications\Channels\ChannelRegistry;
+use App\Domain\Notifications\Channels\Channels;
 use App\Domain\Notifications\NotificationTypes;
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
@@ -29,6 +31,7 @@ final class NotificationRuleController extends Controller
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly CompanyContext $companies,
+        private readonly ChannelRegistry $channels,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -59,10 +62,13 @@ final class NotificationRuleController extends Controller
                 'name' => $meta['name'],
                 'name_ar' => $meta['name_ar'],
                 'description' => $meta['description'],
+                'description_ar' => $meta['description_ar'],
                 'configurable' => $meta['configurable'],
                 'thresholds' => $meta['thresholds'],
                 'rule' => $rule === null ? null : $this->present($rule),
-                'enabled' => $rule?->enabled ?? ! $meta['configurable'],
+                // With no rule of their own a person is told: that is what the resolver does, and
+                // a switch drawn "off" beside alerts that keep arriving would say the opposite.
+                'enabled' => $rule?->enabled ?? true,
             ];
         }
 
@@ -70,7 +76,8 @@ final class NotificationRuleController extends Controller
             'data' => $catalogue,
             'meta' => [
                 'default_quiet_hours' => config('premier.notifications.default_quiet_hours'),
-                'push_available' => (bool) config('premier.notifications.fcm_enabled'),
+                'push_available' => $this->channels->get(Channels::PUSH)->isConfigured(),
+                'channels' => $this->channels->describe(),
                 'note' => 'Alerts that warn about the platform itself cannot be switched off. Everything else can.',
             ],
         ]);
@@ -86,7 +93,7 @@ final class NotificationRuleController extends Controller
             'company_id' => ['nullable', ValidationRule::in($this->companies->ids())],
             'enabled' => ['required', 'boolean'],
             'channels' => ['sometimes', 'array'],
-            'channels.*' => [ValidationRule::in(['push', 'in_app'])],
+            'channels.*' => [ValidationRule::in(Channels::ALL)],
             'threshold_amount' => ['nullable', 'numeric', 'min:0'],
             'threshold_currency' => ['nullable', ...Currency::codeRules(), 'required_with:threshold_amount'],
             'threshold_qty' => ['nullable', 'numeric', 'min:0'],
@@ -112,6 +119,18 @@ final class NotificationRuleController extends Controller
             ], 422);
         }
 
+        // A channel nothing stands behind is refused, not stored. Stored, it reads as "I will be
+        // e-mailed" on the settings screen and nothing ever arrives.
+        $refusals = $this->channels->refusalsFor($data['channels'] ?? [], app()->getLocale());
+
+        if ($refusals !== []) {
+            return response()->json([
+                'error' => 'channel_unavailable',
+                'message' => implode(' ', $refusals),
+                'errors' => ['channels' => array_values($refusals)],
+            ], 422);
+        }
+
         $rule = NotificationRule::query()->firstOrNew([
             'user_id' => $user->id,
             'type' => $data['type'],
@@ -122,8 +141,10 @@ final class NotificationRuleController extends Controller
 
         $rule->fill($data);
         $rule->user_id = $user->id;
-        $rule->channels = $data['channels'] ?? ['push', 'in_app'];
-        $rule->max_per_day = $data['max_per_day'] ?? 20;
+        // Unsaid stays unsaid. Writing today's defaults into the row would freeze them, and a push
+        // service connected next month would never reach the people who had saved a rule before it.
+        $rule->channels = $data['channels'] ?? null;
+        $rule->max_per_day = $data['max_per_day'] ?? 50;
 
         if (array_key_exists('threshold_currency', $data) && $data['threshold_currency'] !== null) {
             $rule->threshold_currency = mb_strtoupper($data['threshold_currency']);
@@ -161,7 +182,8 @@ final class NotificationRuleController extends Controller
             'type' => $rule->type,
             'company_id' => $rule->company_id,
             'enabled' => $rule->enabled,
-            'channels' => $rule->channels ?? [],
+            'channels' => $rule->channels ?? Channels::DEFAULTS,
+            'channels_chosen' => $rule->channels !== null,
             'threshold_amount' => $rule->threshold_amount === null ? null : (string) $rule->threshold_amount,
             'threshold_currency' => $rule->threshold_currency,
             'threshold_qty' => $rule->threshold_qty === null ? null : (string) $rule->threshold_qty,

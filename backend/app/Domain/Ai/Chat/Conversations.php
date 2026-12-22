@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Chat;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
@@ -108,6 +109,8 @@ final class Conversations
             $about,
         );
 
+        $permissions = $this->permissionsBehind($answer);
+
         $reply = $this->record($conversation, [
             'role' => AiMessage::ASSISTANT,
             'content' => $answer->text,
@@ -137,7 +140,8 @@ final class Conversations
             'failure' => $answer->failure,
             'company_ids' => $answer->companyIds,
             'connection_ids' => $this->connectionsBehind($answer->companyIds, $companies),
-            'required_permissions' => $this->permissionsBehind($answer),
+            'legal_entity_ids' => $this->legalEntitiesBehind($permissions),
+            'required_permissions' => $permissions,
             'ai_model_id' => $answer->model?->id,
             'prompt_tokens' => $answer->promptTokens,
             'completion_tokens' => $answer->completionTokens,
@@ -199,8 +203,8 @@ final class Conversations
     /**
      * The turns this reader may see right now, in order, with the rest replaced.
      *
-     * Three scopes are revalidated here, not one — the companies, the Odoo connections behind
-     * them, and the permissions the answer's tools required. See `ReadScope`.
+     * Four scopes are revalidated here, not one: the companies, the Odoo connections behind them,
+     * the legal entities, and the permissions the answer's tools required. See `ReadScope`.
      *
      * The turns also carry a marker where the company scope changed from the turn before, so a
      * client can draw the break: §42 asks that a change of company *"make the context change
@@ -251,6 +255,8 @@ final class Conversations
             'failure' => $message->failure,
             'company_ids' => $message->company_ids,
             'connection_ids' => $message->connection_ids,
+            // Nor the legal entities: which ones there are is part of what was lost.
+            'legal_entity_ids' => null,
             // Not copied: the classification and the permission list describe what the answer
             // was and what it needed, and a reader who may not see the answer has no business
             // learning that it was confidential or which permission would unlock it.
@@ -392,6 +398,27 @@ final class Conversations
         // elsewhere, not a gap to paper over here; recording the context's own connections in
         // that case keeps the stored row no wider than the request that produced it.
         return $out === [] ? array_values($companies->connectionIds()) : $out;
+    }
+
+    /**
+     * The legal entities an answer could have spoken of: every one in scope, if it read any legal
+     * record at all.
+     *
+     * All of them and not the ones a tool named, for the reason the companies are kept that way. An
+     * answer that says nothing is open anywhere has spoken of each of them.
+     *
+     * @param  list<string>  $permissions  what the tools behind the answer required
+     * @return list<int>
+     */
+    private function legalEntitiesBehind(array $permissions): array
+    {
+        foreach ($permissions as $permission) {
+            if (str_starts_with($permission, 'legal.')) {
+                return app(LegalEntityContext::class)->ids();
+            }
+        }
+
+        return [];
     }
 
     /**

@@ -52,6 +52,7 @@ class Jurisdiction extends Model
             'is_active' => 'boolean',
             'fiscal_year_start_month' => 'integer',
             'fiscal_year_start_day' => 'integer',
+            'weekend_days' => 'array',
         ];
     }
 
@@ -96,7 +97,8 @@ class Jurisdiction extends Model
 
             $seen[$node->id] = true;
             $chain[] = $node;
-            $node = $node->parent;
+            // Asked for by name: a place read as one of a list has not had its parent loaded.
+            $node = $node->loadMissing('parent')->parent;
         }
 
         return $chain;

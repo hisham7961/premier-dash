@@ -20,6 +20,7 @@ use App\Http\Requests\AnalyticsRequest;
 use App\Http\Requests\CashFlowPlanDecisionRequest;
 use App\Http\Requests\CashFlowPlanRequest;
 use App\Http\Requests\CashFlowRequest;
+use App\Http\Support\ScenarioCash;
 use App\Models\CashFlowAssumption;
 use Illuminate\Http\JsonResponse;
 
@@ -47,6 +48,7 @@ class CashFlowController extends Controller
     public function __construct(
         private readonly CashFlowEngine $engine,
         private readonly PlanningAssumptionLog $plans,
+        private readonly ScenarioCash $scenarios,
     ) {}
 
     public function statement(CashFlowRequest $request): JsonResponse
@@ -78,7 +80,29 @@ class CashFlowController extends Controller
         $basis = $request->basis();
         $scenario = $request->scenario();
 
-        $statement = $this->engine->statement($context, $horizon, $basis, $scenario);
+        $supposed = null;
+
+        if ($request->legalScenario() !== null) {
+            $found = $this->scenarios->of($request->legalScenario(), $request->user(), $context);
+
+            abort_if($found === null, 404);
+
+            [$supposed, $problems] = $found;
+
+            if ($supposed === null) {
+                // Refused rather than served without it: the reader asked for a statement with this
+                // scenario in it, and one that quietly left it out would read as its answer.
+                return response()->json([
+                    'error' => 'unprocessable',
+                    'message' => $problems[0]['en'],
+                    'message_ar' => $problems[0]['ar'],
+                    'problems' => array_column($problems, 'code'),
+                    'details' => $problems,
+                ], 422);
+            }
+        }
+
+        $statement = $this->engine->statement($context, $horizon, $basis, $scenario, $supposed);
 
         return response()->json([
             'data' => $statement,

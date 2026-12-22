@@ -10,6 +10,7 @@ import { isolate } from './figureText.js';
 import { formatNumber } from '../lib/format.js';
 import { formatDecimal, formatPercent } from '../lib/money.js';
 import { basisText, isAvailable, isEstimate, isRange, rangeOf } from '../lib/metric.js';
+import { figuresAreSupposed } from '../composables/useEstimates.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -20,6 +21,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const saidAlready = figuresAreSupposed();
 
 function printed(value, { decimals, currency } = {}) {
     if (props.kind === 'percent') return formatPercent(value, { locale: locale.value });
@@ -41,7 +43,7 @@ const span = computed(() => {
   <MoneyText v-if="kind === 'money' && isAvailable(metric)" :metric="metric" :signed="signed" />
   <span v-else-if="isAvailable(metric)" class="value">
     <span class="num">{{ printed(metric.value) }}</span>
-    <span v-if="isEstimate(metric)" class="value__estimate" :title="basisText(metric, t, locale)">{{ t('metric.estimate') }}</span>
+    <span v-if="!saidAlready && isEstimate(metric)" class="value__estimate" :title="basisText(metric, t, locale)">{{ t('metric.estimate') }}</span>
   </span>
   <span v-else-if="isRange(metric)" class="figures">{{ span }}</span>
   <span v-else class="value__none">{{ t('metric.unavailable') }}</span>

@@ -548,10 +548,10 @@ html[dir='rtl'] .mirror {
     width: 1px;
     height: 1px;
     /*
-     * A table treats `width` as a minimum and grows to fit its content regardless, so every
-     * chart's hidden text equivalent was 356px wide and pushed the document two pixels past
-     * the viewport on a phone — a horizontal scrollbar on a page with nothing to scroll to.
-     * `max-width` does bind a table, and `clip-path` is what replaced the deprecated `clip`.
+     * For a box, never for a table: a table is as wide as its caption and as tall as its rows
+     * whatever is asked of it, which widened a phone's page and lengthened a desktop's. A chart's
+     * hidden table stands inside an element with this class. `clip-path` is what replaced the
+     * deprecated `clip`.
      */
     max-width: 1px;
     padding: 0;
@@ -561,15 +561,6 @@ html[dir='rtl'] .mirror {
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
-}
-
-/*
- * A table takes its width from its content whatever `width` says, so the chart's hidden text
- * equivalent stayed 223px wide and pushed the page two pixels past a phone's viewport — a
- * horizontal scrollbar with nothing to scroll to. Fixed layout is what makes a table obey.
- */
-table.sr-only {
-    table-layout: fixed;
 }
 
 .skeleton {

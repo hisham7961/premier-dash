@@ -182,6 +182,7 @@ function ariaSort(column) {
                                 figures: column.numeric && column.sentence,
                                 'td--nowrap': column.nowrap || column.numeric,
                                 'td--primary': index === 0 && totalsLabel,
+                                'td--nothing': ['', null, undefined].includes(totals[column.key]),
                             },
                         ]"
                     >
@@ -404,7 +405,12 @@ html[dir='rtl'] .table td.num { text-align: left; }
         max-width: 45%;
         font-size: 12px;
         font-weight: 600;
+        /* A long label wraps from its own edge of the card, not from the figure's. */
+        text-align: start;
         color: var(--text-muted);
+    }
+    html[dir='rtl'] .table td.num::before {
+        direction: rtl;
     }
     html[lang^='ar'] .table td::before {
         font-family: var(--font-arabic);
@@ -422,6 +428,10 @@ html[dir='rtl'] .table td.num { text-align: left; }
     .table td.td--primary::before {
         content: none;
     }
+    /* A total under some of the columns: on its card, a heading of one of the others names nothing. */
+    .table td.td--nothing:not(.td--primary) {
+        display: none;
+    }
     /*
      * A reference is one token. Shrink it before breaking it — unless it is the card's
      * heading, which on a customer's own page it is: every row there belongs to that
@@ -438,7 +448,12 @@ html[dir='rtl'] .table td.num { text-align: left; }
     .table td.td--nowrap > * {
         white-space: nowrap;
     }
+    /* The rule that parts a total from its column. A card has an edge of its own. */
+    .table tfoot td {
+        border-top: 0;
+    }
     .table tfoot tr {
+        margin-block: 10px 0;
         border-color: var(--text-muted);
         background: var(--surface-sunken);
     }

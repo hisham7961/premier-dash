@@ -6,8 +6,9 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\LawOfAPlace;
+use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 
@@ -73,21 +74,29 @@ final class LawfulPlanning
         .'القاعدة لا إثباتاً لتحققه، والاستحقاق يحتاج مستشاراً مؤهَّلاً يؤكّده بحسب الوقائع. ولا شيء '
         .'هنا مضمون.';
 
-    public function __construct(private readonly RulesInForce $rules = new RulesInForce) {}
+    public function __construct(private readonly LawOfAPlace $rules = new LawOfAPlace) {}
 
     /**
      * The options in force for a scenario's jurisdictions on its date.
      *
+     * @param  RuleSource|null  $rules  the rules a past run recorded, to reproduce it
      * @return array{options: list<array<string, mixed>>, coverage: Metric|null, verification: string, verification_ar: string, rule_versions: list<LegalRuleVersion>}
      */
-    public function for(LegalScenarioDefinition $definition): array
+    public function for(LegalScenarioDefinition $definition, ?RuleSource $rules = null): array
     {
+        $rules ??= new GoverningRules($this->rules);
         $asOf = (string) $definition->asOf;
+        $subjects = LegalScenarioType::subjects($definition->type);
         $options = [];
         $read = [];
 
         foreach ($definition->jurisdictionIds as $jurisdictionId) {
-            foreach ($this->rules->forJurisdiction($jurisdictionId, $asOf, self::GRANTING_KINDS) as [$rule, $version]) {
+            foreach ($rules->governingOn($jurisdictionId, $asOf, self::GRANTING_KINDS)['governing'] as [$rule, $version]) {
+                // A relief from tax on profit takes nothing off what a container is charged at the border.
+                if ($subjects !== null && ! in_array(RuleReading::topicOf($version), $subjects, true)) {
+                    continue;
+                }
+
                 $read[(int) $version->id] = $version;
                 $options[] = $this->option($rule, $version, $jurisdictionId);
             }
@@ -95,14 +104,12 @@ final class LawfulPlanning
 
         return [
             'options' => $options,
-            'coverage' => $options === [] ? Metric::unavailable(
+            'coverage' => $options === [] ? SimulatedBasis::unavailable(
                 Unavailable::NO_LEGAL_COVERAGE,
-                'No approved rule grants a relief or exemption for these jurisdictions on '.$asOf.'. '
-                    .'That is the absence of curated rules here, not a finding that the law grants '
-                    .'none.',
+                'No approved rule on file grants a relief from any of this in these places. Whether the law '
+                    .'grants one is not known.',
+                'لا قاعدة معتمدة مسجَّلة تمنح إعفاءً من شيء من هذا في هذه الأماكن. ولا يُعرف هل يمنحه القانون.',
                 ['jurisdictions' => $definition->jurisdictionIds, 'as_of' => $asOf],
-                'لا توجد قاعدة معتمدة تمنح إعفاءً أو استثناءً لهذه الولايات القضائية في '.$asOf.'. '
-                    .'وهذا غياب قواعد منسَّقة هنا، لا إثباتٌ بأن القانون لا يمنح شيئاً.',
             ) : null,
             'verification' => self::VERIFICATION,
             'verification_ar' => self::VERIFICATION_AR,
@@ -120,21 +127,7 @@ final class LawfulPlanning
         $outcome = (array) ($version->outcome ?? []);
 
         return [
-            'jurisdiction_id' => $jurisdictionId,
-            'rule_id' => (int) $rule->id,
-            'rule_key' => (string) $rule->key,
-            'rule_version_id' => (int) $version->id,
-            'rule_version_label' => (string) $version->version_label,
-            'effective_from' => $version->effective_from?->toDateString(),
-
-            // The *version* of the text, not the publication. §8 requires a rule to cite text
-            // somebody accepted, and a citation naming only the gazette resolves to whatever it
-            // says today.
-            'source_version_ids' => $version->sourceVersions()->pluck('legal_source_versions.id')
-                ->map(intval(...))->all(),
-
-            'title' => $rule->title,
-            'title_ar' => $rule->title_ar,
+            ...RuleCitation::of($rule, $version, $jurisdictionId),
             'scope' => isset($outcome['scope']) ? (string) $outcome['scope'] : null,
 
             // Full or partial, and the reduced rate where the relief is a reduction rather than a
@@ -176,13 +169,18 @@ final class LawfulPlanning
                 continue;
             }
 
+            [$label, $labelAr] = SuppositionName::called((string) $name, $spec);
+
             $conditions[] = [
                 'input' => (string) $name,
+                'label' => $label,
+                'label_ar' => $labelAr,
                 'type' => isset($spec['type']) ? (string) $spec['type'] : null,
                 'source' => isset($spec['source']) ? (string) $spec['source'] : null,
                 'fact_key' => $spec['fact_key'] ?? null,
                 'derived_key' => $spec['derived_key'] ?? null,
                 'sale_key' => $spec['sale_key'] ?? null,
+                'record_key' => $spec['record_key'] ?? null,
                 'unit' => $spec['unit'] ?? null,
                 'period' => $spec['period'] ?? null,
 

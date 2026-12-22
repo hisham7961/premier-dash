@@ -274,8 +274,11 @@ const formatOptions = computed(() =>
     (meta.value?.formats ?? ['pdf', 'xlsx', 'csv']).map((id) => ({ value: id, label: id.toUpperCase() })),
 );
 
+/* The cadences that name a day of the month: the quarter's first month, and January. */
+const ON_A_DAY_OF_THE_MONTH = ['monthly', 'quarterly', 'annual'];
+
 const cadenceOptions = computed(() =>
-    ['daily', 'weekly', 'monthly'].map((id) => ({ value: id, label: t(`reports.cadence.${id}`) })),
+    ['daily', 'weekly', ...ON_A_DAY_OF_THE_MONTH].map((id) => ({ value: id, label: t(`reports.cadence.${id}`) })),
 );
 
 /* Business time, not the reader's own clock: the server delivers on Kuwait hours. */
@@ -304,7 +307,9 @@ function cadenceText(row) {
         return t('reports.cadenceWeekly', { day: t(`weekday.${row.weekday ?? 0}`), at });
     }
 
-    return t('reports.cadenceMonthly', { day: row.day_of_month ?? 1, at });
+    const key = { quarterly: 'cadenceQuarterly', annual: 'cadenceAnnual' }[row.cadence] ?? 'cadenceMonthly';
+
+    return t(`reports.${key}`, { day: row.day_of_month ?? 1, at });
 }
 
 /** The report a stored definition names, in the reader's language. */
@@ -509,7 +514,7 @@ async function saveSchedule() {
         cadence: scheduleCadence.value,
         hour: Number(scheduleHour.value),
         weekday: scheduleCadence.value === 'weekly' ? Number(scheduleWeekday.value) : null,
-        day_of_month: scheduleCadence.value === 'monthly' ? Number(scheduleDay.value) : null,
+        day_of_month: ON_A_DAY_OF_THE_MONTH.includes(scheduleCadence.value) ? Number(scheduleDay.value) : null,
         enabled: true,
     };
 
@@ -957,7 +962,7 @@ watch(() => filters.analyticsQuery, () => {
                 <UiField v-if="scheduleCadence === 'weekly'" :label="t('reports.weekdayLabel')">
                     <UiSelect v-model="scheduleWeekday" :options="weekdayOptions" />
                 </UiField>
-                <UiField v-if="scheduleCadence === 'monthly'" :label="t('reports.dayLabel')">
+                <UiField v-if="ON_A_DAY_OF_THE_MONTH.includes(scheduleCadence)" :label="t('reports.dayLabel')">
                     <UiSelect v-model="scheduleDay" :options="dayOptions" />
                 </UiField>
                 <UiField :label="t('reports.hourLabel')">

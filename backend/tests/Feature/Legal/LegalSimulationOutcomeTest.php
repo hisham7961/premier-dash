@@ -80,7 +80,7 @@ final class LegalSimulationOutcomeTest extends TestCase
         $unavailable = $entry['unavailable'];
         self::assertSame(Metric::UNAVAILABLE, $unavailable->state);
         self::assertSame(Unavailable::NO_LEGAL_COVERAGE, $unavailable->reason);
-        self::assertStringContainsString('not the same as not crossing', (string) $unavailable->detail);
+        self::assertStringContainsString('not the same as not passing', (string) $unavailable->detail);
         self::assertStringContainsString('ليس كعدم التجاوز', (string) $unavailable->detailAr);
 
         // And no risk is asserted from an absence: a crossing nobody can test raises no finding.
@@ -548,6 +548,7 @@ final class LegalSimulationOutcomeTest extends TestCase
         // And WHICH property of the sale. A condition reading "a property of the sale" without
         // naming it tells a reader nothing about what they would have to produce.
         self::assertSame('customer_country', $option['conditions'][0]['sale_key']);
+        self::assertSame(['Country of the customer', 'دولة العميل'], [$option['conditions'][0]['label'], $option['conditions'][0]['label_ar']]);
         self::assertNull($option['conditions'][0]['is_established']);
 
         // The caveat is on the option itself, not only at the top of the list: a client rendering
@@ -582,7 +583,7 @@ final class LegalSimulationOutcomeTest extends TestCase
         // statement about the law rather than about this platform's coverage.
         self::assertSame(Metric::UNAVAILABLE, $planning['coverage']?->state);
         self::assertSame(Unavailable::NO_LEGAL_COVERAGE, $planning['coverage']?->reason);
-        self::assertStringContainsString('not a finding that the law grants none', (string) $planning['coverage']?->detail);
+        self::assertStringContainsString('Whether the law grants one is not known.', (string) $planning['coverage']?->detail);
     }
 
     #[Test]

@@ -23,11 +23,13 @@ use App\Models\LegalEntityCompany;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\ClosesARisk;
 use Tests\TestCase;
 
 /**
@@ -48,6 +50,7 @@ use Tests\TestCase;
  */
 final class LegalCostAndCriticalRiskTest extends TestCase
 {
+    use ClosesARisk;
     use RefreshDatabase;
 
     private ?int $citedVersion = null;
@@ -103,11 +106,11 @@ final class LegalCostAndCriticalRiskTest extends TestCase
             CarbonImmutable::parse('2026-12-31'),
         );
 
-        foreach (['incurred', 'committed'] as $key) {
+        foreach (['incurred' => 'spent', 'committed' => 'owed'] as $key => $word) {
             self::assertSame(Metric::UNAVAILABLE, $recorded[$key]->state, $key);
             self::assertNull($recorded[$key]->value, $key);
-            self::assertSame(Unavailable::DATA_NOT_AVAILABLE, $recorded[$key]->reason, $key);
-            self::assertStringContainsString('not the same as nothing spent', (string) $recorded[$key]->detail);
+            self::assertSame(Unavailable::NO_ACTIVITY, $recorded[$key]->reason, $key);
+            self::assertStringContainsString('not the same as nothing '.$word, (string) $recorded[$key]->detail);
         }
     }
 
@@ -241,6 +244,58 @@ final class LegalCostAndCriticalRiskTest extends TestCase
         self::assertNotSame('', trim((string) $metric->meta['method']));
         self::assertCount(3, $metric->meta['points']);
         self::assertStringContainsString('not money owed', (string) $metric->meta['is_not_a_commitment']);
+    }
+
+    /** Real months are uneven, and what is worked out of them does not end after six decimals. */
+    #[Test]
+    public function an_uneven_history_is_projected_like_any_other(): void
+    {
+        $history = [];
+
+        foreach (['2100', '2100', '2250', '2100', '2400', '2400', '2350', '2500', '2450', '2600'] as $month => $amount) {
+            $history[sprintf('2026-%02d-01', $month + 1)] = $amount;
+        }
+
+        $metric = app(LegalCostOutlook::class)->project($history, 'AED', horizonMonths: 3);
+        $months = array_map(static fn (array $point): BigDecimal => BigDecimal::of($point['value']), $metric->meta['points']);
+
+        self::assertSame(Metric::ESTIMATED, $metric->state);
+        self::assertCount(3, $months);
+        self::assertEqualsWithDelta(
+            BigDecimal::sum(...$months)->toFloat(),
+            (float) $metric->value?->jsonSerialize()['amount'],
+            // The figure is printed in fils.
+            0.006,
+            'the months do not add up to the figure above them',
+        );
+    }
+
+    #[Test]
+    public function every_method_tried_says_how_wrong_it_was_or_why_it_could_not_be_tried(): void
+    {
+        $history = [];
+
+        foreach (range(0, 11) as $month) {
+            $history[sprintf('2026-%02d-01', $month + 1)] = (string) (100 + 10 * $month);
+        }
+
+        // As a client reads it, and not as the objects behind it.
+        $meta = json_decode(json_encode(app(LegalCostOutlook::class)->project($history, 'KWD')->meta), true);
+        $tried = array_column($meta['methods_considered'], null, 'method');
+
+        self::assertArrayHasKey($meta['method'], $tried, 'the method used is not among the ones tried');
+        self::assertGreaterThan(1, count($tried));
+
+        foreach ($tried as $method) {
+            self::assertNotSame($method['label'], $method['label_ar']);
+            self::assertTrue(
+                $method['accuracy']['mae'] !== null || (filled($method['accuracy']['reason'] ?? null) && filled($method['accuracy']['reason_ar'] ?? null)),
+                $method['method'].' was passed over without a word',
+            );
+        }
+
+        $errors = array_filter(array_map(static fn (array $method): ?string => $method['accuracy']['mae'], $tried), filled(...));
+        self::assertEqualsWithDelta((float) min($errors), (float) $tried[$meta['method']]['accuracy']['mae'], 0.000001, 'a method that did worse was used');
     }
 
     #[Test]
@@ -533,12 +588,13 @@ final class LegalCostAndCriticalRiskTest extends TestCase
 
         self::assertSame(1, app(ControlTower::class)->figures()['figures']['critical_legal_risks']->value);
 
-        // Closed the way the schema insists on: a closure names who closed it and when. Writing
-        // the state alone is refused, which is itself worth knowing and is asserted below.
+        // Closed the way the schema insists on: a closure names who closed it, when, and the
+        // approval it was closed on. Writing the state alone is refused, asserted below.
         LegalRisk::query()->withoutLegalEntityScope()->whereKey($risk->id)->update([
             'remediation_state' => RiskVocabulary::RESOLVED,
             'closed_by' => $this->reviewer()->id,
             'closed_at' => now(),
+            'closure_approval_id' => $this->spentClosure((int) $entity->id, $this->reviewer()),
         ]);
 
         self::assertSame(0, app(ControlTower::class)->figures()['figures']['critical_legal_risks']->value);

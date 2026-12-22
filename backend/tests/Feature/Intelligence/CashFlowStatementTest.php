@@ -703,6 +703,8 @@ final class CashFlowStatementTest extends TestCase
             'collection_delay',
             'recurring_costs',
             'planning_assumptions',
+            // A scenario laid beside them, null until a reader asks for one.
+            'legal_scenario',
         ], array_keys($response->json('data.inputs')));
 
         $meta = $response->json('meta');

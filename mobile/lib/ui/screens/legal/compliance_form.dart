@@ -1,0 +1,719 @@
+/// One form for everything the compliance pages record, drawn from the questions it is given.
+///
+/// The server checks what was entered and says what is wrong in sentences. The ones about a question
+/// of this form are printed beside it and the rest above the button, so no rule is kept a second
+/// time here.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/api_client.dart';
+import '../../../core/formats.dart';
+import '../../../data/repositories.dart';
+import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart';
+import '../../../models/compliance_forms.dart';
+import '../../../models/json.dart';
+import '../../../theme/app_theme.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+
+// ─── What a form chooses from ───
+
+/// One thing to choose: the value that is sent, and its name.
+typedef Option = (String, String);
+
+/// The list a question chooses from, or null for one that carries its own options.
+String? _listOf(Question question) => switch (question.type) {
+  'record' || 'records' => 'records:${question.recordKind}',
+  'place' || 'places' => 'place',
+  'jurisdiction' || 'jurisdictions' => 'jurisdiction',
+  'document' || 'documents' => 'document',
+  'person' || 'control' || 'duty' || 'risk' || 'area' => question.type,
+  _ => null,
+};
+
+/// Every list these questions choose from, each asked for once.
+///
+/// Asked for when a form opens and not kept: somebody may have added the document this form is
+/// about a minute ago, at a desk.
+Future<Map<String, List<Option>>> _choices(
+  ComplianceRepository repository,
+  Strings strings,
+  List<Question> questions,
+) async {
+  final formats = Formats(strings.locale.languageCode);
+  List<Option> named(Object? rows, [String key = 'name']) => [
+    for (final row in rowsOf(rows)) ('${row['id']}', said(strings, row, key)),
+  ];
+
+  Future<List<Option>> ask(String list) async {
+    if (list.startsWith('records:')) {
+      return named((await repository.records(list.substring(8), most: 200))['data'], 'label');
+    }
+
+    return switch (list) {
+      'person' => named((await repository.people())['data']),
+      'jurisdiction' => named((await repository.jurisdictions())['data']),
+      'control' => named((await repository.controls())['data'], 'title'),
+      'area' => [
+        for (final area in await repository.openAreas())
+          if (!isTool(area)) ('${area['key']}', said(strings, area)),
+      ],
+      'place' => [
+        for (final row in rowsOf((await repository.places())['data']))
+          ('${row['value']}', said(strings, row)),
+      ],
+      // A replaced copy proves nothing about today, so it is not offered.
+      'document' => named([
+        for (final row in rowsOf((await repository.documents())['data']))
+          if (row['state'] == 'active' && row['superseded_by_id'] == null) row,
+      ], 'title'),
+      // Nobody can choose a risk whose title they may not read.
+      'risk' => named([
+        for (final row in rowsOf((await repository.risks())['data']))
+          if (row['masked'] != true) row,
+      ], 'title'),
+      _ => [
+        for (final row in rowsOf((await repository.duties())['data']))
+          ('${row['id']}', forPeriod(strings, formats, said(strings, row, 'rule_title'), row)),
+      ],
+    };
+  }
+
+  final lists = {for (final question in questions) ?_listOf(question)}.toList();
+  final answers = await Future.wait([for (final list in lists) ask(list)]);
+
+  return Map.fromIterables(lists, answers);
+}
+
+// ─── The form ───
+
+/// A sheet that puts its questions and hands over the server's answer. It closes with that answer,
+/// or with null when it was put away.
+class QuestionSheet extends StatefulWidget {
+  const QuestionSheet({
+    super.key,
+    required this.title,
+    required this.repository,
+    required this.questions,
+    required this.save,
+    this.held = const [],
+    this.note,
+    this.action,
+    this.danger = false,
+  });
+
+  final String title;
+  final ComplianceRepository repository;
+  final List<Question> questions;
+
+  /// What an entry's fields say, or what the form starts from: `{key, value, withheld}`.
+  final List<Json> held;
+  final Future<Json> Function(Json sent) save;
+  final String? note;
+
+  /// What its button says, where that is more than to save.
+  final String? action;
+  final bool danger;
+
+  @override
+  State<QuestionSheet> createState() => _QuestionSheetState();
+}
+
+class _QuestionSheetState extends State<QuestionSheet> with Acts {
+  late final Answers _answers = formValues(widget.questions, widget.held);
+  late Future<Map<String, List<Option>>> _lists;
+
+  /// Required questions that were open when somebody pressed the button.
+  Set<String> _empty = const {};
+  bool _asked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_asked) return;
+    _asked = true;
+    _lists = _choices(widget.repository, Strings.of(context), widget.questions);
+  }
+
+  void _askAgain() => setState(() {
+    _lists = _choices(widget.repository, Strings.of(context), widget.questions);
+  });
+
+  Future<void> _done() async {
+    final open = leftEmpty(widget.questions, _answers);
+    setState(() {
+      _empty = open;
+      refusals = const [];
+      refused = null;
+    });
+    if (open.isNotEmpty) return;
+
+    Json? answer;
+    final done = await act(
+      () async => answer = await widget.save(formPayload(widget.questions, _answers)),
+    );
+    if (done && mounted) Navigator.of(context).pop(answer);
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _lists,
+    builder: (context, lists) {
+      final strings = Strings.of(context);
+      final questions = asksNow(widget.questions, _answers);
+      final beside = besideQuestions(strings, refused, {for (final one in questions) one.key});
+      final completes = [
+        for (final one in questions)
+          if (one.completes && !one.required) one.label,
+      ];
+
+      return ActSheet(
+        title: widget.title,
+        body: widget.note,
+        action: widget.action ?? strings('app.save'),
+        danger: widget.danger,
+        busy: busy,
+        refusals: [
+          for (final reason in refusals)
+            if (!beside.containsValue(reason)) reason,
+          if (_empty.isNotEmpty) strings('legal.compliance.form.neededAbove'),
+        ],
+        onDone: lists.hasData ? _done : null,
+        children: [
+          if (lists.hasError)
+            StateBlock(
+              state: Loadable<Object>()
+                  .failed(
+                    lists.error is ApiException
+                        ? lists.error! as ApiException
+                        : ApiException(status: 500, code: 'client', message: '${lists.error}'),
+                  )
+                  .state,
+              onRetry: () async => _askAgain(),
+            )
+          else if (!lists.hasData)
+            const PanelSkeleton(rows: 3, panel: false, scrollable: false)
+          else ...[
+            if (completes.isNotEmpty)
+              ProseText(
+                strings('legal.compliance.form.completes', {
+                  'fields': formatsOf(context).list(completes),
+                }),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            for (final question in questions)
+              _Asked(
+                key: ValueKey(question.key),
+                repository: widget.repository,
+                question: question,
+                answer: _answers[question.key],
+                options: [
+                  if (_listOf(question) case final list?)
+                    ...lists.data![list]!
+                  else
+                    for (final one in question.options) ('${one['value']}', said(strings, one)),
+                ],
+                error:
+                    beside[question.key] ??
+                    (_empty.contains(question.key)
+                        ? strings('legal.compliance.form.needed')
+                        : null),
+                onChanged: (value) => setState(() {
+                  _answers[question.key] = value;
+                  _empty = {..._empty}..remove(question.key);
+                }),
+              ),
+          ],
+        ],
+      );
+    },
+  );
+}
+
+/// One question, drawn from what it was declared to be. Nothing here knows one by its name.
+class _Asked extends StatelessWidget {
+  const _Asked({
+    super.key,
+    required this.repository,
+    required this.question,
+    required this.answer,
+    required this.options,
+    required this.error,
+    required this.onChanged,
+  });
+
+  final ComplianceRepository repository;
+  final Question question;
+  final Object? answer;
+  final List<Option> options;
+  final String? error;
+  final ValueChanged<Object?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final label = question.label;
+    final help = question.help == null || question.help!.isEmpty ? null : question.help;
+    final chosen = '${answer ?? ''}';
+
+    return switch (question.type) {
+      'date' => DayField(
+        label: label,
+        value: chosen.isEmpty ? null : chosen,
+        hint: help,
+        error: error,
+        required: question.required,
+        onChanged: (day) => onChanged(day ?? ''),
+      ),
+      'moment' => _MomentField(
+        label: label,
+        value: chosen.isEmpty ? null : chosen,
+        hint: [?help, strings('legal.compliance.form.businessTime')].join(' '),
+        error: error,
+        required: question.required,
+        onChanged: (moment) => onChanged(moment ?? ''),
+      ),
+      'yes_no' => _PickField(
+        label: label,
+        options: [('yes', strings('legal.compliance.yes')), ('no', strings('legal.compliance.no'))],
+        chosen: [if (chosen.isNotEmpty) chosen],
+        hint: help,
+        error: error,
+        required: question.required,
+        onChanged: (picked) => onChanged(picked.firstOrNull ?? ''),
+      ),
+      'choice' ||
+      'person' ||
+      'document' ||
+      'jurisdiction' ||
+      'place' ||
+      'control' ||
+      'duty' ||
+      'risk' ||
+      'area' ||
+      'record' => _PickField(
+        label: label,
+        options: options,
+        chosen: [if (chosen.isNotEmpty) chosen],
+        hint: help,
+        error: error,
+        required: question.required,
+        onChanged: (picked) => onChanged(picked.firstOrNull ?? ''),
+      ),
+      'choices' || 'places' || 'records' || 'jurisdictions' || 'documents' => _PickField(
+        label: label,
+        options: options,
+        chosen: [for (final one in listOf(answer)) '$one'],
+        several: true,
+        hint: help,
+        error: error,
+        required: question.required,
+        onChanged: onChanged,
+      ),
+      'words' => WordsField(
+        label: label,
+        value: listOf(answer).join('\n'),
+        lines: 2,
+        hint: [?help, strings('legal.compliance.form.onePerLine')].join(' '),
+        error: error,
+        onChanged: (written) => onChanged([
+          for (final line in written.split('\n'))
+            if (line.trim().isNotEmpty) line.trim(),
+        ]),
+      ),
+      'amount' => _AmountField(
+        label: label,
+        amount: mapOf(answer),
+        hint: help,
+        error: error,
+        onChanged: onChanged,
+      ),
+      'steps' => _StepsField(
+        label: label,
+        steps: rowsOf(answer),
+        repository: repository,
+        error: error,
+        onChanged: onChanged,
+      ),
+      _ => WordsField(
+        label: label,
+        value: chosen,
+        lines: question.type == 'note' ? question.lines : 1,
+        number: question.type == 'number',
+        hint: help,
+        error: error,
+        onChanged: onChanged,
+      ),
+    };
+  }
+}
+
+/// An amount and the money it is in, side by side.
+class _AmountField extends StatelessWidget {
+  const _AmountField({
+    required this.label,
+    required this.amount,
+    required this.onChanged,
+    this.hint,
+    this.error,
+  });
+
+  final String label;
+  final Json amount;
+  final ValueChanged<Object?> onChanged;
+  final String? hint;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 8,
+    children: [
+      Expanded(
+        flex: 5,
+        child: WordsField(
+          label: label,
+          value: '${amount['amount'] ?? ''}',
+          number: true,
+          hint: hint,
+          error: error,
+          onChanged: (written) => onChanged({...amount, 'amount': written}),
+        ),
+      ),
+      Expanded(
+        flex: 3,
+        child: WordsField(
+          label: Strings.of(context)('legal.compliance.form.currency'),
+          value: '${amount['currency'] ?? ''}',
+          onChanged: (written) => onChanged({...amount, 'currency': written.trim().toUpperCase()}),
+        ),
+      ),
+    ],
+  );
+}
+
+/// A day and an hour, in the time the business keeps wherever this phone is.
+class _MomentField extends StatelessWidget {
+  const _MomentField({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    required this.required,
+    this.hint,
+    this.error,
+  });
+
+  final String label;
+
+  /// `2026-07-15T14:30`, or null while none is chosen.
+  final String? value;
+  final ValueChanged<String?> onChanged;
+  final bool required;
+  final String? hint;
+  final String? error;
+
+  Future<void> _choose(BuildContext context) async {
+    final here = Formats.toBusiness(DateTime.now());
+    final from = DateTime.tryParse('${value ?? ''}:00Z') ?? here;
+    final day = await showDatePicker(
+      context: context,
+      initialDate: from,
+      firstDate: DateTime.utc(here.year - 20),
+      lastDate: DateTime.utc(here.year + 5, 12, 31),
+    );
+    if (day == null || !context.mounted) return;
+
+    final hour = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(from));
+    if (hour == null) return;
+
+    String two(int n) => n.toString().padLeft(2, '0');
+    onChanged('${isoDay(day)}T${two(hour.hour)}:${two(hour.minute)}');
+  }
+
+  @override
+  Widget build(BuildContext context) => PressField(
+    label: label,
+    // Written as an instant of the business, so that it is read back as the hour that was chosen.
+    value: value == null ? null : formatsOf(context).dateTime('$value:00+03:00'),
+    hint: hint,
+    error: error,
+    icon: Icons.schedule_rounded,
+    onTap: () => _choose(context),
+    onClear: required ? null : () => onChanged(null),
+  );
+}
+
+/// The steps of a workflow in the order they are carried out, each written on a sheet of its own.
+class _StepsField extends StatelessWidget {
+  const _StepsField({
+    required this.label,
+    required this.steps,
+    required this.repository,
+    required this.onChanged,
+    this.error,
+  });
+
+  final String label;
+  final List<Json> steps;
+  final ComplianceRepository repository;
+  final ValueChanged<List<Json>> onChanged;
+  final String? error;
+
+  Future<void> _write(BuildContext context, [int? at]) async {
+    final strings = Strings.of(context);
+    final step = await showSheet<Json>(
+      context,
+      QuestionSheet(
+        title: at == null
+            ? strings('legal.compliance.workflow.addStep')
+            : said(strings, steps[at], 'title'),
+        repository: repository,
+        questions: workflowStepQuestions(strings),
+        held: at == null ? const [] : starting(steps[at]),
+        action: strings('filters.apply'),
+        // Kept with the others until the whole workflow is saved.
+        save: (sent) async => sent,
+      ),
+    );
+    if (step == null) return;
+
+    onChanged([
+      for (final (index, one) in steps.indexed) index == at ? {...one, ...step} : one,
+      if (at == null) step,
+    ]);
+  }
+
+  void _lift(int at) =>
+      onChanged([...steps.take(at - 1), steps[at], steps[at - 1], ...steps.skip(at + 1)]);
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final text = Theme.of(context).textTheme;
+    final colors = PremierColors.of(context);
+    String word(String key) => strings('legal.compliance.workflow.$key');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: text.titleMedium?.copyWith(fontSize: 15)),
+        for (final (index, step) in steps.indexed)
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () => _write(context, index),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ProseText(
+                          '${formats.count(index + 1)}. ${isolated(said(strings, step, 'title'))}',
+                          style: text.bodyMedium?.copyWith(color: colors.text),
+                        ),
+                        ProseText(stepTerms(strings, step), style: text.bodySmall),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (index > 0)
+                IconButton(
+                  icon: const Icon(Icons.arrow_upward_rounded, size: 20),
+                  tooltip: word('earlier'),
+                  onPressed: () => _lift(index),
+                ),
+              IconButton(
+                icon: const Icon(Icons.close_rounded, size: 20),
+                tooltip: strings('legal.compliance.form.removeStep'),
+                onPressed: () => onChanged([...steps.take(index), ...steps.skip(index + 1)]),
+              ),
+            ],
+          ),
+        const SizedBox(height: 4),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton(onPressed: () => _write(context), child: Text(word('addStep'))),
+        ),
+        if (error case final words?)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(words, style: text.bodySmall?.copyWith(color: colors.negative)),
+          ),
+      ],
+    );
+  }
+}
+
+/// When a step is due and whether somebody else approves it, in one line.
+String stepTerms(Strings strings, Json step) => [
+  if (step['due_offset_days'] case final days?)
+    strings.plural('legal.compliance.workflow.afterDays', countOf(days)),
+  if (step['needs_approval'] == true) strings('legal.compliance.workflow.needsApproval'),
+].join(strings.isArabic ? '، ' : ', ');
+
+/// One or several of a list, chosen from a sheet that can be searched where the list is long.
+class _PickField extends StatelessWidget {
+  const _PickField({
+    required this.label,
+    required this.options,
+    required this.chosen,
+    required this.onChanged,
+    required this.required,
+    this.several = false,
+    this.hint,
+    this.error,
+  });
+
+  final String label;
+  final List<Option> options;
+  final List<String> chosen;
+  final ValueChanged<List<String>> onChanged;
+  final bool required;
+  final bool several;
+  final String? hint;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final names = [
+      for (final (value, name) in options)
+        if (chosen.contains(value)) isolated(name),
+    ];
+
+    return PressField(
+      label: label,
+      value: names.isEmpty ? null : formatsOf(context).list(names),
+      hint: options.isEmpty ? strings('legal.compliance.form.nothingToChoose') : hint,
+      error: error,
+      onTap: options.isEmpty
+          ? null
+          : () async {
+              final picked = await showSheet<List<String>>(
+                context,
+                _PickSheet(title: label, options: options, chosen: chosen, several: several),
+              );
+              if (picked != null) onChanged(picked);
+            },
+      onClear: required || several ? null : () => onChanged(const []),
+    );
+  }
+}
+
+class _PickSheet extends StatefulWidget {
+  const _PickSheet({
+    required this.title,
+    required this.options,
+    required this.chosen,
+    required this.several,
+  });
+
+  final String title;
+  final List<Option> options;
+  final List<String> chosen;
+  final bool several;
+
+  @override
+  State<_PickSheet> createState() => _PickSheetState();
+}
+
+class _PickSheetState extends State<_PickSheet> {
+  late final Set<String> _chosen = {...widget.chosen};
+  String _search = '';
+
+  void _press(String value) {
+    if (!widget.several) return Navigator.of(context).pop([value]);
+
+    setState(() => _chosen.contains(value) ? _chosen.remove(value) : _chosen.add(value));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final colors = PremierColors.of(context);
+    final wanted = _search.trim().toLowerCase();
+    final shown = [
+      for (final option in widget.options)
+        if (option.$2.toLowerCase().contains(wanted)) option,
+    ];
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+              child: Text(widget.title, style: theme.textTheme.titleLarge),
+            ),
+            if (widget.options.length > 10)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: TextField(
+                  onChanged: (written) => setState(() => _search = written),
+                  decoration: InputDecoration(
+                    labelText: strings('app.search'),
+                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                  ),
+                ),
+              ),
+            if (shown.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 8, 22, 20),
+                child: Text(
+                  strings('legal.compliance.noMatch'),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
+                ),
+              ),
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                itemCount: shown.length,
+                itemBuilder: (context, index) {
+                  final (value, name) = shown[index];
+                  final on = _chosen.contains(value);
+
+                  return ListTile(
+                    title: Text(isolated(name)),
+                    dense: true,
+                    minTileHeight: 48,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    selected: on,
+                    selectedColor: colors.brand,
+                    selectedTileColor: colors.brand.withValues(alpha: 0.10),
+                    trailing: on ? const Icon(Icons.check_rounded, size: 20) : null,
+                    onTap: () => _press(value),
+                  );
+                },
+              ),
+            ),
+            if (widget.several)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop([
+                    // In the order of the list, so that the same choice is always written alike.
+                    for (final (value, _) in widget.options)
+                      if (_chosen.contains(value)) value,
+                  ]),
+                  child: Text(strings('filters.apply')),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

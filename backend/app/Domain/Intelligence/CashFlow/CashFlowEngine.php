@@ -65,6 +65,7 @@ final class CashFlowEngine
         private readonly PaymentBehaviour $behaviour,
         private readonly RecurringCostReader $recurring,
         private readonly PlannedCashSchedule $planned,
+        private readonly SupposedCashSchedule $supposed,
     ) {}
 
     /** Both bases, named so a request can be validated against them. */
@@ -75,6 +76,7 @@ final class CashFlowEngine
         Horizon $horizon,
         string $basis = Stratum::EXPECTED,
         string $scenario = Scenario::BASE,
+        ?SupposedOutflows $supposing = null,
     ): CashFlowStatement {
         if (! $context->hasCompanies()) {
             return CashFlowStatement::unavailable(
@@ -112,6 +114,9 @@ final class CashFlowEngine
         // what they are worth, which is nothing until somebody says so.
         $planned = $this->planned->schedule($context, $horizon);
 
+        // What a legal scenario would have the business pay, where the reader asked to see one.
+        $supposed = $this->supposed->schedule($context, $horizon, $supposing);
+
         return CashFlowStatement::walk(
             horizon: $horizon,
             basis: $basis,
@@ -122,12 +127,17 @@ final class CashFlowEngine
             assumed: $recurring['buckets'],
             plannedIn: $planned['inflows'],
             plannedOut: $planned['outflows'],
-            hasAssumptions: $recurring['series'] !== []
+            supposed: $supposed['outflows'],
+            hasAssumptions: $supposing !== null
+                || $recurring['series'] !== []
                 || $planned['items'] !== []
                 || ! $recurring['total']->isAvailable()
                 || ! $planned['out_total']->isAvailable(),
             strata: $this->strata($basis, $shift),
-            warnings: $this->warnings($context, $basis, $delays, $shift, $receivables, $commitments, $recurring, $planned),
+            warnings: [
+                ...$this->warnings($context, $basis, $delays, $shift, $receivables, $commitments, $recurring, $planned),
+                ...$this->supposedWarnings($supposing, $supposed),
+            ],
             inputs: [
                 'opening_cash' => [
                     'figure' => $opening,
@@ -178,9 +188,55 @@ final class CashFlowEngine
                     'converted_on' => $horizon->from->toDateString(),
                     'stratum' => Stratum::ASSUMED,
                 ],
+                // Null where nobody asked, so a client never takes an empty scenario for a chosen one.
+                'legal_scenario' => $supposing === null ? null : [
+                    'id' => $supposing->scenarioId,
+                    'name' => $supposing->name,
+                    'scenario_type' => $supposing->type,
+                    'expected_out' => $supposed['total'],
+                    'items' => $supposed['items'],
+                    'undated' => $supposed['undated'],
+                    'outside' => $supposed['outside'],
+                    'converted_on' => $horizon->from->toDateString(),
+                    'stratum' => Stratum::ASSUMED,
+                ],
             ],
             currency: $currency,
         );
+    }
+
+    /**
+     * What a reader has to know about a scenario laid beside their own bills.
+     *
+     * @param  array{items: list<array<string, mixed>>, undated: int, outside: int, ...}  $supposed
+     * @return list<array<string, mixed>>
+     */
+    private function supposedWarnings(?SupposedOutflows $supposing, array $supposed): array
+    {
+        if ($supposing === null) {
+            return [];
+        }
+
+        $warnings = [[
+            'code' => 'a_scenario_is_supposed',
+            'en' => $supposed['items'] === []
+                ? 'The scenario you added names no tax, duty or official fee the business would pay, so it changes nothing here.'
+                : 'The scenario you added is a supposition. What it would have the business pay is in the balances with assumptions only, and the sales or savings it might bring are not counted.',
+            'ar' => $supposed['items'] === []
+                ? 'لا يذكر السيناريو الذي أضفته ضريبة أو رسماً جمركياً أو رسماً رسمياً تدفعه المنشأة، فلا يغيّر شيئاً هنا.'
+                : 'السيناريو الذي أضفته افتراض. وما كان سيجعل المنشأة تدفعه يدخل في الأرصدة مع الافتراضات وحدها، ولا يُحتسب ما قد يجلبه من مبيعات أو وفورات.',
+        ]];
+
+        if ($supposed['undated'] > 0) {
+            $warnings[] = [
+                'code' => 'a_scenario_payment_has_no_date',
+                'payments' => $supposed['undated'],
+                'en' => 'Some of what the scenario would have the business pay has no date, so it is listed and is in no balance.',
+                'ar' => 'بعض ما كان السيناريو سيجعل المنشأة تدفعه بلا تاريخ، فهو مذكور وليس في أي رصيد.',
+            ];
+        }
+
+        return $warnings;
     }
 
     /**

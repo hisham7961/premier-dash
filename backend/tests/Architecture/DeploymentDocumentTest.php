@@ -82,6 +82,49 @@ final class DeploymentDocumentTest extends TestCase
         return $services;
     }
 
+    /** Asked for by a document, and no use to a container by its name alone. */
+    private const NEEDS_MORE_THAN_A_NAME = [
+        'FCM_SERVICE_ACCOUNT_PATH' => 'The file has to be mounted as well, and nobody has set push up for the containers yet.',
+    ];
+
+    /**
+     * The containers are handed their settings by name, so one that a document tells the owner to
+     * set and the compose file does not name is set, believed and never read. The key the audit log
+     * is marked with was one.
+     */
+    #[Test]
+    public function a_setting_the_documents_ask_for_reaches_the_application(): void
+    {
+        $read = [];
+
+        foreach (glob(config_path('*.php')) ?: [] as $config) {
+            preg_match_all("/env\\('([A-Z0-9_]+)'/", (string) file_get_contents($config), $found);
+            $read = [...$read, ...$found[1]];
+        }
+
+        $asked = [];
+
+        foreach (['SECURITY.md', 'DEPLOYMENT.md', 'docs/RUNBOOK.md'] as $document) {
+            preg_match_all('/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/', $this->file($document), $found);
+
+            foreach (array_intersect(array_unique($found[0]), $read) as $setting) {
+                $asked[$setting] = $document;
+            }
+        }
+
+        self::assertArrayHasKey('AUDIT_SEAL_KEY', $asked);
+        $environment = explode("\nx-app-base:", explode("\nx-app-env:", $this->file(self::COMPOSE))[1])[0];
+        $missing = [];
+
+        foreach ($asked as $setting => $document) {
+            if (preg_match("/^  {$setting}: \\$\\{{$setting}[:}]/m", $environment) !== 1 || preg_match("/^{$setting}=/m", $this->file('infrastructure/.env.prod.example')) !== 1) {
+                $missing[$setting] = $document;
+            }
+        }
+
+        self::assertEqualsCanonicalizing(array_keys(self::NEEDS_MORE_THAN_A_NAME), array_keys($missing), 'asked for by a document and handed to no container');
+    }
+
     #[Test]
     public function every_container_caps_its_own_log(): void
     {

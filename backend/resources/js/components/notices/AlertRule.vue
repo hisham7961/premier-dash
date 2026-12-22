@@ -1,0 +1,72 @@
+<script setup>
+/* One kind of alert: whether it is on, and the limits it can be given. */
+import { computed, ref, useId, watch } from 'vue';
+import RefusalNote from '../legal/RefusalNote.vue';
+import UiButton from '../UiButton.vue';
+import UiField from '../UiField.vue';
+import UiInput from '../UiInput.vue';
+import UiSwitch from '../UiSwitch.vue';
+import { notifications as api } from '../../api/endpoints.js';
+import { alertBody, inLanguage, limitsOf } from '../../lib/notices.js';
+import { useAct } from '../../composables/useAct.js';
+import { useAuthStore } from '../../stores/auth.js';
+import { useI18n } from '../../i18n/index.js';
+import { useUiStore } from '../../stores/ui.js';
+
+const props = defineProps({
+    entry: { type: Object, required: true },
+    /** Every way an alert can arrive, connected or not. */
+    ways: { type: Array, required: true },
+});
+const emit = defineEmits(['saved']);
+
+const { t, locale } = useI18n();
+const currency = useAuthStore().reportingCurrency;
+const { busy, refusals, run } = useAct();
+const id = useId();
+
+const limits = computed(() => limitsOf(props.entry, { t, currency }));
+const typed = ref({});
+watch(limits, () => { typed.value = Object.fromEntries(limits.value.map(({ key, held }) => [key, String(held)])); }, { immediate: true });
+const isChanged = computed(() => limits.value.some(({ key, held }) => typed.value[key] !== String(held)));
+
+/** A switch that was refused is drawn anew, or it would stand where it was pushed and not where it is. */
+const drawn = ref(0);
+
+async function save(enabled = Boolean(props.entry.enabled)) {
+    const body = alertBody(props.entry, { enabled, limits: typed.value, currency, ways: props.ways });
+
+    if (await run(() => api.upsertRule(body))) {
+        useUiStore().toast(t('app.saved'), 'success');
+        emit('saved');
+    } else {
+        drawn.value += 1;
+    }
+}
+</script>
+
+<template>
+  <li class="alert">
+    <div class="alert__what">
+      <UiSwitch :key="drawn" :model-value="Boolean(entry.enabled)" :disabled="busy" :label="inLanguage(entry, 'name', locale)" @update:model-value="save($event)" />
+      <p>{{ inLanguage(entry, 'description', locale) }}</p>
+      <RefusalNote :reasons="refusals" />
+    </div>
+    <form v-if="limits.length > 0" class="alert__limits" @submit.prevent="save()">
+      <UiField v-for="limit in limits" :key="limit.key" :label="limit.label" :for-id="`${id}-${limit.key}`">
+        <UiInput :id="`${id}-${limit.key}`" v-model="typed[limit.key]" :inputmode="limit.inputmode" numeric />
+      </UiField>
+      <UiButton v-if="isChanged" type="submit" variant="primary" size="sm" :loading="busy">{{ t('app.save') }}</UiButton>
+    </form>
+  </li>
+</template>
+
+<style scoped>
+.alert { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 24px; padding: 12px 20px; }
+.alert + .alert { border-block-start: 1px solid var(--border); }
+.alert__what { flex: 1 1 20rem; display: grid; gap: 2px; min-width: 0; }
+.alert__what p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.alert__limits { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.alert__limits :deep(.field) { width: 9rem; }
+@media (max-width: 720px) { .alert { padding: 12px 16px; } }
+</style>

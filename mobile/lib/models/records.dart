@@ -779,6 +779,7 @@ class SearchHit {
     this.date,
     this.status,
     this.companyId,
+    this.link,
   });
 
   final int id;
@@ -798,6 +799,10 @@ class SearchHit {
   final String? status;
   final int? companyId;
 
+  /// Where the server says the record opens. Sent for a legal record, whose register is a page about
+  /// one legal entity and not a list with a page behind each row.
+  final String? link;
+
   static SearchHit from(Map<String, dynamic> row) => SearchHit(
     id: row['id'] is int ? row['id'] as int : int.tryParse('${row['id']}') ?? 0,
     identity: row['id'] == null ? '' : '${row['id']}',
@@ -806,6 +811,7 @@ class SearchHit {
     date: row['date'] as String?,
     status: row['status'] as String?,
     companyId: row['company_id'] as int?,
+    link: row['to'] as String?,
   );
 }
 

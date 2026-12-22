@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Expansion\ComparisonMatrix;
 use App\Domain\Legal\Expansion\ExpansionDimension;
+use App\Domain\Legal\Expansion\ExpansionProfile;
 use App\Domain\Legal\Expansion\ExpansionStudyVersion;
+use App\Domain\Legal\Expansion\StudyChoices;
 use App\Domain\Legal\Expansion\StudyLibrary;
+use App\Domain\Legal\Expansion\StudyProblems;
+use App\Domain\Legal\Expansion\StudyRates;
 use App\Domain\Legal\Expansion\StudyRecommendations;
+use App\Domain\Legal\Modules\Records\Places;
+use App\Domain\Legal\NamedPlaces;
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
 use App\Models\ExpansionStudy;
@@ -17,38 +24,25 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * §19's expansion advisor on the wire — V4 R19.1, R19.3, R19.18.
+ * The expansion advisor on the wire.
  *
  * Every write goes through {@see StudyLibrary} and every comparison through
- * {@see ComparisonMatrix}; this validates shapes, applies the readability rule and turns a list of
- * problem keys into a 422.
+ * {@see ComparisonMatrix}; this validates shapes and turns a list of problems into a 422. Who may
+ * read a study is decided by the model's own scope, so a study outside it is a 404 here: a 403
+ * would confirm that somebody is thinking about where to put a company next.
  *
- * ## The readability rule, applied on every action
+ * The comparison is its own route because it reads every rule in force and every researched cell
+ * for two or more places, and a list that did that per row would do it for studies nobody opened.
  *
- * `ExpansionStudy` carries no global scope, and the reason is in its own docblock: its scope column
- * is nullable because the point of a study is a company nobody has formed, and a global scope on a
- * nullable column has a hole in it exactly where the rows it protects are. So `readableBy()` is
- * applied here — on the index, on the detail, and on the comparison — and a study the reader may not
- * open answers 404 rather than 403, because a 403 would confirm it exists.
- *
- * ## Why the comparison is its own route
- *
- * Reading a study is cheap; computing a comparison reads every pack, every rule version in force and
- * every source behind them for two or more jurisdictions. A list that computed each row's comparison
- * would do that work for studies nobody opened.
- *
- * ## What this surface will never do
- *
- * Rank, score or recommend. §19 asks for a comparison, and sixteen incommensurable dimensions have
- * no single number behind them — a platform publishing one would be publishing its own opinion of
- * what matters to this business dressed as arithmetic. The advisor publishes the figures, what each
- * rests on, what it holds under, and R19.18's notice that none of it is advice.
+ * Nothing here ranks, scores or recommends a place. Sixteen things that share no unit have no single
+ * number behind them, and publishing one would be this platform's opinion dressed as arithmetic.
  */
 final class ExpansionStudyController extends Controller
 {
     public function __construct(
         private readonly StudyLibrary $studies,
         private readonly ComparisonMatrix $matrix,
+        private readonly StudyRates $rates,
         private readonly StudyRecommendations $recommendations,
     ) {}
 
@@ -76,16 +70,37 @@ final class ExpansionStudyController extends Controller
         ]);
     }
 
+    /** What the form offers. An activity that is not here may still be typed. */
+    public function choices(): JsonResponse
+    {
+        return response()->json(['data' => [
+            'activities' => StudyChoices::activities(),
+            'countries' => StudyChoices::countries(),
+            'places' => array_values(NamedPlaces::of()),
+            'currencies' => Currency::codes(),
+        ]]);
+    }
+
+    /** The latest version of each study. A place narrows the list and never widens who reads it. */
     public function index(Request $request): JsonResponse
     {
+        $place = $request->validate(['jurisdiction_id' => ['sometimes', 'integer']])['jurisdiction_id'] ?? null;
+
         $studies = ExpansionStudy::query()
-            ->readableBy($this->user($request))
-            ->with(['legalEntity:id,name,name_ar', 'author:id,name'])
+            ->whereDoesntHave('revisedBy')
+            ->when($place !== null, static fn ($query) => $query->whereJsonContains('jurisdiction_ids', (int) $place))
+            ->with(['legalEntity:id,name,name_ar,kind', 'author:id,name'])
             ->orderByDesc('id')
             ->get();
 
+        $places = NamedPlaces::of($studies->flatMap(static fn (ExpansionStudy $study): array => $study->jurisdictionIds())->unique()->values()->all());
+        $versions = $this->studies->versionNumbers();
+
         return response()->json([
-            'data' => $studies->map(fn (ExpansionStudy $study): array => $this->present($study))->all(),
+            'data' => $studies->map(fn (ExpansionStudy $study): array => [
+                ...$this->present($study, $places),
+                'version' => $versions[$study->id] ?? 1,
+            ])->all(),
             'meta' => [
                 'count' => $studies->count(),
                 'note' => 'A study holds the question and no figures: the comparison is recomputed '
@@ -96,9 +111,9 @@ final class ExpansionStudyController extends Controller
         ]);
     }
 
-    public function show(Request $request, int $study): JsonResponse
+    public function show(int $study): JsonResponse
     {
-        $row = $this->readable($request, $study);
+        $row = $this->readable($study);
         $replay = $this->studies->replay($row);
 
         return response()->json([
@@ -112,18 +127,31 @@ final class ExpansionStudyController extends Controller
                  */
                 'runnable' => $replay['runnable'],
                 'problems' => $replay['problems'],
+                'details' => StudyProblems::explain($replay['problems']),
                 'profile_problems' => $replay['profile']->problems,
+
+                'versions' => array_map(static fn (array $version): array => [
+                    'id' => (int) $version['study']->id,
+                    'version' => $version['version'],
+                    'is_this' => $version['study']->is($row),
+                    'changed' => $version['changed'],
+                    'author' => $version['study']->author?->name,
+                    'recorded_at' => $version['study']->recorded_at?->toJSON(),
+                ], $this->studies->versionsOf($row)),
             ],
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, AuditLogger $audit): JsonResponse
     {
         [$study, $problems] = $this->studies->save($this->payload($request), $this->user($request));
 
         if ($problems !== [] || $study === null) {
             return $this->refused($problems);
         }
+
+        // Where, and never the title: what a business is thinking of doing next is the study's own.
+        $audit->log('legal.expansion_study.saved', $study, context: ['jurisdiction_ids' => $study->jurisdictionIds()]);
 
         return response()->json(['data' => $this->present($study)], 201);
     }
@@ -137,7 +165,7 @@ final class ExpansionStudyController extends Controller
      */
     public function comparison(Request $request, int $study): JsonResponse
     {
-        $row = $this->readable($request, $study);
+        $row = $this->readable($study);
         $replay = $this->studies->replay($row);
 
         if (! $replay['runnable']) {
@@ -162,6 +190,7 @@ final class ExpansionStudyController extends Controller
                 $replay['jurisdictions'],
                 $replay['profile'],
                 $this->user($request),
+                $this->rates->companyFor($row),
             ),
         ]);
     }
@@ -177,9 +206,9 @@ final class ExpansionStudyController extends Controller
      * `legal.view` alone. A citation carries a fact's key, its row id and its provenance — never
      * its value — so no recommendation here discloses what the sensitive-parties key protects.
      */
-    public function recommendations(Request $request, int $study): JsonResponse
+    public function recommendations(int $study): JsonResponse
     {
-        $row = $this->readable($request, $study);
+        $row = $this->readable($study);
         $replay = $this->studies->replay($row);
 
         if (! $replay['runnable']) {
@@ -192,8 +221,10 @@ final class ExpansionStudyController extends Controller
                 'fact_kinds_read' => StudyRecommendations::KINDS,
                 // Said in the envelope, because it is the thing a reader is most likely to assume
                 // the other way round: these are observations about the record, not about the law.
-                'scope_note' => __('legal.recommendations_are_about_the_record'),
-                'exclusion_note' => __('legal.recommendations_exclude_proposals'),
+                'scope_note' => __('legal.recommendations_are_about_the_record', [], 'en'),
+                'scope_note_ar' => __('legal.recommendations_are_about_the_record', [], 'ar'),
+                'exclusion_note' => __('legal.recommendations_exclude_proposals', [], 'en'),
+                'exclusion_note_ar' => __('legal.recommendations_exclude_proposals', [], 'ar'),
             ],
         ]);
     }
@@ -201,10 +232,13 @@ final class ExpansionStudyController extends Controller
     /**
      * One study, as a reader sees it.
      *
+     * @param  array<int, array<string, mixed>>|null  $places  already read, by id
      * @return array<string, mixed>
      */
-    private function present(ExpansionStudy $study): array
+    private function present(ExpansionStudy $study, ?array $places = null): array
     {
+        $places ??= NamedPlaces::of($study->jurisdictionIds());
+
         return [
             'id' => (int) $study->id,
             'title' => $study->title,
@@ -213,16 +247,40 @@ final class ExpansionStudyController extends Controller
             'legal_entity' => $study->legalEntity?->name,
             'legal_entity_ar' => $study->legalEntity?->name_ar,
 
-            // Whether this is about a company that does not exist yet, published rather than left
-            // to be inferred from a null — a client greys the entity field rather than showing one.
+            // `planned` or `registered`: a study may be about a company still being formed.
+            'legal_entity_kind' => $study->legalEntity?->kind,
             'is_about_a_prospect' => $study->isAboutAProspect(),
+            'revises_id' => $study->revises_id === null ? null : (int) $study->revises_id,
 
             'jurisdiction_ids' => $study->jurisdictionIds(),
+
+            // In the order they were written, each with whether anything reviewed is on file.
+            'places' => array_values(array_filter(array_map(
+                static fn (int $id): ?array => $places[$id] ?? null,
+                $study->jurisdictionIds(),
+            ))),
             'reporting_currency' => (string) $study->reporting_currency,
             'profile' => $study->profile,
+            'named' => $this->named($study),
             'definition_version' => (int) $study->definition_version,
             'author' => $study->author?->name,
             'recorded_at' => $study->recorded_at?->toJSON(),
+        ];
+    }
+
+    /**
+     * The codes of the question as a person reads them.
+     *
+     * @return array{activities: list<string>, target_markets: list<array<string, string>>, owner_nationalities: list<array<string, string>>}
+     */
+    private function named(ExpansionStudy $study): array
+    {
+        $profile = ExpansionProfile::fromArray(is_array($study->profile) ? $study->profile : []);
+
+        return [
+            'activities' => array_map(static fn (string $activity): string => str_replace('_', ' ', $activity), $profile->activities),
+            'target_markets' => array_map(Places::named(...), $profile->targetMarkets),
+            'owner_nationalities' => array_map(Places::named(...), $profile->ownerNationalities),
         ];
     }
 
@@ -235,6 +293,7 @@ final class ExpansionStudyController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'title_ar' => ['required', 'string', 'max:255'],
             'legal_entity_id' => ['sometimes', 'nullable', 'integer'],
+            'revises_id' => ['sometimes', 'nullable', 'integer'],
             // Through `Currency::codeRules()`, so a study cannot be saved in a currency this
             // platform has no rates for — the comparison would refuse every money cell and the
             // owner would learn that only after running it.
@@ -265,18 +324,10 @@ final class ExpansionStudyController extends Controller
         ]);
     }
 
-    /**
-     * The study, or a 404.
-     *
-     * 404 and not 403, because a 403 would confirm that a study the reader may not open exists —
-     * and the thing it would confirm is that somebody in this business is thinking about where to
-     * put a company next.
-     */
-    private function readable(Request $request, int $id): ExpansionStudy
+    private function readable(int $id): ExpansionStudy
     {
         $study = ExpansionStudy::query()
-            ->readableBy($this->user($request))
-            ->with(['legalEntity:id,name,name_ar', 'author:id,name'])
+            ->with(['legalEntity:id,name,name_ar,kind', 'author:id,name'])
             ->whereKey($id)
             ->first();
 
@@ -290,7 +341,11 @@ final class ExpansionStudyController extends Controller
      */
     private function refused(array $problems): JsonResponse
     {
-        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+        return response()->json([
+            'error' => 'unprocessable',
+            'problems' => $problems,
+            'details' => StudyProblems::explain($problems),
+        ], 422);
     }
 
     private function user(Request $request): User

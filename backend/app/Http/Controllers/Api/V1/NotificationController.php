@@ -4,25 +4,34 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Notifications\NoticeAccess;
+use App\Domain\Notifications\NoticeEscalation;
 use App\Domain\Notifications\NotificationTypes;
 use App\Http\Controllers\Controller;
 use App\Models\Notification;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
  * A person's own notifications. Nobody reads anyone else's.
  *
  * And not every one of their own, either: a notification carries a figure and often a
- * counterparty's name, so it is re-authorised against the companies the reader holds **now**,
- * not the ones they held when it was delivered. See `Notification::scopeVisibleTo()`.
+ * counterparty's name, so it is re-authorised against the permissions, the companies and the
+ * legal entities the reader holds **now**, not the ones they held when it was delivered. See
+ * {@see NoticeAccess}.
  */
 final class NotificationController extends Controller
 {
-    public function __construct(private readonly CompanyContext $companies) {}
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly AuditLogger $audit,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -39,8 +48,10 @@ final class NotificationController extends Controller
         // scope for everything that runs after this controller.
         $allowed = $this->companies->grantedIds();
 
-        $notifications = Notification::query()
-            ->visibleTo($request->user(), $allowed)
+        $readable = NoticeAccess::readableBy($request->user(), $allowed);
+
+        $notifications = (clone $readable)
+            ->with('acknowledger:id,name')
             ->when($request->boolean('unread_only'), fn ($q) => $q->whereNull('read_at'))
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')->value()))
             ->orderByDesc('id')
@@ -62,6 +73,13 @@ final class NotificationController extends Controller
                 'data' => $n->data,
                 'deep_link' => $n->deep_link,
                 'company_id' => $n->company_id,
+                'legal_entity_id' => $n->legal_entity_id,
+                'level' => $n->level,
+                // A notice somebody has to take on, and has not yet. Reading it is not answering it.
+                'needs_answer' => $n->acknowledged_at === null
+                    && NotificationTypes::escalatesTo((string) $n->type) !== null,
+                'acknowledged_at' => $n->acknowledged_at?->toIso8601String(),
+                'acknowledged_by' => $n->acknowledger?->name,
                 'read_at' => $n->read_at?->toIso8601String(),
                 'created_at' => $n->created_at?->toIso8601String(),
             ])->all(),
@@ -69,10 +87,8 @@ final class NotificationController extends Controller
                 'total' => $notifications->total(),
                 // The same scope as the list. A badge counting rows the list will not show
                 // is both a disclosure and a lie: it says three are waiting and shows none.
-                'unread' => Notification::query()
-                    ->visibleTo($request->user(), $allowed)
-                    ->whereNull('read_at')
-                    ->count(),
+                'unread' => (clone $readable)->whereNull('read_at')->count(),
+                'per_page' => $notifications->perPage(),
                 'current_page' => $notifications->currentPage(),
                 'last_page' => $notifications->lastPage(),
             ],
@@ -89,8 +105,7 @@ final class NotificationController extends Controller
 
         // Scoped like the list, so "mark all read" clears what the reader can see and the
         // count it returns matches what disappeared.
-        $query = Notification::query()
-            ->visibleTo($request->user(), $this->companies->grantedIds())
+        $query = NoticeAccess::readableBy($request->user(), $this->companies->grantedIds())
             ->whereNull('read_at');
 
         if (($data['all'] ?? false) !== true) {
@@ -106,6 +121,71 @@ final class NotificationController extends Controller
         $count = $query->update(['read_at' => CarbonImmutable::now()]);
 
         return response()->json(['data' => ['marked_read' => $count]]);
+    }
+
+    /**
+     * Take a notice on.
+     *
+     * It answers the event for everybody who was told, not only for the person who pressed: the
+     * question an escalation asks is whether anybody has this, and three colleagues each pressing
+     * the same button would be three answers to one question. Who it was, and when, stays on every
+     * copy and in the audit trail.
+     */
+    public function acknowledge(Request $request, int $notification): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        /** @var Notification $notice */
+        $notice = NoticeAccess::readableBy($user, $this->companies->grantedIds())
+            ->whereKey($notification)
+            ->firstOrFail();
+
+        if (NotificationTypes::escalatesTo((string) $notice->type) === null) {
+            return response()->json([
+                'error' => 'nothing_to_answer',
+                'message' => __('monitoring.notice_needs_no_answer', [], 'en'),
+                'message_ar' => __('monitoring.notice_needs_no_answer', [], 'ar'),
+            ], 422);
+        }
+
+        $event = Str::before((string) $notice->dedupe_key, NoticeEscalation::SUFFIX);
+        $now = CarbonImmutable::now();
+
+        $answered = Notification::query()
+            ->where(static fn ($same) => $same
+                ->whereIn('dedupe_key', [$event, $event.NoticeEscalation::SUFFIX])
+                // The earlier reminders of the same matter. A later one asks whether it was taken on.
+                ->when($notice->matter !== null, static fn ($q) => $q->orWhere('matter', $notice->matter)))
+            ->whereNull('acknowledged_at')
+            ->update(['acknowledged_at' => $now, 'acknowledged_by' => $user->id]);
+
+        if ($notice->read_at === null) {
+            $notice->forceFill(['read_at' => $now])->save();
+        }
+
+        if ($answered > 0) {
+            $this->audit->log(
+                'legal.notice_acknowledged',
+                context: [
+                    'type' => $notice->type,
+                    'event' => $event,
+                    'level' => $notice->level,
+                    'legal_entity_id' => $notice->legal_entity_id,
+                ],
+                actor: $user,
+                companyId: $notice->company_id,
+            );
+        }
+
+        $notice->refresh()->load('acknowledger:id,name');
+
+        return response()->json(['data' => [
+            'id' => $notice->id,
+            'acknowledged_at' => $notice->acknowledged_at?->toIso8601String(),
+            'acknowledged_by' => $notice->acknowledger?->name,
+            'already_answered' => $answered === 0,
+        ]]);
     }
 
     /**

@@ -22,9 +22,10 @@ import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDateTime } from '../../lib/format.js';
+import { formatDateTime, formatList, formatNumber } from '../../lib/format.js';
+import { isolateFigures } from '../../components/figureText.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const { query, params, setPage, setPerPage, setFilter } = useListQuery({
     defaults: { per_page: 50, action: null, from: null, to: null },
@@ -42,12 +43,44 @@ const meta = computed(() => data.value?.meta ?? null);
  */
 const actionOptions = computed(() => {
     const actions = meta.value?.actions ?? [];
-    const families = [...new Set(actions.map((a) => a.split('.')[0]).filter(Boolean))].sort();
+    const families = [...new Set(actions.filter((a) => a.includes('.')).map((a) => a.split('.')[0]))];
+    const byName = (a, b) => a.label.localeCompare(b.label, locale.value);
+
     return [
         { value: '', label: t('app.all') },
-        ...families.map((f) => ({ value: `${f}.`, label: f })),
-        ...actions.map((a) => ({ value: a, label: `· ${a}` })),
+        ...families.map((f) => ({ value: `${f}.`, label: t('admin.audit.allOf', { family: t(`admin.audit.families.${f}`, {}, humanised(f)) }) })).sort(byName),
+        ...actions.map((a) => ({ value: a, label: actionLabel(a) })).sort(byName),
     ];
+});
+
+/*
+ * What the nightly reading of the whole log found. Before the first one there is nothing to say
+ * about it, and the page says that: silence would read as a clean result.
+ */
+const check = computed(() => meta.value?.last_check ?? null);
+const checkedAt = computed(() => (check.value ? formatDateTime(check.value.at, locale.value) : ''));
+const checked = computed(() => {
+    if (meta.value === null) return null;
+    if (check.value === null) return t('admin.audit.neverChecked');
+
+    return check.value.verdict === 'whole' ? tn('admin.audit.foundWhole', check.value.entries, { n: formatNumber(check.value.entries, { locale: locale.value }), at: checkedAt.value }) : null;
+});
+
+const COUNTED = { altered: 'altered', missing: 'missing', foreign: 'foreign', broken_seals: 'brokenSeals' };
+const alarm = computed(() => {
+    if (check.value === null || check.value.verdict === 'whole') return null;
+    if (check.value.verdict !== 'changed') {
+        return { tone: 'warning', title: t('admin.audit.cannotSay'), body: tn('admin.audit.unreadable', check.value.unreadable, { at: checkedAt.value }) };
+    }
+
+    const found = Object.entries(COUNTED).filter(([key]) => check.value[key] > 0).map(([key, name]) => tn(`admin.audit.found.${name}`, check.value[key]));
+    if (check.value.cut_short) found.push(t('admin.audit.found.cutShort'));
+
+    return {
+        tone: 'danger',
+        title: t('admin.audit.changed', { at: checkedAt.value }),
+        body: `${formatList(found, locale.value)}. ${t('admin.audit.changedWhatNow')}`,
+    };
 });
 
 const columns = computed(() => [
@@ -81,15 +114,8 @@ function detailOf(row) {
  * exact string. An action this app has not been taught a name for falls back to the key,
  * spaced out and capitalised, rather than to a missing-translation marker.
  */
-function actionLabel(action) {
-    const humanised = action
-        .split('.')
-        .map((part) => part.replace(/_/g, ' '))
-        .join(' · ')
-        .replace(/^./, (c) => c.toUpperCase());
-
-    return t(`admin.audit.actions.${action}`, {}, humanised);
-}
+const humanised = (key) => key.replace(/[._]/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const actionLabel = (action) => t(`admin.audit.actions.${action}`, {}, humanised(action));
 
 function subjectLabel(subject) {
     const name = String(subject.type ?? '')
@@ -111,9 +137,10 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.audit.title')" />
+        <PageHeader :title="t('admin.audit.title')" :subtitle="t('admin.audit.readOnly')" />
 
-        <AlertBanner tone="info" :body="t('admin.audit.readOnly')" />
+        <AlertBanner v-if="alarm" :tone="alarm.tone" :title="isolateFigures(alarm.title)" :body="isolateFigures(alarm.body)" />
+        <p v-else-if="checked" class="checked">{{ isolateFigures(checked) }}</p>
 
         <UiCard>
             <template #header>
@@ -186,6 +213,12 @@ onMounted(load);
 </template>
 
 <style scoped>
+.checked {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--text-muted);
+}
 .filters {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));

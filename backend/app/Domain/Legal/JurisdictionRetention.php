@@ -72,6 +72,10 @@ final class JurisdictionRetention
         'legal_governance_act_registrations',
         'legal_obligations',
 
+        // What the owner decided this platform should do about breaches under one country's law.
+        // Removed with the country, a refusal somebody relied on would stop without a word.
+        'legal_guardrail_policies',
+
         // What was filed under this country's law, with whom and when.
         'legal_filings',
 
@@ -102,6 +106,9 @@ final class JurisdictionRetention
         // be told there are live matters under it before the list goes quiet.
         'legal_cases',
 
+        // A bank was asked for an account there. The answer belongs to a place as the account does.
+        'legal_bank_openings',
+
         /*
          * §19's comparison content. Counted among the RECORDS rather than the knowledge, and the
          * distinction is worth stating: a country pack is knowledge about a jurisdiction's law, and
@@ -121,6 +128,19 @@ final class JurisdictionRetention
          */
         'product_compliance_profiles',
 
+        // Where somebody was harmed, and where a product is being taken back. Neither can be read
+        // once the country has gone from it.
+        'product_adverse_events',
+        'product_recall_markets',
+
+        // What an entity has on the ground in a country, and what a rule made of a supply there.
+        'cross_border_presences',
+        'cross_border_determinations',
+
+        // What was paid to an authority of this country and what was asked back from one.
+        'legal_tax_payments',
+        'legal_tax_refund_claims',
+
         /*
          * §22's document cabinet and §23's correspondence. Records rather than knowledge, and the
          * reason is the same one that puts `expansion_facts` here: a commercial licence is not law
@@ -133,6 +153,13 @@ final class JurisdictionRetention
          */
         'legal_documents',
         'legal_correspondence',
+
+        // The compliance registers: a permit, a breach or a requirement is held under a named
+        // country's rules, and a counted deadline is that country's own calendar.
+        'compliance_records',
+        'compliance_record_deadlines',
+        'compliance_requirements',
+        'compliance_notices',
 
         // A task is a record of somebody's work, not of the law, and its jurisdiction is copied from
         // whatever it is about. It is counted here rather than among the authorisations because
@@ -149,9 +176,15 @@ final class JurisdictionRetention
      * law belonging to no country, which is worse than a refused delete, and the one guard a
      * `DELETE` issued outside this class would still meet.
      *
+     * `tax_treaty_parties` restricts for the same reason: a treaty with one country left in it is
+     * between nobody and nobody.
+     *
      * @var list<string>
      */
-    public const KNOWLEDGE_TABLES = ['country_packs', 'legal_sources', 'legal_form_definitions', 'legal_taxonomies'];
+    public const KNOWLEDGE_TABLES = [
+        'country_packs', 'legal_sources', 'legal_holiday_years', 'legal_holidays', 'tax_treaty_parties',
+        'legal_form_definitions', 'legal_taxonomies',
+    ];
 
     /**
      * Tables holding a record of an authorisation, keyed by `jurisdiction_id`.
@@ -186,12 +219,20 @@ final class JurisdictionRetention
         // §16's registrations, licences and certificates. Each names the regulator that decided it,
         // and a decision whose decider nobody can identify is a decision a reader cannot check.
         'product_compliance_records' => ['product_documents', 'product documents'],
+        'product_site_certificates' => ['site_certificates', 'site certificates'],
 
         // §22 and §23. A licence names the ministry that issued it and a notice names the one
         // that sent it; an authority removed from under either leaves a document whose issuer
         // nobody can identify, which is the same hole a registration without its registrar is.
         'legal_documents' => ['documents', 'legal documents'],
         'legal_correspondence' => ['correspondence', 'letters'],
+
+        // Whoever issued a permit or a certificate, and whoever a notice is drafted for.
+        'compliance_records' => ['compliance_records', 'compliance register entries'],
+        'compliance_notices' => ['compliance_notices', 'compliance notices'],
+        // A payment names who was paid, and a claim who was asked to give something back.
+        'legal_tax_payments' => ['tax_payments', 'tax payments'],
+        'legal_tax_refund_claims' => ['tax_refund_claims', 'tax refund claims'],
 
         // A filing names who it was handed to, and a form and a taxonomy who published them. The
         // address of its system goes with an authority, and is counted so that the refusal says so.
@@ -295,7 +336,7 @@ final class JurisdictionRetention
 
         throw new RuntimeException(sprintf(
             'Refusing to delete jurisdiction %d (%s): %d child jurisdictions, %d authorities, '
-            .'%d business records, %d legal sources and %d approvals reference it. '
+            .'%d business records, %d packs, legal sources and holiday lists and %d approvals reference it. '
             .'Reassign or remove them first; deleting this row would detach every one of them silently.',
             $jurisdiction->id,
             (string) $jurisdiction->code,

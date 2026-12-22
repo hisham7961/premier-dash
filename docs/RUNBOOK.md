@@ -231,3 +231,104 @@ neither is the release's fault.
 
 For anything else — the sync failing, a missing exchange rate, a 401 with the right password —
 DEPLOYMENT.md §8 is the list.
+
+---
+
+## 6. When one legal entity has lost records and the others have not
+
+A backup is the whole database, so the restore in §4 takes every company back with it. When what
+was lost belongs to one legal entity, restore the backup beside the database in use and put back
+that entity's rows alone. Everything everybody else has done since stays as it is.
+
+**The scope is one legal entity, by its number.** Its own records are read out of the copy, those
+that are missing are added, and nothing that is there is changed or removed. The number is in the
+address of any page about the entity, after `entity=`.
+
+```bash
+cd /var/www/premier
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+live="$(grep '^DB_DATABASE=' .env.prod | cut -d= -f2-)"
+
+# The scratch copy, kept this time. Read the last line, as in §4: go on only when it was verified.
+PREMIER_KEEP_RESTORE_CHECK=1 BACKUP_IDENTITY=premier-backup.key \
+  scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
+
+# If the backup is from an earlier version, bring the copy up to this one. The next command says so
+# when it is needed, and names the tables that differ.
+compose run --rm -e DB_DATABASE="${live}_restore_check" php php artisan migrate --force
+
+# What would happen. It does the work and undoes it, so this is the real answer and nothing changes.
+compose run --rm php php artisan premier:restore-legal-entity 7 --from="${live}_restore_check"
+
+# Then for real, naming the owner who answers for it.
+compose run --rm php php artisan premier:restore-legal-entity 7 --from="${live}_restore_check" \
+  --by=<owner-sign-in> --write
+
+# The copy is a complete readable database of every company. Drop it.
+compose exec postgres dropdb -U "$(grep '^DB_USERNAME=' .env.prod | cut -d= -f2-)" "${live}_restore_check"
+```
+
+What to expect of it:
+
+- **Who may open the entity is not taken from the copy**, and neither is the match between the
+  entity and its companies. After a restore of a whole entity only the owner reaches it, until its
+  companies are matched again and people are given access again.
+- **An approval nobody has used yet, and a release that still stands, are left out.** An old copy
+  is no authority to do anything today.
+- **Files** come back only from a folder given with `--files=`, laid out as the private disk is
+  (`legal-documents/<entity>/…`). `scripts/backup.sh` takes the database and not the files: they are
+  in the `app-storage` volume, and need a backup of their own. A file that is not the one recorded
+  when it arrived is taken away again, and the document says that its file is missing.
+- **It stops, and changes nothing,** when a number now belongs to another entity's row, when a
+  record names something that has gone and may not go, and when something recorded since stands in
+  its place. It says which table, and never what a row holds.
+- **What somebody removed on purpose comes back too.** Read the numbers of the first run before the
+  second.
+
+The restore is written to the audit log with the owner's name, the database it came from and how
+many rows of each table came back.
+
+---
+
+## 7. When the audit log says that something in it was changed
+
+Every night the platform reads its whole audit log and checks each entry against the mark made when
+it was written. When something does not add up, the owner is told, the audit page says so, and the
+security log has the numbers.
+
+**Do nothing to the table first.** Whatever is there is the evidence. Take a backup of the database
+as it is, and then ask again:
+
+```bash
+cd /var/www/premier
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+
+scripts/backup.sh infrastructure/backups
+
+# The newest seal the security log knows of. That log is a file and not a table, so it also shows an
+# audit log that was cut short together with its seals.
+compose run --rm php sh -c "grep -ho 'last_seal\":\"[^\"]*' storage/logs/security-*.log | tail -1"
+
+# What stands after the quotation mark, a number and a mark with = between them, goes here.
+compose run --rm php php artisan premier:check-audit-trail --last-seal='<that-seal>'
+```
+
+It answers 0 when the log is whole and 1 when it is not, and names the first entries to look at:
+
+| What it says | What it means |
+|---|---|
+| Changed since they were written | The entry is there and does not say what it said |
+| Sealed and no longer there | The entry was removed after its batch was sealed |
+| Not written by this application | A row was put in the table by something else |
+| Seals that do not add up | The seals themselves were touched |
+| Marked with a key no longer held | Nothing was found, and nothing can be said about these: see below |
+
+To see what an entry said before, restore the last backup from before the alert beside the database
+in use (§6 keeps one) and compare the entry with that number in the two. Then find out who had the
+database open. **Do not correct the log.** The check will go on reporting it, which is right: it
+happened.
+
+**When the key was replaced or lost.** Entries are read with the key they were marked with. To
+replace `AUDIT_SEAL_KEY`, move the old one to `AUDIT_PREVIOUS_SEAL_KEYS` first. If the old one is
+gone, the entries it marked stay readable and can no longer be checked, and the platform says that
+instead of calling them good.

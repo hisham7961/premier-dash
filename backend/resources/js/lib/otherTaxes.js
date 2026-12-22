@@ -48,7 +48,7 @@ export function taxRows(payload) {
             credits: row?.credits ?? null,
             contested: row?.rules_ambiguous ?? [],
             changedOn: row?.rate_changed_on ?? [],
-            excluded: excludedSuppliers(row, payload?.currency ?? null),
+            excluded: excludedSuppliers(row),
             /** The payload never mentioned this tax, which is a fault and not a refusal. */
             missing: row === null,
         };
@@ -68,19 +68,15 @@ function stateOf(base, estimated, rules) {
 /**
  * The suppliers left out of a withholding base because nothing says which country they are in.
  *
- * `amount` may be null while the count is not: the documents were in currencies that could not be
- * added. The block names no currency of its own, so the payload's travels with it. Null where the
+ * `amount` is a figure like any other, and may be missing while the count is not. Null where the
  * server left nobody out, which is not an exclusion of nought.
  */
-export function excludedSuppliers(row, currency) {
+export function excludedSuppliers(row) {
     const block = row?.excluded_for_unknown_residence ?? null;
 
-    if (!block) return null;
-
-    return {
+    return block && {
         documents: Number(block.documents ?? 0),
-        amount: block.amount ?? null,
-        currency,
+        amount: block.amount,
         reason: block.reason ?? null,
         reasonAr: block.reason_ar ?? null,
     };

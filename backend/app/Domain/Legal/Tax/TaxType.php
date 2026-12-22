@@ -40,17 +40,18 @@ namespace App\Domain\Legal\Tax;
  * |---|---|---|
  * | `vat` | sales, and the tax rows against them | yes — {@see TaxPosition} |
  * | `sales_tax` | sales, by the place each was made to | yes, where the customer's place is recorded — {@see SalesTaxByPlace} |
+ * | `gst` | as `vat`, where the law calls it that | yes |
+ * | `digital_services` | services supplied over a network, where the customer is | only for sales somebody has classified and placed — {@see DigitalServices} |
  * | `withholding` | amounts payable to non-resident suppliers | partly — supplier invoices exist and `partners.country_code` says where a supplier is, where it is recorded |
  * | `payroll` | wages, by employee | **no** — no employee or payroll table is mirrored |
  * | `customs` | the customs value of imports, by tariff code | **no** — movements record quantity, not customs value, and no tariff code is held |
- * | `corporate_income` | taxable profit | **no** — the books hold accounting profit, and no approved rule here states the adjustments a law makes to it |
+ * | `corporate_income` | taxable profit | for one set of books at a time — {@see CorporateTaxComputation}, from the accounting profit and the adjustments approved rules make to it |
  *
- * The three `no` rows are not a gap to be filled with an approximation. Inferring a payroll base
- * from a wage expense account would be reading an accounting entry as a commercial fact, which
- * §35 forbids in as many words; inferring a customs value from an inventory movement would be
- * inventing a figure the owner explicitly said not to invent; and publishing accounting profit as
- * taxable profit would be the wrong figure under the right name. They answer unavailable, by name,
- * for as long as the mirror cannot see them.
+ * The `no` rows are not a gap to be filled with an approximation. Inferring a payroll base from a
+ * wage expense account would be reading an accounting entry as a commercial fact, which §35 forbids
+ * in as many words, and inferring a customs value from an inventory movement would be inventing a
+ * figure the owner explicitly said not to invent. They answer unavailable, by name, for as long as
+ * the mirror cannot see them.
  */
 final class TaxType
 {
@@ -66,6 +67,14 @@ final class TaxType
      */
     public const SALES = 'sales_tax';
 
+    /**
+     * Tax on value added under the name some countries give it: goods and services tax.
+     *
+     * Charged on a sale and recovered on a purchase as {@see self::VAT} is, and worked out by the
+     * same code. A name of its own because a return is filed under the name its law uses.
+     */
+    public const GST = 'gst';
+
     /** Tax deducted at source from an amount payable to somebody else. */
     public const WITHHOLDING = 'withholding';
 
@@ -74,6 +83,9 @@ final class TaxType
 
     /** Duty on goods crossing a border. */
     public const CUSTOMS = 'customs';
+
+    /** Tax on certain services supplied over a network, charged where the customer is. */
+    public const DIGITAL_SERVICES = 'digital_services';
 
     /** Tax on a business's profit for a year. The one a loss can be set against. */
     public const CORPORATE_INCOME = 'corporate_income';
@@ -88,15 +100,20 @@ final class TaxType
     /** @var list<string> */
     public const ALL = [
         self::VAT,
+        self::GST,
         self::SALES,
         self::WITHHOLDING,
+        self::DIGITAL_SERVICES,
         self::PAYROLL,
         self::CUSTOMS,
         self::CORPORATE_INCOME,
     ];
 
+    /** The two names of a tax on value added. A country uses one of them. */
+    public const VALUE_ADDED = [self::VAT, self::GST];
+
     /** The taxes charged on what a business sells, each with a position of its own. */
-    public const ON_SALES = [self::VAT, self::SALES];
+    public const ON_SALES = [self::VAT, self::GST, self::SALES];
 
     /**
      * The taxes this platform can state an estimate for at all.
@@ -106,7 +123,7 @@ final class TaxType
      *
      * @var list<string>
      */
-    public const ESTIMABLE = [self::VAT, self::SALES, self::WITHHOLDING];
+    public const ESTIMABLE = [self::VAT, self::GST, self::SALES, self::WITHHOLDING, self::DIGITAL_SERVICES];
 
     /**
      * The taxes charged on a result that can come out below nought.
@@ -181,31 +198,43 @@ final class TaxType
     /**
      * Why a tax cannot be estimated, for the payload that has to say so.
      *
-     * @return array{reason: string, reason_ar: string}|null null when it can be
+     * `source` names the record that would have to exist, where that is what is missing.
+     *
+     * @return array{reason: string, reason_ar: string, source: string|null, source_ar: string|null}|null null when it can be
      */
     public static function whyNotEstimable(string $tax): ?array
     {
         return match ($tax) {
             self::PAYROLL => [
-                'reason' => 'This platform mirrors no employee or payroll records, so there is no '
-                    .'wage base to measure payroll tax on. Inferring one from a wage expense '
-                    .'account would be reading an accounting entry as a payroll fact.',
-                'reason_ar' => 'لا تعكس هذه المنصة سجلات موظفين أو رواتب، فلا يوجد وعاء أجور '
-                    .'يُقاس عليه. واستنتاجه من حساب مصروف رواتب قراءةٌ لقيد محاسبي على أنه واقعة رواتب.',
+                'reason' => 'No payroll source is connected: there are no employee or payroll records '
+                    .'here, so there is no wage base to measure payroll tax on. Salaries in the ledger '
+                    .'are an accounting entry and not a payroll record. Whether tax is owed on them, '
+                    .'and how much, is not known here. It is not nought.',
+                'reason_ar' => 'لا يوجد مصدر رواتب متصل: لا سجلات موظفين هنا ولا سجلات رواتب، فلا يوجد '
+                    .'وعاء أجور تُقاس عليه ضريبة الرواتب. والرواتب في دفتر الأستاذ قيد محاسبي لا سجل '
+                    .'رواتب. ولا يُعرف هنا هل تُستحق عليها ضريبة ولا كم تبلغ، وليس ذلك صفراً.',
+                'source' => 'Payroll records',
+                'source_ar' => 'سجلات الرواتب',
             ],
             self::CUSTOMS => [
-                'reason' => 'This platform mirrors no customs values and no tariff codes. Inventory '
-                    .'movements record quantity, not the customs value duty is charged on.',
-                'reason_ar' => 'لا تعكس هذه المنصة قيماً جمركية ولا بنوداً تعريفية. وحركات المخزون '
-                    .'تسجّل الكمية لا القيمة الجمركية التي تُحتسب عليها الرسوم.',
+                'reason' => 'No import declarations are read here, so there is no customs value and no '
+                    .'tariff code to charge duty on. A stock movement records how much came in, not '
+                    .'the value duty is charged on. The duty is not known here. It is not nought.',
+                'reason_ar' => 'لا تُقرأ هنا بيانات الاستيراد الجمركية، فلا توجد قيمة جمركية ولا بند تعريفي '
+                    .'تُحتسب عليه الرسوم. وحركة المخزون تسجّل الكمية الواردة لا القيمة التي تُحتسب '
+                    .'عليها الرسوم. فالرسوم غير معروفة هنا، وليست صفراً.',
+                'source' => 'Import declarations',
+                'source_ar' => 'بيانات الاستيراد الجمركية',
             ],
             self::CORPORATE_INCOME => [
                 'reason' => 'Income tax is charged on taxable profit, which is accounting profit '
-                    .'after the adjustments the law makes to it. No approved rule here states those '
-                    .'adjustments, and accounting profit on its own would be a different figure.',
+                    .'after the adjustments the law makes to it. It is worked out for one set of books '
+                    .'at a time, and accounting profit on its own would be a different figure.',
                 'reason_ar' => 'تُحتسب ضريبة الدخل على الربح الخاضع للضريبة، وهو الربح المحاسبي بعد '
-                    .'التعديلات التي يجريها عليه القانون. ولا توجد هنا قاعدة معتمدة تنصّ على تلك '
-                    .'التعديلات، والربح المحاسبي وحده رقم مختلف.',
+                    .'التعديلات التي يجريها عليه القانون. وتُحتسب لكل مجموعة دفاتر على حدة، '
+                    .'والربح المحاسبي وحده رقم مختلف.',
+                'source' => null,
+                'source_ar' => null,
             ],
             default => null,
         };

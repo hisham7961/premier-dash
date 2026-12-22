@@ -30,6 +30,7 @@ import 'package:premier_dashboard/ui/widgets/states.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'layout_fit.dart';
+import 'legal_screen.dart';
 
 class _FakeStore extends SecureStore {
   @override
@@ -47,6 +48,9 @@ class _FakeStore extends SecureStore {
   @override
   Future<void> writeDeviceId(String id) async {}
 }
+
+/// Pages the web has and this app is still to get. V4 is not finished while a name stands here.
+const _stillToCome = {'sources', 'monitoring', 'expansion', 'simulator'};
 
 const _longName = 'Fixture International General Trading and Contracting Company W.L.L.';
 const _longNameAr = 'شركة المثال الدولية للتجارة العامة والمقاولات ذات المسؤولية المحدودة';
@@ -228,6 +232,7 @@ void main() {
         r"\{ to: '([^']+)', key: '([^']+)', group: '([^']+)', permission: \[([^\]]*)\] \}",
       ).allMatches(File('../backend/resources/js/lib/legalModules.js').readAsStringSync()))
         (
+          to: match.group(1)!,
           key: match.group(2)!,
           group: match.group(3)!,
           permissions: [for (final p in match.group(4)!.split(',')) p.trim().replaceAll("'", '')],
@@ -245,9 +250,17 @@ void main() {
           continue;
         }
 
+        if (_stillToCome.contains(page.key)) {
+          expect(here, isNot(contains(page.key)), reason: '${page.key} is here: off the list');
+          continue;
+        }
+
         expect(here, contains(page.key), reason: '${page.key} is on the web and not here');
         expect(here[page.key]!.group.name, page.group, reason: page.key);
         expect(here[page.key]!.permissions, page.permissions, reason: page.key);
+        // The server writes one address for both clients, on an alert and on a search hit.
+        expect(here[page.key]!.address, page.to, reason: page.key);
+        expect(LegalModule.at(page.to), here[page.key], reason: page.key);
       }
 
       expect(
@@ -313,6 +326,21 @@ void main() {
       navigator.pop();
       await settle(tester);
       expect(find.text('the rest of the app'), findsOneWidget);
+    });
+
+    testWidgets('a page reached without its permission says so, and asks for nothing', (
+      tester,
+    ) async {
+      // An alert or a search hit opens a page the navigation never offered.
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.thresholds,
+        answers: const {},
+        permissions: const ['dashboard.view'],
+      );
+
+      expect(page.says('Not permitted'), isTrue);
+      expect(page.asked.where((asked) => asked.path.startsWith('/legal')), isEmpty);
     });
 
     testWidgets('is not drawn where there is one page to choose from', (tester) async {
@@ -540,7 +568,11 @@ void main() {
       filters.setCompanies({6});
       await settle(tester);
       // Another selection of companies reaches other entities, so the list is asked for first.
-      expect(client.asked.sublist(before), ['/legal/entities', '/legal/entities/2/thresholds']);
+      expect(client.asked.sublist(before), [
+        '/legal/entities',
+        '/legal/entities/2/thresholds',
+        '/legal/entities/2/thresholds/forecast',
+      ]);
     });
 
     testWidgets('leaves nothing of one reader’s choice to the next', (tester) async {

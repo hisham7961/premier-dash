@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Legal\Cases\CaseVocabulary;
+use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -19,12 +20,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * penalty have something to do with each other; `contests_penalty` records which way round, which
  * is the whole of R21.18's *"an objection records the penalty it contests"*.
  *
- * No scope trait: the row is reached through its case or its risk, both of which carry
- * `LegalEntityScope`, and the two composite foreign keys mean the three ids can never disagree
- * about whose they are.
+ * Scoped by itself as well as through its case and its risk. The composite foreign keys make the
+ * three ids agree about whose they are, but they say nothing about who is asking, and this table is
+ * also read directly by its case number.
  */
 class LegalCaseRisk extends Model
 {
+    use LegalEntityScoped;
+
     protected $table = 'legal_case_risks';
 
     protected $guarded = ['id'];

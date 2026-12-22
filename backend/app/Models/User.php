@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\StandingGrant;
 use App\Domain\Access\TwoFactor;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -75,7 +76,7 @@ class User extends Authenticatable
      */
     public function legalEntities(): BelongsToMany
     {
-        return $this->belongsToMany(LegalEntity::class, 'user_legal_entity_access');
+        return StandingGrant::only($this->belongsToMany(LegalEntity::class, StandingGrant::TABLE));
     }
 
     public function permissionOverrides(): BelongsToMany

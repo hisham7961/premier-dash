@@ -1,0 +1,308 @@
+/// Opening one page of the Legal & Compliance Center in a test and reading it as a reader would.
+///
+/// The page stands in its real frame, on the app's own request layer, over answers the test states;
+/// the web's `testing/openPage.mjs` is the same thing there. A request nobody answered fails the
+/// test, because a page drawn over a refusal nobody meant proves nothing about the page.
+///
+/// ```dart
+/// final page = await openLegalScreen(tester, LegalModule.thresholds, answers: {
+///   '/legal/entities/1/thresholds': {'data': {…}, 'meta': {…}},
+///   'POST /legal/obligations': (request) => {'data': {'id': 7}},
+///   '/legal/entities/1/thresholds/forecast': 403,
+/// }, locale: 'ar');
+///
+/// expect(page.says('Limit reached'), isTrue);
+/// expect(page.driftingFigures(), isEmpty);
+/// ```
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
+import 'package:premier_dashboard/core/env.dart';
+import 'package:premier_dashboard/core/secure_store.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fonts.dart';
+
+/// One request the page made.
+typedef Asked = ({String method, String path, Map<String, String> query, Object? body});
+
+/// `GET /legal/entities`: the entities the reader may choose between. The first has books.
+Map<String, dynamic> legalEntities([List<Map<String, dynamic>> entities = const [{}]]) => {
+  'data': [
+    for (final (index, entity) in entities.indexed)
+      {
+        'id': index + 1,
+        'kind': 'registered',
+        'status': 'active',
+        'name': 'First Trading Company W.L.L.',
+        'name_ar': 'شركة الأولى للتجارة ذ.م.م',
+        'country_code': 'KW',
+        'functional_currency': 'KWD',
+        'company_links': [
+          {'id': 1, 'company_id': 1, 'company_name': 'First Trading', 'link_state': 'verified'},
+        ],
+        ...entity,
+      },
+  ],
+  'meta': {'registered': entities.length, 'planned': 0},
+};
+
+/// A figure as the server sends one.
+Map<String, dynamic> money(String value, [Map<String, dynamic> over = const {}]) => {
+  'state': 'ok',
+  'value': value,
+  'currency': 'KWD',
+  'decimals': 3,
+  ...over,
+};
+
+Map<String, dynamic> estimate(
+  String value, {
+  String basis = 'Approved rates applied to recorded sales.',
+  String basisAr = 'نِسب معتمدة على مبيعات مسجَّلة.',
+}) => money(value, {'state': 'estimated', 'basis': basis, 'basis_ar': basisAr});
+
+Map<String, dynamic> unavailable(String reason, [String? detail, String? detailAr]) => {
+  'state': 'unavailable',
+  'value': null,
+  'reason': reason,
+  'detail': detail,
+  'detail_ar': detailAr,
+};
+
+var _fontsAreLoaded = false;
+
+/// The page of [module] as somebody holding [permissions] opens it.
+///
+/// [answers] maps a path, or a method and a path, to what the server sends: a payload, a status, a
+/// status and the payload it arrived with, or a function of the request that returns any of them.
+Future<LegalScreen> openLegalScreen(
+  WidgetTester tester,
+  LegalModule module, {
+  required Map<String, Object> answers,
+  Widget Function(AuthController auth, FiltersController filters)? page,
+  String locale = 'en',
+  List<String> permissions = const ['legal.view'],
+  Map<String, dynamic>? entities,
+  Size size = const Size(390, 6000),
+  double textScale = 1,
+  Brightness brightness = Brightness.light,
+}) async {
+  // Off the test's own clock: reading a font waits for the disk, which that clock never reaches.
+  if (!_fontsAreLoaded) await tester.runAsync(loadTestFonts);
+  _fontsAreLoaded = true;
+
+  SharedPreferences.setMockInitialValues({
+    'premier.server_base': 'https://fixtures.test/api/v1',
+    'premier.locale': locale,
+  });
+
+  final server = _Server({
+    '/auth/me': {
+      'data': {
+        'id': 1,
+        'name': 'Reader',
+        'email': 'reader@example.test',
+        'locale': locale,
+        'permissions': permissions,
+        'companies': <dynamic>[],
+      },
+    },
+    '/companies': {'data': <dynamic>[]},
+    '/legal/entities': entities ?? legalEntities(),
+    // Where the app reports a failure, so that a failing test says one thing and not two.
+    'POST /client-errors': <String, dynamic>{},
+    ...answers,
+  });
+  final auth = AuthController(store: _Store(), httpClient: server);
+  final filters = FiltersController();
+  await auth.bootstrap(biometricRequired: false);
+  server.asked.clear();
+
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  addTearDown(
+    () => expect(server.unanswered, isEmpty, reason: 'the page asked for what no answer was given'),
+  );
+
+  await tester.pumpWidget(
+    MaterialApp(
+      // A test that opens the app twice opens it twice, and not the second time on top of what the
+      // first left in the navigator.
+      key: UniqueKey(),
+      theme: withTestFont(brightness == Brightness.light ? AppTheme.light() : AppTheme.dark()),
+      locale: Locale(locale),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        Strings.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: page?.call(auth, filters) ?? module.screen(auth, filters),
+    ),
+  );
+
+  final screen = LegalScreen._(tester, server);
+  await screen.settle();
+
+  return screen;
+}
+
+class LegalScreen {
+  LegalScreen._(this.tester, this._server);
+
+  final WidgetTester tester;
+  final _Server _server;
+
+  /// What the page has asked the server for since it was opened, in order.
+  List<Asked> get asked => _server.asked;
+
+  /// Until what is on its way has arrived and been drawn.
+  Future<void> settle() async {
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+  }
+
+  static String _written(Text text) => text.data ?? text.textSpan?.toPlainText() ?? '';
+
+  static String _plain(Text text) => _written(text).replaceAll(RegExp('[\u2066-\u2069]'), '');
+
+  Iterable<Text> get _texts => tester.widgetList<Text>(find.byType(Text));
+
+  Iterable<String> get _lines => _texts.map(_written);
+
+  /// Every line on the screen, without the invisible marks that hold a figure together.
+  List<String> get lines => _texts.map(_plain).toList();
+
+  bool says(String words) => lines.any((line) => line.contains(words));
+
+  /// How many lines contain these words.
+  int times(String words) => lines.where((line) => line.contains(words)).length;
+
+  /// The figures an Arabic sentence would rearrange: a sign, a per-cent sign or a currency code
+  /// beside digits that nothing keeps apart from the words around them. Empty on a sound page.
+  List<String> driftingFigures() => [
+    for (final line in _lines)
+      if (RegExp('[\u0600-\u06ff]').hasMatch(line))
+        for (final match in RegExp(
+          r'[-+−]\d[\d.,]*|\d[\d.,]*\s?%|\d[\d.,]*\s[A-Z]{3}\b',
+        ).allMatches(line.replaceAll(RegExp('[\u2066-\u2068][^\u2069]*\u2069'), ' ')))
+          match[0]!,
+  ];
+
+  /// Presses what says exactly this, but for the invisible marks [lines] leaves out as well.
+  Future<void> tap(String label) async {
+    final found = find.byWidgetPredicate(
+      (widget) => widget is Text && _plain(widget) == label,
+      description: 'text "$label"',
+    );
+    expect(found, findsWidgets, reason: 'nothing to press says "$label"');
+    await tester.ensureVisible(found.last);
+    await tester.tap(found.last);
+    await settle();
+  }
+
+  /// Presses what sends a file. It is read from the disk, which the test's own clock never reaches.
+  Future<void> send(String label) async {
+    await tester.runAsync(() async {
+      await tap(label);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+    });
+    await settle();
+  }
+
+  /// Fills in the field with this label.
+  Future<void> enter(String label, String value) async {
+    final field = find.widgetWithText(TextField, label);
+    expect(field, findsOneWidget, reason: 'there is no field labelled "$label"');
+    await tester.enterText(field, value);
+    await settle();
+  }
+}
+
+class _Server extends http.BaseClient {
+  _Server(this._answers);
+
+  final Map<String, Object> _answers;
+  final asked = <Asked>[];
+  final unanswered = <String>{};
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final path = request.url.path.replaceFirst('/api/v1', '');
+    final Asked question = (
+      method: request.method,
+      path: path,
+      query: request.url.queryParameters,
+      body: switch (request) {
+        final http.Request sent when sent.body.isNotEmpty => jsonDecode(sent.body),
+        // A file and what was written about it, under the names they were sent by.
+        final http.MultipartRequest sent => {
+          ...sent.fields,
+          for (final file in sent.files) file.field: file.filename,
+        },
+        _ => null,
+      },
+    );
+    asked.add(question);
+
+    final known =
+        _answers['${request.method} $path'] ?? (request.method == 'GET' ? _answers[path] : null);
+    final answer = known is Function
+        ? await (known as FutureOr<Object> Function(Asked))(question)
+        : known;
+    if (answer == null) unanswered.add('${request.method} $path');
+
+    final (status, body) = switch (answer) {
+      null => (500, {'message': 'No answer for ${request.method} $path'}),
+      final int refused => (refused, {'message': 'Refused'}),
+      final (int, Object) refused => refused,
+      final Object sent => (200, sent),
+    };
+
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(jsonEncode(body))),
+      status,
+      headers: {
+        'content-type': 'application/json',
+        contractHeader.toLowerCase(): '${Env.contract}',
+      },
+      request: request,
+    );
+  }
+}
+
+class _Store extends SecureStore {
+  @override
+  Future<String?> readToken() async => 'fixture-token';
+
+  @override
+  Future<void> writeToken(String token) async {}
+
+  @override
+  Future<void> clearToken() async {}
+
+  @override
+  Future<String?> readDeviceId() async => 'fixture-device';
+
+  @override
+  Future<void> writeDeviceId(String id) async {}
+}

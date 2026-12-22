@@ -1,7 +1,8 @@
 /*
  * A form written as a list of fields: what it opens with, and what it sends.
  *
- * A field is `{ key, type, label, hint?, required?, wide?, options?, placeholder?, when? }`. Its
+ * A field is `{ key, type, label, hint?, required?, wide?, options?, placeholder?, when? }`. The
+ * options of a `choice` may be a function of what the other boxes hold. A field's
  * value is held as the text in its box until it is sent, and a box left empty is not sent at all:
  * the server tells "not said" from "none". One that opened with something and was emptied is sent
  * as none, or what it held would stay.
@@ -18,16 +19,29 @@
  * | `yes_no` | yes, no, or not said |
  * | `several` | any number of `options` |
  * | `words` | any number of words, those in `options` suggested |
+ * | `pick` | one record found by typing: `search(words)` asks the server; `options` names the one held |
  * | `rows` | the same few fields (`of`) over again, `add` being what the button says |
+ * | `file` | one file, of the kinds `accept` names |
  */
 const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
 
-/** A figure as somebody typed or pasted it, in the one form the server reads. */
+/** Commas that part the thousands, as in `1,234,567.8`. */
+const GROUPED = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+
+/**
+ * A figure as somebody typed or pasted it, in the one form the server reads.
+ *
+ * `100,5` is a hundred and a half to one person and a thousand and five to a program that drops the
+ * comma, so it is sent as it was typed and the server refuses it.
+ */
 export function plainNumber(typed) {
-    return String(typed ?? '')
+    const latin = String(typed ?? '')
         .replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) & 0xf))
         .replace(/\u066b/g, '.')
-        .replace(/[,\u066c\s]/g, '');
+        .replace(/\u066c/g, ',')
+        .replace(/\s/g, '');
+
+    return latin.includes(',') && !GROUPED.test(latin) ? latin : latin.replaceAll(',', '');
 }
 
 const LISTS = ['several', 'words'];
@@ -61,6 +75,14 @@ export function openWith(fields, held = {}) {
 /** The fields on show for these values. */
 export const shownFields = (fields, values) => fields.filter((field) => !field.when || field.when(values));
 
+/** What must be filled in and is not, by its label. The server's own word for it is a column's name. */
+export const stillNeeded = (fields, values) => shownFields(fields, values)
+    .filter((field) => field.required && Object.keys(sendable([field], values)).length === 0)
+    .map(({ label }) => label);
+
+/** A percentage as a part of one, or as it was typed where it is no figure. */
+const partOfOne = (percent) => (percent === '' || !Number.isFinite(Number(percent)) ? percent : Number(percent) / 100);
+
 /** The body of the request: only the fields on show, and only what somebody filled in or took away. */
 export function sendable(fields, values, held = {}) {
     const body = {};
@@ -75,7 +97,7 @@ export function sendable(fields, values, held = {}) {
 
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach(words);
         else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
-        else if (field.type === 'share') put(field.key, plainNumber(value) === '' ? '' : Number(plainNumber(value)) / 100);
+        else if (field.type === 'share') put(field.key, partOfOne(plainNumber(value)));
         else if (field.type === 'yes_no') put(field.key, { yes: true, no: false }[value]);
         else if (LISTS.includes(field.type)) { if (value.length > 0 || held[field.key]?.length > 0) body[field.key] = [...value]; }
         else if (field.type === 'rows') {
@@ -86,7 +108,8 @@ export function sendable(fields, values, held = {}) {
             const amount = plainNumber(value);
             put(field.key, amount);
             put(field.currency, amount === '' ? '' : String(values[field.currency] ?? '').trim().toUpperCase());
-        } else words(field.key);
+        } else if (field.type === 'pick' || field.type === 'file') put(field.key, value);
+        else words(field.key);
     }
 
     return body;

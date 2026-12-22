@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Scope;
  * - `global` — work on public legal knowledge: researching a decree, reviewing a rule. §29 permits
  *   sharing public legal knowledge "without company facts", and the routes that reach these are
  *   gated by the Country Builder's own permissions.
- * - `company` — bound to one `companies` row, visible to a reader who holds that company.
+ * - `company` — bound to one `companies` row, visible to a reader who may open that company.
  * - `legal_entity` — bound to one `legal_entities` row, visible to a reader whose legal entity scope
  *   holds it. Every task M3b creates is one of these, because an obligation is.
  *
@@ -58,7 +58,9 @@ final class TaskScope implements Scope
         }
 
         $table = $model->getTable();
-        $companyIds = $companies->ids();
+        // Every company the reader may open, and not the one they are looking at: work somebody has
+        // to do does not go away when they turn to another company, and the board is one board.
+        $companyIds = $companies->grantedIds();
         $entityIds = app(LegalEntityContext::class)->ids();
 
         $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds): void {

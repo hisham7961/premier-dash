@@ -67,6 +67,16 @@ class LegalTaxPeriodResultController extends LegalTaxLedgerController
         return $this->written($this->results->supersede($result, $this->revision($request), $request->user()), 201);
     }
 
+    public function requestRelease(Request $request, LegalTaxPeriodResult $result): JsonResponse
+    {
+        return $this->requested($this->results->requestRelease($result, $request->user(), $this->reason($request)), 201);
+    }
+
+    public function release(Request $request, LegalTaxPeriodResult $result): JsonResponse
+    {
+        return $this->written($this->results->release($result, $request->user(), $this->approvalId($request)), 200);
+    }
+
     protected function refusal(): string
     {
         return (string) __('legal.period_result_was_refused');

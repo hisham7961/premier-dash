@@ -13,6 +13,7 @@ use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\VatReturn;
+use App\Domain\Legal\Tax\WithholdingReturn;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -27,22 +28,24 @@ use InvalidArgumentException;
 final readonly class RuleWorkings
 {
     /** @var list<string> */
-    public const KINDS = [VatReturn::KIND, SalesTaxByPlace::KIND, CorporateTaxComputation::KIND];
+    public const KINDS = [VatReturn::KIND, SalesTaxByPlace::KIND, CorporateTaxComputation::KIND, WithholdingReturn::KIND];
 
     public function __construct(
         private VatReturn $vat,
         private SalesTaxByPlace $salesTax,
         private CorporateTaxComputation $corporate,
+        private WithholdingReturn $withholding,
         private FinanceMetrics $finance,
         private CompanyContext $companies,
     ) {}
 
-    public function of(string $kind, Company $book, string $from, string $to): TaxComputation
+    /** @param  bool  $naming  whether the working lists the records it read, for one that is kept */
+    public function of(string $kind, Company $book, string $from, string $to, bool $naming = false): TaxComputation
     {
         $books = StatementBooks::of($book, $from, $to, balances: false);
 
         if ($books->problem !== null) {
-            return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', $books->problem['en'], $books->problem['ar']);
+            return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', $books->problem['en'], $books->problem['ar'], $books->problem['reason']);
         }
 
         // The ledger and the documents are read apart, and a return is worked out from the documents.
@@ -55,15 +58,16 @@ final readonly class RuleWorkings
         $entity = EntityBooks::entityOf($book);
 
         if (! $entity instanceof LegalEntity) {
-            return TaxComputation::refused($kind, $from, $to, $books->currency, 'no_legal_entity', (string) $entity->detail, (string) $entity->detailAr);
+            return TaxComputation::refused($kind, $from, $to, $books->currency, 'no_legal_entity', (string) $entity->detail, (string) $entity->detailAr, (string) $entity->reason);
         }
 
         return match ($kind) {
-            VatReturn::KIND => $this->vat->of($book, $entity, $from, $to),
-            SalesTaxByPlace::KIND => $this->salesTax->of($book, $entity, $from, $to),
+            VatReturn::KIND => $this->vat->of($book, $entity, $from, $to, $naming),
+            SalesTaxByPlace::KIND => $this->salesTax->of($book, $entity, $from, $to, $naming),
             CorporateTaxComputation::KIND => $this->corporate->of($book, $entity, $from, $to, $this->finance->netProfit(
                 MetricContext::from($this->companies, DateRange::of($from, $to), (string) $books->currency)->withCompanies([(int) $book->id]),
             )),
+            WithholdingReturn::KIND => $this->withholding->of($book, $entity, $from, $to),
             default => throw new InvalidArgumentException("Nothing works out '{$kind}'."),
         };
     }

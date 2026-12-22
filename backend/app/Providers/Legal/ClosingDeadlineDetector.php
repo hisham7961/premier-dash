@@ -54,8 +54,8 @@ final class ClosingDeadlineDetector implements Detector
         $today = $window->businessToday();
 
         foreach ($this->booksWithOpenPeriods($today) as [$companyId, $entityId]) {
-            $due = $this->companies->runOver([$companyId], fn (): array => $this->entities->runOver(
-                [$entityId],
+            $due = $this->companies->runOver([$companyId], fn (): array => $this->entities->runOnly(
+                $entityId,
                 fn (): array => $this->openWorkByDueDate($companyId, $today),
             ));
 

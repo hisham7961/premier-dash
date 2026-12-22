@@ -1,0 +1,244 @@
+/*
+ * The case file and one case's own page, opened and read.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPage } from '../../testing/openPage.mjs';
+import { legalEntities, money } from '../../testing/legal.mjs';
+
+const row = (over = {}) => ({
+    id: 3, legal_entity_id: 1, type: 'appeal', forum: 'court', posture: 'brought_by_us', stage: 'lodged', is_closed: false, is_proposal: false,
+    title: 'Appeal against the refusal', title_ar: 'استئناف قرار الرفض', counterparty: 'Example Tax Authority', masked: false,
+    jurisdiction_id: 1, jurisdiction: 'Kuwait', jurisdiction_ar: 'الكويت', authority: null, authority_ar: null, forum_name: 'Example Court', reference: 'APP-8',
+    filed_on: '2026-12-17', hearing_on: null, decision_on: null, action_deadline: '2027-01-03', is_overdue: false,
+    contests_case_id: 2, responsible: 'Owner', responsible_user_id: 9, risk_count: 1, recorded_at: '2026-12-17T09:00:00Z', ...over,
+});
+
+const violation = row({ id: 1, type: 'violation', forum: 'authority', posture: 'brought_against_us', stage: 'decided', is_closed: true, title: 'Penalty notice', title_ar: 'إشعار غرامة', forum_name: 'Example Tax Authority', filed_on: null, decision_on: '2026-10-23', action_deadline: null, contests_case_id: null });
+
+const file = (rows, meta = {}) => ({
+    data: rows,
+    meta: { legal_entity_id: 1, count: rows.length, open: 2, overdue: 0, no_deadline: 1, proposals: 0, may_read_financial_exposure: true, may_read_parties: true, ...meta },
+});
+
+const step = (one, over = {}) => ({
+    step: 'case', is_this: false, id: one.id, type: one.type, stage: one.stage, is_closed: one.is_closed, is_proposal: false, contests_case_id: one.contests_case_id,
+    title: one.title, title_ar: one.title_ar, masked: false, filed_on: one.filed_on, decision_on: one.decision_on, action_deadline: one.action_deadline, is_overdue: one.is_overdue, ...over,
+});
+
+const penaltyStep = { step: 'penalty', id: 7, title: 'The return was late', title_ar: 'تأخّر الإقرار', masked: false, severity: 'critical', determination: 'determined', is_proposal: false, is_contested: true, penalty: { figure: money('4500.000'), basis: 'actual' }, exposure_withheld: false };
+
+const chain = (over = {}) => ({
+    contests: [], contested_by: [],
+    risks: [{ link: 'contests_penalty', risk_id: 7, note: null, risk: null }],
+    whole: [step(violation), penaltyStep, step(row({ id: 2, type: 'objection', stage: 'decided', is_closed: true, title: 'Objection to the amount', title_ar: 'اعتراض على المقدار', decision_on: '2026-12-04' })), step(row(), { is_this: true })],
+    ...over,
+});
+
+const one = (over = {}) => ({
+    data: { ...row(), description: 'The penalty is too high.', description_ar: 'الغرامة أعلى مما ينبغي.', decision_summary: null, decision_summary_ar: null, decision_document: null, chain: chain(), may_move_to: ['under_review', 'decided', 'withdrawn'], ...over },
+    meta: { may_read_financial_exposure: true, may_read_parties: true },
+});
+
+const answers = (over = {}) => ({
+    '/legal/entities': legalEntities(),
+    '/legal/entities/1/cases': file([row(), row({ id: 5, type: 'dispute', forum: 'between_the_parties', forum_name: null, posture: 'brought_against_us', stage: 'draft', title: 'Rent increase', title_ar: 'زيادة الإيجار', counterparty: null, action_deadline: null, contests_case_id: null, responsible: null })]),
+    '/legal/entities/1/cases/3': one(),
+    '/legal/entities/1/cases/3/history': { data: [{ id: 1, action: 'legal.case_opened', actor_name: 'Owner', changes: { type: { from: null, to: 'appeal' }, stage: { from: null, to: 'draft' } }, at: '2026-12-17T09:00:00Z' }] },
+    '/legal/entities/1/cases/3/privileged-documents': { data: [] },
+    ...over,
+});
+
+/** Opens a page with these answers, reads it, and closes it. */
+async function read(path, given, options = {}, look = () => {}) {
+    const page = await openPage(path, { ...options, answers: given });
+    try {
+        await look(page);
+
+        return page.text();
+    } finally {
+        page.close();
+    }
+}
+
+const sent = (page) => page.asked.filter(({ method }) => method !== 'GET').at(-1);
+
+/* ── The file ─────────────────────────────────────────────────────────────────────────── */
+
+test('the file leads with the case to answer first, and a case with no deadline is not one with nothing due', async () => {
+    const text = await read('/legal/cases', answers());
+
+    assert.match(text, /Next deadline\nJan 0?3, 2027\nAppeal against the refusal\nAppeal: Lodged\nExample Court/);
+    assert.match(text, /Open, no deadline recorded\n1/);
+    assert.match(text, /Rent increase ?Brought against us\nDispute ?Draft\nBetween the parties\nNo deadline recorded\nNobody yet/);
+});
+
+test('what is chosen in the menus never changes what has to be answered first', async () => {
+    const text = await read('/legal/cases?type=claim&show=closed', answers({
+        '/legal/entities/1/cases': ({ query }) => (query.get('type') === 'claim' ? file([]) : file([row({ is_overdue: true, action_deadline: '2026-12-01' })], { overdue: 1 })),
+    }));
+
+    assert.match(text, /Deadline that has passed\nDec 0?1, 2026/);
+    assert.match(text, /No recorded case matches these filters\./);
+});
+
+test('an entity with no open case says what that rests on', async () => {
+    const text = await read('/legal/cases', answers({ '/legal/entities/1/cases': file([], { open: 0, no_deadline: 0 }) }));
+
+    assert.match(text, /No case is open\nOnly what somebody has recorded is here\./);
+    assert.match(text, /No case has been recorded for this entity\./);
+});
+
+test('an objection cannot be sent without what it objects to, and a penalty and a decision are told apart', async () => {
+    const given = answers({
+        '/legal/jurisdictions': { data: [] },
+        '/legal/entities/1/risks/people': { data: [] },
+        '/legal/entities/1/risks': { data: [{ id: 7, title: 'The return was late', title_ar: 'تأخّر الإقرار', masked: false }], meta: {} },
+        'POST /legal/entities/1/cases': ({ body }) => (body.description_ar ? { data: row() } : new Response(JSON.stringify({
+            error: 'unprocessable', problems: ['missing:description_ar'], details: [{ code: 'missing:description_ar', en: 'Say it in Arabic as well.', ar: 'اذكره بالعربية أيضاً.' }],
+        }), { status: 422 })),
+    });
+
+    await read('/legal/cases', given, {}, async (page) => {
+        await page.click('Open a case');
+        assert.ok(!page.text().includes('What it contests'), 'asked of a case that contests nothing');
+        await page.fill('Kind of case', 'objection');
+        await page.click('Open it');
+        assert.match(page.text(), /Still needed: Which side we are on, What it contests, Title, What it is about, Where it is heard\./);
+        assert.equal(sent(page), undefined, 'sent only to be refused');
+
+        assert.match(page.text(), /The penalty for "The return was late"/);
+        assert.match(page.text(), /Dispute: Rent increase/);
+        await page.fill('Which side we are on', 'brought_by_us');
+        await page.fill('What it contests', 'risk:7');
+        await page.fill('Title (In English)', 'Against the penalty');
+        await page.fill('What it is about (In English)', 'The return was on time.');
+        await page.fill('Where it is heard', 'authority');
+        await page.fill('Name of the authority or the court', 'Example Tax Authority');
+        await page.click('Open it');
+        assert.match(page.text(), /Say it in Arabic as well\./, 'the server’s own reason is not shown');
+
+        await page.fill('What it is about (In Arabic)', 'قُدِّم الإقرار في موعده.');
+        await page.click('Open it');
+        assert.deepEqual(sent(page).body, {
+            type: 'objection', posture: 'brought_by_us', contests_risk_id: 7, title: 'Against the penalty',
+            description: 'The return was on time.', description_ar: 'قُدِّم الإقرار في موعده.', forum: 'authority', forum_name: 'Example Tax Authority',
+        });
+        assert.equal(page.where().path, '/legal/cases/3', 'the new case is not opened');
+    });
+});
+
+/* ── One case ─────────────────────────────────────────────────────────────────────────── */
+
+test('a case found by the search opens on its own page and not on the list', async () => {
+    const text = await read('/legal/cases?entity=1&record=3', answers());
+
+    assert.match(text, /The whole matter/);
+    assert.ok(!text.includes('The case file'));
+});
+
+test('the matter is whole from any step of it: what was found, the penalty, the objection, the appeal', async () => {
+    const text = await read('/legal/cases/3', answers());
+
+    assert.match(text, /The whole matter\nLink a risk\nViolation\nPenalty notice\nDecided\nOct 23, 2026\nPenalty\nThe return was late\nThe case contests its penalty\n4,500\.000 ?KWD ?Imposed by an authority\nObjection\nObjection to the amount\nDecided\nDec 0?4, 2026\nAppeal\nAppeal against the refusal ?This case\nLodged\nAnswer by Jan 0?3, 2027/);
+    assert.match(text, /Case opened: Appeal, Draft/);
+});
+
+test('an open case with no deadline on record does not read as one with nothing due', async () => {
+    const text = await read('/legal/cases/3', answers({ '/legal/entities/1/cases/3': one({ action_deadline: null }) }));
+
+    assert.match(text, /Answer by\nNo deadline recorded\nNobody has recorded the day this has to be answered\. That does not mean there is none\./);
+});
+
+test('a decided case says what was decided, and the next step against it opens already knowing what it contests', async () => {
+    const decided = one({ stage: 'decided', is_closed: true, decision_on: '2026-12-20', decision_summary: 'The penalty stands.', decision_summary_ar: 'الغرامة قائمة.', decision_document: 'DEC-9', may_move_to: [] });
+    const given = answers({
+        '/legal/entities/1/cases/3': decided,
+        '/legal/entities/1/cases': file([row()]),
+        '/legal/jurisdictions': { data: [] },
+        '/legal/entities/1/risks/people': { data: [] },
+        '/legal/entities/1/risks': { data: [], meta: {} },
+        'POST /legal/entities/1/cases': { data: row({ id: 3 }) },
+    });
+
+    await read('/legal/cases/3', given, {}, async (page) => {
+        assert.match(page.text(), /Decided on Dec 20, 2026\nThe penalty stands\./);
+        assert.ok(!page.text().includes('Record what happened next'), 'a closed case is offered another stage');
+        await page.click('Appeal this decision');
+        await page.fill('Title (In English)', 'Second appeal');
+        await page.fill('What it is about (In English)', 'The first court did not read the receipt.');
+        await page.fill('Where it is heard', 'between_the_parties');
+        await page.click('Open it');
+        assert.deepEqual(sent(page).body, {
+            type: 'appeal', posture: 'brought_by_us', contests_case_id: 3, title: 'Second appeal', description: 'The first court did not read the receipt.',
+            forum: 'between_the_parties', counterparty: 'Example Tax Authority', jurisdiction_id: '1',
+        });
+    });
+});
+
+test('a stage asks for the day it needs, and what was decided in both languages', async () => {
+    await read('/legal/cases/3', answers({ 'POST /legal/entities/1/cases/3/stage': { data: row() } }), {}, async (page) => {
+        await page.click('Record what happened next');
+        assert.ok(!page.text().includes('Reference of the decision'));
+        await page.fill('The case is now', 'decided');
+        assert.ok(!page.text().includes('The day the next step has to be taken by.'), 'a decided case has no next step of its own');
+        await page.fill('Decided on', '2026-12-21');
+        await page.fill('What was decided (In English)', 'Upheld.');
+        await page.fill('What was decided (In Arabic)', 'أُيِّدت.');
+        await page.click('Record it');
+        assert.deepEqual(sent(page).body, { stage: 'decided', decision_on: '2026-12-21', decision_summary: 'Upheld.', decision_summary_ar: 'أُيِّدت.' });
+    });
+});
+
+test('a draft that stops being an objection stops contesting, and one that left the court loses its name', async () => {
+    const draft = one({ type: 'objection', stage: 'draft', contests_case_id: 1 });
+
+    await read('/legal/cases/3', answers({
+        '/legal/entities/1/cases/3': draft,
+        '/legal/entities/1/risks': { data: [], meta: {} },
+        '/legal/entities/1/risks/people': { data: [] },
+        '/legal/jurisdictions': { data: [] },
+        'PATCH /legal/entities/1/cases/3': draft,
+    }), { permissions: ['legal.view', 'legal.manage_obligations'] }, async (page) => {
+        await page.click('Correct the draft');
+        await page.fill('Kind of case', 'claim');
+        await page.fill('Where it is heard', 'between_the_parties');
+        await page.click('Save');
+
+        const { body } = sent(page);
+        assert.deepEqual([body.type, body.contests_case_id, body.forum_name], ['claim', null, null]);
+        // Everything else is sent as it stood: the server reads a draft whole.
+        assert.deepEqual([body.title, body.posture], ['Appeal against the refusal', 'brought_by_us']);
+    });
+});
+
+test('privileged papers are asked for only by somebody who may read them, and nobody else learns there are any', async () => {
+    await read('/legal/cases/3', answers(), { permissions: ['legal.view', 'legal.manage_obligations'] }, (page) => {
+        assert.ok(!/privileged/i.test(page.text()));
+        assert.ok(!page.asked.some(({ path }) => path.includes('privileged')), 'the request itself would be refused');
+    });
+
+    const paper = { id: 4, title: 'Advice', title_ar: 'رأي', classification_label: 'Legal opinion', classification_label_ar: 'رأي قانوني', privileged_by: 'Owner', privileged_at: '2026-12-17T09:00:00Z', privilege_reason: 'Written by counsel.' };
+    const text = await read('/legal/cases/3', answers({ '/legal/entities/1/cases/3/privileged-documents': { data: [paper] } }), { permissions: ['legal.view', 'legal.view_privileged'] });
+    assert.match(text, /Advice ?Written by counsel\.\nLegal opinion\nOwner, on Dec 17, 2026/);
+    assert.ok(!text.includes('Mark a paper as privileged'), 'an act that would be refused');
+});
+
+test('a reader without the names or the money sees the shape of the matter and that the rest is withheld', async () => {
+    const hidden = (item) => ({ ...item, title: null, title_ar: null, masked: true, ...(item.step === 'penalty' ? { penalty: null, exposure_withheld: true } : {}) });
+    const text = await read('/legal/cases/3', answers({
+        '/legal/entities/1/cases/3': one({ title: null, title_ar: null, counterparty: null, reference: null, description: null, description_ar: null, masked: true, chain: chain({ whole: chain().whole.map(hidden) }) }),
+    }), { permissions: ['legal.view'] });
+
+    assert.match(text, /Violation\nTitle withheld\nDecided/);
+    assert.match(text, /Penalty\nTitle withheld\nThe case contests its penalty\nWithheld/);
+    assert.ok(!/4,500|Example Tax Authority|Link a risk|Record what happened next/.test(text));
+});
+
+test('in Arabic both pages keep every figure whole and leave nothing in English', async () => {
+    for (const path of ['/legal/cases', '/legal/cases/3']) {
+        const text = await read(path, answers(), { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), []));
+        const ours = text.replace(/First Trading( Company W\.L\.L\.)?|Example (Tax Authority|Court)|Owner|KWD|APP/g, '');
+        assert.ok(!/[a-z]{4,}/i.test(ours), `left in English: ${ours.match(/[a-z]{4,}[^\n]*/i)}`);
+    }
+});

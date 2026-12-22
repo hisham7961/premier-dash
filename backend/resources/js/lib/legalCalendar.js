@@ -1,0 +1,85 @@
+/*
+ * The dates of the compliance calendar, laid out by month and by day.
+ *
+ * A date here is a day on a calendar and never an instant, so everything is reckoned in UTC and
+ * nothing moves with the clock of the reader's machine.
+ */
+const at = (on) => new Date(`${on}T00:00:00Z`);
+const iso = (date) => date.toISOString().slice(0, 10);
+
+/** The spans a reader picks from, in days ahead of today. The first is what the server answers unasked. */
+export const SPANS = ['90', '30', '365'];
+
+/** The day so many days after another. */
+export function daysFrom(on, days) {
+    const date = at(on);
+    date.setUTCDate(date.getUTCDate() + days);
+
+    return iso(date);
+}
+
+/**
+ * What falls on each day, under its month, a day once however much falls on it.
+ *
+ * @returns {Array<{month: string, days: Array<{on: string, holidays: object[], entries: object[]}>}>}
+ */
+export function byMonth(entries, holidays = []) {
+    const days = new Map();
+    const day = (on) => days.get(on) ?? days.set(on, { on, holidays: [], entries: [] }).get(on);
+
+    holidays.forEach((holiday) => day(holiday.on).holidays.push(holiday));
+    entries.forEach((entry) => day(entry.on).entries.push(entry));
+
+    const months = new Map();
+    for (const one of [...days.values()].sort((a, b) => a.on.localeCompare(b.on))) {
+        const month = one.on.slice(0, 7);
+        months.set(month, [...(months.get(month) ?? []), one]);
+    }
+
+    return [...months].map(([month, held]) => ({ month, days: held }));
+}
+
+/** A month as rows of seven days from Sunday, with null where the row reaches into another month. */
+export function weeksOf(month) {
+    const first = at(`${month}-01`);
+    const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+    const cells = [...Array(first.getUTCDay()).fill(null), ...Array.from({ length: last }, (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`)];
+    while (cells.length % 7 > 0) cells.push(null);
+
+    return Array.from({ length: cells.length / 7 }, (_, row) => cells.slice(row * 7, row * 7 + 7));
+}
+
+/** The name of a weekday, 1 for Monday to 7 for Sunday, as the server numbers them. */
+export function weekdayName(day, locale, width = 'long') {
+    return new Intl.DateTimeFormat(locale, { weekday: width, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
+}
+
+/** The weekday a date falls on, by name. */
+export const weekdayOf = (on, locale) => weekdayName(((at(on).getUTCDay() + 6) % 7) + 1, locale);
+
+/**
+ * Each reason a date is not certain, once, with how many dates it stands for.
+ *
+ * @returns {Array<{code: string, words: object, count: number}>}
+ */
+export function whyNotCertain(entries) {
+    const reasons = new Map();
+    entries.filter((entry) => entry.standing.code === 'uncertain' && entry.because).forEach(({ because }) => {
+        const held = reasons.get(because.code) ?? { code: because.code, words: because, count: 0 };
+        reasons.set(because.code, { ...held, count: held.count + 1 });
+    });
+
+    return [...reasons.values()].sort((a, b) => b.count - a.count);
+}
+
+/** What is on record about the days nobody works, a line for each place. */
+export function byPlace(workingDays) {
+    const places = new Map();
+    workingDays.forEach(({ jurisdiction, year, weekend, is_complete: whole }) => {
+        const held = places.get(jurisdiction.id) ?? { ...jurisdiction, weekend, years: [] };
+        held.years.push({ year, whole });
+        places.set(jurisdiction.id, held);
+    });
+
+    return [...places.values()];
+}

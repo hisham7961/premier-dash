@@ -51,6 +51,9 @@ class LegalEntity extends Model
     /** §18's lifecycle. Dissolution is recorded; a row is never deleted to represent it. */
     public const STATUSES = ['draft', 'active', 'dormant', 'suspended', 'liquidating', 'dissolved'];
 
+    /** Still a going concern: neither dissolved nor a draft nobody finished entering. */
+    public const LIVE = ['active', 'dormant', 'suspended', 'liquidating'];
+
     protected $table = 'legal_entities';
 
     protected $guarded = ['id'];
@@ -118,7 +121,13 @@ class LegalEntity extends Model
     /** Still a going concern: not dissolved, not a draft nobody finished entering. */
     public function scopeLive(Builder $query): Builder
     {
-        return $query->whereIn('status', ['active', 'dormant', 'suspended', 'liquidating']);
+        return $query->whereIn('status', self::LIVE);
+    }
+
+    /** What the two scopes above ask of a query, asked of one row. */
+    public function isRegisteredAndLive(): bool
+    {
+        return $this->kind === self::KIND_REGISTERED && in_array($this->status, self::LIVE, true);
     }
 
     public function isPlanned(): bool

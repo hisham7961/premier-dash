@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * An in-app notification, optionally mirrored to a push message.
@@ -26,7 +27,12 @@ class Notification extends Model
         return [
             'data' => 'array',
             'read_at' => 'datetime',
+            'acknowledged_at' => 'datetime',
             'push_sent_at' => 'datetime',
+            'level' => 'integer',
+            'also_requires' => 'array',
+            'company_decides' => 'boolean',
+            'needs_companies' => 'array',
         ];
     }
 
@@ -38,6 +44,17 @@ class Notification extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    /** Who took it on, which need not be the person this copy was written for. */
+    public function acknowledger(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'acknowledged_by');
+    }
+
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(NotificationDelivery::class);
     }
 
     public function scopeUnread(Builder $query): Builder
@@ -58,14 +75,46 @@ class Notification extends Model
      * A row with no company is about the platform rather than about a business — an expiring
      * API key, a sync that stopped — and belongs to whoever holds the permission, so it stays.
      *
-     * @param  list<int>  $allowed  the companies the reader may see right now
+     * A row about a legal entity is decided by the entity and not by the company beside it. The
+     * two are not the same grant: an entity can hold two companies and a reader only one of them,
+     * and a standalone entity has no company at all, which would otherwise read as "the platform"
+     * and be shown to every holder of the permission.
+     *
+     * A row can ask for more than its type does: a permission of its own, the one company whose books
+     * it speaks of, or every company whose books were added together. All were asked when it was
+     * written, and are asked again here. The owner holds every company, one out of view included.
+     *
+     * Every argument is required. Leaving one out would answer with rows the caller never checked,
+     * so the callers that have nothing to compute go through `NoticeAccess::readableBy()`.
+     *
+     * @param  list<int>  $companies  the companies the reader may see right now
+     * @param  list<string>  $withheldTypes  the types whose permission they do not hold right now
+     * @param  list<int>  $legalEntities  the legal entities they may reach right now
+     * @param  list<string>  $permissions  every permission they hold right now
      */
-    public function scopeVisibleTo(Builder $query, User $user, array $allowed): Builder
-    {
+    public function scopeVisibleTo(
+        Builder $query,
+        User $user,
+        array $companies,
+        array $withheldTypes,
+        array $legalEntities,
+        array $permissions,
+    ): Builder {
         return $query
             ->where('user_id', $user->id)
+            ->whereNotIn('type', $withheldTypes)
+            ->whereRaw('also_requires <@ ?::jsonb', [json_encode(array_values($permissions), JSON_THROW_ON_ERROR)])
+            ->when(! $user->is_owner, static fn (Builder $theirs): Builder => $theirs
+                ->whereRaw('needs_companies <@ ?::jsonb', [json_encode(array_values($companies), JSON_THROW_ON_ERROR)]))
+            ->where(static fn (Builder $decided): Builder => $decided
+                ->where('company_decides', false)
+                ->orWhereIn('company_id', $companies))
             ->where(static fn (Builder $scoped): Builder => $scoped
-                ->whereNull('company_id')
-                ->orWhereIn('company_id', $allowed));
+                ->whereIn('legal_entity_id', $legalEntities)
+                ->orWhere(static fn (Builder $business): Builder => $business
+                    ->whereNull('legal_entity_id')
+                    ->where(static fn (Builder $company): Builder => $company
+                        ->whereNull('company_id')
+                        ->orWhereIn('company_id', $companies))));
     }
 }

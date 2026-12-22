@@ -64,6 +64,16 @@ class LegalTaxProvisionController extends LegalTaxLedgerController
         return $this->written($this->provisions->supersede($provision, $this->revision($request), $request->user()), 201);
     }
 
+    public function requestRelease(Request $request, LegalTaxProvision $provision): JsonResponse
+    {
+        return $this->requested($this->provisions->requestRelease($provision, $request->user(), $this->reason($request)), 201);
+    }
+
+    public function release(Request $request, LegalTaxProvision $provision): JsonResponse
+    {
+        return $this->written($this->provisions->release($provision, $request->user(), $this->approvalId($request)), 200);
+    }
+
     protected function refusal(): string
     {
         return (string) __('legal.provision_was_refused');

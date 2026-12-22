@@ -149,6 +149,17 @@ final class GovernanceActKind
     ];
 
     /**
+     * What any decision may carry: its own words in each language, who signed it, and the papers
+     * behind it, by their place in the entity's documents.
+     *
+     * Particulars and not columns, so the approval signs them with the rest. A paper added to a
+     * decision after it was approved would be a paper nobody approved.
+     *
+     * @var list<string>
+     */
+    public const ON_ANY = ['text', 'text_ar', 'signed_by', 'document_ids'];
+
+    /**
      * Every kind, and what it may say.
      *
      * Entry shape: `[sensitive, required particulars, optional particulars, fact keys it may cause,
@@ -177,7 +188,9 @@ final class GovernanceActKind
             // trigger on `legal_entities` asks for that one specifically.
             self::LIFECYCLE_TRANSITION => [false, ['from_status', 'to_status'], ['reason'], [], self::REGISTRATION_UNKNOWN],
 
-            self::CONSTITUTIONAL_AMENDMENT => [true, ['what_changed'], ['article', 'previous_text', 'new_text'], [], self::REGISTRATION_REQUIRED],
+            // `changes` names the company's own particulars, what each says and what it is to say.
+            // They are applied here on the day an authority registers the amendment, and not before.
+            self::CONSTITUTIONAL_AMENDMENT => [true, ['what_changed'], ['changes', 'article', 'previous_text', 'new_text'], [LegalFactKey::REGISTERED_ADDRESS, LegalFactKey::LICENSED_ACTIVITY], self::REGISTRATION_REQUIRED],
             self::NAME_CHANGE => [false, ['previous_name', 'new_name'], ['previous_name_ar', 'new_name_ar'], [], self::REGISTRATION_REQUIRED],
 
             // `share_capital` is a fact about the company, recorded once and revised over time.
@@ -195,15 +208,20 @@ final class GovernanceActKind
             // A mandate and its limits. The act's own `operative_from`/`operative_to` carry how long
             // it runs, which is why those columns exist and are named for the instrument's term
             // rather than for any effect on the world.
-            self::SIGNATORY_AUTHORITY => [true, ['scope'], ['limit_amount', 'limit_currency', 'jointly_with'], [], self::REGISTRATION_UNKNOWN],
-            self::DELEGATION_OF_AUTHORITY => [true, ['scope'], ['limit_amount', 'limit_currency', 'instrument'], [], self::REGISTRATION_UNKNOWN],
+            //
+            // Both name who holds it, and by name only. Who may sign for a company in law and who
+            // may sign in to this platform are two lists, and neither grants anything in the other.
+            self::SIGNATORY_AUTHORITY => [true, ['scope', 'signatory'], ['role', 'signs', 'jointly_with', 'limit_amount', 'limit_currency', 'specimen_reference'], [], self::REGISTRATION_UNKNOWN],
+            self::DELEGATION_OF_AUTHORITY => [true, ['scope', 'delegate'], ['delegator', 'limit_amount', 'limit_currency', 'instrument'], [], self::REGISTRATION_UNKNOWN],
 
             // Closes an authority and never opens one, which is why it declares no fact key: the
             // revocation names the act it revokes through `supersedes_act_id`, and the authority it
             // ends is that act's own `operative_to`.
             self::AUTHORITY_REVOCATION => [true, ['what_was_revoked'], ['reason'], [], self::REGISTRATION_UNKNOWN],
 
-            self::SHAREHOLDER_MEETING => [true, ['business'], ['quorum_note', 'attendance_note'], [], self::REGISTRATION_NOT_REQUIRED],
+            // Attendance names holdings on the ownership register, so what was represented is read
+            // from the register on the day of the meeting and never typed beside it.
+            self::SHAREHOLDER_MEETING => [true, ['business'], ['notice_on', 'agenda', 'attendance', 'quorum_note', 'attendance_note'], [], self::REGISTRATION_NOT_REQUIRED],
 
             // Sensitive though it causes no fact. See this class's docblock: the distribution
             // discloses the cap table as surely as the cap table does, and `per_holder` is refused
@@ -216,9 +234,14 @@ final class GovernanceActKind
 
             // Not sensitive: a target jurisdiction and a chosen vehicle are what the business does
             // and where, which §5 does not single out for masking.
-            self::EXPANSION_DECISION => [false, ['target_jurisdiction'], ['vehicle', 'rationale'], [], self::REGISTRATION_UNKNOWN],
+            // The comparison of countries it rests on is named and not repeated.
+            self::EXPANSION_DECISION => [false, ['target_jurisdiction'], ['vehicle', 'rationale', 'study_id'], [], self::REGISTRATION_UNKNOWN],
 
-            self::REORGANISATION => [true, ['what_changed'], ['counterparty_note', 'method'], [LegalFactKey::SHAREHOLDER, LegalFactKey::RELATED_PARTY], self::REGISTRATION_REQUIRED],
+            self::REORGANISATION => [
+                true, ['what_changed'],
+                ['structure', 'parties', 'consideration_amount', 'consideration_currency', 'consideration_on', 'conditions', 'counterparty_note', 'method'],
+                [LegalFactKey::SHAREHOLDER, LegalFactKey::RELATED_PARTY], self::REGISTRATION_REQUIRED,
+            ],
             self::LIQUIDATION_COMMENCEMENT => [false, ['basis'], ['liquidator_note'], [], self::REGISTRATION_REQUIRED],
             self::DISSOLUTION => [false, ['basis'], ['final_accounts_note'], [], self::REGISTRATION_REQUIRED],
             self::DEREGISTRATION => [false, ['what_was_deregistered'], ['reason'], [], self::REGISTRATION_REQUIRED],
@@ -313,7 +336,7 @@ final class GovernanceActKind
             }
         }
 
-        $known = array_merge($required, $optional);
+        $known = array_merge($required, $optional, self::ON_ANY);
 
         foreach (array_keys($particulars) as $field) {
             if (! in_array($field, $known, true)) {
@@ -321,7 +344,10 @@ final class GovernanceActKind
             }
         }
 
-        return array_values(array_unique($problems));
+        return array_values(array_unique([
+            ...$problems,
+            ...ActField::problemsWith($kind, array_intersect_key($particulars, array_flip($known))),
+        ]));
     }
 
     /**

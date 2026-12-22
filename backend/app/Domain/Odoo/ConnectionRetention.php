@@ -156,9 +156,41 @@ final class ConnectionRetention
     ];
 
     /**
+     * Legal work that rests on a mirrored row and is evidence: a product's file in a market, a
+     * recall, what a shipment was, the invoice behind an agreement, what was filed and paid.
+     *
+     * Their keys restrict, so a purge stops at the first of them. They are counted beforehand and
+     * the purge is refused in words, instead of failing with the database's. Nothing here deletes
+     * one: an account nobody uses any more is disabled, and its rows stay where they are.
+     *
+     * Each is a table, the column that reaches the mirror, the mirrored table, and what it is called.
+     *
+     * @var list<array{0: string, 1: string, 2: string, 3: string}>
+     */
+    public const LEGAL_RECORDS = [
+        ['product_compliance_profiles', 'company_id', 'companies', 'product files'],
+        ['product_formulations', 'company_id', 'companies', 'product compositions'],
+        ['product_claims', 'company_id', 'companies', 'product claims'],
+        ['product_adverse_events', 'company_id', 'companies', 'adverse event reports'],
+        ['product_recalls', 'company_id', 'companies', 'product recalls'],
+        ['product_parties', 'company_id', 'companies', 'product parties'],
+        ['product_sites', 'company_id', 'companies', 'manufacturing sites'],
+        ['product_site_certificates', 'company_id', 'companies', 'site certificates'],
+        ['supply_classifications', 'product_id', 'products', 'supply classifications'],
+        ['cross_border_facts', 'invoice_id', 'invoices', 'cross-border descriptions'],
+        ['intercompany_arrangement_evidence', 'invoice_id', 'invoices', 'invoices attached to an agreement'],
+        ['intercompany_arrangement_evidence', 'payment_id', 'payments', 'payments attached to an agreement'],
+        ['legal_filings', 'company_id', 'companies', 'filings'],
+        ['legal_tax_adjustments', 'company_id', 'companies', 'tax adjustments'],
+        ['legal_tax_payments', 'company_id', 'companies', 'tax payments'],
+        ['legal_tax_refund_claims', 'company_id', 'companies', 'tax refund claims'],
+        ['legal_standing_tasks', 'company_id', 'companies', 'repeating tasks'],
+    ];
+
+    /**
      * What this account holds right now.
      *
-     * @return array{mirror: array<string, int>, mirror_total: int, connection_records: array<string, int>, connection_records_total: int, local_configuration: array<string, int>, local_configuration_total: int, legal_identity: array<string, int>, legal_identity_total: int, legal_entities_losing_their_last_company: list<array{id:int, name:string}>, companies: list<array{id:int, name:string}>}
+     * @return array{mirror: array<string, int>, mirror_total: int, connection_records: array<string, int>, connection_records_total: int, local_configuration: array<string, int>, local_configuration_total: int, legal_identity: array<string, int>, legal_identity_total: int, legal_records: array<string, int>, legal_records_total: int, legal_entities_losing_their_last_company: list<array{id:int, name:string}>, companies: list<array{id:int, name:string}>}
      */
     public static function inventory(OdooConnection $connection): array
     {
@@ -220,6 +252,8 @@ final class ConnectionRetention
             }
         }
 
+        $evidence = self::legalRecords($connection);
+
         return [
             'mirror' => $mirror,
             'mirror_total' => array_sum($mirror),
@@ -229,6 +263,8 @@ final class ConnectionRetention
             'local_configuration_total' => array_sum($local),
             'legal_identity' => $legal,
             'legal_identity_total' => array_sum($legal),
+            'legal_records' => $evidence,
+            'legal_records_total' => array_sum($evidence),
             'legal_entities_losing_their_last_company' => self::entitiesLosingTheirLastCompany($connection),
             'companies' => DB::table('companies')
                 ->where('odoo_connection_id', $connection->id)
@@ -237,6 +273,45 @@ final class ConnectionRetention
                 ->map(fn (object $c): array => ['id' => (int) $c->id, 'name' => (string) $c->name])
                 ->all(),
         ];
+    }
+
+    /**
+     * The legal evidence that rests on this account's rows, by what it is called.
+     *
+     * @return array<string, int>
+     */
+    public static function legalRecords(OdooConnection $connection): array
+    {
+        $held = [];
+
+        foreach (self::LEGAL_RECORDS as [$table, $column, $mirror, $called]) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+
+            $count = DB::table($table)
+                ->whereIn($column, DB::table($mirror)->where('odoo_connection_id', $connection->id)->select('id'))
+                ->count();
+
+            if ($count > 0) {
+                $held[$called] = $count;
+            }
+        }
+
+        return $held;
+    }
+
+    /** Why the data of this account cannot be purged, or null when it can. */
+    public static function whyItIsKept(OdooConnection $connection): ?string
+    {
+        $held = self::legalRecords($connection);
+
+        return $held === [] ? null : sprintf(
+            "Legal records rest on the rows of '%s' and would lose what they are about: %s. They are kept, so its data "
+            .'cannot be purged. Disable the connection instead: nothing is read from Odoo for it again, and every row stays where it is.',
+            $connection->name,
+            implode(', ', array_map(static fn (string $what, int $count): string => number_format($count).' '.$what, array_keys($held), $held)),
+        );
     }
 
     /**
@@ -324,10 +399,14 @@ final class ConnectionRetention
      * One transaction: a purge that half-finished would leave orders without their lines and
      * a dashboard quietly reporting smaller numbers.
      *
-     * @return array{mirror: array<string, int>, mirror_total: int, connection_records: array<string, int>, connection_records_total: int, local_configuration: array<string, int>, local_configuration_total: int, legal_identity: array<string, int>, legal_identity_total: int, legal_entities_losing_their_last_company: list<array{id:int, name:string}>, companies: list<array{id:int, name:string}>}
+     * @return array{mirror: array<string, int>, mirror_total: int, connection_records: array<string, int>, connection_records_total: int, local_configuration: array<string, int>, local_configuration_total: int, legal_identity: array<string, int>, legal_identity_total: int, legal_records: array<string, int>, legal_records_total: int, legal_entities_losing_their_last_company: list<array{id:int, name:string}>, companies: list<array{id:int, name:string}>}
      */
     public static function purge(OdooConnection $connection): array
     {
+        if (($why = self::whyItIsKept($connection)) !== null) {
+            throw new RuntimeException($why);
+        }
+
         $inventory = self::inventory($connection);
 
         DB::transaction(function () use ($connection): void {

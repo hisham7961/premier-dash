@@ -51,6 +51,14 @@ export function requirementsOf(meta) {
     return Array.isArray(declared) ? [...declared] : [declared];
 }
 
+/*
+ * A search hit addresses a legal record by its list, `/legal/cases?entity=7&record=12`. A list
+ * whose records have a page of their own opens that page.
+ */
+const openingRecord = (name, param) => ({ query: { record, ...query } }) => (
+    /^\d+$/.test(record ?? '') ? { name, params: { [param]: record }, query, replace: true } : true
+);
+
 export const routes = [
     { path: '/login', name: 'login', component: () => import('./pages/LoginPage.vue'), meta: { guest: true, layout: 'bare' } },
     {
@@ -284,6 +292,65 @@ export const routes = [
                 component: () => import('./pages/legal/ControlTowerPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /* Every duty of an entity with what it rests on, and one duty with everything behind it. */
+            {
+                path: '/legal/status',
+                name: 'legal.status',
+                component: () => import('./pages/legal/StatusPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/status/:duty(\\d+)',
+                name: 'legal.duty',
+                component: () => import('./pages/legal/DutyPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /* Every date on record, and the days nobody works. */
+            {
+                path: '/legal/calendar',
+                name: 'legal.calendar',
+                component: () => import('./pages/legal/CalendarPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /* What waits for the reader. The notifications page keeps what they were told. */
+            {
+                path: '/legal/inbox',
+                name: 'legal.inbox',
+                component: () => import('./pages/legal/InboxPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /* What is looked at without anybody asking, and how the center is run. */
+            {
+                path: '/legal/monitoring',
+                name: 'legal.monitoring',
+                component: () => import('./pages/legal/MonitoringPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/settings',
+                name: 'legal.settings',
+                component: () => import('./pages/legal/SettingsPage.vue'),
+                meta: { permission: ['legal.view', 'legal.manage_settings'] },
+            },
+            /* Where the law is published, one source, and one text that changed. */
+            {
+                path: '/legal/sources',
+                name: 'legal.sources',
+                component: () => import('./pages/legal/SourcesPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/sources/:source(\\d+)',
+                name: 'legal.source',
+                component: () => import('./pages/legal/SourcePage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/sources/changes/:change(\\d+)',
+                name: 'legal.change',
+                component: () => import('./pages/legal/ChangePage.vue'),
+                meta: { permission: 'legal.view' },
+            },
             {
                 path: '/legal/tax',
                 name: 'legal.tax',
@@ -323,21 +390,48 @@ export const routes = [
                 meta: { permission: 'legal.view' },
             },
             /*
-             * §5's legal entities: the identity half of the centre, and where the names in every other
-             * screen's entity chooser come from. Read-only — §5's writes carry an approval behind them and
-             * are their own piece of work, and half a write surface strands a reader inside a mistake.
-             *
-             * `legal.view`, like every other read in the module. The masking inside it is narrower and the
-             * server applies it per fact: `legal.view_sensitive_parties` decides whether a shareholding, a
-             * beneficial owner, a bank account or an advisor comes back with its values or with bullets, and
-             * a reader without it still has a register worth reading.
+             * The companies, and each one's own page. `legal.view` opens both, like every other read in
+             * the module: the server withholds a protected value inside them by the reader's own
+             * permission, and gates every write by itself.
              */
             {
                 path: '/legal/entities',
                 name: 'legal.entities',
                 component: () => import('./pages/legal/EntitiesPage.vue'),
                 meta: { permission: 'legal.view' },
+                // A link that names one company opens that company.
+                beforeEnter: ({ query }) => (Number(query.entity) > 0 ? { name: 'legal.entity', params: { entity: query.entity } } : true),
             },
+            {
+                path: '/legal/entities/:entity(\\d+)/:part?',
+                name: 'legal.entity',
+                component: () => import('./pages/legal/EntityPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/onboarding',
+                name: 'legal.onboarding',
+                component: () => import('./pages/legal/OnboardingPage.vue'),
+                meta: { permission: ['legal.view', 'legal.manage_entities'] },
+            },
+            {
+                path: '/legal/onboarding/:entity(\\d+)/:step?',
+                name: 'legal.onboarding.steps',
+                component: () => import('./pages/legal/OnboardingStepsPage.vue'),
+                meta: { permission: ['legal.view', 'legal.manage_entities'] },
+            },
+            { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), beforeEnter: openingRecord('legal.risk', 'risk'), meta: { permission: 'legal.view' } },
+            // Either of two permissions opens it, which the server decides and a list of keys cannot say.
+            { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cases', name: 'legal.cases', component: () => import('./pages/legal/CasesPage.vue'), beforeEnter: openingRecord('legal.case', 'case'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/expansion', name: 'legal.expansion', component: () => import('./pages/legal/ExpansionPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/expansion/:study(\\d+)', name: 'legal.expansionStudy', component: () => import('./pages/legal/ExpansionStudyPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/simulator', name: 'legal.simulator', component: () => import('./pages/legal/SimulatorPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/simulator/compare/:scenarios([\\d,]+)', name: 'legal.scenarioCompare', component: () => import('./pages/legal/ScenarioComparePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/simulator/:scenario(\\d+)', name: 'legal.scenario', component: () => import('./pages/legal/ScenarioPage.vue'), meta: { permission: 'legal.view' } },
             /*
              * §4's approval queue. `legal.view` alone opens it: reading what is waiting is not deciding
              * it, and a reader who may open the centre may see that something needs a decision. The
@@ -375,6 +469,141 @@ export const routes = [
                 component: () => import('./pages/legal/GovernancePage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            {
+                path: '/legal/governance/:act(\\d+)',
+                name: 'legal.decision',
+                component: () => import('./pages/legal/DecisionPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /*
+             * What this platform holds back, and why. Reading it is reading the centre; releasing an
+             * operation and agreeing to a policy cost what the server asks for each. Only the form
+             * asks for more here, because a reader who cannot propose anything has no use for it.
+             */
+            { path: '/legal/guardrails', name: 'legal.guardrails', component: () => import('./pages/legal/GuardrailsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/guardrails/decisions/:decision(\\d+)', name: 'legal.guardrail-decision', component: () => import('./pages/legal/GuardrailDecisionPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/guardrails/policies/:policy(\\d+)', name: 'legal.guardrail-policy', component: () => import('./pages/legal/GuardrailPolicyPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/guardrails/policies/:policy(\\d+|new)/write', name: 'legal.guardrail-policy-write', component: () => import('./pages/legal/GuardrailPolicyForm.vue'), meta: { permission: ['legal.view', 'legal.manage_settings'] } },
+            /*
+             * The papers the center keeps and the letters it answers, each as a list and a record.
+             * Reading costs `legal.view`. The server withholds what names a party this reader may not
+             * see and refuses the acts they may not take, so the guard asks for nothing further.
+             */
+            {
+                path: '/legal/documents',
+                name: 'legal.documents',
+                component: () => import('./pages/legal/DocumentsPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/documents/:document(\\d+)',
+                name: 'legal.document',
+                component: () => import('./pages/legal/DocumentPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/correspondence',
+                name: 'legal.correspondence',
+                component: () => import('./pages/legal/CorrespondencePage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/correspondence/:letter(\\d+)',
+                name: 'legal.letter',
+                component: () => import('./pages/legal/LetterPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /*
+             * The audit of the books, and the records it is made of: one check, one finding, one past
+             * year, and one comparison of past tax periods. `legal.view` opens them all. What a check
+             * reads has a permission of its own, which the server asks for check by check, and a reader
+             * without it is told the check's name.
+             */
+            {
+                path: '/legal/audit',
+                name: 'legal.audit',
+                component: () => import('./pages/legal/AuditPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/audit/checks/:check',
+                name: 'legal.audit.check',
+                component: () => import('./pages/legal/AuditCheckPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/audit/findings/:finding(\\d+)',
+                name: 'legal.audit.finding',
+                component: () => import('./pages/legal/AuditFindingPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/audit/years/:year(\\d{4})',
+                name: 'legal.audit.year',
+                component: () => import('./pages/legal/AuditYearPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/audit/periods/:run(\\d+)',
+                name: 'legal.audit.comparison',
+                component: () => import('./pages/legal/AuditComparisonPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /*
+             * The registers and what is asked of the business, in two workspaces over one set of
+             * pages: the server says which modules each holds. `legal.view` opens them, and a module
+             * that needs more is refused by the server, which the page then says.
+             */
+            {
+                path: '/legal/controls',
+                name: 'legal.controls',
+                component: () => import('./pages/legal/ComplianceWorkspacePage.vue'),
+                props: { workspace: 'controls' },
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/technology',
+                name: 'legal.technology',
+                component: () => import('./pages/legal/ComplianceWorkspacePage.vue'),
+                props: { workspace: 'technology' },
+                meta: { permission: 'legal.view' },
+            },
+            ...['controls', 'technology'].flatMap((workspace) => [
+                [':module', 'module', () => import('./pages/legal/ComplianceModulePage.vue')],
+                [':module/records/:record(\\d+)', 'record', () => import('./pages/legal/ComplianceRecordPage.vue')],
+                [':module/requirements/:requirement(\\d+)', 'requirement', () => import('./pages/legal/ComplianceRequirementPage.vue')],
+            ].map(([within, name, component]) => ({
+                path: `/legal/${workspace}/${within}`,
+                name: `legal.${workspace}.${name}`,
+                component,
+                props: { workspace },
+                meta: { permission: 'legal.view' },
+            }))),
+            // Products in their markets: the list, one product, one market file, and the cases beside them.
+            { path: '/legal/products', name: 'legal.products', component: () => import('./pages/legal/ProductsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/:id(\\d+)', name: 'legal.product', component: () => import('./pages/legal/ProductMarketsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/files/:file(\\d+)', name: 'legal.product-file', component: () => import('./pages/legal/ProductFilePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/recalls', name: 'legal.product-recalls', component: () => import('./pages/legal/ProductRecallsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/recalls/:recall(\\d+)', name: 'legal.product-recall', component: () => import('./pages/legal/ProductRecallPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/reports', name: 'legal.product-reports', component: () => import('./pages/legal/ProductReportsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/reports/:report(\\d+)', name: 'legal.product-report', component: () => import('./pages/legal/ProductReportPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/parties', name: 'legal.product-parties', component: () => import('./pages/legal/ProductPartiesPage.vue'), meta: { permission: 'legal.view' } },
+            // What a business does and what that asks of it, and which countries have been researched for it.
+            { path: '/legal/industries', name: 'legal.industries', component: () => import('./pages/legal/IndustriesPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/industries/coverage', name: 'legal.industry-coverage', component: () => import('./pages/legal/IndustryCoveragePage.vue'), meta: { permission: 'legal.view' } },
+            // Business across borders: what crosses them, who is there, who is related, and what was agreed.
+            { path: '/legal/cross-border', name: 'legal.cross-border', component: () => import('./pages/legal/CrossingsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/documents/:id(\\d+)', name: 'legal.crossing-document', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', about: 'documents' } },
+            { path: '/legal/cross-border/classes/:id(\\d+)', name: 'legal.crossing-class', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', about: 'classes' } },
+            { path: '/legal/cross-border/classifications', name: 'legal.supply-kinds', component: () => import('./pages/legal/SupplyKindsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/presence', name: 'legal.presence', component: () => import('./pages/legal/PresencePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/related-parties', name: 'legal.related-parties', component: () => import('./pages/legal/RelatedPartiesPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/related-parties/:id(\\d+)', name: 'legal.related-party', component: () => import('./pages/legal/RelatedPartyPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/agreements', name: 'legal.agreements', component: () => import('./pages/legal/AgreementsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/agreements/:id(\\d+)', name: 'legal.agreement', component: () => import('./pages/legal/AgreementPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/transfer-pricing', name: 'legal.transfer-pricing', component: () => import('./pages/legal/PricingFilesPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/transfer-pricing/:id(\\d+)', name: 'legal.pricing-file', component: () => import('./pages/legal/PricingFilePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/treaties', name: 'legal.treaties', component: () => import('./pages/legal/TreatiesPage.vue'), meta: { permission: 'legal.view' } },
             /*
              * The closing of the books, period by period. `legal.view` opens both: what holds a period is
              * for everybody who may see the center, and the server withholds each figure by its own key.
@@ -412,8 +641,22 @@ export const routes = [
 export const router = createRouter({
     history: createWebHistory('/'),
     routes,
-    scrollBehavior: (to, from, saved) => saved ?? { top: 0 },
+    scrollBehavior: placeAfter,
 });
+
+/**
+ * Where a reader stands after a navigation: back where they were, at the part the address names, or
+ * at the top of another page.
+ *
+ * A filter lives in the address too, and choosing one is not going anywhere: the list it narrows
+ * stays under the reader's eyes. Turning a page starts at the top again.
+ */
+export function placeAfter(to, from, saved) {
+    if (saved) return saved;
+    if (to.hash) return { el: to.hash, top: 72 };
+
+    return to.path === from.path && to.query.page === from.query.page ? false : { top: 0 };
+}
 
 /**
  * The one global guard, exported so it can be held to the table it reads.

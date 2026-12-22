@@ -16,6 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\ClosesARisk;
 use Tests\TestCase;
 
 /**
@@ -31,6 +32,7 @@ use Tests\TestCase;
  */
 final class LegalDeadlineTest extends TestCase
 {
+    use ClosesARisk;
     use RefreshDatabase;
 
     private int $companyId = 0;
@@ -112,7 +114,7 @@ final class LegalDeadlineTest extends TestCase
         // What it does carry: a record id, the date and how long is left.
         self::assertSame((int) $risk->id, $notification->data['legal_risk_id'] ?? null);
         self::assertSame(3, $notification->data['days_remaining'] ?? null);
-        self::assertSame('/legal/risks/'.$risk->id, $notification->deep_link);
+        self::assertSame('/legal/risks/'.$risk->id.'?entity='.$risk->legal_entity_id, $notification->deep_link);
     }
 
     #[Test]
@@ -145,6 +147,7 @@ final class LegalDeadlineTest extends TestCase
             'closed_by' => $this->complianceReader()->id,
             'closed_at' => now(),
             'closure_note' => 'Filed and the penalty paid.',
+            'closure_approval_id' => $this->spentClosure((int) $this->entity()->id, $this->complianceReader()),
         ]);
 
         $this->artisan('notifications:evaluate --type=legal_deadline_approaching')->assertSuccessful();
