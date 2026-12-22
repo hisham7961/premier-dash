@@ -1722,6 +1722,22 @@ class ComplianceRepository {
       '${_reportsOf(question)}/exports',
       body: {...question, 'dataset': dataset, 'format': format},
     );
+
+    return _written(answer, dataset, format);
+  }
+
+  /// Everything the registers rest on, as one package.
+  Future<({String path, String name})> takeEvidencePackage() async => _written(
+    await _api.post('$_entity/compliance-reports/evidence-package', body: const {}),
+    'evidence-package',
+    'zip',
+  );
+
+  static ({String path, String name}) _written(
+    Map<String, dynamic> answer,
+    String what,
+    String format,
+  ) {
     final file = ExportRecord.from(mapOf(answer['data']));
     if (file.downloadToken == null) {
       throw ApiException(status: 0, code: 'export_unfinished', message: file.status);
@@ -1729,7 +1745,7 @@ class ComplianceRepository {
 
     return (
       path: ExportsRepository.downloadPath(file),
-      name: 'compliance-$dataset-${DateTime.now().toIso8601String().substring(0, 10)}.$format',
+      name: 'compliance-$what-${DateTime.now().toIso8601String().substring(0, 10)}.$format',
     );
   }
 

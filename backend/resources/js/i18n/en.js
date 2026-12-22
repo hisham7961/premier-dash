@@ -985,6 +985,9 @@ export default {
                 others: 'Other legal entities',
                 leftOut: { one: 'It also covers a legal entity that is not open to you.', other: 'It also covers {n} legal entities that are not open to you.' },
                 forgotten: 'Removed.',
+                package: 'Evidence package',
+                packageNote: 'One file for whoever checks: every requirement, entry, control and assessment, the fingerprint of each document, and who opened the originals. The originals stay here.',
+                packageTake: 'Download the package',
             },
             knowledge: {
                 ask: 'A word or a phrase',

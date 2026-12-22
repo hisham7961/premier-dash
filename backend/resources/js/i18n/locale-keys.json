@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 11491,
-    "web_count": 10097,
-    "handset_count": 7663,
+    "count": 11494,
+    "web_count": 10100,
+    "handset_count": 7666,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -4013,6 +4013,9 @@
         "legal.compliance.report.name",
         "legal.compliance.report.none",
         "legal.compliance.report.others",
+        "legal.compliance.report.package",
+        "legal.compliance.report.packageNote",
+        "legal.compliance.report.packageTake",
         "legal.compliance.report.saved",
         "legal.compliance.report.status",
         "legal.compliance.report.take",

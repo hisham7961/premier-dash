@@ -35,8 +35,7 @@ final class ApprovedCompanyLinks implements LinkedCompanies
             return [];
         }
 
-        $joined = self::inForce()
-            ->where(static fn (Builder $either): Builder => $either->where('legal_entity_id', $own)->orWhere('counterparty_legal_entity_id', $own))
+        $joined = self::inForceOf($own)
             ->get(['legal_entity_id', 'counterparty_legal_entity_id'])
             ->flatMap(static fn (object $link): array => [(int) $link->legal_entity_id, (int) $link->counterparty_legal_entity_id])
             ->push($own)->all();
@@ -58,7 +57,7 @@ final class ApprovedCompanyLinks implements LinkedCompanies
 
         // Under the link that stands today. What was paired under one that was taken back went with it.
         return DB::table('intercompany_links')
-            ->whereIn('intercompany_relationship_id', self::inForce()
+            ->whereIn('intercompany_relationship_id', self::inForceOf($ours)
                 ->where('legal_entity_id', min($ours, $theirs))
                 ->where('counterparty_legal_entity_id', max($ours, $theirs))
                 ->select('id'))
@@ -106,9 +105,12 @@ final class ApprovedCompanyLinks implements LinkedCompanies
             ->map(intval(...))->all();
     }
 
-    private static function inForce(): Builder
+    /** The links in force that this entity is one side of. */
+    private static function inForceOf(int $entity): Builder
     {
-        return DB::table('intercompany_relationships')->where('state', CrossBorderVocabulary::RELATIONSHIP_IN_FORCE);
+        return DB::table('intercompany_relationships')
+            ->where('state', CrossBorderVocabulary::RELATIONSHIP_IN_FORCE)
+            ->where(static fn (Builder $either): Builder => $either->where('legal_entity_id', $entity)->orWhere('counterparty_legal_entity_id', $entity));
     }
 
     private static function key(int $record): string
