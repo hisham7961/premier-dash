@@ -428,7 +428,14 @@ class ApiClient {
   /// A header holds no Arabic, so the sentence travels percent-encoded.
   void _passOnAdvice(Map<String, String> headers) {
     final said = headers['x-guardrail-message'];
-    if (said != null && said.isNotEmpty) onAdvised?.call(Uri.decodeComponent(said));
+    if (said == null || said.isEmpty) return;
+
+    try {
+      onAdvised?.call(Uri.decodeComponent(said));
+    } on ArgumentError {
+      // Cut short on the way. What it was said about has gone ahead, and is not to look as if it
+      // had failed.
+    }
   }
 
   Future<http.Response> _raw(

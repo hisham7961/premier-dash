@@ -34,7 +34,7 @@ import { useUiStore } from '../../stores/ui.js';
 
 const route = useRoute();
 const { t, locale } = useI18n();
-const { operation, pick, withWords, word } = useGuardrailWords();
+const { next, operation, pick, withWords, word } = useGuardrailWords();
 const auth = useAuthStore();
 const ui = useUiStore();
 
@@ -70,6 +70,18 @@ const facts = computed(() => {
 
 const answering = ref(null);
 const mayAnswer = computed(() => decision.value !== null && answersTo(decision.value).length > 0);
+
+/** Somebody still has to answer it: when more people are asked to, and who may ask them now. */
+const waits = computed(() => decision.value?.effect === 'held' && decision.value.asked !== null && decision.value.releases.length === 0);
+const isOwn = computed(() => waits.value && decision.value.may.own && !mayAnswer.value);
+const mayAskMore = computed(() => waits.value && !decision.value.escalated && (auth.can('legal.manage_obligations') || auth.can('legal.approve_actions')));
+const asking = useAct();
+
+async function askMore() {
+    if (!await asking.run(() => api.askMorePeople(id.value))) return ui.toast(asking.refusals.value[0], 'danger');
+    ui.toast(t('legal.guardrail.asked'), 'success');
+    resource.load();
+}
 
 function answered(how) {
     answering.value = null;
@@ -138,6 +150,11 @@ async function takeBack() {
                 <UiButton v-if="release.standing && mayTakeBack" size="sm" variant="secondary" @click="askToTakeBack(release)">{{ t('legal.guardrail.takeBack') }}</UiButton>
               </li>
             </ul>
+            <div v-if="waits && (isOwn || mayAskMore || next(decision))" class="next">
+              <p v-if="isOwn">{{ t('legal.guardrail.yourOwn') }}</p>
+              <p v-if="next(decision)">{{ isolateFigures(next(decision)) }}</p>
+              <UiButton v-if="mayAskMore" size="sm" variant="secondary" :loading="asking.busy.value" @click="askMore">{{ t('legal.guardrail.askMore') }}</UiButton>
+            </div>
           </div>
         </PageSection>
       </div>
@@ -187,6 +204,8 @@ async function takeBack() {
 .events p { margin: 0; overflow-wrap: anywhere; }
 .events__what { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; font-weight: 600; color: var(--text); }
 .events__said { color: var(--text); }
+.next { display: grid; justify-items: start; gap: 6px; padding-block: 12px; border-block-start: 1px solid var(--border); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.next p { margin: 0; }
 @media (min-width: 960px) {
     .two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }

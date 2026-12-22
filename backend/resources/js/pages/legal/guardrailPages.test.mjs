@@ -213,6 +213,21 @@ test('one who runs the duties may put an unanswered operation in front of more p
     });
 });
 
+test('a decision that waits says on its own page when more people are asked, and lets whoever may ask them now', async () => {
+    let escalated = false;
+    const answer = () => ({ data: { ...waiting({ escalates_at: '2099-01-01T00:00:00Z', escalated }), trace: meets(), approvals: [] } });
+    const answers = { '/legal/guardrails/decisions/3': answer, 'POST /legal/guardrails/decisions/3/escalation': () => { escalated = true; return { data: {} }; } };
+
+    assert.match(await read('/legal/guardrails/decisions/3', answers, { permissions: ['legal.view'] }), /Goes to more people at Jan 01, 2099, 03:00 if nobody answers\.(?![\s\S]*Ask more people)/);
+
+    await using('/legal/guardrails/decisions/3', answers, { permissions: ['legal.view', 'legal.manage_obligations'] }, async (page) => {
+        await page.click('Ask more people');
+        assert.deepEqual(sent(page).map(({ path }) => path), ['/legal/guardrails/decisions/3/escalation']);
+        assert.match(page.text(), /Put in front of more people\./);
+        assert.equal(button(page, 'Ask more people'), undefined);
+    });
+});
+
 /* ── What was decided ─────────────────────────────────────────────────────────────────── */
 
 test('the history is narrowed in the address, and says when nothing matches', async () => {
@@ -365,7 +380,7 @@ test('a policy is tried on what was really done, over the days the reader chose'
         await page.click('Try it');
         assert.equal(page.asked.at(-1).query.get('days'), '90');
         assert.match(page.text(), /Sep 23 – Dec 22, 2026: 12 operations were done\./);
-        assert.match(page.text(), /12\nWould wait for a person: 2, Would go ahead: 10/);
+        assert.match(page.text(), /12\nWould wait for a person 2, Would go ahead 10/);
         assert.match(page.text(), /Nothing was decided\./);
     });
 });

@@ -169,6 +169,20 @@ final class GuardrailGateTest extends TestCase
         self::assertStringNotContainsString("\u{2068}\u{2069}", $held->reason_en.$held->reason_ar);
     }
 
+    /** A warning never names the rule, so the sentence it has does for this as well. */
+    #[Test]
+    public function a_warning_about_a_breach_of_no_named_rule_is_a_sentence_too(): void
+    {
+        $this->establishedBreach();
+        $this->policyInForce($this->about(), self::says('advisory', ['advice' => 'warn']));
+
+        $warned = $this->attempt($this->staff())->governing();
+
+        self::assertSame('warned', $warned?->effect);
+        self::assertStringContainsString('points to an established breach on record. The operation went ahead.', (string) $warned->reason_en);
+        self::assertStringContainsString('مخالفة ثابتة', (string) $warned->reason_ar);
+    }
+
     #[Test]
     public function what_one_person_released_happens_exactly_once(): void
     {

@@ -26,18 +26,10 @@ const props = defineProps({
 const emit = defineEmits(['answer', 'ask']);
 
 const { t, locale } = useI18n();
-const { pick, operation, word } = useGuardrailWords();
+const { next, pick, operation, word } = useGuardrailWords();
 
 const groups = computed(() => byReason(props.holds));
 const at = (moment) => formatDateTime(moment, locale.value);
-
-/** What happens to it next if nobody answers. */
-function next(hold) {
-    if (hold.escalated) return t('legal.guardrail.escalated');
-    if (!hold.escalates_at) return null;
-
-    return t(new Date(hold.escalates_at) > new Date() ? 'legal.guardrail.escalates' : 'legal.guardrail.escalatesLate', { at: at(hold.escalates_at) });
-}
 </script>
 
 <template>
