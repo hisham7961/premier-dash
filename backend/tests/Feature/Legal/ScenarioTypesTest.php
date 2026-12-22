@@ -319,6 +319,41 @@ final class ScenarioTypesTest extends TestCase
         self::assertNotNull($formation);
     }
 
+    #[Test]
+    public function a_relief_says_what_it_takes_off_and_is_offered_only_where_it_bears_on_the_scenario(): void
+    {
+        $this->pack($this->here, 'corporate_tax', [
+            'corporate_tax.small_business' => [
+                RuleOutcome::EXEMPTION, ['scope' => 'A company with fewer than ten people', 'full' => true],
+                ['compare' => ['input' => 'headcount', 'op' => '<', 'value' => 10]], ['headcount' => $this->supplied('integer')],
+            ],
+            'corporate_tax.minimum' => [RuleOutcome::RATE, ['rate' => '1200', 'unit' => 'currency:AED', 'applies_per' => 'year']],
+        ]);
+        $this->pack($this->here, 'customs_and_trade', [
+            'customs.duty' => [RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value']],
+        ]);
+
+        $planner = $this->planner($this->companyIds);
+        $here = ['jurisdiction_ids' => [$this->here->id], 'currency' => 'AED'];
+
+        $company = $this->answered($planner, LegalScenarioType::NEW_ENTITY, [...$here, 'entity_form' => 'LLC', 'headcount' => 4]);
+        $rates = array_column($company['tax']['rates'], null, 'rule_key');
+
+        self::assertSame(['yes', 'full', null], [$rates['corporate_tax.small_business']['applies'], $rates['corporate_tax.small_business']['relief'], $rates['corporate_tax.small_business']['rate_percent']]);
+
+        // A charge that is an amount of money is not a share, and says which money and how often.
+        self::assertSame(
+            [null, null, '1200', 'AED', 'year'],
+            array_map(static fn (string $key): mixed => $rates['corporate_tax.minimum'][$key], ['relief', 'rate_percent', 'amount', 'amount_currency', 'per']),
+        );
+        self::assertSame(['corporate_tax.small_business'], array_column($company['optimization']['options'], 'rule_key'));
+
+        // Relief from tax on profit takes nothing off what a container is charged at the border.
+        $import = $this->answered($planner, LegalScenarioType::IMPORT, [...$here, 'customs_value' => '1000']);
+        self::assertSame([], $import['optimization']['options']);
+        self::assertSame('no_legal_coverage', $import['optimization']['coverage']['reason']);
+    }
+
     // ───────────────────────────── selling into other countries ───────────────────────────────
 
     #[Test]

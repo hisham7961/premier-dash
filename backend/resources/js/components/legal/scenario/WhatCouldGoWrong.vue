@@ -47,9 +47,13 @@ const table = computed(() => {
 });
 
 /** Where no rule states a penalty for any of them that is one sentence, not one for each place. */
-const whyUnpriced = (risks) => (risks.every(({ potential_penalty: penalty }) => penalty.reason === 'no_legal_coverage')
-    ? [t('legal.scenario.noPenalty')]
-    : risks.map((risk) => unavailableText(risk.potential_penalty, t, locale.value)));
+const everyReasonIs = (risks, reason) => risks.every(({ potential_penalty: penalty }) => penalty.reason === reason);
+const whyUnpriced = (risks) => {
+    if (everyReasonIs(risks, 'no_legal_coverage')) return [t('legal.scenario.noPenalty')];
+    if (everyReasonIs(risks, 'not_permitted')) return [t('legal.scenario.penaltiesWithheld')];
+
+    return risks.map((risk) => unavailableText(risk.potential_penalty, t, locale.value));
+};
 
 /** Each reason once, whichever of the risks it is given for. */
 const notes = computed(() => {

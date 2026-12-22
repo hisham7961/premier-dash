@@ -17,12 +17,12 @@ const parts = computed(() => ifDifferent(props.answer, props.reader));
 </script>
 
 <template>
-  <PageSection v-if="parts.tables.length > 0 || parts.steady.length > 0" :title="t('legal.scenario.different.title')">
+  <PageSection v-if="parts.tables.length > 0 || parts.steady.length > 0 || parts.withheld" :title="t('legal.scenario.different.title')">
     <template v-for="table in parts.tables" :key="table.key">
       <h3 class="under">{{ table.title }}</h3>
       <FigureTable :table="table" />
     </template>
-    <ListNotes :notes="[...parts.steady, ...parts.fixed]" />
+    <ListNotes :notes="[...parts.steady, parts.withheld, ...parts.fixed].filter(Boolean)" />
   </PageSection>
 </template>
 

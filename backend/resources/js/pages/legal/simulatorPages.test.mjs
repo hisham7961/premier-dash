@@ -432,6 +432,59 @@ test('what a different figure would do names the charge of this kind, and says i
     assert.match(text, /Country, What is sold: This is one thing or another/);
 });
 
+test('a reader without the amounts is told once why, and never that they would stay the same', async () => {
+    const why = 'This amount needs permission to view legal and tax exposure.';
+    const hidden = unavailable('not_permitted', why, 'يتطلب هذا المبلغ صلاحية الاطلاع على التعرّض القانوني والضريبي.');
+    const { risks, employment, sensitivity } = answer();
+    const shared = outcome({
+        headline: { ...answer().headline, figure: hidden, beside: [] },
+        tax: { liability: hidden, trace: [] },
+        employment: employment.map((one) => ({ ...one, contributions: one.contributions.map((part) => ({ ...part, amount: hidden })) })),
+        risks: risks.map((risk) => ({ ...risk, potential_penalty: hidden })),
+        outflows: [],
+        sensitivity: sensitivity.map((one) => ({ ...one, points: one.points.map((point) => ({ ...point, liability: hidden })) })),
+    }, { is_mine: false, may_edit: false });
+    const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': shared }), { permissions: ['legal.view'] });
+
+    assert.equal(text.split(why).length - 1, 1);
+    assert.match(text, /Penalties are withheld\./);
+    assert.match(text, /is withheld, as the amounts are: People and salaries\./);
+    assert.doesNotMatch(text, /nothing on this page changes/);
+});
+
+test('a sales scenario says what would change and over which days, to whoever may read the question', async () => {
+    const changed = outcome({
+        scenario_type: 'sales_growth', employment: [], risks: [], sensitivity: [], outflows: [],
+        financial: { revenue: unavailable('not_permitted', 'The figures need permission to view simulations.') },
+        headline: { label: 'Change in profit', label_ar: 'التغيّر في الربح', figure: unavailable('not_permitted', 'The figures need permission to view simulations.'), statement: null, statement_ar: null, also: [], beside: [] },
+        assumptions: [
+            { input: 'sales_volume', label: 'Sales volume', label_ar: 'حجم المبيعات', kind: 'change', value: '-12.5', says: null, says_ar: null },
+            { input: 'period', label: 'From the figures of', label_ar: 'من أرقام المدة', kind: 'period', value: { from: '2026-07-01', to: '2026-09-30' }, says: null, says_ar: null },
+        ],
+    }, { is_about_a_prospect: false, legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.' });
+    const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': changed }), { permissions: ['legal.view'] });
+
+    assert.match(text, /What would change\n?Sales volume down 12\.5%/);
+    assert.match(text, /From the figures of\n?Jul 1 – Sep 30, 2026/);
+    assert.equal(text.split('need permission to view simulations').length - 1, 1);
+});
+
+test('a relief stands among the rates as what it leaves, and a charge in money keeps its currency', async () => {
+    const rate = (id, title, over) => ({ ...duty(id, title, title, { kind: 'rate', category: 'tax' }), rate_percent: null, charged_on: null, amount: null, amount_currency: null, per: null, relief: null, tax_type: 'corporate_income', ...over });
+    const formed = outcome({
+        scenario_type: 'new_branch', employment: [], risks: [], sensitivity: [], outflows: [],
+        tax: { liability: unavailable('data_not_available'), trace: [], rates: [
+            rate(21, 'Tax on profit', { rate_percent: '9.00', charged_on: 'employer_salary' }),
+            rate(22, 'Relief for a small company', { relief: 'full' }),
+            rate(23, 'Yearly minimum', { amount: '1200', amount_currency: 'AED', per: 'year' }),
+        ] },
+    });
+    const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': formed }));
+
+    assert.match(text, /Tax on profit\n?9%/);
+    assert.match(text, /Relief for a small company\n?Exempt\n?Yearly minimum\n?1,200 AED for each year/);
+});
+
 test('an answer no rule asked about is said to change nothing', async () => {
     const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': outcome({ answers_nobody_asked_for: [{ input: 'has_a_seal', label: 'Has a seal', label_ar: 'له ختم' }] }) }));
 

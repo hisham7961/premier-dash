@@ -292,7 +292,8 @@ final class LegalSimulationApiTest extends TestCase
             'a_pinned_rule_version_is_no_longer_in_force',
             $refused->json('problems.0.code'),
         );
-        self::assertStringContainsString('vat.registration', (string) $refused->json('problems.0.en'));
+        self::assertSame('vat.registration', $refused->json('problems.0.rules.0.rule_key'));
+        self::assertStringContainsString((string) $original->rule?->title, (string) $refused->json('problems.0.en'));
         self::assertNotSame('', trim((string) $refused->json('problems.0.ar')));
 
         // The scenario is still readable and still says why, so this is a thing to re-examine
@@ -328,6 +329,13 @@ final class LegalSimulationApiTest extends TestCase
         self::assertSame('not_permitted', $response->json('data.financial.revenue.reason'));
         self::assertNull($response->json('data.financial.revenue.value'));
         self::assertStringContainsString('your role does not show you their figures', (string) $response->json('data.financial.revenue.detail'));
+
+        // What was supposed is the question, and a question that is shared is shared whole.
+        self::assertSame(
+            [['sales_volume', 'change', '20'], ['period', 'period', $response->json('data.assumptions.1.value')]],
+            array_map(static fn (array $one): array => [$one['input'], $one['kind'], $one['value']], $response->json('data.assumptions')),
+        );
+        self::assertSame(['from', 'to'], array_keys($response->json('data.assumptions.1.value')));
 
         // The tax on a profit nobody may see is withheld for that reason, and for no other.
         self::assertSame('not_permitted', $response->json('data.tax.liability.reason'));

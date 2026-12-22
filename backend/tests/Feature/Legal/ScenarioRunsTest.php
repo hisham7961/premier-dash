@@ -79,13 +79,13 @@ final class ScenarioRunsTest extends TestCase
         $this->travel(5)->seconds();
         $this->supersedeApprovedRule($rate, ['rate' => '20', 'unit' => 'percent', 'basis' => 'taxable_profit:10000-:KWD'], effectiveFrom: '2026-02-01');
 
-        // Asked again, it is refused: the rule it rested on is not the rule any more. By name, with
-        // the pack.
+        // Asked again, it is refused: the rule it rested on is not the rule any more. By name, and
+        // with its pack for whoever keeps the rules.
         $again = $this->outcomeOf($planner, $id)->assertStatus(422);
         self::assertSame('a_pinned_rule_version_is_no_longer_in_force', $again->json('problems.0.code'));
-        self::assertSame('KW.corporate_tax', $again->json('problems.0.pack'));
-        self::assertStringContainsString('KW.corporate_tax', $again->json('problems.0.en'));
-        self::assertStringContainsString('KW.corporate_tax', $again->json('problems.0.ar'));
+        self::assertSame('KW.corporate_tax', $again->json('problems.0.rules.0.pack'));
+        self::assertStringContainsString((string) $rate->rule?->title, $again->json('problems.0.en'));
+        self::assertStringContainsString((string) $rate->rule?->title_ar, $again->json('problems.0.ar'));
 
         // Worked out again from what it kept, it is the same answer to the last character.
         $reproduced = $this->actingAs($planner)->getJson('/api/v1/legal/simulations/'.$id.'/runs/'.$run)->assertOk();

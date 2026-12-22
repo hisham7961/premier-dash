@@ -23,7 +23,7 @@ defineProps({
     <span v-else class="none">{{ column.none }}</span>
   </template>
   <template v-else-if="row[column.key]">{{ isolateFigures(row[column.key]) }}</template>
-  <span v-else class="none">{{ column.none }}</span>
+  <span v-else-if="row[column.key] !== ''" class="none">{{ column.none }}</span>
 </template>
 
 <style scoped>

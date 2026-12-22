@@ -35,10 +35,10 @@ import WhatDiffers from '../../components/legal/scenario/WhatDiffers.vue';
 import { simulations as api } from '../../api/endpoints.js';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
-import { sayFiguresAreSupposed } from '../../composables/useEstimates.js';
+import { sayFiguresAreSupposed, sayReasonAbove } from '../../composables/useEstimates.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useResource } from '../../composables/useResource.js';
-import { formatDate, formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
+import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
 import { inLanguage, nameIn, today } from '../../lib/legalRisk.js';
 import { placeName } from '../../lib/legalPlaces.js';
 import { aboutWhom, answerInWords, leverInWords, placeCalled, questionInWords, questionsAsked, restated, standingOf, STANDING_TONES, supposedInWords } from '../../lib/legalScenario.js';
@@ -106,19 +106,18 @@ const tables = computed(() => scenarioTables(answer.value, reader.value));
 const beside = computed(() => (tables.value.some(({ key }) => key === 'border') ? [] : lead.value.beside.map((one, at) => ({ key: at, label: words(one, 'label'), metric: one.figure }))));
 
 const facts = computed(() => {
-    const { assumptions, answered, financial, as_of: asOf } = answer.value;
+    const { assumptions, answered, as_of: asOf } = answer.value;
+    const changes = assumptions.filter(({ kind }) => kind === 'change');
     const currency = assumptions.find(({ kind }) => kind === 'currency')?.value ?? null;
     const has = (kind) => assumptions.some((one) => one.kind === kind);
     const amounts = has('decimal') || has('bands') || has('amounts_by_jurisdiction');
-    const period = financial?.period;
 
     return [
         { key: 'about', label: t('legal.scenario.about'), value: aboutWhom(scenario.value, { t, locale: locale.value }) },
         { key: 'where', label: t('legal.scenario.where'), value: formatList(scenario.value.places.map((place) => nameIn(placeName(place, locale.value))), locale.value), sentence: true },
-        ...(financial?.assumptions ? [{ key: 'levers', label: t('legal.scenario.supposed'), value: formatList(financial.assumptions.map((one) => leverInWords(one, { t, locale: locale.value })), locale.value), sentence: true }] : []),
-        ...(period ? [{ key: 'period', label: t('legal.scenario.period'), value: formatDateRange(period.from, period.to, locale.value) }] : []),
+        ...(changes.length > 0 ? [{ key: 'levers', label: t('legal.scenario.supposed'), value: formatList(changes.map((one) => leverInWords(one, { t, locale: locale.value })), locale.value), sentence: true }] : []),
         ...assumptions
-            .filter(({ kind }) => kind !== 'currency' || !amounts)
+            .filter(({ kind }) => kind !== 'change' && (kind !== 'currency' || !amounts))
             .map((one) => ({ key: one.input, label: words(one, 'label'), value: supposedInWords(one, { ...reader.value, currency }), sentence: true })),
         ...questionsAsked(answered).map((one) => ({ key: `said-${one.input}`, label: questionInWords(one, { t, locale: locale.value }), value: answerInWords(one, { t, locale: locale.value }), sentence: true })),
         { key: 'rules', label: t('legal.scenario.rulesOn'), value: formatDate(asOf, locale.value) },
@@ -134,7 +133,15 @@ const taken = computed(() => {
 });
 
 const differing = computed(() => differences(answer.value, reader.value));
-const noFigures = computed(() => whyNoFigures(answer.value, { t, locale: locale.value }));
+
+/* Why the figure the page leads with is missing is said there, and once. */
+const whyNoLead = computed(() => (answer.value?.headline.figure?.state === 'unavailable' ? unavailableText(answer.value.headline.figure, t, locale.value) : null));
+sayReasonAbove(whyNoLead);
+const noFigures = computed(() => {
+    const why = whyNoFigures(answer.value, { t, locale: locale.value });
+
+    return why === whyNoLead.value ? null : why;
+});
 
 const open = computed(() => questionsAsked(answer.value.open_questions));
 

@@ -5,7 +5,7 @@
  * the reader's own supposition.
  */
 import { figure } from '../components/figureText.js';
-import { formatDate, formatList, formatNumber } from './format.js';
+import { formatDate, formatDateRange, formatList, formatNumber } from './format.js';
 import { inLanguage, nameIn, today } from './legalRisk.js';
 import { decimalsOf, formatDecimal, formatPercent } from './money.js';
 
@@ -66,6 +66,7 @@ export function supposedInWords(one, { currency, placeOf, companyOf, t, tn, loca
     if (kind === 'integer') return formatNumber(value, { locale });
     if (kind === 'boolean') return t(value ? 'app.yes' : 'app.no');
     if (kind === 'date') return formatDate(value, locale);
+    if (kind === 'period') return formatDateRange(value.from, value.to, locale);
     if (kind === 'entity') return companyOf(value);
     if (kind === 'codes') return formatList(value.map(nameIn), locale);
     if (kind === 'amounts_by_jurisdiction') {
@@ -93,8 +94,8 @@ export function answerInWords(one, { t, locale }) {
     return String(one.value);
 }
 
-/** "Sales volume up 10%". */
-export function leverInWords({ label, label_ar: labelAr, change_percent: change }, { t, locale }) {
+/** "Sales volume up 10%": an assumption of the kind `change`. */
+export function leverInWords({ label, label_ar: labelAr, value: change }, { t, locale }) {
     const down = String(change).startsWith('-');
 
     return t(down ? 'legal.scenario.lower' : 'legal.scenario.higher', { what: inLanguage(locale, label, labelAr), by: percent(String(change).replace('-', ''), locale) });

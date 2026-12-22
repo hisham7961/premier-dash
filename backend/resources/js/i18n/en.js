@@ -1465,6 +1465,8 @@ export default {
                 chargedOn: 'Charged on',
                 ratesNote: 'How much they come to depends on profits and sales this scenario does not state.',
                 notStated: 'The rule does not say',
+                exempt: 'Exempt',
+                reduced: 'Reduced',
             },
             duties: 'What the rules would ask for',
             duty: 'Duty',
@@ -1516,6 +1518,7 @@ export default {
                 steady: '{what}: up to {by} either way, nothing on this page changes.',
                 charge: { tax: 'Tax', hiring: 'Paid on top by the employer', dividends: 'Withheld', import: 'Charged at the border' },
                 steadyBetween: '{what}: anywhere from {low} to {high}, nothing on this page changes.',
+                withheld: 'What a change in this would do to the amounts is withheld, as the amounts are: {what}.',
             },
             reliefs: {
                 title: 'What might reduce it',
@@ -1616,6 +1619,7 @@ export default {
             unasked: 'You also answered {answers}. No rule read here asks about it, so it changes nothing.',
             noneShared: 'Nobody has shared one with you yet.',
             inView: 'The companies in view',
+            penaltiesWithheld: 'Penalties are withheld. Your role does not include the financial exposure.',
         },
     },
     auth: {
