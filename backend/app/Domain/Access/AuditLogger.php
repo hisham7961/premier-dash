@@ -59,6 +59,17 @@ class AuditLogger
         'odoo.connection_tested',
         'odoo.provider_switched',
         'export.downloaded',
+
+        /*
+         * V4 §22 R22.16. A legal document's bytes are the densest sensitive material this platform
+         * holds — a shareholder register, a bank letter, a contract and its price — so taking a copy
+         * out is a disclosure in the same sense an export download is, and it belongs on the
+         * security channel beside it. The integrity failure is here for the opposite reason: it
+         * means the bytes on the disk are not the bytes that arrived, which is the one event in
+         * this module that nobody should have to go looking for.
+         */
+        'legal.document.downloaded',
+        'legal.document.integrity_failed',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}

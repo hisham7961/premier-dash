@@ -50,6 +50,8 @@ use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
+use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
+use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
@@ -1089,6 +1091,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // And the same for §21's register: the severities, likelihoods, determinations,
                 // penalty bases and remediation moves. A client that hard-codes these is a client
                 // that disagrees with the database the first time one of them changes.
+                /*
+                | §22's and §23's catalogues. A client cannot draw a category filter, a severity
+                | chip or a greyed-out transition without them, and neither returns anybody's data,
+                | so both cost `legal.view` and nothing more.
+                |
+                | The correspondence catalogue also publishes `transmission: blocked`. R23.17 is
+                | explicit that an unavailable transmission step must read as unavailable rather
+                | than as a button that silently does nothing, and the honest statement belongs in
+                | the first payload a client fetches, not only on the screen.
+                */
+                Route::get('document-vocabulary', [LegalDocumentController::class, 'vocabulary'])
+                    ->name('document-vocabulary');
+                Route::get('correspondence-vocabulary', [LegalCorrespondenceController::class, 'vocabulary'])
+                    ->name('correspondence-vocabulary');
+
                 Route::get('risk-vocabulary', [LegalRiskController::class, 'vocabulary'])
                     ->name('risk-vocabulary');
 
@@ -1200,6 +1217,29 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->whereNumber('risk')->name('risks.history');
 
                     /*
+                    | §22's documents and §23's correspondence, read side.
+                    |
+                    | `legal.view` reaches the row; the words inside need
+                    | `legal.view_sensitive_parties`, applied in the presenter rather than at the
+                    | route, because a reader without it still has a filing cabinet to read and a
+                    | 403 here would tell them nothing they can act on.
+                    |
+                    | The download is NOT a read of a field — it is the bytes — and it sits under
+                    | `legal.manage_documents` with the writes below. R22.19 asks for retrieval to
+                    | be an authenticated, permission-gated route, and the grant that opens the
+                    | cabinet is not the grant that takes paper out of it.
+                    */
+                    Route::get('{entity}/documents', [LegalDocumentController::class, 'index'])
+                        ->whereNumber('entity')->name('documents.index');
+                    Route::get('{entity}/documents/{document}', [LegalDocumentController::class, 'show'])
+                        ->whereNumber('entity')->whereNumber('document')->name('documents.show');
+
+                    Route::get('{entity}/correspondence', [LegalCorrespondenceController::class, 'index'])
+                        ->whereNumber('entity')->name('correspondence.index');
+                    Route::get('{entity}/correspondence/{correspondence}', [LegalCorrespondenceController::class, 'show'])
+                        ->whereNumber('entity')->whereNumber('correspondence')->name('correspondence.show');
+
+                    /*
                     | §21's writes, and NOT inside the `legal.manage_entities` group below.
                     |
                     | Recording a risk costs `legal.manage_obligations`, the same key the
@@ -1262,6 +1302,59 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('risk')->name('actions.store');
                             Route::post('{risk}/actions/{task}', [LegalRiskController::class, 'moveAction'])
                                 ->whereNumber('risk')->whereNumber('task')->name('actions.move');
+                        });
+
+                    /*
+                    | §22's writes and the download, on `legal.manage_documents` — the key whose
+                    | catalogue entry names this work in as many words: "Upload, classify, version
+                    | and retire legal documents, contracts, licences and obligation evidence."
+                    |
+                    | The grant is on the prefix, before `group()` — the only ordering that
+                    | enforces anything — so it covers the download as well as the upload, which is
+                    | what R22.19 and R23.20 both ask for. The existing attachment prefix records
+                    | the same reasoning at routes/api.php's `attachments` group.
+                    |
+                    | There is no DELETE. A document is superseded or retired, never removed: the
+                    | bytes go only through retention, which refuses while a hold is set, and a
+                    | route that deleted one would be a route around the hold.
+                    */
+                    Route::middleware('permission:legal.manage_documents')
+                        ->prefix('{entity}/documents')->name('documents.')
+                        ->whereNumber('entity')
+                        ->group(function (): void {
+                            Route::post('/', [LegalDocumentController::class, 'store'])->name('store');
+                            Route::get('{document}/download', [LegalDocumentController::class, 'download'])
+                                ->whereNumber('document')->name('download');
+                            Route::post('{document}/expiry-verification', [LegalDocumentController::class, 'verifyExpiry'])
+                                ->whereNumber('document')->name('expiry-verification');
+                            Route::post('{document}/hold', [LegalDocumentController::class, 'hold'])
+                                ->whereNumber('document')->name('hold');
+                        });
+
+                    /*
+                    | §23's writes, on the same key: a government letter is a legal document that
+                    | happens to have arrived, and a reader who may file the licence may file the
+                    | notice about it.
+                    |
+                    | What is NOT on this key is the approval. `requestApproval` raises a request
+                    | and authorises nothing; deciding it costs `legal.approve_actions` and happens
+                    | through the approvals surface, which is the separation §4 asks for — the
+                    | person who prepares a reply is not, by holding this key, the person who lets
+                    | it go out.
+                    |
+                    | There is no `send`. See the controller: nothing in this application transmits.
+                    */
+                    Route::middleware('permission:legal.manage_documents')
+                        ->prefix('{entity}/correspondence')->name('correspondence.')
+                        ->whereNumber('entity')
+                        ->group(function (): void {
+                            Route::post('/', [LegalCorrespondenceController::class, 'store'])->name('store');
+                            Route::post('{correspondence}/approval-request', [LegalCorrespondenceController::class, 'requestApproval'])
+                                ->whereNumber('correspondence')->name('approval-request');
+                            Route::post('{correspondence}/state', [LegalCorrespondenceController::class, 'transition'])
+                                ->whereNumber('correspondence')->name('state');
+                            Route::post('{correspondence}/extraction-review', [LegalCorrespondenceController::class, 'review'])
+                                ->whereNumber('correspondence')->name('extraction-review');
                         });
 
                     Route::middleware('permission:legal.manage_entities')->group(function (): void {

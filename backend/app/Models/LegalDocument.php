@@ -1,0 +1,224 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Domain\Legal\Documents\DocumentCategory;
+use App\Models\Concerns\LegalEntityScoped;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use RuntimeException;
+
+/**
+ * The legal identity of one document — V4 §22.
+ *
+ * The bytes are in `ai_attachments`, which is this application's one uploader. This row is what
+ * they *are*: whose paper it is, what kind, when it lapses, which version, and whether anybody may
+ * delete it. See the migration for the version chain and the provenance rules.
+ *
+ * ## Four things this model refuses, and where each refusal lives
+ *
+ *  - **A changed original.** R22.9. `path` and `sha256` belong to the attachment and are read
+ *    through it, so there is no column here to mutate — but `ai_attachment_id` itself is held
+ *    immutable by {@see booted()}, because re-pointing a document at different bytes is the same
+ *    act with an extra step.
+ *  - **A delete under hold.** R22.17. The `deleting` hook throws rather than returning false:
+ *    a silent refusal would let a prune command report success having deleted nothing.
+ *  - **Bytes it no longer has.** `bytes_discarded_at` is stamped when retention takes the file,
+ *    and the row stays — the "delete the file, keep the row" shape `PruneExports` already uses.
+ *  - **An expiry an engine may act on.** `expiryIsAuthoritative()` is false for `ai_proposed`,
+ *    the same line `LegalEntityFact::scopeAuthoritative()` draws and for the same reason (§7).
+ *
+ * ## Scope
+ *
+ * `legal_entity_id` is NOT NULL and `LegalEntityScope` filters every query. A reader also has to
+ * still hold the companies the attachment was scoped to; `AiAttachment::stillReadableBy()` is the
+ * second gate and the controller applies it on every read, not only on the list.
+ */
+class LegalDocument extends Model
+{
+    use LegalEntityScoped;
+
+    /** Current. The version a filing made today would cite. */
+    public const ACTIVE = 'active';
+
+    /** Replaced by a later version, and still readable, because last year's filing cited it. */
+    public const SUPERSEDED = 'superseded';
+
+    /** Withdrawn from use without being replaced. */
+    public const RETIRED = 'retired';
+
+    /** @var list<string> */
+    public const STATES = [self::ACTIVE, self::SUPERSEDED, self::RETIRED];
+
+    /**
+     * What a withheld row reports as its state. Not a stored value, and the CHECK refuses it.
+     *
+     * A reader who has lost a company sees the row's shape with this in place of everything else,
+     * the way `AiAttachment::WITHHELD` works for a chat attachment. It exists as a constant so the
+     * string in the payload and the string a test asserts on are the same string.
+     */
+    public const WITHHELD_STATE = 'withheld';
+
+    /* ── Where an expiry date came from. `legal_entity_facts.provenance`, restated. ── */
+
+    public const OBSERVED = 'observed';
+
+    public const ASSERTED = 'asserted';
+
+    public const VERIFIED = 'verified';
+
+    public const AI_PROPOSED = 'ai_proposed';
+
+    /** @var list<string> */
+    public const PROVENANCES = [self::OBSERVED, self::ASSERTED, self::VERIFIED, self::AI_PROPOSED];
+
+    /**
+     * The provenances an engine may compute from. Never a proposal — §7, R22.8.
+     *
+     * @var list<string>
+     */
+    public const AUTHORITATIVE = [self::OBSERVED, self::ASSERTED, self::VERIFIED];
+
+    protected $table = 'legal_documents';
+
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'issued_on' => 'date',
+            'expires_on' => 'date',
+            'retain_until' => 'date',
+            'expiry_verified_at' => 'datetime',
+            'superseded_at' => 'datetime',
+            'legal_hold_at' => 'datetime',
+            'bytes_discarded_at' => 'datetime',
+            'legal_hold' => 'boolean',
+            'version' => 'integer',
+            'classification_confidence' => 'decimal:4',
+            'expiry_confidence' => 'decimal:4',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        /*
+         * R22.9: the original is immutable, and so is which original this is. A document whose
+         * bytes were swapped under it is a forgery with an audit trail that says otherwise, and
+         * the cheapest place to make that impossible is here, where every write passes.
+         */
+        static::updating(function (self $document): void {
+            if ($document->isDirty('ai_attachment_id') && $document->getOriginal('ai_attachment_id') !== null) {
+                throw new RuntimeException(
+                    'A legal document\'s original cannot be repointed. Record a new version instead.',
+                );
+            }
+        });
+
+        /*
+         * R22.17: a hold refuses the delete, loudly. Returning false would cancel the delete
+         * silently and let a caller report having pruned a document it did not touch.
+         */
+        static::deleting(function (self $document): void {
+            if ($document->legal_hold === true) {
+                throw new RuntimeException('This document is under a legal hold and cannot be deleted.');
+            }
+        });
+    }
+
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
+    }
+
+    public function jurisdiction(): BelongsTo
+    {
+        return $this->belongsTo(Jurisdiction::class, 'jurisdiction_id');
+    }
+
+    public function authority(): BelongsTo
+    {
+        return $this->belongsTo(LegalAuthority::class, 'legal_authority_id');
+    }
+
+    /** The bytes. Nullable: retention may have taken them, and the account of them stays. */
+    public function attachment(): BelongsTo
+    {
+        return $this->belongsTo(AiAttachment::class, 'ai_attachment_id');
+    }
+
+    public function supersedes(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'supersedes_id');
+    }
+
+    public function supersededBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'superseded_by_id');
+    }
+
+    public function recordedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    public function expiryVerifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'expiry_verified_by');
+    }
+
+    /** Correspondence threads that cite this document as their letter or as a receipt. */
+    public function correspondence(): HasMany
+    {
+        return $this->hasMany(LegalCorrespondence::class, 'legal_document_id');
+    }
+
+    /** The version a filing made today would cite. */
+    public function scopeCurrent(Builder $query): Builder
+    {
+        return $query->where('state', self::ACTIVE);
+    }
+
+    public function scopeOfCategory(Builder $query, string $category): Builder
+    {
+        return $query->where('classification', $category);
+    }
+
+    /**
+     * Documents whose expiry an engine may read — R22.8.
+     *
+     * The asymmetry is deliberate, exactly as it is on `LegalEntityFact`: the default excludes
+     * proposals, and a caller that wants to *show* one — the review queue does — asks for it by
+     * name. A default that included them would put a model's reading of a blurred scan into a
+     * statutory deadline, which is the requirement's own example of what must not happen.
+     */
+    public function scopeWithAuthoritativeExpiry(Builder $query): Builder
+    {
+        return $query->whereIn('expiry_provenance', self::AUTHORITATIVE);
+    }
+
+    /** True when the expiry date on this row may drive a deadline or a filing. R22.8. */
+    public function expiryIsAuthoritative(): bool
+    {
+        return $this->expires_on !== null
+            && in_array((string) $this->expiry_provenance, self::AUTHORITATIVE, true);
+    }
+
+    /** The kinds that name a counterparty, an owner or an account. See `DocumentDisclosure`. */
+    public function namesAParty(): bool
+    {
+        return DocumentCategory::namesAParty((string) $this->classification);
+    }
+
+    /** The bytes are gone — retention took them — but the account of them is still here. */
+    public function bytesAreGone(): bool
+    {
+        return $this->bytes_discarded_at !== null
+            || $this->ai_attachment_id === null
+            || ($this->attachment?->path ?? null) === null;
+    }
+}
