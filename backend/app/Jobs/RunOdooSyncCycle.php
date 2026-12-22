@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\SyncLane;
+use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncJob;
@@ -227,12 +229,16 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         $run?->forceFill(['steps' => $keys, 'steps_total' => count($keys)])->save();
         $run?->beat();
 
-        $jobs = array_map(
-            fn (string $key) => new SyncOdooStep($connection->id, $key, $this->failedOnly ? self::retryMode($connection, $key) : $this->mode, $this->syncRunId, $this->largeRemovalAuthorised),
-            $keys,
-        );
+        // What the account may do without comes after the passes every figure waits for: a first
+        // reading of it can be long, and a link that runs out of time takes the rest of its chain
+        // with it. A run somebody is watching is closed by the passes, so there they stay last.
+        $afterwards = $this->syncRunId === null ? array_intersect($keys, MapperRegistry::keysThatMayBeLeftOut()) : [];
 
-        $jobs[] = new RunPostSyncPasses($connection->id, $this->syncRunId);
+        $jobs = [
+            ...$this->stepJobs($connection, array_diff($keys, $afterwards)),
+            new RunPostSyncPasses($connection->id, $this->syncRunId),
+            ...$this->stepJobs($connection, $afterwards),
+        ];
         $runId = $this->syncRunId;
 
         Bus::chain($jobs)
@@ -257,9 +263,23 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         ]);
     }
 
+    /**
+     * @param  array<int, string>  $keys
+     * @return list<SyncOdooStep>
+     */
+    private function stepJobs(OdooConnection $connection, array $keys): array
+    {
+        return array_map(
+            fn (string $key) => new SyncOdooStep($connection->id, $key, $this->failedOnly ? self::retryMode($connection, $key) : $this->mode, $this->syncRunId, $this->largeRemovalAuthorised),
+            array_values($keys),
+        );
+    }
+
     private function isDue(OdooConnection $connection, string $stepKey): bool
     {
-        if (MapperRegistry::step($stepKey) === null) {
+        $step = MapperRegistry::step($stepKey);
+
+        if ($step === null) {
             return false;
         }
 
@@ -270,7 +290,7 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
             ->first();
 
         if ($checkpoint === null) {
-            return true;
+            return ! self::isLeftOut($connection, $step['model']);
         }
 
         // `isDue()` reads the account's cadence floor; hand it the connection rather than let
@@ -292,6 +312,28 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
     }
 
     /**
+     * Whether Odoo was asked for this dataset today and does not offer it.
+     *
+     * Only for what the account may do without. It is asked again when the capabilities are read
+     * again: after a day, by the nightly reading, or when somebody asks for it.
+     */
+    private static function isLeftOut(OdooConnection $connection, string $model): bool
+    {
+        if (! ModelRegistry::mayBeLeftOut($model)) {
+            return false;
+        }
+
+        $capability = OdooCapability::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->where('model', $model)
+            ->first();
+
+        return $capability?->obstacle() !== null
+            && $capability->probed_at !== null
+            && $capability->probed_at->gt(now()->subHours(max(1, (int) config('odoo.capability_ttl_hours', 24))));
+    }
+
+    /**
      * Steps whose most recent run did not succeed, in dependency order.
      *
      * A step counts as failed if its checkpoint records consecutive failures, or if its latest
@@ -303,6 +345,8 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
      * nothing to do with the module: a 404 from a proxy or a mistyped URL used to mark every
      * registered model absent. A step that read nothing is something the owner's "retry failed"
      * must be able to reach, or the only way back from a misconfiguration is a full re-import.
+     *
+     * A dataset the account may do without is not in it: skipping that one is an answer.
      *
      * @param  list<string>  $keys
      * @return list<string>
@@ -323,6 +367,8 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
                 ->where('odoo_connection_id', $connection->id)
                 ->groupBy('step_key'))
             ->whereIn('status', ['failed', 'partial', 'skipped'])
+            ->get(['step_key', 'model', 'status'])
+            ->reject(static fn (SyncJob $job): bool => $job->status === 'skipped' && ModelRegistry::mayBeLeftOut((string) $job->model))
             ->pluck('step_key')
             ->all();
 

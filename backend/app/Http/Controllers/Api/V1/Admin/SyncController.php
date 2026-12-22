@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Odoo\CapabilityDiscovery;
+use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Sync\CompletenessVerifier;
 use App\Domain\Sync\MapperRegistry;
@@ -74,6 +75,7 @@ final class SyncController extends Controller
             ->where('odoo_connection_id', $connection->id)
             ->get(['model', 'available', 'readable'])
             ->keyBy('model');
+        $notOffered = $this->notOffered($connection);
 
         $steps = $checkpoints->map(function (SyncCheckpoint $checkpoint) use ($now, $latest, $unique, $capabilities, $connection): array {
             $interval = $checkpoint->intervalSeconds();
@@ -179,13 +181,14 @@ final class SyncController extends Controller
                     'api_key_days_remaining' => $connection->keyDaysRemaining(),
                 ],
                 'steps' => $steps,
+                'not_offered' => $notOffered,
                 'recent_jobs' => $recent,
                 'active_run' => $this->presentRun(SyncRun::active($connection->id), $connection),
                 'last_run' => $this->presentRun(
                     SyncRun::query()->where('odoo_connection_id', $connection->id)->whereNotIn('status', SyncRun::ACTIVE)->latest('id')->first(),
                     $connection,
                 ),
-                'historical_import' => $this->historicalImport($steps, $connection, $capabilities),
+                'historical_import' => $this->historicalImport($steps, $connection, $capabilities, array_column($notOffered, 'step_key')),
                 'last_error' => $newestError === null ? null : [
                     'model' => $newestError->model,
                     'error_code' => $newestError->error_code,
@@ -822,10 +825,42 @@ final class SyncController extends Controller
     }
 
     /**
+     * The datasets this account does without, and why. None of them is a fault.
+     *
+     * @return list<array{step_key: string, model: string, reason: string, checked_at: ?string}>
+     */
+    private function notOffered(OdooConnection $connection): array
+    {
+        $asked = OdooCapability::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->whereIn('model', ModelRegistry::modelsThatMayBeLeftOut())
+            ->get()
+            ->keyBy('model');
+
+        $out = [];
+
+        foreach (MapperRegistry::steps() as $step) {
+            $reason = $asked->get($step['model'])?->obstacle();
+
+            if ($reason !== null) {
+                $out[] = [
+                    'step_key' => $step['key'],
+                    'model' => $step['model'],
+                    'reason' => $reason,
+                    'checked_at' => $asked[$step['model']]->probed_at?->toIso8601String(),
+                ];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * @param  list<array<string, mixed>>  $steps
+     * @param  list<string>  $notOffered  steps this account does without
      * @return array<string, mixed>
      */
-    private function historicalImport(array $steps, OdooConnection $connection, $capabilities): array
+    private function historicalImport(array $steps, OdooConnection $connection, $capabilities, array $notOffered): array
     {
         $byKey = collect($steps)->keyBy('step_key');
         $applicable = 0;
@@ -839,7 +874,7 @@ final class SyncController extends Controller
             // before one is made), and nothing to import.
             $coverage = $byKey[$key]['coverage'] ?? ($capability !== null && ! $capability->available ? 'unavailable' : 'never_synced');
 
-            if ($coverage === 'unavailable') {
+            if ($coverage === 'unavailable' || in_array($key, $notOffered, true)) {
                 continue;
             }
 

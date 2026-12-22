@@ -5606,6 +5606,10 @@ const Map<String, String> _en = {
   'odoo.modelsNone':
       'This account has not been probed yet, so which models it can read is not known.',
   'odoo.modelsAllReadable': 'Every probed model is readable.',
+  'odoo.modelsWithout': 'Not offered here, and no figure waits for it: {names}.',
+  'odoo.dataset.account.bank.statement': 'Bank statements',
+  'odoo.dataset.account.bank.statement.line': 'Bank statement lines',
+  'odoo.dataset.ir.attachment': 'Files attached to documents',
 
   'odoo.holds': 'What this account holds',
   'odoo.holdsMirror': 'Rows mirrored from Odoo',
@@ -14922,6 +14926,10 @@ const Map<String, String> _ar = {
   'odoo.modelsIncomplete': 'الناقصة',
   'odoo.modelsNone': 'لم يُفحص هذا الحساب بعد، فلا تُعرف النماذج التي يستطيع قراءتها.',
   'odoo.modelsAllReadable': 'كل نموذج مفحوص قابل للقراءة.',
+  'odoo.modelsWithout': 'لا يعرضها أودو هنا، ولا ينتظرها أي رقم: {names}.',
+  'odoo.dataset.account.bank.statement': 'كشوف البنك',
+  'odoo.dataset.account.bank.statement.line': 'بنود كشوف البنك',
+  'odoo.dataset.ir.attachment': 'مرفقات المستندات',
 
   'odoo.holds': 'ما يحمله هذا الحساب',
   'odoo.holdsMirror': 'صفوف منسوخة من أودو',

@@ -42,6 +42,7 @@ final class DataSource
         'purchase_orders', 'purchase_order_items', 'invoices', 'invoice_items', 'invoice_taxes',
         'accounting_entries', 'accounting_entry_lines', 'payments', 'accounting_reconciliations',
         'shipments', 'inventory_movements', 'inventory_balances',
+        'bank_statements', 'bank_statement_lines', 'document_papers',
     ];
 
     public static function isDemo(): bool
