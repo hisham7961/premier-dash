@@ -213,11 +213,11 @@ final readonly class ProductRequirements
         if ($inForce instanceof ProductComplianceRecord) {
             $evidence = ['type' => 'document', 'id' => (int) $inForce->id];
 
-            return in_array($inForce->versionBindingAgainst($file), [
-                ProductComplianceRecord::VERSIONS_DIFFER, ProductComplianceRecord::VERSION_BINDING_UNKNOWN,
-            ], true)
-                ? [self::NOT_MET, 'the_paper_was_granted_for_another_version_of_the_product', $evidence]
-                : [self::MET, 'the_paper_is_in_the_file_and_in_force', $evidence];
+            return match ($inForce->versionBindingAgainst($file)) {
+                ProductComplianceRecord::VERSIONS_DIFFER => [self::NOT_MET, 'the_paper_was_granted_for_another_version_of_the_product', $evidence],
+                ProductComplianceRecord::VERSION_BINDING_UNKNOWN => [self::UNKNOWN, 'the_file_does_not_show_that_the_paper_covers_what_is_sold', $evidence],
+                default => [self::MET, 'the_paper_is_in_the_file_and_in_force', $evidence],
+            };
         }
 
         $lapsed = $papers->first(fn (ProductComplianceRecord $record): bool => ProductComplianceVocabulary::isDecidedInFavour((string) $record->status)

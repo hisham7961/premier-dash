@@ -118,6 +118,7 @@ return [
         'the_paper_is_not_in_the_file' => 'The document it asks for is not in the file.',
         'the_paper_is_in_the_file_and_in_force' => 'The document it asks for is in the file and in force.',
         'the_paper_was_granted_for_another_version_of_the_product' => 'The document in the file was granted for another version of the product.',
+        'the_file_does_not_show_that_the_paper_covers_what_is_sold' => 'The file does not show that the document covers the composition and label in use.',
         'the_paper_has_run_out' => 'The document in the file has expired.',
         'the_paper_is_in_the_file_and_not_approved' => 'A document is in the file and has not been approved.',
         'no_site_is_recorded_as_making_it' => 'No production site is recorded for this product.',
