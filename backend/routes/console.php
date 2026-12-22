@@ -114,6 +114,7 @@ Schedule::command('notifications:evaluate --type=sync_failing --type=security_ev
     .'--type=large_order --type=large_payment --type=overdue_invoice '
     .'--type=low_stock --type=expiring_stock --type=legal_work_health')
     ->everyTenMinutes()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-evaluate')
     ->withoutOverlapping(10)
     ->onOneServer()
