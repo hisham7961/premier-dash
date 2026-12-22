@@ -216,7 +216,7 @@ final class OtherTaxPosition
                     $estimated->meta['parts'],
                 )])
                 : $estimated;
-            $excluded = $excluded === null ? null : [...$excluded, 'amount' => null];
+            $excluded = $excluded === null ? null : [...$excluded, 'amount' => TaxDisclosure::withheld('finance.view_tax')];
         }
 
         if (! $disclosure->modelled) {
@@ -345,11 +345,9 @@ final class OtherTaxPosition
         }
 
         $sum = self::added($payable, (string) $currency);
-        $unknown = self::added($unplaced, (string) $currency);
-
         $excluded = $documentsUnplaced === 0 ? null : [
             'documents' => $documentsUnplaced,
-            'amount' => $unknown->isComplete() ? $unknown->total()->toResponseString() : null,
+            'amount' => Metric::summed(self::added($unplaced, (string) $currency)),
             'reason' => 'These supplier documents name a partner whose country is not recorded, so '
                 .'this platform cannot say whether they are resident. They are excluded from the '
                 .'base rather than assumed either way.',
@@ -358,11 +356,7 @@ final class OtherTaxPosition
         ];
 
         if (! $sum->isComplete()) {
-            return [
-                Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr()),
-                [],
-                $excluded,
-            ];
+            return [Metric::summed($sum), [], $excluded];
         }
 
         /*

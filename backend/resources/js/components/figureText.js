@@ -40,6 +40,14 @@ const OPENERS = ['\u2066', '\u2067', '\u2068'];
  */
 const FIGURE = /[+\-−]?\d(?:[\d.,:\/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3})?/g;
 
+/*
+ * WORD JOINER, after a hyphen between two digits. A browser may end a line there, and it left
+ * "2026-12-" on one line and "22" on the next.
+ */
+export const WJ = '\u2060';
+
+const fence = (figure) => LRI + figure.replace(/(\d)-(?=\d)/g, `$1-${WJ}`) + PDI;
+
 /**
  * A figure, fenced off from the sentence around it.
  *
@@ -92,7 +100,7 @@ export function isolateFigures(text) {
     for (const character of text) {
         if (OPENERS.includes(character)) {
             if (depth === 0) {
-                out += plain.replace(FIGURE, (match) => LRI + match + PDI);
+                out += plain.replace(FIGURE, fence);
                 plain = '';
             }
             depth += 1;
@@ -110,5 +118,5 @@ export function isolateFigures(text) {
         else out += character;
     }
 
-    return out + plain.replace(FIGURE, (match) => LRI + match + PDI);
+    return out + plain.replace(FIGURE, fence);
 }
