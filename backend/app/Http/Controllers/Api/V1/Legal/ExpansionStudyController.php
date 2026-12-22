@@ -170,8 +170,8 @@ final class ExpansionStudyController extends Controller
      */
     public function comparison(Request $request, int $study): JsonResponse
     {
-        $on = $request->validate(['as_of' => ['sometimes', 'nullable', 'date_format:Y-m-d']])['as_of'] ?? null;
         $row = $this->readable($study);
+        $on = $request->validate(['as_of' => ['sometimes', 'nullable', 'date_format:Y-m-d']])['as_of'] ?? null;
         $replay = $this->studies->replay($row);
 
         if (! $replay['runnable']) {
