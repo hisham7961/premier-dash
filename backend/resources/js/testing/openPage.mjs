@@ -47,6 +47,8 @@ globalThis.cancelAnimationFrame = (handle) => clearTimeout(handle);
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
 globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 globalThis.IntersectionObserver = globalThis.ResizeObserver;
+globalThis.Document = class {};
+globalThis.ShadowRoot = class {};
 globalThis.__PREMIER__ = { apiBase: '/api/v1', locale: 'ar', timezone: 'Asia/Kuwait', demoMode: false };
 globalThis.window = globalThis;
 globalThis.document = {
@@ -330,17 +332,18 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
             await fire(found, 'click');
         },
 
-        /** Fill in the field whose label begins with this; a choice is named by its value. */
+        /** Fill in the field whose label begins with this; a choice is named by its value, a tick is true or false. */
         async fill(label, value) {
             const caption = root.all('label').find((piece) => piece.text().startsWith(label));
-            const fields = ['input', 'select', 'textarea'].flatMap((tag) => (caption ?? root).all(tag));
+            const fields = caption ? ['input', 'select', 'textarea'].flatMap((tag) => caption.all(tag)) : [];
             const field = fields[0]
                 ?? ['input', 'select', 'textarea'].flatMap((tag) => root.all(tag))
                     .find((piece) => piece.props['aria-label'] === label || (caption && piece.props.id === caption.props.for));
             assert.ok(field, `there is no field labelled "${label}"`);
 
             if (field.tag === 'select') field.options.forEach((option) => { option.selected = String(option._value ?? option.props.value) === String(value); });
-            Object.assign(field, { value, _value: value });
+            if (field.props.type === 'checkbox') field.checked = Boolean(value);
+            else Object.assign(field, { value, _value: value });
             await fire(field, 'input');
             await fire(field, 'change');
         },

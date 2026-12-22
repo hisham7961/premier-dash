@@ -694,3 +694,16 @@ export const cases = {
     markPaper: (entity, document, payload) => api.post(`/legal/entities/${entity}/documents/${document}/privilege`, payload),
     liftPaper: (entity, document, payload) => api.post(`/legal/entities/${entity}/documents/${document}/privilege-lift`, payload),
 };
+
+/* Comparing places before a company is opened there. A study holds the question; the comparison is
+   worked out again each time it is asked for. */
+export const expansion = {
+    subjects: (signal) => api.get('/legal/expansion-dimensions', { signal }),
+    choices: (signal) => api.get('/legal/expansion-choices', { signal }),
+    list: (signal) => api.get('/legal/expansion-studies', { signal }),
+    one: (id, signal) => api.get(`/legal/expansion-studies/${id}`, { signal }),
+    comparison: (id, signal) => api.get(`/legal/expansion-studies/${id}/comparison`, { signal }),
+    suggestions: (id, signal) => api.get(`/legal/expansion-studies/${id}/recommendations`, { signal }),
+    save: (payload) => api.post('/legal/expansion-studies', payload),
+    record: (place, subject, payload) => api.put(`/legal/jurisdictions/${place}/research/${subject}`, payload),
+};

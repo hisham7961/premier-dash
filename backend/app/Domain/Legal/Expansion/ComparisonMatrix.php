@@ -472,9 +472,11 @@ final class ComparisonMatrix
          * A reader without the grant still gets the cell: its statement, its conditions, its
          * as-of date, whether an expert is needed. Only the figure is withheld, BY NAME, so they
          * can see a number exists and ask for the grant. Zeroing it would say the place is free,
-         * and dropping the cell would say nobody had researched it.
+         * and dropping the cell would say nobody had researched it. Where nobody has, that is what
+         * they are told: there is no number to withhold.
          */
-        $withheld = $shape === ExpansionDimension::MONEY && ! $this->mayReadMoney;
+        $withheld = $shape === ExpansionDimension::MONEY && ! $this->mayReadMoney
+            && ($isFigure || ($fact?->items ?? []) !== []);
 
         return [
             'dimension' => $dimension,

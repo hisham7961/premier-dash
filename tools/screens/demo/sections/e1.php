@@ -14,6 +14,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
 use App\Models\CountryPack;
+use App\Models\Currency;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
@@ -327,6 +328,10 @@ return static function (LegalDemoWorld $world): void {
         $learned($this->dubai, 'banking', 'Opening an account took two to three months for similar companies (example).', 'استغرق فتح الحساب شهرين إلى ثلاثة لشركات مماثلة (مثال).', $doubtful, 40);
 
         $learned($oman, 'formation_cost', 'Registration, a licence and a chamber fee (example).', 'قيد ورخصة ورسم غرفة (مثال).', ['amount' => '780', 'currency' => 'KWD', ...$doubtful]);
+        // The agent quotes in a currency no rate is on file for, so one cost cannot be converted.
+        Currency::query()->firstOrCreate(['code' => 'GBP'], ['name' => 'GBP', 'symbol' => 'GBP', 'decimal_places' => 2, 'is_active' => true]);
+        cache()->forget('currency_codes');
+        $learned($this->dubai, 'dissolution', 'Closing the company through an agent, about two months (example).', 'إغلاق الشركة عن طريق وكيل، نحو شهرين (مثال).', ['amount' => '1900', 'currency' => 'GBP', ...$doubtful], 40);
 
         $question = [
             'title' => 'Where to open the second medical supplies company', 'title_ar' => 'أين تُفتح الشركة الثانية للمستلزمات الطبية',
@@ -345,6 +350,11 @@ return static function (LegalDemoWorld $world): void {
         $this->call($this->owner, 'POST', '/legal/expansion-studies', [
             ...$question, 'title' => 'A distribution company for the Levant', 'title_ar' => 'شركة توزيع لبلاد الشام',
             'legal_entity_id' => $this->entities['planned']->id, 'jurisdiction_ids' => [$oman->id, $iraq->id],
+        ]);
+        $this->call($this->owner, 'POST', "/legal/entities/{$trading}/facts", ['fact_key' => 'employee_count', 'value' => ['count' => 14], 'provenance' => 'observed', 'effective_from' => $day(-200)]);
+        $this->call($this->owner, 'POST', '/legal/expansion-studies', [
+            ...$question, 'title' => 'Moving the trading company\'s warehouse to Dubai', 'title_ar' => 'نقل مستودع شركة التجارة إلى دبي',
+            'legal_entity_id' => $trading, 'jurisdiction_ids' => [$this->kuwait->id, $this->dubai->id],
         ]);
 
         // ── Planning scenarios ──────────────────────────────────────────────────────────────

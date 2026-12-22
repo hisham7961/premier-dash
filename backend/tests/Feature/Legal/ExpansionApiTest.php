@@ -363,6 +363,11 @@ final class ExpansionApiTest extends TestCase
         // And everything that is not the number still travels, so the reader knows to ask.
         self::assertSame('A commercial licence and a registration fee.', $cost['statement']);
         self::assertSame('2026-06-01', $cost['as_of']);
+
+        // A cost nobody looked up is not one that is being kept from them.
+        $closing = $rows[ExpansionDimension::DISSOLUTION]['cells'][(string) $kuwait->id];
+        self::assertNull($closing['figure']);
+        self::assertSame('not_yet_measured', $closing['unavailable']['reason']);
     }
 
     #[Test]

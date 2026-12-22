@@ -1,0 +1,109 @@
+<script setup>
+/*
+ * The places side by side, subject by subject.
+ *
+ * Nothing here is put in order or added up: the subjects share no unit, and a lower figure under
+ * other conditions is the answer to another question. Where that is so the row says it.
+ */
+import { computed } from 'vue';
+import PlaceAnswer from './PlaceAnswer.vue';
+import { answeredGroups } from '../../../lib/legalExpansion.js';
+import { formatList } from '../../../lib/format.js';
+import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    /** `data` of a comparison. */
+    comparison: { type: Object, required: true },
+    /** `(subject) => boolean`: whether this reader may write down something newer on it. */
+    writable: { type: Function, default: () => false },
+});
+const emit = defineEmits(['correct']);
+
+const { t, locale } = useI18n();
+
+const places = computed(() => props.comparison.jurisdictions.filter(({ contributes }) => contributes));
+const groups = computed(() => answeredGroups(props.comparison.dimensions, places.value));
+const called = (place) => inLanguage(locale.value, place.name, place.name_ar);
+const headOf = (row) => Object.values(row.cells)[0];
+
+/** Said once: on the first of the two rows whose rates are never set against each other. */
+function apart(row) {
+    if (row.comparability.state !== 'conditions_differ' && row.dimension !== 'taxes') return null;
+
+    return inLanguage(locale.value, row.comparability.note, row.comparability.note_ar);
+}
+</script>
+
+<template>
+  <div class="matrix">
+    <table class="matrix__table" :style="{ '--places': places.length }">
+      <caption class="sr-only">{{ t('legal.expansion.tableOf', { places: formatList(places.map((place) => nameIn(called(place))), locale) }) }}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="matrix__subject">{{ t('legal.expansion.subject') }}</th>
+          <th v-for="place in places" :key="place.id" scope="col"><bdi>{{ called(place) }}</bdi></th>
+        </tr>
+      </thead>
+      <tbody v-for="group in groups" :key="group.key">
+        <tr class="matrix__group"><th :colspan="places.length + 1" scope="rowgroup">{{ t(`legal.expansion.group.${group.key}`) }}</th></tr>
+        <tr v-for="row in group.rows" :key="row.dimension">
+          <th scope="row" class="matrix__subject">
+            {{ inLanguage(locale, headOf(row).label, headOf(row).label_ar) }}
+            <span v-if="apart(row)" class="matrix__apart">{{ apart(row) }}</span>
+          </th>
+          <td v-for="place in places" :key="place.id">
+            <p class="matrix__place" aria-hidden="true"><bdi>{{ called(place) }}</bdi></p>
+            <PlaceAnswer :cell="row.cells[place.id]" :writable="writable(row)" @correct="emit('correct', { cell: row.cells[place.id], place })" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</template>
+
+<style scoped>
+.matrix {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+.matrix__table { width: 100%; min-width: calc(13rem + var(--places) * 16rem); border-collapse: collapse; table-layout: fixed; }
+th, td { padding: 12px 14px; text-align: start; vertical-align: top; }
+thead th { font-size: 14px; font-weight: 650; color: var(--text); border-block-end: 1px solid var(--border); }
+thead .matrix__subject { width: 13rem; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+tbody tr + tr > * { border-block-start: 1px solid var(--border); }
+.matrix__group th {
+    padding-block: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface-sunken);
+}
+tbody + tbody .matrix__group th { border-block-start: 1px solid var(--border); }
+tbody .matrix__subject { font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); }
+.matrix__apart { display: block; margin-block-start: 6px; font-size: 13px; line-height: 1.7; font-weight: 400; color: var(--text-muted); }
+.matrix__place { display: none; }
+
+/* A place beside a place does not fit a phone, so each subject stands as a block and names the place
+   above its answer. */
+@media (max-width: 640px) {
+    .matrix { overflow: visible; background: none; border: 0; border-radius: 0; }
+    .matrix__table { min-width: 0; }
+    .matrix__table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody tr + tr > * { border-block-start: 0; }
+    tbody tr:not(.matrix__group) {
+        margin-block-end: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+    }
+    .matrix__group th, tbody + tbody .matrix__group th { padding: 14px 2px 6px; background: none; border: 0; }
+    tbody .matrix__subject { padding: 12px 14px 4px; font-size: 15px; }
+    td { padding: 10px 14px 12px; }
+    .matrix__table td + td { border-block-start: 1px solid var(--border); }
+    .matrix__place { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+}
+</style>
