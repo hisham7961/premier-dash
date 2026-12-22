@@ -54,7 +54,7 @@ final class Minimiser
         'authority' => 'A',
     ];
 
-    /** Lowercased name => token. */
+    /** @var array<string, array{string, string}> lowercased name => the name as it was learned, and its token */
     private array $byName = [];
 
     /** Token => what it stands for. Never leaves this process. */
@@ -87,7 +87,7 @@ final class Minimiser
         $this->byToken[$token] = ['kind' => $kind, 'id' => $id, 'name' => $name];
 
         if ($name !== null && trim($name) !== '') {
-            $this->byName[mb_strtolower(trim($name))] = $token;
+            $this->byName[mb_strtolower(trim($name))] = [trim($name), $token];
         }
 
         return $token;
@@ -106,18 +106,48 @@ final class Minimiser
             return $text;
         }
 
-        $names = array_keys($this->byName);
-        usort($names, static fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
+        $written = [];
 
-        foreach ($names as $name) {
+        foreach ($this->byName as [$name, $token]) {
+            foreach (self::spellings($name) as $spelling) {
+                $written[$spelling] = $token;
+            }
+        }
+
+        $spellings = array_map(strval(...), array_keys($written));
+        usort($spellings, static fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
+
+        foreach ($spellings as $spelling) {
             $text = (string) preg_replace(
-                '/'.preg_quote($name, '/').'/iu',
-                $this->byName[$name],
+                '/'.preg_quote($spelling, '/').'/iu',
+                $written[$spelling],
                 $text,
             );
         }
 
         return $text;
+    }
+
+    /**
+     * A name as it reads, and as JSON writes it.
+     *
+     * What a lookup returns is encoded before it is minimised, and there a quotation mark or a slash
+     * is no longer itself: «North/South» is written `North\/South`. Looked for only as it reads, a
+     * name with either in it went out untouched, and the check on what was left agreed that nothing
+     * was. Trade names in Arabic are often written between quotation marks.
+     *
+     * @return list<string>
+     */
+    private static function spellings(string $name): array
+    {
+        $name = trim($name);
+        $spellings = [$name];
+
+        foreach ([JSON_UNESCAPED_UNICODE, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES, 0, JSON_UNESCAPED_SLASHES] as $flags) {
+            $spellings[] = substr((string) json_encode($name, $flags | JSON_INVALID_UTF8_SUBSTITUTE), 1, -1);
+        }
+
+        return array_values(array_unique(array_filter($spellings, static fn (string $one): bool => $one !== '')));
     }
 
     /**
@@ -191,8 +221,12 @@ final class Minimiser
                 continue;
             }
 
-            if (mb_stripos($text, (string) $name) !== false) {
-                $found[] = (string) $name;
+            foreach (self::spellings((string) $name) as $spelling) {
+                if (mb_stripos($text, $spelling) !== false) {
+                    $found[] = (string) $name;
+
+                    break;
+                }
             }
         }
 

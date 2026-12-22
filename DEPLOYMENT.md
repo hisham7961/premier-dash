@@ -122,7 +122,7 @@ password is set:
 |---|---|---|---|
 | `APP_ENV` | `local` | `production` | `bootstrap/app.php` gates its debug payload on `! app()->isProduction()`, which is open while this says `local`. |
 | `APP_DEBUG` | `true` | `false` | Debug pages on a financial dashboard print the stack, the query and the configuration to anyone who triggers an error. |
-| `SESSION_SECURE_COOKIE` | `false` | `true` | The session cookie is sent over plain HTTP until this is set. The template carries the warning on its own line. |
+| `SESSION_SECURE_COOKIE` | `false` | `true` | With `APP_ENV=production` the cookie is never sent over plain HTTP, whatever this says. Until then it is sent as this says, so set both. |
 | `LOG_LEVEL` | `debug` | `warning` | See §8: debug logging on a live mirror writes query-level detail about real records. |
 | `PREMIER_DEMO_MODE` | `true` | `false` | §4 step 7. The only one of the five an operator cannot miss, because it badges every screen. |
 

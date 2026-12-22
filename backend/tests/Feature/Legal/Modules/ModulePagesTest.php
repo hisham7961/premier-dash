@@ -465,7 +465,7 @@ final class ModulePagesTest extends TestCase
         $this->actingAs($this->reporter())->get($link)->assertOk();
         UserLegalEntityAccess::query()->where('user_id', $this->reporter()->id)->delete();
         $this->app['auth']->forgetGuards();
-        $this->actingAs($this->reporter()->fresh())->getJson($link)->assertForbidden()->assertJsonPath('error', 'legal_entity_revoked');
+        $this->actingAs($this->reporter()->fresh())->getJson($link)->assertForbidden()->assertJsonPath('error', 'entity_revoked');
     }
 
     #[Test]

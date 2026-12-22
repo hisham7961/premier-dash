@@ -130,6 +130,10 @@ integration user the right to manage keys, which is a larger permission than rea
 
 - HTTPS only. HSTS, `X-Content-Type-Options`, `X-Frame-Options`, a restrictive CSP and
   `Referrer-Policy` are set by middleware.
+- With `APP_ENV=production` the session cookie is always `Secure` and every address the
+  platform writes is `https`, whatever the environment file says or leaves out. Every place that
+  opens a connection to another machine is listed, with what holds it to https, in
+  `EncryptedInTransitTest`.
 - CORS is restricted to the dashboard's own origin. The mobile app is not a browser and sends
   no `Origin`.
 - CSRF applies to the session-authenticated web surface; the token-authenticated API does not
@@ -222,8 +226,9 @@ process. If you have been given access and you find something, tell the owner di
 ## 11. Hardening checklist for the server
 
 - [ ] `APP_DEBUG=false`, `APP_ENV=production`
-- [ ] `SESSION_SECURE_COOKIE=true` — the development template ships `false`, with the warning on
-      its own line, and the session cookie travels over plain HTTP until it is changed
+- [ ] `SESSION_SECURE_COOKIE=true` — the development template ships `false`. A server whose
+      `APP_ENV` is `production` ignores it and never sends the session cookie over plain HTTP;
+      one that still says `local` does what this says
 - [ ] `LOG_LEVEL=warning` — the development template ships `debug`, which writes query-level
       detail about real records once the mirror holds any
 - [ ] `PREMIER_DEMO_MODE=false`

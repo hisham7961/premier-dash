@@ -9,6 +9,7 @@ use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalEntity;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -386,17 +387,42 @@ final class JurisdictionApiTest extends TestCase
             'requested_at' => now(),
         ]);
 
-        $refusal = $this->actingAs($this->manager())
+        // Work about that entity, in a company the manager does reach. It names the entity, so it is
+        // reached through the entity and not around it.
+        [, $company] = $this->seedCompanies();
+        DB::table('user_company_access')->insert(['user_id' => $this->manager()->id, 'company_id' => $company->id, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('tasks')->insert([
+            'kind' => Task::REGISTRATION_RENEWAL, 'scope_kind' => 'legal_entity', 'title' => 'Renew the licence', 'jurisdiction_id' => $uae->id,
+            'company_id' => $company->id, 'legal_entity_id' => LegalEntity::query()->withoutLegalEntityScope()->sole()->id,
+        ]);
+
+        // Whoever does not reach the entity is refused all the same, and told that something is in
+        // the way without being told how much another company has on file here.
+        $outside = $this->actingAs($this->manager()->fresh())->deleteJson(self::BASE.'/'.$uae->id)->assertStatus(409);
+        self::assertSame([], $outside->json('meta.dependents.records'));
+        self::assertSame(0, $outside->json('meta.dependents.records_total'));
+        self::assertTrue($outside->json('meta.others_you_cannot_open'));
+        self::assertStringContainsString('belong to companies you cannot open', (string) $outside->json('message'));
+
+        DB::table('user_legal_entity_access')->insert([
+            'user_id' => $this->manager()->id,
+            'legal_entity_id' => LegalEntity::query()->withoutLegalEntityScope()->sole()->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $refusal = $this->actingAs($this->manager()->fresh())
             ->deleteJson(self::BASE.'/'.$uae->id)
             ->assertStatus(409);
 
         self::assertSame(['jurisdiction_is_in_use'], $refusal->json('problems'));
+        self::assertFalse($refusal->json('meta.others_you_cannot_open'));
 
         // The counts, because this is the answer an owner can act on.
         $dependents = $refusal->json('meta.dependents');
         self::assertSame(1, $dependents['children']);
         self::assertSame(1, $dependents['authorities']);
         self::assertSame(1, $dependents['records']['legal_entities']);
+        self::assertSame(1, $dependents['records']['tasks']);
         self::assertSame(1, $dependents['authorisations']['approvals']);
 
         self::assertDatabaseHas('jurisdictions', ['id' => $uae->id]);
@@ -518,11 +544,24 @@ final class JurisdictionApiTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $refusal = $this->actingAs($this->manager())
+        $outside = $this->actingAs($this->manager())
+            ->deleteJson(self::BASE.'/'.$uae->id.'/authorities/'.$authority->id)
+            ->assertStatus(409);
+        self::assertSame(0, $outside->json('meta.dependents.registrations'));
+        self::assertTrue($outside->json('meta.others_you_cannot_open'));
+
+        DB::table('user_legal_entity_access')->insert([
+            'user_id' => $this->manager()->id,
+            'legal_entity_id' => $entity->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $refusal = $this->actingAs($this->manager()->fresh())
             ->deleteJson(self::BASE.'/'.$uae->id.'/authorities/'.$authority->id)
             ->assertStatus(409);
 
         self::assertSame(['authority_is_in_use'], $refusal->json('problems'));
+        self::assertFalse($refusal->json('meta.others_you_cannot_open'));
         self::assertSame(1, $refusal->json('meta.dependents.registrations'));
         self::assertSame(0, $refusal->json('meta.dependents.sources'));
 

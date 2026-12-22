@@ -208,6 +208,22 @@ Schedule::command('premier:deliver-scheduled-reports')
     ->onOneServer()
     ->description('Produce the reports people have scheduled, once each per slot');
 
+// Often, because an entry removed before it is sealed leaves nothing but a number nobody used.
+Schedule::command('premier:seal-audit-trail')
+    ->everyFiveMinutes()
+    ->name('seal-audit-trail')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Seal the audit log entries written since the last time');
+
+Schedule::command('premier:check-audit-trail')
+    ->dailyAt('03:47')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('check-audit-trail')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Read the whole audit log and say whether anything in it was changed or removed');
+
 Schedule::command('premier:prune-exports')
     ->dailyAt('02:30')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))

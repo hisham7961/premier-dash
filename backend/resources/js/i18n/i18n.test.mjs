@@ -113,11 +113,11 @@ test('the audit log can name the actions the backend records', () => {
 test('every key built from a server reason code resolves in both languages', () => {
     // The scan above reads literal `t('a.b')` calls, so an interpolated key — the exports
     // table builds `exports.revoked_${row.revoked}` from what the server sent — is invisible
-    // to it. The reasons are a closed set of four (ExportController::noLongerPermitted), so
-    // they are named here; a fifth added server-side fails this rather than a page.
+    // to it. The reasons are a closed set (ExportController::noLongerPermitted), and
+    // `LegalExportScopeTest` holds what the server can answer to what is named here.
     const read = (dictionary, key) => key.split('.').reduce((value, part) => value?.[part], dictionary);
 
-    for (const reason of ['company_revoked', 'combined_not_permitted', 'legal_entity_revoked', 'not_permitted']) {
+    for (const reason of ['company_revoked', 'entity_revoked', 'combined_not_permitted', 'not_permitted']) {
         const key = `exports.revoked_${reason}`;
         assert.ok(read(en, key), `no English text for ${key}`);
         assert.ok(read(ar, key), `no Arabic text for ${key}`);

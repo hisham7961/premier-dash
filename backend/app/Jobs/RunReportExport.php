@@ -119,6 +119,18 @@ class RunReportExport implements ShouldQueue
             return;
         }
 
+        // Access to the legal entity a report is about can end while it waits, and a scope without
+        // the entity would read nothing and hand over a file that says there is nothing.
+        if (array_diff($export->legalEntityIds(), LegalEntityContext::grantedTo($export->user)) !== []) {
+            $export->forceFill([
+                'status' => ReportExport::FAILED,
+                'error' => 'The legal entity this report is about is no longer available to this account.',
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            return;
+        }
+
         if ($companies->isEmpty()) {
             $export->forceFill([
                 'status' => ReportExport::FAILED,

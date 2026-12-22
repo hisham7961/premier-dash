@@ -172,14 +172,19 @@ void _keysExistTests() {
 /// Keys a screen builds rather than writes.
 ///
 /// `_keysExistTests` scans for literal keys, so an interpolated one — `exports.revoked_$reason`,
-/// where the server sends the reason — is invisible to it. The reasons are a closed set of two
-/// (`ExportController::noLongerPermitted`), so they can be named here; if a third is ever added
-/// server-side this is where it fails rather than on a phone.
+/// where the server sends the reason — is invisible to it. The reasons are a closed set
+/// (`ExportController::noLongerPermitted`), so they can be named here; a server test holds what it
+/// can answer to this list, so a new one fails there rather than on a phone.
 void _builtKeysTests() {
   test('every key built from a server reason code exists in both tables', () {
     final source = File('lib/l10n/strings.dart').readAsStringSync();
 
-    for (final reason in ['company_revoked', 'not_permitted']) {
+    for (final reason in [
+      'company_revoked',
+      'entity_revoked',
+      'combined_not_permitted',
+      'not_permitted',
+    ]) {
       expect(
         RegExp("'exports.revoked_$reason':").allMatches(source).length,
         2,

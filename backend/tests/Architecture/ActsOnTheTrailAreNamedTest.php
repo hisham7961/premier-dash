@@ -1,0 +1,199 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\Closing\ClosingWorkspace;
+use App\Domain\Legal\Governance\GovernanceRegistry;
+use App\Domain\Legal\Tax\TaxLedger;
+use App\Domain\Legal\Work\TaskTrail;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+
+/**
+ * Everything the platform writes on the audit trail has a name somebody can read.
+ *
+ * The page prints the stored key of an act it has not been taught a name for, so an act added with its
+ * code and not with its words reads "legal.correspondence.state_changed" to an owner in either
+ * language. The acts are read out of the calls that write them.
+ */
+final class ActsOnTheTrailAreNamedTest extends TestCase
+{
+    private const APP = __DIR__.'/../../app';
+
+    private const DICTIONARIES = [__DIR__.'/../../resources/js/i18n/en.js', __DIR__.'/../../resources/js/i18n/ar.js'];
+
+    /**
+     * Calls whose act is put together from parts, and everything each can write.
+     *
+     * @var array<class-string, list<string>>
+     */
+    private const PUT_TOGETHER = [
+        TaxLedger::class => [
+            'legal.tax_provision.proposed', 'legal.tax_provision.carried', 'legal.tax_provision.rejected', 'legal.tax_provision.withdrawn',
+            'legal.tax_credit.proposed', 'legal.tax_credit.carried', 'legal.tax_credit.rejected', 'legal.tax_credit.withdrawn',
+            'legal.tax_period_result.proposed', 'legal.tax_period_result.carried', 'legal.tax_period_result.rejected', 'legal.tax_period_result.withdrawn',
+        ],
+        GovernanceRegistry::class => [
+            'legal.governance_act.drafted', 'legal.governance_act.revised', 'legal.governance_act.discarded', 'legal.governance_act.recorded',
+            'legal.governance_act.withdrawn', 'legal.governance_act.superseded', 'legal.governance_act.proof_recorded',
+        ],
+        ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn'],
+        TaskTrail::class => ['legal.task.opened', 'legal.task.assigned', 'legal.task.updated'],
+        ApprovalGate::class => [
+            'legal.approval.requested', 'legal.approval.granted', 'legal.approval.refused', 'legal.approval.withdrawn',
+            'legal.approval.superseded', 'legal.approval.used', 'legal.approval.decision_refused',
+        ],
+    ];
+
+    /** An act: a family and what was done, as `legal.document.recorded`, or the older `budget_created`. */
+    private const ACT = '/^[a-z][a-z_]*[._][a-z0-9_]+(?:\.[a-z0-9_]+)*$/';
+
+    #[Test]
+    public function every_act_has_a_name_in_both_languages(): void
+    {
+        $acts = $this->acts();
+        self::assertGreaterThan(150, count($acts), 'the calls that write the trail are no longer found');
+
+        foreach (self::DICTIONARIES as $dictionary) {
+            $named = self::namesIn($dictionary);
+            self::assertGreaterThan(150, count($named), basename($dictionary).' is no longer read');
+
+            $unnamed = array_diff($acts, $named);
+            self::assertSame([], array_values($unnamed), basename($dictionary).' has no name under admin.audit.actions for: '.implode(', ', $unnamed));
+        }
+    }
+
+    #[Test]
+    public function a_call_this_cannot_read_is_written_out_by_hand(): void
+    {
+        $unread = [];
+
+        foreach ($this->calls() as [$class, $expression]) {
+            if ($this->actsIn($class, $expression) === [] && ! isset(self::PUT_TOGETHER[$class])) {
+                $unread[] = $class.' writes '.$expression;
+            }
+        }
+
+        self::assertSame([], $unread, 'Say in PUT_TOGETHER what these can write.');
+
+        foreach (array_keys(self::PUT_TOGETHER) as $class) {
+            self::assertContains($class, array_column($this->calls(), 0), $class.' no longer writes to the trail');
+        }
+    }
+
+    /** @return list<string> */
+    private function acts(): array
+    {
+        $acts = array_merge(...array_values(self::PUT_TOGETHER));
+
+        foreach ($this->calls() as [$class, $expression]) {
+            $acts = [...$acts, ...$this->actsIn($class, $expression)];
+        }
+
+        $acts = array_values(array_unique($acts));
+        sort($acts);
+
+        return $acts;
+    }
+
+    /** @return list<string> the acts named in the first argument of one call, by a word or by a constant */
+    private function actsIn(string $class, string $expression): array
+    {
+        preg_match_all("/'([^']+)'/", $expression, $words);
+        preg_match_all('/\bself::([A-Z][A-Z_]*)\b(?!\s*\[)/', $expression, $constants);
+
+        $said = $words[1];
+
+        foreach ($constants[1] as $constant) {
+            $value = (new ReflectionClass($class))->getConstant($constant);
+            $said = [...$said, ...(is_array($value) ? array_values($value) : [$value])];
+        }
+
+        return array_values(array_filter($said, static fn (mixed $act): bool => is_string($act) && preg_match(self::ACT, $act) === 1));
+    }
+
+    /** @return list<array{class-string, string}> every call of the audit log under `app/`, and its first argument */
+    private function calls(): array
+    {
+        static $calls = null;
+
+        if ($calls !== null) {
+            return $calls;
+        }
+
+        $calls = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::APP, \FilesystemIterator::SKIP_DOTS));
+
+        foreach ($files as $file) {
+            $source = str_ends_with((string) $file, '.php') ? (string) file_get_contents((string) $file) : '';
+
+            if (! str_contains($source, class_basename(AuditLogger::class)) || preg_match('/^namespace (.+);/m', $source, $namespace) !== 1) {
+                continue;
+            }
+
+            $class = $namespace[1].'\\'.basename((string) $file, '.php');
+            preg_match_all('/(?:audit(?:s|Logger|or)?|trail|AuditLogger::class\))(?:\(\))?->log\(\s*/i', $source, $found, PREG_OFFSET_CAPTURE);
+
+            foreach ($found[0] as [$call, $at]) {
+                $calls[] = [$class, self::firstArgument($source, $at + strlen($call))];
+            }
+        }
+
+        return $calls;
+    }
+
+    private static function firstArgument(string $source, int $from): string
+    {
+        $depth = 0;
+
+        for ($at = $from; $at < strlen($source); $at++) {
+            $letter = $source[$at];
+
+            if (in_array($letter, ['(', '[', '{'], true)) {
+                $depth++;
+            } elseif (in_array($letter, [')', ']', '}'], true) && $depth-- === 0) {
+                break;
+            } elseif ($letter === ',' && $depth === 0) {
+                break;
+            }
+        }
+
+        return trim((string) preg_replace('/\s+/', ' ', substr($source, $from, $at - $from)));
+    }
+
+    /** @return list<string> the acts a dictionary has a name for, read by its indentation */
+    private static function namesIn(string $dictionary): array
+    {
+        $names = [];
+        $path = [];
+        $inside = false;
+
+        foreach (file($dictionary, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+            if ($line === '            actions: {') {
+                $inside = true;
+                $path = [];
+
+                continue;
+            }
+
+            if ($line === '            },') {
+                $inside = false;
+            }
+
+            if ($inside && preg_match("/^( +)(?:'([^']+)'|(\w+)): (\{)?/", $line, $found, PREG_UNMATCHED_AS_NULL) === 1) {
+                $path = [...array_slice($path, 0, intdiv(strlen((string) $found[1]) - 16, 4)), $found[2] ?? $found[3]];
+
+                if ($found[4] === null) {
+                    $names[] = implode('.', $path);
+                }
+            }
+        }
+
+        return $names;
+    }
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Audit\AuditFinding;
 use App\Domain\Legal\Audit\AuditPeriod;
@@ -90,7 +91,7 @@ class LegalAuditController extends Controller
      * period is indistinguishable, on a screen, from a run that found nothing — and the caller who
      * just asked for an audit is the one most likely to read it that way.
      */
-    public function store(Request $request, LegalEntity $entity): JsonResponse
+    public function store(Request $request, LegalEntity $entity, AuditLogger $trail): JsonResponse
     {
         $validated = $request->validate([
             'frequency' => ['required', 'string', 'in:'.implode(',', AuditPeriod::FREQUENCIES)],
@@ -121,6 +122,7 @@ class LegalAuditController extends Controller
             ], 422);
         }
 
+        $trail->log('legal.audit.run_opened', $run, context: ['frequency' => $validated['frequency'], 'from' => $validated['from'] ?? null, 'to' => $validated['to']]);
         $pass = $this->audit->advance($run);
 
         return response()->json([
@@ -130,7 +132,7 @@ class LegalAuditController extends Controller
     }
 
     /** Settle the next bounded batch of periods. */
-    public function advance(Request $request, LegalEntity $entity, LegalAuditRun $run): JsonResponse
+    public function advance(Request $request, LegalEntity $entity, LegalAuditRun $run, AuditLogger $trail): JsonResponse
     {
         if ((int) $run->legal_entity_id !== (int) $entity->id) {
             // The scope already refuses a run belonging to an entity this reader cannot reach; this
@@ -141,6 +143,7 @@ class LegalAuditController extends Controller
         }
 
         $pass = $this->audit->advance($run);
+        $trail->log('legal.audit.run_advanced', $run);
 
         return response()->json([
             'data' => $this->runPayload($run->fresh() ?? $run),

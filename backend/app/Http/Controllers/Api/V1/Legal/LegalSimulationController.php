@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
@@ -158,7 +160,7 @@ final class LegalSimulationController extends Controller
      * The guard runs before the write and over every word the author typed. A refusal recorded
      * against a stored scenario would be a refusal with a row somebody can later edit the name of.
      */
-    public function store(AnalyticsRequest $request): JsonResponse
+    public function store(AnalyticsRequest $request, AuditLogger $audit): JsonResponse
     {
         $author = $this->user($request);
         $payload = $this->payload($request);
@@ -205,6 +207,8 @@ final class LegalSimulationController extends Controller
                 'refusal' => LegalScenarioType::refusal($payload['scenario_type']),
             ], 422);
         }
+
+        $audit->log('legal.scenario.saved', $saved, context: ['scenario_type' => $payload['scenario_type']]);
 
         return response()->json(['data' => $this->library->present($saved, $author)], 201);
     }

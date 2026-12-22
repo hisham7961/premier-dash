@@ -42,6 +42,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Audit trail
+    |--------------------------------------------------------------------------
+    |
+    | Every entry of the audit log carries a mark made with this key, and the marks are how a
+    | changed or removed entry is found. Without one of its own it is derived from APP_KEY. A key
+    | kept only here, and not in the database's backups, is what makes the check worth something
+    | against whoever holds the database. When it is replaced, the old one goes into the list
+    | below, or everything marked with it can no longer be checked.
+    |
+    */
+    'audit' => [
+        'seal_key' => env('AUDIT_SEAL_KEY'),
+        'previous_seal_keys' => array_values(array_filter(explode(',', (string) env('AUDIT_PREVIOUS_SEAL_KEYS', '')))),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | API contract
     |--------------------------------------------------------------------------
     |

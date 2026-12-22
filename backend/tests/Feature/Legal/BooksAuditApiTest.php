@@ -745,7 +745,7 @@ final class BooksAuditApiTest extends AuditTestCase
         // The entity no longer answers for the company, so the reader has no way to the entity.
         $link = DB::table('legal_entity_companies')->where('legal_entity_id', $this->entity->id);
         (clone $link)->update(['link_state' => 'unlinked', 'unlinked_by' => $reader->id, 'unlinked_at' => now()]);
-        $this->actingAs($reader->fresh())->get($url)->assertForbidden()->assertJson(['error' => 'legal_entity_revoked']);
+        $this->actingAs($reader->fresh())->get($url)->assertForbidden()->assertJson(['error' => 'entity_revoked']);
         (clone $link)->update(['link_state' => 'verified']);
         $this->actingAs($reader->fresh())->get($url)->assertOk();
 

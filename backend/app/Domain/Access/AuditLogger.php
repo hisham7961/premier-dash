@@ -7,6 +7,7 @@ namespace App\Domain\Access;
 use App\Domain\Support\Redactor;
 use App\Models\AuditLog;
 use App\Models\LegalEntity;
+use App\Models\ReportExport;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -61,6 +62,7 @@ class AuditLogger
         'odoo.connection_tested',
         'odoo.provider_switched',
         'export.downloaded',
+        'audit.integrity_failed',
 
         /*
          * V4 §22 R22.16. A legal document's bytes are the densest sensitive material this platform
@@ -171,6 +173,7 @@ class AuditLogger
             'subject_type' => $subject !== null ? $subject::class : null,
             'subject_id' => $subject !== null ? (string) $subject->getKey() : null,
             'company_id' => $companyId,
+            'legal_entity_id' => $entityId,
             'ip' => $request?->ip(),
             'user_agent' => $request !== null ? mb_substr((string) $request->userAgent(), 0, 512) : null,
             'changes' => $changes === [] ? null : Redactor::array($changes),
@@ -224,7 +227,9 @@ class AuditLogger
             return (int) $subject->getKey();
         }
 
-        $id = $subject?->getAttributes()['legal_entity_id'] ?? $context['legal_entity_id'] ?? null;
+        // A file has no such column. It is about whoever the request that made it was about.
+        $id = $subject?->getAttributes()['legal_entity_id'] ?? $context['legal_entity_id']
+            ?? ($subject instanceof ReportExport ? $subject->legalEntityIds()[0] ?? null : null);
 
         return is_numeric($id) ? (int) $id : null;
     }

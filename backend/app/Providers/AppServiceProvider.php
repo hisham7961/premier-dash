@@ -75,6 +75,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -191,6 +192,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // An address this platform writes, in a file or in a message, is followed later and from
+        // somewhere else. In production it is never one that travels in the clear.
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
+
         // Immutable dates everywhere: a ->startOfMonth() that quietly mutates the variable
         // it was called on is a reporting bug waiting to happen.
         Date::use(CarbonImmutable::class);

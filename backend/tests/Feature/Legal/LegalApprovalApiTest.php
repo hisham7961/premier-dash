@@ -152,13 +152,24 @@ final class LegalApprovalApiTest extends TestCase
         $rows = AuditLog::query()->where('action', 'like', 'legal.approval.%')->orderBy('id')->get();
 
         self::assertSame([
+            ['legal.approval.requested', (int) $asker->id, (string) $agreed->id],
+            ['legal.approval.requested', (int) $asker->id, (string) $declined->id],
+            ['legal.approval.requested', (int) $asker->id, (string) $kept->id],
             ['legal.approval.granted', (int) $decider->id, (string) $agreed->id],
             ['legal.approval.refused', (int) $decider->id, (string) $declined->id],
             ['legal.approval.decision_refused', (int) $bystander->id, (string) $kept->id],
             ['legal.approval.withdrawn', (int) $asker->id, (string) $kept->id],
         ], $rows->map(static fn (AuditLog $row): array => [$row->action, (int) $row->user_id, (string) $row->subject_id])->all());
         self::assertSame([(int) $this->company->id], $rows->pluck('company_id')->unique()->values()->all());
-        self::assertSame(['not_permitted'], $rows[2]->context['problems']);
+        self::assertSame([['not_permitted'], Approval::APPROVED], [$rows[5]->context['problems'], $rows[5]->context['attempted']]);
+
+        // Using it is an act of its own, and so is trying to use it twice.
+        $gate = app(ApprovalGate::class);
+        self::assertSame([], $gate->consume((int) $agreed->id, $asker, ['letter' => 'one'])[1]);
+        self::assertSame(['already_consumed'], $gate->consume((int) $agreed->id, $asker, ['letter' => 'one'])[1]);
+        $spent = AuditLog::query()->where('subject_id', (string) $agreed->id)->orderByDesc('id')->limit(2)->get();
+        self::assertSame(['legal.approval.decision_refused', 'legal.approval.used'], $spent->pluck('action')->all());
+        self::assertSame(['used', ['already_consumed']], [$spent[0]->context['attempted'], $spent[0]->context['problems']]);
     }
 
     #[Test]
