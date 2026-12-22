@@ -941,6 +941,7 @@ const Map<String, String> _en = {
   'legal.topic.licensing': 'Licensing',
   'legal.topic.payroll_and_social': 'Payroll and social insurance',
   'legal.topic.penalties': 'Penalties',
+  'legal.topic.sales_tax': 'Sales tax',
   'legal.topic.sector_specific': 'Sector rules',
   'legal.topic.value_added_tax': 'Value added tax',
   'legal.topic.withholding_tax': 'Withholding tax',
@@ -2433,6 +2434,7 @@ const Map<String, String> _en = {
   'legal.entity.fact.supplier_country': 'Supplier country',
   'legal.entity.fact.employee_count': 'Employees',
   'legal.entity.fact.tax_classification': 'Tax classification',
+  'legal.entity.fact.tax_residency': 'Tax residence',
   'legal.entity.fact.fiscal_period': 'Fiscal year',
   'legal.entity.fact.licence': 'Licence',
   'legal.entity.fact.certificate': 'Certificate',
@@ -4758,11 +4760,11 @@ const Map<String, String> _en = {
   'legal.risk.estimate.noRules': 'No approved penalty rule covers this country on that day.',
   'legal.risk.estimate.noPlace':
       'Say which country this risk falls under first. A penalty is one country\'s law.',
-  'legal.risk.estimate.governedBy.the_day_it_happened':
-      'Rules as they stood on {date}, the day it happened.',
   'legal.risk.estimate.governedBy.the_date_it_was_due': 'Rules as they stood on {date}.',
   'legal.risk.estimate.governedBy.the_duty_it_breaches':
       'Rules as they stood on {date}, the day the duty was due.',
+  'legal.risk.estimate.governedBy.the_day_it_happened':
+      'Rules as they stood on {date}, the day this happened.',
   'legal.risk.estimate.governedBy.the_day_it_was_found':
       'Rules as they stood on {date}, the day this was found.',
   'legal.risk.estimate.governedBy.today': 'Rules as they stand today, {date}.',
@@ -10165,6 +10167,7 @@ const Map<String, String> _ar = {
   'legal.topic.licensing': 'التراخيص',
   'legal.topic.payroll_and_social': 'الرواتب والتأمينات الاجتماعية',
   'legal.topic.penalties': 'الغرامات',
+  'legal.topic.sales_tax': 'ضريبة المبيعات',
   'legal.topic.sector_specific': 'قواعد القطاع',
   'legal.topic.value_added_tax': 'ضريبة القيمة المضافة',
   'legal.topic.withholding_tax': 'ضريبة الاستقطاع',
@@ -11721,6 +11724,7 @@ const Map<String, String> _ar = {
   'legal.entity.fact.supplier_country': 'دولة المورّد',
   'legal.entity.fact.employee_count': 'الموظفون',
   'legal.entity.fact.tax_classification': 'التصنيف الضريبي',
+  'legal.entity.fact.tax_residency': 'الإقامة الضريبية',
   'legal.entity.fact.fiscal_period': 'السنة المالية',
   'legal.entity.fact.licence': 'رخصة',
   'legal.entity.fact.certificate': 'شهادة',
@@ -14179,11 +14183,11 @@ const Map<String, String> _ar = {
   'legal.risk.estimate.noRules': 'لا توجد قاعدة غرامات معتمدة لهذه الدولة في ذلك اليوم.',
   'legal.risk.estimate.noPlace':
       'اذكر أولاً الدولة التي تتبعها هذه المخاطرة، فالغرامة من قانون دولة بعينها.',
-  'legal.risk.estimate.governedBy.the_day_it_happened':
-      'القواعد كما كانت في {date}، وهو اليوم الذي حدث فيه ذلك.',
   'legal.risk.estimate.governedBy.the_date_it_was_due': 'القواعد كما كانت في {date}.',
   'legal.risk.estimate.governedBy.the_duty_it_breaches':
       'القواعد كما كانت في {date}، وهو يوم استحقاق الالتزام.',
+  'legal.risk.estimate.governedBy.the_day_it_happened':
+      'القواعد كما كانت في {date}، وهو يوم وقوع المخالفة.',
   'legal.risk.estimate.governedBy.the_day_it_was_found':
       'القواعد كما كانت في {date}، وهو يوم اكتشاف المخاطرة.',
   'legal.risk.estimate.governedBy.today': 'القواعد كما هي اليوم، {date}.',

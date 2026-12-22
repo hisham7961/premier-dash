@@ -11,6 +11,7 @@ use App\Domain\Legal\Filings\PublishedLibrary;
 use App\Http\Controllers\Concerns\AnswersForFilings;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ReferencePresenter;
+use App\Http\Support\Words;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalFormDefinition;
 use Illuminate\Http\JsonResponse;
@@ -69,7 +70,9 @@ class FilingFormController extends Controller
             'figures' => $listed($this->figures->catalogue()),
             'facts' => $listed(FilingFacts::catalogue()),
             // `registration.` and one of these, or of any other kind a registration is recorded under.
-            'registrations' => LegalEntityRegistration::COMMON_KINDS,
+            'registrations' => array_map(static fn (string $kind): array => [
+                'key' => $kind, ...Words::name('legal_entities.registration_kinds.'.$kind),
+            ], LegalEntityRegistration::COMMON_KINDS),
             'answers' => isset($asked['authority_id']) ? self::answersAskedBy((int) $asked['authority_id']) : [],
             'sources' => FormField::SOURCES,
             'types' => FormField::TYPES,
