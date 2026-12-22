@@ -77,7 +77,12 @@ class WorkingBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        StatementView(columns: _columns(strings, lines), rows: _rows(context, lines)),
+        StatementView(
+          columns: _columns(strings, lines),
+          rows: _rows(context, lines),
+          // A line of a working is a step and not a record: the rules it read are listed below.
+          opens: (_) => null,
+        ),
         if (converted.isNotEmpty)
           FoldedParts([
             (
