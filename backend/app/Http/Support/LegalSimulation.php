@@ -55,9 +55,6 @@ final class LegalSimulation
     /** The six figures a simulation starts from, in the order the finance screen shows them. */
     private const FIGURES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit'];
 
-    /** Figures that move with sales. What a business buys does not have to. */
-    private const SOLD = ['turnover', 'taxable_turnover'];
-
     public function __construct(
         private readonly SimulationEngine $engine,
         private readonly ScenarioOutcome $outcomes = new ScenarioOutcome,
@@ -228,7 +225,7 @@ final class LegalSimulation
      *
      * Books that put no tax on any sale do not say which of them a limit on taxable sales would
      * count, and a nought there would read as room left below the limit. All of them are counted
-     * then, and `untaxed` says so.
+     * then, and `untaxed` says so. Where they cannot be added up either, that is the answer.
      *
      * @return (Closure(LegalEntity, string, string): array{before: Metric, after: Metric, untaxed: bool})|null
      */
@@ -257,13 +254,13 @@ final class LegalSimulation
 
             $all = $read($entity, DerivedFigure::TURNOVER, $window);
 
-            return ! $all->isAvailable() || ScenarioThresholds::holdsNothing($all) ? [$own, false] : [$all, true];
+            return ScenarioThresholds::holdsNothing($all) ? [$own, false] : [$all, $all->isAvailable()];
         };
 
         return function (LegalEntity $entity, string $figure, string $window) use ($legal, $financial, $disclosure, $sold): array {
             [$before, $untaxed] = $sold($entity, $figure, $window);
 
-            if (! in_array($figure, self::SOLD, true)) {
+            if (! in_array($figure, ScenarioRun::SOLD, true)) {
                 return ['before' => $before, 'untaxed' => false, 'after' => SimulatedBasis::unavailable(
                     Unavailable::DATA_NOT_AVAILABLE,
                     'This limit is measured on what the business buys, and this scenario supposes only what it sells.',

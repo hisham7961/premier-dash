@@ -1491,6 +1491,8 @@ export default {
                 title: 'Answer them',
                 intro: 'Your answers are kept with the scenario, as things you supposed.',
                 introAsked: 'Your answers are kept with the scenario, as things you supposed. They change the question, so an approval already asked for or given no longer covers it.',
+                form: 'What the rules ask',
+                instead: 'Give the figure yourself',
             },
             costs: 'What it would cost, and when',
             payment: 'Payment',

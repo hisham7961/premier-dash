@@ -30,6 +30,9 @@ use InvalidArgumentException;
  */
 final class ScenarioRun
 {
+    /** The figures of a business that change with what it sells. */
+    public const SOLD = [DerivedFigure::TURNOVER, DerivedFigure::TAXABLE_TURNOVER];
+
     private const NOTHING_IS_TAXED = 'untaxed_sales_are_taxable';
 
     /** @var array<int, LegalRuleVersion> */
@@ -142,14 +145,22 @@ final class ScenarioRun
     /**
      * What an entity's books would hold after the scenario, for whichever window a rule asks about.
      *
-     * @return Closure(string, string): (array{value: string, unit: string}|null)
+     * Nothing for a figure the scenario leaves as it is, which the record answers.
+     *
+     * @return Closure(string, string): (array{value: string, unit: string}|'not_known'|null)
      */
     public function soldAfter(LegalEntity $entity): Closure
     {
-        return function (string $figure, string $window) use ($entity): ?array {
-            $after = ($this->over($entity, $figure, $window)['after'] ?? null)?->money();
+        return function (string $figure, string $window) use ($entity): array|string|null {
+            $at = in_array($figure, self::SOLD, true) ? $this->over($entity, $figure, $window) : null;
 
-            return $after === null ? null : Supposition::money($after->toDecimalString(), $after->currency);
+            if ($at === null) {
+                return null;
+            }
+
+            $after = $at['after']->money();
+
+            return $after === null ? Supposition::NOT_KNOWN : Supposition::money($after->toDecimalString(), $after->currency);
         };
     }
 

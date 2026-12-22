@@ -124,7 +124,7 @@ const answer = (over = {}) => ({
         { input: 'salary_bands', label: 'People and salaries', label_ar: 'الأشخاص والرواتب', kind: 'bands', value: [{ headcount: 4, annual_salary: '96000' }, { headcount: 2, annual_salary: '180000' }], says: null, says_ar: null },
         { input: 'currency', label: 'Currency', label_ar: 'العملة', kind: 'currency', value: 'AED', says: null, says_ar: null },
     ],
-    answered: [], taken_as: [], open_questions: [question('is_a_branch', 'Opened as a branch', 'مفتوح كفرع')], answers_nobody_asked_for: [], contested_rules: [],
+    answered: [], taken_as: [], assumed_answers: [], open_questions: [question('is_a_branch', 'Opened as a branch', 'مفتوح كفرع')], answers_nobody_asked_for: [], contested_rules: [],
     optimization: { options: [], coverage: null, verification: null, verification_ar: null }, financial: null,
     sensitivity: [{ input: 'salary_bands', label: 'People and salaries', label_ar: 'الأشخاص والرواتب', points: [step('-10', '77004.00'), step('0', '85560.00'), step('10', '94116.00')], reason: null, reason_ar: null }],
     ...over,
@@ -462,6 +462,20 @@ test('an answer to what a rule asks is kept with the question that was asked', a
         const { legal_definition: asked } = sent(page).body;
         assert.deepEqual(asked.answers, { is_a_branch: false });
         assert.equal(asked.as_of, '2026-12-20');
+    });
+});
+
+test('what was taken for an answer is said, and its author may give their own', async () => {
+    const counted = { en: 'The turnover supposed is counted as taxable in full.', ar: 'يُحتسب الإيراد المفترَض خاضعاً للضريبة كله.' };
+    const over = { taken_as: [counted], open_questions: [], assumed_answers: [question('sold', 'Taxable turnover', 'الإيراد الخاضع للضريبة', { type: 'decimal', unit: 'currency:AED', period: 'rolling_12_months' })] };
+
+    await read(PAGE, answers({ '/legal/simulations/7/outcome': outcome(over), 'POST /legal/simulations': { data: scenario() } }), {}, async (page) => {
+        assert.match(page.text(), /The turnover supposed is counted as taxable in full\./);
+        assert.doesNotMatch(page.text(), /What the rules still ask/);
+        await page.click('Give the figure yourself');
+        await page.fill('Taxable turnover, in AED', '90000');
+        await page.click('Save and work it out again');
+        assert.deepEqual(sent(page).body.legal_definition.answers, { sold: '90000' });
     });
 });
 

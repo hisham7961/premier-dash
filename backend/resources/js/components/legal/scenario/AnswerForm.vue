@@ -1,6 +1,7 @@
 <script setup>
 /*
- * The questions the rules ask that nothing supposed answers, one field each.
+ * The questions the rules ask, one field each: what this scenario took for an answer, which its
+ * author may put right, and what nothing supposed answers.
  *
  * What is said here is the reader's own supposition, kept with the question. What was answered
  * before stands in its box, so that it can be changed in the same place.
@@ -44,7 +45,7 @@ const send = (answers) => api.save(restated(props.scenario, { answers }));
   <ActForm
     :open="open"
     size="lg"
-    :title="t('legal.scenario.answer.title')"
+    :title="t('legal.scenario.answer.form')"
     :action="t('legal.scenario.form.again')"
     :body="t(scenario.adoption.state === 'not_asked' ? 'legal.scenario.answer.intro' : 'legal.scenario.answer.introAsked')"
     :fields="fields"

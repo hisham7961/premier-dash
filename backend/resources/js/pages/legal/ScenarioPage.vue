@@ -205,7 +205,10 @@ function written(saved) {
       <ResourceState v-if="answer" :resource="kinds" :rows="6">
         <LeadFigure :label="words(lead, 'label')" :metric="lead.figure" :statement="words(lead, 'statement')">
           <FactList :facts="facts" />
-          <ListNotes :notes="taken" />
+          <div v-if="taken.length > 0" class="taken">
+            <ListNotes :notes="taken" />
+            <UiButton v-if="answer.assumed_answers.length > 0 && mayEdit && !runId" size="sm" variant="ghost" @click="doing = 'answer'">{{ t('legal.scenario.answer.instead') }}</UiButton>
+          </div>
           <template #answer>
             <p v-for="line in also" :key="line" class="also">{{ isolateFigures(line) }}</p>
             <p class="supposed">
@@ -252,7 +255,7 @@ function written(saved) {
 
       <template v-if="mayWrite && catalogue">
         <ScenarioForm :open="doing === 'change' || doing === 'copy'" :catalogue="catalogue" :scenario="scenario" :copy="doing === 'copy'" @close="doing = null" @done="written" />
-        <AnswerForm v-if="answer" :open="doing === 'answer'" :scenario="scenario" :questions="answer.open_questions" :answered="answer.answered" @close="doing = null" @done="record.load()" />
+        <AnswerForm v-if="answer" :open="doing === 'answer'" :scenario="scenario" :questions="[...answer.assumed_answers, ...answer.open_questions]" :answered="answer.answered" @close="doing = null" @done="record.load()" />
       </template>
     </RecordState>
   </LegalPage>
@@ -265,6 +268,7 @@ function written(saved) {
 .words { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
 .problems { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text); }
 .again { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-block: 10px 4px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.taken { display: grid; justify-items: start; gap: 4px; }
 .also { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--text); }
 .supposed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 14px 0 0; max-width: 34rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .quiet { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }

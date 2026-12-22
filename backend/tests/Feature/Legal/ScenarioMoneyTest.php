@@ -223,6 +223,33 @@ final class ScenarioMoneyTest extends TestCase
     }
 
     #[Test]
+    public function untaxed_sales_that_cannot_be_added_up_leave_the_limit_unknown(): void
+    {
+        $limit = $this->limitOnTaxableSales('105000');
+        $this->aSale($this->connectionId, $this->companyId, 'out_invoice', '5000.000', date: '2026-05-10', currency: 'USD');
+
+        $answer = $this->growth($this->planner([$this->companyId]), '10');
+        $line = $this->lineOf($answer['legal_impact'], $limit);
+        self::assertNull($line['crossed'], 'no rate was recorded for that sale, and nought is not what was sold');
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $line['unavailable']['reason']);
+        self::assertNull($line['supposed']);
+        self::assertSame('unknown', $line['applies']);
+        self::assertSame([], $answer['taken_as'], 'nothing was counted, so nothing is said to have been');
+    }
+
+    #[Test]
+    public function a_business_that_sold_nothing_is_below_its_limit(): void
+    {
+        $limit = $this->limitOnTaxableSales('105000');
+        DB::table('invoices')->where('company_id', $this->companyId)->update(['state' => 'draft']);
+        DB::table('invoice_items')->where('company_id', $this->companyId)->update(['move_state' => 'draft']);
+
+        $line = $this->lineOf($this->growth($this->planner([$this->companyId]), '10')['legal_impact'], $limit);
+        self::assertSame('0.000', $line['measured']['value']);
+        self::assertFalse($line['crossed']);
+    }
+
+    #[Test]
     public function untaxed_sales_that_move_are_counted_on_both_sides(): void
     {
         $limit = $this->limitOnTaxableSales('60000');
