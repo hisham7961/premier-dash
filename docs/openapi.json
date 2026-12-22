@@ -13104,6 +13104,53 @@
                 }
             }
         },
+        "/api/v1/legal/compliance-modules": {
+            "get": {
+                "operationId": "legalComplianceModulesIndex",
+                "summary": "§24's compliance-module directory: the nineteen additional modules, each with its label in both languages, the permission it costs, whether a record store exists behind it, and the reason in both languages where none does. Where legal_entity_id names an entity, each module also carries its applicability — applicable, not_applicable or unknown — with the registration or fact it was decided from; a module nobody has researched is unknown and never not_applicable, and the decided share excludes unknown from its numerator while keeping it in the denominator. Modules that need an external register, sanctions list, e-invoicing network, insurer record, payroll system or IP office carry that source's state: none is configured in this platform, and a blocked source is reported as blocked rather than as an empty result.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/control-tower": {
             "get": {
                 "operationId": "legalControlTowerShow",
@@ -17500,6 +17547,124 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{legalEntity}/legal-costs": {
+            "get": {
+                "operationId": "legalLegalCostsShow",
+                "summary": "§4's legal cost outlook (R4.18) and §24's cost module (R24.25) for one legal entity, as three keys that are never added: incurred (money already spent, read from the date it was incurred), committed (money owed, read from the date it falls due) and forecast (a projection by the shared forecast engine, returned as an estimate with its method, accuracy, horizon and a basis sentence in both languages). A month with no recorded spend is absent from the history rather than present as nought, and a month whose conversion failed is named rather than silently dropped. Too short a history is unavailable with insufficient_history, never a forecast of nothing. The currency is the one the entity's verified books state; an entity with no verified company link reports that instead of a figure. Needs legal.view_financial_exposure.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "legalEntity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{legalEntity}/sanctions-screening": {
+            "get": {
+                "operationId": "legalSanctionsScreeningShow",
+                "summary": "One legal entity's sanctions-screening position (R24.10, R24.11). Unavailable unless a run actually searched a list with a known publication date, with the runs that reached a usable list and the runs that did not counted separately — a screening against an undated or month-old list is reported as stale, never as clear, and this platform publishes no identity conclusion of its own. A potential match waits for a named person with a recorded reason; only a dismissal clears one, and inconclusive is adjudicated without being a clearance. Needs legal.view_sensitive_parties on top of legal.view, and the position is withheld by name without it. No protected characteristic may be a match criterion, at the service and at the database.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "legalEntity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_sensitive_parties"
+                ],
+                "description": "Requires: legal.view, legal.view_sensitive_parties. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/expansion-dimensions": {
             "get": {
                 "operationId": "legalExpansionDimensions",
@@ -17758,6 +17923,64 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/expansion-studies/{study}/recommendations": {
+            "get": {
+                "operationId": "legalExpansionStudiesRecommendations",
+                "summary": "§19's recommendations for one study (R19.19), derived from that entity's own recorded facts and citing every row they rest on: each citation names the fact key, the legal_entity_facts id and the provenance, and never the value, because a citation is checkable without it and some fact kinds are sensitive. Facts whose provenance is ai_proposed are excluded from the derivation and listed separately as awaiting review. Every recommendation is an observation about the record — an activity or market claimed and not verified to §15's standard, target markets the study declares with no market or customer-country fact on file, a declared headcount beside a recorded employee count — and none states what any law requires. A study about a company that does not exist yet, or an entity with no fact recorded to the standard a conclusion may be drawn from, says so rather than returning an empty list of recommendations as though none were needed.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "study",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/fact-keys": {
             "get": {
                 "operationId": "legalFactKeys",
@@ -17809,6 +18032,53 @@
             "get": {
                 "operationId": "legalGovernanceActKinds",
                 "summary": "The catalogue of governance act kinds — what each one requires, which of them name parties and are therefore masked, the bodies that may decide, the decision modes, the record states, the registration outcomes and instruments. A vocabulary rather than anybody's data, so a client can render a form and a screen can name a masked act by its kind.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/internal-controls": {
+            "get": {
+                "operationId": "legalInternalControlsIndex",
+                "summary": "§24's internal-control framework (R24.26, R24.27): the share of complete, active controls tested within the window and found effective, with the denominator published. A control missing any of its five required parts — objective, the risk or obligation it addresses, an owner, the evidence it requires, a test frequency — is excluded from both halves of the figure and listed separately with the parts it lacks, because an unfinished definition is neither a working control nor a failing one. A test recorded as not_evaluated counts as neither outcome. A scope with no complete control is unavailable rather than nought per cent. An exception cannot be closed without a remediation evidence reference, and not by the person whose test raised it.",
                 "tags": [
                     "Analytics"
                 ],

@@ -419,4 +419,17 @@ return [
     'audit_finding_not_found' => 'No such audit finding for this legal entity.',
     'audit_window_ends_before_it_starts' => 'The end of the audit window is before its start.',
 
+    // §24's additional compliance modules, and §4's legal cost outlook.
+    'modules_absence_is_not_compliance' => 'A module with nothing behind it says so. An absent record store is not evidence that there is nothing to record.',
+    'modules_unknown_is_not_not_applicable' => 'A module nobody has researched reads as unknown. That is not the same as having researched it and found that it does not apply.',
+    'screening_needs_the_parties_key' => 'The screening position is withheld: it needs permission to view sensitive parties.',
+    'screening_is_never_clear_without_a_dated_list' => 'A screening run against a list of unknown age is reported as stale, never as clear. This platform publishes no identity conclusion of its own.',
+    'controls_incomplete_is_not_ineffective' => 'A control missing part of its definition is counted as neither effective nor failing. It is reported as incomplete, with the parts it is missing.',
+    'costs_need_verified_books' => 'This legal entity has no verified company link, so there is no set of books to report a legal cost in.',
+    'costs_are_never_one_number' => 'Money already spent, money still owed and a projection are three figures. They are published separately and never added into one total.',
+
+    // §19's recommendations (R19.19).
+    'recommendations_are_about_the_record' => 'Every recommendation here is an observation about this platform\'s own records — a fact claimed and not verified, a market the study asks about and nothing on file, a figure in the question that differs from the figure recorded. None of them states what any law requires; the comparison answers that from published rules, or says it cannot.',
+    'recommendations_exclude_proposals' => 'Facts a model proposed are excluded from the derivation and listed separately. A proposal is not a finding, and reviewing one may change what this study can answer.',
+
 ];

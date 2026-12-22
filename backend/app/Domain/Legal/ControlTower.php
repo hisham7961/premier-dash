@@ -6,15 +6,21 @@ namespace App\Domain\Legal;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Modules\Cost\LegalCostLedger;
+use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
+use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
+use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
+use App\Models\LegalRisk;
 use App\Models\LegalSourceCheck;
 use App\Models\Task;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * §4's figures, every one of them derived at read time and none of them stored.
@@ -70,6 +76,11 @@ final readonly class ControlTower
     /** A deadline this many days out or nearer is "due soon" rather than merely upcoming. */
     public const DUE_SOON_DAYS = 30;
 
+    /** How many months back the recorded legal cost figures are read over. */
+    public const COST_WINDOW_MONTHS = 12;
+
+    public function __construct(private LegalCostLedger $costs = new LegalCostLedger) {}
+
     /**
      * Every figure §4 asks for, with the ones that cannot yet be measured saying so.
      *
@@ -79,14 +90,25 @@ final readonly class ControlTower
      * is itself something that reader has not been granted, and the answer would change under them
      * the day it does. Withheld by name, which is what that permission's own docblock promises.
      *
+     * `$legalCostForecast` is R4.18's projection, injected rather than computed here. §2 forbids a
+     * second forecasting engine and `ARCHITECTURE.md` §2 gives `Domain/Legal` no dependency on
+     * `Domain/Intelligence`, so the projection is produced by
+     * `App\Domain\Intelligence\Forecast\LegalCostOutlook` — beside the engine it reuses — and the
+     * composition root hands it in. That constraint produced the shape R4.18 actually asks for: the
+     * committed figure and the forecast now come from two classes in two modules that cannot see
+     * each other, so there is no object anywhere that holds both and could add them into one number.
+     *
      * @return array{
      *     as_of: string,
      *     scope: array<string, mixed>,
      *     figures: array<string, Metric>,
      * }
      */
-    public function figures(?CarbonImmutable $asOf = null, bool $maySeeFinancialExposure = true): array
-    {
+    public function figures(
+        ?CarbonImmutable $asOf = null,
+        bool $maySeeFinancialExposure = true,
+        ?Metric $legalCostForecast = null,
+    ): array {
         $asOf ??= CarbonImmutable::now();
         $today = $asOf->toDateString();
         $soon = $asOf->addDays(self::DUE_SOON_DAYS)->toDateString();
@@ -145,10 +167,31 @@ final readonly class ControlTower
                     'Penalty rules are part of a country pack and none has been published.',
                     'قواعد الغرامات جزء من حزمة الدولة ولم تُنشر أي منها بعد.',
                 ),
-                'legal_cost_forecast' => $this->money(
+                // R4.10. Its own figure, beside the obligation breaches rather than folded into
+                // them: a breach is a duty unmet and a critical risk is an exposure somebody
+                // judged, and the count that merged the two would answer neither question.
+                'critical_legal_risks' => $this->criticalRisks(),
+                // ── R4.18's three keys ──
+                //
+                // Three, and never a total. The two recorded figures are money that is real — one
+                // spent, one owed — and the third is a projection with its own state and basis.
+                // Nothing in this class adds them, and the response keys them separately so that a
+                // client cannot do it either without writing the addition itself.
+                'legal_cost_incurred' => $this->recordedCost(
                     $maySeeFinancialExposure,
-                    'No legal costs are recorded, so there is nothing to forecast from.',
-                    'لا توجد تكاليف قانونية مسجلة، لذلك لا يوجد ما يُبنى عليه التوقع.',
+                    LegalCostVocabulary::INCURRED,
+                    $entityIds,
+                    $asOf,
+                ),
+                'legal_cost_committed' => $this->recordedCost(
+                    $maySeeFinancialExposure,
+                    LegalCostVocabulary::COMMITTED,
+                    $entityIds,
+                    $asOf,
+                ),
+                'legal_cost_forecast' => $this->legalCostForecast(
+                    $maySeeFinancialExposure,
+                    $legalCostForecast,
                 ),
                 'cases_open' => $this->notYetMeasured(
                     'Legal cases are not recorded in this platform yet.',
@@ -409,6 +452,258 @@ final readonly class ControlTower
         ]);
     }
 
+    /**
+     * Open critical risks, with confirmed violations kept apart from modelled ones — R4.10.
+     *
+     * ## Three counts, because "critical risks" is three different claims
+     *
+     * §21 made this distinction at the schema and R4.10 asks the Control Tower to keep it on the
+     * screen: *"keep confirmed violations distinct from modelled or potential risks within the
+     * count."*
+     *
+     * - `confirmed` — `determination` is `established` or `determined`: a named person attested to
+     *   it, or an authority decided it. This is the number that means something has gone wrong.
+     * - `modelled` — `determination` is `possible`: a rule matched or a model read a document, and
+     *   nobody has confirmed it. A real thing to look at, and not a violation.
+     * - `proposals` — `provenance` is `ai_proposed`. Counted on its own and in neither of the
+     *   above, because `LegalRisk::authoritative()` excludes it from every figure and §33 is blunt:
+     *   an AI reviewer role is not human legal sign-off.
+     *
+     * The headline value is the **confirmed** count. A reader glancing at one number on a tile gets
+     * the one that is true, and the other two are a tap away in the meta rather than silently added
+     * into it. The alternative — publishing the sum — would make a tile read "4 critical risks"
+     * when one is established and three are suspicions, which is the direction that misleads.
+     *
+     * Open only. A resolved, accepted or withdrawn risk is not an open exposure, and a count that
+     * kept including it would never fall, which trains a reader to ignore it.
+     */
+    private function criticalRisks(): Metric
+    {
+        $critical = LegalRisk::query()
+            ->where('severity', RiskVocabulary::CRITICAL)
+            ->stillOpen();
+
+        $confirmed = $critical->clone()->authoritative()
+            ->whereIn('determination', RiskVocabulary::SETTLED);
+
+        $modelled = $critical->clone()->authoritative()
+            ->where('determination', RiskVocabulary::POSSIBLE);
+
+        $confirmedCount = (int) $confirmed->clone()->count();
+
+        return Metric::ok($confirmedCount, [
+            'value_is' => 'open risks at critical severity that a named person established or an '
+                .'authority determined',
+            'confirmed' => $confirmedCount,
+            'modelled' => (int) $modelled->clone()->count(),
+            'modelled_is' => 'open critical risks this platform suspects and nobody has confirmed — '
+                .'counted separately and never inside the confirmed figure',
+            'ai_proposed' => (int) $critical->clone()->proposals()->count(),
+            'ai_proposed_is' => 'open critical risks a model put forward — in neither count above, '
+                .'because a proposal is not a finding',
+            'severity' => RiskVocabulary::CRITICAL,
+            // Each row names what it hangs off: the obligation it breaches, the case it belongs to,
+            // or the rule version that makes the conduct a violation. R4.10 asks for the link.
+            'confirmed_risks' => $this->riskRows($confirmed->clone()),
+            'modelled_risks' => $this->riskRows($modelled->clone()),
+            'ids_are_capped_at' => self::LINK_LIMIT,
+        ]);
+    }
+
+    /**
+     * The id, severity and subject of each risk in a figure's list.
+     *
+     * Ids and keys only — no title, no description, no penalty amount. The register's own route
+     * serves those under the permissions that gate them (`legal.view_financial_exposure` for the
+     * money, `legal.view_sensitive_parties` for the words), and a Control Tower tile that carried
+     * them would be a second, cheaper way to read what those keys protect.
+     *
+     * @param  Builder<LegalRisk>  $query
+     * @return list<array<string, mixed>>
+     */
+    private function riskRows(Builder $query): array
+    {
+        return $query
+            ->orderByDesc('id')
+            ->limit(self::LINK_LIMIT)
+            ->get(['id', 'determination', 'legal_obligation_id', 'legal_rule_version_id', 'jurisdiction_id'])
+            ->map(static fn (LegalRisk $risk): array => [
+                'id' => (int) $risk->id,
+                'determination' => (string) $risk->determination,
+                'legal_obligation_id' => $risk->legal_obligation_id === null
+                    ? null
+                    : (int) $risk->legal_obligation_id,
+                'legal_rule_version_id' => $risk->legal_rule_version_id === null
+                    ? null
+                    : (int) $risk->legal_rule_version_id,
+                'jurisdiction_id' => $risk->jurisdiction_id === null ? null : (int) $risk->jurisdiction_id,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The inputs R4.18's projection is fitted to, for the composition root that may compute it.
+     *
+     * Returns the history and nothing derived from it. `ARCHITECTURE.md` §2 does not let this module
+     * import Intelligence, so the Control Tower cannot run the forecast engine; what it can do is
+     * answer "which currency, and which months" so that the route — which may import both — asks the
+     * engine the same question this class would have asked.
+     *
+     * Null where the scope states no single reporting currency, which is the same third state
+     * `recordedCost()` reports: two sets of books that disagree have no shared history either, and a
+     * projection fitted across them would be a line through two different currencies.
+     *
+     * @return array{currency: string, history: array<string, string>, months_without_a_rate: list<string>}|null
+     */
+    public function legalCostHistory(?CarbonImmutable $asOf = null): ?array
+    {
+        $asOf ??= CarbonImmutable::now();
+
+        $entityIds = LegalEntity::query()->live()->pluck('id')
+            ->map(static fn ($id): int => (int) $id)->all();
+
+        $currency = $this->reportingCurrency($entityIds);
+
+        if ($currency === null) {
+            return null;
+        }
+
+        $from = $asOf->subMonths(self::COST_WINDOW_MONTHS)->startOfMonth();
+
+        return [
+            'currency' => $currency,
+            'history' => $this->costs->monthlyIncurredHistory($currency, $from, $asOf),
+            'months_without_a_rate' => $this->costs->monthsWithoutARate($currency, $from, $asOf),
+        ];
+    }
+
+    /**
+     * One of R4.18's two recorded figures: money spent, or money owed.
+     *
+     * Reads the ledger over a declared window and in one declared currency. Where the entities in
+     * scope state no single currency the figure is unavailable rather than converted into one
+     * somebody picked: a legal entity files in the currency of its jurisdiction, and a total that
+     * blended two sets of books would be a figure about neither.
+     *
+     * @param  list<int>  $entityIds
+     */
+    private function recordedCost(
+        bool $permitted,
+        string $state,
+        array $entityIds,
+        CarbonImmutable $asOf,
+    ): Metric {
+        if (! $permitted) {
+            return $this->notPermitted();
+        }
+
+        $currency = $this->reportingCurrency($entityIds);
+
+        if ($currency === null) {
+            return Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                $entityIds === []
+                    ? 'No legal entity is in scope, so there is no legal cost to report.'
+                    : 'The legal entities in scope state no single reporting currency, and a legal '
+                        .'cost total blended across two sets of books would be a figure about '
+                        .'neither. Read it per entity instead.',
+                ['legal_entities_in_scope' => count($entityIds), 'state' => $state],
+                $entityIds === []
+                    ? 'لا يوجد كيان قانوني ضمن النطاق، فلا توجد تكلفة قانونية تُعرض.'
+                    : 'لا تذكر الكيانات القانونية ضمن النطاق عملة عرض واحدة، وإجمالي التكلفة '
+                        .'القانونية الممزوج بين دفترين سيكون رقماً لا يخصّ أياً منهما. اقرأه لكل '
+                        .'كيان على حدة.',
+            );
+        }
+
+        $recorded = $this->costs->recorded(
+            $currency,
+            $asOf->subMonths(self::COST_WINDOW_MONTHS)->startOfMonth(),
+            // The committed half looks forward: a renewal falling due next quarter is money already
+            // owed, and a window that stopped today would report it as nothing.
+            $state === LegalCostVocabulary::COMMITTED
+                ? $asOf->addMonths(self::COST_WINDOW_MONTHS)->endOfMonth()
+                : $asOf,
+        );
+
+        return $recorded[$state === LegalCostVocabulary::INCURRED ? 'incurred' : 'committed'];
+    }
+
+    /**
+     * R4.18's projection, which this module may not compute and does not pretend to.
+     *
+     * The permission first, as every money figure here does. Then the supplied projection, where
+     * the composition root computed one. Where it did not, an honest `not_yet_measured` that says
+     * which of the two reasons applies — the platform has no recorded spend to fit a line to, or
+     * this particular read did not ask the engine.
+     */
+    private function legalCostForecast(bool $permitted, ?Metric $supplied): Metric
+    {
+        if (! $permitted) {
+            return $this->notPermitted();
+        }
+
+        if ($supplied !== null) {
+            return $supplied;
+        }
+
+        if (! LegalCost::query()->incurred()->exists()) {
+            return $this->notYetMeasured(
+                'No legal costs are recorded, so there is nothing to forecast from.',
+                'لا توجد تكاليف قانونية مسجلة، لذلك لا يوجد ما يُبنى عليه التوقع.',
+            );
+        }
+
+        return $this->notYetMeasured(
+            'Legal costs are recorded, but this read did not produce a projection. The forecast is '
+            .'computed by the shared forecast engine and published by the Control Tower route.',
+            'توجد تكاليف قانونية مسجلة، لكن هذه القراءة لم تُنتج إسقاطاً. ويُحتسب التوقُّع بمحرّك '
+            .'التوقعات المشترك ويُنشر عبر مسار برج المراقبة.',
+        );
+    }
+
+    /**
+     * The one currency every live entity in scope agrees on, or null where they do not.
+     *
+     * `EntityBooks::currencyFor()` is the single answer to "whose books and which currency", and
+     * asking it per entity rather than once over the scope is what keeps a group figure honest: two
+     * entities that each have an answer but a different one have no shared answer, which is a third
+     * state and not a tie to be broken.
+     *
+     * @param  list<int>  $entityIds
+     */
+    private function reportingCurrency(array $entityIds): ?string
+    {
+        if ($entityIds === []) {
+            return null;
+        }
+
+        $currencies = [];
+
+        foreach (LegalEntity::query()->whereKey($entityIds)->get() as $entity) {
+            $currency = EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
+
+            if ($currency === null) {
+                return null;
+            }
+
+            $currencies[$currency] = true;
+        }
+
+        return count($currencies) === 1 ? (string) array_key_first($currencies) : null;
+    }
+
+    private function notPermitted(): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::NOT_PERMITTED,
+            'This figure needs the financial exposure permission.',
+            [],
+            'يحتاج هذا الرقم إلى صلاحية الانكشاف المالي.',
+        );
+    }
+
     private function notYetMeasured(string $detail, string $detailAr): Metric
     {
         return Metric::unavailable(Unavailable::NOT_YET_MEASURED, $detail, [], $detailAr);
@@ -418,12 +713,7 @@ final readonly class ControlTower
     private function money(bool $permitted, string $detail, string $detailAr): Metric
     {
         if (! $permitted) {
-            return Metric::unavailable(
-                Unavailable::NOT_PERMITTED,
-                'This figure needs the financial exposure permission.',
-                [],
-                'يحتاج هذا الرقم إلى صلاحية الانكشاف المالي.',
-            );
+            return $this->notPermitted();
         }
 
         return $this->notYetMeasured($detail, $detailAr);
