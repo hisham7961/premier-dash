@@ -98,6 +98,27 @@ Stock on the handset where it is a segment of that screen rather than a destinat
 | Search | none | top bar | destination |
 | Settings | none | `/settings` | destination |
 
+### Legal & Compliance
+
+One destination on both clients, with its pages in the same groups and the same order. The pages are
+listed in `backend/resources/js/lib/legalModules.js` and in
+`mobile/lib/ui/screens/legal/legal_modules.dart`. `mobile/test/legal_frame_test.dart` reads both, and
+fails where a page, its group or its permission is on one client only and no reason is given.
+
+Checked 2026-12-22, for the pages in this table:
+
+| Screen | Permission | Web | Handset |
+|---|---|---|---|
+| Compliance status, and one duty with its evidence | `legal.view` | yes | yes |
+| Official sources, one source, and one changed text | `legal.view` | yes | yes |
+| Legal calendar | `legal.view` | yes, with the months above it on a wide screen | yes, as an agenda |
+| My work, and work that comes round | `legal.view` | yes | yes |
+| Monitoring, and one watched subject | `legal.view` | yes | yes |
+
+What a person does on these pages is on both as well: evidence is recorded, accepted and corrected,
+another status is asked for, work is handed out and answered, a text is brought, and a change is read
+and decided on. Each act keeps the permission the server asks for it. What is not on both is in §4.
+
 ---
 
 ## 3. Two defects this comparison found
@@ -137,6 +158,17 @@ thirteenth, Users, moved to the handset in V4 and is recorded under it.
 | Tax rules | `admin.manage_settings` | Tax treatment per company. |
 | Audit log | `admin.view_audit_log` | Sensitive by its own permission's definition. |
 | Thresholds | `inventory.manage_thresholds` | **Operational, not administrative** — see below. |
+
+### Parts of Legal & Compliance
+
+The screens above are whole screens. These are parts of the legal pages and of the alerts, and each
+says which it is, an exception or a gap:
+
+| Part | Permission | Why web-only |
+|---|---|---|
+| How the center is run | `legal.view` + `legal.manage_settings` | An exception. How many people a decision needs, how often each subject is looked at and whether paid research is on are set for everybody, and seldom. What they lead to, the approvals and the monitoring, is on the handset. |
+| Recording a place's weekend and its official holidays | `legal.manage_jurisdictions` | An exception. A year's list is copied from a notice, day by day, and a date can move because of it. The handset shows what is on record, which years nobody recorded, and every date that falls on a day off. |
+| Which alerts arrive, and from what limit | none | **A gap, and not a decision.** The handset lists the notices, opens what each is about and takes a matter on. It cannot yet change which kinds arrive. |
 
 ### Users reached the handset in V4
 
