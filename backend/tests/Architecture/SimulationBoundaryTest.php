@@ -1,0 +1,242 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Domain\Intelligence\WhatIf\SimulationEngine;
+use App\Domain\Legal\Simulation\LegalScenarioType;
+use App\Domain\Legal\Simulation\SimulatedBasis;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * The two guarantees §20 makes that no feature test can make for it — V4 R20.1, R20.24.
+ *
+ * Both are about absence, and absence is what a feature test cannot see. A test that runs a
+ * simulation and finds no filing was written has shown that *this* simulation wrote none; the
+ * requirement is that no path exists.
+ *
+ * ## Why this test imports both modules when the code may not
+ *
+ * `ARCHITECTURE.md` §2 gives `Legal` a dependency on `Access`, `Approvals` and `Money` and on
+ * nothing else, so `SimulatedBasis` restates V3's badge sentence rather than importing it — the
+ * argument `RiskVocabulary` makes about `Stratum` and `Finding`, for the same reason: a real module
+ * dependency bought for a string.
+ *
+ * `ModuleBoundaryTest` reads only `app/Domain`, so a test may import what the code may not, and this
+ * is the place that closes the gap the import would have closed. It fails in **both** directions: a
+ * sentence changed in `SimulationEngine` and not here is as much a defect as the reverse, because a
+ * badge that said one thing on the finance column and another on the tax column would be worse than
+ * no badge at all — only half the readers could see the discrepancy.
+ */
+final class SimulationBoundaryTest extends TestCase
+{
+    /**
+     * Models whose tables a simulation may never write.
+     *
+     * The list is of record classes rather than table names, because a write goes through a model
+     * here and a class name is what a source file can be searched for. `WhatIfScenario` is absent
+     * on purpose: that is the row a scenario IS, and `Approval` and `AuditLog` are absent because
+     * §29 requires an approval to be recorded and R20.23 requires a refusal to be.
+     *
+     * @var list<string>
+     */
+    private const MAY_NOT_WRITE = [
+        'LegalObligation',
+        'LegalObligationTask',
+        'LegalEntityRegistration',
+        'LegalEntityEstablishment',
+        'LegalEntityFact',
+        'LegalRule',
+        'LegalRuleVersion',
+        'LegalSource',
+        'LegalSourceVersion',
+        'CountryPack',
+        'CountryPackVersion',
+        'LegalRisk',
+        'LegalPenalty',
+        'LegalCase',
+        'GovernanceAct',
+        'Invoice',
+        'InvoiceItem',
+        'InvoiceTax',
+        'Partner',
+        'PurchaseOrder',
+        'InventoryMovement',
+        'Company',
+        'OdooConnection',
+    ];
+
+    /** Methods that write. A simulation may call none of them on a forbidden model. */
+    private const WRITES = ['create', 'insert', 'update', 'updateOrCreate', 'firstOrCreate', 'save', 'delete', 'forceFill', 'upsert'];
+
+    #[Test]
+    public function the_simulated_basis_sentence_is_the_one_the_v3_engine_publishes(): void
+    {
+        // R20.24: every simulated figure carries SimulationEngine::BASIS and BASIS_AR. §20's four
+        // extra blocks carry the same sentence, not a second one that reads slightly differently.
+        $this->assertSame(SimulationEngine::BASIS, SimulatedBasis::SIMULATED);
+        $this->assertSame(SimulationEngine::BASIS_AR, SimulatedBasis::SIMULATED_AR);
+
+        // And the legal badge is that sentence plus §20's own clause, in both languages.
+        $this->assertStringStartsWith(SimulationEngine::BASIS, SimulatedBasis::legal());
+        $this->assertStringStartsWith(SimulationEngine::BASIS_AR, SimulatedBasis::legalAr());
+        $this->assertStringContainsString(SimulatedBasis::NOT_DECIDED, SimulatedBasis::legal());
+        $this->assertStringContainsString(SimulatedBasis::NOT_DECIDED_AR, SimulatedBasis::legalAr());
+    }
+
+    #[Test]
+    public function every_figure_the_simulated_basis_produces_is_estimated_or_a_range(): void
+    {
+        /*
+         * Never `ok`. A §20 figure that came back `ok` would be badged by both clients as measured,
+         * and the clients are right to do that — which is why the decision is made in one place
+         * rather than at each call site, and why that place is asserted here.
+         */
+        $this->assertTrue(SimulatedBasis::estimated(1)->isEstimated());
+        $this->assertFalse(SimulatedBasis::estimated(1)->isRange());
+        $this->assertTrue(SimulatedBasis::range(1, 2)->isRange());
+
+        // A range is deliberately not available: `isAvailable()` is false for one, so a caller that
+        // has not been taught about bands treats it as nothing to show rather than reading its null
+        // value as nought.
+        $this->assertFalse(SimulatedBasis::range(1, 2)->isAvailable());
+
+        foreach ([SimulatedBasis::estimated(1), SimulatedBasis::range(1, 2)] as $metric) {
+            $this->assertSame(SimulatedBasis::legal(), $metric->basis);
+            $this->assertSame(SimulatedBasis::legalAr(), $metric->basisAr);
+        }
+    }
+
+    #[Test]
+    public function no_class_in_the_simulation_module_writes_to_a_record_a_simulation_may_not_change(): void
+    {
+        /*
+         * R20.24: *"no simulation path writes to the ledger, the Odoo mirror, a tax filing, a posted
+         * liability or an obligation status."* A feature test can only show that one run wrote
+         * nothing. This shows there is nowhere for a write to be.
+         *
+         * Read from the source rather than by running it, because the paths that matter are the ones
+         * nobody has exercised: the branch for the scenario type somebody adds next year.
+         */
+        $offences = [];
+
+        foreach ($this->sources() as $path => $code) {
+            /*
+             * Comments stripped first, and that is not a convenience. `LegalScenarioLibrary` names
+             * `LegalRuleVersion` in a docblock a few lines above a `forceFill()` on the scenario
+             * row, which a proximity match over raw source reports as a write to the rule. A guard
+             * that cries wolf on a docblock is a guard somebody eventually deletes, so it reads
+             * statements.
+             */
+            $statements = $this->withoutComments($code);
+
+            foreach (self::MAY_NOT_WRITE as $model) {
+                foreach (self::WRITES as $method) {
+                    // `Model::query()->create(` and `$model->save(` both, and the fluent forms in
+                    // between: the model's name followed by a write, within one statement.
+                    if (preg_match('/\b'.$model.'\b[^;]{0,200}->'.$method.'\s*\(/s', $statements) === 1) {
+                        $offences[] = basename($path).' reaches '.$model.'->'.$method.'()';
+                    }
+                }
+            }
+        }
+
+        $this->assertSame([], array_values(array_unique($offences)), implode("\n", array_unique($offences)));
+    }
+
+    #[Test]
+    public function the_simulation_module_imports_no_module_the_boundary_map_withholds(): void
+    {
+        /*
+         * The central architectural question of §20, asserted rather than left in a comment.
+         * `Legal` may import `Access`, `Approvals` and `Money`; `Intelligence` is not on that list
+         * and `Legal` is not on `Intelligence`'s either, so a legal scenario is expressed in Legal's
+         * own vocabulary and composed with the what-if engine at the HTTP boundary.
+         *
+         * `ModuleBoundaryTest` would catch this too. It is asserted here as well because this
+         * directory is the one place somebody will be tempted: the engine is right there, and the
+         * import looks like reuse.
+         */
+        foreach ($this->sources() as $path => $code) {
+            preg_match_all('/^use\s+App\\\\Domain\\\\([A-Za-z]+)/m', $code, $matches);
+
+            foreach ($matches[1] as $module) {
+                $this->assertContains(
+                    $module,
+                    ['Legal', 'Access', 'Approvals', 'Money', 'Analytics', 'Support'],
+                    basename($path).' imports App\\Domain\\'.$module.', which ARCHITECTURE.md §2 does '
+                        .'not give the Legal module.',
+                );
+            }
+        }
+    }
+
+    #[Test]
+    public function every_modelled_scenario_type_is_also_a_declared_one(): void
+    {
+        // A type that could be run and could not be named. The catalogue derives `modelled` from
+        // MODELLED, so a stray entry there would be a type the validator accepts and the catalogue
+        // cannot describe.
+        foreach (LegalScenarioType::MODELLED as $type) {
+            $this->assertContains($type, LegalScenarioType::ALL, $type.' is modelled and not declared');
+        }
+
+        $this->assertSame(
+            count(LegalScenarioType::MODELLED),
+            count(array_unique(LegalScenarioType::MODELLED)),
+            'a scenario type is listed as modelled twice',
+        );
+    }
+
+    /**
+     * The same source with every comment and docblock removed.
+     *
+     * So that a class named in an explanation is not read as a call to it. Prose is how this module
+     * refers to things it deliberately does not touch — `ARCHITECTURE.md` §2's pint note is the
+     * same point from the other side — and a guard that could not tell the two apart would be
+     * telling engineers to stop explaining themselves.
+     */
+    private function withoutComments(string $code): string
+    {
+        $kept = '';
+
+        foreach (token_get_all($code) as $token) {
+            if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+                continue;
+            }
+
+            $kept .= is_array($token) ? $token[1] : $token;
+        }
+
+        return $kept;
+    }
+
+    /**
+     * Every PHP file of the simulation module, keyed by path.
+     *
+     * @return array<string, string>
+     */
+    private function sources(): array
+    {
+        $base = app_path('Domain/Legal/Simulation');
+
+        $this->assertDirectoryExists($base);
+
+        $sources = [];
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base));
+
+        foreach ($files as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php') {
+                $sources[$file->getPathname()] = (string) file_get_contents($file->getPathname());
+            }
+        }
+
+        $this->assertNotEmpty($sources, 'the simulation module has no sources — this guard is vacuous');
+
+        return $sources;
+    }
+}
