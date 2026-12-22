@@ -168,6 +168,9 @@ final class OtherTaxPosition
                 'credits' => $this->credits->against($entity, $tax, $from, $to, $unmeasured, $currency, $disclosure),
                 ...$rules,
                 'excluded_for_unknown_residence' => null,
+                'missing_source' => $notEstimable['source'] === null ? null : [
+                    'label' => $notEstimable['source'], 'label_ar' => $notEstimable['source_ar'],
+                ],
             ];
         }
 

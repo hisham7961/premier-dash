@@ -274,12 +274,10 @@ return [
     'other_taxes_estimate_is_not_a_filing' => 'The estimate is supplier documents of this period at '
         .'the rate an approved rule states on the date of each. It is this platform’s arithmetic over '
         .'approved rules, not a return, not an assessment, and not advice.',
-    'other_taxes_some_bases_are_not_mirrored' => 'Payroll, customs and corporate income are '
-        .'reported as unavailable because this platform holds no record of what each is charged '
-        .'on: no employee records or payroll runs, no customs values or tariff codes, and no '
-        .'taxable profit, which is not the accounting profit in the books — not because a sync has '
-        .'failed. The rules in force for them are still listed, so that a rate this platform '
-        .'cannot apply is visible rather than silent.',
+    'other_taxes_some_bases_are_not_mirrored' => 'Payroll tax and customs duty are not '
+        .'available because this platform holds no record of what each is charged on: no payroll '
+        .'records and no import declarations. Not because a sync has failed. The rules in force for '
+        .'them are still listed, so that a rate this platform cannot apply can be seen.',
     'tax_domains_not_covered_is_not_not_required' => 'Not covered means that nobody has approved a rule on it here. It does not mean that nothing is required.',
     'tax_standing_is_for_a_person_to_conclude' => 'The approved rules may indicate where this entity is resident or answerable. Whether it is so is for a qualified adviser to conclude, and until somebody has, it is not known.',
     // What a sale is waiting for before digital services tax can be worked out on it.
