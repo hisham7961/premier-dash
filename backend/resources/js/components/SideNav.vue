@@ -124,9 +124,12 @@ const groups = computed(() => [
     },
 ]);
 
+/** Everything under `/admin` asks for the section as well as for its own permission, as the router does. */
+const mayOpen = ({ to, permission }) => (!to.startsWith('/admin/') || auth.can('admin.view')) && (!permission || auth.can(permission));
+
 const visibleGroups = computed(() =>
     groups.value
-        .map((group) => ({ ...group, items: group.items.filter((item) => !item.permission || auth.can(item.permission)) }))
+        .map((group) => ({ ...group, items: group.items.filter(mayOpen) }))
         .filter((group) => group.items.length > 0),
 );
 </script>

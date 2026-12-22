@@ -9,7 +9,7 @@ is gated on, and names what is deliberately on one surface only and why.
 
 **Rule: a row says what is there, not what is planned.** A screen that does not exist says so.
 
-Last checked 2026-12-18, against `backend/resources/js/components/SideNav.vue`,
+Last checked 2026-12-22, against `backend/resources/js/components/SideNav.vue`,
 `backend/resources/js/router.js`, `mobile/lib/ui/screens/shell_screen.dart` and — for the panel
 widgets that open a screen of their own — `backend/app/Domain/Dashboards/WidgetKind.php` beside
 `mobile/lib/ui/screens/dashboards_screen.dart`.
@@ -18,22 +18,23 @@ widgets that open a screen of their own — `backend/app/Domain/Dashboards/Widge
 
 ## 1. The shape of each client
 
-The web has a side navigation of four content groups and an administration group. The handset
+The web has a side navigation of five content groups and an administration group. The handset
 has four bottom tabs for the screens an owner opens between meetings, and a sheet holding the
-same four groups the web uses, in the same order, so a reader who has learned one client has
+same five groups the web uses, in the same order, so a reader who has learned one client has
 learned the other.
 
 | | Web | Handset |
 |---|---|---|
-| Primary navigation | Side rail, five groups | Four bottom tabs + a "More" sheet |
-| Content destinations | 31 | 35 |
-| Administration destinations | 15 | 0 — see §4 |
+| Primary navigation | Side rail, six groups | Four bottom tabs + a "More" sheet |
+| Content destinations | 32 | 34 |
+| Administration destinations | 16 | 5, and 11 on the web alone: see §4 |
 | Search | A box in the top bar | A destination of its own |
 | Settings | `/settings` | A destination of its own |
 
-The handset's four extra content destinations are **Search** and **Settings**, which the web
-carries in its chrome rather than as pages in the rail, and **Brands** and **Data quality**,
-which the web files under administration and the handset does not — see §4.
+The handset's two extra content destinations are **Search** and **Settings**, which the web
+carries in its chrome rather than as pages in the rail. Five of the web's administration pages are
+on the handset as well: **Brands**, **Data quality**, **Errors** and **Odoo accounts** stand in the
+sheet beside the screens they belong with, and **Users** is reached from Settings.
 
 ---
 
@@ -93,17 +94,20 @@ Stock on the handset where it is a segment of that screen rather than a destinat
 | Assistant | `ai.use` | yes | yes |
 | Reports | `reports.view` | yes | yes |
 | Exports | `reports.export` | yes | yes |
-| Alerts | none | yes | yes |
+| Alerts, and which of them arrive and from what limit | none | yes | yes |
 | Definitions | none | yes | yes |
 | Search | none | top bar | destination |
 | Settings | none | `/settings` | destination |
 
 ### Legal & Compliance
 
-One destination on both clients, with its pages in the same groups and the same order. The pages are
-listed in `backend/resources/js/lib/legalModules.js` and in
-`mobile/lib/ui/screens/legal/legal_modules.dart`. `mobile/test/legal_frame_test.dart` reads both, and
-fails where a page, its group or its permission is on one client only and no reason is given.
+One destination on both clients, with its pages in the same groups and the same order. **Every page of
+it, with its screen on the handset and what is on the web only, is in
+[`docs/v4/LEGAL_NAVIGATION_AND_PARITY.md`](../v4/LEGAL_NAVIGATION_AND_PARITY.md)**, which a test holds to
+the router and to the handset's own list. The pages are listed in
+`backend/resources/js/lib/legalModules.js` and in `mobile/lib/ui/screens/legal/legal_modules.dart`, and
+`mobile/test/legal_frame_test.dart` fails where a page, its group or its permission is on one client only
+and no reason is given.
 
 Checked 2026-12-22, for the pages in this table:
 
@@ -118,6 +122,21 @@ Checked 2026-12-22, for the pages in this table:
 What a person does on these pages is on both as well: evidence is recorded, accepted and corrected,
 another status is asked for, work is handed out and answered, a text is brought, and a change is read
 and decided on. Each act keeps the permission the server asks for it. What is not on both is in §4.
+
+### Administration
+
+Reached with `admin.view` and the permission named here.
+
+| Screen | Permission | Web | Handset |
+|---|---|---|---|
+| Users | `admin.manage_users` | yes | yes, from Settings |
+| Brands | `products.manage_brands` | yes | yes (Records) |
+| Data quality | `admin.view_sync_health` | yes | yes (Tools) |
+| Errors | `admin.view_errors` | yes | yes (Tools, and from Settings) |
+| Odoo accounts | `admin.manage_odoo` | yes | reads them (Tools, and from Settings) |
+
+An act that asks for the password again asks for it on both clients. The handset does so in
+`ReauthSheet`, whichever screen the act is on.
 
 ---
 
@@ -141,34 +160,38 @@ worse than none.
 
 ## 4. Web-only, and why
 
-§46 permits sensitive administration to stay on the web. **Twelve** screens are web-only; the
-thirteenth, Users, moved to the handset in V4 and is recorded under it.
+§46 permits sensitive administration to stay on the web. **Twelve** rows are web-only: eleven screens,
+and the writing half of a twelfth, the Odoo connections, which the handset reads. Users moved to the
+handset in V4 and is recorded below the table. Each of them asks for `admin.view` as well.
 
 | Screen | Permission | Why web-only |
 |---|---|---|
 | Permission centre | `admin.manage_users` | Granting and denying per person, per company. |
 | Roles | `admin.manage_roles` | Editing what a role carries. |
 | Companies | `admin.manage_companies` | Which companies exist and who may reach them. |
-| Odoo connections | `admin.manage_odoo` | **Credential management.** The URL, database and API key of a live ERP. This is the screen §46 names explicitly. |
+| Odoo connections, changing them | `admin.manage_odoo` | **Credential management.** The URL, database and API key of a live ERP. This is the screen §46 names explicitly. |
 | Sync health | `admin.view_sync_health` | Running and watching a sync. |
 | AI Core | `ai.manage` | Approving a provider decides what leaves the building. |
 | AI benchmarks | `ai.manage` | Starts paid model runs; see §40's authorisation rule. |
 | Reconciliation | `admin.view_sync_health` | Compares the mirror against Odoo, record by record. |
 | Account classification | `admin.manage_settings` | Mapping a chart of accounts. |
-| Tax rules | `admin.manage_settings` | Tax treatment per company. |
 | Audit log | `admin.view_audit_log` | Sensitive by its own permission's definition. |
+| Integrations | `admin.manage_integrations` | **Credential management.** Connecting an outside service, and deciding what may be sent to it. |
 | Thresholds | `inventory.manage_thresholds` | **Operational, not administrative** — see below. |
+
+The tax settings used to stand in this table. They moved into Legal & Compliance (`/legal/tax`; the old
+address `/admin/tax` leads there) and stay web-only, with the permissions they had.
 
 ### Parts of Legal & Compliance
 
-The screens above are whole screens. These are parts of the legal pages and of the alerts, and each
-says which it is, an exception or a gap:
+The screens above are whole screens. These are parts of the legal pages, and exceptions. The others,
+each with its reason, are in
+[`docs/v4/LEGAL_NAVIGATION_AND_PARITY.md`](../v4/LEGAL_NAVIGATION_AND_PARITY.md):
 
 | Part | Permission | Why web-only |
 |---|---|---|
 | How the center is run | `legal.view` + `legal.manage_settings` | An exception. How many people a decision needs, how often each subject is looked at and whether paid research is on are set for everybody, and seldom. What they lead to, the approvals and the monitoring, is on the handset. |
 | Recording a place's weekend and its official holidays | `legal.manage_jurisdictions` | An exception. A year's list is copied from a notice, day by day, and a date can move because of it. The handset shows what is on record, which years nobody recorded, and every date that falls on a day off. |
-| Which alerts arrive, and from what limit | none | **A gap, and not a decision.** The handset lists the notices, opens what each is about and takes a matter on. It cannot yet change which kinds arrive. |
 
 ### Users reached the handset in V4
 
@@ -205,8 +228,8 @@ was the missing mechanism, which no longer holds. The first stands on its own an
 screen reads; it does not write.
 
 Eleven of the twelve are administration in the sense §46 means, and are intentionally
-web-only: each is a sit-down task on a wide screen, several are destructive, and one of them
-holds a live ERP's credentials. **None of the twelve is named in §46's improve list** — which is
+web-only: each is a sit-down task on a wide screen, several are destructive, and two of them
+hold credentials. **None of the twelve is named in §46's improve list** — which is
 the test this section failed for one release, and the reason the sentence now says so. §46's
 exception is for sensitive administration; it is not a licence to classify a screen the section
 names by name as administration because it is filed under `/admin` on the web.
@@ -284,9 +307,10 @@ against, are printed as the server sent them.
 
 ## 5. What the handset proves about itself
 
-`mobile/test/handset_layout_test.dart` lays all 35 destinations out at 390×844 with real
+`mobile/test/handset_layout_test.dart` lays 36 destinations out at 390×844 with real
 fonts — Arabic and English, light and dark, at the default text size and at 1.5×, every one of
-the eight combinations — and asserts that nothing was thrown. 280 cases. A Flutter overflow is an exception rather than a quietly
+the eight combinations — and asserts that nothing was thrown. 288 cases. Errors and the pages of
+Legal & Compliance are not among them: their own tests lay them out. A Flutter overflow is an exception rather than a quietly
 clipped pixel, which makes that the cheapest honest answer to "has this been looked at": a card
 that cannot hold a Kuwaiti dinar at 1.5× in Arabic fails there, loudly, rather than on
 somebody's phone.
@@ -297,12 +321,12 @@ The combination list was five of the eight until the pre-review audit of this br
 three it omitted — English dark at either size, and Arabic light at 1.5× — were the three a
 reader of this page would have assumed were covered, because the sentence above named both
 languages, both themes and both sizes. Filling the cross product took the suite from 170 cases
-to 272 — 280 now, with Data quality — and found nothing: those layouts were already sound, merely
+to 272 — 288 now, with Data quality and Odoo accounts — and found nothing: those layouts were already sound, merely
 unmeasured. That is the ordinary outcome of closing a coverage gap, and it is still worth the 102
 cases — the claim now means what it says, and an English dark regression would be caught rather
 than shipped.
 
-`mobile/test/navigation_test.dart` proves the four groups appear in the web's order and that a
+`mobile/test/navigation_test.dart` proves the groups appear in the web's order and that a
 destination the reader's permissions do not cover is absent rather than present and refused.
 
 ---
