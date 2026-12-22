@@ -165,7 +165,7 @@ final class DigitalServicesTaxTest extends TestCase
         $this->sold($this->party('KW'), 100, '2026-12-01');
         $tax = $this->read();
 
-        self::assertSame(Unavailable::RATE_NOT_SETTLED, $tax['estimated']['reason']);
+        self::assertSame(Unavailable::RULES_DO_NOT_SETTLE_IT, $tax['estimated']['reason']);
         self::assertSame('200.000', $tax['base']['value']);
         self::assertSame(['2026-12-01'], $tax['rate_changed_on']);
     }
