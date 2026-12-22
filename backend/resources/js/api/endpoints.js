@@ -898,6 +898,57 @@ export const legalCalendar = {
     recordWeekend: (place, body) => api.put(`/legal/jurisdictions/${place}/weekend`, body),
 };
 
+/** Where the law is published, what was read there, and the texts recorded from it. */
+export const legalSources = {
+    all: (signal) => api.get('/legal/sources', { signal }),
+    one: (source, signal) => api.get(`/legal/sources/${source}`, { signal }),
+    looks: (source, signal) => api.get(`/legal/sources/${source}/checks`, { signal }),
+    copies: (source, signal) => api.get(`/legal/sources/${source}/texts`, { signal }),
+    /** One copy with its words. */
+    copy: (source, text, signal) => api.get(`/legal/sources/${source}/texts/${text}`, { signal }),
+    askedFor: (signal) => api.get('/legal/sources/requests', { signal }),
+    places: (signal) => api.get('/legal/sources/coverage', { signal }),
+    add: (body) => api.post('/legal/sources', body),
+    correct: (source, body) => api.patch(`/legal/sources/${source}`, body),
+    review: (source, body) => api.post(`/legal/sources/${source}/review`, body),
+    nameReader: (source, person) => api.put(`/legal/sources/${source}/reader`, { user_id: person }),
+    allowReading: (source, allowed) => api.put(`/legal/sources/${source}/fetch-permission`, { fetch_allowed: allowed }),
+    /** A file, or the words themselves. */
+    bring: (source, { file, text }) => {
+        if (!file) return api.post(`/legal/sources/${source}/texts`, { text });
+        const form = new FormData();
+        form.append('file', file);
+
+        return api.post(`/legal/sources/${source}/texts`, form);
+    },
+    recordText: (source, body) => api.post(`/legal/sources/${source}/versions`, body),
+    /** `act` is accept, reject or withdraw. */
+    decideText: (source, version, act, body) => api.post(`/legal/sources/${source}/versions/${version}/${act}`, body),
+    askToSign: (place, body) => api.post(`/legal/sources/coverage/${place}/certification`, body),
+    sign: (place, body) => api.post(`/legal/sources/coverage/${place}/certify`, body),
+};
+
+/** Texts that no longer say what they said, and what is done about each. */
+export const legalChanges = {
+    list: (params, signal) => api.get('/legal/changes', { params, signal }),
+    toCome: (signal) => api.get('/legal/changes/forthcoming', { signal }),
+    one: (change, signal) => api.get(`/legal/changes/${change}`, { signal }),
+    impact: (change, params, signal) => api.get(`/legal/changes/${change}/impact`, { params, signal }),
+    read: (change, body) => api.patch(`/legal/changes/${change}`, body),
+    recordText: (change, body) => api.post(`/legal/changes/${change}/version`, body),
+    ask: (change, body) => api.post(`/legal/changes/${change}/decision`, body),
+    /** `act` is accept or refuse. */
+    decide: (change, act, body) => api.post(`/legal/changes/${change}/${act}`, body),
+    propose: (change, body) => api.post(`/legal/changes/${change}/recommendations`, body),
+    /** `act` is accept or reject. */
+    decideStep: (change, step, act, body) => api.post(`/legal/changes/${change}/recommendations/${step}/${act}`, body),
+    /** Approved rules that answer one question differently. */
+    disagreeing: (signal) => api.get('/legal/rules/conflicts', { signal }),
+    /** What was settled under a rule that has changed since. */
+    settledEarlier: (signal) => api.get('/legal/restatements', { params: { state: 'open' }, signal }),
+    answerSettled: (id, body) => api.post(`/legal/restatements/${id}/answer`, body),
+};
+
 /*
  * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
  *

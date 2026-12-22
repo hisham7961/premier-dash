@@ -304,6 +304,25 @@ export const routes = [
                 component: () => import('./pages/legal/CalendarPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /* Where the law is published, one source, and one text that changed. */
+            {
+                path: '/legal/sources',
+                name: 'legal.sources',
+                component: () => import('./pages/legal/SourcesPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/sources/:source(\\d+)',
+                name: 'legal.source',
+                component: () => import('./pages/legal/SourcePage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/sources/changes/:change(\\d+)',
+                name: 'legal.change',
+                component: () => import('./pages/legal/ChangePage.vue'),
+                meta: { permission: 'legal.view' },
+            },
             {
                 path: '/legal/tax',
                 name: 'legal.tax',

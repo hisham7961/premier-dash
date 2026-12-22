@@ -319,11 +319,13 @@ test('every code the legal pages spell out is one the server has, and no more', 
         ['legal.duty.judgement.state', 'Models/LegalObligationOverride.php', 'STATES'],
         ['legal.duty.history.cause', 'Models/LegalObligationEvaluation.php', 'CAUSES'],
         ['legal.duty.applicability', 'Domain/Legal/Obligations/ApplicabilityMatrix.php', 'ANSWERS'],
+        // What somebody decides about a source. That nobody has yet is no decision.
+        ['legal.source.review', 'Models/LegalSource.php', 'REVIEW_STATES', ['proposed']],
     ];
     const at = (dictionary, key) => key.split('.').reduce((value, part) => value?.[part], dictionary);
 
-    for (const [family, file, constant] of FAMILIES) {
-        const codes = codesOf(file, constant).sort();
+    for (const [family, file, constant, except = []] of FAMILIES) {
+        const codes = codesOf(file, constant).filter((code) => !except.includes(code)).sort();
         assert.deepEqual(Object.keys(at(en, family) ?? {}).sort(), codes, `${family} in English`);
         assert.deepEqual(Object.keys(at(ar, family) ?? {}).sort(), codes, `${family} in Arabic`);
     }

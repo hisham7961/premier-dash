@@ -34,6 +34,8 @@ export const LEGAL_MODULES = [
     { to: '/legal/entities', key: 'entities', group: 'companies', permission: ['legal.view'] },
     { to: '/legal/governance', key: 'governance', group: 'companies', permission: ['legal.view'] },
 
+    { to: '/legal/sources', key: 'sources', group: 'rules', permission: ['legal.view'] },
+
     { to: '/legal/tax-position', key: 'taxPosition', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/other-taxes', key: 'otherTaxes', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/thresholds', key: 'thresholds', group: 'tax', permission: ['legal.view'] },
