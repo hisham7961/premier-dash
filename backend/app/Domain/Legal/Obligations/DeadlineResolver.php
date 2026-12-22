@@ -150,6 +150,61 @@ final readonly class DeadlineResolver
         return Deadline::on($due, $zone, $this->basis($version, $key, $anchor, $from, $outcome, $zone), (int) $version->id);
     }
 
+    /** The anchors that are a thing happening rather than a point in a period. */
+    public const EVENT_ANCHORS = ['event_date', 'notice_date'];
+
+    /**
+     * The date a rule counts from something that happened: a breach noticed, a request received.
+     *
+     * The caller hands over the governing version, because an event is dated by the rule in force
+     * when it became known and not by today's. The day it is counted from is the local day in the
+     * country the rule belongs to: an incident noticed at 23:30 there did not happen tomorrow
+     * because a server keeps another clock.
+     */
+    public function fromEvent(
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        LegalRuleVersion $version,
+        string $key,
+        CarbonImmutable $happenedAt,
+    ): Deadline {
+        [$evidence, $gaps] = FactEvidence::gather(
+            $entity,
+            is_array($version->inputs) ? $version->inputs : [],
+            $happenedAt,
+        );
+
+        $verdict = $version->evaluate($evidence);
+
+        if (! $verdict->isYes()) {
+            return Deadline::none($verdict->isNo()
+                ? 'the_dating_rule_does_not_cover_this_entity'
+                : 'the_dating_rule_is_undecidable'.($gaps === [] ? '' : ':'.(string) array_key_first($gaps)));
+        }
+
+        $outcome = is_array($version->outcome) ? $version->outcome : [];
+        $anchor = $outcome['anchor'] ?? null;
+
+        if (! is_string($anchor) || ! in_array($anchor, self::EVENT_ANCHORS, true)) {
+            return Deadline::none('the_anchor_is_not_one_this_platform_can_place:'.(is_string($anchor) ? $anchor : 'none'));
+        }
+
+        $zone = $this->timezoneFor($jurisdiction);
+
+        if ($zone === null) {
+            return Deadline::none('no_jurisdiction_in_the_chain_states_a_timezone');
+        }
+
+        $from = $happenedAt->setTimezone($zone)->startOfDay();
+
+        return Deadline::on(
+            $this->apply($from, $outcome),
+            $zone,
+            $this->basis($version, $key, $anchor, $from, $outcome, $zone),
+            (int) $version->id,
+        );
+    }
+
     /**
      * The version of the named dating rule that is active and in force on this date.
      *

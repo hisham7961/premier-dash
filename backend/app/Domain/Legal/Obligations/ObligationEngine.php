@@ -692,7 +692,7 @@ final class ObligationEngine
      *
      * @return list<int>
      */
-    private function jurisdictionsFor(LegalEntity $entity, CarbonImmutable $asOf): array
+    public function jurisdictionsFor(LegalEntity $entity, CarbonImmutable $asOf): array
     {
         $date = $asOf->toDateString();
         $direct = [];
