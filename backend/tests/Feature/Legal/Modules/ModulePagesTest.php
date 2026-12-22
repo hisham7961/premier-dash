@@ -452,7 +452,128 @@ final class ModulePagesTest extends TestCase
         $this->actingAs($this->reporter())->get($link)->assertOk();
         UserLegalEntityAccess::query()->where('user_id', $this->reporter()->id)->delete();
         $this->app['auth']->forgetGuards();
-        $this->actingAs($this->reporter()->fresh())->getJson($link)->assertForbidden()->assertJsonPath('error', 'legal_entity_revoked');
+        $this->actingAs($this->reporter()->fresh())->getJson($link)->assertForbidden()->assertJsonPath('error', 'entity_revoked');
+    }
+
+    /** Runs reports over several entities, and was let into these. */
+    private function groupReporter(LegalEntity ...$others): User
+    {
+        $user = $this->person('group reporter', [
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::REPORTS_EXPORT, Permissions::REPORTS_VIEW_COMBINED,
+        ]);
+        array_map(fn (LegalEntity $other) => $this->grant($user, $other), $others);
+
+        return $user;
+    }
+
+    /** @return array{0: LegalEntity, 1: string} A second entity with a permit of its own, and the address of a report on both. */
+    private function twoEntitiesWithPermits(): array
+    {
+        $second = $this->entityIn($this->country(), 'Second Fixture LLC');
+        $second->forceFill(['name_ar' => 'الشركة التجريبية الثانية'])->save();
+        $writer = $this->person('writer', [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->grant($writer, $second);
+        $permit = static fn (string $number, string $ends): array => ['permit_type' => 'trade_licence', 'permit_number' => $number, 'covers' => 'x', 'ends_on' => $ends];
+        $this->record('permit', 'Early permit', $permit('1', '2026-07-01'), by: $writer);
+        $this->record('permit', 'Middle permit', $permit('2', '2026-07-10'), entity: $second, by: $writer);
+        $this->record('permit', 'Late permit', $permit('3', '2026-07-20'), by: $writer);
+
+        return [$second, '/api/v1/legal/compliance-reports/dates?'.http_build_query(['entities' => [$this->entity()->id, $second->id], 'columns' => ['title', 'due_on']])];
+    }
+
+    #[Test]
+    public function a_report_on_several_entities_says_whose_each_line_is_and_so_does_its_file(): void
+    {
+        Storage::fake('local');
+        $this->seedCompanies();
+        [$second, $address] = $this->twoEntitiesWithPermits();
+        $reporter = $this->groupReporter($second);
+
+        $screen = $this->actingAs($reporter)->getJson($address)->assertOk();
+        self::assertSame(['entity', 'due_on', 'title'], array_column($screen->json('data.columns'), 'key'), 'whose a line is was not asked for, and cannot be left out');
+        // One list of days to meet, and not one entity's list after the other's.
+        self::assertSame([
+            ['Fixture Trading FZ-LLC', '2026-07-01', 'Early permit'], ['Second Fixture LLC', '2026-07-10', 'Middle permit'], ['Fixture Trading FZ-LLC', '2026-07-20', 'Late permit'],
+        ], array_map(static fn (array $row): array => [$row[0]['en'], $row[1], $row[2]['en']], $screen->json('data.rows')));
+        self::assertSame('الشركة التجريبية الثانية', $screen->json('data.rows.1.0.ar'));
+        self::assertEqualsCanonicalizing([$this->entity()->id, $second->id], $screen->json('meta.legal_entity_ids'));
+
+        // Every sort of line knows its own entity.
+        foreach (['requirements', 'registers', 'controls', 'evidence'] as $dataset) {
+            $this->getJson(str_replace('/dates?', "/{$dataset}?", $address).'&columns[]=module')->assertOk();
+        }
+
+        $made = $this->actingAs($reporter)->postJson('/api/v1/legal/compliance-reports/exports', [
+            'entities' => [$this->entity()->id, $second->id], 'dataset' => 'dates', 'format' => 'csv', 'columns' => ['title', 'due_on'],
+        ])->assertCreated();
+        $link = (string) $made->json('data.download_url');
+        $file = str_replace('"', '', $this->read($reporter, $link));
+        self::assertStringContainsString('Legal entity,', $file);
+        self::assertStringContainsString('Second Fixture LLC,2026-07-10,Middle permit', $file);
+        self::assertStringContainsString('Fixture Trading FZ-LLC,2026-07-20,Late permit', $file);
+
+        // It is about both, so losing either, or the right to read them together, withdraws it.
+        $reporter->permissionOverrides()->detach(DB::table('permissions')->where('key', Permissions::REPORTS_VIEW_COMBINED)->value('id'));
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($reporter->fresh())->getJson($link)->assertForbidden()->assertJsonPath('error', 'combined_not_permitted');
+        UserLegalEntityAccess::query()->where(['user_id' => $reporter->id, 'legal_entity_id' => $second->id])->delete();
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($reporter->fresh())->getJson($link)->assertForbidden()->assertJsonPath('error', 'entity_revoked');
+    }
+
+    #[Test]
+    public function several_entities_are_read_together_only_by_whoever_may_and_never_with_one_missing(): void
+    {
+        $this->seedCompanies();
+        [$second, $address] = $this->twoEntitiesWithPermits();
+
+        // Both are open to this person one at a time, which is not the right to read them together.
+        $writer = $this->person('writer', []);
+        $this->actingAs($writer)->getJson($address)->assertForbidden();
+        $this->actingAs($writer)->getJson('/api/v1/legal/compliance-reports/dates?entities='.$second->id)->assertOk()->assertJsonPath('meta.legal_entity_id', $second->id);
+        self::assertSame([], $this->getJson($this->url('compliance-reports'))->assertOk()->json('meta.entities'));
+
+        // Somebody who may, and was never let into the second one, is refused and not given half.
+        $reporter = $this->groupReporter();
+        $refused = $this->actingAs($reporter)->getJson($address)->assertUnprocessable()->assertJsonPath('problems', ['unknown:entities']);
+        self::assertStringNotContainsString('permit', (string) $refused->getContent());
+        self::assertSame(
+            $refused->json(),
+            $this->getJson(str_replace('entities%5B1%5D='.$second->id, 'entities%5B1%5D=999999', $address))->json(),
+            'an entity that exists was told from one that does not',
+        );
+        $this->postJson('/api/v1/legal/compliance-reports/exports', ['entities' => [$this->entity()->id, $second->id], 'dataset' => 'dates', 'format' => 'csv'])
+            ->assertUnprocessable()->assertJsonPath('problems', ['unknown:entities']);
+        self::assertSame(0, ReportExport::query()->count());
+        $this->getJson('/api/v1/legal/compliance-reports/dates')->assertUnprocessable();
+    }
+
+    #[Test]
+    public function a_saved_question_about_several_entities_is_asked_about_those_its_reader_may_open(): void
+    {
+        [$second] = $this->twoEntitiesWithPermits();
+        $both = [$this->entity()->id, $second->id];
+        $question = ['name' => 'All permits', 'dataset' => 'registers', 'columns' => ['label'], 'entities' => $both];
+        $reporter = $this->groupReporter($second);
+
+        $saved = $this->actingAs($reporter)->postJson($this->url('compliance-reports/saved'), $question)->assertCreated();
+        self::assertSame([['label'], 0], [$saved->json('data.columns'), $saved->json('data.entities_left_out')]);
+        self::assertEqualsCanonicalizing($both, $saved->json('data.filters.entities'));
+
+        // Offered whichever companies are on show, and never one its reader was not let into.
+        $this->entityIn($this->country(), 'Fixture nobody opened');
+        $offered = $this->getJson($this->url('compliance-reports').'?entities='.$this->entity()->id)->assertOk();
+        self::assertSame([['id' => $second->id, 'label' => 'Second Fixture LLC', 'label_ar' => 'الشركة التجريبية الثانية']], $offered->json('meta.entities'));
+        self::assertEqualsCanonicalizing($both, $offered->json('data.saved.0.filters.entities'));
+
+        // Kept on this entity's page, it names no other to somebody who may not read both.
+        $less = $this->actingAs($this->reader())->getJson($this->url('compliance-reports'))->assertOk();
+        self::assertSame([[], 1], [$less->json('data.saved.0.filters'), $less->json('data.saved.0.entities_left_out')]);
+
+        // Nor is one kept about an entity its author was never let into.
+        UserLegalEntityAccess::query()->where(['user_id' => $reporter->id, 'legal_entity_id' => $second->id])->delete();
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($reporter->fresh())->postJson($this->url('compliance-reports/saved'), $question)->assertUnprocessable()->assertJsonPath('problems', ['unknown:entities']);
     }
 
     #[Test]

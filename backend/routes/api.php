@@ -1884,7 +1884,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 /*
                 | Compliance reports: the question, a name to ask it again under, and the file. The
                 | file goes through the one export path, with its row, its token and its audit entry.
+                | Several entities are asked about here, by name in `entities`; one at its own address.
                 */
+                Route::get('compliance-reports/{dataset}', [ComplianceReportController::class, 'across'])
+                    ->whereAlpha('dataset')->name('compliance-reports.show');
+                Route::post('compliance-reports/exports', [ComplianceReportController::class, 'exportAcross'])
+                    ->middleware(['permission:reports.export', 'throttle:exports'])->name('compliance-reports.export');
+
                 Route::prefix('entities/{entity}/compliance-reports')->whereNumber('entity')
                     ->name('entities.compliance-reports.')->group(function (): void {
                         Route::get('/', [ComplianceReportController::class, 'index'])->name('index');

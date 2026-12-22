@@ -551,6 +551,8 @@ export const legal = {
  * forms print as they are: see `lib/compliance.js`.
  */
 const entityAt = (entity) => `/legal/entities/${entity}`;
+/** One entity's reports are at its own address. Several are asked about together at another, by name. */
+const reportsAt = (entity, question) => (question.entities ? '/legal/compliance-reports' : `${entityAt(entity)}/compliance-reports`);
 
 export const compliance = {
     modules: (entity, workspace, signal) => api.get('/legal/compliance-modules', { params: { legal_entity_id: entity, workspace }, signal }),
@@ -621,8 +623,8 @@ export const compliance = {
     knowledge: (entity, q, signal) => api.get(`${entityAt(entity)}/legal-knowledge`, { params: { q }, signal }),
 
     reports: (entity, signal) => api.get(`${entityAt(entity)}/compliance-reports`, { signal }),
-    report: (entity, dataset, params, signal) => api.get(`${entityAt(entity)}/compliance-reports/${dataset}`, { params, signal }),
-    exportReport: (entity, payload) => api.post(`${entityAt(entity)}/compliance-reports/exports`, payload),
+    report: (entity, dataset, params, signal) => api.get(`${reportsAt(entity, params)}/${dataset}`, { params, signal }),
+    exportReport: (entity, payload) => api.post(`${reportsAt(entity, payload)}/exports`, payload),
     saveReport: (entity, payload) => api.post(`${entityAt(entity)}/compliance-reports/saved`, payload),
     forgetReport: (entity, report) => api.delete(`${entityAt(entity)}/compliance-reports/saved/${report}`),
 

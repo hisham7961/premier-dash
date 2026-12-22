@@ -663,6 +663,8 @@ export default {
                 keepNote: 'It keeps the question, not the answer. Opened again, it reads what is on file that day.',
                 name: 'Name',
                 saved: 'Kept reports',
+                others: 'Other legal entities',
+                leftOut: { one: 'It also covers a legal entity that is not open to you.', other: 'It also covers {n} legal entities that are not open to you.' },
                 forgotten: 'Removed.',
             },
             knowledge: {

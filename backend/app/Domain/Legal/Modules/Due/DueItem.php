@@ -38,6 +38,7 @@ final readonly class DueItem
      * @param  bool  $setByLaw  An approved rule gave the date, rather than a person or a document.
      */
     public function __construct(
+        public int $legalEntityId,
         public string $key,
         public string $subject,
         public int $subjectId,
