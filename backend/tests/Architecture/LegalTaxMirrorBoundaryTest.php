@@ -81,7 +81,7 @@ final class LegalTaxMirrorBoundaryTest extends TestCase
         yield 'a truncate' => ["DB::statement('truncate table fiscal_positions');", true];
 
         yield 'a read' => ["DB::table('invoice_taxes as t')->whereNull('t.removed_at')->sum('t.tax_amount');", false];
-        yield 'a model read' => ["\$tax = Tax::query()->find(1); return \$tax->amount;", false];
+        yield 'a model read' => ['$tax = Tax::query()->find(1); return $tax->amount;', false];
         yield 'a write to a table of its own' => ["LegalTaxRemittance::query()->create(['amount' => '1']);", false];
         yield 'a comment about one' => ["// update taxes set amount = 5\n\$x = 1;", false];
     }
