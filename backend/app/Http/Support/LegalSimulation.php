@@ -144,14 +144,14 @@ final class LegalSimulation
         $why = $this->cannotSimulate($run, $financial);
 
         if ($why !== null) {
-            return [$this->outcomes->for($run->definition, run: $run), ['revenue' => $why]];
+            return $this->withoutFigures($run, $why);
         }
 
         $context = $context->withRange($financial->dateRange());
         $baseline = $this->baseline($run, $run->entity, $financial, $context);
 
         if ($baseline instanceof Metric) {
-            return [$this->outcomes->for($run->definition, run: $run), ['revenue' => $baseline]];
+            return $this->withoutFigures($run, $baseline);
         }
 
         $simulation = $this->engine->under($baseline, $financial->assumptions, $this->chargedOn($run, $context));
@@ -170,6 +170,17 @@ final class LegalSimulation
             ),
             [...$simulation, 'period' => ['from' => $context->range->start->toDateString(), 'to' => $context->range->end->toDateString()]],
         ];
+    }
+
+    /**
+     * The limits and the duties, with no figure to set against them: the tax is as unknown as the
+     * profit it would be charged on, and for the same reason.
+     *
+     * @return array{0: array<string, mixed>, 1: array<string, mixed>}
+     */
+    private function withoutFigures(ScenarioRun $run, Metric $why): array
+    {
+        return [$this->outcomes->for($run->definition, run: $run, statutoryTax: ['scenario' => $why]), ['revenue' => $why]];
     }
 
     /**
@@ -342,11 +353,9 @@ final class LegalSimulation
         if (! $run->disclosure->figures) {
             return Metric::unavailable(
                 Unavailable::NOT_PERMITTED,
-                'The figures this scenario starts from need the finance.view permission. The rules '
-                    .'below are public legal knowledge and are shown.',
+                'This scenario starts from the books, and your role does not show you their figures.',
                 ['permission' => Permissions::FINANCE_VIEW],
-                'الأرقام التي ينطلق منها هذا السيناريو تتطلب صلاحية finance.view. أما القواعد أدناه '
-                    .'فمعرفة قانونية عامة وتُعرض.',
+                'ينطلق هذا السيناريو من الدفاتر، ودورك لا يعرض لك أرقامها.',
             );
         }
 

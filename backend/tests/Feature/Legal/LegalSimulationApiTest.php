@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Models\WhatIfScenario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
 
@@ -176,6 +177,57 @@ final class LegalSimulationApiTest extends TestCase
         self::assertSame(1, AuditLog::query()->where('action', SimulationGuard::REFUSED)->count());
     }
 
+    /**
+     * The engine refuses each of these when it reads the row back, and by then its author has gone.
+     *
+     * @param  list<array{lever: string, change_percent: string}>  $assumptions
+     */
+    #[Test]
+    #[TestWith([[], 'supposes_nothing', 'Say what would change'])]
+    #[TestWith([[['lever' => 'selling_price', 'change_percent' => '5']], 'a_price_change_says_nothing_about_volume', 'needs a sales volume beside it'])]
+    public function a_sales_scenario_that_could_never_be_answered_is_refused_before_it_is_kept(array $assumptions, string $code, string $says): void
+    {
+        $refused = $this->actingAs($this->writer())->postJson('/api/v1/legal/simulations', [
+            ...$this->payload(),
+            'scenario_type' => LegalScenarioType::SALES_GROWTH,
+            'legal_definition' => ['as_of' => self::AS_OF, 'jurisdiction_ids' => [(int) $this->jurisdiction->id]],
+            'assumptions' => $assumptions,
+        ]);
+
+        $refused->assertUnprocessable()->assertJsonPath('problems', [$code]);
+        self::assertStringContainsString($says, (string) $refused->json('details.0.en'));
+        self::assertSame(0, WhatIfScenario::query()->count());
+    }
+
+    #[Test]
+    public function every_refusal_to_keep_a_scenario_says_why_in_both_languages(): void
+    {
+        $payload = $this->payload();
+        unset($payload['legal_definition']['supposed_turnover'], $payload['legal_definition']['currency']);
+        WhatIfScenario::query()->create([
+            'user_id' => $this->writer()->id,
+            'name' => $payload['name'],
+            'definition' => [],
+            'definition_version' => WhatIfScenario::DEFINITION_VERSION,
+        ]);
+
+        $refused = $this->actingAs($this->writer())->postJson('/api/v1/legal/simulations', [...$payload, 'legal_entity_id' => 990]);
+
+        $refused->assertUnprocessable();
+
+        // Two inputs are missing, and each is named: one code, two sentences.
+        self::assertSame(
+            ['a_required_input_is_missing', 'legal_entity_not_found', 'name_is_taken_by_a_finance_scenario'],
+            $refused->json('problems'),
+        );
+        self::assertCount(4, $refused->json('details'));
+
+        foreach ($refused->json('details') as $sentence) {
+            self::assertStringNotContainsString('_', $sentence['en']);
+            self::assertMatchesRegularExpression('/\p{Arabic}/u', $sentence['ar']);
+        }
+    }
+
     #[Test]
     public function saving_a_scenario_costs_more_than_reading_one(): void
     {
@@ -275,7 +327,10 @@ final class LegalSimulationApiTest extends TestCase
         $response->assertOk();
         self::assertSame('not_permitted', $response->json('data.financial.revenue.reason'));
         self::assertNull($response->json('data.financial.revenue.value'));
-        self::assertStringContainsString('finance.view', (string) $response->json('data.financial.revenue.detail'));
+        self::assertStringContainsString('your role does not show you their figures', (string) $response->json('data.financial.revenue.detail'));
+
+        // The tax on a profit nobody may see is withheld for that reason, and for no other.
+        self::assertSame('not_permitted', $response->json('data.tax.liability.reason'));
 
         // The legal half still answered: the limit is there, and the comparison honestly says it
         // could not be made rather than reporting the business under the limit.
