@@ -134,7 +134,7 @@ final class CapabilityRegister
             new Capability('onboarding', true, addresses: ['onboarding'], ofAnEntity: ['books', 'onboarding'], betterWith: [Prerequisite::ODOO_ACCOUNT]),
 
             new Capability('sources', false,
-                addresses: ['authorities', 'changes', 'jurisdictions', 'packs', 'restatements', 'rule-grammar', 'rules', 'sources'],
+                addresses: ['authorities', 'changes', 'jurisdictions', 'packs', 'restatements', 'rule-grammar', 'rule-versions', 'rules', 'sources'],
                 work: ['legal-source-monitoring'],
                 notices: ['legal_regulation_changed', 'legal_source_unreachable'],
                 waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::QUALIFIED_REVIEW],
