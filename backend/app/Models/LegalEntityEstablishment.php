@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Models\Concerns\LegalEntityScoped;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +46,7 @@ class LegalEntityEstablishment extends Model
         return [
             'opened_on' => 'date',
             'closed_on' => 'date',
+            'verified_at' => 'datetime',
         ];
     }
 
@@ -63,9 +65,34 @@ class LegalEntityEstablishment extends Model
         return $this->belongsTo(Warehouse::class, 'warehouse_id');
     }
 
+    public function evidenceDocument(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'evidence_document_id');
+    }
+
+    public function verifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
     public function scopeOpen(Builder $query): Builder
     {
         return $query->whereNull('closed_on');
+    }
+
+    /**
+     * Open on a day: opened by then, and not yet closed.
+     *
+     * A place with no opening date is one whose opening nobody recorded, and it is counted, since
+     * leaving it out would say the company was not there. The day it closed is its last day open.
+     */
+    public function scopeOpenOn(Builder $query, CarbonImmutable|string $date): Builder
+    {
+        $on = $date instanceof CarbonImmutable ? $date->toDateString() : $date;
+
+        return $query
+            ->where(fn (Builder $from) => $from->whereNull('opened_on')->orWhereDate('opened_on', '<=', $on))
+            ->where(fn (Builder $to) => $to->whereNull('closed_on')->orWhereDate('closed_on', '>=', $on));
     }
 
     public function displayName(string $locale = 'en'): string

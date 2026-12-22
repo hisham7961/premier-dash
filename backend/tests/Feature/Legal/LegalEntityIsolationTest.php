@@ -38,6 +38,7 @@ use App\Models\LegalCorrespondence;
 use App\Models\LegalCost;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityChange;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
@@ -101,6 +102,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'dated fact' => [LegalEntityFact::class, 'legal_entity_id'];
         yield 'establishment' => [LegalEntityEstablishment::class, 'legal_entity_id'];
         yield 'registration' => [LegalEntityRegistration::class, 'legal_entity_id'];
+        yield 'change to a record' => [LegalEntityChange::class, 'legal_entity_id'];
         yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
         yield 'obligation contribution' => [LegalObligationContribution::class, 'legal_entity_id'];
@@ -182,6 +184,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->factFor($entity);
         $this->establishmentFor($entity);
         $this->registrationFor($entity);
+        $this->changeFor($entity);
         $obligation = $this->obligationFor($entity);
         $this->obligationEvidenceFor($obligation);
         $this->obligationContributionFor($obligation);
@@ -223,6 +226,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->factFor($entity);
             $this->establishmentFor($entity);
             $this->registrationFor($entity);
+            $this->changeFor($entity);
             $obligation = $this->obligationFor($entity);
             $this->obligationEvidenceFor($obligation);
             $this->obligationContributionFor($obligation);
@@ -786,6 +790,25 @@ final class LegalEntityIsolationTest extends TestCase
         }
 
         return $act;
+    }
+
+    /** One line of an entity's own history. */
+    private function changeFor(LegalEntity $entity): LegalEntityChange
+    {
+        /** @var LegalEntityChange $change */
+        $change = LegalEntityChange::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'subject' => LegalEntityChange::IDENTITY,
+            'subject_id' => $entity->id,
+            'action' => LegalEntityChange::RECORDED,
+            'after' => ['entity_form' => 'example'],
+            'effective_on' => '2026-01-01',
+            'provenance' => 'asserted',
+            'recorded_at' => now(),
+            'material' => false,
+        ]);
+
+        return $change;
     }
 
     /**

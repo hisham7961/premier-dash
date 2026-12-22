@@ -76,11 +76,13 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'`company_belongs_to_another_legal_entity` — are both about that company. The insert '
                 .'then creates the very link the grant would be derived from.',
         ],
-        'Domain/Legal/LegalEntityDirectory.php::recordFact' => [
-            'kinds' => ['rechecks', 'creates'],
-            'why' => '`allows($entityId)` is the first statement in the method and returns '
-                .'`unknown:legal_entity` when it fails. The insert that follows is inside the '
-                .'transaction and carries that id.',
+        'Domain/Legal/Profile/RegistrationRegister.php::numberProblems' => [
+            'kinds' => ['probes'],
+            'why' => 'Whether an authority has already given this number to another company, asked of '
+                .'every entity because the case it exists for is the one the writer cannot see. It asks '
+                .'`exists()` and nothing else, and the answer names no entity: that a number an '
+                .'authority issued is taken is what somebody needs to find a mistake, and whose it is '
+                .'would be a fact about a company they do not hold.',
         ],
         'Domain/Access/LegalEntityContext.php::grantedIds' => [
             'kinds' => ['derives'],
@@ -139,6 +141,13 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'itself be scoped to a caller who does not exist. It reads ids and queues a job each; '
                 .'the job re-reads the entity and the engine re-derives everything, so nothing here '
                 .'decides what an entity owes.',
+        ],
+        'Jobs/ReevaluateAfterChange.php::handle' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'One entity and one change to it, both by the id the writer\'s own scope had just '
+                .'reached when the job was queued. The queue has no signed-in reader, so without the lift '
+                .'it could read neither. Everything it writes is on that entity: what the entity owes, '
+                .'through the engine that names it in every query, and the answer on the change itself.',
         ],
     ];
 

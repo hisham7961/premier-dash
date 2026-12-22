@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+/** ما يقوله سجل الشركة حين لا يقبل شيئا، جملة لكل سبب. */
+return [
+    'not_saved' => 'لم يُحفظ شيء. بعض ما أدخلته يحتاج إلى مراجعة.',
+    'not_found' => 'لم يُعثر على هذا السجل.',
+
+    'problems' => [
+        'missing' => 'هذا الحقل مطلوب.',
+        'unexpected' => 'هذا ليس مما يُدوَّن هنا.',
+        'unknown' => 'لا يطابق هذا شيئا يمكنك فتحه.',
+        'unknown_fact_key' => 'هذا النوع من البيانات لا يُدوَّن هنا.',
+        'malformed' => 'هذا غير مكتوب بالصيغة المطلوبة.',
+        'not_text' => 'يجب أن يكون هذا نصا.',
+        'too_long' => 'هذا أطول من اللازم.',
+        'not_on_the_list' => 'اختر من القائمة.',
+        'not_yes_or_no' => 'أجب بنعم أو لا.',
+        'out_of_range' => 'هذا خارج الحدود الممكنة.',
+        'too_precise' => 'المنازل العشرية أكثر مما يُحفظ.',
+        'not_an_amount' => 'هذا ليس مبلغا.',
+        'not_a_reference' => 'هذا لا يشير إلى سجل.',
+        'not_a_country_code' => 'هذه ليست دولة.',
+        'not_a_currency_code' => 'هذه ليست عملة.',
+        'not_a_date' => 'هذا ليس تاريخا.',
+        'not_an_address' => 'هذا ليس بريدا إلكترونيا.',
+        'not_four_characters' => 'أدخل آخر أربع خانات فقط.',
+        'no_such_day_in_that_month' => 'لا يوجد هذا اليوم في ذلك الشهر.',
+        'out_of_order' => 'هذا اليوم يسبق اليوم الذي ينبغي أن يليه.',
+        'not_yet' => 'لم يحن هذا اليوم بعد.',
+
+        'not_recordable_by_a_person' => 'الشخص يدوّن ما يعرفه أو ما تحقق منه، وهذا يقول إن نموذجا آليا هو من وجده.',
+        'that_decision_cannot_cause_this' => 'هذا القرار يخص أمرا آخر.',
+        'act_is_not_recorded' => 'هذا القرار غير مدوَّن كقرار قائم.',
+        'needs_a_reason_or_a_decision' => 'هذه هي البيانات المسجلة. إن كانت دُوّنت خطأ فاذكر السبب، وإن كانت الشركة غيّرتها فاختر القرار الذي غيّرها.',
+        'no_authority_has_registered_it' => 'لم تسجل أي جهة هذا القرار بعد، فيبقى ما كان على ما كان.',
+        'not_what_was_decided' => 'القرار الذي اخترته ينص على غير هذا.',
+
+        'already_replaced' => 'حلّ محل هذا ما هو أحدث منه.',
+        'already_withdrawn' => 'سبق سحب هذا.',
+        'already_verified' => 'سبق التحقق من هذا.',
+        'a_proposal_is_recorded_by_a_person' => 'هذا اقتراح من نموذج آلي. اقرأ المستند ثم دوّن ما فيه.',
+        'dated_on_or_before_what_it_replaces' => 'ما يليه هذا بدأ في ذلك اليوم أو بعده. اختر يوما لاحقا، أو بيّن أن القيد السابق كان خطأ.',
+
+        'over_one_hundred' => 'بهذا تتجاوز حصص هذه الفئة مئة في المئة.',
+        'not_the_functional_currency' => 'يُدوَّن رأس المال بالعملة التي تمسك بها الشركة حساباتها.',
+        'more_than_was_authorised' => 'المُصدَر أكثر من المصرَّح به.',
+        'more_than_was_issued' => 'المدفوع أكثر من المُصدَر.',
+
+        'planned_entity_cannot_be_registered' => 'هذه الشركة قيد التخطيط، فلا يمكن أن تكون جهة قد سجلتها بعد.',
+        'already_registered_in_that_country' => 'لدى شركة أخرى هنا الرقم نفسه. إن كانت في سجل مختلف فبيّن السجل الذي تتبعه كل منهما.',
+        'not_dissolved_but_dated' => 'تاريخ الحل لا يكون إلا لشركة محلولة.',
+        'not_in_that_country' => 'هذا المكان في دولة أخرى.',
+        'a_registered_company_is_not_planned_again' => 'الشركة التي سُجلت لا تعود إلى مرحلة التخطيط.',
+        'no_incorporation_act' => 'لا يوجد قرار مدوَّن بتأسيس هذه الشركة.',
+        'the_incorporation_act_is_still_a_draft' => 'قرار تأسيس هذه الشركة ما زال مسودة.',
+        'the_incorporation_act_was_withdrawn' => 'سُحب قرار تأسيس هذه الشركة.',
+        'the_incorporation_act_has_been_superseded' => 'حلّ قرار أحدث محل قرار تأسيس هذه الشركة.',
+        'the_incorporation_act_has_no_decision_date' => 'قرار تأسيس هذه الشركة لا يذكر تاريخ اتخاذه.',
+        'the_proof_was_withdrawn' => 'سُحب إثبات تسجيله لدى الجهة المختصة.',
+        'no_lifecycle_act_for_this_move' => 'لا يوجد قرار مدوَّن بهذا الانتقال.',
+        'the_lifecycle_act_is_still_a_draft' => 'قرار هذا الانتقال ما زال مسودة.',
+        'the_lifecycle_act_was_withdrawn' => 'سُحب قرار هذا الانتقال.',
+        'the_lifecycle_act_has_been_superseded' => 'حلّ قرار أحدث محل قرار هذا الانتقال.',
+        'the_lifecycle_act_has_no_decision_date' => 'قرار هذا الانتقال لا يذكر تاريخ اتخاذه.',
+        'a_dissolution_needs_the_registrar_and_not_only_the_board' => 'تُحل الشركة حين يشطبها السجل، ولا يوجد إثبات مدوَّن بذلك.',
+
+        'close_it_instead' => 'أغلق هذا الموقع ليكون له آخر يوم.',
+        'already_closed' => 'سبق إغلاق هذا الموقع.',
+        'belongs_to_another_company' => 'هذا يخص شركة غير مرتبطة بهذه الشركة.',
+        'another_registration' => 'لا يتحول نوع من التسجيل إلى نوع آخر. أنهِ هذا التسجيل ودوّن الآخر.',
+        'ended_but_active' => 'انتهى هذا في الماضي وهو معلَّم بأنه ما زال ساريا، وأحدهما خطأ.',
+        'not_an_authority_there' => 'لا ولاية لهذه الجهة في ذلك المكان.',
+        'already_recorded' => 'هذا التسجيل مدوَّن لهذه الشركة من قبل.',
+        'held_by_another_entity' => 'لدى شركة أخرى هنا هذا الرقم. إن كانتا تقدمان إقراراتهما كمجموعة فعلّم التسجيل كتسجيل جماعي لديهما معا.',
+    ],
+];
