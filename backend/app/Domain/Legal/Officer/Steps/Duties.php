@@ -28,6 +28,11 @@ final class Duties implements OfficerStep
         return AutonomyCatalogue::FIND_DUTIES_AND_RISKS;
     }
 
+    public function part(): ?string
+    {
+        return null;
+    }
+
     public function permissions(): array
     {
         return [Permissions::LEGAL_VIEW];

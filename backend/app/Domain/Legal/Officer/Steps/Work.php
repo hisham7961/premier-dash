@@ -43,6 +43,11 @@ final class Work implements OfficerStep
         return AutonomyCatalogue::OPEN_WORK;
     }
 
+    public function part(): ?string
+    {
+        return null;
+    }
+
     public function permissions(): array
     {
         return [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS];

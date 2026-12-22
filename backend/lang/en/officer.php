@@ -176,6 +176,7 @@ return [
         'entity_out_of_their_reach' => 'Whoever gave it leave no longer reaches this entity.',
         'not_permitted_any_more' => 'Whoever gave it leave may no longer do this themselves.',
         'leave_was_taken_back' => 'Its leave was taken back, or no longer covers this.',
+        'its_part_is_turned_off' => 'The part of the center it works in is turned off for this entity.',
         'it_broke' => 'Something broke on the way. What it had written before stays.',
         'it_was_cut_off' => 'It was stopped before the end.',
         'a_step_broke' => 'At least one step broke.',

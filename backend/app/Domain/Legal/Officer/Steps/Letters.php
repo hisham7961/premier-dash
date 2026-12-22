@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Officer\Steps;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Documents\Correspondence\ReplyDrafts;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
@@ -29,6 +30,11 @@ final class Letters implements OfficerStep
     public function operation(): string
     {
         return AutonomyCatalogue::DRAFT_TEXTS;
+    }
+
+    public function part(): ?string
+    {
+        return CapabilityRegister::CORRESPONDENCE;
     }
 
     public function permissions(): array

@@ -11325,7 +11325,7 @@ export default {
                     officer: {
                         leave_given: 'أُذن للمسؤول القانوني بالعمل وحده',
                         leave_ended: 'سُحب إذن المسؤول القانوني',
-                        run_ended: 'انتهى تشغيل للمسؤول القانوني',
+                        run_ended: 'انتهت جولة للمسؤول القانوني',
                     },
                     officer_proposal: {
                         accepted: 'أُخذ باقتراح للمسؤول القانوني',

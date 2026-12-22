@@ -7,6 +7,8 @@ namespace App\Domain\Legal\Officer;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\Watch\WatchedCompanies;
 use App\Domain\Legal\Officer\Steps\Duties;
@@ -53,11 +55,15 @@ final class OfficerCycle
 
     public const LEAVE_TAKEN_BACK = 'leave_was_taken_back';
 
+    /** Somebody turned off the part it works in. That is a decision, and nothing that went wrong. */
+    public const PART_IS_OFF = 'its_part_is_turned_off';
+
     public function __construct(
         private readonly OfficerRuns $runs,
         private readonly OnBehalfOf $behalf,
         private readonly LegalEntityContext $entities,
         private readonly EntityClock $clock,
+        private readonly CapabilityStates $parts,
         private readonly Container $container,
     ) {}
 
@@ -85,6 +91,9 @@ final class OfficerCycle
             [Permissions::LEGAL_MANAGE_SETTINGS],
             static fn (User $by, LegalEntity $entity): array => WatchedCompanies::of($entity),
         );
+
+        // Turned off since it was put in the queue.
+        $why ??= $this->parts->isOn(CapabilityRegister::OFFICER, (int) $run->legal_entity_id) ? null : self::PART_IS_OFF;
 
         if ($why !== null) {
             return $this->runs->refuse($run, $why);
@@ -114,7 +123,7 @@ final class OfficerCycle
                 continue;
             }
 
-            $why = AutonomyCatalogue::whyNotAlone($step->operation()) ?? $this->whyLeaveIsGone($run, $step);
+            $why = AutonomyCatalogue::whyNotAlone($step->operation()) ?? $this->whyLeaveIsGone($run, $step) ?? $this->whyItsPartRests($run, $step);
 
             if ($why !== null) {
                 $this->runs->refused($row, $why);
@@ -152,6 +161,11 @@ final class OfficerCycle
         }
 
         return $run;
+    }
+
+    private function whyItsPartRests(LegalOfficerRun $run, OfficerStep $step): ?string
+    {
+        return $step->part() === null || $this->parts->isOn($step->part(), (int) $run->legal_entity_id) ? null : self::PART_IS_OFF;
     }
 
     /** Taken back since, or given for less than this. */

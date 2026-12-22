@@ -32,6 +32,11 @@ final class Stages implements OfficerStep
         return AutonomyCatalogue::FOLLOW_DUTIES;
     }
 
+    public function part(): ?string
+    {
+        return null;
+    }
+
     public function permissions(): array
     {
         return [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS];

@@ -32,6 +32,11 @@ final class WhatChanged implements OfficerStep
         return AutonomyCatalogue::WATCH_THE_LAW;
     }
 
+    public function part(): ?string
+    {
+        return null;
+    }
+
     public function permissions(): array
     {
         return [Permissions::LEGAL_VIEW];

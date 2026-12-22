@@ -26,6 +26,11 @@ final class Remedies implements OfficerStep
         return AutonomyCatalogue::PROPOSE_REMEDIES;
     }
 
+    public function part(): ?string
+    {
+        return null;
+    }
+
     public function permissions(): array
     {
         return [Permissions::LEGAL_VIEW];
