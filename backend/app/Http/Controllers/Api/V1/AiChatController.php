@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Ai\Agents\AgentRegistry;
+use App\Domain\Ai\Agents\TaskClass;
 use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\AttachmentView;
@@ -608,8 +610,38 @@ class AiChatController extends Controller
             'companies' => $message->companyIds(),
             'scope_changed' => $message->scopeChanged,
             'model' => $message->relationLoaded('model') ? $message->model?->name : null,
+            'answered_by' => $this->answeredBy($message),
             'tool_calls' => (int) $message->tool_calls,
             'created_at' => $message->created_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Which specialist answered this turn, as what, and why it was sent there.
+     *
+     * Null where nothing routed it: a question, a refusal that reached no specialist, a turn from
+     * before this was recorded, a turn withheld from this reader. Null is not "the generalist".
+     *
+     * @return array{agent: string, label: string, label_ar: string, task: string|null, why: string|null, why_ar: string|null}|null
+     */
+    private function answeredBy(AiMessage $message): ?array
+    {
+        $key = (string) $message->agent_key;
+
+        if ($key === '') {
+            return null;
+        }
+
+        // A specialist renamed or retired since still names itself by the key it answered under.
+        $profile = AgentRegistry::has($key) ? AgentRegistry::get($key) : null;
+
+        return [
+            'agent' => $key,
+            'label' => $profile->label ?? $key,
+            'label_ar' => $profile->labelAr ?? $key,
+            'task' => $message->task,
+            'why' => $message->routed_why,
+            'why_ar' => TaskClass::REASONS_AR[(string) $message->routed_why] ?? null,
         ];
     }
 }

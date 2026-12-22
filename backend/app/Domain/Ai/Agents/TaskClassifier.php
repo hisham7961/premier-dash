@@ -193,6 +193,105 @@ final class TaskClassifier
      */
     private const EXPLICIT = [
         /*
+         * V4 §27's ten legal question kinds come FIRST, ahead of everything, and the ordering is
+         * the whole mechanism — `firstMatch()` returns the first group with any match, in
+         * declaration order.
+         *
+         * Each of the ten would otherwise be taken by a word that is in the sentence but is not
+         * what the sentence is about. "What corrective action should we take on the overdue VAT
+         * return?" reaches `decisions` on "what should we"; "prepare the file for our accountant"
+         * reaches `report` on "prepare"/"file"; "are we compliant?" reaches `audit` on nothing at
+         * all and falls to the generalist. In each case the answer would come from a specialist
+         * with no legal tool in its subset, which is the quiet version of the failure: not a
+         * refusal, but a confident answer from the wrong engine.
+         *
+         * Every group is narrow on purpose. A legal word that also lives in ordinary finance
+         * vocabulary — "liability", "due", "filing" on its own — is NOT here, because taking an
+         * existing finance question away from the CFO or the Tax specialist would be a regression
+         * dressed as a feature. `legal_tax_due` is the tightest of the ten for exactly that
+         * reason: it matches the statutory framing ("tax obligation", "statutory tax") and leaves
+         * "how much tax did we collect" where it has always gone.
+         *
+         * A reader who lacks `legal.view` still classifies to one of these keys and then falls
+         * back at the permission step in `classify()`, with task `unclassified` and the
+         * generalist answering — which is the existing behaviour for every specialist and means a
+         * reader without legal access is never shown that legal tooling exists.
+         */
+        'legal_contract' => [
+            'review this contract', 'review the contract', 'contract review', 'check this contract',
+            'review this agreement', 'clauses in this contract', 'contract clause',
+            'مراجعة العقد', 'راجع هذا العقد', 'راجع العقد', 'بنود العقد', 'مراجعة هذه الاتفاقية',
+        ],
+        'legal_expansion' => [
+            'open a company in', 'open an entity in', 'set up a company in', 'incorporate in',
+            'incorporation', 'expand into', 'expanding into', 'establish in', 'new market',
+            // Not a bare 'branch in': *which law applies to a branch in Dubai* is a question
+            // about the law, and the expansion advisor has nothing to say about it.
+            'what do we need to open', 'open a branch in', 'set up a branch in',
+            'فتح شركة في', 'تأسيس شركة', 'التأسيس في', 'التوسع إلى', 'التوسع في سوق',
+            'سوق جديد', 'فتح فرع في', 'ماذا نحتاج لفتح',
+        ],
+        'legal_workpapers' => [
+            'for our accountant', 'for the accountant', 'for our lawyer', 'for the lawyer',
+            'for our auditor', 'advisor pack', 'workpaper', 'work paper', 'audit file',
+            'file for the accountant', 'pack for the accountant',
+            'لمحاسبنا', 'للمحاسب', 'لمحامينا', 'للمحامي', 'لمدققنا', 'ملف المحاسب',
+            'ملف المراجعة', 'حزمة المستشار',
+        ],
+        'legal_documents' => [
+            'documents are missing', 'missing documents', 'documents do we need',
+            'which documents', 'what documents', 'missing licence', 'missing license',
+            'missing certificate', 'expired licence', 'expired license',
+            'المستندات الناقصة', 'مستندات ناقصة', 'ما المستندات', 'أي مستندات',
+            'رخصة منتهية', 'شهادة ناقصة', 'الرخصة المنتهية',
+        ],
+        'legal_remediation' => [
+            'corrective action', 'corrective actions', 'how do we fix', 'how do we become compliant',
+            'what do we need to do to comply', 'remediate', 'remediation', 'put it right',
+            'إجراء تصحيحي', 'إجراءات تصحيحية', 'الإجراء التصحيحي', 'الإجراءات التصحيحية',
+            'كيف نصحح', 'كيف نمتثل', 'ماذا نفعل لنمتثل',
+            'معالجة المخالفة',
+        ],
+        /*
+         * Before `legal_obligations`, because *what tax obligation do we have* is a question
+         * about statutory tax and the obligations list would take it on the word "obligation".
+         * Both reach the same profile, so what this ordering decides is which of the ten the
+         * execution history records — and a reader auditing why the tax reading ran is owed the
+         * right one.
+         */
+        'legal_tax_due' => [
+            'tax obligation', 'tax obligations', 'statutory tax', 'statutory liability',
+            'tax we owe the authority', 'taxes we owe', 'tax registration threshold',
+            'الالتزام الضريبي', 'الالتزامات الضريبية', 'الضريبة النظامية', 'الضرائب المستحقة علينا',
+            'حد التسجيل الضريبي',
+        ],
+        'legal_obligations' => [
+            'obligation', 'obligations', 'overdue filing', 'filings are due', 'filing due',
+            'statutory deadline', 'compliance deadline', 'legal deadline', 'returns are due',
+            'what is overdue', 'what do we owe the authority',
+            'التزام قانوني', 'الالتزامات', 'التزاماتنا', 'موعد قانوني', 'المواعيد القانونية',
+            'إقرارات مستحقة', 'الإقرارات المتأخرة', 'ما المتأخر',
+        ],
+        'legal_risk' => [
+            'legal risk', 'legal risks', 'legal exposure', 'penalty exposure', 'legal case',
+            'legal cases', 'litigation', 'our legal risk',
+            'مخاطر قانونية', 'المخاطر القانونية', 'التعرض القانوني', 'تعرض الغرامات',
+            'قضية قانونية', 'القضايا القانونية', 'تقاض',
+        ],
+        'legal_law' => [
+            'which law applies', 'what law applies', 'applicable law', 'applicable laws',
+            'which regulation', 'what regulation', 'legal basis for', 'under which article',
+            'أي قانون ينطبق', 'ما القانون المطبق', 'القوانين المطبقة', 'القانون الواجب التطبيق',
+            'أي لائحة', 'الأساس القانوني',
+        ],
+        'legal_standing' => [
+            'legal standing', 'legal position', 'are we compliant', 'are we in good standing',
+            'compliance status', 'our compliance', 'compliant with', 'regulatory standing',
+            'legally in order', 'legal status of',
+            'الموقف القانوني', 'الوضع القانوني', 'هل نحن ممتثلون', 'حالة الامتثال', 'امتثالنا',
+            'سلامة الوضع النظامي', 'الوضع النظامي',
+        ],
+        /*
          * V3 §41's five named questions come first, ahead of `report`, `forecast` and
          * `comparison`, because each of them would otherwise be caught by a word that is in the
          * sentence but is not what the sentence is about. §41's own examples are the proof:

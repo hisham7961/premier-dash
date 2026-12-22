@@ -39,6 +39,19 @@ final class Minimiser
         'company' => 'O',
         'brand' => 'B',
         'category' => 'G',
+        // V4 §27. A legal entity is one of the owner's own legal persons and a counterparty is
+        // somebody else's — different letters because they are different kinds of disclosure, and
+        // a conversation that tokenised both as 'O' would make a reader unable to tell which of
+        // the two a stray token referred to.
+        //
+        // Being here is what keeps them tokenised on the SECOND turn as well as the first:
+        // `Conversations::identitiesIn()` reads this constant to decide what counts as an
+        // identity in a replayed transcript, and a kind missing from it goes back out in plain
+        // text as history under protected mode. That is the trap, and it is why adding a legal
+        // tool means adding its kinds here in the same change.
+        'legal_entity' => 'L',
+        'counterparty' => 'K',
+        'authority' => 'A',
     ];
 
     /** Lowercased name => token. */

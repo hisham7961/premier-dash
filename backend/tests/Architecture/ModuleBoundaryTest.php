@@ -75,7 +75,9 @@ final class ModuleBoundaryTest extends TestCase
         // `Platform` knows nothing about authentication. The alternative is a second home
         // for a provider's credentials, which is what that vault exists to prevent.
         'Access' => ['Platform'],
-        'Ai' => ['Access', 'Analytics', 'Business', 'Intelligence', 'Quality', 'Reporting'],
+        // V4 §27's legal officer reads `Legal\Workspace`, so a legal answer comes from recorded
+        // obligations and cited rules. `Legal` knows nothing about a model.
+        'Ai' => ['Access', 'Analytics', 'Business', 'Intelligence', 'Legal', 'Quality', 'Reporting'],
         'Analytics' => ['Access', 'Intelligence', 'Money', 'Odoo', 'Sync'],
         'Approvals' => ['Access'],
         'Budgeting' => ['Access', 'Analytics', 'Business', 'Intelligence', 'Money'],

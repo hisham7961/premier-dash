@@ -5211,7 +5211,7 @@
         "/api/v1/ai/conversations/{conversation}": {
             "get": {
                 "operationId": "aiConversationsShow",
-                "summary": "One conversation and its turns. Every turn is re-authorised against the reader's company access at read time, not at write time: a turn covering a company they have since lost comes back withheld, with no content, no figures and no citations. The stored row is left intact. The title goes with them, on the same all-or-nothing rule, because the subject of a withheld question is itself the thing being withheld.",
+                "summary": "One conversation and its turns. Every turn is re-authorised against the reader's company access at read time, not at write time: a turn covering a company they have since lost comes back withheld, with no content, no figures and no citations. The stored row is left intact. The title goes with them, on the same all-or-nothing rule, because the subject of a withheld question is itself the thing being withheld. `answered_by` names the specialist that answered a turn, the task it answered it as and the reason it was sent there, in both languages, as recorded when it answered. Null means nothing routed the turn or it was recorded before this was kept, not that the generalist answered.",
                 "tags": [
                     "Analytics"
                 ],
