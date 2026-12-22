@@ -36,8 +36,8 @@ const auth = useAuthStore();
 const router = useRouter();
 const { entityId } = useLegalEntity();
 
-const register = useLegalList((entity, params, signal) => api.list(entity, params, signal), ['status']);
-const { meta, rows, filters, resource } = register;
+const register = useLegalList((entity, params, signal) => api.list(entity, params, signal), ['status'], ['place']);
+const { meta, rows, filters, resource, viewed } = register;
 
 const said = (row, key) => inLocale(row, key, locale.value);
 const page = (row) => ({ name: 'legal.filing', params: { filing: row.id } });
@@ -109,7 +109,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
 </script>
 
 <template>
-  <LegalPage :title="t('legal.filing.title')" :subtitle="t('legal.filing.subtitle')" entity>
+  <LegalPage :title="t('legal.filing.title')" :subtitle="t('legal.filing.subtitle')" entity :follows="['place']">
     <template v-if="mayOpen && meta && meta.total > 0" #actions>
       <UiButton variant="primary" :loading="opening" @click="begin">{{ t('legal.filing.open.title') }}</UiButton>
     </template>
@@ -127,7 +127,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
     </template>
 
     <ResourceState :resource="resource" :rows="6">
-      <NothingYet v-if="none" :text="t(closed ? 'legal.filing.notOpen' : 'legal.filing.none')">
+      <NothingYet v-if="none" :text="t(closed ? 'legal.filing.notOpen' : viewed ? 'legal.view.nothing' : 'legal.filing.none')">
         <UiButton v-if="mayOpen" variant="primary" :loading="opening" @click="begin">{{ t('legal.filing.open.title') }}</UiButton>
       </NothingYet>
       <PageSection v-else :title="t('legal.filing.register')" framed>

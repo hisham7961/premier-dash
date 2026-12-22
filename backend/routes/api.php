@@ -3355,6 +3355,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *   `legal.approve_actions`       decide a verdict on a claim, and let a person use
                  *                                 a text drafted about a recall.
                  */
+                Route::get('choices/view', [LegalChoiceController::class, 'view'])->name('choices.view');
                 Route::get('choices/accepted-texts', [LegalChoiceController::class, 'acceptedTexts'])->name('choices.accepted-texts');
                 Route::get('choices/people', [LegalChoiceController::class, 'people'])
                     ->middleware('permission:legal.manage_obligations')->name('choices.people');

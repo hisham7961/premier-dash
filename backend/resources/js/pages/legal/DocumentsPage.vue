@@ -50,6 +50,7 @@ const BEHIND = ['authority_id', 'state', 'issued_from', 'issued_to', 'expires_fr
 const list = useLegalList(
     (entity, params, signal) => api.documents(entity, params, signal),
     ['q', 'classification', ...BEHIND, 'expiry', 'authoritative_expiry', 'awaiting_review', 'held'],
+    ['place'],
 );
 const { resource, meta, filters, rows } = list;
 
@@ -103,7 +104,7 @@ function added(document) {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.document.title')" :subtitle="t('legal.document.subtitle')" entity>
+  <LegalPage :title="t('legal.document.title')" :subtitle="t('legal.document.subtitle')" entity :follows="['place']">
     <template #actions>
       <UiButton v-if="mayAdd" variant="primary" @click="adding = true">{{ t('legal.document.add') }}</UiButton>
     </template>

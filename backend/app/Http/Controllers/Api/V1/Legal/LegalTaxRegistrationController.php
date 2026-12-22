@@ -20,6 +20,7 @@ use App\Domain\Tax\TaxConsistency;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\CrossBorderDetermination;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\Partner;
 use App\Models\User;
@@ -48,15 +49,19 @@ final class LegalTaxRegistrationController extends Controller
 
     public function show(Request $request, LegalEntity $entity, TaxConsistency $consistency): JsonResponse
     {
-        $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
+        $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d'], 'jurisdiction_id' => ['sometimes', 'nullable', 'integer']]);
         $on = CarbonImmutable::parse($data['as_of'] ?? 'today');
+        $within = isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null;
         $reader = $request->user();
         $mayReadTax = $reader->hasPermission(Permissions::FINANCE_VIEW) && $reader->hasPermission(Permissions::FINANCE_VIEW_TAX);
         $forms = $this->forms->of($entity, $on);
 
         return response()->json([
             'data' => [
-                'registrations' => $this->registrations->of($entity, $on),
+                'registrations' => array_values(array_filter(
+                    $this->registrations->of($entity, $on),
+                    static fn (array $row): bool => $within === null || in_array($row['jurisdiction']['id'] ?? null, $within, true),
+                )),
                 'companies' => $this->registrations->statedByTheOwner($entity, $on),
                 'domains' => $this->coverage->of($entity, $on),
                 'us_classification' => UsClassification::of($entity, $on),

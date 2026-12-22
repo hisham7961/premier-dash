@@ -29,6 +29,7 @@ use App\Http\Support\EntityRecords;
 use App\Http\Support\Refusal;
 use App\Http\Support\Words;
 use App\Jobs\ReevaluateAfterChange;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
@@ -91,6 +92,10 @@ class LegalEntityController extends Controller
 
         if ($request->string('country')->isNotEmpty()) {
             $query->where('country_code', strtoupper($request->string('country')->value()));
+        }
+
+        if ($request->integer('jurisdiction_id') > 0) {
+            $query->whereIn('jurisdiction_id', Jurisdiction::idsWithin($request->integer('jurisdiction_id')));
         }
 
         if ($request->string('search')->trim()->isNotEmpty()) {

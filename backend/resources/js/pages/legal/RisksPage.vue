@@ -48,18 +48,20 @@ const register = useLegalList(
         ...(found ? window(found) : {}),
     }, signal),
     ['found', 'show', 'severity', 'likelihood', 'determination', 'passed'],
+    ['place'],
 );
 
-const { filters } = register;
+const { filters, view, viewed } = register;
 const found = computed(() => filters.value.found || 'any');
 
 function window(key) {
     return { detected_from: foundFrom(key), detected_to: today() };
 }
 
-const inWindow = () => ({ from: foundFrom(found.value), to: today() });
-const exposure = useEntityResource((entity, signal) => api.exposure(entity, inWindow(), signal), () => found.value);
-const grid = useEntityResource((entity, signal) => api.grid(entity, { ...inWindow(), open: true }, signal), () => found.value);
+const inWindow = () => ({ ...view.value, from: foundFrom(found.value), to: today() });
+const askedOf = () => JSON.stringify([view.value, found.value]);
+const exposure = useEntityResource((entity, signal) => api.exposure(entity, inWindow(), signal), askedOf);
+const grid = useEntityResource((entity, signal) => api.grid(entity, { ...inWindow(), open: true }, signal), askedOf);
 
 /* ── What it could cost ────────────────────────────────────────────────────────────────── */
 
@@ -162,7 +164,7 @@ function recorded() {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.risk.title')" :subtitle="t('legal.risk.subtitle')" entity>
+  <LegalPage :title="t('legal.risk.title')" :subtitle="t('legal.risk.subtitle')" entity :follows="['place']">
     <template v-if="mayRecord" #actions>
       <UiButton variant="primary" @click="recording = true">{{ t('legal.risk.record') }}</UiButton>
     </template>
@@ -207,7 +209,7 @@ function recorded() {
 
     <PageSection :title="t('legal.risk.heat')">
       <ResourceState :resource="grid">
-        <p v-if="cells.cells.length === 0" class="none">{{ t('legal.risk.noneRecorded') }}</p>
+        <p v-if="cells.cells.length === 0" class="none">{{ t(viewed ? 'legal.view.nothing' : 'legal.risk.noneRecorded') }}</p>
         <RiskGrid v-else :grid="cells" @open="openCell" />
       </ResourceState>
     </PageSection>
@@ -227,7 +229,7 @@ function recorded() {
         </template>
       </FilterBar>
       <ResourceState :resource="register.resource">
-        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || found !== 'any' ? 'legal.risk.noneMatch' : 'legal.risk.noneRecorded')" :retryable="false" />
+        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || viewed || found !== 'any' ? 'legal.risk.noneMatch' : 'legal.risk.noneRecorded')" :retryable="false" />
         <div v-else class="framed">
           <DataTable :columns="columns" :rows="rows" :row-to="(row) => ({ name: 'legal.risk', params: { risk: row.id } })">
             <template #cell-title="{ row }">

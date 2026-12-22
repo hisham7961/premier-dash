@@ -43,8 +43,14 @@ final class LegalIndustryController extends Controller
 
     public function index(Request $request, int $entity, CompanyContext $companies, RecordedDealings $records): JsonResponse
     {
-        $asked = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
-        $asOf = CarbonImmutable::parse($asked['as_of'] ?? 'now')->startOfDay();
+        $data = $request->validate([
+            'as_of' => ['sometimes', 'date_format:Y-m-d'],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
+        ]);
+        $asOf = CarbonImmutable::parse($data['as_of'] ?? 'now')->startOfDay();
+        $within = isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null;
+        $only = $data['activity_code'] ?? null;
         $row = LegalEntity::query()->whereKey($entity)->first();
 
         if (! $row instanceof LegalEntity) {
@@ -56,8 +62,17 @@ final class LegalIndustryController extends Controller
         $places = EntityJurisdictions::idsOn($row, $asOf->toDateString());
         $markets = EntityJurisdictions::dealtWith($row, $asOf, $places, $records->reach($row, $asOf));
 
-        $requirements = ActivityRequirements::of($row, $asOf, $held, $markets);
-        $asked = [...$places, ...array_keys($markets)];
+        $requirements = array_values(array_filter(
+            ActivityRequirements::of($row, $asOf, $held, $markets),
+            static fn (array $one): bool => ($within === null || in_array($one['jurisdiction_id'], $within, true))
+                && ($only === null || in_array($only, $one['activities'], true)),
+        ));
+        // Narrowed once everything is worked out: what an activity brings is read beside the others.
+        $activities = array_values(array_filter($activities, static fn (array $one): bool => $only === null || $one['code'] === $only));
+        $asked = array_values(array_filter(
+            [...$places, ...array_keys($markets)],
+            static fn (int $place): bool => $within === null || in_array($place, $within, true),
+        ));
         $codes = array_values(array_filter(array_column($activities, 'code')));
         $coverage = ActivityCoverage::of($asked, $codes, $asOf->toDateString());
 
@@ -193,7 +208,7 @@ final class LegalIndustryController extends Controller
         $places = Jurisdiction::query()
             ->when(
                 isset($data['jurisdiction_id']),
-                static fn ($q) => $q->whereKey($data['jurisdiction_id']),
+                static fn ($q) => $q->whereKey(Jurisdiction::idsWithin((int) $data['jurisdiction_id'])),
                 static fn ($q) => $q->where('level', 'country')
                     ->orWhereIn('id', CountryPack::query()->real()->select('jurisdiction_id')),
             )

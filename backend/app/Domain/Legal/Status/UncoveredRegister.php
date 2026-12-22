@@ -28,6 +28,7 @@ final class UncoveredRegister
     public const PART_OF_THE_YEAR = 'part_of_the_year';
 
     /**
+     * @param  list<int>|null  $within  the places asked about, or null for every one of the entity's
      * @return array{
      *     year: array{from: string, to: string},
      *     jurisdictions: list<array<string, mixed>>,
@@ -36,11 +37,14 @@ final class UncoveredRegister
      *     note: array{en: string, ar: string},
      * }
      */
-    public function of(LegalEntity $entity, string $today): array
+    public function of(LegalEntity $entity, string $today, ?array $within = null): array
     {
         $from = CarbonImmutable::parse($today)->startOfYear()->toDateString();
         $to = CarbonImmutable::parse($today)->endOfYear()->toDateString();
-        $places = EntityJurisdictions::on($entity, $today);
+        $places = array_values(array_filter(
+            EntityJurisdictions::on($entity, $today),
+            static fn (Jurisdiction $place): bool => $within === null || in_array((int) $place->id, $within, true),
+        ));
         $windows = $this->windows(array_map(static fn (Jurisdiction $place): int => (int) $place->id, $places));
 
         $jurisdictions = [];
@@ -79,7 +83,7 @@ final class UncoveredRegister
         return [
             'year' => ['from' => $from, 'to' => $to],
             'jurisdictions' => $jurisdictions,
-            'obligations' => $this->obligations($entity),
+            'obligations' => $this->obligations($entity, $within),
             'subjects_uncovered' => $subjects,
             'note' => [
                 'en' => 'That does not mean nothing is owed. It means no approved rule says either way.',
@@ -91,14 +95,16 @@ final class UncoveredRegister
     /**
      * Duties on record whose rule nobody stands behind for their period.
      *
+     * @param  list<int>|null  $within
      * @return list<array<string, mixed>>
      */
-    private function obligations(LegalEntity $entity): array
+    private function obligations(LegalEntity $entity, ?array $within): array
     {
         return LegalObligation::query()
             ->where('legal_entity_id', $entity->id)
             ->where('lifecycle_state', '<>', LegalObligation::CLOSED)
             ->whereIn('status_because', StatusJudgement::UNCOVERED)
+            ->when($within !== null, static fn ($q) => $q->whereIn('jurisdiction_id', $within))
             ->with(['rule:id,key,title,title_ar', 'jurisdiction:id,code', 'determinedByVersion.packVersion'])
             ->orderBy('id')
             ->limit(ConfirmedCritical::LIMIT)
