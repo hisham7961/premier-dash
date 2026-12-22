@@ -303,7 +303,7 @@ test('whoever agrees sees every word that would change, and agrees to those word
         await confirm(page, 'Agree');
         assert.deepEqual(sent(page), [], 'the qualification is asked for first');
 
-        await page.fill('Qualification', 'Certified accountant');
+        await page.fill('Your qualification to decide this', 'Certified accountant');
         await confirm(page, 'Agree');
         assert.deepEqual(sent(page).map(({ path, body }) => [path, body]), [['/legal/approvals/25/approval', { seen_digest: 'digest-25', qualification: 'Certified accountant' }]]);
     });

@@ -1,0 +1,335 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Modules\Reports;
+
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\Modules\ComplianceModule;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry as Modules;
+use App\Domain\Legal\Modules\Controls\ControlVocabulary;
+use App\Domain\Legal\Modules\Due\DueItem;
+use App\Domain\Legal\Modules\Due\DueItems;
+use App\Domain\Legal\Modules\Records\RecordPosition;
+use App\Domain\Legal\Modules\Records\RecordVocabulary;
+use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
+use App\Models\ComplianceControl;
+use App\Models\ComplianceEvidence;
+use App\Models\ComplianceRecord;
+use App\Models\ComplianceRequirement;
+use App\Models\LegalDocument;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Illuminate\Support\Collection;
+
+/**
+ * The questions a compliance report answers, each with its columns.
+ *
+ * The screen and the file are both read from here, so a file cannot hold a column the screen did
+ * not show. No column holds a person's name taken from a register, an identity number or an
+ * amount: a file travels further than the page it came from.
+ */
+final readonly class ComplianceReports
+{
+    public const REQUIREMENTS = 'requirements';
+
+    public const REGISTERS = 'registers';
+
+    public const DATES = 'dates';
+
+    public const CONTROLS = 'controls';
+
+    public const EVIDENCE = 'evidence';
+
+    private const NEVER_TESTED = 'never_tested';
+
+    /** @var array<string, array{0: string, 1: string, 2: string, 3: string}> Name and question, twice. */
+    private const NAMES = [
+        self::REQUIREMENTS => ['Requirements', 'المتطلبات', 'What is required of this entity, who asks for it, and where each stands.', 'ما هو مطلوب من هذا الكيان، ومن يطلبه، وحالة كل متطلب.'],
+        self::REGISTERS => ['Registers', 'السجلات', 'Every entry of the registers, and whether it is current.', 'كل قيود السجلات، وهل هي سارية.'],
+        self::DATES => ['Dates to meet', 'مواعيد يجب الالتزام بها', 'What expires, falls due or is to be reviewed over the next year.', 'ما ينتهي أو يستحق أو تحين مراجعته خلال السنة القادمة.'],
+        self::CONTROLS => ['Internal controls', 'الضوابط الداخلية', 'Each control, its last test and what is still open.', 'كل ضابط، وآخر اختبار له، وما زال مفتوحاً.'],
+        self::EVIDENCE => ['Evidence', 'الأدلة', 'The documents relied on, the exact version of each, and what it supports.', 'المستندات التي جرى الاستناد إليها، والنسخة المحددة من كل منها، وما تثبته.'],
+    ];
+
+    public function __construct(private DueItems $due) {}
+
+    public static function exists(string $dataset): bool
+    {
+        return isset(self::NAMES[$dataset]);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function describe(): array
+    {
+        return array_map(fn (string $key): array => [
+            'key' => $key,
+            'label' => self::NAMES[$key][0],
+            'label_ar' => self::NAMES[$key][1],
+            'about' => self::NAMES[$key][2],
+            'about_ar' => self::NAMES[$key][3],
+            'columns' => array_map(static fn (ReportColumn $column): array => $column->toArray(), array_values($this->columns($key, null))),
+            'statuses' => self::statuses($key),
+        ], array_keys(self::NAMES));
+    }
+
+    /**
+     * What the rows of one report can be narrowed to, which between them are all of its rows.
+     *
+     * @return array<string, array{en: string, ar: string}>
+     */
+    private static function statuses(string $dataset): array
+    {
+        return match ($dataset) {
+            self::REQUIREMENTS => RequirementVocabulary::statusLabels(),
+            self::REGISTERS => array_intersect_key(RecordVocabulary::statusLabels(), array_flip(RecordVocabulary::LIVE)),
+            self::DATES => [
+                'overdue' => ['en' => 'Already passed', 'ar' => 'فات موعده'],
+                'ahead' => ['en' => 'Still to come', 'ar' => 'لم يحن بعد'],
+            ],
+            self::CONTROLS => [
+                ...ControlVocabulary::resultLabels(),
+                self::NEVER_TESTED => ['en' => 'Never tested', 'ar' => 'لم يُختبر قط'],
+            ],
+            self::EVIDENCE => [
+                LegalDocument::ACTIVE => ['en' => 'Current version', 'ar' => 'النسخة الحالية'],
+                LegalDocument::SUPERSEDED => ['en' => 'Replaced since', 'ar' => 'حلّت محلها نسخة أحدث'],
+                LegalDocument::RETIRED => ['en' => 'No longer in use', 'ar' => 'لم تعد مستخدمة'],
+            ],
+        };
+    }
+
+    /** @return array{0: string, 1: string} */
+    public static function nameOf(string $dataset): array
+    {
+        return [self::NAMES[$dataset][0], self::NAMES[$dataset][1]];
+    }
+
+    /**
+     * The columns asked for, in the order the report declares them, or all of them.
+     *
+     * @param  list<string>  $wanted
+     * @return list<ReportColumn>
+     */
+    public function chosen(string $dataset, array $wanted, User $reader): array
+    {
+        $columns = $this->columns($dataset, $reader);
+
+        return array_values($wanted === [] ? $columns : array_intersect_key($columns, array_flip($wanted)));
+    }
+
+    /**
+     * The rows of one report, over the modules this reader may open.
+     *
+     * @param  array{module?: string|null, status?: string|null, jurisdiction_id?: int|null}  $filters
+     * @return array{rows: list<object>, withheld: int, relies_on: list<string>}
+     */
+    public function rows(LegalEntity $entity, string $dataset, array $filters, User $reader): array
+    {
+        $wanted = array_keys(Modules::every());
+
+        if (filled($filters['module'] ?? null)) {
+            $wanted = [(string) $filters['module']];
+        }
+
+        $rows = match ($dataset) {
+            self::REQUIREMENTS => $this->requirements($entity),
+            self::REGISTERS => $this->registers($entity),
+            self::DATES => collect($this->due->of($entity, 365)['items']),
+            self::CONTROLS => $this->controls($entity),
+            self::EVIDENCE => $this->evidence($entity),
+        };
+
+        $status = $filters['status'] ?? null;
+        $country = $filters['jurisdiction_id'] ?? null;
+
+        $asked = $rows->filter(static fn (object $row): bool => in_array(self::moduleOf($row), $wanted, true)
+            && (blank($status) || self::statusOf($row) === $status)
+            && (blank($country) || (int) ($row->jurisdiction_id ?? 0) === (int) $country));
+
+        $shown = $asked->filter(static fn (object $row): bool => $reader->hasPermission(Modules::get(self::moduleOf($row))->permission));
+
+        return [
+            'rows' => $shown->values()->all(),
+            'withheld' => $asked->count() - $shown->count(),
+            // What had to be held to see these rows, so a file can be refused to whoever loses it.
+            'relies_on' => $shown->map(static fn (object $row): string => Modules::get(self::moduleOf($row))->permission)->unique()->sort()->values()->all(),
+        ];
+    }
+
+    /** @return Collection<int, ComplianceRequirement> */
+    private function requirements(LegalEntity $entity): Collection
+    {
+        return ComplianceRequirement::query()
+            ->where('legal_entity_id', $entity->id)
+            ->current()
+            ->with(['jurisdiction', 'owner:id,name', 'ruleVersion', 'subject', 'currentAssessment'])
+            ->withCount('evidence')
+            ->orderBy('module_key')->orderBy('id')
+            ->get()->toBase();
+    }
+
+    /** @return Collection<int, ComplianceRecord> */
+    private function registers(LegalEntity $entity): Collection
+    {
+        return ComplianceRecord::query()
+            ->where('legal_entity_id', $entity->id)
+            ->live()
+            ->with(['jurisdiction', 'owner:id,name', 'amounts', 'links', 'approval'])
+            ->withCount('evidence')
+            ->orderBy('module_key')->orderBy('kind')->orderBy('id')
+            ->get()->toBase();
+    }
+
+    /** @return Collection<int, ComplianceControl> */
+    private function controls(LegalEntity $entity): Collection
+    {
+        return ComplianceControl::query()
+            ->where('legal_entity_id', $entity->id)
+            ->active()
+            ->with(['owner:id,name', 'tests' => static fn ($tests) => $tests->orderByDesc('tested_on')->orderByDesc('id')])
+            ->withCount(['exceptions as open_failures' => static fn ($exceptions) => $exceptions->stillOpen()])
+            ->orderBy('id')
+            ->get()->toBase();
+    }
+
+    /** @return Collection<int, ComplianceEvidence> */
+    private function evidence(LegalEntity $entity): Collection
+    {
+        return ComplianceEvidence::query()
+            ->where('legal_entity_id', $entity->id)
+            ->with(['document.attachment', 'linker:id,name', 'record', 'requirement', 'assessment.requirement', 'step.run'])
+            ->orderBy('legal_document_id')->orderBy('id')
+            ->get()->toBase();
+    }
+
+    private static function moduleOf(object $row): string
+    {
+        return match (true) {
+            $row instanceof DueItem => $row->module,
+            $row instanceof ComplianceControl => Modules::INTERNAL_CONTROLS,
+            $row instanceof ComplianceEvidence => (string) ($row->record->module_key
+                ?? $row->requirement->module_key ?? $row->assessment?->requirement->module_key ?? Modules::COMPLIANCE_WORKFLOWS),
+            default => (string) $row->module_key,
+        };
+    }
+
+    private static function statusOf(object $row): ?string
+    {
+        return match (true) {
+            $row instanceof DueItem => $row->isOverdue() ? 'overdue' : 'ahead',
+            $row instanceof ComplianceControl => $row->tests->first()?->result ?? self::NEVER_TESTED,
+            $row instanceof ComplianceEvidence => $row->document?->state,
+            default => $row->status,
+        };
+    }
+
+    /** @return array<string, ReportColumn> */
+    private function columns(string $dataset, ?User $reader): array
+    {
+        $module = new ReportColumn('module', 'text', 'Area', 'المجال', static fn (object $row): array => self::moduleWords(self::moduleOf($row)));
+        $country = new ReportColumn('jurisdiction', 'text', 'Country', 'الدولة', static fn (object $row): ?array => $row->jurisdiction === null ? null
+            : ['en' => $row->jurisdiction->name, 'ar' => $row->jurisdiction->name_ar ?? $row->jurisdiction->name]);
+        $owner = new ReportColumn('owner', 'text', 'Owner', 'المسؤول', static fn (object $row): ?string => $row instanceof DueItem ? $row->ownerName : $row->owner?->name);
+        $proof = new ReportColumn('evidence', 'number', 'Documents', 'المستندات', static fn (object $row): int => (int) $row->evidence_count);
+        $title = static fn (object $row): array => ['en' => (string) $row->title, 'ar' => (string) ($row->title_ar ?? $row->title)];
+
+        $columns = match ($dataset) {
+            self::REQUIREMENTS => [
+                $module,
+                new ReportColumn('title', 'text', 'Requirement', 'المتطلب', $title),
+                new ReportColumn('subject', 'text', 'About', 'يتعلق بـ', static fn (ComplianceRequirement $row): ?array => $row->subject === null ? null
+                    : ['en' => $row->subject->label, 'ar' => $row->subject->label_ar ?? $row->subject->label]),
+                $country,
+                new ReportColumn('source', 'text', 'Asked for by', 'مصدره', static fn (ComplianceRequirement $row): array => RequirementVocabulary::sourceLabels()[$row->source_class]),
+                new ReportColumn('applicability', 'text', 'Applies', 'الانطباق', static fn (ComplianceRequirement $row): array => RequirementVocabulary::applicabilityLabels()[$row->applicability]),
+                new ReportColumn('status', 'text', 'Status', 'الحالة', static fn (ComplianceRequirement $row): array => RequirementVocabulary::statusLabels()[$row->status]),
+                new ReportColumn('assessed_on', 'date', 'Assessed on', 'تاريخ التقييم', static fn (ComplianceRequirement $row): ?string => $row->currentAssessment?->assessed_on?->toDateString()),
+                new ReportColumn('due_on', 'date', 'Due', 'الموعد', static fn (ComplianceRequirement $row): ?string => $row->due_on?->toDateString()),
+                $owner, $proof,
+                new ReportColumn('rule_version', 'text', 'Rule version', 'نسخة القاعدة', static fn (ComplianceRequirement $row): ?string => $row->ruleVersion?->version_label),
+            ],
+            self::REGISTERS => [
+                $module,
+                new ReportColumn('kind', 'text', 'Register', 'السجل', static fn (ComplianceRecord $row): array => ['en' => (string) $row->definition()?->plural, 'ar' => (string) $row->definition()?->pluralAr]),
+                new ReportColumn('label', 'text', 'Entry', 'القيد', static fn (ComplianceRecord $row): array => ['en' => (string) $row->label, 'ar' => (string) ($row->label_ar ?? $row->label)]),
+                // A number on a document, except where the document is a person's.
+                new ReportColumn('reference', 'text', 'Reference', 'المرجع', static fn (ComplianceRecord $row): ?string => $row->definition()?->namesPeople === true ? null : $row->reference),
+                $country,
+                new ReportColumn('status', 'text', 'Status', 'الحالة', static fn (ComplianceRecord $row): array => RecordVocabulary::statusLabels()[$row->status]),
+                new ReportColumn('standing', 'text', 'Standing', 'الوضع', static fn (ComplianceRecord $row): array => RecordVocabulary::standingLabels()[RecordPosition::of($row)->standing]),
+                new ReportColumn('starts_on', 'date', 'From', 'من', static fn (ComplianceRecord $row): ?string => $row->starts_on?->toDateString()),
+                new ReportColumn('ends_on', 'date', 'To', 'إلى', static fn (ComplianceRecord $row): ?string => $row->ends_on?->toDateString()),
+                new ReportColumn('days_left', 'number', 'Days left', 'الأيام المتبقية', static fn (ComplianceRecord $row): ?int => RecordPosition::of($row)->daysLeft),
+                $owner, $proof,
+            ],
+            self::DATES => [
+                new ReportColumn('due_on', 'date', 'Date', 'التاريخ', static fn (DueItem $row): string => $row->dueOn),
+                new ReportColumn('days_left', 'number', 'Days left', 'الأيام المتبقية', static fn (DueItem $row): int => $row->daysLeft),
+                new ReportColumn('event', 'text', 'What happens', 'ما يحدث', static fn (DueItem $row): array => ['en' => $row->event, 'ar' => $row->eventAr]),
+                new ReportColumn('title', 'text', 'What it is about', 'ما يتعلق به', static fn (DueItem $row): array => ['en' => $row->title, 'ar' => $row->titleAr]),
+                $module,
+                new ReportColumn('reference', 'text', 'Reference', 'المرجع', static fn (DueItem $row): ?string => $row->reference),
+                $owner,
+                new ReportColumn('set_by_law', 'text', 'Set by a rule', 'حددته قاعدة', static fn (DueItem $row): bool => $row->setByLaw),
+            ],
+            self::CONTROLS => [
+                new ReportColumn('title', 'text', 'Control', 'الضابط', $title),
+                $owner,
+                new ReportColumn('frequency', 'text', 'Tested', 'يُختبر', static fn (ComplianceControl $row): ?array => ControlVocabulary::frequencyLabels()[$row->test_frequency] ?? null),
+                new ReportColumn('defined', 'text', 'Fully defined', 'مكتمل التعريف', static fn (ComplianceControl $row): bool => $row->isComplete()),
+                new ReportColumn('last_tested_on', 'date', 'Last tested', 'آخر اختبار', static fn (ComplianceControl $row): ?string => $row->tests->first()?->tested_on?->toDateString()),
+                // Never tested is not a control that worked, so it is said and not left blank.
+                new ReportColumn('result', 'text', 'Result', 'النتيجة', static fn (ComplianceControl $row): array => ControlVocabulary::resultLabels()[$row->tests->first()?->result] ?? ['en' => 'Never tested', 'ar' => 'لم يُختبر قط']),
+                new ReportColumn('open_failures', 'number', 'Failures still open', 'إخفاقات ما زالت مفتوحة', static fn (ComplianceControl $row): int => (int) $row->open_failures),
+            ],
+            self::EVIDENCE => $this->evidenceColumns($module, $reader),
+        };
+
+        return array_column(array_map(static fn (ReportColumn $column): array => [$column->key, $column], $columns), 1, 0);
+    }
+
+    /** @return list<ReportColumn> */
+    private function evidenceColumns(ReportColumn $module, ?User $reader): array
+    {
+        $words = $reader === null ? null : DocumentDisclosure::visibleTo($reader);
+        $title = static function (ComplianceEvidence $row) use ($words): ?array {
+            $document = $row->document;
+
+            return match (true) {
+                $document === null, $words === null => null,
+                ! $words->showsWordsOf($document) => ['en' => DocumentDisclosure::MASK, 'ar' => DocumentDisclosure::MASK],
+                default => ['en' => (string) $document->title, 'ar' => (string) $document->title_ar],
+            };
+        };
+
+        return [
+            new ReportColumn('document', 'text', 'Document', 'المستند', $title),
+            new ReportColumn('version', 'number', 'Version', 'النسخة', static fn (ComplianceEvidence $row): int => (int) $row->document_version),
+            new ReportColumn('supports', 'text', 'What it supports', 'ما يثبته', static function (ComplianceEvidence $row): array {
+                $about = $row->requirement ?? $row->assessment?->requirement ?? $row->step;
+
+                return $row->record !== null
+                    ? ['en' => (string) $row->record->label, 'ar' => (string) ($row->record->label_ar ?? $row->record->label)]
+                    : ['en' => (string) $about?->title, 'ar' => (string) ($about?->title_ar ?? $about?->title)];
+            }),
+            $module,
+            new ReportColumn('replaced', 'text', 'Replaced since', 'حلّ محله غيره', static fn (ComplianceEvidence $row): bool => $row->document !== null && $row->document->state !== LegalDocument::ACTIVE),
+            new ReportColumn('file_held', 'text', 'File held', 'الملف محفوظ', static fn (ComplianceEvidence $row): bool => $row->document !== null && ! $row->document->bytesAreGone()),
+            new ReportColumn('retain_until', 'date', 'Kept until', 'يُحفظ حتى', static fn (ComplianceEvidence $row): ?string => $row->document?->retain_until?->toDateString()),
+            new ReportColumn('on_hold', 'text', 'On legal hold', 'تحت حفظ قانوني', static fn (ComplianceEvidence $row): bool => (bool) $row->document?->legal_hold),
+            new ReportColumn('linked_on', 'date', 'Relied on since', 'جرى الاستناد إليه في', static fn (ComplianceEvidence $row): ?string => $row->linked_at?->setTimezone(BusinessTime::zone())->toDateString()),
+            new ReportColumn('linked_by', 'text', 'By', 'بواسطة', static fn (ComplianceEvidence $row): ?string => $row->linker?->name),
+            new ReportColumn('sha256', 'text', 'Fingerprint of the file', 'بصمة الملف', static fn (ComplianceEvidence $row): ?string => $row->document_sha256),
+        ];
+    }
+
+    /** @return array{en: string, ar: string} */
+    private static function moduleWords(string $key): array
+    {
+        $module = Modules::get($key);
+
+        return ['en' => $module instanceof ComplianceModule ? $module->label : $key, 'ar' => $module instanceof ComplianceModule ? $module->labelAr : $key];
+    }
+}

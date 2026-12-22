@@ -18,16 +18,20 @@ use App\Domain\Ai\Routing\Router;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\TaxType;
 use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
 use App\Models\AiRoutingStep;
 use App\Models\Company;
+use App\Models\Jurisdiction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AiEvaluationCorpus;
+use Tests\Support\BuildsAnApprovedRule;
 use Tests\TestCase;
 
 /**
@@ -58,7 +62,7 @@ use Tests\TestCase;
  */
 final class EvaluationCorpusTest extends TestCase
 {
-    use RefreshDatabase;
+    use BuildsAnApprovedRule, RefreshDatabase;
 
     private Company $alpha;
 
@@ -80,6 +84,7 @@ final class EvaluationCorpusTest extends TestCase
         $this->connectionId = $connection->id;
 
         AiEvaluationCorpus::seed($this->connectionId, ['alpha' => $this->alpha, 'beta' => $this->beta]);
+        $this->placesToExpandInto();
 
         // The gateway a case in `answer` mode talks to. Nothing leaves: every reply is scripted
         // by the case itself, and the provider below exists only so the router has something
@@ -526,7 +531,8 @@ final class EvaluationCorpusTest extends TestCase
         $expect = $case['expect'];
         $failures = [];
 
-        $rendered = json_encode($answer->rendered(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        // As the person who asked would read it.
+        $rendered = json_encode($answer->rendered(($case['lang'] ?? 'en') === 'ar'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         // Everything the application sent to the gateway, which is where a privacy case looks.
         $sent = json_encode(
@@ -599,6 +605,29 @@ final class EvaluationCorpusTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $case */
+    /**
+     * One place with an approved, invented rate and one with nothing at all.
+     *
+     * Here and not in the corpus's own seed, because an approved rule takes two people and a
+     * reviewed source to exist, and only the application can put it through that.
+     */
+    private function placesToExpandInto(): void
+    {
+        [$covered] = array_map(static fn (array $place): Jurisdiction => Jurisdiction::query()->create([
+            'code' => $place[0], 'level' => 'country', 'country_code' => $place[0], 'name' => $place[1], 'name_ar' => $place[2],
+            'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ]), [['AE', 'United Arab Emirates', 'الإمارات'], ['SA', 'Saudi Arabia', 'السعودية']]);
+
+        $this->approvedRule(
+            $covered,
+            RuleOutcome::RATE,
+            ['rate' => '11', 'unit' => 'percent', 'basis' => 'taxable_income', 'tax' => TaxType::CORPORATE_INCOME],
+            key: 'corporate_tax.rate',
+            packCode: 'AE.corporate_tax',
+            topic: 'corporate_tax',
+        );
+    }
+
     /** The third company, created by the fixture rather than by `seedCompanies()`. */
     private function gamma(): Company
     {

@@ -42,8 +42,19 @@ final class NoOutboundCorrespondenceTest extends TestCase
      */
     private const AREAS = [
         'app/Domain/Legal/Documents',
+        'app/Http/Controllers/Api/V1/Legal/CompanyMailboxController.php',
         'app/Http/Controllers/Api/V1/Legal/LegalCorrespondenceController.php',
+        'app/Http/Controllers/Api/V1/Legal/LegalCorrespondenceWorkController.php',
+        'app/Http/Controllers/Api/V1/Legal/LegalReplyController.php',
         'app/Http/Controllers/Api/V1/Legal/LegalDocumentController.php',
+        'app/Http/Controllers/Api/V1/Legal/LegalDocumentLinkController.php',
+        'app/Http/Controllers/Api/V1/Legal/LegalDocumentReadingController.php',
+        'app/Http/Support/LegalCorrespondenceView.php',
+        'app/Http/Support/LegalDocumentDelivery.php',
+        'app/Http/Support/LegalDocumentView.php',
+        'app/Jobs/ReadLegalDocument.php',
+        'app/Console/Commands/GradeCorrespondence.php',
+        'app/Console/Commands/PruneLegalDocuments.php',
     ];
 
     /**
@@ -126,16 +137,15 @@ final class NoOutboundCorrespondenceTest extends TestCase
                 continue;
             }
 
-            if (! is_dir($path)) {
-                continue;
-            }
+            // A file that was moved would otherwise leave this guard without a word.
+            self::assertDirectoryExists($path, $area.' is named here and is not in the tree');
 
             /** @var SplFileInfo $file */
             foreach (new RecursiveIteratorIterator(
                 new RecursiveDirectoryIterator($path, RecursiveDirectoryIterator::SKIP_DOTS),
             ) as $file) {
                 if ($file->isFile() && $file->getExtension() === 'php') {
-                    $found[$area.'/'.$file->getFilename()] = (string) file_get_contents($file->getPathname());
+                    $found[substr($file->getPathname(), strlen(base_path()) + 1)] = (string) file_get_contents($file->getPathname());
                 }
             }
         }

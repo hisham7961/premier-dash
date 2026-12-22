@@ -605,6 +605,73 @@ final class ConnectionRetentionTest extends TestCase
             );
     }
 
+    /**
+     * A key that restricts stops a purge with a database error. Each table that has one is counted
+     * beforehand, and a new one fails here until it is.
+     */
+    #[Test]
+    public function every_table_that_would_stop_a_purge_is_counted_first(): void
+    {
+        $mirrored = implode("', '", ConnectionRetention::SCOPED_TABLES);
+        $restricting = collect(DB::select(<<<SQL
+            select distinct conrelid::regclass::text as t
+            from pg_constraint
+            where contype = 'f' and confdeltype::text in ('r', 'a')
+              and confrelid::regclass::text in ('{$mirrored}')
+              and conrelid::regclass::text not in ('{$mirrored}')
+        SQL))->pluck('t')->sort()->values()->all();
+
+        self::assertNotSame([], $restricting);
+        self::assertSame($restricting, collect(ConnectionRetention::LEGAL_RECORDS)->pluck(0)->unique()->sort()->values()->all());
+    }
+
+    #[Test]
+    public function an_account_that_legal_evidence_rests_on_keeps_its_data_and_says_why(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $entity = $this->legalLink($connection, $first, 'Keeps A Description');
+        $invoice = (int) DB::table('invoices')->insertGetId([
+            'odoo_connection_id' => $connection->id, 'odoo_id' => 9, 'company_id' => $first->id, 'name' => 'SYN/9', 'move_type' => 'out_invoice',
+            'state' => 'posted', 'payment_state' => 'not_paid', 'invoice_date' => '2026-11-10', 'date' => '2026-11-10',
+            'currency_code' => 'KWD', 'company_currency_code' => 'KWD', 'amount_untaxed' => '1', 'amount_tax' => '0', 'amount_total' => '1',
+            'amount_residual' => '1', 'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('cross_border_facts')->insert([
+            'legal_entity_id' => $entity, 'invoice_id' => $invoice, 'record_kind' => 'supply', 'supply_kind' => 'goods', 'provenance' => 'asserted',
+            'effective_from' => '2026-11-10', 'recorded_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $connection->forceFill(['is_active' => false])->save();
+        $confirmed = ['current_password' => self::PASSWORD, 'confirm_name' => $connection->name];
+        $admin = $this->admin();
+
+        $refused = $this->actingAs($admin)->deleteJson("/api/v1/admin/odoo/{$connection->id}/data", $confirmed)
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'connection_holds_legal_records')
+            ->assertJsonPath('data.legal_records', ['cross-border descriptions' => 1]);
+        self::assertStringContainsString('1 cross-border descriptions', (string) $refused->json('message'));
+        self::assertSame(
+            $refused->json('message'),
+            $this->actingAs($admin)->getJson("/api/v1/admin/odoo/{$connection->id}/data")->assertOk()->json('meta.legal_records_warning'),
+            'it is said before anybody types a password',
+        );
+
+        // Not through the controller either, and nothing is half gone.
+        try {
+            ConnectionRetention::purge($connection);
+            self::fail('the purge ran');
+        } catch (RuntimeException $refusal) {
+            self::assertStringContainsString('They are kept', $refusal->getMessage());
+        }
+
+        self::assertDatabaseHas('invoices', ['id' => $invoice]);
+        self::assertSame(1, DB::table('legal_entity_companies')->count());
+
+        DB::table('cross_border_facts')->delete();
+        self::assertNull(ConnectionRetention::whyItIsKept($connection));
+        ConnectionRetention::purge($connection);
+        self::assertDatabaseMissing('invoices', ['id' => $invoice]);
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────────────
 
     private function admin(): User

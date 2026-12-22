@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Models\LegalEntity;
@@ -87,6 +88,9 @@ use Illuminate\Support\Collection;
  */
 final class PenaltyExposure
 {
+    /** The entity's company whose exchange rates price a penalty stated in another currency. */
+    private ?int $ratesOf = null;
+
     public function __construct(private readonly ?CurrencyConverter $converter = null) {}
 
     /**
@@ -107,6 +111,7 @@ final class PenaltyExposure
         // entity's own functional currency, else the one its verified companies agree on.
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
+        $this->ratesOf = $currency === null ? null : EntityBooks::ratesOf($companies, $currency);
 
         $risks = $this->risks($entity, $from, $to, $jurisdictionId);
 
@@ -227,11 +232,13 @@ final class PenaltyExposure
      * which of them had resolved the group. R4.14's refusal is not about one endpoint; it is about
      * the arithmetic, and the arithmetic now happens in one place.
      *
-     * @return array{buckets: array<string, string>, currency: string|null, rule_versions: list<int>, banded_buckets: list<string>, contributions: int, unpriceable: int, unavailable_reason: string|null}
+     * @return array{buckets: array<string, string>, currency: string|null, currency_decimals: int|null, rule_versions: list<int>, banded_buckets: list<string>, contributions: int, unpriceable: int, unavailable_reason: string|null}
      */
     public function seriesFor(LegalEntity $entity, string $from, string $to, ?int $jurisdictionId = null): array
     {
-        $currency = EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $currency = EntityBooks::currencyFor($entity, $companies);
+        $this->ratesOf = $currency === null ? null : EntityBooks::ratesOf($companies, $currency);
         $risks = $this->risks($entity, $from, $to, $jurisdictionId);
 
         $priceable = $risks->filter(static fn (LegalRisk $r): bool => $r->hasPenalty()
@@ -251,6 +258,7 @@ final class PenaltyExposure
             return [
                 'buckets' => [],
                 'currency' => null,
+                'currency_decimals' => null,
                 'rule_versions' => [],
                 'banded_buckets' => [],
                 'contributions' => 0,
@@ -281,6 +289,7 @@ final class PenaltyExposure
                     (string) $contribution['currency'],
                     $currency,
                     CarbonImmutable::parse((string) $contribution['date']),
+                    $this->ratesOf,
                 );
             } catch (\Throwable) {
                 // Counted, not dropped: a series missing an unknown number of months is a trend
@@ -307,6 +316,7 @@ final class PenaltyExposure
             // The unit. Published because every other money figure in this module carries one, and
             // a bare decimal string on a chart is a number a reader supplies their own currency for.
             'currency' => $currency,
+            'currency_decimals' => CurrencyPrecision::for($currency),
             'rule_versions' => $this->ruleVersionsOf($priceable),
             'banded_buckets' => $banded,
             'contributions' => $contributions,
@@ -318,6 +328,8 @@ final class PenaltyExposure
     /**
      * The rule versions a set of risks cites, in order — R21.21's "rule versions used".
      *
+     * Both of a risk's rules: the one it breaches, and the one its penalty was worked out from.
+     *
      * @param  Collection<int, LegalRisk>  $risks
      * @return list<int>
      */
@@ -326,8 +338,10 @@ final class PenaltyExposure
         $versions = [];
 
         foreach ($risks as $risk) {
-            if ($risk->legal_rule_version_id !== null) {
-                $versions[(int) $risk->legal_rule_version_id] = true;
+            foreach ([$risk->legal_rule_version_id, $risk->penalty_rule_version_id] as $versionId) {
+                if ($versionId !== null) {
+                    $versions[(int) $versionId] = true;
+                }
             }
         }
 
@@ -614,6 +628,7 @@ final class PenaltyExposure
                     strtoupper($risk->penalty_currency),
                     $currency,
                     $risk->detected_on ?? CarbonImmutable::now(),
+                    $this->ratesOf,
                 );
             } catch (\Throwable) {
                 return $decided[0];
@@ -667,6 +682,7 @@ final class PenaltyExposure
                         (string) $contribution['currency'],
                         $currency,
                         $on,
+                        $this->ratesOf,
                     );
                 } catch (\Throwable) {
                     /*
@@ -741,6 +757,9 @@ final class PenaltyExposure
                     'title' => $disclosure->parties ? $risk->title : null,
                     'title_ar' => $disclosure->parties ? $risk->title_ar : null,
                     'masked' => ! $disclosure->parties,
+
+                    // Each reading's own figure, so that the band above them can be checked.
+                    'penalty' => $disclosure->exposure ? RiskMoney::penalty($risk) : null,
                     'rule_version_id' => $risk->legal_rule_version_id === null ? null : (int) $risk->legal_rule_version_id,
                     'rule_version_label' => $risk->ruleVersion?->version_label,
                     'determination' => (string) $risk->determination,
@@ -811,8 +830,8 @@ final class PenaltyExposure
         foreach ($contributions as $contribution) {
             $on = CarbonImmutable::parse((string) $contribution['date']);
 
-            $low->add((string) $contribution['low'], (string) $contribution['currency'], $on);
-            $high->add((string) $contribution['high'], (string) $contribution['currency'], $on);
+            $low->add((string) $contribution['low'], (string) $contribution['currency'], $on, $this->ratesOf);
+            $high->add((string) $contribution['high'], (string) $contribution['currency'], $on, $this->ratesOf);
 
             if (($contribution['band'] ?? false) === true) {
                 $bands++;
@@ -924,9 +943,9 @@ final class PenaltyExposure
     {
         return Metric::unavailable(
             Unavailable::NOT_PERMITTED,
-            'This figure needs the '.$permission.' permission.',
+            'This is an amount of money, and your access does not include the amounts in this register.',
             ['permission' => $permission],
-            'يتطلب هذا الرقم صلاحية '.$permission.'.',
+            'هذا مبلغ مالي، وصلاحيتك لا تشمل مبالغ هذا السجل.',
         );
     }
 }

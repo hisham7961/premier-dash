@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import AskButton from '../components/AskButton.vue';
+import CrossingLink from '../components/legal/crossBorder/CrossingLink.vue';
 import UiCard from '../components/UiCard.vue';
 import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
@@ -13,11 +14,13 @@ import AlertBanner from '../components/AlertBanner.vue';
 import { moneyDecimals, formatPercent } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useAuthStore } from '../stores/auth.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatList, formatNumber } from '../lib/format.js';
 
 const route = useRoute();
+const auth = useAuthStore();
 const { t, locale } = useI18n();
 
 /*
@@ -167,6 +170,7 @@ onMounted(load);
                     <div><dt>{{ t('invoices.total') }}</dt><dd class="facts__strong"><MoneyText :value="invoice.amount_total" :currency="invoice.currency" :decimals="places" /></dd></div>
                     <div><dt>{{ t('invoices.outstanding') }}</dt><dd class="facts__strong"><MoneyText :value="invoice.amount_outstanding" :currency="invoice.currency" :decimals="places" /></dd></div>
                 </dl>
+                <CrossingLink v-if="auth.can('legal.view')" :invoice="invoice" />
             </UiCard>
 
             <UiCard v-if="twoCurrencies" :title="t('invoices.companyCurrency')">
@@ -179,7 +183,7 @@ onMounted(load);
                 </dl>
             </UiCard>
 
-            <UiCard :title="t('orders.lines')" padded="false">
+            <UiCard :title="t('orders.lines')">
                 <DataTable v-if="items.length" :columns="columns" :rows="items" :empty-text="t('table.noResults')">
                     <template #cell-description="{ row }">
                         <bdi>{{ row.description || row.product_name || '\u2014' }}</bdi>
@@ -214,7 +218,7 @@ onMounted(load);
                 <StateBlock v-else state="empty" :body="t('table.noResults')" :retryable="false" />
             </UiCard>
 
-            <UiCard v-if="ledger" :title="t('ledger.items')" padded="false">
+            <UiCard v-if="ledger" :title="t('ledger.items')">
                 <div class="ledger__head">
                     <p class="ledger__note">{{ t('ledger.note') }}</p>
 

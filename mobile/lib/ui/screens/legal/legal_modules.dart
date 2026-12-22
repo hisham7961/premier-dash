@@ -9,7 +9,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
 import 'approvals_screen.dart';
+import 'audit_screen.dart';
+import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
+import 'correspondence_screen.dart';
+import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'governance_screen.dart';
 import 'other_taxes_screen.dart';
@@ -47,6 +51,15 @@ enum LegalModule {
   otherTaxes(LegalGroup.tax, ['legal.view']),
   thresholds(LegalGroup.tax, ['legal.view']),
 
+  audit(LegalGroup.audit, ['legal.view']),
+
+  technology(LegalGroup.industry, ['legal.view']),
+
+  controls(LegalGroup.risks, ['legal.view']),
+
+  documents(LegalGroup.documents, ['legal.view']),
+  correspondence(LegalGroup.documents, ['legal.view']),
+
   approvals(LegalGroup.work, ['legal.view']);
 
   const LegalModule(this.group, this.permissions);
@@ -70,6 +83,11 @@ enum LegalModule {
     taxPosition => TaxPositionScreen(auth: auth, filters: filters),
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
+    audit => AuditScreen(auth: auth, filters: filters),
+    documents => DocumentsScreen(auth: auth, filters: filters),
+    // One page over two lists of areas; the server says which areas those are.
+    technology || controls => ComplianceScreen(workspace: this, auth: auth, filters: filters),
+    correspondence => CorrespondenceScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
   };
 }

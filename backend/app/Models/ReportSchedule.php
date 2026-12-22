@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\Recurrence;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,16 +22,25 @@ class ReportSchedule extends Model
 {
     use HasFactory;
 
-    public const DAILY = 'daily';
+    public const DAILY = Recurrence::DAILY;
 
-    public const WEEKLY = 'weekly';
+    public const WEEKLY = Recurrence::WEEKLY;
 
-    public const MONTHLY = 'monthly';
+    public const MONTHLY = Recurrence::MONTHLY;
 
-    public const CADENCES = [self::DAILY, self::WEEKLY, self::MONTHLY];
+    /** On the chosen day of the quarter's first month. */
+    public const QUARTERLY = Recurrence::QUARTERLY;
+
+    /** On the chosen day of January. */
+    public const ANNUAL = Recurrence::ANNUAL;
+
+    public const CADENCES = Recurrence::ALL;
+
+    /** The cadences that name a day of the month. */
+    public const ON_A_DAY_OF_THE_MONTH = [self::MONTHLY, self::QUARTERLY, self::ANNUAL];
 
     /** The latest day of the month a schedule may name, so every month has one. */
-    public const LAST_SAFE_DAY = 28;
+    public const LAST_SAFE_DAY = Recurrence::LAST_SAFE_DAY;
 
     protected $guarded = ['id'];
 
@@ -72,17 +82,13 @@ class ReportSchedule extends Model
      */
     public function isDue(?CarbonImmutable $now = null): bool
     {
-        $now = ($now ?? CarbonImmutable::now())->timezone(BusinessTime::zone());
-
-        if ($now->hour < $this->hour) {
-            return false;
-        }
-
-        return match ($this->cadence) {
-            self::WEEKLY => $this->weekday !== null && $now->dayOfWeek === $this->weekday,
-            self::MONTHLY => $this->day_of_month !== null && $now->day === $this->day_of_month,
-            default => true,
-        };
+        return Recurrence::isDue(
+            (string) $this->cadence,
+            ($now ?? CarbonImmutable::now())->timezone(BusinessTime::zone()),
+            (int) $this->hour,
+            $this->weekday,
+            $this->day_of_month,
+        );
     }
 
     /**
@@ -93,12 +99,9 @@ class ReportSchedule extends Model
      */
     public function slotFor(?CarbonImmutable $now = null): string
     {
-        $now = ($now ?? CarbonImmutable::now())->timezone(BusinessTime::zone());
-
-        return match ($this->cadence) {
-            self::WEEKLY => $now->format('o-\WW'),
-            self::MONTHLY => $now->format('Y-m'),
-            default => $now->format('Y-m-d'),
-        };
+        return Recurrence::slot(
+            (string) $this->cadence,
+            ($now ?? CarbonImmutable::now())->timezone(BusinessTime::zone()),
+        );
     }
 }

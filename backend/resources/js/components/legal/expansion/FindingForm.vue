@@ -1,0 +1,150 @@
+<script setup>
+/*
+ * Writing down what was found out about one place on one subject, or correcting what is on file.
+ *
+ * The day it was read and where are asked for every time: an answer without them looks current for
+ * ever and cannot be checked by anybody else.
+ */
+import { computed, watch } from 'vue';
+import ActForm from '../ActForm.vue';
+import { expansion as api } from '../../../api/endpoints.js';
+import { useResource } from '../../../composables/useResource.js';
+import { inLanguage, today } from '../../../lib/legalRisk.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    open: { type: Boolean, default: false },
+    /** The covered places of the study, and its currency to start from. */
+    places: { type: Array, required: true },
+    currency: { type: String, required: true },
+    /** `{ cell, place }` when an answer on file is being corrected. */
+    correcting: { type: Object, default: null },
+    /** Whether this reader sees the amounts already on file. Without them a cost is not theirs to rewrite. */
+    seesCosts: { type: Boolean, default: false },
+});
+const emit = defineEmits(['close', 'done']);
+
+const { t, locale } = useI18n();
+const catalogue = useResource((signal) => api.subjects(signal));
+const choices = useResource((signal) => api.choices(signal));
+
+watch(() => props.open, (open) => { if (open) [catalogue, choices].forEach((resource) => resource.load()); }, { immediate: true });
+
+const words = (row, key = '') => inLanguage(locale.value, row[key || 'en'], row[key ? `${key}_ar` : 'ar']);
+const subjects = computed(() => Object.entries(catalogue.data.value?.data ?? {})
+    .filter(([key, { group, shape }]) => group !== 'tax' && (shape !== 'money' || props.seesCosts) && key)
+    .map(([value, spec]) => ({ value, label: words(spec) })));
+const shapeOf = (subject) => catalogue.data.value?.data?.[subject]?.shape ?? null;
+const currencies = computed(() => (choices.data.value?.data?.currencies ?? []).map((code) => ({ value: code, label: code })));
+const countries = computed(() => (choices.data.value?.data?.countries ?? []).map((one) => ({ value: one.value, label: words(one, 'label') })));
+
+const OUTCOMES = {
+    foreign_ownership: ['permitted', 'capped', 'not_permitted', 'unknown'],
+    permitted_activities: ['permitted', 'capped', 'not_permitted', 'unknown'],
+    residence: ['permitted', 'capped', 'not_permitted', 'unknown'],
+    audit_requirements: ['not_permitted', 'permitted', 'unknown'],
+};
+const TRADE = ['import_export', 'domestic_and_international_sales'];
+
+const isCost = ({ subject }) => shapeOf(subject) === 'money';
+const isAudit = ({ subject, outcome }) => subject === 'audit_requirements' && outcome === 'permitted';
+const outcomesOf = (subject) => (OUTCOMES[subject] ?? []).map((value) => ({ value, label: t(`legal.expansion.finding.${subject}.${value}`) }));
+
+const held = computed(() => {
+    if (!props.correcting) return {};
+    const { cell, place } = props.correcting;
+    const conditions = cell.applicability ?? {};
+    const cost = cell.figure?.meta ?? {};
+    // As they were quoted, the ones no rate converts included.
+    const parts = [...(cell.breakdown?.items ?? []), ...(cell.breakdown?.unpriceable ?? [])].map((part) => ({
+        label: part.label, label_ar: part.label_ar, as_of: part.as_of,
+        amount: plain(part.native_amount ?? part.amount), amount_currency: part.native_currency ?? part.currency,
+    }));
+
+    return {
+        place: place.id, subject: cell.dimension, statement: cell.statement, statement_ar: cell.statement_ar, outcome: cell.outcome,
+        cap_percent: cell.cap_percent === null ? '' : String(Number(cell.cap_percent)),
+        written: parts.length > 0 ? 'parts' : (cost.native_low ? 'range' : (cost.native_amount ? 'one' : '')),
+        amount: plain(cost.native_amount), amount_low: plain(cost.native_low), amount_high: plain(cost.native_high), currency: cost.native_currency ?? '',
+        items: parts, activities: conditions.activities ?? [], zone: conditions.zone, entity_form: conditions.entity_form,
+        turnover_threshold: conditions.turnover_threshold ?? '', headcount_threshold: conditions.headcount_threshold ?? '',
+        requirements: conditions.requirements ?? [], source_locator: cell.source_locator, provenance: cell.provenance,
+        checked: !cell.needs_expert_verification,
+    };
+});
+/** An amount as it was typed: the column it is kept in pads it with noughts. */
+const plain = (amount) => (amount ? String(amount).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') : '');
+
+const fields = computed(() => [
+    { key: 'place', type: 'choice', label: t('legal.expansion.form.place'), options: props.places.map((place) => ({ value: place.id, label: words(place, 'name') })), required: true, when: () => !props.correcting },
+    { key: 'subject', type: 'choice', label: t('legal.expansion.subject'), hint: t('legal.expansion.form.taxesNote'), options: subjects.value, required: true, when: () => !props.correcting },
+    ...Object.keys(OUTCOMES).map((subject) => ({ key: `outcome_${subject}`, type: 'choice', label: t(`legal.expansion.finding.${subject}.asks`), options: outcomesOf(subject), required: true, wide: true, when: (values) => values.subject === subject })),
+    { key: 'cap_percent', type: 'percent', label: t('legal.expansion.form.limit'), required: true, when: (values) => values[`outcome_${values.subject}`] === 'capped' },
+    { key: 'statement', type: 'bothLong', label: t('legal.expansion.form.found'), required: true },
+    { key: 'activities', type: 'words', label: t('legal.expansion.form.lookedUpFor'), hint: t('legal.expansion.form.lookedUpForHint'), options: choices.data.value?.data?.activities ?? [], required: true, when: ({ subject }) => subject === 'permitted_activities' },
+    { key: 'written', type: 'choice', label: t('legal.expansion.form.cost'), options: ['one', 'range', 'parts'].map((value) => ({ value, label: t(`legal.expansion.form.costAs.${value}`) })), placeholder: t('legal.expansion.form.costAs.none'), when: isCost },
+    { key: 'amount', type: 'number', label: t('legal.expansion.form.amount'), required: true, when: (values) => isCost(values) && values.written === 'one' },
+    { key: 'amount_low', type: 'number', label: t('legal.expansion.form.from'), required: true, when: (values) => isCost(values) && values.written === 'range' },
+    { key: 'amount_high', type: 'number', label: t('legal.expansion.form.to'), required: true, when: (values) => isCost(values) && values.written === 'range' },
+    { key: 'turnover_threshold', type: 'number', label: t('legal.expansion.form.fromTurnover'), when: (values) => isAudit({ ...values, outcome: values.outcome_audit_requirements }) },
+    { key: 'currency', type: 'choice', label: t('legal.frame.currency'), options: currencies.value, start: props.currency, required: true, when: (values) => (isCost(values) && ['one', 'range'].includes(values.written)) || isAudit({ ...values, outcome: values.outcome_audit_requirements }) },
+    { key: 'headcount_threshold', type: 'number', label: t('legal.expansion.form.fromHeadcount'), when: (values) => isAudit({ ...values, outcome: values.outcome_audit_requirements }) },
+    {
+        key: 'items', type: 'rows', label: t('legal.expansion.form.parts'), add: t('legal.expansion.form.addPart'), when: (values) => isCost(values) && values.written === 'parts', of: [
+            { key: 'label', type: 'both', label: t('legal.expansion.form.part'), required: true },
+            { key: 'amount', type: 'money', currency: 'amount_currency', startCurrency: props.currency, label: t('legal.expansion.form.amount'), required: true },
+            { key: 'as_of', type: 'date', label: t('legal.expansion.form.readOn'), hint: t('legal.expansion.form.partDay') },
+        ],
+    },
+    {
+        key: 'requirements', type: 'rows', label: t('legal.expansion.form.requirements'), add: t('legal.expansion.form.addRequirement'), when: ({ subject }) => TRADE.includes(subject), of: [
+            { key: 'statement', type: 'both', label: t('legal.expansion.form.requirement'), required: true },
+            { key: 'markets', type: 'several', label: t('legal.expansion.form.forWhichMarkets'), hint: t('legal.expansion.form.forWhichMarketsHint'), options: countries.value },
+        ],
+    },
+    { key: 'zone', type: 'choice', label: t('legal.expansion.form.zone'), hint: t('legal.expansion.form.zoneHint'), options: ['mainland', 'free_zone'].map((value) => ({ value, label: t(`legal.expansion.zone.${value}`) })), placeholder: t('legal.expansion.zone.either') },
+    { key: 'entity_form', type: 'text', label: t('legal.expansion.form.entityForm') },
+    { key: 'source_locator', type: 'text', label: t('legal.expansion.form.where'), hint: t('legal.expansion.form.whereHint'), required: true, wide: true },
+    { key: 'as_of', type: 'date', label: t('legal.expansion.form.readOn'), start: today(), required: true },
+    { key: 'provenance', type: 'choice', label: t('legal.expansion.form.standing'), options: ['observed', 'asserted'].map((value) => ({ value, label: t(`legal.expansion.standing.${value}`) })), required: true },
+    { key: 'checked', type: 'yes_no', label: t('legal.expansion.form.checked'), start: 'no', required: true },
+]);
+
+const intro = computed(() => (props.correcting
+    ? t('legal.expansion.form.correctIntro', { subject: words(props.correcting.cell, 'label'), place: words(props.correcting.place, 'name') })
+    : t('legal.expansion.form.recordIntro')));
+
+const opened = computed(() => {
+    const known = held.value;
+
+    return known.subject ? { ...known, [`outcome_${known.subject}`]: known.outcome ?? '' } : known;
+});
+
+function send({ place, subject, written, checked, items, ...body }) {
+    const about = props.correcting ? { place: props.correcting.place.id, subject: props.correcting.cell.dimension } : { place, subject };
+    const outcome = body[`outcome_${about.subject}`];
+
+    return api.record(about.place, about.subject, {
+        ...Object.fromEntries(Object.entries(body).filter(([key]) => !key.startsWith('outcome_'))),
+        ...(outcome ? { outcome } : {}),
+        ...(items ? { items: items.map(({ amount_currency: currency, ...part }) => ({ ...part, currency })) } : {}),
+        needs_expert_verification: checked !== true,
+    });
+}
+</script>
+
+<template>
+  <ActForm
+    :open="open"
+    size="lg"
+    :title="correcting ? t('legal.expansion.form.correctTitle') : t('legal.expansion.record')"
+    :action="t('app.save')"
+    :body="intro"
+    :fields="fields"
+    :held="opened"
+    :send="send"
+    :said="t('legal.expansion.form.recorded')"
+    @close="emit('close')"
+    @done="emit('done')"
+  />
+</template>

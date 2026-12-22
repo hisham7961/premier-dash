@@ -61,6 +61,7 @@ const _needsYou = <(String, String)>[
   ('obligations_overdue', 'overdue'),
   ('approvals_pending', 'approvalsPending'),
   ('source_changes_to_review', 'sourceChanges'),
+  ('cross_border_to_review', 'crossBorderToReview'),
 ];
 
 const _owed = <(String, String)>[

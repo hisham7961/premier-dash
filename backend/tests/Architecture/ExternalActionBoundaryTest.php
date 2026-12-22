@@ -19,12 +19,11 @@ use Tests\TestCase;
  *
  * ## Why this is a test rather than a review
  *
- * Today no route in the module sends, files, submits or lodges anything: opening a case is this
- * platform writing down that a matter exists, and lodging it with an authority happens outside, by
- * a person, on somebody else's portal. So there is nothing for the key to gate — which is exactly
- * the state in which a guard gets forgotten. The first route that does send something will be added
- * by somebody holding a requirement that says "file the objection", and §35's line will hold only if
- * a test is standing there when they do.
+ * One route in the module reads as an outward act: the one that would hand a filing to an
+ * authority's own system. As shipped it refuses every time, and `FilingSubmissionTest` holds it to
+ * that. Everything else here is this platform writing down what a person did somewhere else. The
+ * next route that does send something will be added by somebody holding a requirement that says "file
+ * the objection", and §35's line will hold only if a test is standing there when they do.
  *
  * So this walks the module's routes and asserts that anything whose URI or action reads as an
  * outward act carries the key. It is written to FAIL on a new route rather than to pass on the
@@ -106,17 +105,12 @@ final class ExternalActionBoundaryTest extends TestCase
                 .'leaves without it.',
         );
 
-        /*
-         * Said out loud, because the assertion above passes on an empty module exactly as it passes
-         * on a guarded one, and a reader is entitled to know which. If this number is ever anything
-         * but nought, the guard above is doing real work and this line should say so.
-         */
-        self::assertCount(
-            0,
+        // Named, because the assertion above passes on an empty module exactly as it passes on a
+        // guarded one. A new outward act is added to this list by whoever adds it, on purpose.
+        self::assertSame(
+            ['api.v1.legal.filings.submit'],
             $found,
-            'Routes matched as outward acts: '.implode(', ', $found).'. That is not a failure — it '
-                .'means the module now has acts the key gates, and this message should be updated to '
-                .'name them deliberately rather than counted as nought.',
+            'The acts with an effect outside the platform are not the ones listed here.',
         );
     }
 

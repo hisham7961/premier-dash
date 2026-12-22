@@ -28,6 +28,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\ClosesARisk;
 use Tests\TestCase;
 
 /**
@@ -48,6 +49,7 @@ use Tests\TestCase;
  */
 final class LegalCostAndCriticalRiskTest extends TestCase
 {
+    use ClosesARisk;
     use RefreshDatabase;
 
     private ?int $citedVersion = null;
@@ -106,7 +108,7 @@ final class LegalCostAndCriticalRiskTest extends TestCase
         foreach (['incurred', 'committed'] as $key) {
             self::assertSame(Metric::UNAVAILABLE, $recorded[$key]->state, $key);
             self::assertNull($recorded[$key]->value, $key);
-            self::assertSame(Unavailable::DATA_NOT_AVAILABLE, $recorded[$key]->reason, $key);
+            self::assertSame(Unavailable::NO_ACTIVITY, $recorded[$key]->reason, $key);
             self::assertStringContainsString('not the same as nothing spent', (string) $recorded[$key]->detail);
         }
     }
@@ -533,12 +535,13 @@ final class LegalCostAndCriticalRiskTest extends TestCase
 
         self::assertSame(1, app(ControlTower::class)->figures()['figures']['critical_legal_risks']->value);
 
-        // Closed the way the schema insists on: a closure names who closed it and when. Writing
-        // the state alone is refused, which is itself worth knowing and is asserted below.
+        // Closed the way the schema insists on: a closure names who closed it, when, and the
+        // approval it was closed on. Writing the state alone is refused, asserted below.
         LegalRisk::query()->withoutLegalEntityScope()->whereKey($risk->id)->update([
             'remediation_state' => RiskVocabulary::RESOLVED,
             'closed_by' => $this->reviewer()->id,
             'closed_at' => now(),
+            'closure_approval_id' => $this->spentClosure((int) $entity->id, $this->reviewer()),
         ]);
 
         self::assertSame(0, app(ControlTower::class)->figures()['figures']['critical_legal_risks']->value);

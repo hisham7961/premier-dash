@@ -28,6 +28,11 @@ test('a sentence the server wrote for each problem comes before any of ours', ()
 
     assert.deepEqual(refused({ details, problems: ['stale:value'] }), ['It is closed.']);
     assert.deepEqual(refused({ details }, {}, 'ar'), ['أُغلقت.']);
+
+    const reasons = [{ key: 'the_date_is_missing', text: 'Give the date.', text_ar: 'اكتب التاريخ.' }];
+
+    assert.deepEqual(refused({ reasons, message: 'Not saved.', message_ar: 'لم يُحفظ.' }), ['Give the date.']);
+    assert.deepEqual(refused({ reasons, message: 'Not saved.', message_ar: 'لم يُحفظ.' }, {}, 'ar'), ['اكتب التاريخ.']);
 });
 
 test('a field, a missing permission and a lost connection each say so', () => {

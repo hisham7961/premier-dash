@@ -98,6 +98,7 @@ class LegalGovernanceActRegistration extends Model
         'authority_reference',
         'instrument_kind',
         'evidence_reference',
+        'evidence_document_id',
         // The rows the external act produced or changed, where it produced one this platform holds.
         'legal_entity_registration_id',
         'legal_entity_establishment_id',
@@ -164,6 +165,11 @@ class LegalGovernanceActRegistration extends Model
     public function establishment(): BelongsTo
     {
         return $this->belongsTo(LegalEntityEstablishment::class, 'legal_entity_establishment_id');
+    }
+
+    public function evidenceDocument(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'evidence_document_id');
     }
 
     public function supersedes(): BelongsTo

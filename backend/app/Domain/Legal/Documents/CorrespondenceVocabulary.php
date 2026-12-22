@@ -197,6 +197,15 @@ final class CorrespondenceVocabulary
     /** The letter states nothing. Not a blank, not today, not a guess. §35. */
     public const DEADLINE_UNKNOWN = 'unknown';
 
+    /**
+     * The letter gives a period and no date came of it.
+     *
+     * The day it runs from is not recorded, or it is counted in working days and this platform does
+     * not hold the authority's holidays. There is a deadline and nobody has worked it out, which is
+     * neither "states none" nor "not read".
+     */
+    public const DEADLINE_NOT_COUNTED = 'period_not_counted';
+
     /** Nobody has read it yet. */
     public const DEADLINE_NOT_READ = 'not_read';
 
@@ -204,11 +213,12 @@ final class CorrespondenceVocabulary
     public const DEADLINE_STATES = [
         self::DEADLINE_STATED,
         self::DEADLINE_COMPUTED,
+        self::DEADLINE_NOT_COUNTED,
         self::DEADLINE_UNKNOWN,
         self::DEADLINE_NOT_READ,
     ];
 
-    /** The deadline states that carry an actual date. The other two carry none, by definition. */
+    /** The deadline states that carry an actual date. The others carry none, by definition. */
     public const DEADLINE_DATED = [self::DEADLINE_STATED, self::DEADLINE_COMPUTED];
 
     /**
@@ -242,6 +252,34 @@ final class CorrespondenceVocabulary
             self::ACCEPTED => ['en' => 'Accepted', 'ar' => 'مقبولة'],
             self::CLOSED => ['en' => 'Closed', 'ar' => 'مغلقة'],
             self::WITHDRAWN => ['en' => 'Withdrawn', 'ar' => 'مسحوبة'],
+        ];
+    }
+
+    /**
+     * @return array<string, array{en: string, ar: string}>
+     */
+    public static function severityLabels(): array
+    {
+        return [
+            self::CRITICAL => ['en' => 'Critical', 'ar' => 'حرجة'],
+            self::HIGH => ['en' => 'High', 'ar' => 'مرتفعة'],
+            self::MEDIUM => ['en' => 'Medium', 'ar' => 'متوسطة'],
+            self::LOW => ['en' => 'Low', 'ar' => 'منخفضة'],
+            self::NONE => ['en' => 'None', 'ar' => 'لا خطورة'],
+        ];
+    }
+
+    /**
+     * @return array<string, array{en: string, ar: string}>
+     */
+    public static function deadlineStateLabels(): array
+    {
+        return [
+            self::DEADLINE_STATED => ['en' => 'Stated in the letter', 'ar' => 'مذكور في الرسالة'],
+            self::DEADLINE_COMPUTED => ['en' => 'Counted from a period in the letter', 'ar' => 'محسوب من مدة ذكرتها الرسالة'],
+            self::DEADLINE_NOT_COUNTED => ['en' => 'A period is given and the day is not worked out', 'ar' => 'ذُكرت مدة ولم يُحدَّد يومها'],
+            self::DEADLINE_UNKNOWN => ['en' => 'No deadline found in the letter', 'ar' => 'لا يوجد في الرسالة موعد للرد'],
+            self::DEADLINE_NOT_READ => ['en' => 'Not read yet', 'ar' => 'لم تُقرأ بعد'],
         ];
     }
 

@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionStudyVersion;
 use App\Models\Currency;
+use App\Models\CurrencyRate;
 use App\Models\ExpansionFact;
 use App\Models\Jurisdiction;
 use App\Models\Permission;
@@ -68,6 +69,36 @@ final class ExpansionApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.runnable', true)
             ->assertJsonPath('data.problems', []);
+    }
+
+    /** A person reads a country and an activity, never their codes, and in their own language. */
+    #[Test]
+    public function a_study_names_what_it_asks_about_and_the_form_offers_what_is_on_file(): void
+    {
+        $writer = $this->writer();
+        $payload = $this->payload();
+        ExpansionFact::query()->create([
+            'jurisdiction_id' => $this->jurisdiction('KW', 'active')->id, 'dimension' => ExpansionDimension::PERMITTED_ACTIVITIES,
+            'statement' => 'Open.', 'statement_ar' => 'متاح.', 'outcome' => ExpansionDimension::PERMITTED,
+            'applicability' => ['activities' => ['medical_supplies']], 'provenance' => 'observed', 'as_of' => '2026-06-01', 'recorded_at' => now(),
+        ]);
+
+        $choices = $this->actingAs($writer)->getJson('/api/v1/legal/expansion-choices')->assertOk()->json('data');
+        self::assertContains(['value' => 'medical_supplies', 'label' => 'medical supplies'], $choices['activities']);
+        self::assertContains(['value' => 'LB', 'label' => 'Lebanon', 'label_ar' => 'لبنان'], $choices['countries']);
+        self::assertNotContains('GCC', array_column($choices['countries'], 'value'), 'a region is not somewhere an owner is from');
+        self::assertContains('KWD', $choices['currencies']);
+
+        $payload['profile'] = [...$payload['profile'], 'activities' => ['medical_supplies'], 'owner_nationalities' => ['LB']];
+        $payload['jurisdiction_ids'] = [(int) $this->jurisdiction('OM', 'unknown')->id, (int) $this->jurisdiction('KW')->id];
+        $study = $this->actingAs($writer)->postJson('/api/v1/legal/expansion-studies', $payload)->assertCreated()->json('data');
+
+        self::assertSame(['medical supplies'], $study['named']['activities']);
+        self::assertSame([['code' => 'LB', 'name' => 'Lebanon', 'name_ar' => 'لبنان']], $study['named']['owner_nationalities']);
+        self::assertSame([['OM', false], ['KW', true]], array_map(
+            static fn (array $place): array => [$place['name'], $place['is_covered']],
+            $study['places'],
+        ), 'in the order they were written, each with whether anything reviewed is on file');
     }
 
     #[Test]
@@ -231,7 +262,46 @@ final class ExpansionApiTest extends TestCase
 
         self::assertSame(ExpansionDimension::CAPPED, $ownership['outcome']);
         self::assertSame(ExpansionDimension::CAPPED, $ownership['for_this_study']['outcome']);
-        self::assertStringContainsString('above the 49.0000% cap', $ownership['for_this_study']['reason']);
+        self::assertStringContainsString('above the 49% limit', $ownership['for_this_study']['reason']);
+    }
+
+    /** Odoo keeps rates per company, so a company nobody has formed borrows its reader's, and says whose. */
+    #[Test]
+    public function a_cost_is_converted_at_the_rates_of_the_company_being_looked_at(): void
+    {
+        [$connection, $first, $second] = $this->seedCompanies();
+        $writer = $this->writer();
+        $writer->companies()->sync([$first->id, $second->id]);
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        ExpansionFact::query()->create([
+            'jurisdiction_id' => $kuwait->id, 'dimension' => ExpansionDimension::DISSOLUTION,
+            'statement' => 'Closing through an agent.', 'statement_ar' => 'الإغلاق عن طريق وكيل.',
+            'amount' => '1000', 'currency' => 'USD', 'provenance' => 'observed', 'as_of' => '2026-06-01', 'recorded_at' => now(),
+        ]);
+        $id = (int) $this->actingAs($writer)->postJson('/api/v1/legal/expansion-studies', $this->payload())->assertCreated()->json('data.id');
+
+        $read = function (int $company) use ($writer, $id, $kuwait): array {
+            $answer = $this->actingAs($writer)->getJson("/api/v1/legal/expansion-studies/{$id}/comparison?companies={$company}")->assertOk()->json('data');
+            $row = collect($answer['dimensions'])->firstWhere('dimension', ExpansionDimension::DISSOLUTION);
+
+            return [$answer['converted_with'], $row['cells'][(string) $kuwait->id]['figure']];
+        };
+
+        // One company has a rate for the day the cost was read, and the other has none.
+        CurrencyRate::query()->create([
+            'odoo_connection_id' => $connection->id, 'company_id' => $first->id, 'currency_code' => 'USD',
+            'base_currency_code' => 'KWD', 'rate_date' => '2026-05-20', 'rate' => '4', 'inverse_rate' => '0.25', 'source' => 'test',
+        ]);
+
+        [$whose, $figure] = $read($first->id);
+        self::assertSame('First Company', $whose);
+        self::assertSame(['estimated', '250.000', 'KWD'], [$figure['state'], $figure['value'], $figure['currency']]);
+
+        [$whose, $figure] = $read($second->id);
+        self::assertSame('Second Company', $whose);
+        self::assertSame(['unavailable', 'missing_exchange_rate'], [$figure['state'], $figure['reason']]);
+        self::assertSame('USD', $figure['meta']['native_currency']);
     }
 
     #[Test]
@@ -293,6 +363,11 @@ final class ExpansionApiTest extends TestCase
         // And everything that is not the number still travels, so the reader knows to ask.
         self::assertSame('A commercial licence and a registration fee.', $cost['statement']);
         self::assertSame('2026-06-01', $cost['as_of']);
+
+        // A cost nobody looked up is not one that is being kept from them.
+        $closing = $rows[ExpansionDimension::DISSOLUTION]['cells'][(string) $kuwait->id];
+        self::assertNull($closing['figure']);
+        self::assertSame('not_yet_measured', $closing['unavailable']['reason']);
     }
 
     #[Test]

@@ -226,7 +226,7 @@ final class GuardrailRoutesTest extends TestCase
         $period->forceFill(['status' => ClosingLifecycle::APPROVED])->save();
         $this->policyInForce($this->about('closing.reopen'), self::says('approval', ['trigger' => 'every_time']));
 
-        $this->actingAs($this->officer())
+        $this->actingAs($this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_CLOSING], [$this->company->id]))
             ->postJson('/api/v1/legal/closing/periods/'.$period->id.'/reopening', ['reason' => 'Marrowbone invoice arrived late.'])
             ->assertStatus(409);
 
@@ -300,7 +300,7 @@ final class GuardrailRoutesTest extends TestCase
         $asker = $this->actAs($this->staff([Permissions::LEGAL_MANAGE_OBLIGATIONS]));
 
         [$approval, $problems] = app(ApprovalGate::class)->request(
-            operation: 'legal.correspondence.send', by: $asker, payload: ['letter' => 1], legalEntityId: (int) $entity->id,
+            operation: 'legal.document.share_external', by: $asker, payload: ['paper' => 1], legalEntityId: (int) $entity->id,
         );
         self::assertSame([], $problems);
 

@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
@@ -23,7 +27,8 @@ use RuntimeException;
  *    character map produces, so it is reported as unread rather than quoted as content;
  *  - `unsupported` — the format has no safe reader here;
  *  - `too_large` — past the limit;
- *  - `failed` — the reader threw.
+ *  - `failed` — the reader threw;
+ *  - `quarantined` — a malware scan found something, so it was not read and cannot be opened.
  *
  * Only `extracted` has text. The brief's line is *"do not claim scanned documents were
  * processed successfully when no suitable extraction capability is available"*, and the way to
@@ -45,6 +50,12 @@ class AiAttachment extends Model
 
     public const FAILED = 'failed';
 
+    /** A scanner found something in it. Kept, shut, and read by nothing. */
+    public const QUARANTINED = 'quarantined';
+
+    /** The bytes on the disk are encrypted with the application's own key. */
+    public const SEALED_WITH_APP_KEY = 'app_key';
+
     /** The reader may no longer see this file's conversation scope. */
     public const WITHHELD = 'withheld';
 
@@ -54,6 +65,7 @@ class AiAttachment extends Model
 
     protected $attributes = [
         'truncated' => false,
+        'scan_state' => 'not_scanned',
     ];
 
     protected function casts(): array
@@ -65,11 +77,27 @@ class AiAttachment extends Model
             'truncated' => 'boolean',
             'bytes' => 'integer',
             'created_at' => 'datetime',
+            'scanned_at' => 'datetime',
         ];
     }
 
     protected static function booted(): void
     {
+        /*
+         * What was stored stays what was stored. The hash never changes and the path is only ever
+         * cleared, by `discard()`. A trigger in the database says the same to a write that does not
+         * pass through here.
+         */
+        static::updating(function (self $attachment): void {
+            if ($attachment->isDirty('sha256')) {
+                throw new RuntimeException('The recorded hash of a stored file cannot be changed.');
+            }
+
+            if ($attachment->isDirty('path') && $attachment->path !== null) {
+                throw new RuntimeException('A stored file cannot be repointed at other bytes. Record a new version instead.');
+            }
+        });
+
         // The row and the bytes go together. A conversation deleted by cascade takes its
         // attachment rows with it, and this takes the files off the disk, so "delete the
         // conversation" does not leave the uploaded spreadsheet sitting in storage.
@@ -100,12 +128,24 @@ class AiAttachment extends Model
     /**
      * The legal person this file belongs to, where no conversation does.
      *
-     * Exactly one of these two is set; see the CHECK in the migration that made
+     * Exactly one owner is set; see the CHECK in the migration that made
      * `ai_conversation_id` nullable for why that is a constraint rather than a convention.
      */
     public function legalEntity(): BelongsTo
     {
         return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
+    }
+
+    /** The published source this file is a copy of, where neither of the other two owns it. */
+    public function legalSource(): BelongsTo
+    {
+        return $this->belongsTo(LegalSource::class, 'legal_source_id');
+    }
+
+    /** The financial close this file supports, where it was attached to one. */
+    public function closingPeriod(): BelongsTo
+    {
+        return $this->belongsTo(ClosingPeriod::class, 'closing_period_id');
     }
 
     /**
@@ -150,19 +190,93 @@ class AiAttachment extends Model
         return array_diff($this->companyIds(), $allowed) === [];
     }
 
+    /**
+     * The same rule, asked of the database, so that a search never fetches what it may not show.
+     *
+     * @param  list<int>  $allowed
+     */
+    public function scopeStillReadableWith(Builder $query, array $allowed): Builder
+    {
+        return $query->whereRaw(
+            'NOT EXISTS (SELECT 1 FROM json_array_elements_text('.$this->getTable().'.company_ids) AS held (id)'
+            .' WHERE held.id::bigint <> ALL (?::bigint[]))',
+            ['{'.implode(',', array_map(intval(...), $allowed)).'}'],
+        );
+    }
+
     /** Text actually came out of it, so there is something to quote. */
     public function hasText(): bool
     {
         return $this->state === self::EXTRACTED && ($this->text ?? '') !== '';
     }
 
-    /** Remove the stored bytes, keeping the row's account of what was in them. */
+    public function isQuarantined(): bool
+    {
+        return $this->state === self::QUARANTINED || $this->scan_state === 'quarantined';
+    }
+
+    /** Bytes as they are written to the disk: encrypted, so that reading the disk reads nothing. */
+    public static function seal(string $plain): string
+    {
+        return Crypt::encryptString($plain);
+    }
+
+    /**
+     * The file exactly as it arrived, or why it cannot be had.
+     *
+     * The only place a sealed file is opened. Whoever calls this has already asked whether the
+     * reader may have it, and hashes the answer against `sha256` before using it: a seal that opens
+     * says the bytes were written by this application, not that they are the ones that arrived.
+     *
+     * @return array{0: ?string, 1: ?string} the bytes, or null and one of `bytes_discarded`,
+     *                                       `file_missing`, `seal_broken`
+     */
+    public function originalBytes(): array
+    {
+        if ($this->path === null || $this->path === '') {
+            return [null, 'bytes_discarded'];
+        }
+
+        $stored = Storage::disk($this->disk())->get($this->path);
+
+        if ($stored === null) {
+            return [null, 'file_missing'];
+        }
+
+        if ($this->encryption === null) {
+            return [$stored, null];
+        }
+
+        try {
+            return [Crypt::decryptString($stored), null];
+        } catch (DecryptException) {
+            // Either the bytes were altered or the key they were sealed with is gone. Both mean the
+            // original cannot be produced, and neither is an empty file.
+            return [null, 'seal_broken'];
+        }
+    }
+
+    /**
+     * Remove the stored bytes, keeping the row's account of what was in them.
+     *
+     * Asks about a hold itself rather than trusting whoever called it, because the file goes from
+     * the disk and nothing brings it back. For the same reason it goes only once the database has
+     * agreed: a transaction that fails afterwards would leave a row pointing at nothing.
+     */
     public function discard(): void
     {
-        if ($this->path !== null && $this->path !== '') {
-            Storage::disk($this->disk())->delete($this->path);
-            $this->path = null;
+        if ($this->path === null || $this->path === '') {
+            return;
         }
+
+        if ($this->exists && $this->legalDocument()->where('legal_hold', true)->exists()) {
+            throw new RuntimeException('This file belongs to a legal document under a legal hold and cannot be removed.');
+        }
+
+        [$disk, $path] = [$this->disk(), $this->path];
+        $this->path = null;
+
+        DB::afterCommit(static fn (): bool => Storage::disk($disk)->delete($path));
     }
 
     public function disk(): string

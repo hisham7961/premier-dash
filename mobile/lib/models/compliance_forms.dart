@@ -1,0 +1,768 @@
+/// What each form of the compliance pages asks for, and how an answer travels: the web's
+/// `lib/complianceForms.js`, so that both clients ask the same questions in the same words.
+///
+/// A register's own fields are declared by the server and only joined here to the ones every entry
+/// has. The rest are short lists, and their options come from the closed lists the server sends.
+library;
+
+import '../core/api_client.dart';
+import '../core/formats.dart';
+import '../l10n/strings.dart';
+import 'compliance.dart';
+import 'json.dart';
+
+/// What was answered so far, by the key of the question.
+typedef Answers = Map<String, Object?>;
+
+/// One thing a form asks for.
+class Question {
+  const Question(
+    this.key,
+    this.type,
+    this.label, {
+    this.help,
+    this.required = false,
+    this.completes = false,
+    this.options = const [],
+    this.recordKind,
+    this.when,
+    this.lines = 3,
+  });
+
+  /// A field as its register declares it.
+  factory Question.declared(Strings strings, Json field) => Question(
+    '${field['key']}',
+    '${field['type']}',
+    said(strings, field),
+    help: said(strings, field, 'help'),
+    required: field['required'] == true,
+    completes: field['completes'] == true,
+    options: rowsOf(field['options']),
+    recordKind: field['record_kind'] as String?,
+  );
+
+  final String key;
+
+  /// The server's word for what it holds: text, note, number, date, moment, yes_no, choice,
+  /// choices, words, amount, url, place, places, jurisdiction, jurisdictions, record, records,
+  /// person, document, documents, control, duty, risk, area, steps.
+  final String type;
+  final String label;
+  final String? help;
+  final bool required;
+
+  /// An entry can be saved without it and is then called incomplete.
+  final bool completes;
+
+  /// `[{value, label, label_ar}]`, for one that carries its own.
+  final List<Json> options;
+
+  /// Which register it chooses from.
+  final String? recordKind;
+
+  /// Leaves the question out until another answer asks for it.
+  final bool Function(Answers answers)? when;
+  final int lines;
+}
+
+/// What a form starts from, or a line of an entry: `{key, value, withheld}`.
+List<Json> starting(Json values) => [
+  for (final MapEntry(:key, :value) in values.entries) {'key': key, 'value': value},
+];
+
+// ─── From an entry to a form, and from a form to a request ───
+
+const _several = {'choices', 'places', 'records', 'jurisdictions', 'documents', 'words'};
+
+/// Chosen by the id of a row, which a list holds as text and the server wants as a number.
+const _byId = {
+  'person',
+  'document',
+  'jurisdiction',
+  'control',
+  'duty',
+  'risk',
+  'record',
+  'records',
+  'jurisdictions',
+  'documents',
+};
+
+Object? _toForm(String type, Object? value) {
+  if (type == 'steps') return rowsOf(value);
+  if (value == null) return _several.contains(type) ? const <String>[] : '';
+
+  String keyOf(Object? one) => '${one is Map ? one['code'] ?? one['id'] : one}';
+
+  return switch (type) {
+    'yes_no' => value == true ? 'yes' : 'no',
+    'moment' => _momentToType('$value'),
+    'amount' => value,
+    _ when value is List => [for (final one in value) keyOf(one)],
+    _ => keyOf(value),
+  };
+}
+
+/// The form's starting answers. A value that was withheld from this reader is left out, so that
+/// saving the form cannot write the mask over it.
+Answers formValues(List<Question> questions, [List<Json> held = const []]) {
+  final known = {for (final line in held) line['key']: line};
+
+  return {
+    for (final question in questions)
+      if (known[question.key]?['withheld'] != true)
+        question.key: _toForm(question.type, known[question.key]?['value']),
+  };
+}
+
+final _grouped = RegExp(r'^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$');
+
+/// A figure as the server reads it, or as it was typed where a comma could mean either thing:
+/// `100,5` is a hundred and a half to one person and a thousand and five without its comma. The
+/// server refuses that one, and nobody has to find a tenfold amount later.
+String figureTyped(Object? typed) {
+  final latin = String.fromCharCodes([
+    for (final code in '${typed ?? ''}'.trim().runes)
+      switch (code) {
+        >= 0x0660 && <= 0x0669 => code - 0x0660 + 0x30,
+        0x066b => 0x2e,
+        0x066c => 0x2c,
+        _ => code,
+      },
+  ]);
+
+  return latin.contains(',') && !_grouped.hasMatch(latin) ? latin : latin.replaceAll(',', '');
+}
+
+/// The offset the business keeps all year, as an instant is written.
+String get _offset => '+${Formats.businessOffset.inHours.toString().padLeft(2, '0')}:00';
+
+String _momentToType(String value) {
+  final there = Formats.toBusiness(DateTime.parse(value)).toIso8601String();
+
+  return there.substring(0, 16);
+}
+
+Object? _toSend(Question question, Object? answer) {
+  if (answer is List) {
+    return _byId.contains(question.type) ? [for (final one in answer) int.parse('$one')] : answer;
+  }
+  if (question.type == 'amount') {
+    final written = mapOf(answer);
+    final amount = figureTyped(written['amount']);
+
+    return amount.isEmpty ? null : {'amount': amount, 'currency': '${written['currency'] ?? ''}'};
+  }
+
+  final typed = '${answer ?? ''}'.trim();
+  if (typed.isEmpty) return null;
+
+  return switch (question.type) {
+    'yes_no' => typed == 'yes',
+    'moment' => '$typed:00$_offset',
+    'number' => int.tryParse(figureTyped(typed)) ?? typed,
+    final type when _byId.contains(type) => int.parse(typed),
+    _ => typed,
+  };
+}
+
+/// The questions somebody has to answer now, given what was answered so far.
+List<Question> asksNow(List<Question> questions, Answers answers) => [
+  for (final question in questions)
+    if (answers.containsKey(question.key) && (question.when?.call(answers) ?? true)) question,
+];
+
+/// Required questions left open, so a form can say so without asking the server.
+Set<String> leftEmpty(List<Question> questions, Answers answers) => {
+  for (final question in asksNow(questions, answers))
+    if (question.required)
+      if (_toSend(question, answers[question.key]) case null || []) question.key,
+};
+
+/// What the server is sent: every question the form asked, with null for one that was emptied.
+Json formPayload(List<Question> questions, Answers answers) => {
+  for (final question in asksNow(questions, answers))
+    question.key: _toSend(question, answers[question.key]),
+};
+
+/// The sentences of a refusal that are about a question of this form, to stand beside it.
+Map<String, String> besideQuestions(Strings strings, ApiException? cause, Set<String> keys) {
+  final sentences = <String, String>{};
+  void place(Object? field, String sentence) {
+    final name = '${field ?? ''}'.replaceFirst(RegExp(r'^fields\.'), '').split('.').first;
+    if (keys.contains(name)) sentences.putIfAbsent(name, () => sentence);
+  }
+
+  for (final one in rowsOf(cause?.payload['details'])) {
+    place(one['field'], '${one[strings.isArabic ? 'ar' : 'en'] ?? ''}');
+  }
+  for (final MapEntry(key: field, value: lines) in (cause?.errors ?? const {}).entries) {
+    if (lines.isNotEmpty) place(field, lines.first);
+  }
+
+  return sentences;
+}
+
+// ─── Entries ───
+
+/// Keys an entry keeps beside its register's own fields.
+const _ofEveryEntry = {
+  'label',
+  'label_ar',
+  'parent_record_id',
+  'owner_user_id',
+  'jurisdiction_id',
+  'retain_until',
+  'legal_document_id',
+  'citation',
+};
+
+/// What one register asks: what every entry has, around what this register declares.
+///
+/// [under] is the register an entry of this one belongs to, where somebody still has to say to
+/// which of its entries: a duty is added to a contract, and an app to an account.
+List<Question> entryQuestions(Strings strings, Json kind, {Json? under}) {
+  String word(String key) => strings('legal.compliance.form.$key');
+  final fields = [for (final field in rowsOf(kind['fields'])) Question.declared(strings, field)];
+
+  return [
+    if (under != null)
+      Question(
+        'parent_record_id',
+        'record',
+        said(strings, under),
+        required: true,
+        recordKind: '${under['key']}',
+      ),
+    // An entry about a person has no title of its own, so nobody writes a name into one.
+    if (kind['names_people'] != true) ...[
+      Question('label', 'text', word('nameEn'), required: true),
+      Question('label_ar', 'text', word('nameAr')),
+    ],
+    if (!fields.any((field) => field.type == 'jurisdictions'))
+      Question(
+        'jurisdiction_id',
+        'jurisdiction',
+        word('country'),
+        required: kind['in_one_country'] == true,
+      ),
+    ...fields,
+    Question('owner_user_id', 'person', word('owner')),
+    Question('legal_document_id', 'document', word('document')),
+    if (kind['extractable'] == true) Question('citation', 'note', word('citation'), lines: 2),
+    if (kind['holds_personal_data'] == true)
+      Question(
+        'retain_until',
+        'date',
+        word('retainUntil'),
+        help: word('retainUntilHelp'),
+        required: true,
+      ),
+  ];
+}
+
+/// An entry as the answers its form starts from.
+List<Json> entryHeld(Json record) => [
+  ...starting({
+    'label': record['label'],
+    'label_ar': record['label_ar'] == record['label'] ? null : record['label_ar'],
+    'jurisdiction_id': mapOf(record['jurisdiction'])['id'],
+    'owner_user_id': mapOf(record['owner'])['id'],
+    'legal_document_id': mapOf(record['document'])['id'],
+    'citation': record['citation'],
+    'retain_until': record['retain_until'],
+  }),
+  ...rowsOf(record['fields']),
+];
+
+/// The two halves of an entry, apart again: what every entry has, and `fields` for the register's.
+Json entryPayload(Json sent) => {
+  for (final MapEntry(:key, :value) in sent.entries)
+    if (_ofEveryEntry.contains(key)) key: value,
+  'fields': {
+    for (final MapEntry(:key, :value) in sent.entries)
+      if (!_ofEveryEntry.contains(key)) key: value,
+  },
+};
+
+// ─── Requirements ───
+
+/// The register a policy of the business's own is kept in, by version.
+const _policy = 'published_policy';
+
+/// A requirement somebody writes down. A duty of law is not among the choices: the approved rules
+/// are asked for those, so that nobody can type one in.
+List<Question> requirementQuestions(Strings strings, Json words) {
+  String word(String key) => strings('legal.compliance.requirement.$key');
+  bool Function(Answers) asked(String source) =>
+      (answers) => answers['source_class'] == source;
+
+  return [
+    Question(
+      'source_class',
+      'choice',
+      word('whoAsks'),
+      required: true,
+      options: [
+        for (final one in rowsOf(words['source_classes']))
+          if (one['value'] != 'statute') one,
+      ],
+    ),
+    Question('title', 'text', word('titleEn'), required: true),
+    Question('title_ar', 'text', word('titleAr')),
+
+    Question('counterparty', 'text', word('counterparty'), required: true, when: asked('contract')),
+    Question(
+      'agreement_document_id',
+      'document',
+      word('agreement'),
+      required: true,
+      when: asked('contract'),
+    ),
+    Question('clause', 'text', word('clause'), when: asked('contract')),
+
+    Question(
+      'platform',
+      'choice',
+      word('platform'),
+      required: true,
+      options: rowsOf(words['platforms']),
+      when: asked('platform_rule'),
+    ),
+    Question('document_title', 'text', word('documentTitle'), when: asked('platform_rule')),
+    Question(
+      'document_reference',
+      'text',
+      word('documentReference'),
+      help: word('documentReferenceHelp'),
+      required: true,
+      when: asked('platform_rule'),
+    ),
+    Question(
+      'document_retrieved_on',
+      'date',
+      word('documentRetrievedOn'),
+      required: true,
+      when: asked('platform_rule'),
+    ),
+    Question(
+      'document_version',
+      'text',
+      word('documentVersion'),
+      help: word('documentVersionHelp'),
+      when: asked('platform_rule'),
+    ),
+    Question('document_dated_on', 'date', word('documentDatedOn'), when: asked('platform_rule')),
+
+    Question('issuer', 'text', word('issuer'), required: true, when: asked('guidance')),
+
+    Question(
+      'approved_by_name',
+      'text',
+      word('approvedBy'),
+      required: true,
+      when: asked('internal_policy'),
+    ),
+    Question(
+      'approved_on',
+      'date',
+      word('approvedOn'),
+      required: true,
+      when: asked('internal_policy'),
+    ),
+    Question(
+      'policy_record_id',
+      'record',
+      word('policyOnFile'),
+      recordKind: _policy,
+      when: asked('internal_policy'),
+    ),
+
+    Question('detail', 'note', word('detail')),
+    Question('jurisdiction_id', 'jurisdiction', strings('legal.compliance.form.country')),
+    Question('owner_user_id', 'person', strings('legal.compliance.form.owner')),
+    Question('due_on', 'date', word('dueOn')),
+    Question('next_review_on', 'date', word('nextReviewOn')),
+  ];
+}
+
+/// What may be changed afterwards. A duty of law keeps what the rule decided.
+List<Question> requirementEdits(Strings strings, Json requirement) {
+  String word(String key) => strings('legal.compliance.requirement.$key');
+
+  return [
+    if (requirement['origin'] != 'derived') ...[
+      Question('title', 'text', word('titleEn'), required: true),
+      Question('title_ar', 'text', word('titleAr')),
+    ],
+    Question('detail', 'note', word('detail')),
+    Question('owner_user_id', 'person', strings('legal.compliance.form.owner')),
+    if (requirement['due_is_set_by_law'] != true) Question('due_on', 'date', word('dueOn')),
+    Question('next_review_on', 'date', word('nextReviewOn')),
+  ];
+}
+
+List<Json> requirementHeld(Json requirement) => starting({
+  'title': requirement['title'],
+  'title_ar': requirement['title_ar'] == requirement['title'] ? null : requirement['title_ar'],
+  'detail': requirement['detail'],
+  'owner_user_id': mapOf(requirement['owner'])['id'],
+  'due_on': requirement['due_on'],
+  'next_review_on': requirement['next_review_on'],
+});
+
+/// Whether it is met, judged on a date and from documents. A requirement that rests on a policy of
+/// ours is judged against one version of it, so somebody says which.
+List<Question> assessmentQuestions(Strings strings, Json words, {bool restsOnPolicy = false}) {
+  String word(String key) => strings('legal.compliance.requirement.$key');
+
+  return [
+    Question(
+      'outcome',
+      'choice',
+      word('outcome'),
+      required: true,
+      options: [
+        for (final one in rowsOf(words['statuses']))
+          if (one['value'] == 'met' || one['value'] == 'not_met') one,
+      ],
+    ),
+    Question('assessed_on', 'date', word('assessedOn'), required: true),
+    if (restsOnPolicy)
+      Question(
+        'policy_record_id',
+        'record',
+        word('policyRead'),
+        recordKind: _policy,
+        required: true,
+      ),
+    Question(
+      'note',
+      'note',
+      word('assessmentNote'),
+      help: word('assessmentNoteHelp'),
+      required: true,
+    ),
+    Question(
+      'document_ids',
+      'documents',
+      word('assessmentDocuments'),
+      help: word('assessmentDocumentsHelp'),
+    ),
+    Question('next_review_on', 'date', word('nextReviewOn')),
+  ];
+}
+
+/// Something stops this requirement from being met or judged, in words.
+List<Question> blockingQuestions(Strings strings) => [
+  Question(
+    'status_reason',
+    'note',
+    strings('legal.compliance.requirement.blockedBecause'),
+    required: true,
+  ),
+];
+
+List<Question> controlLinkQuestions(Strings strings) => [
+  Question('control', 'control', strings('legal.compliance.requirement.control'), required: true),
+];
+
+List<Question> applicabilityQuestions(Strings strings) => [
+  Question(
+    'applicability_reason',
+    'note',
+    strings('legal.compliance.requirement.doesNotApplyBecause'),
+    required: true,
+  ),
+];
+
+// ─── Evidence, reviews and decisions, alike for entries and requirements ───
+
+List<Question> evidenceQuestions(Strings strings) => [
+  Question(
+    'legal_document_id',
+    'document',
+    strings('legal.compliance.evidence.document'),
+    required: true,
+  ),
+  Question('note', 'text', strings('legal.compliance.evidence.note')),
+];
+
+List<Question> reviewQuestions(Strings strings) => [
+  Question('assigned_to', 'person', strings('legal.compliance.review.who'), required: true),
+  Question('target_on', 'date', strings('legal.compliance.review.by')),
+  Question('detail', 'note', strings('legal.compliance.review.what')),
+];
+
+List<Question> decisionQuestions(Strings strings) => [
+  Question('note', 'note', strings('legal.compliance.decision.note')),
+];
+
+// ─── Notices ───
+
+List<Question> noticeQuestions(Strings strings) => [
+  Question(
+    'language',
+    'choice',
+    strings('legal.compliance.notice.language'),
+    required: true,
+    options: const [
+      {'value': 'ar', 'label': 'العربية'},
+      {'value': 'en', 'label': 'English'},
+    ],
+  ),
+  Question('recipient', 'text', strings('legal.compliance.notice.recipient'), required: true),
+  Question('body', 'note', strings('legal.compliance.notice.body'), required: true, lines: 8),
+];
+
+List<Json> noticeHeld(Json notice) => starting({
+  'language': notice['language'],
+  'recipient': notice['recipient'],
+  'body': notice['body'],
+});
+
+List<Question> handoverQuestions(Strings strings, Json words) {
+  String word(String key) => strings('legal.compliance.notice.$key');
+
+  return [
+    Question('given_at', 'moment', word('givenAt'), required: true),
+    Question('given_by_name', 'text', word('givenBy'), required: true),
+    Question(
+      'given_how',
+      'choice',
+      word('givenHow'),
+      required: true,
+      options: rowsOf(words['means']),
+    ),
+    Question('given_reference', 'text', word('givenReference')),
+    Question('proof_document_id', 'document', word('proof')),
+  ];
+}
+
+List<Question> withdrawalQuestions(Strings strings) => [
+  Question(
+    'withdrawn_because',
+    'note',
+    strings('legal.compliance.notice.withdrawnBecause'),
+    required: true,
+  ),
+];
+
+// ─── Controls, their tests and what a test found wrong ───
+
+List<Question> controlQuestions(Strings strings, Json words, {bool revising = false}) {
+  String word(String key) => strings('legal.compliance.control.$key');
+
+  return [
+    if (!revising) Question('control_key', 'text', word('reference'), required: true),
+    Question('title', 'text', word('titleEn'), required: true),
+    Question('title_ar', 'text', word('titleAr')),
+    Question('objective', 'note', word('objective')),
+    Question('required_evidence', 'words', word('requiredEvidence')),
+    Question('legal_obligation_id', 'duty', word('duty')),
+    Question('legal_risk_id', 'risk', word('risk')),
+    Question('test_frequency', 'choice', word('frequency'), options: rowsOf(words['frequencies'])),
+    Question('owner_user_id', 'person', strings('legal.compliance.form.owner')),
+  ];
+}
+
+List<Json> controlHeld(Json control) => [
+  ...starting({
+    'title': control['title'],
+    'title_ar': control['title_ar'] == control['title'] ? null : control['title_ar'],
+    'objective': control['objective'],
+    'required_evidence': listOf(control['required_evidence']),
+    'legal_obligation_id': mapOf(control['obligation'])['id'],
+    'test_frequency': control['test_frequency'],
+    'owner_user_id': mapOf(control['owner'])['id'],
+  }),
+  {
+    'key': 'legal_risk_id',
+    'value': mapOf(control['risk'])['id'],
+    'withheld': mapOf(control['risk'])['withheld'] == true,
+  },
+];
+
+List<Question> controlTestQuestions(Strings strings, Json words) {
+  String word(String key) => strings('legal.compliance.control.$key');
+
+  return [
+    Question('result', 'choice', word('result'), required: true, options: rowsOf(words['results'])),
+    Question(
+      'severity',
+      'choice',
+      word('severity'),
+      required: true,
+      options: rowsOf(words['severities']),
+      when: (answers) => answers['result'] == 'ineffective',
+    ),
+    Question('period_start', 'date', word('periodStart'), required: true),
+    Question('period_end', 'date', word('periodEnd'), required: true),
+    Question('examined', 'words', word('examined')),
+    Question('document_ids', 'documents', word('examinedDocuments')),
+    Question('note', 'note', word('note')),
+  ];
+}
+
+List<Question> remedyQuestions(Strings strings) => [
+  Question('remediation_plan', 'note', strings('legal.compliance.control.plan'), required: true),
+  Question('owner_user_id', 'person', strings('legal.compliance.form.owner')),
+  Question('target_date', 'date', strings('legal.compliance.control.target'), required: true),
+];
+
+List<Json> remedyHeld(Json exception) => starting({
+  'remediation_plan': exception['remediation_plan'],
+  'owner_user_id': mapOf(exception['owner'])['id'],
+  'target_date': exception['target_date'],
+});
+
+List<Question> closureQuestions(Strings strings) => [
+  Question(
+    'remediation_document_id',
+    'document',
+    strings('legal.compliance.control.proof'),
+    required: true,
+  ),
+];
+
+// ─── Workflows and their steps ───
+
+List<Question> workflowQuestions(Strings strings, Json words) {
+  String word(String key) => strings('legal.compliance.workflow.$key');
+
+  return [
+    Question('title', 'text', word('titleEn'), required: true),
+    Question('title_ar', 'text', word('titleAr')),
+    Question('module_key', 'area', word('module'), required: true),
+    Question('recurrence', 'choice', word('recurrence'), options: rowsOf(words['recurrences'])),
+    Question(
+      'starts_on',
+      'date',
+      word('startsOn'),
+      when: (answers) => '${answers['recurrence']}'.isNotEmpty,
+    ),
+    Question('owner_user_id', 'person', strings('legal.compliance.form.owner')),
+    Question('steps', 'steps', word('steps'), required: true),
+  ];
+}
+
+/// One step of it, written on a sheet of its own.
+List<Question> workflowStepQuestions(Strings strings) {
+  String word(String key) => strings('legal.compliance.workflow.$key');
+
+  return [
+    Question('title', 'text', word('stepInEnglish'), required: true),
+    Question('title_ar', 'text', word('stepInArabic')),
+    Question('due_offset_days', 'number', word('dueAfter')),
+    Question('evidence_wanted', 'text', word('evidenceWanted')),
+    Question('needs_approval', 'yes_no', word('needsApproval')),
+  ];
+}
+
+List<Json> workflowHeld(Json workflow) => starting({
+  'title': workflow['title'],
+  'title_ar': workflow['title_ar'] == workflow['title'] ? null : workflow['title_ar'],
+  'module_key': workflow['module'],
+  'recurrence': workflow['recurrence'],
+  'starts_on': workflow['starts_on'],
+  'owner_user_id': mapOf(workflow['owner'])['id'],
+  'steps': [
+    for (final step in rowsOf(workflow['steps']))
+      {...step, 'title_ar': step['title_ar'] == step['title'] ? null : step['title_ar']},
+  ],
+});
+
+/// What a step says, as the server keeps it.
+Json workflowPayload(Json sent) => {
+  ...sent,
+  'steps': [
+    for (final step in rowsOf(sent['steps']))
+      {
+        'title': step['title'],
+        'title_ar': step['title_ar'],
+        'due_offset_days': step['due_offset_days'],
+        'evidence_wanted': step['evidence_wanted'],
+        'needs_approval': step['needs_approval'] == true,
+      },
+  ],
+};
+
+List<Question> stepQuestions(Strings strings) => [
+  Question('note', 'note', strings('legal.compliance.workflow.note')),
+];
+
+List<Question> stopQuestions(Strings strings) => [
+  Question(
+    'stopped_because',
+    'note',
+    strings('legal.compliance.workflow.stoppedBecause'),
+    required: true,
+  ),
+];
+
+// ─── Names compared with lists ───
+
+List<Question> screeningQuestions(Strings strings, Json words) => [
+  Question(
+    'subject_kind',
+    'choice',
+    strings('legal.compliance.screening.kind'),
+    required: true,
+    options: rowsOf(words['subject_kinds']),
+  ),
+  Question('subject_label', 'text', strings('legal.compliance.screening.name'), required: true),
+];
+
+List<Question> matchQuestions(Strings strings, Json words) => [
+  Question(
+    'adjudication',
+    'choice',
+    strings('legal.compliance.screening.decision'),
+    required: true,
+    options: [
+      for (final one in rowsOf(words['adjudications']))
+        if (one['value'] != 'pending') one,
+    ],
+  ),
+  Question('reason', 'note', strings('legal.compliance.screening.reason'), required: true),
+];
+
+// ─── What legal work costs ───
+
+List<Question> costQuestions(Strings strings, Json words) {
+  String word(String key) => strings('legal.compliance.cost.$key');
+
+  return [
+    Question(
+      'category',
+      'choice',
+      word('category'),
+      required: true,
+      options: rowsOf(words['categories']),
+    ),
+    Question('state', 'choice', word('state'), required: true, options: rowsOf(words['states'])),
+    Question('amount', 'amount', word('amount'), required: true),
+    Question('on_date', 'date', word('onDate'), required: true),
+    Question('reference', 'text', word('reference')),
+    Question('description', 'note', word('descriptionEn'), lines: 2),
+    Question('description_ar', 'note', word('descriptionAr'), lines: 2),
+  ];
+}
+
+List<Json> costHeld(Json entry) => starting({
+  'category': entry['category'],
+  'state': entry['state'],
+  'amount': {'amount': entry['amount'], 'currency': entry['currency']},
+  'on_date': entry['on_date'],
+  'reference': entry['reference'],
+  'description': entry['description'],
+  'description_ar': entry['description_ar'],
+});
+
+/// The amount and its currency are two columns there and one thing to a person.
+Json costPayload(Json sent) => {
+  for (final MapEntry(:key, :value) in sent.entries)
+    if (key != 'amount') key: value,
+  'amount': mapOf(sent['amount'])['amount'],
+  'currency': mapOf(sent['amount'])['currency'],
+};

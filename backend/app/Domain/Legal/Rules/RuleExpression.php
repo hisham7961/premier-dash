@@ -226,6 +226,23 @@ final class RuleExpression
     }
 
     /**
+     * Every value this expression tests these inputs against.
+     *
+     * What a rule *names*, as distinct from what it answers: a licensing rule that lists three
+     * activities says nothing about a fourth, and only the list can show that.
+     *
+     * @param  list<string>  $inputs
+     * @return list<string>
+     */
+    public static function literalsFor(mixed $expression, array $inputs): array
+    {
+        $found = [];
+        self::collectLiterals($expression, $inputs, $found);
+
+        return array_values(array_unique($found));
+    }
+
+    /**
      * Every input name this expression reads.
      *
      * Used to check the declared input list against what the rule actually asks for — a declared
@@ -651,6 +668,31 @@ final class RuleExpression
 
         if (! array_key_exists($name, $inputs)) {
             $problems[] = 'undeclared_input:'.$name;
+        }
+    }
+
+    /**
+     * @param  list<string>  $inputs
+     * @param  list<string>  $found
+     */
+    private static function collectLiterals(mixed $node, array $inputs, array &$found): void
+    {
+        if (! is_array($node)) {
+            return;
+        }
+
+        if (in_array($node['input'] ?? null, $inputs, true)) {
+            foreach ([$node['value'] ?? null, ...(is_array($node['values'] ?? null) ? $node['values'] : [])] as $literal) {
+                if (is_string($literal) || is_int($literal)) {
+                    $found[] = (string) $literal;
+                }
+            }
+
+            return;
+        }
+
+        foreach ($node as $child) {
+            self::collectLiterals($child, $inputs, $found);
         }
     }
 

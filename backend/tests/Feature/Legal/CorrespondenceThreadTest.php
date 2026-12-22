@@ -8,6 +8,8 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\Documents\Correspondence\ReplyDrafts;
+use App\Domain\Legal\Documents\Correspondence\StatementSupport;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
@@ -119,6 +121,61 @@ final class CorrespondenceThreadTest extends TestCase
 
         self::assertNull($reopened);
         self::assertSame(['illegal_transition:approved->internal_draft'], $reopenProblems);
+    }
+
+    #[Test]
+    public function a_letter_makes_every_declared_move_and_no_other(): void
+    {
+        // Written out here rather than read from the vocabulary, so that a move added there fails.
+        $declared = [
+            CorrespondenceVocabulary::INTERNAL_DRAFT => [CorrespondenceVocabulary::APPROVED, CorrespondenceVocabulary::WITHDRAWN],
+            CorrespondenceVocabulary::APPROVED => [CorrespondenceVocabulary::SENT, CorrespondenceVocabulary::WITHDRAWN],
+            CorrespondenceVocabulary::SENT => [
+                CorrespondenceVocabulary::RECEIVED, CorrespondenceVocabulary::REJECTED,
+                CorrespondenceVocabulary::ACCEPTED, CorrespondenceVocabulary::CLOSED,
+            ],
+            CorrespondenceVocabulary::RECEIVED => [
+                CorrespondenceVocabulary::REJECTED, CorrespondenceVocabulary::ACCEPTED, CorrespondenceVocabulary::CLOSED,
+            ],
+            CorrespondenceVocabulary::REJECTED => [CorrespondenceVocabulary::CLOSED],
+            CorrespondenceVocabulary::ACCEPTED => [CorrespondenceVocabulary::CLOSED],
+            CorrespondenceVocabulary::CLOSED => [],
+            CorrespondenceVocabulary::WITHDRAWN => [],
+        ];
+
+        self::assertEqualsCanonicalizing(CorrespondenceVocabulary::STATES, array_keys($declared));
+
+        foreach ($declared as $from => $allowed) {
+            [$still] = $this->letterThatIs($from);
+
+            foreach (array_diff(array_keys($declared), $allowed) as $to) {
+                [$row, $problems] = $this->threads()->move($still->fresh(), $to, $this->clerk(), $this->proof());
+
+                self::assertNull($row, $from.' -> '.$to.' was allowed');
+                self::assertSame(['illegal_transition:'.$from.'->'.$to], $problems);
+            }
+
+            self::assertSame($from, (string) $still->fresh()->state, 'a refused move leaves it where it was');
+
+            foreach ($allowed as $to) {
+                // The gate makes this one when somebody approves, and the helper goes through the gate.
+                if ($to === CorrespondenceVocabulary::APPROVED) {
+                    $this->approvedDraft();
+
+                    continue;
+                }
+
+                [$letter, $approval] = $this->letterThatIs($from);
+                [$moved, $problems] = $this->threads()->move(
+                    $letter->fresh(), $to, $this->clerk(), $this->proof(),
+                    $to === CorrespondenceVocabulary::SENT ? $approval : null,
+                );
+
+                self::assertSame([], $problems, $from.' -> '.$to);
+                self::assertSame($to, (string) $moved?->state);
+                self::assertSame(['from_state' => $from, 'to_state' => $to], $moved->events()->get()->last()?->only(['from_state', 'to_state']));
+            }
+        }
     }
 
     #[Test]
@@ -335,6 +392,7 @@ final class CorrespondenceThreadTest extends TestCase
         // §4's separation. Preparing a reply is `legal.manage_documents`; letting it go out is
         // `legal.approve_actions`, and holding the first does not imply the second.
         [$draft] = $this->threads()->open($this->reply(), $this->clerk());
+        $this->write($draft);
         [$approval] = $this->threads()->requestSendApproval($draft, $this->clerk());
 
         self::assertInstanceOf(Approval::class, $approval);
@@ -403,8 +461,8 @@ final class CorrespondenceThreadTest extends TestCase
     #[Test]
     public function a_dated_deadline_must_name_the_place_the_date_is_in(): void
     {
-        // Kuwait and the UAE are both +04:00 today, which is exactly why omitting the zone costs
-        // nothing until the day it costs a filing.
+        // Kuwait is an hour behind the UAE, so the same date ends at two different moments and a
+        // deadline that does not say where it is can be missed by an hour.
         [$row, $problems] = $this->threads()->open(
             $this->notice($this->proof(), [
                 'response_due_state' => CorrespondenceVocabulary::DEADLINE_STATED,
@@ -590,6 +648,20 @@ final class CorrespondenceThreadTest extends TestCase
         return app(CorrespondenceThread::class);
     }
 
+    /** Something to approve: a reply with no words in it is not one. */
+    private function write(LegalCorrespondence $draft, string $text = 'The 2026 statements are enclosed.'): void
+    {
+        [$saved, $problems] = app(ReplyDrafts::class)->save(
+            $draft,
+            [['kind' => StatementSupport::WORDING, 'text' => $text, 'text_ar' => 'مرفق القوائم المالية لعام 2026.']],
+            (int) ($draft->latestDraft()->first()?->version ?? 0),
+            $this->clerk(),
+        );
+
+        self::assertSame([], $problems);
+        self::assertNotNull($saved);
+    }
+
     /** @return array{0: LegalCorrespondence, 1: int} an approved draft and its approval id */
     private function approvedDraft(): array
     {
@@ -597,6 +669,7 @@ final class CorrespondenceThreadTest extends TestCase
             $this->reply(['requested_action' => 'Produce the 2026 audited statements.']),
             $this->clerk(),
         );
+        $this->write($draft);
 
         [$approval] = $this->threads()->requestSendApproval($draft, $this->clerk());
 
@@ -611,11 +684,33 @@ final class CorrespondenceThreadTest extends TestCase
         self::assertSame([], $problems);
         self::assertInstanceOf(Approval::class, $decided);
 
-        [$moved] = $this->threads()->move($draft->fresh(), CorrespondenceVocabulary::APPROVED, $this->clerk());
-
-        self::assertInstanceOf(LegalCorrespondence::class, $moved);
+        // Approving the letter is what makes it an approved letter. Nobody says so a second time.
+        $moved = $draft->fresh();
+        self::assertSame(CorrespondenceVocabulary::APPROVED, (string) $moved->state);
 
         return [$moved, (int) $approval->id];
+    }
+
+    /** @return array{0: LegalCorrespondence, 1: int|null} a letter in that state, and the approval it holds */
+    private function letterThatIs(string $state): array
+    {
+        [$letter, $approval] = match ($state) {
+            CorrespondenceVocabulary::APPROVED => $this->approvedDraft(),
+            CorrespondenceVocabulary::SENT => $this->sentThread(),
+            CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::WITHDRAWN => [
+                $this->threads()->open($this->reply(), $this->clerk())[0], null,
+            ],
+            default => [$this->threads()->open($this->notice($this->proof()), $this->clerk())[0], null],
+        };
+
+        if ((string) $letter->state !== $state) {
+            [$letter, $problems] = $this->threads()->move($letter, $state, $this->clerk(), $this->proof());
+            self::assertSame([], $problems);
+        }
+
+        self::assertSame($state, (string) $letter?->state);
+
+        return [$letter, $approval];
     }
 
     /** @return array{0: LegalCorrespondence, 1: int} */

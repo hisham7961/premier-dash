@@ -1,0 +1,68 @@
+<script setup>
+/*
+ * Whether one duty reaches this entity, in the sentence that decided it.
+ *
+ * Country by country and activity by activity is behind a disclosure: a reader wants the answer
+ * first, and whoever doubts it wants every line.
+ */
+import { computed } from 'vue';
+import StatusChip from '../../StatusChip.vue';
+import { useI18n } from '../../../i18n/index.js';
+import { appliesWord, said, sharedReasons, together, toneOf } from '../../../lib/compliance.js';
+import { isolateFigures } from '../../figureText.js';
+
+const props = defineProps({
+    module: { type: Object, required: true },
+    /** The company does not exist yet, so what "applies" is what would. */
+    planned: { type: Boolean, default: false },
+});
+
+const { t, locale } = useI18n();
+
+const state = computed(() => props.module.applicability.state);
+const lines = computed(() => props.module.applicability_lines);
+const uncovered = computed(() => props.module.coverage.filter((one) => one.state !== 'covered'));
+
+const why = (line) => said(line, locale.value, 'basis');
+const shared = computed(() => sharedReasons(lines.value, why));
+const place = (line) => together([said(line, locale.value, 'jurisdiction'), line.activity], locale.value);
+</script>
+
+<template>
+  <section class="applies">
+    <div class="applies__answer">
+      <StatusChip :tone="toneOf(state === 'unknown' ? 'undecided' : state)" :label="t(appliesWord(state, planned))" />
+      <p class="applies__why">{{ said(module.applicability, locale, 'basis') }}</p>
+    </div>
+    <p v-if="module.external_source_state" class="applies__source">{{ said(module.external_source_state, locale, 'detail') }}</p>
+    <details v-if="lines.length > 0 || uncovered.length > 0" class="applies__lines">
+      <summary>{{ t('legal.compliance.byCountry') }}</summary>
+      <ul>
+        <li v-for="line in lines" :key="`${line.jurisdiction_id}:${line.activity_code}`">
+          <span class="applies__place">{{ place(line) }}</span>
+          <span>{{ t(appliesWord(line.state, planned)) }}</span>
+          <span v-if="!shared.has(why(line))" class="applies__basis">{{ why(line) }}</span>
+        </li>
+      </ul>
+      <p v-for="reason in shared" :key="reason" class="applies__basis">{{ reason }}</p>
+      <p v-for="one in uncovered" :key="one.jurisdiction.id" class="applies__basis">
+        {{ isolateFigures(t(`legal.compliance.coverage.${one.state}`, { place: said(one.jurisdiction, locale, 'name'), drafts: one.drafts })) }}
+      </p>
+    </details>
+  </section>
+</template>
+
+<style scoped>
+.applies { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.applies__answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.applies__why { flex: 1 1 20rem; margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.8; color: var(--text); }
+.applies__source { margin: 8px 0 0; max-width: 50rem; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
+.applies__lines { margin-block-start: 8px; font-size: 13.5px; color: var(--text-muted); }
+.applies__lines summary { width: fit-content; padding-block: 4px; cursor: pointer; }
+.applies__lines ul { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border); }
+.applies__lines li { display: grid; gap: 0 20px; padding: 8px 0; border-block-end: 1px solid var(--border); color: var(--text); }
+.applies__place { font-weight: 600; }
+.applies__basis { margin: 6px 0 0; line-height: 1.7; color: var(--text-muted); }
+.applies__lines li .applies__basis { margin: 0; }
+@media (min-width: 760px) { .applies__lines li { grid-template-columns: 16rem 9rem minmax(0, 1fr); } }
+</style>

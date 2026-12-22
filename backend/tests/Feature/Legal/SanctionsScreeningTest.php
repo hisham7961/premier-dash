@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Modules\Sanctions\NameComparison;
 use App\Domain\Legal\Modules\Sanctions\SanctionsScreening;
 use App\Domain\Legal\Modules\Sanctions\SanctionsVocabulary;
 use App\Models\Company;
@@ -504,6 +505,13 @@ final class SanctionsScreeningTest extends TestCase
             'retrieved_at' => now(),
             'entry_count' => 3,
             'content_digest' => hash('sha256', 'synthetic-list-'.$key.'-'.($publishedAt ?? 'undated')),
+        ]);
+
+        // A list is compared by its names. One held without any is blocked, not searched.
+        $list->entries()->create([
+            'entry_reference' => 'SYN-1',
+            'name' => 'Zyxwv Qponm Trading',
+            'compared_name' => NameComparison::reduce('Zyxwv Qponm Trading'),
         ]);
 
         return $list;

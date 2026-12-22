@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -68,7 +69,7 @@ final class ThresholdPosition
     private const THRESHOLD_KINDS = [RuleOutcome::REGISTRATION_THRESHOLD];
 
     public function __construct(
-        private readonly RulesInForce $rules = new RulesInForce,
+        private readonly LawOfAPlace $rules = new LawOfAPlace,
         private readonly ?DerivedFigures $figures = null,
     ) {}
 
@@ -214,7 +215,7 @@ final class ThresholdPosition
             'reason_ar' => null,
         ];
 
-        [$measures, $why] = $this->figureMeasured($version, $outcome);
+        [$measures, $why] = self::figureMeasured($version, $outcome);
 
         if ($measures === null) {
             return $this->undecided($row, $why[0], $why[1]);
@@ -288,7 +289,7 @@ final class ThresholdPosition
      * @param  array<string, mixed>  $outcome
      * @return array{0: ?string, 1: array{0: string, 1: string}}
      */
-    private function figureMeasured(LegalRuleVersion $version, array $outcome): array
+    public static function figureMeasured(LegalRuleVersion $version, array $outcome): array
     {
         $named = $outcome['measures'] ?? null;
 

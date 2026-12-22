@@ -58,7 +58,7 @@ final class ReportExecutor
      */
     public function run(ReportDefinition $report, User $user, MetricContext $context, array $options = []): array
     {
-        $availability = $this->availability->check($report->requires);
+        $availability = $this->availability->checkFor($report, $context->range->start->toDateString(), $context->range->end->toDateString());
 
         if (! $availability['available']) {
             return $this->unavailable($report, $user, $context, $availability);
@@ -222,12 +222,17 @@ final class ReportExecutor
 
         $models = $query->forPage($page, $perPage)->get();
         $map = $shape['map'];
+        $lastPage = max(1, (int) ceil($total / max(1, $perPage)));
+        // A register's totals stand under its last record, and are not counted as one.
+        $closing = $page === $lastPage && $shape['closing'] !== null ? ($shape['closing'])() : [];
 
         return [
             'data' => [
                 'columns' => array_map(static fn (ReportColumn $c): array => $c->jsonSerialize(), $columns),
                 'rows' => $models
-                    ->map(fn ($model): array => $this->cells($map($model), $columns, $context->reportingCurrency))
+                    ->map(static fn ($model): array => $map($model))
+                    ->concat($closing)
+                    ->map(fn (array $row): array => $this->cells($row, $columns, $context->reportingCurrency))
                     ->values()
                     ->all(),
                 'totals' => (object) [],
@@ -236,7 +241,7 @@ final class ReportExecutor
                 'total' => $total,
                 'current_page' => $page,
                 'per_page' => $perPage,
-                'last_page' => max(1, (int) ceil($total / max(1, $perPage))),
+                'last_page' => $lastPage,
                 'sort' => $sort,
                 'direction' => $direction,
                 'sortable' => array_values(array_filter(array_map(
@@ -264,6 +269,8 @@ final class ReportExecutor
             'currency' => $context->reportingCurrency,
             'warehouse_id' => $options['warehouse_id'] ?? null,
             'kind' => $options['kind'] ?? null,
+            'account' => $options['account'] ?? null,
+            'journal' => $options['journal'] ?? null,
         ];
     }
 
@@ -358,6 +365,15 @@ final class ReportExecutor
              */
             if ($column->localised && array_key_exists($column->id.'_ar', $row)) {
                 $cells[$column->id.'_ar'] = $row[$column->id.'_ar'];
+            }
+        }
+
+        // Two things about the line and not about a figure in it: whether it is a heading, an
+        // account or a total, without which a statement reads as a flat list, and the document it
+        // came from, so it can be opened. That page asks for its own permission.
+        foreach (['level', 'source'] as $about) {
+            if (isset($row[$about])) {
+                $cells[$about] = $row[$about];
             }
         }
 

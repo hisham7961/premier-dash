@@ -6,17 +6,24 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Legal\Closing\ArtifactClass;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
+use App\Domain\Legal\Closing\ClosingDeadlines;
 use App\Domain\Legal\Closing\ClosingLifecycle;
+use App\Domain\Legal\Closing\ClosingOffers;
+use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\Closing\FilingDraft;
+use App\Domain\Legal\Closing\PeriodName;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Filings\SubmissionGate;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Domain\Support\ArtifactClass;
 use App\Http\Controllers\Controller;
+use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -52,15 +59,15 @@ use Illuminate\Http\Request;
  *
  * ## The filing draft writes no file
  *
- * {@see FilingDraft} produces the content and the refusal; the bytes are `ReportWriter`'s (in
- * `Domain\Reporting`) and the module boundary does not let `Legal` reach it today. So this
- * endpoint answers the draft as JSON, with `may_be_exported` and, where false, every figure that is
- * unavailable and why. A client must not render a file from a refused draft, and the server will not
- * produce one either: see that class's docblock for what the Lead Architect has to add before the
- * payload meets the writer.
+ * It answers the draft as JSON, with `may_be_exported` and, where false, every figure that is
+ * unavailable and why. The file is made from a filing in the register, which knows who it is for:
+ * see `FilingDocumentController`.
  */
 class ClosingController extends Controller
 {
+    /** How many periods the list holds. `meta.total` says when there are more. */
+    private const LISTED = 100;
+
     public function __construct(
         private readonly ClosingWorkspace $workspace,
         private readonly ClosingReadiness $readiness,
@@ -107,18 +114,30 @@ class ClosingController extends Controller
     /** The periods within this reader's company selection, newest span first. */
     public function index(Request $request): JsonResponse
     {
+        // What is not finished comes first, so that no number of signed periods can push it off the list.
         $periods = ClosingPeriod::query()
             ->with(['company', 'opener'])
+            ->orderByRaw('(status = ?) asc', [ClosingLifecycle::APPROVED])
             ->orderByDesc('period_start')
             ->orderBy('scope')
-            ->limit(100)
+            ->limit(self::LISTED)
             ->get();
+
+        $deadlines = ClosingDeadlines::nextFor($periods);
+        $open = $this->readiness->openWork($periods);
+        $signed = $this->signatures($periods->where('status', ClosingLifecycle::APPROVED)->modelKeys());
 
         return response()->json([
             'data' => [
-                'periods' => $periods->map(fn (ClosingPeriod $p): array => $this->summarise($p))->all(),
+                'periods' => $periods->map(fn (ClosingPeriod $p): array => [
+                    ...$this->summarise($p),
+                    'next_filing' => $deadlines[(int) $p->id] ?? null,
+                    'open_work' => $p->status === ClosingLifecycle::APPROVED ? null : $open[(int) $p->id],
+                    'approved' => $signed[(int) $p->id] ?? null,
+                ])->all(),
             ],
             'meta' => [
+                'total' => ClosingPeriod::query()->count(),
                 'disclaimer' => ClosingReadiness::disclaimer(),
             ],
         ]);
@@ -161,13 +180,18 @@ class ClosingController extends Controller
         return response()->json(['data' => $this->summarise($period)], 201);
     }
 
-    /** One period's whole workspace: readiness, checklist, register, reconciliation, approvals. */
-    public function show(Request $request, ClosingPeriod $period): JsonResponse
+    /** One period's whole workspace, what is waiting on it, and what this reader may do. */
+    public function show(Request $request, ClosingPeriod $period, ClosingOffers $offers): JsonResponse
     {
+        $reader = $this->user($request);
+        $readiness = $this->readiness->readFor($period, $reader);
+
         return response()->json([
             'data' => [
                 ...$this->summarise($period),
-                'readiness' => $this->readiness->for($period),
+                'next_filing' => ClosingDeadlines::nextFor([$period])[(int) $period->id] ?? null,
+                'readiness' => $readiness,
+                ...$offers->for($period, $readiness, $reader),
             ],
             'meta' => [
                 'closing_is_not_a_filing' => __('legal.closing_is_not_a_filing'),
@@ -195,7 +219,7 @@ class ClosingController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->readiness->for($period->fresh() ?? $period)]);
+        return response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))]);
     }
 
     /** Take a completion back. */
@@ -207,7 +231,7 @@ class ClosingController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->readiness->for($period->fresh() ?? $period)]);
+        return response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))]);
     }
 
     /** Raise an entry in the register of what the accountant does not have. */
@@ -229,7 +253,7 @@ class ClosingController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->readiness->for($period->fresh() ?? $period)], 201);
+        return response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))], 201);
     }
 
     /** Record that the data arrived, or that the entry should not have been raised. */
@@ -254,7 +278,7 @@ class ClosingController extends Controller
         $period = $row->period;
 
         return response()->json([
-            'data' => $period instanceof ClosingPeriod ? $this->readiness->for($period) : [],
+            'data' => $period instanceof ClosingPeriod ? $this->readiness->readFor($period, $this->user($request)) : [],
         ]);
     }
 
@@ -294,7 +318,7 @@ class ClosingController extends Controller
         }
 
         return response()->json([
-            'data' => [...$this->summarise($row), 'readiness' => $this->readiness->for($row)],
+            'data' => [...$this->summarise($row), 'readiness' => $this->readiness->readFor($row, $this->user($request))],
         ]);
     }
 
@@ -341,7 +365,10 @@ class ClosingController extends Controller
         if (($data['closing_period_id'] ?? null) !== null) {
             $period = ClosingPeriod::query()->whereKey((int) $data['closing_period_id'])->first();
 
-            if (! $period instanceof ClosingPeriod) {
+            // A close is of one company's books and a filing is of one legal entity. Naming a close
+            // of books this entity does not keep would put another company's state on its statement.
+            if (! $period instanceof ClosingPeriod
+                || ! in_array((int) $period->company_id, EntityBooks::verifiedCompanies($entity), true)) {
                 return $this->refused(['unknown:closing_period']);
             }
 
@@ -372,7 +399,7 @@ class ClosingController extends Controller
                 // JSON would otherwise never see it.
                 'closing_is_not_a_filing' => __('legal.closing_is_not_a_filing'),
                 'refusal_note' => __('legal.closing_export_refused'),
-                'external_submission_enabled' => false,
+                'external_submission_enabled' => SubmissionGate::isOpen(),
             ],
         ]);
     }
@@ -393,6 +420,8 @@ class ClosingController extends Controller
             'scope_label' => $scopeLabel,
             'scope_label_ar' => $scopeLabelAr,
             'label' => (string) $period->label,
+            'name' => PeriodName::of($period, 'en'),
+            'name_ar' => PeriodName::of($period, 'ar'),
             'period_start' => $period->period_start?->toDateString(),
             'period_end' => $period->period_end?->toDateString(),
             'fiscal_year_start_month' => $period->fiscal_year_start_month,
@@ -401,12 +430,35 @@ class ClosingController extends Controller
             'status_label' => $stateLabel,
             'status_label_ar' => $stateLabelAr,
             'may_move_to' => ClosingLifecycle::TRANSITIONS[(string) $period->status] ?? [],
-            'opened_by' => $period->opener?->signInLabel(),
+            'opened_by' => $period->opener?->name,
             'opened_at' => $period->opened_at?->toIso8601String(),
             'reopened_at' => $period->reopened_at?->toIso8601String(),
             'reopen_reason' => $period->reopen_reason,
             'source_fingerprint' => $period->source_fingerprint,
         ];
+    }
+
+    /**
+     * Who gave each of these its last approval, and when.
+     *
+     * @param  list<int>  $periodIds
+     * @return array<int, array{by: string|null, at: string|null}>
+     */
+    private function signatures(array $periodIds): array
+    {
+        return Approval::query()
+            ->where('subject_type', '=', ClosingPeriod::class)
+            ->whereIn('subject_id', $periodIds)
+            ->where('operation', '=', ClosingApproval::APPROVE)
+            ->where('status', '=', Approval::APPROVED)
+            ->with('decider')
+            ->orderBy('id')
+            ->get()
+            ->mapWithKeys(static fn (Approval $given): array => [(int) $given->subject_id => [
+                'by' => $given->decider?->name,
+                'at' => $given->decided_at?->toIso8601String(),
+            ]])
+            ->all();
     }
 
     /** The success status is the caller's, so each action states what it answers with. */
@@ -436,7 +488,7 @@ class ClosingController extends Controller
      */
     private function refused(array $problems): JsonResponse
     {
-        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+        return response()->json(['error' => 'unprocessable', 'problems' => $problems, 'details' => ClosingProblems::explain($problems)], 422);
     }
 
     private function user(Request $request): User

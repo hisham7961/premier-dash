@@ -1,0 +1,373 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Support;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\Filings\FilingApproval;
+use App\Domain\Legal\Filings\FilingChecks;
+use App\Domain\Legal\Filings\FilingContent;
+use App\Domain\Legal\Filings\FilingContents;
+use App\Domain\Legal\Filings\FilingLine;
+use App\Domain\Legal\Filings\FilingReadiness;
+use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\Definition\ReportPackages;
+use App\Domain\Support\ArtifactClass;
+use App\Models\Approval;
+use App\Models\LegalDocument;
+use App\Models\LegalFiling;
+use App\Models\LegalFilingArtifact;
+use App\Models\LegalFilingSubmission;
+use App\Models\User;
+use App\Providers\Legal\FilingDocuments;
+
+/**
+ * A filing as one reader may see it.
+ *
+ * Its standing, its history and what keeps it back are for everybody who may open it. What it says
+ * is for those who may read the reports its figures come from, and for anybody else it is said to
+ * be withheld.
+ */
+final class FilingPresenter
+{
+    /** What a row of the register needs loaded with it. */
+    public const RELATIONS = ['legalEntity', 'company', 'jurisdiction', 'authority', 'obligation.rule', 'form', 'amendment', 'creator'];
+
+    public function __construct(
+        private readonly FilingContents $contents,
+        private readonly FilingDocuments $documents,
+        private readonly FilingReadiness $readiness,
+        private readonly ApprovalGate $gate,
+    ) {}
+
+    /** @return array<string, mixed> */
+    public static function summary(LegalFiling $filing): array
+    {
+        $status = LegalFiling::describe((string) $filing->status);
+        $form = $filing->form?->named();
+        $rule = $filing->obligation?->rule;
+
+        return [
+            'id' => (int) $filing->id,
+            'version' => (int) $filing->version,
+            'status' => (string) $filing->status,
+            'status_label' => $status['en'],
+            'status_label_ar' => $status['ar'],
+            'legal_entity_id' => (int) $filing->legal_entity_id,
+            'legal_entity' => $filing->legalEntity?->name,
+            'legal_entity_ar' => $filing->legalEntity?->name_ar ?? $filing->legalEntity?->name,
+            'company_id' => (int) $filing->company_id,
+            'company' => $filing->company?->displayName(),
+            'jurisdiction' => $filing->jurisdiction?->code,
+            'jurisdiction_name' => $filing->jurisdiction?->name,
+            'jurisdiction_name_ar' => $filing->jurisdiction?->name_ar ?? $filing->jurisdiction?->name,
+            'authority_id' => (int) $filing->authority_id,
+            'authority' => $filing->authority?->name,
+            'authority_ar' => $filing->authority?->name_ar ?? $filing->authority?->name,
+            'legal_obligation_id' => (int) $filing->legal_obligation_id,
+            'obligation' => $rule?->titleIn('en') ?? $filing->obligation?->obligation_key,
+            'obligation_ar' => $rule?->titleIn('ar') ?? $filing->obligation?->obligation_key,
+            // The duty's own date. None is shown where no approved rule gives one.
+            'due_on' => $filing->obligation?->due_on?->toDateString(),
+            'form_definition_id' => $filing->form_definition_id === null ? null : (int) $filing->form_definition_id,
+            'form' => $form['en'] ?? null,
+            'form_ar' => $form['ar'] ?? null,
+            'form_code' => $filing->form_code,
+            'period_from' => $filing->period_from->toDateString(),
+            'period_to' => $filing->period_to->toDateString(),
+            'supersedes_id' => $filing->supersedes_id === null ? null : (int) $filing->supersedes_id,
+            'amended_by_id' => $filing->amendment === null ? null : (int) $filing->amendment->id,
+            'amendment_reason' => $filing->amendment_reason,
+            'opened_by' => $filing->creator?->name,
+            'opened_at' => $filing->created_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function whole(LegalFiling $filing, User $reader): array
+    {
+        $filing->loadMissing(self::RELATIONS);
+        $content = $this->contents->of($filing);
+        $readiness = $this->readiness->of($filing, $reader, $content);
+        $reads = $this->documents->mayRead($content, $reader);
+        $documents = LegalFilingArtifact::query()
+            ->where('legal_filing_id', '=', $filing->id)
+            ->with(['export', 'taxonomy', 'maker', 'figures'])
+            ->orderByDesc('id')
+            ->get();
+        $last = $documents->firstWhere('id', FilingApproval::documentOf($filing)?->id);
+        $approved = FilingApproval::approvedDocuments($filing)->modelKeys();
+        $waiting = FilingApproval::waiting($filing);
+
+        return [
+            ...self::summary($filing),
+            'readiness' => $reads ? $readiness : self::withoutTheFigures($readiness, $content),
+            'lines' => $reads ? self::lines($filing, $content, $last) : null,
+            'lines_are' => $filing->isFiled() ? 'as_filed' : 'as_they_are_now',
+            'withheld' => $reads ? null : self::withheld(),
+            'currency' => $content->currency,
+            'documents' => $documents
+                ->map(static fn (LegalFilingArtifact $document): array => [
+                    ...self::document($document, $reader),
+                    // Whether the filing stands on this one, and whether its figures are today's.
+                    'is_current' => (int) $document->id === (int) $last?->id && ! $readiness['figures_moved'],
+                    // Whether it may be recorded as handed in.
+                    'is_approved' => in_array((int) $document->id, $approved, true),
+                ])
+                ->all(),
+            'requests' => $this->requests($filing, $last),
+            'waiting' => $waiting === null ? null : [
+                'id' => (int) $waiting->id,
+                'operation' => (string) $waiting->operation,
+                'label' => self::operation((string) $waiting->operation),
+                'digest' => (string) $waiting->payload_digest,
+                'requested_by' => $waiting->requester?->name,
+                'requested_at' => $waiting->requested_at?->toIso8601String(),
+                'may_decide' => $this->gate->mayDecideThis($reader, $waiting),
+            ],
+            'submissions' => LegalFilingSubmission::query()
+                ->where('legal_filing_id', '=', $filing->id)
+                ->with(['submitter', 'outcomeRecorder', 'receipt', 'outcomeDocument'])
+                ->orderByDesc('id')
+                ->get()
+                ->map(static fn (LegalFilingSubmission $row): array => self::submission($row, $reader))
+                ->all(),
+            'versions' => self::versions($filing),
+            'may' => self::may($filing, $readiness, $reads, $approved !== [], $reader),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function document(LegalFilingArtifact $document, User $reader): array
+    {
+        $export = $document->export;
+        $may = ReportPackages::permits(ReportPackages::FILING, $reader, $document->made_from['carries'] ?? []);
+        $outcome = FilingChecks::describe((string) $document->validation['outcome']);
+        $class = ArtifactClass::label((string) $export?->artifact_class);
+        $taxonomy = $document->taxonomy?->named();
+
+        return [
+            'id' => (int) $document->id,
+            'legal_filing_id' => (int) $document->legal_filing_id,
+            'kind' => (string) $document->kind,
+            'format' => (string) $document->format,
+            'language' => (string) $document->language,
+            'class' => $export?->artifact_class,
+            'class_label' => $class['en'] ?? null,
+            'class_label_ar' => $class['ar'] ?? null,
+            'taxonomy' => $taxonomy['en'] ?? null,
+            'taxonomy_ar' => $taxonomy['ar'] ?? null,
+            'made_by' => $document->maker?->name,
+            'made_at' => $document->created_at?->toIso8601String(),
+            'sha256' => (string) $document->content_sha256,
+            'bytes' => $export?->file_size === null ? null : (int) $export->file_size,
+            'validation' => [
+                'outcome' => (string) $document->validation['outcome'],
+                'outcome_label' => $outcome['en'],
+                'outcome_label_ar' => $outcome['ar'],
+                'checked_by' => $document->validation['validator'].' '.$document->validation['validator_version'],
+                // A finding can quote an amount.
+                'findings' => $may ? $document->validation['findings'] : null,
+            ],
+            'download_url' => $may && $export?->isDownloadable() === true
+                ? '/api/v1/legal/filings/documents/'.$document->id.'/download'
+                : null,
+            'withheld' => ! $may,
+        ];
+    }
+
+    /** @return array{en: string, ar: string} */
+    public static function withheld(): array
+    {
+        return [
+            'en' => 'Your role does not include the figures in this filing.',
+            'ar' => 'لا يتضمن دورك الأرقام الواردة في هذا الإقرار.',
+        ];
+    }
+
+    /**
+     * The lines, and beside any that differs, what the last document says.
+     *
+     * Once it has been handed in the lines are the document's own. What the books say today is then
+     * the difference, and no longer the filing.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function lines(LegalFiling $filing, FilingContent $content, ?LegalFilingArtifact $last): array
+    {
+        $now = array_column(array_map(static fn (FilingLine $line): array => $line->toArray(), $content->lines), null, 'key');
+        /** @var array<string, array<string, mixed>> $made */
+        $made = array_column($last?->figures?->answer()['lines'] ?? [], null, 'key');
+        [$shown, $other] = $filing->isFiled() && $made !== [] ? [$made, $now] : [$now, $made];
+
+        return array_values(array_map(static function (array $line) use ($other): array {
+            $beside = $other[$line['key']] ?? null;
+            $differs = $beside !== null && [$beside['state'], $beside['value'], $beside['currency']] !== [$line['state'], $line['value'], $line['currency']];
+            $standing = FilingLine::describe((string) $line['state']);
+
+            return [
+                ...array_diff_key($line, ['from' => true]),
+                'state_label' => $standing['en'] ?? null,
+                'state_label_ar' => $standing['ar'] ?? null,
+                'differs_from' => $differs ? ['state' => $beside['state'], 'value' => $beside['value'], 'currency' => $beside['currency']] : null,
+            ];
+        }, $shown));
+    }
+
+    /**
+     * Which fields keep it back, without the words a figure's own reason is in. Those can say what
+     * the figure would have been.
+     *
+     * @param  array<string, mixed>  $readiness
+     * @return array<string, mixed>
+     */
+    private static function withoutTheFigures(array $readiness, FilingContent $content): array
+    {
+        $labels = [];
+
+        foreach ($content->lines as $line) {
+            $labels[$line->state.':'.$line->key] = ['message' => $line->label, 'message_ar' => $line->labelAr];
+        }
+
+        foreach ($readiness['checks'] as &$check) {
+            if ($check['key'] === FilingReadiness::FIELDS) {
+                $check['reasons'] = array_map(static fn (array $reason): array => ['code' => $reason['code'], ...$labels[$reason['code']]], $check['reasons']);
+            } elseif ($check['key'] === FilingReadiness::VALIDATION && ! $check['met']) {
+                $check['reasons'] = [['code' => 'withheld', 'message' => self::withheld()['en'], 'message_ar' => self::withheld()['ar']]];
+            }
+        }
+
+        return $readiness;
+    }
+
+    /**
+     * Every request made about the filing, and which of them stands on the document it has now.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function requests(LegalFiling $filing, ?LegalFilingArtifact $last): array
+    {
+        $standing = array_filter(array_map(
+            static fn (string $stage): ?int => FilingApproval::standing($filing, $stage, $last)?->id,
+            FilingApproval::STAGES,
+        ));
+
+        return Approval::query()
+            ->whereIn('operation', [...FilingApproval::STAGES, ApprovalOperation::FILING_SUBMIT_EXTERNAL])
+            ->forSubject(LegalFiling::class, (int) $filing->id)
+            ->with(['requester', 'decider'])
+            ->orderByDesc('id')
+            ->get()
+            ->map(static fn (Approval $row): array => [
+                'id' => (int) $row->id,
+                'operation' => (string) $row->operation,
+                'label' => self::operation((string) $row->operation),
+                'status' => (string) $row->status,
+                'document_id' => isset($row->payload['document_id']) ? (int) $row->payload['document_id'] : null,
+                'requested_by' => $row->requester?->name,
+                'requested_at' => $row->requested_at?->toIso8601String(),
+                'decided_by' => $row->decider?->name,
+                'decided_at' => $row->decided_at?->toIso8601String(),
+                'qualification' => $row->decider_qualification,
+                'note' => $row->decision_note,
+                'stands' => in_array((int) $row->id, $standing, true),
+            ])
+            ->all();
+    }
+
+    /** @return array<string, mixed> */
+    private static function submission(LegalFilingSubmission $row, User $reader): array
+    {
+        $papers = DocumentDisclosure::visibleTo($reader);
+        $named = static function (?LegalDocument $paper) use ($papers): ?array {
+            if ($paper === null) {
+                return null;
+            }
+
+            $shown = $papers->payload($paper);
+
+            return ['id' => $shown['id'], 'title' => $shown['title'], 'title_ar' => $shown['title_ar']];
+        };
+
+        return [
+            'id' => (int) $row->id,
+            'document_id' => (int) $row->artifact_id,
+            'channel' => (string) $row->channel,
+            'submitted_at' => $row->submitted_at->toIso8601String(),
+            'submitted_by' => $row->submitter?->name,
+            'reference' => $row->submission_reference,
+            'receipt' => $named($row->receipt),
+            'note' => $row->note,
+            'outcome' => $row->outcome,
+            'outcome_on' => $row->outcome_on?->toDateString(),
+            'outcome_reason' => $row->outcome_reason,
+            // Whether the authority's own paper is on record, or somebody typed what they were told.
+            'outcome_source' => $row->outcome_source,
+            'outcome_paper' => $named($row->outcomeDocument),
+            'outcome_recorded_by' => $row->outcomeRecorder?->name,
+            'outcome_recorded_at' => $row->outcome_recorded_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * The original and every amendment of it, first to last.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function versions(LegalFiling $filing): array
+    {
+        return LegalFiling::query()
+            ->where('legal_obligation_id', '=', $filing->legal_obligation_id)
+            ->where('company_id', '=', $filing->company_id)
+            ->whereDate('period_from', $filing->period_from->toDateString())
+            ->whereDate('period_to', $filing->period_to->toDateString())
+            ->orderBy('version')
+            ->get()
+            ->map(static fn (LegalFiling $row): array => [
+                'id' => (int) $row->id,
+                'version' => (int) $row->version,
+                'status' => (string) $row->status,
+                'status_label' => LegalFiling::describe((string) $row->status)['en'],
+                'status_label_ar' => LegalFiling::describe((string) $row->status)['ar'],
+                'supersedes_id' => $row->supersedes_id === null ? null : (int) $row->supersedes_id,
+                'reason' => $row->amendment_reason,
+                'opened_at' => $row->created_at?->toIso8601String(),
+            ])
+            ->all();
+    }
+
+    /**
+     * What this reader may do to it as it is. The server asks again when they do.
+     *
+     * @param  array<string, mixed>  $readiness
+     * @return array<string, mixed>
+     */
+    private static function may(LegalFiling $filing, array $readiness, bool $reads, bool $approved, User $reader): array
+    {
+        $manages = $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS);
+        $open = ! $filing->isFiled();
+
+        return [
+            'change' => $manages && $open,
+            'make_document' => $manages && $open && $reads,
+            'formats' => FilingDocuments::formats(),
+            'taxonomy_formats' => ReportDefinition::TAXONOMY_FORMATS,
+            'request_review' => $manages && in_array(FilingApproval::REVIEW, $readiness['may_ask'], true),
+            'request_approval' => $manages && in_array(FilingApproval::APPROVE, $readiness['may_ask'], true),
+            'record_submission' => $manages && $open && $approved,
+            'record_outcome' => $manages && $filing->status === LegalFiling::SUBMITTED,
+            'amend' => $manages && ! $open && $filing->amendment === null,
+        ];
+    }
+
+    private static function operation(string $operation): string
+    {
+        $labels = __('legal.approval_operation');
+
+        return is_array($labels) && is_string($labels[$operation] ?? null) ? $labels[$operation] : $operation;
+    }
+}

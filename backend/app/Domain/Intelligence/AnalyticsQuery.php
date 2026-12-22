@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence;
 
 use App\Domain\Access\DimensionPermissions;
+use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\User;
 use JsonSerializable;
+use LogicException;
 
 /**
  * A validated analytical question.
@@ -89,6 +91,36 @@ final class AnalyticsQuery implements JsonSerializable
      */
     public static function fromArray(array $input, User $user, DateRange $range): self
     {
+        return self::build($input, $user, $range);
+    }
+
+    /**
+     * A declared panel, asked for a set of books and not for a reader, so it names nobody whose
+     * grants could be checked. What comes back is stored, and whoever hands it out checks then.
+     *
+     * Answered only inside `CompanyContext::runOver()`. Anywhere else a request with nobody signed
+     * in would be a way round every permission in this class.
+     */
+    public static function forTheBooks(StatisticsPanel $panel, MetricContext $context): self
+    {
+        if (! $context->answersOnNobodysBehalf()) {
+            throw new LogicException('Only a calculation made for the books may ask without a reader.');
+        }
+
+        return self::build([
+            'metrics' => $panel->metrics,
+            'dimensions' => $panel->dimensions,
+            'grain' => $panel->grain,
+            'limit' => $panel->limit,
+        ], null, $context->range);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @param  ?User  $user  null only from {@see self::forTheBooks()}
+     */
+    private static function build(array $input, ?User $user, DateRange $range): self
+    {
         $metrics = self::stringList($input['metrics'] ?? [], 'metrics');
         $dimensions = self::stringList($input['dimensions'] ?? [], 'dimensions');
         $grain = isset($input['grain']) && $input['grain'] !== null && $input['grain'] !== ''
@@ -121,7 +153,7 @@ final class AnalyticsQuery implements JsonSerializable
 
             $definition = MetricRegistry::get($id);
 
-            if (! $user->hasPermission($definition->permission)) {
+            if ($user !== null && ! $user->hasPermission($definition->permission)) {
                 throw new InvalidAnalyticsQuery('metrics', "Your role does not open the metric '{$id}'.", 403);
             }
 
@@ -133,7 +165,7 @@ final class AnalyticsQuery implements JsonSerializable
             foreach (self::componentsOf($definition) as $componentId) {
                 $component = MetricRegistry::get($componentId);
 
-                if (! $user->hasPermission($component->permission)) {
+                if ($user !== null && ! $user->hasPermission($component->permission)) {
                     throw new InvalidAnalyticsQuery(
                         'metrics',
                         "The metric '{$definition->id}' is computed from '{$componentId}', which your role does not open.",
@@ -166,7 +198,7 @@ final class AnalyticsQuery implements JsonSerializable
              * 403 and not 422: the question is well formed and is not theirs to ask, which is
              * the distinction `InvalidAnalyticsQuery` carries its own status for.
              */
-            if (! DimensionPermissions::permitted($dimension, $user)) {
+            if ($user !== null && ! DimensionPermissions::permitted($dimension, $user)) {
                 throw new InvalidAnalyticsQuery(
                     'dimensions',
                     "Your role does not open the grouping '{$dimension}'.",
@@ -437,7 +469,7 @@ final class AnalyticsQuery implements JsonSerializable
      * @param  array<string, MetricDefinition>  $definitions
      * @return array<string, list<scalar>>
      */
-    private static function validateFilters($filters, array $definitions, User $user): array
+    private static function validateFilters($filters, array $definitions, ?User $user): array
     {
         if ($filters === null || $filters === []) {
             return [];
@@ -469,7 +501,7 @@ final class AnalyticsQuery implements JsonSerializable
              * the customer who bought that", and enough of those questions rebuild the book
              * from answers that never name a customer in the result at all.
              */
-            if (! DimensionPermissions::permitted($dimension, $user)) {
+            if ($user !== null && ! DimensionPermissions::permitted($dimension, $user)) {
                 throw new InvalidAnalyticsQuery(
                     'filters',
                     "Your role does not open the grouping '{$dimension}'.",

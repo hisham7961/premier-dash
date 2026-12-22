@@ -52,7 +52,7 @@ final class ExportMarkupEscapingTest extends TestCase
         // the companies line, and the line is printed under the title of every export.
         $html = $this->document('Invoice register', [
             'companies' => 'First Company<iframe src="file:///etc/passwd">',
-            'period' => '2026-06-01 → 2026-06-30',
+            'period' => '2026-06-01 to 2026-06-30',
             'currency' => 'KWD',
         ]);
 

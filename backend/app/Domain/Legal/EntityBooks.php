@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Models\Company;
 use App\Models\LegalEntity;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -94,6 +97,27 @@ final class EntityBooks
     }
 
     /**
+     * Whose exchange rates turn an amount into `$currency`, or null where there is no company.
+     *
+     * Odoo keeps its rates per company, so a rate asked for on nobody's behalf is found only on a
+     * database that shares them. A company keeping its books in that currency comes first: its
+     * rates are stated against it.
+     *
+     * @param  list<int>  $companies
+     */
+    public static function ratesOf(array $companies, string $currency): ?int
+    {
+        $id = DB::table('companies')
+            ->whereIn('id', $companies)
+            ->orderByRaw('case when upper(currency_code) = ? then 0 else 1 end', [strtoupper($currency)])
+            ->orderBy('sequence')
+            ->orderBy('id')
+            ->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
      * Why no figure of this entity's can be stated at all, or null where they can.
      *
      * Said on every figure it applies to. A nought in one of them would be read as a period with
@@ -101,7 +125,7 @@ final class EntityBooks
      *
      * @param  list<int>  $companies
      */
-    public static function whyNothingCanBeAdded(array $companies, ?string $currency): ?Metric
+    public static function whyNothingCanBeAdded(array $companies, ?string $currency, string $from): ?Metric
     {
         return match (true) {
             $companies === [] => Metric::unavailable(
@@ -116,7 +140,137 @@ final class EntityBooks
                 [],
                 'لا يحدّد هذا الكيان عملة تشغيلية ولا تتفق شركاته على واحدة، فلا يمكن جمع هذه الأرقام.',
             ),
-            default => null,
+            default => self::whyNotReadBackTo($companies, $from),
         };
+    }
+
+    /**
+     * Why a figure over days from `$from` on would leave something out, or null where it would not.
+     *
+     * Odoo is read newest first. Until it has been read back to the day a period starts, what is held
+     * of that period adds up to less than happened, and nothing in the sum would say so.
+     *
+     * @param  list<int>  $companies
+     */
+    public static function whyNotReadBackTo(array $companies, string $from): ?Metric
+    {
+        if (self::anyNeverRead($companies)) {
+            return Metric::unavailable(
+                Unavailable::NEVER_SYNCED,
+                'Sales and purchase documents have never been read from Odoo for these books.',
+                [],
+                'لم تُقرأ مستندات البيع والشراء لهذه الدفاتر من أودو قط.',
+            );
+        }
+
+        $heldFrom = self::readBackTo($companies);
+
+        if ($heldFrom === null || ! CarbonImmutable::parse($from, BusinessTime::zone())->startOfDay()->lessThan($heldFrom)) {
+            return null;
+        }
+
+        $day = $heldFrom->toDateString();
+
+        return Metric::unavailable(
+            Unavailable::BEFORE_COVERAGE,
+            'Sales and purchase documents have only been read back to '.$day.', so part of this period is missing.',
+            ['held_from' => $day],
+            'لم تُقرأ مستندات البيع والشراء إلا رجوعاً إلى '.$day.'، فجزء من هذه الفترة ناقص.',
+        );
+    }
+
+    /**
+     * How far back the documents of these books have been read, or null where nothing records a limit.
+     *
+     * `HistoricalCoverage` in `Intelligence` applies the same rule and this module may not ask it.
+     * If one changes, change both.
+     *
+     * @param  list<int>  $companies
+     */
+    public static function readBackTo(array $companies): ?CarbonImmutable
+    {
+        if ($companies === []) {
+            return null;
+        }
+
+        $days = DB::table('sync_checkpoints as s')
+            // A document needs its lines and its tax lines to have arrived with it.
+            ->whereIn('s.step_key', ['invoices', 'invoice_items', 'invoice_taxes'])
+            ->where('s.backfill_complete', false)
+            ->whereNotNull('s.backfill_oldest_date')
+            ->whereExists(static fn ($company) => $company
+                ->from('companies as c')
+                ->whereIn('c.id', $companies)
+                ->whereColumn('c.odoo_connection_id', 's.odoo_connection_id')
+                // A checkpoint with no company speaks for every company on its connection.
+                ->where(static fn ($q) => $q->whereNull('s.company_id')->orWhereColumn('s.company_id', 'c.id')))
+            ->max('s.backfill_oldest_date');
+
+        // In business time, as every other calendar date here is read.
+        return $days === null ? null : CarbonImmutable::parse(substr((string) $days, 0, 10), BusinessTime::zone())->startOfDay();
+    }
+
+    /**
+     * Whether some of these books were never read. A document that is here proves a reading, whether
+     * or not anything still records it.
+     *
+     * @param  list<int>  $companies
+     */
+    private static function anyNeverRead(array $companies): bool
+    {
+        return DB::table('companies as c')
+            ->whereIn('c.id', $companies)
+            ->whereNotExists(static fn ($held) => $held
+                ->from('invoices as i')
+                ->whereColumn('i.company_id', 'c.id'))
+            ->whereNotExists(static fn ($read) => $read
+                ->from('sync_checkpoints as s')
+                ->where('s.step_key', 'invoices')
+                ->whereNotNull('s.last_success_at')
+                ->whereColumn('s.odoo_connection_id', 'c.odoo_connection_id')
+                ->where(static fn ($q) => $q->whereNull('s.company_id')->orWhereColumn('s.company_id', 'c.id')))
+            ->exists();
+    }
+
+    /**
+     * Whose books these are, or why that is not settled.
+     *
+     * Two entities verified on one set of books is a question about whose law applies, and taking
+     * the lower id would answer it in silence.
+     */
+    public static function entityOf(Company $book): LegalEntity|Metric
+    {
+        $ids = DB::table('legal_entity_companies')
+            ->where('company_id', $book->id)
+            ->where('link_state', 'verified')
+            ->distinct()
+            ->pluck('legal_entity_id')
+            ->all();
+
+        if (count($ids) > 1) {
+            return Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'These books are linked to more than one legal entity, so it is not settled whose rules apply to them.',
+                [],
+                'هذه الدفاتر مرتبطة بأكثر من كيان قانوني، فلم يُحسم أي القواعد تنطبق عليها.',
+            );
+        }
+
+        if ($ids === []) {
+            return Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'These books are not linked to a legal entity with a verified link, so no country\'s rules can be applied to them.',
+                [],
+                'هذه الدفاتر غير مرتبطة بكيان قانوني برابط موثَّق، فلا يمكن تطبيق قواعد أي دولة عليها.',
+            );
+        }
+
+        // Read under the reader's own scope: the link says whose they are, not who may see it.
+        return LegalEntity::query()->find($ids[0]) ?? Metric::unavailable(
+            Unavailable::DATA_NOT_AVAILABLE,
+            'The legal entity these books belong to is not among the ones being looked at.',
+            [],
+            'الكيان القانوني الذي تعود إليه هذه الدفاتر ليس ضمن الكيانات المعروضة.',
+        );
     }
 }

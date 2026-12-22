@@ -199,7 +199,7 @@ final class LegalSearch
                 ->where('title', 'ilike', $like)
                 ->orWhere('title_ar', 'ilike', $like)
                 ->orWhere('reference', 'ilike', $like))
-            ->get(['id', 'classification', 'ai_attachment_id'])
+            ->get(['id', 'classification', 'classification_method', 'ai_attachment_id'])
             ->filter(static fn (LegalDocument $document): bool => $disclosure->showsWordsOf($document)
                 && ($document->attachment === null || $document->attachment->stillReadableBy($companies)))
             ->map(static fn (LegalDocument $document): int => (int) $document->id)

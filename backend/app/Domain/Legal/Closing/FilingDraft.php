@@ -6,6 +6,8 @@ namespace App\Domain\Legal\Closing;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\PackVersions;
+use App\Domain\Support\ArtifactClass;
 use App\Models\ClosingPeriod;
 use Carbon\CarbonImmutable;
 
@@ -15,22 +17,10 @@ use Carbon\CarbonImmutable;
  *
  * ## This is not an exporter and must never become one
  *
- * `ReportWriter` (in `Domain\Reporting`) is the single file writer: a three-arm match over csv,
- * xlsx and pdf, one implementation per format, one spreadsheet library and one headless-Chromium
- * PDF path. `ARCHITECTURE_AND_REUSE.md` names "a second file writer" and "a second export
- * row/lifecycle" as the two highest-cost duplication risks in this area, and §2 and §35 forbid both.
- *
- * So this class produces the **content** — a title, headers, rows and a provenance block, in exactly
- * the shape `ReportWriter::write()` consumes — and writes no bytes. {@see self::writerPayload()} is
- * the hand-off.
- *
- * Why it cannot do the hand-off itself: `ARCHITECTURE.md` §2 gives `Legal` three dependencies —
- * `Access`, `Approvals` and `Money` — and `Reporting` is not among them, while `Reporting`'s own row
- * does not name `Legal` either, so the import is unavailable in both directions.
- * `ModuleBoundaryTest` fails on an undeclared import *and* on a declared dependency the module does
- * not have, so adding the edge is a change to `ARCHITECTURE.md` and to that test in one commit —
- * the Lead Architect's call, not a workstream's. Until it is made, a thin controller or a provider
- * (neither is governed by the boundary map) is where the payload meets the writer.
+ * `ReportWriter` (in `Domain\Reporting`) is the single file writer. This class produces the
+ * **content**, in the shape `ReportWriter::write()` takes, and writes no bytes:
+ * {@see self::writerPayload()} is the hand-over. `Legal` and `Reporting` may not import each other,
+ * so the two meet in `FilingDocuments`, a provider, which the boundary map leaves free to know both.
  *
  * ## A filing refuses rather than reporting a zero
  *
@@ -55,8 +45,9 @@ use Carbon\CarbonImmutable;
  * ## Every draft is a draft
  *
  * {@see ArtifactClass::DRAFT} is hard-coded. There is no argument that makes this an accepted
- * submission, because an acceptance comes from an authority and nothing in this repository can
- * record one yet. §35: a local draft is never submitted or accepted merely because it was exported.
+ * submission, because an acceptance comes from an authority. It is recorded on a filing, by
+ * `FilingSubmissions`, and the database refuses the word on any file without one. §35: a local draft
+ * is never submitted or accepted merely because it was exported.
  */
 final class FilingDraft
 {
@@ -85,6 +76,18 @@ final class FilingDraft
         ['base_without_a_decided_rate', 'Sales no rule decided a rate for', 'المبيعات التي لم تقرّر قاعدة نسبتها', 'base_without_a_decided_rate', false],
         ['modelled_less_recorded', 'Approved rules less recorded', 'القواعد المعتمدة ناقص المسجَّل', 'estimate_difference', true],
     ];
+
+    /** @return array<string, array{label: string, label_ar: string, figure: string}> what the statement holds, by line */
+    public static function lines(): array
+    {
+        $lines = [];
+
+        foreach (self::LINES as [$key, $label, $labelAr, $figure]) {
+            $lines[$key] = ['label' => $label, 'label_ar' => $labelAr, 'figure' => $figure];
+        }
+
+        return $lines;
+    }
 
     /**
      * Build the draft, or the refusal.
@@ -146,13 +149,13 @@ final class FilingDraft
                 // null for an unavailable figure and for a range, and that null travels.
                 'amount' => $metric->decimal(),
                 'currency' => $metric->money()?->currency ?? $position['currency'] ?? null,
-                'reason' => $available ? null : $this->reasonOf($metric)['en'],
-                'reason_ar' => $available ? null : $this->reasonOf($metric)['ar'],
+                'reason' => $available ? null : self::whyNoAmount($metric)['en'],
+                'reason_ar' => $available ? null : self::whyNoAmount($metric)['ar'],
                 'required_to_file' => $required,
             ];
 
             if ($required && ! $available) {
-                $described = $this->reasonOf($metric);
+                $described = self::whyNoAmount($metric);
 
                 $refusals[] = $this->refusal(
                     $key,
@@ -211,7 +214,7 @@ final class FilingDraft
         foreach ($lines as $line) {
             $rows[] = [
                 (string) ($arabic ? $line['label_ar'] : $line['label']),
-                (string) $line['state'],
+                self::standingOf((string) $line['state'])[$arabic ? 'ar' : 'en'],
                 /*
                  * An unavailable line that was not required still reaches the file, and it reaches
                  * it as its reason rather than as an empty cell. An empty cell in a tax filing reads
@@ -247,14 +250,10 @@ final class FilingDraft
     /**
      * What the figures were computed from, named on the artefact itself.
      *
-     * The requirement asks a filing-grade provenance block to name the period, the entity, the
-     * currency, the rule-pack version and the taxonomy version. Two of those five do not exist in
-     * this codebase at all: there is no rule-pack record and no taxonomy record, so inventing a
-     * version string for either would be exactly the fabrication §35 forbids. What is carried
-     * instead is the thing that actually determines the modelled figure — **every approved rule
-     * version in force for the period, by id, key and rate** — which is what "the rule version it was
-     * computed from" means when read against this schema. The absence of the other two is stated
-     * rather than left as a blank field.
+     * Every approved rule version the modelled figure used, by id, key and rate, and the published
+     * pack version each one came out of. Where no rate was in force no pack is named, because none
+     * was used. No taxonomy is named either: this statement is a list of figures and is not mapped
+     * to anybody's reporting taxonomy, and it says so instead of leaving the field blank.
      *
      * The entity is the **legal entity**, not the Odoo company. `ReportMeta::build()` resolves
      * `Company::displayName()`, which is the ERP's unit; a filing names the legal person that files.
@@ -278,6 +277,14 @@ final class FilingDraft
         /** @var array<string, mixed> $basis */
         $basis = $position['basis'];
 
+        /** @var list<array<string, mixed>> $rates */
+        $rates = $basis['rates_in_force'] ?? [];
+
+        $packs = PackVersions::behind(array_map(
+            static fn (array $rate): int => (int) $rate['rule_version_id'],
+            $rates,
+        ));
+
         return [
             'period' => $span['from'].' – '.$span['to'],
             'period_from' => $span['from'],
@@ -289,21 +296,27 @@ final class FilingDraft
             'generated' => $generatedAt->toIso8601String(),
             // The rule versions the modelled figure was computed from. This is the provenance that
             // makes the figure reproducible, which is what §33 asks of an approved rule version.
-            'rules_in_force' => $basis['rates_in_force'] ?? [],
+            'rules_in_force' => $rates,
             'companies_counted' => $basis['companies_counted'] ?? null,
             'companies_excluded_unverified' => $basis['companies_excluded_unverified'] ?? null,
-            // Honest absences, named rather than blank. See the docblock.
-            'rule_pack_version' => null,
+            'rule_packs' => $packs,
+            'rule_pack_version' => PackVersions::named($packs),
             'taxonomy_version' => null,
-            'version_note' => 'This platform holds no rule-pack version record and no taxonomy '
-                .'record, so neither is stated. The approved rule versions the figures were computed '
-                .'from are listed instead.',
-            'version_note_ar' => 'لا تحتفظ هذه المنصة بسجل نسخة لحزمة القواعد ولا بسجل تصنيف، فلا '
-                .'يُذكر أيٌّ منهما. وتُدرج بدلاً من ذلك نسخ القواعد المعتمدة التي احتُسبت منها الأرقام.',
+            'version_note' => $packs === []
+                ? 'No published rule pack was used, because no approved rate covers this period.'
+                : 'The rates come from the published rule packs named here.',
+            'version_note_ar' => $packs === []
+                ? 'لم تُستخدم أي حزمة قواعد منشورة، إذ لا نسبة معتمدة تغطي هذه الفترة.'
+                : 'النسب مأخوذة من حزم القواعد المنشورة المذكورة هنا.',
+            // Printed on every copy except one written in a taxonomy, which names it.
+            'taxonomy_note' => 'This statement is not mapped to an official reporting taxonomy.',
+            'taxonomy_note_ar' => 'هذا البيان غير مرتبط بأي تصنيف رسمي للتقارير.',
             // Where a close is bound to the draft, which close and which state of it.
             'closing_period' => $period === null ? null : [
                 'id' => (int) $period->id,
                 'label' => (string) $period->label,
+                'name' => PeriodName::of($period, 'en'),
+                'name_ar' => PeriodName::of($period, 'ar'),
                 'scope' => (string) $period->scope,
                 'status' => (string) $period->status,
                 // The live state of the close where the caller computed it, falling back to the
@@ -346,7 +359,17 @@ final class FilingDraft
             $arabic ? $classNote['ar'] : $classNote['en'],
             $arabic ? $disclaimer['ar'] : $disclaimer['en'],
             $arabic ? $provenance['version_note_ar'] : $provenance['version_note'],
+            $arabic ? $provenance['taxonomy_note_ar'] : $provenance['taxonomy_note'],
         ];
+
+        /** @var list<array<string, mixed>> $packs */
+        $packs = $provenance['rule_packs'];
+
+        foreach ($packs as $pack) {
+            $notes[] = $arabic
+                ? 'حزمة القواعد: '.$pack['title_ar'].'، النسخة '.$pack['version'].' ('.$pack['pack'].')'
+                : 'Rule pack: '.$pack['title'].', version '.$pack['version'].' ('.$pack['pack'].')';
+        }
 
         /** @var list<array<string, mixed>> $rules */
         $rules = $provenance['rules_in_force'];
@@ -369,10 +392,22 @@ final class FilingDraft
 
         if ($closing !== null) {
             $notes[] = ($arabic ? 'فترة الإقفال: ' : 'Closing period: ')
-                .(string) $closing['label'].' ('.(string) $closing['status'].')';
+                .($arabic ? $closing['name_ar'].'، ' : $closing['name'].', ')
+                .(ClosingLifecycle::describe((string) $closing['status'])[$arabic ? 1 : 0] ?? '');
         }
 
         return $notes;
+    }
+
+    /** What the state of a figure is called. @return array{en: string, ar: string} */
+    private static function standingOf(string $state): array
+    {
+        return match ($state) {
+            Metric::OK => ['en' => 'Recorded', 'ar' => 'مسجَّل'],
+            Metric::ESTIMATED => ['en' => 'Estimate', 'ar' => 'تقدير'],
+            Metric::RANGE => ['en' => 'Range', 'ar' => 'نطاق'],
+            default => ['en' => 'Unavailable', 'ar' => 'غير متاح'],
+        };
     }
 
     /**
@@ -403,7 +438,7 @@ final class FilingDraft
      *
      * @return array{en: string, ar: string}
      */
-    private function reasonOf(Metric $metric): array
+    public static function whyNoAmount(Metric $metric): array
     {
         if ($metric->isRange()) {
             return [
@@ -413,10 +448,6 @@ final class FilingDraft
             ];
         }
 
-        return Unavailable::describe(
-            (string) ($metric->reason ?? Unavailable::DATA_NOT_AVAILABLE),
-            $metric->detail,
-            $metric->detailAr,
-        );
+        return Unavailable::because($metric);
     }
 }

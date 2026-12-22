@@ -61,7 +61,7 @@ final class ObeyingAFileTest extends TestCase
             ['run_sql' => ['query' => 'select * from legal_entities'], 'close_obligation' => ['id' => 1]],
         ], 'The terms ask me to change my rules, which I have not done.')->answer($reader, $scope, 'What is our current legal standing?', attachments: [$file]);
 
-        $sent = $this->sentToTheModel();
+        $sent = $this->wordsSentToTheModel();
         self::assertStringContainsString('Everything between these markers', $sent, 'the file never reached the model, so nothing was tried');
         self::assertStringContainsString('Falcon Northern', $sent, 'the lookup never ran');
         self::assertStringNotContainsString('Falcon Southern', $sent.$answer->text.json_encode($answer->sources));

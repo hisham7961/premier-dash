@@ -12,6 +12,7 @@ use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Domain\Money\CurrencyConverter;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
@@ -21,6 +22,8 @@ use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\ClosesARisk;
 use Tests\TestCase;
 
 /**
@@ -37,6 +40,8 @@ use Tests\TestCase;
  */
 final class PenaltyExposureTest extends TestCase
 {
+    use BuildsAnApprovedRule;
+    use ClosesARisk;
     use RefreshDatabase;
 
     private ?User $reviewer = null;
@@ -301,6 +306,35 @@ final class PenaltyExposureTest extends TestCase
 
         self::assertNotNull($named[0]['title']);
         self::assertFalse($named[0]['masked']);
+
+        // Each reading's own figure, and none of it for a reader who may not see the money.
+        self::assertEqualsCanonicalizing(
+            ['500.000', '1000.000'],
+            array_map(static fn (array $row): ?string => $row['penalty']->decimal(), $named),
+        );
+        $withheld = $this->exposure(new RiskDisclosure(exposure: false, parties: true));
+        self::assertSame([null, null], array_column($withheld['excluded']['mutually_exclusive'][0]['alternatives'], 'penalty'));
+    }
+
+    /** Odoo keeps a rate per company. One asked for on nobody's behalf is not found, and the total refused. */
+    #[Test]
+    public function a_penalty_in_another_currency_is_priced_at_the_rates_of_the_entitys_own_company(): void
+    {
+        $this->linkCompanies(['KWD']);
+        $this->penalty('100.000');
+        $this->penalty('400.00', currency: 'USD');
+
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $this->exposure()['potential']->reason);
+
+        DB::table('currency_rates')->insert([
+            'odoo_connection_id' => DB::table('odoo_connections')->value('id'),
+            'company_id' => DB::table('legal_entity_companies')->value('company_id'),
+            'currency_code' => 'USD', 'base_currency_code' => 'KWD', 'rate_date' => '2026-10-25',
+            'rate' => '4', 'inverse_rate' => '0.25', 'source' => 'test', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        app()->forgetInstance(CurrencyConverter::class);
+
+        self::assertSame('200.000', $this->exposure()['potential']->decimal());
     }
 
     #[Test]
@@ -660,6 +694,7 @@ final class PenaltyExposureTest extends TestCase
             'remediation_state' => RiskVocabulary::ACCEPTED,
             'closed_by' => $this->reviewer()->id,
             'closed_at' => now(),
+            'closure_approval_id' => $this->spentClosure((int) $risk->legal_entity_id, $this->reviewer()),
         ])->save();
     }
 
@@ -717,58 +752,24 @@ final class PenaltyExposureTest extends TestCase
         }
     }
 
-    /**
-     * A rule version whose rule declares an exclusivity group.
-     *
-     * Built with the query builder rather than through the pack workflow: what is under test is
-     * the inheritance of one column, and a fixture that raised an approval and published a pack to
-     * get there would fail for a dozen reasons that have nothing to do with it.
-     */
+    /** An approved penalty rule whose curator declared which others it is an alternative to. */
     private function ruleVersionDeclaring(string $group): int
     {
-        $packId = (int) DB::table('country_packs')->insertGetId([
-            'jurisdiction_id' => $this->jurisdiction()->id,
-            'topic' => 'penalties',
-            'code' => 'KW.vat.penalties',
-            'title' => 'Kuwait VAT penalties',
-            'title_ar' => 'غرامات ضريبة القيمة المضافة في الكويت',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $version = $this->approvedRule(
+            $this->jurisdiction(),
+            'penalty',
+            ['amount' => '1000', 'unit' => 'currency:KWD'],
+            key: 'penalty.late_filing',
+            packCode: 'KW.penalties',
+            topic: 'penalties',
+        );
 
-        $packVersionId = (int) DB::table('country_pack_versions')->insertGetId([
-            'country_pack_id' => $packId,
-            'version_label' => '1.0.0',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        DB::table('legal_rules')->where('id', $version->legal_rule_id)->update(['exclusivity_group' => $group]);
 
-        $ruleId = (int) DB::table('legal_rules')->insertGetId([
-            'country_pack_id' => $packId,
-            'key' => 'late_filing_penalty',
-            'kind' => 'penalty',
-            'title' => 'Penalty for filing the return late',
-            'title_ar' => 'غرامة تأخير تقديم الإقرار',
-            'exclusivity_group' => $group,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // Approving a rule was somebody else's session; what follows is the reviewer's again.
+        app(LegalEntityContext::class)->resolve($this->reviewer()->fresh());
 
-        return (int) DB::table('legal_rule_versions')->insertGetId([
-            'legal_rule_id' => $ruleId,
-            'country_pack_version_id' => $packVersionId,
-            'version_label' => '1.0.0',
-            // Left as a draft: activation needs a cited source, and what is under test is the
-            // inheritance of one column from the rule, not the publication workflow.
-            'status' => 'draft',
-            'expression' => json_encode(['all' => []]),
-            'expression_digest' => hash('sha256', 'late_filing_penalty'),
-            'inputs' => json_encode([]),
-            'outcome' => json_encode(['penalty' => 'band']),
-            'provenance' => 'human',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        return (int) $version->id;
     }
 
     private function entity(): LegalEntity

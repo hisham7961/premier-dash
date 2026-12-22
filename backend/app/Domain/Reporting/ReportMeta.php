@@ -20,10 +20,14 @@ use Carbon\CarbonImmutable;
 final class ReportMeta
 {
     /**
+     * `$about` adds what only some documents have: the legal `entity` they are for, the `rules` they
+     * were worked out from and the `taxonomy` they are written in, each already in words.
+     *
      * @param  array<string, mixed>  $filters
+     * @param  array{entity?: ?string, rules?: ?string, taxonomy?: ?string}  $about
      * @return array<string, mixed>
      */
-    public static function build(array $filters, string $locale): array
+    public static function build(array $filters, string $locale, array $about = []): array
     {
         /** @var list<int> $companyIds */
         $companyIds = is_array($filters['companies'] ?? null) ? array_values($filters['companies']) : [];
@@ -33,7 +37,7 @@ final class ReportMeta
 
         return [
             'locale' => $locale,
-            'period' => $from !== null || $to !== null ? ($from ?? '…').' → '.($to ?? '…') : null,
+            'period' => self::period($from, $to, $locale),
             'companies' => Company::query()
                 ->whereIn('id', $companyIds)
                 ->get()
@@ -44,7 +48,21 @@ final class ReportMeta
                 ->timezone((string) config('premier.business_timezone', 'Asia/Kuwait'))
                 ->format('Y-m-d H:i'),
             'synced' => self::syncedAt($companyIds),
+            ...$about,
         ];
+    }
+
+    /** A span of days in words, or null where neither end is known. */
+    public static function period(?string $from, ?string $to, string $locale): ?string
+    {
+        $arabic = $locale === 'ar';
+
+        return match (true) {
+            $from !== null && $to !== null => $arabic ? "من {$from} إلى {$to}" : "{$from} to {$to}",
+            $from !== null => $arabic ? "من {$from}" : "from {$from}",
+            $to !== null => $arabic ? "حتى {$to}" : "up to {$to}",
+            default => null,
+        };
     }
 
     /**

@@ -10,9 +10,14 @@ use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\Readers\DelimitedReader;
 use App\Domain\Ai\Attachments\Readers\DocumentReader;
+use App\Domain\Ai\Attachments\Readers\ImageReader;
 use App\Domain\Ai\Attachments\Readers\PdfReader;
 use App\Domain\Ai\Attachments\Readers\TextReader;
 use App\Domain\Ai\Attachments\Readers\WorkbookReader;
+use App\Domain\Ai\Attachments\Recognition\NoTextRecognition;
+use App\Domain\Ai\Attachments\Recognition\TextRecognition;
+use App\Domain\Ai\Attachments\Scanning\FileScanner;
+use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
 use App\Domain\Ai\Tools\Definitions\AbcTool;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
 use App\Domain\Ai\Tools\Definitions\AuditTool;
@@ -20,6 +25,8 @@ use App\Domain\Ai\Tools\Definitions\CashFlowTool;
 use App\Domain\Ai\Tools\Definitions\DataQualityTool;
 use App\Domain\Ai\Tools\Definitions\ForecastTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
+use App\Domain\Ai\Tools\Definitions\LegalDocumentsTool;
+use App\Domain\Ai\Tools\Definitions\LegalExpansionTool;
 use App\Domain\Ai\Tools\Definitions\LegalObligationsTool;
 use App\Domain\Ai\Tools\Definitions\LegalRemediationTool;
 use App\Domain\Ai\Tools\Definitions\LegalStandingTool;
@@ -33,6 +40,8 @@ use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\GuardrailToolGuard;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Approvals\DecisionRules;
 use App\Domain\Intelligence\Insights\Detectors\AnomalousPeriod;
 use App\Domain\Intelligence\Insights\Detectors\BudgetVariance;
 use App\Domain\Intelligence\Insights\Detectors\CashShortage;
@@ -53,6 +62,10 @@ use App\Domain\Intelligence\Insights\Detectors\UpcomingRenewals;
 use App\Domain\Intelligence\Insights\InsightCache;
 use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\Reading;
+use App\Domain\Legal\Documents\Correspondence\Mailbox\MailboxConnector;
+use App\Domain\Legal\Documents\Correspondence\Mailbox\NoMailboxConnector;
+use App\Domain\Legal\Documents\Correspondence\SendDecision;
+use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Support\DataVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -84,6 +97,10 @@ class AppServiceProvider extends ServiceProvider
         // and the nine KPI classes that fold money through it ask overlapping questions of the
         // same ledger within one screen. Scoped so a figure cannot outlive its request.
         $this->app->scoped(MoneyAggregator::class);
+
+        // One for the request, because it remembers which privileged papers this request has
+        // already been recorded as opening.
+        $this->app->scoped(DocumentPrivilege::class);
 
         // One counter for the whole process, because a write anywhere invalidates a figure
         // remembered anywhere. `boot` hangs the listener that moves it off this instance.
@@ -120,13 +137,28 @@ class AppServiceProvider extends ServiceProvider
         // The readers that know how to get text out of a file, and nothing that knows how to
         // run what it read. A format with no reader here is refused at the type gate rather
         // than passed to a generic one.
-        $this->app->singleton(Attachments::class, static fn (): Attachments => new Attachments([
+        $this->app->bind(Attachments::class, static fn ($app): Attachments => new Attachments([
             new TextReader,
             new DelimitedReader,
             new WorkbookReader,
             new DocumentReader,
-            new PdfReader,
-        ]));
+            new PdfReader($app->make(TextRecognition::class)),
+            new ImageReader($app->make(TextRecognition::class)),
+        ], $app->make(FileScanner::class)));
+
+        // Three services this product does not have, each behind the interface it would arrive
+        // through. What is bound here says "nobody looked", "nothing was read" and "no mailbox is
+        // connected", which is what every screen then shows.
+        $this->app->bind(FileScanner::class, NoFileScanner::class);
+        $this->app->bind(TextRecognition::class, NoTextRecognition::class);
+        $this->app->bind(MailboxConnector::class, NoMailboxConnector::class);
+
+        // What deciding on a letter to an authority means for the letter, on the one list the shared
+        // approval gate asks. Added to that list as it is made, wherever it is made.
+        $this->app->singletonIf(DecisionRules::class);
+        $this->app->afterResolving(DecisionRules::class, static function (DecisionRules $rules): void {
+            $rules->register(ApprovalOperation::CORRESPONDENCE_SEND, SendDecision::class);
+        });
 
         $this->app->bind(ToolRegistry::class, static fn (): ToolRegistry => new ToolRegistry([
             new MetricCatalogueTool,
@@ -146,13 +178,15 @@ class AppServiceProvider extends ServiceProvider
             app(ReorderTool::class),
             new CashFlowTool,
             app(ScenarioTool::class),
-            // V4 §27's legal officer reads the legal module's own engines through these three and
+            // V4 §27's legal officer reads the legal module's own engines through these and
             // writes nothing: `AiTool` has one execution method and it returns a `ToolResult`, so
             // the owner's autonomy level 3 — the officer proposes, a person decides — is enforced
             // by the interface rather than by each tool's good behaviour.
             app(LegalStandingTool::class),
             app(LegalObligationsTool::class),
+            app(LegalDocumentsTool::class),
             app(LegalRemediationTool::class),
+            app(LegalExpansionTool::class),
         ], app(GuardrailToolGuard::class)));
     }
 

@@ -221,4 +221,40 @@ final class SaleAttribute
     {
         return self::typeOf($key) === $type;
     }
+
+    public static function nameOf(string $key, bool $arabic): string
+    {
+        [$en, $ar] = [
+            self::PRODUCT_CATEGORY => ['category', 'الفئة'],
+            self::PRODUCT_KIND => ['kind', 'النوع'],
+            self::PRODUCT_REFERENCE => ['product', 'المنتج'],
+            self::CUSTOMER_COUNTRY => ['customer country', 'دولة العميل'],
+            self::SUPPLY_COUNTRY => ['supplied from', 'دولة التوريد'],
+            self::CUSTOMER_IS_A_BUSINESS => ['customer is a business', 'العميل منشأة'],
+            self::CUSTOMER_HAS_A_TAX_NUMBER => ['customer has a tax number', 'للعميل رقم ضريبي'],
+            self::FISCAL_POSITION => ['fiscal position', 'الوضع الضريبي'],
+        ][$key] ?? [$key, $key];
+
+        return $arabic ? $ar : $en;
+    }
+
+    /**
+     * A kind of sale in words, for a reader who is shown which rate applied to it.
+     *
+     * @param  array<string, mixed>  $attributes  what was read, by attribute key
+     */
+    public static function describe(array $attributes, bool $arabic): string
+    {
+        $said = [];
+
+        foreach ($attributes as $key => $value) {
+            $said[] = self::nameOf((string) $key, $arabic).': '.match (true) {
+                is_bool($value) => $value ? ($arabic ? 'نعم' : 'yes') : ($arabic ? 'لا' : 'no'),
+                $value === null || $value === '' => $arabic ? 'غير مسجَّل' : 'not recorded',
+                default => (string) $value,
+            };
+        }
+
+        return $said === [] ? ($arabic ? 'كل المبيعات' : 'All sales') : implode($arabic ? '؛ ' : '; ', $said);
+    }
 }

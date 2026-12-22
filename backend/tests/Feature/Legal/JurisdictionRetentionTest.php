@@ -162,10 +162,23 @@ final class JurisdictionRetentionTest extends TestCase
         self::assertSame([
             'approvals.jurisdiction_id -> jurisdictions' => 'SET NULL',
 
-            // The only RESTRICT, and the only one of these the database refuses by itself. A pack
-            // whose jurisdiction had been nulled would be a body of law belonging to no country —
-            // still readable, still cited, and answering for nowhere.
+            // The compliance registers refuse too: a permit or a counted deadline that belongs to no
+            // country is one nobody can check against a rule.
+            'compliance_notices.authority_id -> legal_authorities' => 'RESTRICT',
+            'compliance_notices.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'compliance_record_deadlines.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'compliance_records.authority_id -> legal_authorities' => 'RESTRICT',
+            'compliance_records.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'compliance_requirements.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
+            // Refused by the database itself. A pack whose jurisdiction had been nulled would be a
+            // body of law belonging to no country — still readable, still cited, and answering for nowhere.
             'country_packs.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
+            // An answer about a supply, and what an entity has on the ground, are about a country or
+            // about nothing.
+            'cross_border_determinations.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'cross_border_presences.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             /*
              * §19's comparison content: a figure somebody read out of a jurisdiction's own fee
@@ -181,6 +194,7 @@ final class JurisdictionRetentionTest extends TestCase
             // running, so the guard has to stop the jurisdiction first.
             'legal_authorities.jurisdiction_id -> jurisdictions' => 'CASCADE',
 
+            'legal_bank_openings.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             /*
              * §21's case file, restricted twice over. Its jurisdiction is the law the matter is
              * under, and its authority is the forum the matter is BEFORE — nulling either leaves a
@@ -216,6 +230,17 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_entity_registrations.authority_id -> legal_authorities' => 'SET NULL',
             'legal_entity_registrations.jurisdiction_id -> jurisdictions' => 'SET NULL',
 
+            /*
+             * A filing, and what it is filled in on. Restricted on both: a filing is one duty, under
+             * one country's law, handed to one authority, and a form or a taxonomy is that
+             * authority's own publication. Detached from either, none of them says anything.
+             */
+            'legal_filing_endpoints.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_filings.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_filings.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_form_definitions.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_form_definitions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             // §18's proof that an authority registered a governance act. SET NULL like every other
             // reference here and deliberately **not** RESTRICT, which the first draft of that
             // migration used: the counterpart's own name is transcribed into `external_party` and a
@@ -227,6 +252,10 @@ final class JurisdictionRetentionTest extends TestCase
 
             // A guardrail about one country's law. Removing the country would switch it off.
             'legal_guardrail_policies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
+            // A list of holidays that belonged to nowhere would answer for nowhere.
+            'legal_holiday_years.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_holidays.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // The second RESTRICT, and for the same reason as the first. An obligation's jurisdiction
             // is part of its identity — the unique index that deduplicates obligations is keyed on it
@@ -250,13 +279,25 @@ final class JurisdictionRetentionTest extends TestCase
              * one whose jurisdiction had been detached would be an amount the business says it
              * owes, claims or lost, with no way left to say under what.
              */
+            'legal_tax_adjustments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_credits.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_tax_payments.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_tax_payments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_period_results.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_provisions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_tax_refund_claims.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_tax_refund_claims.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // A task's jurisdiction is a filter, copied from its subject, so detaching it loses a
             // column on a board rather than a fact about the law. The subject still knows, and the
             // guard still counts the task, so an owner is told before it comes to this.
+
+            // The codes an authority takes a filing in are that authority's.
+            'legal_taxonomies.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_taxonomies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
+            // Where somebody was harmed. The market may be unknown, and once known it stays.
+
             /*
              * §16's product compliance file RESTRICTS, with `country_packs` and the risk register.
              * A file whose market had been nulled would carry a registration number, an expiry and
@@ -270,7 +311,14 @@ final class JurisdictionRetentionTest extends TestCase
             // is what makes the missing regulator visible instead of blank.
             'product_compliance_records.authority_id -> legal_authorities' => 'SET NULL',
 
+            // The market a product is being taken back from, and the body that certified a factory.
+            'product_recall_markets.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'product_site_certificates.authority_id -> legal_authorities' => 'RESTRICT',
+
             'tasks.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
+            // A treaty with one of its two countries gone is between nobody and nobody.
+            'tax_treaty_parties.jurisdiction_id -> jurisdictions' => 'RESTRICT',
         ], $rules);
     }
 
@@ -312,8 +360,17 @@ final class JurisdictionRetentionTest extends TestCase
                 'governance_proofs' => 0,
                 'cases' => 0,
                 'product_documents' => 0,
+                'site_certificates' => 0,
                 'documents' => 0,
                 'correspondence' => 0,
+                'compliance_records' => 0,
+                'compliance_notices' => 0,
+                'tax_payments' => 0,
+                'tax_refund_claims' => 0,
+                'filings' => 0,
+                'forms' => 0,
+                'taxonomies' => 0,
+                'connections' => 0,
                 'sources' => 0,
                 'total' => 0,
             ],

@@ -56,6 +56,11 @@ final class WorkbookReader implements Reader
         return Kinds::WORKBOOK;
     }
 
+    public function version(): string
+    {
+        return '1';
+    }
+
     public function read(string $path, string $extension): Extraction
     {
         if (! $this->expansionIsSane($path)) {

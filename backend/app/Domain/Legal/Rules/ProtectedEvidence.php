@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 
 /**
@@ -67,8 +68,15 @@ final class ProtectedEvidence
     public static function isProtected(array $declaration): bool
     {
         $key = $declaration['fact_key'] ?? null;
+        $record = $declaration['record_key'] ?? null;
+        $derived = $declaration['derived_key'] ?? null;
 
-        return is_string($key) && LegalFactKey::isSensitive($key);
+        // A shareholding read through a payment is the same shareholding, so the catalogue of
+        // recorded fields says which of them carry a protected fact. A sum of holdings is the
+        // holdings again, and where one person holds everything it is that person's.
+        return (is_string($key) && LegalFactKey::isSensitive($key))
+            || (is_string($record) && RecordAttribute::isProtected($record))
+            || (is_string($derived) && OwnershipFigure::exists($derived));
     }
 
     /**

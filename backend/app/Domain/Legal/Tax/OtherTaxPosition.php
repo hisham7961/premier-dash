@@ -25,9 +25,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * The taxes that are not the sales tax — V4 §10's *"other tax types"*.
  *
- * {@see TaxPosition} answers the sales tax. This answers withholding, payroll, customs and corporate
- * income, and most of what it does is decline to answer them — which is the requirement, not a
- * shortfall.
+ * {@see TaxPosition} answers the sales tax. This answers withholding, digital services, payroll,
+ * customs and corporate income, and most of what it does is decline to answer them — which is the
+ * requirement, not a shortfall.
  *
  * ## The question this class exists to answer honestly
  *
@@ -110,10 +110,10 @@ final class OtherTaxPosition
         $taxes = [];
 
         foreach (TaxType::ALL as $tax) {
-            if ($tax === TaxType::VAT) {
-                // Answered by `TaxPosition`, which has a sale base, a rate decision per shape of
-                // sale and a recorded figure to compare against. Naming it here and pointing at
-                // that endpoint is better than a second, thinner answer to the same question.
+            if (in_array($tax, TaxType::ON_SALES, true)) {
+                // Answered by `TaxPosition` and `SalesTaxByPlace`, which have a sale base and a rate
+                // decision per kind of sale. Naming the first here and pointing at that endpoint is
+                // better than a second, thinner answer to the same question.
                 continue;
             }
 
@@ -155,6 +155,10 @@ final class OtherTaxPosition
         ?string $currency,
         TaxDisclosure $disclosure,
     ): array {
+        if ($tax === TaxType::DIGITAL_SERVICES) {
+            return $this->onDigitalServices($entity, $companies, $from, $to, $currency, $disclosure);
+        }
+
         $rates = RatesInForce::over($this->rules, $entity, $tax, $from, $to);
         $said = self::whomEachCovers($entity, $rates);
 
@@ -234,6 +238,46 @@ final class OtherTaxPosition
     }
 
     /**
+     * The one of these taxes that is charged where the customers are, so it is read place by place.
+     *
+     * @param  list<int>  $companies
+     * @return array<string, mixed>
+     */
+    private function onDigitalServices(LegalEntity $entity, array $companies, string $from, string $to, ?string $currency, TaxDisclosure $disclosure): array
+    {
+        $read = (new DigitalServices($this->rules))->of($entity, $companies, $from, $to, $currency);
+        [$base, $estimated, $places] = [$read['base'], $read['estimated'], $read['places']];
+        $credits = $this->credits->against($entity, TaxType::DIGITAL_SERVICES, $from, $to, $estimated, $currency, $disclosure);
+        [$sales, $modelled] = [TaxDisclosure::withheld('finance.view_tax'), TaxDisclosure::withheld('legal.view_financial_exposure')];
+
+        foreach ($places as $at => $place) {
+            $places[$at]['base'] = $disclosure->recorded ? $place['base'] : $sales;
+            $places[$at]['parts'] = array_map(static fn (array $part): array => [
+                ...$part,
+                'base' => $disclosure->recorded ? $part['base'] : $sales,
+                'estimated' => $disclosure->modelled ? $part['estimated'] : $modelled,
+                // The steps hold both the sale and the tax on it.
+                'working' => $disclosure->recorded && $disclosure->modelled ? $part['working'] : null,
+            ], $place['parts']);
+        }
+
+        return [
+            'tax' => TaxType::DIGITAL_SERVICES,
+            'base' => $disclosure->recorded ? $base : $sales,
+            'estimated' => $disclosure->modelled ? $estimated : $modelled,
+            'credits' => $credits,
+            'rules_in_force' => $read['rules'],
+            'rules_ambiguous' => $read['ambiguous'],
+            'rate_changed_on' => array_values(array_unique(array_filter(
+                array_column($read['rules'], 'from'), static fn (string $day): bool => $day > $from,
+            ))),
+            'excluded_for_unknown_residence' => null,
+            'places' => $places,
+            'waiting_for' => $read['waiting_for'],
+        ];
+    }
+
+    /**
      * What each rate's own rule says about this entity, by what was on record on the last day of the
      * period it governed.
      *
@@ -247,7 +291,10 @@ final class OtherTaxPosition
         foreach ($rates->stretches as $stretch) {
             foreach ($stretch['governing'] as [, $version]) {
                 $id = (int) $version->id;
-                $said[$id] ??= EntityVerdict::of($entity, $version, $until[$id]);
+
+                if (isset($until[$id])) {
+                    $said[$id] ??= EntityVerdict::of($entity, $version, $until[$id]);
+                }
             }
         }
 
@@ -265,7 +312,7 @@ final class OtherTaxPosition
      * Answers the base, the amounts by day behind it, and what was left out of it.
      *
      * @param  list<int>  $companies
-     * @return array{0: Metric, 1: list<array{date: string, code: string, amount: string}>, 2: ?array<string, mixed>}
+     * @return array{0: Metric, 1: list<array{date: string, code: string, amount: string, company: int}>, 2: ?array<string, mixed>}
      */
     private function withholdingBase(
         LegalEntity $entity,
@@ -274,7 +321,7 @@ final class OtherTaxPosition
         string $to,
         ?string $currency,
     ): array {
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
 
         if ($refused !== null) {
             return [$refused, [], null];
@@ -315,10 +362,10 @@ final class OtherTaxPosition
             ->whereNotNull('i.invoice_date')
             ->whereBetween('i.invoice_date', [$from, $to])
             ->selectRaw(
-                'upper(coalesce(p.country_code, \'\')) as country, i.company_currency_code as code, '
+                'upper(coalesce(p.country_code, \'\')) as country, i.company_id as company, i.company_currency_code as code, '
                 .'i.invoice_date, sum(-i.amount_untaxed_signed) as amount, count(*) as documents'
             )
-            ->groupBy('country', 'code', 'i.invoice_date')
+            ->groupBy('country', 'i.company_id', 'code', 'i.invoice_date')
             ->orderBy('i.invoice_date')
             ->get();
 
@@ -331,6 +378,7 @@ final class OtherTaxPosition
                 'date' => CarbonImmutable::parse((string) $row->invoice_date)->toDateString(),
                 'code' => (string) $row->code,
                 'amount' => (string) $row->amount,
+                'company' => (int) $row->company,
             ];
 
             if ((string) $row->country === '') {
@@ -379,13 +427,13 @@ final class OtherTaxPosition
         ];
     }
 
-    /** @param  list<array{date: string, code: string, amount: string}>  $rows */
+    /** @param  list<array{date: string, code: string, amount: string, company: int}>  $rows */
     private static function added(array $rows, string $currency): MoneySum
     {
         $sum = new MoneySum($currency, CurrencyConverter::make());
 
         foreach ($rows as $row) {
-            $sum->add($row['amount'], $row['code'], CarbonImmutable::parse($row['date']));
+            $sum->add($row['amount'], $row['code'], CarbonImmutable::parse($row['date']), $row['company']);
         }
 
         return $sum;
@@ -399,7 +447,7 @@ final class OtherTaxPosition
      * figure printed above it.
      *
      * @param  array<int, RuleVerdict>  $said
-     * @param  list<array{date: string, code: string, amount: string}>  $payable
+     * @param  list<array{date: string, code: string, amount: string, company: int}>  $payable
      */
     private function estimate(string $tax, RatesInForce $rates, array $said, Metric $base, array $payable, ?string $currency): Metric
     {
@@ -513,6 +561,10 @@ final class OtherTaxPosition
         );
 
         foreach ($stretch['governing'] as [$rule, $version]) {
+            if (! isset($said[(int) $version->id])) {
+                continue;
+            }
+
             $rate = [
                 'rule_key' => (string) $rule->key,
                 'rule_version_id' => (int) $version->id,

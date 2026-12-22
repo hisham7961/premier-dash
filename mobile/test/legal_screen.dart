@@ -86,8 +86,8 @@ var _fontsAreLoaded = false;
 
 /// The page of [module] as somebody holding [permissions] opens it.
 ///
-/// [answers] maps a path, or a method and a path, to what the server sends: a payload, a status, or
-/// a function of the request that returns either.
+/// [answers] maps a path, or a method and a path, to what the server sends: a payload, a status, a
+/// status and the payload it arrived with, or a function of the request that returns any of them.
 Future<LegalScreen> openLegalScreen(
   WidgetTester tester,
   LegalModule module, {
@@ -181,14 +181,16 @@ class LegalScreen {
     }
   }
 
-  Iterable<String> get _lines => tester
-      .widgetList<Text>(find.byType(Text))
-      .map((text) => text.data ?? text.textSpan?.toPlainText() ?? '');
+  static String _written(Text text) => text.data ?? text.textSpan?.toPlainText() ?? '';
+
+  static String _plain(Text text) => _written(text).replaceAll(RegExp('[\u2066-\u2069]'), '');
+
+  Iterable<Text> get _texts => tester.widgetList<Text>(find.byType(Text));
+
+  Iterable<String> get _lines => _texts.map(_written);
 
   /// Every line on the screen, without the invisible marks that hold a figure together.
-  List<String> get lines => [
-    for (final line in _lines) line.replaceAll(RegExp('[\u2066-\u2069]'), ''),
-  ];
+  List<String> get lines => _texts.map(_plain).toList();
 
   bool says(String words) => lines.any((line) => line.contains(words));
 
@@ -206,12 +208,24 @@ class LegalScreen {
           match[0]!,
   ];
 
-  /// Presses what says exactly this.
+  /// Presses what says exactly this, but for the invisible marks [lines] leaves out as well.
   Future<void> tap(String label) async {
-    final found = find.text(label);
+    final found = find.byWidgetPredicate(
+      (widget) => widget is Text && _plain(widget) == label,
+      description: 'text "$label"',
+    );
     expect(found, findsWidgets, reason: 'nothing to press says "$label"');
     await tester.ensureVisible(found.last);
     await tester.tap(found.last);
+    await settle();
+  }
+
+  /// Presses what sends a file. It is read from the disk, which the test's own clock never reaches.
+  Future<void> send(String label) async {
+    await tester.runAsync(() async {
+      await tap(label);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+    });
     await settle();
   }
 
@@ -238,7 +252,15 @@ class _Server extends http.BaseClient {
       method: request.method,
       path: path,
       query: request.url.queryParameters,
-      body: request is http.Request && request.body.isNotEmpty ? jsonDecode(request.body) : null,
+      body: switch (request) {
+        final http.Request sent when sent.body.isNotEmpty => jsonDecode(sent.body),
+        // A file and what was written about it, under the names they were sent by.
+        final http.MultipartRequest sent => {
+          ...sent.fields,
+          for (final file in sent.files) file.field: file.filename,
+        },
+        _ => null,
+      },
     );
     asked.add(question);
 
@@ -252,6 +274,7 @@ class _Server extends http.BaseClient {
     final (status, body) = switch (answer) {
       null => (500, {'message': 'No answer for ${request.method} $path'}),
       final int refused => (refused, {'message': 'Refused'}),
+      final (int, Object) refused => refused,
       final Object sent => (200, sent),
     };
 

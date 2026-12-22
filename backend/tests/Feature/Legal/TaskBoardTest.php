@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -384,7 +385,8 @@ final class TaskBoardTest extends TestCase
     public function assigning_records_the_assignee_the_assigner_and_the_moment(): void
     {
         [, $task] = $this->taskOnAnObligation();
-        $worker = $this->userWith([]);
+        $this->seedPermissions();
+        $worker = $this->userWith([Permissions::LEGAL_VIEW], [(int) Company::query()->orderBy('id')->value('id')]);
         $manager = $this->userWith([], [], true);
 
         [$assigned, $problems] = $this->board()->assign($task, $worker, $manager);
@@ -847,7 +849,8 @@ final class TaskBoardTest extends TestCase
             'recorded_at' => now(),
         ]);
 
-        $user = $this->userWith([], [(int) $company->id]);
+        $this->seedPermissions();
+        $user = $this->userWith([Permissions::LEGAL_VIEW], [(int) $company->id]);
         $this->resolveFor($user, [(int) $company->id]);
 
         return [$risk, $entity, $user];

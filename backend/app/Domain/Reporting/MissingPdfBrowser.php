@@ -17,4 +17,14 @@ final class MissingPdfBrowser extends \RuntimeException
     {
         parent::__construct('This server has no headless browser installed, so PDF reports cannot be rendered. CSV and XLSX are unaffected.');
     }
+
+    /** @return array{error: string, message: string, message_ar: string} the same for whoever asked for the file */
+    public static function answer(): array
+    {
+        return [
+            'error' => 'pdf_unavailable',
+            'message' => 'This server cannot make PDF files yet. The other kinds of file work.',
+            'message_ar' => 'لا يستطيع هذا الخادم إصدار ملفات PDF حتى الآن. أما أنواع الملفات الأخرى فتعمل.',
+        ];
+    }
 }

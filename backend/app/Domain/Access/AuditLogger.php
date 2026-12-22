@@ -74,6 +74,18 @@ class AuditLogger
          */
         'legal.document.downloaded',
         'legal.document.integrity_failed',
+        'legal.document.privileged_read',
+
+        // Two of the owner's businesses may now be read side by side, or no longer. Either is a
+        // change in who can see what, and nobody's own permissions were touched to make it.
+        'legal.intercompany_relationship_approved',
+        'legal.intercompany_relationship_revoked',
+
+        // A letter approved, recorded as sent, or answered, and whose mailbox may be read.
+        'legal.correspondence.state_changed',
+        'legal.correspondence.approval_refused',
+        'legal.correspondence.mailbox_authorised',
+        'legal.correspondence.mailbox_withdrawn',
 
         // Who may read a legal person's records, changed by hand.
         'legal.entity.access_granted',
@@ -92,6 +104,37 @@ class AuditLogger
         'legal.guardrail.corrected',
         'legal.guardrail.emergency_release',
         'legal.guardrail.release_revoked',
+
+        /*
+         * A duty changing its status, and every way a person can make it change. Whoever wanted a
+         * business to look compliant when it was not would do it through one of these.
+         */
+        'obligation.status_changed',
+        'legal.obligation_evidence_accepted',
+        'legal.obligation_evidence_withdrawn',
+        'legal.obligation_evidence_held',
+        'legal.obligation_evidence_released',
+        'legal.obligation_override_requested',
+        'legal.obligation_override_approved',
+        'legal.obligation_override_ended',
+        'legal.obligation_closed',
+
+        // A set of books signed, refused or opened again, and a file taken out of a close.
+        'legal.closing_approved',
+        'legal.closing_approval_refused',
+        'legal.closing_period_reopened',
+        'legal.closing_document_downloaded',
+        'legal.closing_package_downloaded',
+
+        // What was said to an authority in the owner's name: signed, refused, taken out of here,
+        // handed in and answered. And an address this platform was allowed to talk to.
+        'legal.filing_approved',
+        'legal.filing_approval_refused',
+        'legal.filing_document_downloaded',
+        'legal.filing_submission_recorded',
+        'legal.filing_outcome_recorded',
+        'legal.filing_sending_failed',
+        'legal.filing_address_allowed',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}

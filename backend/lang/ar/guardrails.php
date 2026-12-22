@@ -101,6 +101,12 @@ return [
         'what_if_scenarios' => 'سيناريوهات ماذا لو',
         'budget_variance' => 'الميزانية مقابل الفعلي',
         'reconciliation' => 'المطابقة مع Odoo',
+        'custom_report' => 'تقرير مخصص',
+        'compliance_report' => 'تقرير الامتثال',
+        'audit_findings' => 'نتائج تدقيق الدفاتر',
+        'transfer_pricing_workpaper' => 'ورقة عمل تسعير المعاملات',
+        'closing_package' => 'حزمة الإغلاق',
+        'filing_document' => 'مستند من إقرار',
     ],
 
     'what' => [

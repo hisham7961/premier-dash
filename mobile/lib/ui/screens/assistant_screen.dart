@@ -16,13 +16,13 @@ library;
 import 'dart:async';
 import 'dart:io';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/api_client.dart';
 import '../../core/voice.dart';
 import '../../core/formats.dart';
+import '../../data/file_source.dart';
 import '../../l10n/strings.dart';
 import '../../models/assistant.dart';
 import '../../state/app_state.dart';
@@ -578,9 +578,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       return;
     }
 
-    final picked = await openFile(
-      acceptedTypeGroups: [XTypeGroup(label: 'Premier', extensions: _limits.accepted)],
-    );
+    final picked = await FileSource.instance.choose(_limits.accepted);
     if (picked == null || !mounted) return;
 
     setState(() => _uploading = true);

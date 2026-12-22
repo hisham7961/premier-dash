@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Models\WhatIfScenario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
 
@@ -71,15 +72,23 @@ final class LegalSimulationApiTest extends TestCase
         self::assertCount(count(LegalScenarioType::ALL), $response->json('data'));
         self::assertSame(LegalScenarioVersion::CURRENT, $response->json('meta.definition_version'));
 
-        // Three modelled, nine declared-and-not, each of the nine naming its missing input rather
-        // than reading as a type this platform has never heard of.
         // Keyed by type, so a client can look one up without scanning: the shape the expansion
         // dimension catalogue already serves.
         self::assertSame(LegalScenarioType::ALL, array_keys($response->json('data')));
 
         $modelled = array_filter($response->json('data'), fn (array $row): bool => $row['modelled'] === true);
-        self::assertCount(3, $modelled);
+        self::assertCount(12, $modelled);
         self::assertSame(LegalScenarioType::MODELLED, array_keys($modelled));
+
+        // Every input of every type is served with its name in both languages, so that two clients
+        // and the list of assumptions beside an answer call one thing by one name.
+        foreach ($response->json('meta.fields') as $type => $fields) {
+            foreach (array_keys($fields) as $field) {
+                $label = $response->json('meta.field_labels.'.$field);
+                self::assertNotSame('', trim((string) ($label['en'] ?? '')), $type.'.'.$field.' has no name');
+                self::assertNotSame('', trim((string) ($label['ar'] ?? '')), $type.'.'.$field.' has no Arabic name');
+            }
+        }
 
         foreach ($response->json('data') as $type => $row) {
             if ($row['modelled'] === false) {
@@ -128,22 +137,21 @@ final class LegalSimulationApiTest extends TestCase
     }
 
     #[Test]
-    public function an_unmodelled_scenario_type_is_refused_by_name_and_not_as_invalid_input(): void
+    public function a_scenario_type_this_platform_does_not_know_is_refused_by_name(): void
     {
         /*
-         * R20.2's acceptance. "The selected scenario type is invalid" would be a lie about a type
-         * this platform declares, groups and explains at length — the owner would conclude the
-         * feature does not exist rather than that a tariff taxonomy has not been curated.
+         * "The selected scenario type is invalid" would tell nobody what to do next. The refusal
+         * names what was asked for and lists what may be.
          */
         $response = $this->actingAs($this->writer())->postJson('/api/v1/legal/simulations', [
             ...$this->payload(),
-            'scenario_type' => LegalScenarioType::IMPORT,
+            'scenario_type' => 'sell_the_company',
         ]);
 
         $response->assertStatus(422);
-        self::assertSame('a_scenario_type_is_not_modelled', $response->json('refusal.code'));
-        self::assertStringContainsString('tariff', (string) $response->json('refusal.en'));
-        self::assertNotSame('', trim((string) $response->json('refusal.ar')));
+        self::assertSame('a_scenario_type_is_not_declared', $response->json('refusal.code'));
+        self::assertStringContainsString('sell_the_company', (string) $response->json('refusal.en'));
+        self::assertStringContainsString('sell_the_company', (string) $response->json('refusal.ar'));
 
         self::assertSame(0, WhatIfScenario::query()->whereNotNull('legal_scenario_type')->count());
     }
@@ -167,6 +175,57 @@ final class LegalSimulationApiTest extends TestCase
         // Refused before the write, so there is no row to later rename innocently.
         self::assertSame(0, WhatIfScenario::query()->count());
         self::assertSame(1, AuditLog::query()->where('action', SimulationGuard::REFUSED)->count());
+    }
+
+    /**
+     * The engine refuses each of these when it reads the row back, and by then its author has gone.
+     *
+     * @param  list<array{lever: string, change_percent: string}>  $assumptions
+     */
+    #[Test]
+    #[TestWith([[], 'supposes_nothing', 'Say what would change'])]
+    #[TestWith([[['lever' => 'selling_price', 'change_percent' => '5']], 'a_price_change_says_nothing_about_volume', 'needs a sales volume beside it'])]
+    public function a_sales_scenario_that_could_never_be_answered_is_refused_before_it_is_kept(array $assumptions, string $code, string $says): void
+    {
+        $refused = $this->actingAs($this->writer())->postJson('/api/v1/legal/simulations', [
+            ...$this->payload(),
+            'scenario_type' => LegalScenarioType::SALES_GROWTH,
+            'legal_definition' => ['as_of' => self::AS_OF, 'jurisdiction_ids' => [(int) $this->jurisdiction->id]],
+            'assumptions' => $assumptions,
+        ]);
+
+        $refused->assertUnprocessable()->assertJsonPath('problems', [$code]);
+        self::assertStringContainsString($says, (string) $refused->json('details.0.en'));
+        self::assertSame(0, WhatIfScenario::query()->count());
+    }
+
+    #[Test]
+    public function every_refusal_to_keep_a_scenario_says_why_in_both_languages(): void
+    {
+        $payload = $this->payload();
+        unset($payload['legal_definition']['supposed_turnover'], $payload['legal_definition']['currency']);
+        WhatIfScenario::query()->create([
+            'user_id' => $this->writer()->id,
+            'name' => $payload['name'],
+            'definition' => [],
+            'definition_version' => WhatIfScenario::DEFINITION_VERSION,
+        ]);
+
+        $refused = $this->actingAs($this->writer())->postJson('/api/v1/legal/simulations', [...$payload, 'legal_entity_id' => 990]);
+
+        $refused->assertUnprocessable();
+
+        // Two inputs are missing, and each is named: one code, two sentences.
+        self::assertSame(
+            ['a_required_input_is_missing', 'legal_entity_not_found', 'name_is_taken_by_a_finance_scenario'],
+            $refused->json('problems'),
+        );
+        self::assertCount(4, $refused->json('details'));
+
+        foreach ($refused->json('details') as $sentence) {
+            self::assertStringNotContainsString('_', $sentence['en']);
+            self::assertMatchesRegularExpression('/\p{Arabic}/u', $sentence['ar']);
+        }
     }
 
     #[Test]
@@ -268,7 +327,10 @@ final class LegalSimulationApiTest extends TestCase
         $response->assertOk();
         self::assertSame('not_permitted', $response->json('data.financial.revenue.reason'));
         self::assertNull($response->json('data.financial.revenue.value'));
-        self::assertStringContainsString('finance.view', (string) $response->json('data.financial.revenue.detail'));
+        self::assertStringContainsString('your role does not show you their figures', (string) $response->json('data.financial.revenue.detail'));
+
+        // The tax on a profit nobody may see is withheld for that reason, and for no other.
+        self::assertSame('not_permitted', $response->json('data.tax.liability.reason'));
 
         // The legal half still answered: the limit is there, and the comparison honestly says it
         // could not be made rather than reporting the business under the limit.

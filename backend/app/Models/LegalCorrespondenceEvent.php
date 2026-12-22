@@ -50,7 +50,7 @@ class LegalCorrespondenceEvent extends Model
         return $this->belongsTo(User::class, 'acted_by');
     }
 
-    /** The approval this move was spent against. Only a send has one — R23.16. */
+    /** The decision this move rests on: a reply becoming approved, and the send that spends it. */
     public function approval(): BelongsTo
     {
         return $this->belongsTo(Approval::class, 'approval_id');

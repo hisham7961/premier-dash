@@ -253,21 +253,23 @@ function cell(value) {
             indistinguishable from a genuine nought, which is this platform's cardinal rule
             inverted on the one rendering that exists so a non-visual reader gets the figures.
         -->
-        <table class="sr-only">
-            <caption>{{ label }}</caption>
-            <thead>
-                <tr>
-                    <th scope="col">{{ t('chart.table.period') }}</th>
-                    <th scope="col">{{ t('chart.table.value') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="(point, index) in points" :key="point.bucket">
-                    <th scope="row">{{ labels[index] }}</th>
-                    <td>{{ cell(point.value) }}</td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="sr-only">
+            <table>
+                <caption>{{ label }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ t('chart.table.period') }}</th>
+                        <th scope="col">{{ t('chart.table.value') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(point, index) in points" :key="point.bucket">
+                        <th scope="row">{{ labels[index] }}</th>
+                        <td>{{ cell(point.value) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>
 

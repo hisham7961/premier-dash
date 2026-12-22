@@ -108,11 +108,10 @@ final readonly class StudyRecommendations
         if ($study->legal_entity_id === null) {
             return $this->nothingToRestOn(
                 self::NOT_ABOUT_AN_ENTITY,
-                'This study is about a company that does not exist yet, so there are no recorded '
-                .'facts to derive a recommendation from. The comparison still answers from the '
-                .'published rules.',
-                'تتناول هذه الدراسة شركة لم تُنشأ بعد، فلا توجد وقائع مسجلة تُستنبط منها توصية. '
-                .'ولا يزال المقارن يجيب من القواعد المنشورة.',
+                'This study is about a company that does not exist yet, so nothing about it is on '
+                .'file to suggest anything from. The comparison still answers from the published rules.',
+                'تتناول هذه الدراسة شركة لم تُنشأ بعد، فلا شيء عنها على الملف يُقترح شيء استناداً '
+                .'إليه. وتبقى المقارنة تجيب من القواعد المنشورة.',
             );
         }
 
@@ -152,11 +151,11 @@ final readonly class StudyRecommendations
         if ($considered === []) {
             $answer = $this->nothingToRestOn(
                 self::NO_FACTS_ON_RECORD,
-                'No activity, market, headcount or tax-classification fact is recorded for this '
-                .'entity to the standard a conclusion may be drawn from. Nothing recorded is not '
-                .'the same as nothing to record.',
-                'لا توجد واقعة نشاط أو سوق أو عدد موظفين أو تصنيف ضريبي مسجلة لهذا الكيان بالمستوى '
-                .'الذي يجوز الاستنتاج منه. وغياب التسجيل ليس كغياب ما يُسجَّل.',
+                'Nothing checked is on file about this company\'s activities, markets, employees '
+                .'or tax classification, so nothing can be suggested from it. That does not mean '
+                .'there is nothing to record.',
+                'لا شيء متحقَّق منه على الملف عن أنشطة هذه الشركة أو أسواقها أو موظفيها أو تصنيفها '
+                .'الضريبي، فلا يُقترح شيء استناداً إليه. وهذا لا يعني أنه لا يوجد ما يُسجَّل.',
             );
 
             $answer['facts_excluded'] = $excluded;
@@ -205,11 +204,11 @@ final readonly class StudyRecommendations
 
         return [[
             'key' => self::VERIFY_A_CLAIMED_ACTIVITY,
-            'statement' => 'An activity or market on this entity is recorded as a claim rather '
-                .'than as something checked against the licence. Until somebody verifies it, every '
-                .'conclusion that would rest on it reads as unknown.',
-            'statement_ar' => 'سُجِّل نشاط أو سوق على هذا الكيان بوصفه ادعاءً لا أمراً مُتحقَّقاً '
-                .'منه مقابل الرخصة. وحتى يتحقق منه شخص، يُقرأ كل استنتاج يقوم عليه بأنه غير معروف.',
+            'statement' => 'Somebody stated an activity or a market of this company and nobody has '
+                .'checked it against the licence. Until it is checked, every answer that would rest '
+                .'on it stays unknown.',
+            'statement_ar' => 'ذكر أحدهم نشاطاً أو سوقاً لهذه الشركة ولم يُطابَق مع الرخصة. وحتى '
+                .'يُتحقَّق منه يبقى كل جواب يقوم عليه غير معروف.',
             'rests_on' => $claimed->map(fn (LegalEntityFact $fact): array => $this->cite($fact))
                 ->values()->all(),
         ]];
@@ -245,12 +244,11 @@ final readonly class StudyRecommendations
 
         return [[
             'key' => self::RECORD_THE_DECLARED_MARKETS,
-            'statement' => 'This study declares target markets and the entity has no verified '
-                .'market or customer-country fact. Recording them is what lets the destination '
-                .'obligations be answered rather than left unknown.',
-            'statement_ar' => 'تعلن هذه الدراسة أسواقاً مستهدفة ولا توجد لدى الكيان واقعة سوق أو '
-                .'دولة عميل متحقَّق منها. وتسجيلها هو ما يتيح الإجابة عن التزامات الوجهة بدل تركها '
-                .'غير معروفة.',
+            'statement' => 'This study names markets to sell into, and no checked market or customer '
+                .'country is on file for the company. Recording them is what lets the duties of those '
+                .'countries be answered.',
+            'statement_ar' => 'تذكر هذه الدراسة أسواقاً للبيع فيها، ولا سوق ولا دولة عميل متحقَّق '
+                .'منها على ملف الشركة. وتسجيلها هو ما يتيح الجواب عن واجبات تلك الدول.',
             // Deliberately empty: this recommendation rests on the ABSENCE of a fact, and citing
             // rows it did not read would be a citation that does not support it.
             'rests_on' => [],
@@ -274,11 +272,10 @@ final readonly class StudyRecommendations
 
         return [[
             'key' => self::RECONCILE_THE_HEADCOUNT,
-            'statement' => 'This study declares a headcount and the entity also has a recorded '
-                .'employee count. Where the two differ, the audit and employment cells answer the '
-                .'question that was asked and not the position on file.',
-            'statement_ar' => 'تعلن هذه الدراسة عدد موظفين وللكيان كذلك عدد موظفين مسجَّل. وعند '
-                .'اختلافهما تجيب خانتا التدقيق والتوظيف عن السؤال المطروح لا عن الوضع المسجَّل.',
+            'statement' => 'This study states a number of employees and the company\'s own file states '
+                .'one too. Where they differ, the comparison answers for the number in this study.',
+            'statement_ar' => 'تذكر هذه الدراسة عدد موظفين ويذكر ملف الشركة عدداً كذلك. وعند '
+                .'اختلافهما تجيب المقارنة عن العدد الوارد في هذه الدراسة.',
             'rests_on' => $facts->map(fn (LegalEntityFact $fact): array => $this->cite($fact))
                 ->values()->all(),
             'declared_headcount' => $profile->headcount,
@@ -299,12 +296,11 @@ final readonly class StudyRecommendations
 
         return [[
             'key' => self::REVIEW_THE_PROPOSED_FACTS,
-            'statement' => 'Facts a model put forward are waiting for a person. None of them was '
-                .'read into anything above, because a proposal is not a finding — reviewing them '
-                .'may change what this study can answer.',
-            'statement_ar' => 'توجد وقائع اقترحها نموذج وتنتظر مراجعة شخص. ولم تُقرأ أي منها فيما '
-                .'سبق، لأن الاقتراح ليس استنتاجاً — وقد تغيّر مراجعتها ما تستطيع هذه الدراسة '
-                .'الإجابة عنه.',
+            'statement' => 'The assistant put forward facts about this company and nobody has '
+                .'reviewed them. None of them was used here; reviewing them may change what this '
+                .'study can answer.',
+            'statement_ar' => 'اقترح المساعد وقائع عن هذه الشركة ولم يراجعها أحد. ولم يُستعمل أيٌّ '
+                .'منها هنا، وقد تغيّر مراجعتها ما تستطيع هذه الدراسة الإجابة عنه.',
             // Cited so a reviewer can open them, and named as excluded in the same breath.
             'rests_on' => [],
             'awaiting_review' => $excluded,

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Models\Jurisdiction;
-use Brick\Math\BigDecimal;
-use Brick\Math\Exception\MathException;
 use Carbon\CarbonImmutable;
 use JsonSerializable;
 
@@ -44,15 +42,11 @@ use JsonSerializable;
 final class LegalScenarioDefinition implements JsonSerializable
 {
     /**
-     * What each modelled type needs, beyond the common `as_of`.
+     * What each modelled type asks its author to suppose, beyond the date and the jurisdictions.
      *
-     * `[type, required]`, as `RuleOutcome::FIELDS` declares a rule outcome's fields and for the same
+     * `[kind, required]`, as `RuleOutcome::FIELDS` declares a rule outcome's fields and for the same
      * reason: one table that the reader and the writer both consult, rather than two validators that
-     * will one day disagree about whether a field was optional.
-     *
-     * An unmodelled type declares nothing, because a request naming one is refused before its inputs
-     * are looked at. Declaring speculative fields for a type nobody can run would be publishing a
-     * form for an answer that does not exist.
+     * will one day disagree about whether a field was optional. The kinds are {@see ScenarioInput}'s.
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -60,20 +54,113 @@ final class LegalScenarioDefinition implements JsonSerializable
         /*
          * Nothing beyond the common fields. The supposition itself is the V3 lever assumptions on
          * the same row — selling price, discount, sales volume — and duplicating them here as legal
-         * inputs is precisely the second engine §20 forbids.
+         * inputs would be a second engine for one question.
          */
         LegalScenarioType::SALES_GROWTH => [],
 
-        LegalScenarioType::THRESHOLD_CROSSING => [
-            'supposed_turnover' => ['decimal', true],
-            'currency' => ['currency', true],
+        LegalScenarioType::NEW_ENTITY => [
+            'entity_form' => [ScenarioInput::CODE, true],
+            'activity_codes' => [ScenarioInput::CODES, false],
+            'supposed_turnover' => [ScenarioInput::DECIMAL, false],
+            'currency' => [ScenarioInput::CURRENCY, false],
+            'headcount' => [ScenarioInput::INTEGER, false],
+        ],
+
+        LegalScenarioType::NEW_BRANCH => [
+            'activity_codes' => [ScenarioInput::CODES, false],
+            'supposed_turnover' => [ScenarioInput::DECIMAL, false],
+            'currency' => [ScenarioInput::CURRENCY, false],
+            'headcount' => [ScenarioInput::INTEGER, false],
+        ],
+
+        LegalScenarioType::NEW_ACTIVITY => [
+            'activity_codes' => [ScenarioInput::CODES, true],
+            'currency' => [ScenarioInput::CURRENCY, false],
+        ],
+
+        LegalScenarioType::NEW_MARKET => [
+            'sales_by_jurisdiction' => [ScenarioInput::AMOUNTS, false],
+            'currency' => [ScenarioInput::CURRENCY, false],
+            'product_kind' => [ScenarioInput::PRODUCT_KIND, false],
+            'supply_country' => [ScenarioInput::COUNTRY, false],
+            'customers_are_businesses' => [ScenarioInput::BOOLEAN, false],
+        ],
+
+        LegalScenarioType::RELOCATION => [
+            'from_legal_entity_id' => [ScenarioInput::ENTITY, true],
+            'to_legal_entity_id' => [ScenarioInput::ENTITY, true],
+            'moved_share_percent' => [ScenarioInput::PERCENT, true],
+        ],
+
+        LegalScenarioType::IMPORT => [
+            'customs_value' => [ScenarioInput::DECIMAL, true],
+            'currency' => [ScenarioInput::CURRENCY, true],
+            // Optional, because an owner who does not yet know it is asking a real question — and
+            // the answer to it is an unavailable duty that says so, never a duty of nought.
+            'classification_code' => [ScenarioInput::CODE, false],
+            'origin_country' => [ScenarioInput::COUNTRY, false],
+        ],
+
+        LegalScenarioType::CROSS_BORDER_SAAS => [
+            'sales_by_jurisdiction' => [ScenarioInput::AMOUNTS, true],
+            'currency' => [ScenarioInput::CURRENCY, true],
+            'supply_country' => [ScenarioInput::COUNTRY, false],
+            'customers_are_businesses' => [ScenarioInput::BOOLEAN, false],
+        ],
+
+        LegalScenarioType::HIRING => [
+            'salary_bands' => [ScenarioInput::BANDS, true],
+            'currency' => [ScenarioInput::CURRENCY, true],
         ],
 
         LegalScenarioType::DIVIDENDS => [
-            'distribution_amount' => ['decimal', true],
-            'currency' => ['currency', true],
+            'distribution_amount' => [ScenarioInput::DECIMAL, true],
+            'currency' => [ScenarioInput::CURRENCY, true],
+            'recipient_country' => [ScenarioInput::COUNTRY, false],
+            'recipient_is_a_business' => [ScenarioInput::BOOLEAN, false],
+            'recipient_share_percent' => [ScenarioInput::PERCENT, false],
+            'distributable_reserves' => [ScenarioInput::DECIMAL, false],
+        ],
+
+        LegalScenarioType::STRUCTURE_CHANGE => [
+            'from_form' => [ScenarioInput::CODE, true],
+            'to_form' => [ScenarioInput::CODE, true],
+            'joins_a_tax_group' => [ScenarioInput::BOOLEAN, false],
+            'adds_a_holding_company' => [ScenarioInput::BOOLEAN, false],
+            'supposed_turnover' => [ScenarioInput::DECIMAL, false],
+            'currency' => [ScenarioInput::CURRENCY, false],
+            'headcount' => [ScenarioInput::INTEGER, false],
+        ],
+
+        LegalScenarioType::THRESHOLD_CROSSING => [
+            'supposed_turnover' => [ScenarioInput::DECIMAL, true],
+            'currency' => [ScenarioInput::CURRENCY, true],
+            'supposed_monthly_turnover' => [ScenarioInput::DECIMAL, false],
         ],
     ];
+
+    /**
+     * What any scenario may carry, whatever its type.
+     *
+     * `expected_on` is when the thing supposed would happen. It is separate from `as_of`, which is
+     * the date the law is read on: an owner may ask today's law about something planned for March,
+     * and a cost placed on the cash flow under the date of a rule reading would be a date nobody gave.
+     *
+     * @var array<string, array{0: string, 1: bool}>
+     */
+    public const COMMON = [
+        'expected_on' => [ScenarioInput::DATE, false],
+    ];
+
+    /** Inputs that are money, and so mean nothing until the scenario names a currency. */
+    private const MONEY = [
+        'supposed_turnover', 'supposed_monthly_turnover', 'sales_by_jurisdiction', 'distributable_reserves',
+    ];
+
+    /** The most questions a scenario may carry its author's own answers to. */
+    public const MAX_ANSWERS = 60;
+
+    private const ANSWER_NAME = '/^[a-z][a-z0-9_]{1,62}$/';
 
     private function __construct(
         public readonly string $type,
@@ -81,7 +168,7 @@ final class LegalScenarioDefinition implements JsonSerializable
         public readonly ?string $asOf,
         /** @var list<int> jurisdictions the question names, in the order it named them */
         public readonly array $jurisdictionIds,
-        /** @var array<string, string> the type's own inputs, as exact decimal strings and codes */
+        /** @var array<string, mixed> the type's own inputs, each in the form {@see ScenarioInput} reads it to */
         public readonly array $inputs,
         /** @var list<array{code: string, en: string, ar: string}> */
         public readonly array $problems,
@@ -96,6 +183,16 @@ final class LegalScenarioDefinition implements JsonSerializable
          * @var array<string, mixed>
          */
         public readonly array $stored = [],
+        /**
+         * The author's own answers to questions the rules asked, by the name the rule declares.
+         *
+         * An approved rule may read something no form anticipated. The answer names it as an open
+         * question, and what the author says to it is stored here: their supposition, beside the
+         * others, and published as theirs.
+         *
+         * @var array<string, bool|int|string|list<string>>
+         */
+        public readonly array $answers = [],
     ) {}
 
     /**
@@ -138,10 +235,13 @@ final class LegalScenarioDefinition implements JsonSerializable
         [$jurisdictions, $jurisdictionProblems] = self::readJurisdictions($definition);
         $problems = [...$problems, ...$jurisdictionProblems];
 
-        [$inputs, $inputProblems] = self::readInputs($type, $definition);
+        [$inputs, $inputProblems] = self::readInputs($type, $definition, $jurisdictions);
         $problems = [...$problems, ...$inputProblems];
 
-        return new self($type, $asOf, $jurisdictions, $inputs, $problems, $definition);
+        [$answers, $answerProblems] = self::readAnswers($definition);
+        $problems = [...$problems, ...$answerProblems];
+
+        return new self($type, $asOf, $jurisdictions, $inputs, $problems, $definition, $answers);
     }
 
     /**
@@ -209,7 +309,78 @@ final class LegalScenarioDefinition implements JsonSerializable
     /** One input as an exact decimal string, or null where it was not readable. */
     public function decimal(string $field): ?string
     {
-        return $this->inputs[$field] ?? null;
+        $value = $this->inputs[$field] ?? null;
+
+        return is_string($value) ? $value : null;
+    }
+
+    /** One input that is a short text: a form, a tariff line, a country, a date. */
+    public function text(string $field): ?string
+    {
+        return $this->decimal($field);
+    }
+
+    public function integer(string $field): ?int
+    {
+        $value = $this->inputs[$field] ?? null;
+
+        return is_int($value) ? $value : null;
+    }
+
+    public function boolean(string $field): ?bool
+    {
+        $value = $this->inputs[$field] ?? null;
+
+        return is_bool($value) ? $value : null;
+    }
+
+    /** @return list<string> */
+    public function codes(string $field): array
+    {
+        $value = $this->inputs[$field] ?? null;
+
+        return is_array($value) ? array_values(array_filter($value, is_string(...))) : [];
+    }
+
+    /** The amount supposed for one jurisdiction, or null where the author gave none for it. */
+    public function amountFor(string $field, int $jurisdictionId): ?string
+    {
+        $value = $this->inputs[$field][(string) $jurisdictionId] ?? null;
+
+        return is_string($value) ? $value : null;
+    }
+
+    public function currency(): ?string
+    {
+        return $this->text('currency');
+    }
+
+    /**
+     * Every short text a person typed into this scenario, for the guard that reads what was asked.
+     *
+     * The name and the description are not here; they are the row's, not the definition's.
+     *
+     * @return array<string, string>
+     */
+    public function typedText(): array
+    {
+        $texts = [];
+
+        foreach ([...$this->inputs, ...$this->answers] as $name => $value) {
+            foreach (is_array($value) ? $value : [$value] as $entry) {
+                if (is_string($entry) && preg_match('/\p{L}{4,}/u', $entry) === 1) {
+                    $texts[(string) $name] = trim(($texts[(string) $name] ?? '').' '.$entry);
+                }
+            }
+        }
+
+        return $texts;
+    }
+
+    /** The date the rules are read on. */
+    public function day(): CarbonImmutable
+    {
+        return CarbonImmutable::parse((string) $this->asOf)->startOfDay();
     }
 
     /** @return array<string, mixed> */
@@ -219,6 +390,7 @@ final class LegalScenarioDefinition implements JsonSerializable
             'as_of' => $this->asOf,
             'jurisdiction_ids' => $this->jurisdictionIds,
             ...$this->inputs,
+            ...($this->answers === [] ? [] : ['answers' => $this->answers]),
         ];
     }
 
@@ -231,6 +403,7 @@ final class LegalScenarioDefinition implements JsonSerializable
             'as_of' => $this->asOf,
             'jurisdiction_ids' => $this->jurisdictionIds,
             'inputs' => $this->inputs,
+            'answers' => (object) $this->answers,
             'stored_definition' => $this->stored,
             'runnable' => $this->isRunnable(),
             'problems' => $this->problems,
@@ -248,10 +421,8 @@ final class LegalScenarioDefinition implements JsonSerializable
         if (! is_string($raw) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw) !== 1) {
             return [null, [self::problem(
                 'a_scenario_names_no_date',
-                'This scenario does not say which date its rules are read on, so there is no answer '
-                    .'it can be given. Every legal consequence rests on the rules in force on a day.',
-                'لا يذكر هذا السيناريو التاريخ الذي تُقرأ عليه قواعده، فلا جواب يمكن أن يُعطى له. '
-                    .'فكل أثر قانوني يقوم على القواعد النافذة في يوم بعينه.',
+                'Say on which day the rules are read. The answer rests on the rules in force on that day.',
+                'اذكر اليوم الذي تُقرأ فيه القواعد. فالجواب يقوم على القواعد النافذة في ذلك اليوم.',
             )]];
         }
 
@@ -264,8 +435,8 @@ final class LegalScenarioDefinition implements JsonSerializable
         if ($parsed === null || $parsed->toDateString() !== $raw) {
             return [null, [self::problem(
                 'a_scenario_date_is_not_a_date',
-                'The stored date "'.$raw.'" is not a date in the calendar.',
-                'التاريخ المحفوظ «'.$raw.'» ليس تاريخاً في التقويم.',
+                'The day the rules are read on, "'.$raw.'", is not a date in the calendar.',
+                'اليوم الذي تُقرأ فيه القواعد «'.$raw.'» ليس تاريخاً في التقويم.',
             )]];
         }
 
@@ -283,8 +454,8 @@ final class LegalScenarioDefinition implements JsonSerializable
         if (! is_array($raw)) {
             return [[], [self::problem(
                 'the_jurisdictions_are_not_readable',
-                'The stored jurisdictions of this scenario are not readable.',
-                'الولايات القضائية المحفوظة لهذا السيناريو غير قابلة للقراءة.',
+                'The places this scenario asks about cannot be read.',
+                'يتعذّر قراءة الأماكن التي يسأل عنها هذا السيناريو.',
             )]];
         }
 
@@ -303,9 +474,8 @@ final class LegalScenarioDefinition implements JsonSerializable
         if ($ids === []) {
             return [[], [self::problem(
                 'a_scenario_names_no_jurisdiction',
-                'This scenario names no jurisdiction, so there is no law for it to be answered '
-                    .'under.',
-                'لا يسمّي هذا السيناريو ولاية قضائية، فلا قانون يُجاب بموجبه.',
+                'Choose at least one place. Without one there are no rules to answer from.',
+                'اختر مكاناً واحداً على الأقل. فبدونه لا قواعد يُجاب منها.',
             )]];
         }
 
@@ -314,80 +484,122 @@ final class LegalScenarioDefinition implements JsonSerializable
 
     /**
      * @param  array<string, mixed>  $definition
-     * @return array{0: array<string, string>, 1: list<array{code: string, en: string, ar: string}>}
+     * @param  list<int>  $jurisdictionIds
+     * @return array{0: array<string, mixed>, 1: list<array{code: string, en: string, ar: string}>}
      */
-    private static function readInputs(string $type, array $definition): array
+    private static function readInputs(string $type, array $definition, array $jurisdictionIds): array
     {
-        $fields = self::FIELDS[$type] ?? [];
+        $fields = [...(self::FIELDS[$type] ?? []), ...self::COMMON];
+        $labels = ScenarioInput::labels();
         $inputs = [];
         $problems = [];
 
         foreach ($fields as $name => [$kind, $required]) {
             $raw = $definition[$name] ?? null;
 
-            if ($raw === null || $raw === '') {
+            if ($raw === null || $raw === '' || $raw === []) {
                 if ($required) {
                     $problems[] = self::problem(
                         'a_required_input_is_missing',
-                        'This scenario needs "'.$name.'" and does not carry it.',
-                        'يلزم هذا السيناريو «'.$name.'» ولا يحمله.',
+                        '"'.($labels[$name]['en'] ?? $name).'" has to be filled in.',
+                        'يلزم ملء «'.($labels[$name]['ar'] ?? $name).'».',
                     );
                 }
 
                 continue;
             }
 
-            if ($kind === 'currency') {
-                if (! is_string($raw) || preg_match('/^[A-Za-z]{3}$/', $raw) !== 1) {
-                    $problems[] = self::problem(
-                        'a_currency_is_not_a_code',
-                        'The stored currency of this scenario is not a three-letter code.',
-                        'عملة هذا السيناريو المحفوظة ليست رمزاً من ثلاثة أحرف.',
-                    );
+            [$value, $problem] = ScenarioInput::read($kind, $name, $raw, $jurisdictionIds);
 
-                    continue;
-                }
-
-                $inputs[$name] = mb_strtoupper($raw);
+            if ($problem !== null) {
+                $problems[] = $problem;
 
                 continue;
             }
 
-            // `decimal`. Kept as an exact decimal string: a figure that will multiply money does not
-            // pass through a float on its way out of a jsonb column.
-            try {
-                $decimal = BigDecimal::of(is_scalar($raw) ? (string) $raw : 'x');
-            } catch (MathException) {
-                $problems[] = self::problem(
-                    'an_input_is_not_a_number',
-                    'The stored "'.$name.'" of this scenario is not a number.',
-                    'القيمة المحفوظة «'.$name.'» في هذا السيناريو ليست رقماً.',
-                );
+            $inputs[$name] = $value;
+        }
 
-                continue;
-            }
+        if (array_intersect(self::MONEY, array_keys($inputs)) !== [] && ! isset($inputs['currency'])) {
+            $problems[] = self::problem(
+                'an_amount_has_no_currency',
+                'Choose the currency of the amount. Without it the amount cannot be set against a limit.',
+                'اختر عملة المبلغ. فبدونها لا يمكن مقارنته بحدّ.',
+            );
+        }
 
-            if ($decimal->isNegative()) {
-                /*
-                 * A negative distribution or a negative turnover is not a supposition this platform
-                 * knows how to answer, and silently taking its absolute value would answer a
-                 * different question. Refused by name.
-                 */
-                $problems[] = self::problem(
-                    'an_input_is_negative',
-                    'The stored "'.$name.'" of this scenario is negative, and there is no reading of '
-                        .'this scenario under which it can be.',
-                    'القيمة المحفوظة «'.$name.'» في هذا السيناريو سالبة، ولا قراءة لهذا السيناريو '
-                        .'تحتملها.',
-                );
+        if (isset($inputs['from_legal_entity_id'], $inputs['to_legal_entity_id'])
+            && $inputs['from_legal_entity_id'] === $inputs['to_legal_entity_id']) {
+            $problems[] = self::problem(
+                'a_move_needs_two_entities',
+                'Sales cannot move from a company to itself. Choose two different companies.',
+                'لا تنتقل المبيعات من شركة إلى نفسها. اختر شركتين مختلفتين.',
+            );
+        }
 
-                continue;
-            }
-
-            $inputs[$name] = (string) $decimal;
+        if (isset($inputs['from_form'], $inputs['to_form']) && $inputs['from_form'] === $inputs['to_form']) {
+            $problems[] = self::problem(
+                'a_change_needs_two_forms',
+                'The legal form considered is the one it has today. Name two different ones.',
+                'الشكل القانوني قيد الدراسة هو شكلها اليوم. سمِّ شكلين مختلفين.',
+            );
         }
 
         return [$inputs, $problems];
+    }
+
+    /**
+     * The author's answers to questions the rules asked.
+     *
+     * Only the shape is checked here. Which type a question wants is the rule's to say, and the rule
+     * is read when the scenario runs: an answer of the wrong type is refused by the evaluator there
+     * and published as refused, rather than guessed at here against a rule that may have changed.
+     *
+     * @param  array<string, mixed>  $definition
+     * @return array{0: array<string, bool|int|string|list<string>>, 1: list<array{code: string, en: string, ar: string}>}
+     */
+    private static function readAnswers(array $definition): array
+    {
+        $raw = $definition['answers'] ?? [];
+        $answers = [];
+
+        $unreadable = [[], [self::problem(
+            'an_answer_is_not_readable',
+            'An answer this scenario gives to a question from the rules cannot be read.',
+            'يتعذّر قراءة إجابة يعطيها هذا السيناريو عن سؤال من القواعد.',
+        )]];
+
+        if (! is_array($raw) || count($raw) > self::MAX_ANSWERS) {
+            return $unreadable;
+        }
+
+        foreach ($raw as $name => $value) {
+            if ($value === null || $value === '' || $value === []) {
+                continue;
+            }
+
+            if (! is_string($name) || preg_match(self::ANSWER_NAME, $name) !== 1) {
+                return $unreadable;
+            }
+
+            $entries = is_array($value) ? array_values($value) : [$value];
+
+            if (count($entries) > 100) {
+                return $unreadable;
+            }
+
+            foreach ($entries as $entry) {
+                // A float is refused rather than rounded, whatever asked for it: a rate or a limit
+                // met by a binary approximation is a statutory comparison decided by a rounding.
+                if (is_array($entry) || is_float($entry) || (is_string($entry) && mb_strlen($entry) > 128)) {
+                    return $unreadable;
+                }
+            }
+
+            $answers[$name] = is_array($value) ? array_map(strval(...), $entries) : $value;
+        }
+
+        return [$answers, []];
     }
 
     /** @return array{code: string, en: string, ar: string} */

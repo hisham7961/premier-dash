@@ -99,13 +99,13 @@ final class LegalDataLeavesOnlyWithApprovalTest extends TestCase
     public function a_hosted_provider_receives_a_reference_and_never_the_name(): void
     {
         $this->anApprovedModel(Classification::CONFIDENTIAL, local: false);
-        $answer = $this->ask([['legal_standing' => []]]);
+        $answer = $this->askWith([['legal_standing' => []]]);
 
         self::assertNull($answer->failure);
-        self::assertStringContainsString('[[L1]]', $this->sentToTheModel(), 'the lookup never reached the model, so nothing was shown to be missing from it');
+        self::assertStringContainsString('[[L1]]', $this->wordsSentToTheModel(), 'the lookup never reached the model, so nothing was shown to be missing from it');
 
         foreach (['الصقر', json_encode('الصقر')] as $written) {
-            self::assertStringNotContainsString(trim($written, '"'), $this->sentToTheModel());
+            self::assertStringNotContainsString(trim($written, '"'), $this->wordsSentToTheModel());
         }
     }
 
@@ -113,12 +113,12 @@ final class LegalDataLeavesOnlyWithApprovalTest extends TestCase
     public function with_nothing_approved_the_question_is_refused_before_anything_is_sent(): void
     {
         $this->anApprovedModel(Classification::PUBLIC, local: false);
-        $answer = $this->ask([['legal_standing' => []]]);
+        $answer = $this->askWith([['legal_standing' => []]]);
 
         self::assertNotNull($answer->failure);
         self::assertNotSame('', $answer->said['en'] ?? '');
         self::assertNotSame('', $answer->said['ar'] ?? '');
-        self::assertCount(0, $this->http->recorded(), 'something was sent before the refusal');
+        self::assertSame([], $this->sentToTheModel(), 'something was sent before the refusal');
     }
 
     /** The lookup turns out to hold more than the model is approved for: all of it stays, not the part that is over. */
@@ -126,8 +126,8 @@ final class LegalDataLeavesOnlyWithApprovalTest extends TestCase
     public function a_lookup_that_is_over_the_limit_is_kept_back_whole(): void
     {
         $this->anApprovedModel(Classification::CONFIDENTIAL, local: false);
-        $answer = $this->ask([['legal_obligations' => []]], [$this->aLookupThatHoldsMoreThanItSays()]);
-        $sent = $this->sentToTheModel();
+        $answer = $this->askWith([['legal_obligations' => []]], [$this->aLookupThatHoldsMoreThanItSays()]);
+        $sent = $this->wordsSentToTheModel();
 
         self::assertStringContainsString('above_ceiling', $sent);
 
@@ -141,7 +141,7 @@ final class LegalDataLeavesOnlyWithApprovalTest extends TestCase
 
     /** @param  list<array<string, array<string, mixed>>>  $steps
      * @param  list<AiTool>|null  $tools */
-    private function ask(array $steps, ?array $tools = null): Answer
+    private function askWith(array $steps, ?array $tools = null): Answer
     {
         $scope = app(CompanyContext::class)->resolve($this->reader);
         app(LegalEntityContext::class)->resolve($this->reader);

@@ -1,0 +1,302 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Calendar;
+
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Status\MissingFacts;
+use App\Domain\Legal\Worded;
+use App\Models\Company;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\LegalHoliday;
+use App\Models\LegalHolidayYear;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+
+/** The calendar as one reader sees it: their entities, their language, and each place's own today. */
+final class CalendarView
+{
+    public const LIMIT = 500;
+
+    /** The days that leave something undone once they are gone. */
+    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'answer_by', 'runs_out', 'aimed_for'];
+
+    /** The records that have such a day. */
+    private const LEAVE_SOMETHING_UNDONE = ['duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'task'];
+
+    /** Before any record there is, so that nothing unmet falls off the end of the list by itself. */
+    private const EVER = '1900-01-01';
+
+    /** @var array<int, LegalEntity> */
+    private array $named = [];
+
+    /** @var array<int, ?Jurisdiction> */
+    private array $places = [];
+
+    public function __construct(
+        private readonly LegalCalendar $calendar,
+        private readonly LegalEntityContext $entities,
+        private readonly WorkingDays $days = new WorkingDays,
+        private readonly EntityClock $clock = new EntityClock,
+    ) {}
+
+    /**
+     * @param  list<string>|null  $kinds
+     * @return array{data: array<string, mixed>, meta: array<string, mixed>}
+     */
+    public function answer(
+        CarbonImmutable $from,
+        CarbonImmutable $to,
+        ?LegalEntity $entity,
+        ?int $companyId,
+        ?array $kinds,
+        bool $withSettled,
+        bool $mayNamePeople,
+    ): array {
+        $this->named = LegalEntity::query()
+            ->whereKey($entity === null ? $this->entities->ids() : [$entity->id])
+            ->get()->keyBy('id')->all();
+
+        $ofTheCompany = $companyId === null ? null : $this->holding($companyId);
+        $theirs = static fn (CalendarEntry $entry): bool => $ofTheCompany === null
+            || $entry->companyId === $companyId
+            || ($entry->companyId === null && ($entry->legalEntityId === null || in_array($entry->legalEntityId, $ofTheCompany, true)));
+
+        $span = fn (CarbonImmutable $a, CarbonImmutable $b, bool $settled): CalendarSpan => $entity === null
+            ? CalendarSpan::forTheReader($a, $b, $settled)
+            : CalendarSpan::forEntity($entity, $a, $b, $settled);
+
+        $within = array_values(array_filter($this->calendar->between($span($from, $to, $withSettled), $kinds), $theirs));
+        $undated = array_values(array_filter($this->calendar->withoutADate($span($from, $to, false), $kinds), $theirs));
+
+        // A duty nobody met does not leave the page because the page starts today, nor because it
+        // has been unmet for a long time.
+        $missed = array_values(array_filter(
+            $this->calendar->between(
+                $span(CarbonImmutable::parse(self::EVER), $from->subDay(), false),
+                array_values(array_intersect($kinds ?? self::LEAVE_SOMETHING_UNDONE, self::LEAVE_SOMETHING_UNDONE)),
+            ),
+            fn (CalendarEntry $entry): bool => $theirs($entry) && $this->isMissed($entry),
+        ));
+
+        $words = [...$missed, ...$within, ...$undated];
+        $companies = $this->companyNames($words);
+        $people = $this->peopleNames($words);
+        $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $mayNamePeople);
+
+        return [
+            'data' => [
+                'missed' => array_map($present, array_slice($missed, 0, self::LIMIT)),
+                'entries' => array_map($present, array_slice($within, 0, self::LIMIT)),
+                'undated' => array_map($present, array_slice($undated, 0, self::LIMIT)),
+                'holidays' => $this->holidays($from, $to),
+            ],
+            'meta' => [
+                'from' => $from->toDateString(),
+                'to' => $to->toDateString(),
+                'today' => $entity === null ? BusinessTime::today()->toDateString() : $this->clock->today($entity)->toDateString(),
+                'counts' => [
+                    'missed' => count($missed),
+                    'entries' => count($within),
+                    'undated' => count($undated),
+                    'uncertain' => count(array_filter($within, static fn (CalendarEntry $e): bool => $e->standing === DateStanding::UNCERTAIN)),
+                ],
+                'limit' => self::LIMIT,
+                'kinds' => Worded::all('calendar_kind', $this->calendar->kinds()),
+                'working_days' => $this->whatIsKnownOfWorkingDays($from, $to),
+            ],
+        ];
+    }
+
+    private function isMissed(CalendarEntry $entry): bool
+    {
+        return in_array($entry->moment, self::CAN_BE_MISSED, true) && ! $entry->settled
+            && $entry->on !== null && $entry->on < $this->todayFor($entry);
+    }
+
+    /**
+     * @param  array<int, string>  $companies
+     * @param  array<int, string>  $people
+     * @return array<string, mixed>
+     */
+    private function present(CalendarEntry $entry, array $companies, array $people, bool $mayNamePeople): array
+    {
+        $entity = $entry->legalEntityId === null ? null : ($this->named[$entry->legalEntityId] ?? null);
+        $place = $this->placeOf($entry);
+        $withheld = $entry->namesSomebody && ! $mayNamePeople;
+        $day = $entry->on === null || $place === null ? null : $this->days->dayIn($place, $entry->on);
+
+        return [
+            'key' => $entry->key(),
+            'id' => $entry->id,
+            'kind' => Worded::of('calendar_kind', $entry->kind),
+            'moment' => Worded::of('calendar_moment', $entry->moment),
+            'on' => $entry->on,
+            'days_left' => $entry->on === null
+                ? null
+                : (int) CarbonImmutable::parse($this->todayFor($entry))->diffInDays(CarbonImmutable::parse($entry->on), false),
+            'is_missed' => $this->isMissed($entry),
+            'standing' => Worded::of('date_standing', $entry->standing),
+            'because' => $entry->because === null ? null : self::why($entry->because),
+            'title' => $withheld ? null : $entry->title,
+            // Named rather than left out: a line with no words would read as a record with no title.
+            'is_title_withheld' => $withheld,
+            'entity' => $entity === null ? null : [
+                'id' => (int) $entity->id, 'name' => $entity->displayName('en'), 'name_ar' => $entity->displayName('ar'),
+            ],
+            'company' => $entry->companyId === null || ! isset($companies[$entry->companyId])
+                ? null
+                : ['id' => $entry->companyId, 'name' => $companies[$entry->companyId]],
+            'jurisdiction' => $place?->only(['id', 'code', 'name', 'name_ar']),
+            'zone' => $entry->zone,
+            'day' => $day === null ? null : Worded::of('working_day', $day->state) + [
+                'holiday' => $day->holiday?->only(['name', 'name_ar']),
+            ],
+            'link' => $entry->link,
+            'holder' => $entry->holderId === null || ! isset($people[$entry->holderId])
+                ? null
+                : ['id' => $entry->holderId, 'name' => $people[$entry->holderId]],
+            'rule_version_id' => $entry->ruleVersionId,
+            'is_settled' => $entry->settled,
+            'is_handed_in' => $entry->handedIn,
+        ];
+    }
+
+    /** @return array{code: string, en: string, ar: string} */
+    public static function why(string $code): array
+    {
+        return Worded::of(array_key_exists($code, MissingFacts::NO_DATE) ? 'no_date' : 'date_because', $code);
+    }
+
+    private function todayFor(CalendarEntry $entry): string
+    {
+        return $this->clock->todayWhere($entry->zone, $this->placeOf($entry))->toDateString();
+    }
+
+    private function placeOf(CalendarEntry $entry): ?Jurisdiction
+    {
+        return $this->place($entry->jurisdictionId ?? ($entry->legalEntityId === null
+            ? null
+            : ($this->named[$entry->legalEntityId] ?? null)?->jurisdiction_id));
+    }
+
+    /** One at a time, so that the places above it can be walked from it. */
+    private function place(?int $id): ?Jurisdiction
+    {
+        if ($id === null) {
+            return null;
+        }
+
+        return $this->places[$id] ??= Jurisdiction::query()->find($id);
+    }
+
+    /** @return list<int> the entities whose verified books are this company's */
+    private function holding(int $companyId): array
+    {
+        return array_values(array_map(
+            static fn (LegalEntity $entity): int => (int) $entity->id,
+            array_filter($this->named, static fn (LegalEntity $entity): bool => in_array($companyId, EntityBooks::verifiedCompanies($entity), true)),
+        ));
+    }
+
+    /**
+     * @param  list<CalendarEntry>  $entries
+     * @return array<int, string>
+     */
+    private function companyNames(array $entries): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map(static fn (CalendarEntry $e): ?int => $e->companyId, $entries))));
+
+        return $ids === [] ? [] : Company::query()->whereKey($ids)->pluck('name', 'id')->all();
+    }
+
+    /**
+     * @param  list<CalendarEntry>  $entries
+     * @return array<int, string>
+     */
+    private function peopleNames(array $entries): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map(static fn (CalendarEntry $e): ?int => $e->holderId, $entries))));
+
+        return $ids === [] ? [] : User::query()->whereKey($ids)->pluck('name', 'id')->all();
+    }
+
+    /** @return list<array{on: string, name: string, name_ar: string, jurisdiction: array<string, mixed>|null}> */
+    private function holidays(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        return LegalHoliday::query()
+            ->whereIn('jurisdiction_id', array_keys($this->placesOfTheEntities()))
+            ->whereDate('observed_on', '>=', $from->toDateString())
+            ->whereDate('observed_on', '<=', $to->toDateString())
+            ->orderBy('observed_on')->orderBy('id')->get()
+            ->map(fn (LegalHoliday $day): array => [
+                'on' => $day->observed_on->toDateString(),
+                'name' => $day->name,
+                'name_ar' => $day->name_ar,
+                'jurisdiction' => $this->place((int) $day->jurisdiction_id)?->only(['id', 'code', 'name', 'name_ar']),
+            ])->all();
+    }
+
+    /**
+     * For each place an entity is in and each year asked about, whether anybody recorded its working days.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function whatIsKnownOfWorkingDays(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $known = [];
+
+        foreach ($this->homes() as $home) {
+            $lineage = array_map(static fn (Jurisdiction $step): int => (int) $step->id, $home->lineage());
+            $lists = LegalHolidayYear::query()->whereIn('jurisdiction_id', $lineage)
+                ->whereBetween('year', [$from->year, $to->year])->get()->groupBy('year');
+
+            for ($year = $from->year; $year <= $to->year; $year++) {
+                $known[] = [
+                    'jurisdiction' => $home->only(['id', 'code', 'name', 'name_ar']),
+                    'year' => $year,
+                    'weekend' => collect($home->lineage())->first(static fn (Jurisdiction $step): bool => is_array($step->weekend_days))?->weekend_days,
+                    // Null where nobody recorded a list at all, which is not a year without holidays.
+                    'is_complete' => $lists->get($year)?->contains('is_complete', true),
+                ];
+            }
+        }
+
+        return $known;
+    }
+
+    /** @return array<int, Jurisdiction> */
+    private function placesOfTheEntities(): array
+    {
+        $places = [];
+
+        foreach ($this->homes() as $home) {
+            foreach ($home->lineage() as $step) {
+                $places[(int) $step->id] = $step;
+            }
+        }
+
+        return $places;
+    }
+
+    /** @return array<int, Jurisdiction> */
+    private function homes(): array
+    {
+        $homes = [];
+
+        foreach ($this->named as $entity) {
+            $home = $this->place($entity->jurisdiction_id === null ? null : (int) $entity->jurisdiction_id);
+
+            if ($home !== null) {
+                $homes[(int) $home->id] = $home;
+            }
+        }
+
+        return $homes;
+    }
+}

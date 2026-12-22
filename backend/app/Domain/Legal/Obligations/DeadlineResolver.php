@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Worded;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
@@ -146,9 +147,64 @@ final readonly class DeadlineResolver
             return Deadline::none($fromReason ?? 'the_anchor_date_is_not_on_record:'.$anchor);
         }
 
-        $due = $this->apply($from, $outcome);
+        $due = self::countFrom($from, $outcome);
 
         return Deadline::on($due, $zone, $this->basis($version, $key, $anchor, $from, $outcome, $zone), (int) $version->id);
+    }
+
+    /** The anchors that are a thing happening rather than a point in a period. */
+    public const EVENT_ANCHORS = ['event_date', 'notice_date'];
+
+    /**
+     * The date a rule counts from something that happened: a breach noticed, a request received.
+     *
+     * The caller hands over the governing version, because an event is dated by the rule in force
+     * when it became known and not by today's. The day it is counted from is the local day in the
+     * country the rule belongs to: an incident noticed at 23:30 there did not happen tomorrow
+     * because a server keeps another clock.
+     */
+    public function fromEvent(
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        LegalRuleVersion $version,
+        string $key,
+        CarbonImmutable $happenedAt,
+    ): Deadline {
+        [$evidence, $gaps] = FactEvidence::gather(
+            $entity,
+            is_array($version->inputs) ? $version->inputs : [],
+            $happenedAt,
+        );
+
+        $verdict = $version->evaluate($evidence);
+
+        if (! $verdict->isYes()) {
+            return Deadline::none($verdict->isNo()
+                ? 'the_dating_rule_does_not_cover_this_entity'
+                : 'the_dating_rule_is_undecidable'.($gaps === [] ? '' : ':'.(string) array_key_first($gaps)));
+        }
+
+        $outcome = is_array($version->outcome) ? $version->outcome : [];
+        $anchor = $outcome['anchor'] ?? null;
+
+        if (! is_string($anchor) || ! in_array($anchor, self::EVENT_ANCHORS, true)) {
+            return Deadline::none('the_anchor_is_not_one_this_platform_can_place:'.(is_string($anchor) ? $anchor : 'none'));
+        }
+
+        $zone = $this->timezoneFor($jurisdiction);
+
+        if ($zone === null) {
+            return Deadline::none('no_jurisdiction_in_the_chain_states_a_timezone');
+        }
+
+        $from = $happenedAt->setTimezone($zone)->startOfDay();
+
+        return Deadline::on(
+            self::countFrom($from, $outcome),
+            $zone,
+            $this->basis($version, $key, $anchor, $from, $outcome, $zone),
+            (int) $version->id,
+        );
     }
 
     /**
@@ -243,9 +299,12 @@ final readonly class DeadlineResolver
     /**
      * The offsets, in the fixed order the class docblock states.
      *
+     * Public because a scenario counts a registration deadline from a day nobody has reached yet,
+     * and two readings of "within 30 days" is one too many.
+     *
      * @param  array<string, mixed>  $outcome
      */
-    private function apply(CarbonImmutable $from, array $outcome): CarbonImmutable
+    public static function countFrom(CarbonImmutable $from, array $outcome): CarbonImmutable
     {
         $due = $from->startOfDay();
 
@@ -298,6 +357,22 @@ final readonly class DeadlineResolver
         }
 
         return null;
+    }
+
+    /**
+     * What a deadline was counted from, read back out of the sentence stored with it.
+     *
+     * The sentence is the trace and stays as it was written. A reader is told the two things in it
+     * that are about the business: what the count began at, and which day that was. A fixed day of the
+     * year is counted from nothing, so it names no day.
+     *
+     * @return array{anchor: array{code: string, en: string, ar: string}, on: ?string}|null
+     */
+    public static function countedFrom(?string $basis): ?array
+    {
+        return preg_match('/ from ([a-z_]+) \((\d{4}-\d{2}-\d{2})\), in /', (string) $basis, $found) === 1
+            ? ['anchor' => Worded::of('anchor', $found[1]), 'on' => $found[1] === 'fixed_date' ? null : $found[2]]
+            : null;
     }
 
     /**

@@ -85,6 +85,7 @@ final class DimensionPermissions
          */
         'country' => null,
         'city' => null,
+        'supplier_country' => null,
 
         // Money and accounting vocabulary. Every one of these is a code or a label on a figure
         // whose own permission has already been checked.

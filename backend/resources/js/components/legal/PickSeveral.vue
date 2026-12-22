@@ -1,0 +1,108 @@
+<script setup>
+/*
+ * Any number of things from a list too long to tick, or in the reader's own words.
+ *
+ * What is chosen stands above the box, each with its own way out. A word still in the box when the
+ * reader moves on is taken: the save button is where they go next, and it would have been lost.
+ */
+import { computed, ref, useId } from 'vue';
+import { nameIn } from '../../lib/legalRisk.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    id: { type: String, required: true },
+    /** `[{ value, label }]`: everything there is, or only what is suggested when words are `free`. */
+    options: { type: Array, default: () => [] },
+    free: { type: Boolean, default: false },
+});
+const chosen = defineModel({ type: Array, required: true });
+
+const { t } = useI18n();
+const list = useId();
+const typed = ref('');
+
+const left = computed(() => props.options.filter(({ value }) => !chosen.value.includes(value)));
+const named = (value) => props.options.find((one) => one.value === value)?.label ?? value;
+
+function take(value) {
+    if (value !== '' && !chosen.value.includes(value)) chosen.value = [...chosen.value, value];
+}
+
+function takeWords() {
+    for (const word of typed.value.split(/[,\u060c\n]/).map((one) => one.trim())) {
+        take(props.options.find(({ label }) => label.toLowerCase() === word.toLowerCase())?.value ?? word);
+    }
+    typed.value = '';
+}
+
+function choose(event) {
+    const [picked] = left.value.filter(({ value }) => String(value) === event.target.value);
+    if (picked) take(picked.value);
+    event.target.value = '';
+}
+
+const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== value); };
+</script>
+
+<template>
+  <div class="pick">
+    <ul v-if="chosen.length > 0" class="pick__chosen">
+      <li v-for="value in chosen" :key="value" class="pick__one">
+        <bdi>{{ named(value) }}</bdi>
+        <button type="button" class="pick__drop" :aria-label="t('legal.form.remove', { name: nameIn(String(named(value))) })" @click="drop(value)">
+          <span aria-hidden="true">×</span>
+        </button>
+      </li>
+    </ul>
+    <template v-if="free">
+      <input :id="id" v-model="typed" type="text" dir="auto" autocomplete="off" class="pick__box" :list="list" :placeholder="t('legal.form.addWord')" @change="takeWords" @keydown.enter.prevent="takeWords" />
+      <datalist :id="list"><option v-for="one in left" :key="one.value" :value="one.label" /></datalist>
+    </template>
+    <select v-else :id="id" class="pick__box" @change="choose">
+      <option value="">{{ t(chosen.length > 0 ? 'legal.form.addAnother' : 'legal.frame.choose') }}</option>
+      <option v-for="one in left" :key="one.value" :value="one.value">{{ one.label }}</option>
+    </select>
+  </div>
+</template>
+
+<style scoped>
+.pick { display: grid; gap: 8px; min-width: 0; }
+.pick__chosen { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pick__one {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding-inline-start: 10px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text);
+}
+.pick__one bdi { overflow-wrap: anywhere; }
+.pick__drop {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 17px;
+    cursor: pointer;
+}
+.pick__drop:hover { color: var(--text); }
+.pick__box {
+    width: 100%;
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+.pick__box::placeholder { color: var(--text-subtle); }
+</style>

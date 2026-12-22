@@ -105,7 +105,9 @@ final class DocumentExpiryTest extends TestCase
 
         self::assertSame(DocumentExpiry::UNKNOWN, $answer['position']);
         self::assertFalse($answer['days_remaining']->isAvailable());
-        self::assertSame(Unavailable::DATA_NOT_AVAILABLE, $answer['days_remaining']->reason);
+        // The books have nothing to do with it: a reader told the figure is missing from their Odoo
+        // database goes looking for it there.
+        self::assertSame(Unavailable::NO_ACTIVITY, $answer['days_remaining']->reason);
         self::assertNotSame('', trim((string) $answer['note_ar']));
     }
 

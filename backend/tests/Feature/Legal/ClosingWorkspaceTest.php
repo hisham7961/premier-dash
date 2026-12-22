@@ -21,15 +21,19 @@ use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\Concerns\CompanyScoped;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityFact;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
 use Tests\TestCase;
 
 /**
@@ -327,17 +331,36 @@ final class ClosingWorkspaceTest extends TestCase
 
     /** R12.19: a closing table says nothing about belonging to Odoo. */
     #[Test]
-    public function no_closing_table_carries_an_odoo_ownership_column(): void
+    public function every_closing_table_belongs_to_a_company_and_none_of_them_to_odoo(): void
     {
-        foreach (['legal_closing_periods', 'legal_closing_checklist_items', 'legal_closing_blockers'] as $table) {
+        // Read from the database, so a table added later is held to it without anybody remembering to.
+        $tables = array_column(DB::select(
+            "select table_name from information_schema.tables where table_schema = 'public' and table_name like 'legal\\_closing\\_%'",
+        ), 'table_name');
+        $models = [];
+
+        foreach (glob(app_path('Models/*.php')) ?: [] as $file) {
+            $class = 'App\\Models\\'.basename($file, '.php');
+
+            if (is_subclass_of($class, Model::class) && ! (new ReflectionClass($class))->isAbstract()) {
+                $models[(new $class)->getTable()] = $class;
+            }
+        }
+
+        self::assertGreaterThanOrEqual(6, count($tables));
+
+        foreach ([...$tables, 'calculation_artifacts'] as $table) {
             foreach (['odoo_connection_id', 'odoo_id', 'synced_at'] as $column) {
                 self::assertFalse(
                     Schema::hasColumn($table, $column),
-                    $table.' carries '.$column.', which says the row belongs to Odoo',
+                    $table.' carries '.$column.', which is what marks a row as Odoo\'s',
                 );
             }
 
-            self::assertTrue(Schema::hasColumn($table, 'company_id'), $table.' has no company scope');
+            $company = collect(Schema::getColumns($table))->firstWhere('name', 'company_id');
+            self::assertNotNull($company, $table.' has no company');
+            self::assertFalse($company['nullable'], $table.' may be written without a company');
+            self::assertContains(CompanyScoped::class, class_uses_recursive($models[$table] ?? ''), $table.' is read without its company');
         }
     }
 
@@ -436,9 +459,8 @@ final class ClosingWorkspaceTest extends TestCase
 
         $this->decide($approval, $this->secondApprover());
 
-        [$moved, $moveProblems] = $workspace->moveTo($period->fresh() ?? $period, ClosingLifecycle::APPROVED, $this->approver());
-
-        self::assertSame([], $moveProblems);
+        // The decision is the act. A second step to say so would be a second place to forget it.
+        $moved = $period->fresh();
         self::assertInstanceOf(ClosingPeriod::class, $moved);
         self::assertSame(ClosingLifecycle::APPROVED, $moved->status);
 
@@ -520,8 +542,7 @@ final class ClosingWorkspaceTest extends TestCase
         self::assertInstanceOf(Approval::class, $approval);
         $this->decide($approval, $this->secondApprover());
 
-        [$approved] = $workspace->moveTo($period->fresh() ?? $period, ClosingLifecycle::APPROVED, $this->approver());
-        self::assertInstanceOf(ClosingPeriod::class, $approved);
+        $approved = $this->signedOff($period);
 
         $digestWhenApproved = (string) $approval->fresh()?->payload_digest;
 
@@ -552,8 +573,7 @@ final class ClosingWorkspaceTest extends TestCase
         [$approval] = $workspace->requestStage($period, ClosingApproval::APPROVE, $this->approver());
         self::assertInstanceOf(Approval::class, $approval);
         $this->decide($approval, $this->secondApprover());
-        [$approved] = $workspace->moveTo($period->fresh() ?? $period, ClosingLifecycle::APPROVED, $this->approver());
-        self::assertInstanceOf(ClosingPeriod::class, $approved);
+        $approved = $this->signedOff($period);
 
         [, $noReason] = $workspace->reopen($approved, $this->approver(), '  ');
         self::assertSame(['missing:reason'], $noReason);
@@ -571,8 +591,7 @@ final class ClosingWorkspaceTest extends TestCase
         [$approval] = $workspace->requestStage($period, ClosingApproval::APPROVE, $this->approver());
         self::assertInstanceOf(Approval::class, $approval);
         $this->decide($approval, $this->secondApprover());
-        [$approved] = $workspace->moveTo($period->fresh() ?? $period, ClosingLifecycle::APPROVED, $this->approver());
-        self::assertInstanceOf(ClosingPeriod::class, $approved);
+        $approved = $this->signedOff($period);
 
         [$row, $problems] = $workspace->raise($approved, $this->blockerAttributes(), $this->closer());
 
@@ -628,13 +647,17 @@ final class ClosingWorkspaceTest extends TestCase
 
     // ── Fixtures ──────────────────────────────────────────────────────────────────────
 
+    /**
+     * The workspace the application hands out, reading the ledger this test describes.
+     *
+     * The review is bound and not passed in, because a decision on the shared approval gate reads
+     * the period again for itself and has to find the same ledger.
+     */
     private function workspace(?LedgerReview $ledger = null): ClosingWorkspace
     {
-        return new ClosingWorkspace(
-            app(CompanyContext::class),
-            app(ApprovalGate::class),
-            new ClosingReadiness($ledger ?? new NoLedgerReview),
-        );
+        $this->app->instance(LedgerReview::class, $ledger ?? new NoLedgerReview);
+
+        return app(ClosingWorkspace::class);
     }
 
     /**
@@ -669,6 +692,11 @@ final class ClosingWorkspaceTest extends TestCase
                     'reason' => null,
                     'reason_ar' => null,
                 ];
+            }
+
+            public function figures(ClosingPeriod $period): ?array
+            {
+                return null;
             }
         };
     }
@@ -724,11 +752,25 @@ final class ClosingWorkspaceTest extends TestCase
         self::assertInstanceOf(Approval::class, $review, implode(',', $problems));
 
         $this->decide($review, $this->secondCloser());
+        $this->resolveScopesFor($this->closer());
 
-        [$moved, $moveProblems] = $workspace->moveTo($period, ClosingLifecycle::IN_REVIEW, $this->closer());
-        self::assertInstanceOf(ClosingPeriod::class, $moved, implode(',', $moveProblems));
+        // Asking for the review is what put the period in review. Nobody has to move it by hand.
+        $reviewed = $period->fresh() ?? $period;
+        self::assertSame(ClosingLifecycle::IN_REVIEW, $reviewed->status);
 
-        return [$moved, $workspace];
+        return [$reviewed, $workspace];
+    }
+
+    /** The period as the final approval left it, read by somebody who may work on it. */
+    private function signedOff(ClosingPeriod $period): ClosingPeriod
+    {
+        $this->resolveScopesFor($this->approver());
+
+        $approved = $period->fresh();
+        self::assertInstanceOf(ClosingPeriod::class, $approved);
+        self::assertSame(ClosingLifecycle::APPROVED, $approved->status);
+
+        return $approved;
     }
 
     private function decide(Approval $approval, User $by): void
@@ -809,7 +851,7 @@ final class ClosingWorkspaceTest extends TestCase
         $this->approverUser ??= $this->userWith([
             Permissions::LEGAL_VIEW,
             Permissions::LEGAL_MANAGE_OBLIGATIONS,
-            Permissions::LEGAL_APPROVE_ACTIONS,
+            Permissions::LEGAL_APPROVE_CLOSING,
         ], [(int) $this->company->id]);
 
         $this->resolveScopesFor($this->approverUser);
@@ -820,7 +862,7 @@ final class ClosingWorkspaceTest extends TestCase
     private function secondApprover(): User
     {
         $this->secondApproverUser ??= $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_CLOSING],
             [(int) $this->company->id],
         );
 

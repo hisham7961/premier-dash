@@ -25,6 +25,9 @@ final readonly class Money implements JsonSerializable, Stringable
     /** Working precision. Rounding to the currency's own scale happens only at the edge. */
     public const SCALE = 6;
 
+    /** The first amount that does not fit `numeric(20, 6)`, which is what a recorded amount is kept in. */
+    public const TOO_LARGE = '100000000000000';
+
     private function __construct(
         public BigDecimal $amount,
         public string $currency,

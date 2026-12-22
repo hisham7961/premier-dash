@@ -190,10 +190,11 @@ final class HardeningTest extends TestCase
     #[Test]
     public function there_is_no_endpoint_that_writes_to_the_audit_log(): void
     {
-        // A legal audit is a review somebody runs over an entity's past periods. It keeps its own
-        // records and shares only the word with this trail, so its paths are named here one prefix
-        // at a time: any other writable path with "audit" in it still has to answer for itself.
-        $reviews = ['audit-runs', 'audit-findings'];
+        // A legal audit is a review somebody runs over an entity's past periods, and the audit of
+        // its books is one the platform runs. Both keep their own records and share only the word
+        // with this trail, so their paths are named here one prefix at a time: any other writable
+        // path with "audit" in it still has to answer for itself.
+        $reviews = ['audit-runs', 'audit-findings', 'books-audit/findings/', 'books-audit/sweeps', 'books-audit/export'];
 
         $writable = collect(app('router')->getRoutes())
             ->filter(fn ($route) => str_contains($route->uri(), 'audit'))

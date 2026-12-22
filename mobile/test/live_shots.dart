@@ -151,9 +151,13 @@ void main() {
         // answered for.
         final user = auth.user!;
         filters.setAvailable(user.companies, landing: user.selectedCompanyIds);
+        auth.companiesInScope = () => filters.companyIds;
 
         final entity = _env['SHOT_ENTITY'];
         if (entity != null) {
+          // The entities offered are those of the companies looked at: with one company chosen,
+          // another company's entity would be passed over and the first one photographed.
+          filters.setCompanies({for (final company in user.companies) company.id});
           filters.legal.chooseEntity(((tokens['entities'] as Map)[entity] as num).toInt());
         }
 

@@ -136,6 +136,21 @@ final class RedactorTest extends TestCase
     }
 
     #[Test]
+    public function the_hash_of_a_filed_document_survives_so_the_trail_can_say_which_file(): void
+    {
+        $hash = hash('sha256', 'a synthetic licence');
+        $keys = ['sha256', 'source_sha256', 'text_sha256', 'value_sha256', 'body_sha256'];
+
+        $out = Redactor::array([...array_fill_keys($keys, $hash), 'token' => $hash]);
+
+        foreach ($keys as $key) {
+            self::assertSame($hash, $out[$key], $key);
+        }
+
+        self::assertSame('[redacted]', $out['token']);
+    }
+
+    #[Test]
     public function a_digest_nested_inside_a_context_survives_too(): void
     {
         $digest = hash('sha256', 'Decree-Law 47 of 2022');

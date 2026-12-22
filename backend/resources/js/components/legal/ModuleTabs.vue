@@ -1,0 +1,69 @@
+<script setup>
+/*
+ * The pages of one module, under its title. The center's navigation holds one entry for them all.
+ *
+ * The first is the module's own address, so it is current only on that address and on a record
+ * opened from it that no other tab claims.
+ */
+import { computed, nextTick, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+
+const props = defineProps({
+    /** `[{ to, label }]` */
+    tabs: { type: Array, required: true },
+    label: { type: String, required: true },
+});
+
+const route = useRoute();
+const current = computed(() => props.tabs
+    .filter(({ to }) => route.path === to || route.path.startsWith(`${to}/`))
+    .sort((a, b) => b.to.length - a.to.length)[0]?.to ?? null);
+
+/* On a phone the strip is wider than the screen, and the page one is on has to be the one in sight. */
+const strip = ref(null);
+watch(current, async () => {
+    await nextTick();
+    strip.value?.querySelector?.('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+}, { immediate: true });
+</script>
+
+<template>
+  <nav ref="strip" class="tabs" :aria-label="label">
+    <router-link
+      v-for="tab in tabs"
+      :key="tab.to"
+      :to="tab.to"
+      class="tabs__tab"
+      :class="{ 'tabs__tab--current': tab.to === current }"
+      :aria-current="tab.to === current ? 'page' : undefined"
+    >{{ tab.label }}</router-link>
+  </nav>
+</template>
+
+<style scoped>
+.tabs {
+    display: flex;
+    gap: 4px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-block-end: 1px solid var(--border);
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    border-block-end: 2px solid transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.tabs__tab:hover { color: var(--text); }
+.tabs__tab--current {
+    border-block-end-color: var(--brand-ink);
+    color: var(--text);
+    font-weight: 600;
+}
+</style>

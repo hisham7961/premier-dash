@@ -6,13 +6,19 @@ namespace Tests\Architecture;
 
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Guardrails\GuardedOperation;
+use App\Domain\Legal\Guardrails\GuardrailGate;
 use App\Http\Guardrails\GuardedRequest;
+use App\Models\Approval;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionProperty;
+use ReflectionType;
 use Tests\TestCase;
 
 /**
@@ -33,8 +39,49 @@ final class GuardrailBoundaryTest extends TestCase
     private const OPENS_WHAT_IS_ALREADY_THERE = [
         'api.v1.exports.download' => 'The file was produced under the guard. Its reader\'s permissions and companies are checked again here, which is what decides whether it may still be opened.',
         'api.v1.legal.entities.documents.download' => 'Opens a document somebody put on file. Nothing is produced from the company\'s records, and the entity, the permission and the audit row are the route\'s own.',
+        'api.v1.legal.entities.correspondence.evidence.download' => 'The same document, opened from the letter it was sent with.',
+        'api.v1.legal.closing.documents.download' => 'Opens a paper somebody attached to a close, as it was attached.',
+        'api.v1.legal.closing.packages.download' => 'The package was made under the guard. What its reader may have is asked again here.',
+        'api.v1.legal.filings.documents.download' => 'The document was made under the guard. Whether its reader may have the figures in it is asked again here.',
         'api.v1.ai.conversations.attachments.download' => 'Gives a person back the file they attached themselves.',
     ];
+
+    /**
+     * Where an approval is granted, by the code that grants it and the operation the route names.
+     *
+     * The approvals page grants any of them. The others are pages of the record an approval is
+     * about, and what is granted there is the same approval.
+     *
+     * @var array<string, array<string, string|null>>
+     */
+    private const GRANTS = [
+        'app/Http/Controllers/Api/V1/Legal/LegalApprovalController.php' => ['api.v1.legal.approvals.approve' => null],
+        'app/Http/Controllers/Api/V1/Legal/ClosingDecisionController.php' => [
+            'api.v1.legal.closing.review.decide' => ApprovalOperation::CLOSING_REVIEW,
+            'api.v1.legal.closing.approval.decide' => ApprovalOperation::CLOSING_APPROVE,
+        ],
+        'app/Http/Controllers/Api/V1/Legal/FilingDecisionController.php' => [
+            'api.v1.legal.filings.review.decide' => ApprovalOperation::FILING_REVIEW,
+            'api.v1.legal.filings.approval.decide' => ApprovalOperation::FILING_APPROVE,
+        ],
+        'app/Domain/Legal/Status/StatusOverrides.php' => ['api.v1.legal.obligations.overrides.approve' => ApprovalOperation::STATUS_OVERRIDE],
+        'app/Domain/Legal/Status/EvidenceRegister.php' => ['api.v1.legal.obligations.evidence.accept' => ApprovalOperation::EVIDENCE_ACCEPT],
+    ];
+
+    /**
+     * Grants that are about the law and belong to no company and no legal person, which is as far as
+     * a policy reaches.
+     *
+     * @var array<string, array<string, string>>
+     */
+    private const GRANTS_ABOUT_THE_LAW = [
+        'app/Domain/Legal/Monitoring/SourceChanges.php' => ['api.v1.legal.changes.accept' => ApprovalOperation::SOURCE_CHANGE_ACCEPT],
+        'app/Domain/Legal/Monitoring/SourceCoverage.php' => ['api.v1.legal.sources.coverage.certify' => ApprovalOperation::JURISDICTION_CERTIFY],
+        'app/Domain/Legal/SourceRegistry.php' => ['api.v1.legal.sources.versions.accept' => ApprovalOperation::SOURCE_ACCEPT],
+    ];
+
+    /** The one grant that takes no password: a clerk accepts the evidence for a duty all day long. */
+    private const NEEDS_NO_PASSWORD = ['api.v1.legal.obligations.evidence.accept'];
 
     /**
      * Code that produces a file without a request, and what stands in for the route's guard.
@@ -121,7 +168,7 @@ final class GuardrailBoundaryTest extends TestCase
                 continue;
             }
 
-            if (! self::producesAFile(self::reach($class, $method), (string) file_get_contents((string) (new ReflectionClass($class))->getFileName()))) {
+            if (! self::endsInAFile($class, $method)) {
                 continue;
             }
 
@@ -159,9 +206,9 @@ final class GuardrailBoundaryTest extends TestCase
         self::assertEqualsCanonicalizing(array_keys(self::PRODUCES_WITHOUT_A_REQUEST), $silent);
     }
 
-    /** One place grants an approval, so one guard and one password question are enough. */
+    /** A signature that can be given at several doors is as strong as the weakest of them. */
     #[Test]
-    public function an_approval_is_granted_in_one_place_and_that_place_is_guarded(): void
+    public function an_approval_is_granted_only_where_a_policy_and_the_password_are_met(): void
     {
         $granting = [];
 
@@ -174,17 +221,30 @@ final class GuardrailBoundaryTest extends TestCase
 
             foreach (array_unique($names[1]) as $name) {
                 if (preg_match('/\$(?:this->)?'.$name.'->approve\(/', $source) === 1) {
-                    $granting[] = $path;
+                    $granting[$path] = true;
                 }
             }
         }
 
-        self::assertSame(['app/Http/Controllers/Api/V1/Legal/LegalApprovalController.php'], array_values(array_unique($granting)));
+        self::assertEqualsCanonicalizing(
+            [...array_keys(self::GRANTS), ...array_keys(self::GRANTS_ABOUT_THE_LAW)],
+            array_keys($granting),
+            'Code grants an approval at a door nobody listed. Put `guardrail:approval.grant,<operation>` on its route and teach GuardedGrant to read it.',
+        );
 
-        $route = Route::getRoutes()->getByName('api.v1.legal.approvals.approve');
-        self::assertNotNull($route);
-        self::assertSame('guardrail:approval.grant', self::guardOf($route));
-        self::assertContains('reauth', $route->gatherMiddleware());
+        foreach (array_merge(...array_values(self::GRANTS)) as $name => $operation) {
+            $route = Route::getRoutes()->getByName($name);
+            self::assertNotNull($route, $name);
+            self::assertSame('guardrail:approval.grant'.($operation === null ? '' : ','.$operation), self::guardOf($route), $name);
+            self::assertSame(! in_array($name, self::NEEDS_NO_PASSWORD, true), in_array('reauth', $route->gatherMiddleware(), true), $name);
+        }
+
+        foreach (array_merge(...array_values(self::GRANTS_ABOUT_THE_LAW)) as $name => $operation) {
+            $route = Route::getRoutes()->getByName($name);
+            self::assertNotNull($route, $name);
+            self::assertContains('reauth', $route->gatherMiddleware(), $name);
+            self::assertFalse(GuardrailGate::coversApproval(new Approval(['operation' => $operation, 'scope_kind' => Approval::SCOPE_GLOBAL])), $operation);
+        }
     }
 
     /**
@@ -254,29 +314,80 @@ final class GuardrailBoundaryTest extends TestCase
         return null;
     }
 
-    /** An action and every method of its own class it goes through. */
-    private static function reach(string $class, string $method): string
+    /**
+     * Whether an action comes to a file: itself, through the methods of its own class, or through
+     * whatever it hands the work to. A controller that says no more than `$this->packages->make(…)`
+     * makes one as surely as a controller that writes it.
+     */
+    private static function endsInAFile(string $class, string $method): bool
     {
         $seen = [];
-        $queue = [$method];
-        $source = '';
+        $queue = [[$class, $method]];
 
         while ($queue !== []) {
-            $next = array_shift($queue);
+            [$of, $next] = array_shift($queue);
 
-            if (isset($seen[$next]) || ! method_exists($class, $next)) {
+            if (isset($seen[$of.'::'.$next]) || ! method_exists($of, $next)) {
                 continue;
             }
 
-            $seen[$next] = true;
-            $body = self::withoutComments("<?php\n".self::source(new ReflectionMethod($class, $next)));
-            $source .= $body;
+            $seen[$of.'::'.$next] = true;
+            $made = new ReflectionMethod($of, $next);
 
-            preg_match_all('/(?:\$this->|self::|static::)(\w+)\(/', $body, $called);
-            $queue = [...$queue, ...$called[1]];
+            if (! str_starts_with((string) $made->getFileName(), base_path('app'))) {
+                continue;
+            }
+
+            $body = self::withoutComments("<?php\n".self::source($made));
+
+            if (self::producesAFile($body, (string) file_get_contents((string) (new ReflectionClass($of))->getFileName()))) {
+                return true;
+            }
+
+            preg_match_all('/(?:\$this->|self::|static::)(\w+)\(/', $body, $own);
+
+            foreach ($own[1] as $called) {
+                $queue[] = [$of, $called];
+            }
+
+            preg_match_all('/\$(this->)?(\w+)->(\w+)\(/', $body, $handed, PREG_SET_ORDER);
+
+            foreach ($handed as [, $kept, $name, $called]) {
+                $to = $kept === '' ? self::typeOfGiven($made, $name) : self::typeOfKept($of, $name);
+
+                if ($to !== null) {
+                    $queue[] = [$to, $called];
+                }
+            }
         }
 
-        return $source;
+        return false;
+    }
+
+    private static function typeOfGiven(ReflectionMethod $method, string $name): ?string
+    {
+        foreach ($method->getParameters() as $parameter) {
+            if ($parameter->getName() === $name) {
+                return self::ownClass($parameter->getType());
+            }
+        }
+
+        return null;
+    }
+
+    private static function typeOfKept(string $class, string $name): ?string
+    {
+        return property_exists($class, $name) ? self::ownClass((new ReflectionProperty($class, $name))->getType()) : null;
+    }
+
+    /** One of this application's own classes, or what stands behind one of its interfaces. */
+    private static function ownClass(?ReflectionType $type): ?string
+    {
+        if (! $type instanceof ReflectionNamedType || ! str_starts_with($type->getName(), 'App\\')) {
+            return null;
+        }
+
+        return interface_exists($type->getName()) && app()->bound($type->getName()) ? app($type->getName())::class : $type->getName();
     }
 
     private static function source(ReflectionMethod $method): string

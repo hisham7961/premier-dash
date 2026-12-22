@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Closing;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Models\Approval;
+use App\Models\ClosingPeriod;
 
 /**
  * The two closing stages and the order they come in — V4 §12 R12.1, R12.11, R12.12.
@@ -29,7 +31,7 @@ use App\Domain\Approvals\ApprovalOperation;
  * close as it stood. §33 keeps qualified human review an external prerequisite, so the reviewer's
  * stated standing is recorded as a claim and nothing here presents it as a verified licence.
  *
- * An **approval** records that somebody holding `legal.approve_actions` signed the close off. It is
+ * An **approval** records that somebody holding `legal.approve_closing` signed the close off. It is
  * not an audit opinion, not a filing, and not a statement that the figures are right — see
  * {@see ClosingReadiness::disclaimer()}, which travels in every payload for that reason.
  *
@@ -71,5 +73,32 @@ final class ClosingApproval
     public static function predecessorOf(string $operation): ?string
     {
         return self::REQUIRES[$operation] ?? null;
+    }
+
+    /** The request for this stage that nobody has answered yet. */
+    public static function waitingOn(ClosingPeriod $period, string $operation): ?Approval
+    {
+        return Approval::query()
+            ->forOperation($operation)
+            ->forSubject($period->approvalSubjectType(), (int) $period->id)
+            ->pending()
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
+     * Whether a stage is approved and still bound to exactly this state.
+     *
+     * `subject_version` carries the fingerprint the stage was asked for on, so this compares and
+     * does not recompute: a review of an earlier state is visibly not a review of this one.
+     */
+    public static function standsFor(ClosingPeriod $period, string $operation, string $fingerprint): bool
+    {
+        return Approval::query()
+            ->forOperation($operation)
+            ->forSubject($period->approvalSubjectType(), (int) $period->id)
+            ->approved()
+            ->where('subject_version', '=', $fingerprint)
+            ->exists();
     }
 }

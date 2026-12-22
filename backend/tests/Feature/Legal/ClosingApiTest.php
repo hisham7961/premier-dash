@@ -146,8 +146,21 @@ final class ClosingApiTest extends TestCase
 
         self::assertSame(ClosingReadiness::BLOCKED, $body['data']['readiness']['state']);
         self::assertNotSame([], $body['data']['readiness']['holding_the_close']);
-        self::assertSame(0, $body['data']['readiness']['reconciliation']['checks_run']);
-        self::assertFalse($body['data']['readiness']['reconciliation']['clean']);
+
+        // This reader may not see financial figures: not told how the checks came out, told that.
+        self::assertNull($body['data']['readiness']['reconciliation']['checks_run']);
+        self::assertNull($body['data']['readiness']['reconciliation']['clean']);
+        self::assertNotSame('', trim((string) $body['data']['readiness']['reconciliation']['reason_ar']));
+
+        $shown = $this->actingAs($this->closer())
+            ->getJson('/api/v1/legal/closing/periods/'.$id)
+            ->assertOk()->json('data.readiness');
+
+        // No books have been read for this company, so nothing in it is called clean.
+        self::assertFalse($shown['reconciliation']['clean']);
+        self::assertContains('books_never_read', array_column($shown['holding_the_close'], 'reason'));
+        self::assertArrayNotHasKey('figures', $shown['reconciliation']);
+        self::assertSame($shown['source_fingerprint'], $body['data']['readiness']['source_fingerprint']);
 
         // R12.17's sentence, on the wire, where a client that reads only JSON will still find it.
         self::assertNotSame('', trim((string) $body['meta']['closing_is_not_a_filing']));
@@ -396,6 +409,34 @@ final class ClosingApiTest extends TestCase
         // able to tell that is what happened, and a lifecycle status of `open` does not say it.
         self::assertSame(ClosingReadiness::BLOCKED, $closing['readiness_state']);
         self::assertGreaterThan(0, $closing['held_back_by']);
+    }
+
+    /**
+     * The same reader holds both companies, and the entity keeps the books of only one of them.
+     *
+     * Every scope check passes here: the reader may see the close and may see the entity. What is
+     * wrong is putting the two together.
+     */
+    #[Test]
+    public function a_draft_cannot_be_bound_to_a_close_of_books_the_entity_does_not_keep(): void
+    {
+        $id = $this->openMonth();
+        $othersEntity = $this->linkedEntity($this->other, 'Other Entity WLL');
+        $both = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::REPORTS_VIEW_COMBINED],
+            [(int) $this->company->id, (int) $this->other->id],
+        );
+        $query = $this->acrossCompanies('/filing-draft?from=2026-11-01&to=2026-11-30&closing_period_id='.$id);
+
+        $body = $this->actingAs($both)
+            ->getJson('/api/v1/legal/entities/'.$othersEntity->id.$query)
+            ->assertStatus(422)->json();
+        self::assertSame(['unknown:closing_period'], $body['problems']);
+
+        $this->actingAs($both)
+            ->getJson('/api/v1/legal/entities/'.$this->entity->id.$query)
+            ->assertOk()
+            ->assertJsonPath('data.provenance.closing_period.id', $id);
     }
 
     #[Test]

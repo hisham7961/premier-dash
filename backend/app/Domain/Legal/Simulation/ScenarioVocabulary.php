@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Simulation;
+
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\LawOfAPlace;
+use App\Domain\Legal\Rules\RuleExpression;
+use App\Domain\Legal\Rules\RuleOutcome;
+
+/**
+ * The codes the approved rules of a place actually use.
+ *
+ * A form, an activity and a customs heading are typed as codes, and a code no rule names gets an
+ * honest answer that is no use to anybody: unknown. This lists the ones the rules in force compare
+ * against, so that a form can offer them. A code that is not listed may still be typed.
+ */
+final class ScenarioVocabulary
+{
+    /**
+     * Which inputs of a rule are answered by which field, by the rule's own name for the input or by
+     * the fact it reads.
+     */
+    private const FIELDS = [
+        'entity_form' => ['names' => [SuppositionName::ENTITY_FORM], 'facts' => []],
+        'activity_codes' => [
+            'names' => [SuppositionName::ACTIVITY_CODE, SuppositionName::ACTIVITY_CODES],
+            'facts' => [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY],
+        ],
+        'classification_code' => ['names' => [SuppositionName::CLASSIFICATION_CODE], 'facts' => []],
+    ];
+
+    public function __construct(private readonly LawOfAPlace $rules = new LawOfAPlace) {}
+
+    /**
+     * @param  list<int>  $jurisdictionIds
+     * @return array<string, list<array{code: string, jurisdiction_ids: list<int>, named_by: list<string>}>>
+     */
+    public function for(array $jurisdictionIds, string $asOf): array
+    {
+        $found = array_fill_keys(array_keys(self::FIELDS), []);
+
+        foreach ($jurisdictionIds as $place) {
+            foreach ($this->rules->governingOn($place, $asOf, RuleOutcome::KINDS)['governing'] as [$rule, $version]) {
+                $declared = is_array($version->inputs) ? $version->inputs : [];
+
+                foreach (self::FIELDS as $field => $asks) {
+                    $inputs = array_keys(array_filter(
+                        $declared,
+                        static fn (mixed $spec, string|int $name): bool => in_array($name, $asks['names'], true)
+                            || (is_array($spec) && in_array($spec['fact_key'] ?? null, $asks['facts'], true)),
+                        ARRAY_FILTER_USE_BOTH,
+                    ));
+
+                    foreach ($inputs === [] ? [] : RuleExpression::literalsFor($version->expression, $inputs) as $code) {
+                        $found[$field][$code]['jurisdiction_ids'][$place] = $place;
+                        $found[$field][$code]['named_by'][(string) $rule->key] = (string) $rule->key;
+                    }
+                }
+            }
+        }
+
+        return array_map(static function (array $codes): array {
+            ksort($codes);
+            $rows = [];
+
+            foreach ($codes as $code => $where) {
+                $rows[] = [
+                    'code' => (string) $code,
+                    'jurisdiction_ids' => array_values($where['jurisdiction_ids']),
+                    'named_by' => array_values($where['named_by']),
+                ];
+            }
+
+            return $rows;
+        }, $found);
+    }
+}

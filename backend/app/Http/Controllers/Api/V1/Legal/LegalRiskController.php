@@ -4,25 +4,33 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Intelligence\CashFlow\Stratum;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
+use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\Risk\PenaltyExposure;
+use App\Domain\Legal\Risk\RiskClosure;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskHeatmap;
+use App\Domain\Legal\Risk\RiskMoney;
+use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
+use App\Http\Support\RecordTrail;
 use App\Models\Currency;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
+use App\Models\LegalRuleVersion;
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -58,7 +66,8 @@ use Illuminate\Http\Request;
  *
  * It cannot write a determination: `store` records a suspicion whatever the body says, and the
  * only way past `possible` is `promotion`, which costs linked evidence and a named reviewer. It
- * cannot close a risk whose required documents are missing. And nothing here writes to Odoo or to
+ * cannot close a risk at all, which is {@see LegalRiskClosureController}'s and takes a second
+ * person. And nothing here writes to Odoo or to
  * any authority: §21's register is this platform's record of what it believes, and R21.19 keeps
  * every act with an effect outside the platform behind `legal.approve_actions`.
  */
@@ -76,6 +85,9 @@ final class LegalRiskController extends Controller
     private const RELATIONS = [
         'jurisdiction:id,name,name_ar',
         'ruleVersion:id,legal_rule_id,version_label',
+        'ruleVersion.rule:id,key,title,title_ar',
+        'penaltyRuleVersion:id,legal_rule_id,version_label',
+        'penaltyRuleVersion.rule:id,key,title,title_ar',
         'responsible:id,name',
         'attester:id,name',
     ];
@@ -85,6 +97,8 @@ final class LegalRiskController extends Controller
         private readonly PenaltyExposure $exposure,
         private readonly RiskHeatmap $heatmap,
         private readonly TaskBoard $tasks,
+        private readonly RiskClosure $closure,
+        private readonly CaseFile $cases,
 
         /*
          * §21's forecaster, and the one dependency this controller holds that neither module could.
@@ -118,6 +132,9 @@ final class LegalRiskController extends Controller
                 'remediation_states' => RiskVocabulary::REMEDIATION_STATES,
                 'closed_states' => RiskVocabulary::CLOSED_STATES,
                 'remediation_transitions' => RiskVocabulary::TRANSITIONS,
+
+                // The moves that are asked for and approved by somebody else, not made.
+                'states_that_need_an_approval' => RiskVocabulary::CLOSED_STATES,
                 'evidence_kinds' => LegalRiskEvidence::KINDS,
 
                 // R21.11's corrective actions are tasks on the shared board, so a client needs the
@@ -187,7 +204,7 @@ final class LegalRiskController extends Controller
             ->when(
                 array_key_exists('overdue', $data) && $request->boolean('overdue'),
                 fn ($q) => $q->whereNotNull('statutory_deadline')
-                    ->whereDate('statutory_deadline', '<', now()->toDateString())
+                    ->whereDate('statutory_deadline', '<', BusinessTime::today()->toDateString())
                     ->whereNotIn('remediation_state', RiskVocabulary::CLOSED_STATES),
             )
             ->with(self::RELATIONS)
@@ -197,12 +214,26 @@ final class LegalRiskController extends Controller
             ->orderByDesc('id');
 
         $risks = $query->get();
+        $pinned = $this->alwaysShown()->where('legal_entity_id', $entity->id)
+            ->with(self::RELATIONS)->withCount('evidence')->orderByDesc('detected_on')->orderByDesc('id')->get();
+        $listed = $risks->modelKeys();
 
         return response()->json([
             'data' => $risks->map(fn (LegalRisk $risk) => $this->present($risk, $disclosure))->all(),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'count' => $risks->count(),
+
+                /*
+                 * What no filter removes. A critical breach somebody has confirmed and nobody has
+                 * closed is on this page whatever was asked for, with whether the filters would
+                 * have hidden it, and the same count for the other companies this reader can open.
+                 */
+                'always_shown' => $pinned->map(fn (LegalRisk $risk): array => [
+                    ...$this->present($risk, $disclosure),
+                    'left_out_by_the_filters' => ! in_array($risk->getKey(), $listed, true),
+                ])->all(),
+                'critical_elsewhere' => $this->criticalElsewhere($entity),
                 'proposals' => $risks->filter(static fn (LegalRisk $risk): bool => $risk->isProposal())->count(),
                 'may_read_financial_exposure' => $disclosure->exposure,
                 'may_read_parties' => $disclosure->parties,
@@ -215,6 +246,47 @@ final class LegalRiskController extends Controller
                     .'يذكر أيَّ الثلاثة هو.',
             ],
         ]);
+    }
+
+    /**
+     * Critical, confirmed by a person or an authority, and still open.
+     *
+     * @return Builder<LegalRisk>
+     */
+    private function alwaysShown(): Builder
+    {
+        return LegalRisk::query()
+            ->where('severity', RiskVocabulary::CRITICAL)
+            ->whereIn('determination', RiskVocabulary::SETTLED)
+            ->authoritative()
+            ->stillOpen();
+    }
+
+    /**
+     * The same, for the other companies in this reader's scope: which, and how many each.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function criticalElsewhere(LegalEntity $entity): array
+    {
+        $counts = $this->alwaysShown()
+            ->where('legal_entity_id', '<>', $entity->id)
+            ->toBase()
+            ->selectRaw('legal_entity_id, count(*) as open')
+            ->groupBy('legal_entity_id')
+            ->pluck('open', 'legal_entity_id');
+
+        return LegalEntity::query()
+            ->whereKey($counts->keys()->all())
+            ->orderBy('id')
+            ->get(['id', 'name', 'name_ar'])
+            ->map(static fn (LegalEntity $other): array => [
+                'legal_entity_id' => (int) $other->id,
+                'legal_entity' => $other->name,
+                'legal_entity_ar' => $other->name_ar,
+                'count' => (int) $counts[$other->id],
+            ])
+            ->all();
     }
 
     /** One risk, with its evidence and the trace of the conditions behind it. */
@@ -249,6 +321,17 @@ final class LegalRiskController extends Controller
 
                 // R21.11's second clause: the open actions and who is doing each of them.
                 'corrective_actions' => $this->actionsOn($risk, $disclosure),
+
+                // What is being said about it to an authority or a court, and by whom it was started.
+                'cases' => array_map(static fn (array $case): array => [
+                    ...$case,
+                    'title' => $disclosure->parties ? $case['title'] : null,
+                    'title_ar' => $disclosure->parties ? $case['title_ar'] : null,
+                    'masked' => ! $disclosure->parties,
+                ], $this->cases->casesAbout($risk)),
+
+                // Whether closing it has been asked for, by whom, and what has moved since.
+                'closure' => $this->closure->standing($risk, $this->user($request), $disclosure),
 
                 // Which moves are open from here, so a screen greys out the rest rather than
                 // offering one and showing a refusal afterwards.
@@ -356,33 +439,14 @@ final class LegalRiskController extends Controller
     {
         $this->belongsTo($risk, $entity);
 
-        $entries = AuditLog::query()
-            ->where('subject_type', LegalRisk::class)
-            ->where('subject_id', (string) $risk->id)
-            ->whereIn('action', RiskRegister::ACTIONS)
-            ->orderByDesc('id')
-            ->get(['id', 'action', 'user_id', 'actor_label', 'changes', 'context', 'created_at']);
+        $entries = RecordTrail::of($risk, RiskRegister::ACTIONS);
 
         return response()->json([
-            'data' => $entries->map(static fn (AuditLog $entry): array => [
-                'id' => (int) $entry->id,
-                'action' => (string) $entry->action,
-
-                /*
-                 * The label the logger stored at the time, not a join to `users`. A reader of a
-                 * history is asking who did this *then*, and a renamed or deactivated user would
-                 * otherwise quietly change what the record says happened.
-                 */
-                'actor' => $entry->actor_label,
-                'actor_id' => $entry->user_id === null ? null : (int) $entry->user_id,
-                'changes' => $entry->changes ?? [],
-                'context' => $entry->context ?? [],
-                'at' => $entry->created_at?->toJSON(),
-            ])->all(),
+            'data' => $entries,
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'legal_risk_id' => (int) $risk->id,
-                'count' => $entries->count(),
+                'count' => count($entries),
                 'actions' => RiskRegister::ACTIONS,
 
                 /*
@@ -405,6 +469,12 @@ final class LegalRiskController extends Controller
         ]);
     }
 
+    /** Who can be made responsible for something of this entity: those who may open it. */
+    public function people(LegalEntity $entity): JsonResponse
+    {
+        return response()->json(['data' => WorkHolder::forEntity((int) $entity->id)]);
+    }
+
     /**
      * Open one step of a risk's remediation plan — R21.11.
      *
@@ -421,10 +491,8 @@ final class LegalRiskController extends Controller
             'detail' => ['sometimes', 'nullable', 'string'],
 
             /*
-             * Required, and `exists` on top of it: R21.11 asks for a NAMED responsible user, and an
-             * id pointing at nobody names nobody. Not scoped further here — who may be given work
-             * inside this business is a question about users, and `UserScope` answers it on the
-             * route that lists them.
+             * Required, and `exists` on top of it: an action with nobody named is a plan that says
+             * something will be done by no one. That they can open it is asked below.
              */
             'responsible_user_id' => ['required', 'integer', 'exists:users,id'],
             'target_on' => ['sometimes', 'nullable', 'date'],
@@ -432,6 +500,11 @@ final class LegalRiskController extends Controller
 
         /** @var User $to */
         $to = User::query()->findOrFail((int) $data['responsible_user_id']);
+        $problems = WorkHolder::problems($to, (int) $entity->id);
+
+        if ($problems !== []) {
+            return $this->refused($problems);
+        }
 
         [$task, $problems] = $this->tasks->openCorrectiveAction(
             $risk,
@@ -599,6 +672,7 @@ final class LegalRiskController extends Controller
                  * exposure total in a named one.
                  */
                 'currency' => $series['currency'],
+                'currency_decimals' => $series['currency_decimals'],
 
                 /*
                  * Why there is no series, where there is none. An entity whose verified companies
@@ -626,6 +700,9 @@ final class LegalRiskController extends Controller
                 // R21.21's "rule versions used". Not a courtesy: it is what makes the figure
                 // checkable, and what shows a later reader which law it was computed under.
                 'rule_versions' => $series['rule_versions'],
+                'rules' => LegalRuleVersion::query()->with('rule:id,title,title_ar')
+                    ->whereKey($series['rule_versions'])->orderBy('id')->get()
+                    ->map(fn (LegalRuleVersion $version): array => $this->named($version))->all(),
 
                 // The weakest stratum there is. Nothing downstream may read this as a measurement.
                 'stratum' => Stratum::ASSUMED,
@@ -718,11 +795,10 @@ final class LegalRiskController extends Controller
     }
 
     /**
-     * Move the remediation, including to a closed state.
+     * Move the remediation, short of closing.
      *
-     * Closing runs R21.13's gate inside the registry: every required document must be attached and
-     * a reason must be written, and the closure records the digest of the evidence as it stood — so
-     * a closure that no longer matches its evidence is one worth looking at again.
+     * A closed state is refused here with the reason: it is asked for and approved by a second
+     * person through {@see LegalRiskClosureController}.
      */
     public function moveRemediation(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
     {
@@ -730,14 +806,12 @@ final class LegalRiskController extends Controller
 
         $data = $request->validate([
             'remediation_state' => ['required', 'string', 'in:'.implode(',', RiskVocabulary::REMEDIATION_STATES)],
-            'note' => ['sometimes', 'nullable', 'string'],
         ]);
 
         [$moved, $problems] = $this->register->moveRemediation(
             $risk,
             (string) $data['remediation_state'],
             $this->user($request),
-            isset($data['note']) ? (string) $data['note'] : null,
         );
 
         if ($moved === null) {
@@ -800,13 +874,19 @@ final class LegalRiskController extends Controller
             // What makes the conduct a violation, pinned at detection.
             'legal_rule_version_id' => $risk->legal_rule_version_id === null ? null : (int) $risk->legal_rule_version_id,
             'rule_version_label' => $risk->ruleVersion?->version_label,
+            'rule_title' => $risk->ruleVersion?->rule?->title,
+            'rule_title_ar' => $risk->ruleVersion?->rule?->title_ar,
             'legal_source_version_id' => $risk->legal_source_version_id === null ? null : (int) $risk->legal_source_version_id,
             'source_locator' => $risk->source_locator,
             'legal_obligation_id' => $risk->legal_obligation_id === null ? null : (int) $risk->legal_obligation_id,
 
+            // Which approved rule the penalty was worked out from. Public law, so nobody is refused it.
+            'penalty_rule' => $risk->penaltyRuleVersion === null ? null : $this->named($risk->penaltyRuleVersion),
+
             // ── The money, behind its own grant ──
             'penalty' => $disclosure->exposure
                 ? [
+                    'figure' => RiskMoney::penalty($risk),
                     'amount' => $risk->penalty_amount === null ? null : (string) $risk->penalty_amount,
                     'low' => $penalty === null ? null : $penalty[0],
                     'high' => $penalty === null ? null : $penalty[1],
@@ -820,6 +900,7 @@ final class LegalRiskController extends Controller
                 : null,
             'financial_impact' => $disclosure->exposure && $risk->financial_impact !== null
                 ? [
+                    'figure' => RiskMoney::impact($risk),
                     'amount' => (string) $risk->financial_impact,
                     'currency' => $risk->financial_impact_currency,
                 ]
@@ -836,6 +917,7 @@ final class LegalRiskController extends Controller
             'remediation_state' => (string) $risk->remediation_state,
             'is_closed' => $risk->isClosed(),
             'responsible' => $risk->responsible?->name,
+            'responsible_user_id' => $risk->responsible_user_id === null ? null : (int) $risk->responsible_user_id,
             'closed_at' => $risk->closed_at?->toJSON(),
 
             // From `withCount`, never a query of its own: see self::RELATIONS.
@@ -935,6 +1017,17 @@ final class LegalRiskController extends Controller
         }
 
         return 'case severity '.implode(' ', $cases).' else 99 end';
+    }
+
+    /** @return array{rule_version_id: int, rule_version_label: string|null, title: string|null, title_ar: string|null} */
+    private function named(LegalRuleVersion $version): array
+    {
+        return [
+            'rule_version_id' => (int) $version->id,
+            'rule_version_label' => $version->version_label,
+            'title' => $version->rule?->title,
+            'title_ar' => $version->rule?->title_ar,
+        ];
     }
 
     /**
@@ -1045,9 +1138,12 @@ final class LegalRiskController extends Controller
      */
     private function refused(array $problems): JsonResponse
     {
-        // 422 and a list of keys, as every other registry surface in this module answers: the
-        // client renders each against its own dictionary, in the reader's language.
-        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+        // The keys for a program and the sentences for a person, both languages of each.
+        return response()->json([
+            'error' => 'unprocessable',
+            'problems' => $problems,
+            'details' => RiskProblems::explain($problems),
+        ], 422);
     }
 
     private function user(Request $request): User

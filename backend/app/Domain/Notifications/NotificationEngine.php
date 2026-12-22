@@ -26,7 +26,8 @@ use Throwable;
  * shared watermark the morning pass advanced it past the ten-minute pass's unread window, so
  * everything that happened in the ten minutes before 07:10 was seen by neither. A per-type
  * watermark also means the morning digests are not handed a ten-minute window by whichever
- * pass happened to run last.
+ * pass happened to run last. Where two detectors answer for one type they are given the same
+ * window, and the watermark moves only when both have finished with it.
  *
  * A detector that throws does not stop the pass. One broken query about expiring lots must
  * not take the sync-failure alert down with it, since that is the one that says the figures
@@ -93,7 +94,9 @@ final class NotificationEngine
         // only ever meant for one detector's loop.
         $companies = app(CompanyContext::class);
 
-        $since = [];
+        /** @var array<string, CarbonImmutable|null> $watermarks */
+        $watermarks = [];
+        $failed = [];
 
         try {
             foreach ($this->detectors as $detector) {
@@ -102,8 +105,12 @@ final class NotificationEngine
                 }
 
                 $type = $detector->type();
-                $watermark = $this->watermark($type);
-                $since[$type] = $watermark?->toIso8601String();
+
+                if (! array_key_exists($type, $watermarks)) {
+                    $watermarks[$type] = $this->watermark($type);
+                }
+
+                $watermark = $watermarks[$type];
 
                 $window = new DetectionWindow(
                     since: $watermark,
@@ -112,19 +119,27 @@ final class NotificationEngine
                 );
 
                 $outcome = $this->runDetector($detector, $window, $dryRun);
-                $perDetector[$detector::class] = ['type' => $type] + $outcome;
 
-                // Only a detector that finished has examined its window.
-                if (! $dryRun && ! array_key_exists('error', $outcome)) {
-                    $this->setWatermark($type, $startedAt);
+                // One class can answer for several types, and the second must not overwrite what
+                // the first found.
+                $perDetector[isset($perDetector[$detector::class]) ? $detector::class.':'.$type : $detector::class]
+                    = ['type' => $type] + $outcome;
+
+                if (array_key_exists('error', $outcome)) {
+                    $failed[$type] = true;
                 }
+            }
+
+            // Only a type whose every detector finished has had its window examined.
+            foreach (array_keys($dryRun ? [] : array_diff_key($watermarks, $failed)) as $type) {
+                $this->setWatermark($type, $startedAt);
             }
         } finally {
             $companies->resolve(null);
         }
 
         return [
-            'since' => $since,
+            'since' => array_map(static fn (?CarbonImmutable $at): ?string => $at?->toIso8601String(), $watermarks),
             'started_at' => $startedAt->toIso8601String(),
             'waiting_for_initial_sync' => $waiting,
             'detectors' => $perDetector,

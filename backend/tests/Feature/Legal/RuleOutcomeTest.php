@@ -102,6 +102,34 @@ final class RuleOutcomeTest extends TestCase
             'from' => 'period_end',
             'scope' => 'Tax invoices and credit notes',
         ]];
+
+        yield 'a document a market requires' => [RuleOutcome::PRODUCT_REQUIREMENT, [
+            'subject' => 'registration',
+            'requirement' => 'required',
+        ]];
+
+        yield 'an ingredient with a limit' => [RuleOutcome::PRODUCT_REQUIREMENT, [
+            'subject' => 'ingredient',
+            'requirement' => 'restricted',
+            'names' => 'Invented preservative',
+            'limit' => '0.5',
+            'unit' => 'percent',
+        ]];
+
+        yield 'where a supply takes place' => [RuleOutcome::CROSS_BORDER_TREATMENT, [
+            'question' => 'place_of_supply',
+            'answer' => 'destination_country',
+        ]];
+
+        yield 'a document a border requires' => [RuleOutcome::CROSS_BORDER_TREATMENT, [
+            'question' => 'customs_and_origin',
+            'answer' => 'document_required',
+            'names' => 'Invented certificate of origin',
+        ]];
+
+        yield 'a quorum for one kind of meeting' => [RuleOutcome::MEETING_QUORUM, [
+            'share' => '50.5', 'unit' => 'percent', 'body' => 'shareholders_ordinary', 'notice_days' => 21,
+        ]];
     }
 
     /**
@@ -141,6 +169,75 @@ final class RuleOutcomeTest extends TestCase
 
         // Adding a kind without a case would otherwise leave its field table asserted by nothing.
         self::assertSame([], array_values(array_diff(RuleOutcome::KINDS, array_keys($covered))));
+    }
+
+    /** @return iterable<string, array{string, array<string, mixed>, list<string>}> */
+    public static function saysNothingUsable(): iterable
+    {
+        $product = RuleOutcome::PRODUCT_REQUIREMENT;
+        $crossing = RuleOutcome::CROSS_BORDER_TREATMENT;
+
+        yield 'a subject nobody declared' => [$product, ['subject' => 'price', 'requirement' => 'required'], ['malformed:subject']];
+
+        yield 'a phrase that is required' => [
+            $product,
+            ['subject' => 'label_phrase', 'requirement' => 'required', 'names' => 'Cures everything'],
+            ['a_requirement_this_subject_cannot_carry:label_phrase'],
+        ];
+
+        yield 'a safety document with no name' => [
+            $product, ['subject' => 'safety_document', 'requirement' => 'required'], ['needs_a_name:safety_document'],
+        ];
+
+        yield 'a label element no label record can hold' => [
+            $product,
+            ['subject' => 'label_element', 'requirement' => 'required', 'names' => 'mood'],
+            ['a_name_no_record_can_hold:label_element'],
+        ];
+
+        yield 'a restriction with no limit' => [
+            $product,
+            ['subject' => 'ingredient', 'requirement' => 'restricted', 'names' => 'Invented preservative'],
+            ['needs_a_limit:ingredient'],
+        ];
+
+        yield 'a limit with no unit' => [
+            $product,
+            ['subject' => 'ingredient', 'requirement' => 'restricted', 'names' => 'Invented preservative', 'limit' => '1'],
+            ['needs_a_unit:limit'],
+        ];
+
+        yield 'a limit on a registration' => [
+            $product,
+            ['subject' => 'registration', 'requirement' => 'required', 'limit' => '1', 'unit' => 'percent'],
+            ['a_limit_on_a_subject_that_has_none:registration'],
+        ];
+
+        yield 'an answer from another question' => [
+            $crossing,
+            ['question' => 'place_of_supply', 'answer' => 'no_exposure'],
+            ['an_answer_this_question_does_not_have:place_of_supply'],
+        ];
+
+        yield 'a country for an answer' => [
+            $crossing,
+            ['question' => 'place_of_supply', 'answer' => 'KW'],
+            ['an_answer_this_question_does_not_have:place_of_supply'],
+        ];
+
+        yield 'a document with no name' => [
+            $crossing,
+            ['question' => 'customs_and_origin', 'answer' => 'document_required'],
+            ['needs_a_name:document_required'],
+        ];
+    }
+
+    /** @param  list<string>  $problems */
+    #[Test]
+    #[DataProvider('saysNothingUsable')]
+    public function a_requirement_or_a_treatment_nobody_could_act_on_is_refused(string $kind, array $outcome, array $problems): void
+    {
+        self::assertSame($problems, RuleOutcome::problemsWith($kind, $outcome));
     }
 
     #[Test]
@@ -303,6 +400,32 @@ final class RuleOutcomeTest extends TestCase
     }
 
     #[Test]
+    public function a_part_of_a_period_is_charged_the_way_the_rule_says_or_not_at_all_stated(): void
+    {
+        $monthly = ['rate' => '2', 'unit' => 'percent', 'per' => 'month'];
+
+        foreach ([[], ['part_period' => RuleOutcome::PART_IN_FULL], ['part_period' => RuleOutcome::PART_BY_THE_DAY, 'period_days' => 30]] as $stated) {
+            self::assertSame([], RuleOutcome::problemsWith(RuleOutcome::PENALTY, [...$monthly, ...$stated]));
+        }
+
+        // Half a day count, either half.
+        foreach ([['part_period' => RuleOutcome::PART_BY_THE_DAY], ['part_period' => RuleOutcome::PART_IN_FULL, 'period_days' => 30], ['period_days' => 365]] as $half) {
+            self::assertContains(
+                'by_the_day_needs_the_days_in_a_period:penalty',
+                RuleOutcome::problemsWith(RuleOutcome::PENALTY, [...$monthly, ...$half]),
+            );
+        }
+
+        // A day has no part, and neither does a charge made once.
+        foreach ([['per' => 'day'], ['per' => null]] as $per) {
+            self::assertContains(
+                'a_part_needs_a_period_of_months:penalty',
+                RuleOutcome::problemsWith(RuleOutcome::PENALTY, [...$monthly, ...$per, 'part_period' => RuleOutcome::PART_IN_FULL]),
+            );
+        }
+    }
+
+    #[Test]
     public function a_full_exemption_has_no_rate_beside_it(): void
     {
         self::assertContains(
@@ -365,6 +488,28 @@ final class RuleOutcomeTest extends TestCase
         self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::LOSS_RELIEF, self::relief($with)));
     }
 
+    /** @return iterable<string, array{array<string, mixed>, list<string>}> */
+    public static function quorumsThatSayTooLittleOrTooMuch(): iterable
+    {
+        yield 'no share' => [['share' => null], ['missing:share']];
+        yield 'an amount of money' => [['unit' => 'currency:AED'], ['a_quorum_is_a_percentage:meeting_quorum']];
+        yield 'more than everybody' => [['share' => '100.01'], ['a_quorum_is_between_0_and_100:meeting_quorum']];
+        yield 'a float' => [['share' => 50.5], ['float_is_not_exact:share']];
+        yield 'a meeting nobody holds' => [['body' => 'the_neighbours'], ['malformed:body']];
+        yield 'notice in words' => [['notice_days' => 'three weeks'], ['malformed:notice_days']];
+    }
+
+    /**
+     * @param  array<string, mixed>  $with
+     * @param  list<string>  $problems
+     */
+    #[Test]
+    #[DataProvider('quorumsThatSayTooLittleOrTooMuch')]
+    public function a_quorum_says_how_much_of_the_company_and_of_which_meeting(array $with, array $problems): void
+    {
+        self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::MEETING_QUORUM, [...['share' => '50', 'unit' => 'percent'], ...$with]));
+    }
+
     #[Test]
     public function a_retention_period_is_named_once_and_only_once(): void
     {
@@ -413,7 +558,7 @@ final class RuleOutcomeTest extends TestCase
         // One table, so what a curator is shown and what the validator accepts cannot drift.
         $fields = RuleOutcome::fieldsFor(RuleOutcome::REGISTRATION_THRESHOLD);
 
-        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures'], array_keys($fields));
+        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures', 'dated_by'], array_keys($fields));
         self::assertSame(['type' => 'decimal', 'required' => true], $fields['amount']);
         self::assertSame(['type' => 'text', 'required' => false], $fields['basis']);
 

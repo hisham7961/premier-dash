@@ -67,6 +67,9 @@ class LegalControlTowerController extends Controller
         return response()->json([
             'data' => [
                 'as_of' => $figures['as_of'],
+                // Ahead of every figure and present when it is empty, so no client can print the
+                // score without having been handed what the score does not say.
+                'confirmed_critical' => $figures['confirmed_critical'],
                 'scope' => $figures['scope'],
                 'figures' => $figures['figures'],
             ],

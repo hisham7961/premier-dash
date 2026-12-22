@@ -85,6 +85,27 @@ final class Extraction
         );
     }
 
+    /**
+     * The same extraction, naming the reader that produced it.
+     *
+     * In the summary rather than in a column of its own, because it is a statement about how the
+     * file was read, and the summary is where those are kept.
+     */
+    public function readBy(string $reader, string $version): self
+    {
+        return new self(
+            state: $this->state,
+            text: $this->text,
+            failure: $this->failure,
+            pages: $this->pages,
+            rows: $this->rows,
+            columns: $this->columns,
+            sheets: $this->sheets,
+            summary: [...$this->summary, 'reader' => ['name' => $reader, 'version' => $version]],
+            truncated: $this->truncated,
+        );
+    }
+
     public function usable(): bool
     {
         return $this->state === AiAttachment::EXTRACTED;

@@ -114,6 +114,8 @@ final class GuardrailDetector implements Detector, ReportsTruncation
             ],
             deepLink: '/legal/guardrails',
             occurredAt: $at,
+            // Null for a company nobody has matched to a legal person yet: then the company decides.
+            legalEntityId: $decision->legal_entity_id === null ? null : (int) $decision->legal_entity_id,
         );
     }
 

@@ -26,6 +26,7 @@ final class WorkWithoutARequestTest extends TestCase
      * @var array<string, string>
      */
     private const COMPANIES_ALONE = [
+        'Jobs/SendNoticeByChannel.php' => 'carries one notice that is already written, to the person it was written for, if they may still open it',
         'Jobs/SendPushNotification.php' => 'sends one notice that is already written, to the person it was written for, if they may still open it',
     ];
 

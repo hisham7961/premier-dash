@@ -7,6 +7,7 @@ namespace App\Http\Requests;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\TaxPresentation;
 use App\Domain\Reporting\ReportExecutor;
+use App\Models\Journal;
 use Illuminate\Validation\Rule;
 
 /**
@@ -55,13 +56,15 @@ class ReportRunRequest extends AnalyticsRequest
             // filter a report cannot honour is how a reader concludes there is no data.
             'warehouse_id' => ['sometimes', 'nullable', 'integer'],
             'kind' => ['sometimes', 'nullable', Rule::in(['outgoing', 'incoming', 'internal'])],
+            'account' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'journal' => ['sometimes', 'nullable', Rule::in(Journal::TYPES)],
         ];
     }
 
     /** The option names themselves, for a caller that carries them rather than validates them. */
     public static function optionNames(): array
     {
-        return ['sort', 'direction', 'grain', 'tax', 'dimensions', 'warehouse_id', 'kind'];
+        return ['sort', 'direction', 'grain', 'tax', 'dimensions', 'warehouse_id', 'kind', 'account', 'journal'];
     }
 
     /**
@@ -74,7 +77,7 @@ class ReportRunRequest extends AnalyticsRequest
         return array_filter(
             $this->only([
                 'page', 'per_page', 'sort', 'direction', 'grain', 'tax',
-                'dimensions', 'warehouse_id', 'kind',
+                'dimensions', 'warehouse_id', 'kind', 'account', 'journal',
             ]),
             static fn (mixed $value): bool => $value !== null && $value !== '',
         );

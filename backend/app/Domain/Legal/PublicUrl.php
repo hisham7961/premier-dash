@@ -18,6 +18,8 @@ namespace App\Domain\Legal;
  * - **Credentials in the authority.** `https://real.host:pass@evil.host/` is read differently by
  *   different parsers, and a value one parser reads as `real.host` while the fetcher reads
  *   `evil.host` is the beginning of a request nobody authorised.
+ * - **A port that is not the scheme's own.** `https://real.host:8443/` is a different service on the
+ *   machine that was allowed.
  * - **A host with no dot.** `localhost`, `metadata`, a container name on an internal network.
  * - **A bare IP address.** `169.254.169.254` is the cloud metadata endpoint; more generally, an
  *   official source is published at a name, not at an address somebody typed.
@@ -43,6 +45,14 @@ final class PublicUrl
         }
 
         if (isset($parts['user']) || isset($parts['pass'])) {
+            return null;
+        }
+
+        // A law is published on the web's own ports. Anything else on the same machine is another
+        // service, and permission to read the publication is not permission to talk to that.
+        $usual = mb_strtolower($parts['scheme']) === 'https' ? 443 : 80;
+
+        if (isset($parts['port']) && $parts['port'] !== $usual) {
             return null;
         }
 

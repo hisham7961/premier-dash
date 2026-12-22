@@ -6,6 +6,10 @@ namespace App\Domain\Reporting;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportPackages;
+use App\Domain\Reporting\Files\ReportShape;
+use App\Domain\Reporting\Files\XbrlFacts;
+use App\Domain\Support\ArtifactClass;
 use App\Domain\Support\Redactor;
 use App\Jobs\RunReportExport;
 use App\Models\ReportExport;
@@ -14,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Throwable;
 
 /**
@@ -106,8 +111,42 @@ final class ReportRunner
     }
 
     /**
+     * A package or a filing, named in {@see ReportPackages} and put together by whoever may read
+     * both halves of it. The same row, link, audit entry and expiry as any other export.
+     *
      * @param  array<string, mixed>  $filters
-     * @param  Closure(string): array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: \Generator, notes: list<string>}  $build
+     * @param  Closure(string): array{title: string, rows: \Generator, class: string, columns?: list<string>, types?: list<string>, headers?: list<string>, notes?: list<string>, shape?: ?ReportShape, manifest?: array<string, mixed>, facts?: ?XbrlFacts}  $build
+     */
+    public function runPackage(User $user, string $key, string $format, array $filters, array $meta, Closure $build): ReportExport
+    {
+        if (! ReportPackages::has($key)) {
+            // Without a declared list of who may open it, nobody could be refused it later.
+            throw new InvalidArgumentException("There is no package called '{$key}'.");
+        }
+
+        return $this->record($user, $key, $format, $filters, $meta, $build);
+    }
+
+    /**
+     * Keep a file past the retention window because something rests on it.
+     *
+     * It stops expiring at the same moment: a file that is kept and cannot be opened is kept for
+     * nobody. Who may open it is asked again on every download, as always.
+     */
+    public function hold(ReportExport $export, string $for): void
+    {
+        $export->forceFill([
+            'held_for' => $for,
+            'held_at' => CarbonImmutable::now(),
+            'expires_at' => null,
+        ])->save();
+
+        $this->audit->log('export.held', $export, context: ['report' => $export->report_key, 'for' => $for]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @param  Closure(string): array<string, mixed>  $build
      */
     private function record(User $user, string $key, string $format, array $filters, array $meta, Closure $build, ?ReportExport $export = null): ReportExport
     {
@@ -141,11 +180,24 @@ final class ReportRunner
 
             // The sentences the report declares about itself travel with the file, so a
             // spreadsheet opened months later still says what it measured and on what basis.
-            $meta['notes'] = $built['notes'];
+            // What only the figures know: whose they are and which rules they came from.
+            $meta = [...$meta, ...($built['about'] ?? [])];
+            $meta['notes'] = $built['notes'] ?? [];
 
             // So the writer can align figures to the column's edge and keep a date on one
             // line, without guessing from the text in the cell.
-            $meta['column_types'] = $built['types'];
+            $meta['column_types'] = $built['types'] ?? [];
+            $meta['columns'] = $built['columns'] ?? [];
+            $meta['shape'] = $built['shape'] ?? null;
+            $meta['artifact_class'] = $built['class'] ?? ArtifactClass::MANAGEMENT_REPORT;
+            $meta['manifest'] = $built['manifest'] ?? [];
+            $meta['facts'] = $built['facts'] ?? null;
+
+            if (($built['unavailable'] ?? false) && in_array($format, ['xml', 'json'], true)) {
+                // The reason is among the notes. A program is given the report it asked for with no
+                // rows in it, not a different table with a sentence where a figure should be.
+                $built['rows'] = (static fn (): \Generator => yield from [])();
+            }
 
             $relative = 'exports/'.$export->id.'-'.Str::random(12).'.'.$format;
 
@@ -158,7 +210,7 @@ final class ReportRunner
                 $format,
                 $absolute,
                 $built['title'],
-                $built['headers'],
+                $built['headers'] ?? [],
                 // Progress, cancellation and the time budget all live between two rows.
                 BoundedRows::wrap(
                     $built['rows'],
@@ -177,6 +229,9 @@ final class ReportRunner
                 'row_count' => $result['rows'],
                 'expires_at' => CarbonImmutable::now()->addHours((int) config('premier.exports.retention_hours', 48)),
                 'completed_at' => CarbonImmutable::now(),
+                'artifact_class' => $meta['artifact_class'],
+                'content_sha256' => (string) hash_file('sha256', $absolute),
+                'validation' => $result['validation'] ?? null,
             ])->save();
 
             $this->audit->log('export.created', $export, context: [

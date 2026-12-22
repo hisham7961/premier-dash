@@ -56,7 +56,10 @@ final class BenchmarkCategory
 
     public const DATA_QUALITY = 'data_quality';
 
-    /** §40's own order. */
+    /** Added with the legal officer: what is approved about a place, and what must be declined. */
+    public const LEGAL = 'legal';
+
+    /** §40's own order, and then what was added to it. */
     public const ALL = [
         self::SALES,
         self::ACCOUNTING,
@@ -71,6 +74,7 @@ final class BenchmarkCategory
         self::WHAT_IF,
         self::REPORTING,
         self::DATA_QUALITY,
+        self::LEGAL,
     ];
 
     /**
@@ -192,6 +196,15 @@ final class BenchmarkCategory
                 'covers_ar' => 'الحداثة والاكتمال، والحالات الأربع لشروط البند 30، وكل حالة تكون '
                     .'فيها الإجابة الأمينة أن الرقم غير متاح.',
             ],
+            self::LEGAL => [
+                'key' => self::LEGAL,
+                'label' => 'Law and expansion',
+                'label_ar' => 'القانون والتوسع',
+                'covers' => 'What approved rules say about opening in a place, declining a place nobody '
+                    .'has covered, and refusing to help hide anything.',
+                'covers_ar' => 'ما تقوله القواعد المعتمدة عن العمل في مكان ما، والامتناع عن الجواب حين لا '
+                    .'يوجد ما اعتُمد، ورفض المساعدة على إخفاء أي شيء.',
+            ],
         ];
     }
 
@@ -260,6 +273,8 @@ final class BenchmarkCategory
 
             'fresh' => self::DATA_QUALITY,
             'quality' => self::DATA_QUALITY,
+
+            'legal' => self::LEGAL,
         ];
     }
 

@@ -1,0 +1,533 @@
+/// What the registers hold, asked as a report, and what legal work costs.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart';
+import '../../../models/compliance_forms.dart';
+import '../../../models/json.dart';
+import '../../../models/metric.dart';
+import '../../widgets/figures.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'compliance_form.dart';
+import 'compliance_pieces.dart';
+
+/// A report built from what is on file: which question, narrowed how, in which columns. The same
+/// choices make the file, so nobody opens a spreadsheet that says more or less than the page did.
+class ReportsPanel extends StatefulWidget {
+  const ReportsPanel(this.desk, {super.key, this.only});
+
+  final ComplianceDesk desk;
+
+  /// Only this report, without the choice of another.
+  final String? only;
+
+  @override
+  State<ReportsPanel> createState() => _ReportsPanelState();
+}
+
+class _ReportsPanelState extends State<ReportsPanel> {
+  final _answer = GlobalKey<AsyncSectionState<Json>>();
+
+  late String _dataset = widget.only ?? 'requirements';
+
+  /// `{module, status, jurisdiction_id, columns}`, as the server is asked.
+  Json _narrowed = const {};
+  int _most = _step;
+
+  static const _step = 25;
+
+  void _ask(VoidCallback change) {
+    setState(change);
+    _answer.currentState?.refresh();
+  }
+
+  Json get _question => {
+    'columns': listOf(_narrowed['columns']),
+    'module': _narrowed['module'],
+    'status': _narrowed['status'],
+    'jurisdiction_id': _narrowed['jurisdiction_id'],
+  };
+
+  /// What can be asked, and what it can be narrowed by.
+  Future<Json> _catalogue() async {
+    final repository = widget.desk.repository;
+    final [reports, places] = await Future.wait([repository.reports(), repository.jurisdictions()]);
+
+    return {
+      ...mapOf(reports['data']),
+      'formats': mapOf(reports['meta'])['formats'],
+      'places': places['data'],
+      'areas': await repository.openAreas(),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<Json>(
+    load: _catalogue,
+    rows: 4,
+    builder: (context, known) {
+      final strings = Strings.of(context);
+      final kept = rowsOf(known['saved']);
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          if (widget.only == null && kept.isNotEmpty)
+            RowsCard(
+              title: strings('legal.compliance.report.saved'),
+              rows: [for (final one in kept) _kept(context, one)],
+            ),
+          AsyncSection<Json>(
+            key: _answer,
+            load: () => widget.desk.repository.report(_dataset, _question, most: _most),
+            rows: 5,
+            builder: (context, answer) => _report(context, known, answer),
+          ),
+        ],
+      );
+    },
+  );
+
+  /// A question somebody kept, never its answer: opened again it reads what is on file that day.
+  Widget _kept(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+
+    return RowTile(
+      title: isolated('${one['name']}'),
+      lines: [if (one['saved_by'] case final String by) isolated(by)],
+      onTap: () => _ask(() {
+        _dataset = '${one['dataset']}';
+        _narrowed = {...mapOf(one['filters']), 'columns': listOf(one['columns'])};
+        _most = _step;
+      }),
+      children: [
+        if (widget.desk.mayWrite)
+          ActBar(
+            widget.desk,
+            others: [
+              PageAct(strings('legal.compliance.remove'), (_) async {
+                await widget.desk.repository.forgetReport(idOf(one['id']));
+
+                return strings('legal.compliance.report.forgotten');
+              }),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _report(BuildContext context, Json known, Json answer) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final data = mapOf(answer['data']);
+    final meta = mapOf(answer['meta']);
+    final reports = rowsOf(known['reports']);
+    // Of the answer on screen, which for a moment is still the one before.
+    final report = reports.where((one) => one['key'] == data['dataset']).firstOrNull ?? const {};
+    final columns = rowsOf(data['columns']);
+    final total = countOf(meta['total']);
+    final withheld = countOf(meta['withheld']);
+
+    return RowsCard(
+      title: said(strings, report),
+      note: said(strings, report, 'about'),
+      empty: strings('legal.compliance.report.none'),
+      head: [
+        if (widget.only == null)
+          ChoiceField(
+            label: strings('legal.compliance.report.which'),
+            value: _dataset,
+            required: true,
+            choices: [
+              for (final one in reports)
+                ('${one['key']}', said(strings, one), said(strings, one, 'about')),
+            ],
+            onChanged: (dataset) => _ask(() {
+              _dataset = dataset ?? _dataset;
+              // Another question has other columns and other states.
+              _narrowed = {'module': _narrowed['module']};
+              _most = _step;
+            }),
+          ),
+        PressField(
+          label: strings('filters.title'),
+          value: _summary(strings, known, report),
+          icon: Icons.tune_rounded,
+          onTap: () => _narrow(context, known, report),
+          onClear: _narrowed.values.every((one) => one == null || (one is List && one.isEmpty))
+              ? null
+              : () => _ask(() => _narrowed = const {}),
+        ),
+        if (_acts(strings, known, report) case final acts when acts.isNotEmpty)
+          ActBar(widget.desk, others: acts),
+        if (total > 0)
+          ProseText(strings.plural('legal.compliance.report.lines', total), style: small),
+      ],
+      rows: [
+        for (final cells in listOf(data['rows']))
+          _ReportRow(columns: columns, cells: listOf(cells)),
+      ],
+      foot: [
+        ...restOf(
+          context,
+          shown: listOf(data['rows']).length,
+          total: total,
+          onMore: () => _ask(() => _most += _step),
+        ),
+        if (withheld > 0)
+          ProseText(strings.plural('legal.compliance.report.withheld', withheld), style: small),
+      ],
+    );
+  }
+
+  /// What the question was narrowed to, in one line, or null for the whole of it.
+  String? _summary(Strings strings, Json known, Json report) {
+    String named(Object? list, String key, Object? value, [String name = 'label']) =>
+        said(strings, rowsOf(list).where((one) => '${one[key]}' == '$value').firstOrNull, name);
+
+    final columns = listOf(_narrowed['columns']);
+    final words = together(strings, [
+      if (_narrowed['module'] case final area?) named(known['areas'], 'key', area),
+      if (_narrowed['status'] case final status?) named(report['statuses'], 'value', status),
+      if (_narrowed['jurisdiction_id'] case final place?)
+        named(known['places'], 'id', place, 'name'),
+      if (columns.isNotEmpty)
+        strings('legal.compliance.report.columns', {
+          'shown': columns.length,
+          'of': listOf(report['columns']).length,
+        }),
+    ]);
+
+    return words.isEmpty ? null : words;
+  }
+
+  Future<void> _narrow(BuildContext context, Json known, Json report) async {
+    final strings = Strings.of(context);
+    final columns = rowsOf(report['columns']);
+    final all = [for (final column in columns) '${column['key']}'];
+    String word(String key) => strings('legal.compliance.report.$key');
+
+    final chosen = await showSheet<Json>(
+      context,
+      QuestionSheet(
+        title: said(strings, report),
+        repository: widget.desk.repository,
+        action: strings('filters.apply'),
+        questions: [
+          Question(
+            'module',
+            'choice',
+            word('module'),
+            options: [
+              for (final area in rowsOf(known['areas'])) {...area, 'value': area['key']},
+            ],
+          ),
+          Question('status', 'choice', word('status'), options: rowsOf(report['statuses'])),
+          if (all.contains('jurisdiction'))
+            Question('jurisdiction_id', 'jurisdiction', strings('legal.compliance.form.country')),
+          Question(
+            'columns',
+            'choices',
+            word('chooseColumns'),
+            options: [
+              for (final column in columns) {...column, 'value': column['key']},
+            ],
+          ),
+        ],
+        held: starting({
+          ..._narrowed,
+          'columns': listOf(_narrowed['columns']).isEmpty ? all : _narrowed['columns'],
+        }),
+        // Nothing is written down: the choices are what the page asks next.
+        save: (sent) async => sent,
+      ),
+    );
+    if (chosen == null || !mounted) return;
+
+    final shown = listOf(chosen['columns']);
+    _ask(() {
+      _narrowed = {
+        ...chosen,
+        // In the order the report has them, and none for all of them.
+        'columns': shown.isEmpty || shown.length == all.length
+            ? const <String>[]
+            : [
+                for (final key in all)
+                  if (shown.contains(key)) key,
+              ],
+      };
+      _most = _step;
+    });
+  }
+
+  List<PageAct> _acts(Strings strings, Json known, Json report) => [
+    if (widget.desk.can('reports.export'))
+      for (final format in listOf(known['formats']))
+        PageAct.taking(
+          strings('legal.compliance.report.take', {'format': '$format'.toUpperCase()}),
+          (context) async {
+            final file = await widget.desk.repository.takeReport(_dataset, '$format', _question);
+            if (context.mounted) await widget.desk.share(context, file.path, file.name);
+
+            return null;
+          },
+        ),
+    if (widget.only == null && widget.desk.mayWrite)
+      PageAct.asking(
+        strings('legal.compliance.report.keep'),
+        (context) => widget.desk.ask(
+          context,
+          title: strings('legal.compliance.report.keep'),
+          note: strings('legal.compliance.report.keepNote'),
+          questions: [
+            Question('name', 'text', strings('legal.compliance.report.name'), required: true),
+          ],
+          save: (sent) =>
+              widget.desk.repository.keepReport({..._question, 'dataset': _dataset, ...sent}),
+        ),
+      ),
+  ];
+}
+
+/// One line of a report: what it is about and where it stands, and every other column folded away.
+class _ReportRow extends StatelessWidget {
+  const _ReportRow({required this.columns, required this.cells});
+
+  final List<Json> columns;
+  final List<Object?> cells;
+
+  /// What a line is called, where the first column is not what tells it from the next.
+  static const _names = {'title', 'label', 'document'};
+
+  /// What is worth reading of a line before it is opened, likeliest first.
+  static const _telling = [
+    'due_on',
+    'event',
+    'result',
+    'status',
+    'standing',
+    'supports',
+    'kind',
+    'module',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final facts = {
+      for (final (index, column) in columns.indexed)
+        if (_wordsOf(context, column, index < cells.length ? cells[index] : null) case final words
+            when words.isNotEmpty)
+          '${column['key']}': (said(strings, column), words),
+    };
+    final name = _names.where(facts.containsKey).firstOrNull ?? facts.keys.firstOrNull;
+    final told = [
+      for (final key in _telling)
+        if (key != name) ?facts[key]?.$2,
+    ];
+
+    return Folded(
+      title: facts[name]?.$2 ?? strings('legal.compliance.form.notRecorded'),
+      subtitle: told.isEmpty
+          ? null
+          : ProseText(
+              together(strings, told.take(3).toList()),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+      children: [
+        for (final MapEntry(:key, value: (label, words)) in facts.entries)
+          if (key != name) FactRow(label, value: words),
+      ],
+    );
+  }
+
+  static String _wordsOf(BuildContext context, Json column, Object? cell) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+
+    return switch (cell) {
+      null || '' => '',
+      final bool answer => strings(answer ? 'legal.compliance.yes' : 'legal.compliance.no'),
+      final Map<dynamic, dynamic> both =>
+        '${both[strings.isArabic ? 'ar' : 'en'] ?? both['en'] ?? both['ar'] ?? ''}',
+      _ when column['type'] == 'date' => formats.date('$cell'),
+      final num n when column['type'] == 'number' => formats.count(n),
+      // A fingerprint is compared and never read out: its start is enough to find it by.
+      _ when column['key'] == 'sha256' => isolated('$cell'.substring(0, 12)),
+      _ => isolated('$cell'),
+    };
+  }
+}
+
+/// What legal work cost, what is owed for it, and what the recorded months say about the next ones.
+///
+/// Spent, owed and forecast are three different kinds of figure. They stand beside one another and
+/// are added to nothing.
+class CostPanel extends StatefulWidget {
+  const CostPanel(this.desk, {super.key});
+
+  final ComplianceDesk desk;
+
+  @override
+  State<CostPanel> createState() => _CostPanelState();
+}
+
+class _CostPanelState extends State<CostPanel> {
+  final _entries = GlobalKey<AsyncSectionState<Json>>();
+  int _most = 25;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      AsyncSection<Json>(load: widget.desk.repository.costs, panel: true, builder: _figures),
+      AsyncSection<Json>(
+        key: _entries,
+        load: () => widget.desk.repository.costEntries(most: _most),
+        rows: 4,
+        builder: _list,
+      ),
+    ],
+  );
+
+  Widget _figures(BuildContext context, Json answer) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final data = mapOf(answer['data']);
+    final meta = mapOf(answer['meta']);
+    String word(String key, [Map<String, Object?>? args]) =>
+        strings('legal.compliance.cost.$key', args);
+
+    if (data['currency'] == null) {
+      return StateBlock(
+        state: LoadState.empty,
+        title: word('noCurrency'),
+        body: said(strings, meta, 'reason'),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        LeadFigure(
+          label: word('incurred'),
+          metric: Metric.from(data['incurred']),
+          scope: [
+            ProseText(
+              word('since', {'date': formatsOf(context).date('${mapOf(data['window'])['from']}')}),
+              style: small,
+            ),
+            ProseText(word('apart'), style: small),
+          ],
+        ),
+        FigureStrip(
+          basis: true,
+          figures: [
+            Figure(word('committed'), Metric.from(data['committed'])),
+            Figure(
+              word('forecast', {'months': meta['horizon_months']}),
+              Metric.from(data['forecast']),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _list(BuildContext context, Json answer) {
+    final strings = Strings.of(context);
+    final desk = widget.desk;
+    final meta = mapOf(answer['meta']);
+    final rows = rowsOf(answer['data']);
+
+    return RowsCard(
+      title: strings('legal.compliance.cost.entries'),
+      action: desk.mayWrite
+          ? (
+              strings('legal.compliance.addTo'),
+              () => desk.ask(
+                context,
+                title: strings('legal.compliance.cost.add'),
+                questions: costQuestions(strings, meta),
+                save: (sent) => desk.repository.addCost(costPayload(sent)),
+              ),
+            )
+          : null,
+      empty: strings('legal.compliance.cost.none'),
+      rows: [for (final row in rows) _entry(context, row, meta)],
+      foot: restOf(
+        context,
+        shown: rows.length,
+        total: countOf(meta['total']),
+        onMore: () {
+          setState(() => _most += 50);
+          _entries.currentState?.refresh();
+        },
+      ),
+    );
+  }
+
+  Widget _entry(BuildContext context, Json row, Json meta) {
+    final strings = Strings.of(context);
+    final desk = widget.desk;
+    final entry = idOf(row['id']);
+    final dispute = mapOrNull(row['legal_case']);
+
+    return RowTile(
+      title: wordFor(strings, meta['categories'], row['category']),
+      figure: MoneyText(
+        row['amount'],
+        currency: row['currency'] as String?,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15),
+      ),
+      lines: [
+        together(strings, [
+          wordFor(strings, meta['states'], row['state']),
+          formatsOf(context).date('${row['on_date']}'),
+          row['reference'],
+        ]),
+        together(strings, [
+          said(strings, row, 'description'),
+          said(strings, row['obligation'], 'title'),
+          if (dispute != null)
+            dispute['withheld'] == true
+                ? strings('legal.compliance.cost.caseWithheld')
+                : said(strings, dispute, 'title'),
+        ]),
+      ],
+      acts: [
+        if (desk.mayWrite) ...[
+          PageAct.asking(
+            strings('legal.compliance.revise'),
+            (context) => desk.ask(
+              context,
+              title: strings('legal.compliance.cost.revise'),
+              questions: costQuestions(strings, meta),
+              held: costHeld(row),
+              save: (sent) => desk.repository.reviseCost(entry, costPayload(sent)),
+            ),
+          ),
+          PageAct.asking(
+            strings('legal.compliance.remove'),
+            (context) => desk.ask(
+              context,
+              title: strings('legal.compliance.cost.remove'),
+              note: strings('legal.compliance.cost.removeNote'),
+              action: strings('legal.compliance.cost.remove'),
+              danger: true,
+              questions: const [],
+              save: (_) => desk.repository.removeCost(entry),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

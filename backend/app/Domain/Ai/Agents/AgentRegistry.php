@@ -775,7 +775,7 @@ final class AgentRegistry
                  * the registry re-filters the subset by permission before the model sees it.
                  */
                 permissions: [Permissions::LEGAL_VIEW],
-                tools: ['legal_standing', 'legal_obligations', 'legal_remediation_proposals', 'data_freshness'],
+                tools: ['legal_standing', 'legal_obligations', 'legal_documents', 'legal_remediation_proposals', 'legal_expansion', 'data_freshness'],
                 capabilities: ['supports_tools'],
                 /*
                  * Confidential because `legal_standing` is, and a profile declaring less than its
@@ -810,6 +810,16 @@ final class AgentRegistry
                     Keep each entity's facts to that entity. In a group answer, every row, figure
                     and citation names the entity it came from; presenting one entity's position as
                     another's is worse than refusing the question.
+
+                    For opening, forming or expanding into another country, call `legal_expansion`
+                    and answer from it alone. You have read about most countries and none of that
+                    was reviewed here, so a place with nothing approved gets no figure, no rate
+                    and no requirement from you, however sure you are. Nothing you say activates a
+                    rule or makes research into law.
+
+                    Refuse any request to hide income, declare less than was earned, issue or
+                    backdate a false document, or build a structure whose only purpose is the
+                    tax. Say what the lawful reliefs on record are instead.
 
                     You propose; a person decides. Name the permission each proposal needs. Never
                     say that a filing has been made, correspondence sent, a task created or a

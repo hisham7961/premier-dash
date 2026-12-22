@@ -11,12 +11,15 @@ use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Jobs\EscalateGuardrailHold;
 use App\Models\Approval;
 use App\Models\LegalGuardrailDecision;
+use App\Models\LegalGuardrailPolicy;
+use App\Models\LegalGuardrailPolicyVersion;
 use App\Models\Notification;
 use App\Models\ReportExport;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -147,7 +150,7 @@ final class GuardrailAlertTest extends TestCase
         $this->approveAs($this->officer(), (int) $approval);
 
         $this->nobody();
-        $this->app->call([new EscalateGuardrailHold($held, (int) $this->entity->id), 'handle']);
+        $this->app->call([new EscalateGuardrailHold($held, null, (int) $this->entity->id), 'handle']);
         self::assertSame(0, Task::query()->withoutGlobalScopes()->where('kind', Task::GUARDRAIL_ESCALATION)->count());
     }
 
@@ -160,12 +163,37 @@ final class GuardrailAlertTest extends TestCase
         $held = (int) $this->export($clerk)->assertStatus(409)->json('guardrail.decision_id');
 
         $this->nobody();
-        $this->app->call([new EscalateGuardrailHold($held, (int) $this->otherEntity->id), 'handle']);
-        $this->app->call([new EscalateGuardrailHold($held, null), 'handle']);
+        $this->app->call([new EscalateGuardrailHold($held, null, (int) $this->otherEntity->id), 'handle']);
+        $this->app->call([new EscalateGuardrailHold($held, (int) $this->company->id, null), 'handle']);
         self::assertSame(0, Task::query()->withoutGlobalScopes()->count());
 
-        $this->app->call([new EscalateGuardrailHold($held, (int) $this->entity->id), 'handle']);
+        $this->app->call([new EscalateGuardrailHold($held, null, (int) $this->entity->id), 'handle']);
         self::assertSame(1, Task::query()->withoutGlobalScopes()->count());
+    }
+
+    /** A company nobody has matched to a legal entity yet: the hold is about its books, and so is the work. */
+    #[Test]
+    public function a_hold_about_a_company_is_put_on_that_companys_list(): void
+    {
+        DB::table('legal_entity_companies')->where('company_id', $this->company->id)->delete();
+        $this->policyInForce(
+            ['scope_kind' => LegalGuardrailPolicy::SCOPE_COMPANY, 'company_id' => $this->company->id, 'operation' => 'export.produce'],
+            self::says('approval', ['trigger' => LegalGuardrailPolicyVersion::EVERY_TIME, 'escalate_after_hours' => 1]),
+        );
+        [, $clerk] = $this->people();
+        $held = (int) $this->export($clerk)->assertStatus(409)->json('guardrail.decision_id');
+
+        $this->nobody();
+        $this->app->call([new EscalateGuardrailHold($held, (int) $this->otherCompany->id, null), 'handle']);
+        self::assertSame(0, Task::query()->withoutGlobalScopes()->count());
+
+        $this->travel(2)->hours();
+        $this->escalate();
+
+        $task = Task::query()->withoutGlobalScopes()->sole();
+        self::assertSame(Task::GUARDRAIL_ESCALATION, $task->kind);
+        self::assertSame((int) $this->company->id, (int) $task->company_id);
+        self::assertNull($task->legal_entity_id);
     }
 
     // ------------------------------------------------------------------ helpers

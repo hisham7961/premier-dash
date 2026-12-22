@@ -1,0 +1,191 @@
+<script setup>
+/*
+ * The case file of one legal entity: which matter has to be answered first, and every one there is.
+ */
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import CaseForm from '../../components/legal/case/CaseForm.vue';
+import DataTable from '../../components/DataTable.vue';
+import FigureStrip from '../../components/FigureStrip.vue';
+import FilterBar from '../../components/legal/FilterBar.vue';
+import LeadFigure from '../../components/LeadFigure.vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import PageSection from '../../components/PageSection.vue';
+import ResourceState from '../../components/ResourceState.vue';
+import StateBlock from '../../components/StateBlock.vue';
+import StatusChip from '../../components/StatusChip.vue';
+import UiButton from '../../components/UiButton.vue';
+import UiField from '../../components/UiField.vue';
+import UiSelect from '../../components/UiSelect.vue';
+import { cases as api } from '../../api/endpoints.js';
+import { isolateFigures } from '../../components/figureText.js';
+import { useEntityResource } from '../../composables/useLegalScope.js';
+import { useLegalList } from '../../composables/useLegalList.js';
+import { formatDate } from '../../lib/format.js';
+import { CASE_TYPES, FORUMS, SIDES, STAGES, stageTone } from '../../lib/legalCase.js';
+import { choices, counted, inLanguage, nameIn, titleOf } from '../../lib/legalRisk.js';
+import { useAuthStore } from '../../stores/auth.js';
+import { useI18n } from '../../i18n/index.js';
+
+const { t, locale } = useI18n();
+const router = useRouter();
+const mayWrite = computed(() => useAuthStore().can('legal.manage_obligations'));
+
+/* ── What has to be answered first, whatever is chosen below ───────────────────────────── */
+
+const waiting = useEntityResource((entity, signal) => api.list(entity, { open: true }, signal));
+const count = computed(() => waiting.data.value?.meta ?? {});
+/** The server lists open cases by the day each has to be answered. */
+const first = computed(() => waiting.data.value?.data.find(({ action_deadline: day }) => day !== null) ?? null);
+
+const lead = computed(() => {
+    if (first.value) return formatDate(first.value.action_deadline, locale.value);
+
+    return t(count.value.open === 0 ? 'legal.case.nothingOpen' : 'legal.case.noDeadlines');
+});
+
+const facts = computed(() => [
+    { key: 'open', label: t('legal.case.openCases'), metric: counted(count.value.open), kind: 'count' },
+    { key: 'late', label: t('legal.case.late'), metric: counted(count.value.overdue), kind: 'count', tone: 'danger', to: list.address({ passed: '1', show: undefined }) },
+    { key: 'undated', label: t('legal.case.withoutDeadline'), metric: counted(count.value.no_deadline), kind: 'count' },
+    { key: 'proposed', label: t('legal.case.proposals'), metric: counted(count.value.proposals), kind: 'count' },
+]);
+
+/* ── The file ──────────────────────────────────────────────────────────────────────────── */
+
+const list = useLegalList(
+    (entity, { show, passed, ...chosen }, signal) => api.list(entity, {
+        ...chosen,
+        ...(show === 'all' ? {} : { open: show !== 'closed' }),
+        ...(passed ? { overdue: true } : {}),
+    }, signal),
+    ['show', 'type', 'stage', 'posture', 'forum', 'passed'],
+);
+const { filters, meta, rows } = list;
+
+const NARROWS = ['show', 'type', 'stage', 'posture', 'forum', 'passed'];
+const BEHIND = ['posture', 'forum', 'passed'];
+const narrowed = computed(() => list.narrowed(NARROWS) > 0);
+
+const menus = computed(() => [
+    { key: 'show', label: t('legal.risk.show.label'), options: [{ value: '', label: t('legal.risk.show.open') }, ...choices(['closed', 'all'], t, 'legal.risk.show')] },
+    { key: 'type', label: t('legal.case.kind'), options: [{ value: '', label: t('legal.case.anyKind') }, ...choices(CASE_TYPES, t, 'legal.risk.caseType')] },
+    { key: 'stage', label: t('legal.case.stage'), options: [{ value: '', label: t('legal.case.anyStage') }, ...choices(STAGES, t, 'legal.risk.caseStage')] },
+    { key: 'posture', label: t('legal.case.side'), options: [{ value: '', label: t('legal.case.anySide') }, ...choices(SIDES, t, 'legal.risk.casePosture')] },
+    { key: 'forum', label: t('legal.case.heardBy'), options: [{ value: '', label: t('legal.case.anyForum') }, ...choices(FORUMS, t, 'legal.risk.caseForumKind')] },
+    { key: 'passed', label: t('legal.case.nextDate'), options: [{ value: '', label: t('legal.risk.anyDeadline') }, { value: '1', label: t('legal.risk.onlyPassed') }] },
+]);
+
+const columns = computed(() => [
+    { key: 'title', label: t('legal.case.one'), primary: true, prose: true },
+    { key: 'stage', label: t('legal.case.kindAndStage') },
+    { key: 'heard', label: t('legal.case.heardBy') },
+    { key: 'next', label: t('legal.case.nextDate'), nowrap: true },
+    { key: 'responsible', label: t('legal.risk.responsibleLabel') },
+]);
+
+const titled = (row) => titleOf(row, locale.value) ?? t('legal.risk.titleWithheld');
+const sideOf = (row) => (row.counterparty
+    ? t(`legal.case.sideWith.${row.posture}`, { name: nameIn(row.counterparty) })
+    : t(`legal.risk.casePosture.${row.posture}`));
+const heardBy = (row) => row.forum_name ?? inLanguage(locale.value, row.authority, row.authority_ar) ?? t(`legal.risk.caseForumKind.${row.forum}`);
+const on = (key, date) => isolateFigures(t(`legal.case.${key}`, { date: formatDate(date, locale.value) }));
+
+/* ── Opening one ───────────────────────────────────────────────────────────────────────── */
+
+const opening = ref(false);
+const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id } });
+</script>
+
+<template>
+  <LegalPage :title="t('legal.case.title')" :subtitle="t('legal.case.subtitle')" entity>
+    <template v-if="mayWrite" #actions>
+      <UiButton variant="primary" @click="opening = true">{{ t('legal.case.open') }}</UiButton>
+    </template>
+
+    <ResourceState :resource="waiting">
+      <div class="first">
+        <LeadFigure :label="t(first?.is_overdue ? 'legal.case.passedDeadline' : 'legal.case.nextDeadline')" :statement="lead">
+          <template v-if="first">
+            <router-link :to="{ name: 'legal.case', params: { case: first.id } }" class="first__title">{{ titled(first) }}</router-link>
+            <p>{{ t(`legal.risk.caseType.${first.type}`) }}: {{ t(`legal.risk.caseStage.${first.stage}`) }}</p>
+            <p><bdi>{{ heardBy(first) }}</bdi></p>
+          </template>
+          <p v-else>{{ t('legal.case.nothingOpenNote') }}</p>
+        </LeadFigure>
+        <FigureStrip :figures="facts" />
+      </div>
+    </ResourceState>
+
+    <PageSection :title="t('legal.case.list')" :subtitle="meta?.may_read_parties === false ? t('legal.risk.partiesWithheld') : null">
+      <template v-if="narrowed" #actions>
+        <router-link :to="list.address(Object.fromEntries(NARROWS.map((name) => [name, undefined])))" class="clear">{{ t('legal.frame.clearFilters') }}</router-link>
+      </template>
+      <FilterBar :hidden="list.narrowed(BEHIND)" class="menus">
+        <UiField v-for="menu in menus.filter(({ key }) => !BEHIND.includes(key))" :key="menu.key" :label="menu.label" :for-id="`cases-${menu.key}`">
+          <UiSelect :id="`cases-${menu.key}`" :model-value="filters[menu.key]" :options="menu.options" @update:model-value="list.set({ [menu.key]: $event })" />
+        </UiField>
+        <template #more>
+          <UiField v-for="menu in menus.filter(({ key }) => BEHIND.includes(key))" :key="menu.key" :label="menu.label" :for-id="`cases-${menu.key}`">
+            <UiSelect :id="`cases-${menu.key}`" :model-value="filters[menu.key]" :options="menu.options" @update:model-value="list.set({ [menu.key]: $event })" />
+          </UiField>
+        </template>
+      </FilterBar>
+      <ResourceState :resource="list.resource">
+        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed ? 'legal.case.noneMatch' : 'legal.case.noneRecorded')" :retryable="false" />
+        <div v-else class="framed">
+          <DataTable :columns="columns" :rows="rows" :row-to="(row) => ({ name: 'legal.case', params: { case: row.id } })">
+            <template #cell-title="{ row }">
+              <router-link :to="{ name: 'legal.case', params: { case: row.id } }" class="row__title" @click.stop>{{ titled(row) }}</router-link>
+              <span class="row__under">{{ sideOf(row) }}</span>
+            </template>
+            <template #cell-stage="{ row }">
+              <span class="row__cell">
+                <span class="row__kind">{{ t(`legal.risk.caseType.${row.type}`) }}</span>
+                <StatusChip v-if="row.is_proposal" tone="brand" :label="t('legal.risk.proposed')" />
+                <StatusChip v-else :tone="stageTone(row)" :label="t(`legal.risk.caseStage.${row.stage}`)" />
+              </span>
+            </template>
+            <template #cell-heard="{ row }"><bdi>{{ heardBy(row) }}</bdi></template>
+            <template #cell-next="{ row }">
+              <span v-if="row.is_closed" class="row__quiet">{{ row.decision_on ? on('decidedOn', row.decision_on) : t(`legal.risk.caseStage.${row.stage}`) }}</span>
+              <span v-else class="row__cell">
+                <bdi v-if="row.action_deadline">{{ formatDate(row.action_deadline, locale) }}</bdi>
+                <span v-else class="row__quiet">{{ t('legal.case.noDeadline') }}</span>
+                <span v-if="row.is_overdue" class="row__late">{{ t('legal.risk.passed') }}</span>
+                <span v-if="row.hearing_on" class="row__under">{{ on('hearingOn', row.hearing_on) }}</span>
+              </span>
+            </template>
+            <template #cell-responsible="{ row }"><bdi>{{ row.responsible ?? t('legal.risk.unassigned') }}</bdi></template>
+          </DataTable>
+        </div>
+      </ResourceState>
+    </PageSection>
+
+    <CaseForm v-if="mayWrite" :open="opening" @close="opening = false" @done="opened" />
+  </LegalPage>
+</template>
+
+<style scoped>
+.first { display: grid; gap: 12px; }
+.first p { margin: 0; }
+.first__title { font-size: 15px; font-weight: 600; color: var(--text); text-decoration-color: var(--border-control); text-underline-offset: 4px; }
+.first__title:hover { color: var(--brand-ink); }
+.clear { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.menus { margin-block-end: 12px; }
+.menus :deep(.filters__row > :first-child) { grid-column: auto; }
+.row__cell { display: inline-block; }
+.row__kind { display: block; margin-block-end: 4px; }
+.row__title { font-weight: 600; color: var(--text); text-decoration: none; }
+.row__title:hover { color: var(--brand-ink); text-decoration: underline; }
+.row__under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.row__late { display: block; font-size: 12.5px; font-weight: 600; color: var(--danger-text); }
+.row__quiet { color: var(--text-muted); }
+@media (max-width: 640px) {
+    .row__cell { text-align: end; }
+    .row__kind { display: inline; margin-inline-end: 8px; }
+}
+@media (min-width: 641px) {
+    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+}
+</style>
