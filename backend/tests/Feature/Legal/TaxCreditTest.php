@@ -255,6 +255,7 @@ final class TaxCreditTest extends TestCase
         self::assertSame([$new], array_column($block['counted'], 'credit_id'));
     }
 
+    /** Asked by somebody who runs both and has asked to see both, so the scope hides neither. */
     #[Test]
     public function another_business_s_credit_is_nowhere_in_the_answer(): void
     {
@@ -266,9 +267,13 @@ final class TaxCreditTest extends TestCase
         $this->staff = [];
         $this->entity = $this->anEntityOwning($this->company, 'Second Fixture FZ-LLC');
         $this->credit('333');
+        $both = $this->userWithEverything([(int) $company->id, (int) $this->company->id]);
         [$this->entity, $this->company, $this->staff] = [$mine, $company, $staff];
 
-        $body = json_encode($this->position()['credits'], JSON_THROW_ON_ERROR);
+        $body = json_encode(
+            $this->position([...self::QUARTER, 'entities' => 'all'], $both)['credits'],
+            JSON_THROW_ON_ERROR,
+        );
 
         self::assertStringNotContainsString('333', $body);
         self::assertStringContainsString(Unavailable::NO_CREDIT_ON_REGISTER, $body);

@@ -315,13 +315,17 @@ trait RunsATaxLedger
             ->assertOk()
             ->json('data');
 
-        $list = match ($register) {
+        return [...$data, 'entries' => collect($data[$this->listOf($register)])->keyBy('id')->all()];
+    }
+
+    /** What a register calls the list of its entries. */
+    private function listOf(string $register): string
+    {
+        return match ($register) {
             self::PROVISIONS => 'provisions',
             self::CREDITS => 'credits',
             self::RESULTS => 'results',
         };
-
-        return [...$data, 'entries' => collect($data[$list])->keyBy('id')->all()];
     }
 
     /** The row as the database has it, whoever is asking. */

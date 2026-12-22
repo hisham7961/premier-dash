@@ -6,7 +6,6 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CountryPackRegistry;
@@ -746,24 +745,29 @@ final class LossScheduleTest extends TestCase
     }
 
     #[Test]
-    public function another_business_cannot_read_it_and_its_losses_are_not_in_this_one(): void
+    public function each_business_has_a_schedule_of_its_own(): void
     {
         $this->relief();
-        $this->year(2025, '-100');
+        $this->year(2024, '-100');
+        [$mine, $company] = [$this->entity, $this->company];
 
-        $second = Company::query()->where('id', '!=', $this->company->id)->firstOrFail();
-        $theirs = $this->anEntityOwning($second, 'Neighbour Fixture LLC');
-        $them = $this->userWith([
-            Permissions::LEGAL_VIEW,
-            Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
-        ], [(int) $second->id]);
+        // A second business with its own people, who reach theirs and not this one.
+        $this->company = Company::query()->whereKeyNot($company->id)->firstOrFail();
+        $this->entity = $theirs = $this->anEntityOwning($this->company, 'Neighbour Fixture LLC');
+        $this->staff = [];
+        $this->year(2025, '-7');
+        $this->assertClosesAt('7.000', '2025-12-31', $this->schedule());
 
-        $this->actingAs($them)->getJson($this->url())->assertNotFound();
-        $this->actingAs($them)
-            ->getJson('/api/v1/legal/entities/'.$theirs->id.'/tax-loss-schedule?tax_type=corporate_income')
-            ->assertOk()
-            ->assertJsonPath('data.periods', [])
-            ->assertJsonPath('data.closing_balance.reason', Unavailable::TAXABLE_RESULT_NOT_RECORDED);
+        $this->entity = $mine;
+        $this->asked()->assertNotFound();
+
+        // And somebody who runs both and has asked to see both. Any other request is scoped to one
+        // of them, so this is the only one that could be shown the two run together.
+        $this->staff['reader'] = $this->userWithEverything([(int) $company->id, (int) $this->company->id]);
+        $this->assertClosesAt('100.000', '2024-12-31', $this->schedule(['entities' => 'all']));
+
+        $this->entity = $theirs;
+        $this->assertClosesAt('7.000', '2025-12-31', $this->schedule(['entities' => 'all']));
     }
 
     #[Test]

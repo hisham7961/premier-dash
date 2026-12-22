@@ -711,19 +711,33 @@ final class TaxLedgerLifecycleTest extends TestCase
     }
 
     /** A period answered for one business is still open for the next. */
+    /**
+     * Asked by somebody who runs both businesses and has asked to see both. Any other request is
+     * scoped to one of them, which would make this pass whether or not the register looked at whose
+     * entry it was.
+     */
     #[Test]
-    #[DataProvider('registersWithOneAnswerPerPeriod')]
-    public function one_entitys_carried_period_does_not_occupy_anothers(string $register): void
+    #[DataProvider('registers')]
+    public function two_businesses_keep_two_registers_even_for_somebody_who_runs_both(string $register): void
     {
-        $this->carried($register);
+        $mine = $this->carried($register);
 
         /** @var Company $other */
         $other = Company::query()->whereKeyNot($this->company->id)->firstOrFail();
         $second = $this->anEntityOwning($other, 'Second Ledger Fixture LLC');
+        $this->actingAs($this->userWithEverything([(int) $this->company->id, (int) $other->id]));
 
-        $this->actingAs($this->userWithEverything([(int) $other->id]))
-            ->postJson($this->registerUrl($register, $second), $this->draft($register))
-            ->assertCreated();
+        // One business's carried period does not occupy the other's.
+        $theirs = (int) $this
+            ->postJson($this->registerUrl($register, $second).'?entities=all', $this->draft($register))
+            ->assertCreated()
+            ->json('data.id');
+
+        foreach ([[$this->entity, $mine], [$second, $theirs]] as [$entity, $entry]) {
+            $data = $this->getJson($this->registerUrl($register, $entity).'?entities=all')->assertOk()->json('data');
+
+            self::assertSame([$entry], array_column($data[$this->listOf($register)], 'id'), $entity->name);
+        }
     }
 
     // ── What holds it all in place ────────────────────────────────────────────────────────
