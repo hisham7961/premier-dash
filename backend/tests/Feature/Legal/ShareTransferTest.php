@@ -152,7 +152,7 @@ final class ShareTransferTest extends TestCase
         $refusal = $this->move($asked + ['from' => $giver->id])->assertUnprocessable();
 
         $this->assertSame($problems, $refusal->json('problems'));
-        $this->assertSame($problems, array_column($refusal->json('reasons'), 'key'), 'a reason with no sentence');
+        $this->assertSame($problems, array_column($refusal->json('details'), 'code'), 'a reason with no sentence');
         $this->assertSame($before, LegalEntityFact::query()->withoutLegalEntityScope()->orderBy('id')->get()->toArray());
     }
 

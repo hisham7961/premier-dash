@@ -19,8 +19,8 @@ const _at = '/legal/entities/1';
   {
     'message': 'This was not taken.',
     'message_ar': 'لم يُقبل هذا.',
-    'reasons': [
-      {'key': key, ...said(text, arabic)},
+    'details': [
+      {'code': key, 'en': text, 'ar': arabic ?? '$text (بالعربية)'},
     ],
   },
 );

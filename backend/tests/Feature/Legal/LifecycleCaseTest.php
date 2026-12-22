@@ -215,7 +215,7 @@ final class LifecycleCaseTest extends TestCase
             ->postJson($this->entityUrl($this->planned, 'promotion'), $body);
         $refused = function (TestResponse $response, array $why): void {
             $response->assertUnprocessable()->assertJsonPath('problems', $why);
-            $this->assertCount(count($why), $response->json('reasons'), 'a refusal has no sentence');
+            $this->assertCount(count($why), $response->json('details'), 'a refusal has no sentence');
             $this->assertSame([LegalEntity::KIND_PLANNED, null, null], [
                 $this->fresh($this->planned)->kind, $this->fresh($this->planned)->registration_number, $this->fresh($this->planned)->formation_date,
             ]);

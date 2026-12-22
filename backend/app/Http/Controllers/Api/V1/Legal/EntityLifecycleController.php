@@ -207,7 +207,7 @@ class EntityLifecycleController extends EntityRecordController
             'decision' => $acts->summary($ready['act']),
             'proof' => $ready['proof'] === null ? null : $acts->proof($ready['proof']),
             'problems' => $ready['problems'],
-            'reasons' => Refusal::sentences($ready['problems'], self::CATALOGUE),
+            'reasons' => Refusal::notes($ready['problems'], self::CATALOGUE),
         ];
     }
 

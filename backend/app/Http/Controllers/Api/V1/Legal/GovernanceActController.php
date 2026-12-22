@@ -541,7 +541,7 @@ final class GovernanceActController extends Controller
                 'key' => $field, ...Words::name('legal_governance.amendable.'.$field), ...$moved[$field],
             ], array_keys($moved)),
             'problems' => $problems,
-            'reasons' => Refusal::sentences($problems, 'legal_governance'),
+            'reasons' => Refusal::notes($problems, 'legal_governance'),
         ];
     }
 
@@ -553,7 +553,7 @@ final class GovernanceActController extends Controller
      */
     private static function noticing(array $notices): array
     {
-        return ['notices' => $notices, 'reasons' => Refusal::sentences($notices, 'legal_governance')];
+        return ['notices' => $notices, 'reasons' => Refusal::notes($notices, 'legal_governance')];
     }
 
     /** The version of this act the approval was given for, where it is an approval of this act. */

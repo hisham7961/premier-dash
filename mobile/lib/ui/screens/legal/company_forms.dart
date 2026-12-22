@@ -140,8 +140,11 @@ String figureTyped(String typed) {
   List<Box> shown,
 ) {
   final said = [
-    for (final reason in rowsOf(cause.payload['reasons']))
-      ('${reason['key']}'.split(':').skip(1).join(':'), textIn(strings, reason)),
+    for (final reason in rowsOf(cause.payload['details']))
+      (
+        '${reason['code']}'.split(':').skip(1).join(':'),
+        inLanguage(strings, reason['en'], reason['ar']) ?? '',
+      ),
     for (final MapEntry(:key, value: lines) in cause.errors.entries)
       for (final line in lines) (key.split('.').last, line),
   ].where((reason) => reason.$2.isNotEmpty);
