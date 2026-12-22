@@ -112,7 +112,11 @@ final class NotificationEngine
                 );
 
                 $outcome = $this->runDetector($detector, $window, $dryRun);
-                $perDetector[$detector::class] = ['type' => $type] + $outcome;
+
+                // One class can answer for several types, and the second must not overwrite what
+                // the first found.
+                $perDetector[isset($perDetector[$detector::class]) ? $detector::class.':'.$type : $detector::class]
+                    = ['type' => $type] + $outcome;
 
                 // Only a detector that finished has examined its window.
                 if (! $dryRun && ! array_key_exists('error', $outcome)) {

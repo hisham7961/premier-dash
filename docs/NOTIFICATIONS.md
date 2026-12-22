@@ -29,7 +29,7 @@ being up — exactly when it most needs not to.
 
 ---
 
-## 2. The fourteen types
+## 2. The types
 
 `App\Domain\Notifications\NotificationTypes::catalogue()` is the single list. Each entry
 declares the permission a person must hold to receive it, so a notification can never carry
@@ -47,10 +47,22 @@ a figure that person's own dashboard would refuse to show them.
 | `target_reached` | A month's target is met | `targets.view` | yes |
 | `target_at_risk` | Behind an even run-rate, period more than half gone | `targets.view` | yes |
 | `budget_overspent` | A spending budget reaches the share its owner asked to be warned at | `targets.view` | yes |
+| `legal_deadline_approaching` | A dated matter in the compliance calendar comes up, or has passed | `legal.view` | yes |
+| `legal_obligation_overdue` | An obligation passed its due date with no filing recorded | `legal.view` | yes |
+| `legal_renewal_due` | A licence, a registration or a document is about to lapse | `legal.view` | yes |
+| `legal_regulation_changed` | An official text changed, or a rule that applies to an entity did | `legal.view` | yes |
+| `legal_approval_pending` | A decision waits for somebody who may give it | `legal.view`, and the approval's own | yes |
+| `legal_monitoring` | A scheduled look at an entity found something | `legal.view` | yes |
+| `legal_source_unreachable` | An official source could not be read several times in a row | `legal.manage_jurisdictions` | yes |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |
 | `security_event` | A lockout, a 2FA change, a new account | `admin.view_audit_log` | **no** |
+
+Every type is named by an entry in `routes/console.php` or raised by a command of its own, and
+`NotificationScheduleTest` fails when one is not. `budget_overspent` was not, for as long as it
+existed: it had a detector, a catalogue entry and a switch on the settings screen, and nothing ever
+evaluated it.
 
 The four that cannot be silenced are all about the platform rather than the business. A
 dashboard that has stopped updating keeps rendering figures that look authoritative; if it
@@ -119,6 +131,27 @@ unfiltered alert. A missing rate is itself worth knowing about.
 **Days thresholds count in the direction the detector names.** "Tell me at 30 days overdue"
 counts up; "warn me 14 days before expiry" counts down. The candidate says which.
 
+### Who may read it, asked twice
+
+The permission, the company and the legal entity are checked when the notice is written, and again
+every time it is listed, counted, marked read, answered or pushed (`NoticeAccess`). A permission
+taken away on Tuesday takes Monday's notices with it.
+
+A notice about a legal entity is decided by the entity's own grant and not by the company printed
+beside it: an entity can hold two companies, and a standalone one holds none. A legal notice that
+names no entity is refused by the dispatcher, because a row about nobody is shown to everybody.
+
+### Answering, and what happens when nobody does
+
+A legal deadline, an overdue obligation, a renewal and a regulatory change can be **taken on**:
+`POST /api/v1/notifications/{id}/acknowledge` records who and when, on every copy of the event and in
+the audit trail. Reading a notice is not answering it.
+
+Left unanswered for `NOTIFICATIONS_ESCALATE_AFTER_HOURS` (48), the event is raised once more, at
+level 2, to the people who can act on it (`escalates_to` in the catalogue; the owner always). Its key
+is the first one with a suffix, so it cannot be raised twice, and there is no level 3. A matter that
+was settled in the meantime is not escalated.
+
 ### Quiet hours
 
 Quiet hours suppress the *push*, not the record. The notification is written and is there in
@@ -133,7 +166,27 @@ eleven kinds of alert.
 
 ---
 
-## 5. Push
+## 5. Channels, and what became of each notice
+
+The channels are listed once, in `Channels\\Channels`: the inbox, push, e-mail and WhatsApp. Each has
+one implementation behind the `Channel` contract, which answers for itself whether it can carry
+anything today and why not. A rule that names a channel nothing stands behind is refused with that
+reason rather than saved.
+
+| Channel | Available when |
+|---|---|
+| In the app | Always. |
+| Push | A transport is installed (below). |
+| E-mail | `NOTIFICATIONS_EMAIL_ENABLED=true` **and** `config/mail.php` names a mailer that sends. The `log` and `array` mailers do not count. Never exercised against a real mail service. |
+| WhatsApp | Never, in this version. It needs a business account and approved templates, and no transport is written for it. |
+
+Every attempt is a row in `notification_deliveries`: the channel, the transport, when, the outcome and
+the provider's receipt. `accepted` is as much as a provider can say. Quiet hours, a dead address, no
+address, no service and withdrawn access are five other outcomes, and none of them is a delivery.
+
+---
+
+## 6. Push
 
 Push is a courtesy on top of the in-app record, never the delivery itself.
 
@@ -194,7 +247,7 @@ its own lifetime.
 
 ---
 
-## 6. Running it
+## 7. Running it
 
 ```bash
 php artisan notifications:evaluate --dry-run
@@ -264,7 +317,7 @@ alert whose whole purpose is to beat a date was the one alert that never pushed.
 
 ---
 
-## 7. Deduplication
+## 8. Deduplication
 
 Every candidate carries a `dedupe_key`, unique per user. The key says what the alert is
 *about* and how often it may repeat:
@@ -287,7 +340,7 @@ produce one notification rather than two.
 
 ---
 
-## 8. Who may still read one, and for how long
+## 9. Who may still read one, and for how long
 
 `NotificationDispatcher` asks `canAccessCompany()` once — when it works out who to deliver to.
 After that the row sits in a feed carrying an amount, a counterparty and a deep link straight

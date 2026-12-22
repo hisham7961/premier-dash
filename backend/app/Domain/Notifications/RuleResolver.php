@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications;
 
+use App\Domain\Notifications\Channels\Channels;
 use App\Models\NotificationRule;
 use Illuminate\Support\Collection;
 
@@ -86,20 +87,17 @@ final class RuleResolver
         $channels = $rule->channels;
 
         if (! is_array($channels) || $channels === []) {
-            return ['in_app', 'push'];
+            return Channels::DEFAULTS;
         }
 
-        return array_values(array_filter(
-            array_map(strval(...), $channels),
-            static fn (string $channel): bool => in_array($channel, ['in_app', 'push'], true),
-        ));
+        return array_values(array_intersect(Channels::ALL, array_map(strval(...), $channels)));
     }
 
     private function fallback(bool $configurable): EffectiveRule
     {
         return new EffectiveRule(
             enabled: true,
-            channels: ['in_app', 'push'],
+            channels: Channels::DEFAULTS,
             thresholdAmount: null,
             thresholdCurrency: null,
             thresholdQty: null,

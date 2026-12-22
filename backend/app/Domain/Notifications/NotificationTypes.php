@@ -39,8 +39,21 @@ final class NotificationTypes
 
     public const SYNC_FAILING = 'sync_failing';
 
-    /** V4 §21 R21.10: a risk's statutory deadline is approaching, or has passed. */
+    /** A dated legal matter is coming up: a risk's deadline, a filing, a hearing, an act to renew. */
     public const LEGAL_DEADLINE_APPROACHING = 'legal_deadline_approaching';
+
+    public const LEGAL_OBLIGATION_OVERDUE = 'legal_obligation_overdue';
+
+    public const LEGAL_RENEWAL_DUE = 'legal_renewal_due';
+
+    public const LEGAL_REGULATION_CHANGED = 'legal_regulation_changed';
+
+    public const LEGAL_APPROVAL_PENDING = 'legal_approval_pending';
+
+    /** What a scheduled look at the business found, one subject at a time. */
+    public const LEGAL_MONITORING = 'legal_monitoring';
+
+    public const LEGAL_SOURCE_UNREACHABLE = 'legal_source_unreachable';
 
     public const ODOO_KEY_EXPIRING = 'odoo_key_expiring';
 
@@ -49,10 +62,16 @@ final class NotificationTypes
     public const SECURITY_EVENT = 'security_event';
 
     /**
+     * `escalates_to` is the permission a person needs to be told the second time, when nobody
+     * answered the first. A type without it is news rather than something to be taken on.
+     *
+     * `about` says whose audience decides: `legal_entity` for a notice that belongs to one legal
+     * person and is refused without naming it.
+     *
      * @return array<string, array{
      *     name: string, name_ar: string, permission: ?string, configurable: bool,
-     *     thresholds: list<string>, description: string,
-     *     push_body: string, push_body_ar: string
+     *     thresholds: list<string>, description: string, description_ar: string,
+     *     push_body: string, push_body_ar: string, escalates_to?: string, about?: string
      * }>
      */
     public static function catalogue(): array
@@ -65,6 +84,7 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => [],
                 'description' => 'Yesterday\'s figures, once each morning.',
+                'description_ar' => 'أرقام الأمس، مرة كل صباح.',
                 'push_body' => 'Yesterday\'s figures are ready.',
                 'push_body_ar' => 'ملخص الأمس جاهز.',
             ],
@@ -76,6 +96,7 @@ final class NotificationTypes
                 'thresholds' => [],
                 'description' => 'What the Insights Center found, once each morning. Each check '
                     .'still answers to your own permissions and companies.',
+                'description_ar' => 'ما وجده مركز الرؤى، مرة كل صباح. وكل فحص يلتزم بصلاحياتك وشركاتك.',
                 'push_body' => 'Your executive brief is ready.',
                 'push_body_ar' => 'موجزك التنفيذي جاهز.',
             ],
@@ -86,6 +107,7 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_amount', 'threshold_currency'],
                 'description' => 'A sales order above the amount you set.',
+                'description_ar' => 'طلب بيع يتجاوز المبلغ الذي تحدده.',
                 'push_body' => 'A large order was confirmed.',
                 'push_body_ar' => 'تم تأكيد طلب كبير.',
             ],
@@ -96,6 +118,7 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_amount', 'threshold_currency'],
                 'description' => 'Money in, above the amount you set.',
+                'description_ar' => 'مبلغ وارد يتجاوز الحد الذي تحدده.',
                 'push_body' => 'A large payment was received.',
                 'push_body_ar' => 'تم استلام دفعة كبيرة.',
             ],
@@ -106,6 +129,7 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_amount', 'threshold_currency', 'threshold_days'],
                 'description' => 'A customer invoice past its due date by the number of days you set.',
+                'description_ar' => 'فاتورة عميل تجاوزت استحقاقها بعدد الأيام الذي تحدده.',
                 'push_body' => 'An invoice has passed its due date.',
                 'push_body_ar' => 'تجاوزت فاتورة تاريخ استحقاقها.',
             ],
@@ -116,6 +140,7 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_qty'],
                 'description' => 'A product has fallen to or below its low-stock rule.',
+                'description_ar' => 'منتج بلغ حد المخزون المنخفض المحدد له أو نزل عنه.',
                 'push_body' => 'A product has fallen to its low-stock level.',
                 'push_body_ar' => 'انخفض أحد المنتجات إلى حد التنبيه.',
             ],
@@ -126,31 +151,100 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => ['threshold_days'],
                 'description' => 'A lot reaches its expiry date within the number of days you set.',
+                'description_ar' => 'دفعة تنتهي صلاحيتها خلال عدد الأيام الذي تحدده.',
                 'push_body' => 'A lot is approaching its expiry date.',
                 'push_body_ar' => 'اقتربت دفعة من تاريخ انتهائها.',
             ],
+            /*
+             * The compliance centre's own. Each costs `legal.view` or something narrower, none
+             * carries a figure or a party's name in any field, and the lock-screen sentence says
+             * only what kind of thing it is: a push leaves this platform's permissions behind.
+             */
             self::LEGAL_DEADLINE_APPROACHING => [
                 'name' => 'Compliance deadline',
                 'name_ar' => 'موعد نظامي للامتثال',
-
-                /*
-                 * `legal.view` and nothing narrower. The alert says a deadline exists and when; it
-                 * carries no figure and no party, so neither of the register's two narrower grants
-                 * has anything to gate here — and requiring one of them would mean the reader most
-                 * likely to act on a deadline is the one least likely to hear about it.
-                 */
                 'permission' => Permissions::LEGAL_VIEW,
                 'configurable' => true,
                 'thresholds' => ['threshold_days'],
-                'description' => 'A recorded risk reaches its statutory deadline within the number of days you set, or has passed it.',
-
-                /*
-                 * What a lock screen says. §21 R21.10 asks by name that the penalty amount stay out
-                 * of it, and the same reasoning keeps the risk's title and its counterparty out: a
-                 * push leaves this platform's permissions behind entirely.
-                 */
+                'description' => 'A dated matter in the compliance calendar falls due within the number of days you set, or has passed.',
+                'description_ar' => 'أمر مؤرخ في تقويم الامتثال يحل خلال عدد الأيام الذي تحدده، أو انقضى موعده.',
                 'push_body' => 'A compliance deadline needs attention.',
                 'push_body_ar' => 'موعد نظامي للامتثال يحتاج انتباهك.',
+                'escalates_to' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_OBLIGATION_OVERDUE => [
+                'name' => 'Obligation overdue',
+                'name_ar' => 'التزام فات موعده',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => ['threshold_days'],
+                'description' => 'An obligation passed its due date with no filing recorded.',
+                'description_ar' => 'التزام انقضى موعده دون تسجيل ما يثبت تقديمه.',
+                'push_body' => 'An obligation has passed its due date.',
+                'push_body_ar' => 'انقضى موعد أحد الالتزامات.',
+                'escalates_to' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_RENEWAL_DUE => [
+                'name' => 'Licence or registration renewal',
+                'name_ar' => 'تجديد ترخيص أو تسجيل',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => ['threshold_days'],
+                'description' => 'A licence, a registration or a document lapses within the number of days you set.',
+                'description_ar' => 'ترخيص أو تسجيل أو مستند تنتهي مدته خلال عدد الأيام الذي تحدده.',
+                'push_body' => 'A licence or registration is due for renewal.',
+                'push_body_ar' => 'حان تجديد ترخيص أو تسجيل.',
+                'escalates_to' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_REGULATION_CHANGED => [
+                'name' => 'Regulatory change',
+                'name_ar' => 'تغيّر تنظيمي',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'The text of an official source changed, or a rule that applies to one of your entities did. No rule changes until a person approves it.',
+                'description_ar' => 'تغيّر نص مصدر رسمي، أو قاعدة تنطبق على إحدى جهاتك. ولا تتغير أي قاعدة قبل أن يعتمدها شخص.',
+                'push_body' => 'An official text or a rule has changed.',
+                'push_body_ar' => 'تغيّر نص رسمي أو إحدى القواعد.',
+                'escalates_to' => Permissions::LEGAL_APPROVE_RULES,
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_APPROVAL_PENDING => [
+                'name' => 'Approval waiting',
+                'name_ar' => 'اعتماد ينتظر القرار',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'A decision is waiting for somebody who may give it, and you are one of them.',
+                'description_ar' => 'قرار ينتظر من يملك صلاحية إصداره، وأنت منهم.',
+                'push_body' => 'An approval is waiting for a decision.',
+                'push_body_ar' => 'اعتماد ينتظر القرار.',
+            ],
+            self::LEGAL_MONITORING => [
+                'name' => 'Monitoring finding',
+                'name_ar' => 'نتيجة متابعة دورية',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'A scheduled look at one of your entities found something to examine.',
+                'description_ar' => 'متابعة مجدولة لإحدى جهاتك وجدت ما يستحق النظر.',
+                'push_body' => 'Scheduled monitoring found something to look at.',
+                'push_body_ar' => 'وجدت المتابعة الدورية ما يستحق النظر.',
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_SOURCE_UNREACHABLE => [
+                'name' => 'Official source out of reach',
+                'name_ar' => 'مصدر رسمي يتعذر الوصول إليه',
+                'permission' => Permissions::LEGAL_MANAGE_JURISDICTIONS,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'An official source could not be read several times in a row, so a change in it would go unseen.',
+                'description_ar' => 'تعذرت قراءة مصدر رسمي عدة مرات متتالية، فقد يفوت أي تغيير فيه.',
+                'push_body' => 'An official source cannot be reached.',
+                'push_body_ar' => 'يتعذر الوصول إلى مصدر رسمي.',
             ],
             self::TARGET_REACHED => [
                 'name' => 'Target reached',
@@ -159,6 +253,7 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => [],
                 'description' => 'A sales target has been met.',
+                'description_ar' => 'تحقق أحد أهداف المبيعات.',
                 'push_body' => 'A sales target has been met.',
                 'push_body_ar' => 'تم تحقيق أحد أهداف المبيعات.',
             ],
@@ -169,6 +264,7 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => [],
                 'description' => 'A target is behind where an even run-rate would put it, with the period more than half gone.',
+                'description_ar' => 'هدف متأخر عن المعدل المنتظم وقد انقضى أكثر من نصف الفترة.',
                 'push_body' => 'A sales target is behind pace.',
                 'push_body_ar' => 'أحد أهداف المبيعات متأخر عن المسار.',
             ],
@@ -179,6 +275,7 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => [],
                 'description' => 'A spending budget has reached the share of itself its owner asked to be warned at. The warning share is set on the budget, so it is not configured here.',
+                'description_ar' => 'بلغت ميزانية إنفاق النسبة التي طلب صاحبها التنبيه عندها. تُضبط النسبة على الميزانية نفسها، لا هنا.',
                 'push_body' => 'A spending budget has reached its warning share.',
                 'push_body_ar' => 'بلغت إحدى ميزانيات الإنفاق حدّ التنبيه الخاص بها.',
             ],
@@ -189,6 +286,7 @@ final class NotificationTypes
                 'configurable' => false,
                 'thresholds' => [],
                 'description' => 'Data has stopped arriving from Odoo. Figures on the dashboard are no longer current.',
+                'description_ar' => 'توقف وصول البيانات من أودو، ولم تعد أرقام اللوحة محدّثة.',
                 'push_body' => 'Data has stopped arriving from Odoo.',
                 'push_body_ar' => 'توقف وصول البيانات من أودو.',
             ],
@@ -199,6 +297,7 @@ final class NotificationTypes
                 'configurable' => false,
                 'thresholds' => [],
                 'description' => 'The key has 30, 14, 7 or 1 day left. When it lapses, every figure stops updating.',
+                'description_ar' => 'بقي على انتهاء المفتاح 30 أو 14 أو 7 أيام أو يوم واحد. وعند انتهائه تتوقف كل الأرقام عن التحديث.',
                 'push_body' => 'The Odoo API key is about to expire.',
                 'push_body_ar' => 'مفتاح أودو على وشك الانتهاء.',
             ],
@@ -209,6 +308,7 @@ final class NotificationTypes
                 'configurable' => false,
                 'thresholds' => [],
                 'description' => 'The key has lapsed and nothing is being read from Odoo.',
+                'description_ar' => 'انتهت صلاحية المفتاح ولا يُقرأ شيء من أودو.',
                 'push_body' => 'The Odoo API key has expired.',
                 'push_body_ar' => 'انتهت صلاحية مفتاح أودو.',
             ],
@@ -219,6 +319,7 @@ final class NotificationTypes
                 'configurable' => false,
                 'thresholds' => [],
                 'description' => 'A sign-in from a new device, a locked account, or a change to who can see what.',
+                'description_ar' => 'دخول من جهاز جديد، أو حساب مقفل، أو تغيير في من يرى ماذا.',
                 'push_body' => 'Something changed in account security.',
                 'push_body_ar' => 'حدث تغيير يخص أمان الحسابات.',
             ],
@@ -243,6 +344,26 @@ final class NotificationTypes
     public static function permissionFor(string $type): ?string
     {
         return self::catalogue()[$type]['permission'] ?? null;
+    }
+
+    /** Who is told when nobody answers, as the permission they hold. Null when nobody is. */
+    public static function escalatesTo(string $type): ?string
+    {
+        return self::catalogue()[$type]['escalates_to'] ?? null;
+    }
+
+    /** @return list<string> */
+    public static function escalating(): array
+    {
+        return array_keys(array_filter(
+            self::catalogue(),
+            static fn (array $meta): bool => isset($meta['escalates_to']),
+        ));
+    }
+
+    public static function isAboutALegalEntity(string $type): bool
+    {
+        return (self::catalogue()[$type]['about'] ?? null) === 'legal_entity';
     }
 
     /**

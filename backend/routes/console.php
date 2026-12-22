@@ -122,20 +122,36 @@ Schedule::command('notifications:evaluate --type=sync_failing --type=security_ev
 | do the same work to produce one notification the dedupe key discards 143 times. Early, because
 | an owner who is going to act on a filing deadline acts in the morning.
 */
-Schedule::command('notifications:evaluate --type=legal_deadline_approaching')
+Schedule::command('notifications:evaluate --type=legal_deadline_approaching '
+    .'--type=legal_obligation_overdue --type=legal_renewal_due '
+    .'--type=legal_regulation_changed --type=legal_approval_pending '
+    .'--type=legal_monitoring --type=legal_source_unreachable')
     ->dailyAt('07:05')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-deadlines')
     ->withoutOverlapping(30)
     ->onOneServer()
-    ->description('Warn about statutory deadlines on the risk register');
+    ->description('Warn about what the compliance calendar and its monitoring have found');
 
-Schedule::command('notifications:evaluate --type=daily_summary --type=target_reached --type=target_at_risk')
+// Hourly, because the window a notice is given to be answered in is counted in hours. Nothing is
+// written when everything has been answered.
+Schedule::command('notifications:escalate')
+    ->hourly()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-escalate')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Raise again, one level up, the legal notices nobody has answered');
+
+// `budget_overspent` had a detector, a catalogue entry and a paragraph in the documentation, and
+// no line here, so it was never once evaluated. `NotificationScheduleTest` now fails on the next one.
+Schedule::command('notifications:evaluate --type=daily_summary --type=target_reached '
+    .'--type=target_at_risk --type=budget_overspent')
     ->dailyAt('07:10')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-morning')
     ->onOneServer()
-    ->description('Yesterday\'s summary and where the month\'s targets stand');
+    ->description('Yesterday\'s summary and where the month\'s targets and budgets stand');
 
 // V3 §39's executive brief, a quarter of an hour behind the rest of the morning. It runs
 // every insight detector once for every reader, so it is given its own slot rather than
@@ -216,6 +232,7 @@ Schedule::command('premier:heartbeat')
  */
 Schedule::command('premier:check-legal-sources')
     ->hourly()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('legal-source-monitoring')
     ->withoutOverlapping(15)
     ->onOneServer()
@@ -227,6 +244,7 @@ Schedule::command('premier:check-legal-sources')
 // `updated_at` meaning what it says. 03:20 so it does not land on the hour with everything else.
 Schedule::command('premier:evaluate-obligations')
     ->dailyAt('03:20')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('legal-obligation-evaluation')
     ->withoutOverlapping(30)
     ->onOneServer()

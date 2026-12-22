@@ -210,6 +210,12 @@ return [
         // whether or not everything in it was read.
         'detector_row_limit' => (int) env('PREMIER_DETECTOR_ROW_LIMIT', 200),
         'default_quiet_hours' => ['start' => '22:00', 'end' => '07:00'],
+        // Alerts by e-mail, once a mail service that actually sends is configured in
+        // config/mail.php. Off, and the `log` mailer is not counted as one: a person must not be
+        // able to choose a channel that reaches nobody.
+        'email_enabled' => (bool) env('NOTIFICATIONS_EMAIL_ENABLED', false),
+        // How long a legal notice may go unanswered before the people who can act are told again.
+        'escalate_after_hours' => (int) env('NOTIFICATIONS_ESCALATE_AFTER_HOURS', 48),
         // How much notice to give on an expiring lot when no threshold rule covers it.
         // Matches the schema default on inventory_thresholds.expiry_warning_days, so a
         // product with a rule and one without are judged by the same number until the

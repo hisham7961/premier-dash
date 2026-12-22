@@ -181,6 +181,7 @@ final class LegalDeadlineDetector implements Detector
                  */
                 ageExempt: true,
                 announceOnFirstRun: true,
+                legalEntityId: (int) $risk->legal_entity_id,
             );
         }
     }

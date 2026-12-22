@@ -988,6 +988,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::prefix('notifications')->name('notifications.')->group(function (): void {
             Route::get('/', [NotificationController::class, 'index'])->name('index');
             Route::post('read', [NotificationController::class, 'markRead'])->name('read');
+            // Resolved by the controller and not by the route, because a notice this reader may no
+            // longer read has to be absent here exactly as it is absent from the list.
+            Route::post('{notification}/acknowledge', [NotificationController::class, 'acknowledge'])
+                ->whereNumber('notification')->name('acknowledge');
             Route::delete('{notification}', [NotificationController::class, 'destroy'])
                 ->whereNumber('notification')->name('destroy');
 

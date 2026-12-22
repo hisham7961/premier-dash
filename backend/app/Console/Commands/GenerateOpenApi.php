@@ -1353,6 +1353,7 @@ final class GenerateOpenApi extends Command
         'api.v1.deliveries.show' => 'One movement, with its lines (demanded beside done) and the order it belongs to.',
         'api.v1.notifications.index' => 'This account\'s notifications, re-authorised against the companies the reader holds now rather than the ones they held when each was delivered. A notification carries a figure and often a counterparty, so one for a company since withdrawn is absent from the list and from the unread count; one carrying no company is about the installation rather than a business and stays. Delivered notifications are deleted once past their retention window by premier:prune-notifications — unread ones are kept four times as long, because an owner back from leave should still find what happened while they were away.',
         'api.v1.notifications.read' => 'Mark notifications read.',
+        'api.v1.notifications.acknowledge' => 'Take a legal notice on. It answers the event for everybody who was told, stops the second-level notice, and records who and when. A type nobody has to act on answers 422.',
         'api.v1.notifications.destroy' => 'Delete one notification.',
         'api.v1.notifications.rules.index' => 'Alert types available to this account, and the rules set for them.',
         'api.v1.notifications.rules.upsert' => 'Create or update a rule. Alerts about the platform itself cannot be switched off.',

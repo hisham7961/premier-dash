@@ -28,6 +28,11 @@ final readonly class Candidate
      *                                                Overdue invoices count up; expiring
      *                                                stock counts down.
      * @param  'at_least'|'at_most'  $quantityComparison
+     * @param  int|null  $legalEntityId  The legal entity it is about. It decides the audience when
+     *                                   it is set, because an entity's grant is not a company's.
+     * @param  int  $level  1 for the notice itself, 2 when nobody answered it.
+     * @param  string|null  $alsoRequires  A permission narrower than the type's own, for a notice
+     *                                     only some of the type's readers can do anything about.
      */
     public function __construct(
         public string $type,
@@ -51,6 +56,9 @@ final readonly class Candidate
         public ?CarbonImmutable $occurredAt = null,
         public bool $ageExempt = false,
         public bool $announceOnFirstRun = false,
+        public ?int $legalEntityId = null,
+        public int $level = 1,
+        public ?string $alsoRequires = null,
     ) {}
 
     /**
