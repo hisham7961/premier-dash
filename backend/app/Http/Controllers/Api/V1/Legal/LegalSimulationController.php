@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -144,7 +145,7 @@ final class LegalSimulationController extends Controller
      * a stored scenario is a refusal with a row somebody can later edit the name of. Nothing is
      * written when a request is refused.
      */
-    public function store(AnalyticsRequest $request): JsonResponse
+    public function store(AnalyticsRequest $request, AuditLogger $audit): JsonResponse
     {
         $author = $this->user($request);
         $payload = $this->payload($request);
@@ -185,6 +186,8 @@ final class LegalSimulationController extends Controller
                     : null,
             ], 422);
         }
+
+        $audit->log('legal.scenario.saved', $saved, context: ['scenario_type' => $payload['scenario_type']]);
 
         return response()->json(['data' => $this->library->present($saved, $author)], 201);
     }

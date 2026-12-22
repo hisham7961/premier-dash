@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Models\Approval;
 use App\Models\Concerns\TaxLedgerEntry;
@@ -99,7 +100,10 @@ abstract class TaxLedger
     /** `exclusion_violation`: the constraint that refuses two carried entries sharing a day. */
     private const EXCLUSION_VIOLATION = '23P01';
 
-    public function __construct(private readonly ApprovalGate $approvals) {}
+    public function __construct(
+        private readonly ApprovalGate $approvals,
+        private readonly AuditLogger $audit,
+    ) {}
 
     /** @return class-string<TEntry> */
     abstract protected function entryClass(): string;
@@ -438,6 +442,8 @@ abstract class TaxLedger
             'decided_at' => $now,
         ])->save();
 
+        $this->onTheTrail('carried', $live, $by);
+
         return [$live, []];
     }
 
@@ -491,6 +497,8 @@ abstract class TaxLedger
             foreach ($waiting as $id) {
                 $this->approvals->supersede((int) $id, $by, 'the proposal this request describes was '.$status);
             }
+
+            $this->onTheTrail($status, $entry, $by);
 
             return [$entry->fresh(), []];
         });
@@ -552,8 +560,26 @@ abstract class TaxLedger
         ]);
 
         $entry->forceFill(['content_digest' => $entry->signature()])->save();
+        $this->onTheTrail('proposed', $entry, $by);
 
         return $entry;
+    }
+
+    /**
+     * Who did what to which entry, on the audit trail: the tax and the period, never the figure or
+     * the basis, which have readers of their own.
+     *
+     * @param  TEntry  $entry
+     */
+    private function onTheTrail(string $what, Model $entry, User $by): void
+    {
+        $this->audit->log(str_replace('legal_', 'legal.', $this->subject()).'.'.$what, $entry, context: [
+            'tax_type' => (string) $entry->tax_type,
+            'period_from' => $entry->period_from?->toDateString(),
+            'period_to' => $entry->period_to?->toDateString(),
+            'supersedes_id' => $entry->supersedes_id === null ? null : (int) $entry->supersedes_id,
+            'signature' => $entry->signature(),
+        ], actor: $by);
     }
 
     /**

@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { refusalsOf } from './refusals.js';
+
+const words = {
+    'legal.problem.duplicate:file': 'This file is already here.',
+    'legal.problem.stale': 'This changed after you opened it.',
+};
+const t = (key, values = {}, fallback = key) => words[key] ?? fallback;
+const refused = (payload, over = {}, locale = 'en') => refusalsOf({ status: 422, payload, errors: {}, ...over }, t, locale);
+
+test('a problem is said in words, by its exact name or by its family, and once', () => {
+    assert.deepEqual(refused({ problems: ['duplicate:file', 'stale:value', 'stale:draft'] }), [
+        'This file is already here.', 'This changed after you opened it.',
+    ]);
+});
+
+test('a problem nobody wrote words for leaves the server to say it, and its name is never shown', () => {
+    const payload = { problems: ['something_new:x'], message: 'The letter was not recorded.', message_ar: 'لم تُسجَّل الرسالة.' };
+
+    assert.deepEqual(refused(payload), ['The letter was not recorded.']);
+    assert.deepEqual(refused(payload, {}, 'ar'), ['لم تُسجَّل الرسالة.']);
+    assert.deepEqual(refused({ problems: ['something_new:x'] }), ['legal.frame.refusedUnknown']);
+});
+
+test('a sentence the server wrote for each problem comes before any of ours', () => {
+    const details = [{ en: 'It is closed.', ar: 'أُغلقت.' }, { en: 'It is closed.', ar: 'أُغلقت.' }];
+
+    assert.deepEqual(refused({ details, problems: ['stale:value'] }), ['It is closed.']);
+    assert.deepEqual(refused({ details }, {}, 'ar'), ['أُغلقت.']);
+});
+
+test('a field, a missing permission and a lost connection each say so', () => {
+    assert.deepEqual(refused({}, { errors: { title: ['The title is too long.'] } }), ['The title is too long.']);
+    assert.deepEqual(refused({}, { status: 403 }), ['legal.frame.refusedForbidden']);
+    assert.deepEqual(refused(null, { status: 0 }), ['legal.frame.refusedOffline']);
+    assert.deepEqual(refused(null, { status: 500 }), ['legal.frame.refusedUnknown']);
+});

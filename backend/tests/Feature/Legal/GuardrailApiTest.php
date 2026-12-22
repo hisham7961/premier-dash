@@ -450,13 +450,22 @@ final class GuardrailApiTest extends TestCase
         [$end] = app(PolicyRegistry::class)->end($blocking->policy()->firstOrFail(), 'It is no longer needed here.', $this->owner);
         $this->putInForce($end);
 
-        $rows = AuditLog::query()->where('action', 'like', 'legal.%')->get()->groupBy('action');
+        // Leaving out what was agreed about the rule the policies name: it is public law, and nobody's own.
+        $rows = AuditLog::query()->where('action', 'like', 'legal.%')->get()
+            ->reject(static fn (AuditLog $row): bool => str_starts_with($row->action, 'legal.approval.')
+                && preg_match('/^legal\.(policy|guardrail)\./', (string) $row->context['operation']) !== 1)
+            ->groupBy('action');
 
         foreach ([...GuardrailAudit::ACTIONS, 'legal.approval.granted', 'legal.approval.refused'] as $action) {
             self::assertNotEmpty($rows[$action] ?? [], $action.' left nothing on the trail');
 
             foreach ($rows[$action] as $row) {
-                self::assertSame((int) $this->company->id, (int) $row->company_id, $action);
+                // What was done with one file is its company's. What was agreed about a policy belongs to
+                // whoever the policy covers.
+                self::assertTrue(
+                    (int) $row->company_id === (int) $this->company->id || (int) $row->legal_entity_id === (int) $this->entity->id,
+                    $action.' does not say whose it is',
+                );
                 self::assertLessThanOrEqual(64, strlen($action));
             }
         }

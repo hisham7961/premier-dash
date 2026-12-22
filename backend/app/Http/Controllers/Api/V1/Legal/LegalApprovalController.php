@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Http\Controllers\Controller;
@@ -51,10 +50,7 @@ use Illuminate\Validation\Rule;
  */
 class LegalApprovalController extends Controller
 {
-    public function __construct(
-        private readonly ApprovalGate $gate,
-        private readonly AuditLogger $audit,
-    ) {}
+    public function __construct(private readonly ApprovalGate $gate) {}
 
     /**
      * What is waiting, and what has been decided.
@@ -185,8 +181,6 @@ class LegalApprovalController extends Controller
             $data['qualification'] ?? null,
         );
 
-        $this->record('legal.approval.granted', $approval, $row, $problems, $request);
-
         return $this->answer($row, $problems, $request);
     }
 
@@ -204,8 +198,6 @@ class LegalApprovalController extends Controller
             $data['seen_digest'],
             $data['note'] ?? null,
         );
-
-        $this->record('legal.approval.refused', $approval, $row, $problems, $request);
 
         return $this->answer($row, $problems, $request);
     }
@@ -228,32 +220,7 @@ class LegalApprovalController extends Controller
             $data['note'] ?? null,
         );
 
-        $this->record('legal.approval.withdrawn', $approval, $row, $problems, $request);
-
         return $this->answer($row, $problems, $request);
-    }
-
-    /**
-     * Who decided, on the audit trail, and who tried to and was turned away.
-     *
-     * The approval keeps its own events. This is the copy an owner reads beside sign-ins and exports,
-     * and the second half of it exists nowhere else: a person trying to approve what they may not
-     * leaves no event on the approval, because nothing happened to it.
-     *
-     * @param  list<string>  $problems
-     */
-    private function record(string $action, Approval $asked, ?Approval $decided, array $problems, Request $request): void
-    {
-        $this->audit->log(
-            $decided === null ? 'legal.approval.decision_refused' : $action,
-            $decided ?? $asked,
-            context: [
-                'operation' => (string) $asked->operation,
-                'payload_digest' => (string) $asked->payload_digest,
-            ] + ($decided === null ? ['attempted' => $action, 'problems' => $problems] : []),
-            actor: $request->user(),
-            companyId: $asked->company_id === null ? null : (int) $asked->company_id,
-        );
     }
 
     /**

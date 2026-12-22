@@ -253,7 +253,8 @@ final class DocumentRegister
             $hold ? 'legal.document.hold_placed' : 'legal.document.hold_lifted',
             $document,
             [],
-            ['legal_entity_id' => (int) $document->legal_entity_id, 'reason' => $hold ? trim((string) $reason) : null],
+            // The reason stays on the paper, which shows it to fewer people than read the trail.
+            ['legal_entity_id' => (int) $document->legal_entity_id],
             $by,
         );
 

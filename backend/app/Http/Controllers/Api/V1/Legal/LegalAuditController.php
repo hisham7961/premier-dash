@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Audit\AuditFinding;
 use App\Domain\Legal\Audit\AuditPeriod;
 use App\Domain\Legal\Audit\FindingConfidence;
@@ -81,7 +82,7 @@ class LegalAuditController extends Controller
      * period is indistinguishable, on a screen, from a run that found nothing — and the caller who
      * just asked for an audit is the one most likely to read it that way.
      */
-    public function store(Request $request, LegalEntity $entity): JsonResponse
+    public function store(Request $request, LegalEntity $entity, AuditLogger $trail): JsonResponse
     {
         $validated = $request->validate([
             'frequency' => ['required', 'string', 'in:'.implode(',', AuditPeriod::FREQUENCIES)],
@@ -111,6 +112,7 @@ class LegalAuditController extends Controller
             ], 422);
         }
 
+        $trail->log('legal.audit.run_opened', $run, context: ['frequency' => $validated['frequency'], 'from' => $validated['from'] ?? null, 'to' => $validated['to']]);
         $pass = $this->audit->advance($run);
 
         return response()->json([
@@ -120,7 +122,7 @@ class LegalAuditController extends Controller
     }
 
     /** Settle the next bounded batch of periods. */
-    public function advance(Request $request, LegalEntity $entity, LegalAuditRun $run): JsonResponse
+    public function advance(Request $request, LegalEntity $entity, LegalAuditRun $run, AuditLogger $trail): JsonResponse
     {
         if ((int) $run->legal_entity_id !== (int) $entity->id) {
             // The scope already refuses a run belonging to an entity this reader cannot reach; this
@@ -131,6 +133,7 @@ class LegalAuditController extends Controller
         }
 
         $pass = $this->audit->advance($run);
+        $trail->log('legal.audit.run_advanced', $run);
 
         return response()->json([
             'data' => $this->runPayload($run->fresh() ?? $run),
@@ -213,7 +216,7 @@ class LegalAuditController extends Controller
      * correction is queued, nothing is sent to the accounting source, and the next sweep is what
      * decides whether the condition is still there.
      */
-    public function requestRemediation(Request $request, LegalEntity $entity, LegalAuditFinding $finding): JsonResponse
+    public function requestRemediation(Request $request, LegalEntity $entity, LegalAuditFinding $finding, AuditLogger $trail): JsonResponse
     {
         if ((int) $finding->legal_entity_id !== (int) $entity->id) {
             return response()->json(['message' => __('legal.audit_finding_not_found')], 404);
@@ -233,6 +236,9 @@ class LegalAuditController extends Controller
             'requested_by' => $request->user()?->id,
             'requested_at' => now(),
         ]);
+
+        // What was asked for stays on the request: a note about books can name a customer.
+        $trail->log('legal.audit.remediation_requested', $recorded, context: ['legal_audit_finding_id' => (int) $finding->id]);
 
         return response()->json([
             'data' => [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Governance;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Models\Approval;
@@ -65,7 +66,10 @@ final class GovernanceRegistry
     /** A settlement reason this short is a full stop, which `btrim(…) <> ''` accepts. */
     private const REASON_FLOOR = 10;
 
-    public function __construct(private readonly ApprovalGate $approvals) {}
+    public function __construct(
+        private readonly ApprovalGate $approvals,
+        private readonly AuditLogger $audit,
+    ) {}
 
     /**
      * Every CHECK and trigger on `legal_governance_acts` restated as a readable key.
@@ -163,6 +167,8 @@ final class GovernanceRegistry
             'content_digest' => GovernanceActKind::digestOf($columns),
         ]);
 
+        $this->onTheTrail('drafted', $act, $by);
+
         return [$act, []];
     }
 
@@ -206,6 +212,7 @@ final class GovernanceRegistry
             }
 
             $act->forceFill([...$columns, 'content_digest' => $digest])->save();
+            $this->onTheTrail('revised', $act, $by, ['fields' => array_keys($act->getChanges())]);
         });
 
         return [$act->fresh(), []];
@@ -236,6 +243,7 @@ final class GovernanceRegistry
             }
 
             $act->delete();
+            $this->onTheTrail('discarded', $act, $by);
         });
 
         return [true, []];
@@ -379,6 +387,8 @@ final class GovernanceRegistry
             return [null, ['the_draft_changed_while_it_was_being_recorded']];
         }
 
+        $this->onTheTrail('recorded', $act, $by, ['approval_id' => (int) $consumed->id]);
+
         return [$act->fresh(), []];
     }
 
@@ -500,6 +510,8 @@ final class GovernanceRegistry
             'settled_at' => CarbonImmutable::now(),
         ])->save();
 
+        $this->onTheTrail('withdrawn', $act, $by, ['was_recorded' => $recorded]);
+
         return [$act->fresh(), []];
     }
 
@@ -564,6 +576,8 @@ final class GovernanceRegistry
             'settled_by' => $by->id,
             'settled_at' => CarbonImmutable::now(),
         ])->save();
+
+        $this->onTheTrail('superseded', $act, $by, ['superseded_by_act_id' => (int) $successor->id]);
 
         return [$act->fresh(), []];
     }
@@ -772,6 +786,8 @@ final class GovernanceRegistry
             'recorded_at' => CarbonImmutable::now(),
         ]);
 
+        $this->onTheTrail('proof_recorded', $act, $by, ['proof_id' => (int) $proof->id, 'outcome' => (string) $proof->outcome]);
+
         return [$proof, []];
     }
 
@@ -932,7 +948,25 @@ final class GovernanceRegistry
             'withdrawal_reason' => trim($reason),
         ])->save();
 
+        $this->audit->log('legal.governance_act.proof_withdrawn', $proof, context: [
+            'legal_governance_act_id' => (int) $proof->legal_governance_act_id,
+            'was_the_last_proof_of_existence' => $notices !== [],
+        ], actor: $by);
+
         return [$proof->fresh(), [], $notices];
+    }
+
+    /**
+     * Who did what to which act, on the audit trail.
+     *
+     * The kind and never the title, the particulars or the reason: some kinds name the people a
+     * decision is about, and the trail's readers are not the ones who may read those.
+     *
+     * @param  array<string, mixed>  $about
+     */
+    private function onTheTrail(string $what, LegalGovernanceAct $act, User $by, array $about = []): void
+    {
+        $this->audit->log('legal.governance_act.'.$what, $act, context: ['kind' => (string) $act->kind, ...$about], actor: $by);
     }
 
     // ── What the database would refuse, said before it refuses it ────────────────────────

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Approvals;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\Approval;
@@ -53,9 +54,21 @@ use Illuminate\Support\Facades\DB;
  */
 final class ApprovalGate
 {
+    /** What each event is called on the audit trail, where the owner reads it beside everything else. */
+    private const ON_THE_TRAIL = [
+        ApprovalEvent::REQUESTED => 'legal.approval.requested',
+        ApprovalEvent::APPROVED => 'legal.approval.granted',
+        ApprovalEvent::REJECTED => 'legal.approval.refused',
+        ApprovalEvent::WITHDRAWN => 'legal.approval.withdrawn',
+        ApprovalEvent::SUPERSEDED => 'legal.approval.superseded',
+        ApprovalEvent::CONSUMED => 'legal.approval.used',
+        ApprovalEvent::REFUSED => 'legal.approval.decision_refused',
+    ];
+
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly LegalEntityContext $entities,
+        private readonly AuditLogger $audit,
     ) {}
 
     /**
@@ -223,7 +236,7 @@ final class ApprovalGate
         }
 
         if (! $row->isPending()) {
-            $this->note($row, ApprovalEvent::REFUSED, $row->status, null, null, $by, 'not_pending');
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, Approval::WITHDRAWN, null, $by, 'not_pending');
 
             return [null, ['not_pending']];
         }
@@ -231,7 +244,7 @@ final class ApprovalGate
         $isRequester = (int) $row->requested_by === (int) $by->id;
 
         if (! $isRequester && ! $this->mayDecide($by, $row->operation)) {
-            $this->note($row, ApprovalEvent::REFUSED, $row->status, null, null, $by, 'not_permitted');
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, Approval::WITHDRAWN, null, $by, 'not_permitted');
 
             return [null, ['not_permitted']];
         }
@@ -259,7 +272,7 @@ final class ApprovalGate
         }
 
         if (! $row->isPending()) {
-            $this->note($row, ApprovalEvent::REFUSED, $row->status, null, null, $by, 'not_pending');
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, Approval::SUPERSEDED, null, $by, 'not_pending');
 
             return [null, ['not_pending']];
         }
@@ -501,6 +514,14 @@ final class ApprovalGate
         return $row;
     }
 
+    /**
+     * What happened, on the approval's own history and on the audit trail.
+     *
+     * Both from here, because every transition passes through here: a decision taken on another page
+     * than the approvals one was for a long time on the first and not on the second. The trail names
+     * the operation and the payload by its digest. What the person wrote stays on the approval, whose
+     * readers are not the trail's.
+     */
     private function note(
         Approval $row,
         string $action,
@@ -520,5 +541,14 @@ final class ApprovalGate
             'note' => $note,
             'occurred_at' => now(),
         ]);
+
+        $this->audit->log(
+            self::ON_THE_TRAIL[$action],
+            $row,
+            context: ['operation' => (string) $row->operation, 'payload_digest' => (string) $row->payload_digest]
+                + ($action === ApprovalEvent::REFUSED ? ['attempted' => $to ?? 'used', 'problems' => explode(' ', (string) $note)] : []),
+            actor: $actor,
+            companyId: $row->company_id === null ? null : (int) $row->company_id,
+        );
     }
 }

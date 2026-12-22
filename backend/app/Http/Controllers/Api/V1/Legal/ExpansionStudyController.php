@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Expansion\ComparisonMatrix;
 use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionStudyVersion;
@@ -117,13 +118,16 @@ final class ExpansionStudyController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, AuditLogger $audit): JsonResponse
     {
         [$study, $problems] = $this->studies->save($this->payload($request), $this->user($request));
 
         if ($problems !== [] || $study === null) {
             return $this->refused($problems);
         }
+
+        // Where, and never the title: what a business is thinking of doing next is the study's own.
+        $audit->log('legal.expansion_study.saved', $study, context: ['jurisdiction_ids' => $study->jurisdictionIds()]);
 
         return response()->json(['data' => $this->present($study)], 201);
     }
