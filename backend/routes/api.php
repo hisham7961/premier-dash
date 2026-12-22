@@ -43,6 +43,8 @@ use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
+use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
@@ -50,6 +52,7 @@ use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
+use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
@@ -1683,6 +1686,62 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // company selector decides which, exactly as it does for every other read.
                 Route::get('control-tower', [LegalControlTowerController::class, 'show'])
                     ->name('control-tower.show');
+
+                /*
+                | §24's additional compliance modules.
+                |
+                | The directory first, because a client cannot draw the section without it: which of
+                | the nineteen modules exist, which have a record store behind them, which wait on a
+                | register or a list nobody has connected, and — where the request names an entity —
+                | whether each one applies to it at all. §24 forbids a navigation entry that opens
+                | onto nothing, and this is how a screen keeps that promise instead of hard-coding
+                | nineteen tiles that all look finished.
+                */
+                Route::get('compliance-modules', [ComplianceModuleController::class, 'index'])
+                    ->name('compliance-modules.index');
+
+                /*
+                | Sanctions screening (R24.10, R24.11). Under the entity, because a screening is a
+                | statement about one legal person's directors, shareholders and counterparties.
+                |
+                | `legal.view_sensitive_parties` on top of `legal.view`: the position carries no
+                | name, but a count of screened subjects is a count of this owner's people, and the
+                | route that answered it to a plain `legal.view` reader would be the cheaper way in.
+                | The figure is `unavailable` unless a run actually searched a dated list — never
+                | "clear", which this platform has no word for.
+                */
+                Route::get('entities/{legalEntity}/sanctions-screening', [ComplianceRecordController::class, 'screening'])
+                    ->whereNumber('legalEntity')
+                    ->middleware('permission:legal.view_sensitive_parties')
+                    ->name('sanctions-screening.show');
+
+                /*
+                | §24's internal-control framework (R24.26, R24.27). Over the scope rather than one
+                | entity: a control is a process somebody runs, and the same review often covers
+                | every entity a reader can see.
+                |
+                | `legal.view` alone. A control framework is about process, not parties, and the
+                | response carries no amounts — the exceptions it counts are failures of a review,
+                | not money.
+                */
+                Route::get('internal-controls', [ComplianceRecordController::class, 'controls'])
+                    ->name('internal-controls.index');
+
+                /*
+                | §4's legal cost outlook (R4.18) and §24's cost module (R24.25).
+                |
+                | Three keys and no total: money spent, money owed, and a projection with its own
+                | state, basis and horizon. The projection is computed by the shared forecast engine
+                | in the Intelligence module — Legal may not import it — and this route is the only
+                | place the three figures meet.
+                |
+                | `legal.view_financial_exposure`, the same key that gates every other money figure
+                | in this centre.
+                */
+                Route::get('entities/{legalEntity}/legal-costs', [LegalCostController::class, 'show'])
+                    ->whereNumber('legalEntity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('legal-costs.show');
 
                 /*
                  * §§10 and 12's tax position: what one entity's books recorded as tax over a

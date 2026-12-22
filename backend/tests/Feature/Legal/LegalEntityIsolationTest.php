@@ -11,13 +11,20 @@ use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\Controls\ControlVocabulary;
+use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
+use App\Domain\Legal\Modules\Sanctions\SanctionsVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Company;
+use App\Models\ComplianceControl;
+use App\Models\ComplianceControlException;
+use App\Models\ComplianceControlTest;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalCase;
+use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
@@ -33,6 +40,9 @@ use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\SanctionsListVersion;
+use App\Models\SanctionsPotentialMatch;
+use App\Models\SanctionsScreeningRun;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -82,6 +92,12 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
+        yield 'screening run' => [SanctionsScreeningRun::class, 'legal_entity_id'];
+        yield 'potential match' => [SanctionsPotentialMatch::class, 'legal_entity_id'];
+        yield 'internal control' => [ComplianceControl::class, 'legal_entity_id'];
+        yield 'control test' => [ComplianceControlTest::class, 'legal_entity_id'];
+        yield 'control exception' => [ComplianceControlException::class, 'legal_entity_id'];
+        yield 'legal cost' => [LegalCost::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -138,6 +154,9 @@ final class LegalEntityIsolationTest extends TestCase
         $this->riskEvidenceFor($this->riskFor($entity));
         $this->caseFor($entity);
         $this->governanceProofFor($entity);
+        $this->potentialMatchFor($this->screeningRunFor($entity));
+        $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
+        $this->legalCostFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
@@ -169,6 +188,9 @@ final class LegalEntityIsolationTest extends TestCase
             $this->riskEvidenceFor($this->riskFor($entity));
             $this->caseFor($entity);
             $this->governanceProofFor($entity);
+            $this->potentialMatchFor($this->screeningRunFor($entity));
+            $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
+            $this->legalCostFor($entity);
         }
 
         $reader = $this->userWith([], [$first->id]);
@@ -923,6 +945,127 @@ final class LegalEntityIsolationTest extends TestCase
             'kind' => LegalRiskEvidence::DOCUMENT,
             'reference' => 'ISO-RISK-'.$risk->id,
             'provenance' => 'the isolation fixture',
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /**
+     * One sanctions-screening run under that entity — §24's R24.10.
+     *
+     * Deliberately a run that searched a real, dated list: a blocked run is the easy case, and what
+     * this suite has to prove is that a *completed* screening — the one that carries a count and a
+     * potential match under it — is still invisible to a reader who holds another entity.
+     */
+    private function screeningRunFor(LegalEntity $entity): SanctionsScreeningRun
+    {
+        /** @var SanctionsListVersion $list */
+        $list = SanctionsListVersion::query()->firstOrCreate(
+            ['source_key' => 'sanctions_lists', 'list_key' => 'isolation', 'content_digest' => hash('sha256', 'isolation')],
+            [
+                'publisher' => 'Written by the isolation fixture',
+                'publisher_ar' => 'كتبه تثبيت العزل التجريبي',
+                'published_at' => now()->toDateString(),
+                'retrieved_at' => now(),
+                'entry_count' => 1,
+            ],
+        );
+
+        return SanctionsScreeningRun::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'sanctions_list_version_id' => $list->id,
+            'subject_kind' => SanctionsVocabulary::SUBJECT_DIRECTOR,
+            'subject_label' => 'Written by the isolation fixture',
+            'criteria' => ['name' => 'Written by the isolation fixture'],
+            'outcome' => SanctionsVocabulary::COMPLETED,
+            'potential_matches' => 1,
+            'ran_at' => now(),
+        ]);
+    }
+
+    /**
+     * One potential match under that run.
+     *
+     * The entity is copied from the run, for the reason the risk's evidence copies it: the composite
+     * foreign key refuses a mismatched pair.
+     */
+    private function potentialMatchFor(SanctionsScreeningRun $run): SanctionsPotentialMatch
+    {
+        return SanctionsPotentialMatch::query()->withoutLegalEntityScope()->create([
+            'sanctions_screening_run_id' => $run->id,
+            'legal_entity_id' => $run->legal_entity_id,
+            'list_entry_reference' => 'ISO-LIST-'.$run->id,
+            'list_entry_label' => 'Written by the isolation fixture',
+            'matched_on' => ['name'],
+            'adjudication' => SanctionsVocabulary::PENDING,
+        ]);
+    }
+
+    /** One complete internal control under that entity — §24's R24.26. */
+    private function controlFor(LegalEntity $entity): ComplianceControl
+    {
+        return ComplianceControl::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'control_key' => 'isolation.control',
+            'title' => 'Written by the isolation fixture',
+            'title_ar' => 'كتبه تثبيت العزل التجريبي',
+            'objective' => 'Written by the isolation fixture.',
+            'objective_ar' => 'كتبه تثبيت العزل التجريبي.',
+            'owner_user_id' => $this->userWith([])->id,
+            'required_evidence' => ['reviewer_signoff'],
+            'test_frequency' => ControlVocabulary::ANNUAL,
+            'status' => ControlVocabulary::ACTIVE,
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** One recorded test of that control, which found it wanting. */
+    private function controlTestFor(ComplianceControl $control): ComplianceControlTest
+    {
+        return ComplianceControlTest::query()->withoutLegalEntityScope()->create([
+            'compliance_control_id' => $control->id,
+            'legal_entity_id' => $control->legal_entity_id,
+            'tested_by' => $this->userWith([])->id,
+            'tested_on' => now()->toDateString(),
+            'period_start' => now()->subMonth()->toDateString(),
+            'period_end' => now()->toDateString(),
+            'evidence_examined' => ['sample:ISO-1'],
+            'result' => ControlVocabulary::INEFFECTIVE,
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** The exception that test raised — §24's R24.27. */
+    private function controlExceptionFor(ComplianceControlTest $test): ComplianceControlException
+    {
+        return ComplianceControlException::query()->withoutLegalEntityScope()->create([
+            'compliance_control_id' => $test->compliance_control_id,
+            'compliance_control_test_id' => $test->id,
+            'legal_entity_id' => $test->legal_entity_id,
+            'tested_by' => $test->tested_by,
+            'severity' => RiskVocabulary::LOW,
+            'description' => 'Written by the isolation fixture.',
+            'description_ar' => 'كتبه تثبيت العزل التجريبي.',
+            'owner_user_id' => $this->userWith([])->id,
+            'state' => ControlVocabulary::EXCEPTION_OPEN,
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** One recorded legal cost under that entity — §4's R4.18 and §24's R24.25. */
+    private function legalCostFor(LegalEntity $entity): LegalCost
+    {
+        return LegalCost::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'category' => LegalCostVocabulary::ADVISOR_FEE,
+            'state' => LegalCostVocabulary::INCURRED,
+            'amount' => '1.000000',
+            'currency' => 'AED',
+            'period_start' => now()->subMonth()->startOfMonth()->toDateString(),
+            'period_end' => now()->endOfMonth()->toDateString(),
+            'incurred_on' => now()->toDateString(),
+            'reference' => 'ISO-COST-'.$entity->id,
+            'description' => 'Written by the isolation fixture.',
+            'description_ar' => 'كتبه تثبيت العزل التجريبي.',
             'recorded_at' => now(),
         ]);
     }
