@@ -117,6 +117,15 @@ final class JurisdictionRetention
          */
         'product_compliance_profiles',
 
+        // Where somebody was harmed, and where a product is being taken back. Neither can be read
+        // once the country has gone from it.
+        'product_adverse_events',
+        'product_recall_markets',
+
+        // What an entity has on the ground in a country, and what a rule made of a supply there.
+        'cross_border_presences',
+        'cross_border_determinations',
+
         /*
          * §22's document cabinet and §23's correspondence. Records rather than knowledge, and the
          * reason is the same one that puts `expansion_facts` here: a commercial licence is not law
@@ -145,9 +154,12 @@ final class JurisdictionRetention
      * law belonging to no country, which is worse than a refused delete, and the one guard a
      * `DELETE` issued outside this class would still meet.
      *
+     * `tax_treaty_parties` restricts for the same reason: a treaty with one country left in it is
+     * between nobody and nobody.
+     *
      * @var list<string>
      */
-    public const KNOWLEDGE_TABLES = ['country_packs', 'legal_sources'];
+    public const KNOWLEDGE_TABLES = ['country_packs', 'legal_sources', 'tax_treaty_parties'];
 
     /**
      * Tables holding a record of an authorisation, keyed by `jurisdiction_id`.
@@ -182,6 +194,7 @@ final class JurisdictionRetention
         // §16's registrations, licences and certificates. Each names the regulator that decided it,
         // and a decision whose decider nobody can identify is a decision a reader cannot check.
         'product_compliance_records' => ['product_documents', 'product documents'],
+        'product_site_certificates' => ['site_certificates', 'site certificates'],
 
         // §22 and §23. A licence names the ministry that issued it and a notice names the one
         // that sent it; an authority removed from under either leaves a document whose issuer

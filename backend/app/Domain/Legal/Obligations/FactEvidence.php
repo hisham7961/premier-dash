@@ -20,11 +20,11 @@ use Carbon\CarbonImmutable;
 /**
  * What this platform actually knows about an entity, in the shape a rule may read.
  *
- * {@see RuleInputs} declares where each input comes from - `fact`, `derived`, `supplied` or `sale` -
- * and this is the entity half: it reads dated rows from `legal_entity_facts` and renders them as
+ * {@see RuleInputs} declares where each input comes from - `fact`, `derived`, `supplied`, `sale` or
+ * `record` - and this is the entity half: it reads dated rows from `legal_entity_facts` and renders them as
  * evidence for {@see RuleEvaluator}, and it hands a `derived` input to {@see DerivedFigures}, which
  * adds up what the entity's books say over the window the rule named. `supplied` belongs to whoever
- * is asking (a simulator), and `sale` is not a question asked of an entity at all.
+ * is asking (a simulator), and neither `sale` nor `record` is a question asked of an entity at all.
  *
  * ## An input nobody can answer is left out, deliberately
  *
@@ -215,6 +215,14 @@ final class FactEvidence
                 // decide an entity's obligation from whichever line the query happened to return.
                 // {@see \App\Domain\Legal\Tax\SaleEvidence} answers these, per line group.
                 $gaps[$name] = 'this_question_is_not_asked_of_a_sale';
+
+                continue;
+            }
+
+            if ($source === RuleInputs::FROM_RECORD) {
+                // The same for a field of one recorded row: `RecordQuestion` reads the row and
+                // answers it, and there is no row here to pick one from.
+                $gaps[$name] = 'this_question_is_asked_of_a_record';
 
                 continue;
             }

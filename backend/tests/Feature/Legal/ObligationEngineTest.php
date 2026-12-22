@@ -1591,8 +1591,7 @@ final class ObligationEngineTest extends TestCase
         $entity = $this->entity();
         $other = $this->secondEntity();
 
-        (new EvaluateLegalObligations((int) $entity->id, '2026-12-20'))
-            ->handle(app(ObligationEngine::class), app(LegalEntityContext::class));
+        app()->call([new EvaluateLegalObligations((int) $entity->id, '2026-12-20'), 'handle']);
 
         self::assertSame(1, LegalObligation::query()->withoutLegalEntityScope()->count());
         self::assertSame(
@@ -1616,8 +1615,7 @@ final class ObligationEngineTest extends TestCase
         // The command filters these out, so this can only happen two ways — somebody dispatches the
         // job directly, or an entity was registered when the job was queued and planned by the time
         // it ran. Both are ordinary, and the guard belongs in the job because the job is what writes.
-        (new EvaluateLegalObligations((int) $planned->id))
-            ->handle(app(ObligationEngine::class), app(LegalEntityContext::class));
+        app()->call([new EvaluateLegalObligations((int) $planned->id), 'handle']);
 
         self::assertSame(
             0,
@@ -1637,8 +1635,7 @@ final class ObligationEngineTest extends TestCase
 
         self::assertFalse($context->isUnscoped(), 'the scope was already lifted before the job ran');
 
-        (new EvaluateLegalObligations((int) $entity->id))
-            ->handle(app(ObligationEngine::class), $context);
+        app()->call([new EvaluateLegalObligations((int) $entity->id), 'handle']);
 
         // `runUnscoped` restores the previous state in a `finally`, and this is the assertion that
         // says so: a job that left the scope lifted would hand the next request in the same worker

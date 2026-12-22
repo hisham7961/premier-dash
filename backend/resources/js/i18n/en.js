@@ -872,6 +872,7 @@ export default {
             tasksBlocked: 'Blocked tasks',
             approvalsPending: 'Approvals waiting',
             sourceChanges: 'Source changes to review',
+            crossBorderToReview: 'Cross-border questions to settle',
             taxLiability: 'Estimated tax liability',
             penaltyExposure: 'Potential penalty exposure',
             costForecast: 'Legal cost forecast',

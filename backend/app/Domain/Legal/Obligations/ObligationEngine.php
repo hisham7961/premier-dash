@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RuleReach;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Models\CountryPack;
@@ -15,6 +16,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
+use App\Models\LegalObligationException;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
@@ -79,6 +81,7 @@ final class ObligationEngine
         private readonly ObligationRegistry $registry,
         private readonly LegalEntityContext $context,
         private readonly DeadlineResolver $deadlines,
+        private readonly RecordedDealings $records,
     ) {}
 
     /**
@@ -87,7 +90,8 @@ final class ObligationEngine
      * Safe to call repeatedly: an obligation that already exists and has not changed is reported as
      * unchanged and not written, and one that has been filed is left exactly as it was.
      *
-     * @return array{as_of: string, jurisdiction_ids: list<int>, considered: int, recorded: int,
+     * @return array{as_of: string, jurisdiction_ids: list<int>, market_jurisdiction_ids: list<int>,
+     *               considered: int, recorded: int,
      *               refreshed: int, unchanged: int, left_as_filed: int,
      *               declined: list<array{rule: string, jurisdiction_id: int, reason: string}>,
      *               incomplete: list<array{rule: string, jurisdiction_id: int, reason: string, exception: string}>,
@@ -101,12 +105,20 @@ final class ObligationEngine
 
         /** @var list<int> $jurisdictionIds */
         $jurisdictionIds = $this->context->runUnscoped(
-            fn (): array => $this->jurisdictionsFor($entity, $asOf),
+            static fn (): array => EntityJurisdictions::places($entity, $asOf),
+        );
+
+        /** @var array<int, list<string>> $markets */
+        $markets = $this->context->runUnscoped(
+            fn (): array => EntityJurisdictions::markets($entity, $asOf, $jurisdictionIds, $this->records->reach($entity, $asOf)),
         );
 
         $summary = [
             'as_of' => $date,
             'jurisdiction_ids' => $jurisdictionIds,
+            // Countries this entity is not in and only deals with. Kept apart, because only the
+            // rules that ask about dealing there were put to it.
+            'market_jurisdiction_ids' => array_keys($markets),
             'considered' => 0,
             'recorded' => 0,
             'refreshed' => 0,
@@ -122,6 +134,8 @@ final class ObligationEngine
             // this walk. Counted rather than inferred from the obligations, because an exemption
             // that found nothing to exempt is a thing a curator wants to see.
             'exempted' => 0,
+            // And the ones an earlier scan recorded that no longer hold.
+            'exemptions_ended' => 0,
             // §15's R15.12: obligations closed because a merge superseded the key they were
             // recorded under. Listed rather than counted, because a reader asking why a filing
             // disappeared from their list is asking exactly which row went where.
@@ -135,8 +149,8 @@ final class ObligationEngine
         // bounded to this walk and restored even on a throw, the entity was handed in by the caller
         // rather than discovered here, and every obligation written carries its `legal_entity_id`,
         // so each later read of one goes through the scope as normal.
-        $this->context->runUnscoped(function () use ($entity, $jurisdictionIds, $date, $asOf, &$summary): void {
-            foreach ($jurisdictionIds as $jurisdictionId) {
+        $this->context->runUnscoped(function () use ($entity, $jurisdictionIds, $markets, $date, $asOf, &$summary): void {
+            foreach ([...$jurisdictionIds, ...array_keys($markets)] as $jurisdictionId) {
                 $jurisdiction = Jurisdiction::query()->find($jurisdictionId);
 
                 if (! $jurisdiction instanceof Jurisdiction) {
@@ -152,10 +166,13 @@ final class ObligationEngine
                     continue;
                 }
 
+                $through = $markets[$jurisdictionId] ?? null;
                 $settled = (new RulesInForce)->governingOn(
                     $jurisdictionId,
                     $date,
                     [...self::OBLIGATION_KINDS, RuleOutcome::EXEMPTION],
+                    fn (LegalRule $rule, LegalRuleVersion $version): bool => $rule->kind === RuleOutcome::EXEMPTION
+                        || $this->reaches($version, $through),
                 );
 
                 foreach ($settled['ambiguous'] as $clash) {
@@ -170,10 +187,14 @@ final class ObligationEngine
                 }
 
                 foreach (self::byPack($settled['governing']) as [$pack, $duties, $exemptions]) {
+                    $before = count($summary['obligations']);
+
                     foreach ($duties as [$rule, $version]) {
                         $summary['considered']++;
 
-                        $this->consider($entity, $jurisdiction, $pack, $rule, $version, $asOf, $summary);
+                        $this->consider(
+                            $entity, $jurisdiction, $pack, $rule, $version, $asOf, $through !== null, $summary,
+                        );
                     }
 
                     /*
@@ -187,10 +208,41 @@ final class ObligationEngine
                      * exemption in another pack is about another topic, so it could not name this
                      * obligation even if it tried.
                      */
+                    /** @var list<LegalObligation> $asked */
+                    $asked = array_slice($summary['obligations'], $before);
+                    $keys = array_map(static fn (LegalObligation $row): string => (string) $row->obligation_key, $asked);
+
+                    // An exemption whose own rule is contested today has not stopped holding, so what
+                    // an earlier scan recorded of it is left as it stands.
+                    $found = array_map(intval(...), array_column($settled['ambiguous'], 'rule_id'));
+                    $notFound = [];
+
                     foreach ($exemptions as [$rule, $version]) {
+                        // Where the entity only deals, an exemption from a duty nobody put to it has
+                        // nothing to exempt, and saying so would be a complaint about nothing.
+                        if ($through !== null && ! in_array($pack->topic.':'.$rule->obligation_identity, $keys, true)) {
+                            continue;
+                        }
+
                         $summary['considered']++;
 
-                        $this->considerExemption($entity, $pack, $rule, $version, $asOf, $summary);
+                        $ended = $this->considerExemption($entity, $pack, $rule, $version, $asOf, $summary);
+
+                        if ($ended === null) {
+                            $found[] = (int) $rule->id;
+                        } else {
+                            $notFound[(int) $rule->id] = $ended;
+                        }
+                    }
+
+                    // And the other half: an exemption an earlier scan recorded and this one did
+                    // not find. Only on the obligations this pack was just asked about: last
+                    // quarter's return was exempt last quarter, and stays so.
+                    foreach ($asked as $obligation) {
+                        if ($this->registry->endExemptions($obligation, $found, $notFound, $asOf)) {
+                            $obligation->refresh();
+                            $summary['exemptions_ended']++;
+                        }
                     }
                 }
             }
@@ -216,6 +268,7 @@ final class ObligationEngine
         LegalRule $rule,
         LegalRuleVersion $version,
         CarbonImmutable $asOf,
+        bool $onlyDealsThere,
         array &$summary,
     ): void {
         $jurisdictionId = (int) $jurisdiction->id;
@@ -297,7 +350,18 @@ final class ObligationEngine
             return;
         }
 
+        // A duty that turns on a shipment or a presence is asked of each one recorded in its period.
+        $ofRecords = RecordedDealings::decide($version)
+            ? $this->records->put($version, $entity, $jurisdiction, $period->start, $period->end?->min($asOf) ?? $asOf)
+            : null;
+
+        if ($ofRecords === null && $onlyDealsThere && RecordedDealings::decide($version)) {
+            // The country was reached by a shipment of another period. It asks nothing about this one.
+            return;
+        }
+
         [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
+        $gaps = $ofRecords['gaps'] ?? $gaps;
 
         /*
          * One corrupted rule makes one obligation unknown. It does not abort the entity's walk.
@@ -324,7 +388,7 @@ final class ObligationEngine
          * served trace is the last place to find out. Same for the log line.
          */
         try {
-            $verdict = $version->evaluate($evidence);
+            $verdict = $ofRecords['verdict'] ?? $version->evaluate($evidence);
         } catch (Throwable $corrupted) {
             $verdict = RuleVerdict::couldNotBeEvaluated();
 
@@ -355,6 +419,9 @@ final class ObligationEngine
             ? $this->deadlines->resolve($entity, $jurisdiction, $rule, $outcome, $period, $asOf)
             : Deadline::none('this_kind_of_obligation_does_not_fall_due_on_a_date');
 
+        // Which shipments or presences the answer rests on, by row.
+        $behind = $ofRecords === null ? [] : ['records' => $ofRecords['records']];
+
         [$obligation, $problems, $what] = $this->registry->deriveOrRefresh(
             [
                 'legal_entity_id' => $entity->id,
@@ -379,6 +446,7 @@ final class ObligationEngine
                     // reads as something nobody got round to; §9 asks for the absence to be as
                     // explainable as the date would have been.
                     'deadline' => $deadline->absent,
+                    ...$behind,
                 ],
                 'determined_rule_version_id' => $version->id,
                 'compliance_status' => $this->statusFor($verdict->answer),
@@ -401,6 +469,7 @@ final class ObligationEngine
                     'refused' => $verdict->refused,
                     'unused' => $verdict->unused,
                     'gaps' => $gaps,
+                    ...$behind,
                 ],
             ],
         );
@@ -480,6 +549,7 @@ final class ObligationEngine
      *    applicability.
      *
      * @param  array<string, mixed>  $summary
+     * @return string|null why it does not exempt this entity, or null where it does
      */
     private function considerExemption(
         LegalEntity $entity,
@@ -488,7 +558,7 @@ final class ObligationEngine
         LegalRuleVersion $version,
         CarbonImmutable $asOf,
         array &$summary,
-    ): void {
+    ): ?string {
         $identity = is_string($rule->obligation_identity) ? trim($rule->obligation_identity) : '';
 
         if ($identity === '') {
@@ -498,7 +568,7 @@ final class ObligationEngine
                 'reason' => 'the_exemption_names_no_obligation',
             ];
 
-            return;
+            return LegalObligationException::NO_LONGER_APPLIES;
         }
 
         /** @var array<string, mixed> $outcome */
@@ -515,7 +585,7 @@ final class ObligationEngine
                 'reason' => 'the_exemption_states_no_scope',
             ];
 
-            return;
+            return LegalObligationException::CANNOT_BE_CONFIRMED;
         }
 
         [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
@@ -545,13 +615,15 @@ final class ObligationEngine
                 'exception' => $corrupted::class,
             ]);
 
-            return;
+            return LegalObligationException::CANNOT_BE_CONFIRMED;
         }
 
         if (! $verdict->isYes()) {
             // Nothing to record, and nothing wrong. Most entities are not exempt from most things,
             // and an exemption that answered `no` has said so rather than failed.
-            return;
+            return $verdict->isNo()
+                ? LegalObligationException::NO_LONGER_APPLIES
+                : LegalObligationException::CANNOT_BE_CONFIRMED;
         }
 
         [, $problems, $what] = $this->registry->exempt(
@@ -580,7 +652,7 @@ final class ObligationEngine
                 'reason' => $problems[0],
             ];
 
-            return;
+            return null;
         }
 
         if ($what !== 'unchanged') {
@@ -597,67 +669,71 @@ final class ObligationEngine
                 'gaps' => array_keys($gaps),
             ];
         }
+
+        return null;
     }
 
     /**
-     * Which of the entity's activities this rule read to reach its answer — §15's R15.10.
+     * Which activity this rule's line is about — §15's R15.10.
      *
-     * Derived from what the rule actually asked for and what the entity actually had, rather than
-     * declared: the version's own inputs say which of them read an activity fact, and the evidence
-     * says what those reads came back with. A rule that reads no activity fact contributes under no
-     * activity at all — a general VAT rule applies whatever the business does, and saying it came
-     * in through an activity would be inventing a reason it is owed.
+     * The one of the entity's that the rule **names**. A cosmetics importer that also runs a
+     * warehouse owes the cosmetics return because of the first, and crediting it to whichever of
+     * the two sorts first would send a reader to ask the wrong part of the business.
      *
-     * One code, because a contribution line is one (rule, activity) pair and the unique index says
-     * so. Where a rule reads a *set* of activities the line names the first in sorted order and the
-     * trace carries the rest; splitting one rule's single verdict across several lines would claim
-     * it answered separately for each, which it did not. This is an honest simplification and is
-     * written down as one.
+     * Where the business is not known to do anything the rule names, the line is about the activity
+     * asked for all the same: "undecided, for hosting" is a question somebody can answer, and the
+     * empty code would say the duty is owed whatever the business does. A rule that asks nothing
+     * about activity is the only one that says that.
+     *
+     * One code, because a rule gives one answer and keeps one line. Where it names several of the
+     * entity's activities the line carries the first, and {@see RuleReach} tells a reader the rest.
      *
      * @param  array<string, mixed>  $evidence
      */
     private function activityRead(LegalRuleVersion $version, array $evidence): string
     {
         $inputs = is_array($version->inputs) ? $version->inputs : [];
-        $codes = [];
+        $held = [];
 
         foreach ($inputs as $name => $input) {
-            if (! is_string($name) || ! is_array($input)) {
-                continue;
-            }
-
-            $factKey = (string) ($input['fact_key'] ?? '');
-
-            if (! in_array($factKey, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true)) {
+            if (! is_array($input) || ! in_array($input['fact_key'] ?? null, RuleReach::ACTIVITY_FACTS, true)) {
                 continue;
             }
 
             $answered = $evidence[$name] ?? null;
 
             // A set read arrives as `HeldSet::toEvidence()`: members and a completeness claim.
-            if (is_array($answered) && isset($answered['members']) && is_array($answered['members'])) {
-                foreach ($answered['members'] as $member) {
-                    if (is_string($member) && $member !== '') {
-                        $codes[$member] = true;
-                    }
+            $members = is_array($answered) ? ($answered['members'] ?? []) : [$answered];
+
+            foreach (is_array($members) ? $members : [] as $member) {
+                if (is_string($member) && $member !== '') {
+                    $held[] = $member;
                 }
-
-                continue;
-            }
-
-            if (is_string($answered) && $answered !== '') {
-                $codes[$answered] = true;
             }
         }
 
-        if ($codes === []) {
-            return LegalObligationContribution::NO_ACTIVITY;
-        }
+        sort($held);
 
-        $all = array_keys($codes);
-        sort($all);
+        $named = RuleReach::activities($version);
+        $both = array_values(array_intersect($held, $named));
 
-        return mb_substr($all[0], 0, 64);
+        return mb_substr($both[0] ?? $named[0] ?? $held[0] ?? LegalObligationContribution::NO_ACTIVITY, 0, 64);
+    }
+
+    /**
+     * Whether this entity is close enough to a jurisdiction for a rule of it to be asked.
+     *
+     * Everything is asked where the entity is. Where it only deals, a rule is asked when it reads
+     * the kind of fact that led there: the country's rule about foreign sellers, and not its rule
+     * about employers. An always-true rule of a country nobody is in would otherwise put every
+     * exporter under every duty its customers' countries have.
+     *
+     * @param  list<string>|null  $dealings  the facts and records that led there, or null where the entity is
+     */
+    private function reaches(LegalRuleVersion $version, ?array $dealings): bool
+    {
+        return $dealings === null
+            || array_intersect($dealings, [...RuleReach::facts($version), RuleReach::record($version)]) !== [];
     }
 
     private function statusFor(string $answer): string
@@ -686,61 +762,6 @@ final class ObligationEngine
         };
 
         return is_string($stated) && $stated !== '' ? $stated : null;
-    }
-
-    /**
-     * Every jurisdiction this entity answers to on a date, and their ancestors.
-     *
-     * An entity registered in an emirate answers to the emirate and to the country above it, so each
-     * jurisdiction brings its lineage. Establishments count while they are open and registrations
-     * while they are in force: a branch closed last year does not create this year's obligations, and
-     * §9's dates are what decide, not the row's presence.
-     *
-     * @return list<int>
-     */
-    private function jurisdictionsFor(LegalEntity $entity, CarbonImmutable $asOf): array
-    {
-        $date = $asOf->toDateString();
-        $direct = [];
-
-        if ($entity->jurisdiction_id !== null) {
-            $direct[] = (int) $entity->jurisdiction_id;
-        }
-
-        $establishments = $entity->establishments()
-            ->whereNotNull('jurisdiction_id')
-            ->where(fn ($q) => $q->whereNull('opened_on')->orWhereDate('opened_on', '<=', $date))
-            ->where(fn ($q) => $q->whereNull('closed_on')->orWhereDate('closed_on', '>=', $date))
-            ->pluck('jurisdiction_id');
-
-        $registrations = $entity->registrations()
-            ->whereNotNull('jurisdiction_id')
-            ->where('status', 'active')
-            ->where(fn ($q) => $q->whereNull('effective_from')->orWhereDate('effective_from', '<=', $date))
-            ->where(fn ($q) => $q->whereNull('effective_to')->orWhereDate('effective_to', '>=', $date))
-            ->pluck('jurisdiction_id');
-
-        foreach ([$establishments, $registrations] as $set) {
-            foreach ($set as $id) {
-                $direct[] = (int) $id;
-            }
-        }
-
-        $withAncestors = [];
-
-        foreach (array_values(array_unique($direct)) as $id) {
-            $jurisdiction = Jurisdiction::query()->find($id);
-
-            if (! $jurisdiction instanceof Jurisdiction) {
-                continue;
-            }
-
-            foreach ($jurisdiction->lineage() as $node) {
-                $withAncestors[] = (int) $node->id;
-            }
-        }
-
-        return array_values(array_unique($withAncestors));
     }
 
     /**

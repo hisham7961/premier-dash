@@ -88,6 +88,7 @@ Map<String, dynamic> _tower({
       'tasks_blocked': _ok(1),
       'approvals_pending': _ok(2),
       'source_changes_to_review': _ok(0),
+      'cross_border_to_review': _ok(2),
       // The six §4 names and does not yet measure. Each says so for itself.
       'estimated_tax_liability': _unavailable(
         'not_yet_measured',

@@ -82,6 +82,33 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'`unknown:legal_entity` when it fails. The insert that follows is inside the '
                 .'transaction and carries that id.',
         ],
+        'Domain/Legal/CrossBorder/TwoSides.php::held' => [
+            'kinds' => ['rechecks'],
+            'why' => 'The scope of a request is the entities the reader has selected, and a comparison '
+                .'names a second one they may not have. `isGranted()` is the first statement, and the '
+                .'entity is handed on only when every company behind it is theirs as well.',
+        ],
+        'Domain/Legal/CrossBorder/TwoSides.php::between' => [
+            'kinds' => ['rechecks'],
+            'why' => 'Reads the link between two entities, whose row carries only the lower id. Both '
+                .'have to be held whole first, and a reader who holds one gets the same null as if '
+                .'there were no link.',
+        ],
+        'Domain/Legal/CrossBorder/TwoSides.php::open' => [
+            'kinds' => ['rechecks'],
+            'why' => 'Reads the pairs somebody made under a link, whose rows carry only the lower id. '
+                .'It asks for the grant and then for the link in force, on every read.',
+        ],
+        'Domain/Legal/CrossBorder/TwoSides.php::document' => [
+            'kinds' => ['rechecks'],
+            'why' => 'One document in the file of the other entity of a link that `open()` has just '
+                .'found in force. The grant is asked for again here, and the row is held to that entity.',
+        ],
+        'Domain/Legal/CrossBorder/TwoSides.php::relationships' => [
+            'kinds' => ['rechecks'],
+            'why' => 'Lists links between entities, each filtered to those whose two sides this reader '
+                .'holds whole. A link they hold one side of is left out and not mentioned.',
+        ],
         'Domain/Access/LegalEntityContext.php::grantedIds' => [
             'kinds' => ['derives'],
             'why' => 'It reads `user_legal_entity_access` to compute the scope. Applying the scope '
@@ -132,6 +159,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'at all under the scope. The id came from the command that queued it, the lift covers '
                 .'the lookup alone, and everything the job then decides is decided by the engine '
                 .'against that one entity.',
+        ],
+        'Domain/Legal/CrossBorder/CrossBorderReview.php::again' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'Asks an entity\'s cross-border questions again in the nightly run, which has no '
+                .'signed-in caller. The entity is a parameter handed over by the job, every query '
+                .'names it, and each answer written carries its `legal_entity_id`.',
         ],
         'Console/Commands/EvaluateObligations.php::handle' => [
             'kinds' => ['enumerates'],

@@ -84,6 +84,16 @@ final class LegalRuleApiTest extends TestCase
             ['turnover', 'taxable_turnover', 'purchases', 'taxable_purchases'],
             array_keys($response->json('data.derived_figures')),
         );
+        // What a rule may ask of one recorded row, and of which kind of row.
+        self::assertSame(
+            ['product_file', 'crossing', 'presence', 'payment'],
+            array_values(array_unique(array_column($response->json('data.record_attributes'), 'subject'))),
+        );
+        self::assertSame(['required'], $response->json('data.product_requirements.registration'));
+        self::assertSame(
+            ['supplier_country', 'customer_country', 'dispatch_country', 'destination_country'],
+            $response->json('data.cross_border_questions.place_of_supply'),
+        );
         // The two words a loss relief cannot be written without knowing.
         self::assertSame(['none', 'years', 'indefinite'], $response->json('data.carry_terms'));
         self::assertSame(['corporate_income'], $response->json('data.taxes_that_bear_losses'));

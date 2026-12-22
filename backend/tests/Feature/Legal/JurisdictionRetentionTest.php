@@ -167,6 +167,11 @@ final class JurisdictionRetentionTest extends TestCase
             // still readable, still cited, and answering for nowhere.
             'country_packs.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
+            // An answer about a supply, and what an entity has on the ground, are about a country or
+            // about nothing.
+            'cross_border_determinations.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'cross_border_presences.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             /*
              * §19's comparison content: a figure somebody read out of a jurisdiction's own fee
              * schedule on a named day. Restricted, because detaching it leaves a formation cost
@@ -254,6 +259,10 @@ final class JurisdictionRetentionTest extends TestCase
             // A task's jurisdiction is a filter, copied from its subject, so detaching it loses a
             // column on a board rather than a fact about the law. The subject still knows, and the
             // guard still counts the task, so an owner is told before it comes to this.
+
+            // Where somebody was harmed. The market may be unknown, and once known it stays.
+            'product_adverse_events.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             /*
              * §16's product compliance file RESTRICTS, with `country_packs` and the risk register.
              * A file whose market had been nulled would carry a registration number, an expiry and
@@ -267,7 +276,14 @@ final class JurisdictionRetentionTest extends TestCase
             // is what makes the missing regulator visible instead of blank.
             'product_compliance_records.authority_id -> legal_authorities' => 'SET NULL',
 
+            // The market a product is being taken back from, and the body that certified a factory.
+            'product_recall_markets.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'product_site_certificates.authority_id -> legal_authorities' => 'RESTRICT',
+
             'tasks.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
+            // A treaty with one of its two countries gone is between nobody and nobody.
+            'tax_treaty_parties.jurisdiction_id -> jurisdictions' => 'RESTRICT',
         ], $rules);
     }
 
@@ -309,6 +325,7 @@ final class JurisdictionRetentionTest extends TestCase
                 'governance_proofs' => 0,
                 'cases' => 0,
                 'product_documents' => 0,
+                'site_certificates' => 0,
                 'documents' => 0,
                 'correspondence' => 0,
                 'sources' => 0,

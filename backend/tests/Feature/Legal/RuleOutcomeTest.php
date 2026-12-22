@@ -102,6 +102,30 @@ final class RuleOutcomeTest extends TestCase
             'from' => 'period_end',
             'scope' => 'Tax invoices and credit notes',
         ]];
+
+        yield 'a document a market requires' => [RuleOutcome::PRODUCT_REQUIREMENT, [
+            'subject' => 'registration',
+            'requirement' => 'required',
+        ]];
+
+        yield 'an ingredient with a limit' => [RuleOutcome::PRODUCT_REQUIREMENT, [
+            'subject' => 'ingredient',
+            'requirement' => 'restricted',
+            'names' => 'Invented preservative',
+            'limit' => '0.5',
+            'unit' => 'percent',
+        ]];
+
+        yield 'where a supply takes place' => [RuleOutcome::CROSS_BORDER_TREATMENT, [
+            'question' => 'place_of_supply',
+            'answer' => 'destination_country',
+        ]];
+
+        yield 'a document a border requires' => [RuleOutcome::CROSS_BORDER_TREATMENT, [
+            'question' => 'customs_and_origin',
+            'answer' => 'document_required',
+            'names' => 'Invented certificate of origin',
+        ]];
     }
 
     /**
@@ -141,6 +165,75 @@ final class RuleOutcomeTest extends TestCase
 
         // Adding a kind without a case would otherwise leave its field table asserted by nothing.
         self::assertSame([], array_values(array_diff(RuleOutcome::KINDS, array_keys($covered))));
+    }
+
+    /** @return iterable<string, array{string, array<string, mixed>, list<string>}> */
+    public static function saysNothingUsable(): iterable
+    {
+        $product = RuleOutcome::PRODUCT_REQUIREMENT;
+        $crossing = RuleOutcome::CROSS_BORDER_TREATMENT;
+
+        yield 'a subject nobody declared' => [$product, ['subject' => 'price', 'requirement' => 'required'], ['malformed:subject']];
+
+        yield 'a phrase that is required' => [
+            $product,
+            ['subject' => 'label_phrase', 'requirement' => 'required', 'names' => 'Cures everything'],
+            ['a_requirement_this_subject_cannot_carry:label_phrase'],
+        ];
+
+        yield 'a safety document with no name' => [
+            $product, ['subject' => 'safety_document', 'requirement' => 'required'], ['needs_a_name:safety_document'],
+        ];
+
+        yield 'a label element no label record can hold' => [
+            $product,
+            ['subject' => 'label_element', 'requirement' => 'required', 'names' => 'mood'],
+            ['a_name_no_record_can_hold:label_element'],
+        ];
+
+        yield 'a restriction with no limit' => [
+            $product,
+            ['subject' => 'ingredient', 'requirement' => 'restricted', 'names' => 'Invented preservative'],
+            ['needs_a_limit:ingredient'],
+        ];
+
+        yield 'a limit with no unit' => [
+            $product,
+            ['subject' => 'ingredient', 'requirement' => 'restricted', 'names' => 'Invented preservative', 'limit' => '1'],
+            ['needs_a_unit:limit'],
+        ];
+
+        yield 'a limit on a registration' => [
+            $product,
+            ['subject' => 'registration', 'requirement' => 'required', 'limit' => '1', 'unit' => 'percent'],
+            ['a_limit_on_a_subject_that_has_none:registration'],
+        ];
+
+        yield 'an answer from another question' => [
+            $crossing,
+            ['question' => 'place_of_supply', 'answer' => 'no_exposure'],
+            ['an_answer_this_question_does_not_have:place_of_supply'],
+        ];
+
+        yield 'a country for an answer' => [
+            $crossing,
+            ['question' => 'place_of_supply', 'answer' => 'KW'],
+            ['an_answer_this_question_does_not_have:place_of_supply'],
+        ];
+
+        yield 'a document with no name' => [
+            $crossing,
+            ['question' => 'customs_and_origin', 'answer' => 'document_required'],
+            ['needs_a_name:document_required'],
+        ];
+    }
+
+    /** @param  list<string>  $problems */
+    #[Test]
+    #[DataProvider('saysNothingUsable')]
+    public function a_requirement_or_a_treatment_nobody_could_act_on_is_refused(string $kind, array $outcome, array $problems): void
+    {
+        self::assertSame($problems, RuleOutcome::problemsWith($kind, $outcome));
     }
 
     #[Test]

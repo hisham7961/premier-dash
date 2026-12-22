@@ -76,11 +76,14 @@ class Task extends Model
      */
     public const RISK_CORRECTIVE_ACTION = 'risk_corrective_action';
 
+    /** One thing somebody has to do about a recalled product. As plural, and as named, as the above. */
+    public const RECALL_ACTION = 'recall_action';
+
     /** The kinds a subject may hold more than one live task of. */
-    public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION];
+    public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
 
     /** The kinds the database refuses to leave unassigned. */
-    public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION];
+    public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
 
     public const GENERAL = 'general';
 
@@ -88,7 +91,7 @@ class Task extends Model
     public const KINDS = [
         self::OBLIGATION_FILING, self::OBLIGATION_EVIDENCE, self::OBLIGATION_REVIEW,
         self::SOURCE_REVIEW, self::RULE_REVIEW, self::REGISTRATION_RENEWAL, self::GENERAL,
-        self::RISK_CORRECTIVE_ACTION,
+        self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION,
     ];
 
     public const SCOPE_GLOBAL = 'global';

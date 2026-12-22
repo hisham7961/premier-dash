@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\CrossBorder\CrossBorderReview;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -62,7 +63,7 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
         return 300;
     }
 
-    public function handle(ObligationEngine $engine, LegalEntityContext $context): void
+    public function handle(ObligationEngine $engine, LegalEntityContext $context, CrossBorderReview $crossBorder): void
     {
         // The queue runs as nobody, so the entity this job was given could not be read at all under
         // the scope. Lifted around the lookup only; the engine lifts again around its own walk, and
@@ -125,6 +126,10 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
             // whether this entity's position is fully known, and a flag that appears only when the
             // answer is no is a flag that has to be noticed to be read.
             'complete' => $summary['complete'],
+            // Where a supply is taxed and what a presence abroad amounts to, asked again under
+            // today's rules. An answer that has not moved is not written twice, and a run for a past
+            // period does not replace the answers that stand today.
+            'cross_border_answers_changed' => $this->asOf === null ? $crossBorder->again($entity, CarbonImmutable::today()) : 0,
         ]);
     }
 }

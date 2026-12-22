@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Work;
 
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
+use App\Models\ProductRecall;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
@@ -343,6 +344,12 @@ final class TaskBoard
                 ],
                 [],
             ];
+        }
+
+        if ($subject instanceof ProductRecall) {
+            // No jurisdiction: a recall reaches several markets, and naming one of them here would
+            // hide the task from a reader who filters by another.
+            return [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
         }
 
         return ['', [], ['no_scope_rule_for_subject:'.$subject->getMorphClass()]];

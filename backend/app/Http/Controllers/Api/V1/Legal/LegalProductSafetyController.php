@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Products\ProductFiles;
+use App\Domain\Legal\Products\ProductSafety;
+use App\Domain\Legal\Products\ProductSafetyVocabulary;
+use App\Http\Controllers\Controller;
+use App\Http\Support\ListQuery;
+use App\Http\Support\Refusal;
+use App\Models\LegalEntity;
+use App\Models\Product;
+use App\Models\ProductAdverseEvent;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Reports that a product harmed somebody.
+ *
+ * Everybody who may open the centre sees that a report exists, how serious it was and where it
+ * stands. Who reported it, who was hurt and what is written about them is read only with
+ * `legal.view_adverse_events`, and each time somebody opens those words the audit trail says so.
+ */
+final class LegalProductSafetyController extends Controller
+{
+    private const CATALOGUE = 'legal_products';
+
+    private const SORTABLE = ['reported_on' => 'reported_on', 'severity' => 'severity'];
+
+    public function index(Request $request): JsonResponse
+    {
+        $request->validate([
+            ...ListQuery::rules(self::SORTABLE),
+            'product_id' => ['sometimes', 'integer'],
+            'state' => ['sometimes', 'string', 'in:'.implode(',', ProductSafetyVocabulary::EVENT_STATES)],
+            'severity' => ['sometimes', 'string', 'in:'.implode(',', ProductSafetyVocabulary::SEVERITIES)],
+        ]);
+
+        $query = ProductAdverseEvent::query()
+            ->with(['product:id,name,default_code', 'jurisdiction:id,name,name_ar'])
+            ->when($request->filled('product_id'), fn ($query) => $query->where('product_id', $request->integer('product_id')))
+            ->when($request->filled('state'), fn ($query) => $query->where('state', $request->string('state')->value()))
+            ->when($request->filled('severity'), fn ($query) => $query->where('severity', $request->string('severity')->value()));
+
+        $page = ListQuery::apply($query, $request, self::SORTABLE, 'reported_on', 'desc');
+
+        return response()->json([
+            'data' => collect($page->items())->map(self::summary(...))->all(),
+            'meta' => ListQuery::meta($page, $request, self::SORTABLE, 'reported_on', 'desc'),
+        ]);
+    }
+
+    public function show(Request $request, ProductAdverseEvent $event, AuditLogger $audit): JsonResponse
+    {
+        $event->loadMissing(['product:id,name,default_code', 'jurisdiction:id,name,name_ar', 'recalls:id,reference,state,product_adverse_event_id']);
+        $shown = self::showsThePerson($request->user());
+
+        if ($shown) {
+            $audit->log('legal.product_adverse_event_opened', $event, actor: $request->user(), companyId: (int) $event->company_id);
+        }
+
+        return response()->json(['data' => self::present($event, $shown)]);
+    }
+
+    public function store(Request $request, ProductFiles $files, ProductSafety $safety): JsonResponse
+    {
+        $data = $request->validate([
+            'legal_entity_id' => ['required', 'integer'],
+            'company_id' => ['required', 'integer'],
+            'product_id' => ['required', 'integer'],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'reported_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'occurred_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'source' => ['required', 'string', 'max:32'],
+            'severity' => ['required', 'string', 'max:32'],
+            'batch' => ['sometimes', 'nullable', 'string', 'max:96'],
+            'reporter_name' => ['sometimes', 'nullable', 'string', 'max:200'],
+            'reporter_contact' => ['sometimes', 'nullable', 'string', 'max:300'],
+            'patient_description' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'narrative' => ['sometimes', 'nullable', 'string', 'max:8000'],
+        ]);
+
+        $entity = LegalEntity::query()->find((int) $data['legal_entity_id']);
+
+        if ($entity === null) {
+            return Refusal::notFound(self::CATALOGUE);
+        }
+
+        [$product, $problems] = $files->productOf($entity, (int) $data['company_id'], (int) $data['product_id']);
+
+        if (! $product instanceof Product) {
+            return Refusal::because($problems, self::CATALOGUE);
+        }
+
+        [$event, $problems] = $safety->reportHarm($entity, (int) $data['company_id'], $product, $data, $request->user());
+
+        if ($event === null) {
+            return Refusal::because($problems, self::CATALOGUE);
+        }
+
+        // Whoever typed it in reads it back only if they may read it at all.
+        return response()->json(['data' => self::present(
+            $event->load(['product:id,name,default_code', 'jurisdiction:id,name,name_ar', 'recalls:id,reference,state,product_adverse_event_id']),
+            self::showsThePerson($request->user()),
+        )], 201);
+    }
+
+    /** Move a report along its assessment. */
+    public function update(Request $request, ProductAdverseEvent $event, ProductSafety $safety): JsonResponse
+    {
+        $data = $request->validate([
+            'state' => ['required', 'string', 'in:'.implode(',', ProductSafetyVocabulary::EVENT_STATES)],
+            'assessment' => ['sometimes', 'nullable', 'string', 'max:8000', 'not_in:'.LegalFactKey::MASK],
+        ]);
+
+        [$row, $problems] = $safety->moveReport($event, (string) $data['state'], $data['assessment'] ?? null, $request->user());
+
+        if ($row === null) {
+            return Refusal::because($problems, self::CATALOGUE);
+        }
+
+        return response()->json(['data' => self::present(
+            $row->load(['product:id,name,default_code', 'jurisdiction:id,name,name_ar', 'recalls:id,reference,state,product_adverse_event_id']),
+            self::showsThePerson($request->user()),
+        )]);
+    }
+
+    public static function showsThePerson(User $reader): bool
+    {
+        return $reader->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS);
+    }
+
+    /**
+     * What any reader of the centre sees. Nothing about the person, and nothing that says whether
+     * anything about the person was written down.
+     *
+     * @return array<string, mixed>
+     */
+    public static function summary(ProductAdverseEvent $event): array
+    {
+        $product = $event->relationLoaded('product') ? $event->product : null;
+        $market = $event->relationLoaded('jurisdiction') ? $event->jurisdiction : null;
+
+        return [
+            'id' => (int) $event->id,
+            'reference' => $event->reference,
+            'legal_entity_id' => (int) $event->legal_entity_id,
+            'product_id' => (int) $event->product_id,
+            'product' => $product?->name,
+            'market' => $market?->name,
+            'market_ar' => $market?->name_ar,
+            'reported_on' => $event->reported_on?->toDateString(),
+            'occurred_on' => $event->occurred_on?->toDateString(),
+            'source' => $event->source,
+            'severity' => $event->severity,
+            'state' => $event->state,
+            'batch' => $event->batch,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function present(ProductAdverseEvent $event, bool $shown): array
+    {
+        $personal = [];
+
+        foreach (ProductAdverseEvent::PERSONAL as $field) {
+            $personal[$field] = $shown ? $event->getAttribute($field) : LegalFactKey::MASK;
+        }
+
+        return [
+            ...self::summary($event),
+            'personal' => $personal,
+            'personal_withheld' => ! $shown,
+            'may_move_to' => ProductSafetyVocabulary::EVENT_TRANSITIONS[(string) $event->state] ?? [],
+            'assessed_at' => $event->assessed_at?->toIso8601String(),
+            'recalls' => $event->recalls->map(static fn ($recall): array => [
+                'id' => (int) $recall->id, 'reference' => $recall->reference, 'state' => $recall->state,
+            ])->all(),
+        ];
+    }
+}

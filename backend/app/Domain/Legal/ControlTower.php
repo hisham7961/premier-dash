@@ -10,6 +10,7 @@ use App\Domain\Legal\Modules\Cost\LegalCostLedger;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\Approval;
+use App\Models\CrossBorderDetermination;
 use App\Models\Jurisdiction;
 use App\Models\LegalCost;
 use App\Models\LegalEntity;
@@ -157,6 +158,7 @@ final readonly class ControlTower
                 'tasks_blocked' => Metric::ok((int) Task::query()->where('state', Task::BLOCKED)->count()),
                 'approvals_pending' => $this->pendingApprovals(),
                 'source_changes_to_review' => $this->sourceChanges(),
+                'cross_border_to_review' => $this->crossBorderToReview(),
                 'estimated_tax_liability' => $this->money(
                     $maySeeFinancialExposure,
                     'The tax engine reads rates and bases from reviewed rules, and no pack carries them yet.',
@@ -449,6 +451,17 @@ final readonly class ControlTower
                 .'version on record, and which nobody has reviewed',
             'undetermined' => (int) LegalSourceCheck::query()->whereNull('changed')->count(),
             'undetermined_is' => 'checks that could not tell whether the source moved — not counted as change',
+        ]);
+    }
+
+    /** Questions about a crossing, a presence or a payment that no rule settled and no person has. */
+    private function crossBorderToReview(): Metric
+    {
+        $open = CrossBorderDetermination::query()->standing()->open();
+
+        return Metric::ok((int) $open->count(), [
+            'definition' => 'answers that are for a person to settle or that could not be given. '
+                .'None of them is among the obligations counted as compliant',
         ]);
     }
 
