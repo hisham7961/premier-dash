@@ -1,0 +1,73 @@
+/*
+ * Saying which accounts are the owners', the lenders' and next year's: the sheet the audit sends
+ * its reader to when a check cannot be made without it.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPage } from '../../testing/openPage.mjs';
+
+const role = (id, label, label_ar, groups) => ({ id, label, label_ar, description: `${label}, described.`, description_ar: `${label_ar}، موصوف.`, groups });
+const sheet = (given = null) => ({
+    data: {
+        company_id: 7, company_name: 'Second Trading',
+        accounts: [
+            { account_id: 1, code: '2310', name: 'Bank facility', group: 'liability', role: given, note: null },
+            { account_id: 2, code: '3010', name: 'Capital', group: 'equity', role: 'owner_capital', note: null },
+        ],
+    },
+    meta: {
+        roles: [
+            role('owner_capital', 'Owners\' capital', 'رأس مال الملّاك', ['equity']),
+            role('loan_received', 'Loan received', 'قرض مستلَم', ['liability']),
+        ],
+        named: given === null ? 1 : 2, note: 'Never written to Odoo.', note_ar: 'لا يُكتَب في أودو.',
+    },
+});
+
+const open = async (path, answers, options, look) => {
+    const page = await openPage(path, { permissions: ['admin.view', 'admin.manage_settings'], ...options, answers });
+    try {
+        await look(page);
+    } finally {
+        page.close();
+    }
+};
+
+test('the sheet opens on the company the reader came from, and each account is offered only what fits it', async () => {
+    let given = null;
+
+    await open('/admin/accounts?side=roles&company=7', {
+        '/admin/account-roles': () => sheet(given),
+        'PATCH /admin/account-roles/1': ({ body }) => { given = body.role; return { data: { account_id: 1, code: '2310', role: given } }; },
+    }, {}, async (page) => {
+        assert.equal(page.asked.find((request) => request.path === '/admin/account-roles').query.get('company_id'), '7');
+        assert.match(page.text(), /Second Trading\nAccounts with a role: 1 of 2\./);
+
+        const [loan, capital] = page.all('select');
+        assert.deepEqual(loan.all('option').map((one) => one.text()), ['No role', 'Loan received']);
+        assert.deepEqual(capital.all('option').map((one) => one.text()), ['No role', 'Owners\' capital']);
+
+        await page.fire(loan, 'change', { target: { value: 'loan_received' } });
+        assert.deepEqual(page.asked.find((request) => request.method === 'PATCH').body, { role: 'loan_received' });
+        assert.match(page.text(), /Accounts with a role: 2 of 2\./);
+
+        await page.fire(page.all('select')[0], 'change', { target: { value: '' } });
+        assert.deepEqual(page.asked.filter((request) => request.method === 'PATCH').at(-1).body, { role: null }, 'taking it back is not an empty word');
+    });
+});
+
+test('a role that does not fit is refused in words and nothing is changed', async () => {
+    const refused = { error: 'role_does_not_fit', message: 'This role cannot sit there.', message_ar: 'لا يصلح هذا الدور هنا.' };
+
+    await open('/admin/accounts?side=roles', {
+        '/admin/account-roles': sheet(),
+        'PATCH /admin/account-roles/1': () => new Response(JSON.stringify(refused), { status: 422 }),
+    }, { locale: 'ar' }, async (page) => {
+        assert.equal(page.asked.find((request) => request.path === '/admin/account-roles').query.get('company_id'), null);
+        await page.fire(page.all('select')[0], 'change', { target: { value: 'loan_received' } });
+
+        assert.match(page.text(), /لا يصلح هذا الدور هنا\./);
+        assert.match(page.text(), /الحسابات التي لها دور: 1 من 2\./);
+        assert.deepEqual(page.driftingFigures(), []);
+    });
+});

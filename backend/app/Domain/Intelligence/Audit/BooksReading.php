@@ -199,11 +199,22 @@ final class BooksReading
         );
     }
 
-    /** What a person wrote may name people: for a reader who may see those, or for whoever wrote it. */
-    public function mayReadWordsOf(?int $authorId): bool
+    /**
+     * What a check looks for, how, and what to do about what it finds.
+     *
+     * @return array<string, string>
+     */
+    public static function about(LedgerCheck $check): array
     {
-        return $authorId === (int) $this->reader->id
-            || $this->reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        $said = ['title' => $check->title(), 'method' => $check->method(), 'remediation' => $check->remediation()];
+
+        return [
+            'check' => $check->key(),
+            'severity' => $check->severity(),
+            'confidence' => $check->confidence(),
+            ...array_map(static fn (array $words): string => $words['en'], $said),
+            ...array_combine(array_map(static fn (string $key): string => $key.'_ar', array_keys($said)), array_column($said, 'ar')),
+        ];
     }
 
     public static function stateOf(BooksAuditFinding $finding): string
@@ -222,9 +233,13 @@ final class BooksReading
      *
      * @return Collection<int, BooksAuditSweep>
      */
-    public function runs(int $companyId, int $limit): Collection
+    public function runs(int $companyId, int $limit, ?string $span = null): Collection
     {
-        return $this->ofThisReader()->where('company_id', $companyId)->orderByDesc('opened_at')->orderByDesc('id')->limit($limit)->get();
+        return $this->ofThisReader()
+            ->where('company_id', $companyId)
+            ->when($span !== null, static fn (Builder $kind): Builder => $kind->where('span', $span))
+            ->orderByDesc('opened_at')->orderByDesc('id')
+            ->limit($limit)->get();
     }
 
     /** @param  list<int>  $companyIds */

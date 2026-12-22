@@ -14,7 +14,9 @@ use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\BooksReading;
 use App\Domain\Intelligence\Audit\BooksSweep;
 use App\Domain\Intelligence\Audit\FindingRegister;
+use App\Domain\Intelligence\Audit\LedgerCheck;
 use App\Domain\Intelligence\Insights\Insight;
+use App\Domain\Legal\Audit\AuditProblems;
 use App\Domain\Legal\Audit\RemediationRequests;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Reporting\AuditFindingsView;
@@ -23,13 +25,13 @@ use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RemediationRequestResource;
 use App\Jobs\RunBooksAudit;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
 use App\Models\Company;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalEntity;
-use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -51,6 +53,8 @@ use Illuminate\Validation\Rule;
 final class BooksAuditController extends Controller
 {
     private const PER_PAGE = 25;
+
+    private const MOST_PER_PAGE = 100;
 
     /** Records one check names when somebody asks it about a period of their own. */
     private const LIVE_EVIDENCE = 50;
@@ -137,18 +141,25 @@ final class BooksAuditController extends Controller
             'state' => ['nullable', Rule::in(BooksReading::STATES)],
             'check' => ['nullable', 'string', 'max:64'],
             'new' => ['nullable', 'boolean'],
+            // What concerns these days, on whichever of them it was recorded.
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:'.self::MOST_PER_PAGE],
         ]);
         $company = $this->chosen($request, $this->companiesOf($entity));
         $reading = $this->reading($request);
+        $check = isset($asked['check']) ? $this->readable($request, $asked['check']) : null;
 
         if ($company === null) {
-            return response()->json(['data' => [], 'meta' => [...$this->meta($request), 'total' => 0, 'page' => 1, 'pages' => 1]]);
+            return response()->json(['data' => [], 'meta' => [...$this->meta($request), 'total' => 0, 'page' => 1, 'per_page' => self::PER_PAGE, 'last_page' => 1]]);
         }
 
         $last = $this->sweeps->latest((int) $company->id, BooksAuditSweep::RECENT);
         $page = $reading->findings((int) $company->id)
             ->with('how')
-            ->when(($asked['check'] ?? null) !== null, static fn ($query) => $query->where('check_key', $asked['check']))
+            ->when($check, static fn ($query, LedgerCheck $one) => $query->where('check_key', $one->key()))
+            ->when($asked['from'] ?? null, static fn ($query, string $from) => $query->where('ends_on', '>=', $from))
+            ->when($asked['to'] ?? null, static fn ($query, string $to) => $query->where('starts_on', '<=', $to))
             ->when($request->boolean('new') && $last !== null, static fn ($query) => $query->newIn($last))
             ->tap(static fn ($query) => match ($asked['state'] ?? BooksReading::OPEN) {
                 BooksReading::GONE => $query->whereNotNull('gone_at'),
@@ -156,16 +167,18 @@ final class BooksAuditController extends Controller
                 default => $query->stillOpen(),
             })
             ->worstFirst()
-            ->paginate(self::PER_PAGE);
+            ->paginate((int) ($asked['per_page'] ?? self::PER_PAGE));
 
         return response()->json([
             'data' => $reading->lines($page->getCollection(), $last),
             'meta' => [
                 ...$this->meta($request),
-                'company_id' => (int) $company->id,
+                'company' => self::companyPayload($company),
+                'check' => $check === null ? null : BooksReading::about($check),
                 'total' => $page->total(),
                 'page' => $page->currentPage(),
-                'pages' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'last_page' => $page->lastPage(),
             ],
         ]);
     }
@@ -207,7 +220,7 @@ final class BooksAuditController extends Controller
         }
 
         return response()->json([
-            'data' => $this->requestPayload($recorded, $this->reading($request)),
+            'data' => RemediationRequestResource::one($recorded, $request->user()),
             'meta' => [
                 ...$this->meta($request),
                 'nothing_was_sent_to_the_source' => __('legal.audit_remediation_is_a_request_only', [], 'en'),
@@ -245,8 +258,8 @@ final class BooksAuditController extends Controller
     public function check(Request $request, LegalEntity $entity, string $check): JsonResponse
     {
         $company = $this->chosen($request, $this->companiesOf($entity));
-        abort_if($company === null || $this->audit->check($check) === null, 404);
-        abort_unless(in_array($check, $this->audit->readableBy($request->user()), true), 403);
+        abort_if($company === null, 404);
+        $one = $this->readable($request, $check);
 
         $asked = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d'],
@@ -271,7 +284,7 @@ final class BooksAuditController extends Controller
         $report = $this->audit->run(
             new AuditScope([(int) $company->id], DateRange::of($from, $to), self::LIVE_EVIDENCE, besideIds: $beside),
             $request->user(),
-            [$check],
+            [$one->key()],
         );
         $reading = $this->reading($request);
         $ran = $report['findings'][0] ?? null;
@@ -289,13 +302,18 @@ final class BooksAuditController extends Controller
         ]);
     }
 
-    /** The runs over one company's books, the latest first. */
+    /** The runs over one company's books, the latest first: all of them, or those of one kind. */
     public function sweeps(Request $request, LegalEntity $entity): JsonResponse
     {
+        // Asked for by kind because there is a run a day, and a look back over the years would soon
+        // be behind all of them.
+        $asked = $request->validate(['span' => ['nullable', Rule::in(BooksAuditSweep::SPANS)]]);
         $company = $this->chosen($request, $this->companiesOf($entity));
 
         return response()->json([
-            'data' => $company === null ? [] : $this->reading($request)->runs((int) $company->id, self::RUNS)->map(BooksReading::describe(...))->values()->all(),
+            'data' => $company === null ? [] : $this->reading($request)
+                ->runs((int) $company->id, self::RUNS, $asked['span'] ?? null)
+                ->map(BooksReading::describe(...))->values()->all(),
             'meta' => [
                 ...$this->meta($request),
                 'company_id' => $company?->id,
@@ -461,6 +479,15 @@ final class BooksAuditController extends Controller
         return $company;
     }
 
+    /** One nobody has written is not found, and one that is another role's is refused. */
+    private function readable(Request $request, string $check): LedgerCheck
+    {
+        $found = $this->audit->check($check) ?? abort(404);
+        abort_unless(in_array($check, $this->audit->readableBy($request->user()), true), 403);
+
+        return $found;
+    }
+
     private function reading(Request $request): BooksReading
     {
         return new BooksReading($this->audit, $request->user(), $this->companies->grantedIds());
@@ -514,7 +541,7 @@ final class BooksAuditController extends Controller
         $finding->loadMissing(['how', 'company', 'explainer']);
         $mayAct = $request->user()->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS);
         $other = $finding->other_company_id === null ? null : Company::query()->find($finding->other_company_id);
-        $readable = $reading->mayReadWordsOf($finding->explained_by);
+        $readable = RemediationRequestResource::mayReadWordsOf($finding->explained_by, $request->user());
 
         return response()->json([
             'data' => [
@@ -531,35 +558,13 @@ final class BooksAuditController extends Controller
                     'stands' => $finding->isExplained(),
                 ],
                 'requests' => $finding->requests()->with(['requester', 'task.assignee'])->orderByDesc('id')->get()
-                    ->map(fn (LegalAuditRemediationRequest $row): array => $this->requestPayload($row, $reading))->all(),
+                    ->map(static fn (LegalAuditRemediationRequest $row): array => RemediationRequestResource::one($row, $request->user()))->all(),
                 'may_be_asked' => $mayAct
                     ? $this->whoMayOpen($finding)->map(static fn (User $user): array => ['id' => (int) $user->id, 'name' => (string) $user->name])->all()
                     : [],
             ],
             'meta' => $this->meta($request),
         ]);
-    }
-
-    /** @return array<string, mixed> */
-    private function requestPayload(LegalAuditRemediationRequest $row, BooksReading $reading): array
-    {
-        $task = $row->loadMissing(['requester', 'task.assignee'])->task;
-        $readable = $reading->mayReadWordsOf($row->requested_by);
-
-        return [
-            'id' => (int) $row->id,
-            'state' => (string) $row->state,
-            'note' => $readable ? (string) $row->note : null,
-            'withheld' => ! $readable,
-            'requested_by' => $row->requester?->name,
-            'requested_at' => $row->requested_at?->toIso8601String(),
-            'task' => $task instanceof Task ? [
-                'id' => (int) $task->id,
-                'state' => (string) $task->state,
-                'assigned_to' => $task->assignee?->name,
-                'target_on' => $task->target_on?->toDateString(),
-            ] : null,
-        ];
     }
 
     /** @return array{id: int, name: string, currency_code: ?string} */
@@ -571,7 +576,11 @@ final class BooksAuditController extends Controller
     /** @param  list<string>  $problems */
     private function refused(array $problems): JsonResponse
     {
-        return response()->json(['message' => __('legal.audit_step_refused'), 'problems' => $problems], 422);
+        return response()->json([
+            'message' => __('legal.audit_step_refused'),
+            'problems' => $problems,
+            'details' => AuditProblems::explain($problems),
+        ], 422);
     }
 
     /**
@@ -593,8 +602,9 @@ final class BooksAuditController extends Controller
                 'run' => $mayAct,
                 'act' => $mayAct,
                 'export' => $user->hasPermission(Permissions::REPORTS_EXPORT),
-                // Where a company says which accounts are its owners', lenders' and so on.
-                'classify' => $user->hasPermission(Permissions::ADMIN_MANAGE_SETTINGS),
+                // Where a company says which accounts are its owners', lenders' and so on. The page
+                // it is done on asks for both.
+                'classify' => $user->hasPermission(Permissions::ADMIN_VIEW) && $user->hasPermission(Permissions::ADMIN_MANAGE_SETTINGS),
             ],
         ];
     }

@@ -1,0 +1,536 @@
+/*
+ * The audit pages of the Legal & Compliance Center, opened and read.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPage } from '../../testing/openPage.mjs';
+import { legalEntities } from '../../testing/legal.mjs';
+
+const BOOKS = '/legal/entities/1/books-audit';
+const COMPARISONS = '/legal/entities/1/audit-runs';
+
+/** Opens a page about entity 1 with these answers, reads it, and closes it. */
+async function read(path, answers, options = {}, look = () => {}) {
+    const page = await openPage(path, { ...options, answers: { '/legal/entities': legalEntities(), ...answers } });
+    try {
+        await look(page);
+
+        return page.text();
+    } finally {
+        page.close();
+    }
+}
+
+const times = (text, sentence) => text.split(sentence).length - 1;
+const refusal = (status, body) => new Response(JSON.stringify(body), { status });
+
+/* ── What the server sends ────────────────────────────────────────────────────────────── */
+
+const said = {
+    not_an_audit_opinion: 'A set of checks against recorded data.',
+    not_an_audit_opinion_ar: 'مجموعة فحوص على بيانات مسجَّلة.',
+    source_is_read_only: 'The audit never writes to the source.',
+    source_is_read_only_ar: 'لا يكتب التدقيق في المصدر أبداً.',
+};
+const may = (over = {}) => ({ run: true, act: true, export: true, classify: true, ...over });
+const company = { id: 1, name: 'First Trading', currency_code: 'KWD' };
+const notHeld = ['Bank statements are not mirrored.', 'كشوف البنك غير منسوخة.'];
+const notStated = ['Nobody has said which accounts are whose.', 'لم يحدّد أحد غرض الحسابات.'];
+
+const check = (key, over = {}) => ({
+    check: key, title: `Check ${key}`, title_ar: `فحص ${key}`, severity: 'notable', confidence: 'warning',
+    state: 'clean', code: null, reason: null, reason_ar: null, examined: 1200, affected: 0, capped: false,
+    conditions: [], unjudged: [], affected_periods: [], open: 0, explained: 0, new: 0, ...over,
+});
+const unread = (key, [reason, reasonAr], code = 'source_not_held') => check(key, { state: 'not_checked', code, reason, reason_ar: reasonAr, examined: null });
+
+const run = (over = {}) => ({
+    id: 40, company_id: 1, span: 'recent', state: 'complete', from: '2025-12-01', to: '2026-12-22', starts_at: 'usual_window',
+    earliest_record: '2024-10-02', checks_asked: 6, checks_settled: 6, opened_by: null,
+    opened_at: '2026-12-22T02:10:00Z', finished_at: '2026-12-22T02:11:00Z', ...over,
+});
+
+const checks = [
+    check('possible_duplicates', { state: 'found', severity: 'notable', affected: 12, open: 9, explained: 1, new: 2 }),
+    check('payment_status', { state: 'found', severity: 'urgent', confidence: 'confirmed', affected: 3, open: 3 }),
+    check('entries_balance'),
+    unread('bank_statements', notHeld),
+    unread('fixed_assets', notHeld),
+    unread('loans', notStated, 'not_classified'),
+    unread('exchange_rates', ['Every entry is in the currency of the books.', 'كل القيود بعملة الدفاتر.'], 'nothing_to_examine'),
+];
+
+const books = (over = {}, meta = {}) => ({
+    data: {
+        companies: [company], companies_not_open: 0, company, last_run: run(), history_run: null, running: [],
+        open: 12, urgent: 3, new: 2, explained: 1, checks, withheld: [], ...over,
+    },
+    meta: { ...said, may: may(), ...meta },
+});
+
+const audit = (answer, options, look, more = {}) => read('/legal/audit', { [BOOKS]: answer, ...more }, options, look);
+
+/* ── What is open now ─────────────────────────────────────────────────────────────────── */
+
+test('what is open leads, the worst of it first, and what nobody could look at stands beside it', async () => {
+    const text = await audit(books());
+
+    assert.match(text, /Open findings\n12\n3 of them should not wait\. 2 are new since the run before\./);
+    assert.match(text, /3 of 7 checks could be made\n1 more has been explained\nLooked at on Dec 22, 2026/);
+    assert.ok(text.indexOf('Check payment_status') < text.indexOf('Check possible_duplicates'), 'the urgent one comes first');
+    assert.match(text, /What could not be looked at\nNone of this is reported as right\.\nCheck bank_statements, Check fixed_assets\nBank statements are not mirrored\./);
+    assert.equal(times(text, 'Bank statements are not mirrored.'), 1, 'two checks share the reason, and it is said once');
+    assert.match(text, /1 check found nothing/);
+    assert.match(text, /1 check had nothing of its kind to look at/);
+    assert.match(text, /They are not an audit opinion/);
+});
+
+test('books nobody has looked at do not read as books with nothing open', async () => {
+    const empty = books({ last_run: null, open: 0, urgent: 0, new: 0, explained: 0, checks: checks.map((row) => ({ ...row, state: 'not_attempted', open: 0, explained: 0, new: 0 })) });
+    let started = false;
+
+    const text = await audit(() => (started ? books({ ...empty.data, running: [run({ id: 41, state: 'open', checks_settled: 2, finished_at: null })] }) : empty), {}, async (page) => {
+        assert.match(page.text(), /Nobody has looked at these books yet/);
+        assert.doesNotMatch(page.text(), /\n0\n|found nothing|Nothing is open/);
+
+        await page.click('Run the checks now');
+        assert.deepEqual(page.asked.find((request) => request.method === 'POST').body, { company_id: 1, span: 'recent' });
+    }, { [`POST ${BOOKS}/sweeps`]: () => { started = true; return { data: run({ id: 41, state: 'open' }), meta: said }; } });
+
+    assert.match(text, /The checks are running: 2 of 6 done\./);
+    assert.doesNotMatch(text, /Run the checks now/, 'one run at a time');
+});
+
+test('a run under way can be stopped, and what it settled is kept', async () => {
+    const running = run({ id: 41, state: 'open', checks_settled: 4, finished_at: null });
+    let stopped = false;
+
+    await audit(() => books({ running: stopped ? [] : [running] }), {}, async (page) => {
+        await page.click('Stop');
+        assert.ok(page.asked.some((request) => request.method === 'POST' && request.path === `${BOOKS}/sweeps/41/stop`));
+        assert.doesNotMatch(page.text(), /The checks are running/);
+    }, { [`POST ${BOOKS}/sweeps/41/stop`]: () => { stopped = true; return { data: { ...running, state: 'abandoned' }, meta: said }; } });
+});
+
+test('a reader is offered what they may do and told what their role leaves out', async () => {
+    const answer = books(
+        { withheld: [{ check: 'owner_movements', title: 'What moved between the company and its owners', title_ar: 'ما انتقل بين الشركة وملاكها' }] },
+        { may: may({ run: false, act: false, export: false, classify: false }) },
+    );
+    const text = await audit(answer, { permissions: ['legal.view'] });
+
+    assert.match(text, /Your role does not open these checks: What moved between the company and its owners\./);
+    assert.doesNotMatch(text, /Run the checks now|Download|Say what each account is for/);
+
+    assert.match(await audit(books()), /Nobody has said which accounts are whose\. Say what each account is for/, 'somebody who can settle it is taken there');
+});
+
+test('one company is read at a time, and the entity\'s others are chosen and never added up', async () => {
+    const second = { id: 7, name: 'Second Trading', currency_code: 'AED' };
+    const entity = legalEntities({ company_links: [1, 7].map((id) => ({ id, company_id: id, company_name: `Company ${id}`, link_state: 'verified' })) });
+    const answer = ({ query }) => books(Number(query.get('company_id')) === 7
+        ? { companies: [company, second], company: second, open: 4 }
+        : { companies: [company, second], companies_not_open: 1 });
+
+    await read('/legal/audit', { '/legal/entities': entity, [BOOKS]: answer }, {}, async (page) => {
+        assert.match(page.text(), /1 more company of this entity is not open to you\./);
+        await page.fill('Company', 7);
+        assert.match(page.text(), /Open findings\n4\n/);
+        assert.equal(page.where().query.company, '7');
+    });
+
+    // An address naming a company of another entity opens on this one's own books.
+    await read('/legal/audit?company=99', { [BOOKS]: books() }, {}, (page) => {
+        assert.equal(page.asked.at(-1).query.get('company_id'), null);
+    });
+});
+
+test('an entity with no books says so, and a failure can be tried again', async () => {
+    const none = books({ companies: [], company: null, last_run: null, checks: [] });
+    assert.match(await audit(none), /No books to look at\nNo company that you may open is linked to this legal entity\./);
+
+    let tries = 0;
+    await audit(() => { tries += 1; return tries === 1 ? refusal(500, {}) : books(); }, {}, async (page) => {
+        await page.click('Try again');
+        assert.match(page.text(), /Open findings\n12/);
+    });
+});
+
+test('the file is made by the server, and a kind it cannot make is said', async () => {
+    await audit(books(), {}, async (page) => {
+        await page.click('Download');
+        await page.fill('Which findings', 'explained');
+        await page.fill('Kind of file', 'pdf');
+        await page.fire(page.all('button').filter((button) => button.text() === 'Download').at(-1), 'click');
+
+        assert.deepEqual(page.asked.at(-1).body, { company_id: 1, state: 'explained', format: 'pdf' });
+        assert.match(page.text(), /This server cannot make a PDF\. Choose Excel or CSV\./);
+    }, { [`POST ${BOOKS}/export`]: () => refusal(503, { error: 'pdf_unavailable', message: 'No browser.', formats: ['csv', 'xlsx'] }) });
+});
+
+/* ── One check ────────────────────────────────────────────────────────────────────────── */
+
+const about = {
+    check: 'payment_status', title: 'Payment state against what is owed', title_ar: 'حالة السداد مقابل المستحق',
+    severity: 'urgent', confidence: 'confirmed', method: 'Each document is read twice.', method_ar: 'يُقرأ كل مستند مرتين.',
+    remediation: 'Open the document in Odoo and look at its reconciliation.', remediation_ar: 'افتح المستند في أودو وراجع تسويته.',
+};
+const line = (id, over = {}) => ({
+    id, check: 'payment_status', title: about.title, title_ar: about.title_ar, severity: 'urgent', confidence: 'confirmed',
+    condition: 'settled_but_owed', note: 'It is marked paid and 40.500 is still owed.', note_ar: 'مسجَّل مدفوعاً وما زال 40.500 مستحقاً.',
+    kind: 'invoice', reference: `INV/2026/${id}`, date: '2026-03-04', amount: '-40.500', currency: 'KWD', affected_periods: ['2026-03'],
+    state: 'open', new: false, first_seen_at: '2026-12-01T02:10:00Z', last_seen_at: '2026-12-22T02:10:00Z', gone_at: null, reopened_at: null,
+    link: { type: 'invoice', id: 900 + id }, ...over,
+});
+const list = (rows, over = {}) => ({ data: rows, meta: { ...said, may: may(), check: about, company, page: 1, per_page: 25, total: rows.length, last_page: 1, ...over } });
+
+test('a check says what to do before it lists what it found', async () => {
+    const text = await read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list([line(1, { new: true }), line(2)]) }, {}, (page) => {
+        const { query } = page.asked.at(-1);
+        assert.deepEqual([query.get('check'), query.get('state')], ['payment_status', 'open']);
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/findings/1'));
+    });
+
+    assert.match(text, /Payment state against what is owed/);
+    assert.ok(text.indexOf('look at its reconciliation') < text.indexOf('INV/2026/1'));
+    assert.match(text, /It is marked paid and 40\.500 is still owed\.INV\/2026\/1 New\nMar 04, 2026\n−40\.500 ?KWD/);
+});
+
+test('a check keeps what was asked of it in the address, and says which kind of nothing it shows', async () => {
+    const path = '/legal/audit/checks/payment_status?year=2025';
+    const text = await read(path, { [`${BOOKS}/findings`]: list([]) }, {}, async (page) => {
+        assert.deepEqual([page.asked.at(-1).query.get('from'), page.asked.at(-1).query.get('to')], ['2025-01-01', '2025-12-31']);
+        assert.match(page.text(), /Only what concerns 2025/);
+
+        await page.click('No longer found');
+        assert.equal(page.where().query.state, 'gone');
+        assert.equal(page.where().query.year, '2025');
+        assert.equal(page.asked.at(-1).query.get('state'), 'gone');
+
+        await page.click('Show every year');
+        assert.equal(page.asked.at(-1).query.get('from'), null);
+    });
+
+    assert.match(text, /Nothing this check found has gone since\./);
+});
+
+test('the same check answers about other days, with its figures month by month', async () => {
+    const answer = {
+        data: {
+            company, from: '2026-01-01', to: '2026-02-28', not_checked: [], coverage: null,
+            result: {
+                affected: 1, examined: 2, evidence: [{ kind: 'month', reference: '2026-02', note: 'The two differ.', note_ar: 'يختلفان.', date: null, link: null }],
+                figures: { table: {
+                    title: 'Sales and the ledger', title_ar: 'المبيعات والدفتر', currency: 'KWD',
+                    columns: [
+                        { key: 'month', label: 'Month', label_ar: 'الشهر', kind: 'month' },
+                        { key: 'invoiced', label: 'Invoiced', label_ar: 'المفوتر', kind: 'money' },
+                        { key: 'days', label: 'Days', label_ar: 'الأيام', kind: 'count' },
+                    ],
+                    rows: [{ month: '2026-02', invoiced: '1250.500', days: null }],
+                } },
+            },
+        },
+        meta: said,
+    };
+
+    const text = await read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list([]), [`${BOOKS}/checks/payment_status`]: answer }, {}, async (page) => {
+        await page.fill('From', '2026-01-01');
+        await page.fill('To', '2026-02-28');
+        await page.click('Look');
+        const { query } = page.asked.at(-1);
+        assert.deepEqual([query.get('company_id'), query.get('from'), query.get('to')], ['1', '2026-01-01', '2026-02-28']);
+    });
+
+    assert.match(text, /1 record was found in this period\. 2 records looked at\./);
+    assert.match(text, /Feb 2026\n1,250\.500 ?KWD\n—/);
+});
+
+test('a period that is too long is refused in words, and nothing stands in for an answer', async () => {
+    const said = { message: 'Refused.', problems: ['period_is_longer_than_months:36'], details: [{ code: 'period_is_longer_than_months:36', en: 'Choose at most 36 months.', ar: 'اختر 36 شهراً على الأكثر.' }] };
+
+    const text = await read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list([]), [`${BOOKS}/checks/payment_status`]: () => refusal(422, said) }, {}, async (page) => {
+        await page.click('Look');
+    });
+
+    assert.match(text, /Choose at most 36 months\./);
+    assert.doesNotMatch(text, /Nothing was found in this period/);
+});
+
+test('a check of another role is forbidden and one that is nowhere is not here', async () => {
+    const opened = (status) => read('/legal/audit/checks/owner_movements', { [`${BOOKS}/findings`]: () => refusal(status, {}) });
+
+    assert.match(await opened(404), /This check is not here/);
+    assert.doesNotMatch(await opened(403), /This check is not here|Nothing is open/);
+});
+
+/* ── One finding ──────────────────────────────────────────────────────────────────────── */
+
+const FINDING = `${BOOKS}/findings/1`;
+const finding = (over = {}) => ({
+    data: {
+        ...line(1), finding_type: 'payment_status', scope: { company_id: 1, other_company_id: null, from: '2026-03-01', to: '2026-03-31' },
+        evidence: { kind: 'invoice', reference: 'INV/2026/1', values: [
+            { label: 'Total', label_ar: 'الإجمالي', value: '1250.500', kind: 'money', currency: 'KWD' },
+            { label: 'Quantity', label_ar: 'الكمية', value: '12.500000', kind: 'quantity', currency: null },
+            { label: 'State', label_ar: 'الحالة', value: 'Paid', value_ar: 'مدفوعة', kind: 'text', currency: null },
+            { label: 'Salary', label_ar: 'الراتب', value: null, kind: 'money', currency: null, withheld: true },
+        ] },
+        method: about.method, method_ar: about.method_ar, remediation: about.remediation, remediation_ar: about.remediation_ar,
+        party: { name: 'A customer', withheld: false }, other_link: null, company, other_company: null, explanation: null, requests: [],
+        may_be_asked: [{ id: 5, name: 'The bookkeeper' }], ...over,
+    },
+    meta: { ...said, may: may() },
+});
+
+test('a finding shows the record, what the books say, and what to do about it', async () => {
+    const text = await read('/legal/audit/findings/1', { [FINDING]: finding() }, {}, (page) => {
+        assert.ok(page.all('a').some((link) => link.props.href === '/invoices/901'));
+    });
+
+    assert.match(text, /Should not wait Open\nIt is marked paid and 40\.500 is still owed\./);
+    assert.match(text, /Total\n1,250\.500 ?KWD\nQuantity\n12\.5\nState\nPaid\nSalary\nYour role does not show this/);
+    assert.match(text, /Months concerned\nMar 2026/);
+    assert.match(text, /The records say so/);
+    assert.match(text, /look at its reconciliation/);
+});
+
+test('a name kept from this reader is said to be kept, and so is a name the books do not hold', async () => {
+    assert.match(await read('/legal/audit/findings/1', { [FINDING]: finding({ party: { name: null, withheld: true } }) }), /With\nYour role does not show who it is with/);
+    assert.match(await read('/legal/audit/findings/1', { [FINDING]: finding({ party: { name: null, withheld: false } }) }), /With\nThe name is not in the books/);
+});
+
+test('asking for it to be put right opens a task and says nothing goes to Odoo', async () => {
+    let asked = false;
+    const request = { id: 3, state: 'requested', note: 'Undo the reconciliation.', withheld: false, requested_by: 'Test reader', requested_at: '2026-12-22T09:00:00Z', task: { id: 8, state: 'open', assigned_to: 'The bookkeeper', target_on: '2027-01-15' } };
+
+    const text = await read('/legal/audit/findings/1', {
+        [FINDING]: () => finding({ requests: asked ? [request] : [] }),
+        [`POST ${FINDING}/remediation-requests`]: () => { asked = true; return { data: request, meta: said }; },
+    }, {}, async (page) => {
+        await page.click('Ask for it to be put right');
+        assert.match(page.text(), /Nothing is sent to Odoo: whoever takes it on makes the change there\./);
+
+        await page.fill('What should be done', 'Undo the reconciliation.');
+        await page.fill('Who', 5);
+        await page.fill('By', '2027-01-15');
+        await page.fire(page.all('button').filter((button) => button.text() === 'Ask for it to be put right').at(-1), 'click');
+
+        assert.deepEqual(page.asked.find((one) => one.method === 'POST').body, { note: 'Undo the reconciliation.', assign_to: 5, target_on: '2027-01-15' });
+    });
+
+    assert.match(text, /What has been asked for\nUndo the reconciliation\.\nTest reader, Dec 22, 2026\nNot started ?The bookkeeper ?By Jan 15, 2027/);
+});
+
+test('an explanation is recorded, shown for the amount it was written about, and taken back', async () => {
+    const words = (stands) => ({ words: 'Paid in cash at the branch.', withheld: false, by: 'The bookkeeper', at: '2026-12-20T09:00:00Z', amount: '-40.500', stands });
+
+    await read('/legal/audit/findings/1', { [FINDING]: finding(), [`PUT ${FINDING}/explanation`]: finding({ state: 'explained', explanation: words(true) }) }, {}, async (page) => {
+        await page.click('Say why it is right');
+        await page.fill('Why it is right as it is', 'Paid in cash at the branch.');
+        await page.fire(page.all('button').filter((button) => button.text() === 'Say why it is right').at(-1), 'click');
+        assert.deepEqual(page.asked.find((one) => one.method === 'PUT').body, { explanation: 'Paid in cash at the branch.' });
+    });
+
+    const explained = await read('/legal/audit/findings/1', { [FINDING]: finding({ state: 'explained', explanation: words(true) }), [`DELETE ${FINDING}/explanation`]: finding() }, {}, async (page) => {
+        await page.click('Take the explanation back');
+        assert.ok(page.asked.some((one) => one.method === 'DELETE'));
+    });
+    assert.match(explained, /Paid in cash at the branch\.\nThe bookkeeper, Dec 20, 2026/);
+
+    assert.match(
+        await read('/legal/audit/findings/1', { [FINDING]: finding({ explanation: words(false) }) }),
+        /This was said of another amount, so the finding is open again\./,
+    );
+});
+
+test('a reader who may only look is offered nothing to do, and another entity\'s finding is not here', async () => {
+    const quiet = finding();
+    quiet.meta.may = may({ act: false });
+
+    assert.doesNotMatch(await read('/legal/audit/findings/1', { [FINDING]: quiet }), /Ask for it to be put right|Say why it is right/);
+    assert.match(await read('/legal/audit/findings/1', { [FINDING]: () => refusal(404, {}) }), /This finding is not here/);
+});
+
+/* ── Past years ───────────────────────────────────────────────────────────────────────── */
+
+const SWEEPS = `${BOOKS}/sweeps`;
+const back = (over = {}) => run({ id: 50, span: 'history', from: '2023-03-01', to: '2026-12-22', starts_at: 'formation', checks_asked: 28, checks_settled: 28, ...over });
+const stretch = (year, rows) => ({ from: year === 2023 ? '2023-03-01' : `${year}-01-01`, to: year === 2026 ? '2026-12-22' : `${year}-12-31`, checks: rows });
+const outside = ['No record is held for this period.', 'لا سجلات محفوظة لهذه الفترة.'];
+
+const wholeRun = (over = {}) => ({
+    data: {
+        ...back(), company, withheld: [], stretches: [
+            stretch(2026, checks), stretch(2025, checks), stretch(2024, checks),
+            stretch(2023, checks.map((row) => unread(row.check, outside, 'outside_coverage'))),
+        ], ...over,
+    },
+    meta: { ...said, may: may() },
+});
+const runs = (rows) => ({ data: rows, meta: { ...said, may: may(), company_id: 1, formed_on: '2023-03-01', max_years: 40 } });
+
+const years = (rows, more = {}, look) => read('/legal/audit?view=years', { [BOOKS]: books(), [SWEEPS]: runs(rows), [`${SWEEPS}/50`]: wholeRun(), ...more }, {}, look);
+
+test('every year is in the table, and one nobody could look at is not a year with nothing found', async () => {
+    const text = await years([back()], {}, (page) => {
+        assert.equal(page.asked.find((request) => request.path === SWEEPS).query.get('span'), 'history');
+    });
+
+    assert.match(text, /Years looked at\n3\n/, 'the first of the four has no records');
+    assert.match(text, /Starts on the day the entity was formed\nThe first record held is from Oct 02, 2024/);
+    assert.match(text, /2024\n2\n1\n1\n3/);
+    assert.match(text, /Mar 1 – Dec 31, 2023\n0\n0\n0\n7/);
+});
+
+test('nobody having looked back is said, and looking back starts where the reader says', async () => {
+    const text = await years([], { [`POST ${SWEEPS}`]: { data: back({ state: 'open' }), meta: said } }, async (page) => {
+        assert.match(page.text(), /Nobody has looked back yet/);
+        await page.click('Look back');
+        assert.match(page.text(), /Leave it empty to start on Mar 01, 2023, the day the entity was formed\./);
+
+        await page.fill('Starting on', '2024-01-01');
+        await page.fire(page.all('button').filter((button) => button.text() === 'Look back').at(-1), 'click');
+        assert.deepEqual(page.asked.find((one) => one.method === 'POST').body, { company_id: 1, span: 'history', from: '2024-01-01' });
+    });
+
+    assert.doesNotMatch(text, /\n0\n/);
+});
+
+test('a look back that was stopped shows what it settled and what it never reached', async () => {
+    const stopped = back({ state: 'abandoned', checks_settled: 14 });
+    const text = await years([stopped], {
+        [`${SWEEPS}/50`]: wholeRun({ ...stopped, stretches: [stretch(2026, checks), stretch(2025, checks.map((row) => check(row.check, { state: 'not_attempted' })))] }),
+    });
+
+    assert.match(text, /Stopped on Dec 22, 2026/);
+    assert.match(text, /Not reached/);
+    assert.match(text, /2025\n0\n0\n0\n0\n7/);
+});
+
+test('one year opens on what every check said about it', async () => {
+    const answers = { [SWEEPS]: runs([back()]), [`${SWEEPS}/50`]: wholeRun() };
+    const text = await read('/legal/audit/years/2025', answers, {}, (page) => {
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/checks/payment_status?company=1&year=2025'));
+    });
+
+    assert.match(text, /^2025$/m);
+    assert.match(text, /First Trading, 3 of 7 checks could be made/);
+    assert.match(text, /Records\n/);
+    assert.match(await read('/legal/audit/years/2011', answers), /This year has not been looked at/);
+});
+
+/* ── Past tax periods ─────────────────────────────────────────────────────────────────── */
+
+const law = { law_in_force_note: 'Each period is judged on its own rule.', law_in_force_note_ar: 'تُقاس كل فترة بقاعدتها.' };
+const comparison = (over = {}) => ({
+    id: 9, state: 'complete', period_frequency: 'quarter', from_formation: true,
+    scope: { from: '2024-01-01', to: '2025-12-31', company_count: 1, currency: 'KWD' },
+    formation_on_record: '2024-01-01', earliest_mirrored_document: '2024-10-02',
+    periods: { total: 8, examined: 5, not_checked: 3, not_attempted: 0 }, opened_at: '2026-12-20T09:00:00Z', finished_at: '2026-12-20T09:01:00Z', ...over,
+});
+const before = ['This period ends before the earliest document held.', 'تنتهي هذه الفترة قبل أقدم مستند محفوظ.'];
+const differs = (over = {}) => ({
+    id: 71, finding_type: 'recorded_tax_differs_from_rule_in_force', finding_type_description: 'The two figures differ. Neither is said to be right.', finding_type_description_ar: 'يختلف الرقمان.',
+    affected_periods: ['2025-Q3'], confidence: 'rule_applied', confidence_description: 'Worked out from an approved rule.', confidence_description_ar: 'محسوب من قاعدة معتمَدة.',
+    remediation: 'Compare it with the return that was filed.', remediation_ar: 'قارِنه بالإقرار المقدَّم.',
+    figures: { tax_recorded: '500.000', tax_estimated: '412.500', difference: '87.500', sales_base: '10000.000' }, figures_state: 'ok', figures_reason: null, figures_reason_ar: null,
+    currency: 'KWD', rules: [{ rule_version_id: 9, title: 'Standard rate', title_ar: 'النسبة الأساسية', version: '2025.01', from: '2025-07-01', to: '2025-09-30' }], requests: [], ...over,
+});
+const compared = (over = {}, meta = {}) => ({
+    data: {
+        ...comparison(), findings: [differs(), differs({ id: 72, finding_type: 'period_precedes_mirrored_history', affected_periods: ['2024-Q1', '2024-Q2', '2024-Q3'], figures: {} })],
+        not_checked: ['2024-Q1', '2024-Q2', '2024-Q3'].map((key) => ({ period_key: key, unavailable_reason: 'before_coverage', reason: before[0], reason_ar: before[1] })),
+        not_attempted: [], withheld: [], ...over,
+    },
+    meta: { ...said, ...law, may: may(), ...meta },
+});
+
+test('a comparison says how many periods it reached and why the others are not among them', async () => {
+    const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared() }, {}, async (page) => {
+        await page.click('Q3 2025');
+        assert.match(page.text(), /Standard rate Version 2025\.01, Jul 1 – Sep 30, 2025/);
+        assert.match(page.text(), /Compare it with the return that was filed\./);
+    });
+
+    assert.match(text, /Past periods compared\n5\n/);
+    assert.match(text, /Q3 2025\nThe tax on record differs from the rule in force then\n500\.000 ?KWD\n412\.500 ?KWD\n87\.500 ?KWD/);
+    assert.match(text, /Periods that were not compared\nNone of this is reported as right\.\nQ1 2024, Q2 2024, Q3 2024\nThis period ends before the earliest document held\./);
+    assert.equal(times(text, before[0]), 1);
+    assert.doesNotMatch(text, /Before the first record held/, 'the periods say that themselves, with their reason');
+});
+
+test('the amounts of a comparison are withheld whole, and it says from whom', async () => {
+    const kept = { figures: null, figures_state: 'not_permitted', figures_reason: 'Seeing them needs two rights.', figures_reason_ar: 'يتطلب عرضها صلاحيتين.', currency: null };
+    const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared({ findings: [differs(kept)] }) });
+
+    assert.match(text, /What was found\nSeeing them needs two rights\./);
+    assert.doesNotMatch(text, /Tax on record\n|KWD/);
+});
+
+test('a comparison that was asked for goes on until every period is settled', async () => {
+    const open = (left) => comparison({ state: left > 0 ? 'open' : 'complete', periods: { total: 8, examined: 8 - left, not_checked: 0, not_attempted: left } });
+    let left = 4;
+
+    await read('/legal/audit?view=periods', {
+        [COMPARISONS]: { data: [], meta: { ...said, ...law, may: may() } },
+        [`POST ${COMPARISONS}`]: { data: open(4), meta: said },
+        [`${COMPARISONS}/9`]: () => compared({ ...open(left), findings: [], not_checked: [] }),
+        [`POST ${COMPARISONS}/9/passes`]: () => { left -= 2; return { data: open(left), meta: said }; },
+    }, {}, async (page) => {
+        assert.match(page.text(), /No past period has been compared yet/);
+        await page.click('Compare past periods');
+        await page.fill('How long is a period', 'year');
+        await page.fill('Up to', '2025-12-31');
+        await page.fire(page.all('button').filter((button) => button.text() === 'Compare past periods').at(-1), 'click');
+
+        assert.deepEqual(page.asked.find((one) => one.path === COMPARISONS && one.method === 'POST').body, { frequency: 'year', to: '2025-12-31' });
+        assert.equal(page.where().name, 'legal.audit.comparison');
+        assert.equal(page.asked.filter((one) => one.path.endsWith('/passes')).length, 2);
+        assert.match(page.text(), /Past periods compared\n8\n/);
+        assert.doesNotMatch(page.text(), /Carry on/);
+    });
+});
+
+test('an unfinished comparison opened later waits for somebody to carry it on', async () => {
+    const open = { ...comparison({ state: 'open', periods: { total: 8, examined: 3, not_checked: 1, not_attempted: 4 } }), findings: [], not_checked: [] };
+
+    const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared(open) });
+    assert.match(text, /Comparing: 4 of 8 periods done\.\nCarry on/);
+
+    const reader = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared(open, { may: may({ run: false, act: false }) }) });
+    assert.doesNotMatch(reader, /Carry on/);
+});
+
+/* ── In Arabic, and what no page here may say ─────────────────────────────────────────── */
+
+const everyPage = [
+    ['/legal/audit', { [BOOKS]: books({ withheld: [{ check: 'x', title: 'Owners', title_ar: 'الملاك' }] }) }],
+    ['/legal/audit?view=years', { [BOOKS]: books(), [SWEEPS]: runs([back()]), [`${SWEEPS}/50`]: wholeRun() }],
+    ['/legal/audit?view=periods', { [COMPARISONS]: { data: [comparison()], meta: { ...said, ...law, may: may() } } }],
+    ['/legal/audit/years/2025', { [SWEEPS]: runs([back()]), [`${SWEEPS}/50`]: wholeRun() }],
+    ['/legal/audit/checks/payment_status?year=2025', { [`${BOOKS}/findings`]: list([line(1), line(2)]) }],
+    ['/legal/audit/findings/1', { [FINDING]: finding() }],
+    ['/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared() }],
+];
+
+test('every page reads in Arabic, with its figures whole', async () => {
+    for (const [path, answers] of everyPage) {
+        const text = await read(path, answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [], path));
+
+        assert.match(text, /[\u0600-\u06ff]/, path);
+        assert.doesNotMatch(text, /legal\.audit\.|undefined|NaN/, path);
+        assert.doesNotMatch(text, /\b(the|is|of|was|and)\b/, `${path} has a sentence that was never written in Arabic`);
+        assert.doesNotMatch(text, /[\u0660-\u0669]/, `${path} mixes two sets of digits`);
+    }
+});
+
+test('no page calls the books audited, clean or compliant', async () => {
+    const clean = books({ open: 0, urgent: 0, new: 0, explained: 0, checks: checks.map((row) => (row.state === 'found' ? check(row.check) : row)) });
+
+    for (const [path, answers] of [...everyPage, ['/legal/audit', { [BOOKS]: clean }]]) {
+        const english = await read(path, answers);
+        assert.doesNotMatch(english, /\b(audited|compliant|compliance status|certified|clean|all clear|in order)\b/i, path);
+        assert.match(english, /not an audit opinion/i, `${path} says what it is not`);
+    }
+});

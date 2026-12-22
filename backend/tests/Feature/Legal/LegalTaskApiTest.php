@@ -244,6 +244,26 @@ final class LegalTaskApiTest extends TestCase
             ->assertNotFound();
     }
 
+    /** Work somebody has to do does not go away when they turn to another company. */
+    #[Test]
+    public function a_companys_task_stays_on_the_board_while_the_reader_looks_at_another(): void
+    {
+        [$first, $second] = $this->twoCompanies();
+        $this->seedPermissions();
+        $both = $this->userWith([Permissions::LEGAL_VIEW], [$first->id, $second->id]);
+        $one = $this->userWith([Permissions::LEGAL_VIEW], [$second->id]);
+
+        Task::query()->withoutGlobalScopes()->create([
+            'kind' => Task::AUDIT_REVIEW, 'scope_kind' => Task::SCOPE_COMPANY, 'company_id' => $first->id,
+            'title' => 'Look at the books', 'state' => Task::OPEN,
+        ]);
+
+        foreach ([$first, $second] as $chosen) {
+            self::assertCount(1, $this->actingAs($both)->getJson('/api/v1/legal/tasks?companies='.$chosen->id)->assertOk()->json('data'));
+        }
+        self::assertSame([], $this->actingAs($one)->getJson('/api/v1/legal/tasks?companies='.$first->id)->assertOk()->json('data'));
+    }
+
     #[Test]
     public function the_board_filters_by_state_and_by_assignee(): void
     {

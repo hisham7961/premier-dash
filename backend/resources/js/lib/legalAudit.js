@@ -1,0 +1,83 @@
+/*
+ * Reading what the audit answers: the words written for this reader, each reason once, and what
+ * became of each check.
+ */
+import { formatDateRange } from './format.js';
+
+export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
+
+export const counted = (number) => ({ state: 'ok', value: number });
+
+/** The query that keeps an audit page on these books. */
+export const booksQuery = (companyId, more = {}) => Object.fromEntries(
+    Object.entries({ company: companyId, ...more }).filter(([, value]) => value !== null && value !== undefined && value !== ''),
+);
+
+/**
+ * What became of each check over one stretch of the books, kept apart: finding nothing, having
+ * nothing to look at, and not being able to look are three different answers.
+ */
+export function outcomesOf(checks) {
+    const of = (state) => checks.filter((check) => check.state === state);
+    const unread = of('not_checked');
+
+    return {
+        found: of('found'),
+        clean: of('clean'),
+        nothingOfTheKind: unread.filter((check) => check.code === 'nothing_to_examine'),
+        notMade: unread.filter((check) => check.code !== 'nothing_to_examine'),
+        notReached: of('not_attempted'),
+    };
+}
+
+/** How many of the checks looked at these books, whatever they found there. */
+export const madeCount = (checks) => checks.filter((check) => check.state === 'found' || check.state === 'clean').length;
+
+/**
+ * Things that share a reason, under it once.
+ *
+ * @template T
+ * @param {T[]} rows each with `reason`, `reason_ar` and a `code`
+ * @returns {Array<{reason: string, code: string|null, rows: T[]}>} the reason most rows share first
+ */
+export function byReason(rows, locale) {
+    const groups = new Map();
+
+    for (const row of rows) {
+        const reason = inLanguage(locale, row.reason, row.reason_ar) ?? '';
+        const group = groups.get(reason) ?? { reason, code: row.code ?? null, rows: [] };
+        group.rows.push(row);
+        groups.set(reason, group);
+    }
+
+    return [...groups.values()].sort((a, b) => b.rows.length - a.rows.length);
+}
+
+/** `2024` for a whole year, and the days themselves for part of one. */
+export function stretchLabel({ from, to }, locale) {
+    const year = String(from).slice(0, 4);
+
+    return from === `${year}-01-01` && to === `${year}-12-31` ? year : formatDateRange(from, to, locale);
+}
+
+/** `2024-Q3`, `2024-03` or `2024`, as a person writes it. */
+export function periodLabel(key, { t, locale }) {
+    const [year, part] = String(key).split('-');
+
+    if (part === undefined) return year;
+    if (part.startsWith('Q')) return t('legal.audit.law.period.quarter', { quarter: part.slice(1), year });
+
+    return monthLabel(key, locale);
+}
+
+/** `2026-03` as "Mar 2026". */
+export function monthLabel(key, locale) {
+    return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}-01T00:00:00Z`));
+}
+
+export const SEVERITY_TONES = { urgent: 'danger', notable: 'warning', informational: 'neutral' };
+
+/** The page of the record a finding is about. */
+const RECORD_PAGES = { invoice: '/invoices', payment: '/payments', order: '/orders', purchase_order: '/purchase-orders' };
+
+export const recordPage = (link) => (link && RECORD_PAGES[link.type] ? `${RECORD_PAGES[link.type]}/${link.id}` : null);

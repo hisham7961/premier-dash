@@ -63,3 +63,16 @@ test('a reader is offered what they may open and nothing else', () => {
     const admin = legalNavigation((key) => key.startsWith('admin.'), '/legal/tax');
     assert.deepEqual(admin.map((g) => [g.key, g.to]), [['tax', '/legal/tax']]);
 });
+
+test('the main navigation has one way in, and no second place for tax or audit work', () => {
+    // The administrator's audit log is who did what in this application, not an audit of the books.
+    const sideNav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
+    const entries = [...sideNav.matchAll(/\{ to: '([^']+)'/g)].map((m) => m[1]);
+
+    assert.ok(entries.length > 20, 'the list was found');
+    assert.deepEqual(entries.filter((to) => to.startsWith('/legal')), ['/legal']);
+    assert.deepEqual(entries.filter((to) => /tax|audit|filing|complian|closing/.test(to)), ['/admin/audit']);
+
+    // Inside the center there is one page for the books and one for each tax question.
+    assert.deepEqual(LEGAL_MODULES.filter((m) => m.group === 'audit' && m.key === 'audit').map((m) => m.to), ['/legal/audit']);
+});

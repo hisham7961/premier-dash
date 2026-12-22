@@ -8,6 +8,9 @@ use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Audit\BooksSweep;
 use App\Domain\Intelligence\Audit\Checks\EntriesBalance;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Notifications\Candidate;
+use App\Domain\Notifications\DetectionWindow;
+use App\Domain\Notifications\Detectors\BooksAuditDetector;
 use App\Domain\Notifications\NotificationTypes;
 use App\Jobs\RunBooksAudit;
 use App\Models\BooksAuditFinding;
@@ -223,6 +226,7 @@ final class ContinuousAuditTest extends AuditTestCase
         $law = $this->userWith([Permissions::LEGAL_VIEW], $home);
         $elsewhere = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], [(int) $this->sister->id]);
         $outside = $this->userWith([Permissions::FINANCE_VIEW, Permissions::SALES_VIEW], $home);
+        $entity = $this->link($this->home);
 
         $this->offBalance('OFF/1');
         $this->books->order('SO/1', '2026-03-10', [['ordered' => '1', 'moved' => '2', 'invoiced' => '2']]);
@@ -235,7 +239,7 @@ final class ContinuousAuditTest extends AuditTestCase
         self::assertSame('danger', $told[$all->id]->severity, 'The entry that does not balance.');
         self::assertNotSame('danger', $told[$sales->id]->severity, 'And nothing in it says there is one.');
         self::assertSame(0, $told[$sales->id]->data['urgent']);
-        self::assertSame('/legal/audit', $told[$all->id]->deep_link);
+        self::assertSame("/legal/audit?entity={$entity->id}&company={$this->home->id}", $told[$all->id]->deep_link);
 
         foreach ([$law, $elsewhere, $outside] as $nobody) {
             self::assertFalse($told->has($nobody->id));
@@ -246,12 +250,35 @@ final class ContinuousAuditTest extends AuditTestCase
         foreach (['OFF/1', 'SO/1', 'KWD', '10.000', '9.000'] as $detail) {
             self::assertStringNotContainsString($detail, $said);
         }
+
+        // Nor is a notice made out to anybody else for something further on to throw away.
+        $made = iterator_to_array(app(BooksAuditDetector::class)->detect(DetectionWindow::firstRun()), false);
+        self::assertEqualsCanonicalizing([$all->id, $sales->id], array_map(static fn (Candidate $one): ?int => $one->onlyForUserId, $made));
+    }
+
+    /** Its findings are read on the page of the entity that answers for it, and there is none. */
+    #[Test]
+    public function nobody_is_sent_to_the_books_of_a_company_no_entity_answers_for(): void
+    {
+        $this->reader();
+        $entity = $this->link($this->home);
+        $this->offBalance('OFF/1');
+        $this->carry(app(BooksSweep::class)->openRecent((int) $this->home->id));
+
+        DB::table('legal_entity_companies')->where('legal_entity_id', $entity->id)->update(['link_state' => 'unlinked', 'unlinked_at' => now()]);
+        $this->tell();
+        self::assertSame(0, Notification::query()->count());
+
+        $again = $this->link($this->home);
+        $this->tell();
+        self::assertStringContainsString('entity='.$again->id.'&', Notification::query()->sole()->deep_link);
     }
 
     #[Test]
     public function only_what_is_new_is_announced_and_only_once(): void
     {
         $reader = $this->reader();
+        $this->link($this->home);
         $this->offBalance('OFF/1');
         $this->carry(app(BooksSweep::class)->openRecent((int) $this->home->id));
         $this->tell();
@@ -283,6 +310,7 @@ final class ContinuousAuditTest extends AuditTestCase
     public function a_run_nobody_was_told_of_is_told_the_next_morning_and_not_a_week_later(): void
     {
         $this->reader();
+        $this->link($this->home);
         $this->offBalance('OFF/1');
         $this->carry(app(BooksSweep::class)->openRecent((int) $this->home->id));
 
@@ -304,6 +332,7 @@ final class ContinuousAuditTest extends AuditTestCase
         $this->sister->forceFill(['vat' => 'AE-700'])->save();
         $theirs = (new MirroredBooks($this->sister, 50000))->readEverything();
         $theirs->partner('Fixture Home', ['vat' => 'KW-500']);
+        $this->link($this->home);
 
         // A sale their books do not know, and nothing else wrong with it.
         $this->books->invoice('INV/1', '2026-03-10', ['partner' => $this->books->partner('Fixture Sister', ['vat' => 'AE-700'])]);

@@ -14,6 +14,7 @@ use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * What the last checks on a company's books found that the ones before them had not.
@@ -22,7 +23,9 @@ use Illuminate\Support\Collection;
  * a check somebody may not read is not theirs to be told of, and neither is one about a second
  * company they cannot open. A reader with nothing new to see hears nothing.
  *
- * The notice says how many and links to the page. It names no record, party or amount.
+ * The notice says how many and opens the page of the entity that answers for the company. It names no
+ * record, party or amount. Where no entity answers for it any more there is no page to read it on, and
+ * nothing is said.
  */
 final class BooksAuditDetector implements Detector
 {
@@ -51,17 +54,23 @@ final class BooksAuditDetector implements Detector
             return;
         }
 
+        // One at most is verified for a company, which the table itself holds to.
+        $entities = DB::table('legal_entity_companies')
+            ->where('link_state', 'verified')
+            ->whereIn('company_id', $sweeps->pluck('company_id'))
+            ->pluck('legal_entity_id', 'company_id');
+
         $readers = User::query()
             ->where('is_active', true)
             ->with(['role.permissions', 'permissionOverrides', 'companyAccess'])
             ->get()
             ->filter(static fn (User $user): bool => $user->hasPermission(Permissions::LEGAL_VIEW));
 
-        foreach ($sweeps as $sweep) {
+        foreach ($sweeps->whereIn('company_id', $entities->keys()) as $sweep) {
             $new = $this->countedBySeverity($sweep);
 
             foreach ($new->isEmpty() ? [] : $readers as $reader) {
-                $candidate = $this->for($reader, $sweep, $new);
+                $candidate = $this->for($reader, $sweep, (int) $entities[$sweep->company_id], $new);
 
                 if ($candidate instanceof Candidate) {
                     yield $candidate;
@@ -82,7 +91,7 @@ final class BooksAuditDetector implements Detector
     }
 
     /** @param  Collection<int, BooksAuditFinding>  $new */
-    private function for(User $reader, BooksAuditSweep $sweep, Collection $new): ?Candidate
+    private function for(User $reader, BooksAuditSweep $sweep, int $entityId, Collection $new): ?Candidate
     {
         if (! $reader->canAccessCompany((int) $sweep->company_id)) {
             return null;
@@ -125,7 +134,7 @@ final class BooksAuditDetector implements Detector
                 'covers_from' => $sweep->covers_from->toDateString(),
                 'covers_to' => $sweep->covers_to->toDateString(),
             ],
-            deepLink: '/legal/audit',
+            deepLink: '/legal/audit?'.http_build_query(['entity' => $entityId, 'company' => (int) $sweep->company_id]),
             onlyForUserId: (int) $reader->id,
             occurredAt: $sweep->finished_at,
             // One notice a company, whatever it counts, so there is no backlog to bury anybody in.

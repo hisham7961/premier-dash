@@ -207,6 +207,56 @@ final class HistoricalAuditApiTest extends TestCase
         self::assertStringContainsString('legal.view_financial_exposure', $body['data']['withheld'][0]['needs']);
     }
 
+    /** Told to check a rule version against its published text, a reader has to know which one it was. */
+    #[Test]
+    public function a_finding_names_the_rules_it_was_read_under_and_the_days_each_answered_for(): void
+    {
+        $entity = $this->linkedEntity();
+        $this->twoDatedRates();
+        $this->sale('1000.000', '10.000', '2024-06-15');
+        $this->sale('1000.000', '50.000', '2025-06-15');
+        $reader = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+
+        $run = $this->actingAs($reader)->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [
+            'frequency' => AuditPeriod::YEAR, 'from' => '2024-01-01', 'to' => '2025-12-31',
+        ])->assertCreated()->json('data.id');
+
+        $findings = collect($this->getJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs/'.$run)->assertOk()->json('data.findings'))
+            ->where('finding_type', FindingType::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE);
+
+        self::assertSame(
+            [['Standard rate', 'النسبة القياسية', '2024.01', '2024-01-01', '2024-12-31'], ['Standard rate', 'النسبة القياسية', '2025.01', '2025-01-01', '2025-12-31']],
+            $findings->map(static fn (array $row): array => array_map(static fn (string $key): mixed => $row['rules'][0][$key], ['title', 'title_ar', 'version', 'from', 'to']))->values()->all(),
+        );
+        self::assertSame($findings->pluck('rule_version_ids')->all(), $findings->map(static fn (array $row): array => array_column($row['rules'], 'rule_version_id'))->all());
+    }
+
+    /** Whoever reads a finding sees that somebody has it in hand, and the words only where they may. */
+    #[Test]
+    public function what_was_asked_for_stands_beside_the_finding(): void
+    {
+        [$entity, $finding, $asker] = $this->findingToPutRight();
+        $this->ask($asker, $entity, $finding, ['note' => 'Ask Fixture Person for the filed return.', 'target_on' => '2027-03-01'])->assertCreated();
+        $as = function (User $reader) use ($entity, $finding): array {
+            $body = $this->actingAs($reader)->getJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs/'.$finding->legal_audit_run_id)->assertOk();
+
+            return [collect($body->json('data.findings'))->firstWhere('id', $finding->id)['requests'], $body->json('meta.may'), (string) $body->getContent()];
+        };
+
+        [$own, $may] = $as($asker);
+        self::assertSame(['Ask Fixture Person for the filed return.', false, $asker->name], [$own[0]['note'], $own[0]['withheld'], $own[0]['requested_by']]);
+        self::assertSame([Task::OPEN, null, '2027-03-01'], [$own[0]['task']['state'], $own[0]['task']['assigned_to'], $own[0]['task']['target_on']]);
+        self::assertSame(['run' => true, 'act' => true], $may);
+
+        [$others, $may, $whole] = $as($this->reader([Permissions::LEGAL_VIEW]));
+        self::assertSame([null, true, 'requested'], [$others[0]['note'], $others[0]['withheld'], $others[0]['state']]);
+        self::assertSame(['run' => false, 'act' => false], $may);
+        self::assertStringNotContainsString('Fixture Person', $whole);
+
+        [$entitled] = $as($this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]));
+        self::assertSame('Ask Fixture Person for the filed return.', $entitled[0]['note']);
+    }
+
     /** Reading is not opening: `legal.view` alone cannot start a sweep or advance one. */
     #[Test]
     public function a_reader_without_the_manage_grant_may_read_sweeps_and_open_none(): void
@@ -322,6 +372,8 @@ final class HistoricalAuditApiTest extends TestCase
             ])->assertStatus(422)->json();
 
         self::assertSame(['too_many_periods:1512'], $body['problems']);
+        self::assertStringContainsString('1512', $body['details'][0]['en']);
+        self::assertStringContainsString('1512', $body['details'][0]['ar']);
         self::assertSame(0, LegalAuditRun::query()->withoutLegalEntityScope()->count());
     }
 
