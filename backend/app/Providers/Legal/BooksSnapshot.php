@@ -174,6 +174,8 @@ final class BooksSnapshot implements ClosingSnapshot
                 'name' => $row->attachment?->original_name,
                 'sha256' => $row->attachment?->sha256,
                 'bytes' => $row->attachment === null ? null : (int) $row->attachment->bytes,
+                // Said only of such a file, so that a snapshot taken before this was asked reads the same.
+                ...($row->attachment?->isQuarantined() === true ? ['set_aside' => true] : []),
             ])
             ->all();
     }

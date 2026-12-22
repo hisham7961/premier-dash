@@ -7965,6 +7965,8 @@ const Map<String, String> _en = {
   'legal.closing.documents.removeBody':
       'The file is deleted. That it was here, and who removed it, stays on the record.',
   'legal.closing.documents.withheld': 'Withheld from your role',
+  'legal.closing.documents.setAside':
+      'A malware scan set it aside, so it cannot be opened. Ask for it again.',
   'legal.closing.signing.reviewer': 'Reviewer',
   'legal.closing.signing.nobody': 'Nobody is named',
   'legal.closing.signing.nobodyNote':
@@ -16418,6 +16420,8 @@ const Map<String, String> _ar = {
   'legal.closing.documents.removeTitle': 'إزالة هذا المستند',
   'legal.closing.documents.removeBody': 'يُحذف الملف، ويبقى في السجل أنه كان هنا ومن أزاله.',
   'legal.closing.documents.withheld': 'محجوب عن دورك',
+  'legal.closing.documents.setAside':
+      'عُزل بعد فحص البرمجيات الخبيثة، فلا يمكن فتحه. اطلبه من جديد.',
   'legal.closing.signing.reviewer': 'المراجِع',
   'legal.closing.signing.nobody': 'لم يُسمَّ أحد',
   'legal.closing.signing.nobodyNote':

@@ -327,6 +327,16 @@ void main() {
               'attached_at': '2026-12-12T06:00:00Z',
             },
             {'id': 6, 'name': null, 'withheld': true, 'item_key': 'stock'},
+            {
+              'id': 7,
+              'name': 'count.xlsx',
+              'withheld': false,
+              'set_aside': true,
+              'item_key': 'stock',
+              'bytes': 2048,
+              'attached_by': 'Example accountant',
+              'attached_at': '2026-12-12T06:00:00Z',
+            },
           ],
         },
         'POST $closingPath/11/documents': (201, {'data': <String, Object>{}}),
@@ -334,7 +344,9 @@ void main() {
     );
     expect(page.reads(['statement.pdf', 'The bank agrees']), isTrue, reason: '${page.lines}');
     expect(page.says('Withheld from your role'), isTrue);
-    expect(page.times('Remove'), 1, reason: 'a withheld one is not theirs to remove');
+    expect(page.says('A malware scan set it aside'), isTrue, reason: '${page.lines}');
+    expect(page.times('Download'), 1, reason: 'one that was set aside is not handed over');
+    expect(page.times('Remove'), 2, reason: 'a withheld one is not theirs to remove');
 
     await page.tap('Attach a document');
     await page.tap('Choose from files');
