@@ -1388,8 +1388,16 @@ class LegalRepository {
     query: {if (companies.isNotEmpty) 'companies': (companies.toList()..sort())},
   );
 
-  /// The legal entities this reader reaches, for the chooser above a tax position.
-  Future<Map<String, dynamic>> entities() => _api.get('/legal/entities');
+  /// The legal entities of the companies chosen at the top, or the one with this number, which the
+  /// server answers for whichever companies are chosen.
+  Future<Map<String, dynamic>> entities({int? only}) => _api.get(
+    '/legal/entities',
+    query: only == null
+        ? null
+        : {
+            'entities': [only],
+          },
+  );
 
   /// One entity's identity: §5's facts, registrations, establishments and ownership arithmetic.
   ///

@@ -14,8 +14,8 @@ import { useResource } from './useResource.js';
  * The entity being read, kept from page to page.
  *
  * `?entity=7` in the address chooses it, so a link from a task or an alert opens on the entity it
- * was about. The address names a view and never a grant: an entity the reader may not see is not
- * in the list, and another one is shown in its place.
+ * was about. The address names a view and never a grant: `useNamedEntity` has brought the entity
+ * into view before the page opens, or the page is not opened on another one.
  */
 export function useLegalEntity() {
     const directory = useLegalEntityStore();

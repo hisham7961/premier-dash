@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 11213,
-    "web_count": 9822,
-    "handset_count": 7640,
+    "count": 11216,
+    "web_count": 9825,
+    "handset_count": 7642,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -6278,6 +6278,9 @@
         "legal.frame.noEntity",
         "legal.frame.noEntityBody",
         "legal.frame.notDone",
+        "legal.frame.outOfReach",
+        "legal.frame.outOfReachBody",
+        "legal.frame.ownCompanies",
         "legal.frame.period",
         "legal.frame.planned",
         "legal.frame.refusedForbidden",

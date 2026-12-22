@@ -97,6 +97,11 @@ export function entityToShow(rows, chosenId) {
         ?? null;
 }
 
+/** The entity whose books one company keeps: the one its verified link names, or null. */
+export function booksOfCompany(rows, companyId) {
+    return rows.find(({ company_links: links }) => (links ?? []).some((link) => link.link_state === 'verified' && link.company_id === companyId)) ?? null;
+}
+
 /** The distinct Odoo connections behind an entity's live links. */
 function liveConnectionIds(links) {
     const ids = links

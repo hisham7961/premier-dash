@@ -998,6 +998,9 @@ const Map<String, String> _en = {
   'legal.frame.companiesExcludedOne': '1 left out: linked and not yet verified',
   'legal.frame.noEntity': 'No legal entity for these companies',
   'legal.frame.noEntityBody': 'An entity is recorded on the web dashboard. You can also choose other companies at the top of the page.',
+  'legal.frame.outOfReach': 'This link is about a company you cannot open',
+  'legal.frame.outOfReachBody':
+      'It may not be among the companies you were given, or it is no longer on record.',
   'legal.modules.documents': 'Documents',
   'legal.modules.correspondence': 'Correspondence',
   'legal.modules.products': 'Products & markets',
@@ -2184,7 +2187,8 @@ const Map<String, String> _en = {
   'legal.audit.check.foundHereOne': '1 finding in this period.',
   'legal.audit.check.first': 'The first {n} are listed.',
   'legal.audit.finding.notHere': 'This finding is not here',
-  'legal.audit.finding.notHereBody': 'It may belong to another legal entity, or to a company or a check your role does not open.',
+  'legal.audit.finding.notHereBody':
+      'It may belong to another legal entity, or to a company or a check your role does not open.',
   'legal.audit.finding.one': 'Finding',
   'legal.audit.finding.record': 'Record',
   'legal.audit.finding.date': 'Date',
@@ -9547,6 +9551,8 @@ const Map<String, String> _ar = {
   'legal.frame.noEntity': 'لا كيان قانوني لهذه الشركات',
   'legal.frame.noEntityBody':
       'يُسجَّل الكيان من لوحة التحكم على الويب، ويمكنك اختيار شركات أخرى من أعلى الصفحة.',
+  'legal.frame.outOfReach': 'هذا الرابط عن شركة لا يمكنك فتحها',
+  'legal.frame.outOfReachBody': 'قد لا تكون من الشركات المتاحة لك، أو لم تعد مسجَّلة هنا.',
   'legal.modules.documents': 'المستندات',
   'legal.modules.correspondence': 'المراسلات الحكومية',
   'legal.modules.products': 'المنتجات والأسواق',
