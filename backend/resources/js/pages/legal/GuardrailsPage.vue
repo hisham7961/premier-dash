@@ -96,7 +96,7 @@ const lines = computed(() => (facts.value?.operations ?? []).flatMap((one) => on
     operation: one.operation,
     answer,
     of: one.answers.length > 1 ? formatList(answer.companies.map(nameOf), locale.value) : null,
-    decided: index > 0 ? null : formatList(counted(one.decided).map(({ code, count }) => `${word('effect', code)}: ${formatNumber(count, { locale: locale.value })}`), locale.value),
+    decided: index > 0 ? null : formatList(counted(one.decided).map(({ code, count }) => `${word('effect', code)} ${formatNumber(count, { locale: locale.value })}`), locale.value),
 }))));
 
 const lineColumns = computed(() => [

@@ -115,6 +115,13 @@ typedef ContractMismatch = void Function(ApiException error);
 /// behaviour this app had before the prompt existed: the 403 reaches the screen as itself.
 typedef ReauthRequired = Future<bool> Function(ApiException error);
 
+/// Told what a policy of this platform had to say about something that went ahead.
+///
+/// It is said beside the answer, which may be a file with no room in it for a sentence, so it is
+/// passed on here and no screen has to remember to. What a policy stopped needs nothing of the kind:
+/// that is a refusal, with its reason as its message.
+typedef Advised = void Function(String message);
+
 /// What this build was compiled against, and what the server last said it serves. The second
 /// is only ever read from a response header, so it is `null` until the first answer arrives.
 const String contractHeader = 'X-Premier-Contract';
@@ -126,6 +133,7 @@ class ApiClient {
     this.onUnauthenticated,
     this.onContractMismatch,
     this.onReauthRequired,
+    this.onAdvised,
     http.Client? inner,
   }) : _http = inner ?? http.Client();
 
@@ -137,6 +145,7 @@ class ApiClient {
 
   /// Raises the password prompt in front of an administrative act. See [ReauthRequired].
   final ReauthRequired? onReauthRequired;
+  final Advised? onAdvised;
   final http.Client _http;
 
   /// The language the reader is looking at, sent as X-Locale on every request. Without it
@@ -219,6 +228,8 @@ class ApiClient {
       if (failure.isContractMismatch) onContractMismatch?.call(failure);
       throw failure;
     }
+
+    _passOnAdvice(streamed.headers);
 
     final disposition = streamed.headers['content-disposition'];
     final match = disposition == null
@@ -393,6 +404,7 @@ class ApiClient {
       throw mismatch;
     }
     if (response.statusCode >= 400) throw _failure(response);
+    _passOnAdvice(response.headers);
     if (response.body.isEmpty) return const {};
 
     // Read the body rather than asserting it is JSON. A 2xx that is not JSON happens: a
@@ -411,6 +423,12 @@ class ApiClient {
       );
     }
     return decoded is Map<String, dynamic> ? decoded : {'data': decoded};
+  }
+
+  /// A header holds no Arabic, so the sentence travels percent-encoded.
+  void _passOnAdvice(Map<String, String> headers) {
+    final said = headers['x-guardrail-message'];
+    if (said != null && said.isNotEmpty) onAdvised?.call(Uri.decodeComponent(said));
   }
 
   Future<http.Response> _raw(

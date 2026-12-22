@@ -1830,7 +1830,7 @@ export default {
             ifNow: 'If tried now',
             policy: 'Policy',
             noPolicy: 'No policy',
-            lately: '{counts} in the last 30 days',
+            lately: 'In the last 30 days: {counts}',
             whyButton: 'Why?',
 
             policies: 'Policies',

@@ -62,7 +62,7 @@ test('the page opens on what waits, and gives the reason for it once', async () 
 test('each operation says what would happen to it now, under which policy, and why', async () => {
     await using('/legal/guardrails', {}, {}, async (page) => {
         assert.match(page.text(), /Would wait for a person\n1\nWould go ahead\n1/);
-        assert.match(page.text(), /Producing a file from a report ?Held: 5, Released: 2 in the last 30 days/);
+        assert.match(page.text(), /Producing a file from a report ?In the last 30 days: Held 5, Released 2/);
         assert.match(page.text(), /Moving a closing period forward\nWould go ahead\nNo policy/);
 
         await page.click('Why?');
@@ -105,7 +105,7 @@ test('companies that a policy treats differently have a line each, by name', asy
     const answers = [meets(), meets({ companies: [other], effect: 'proceeded', policy: null, dimensions: [], overruled: [], considered: [] })];
     const text = await read('/legal/guardrails', { '/legal/entities/1/guardrails': standing({ operations: [{ operation: 'export.produce', answers, decided: { held: 5 } }] }) });
 
-    assert.match(text, /Producing a file from a report ?First Trading ?Held: 5 in the last 30 days\nWould wait/);
+    assert.match(text, /Producing a file from a report ?First Trading ?In the last 30 days: Held 5\nWould wait/);
     assert.match(text, /Producing a file from a report ?Second Trading\nWould go ahead/);
 });
 
@@ -114,7 +114,7 @@ test('in Arabic every sentence is Arabic and no figure drifts', async () => {
 
     assert.match(text, /عمليات تنتظر موافقة شخص\n1\nأقدمها تنتظر منذ 18 ديسمبر 2026، 14:38\./);
     assert.match(text, /تعلّق سياسة «الملفات تنتظر» هذه العملية/);
-    assert.match(text, /معلَّقة: 5 وأُذن بها: 2 في آخر 30 يومًا/);
+    assert.match(text, /في آخر 30 يوماً: معلَّقة 5 وأُذن بها 2/);
     assert.deepEqual(drifting, []);
 });
 

@@ -50,7 +50,7 @@ const refused = computed(() => (result.error.value?.isValidation ? refusalsOf(re
 const whose = (answer) => formatList(answer.companies.map((company) => inLocale(company, 'name', locale.value)), locale.value)
     || inLocale(answer.entity, 'name', locale.value);
 const inWords = (counts) => formatList(
-    counted(counts, ['blocked', 'held', 'warned', 'proceeded']).map(({ code, count }) => `${word('would', code)}: ${formatNumber(count, { locale: locale.value })}`),
+    counted(counts, ['blocked', 'held', 'warned', 'proceeded']).map(({ code, count }) => `${word('would', code)} ${formatNumber(count, { locale: locale.value })}`),
     locale.value,
 );
 

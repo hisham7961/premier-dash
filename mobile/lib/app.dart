@@ -96,6 +96,7 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
         // provoked the request, so it needs a navigator it was not handed a context for.
         // `AuthController` owns the key because it is the thing that calls for the sheet.
         navigatorKey: _auth.navigatorKey,
+        scaffoldMessengerKey: _auth.messengerKey,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: _settings.themeMode,

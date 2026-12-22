@@ -1391,6 +1391,28 @@ class LegalRepository {
   /// with no shareholders, which is a false fact about the company.
   Future<Map<String, dynamic>> entity(int entityId) => _api.get('/legal/entities/$entityId');
 
+  /// Who opens one entity's records, and how each of them got in. For whoever may let people in.
+  Future<Map<String, dynamic>> entityAccess(int entityId) =>
+      _api.get('/legal/entities/$entityId/access');
+
+  /// Lets one person in by name: this entity and no other, for a purpose, until a day.
+  Future<Map<String, dynamic>> giveEntityAccess(
+    int entityId, {
+    required String signInName,
+    required String kind,
+    required String purpose,
+    String? until,
+  }) => _api.post(
+    '/legal/entities/$entityId/access',
+    body: {'sign_in_name': signInName, 'kind': kind, 'purpose': purpose, 'until': until},
+  );
+
+  Future<Map<String, dynamic>> endEntityAccess(
+    int entityId,
+    int grantId, {
+    required String reason,
+  }) => _api.post('/legal/entities/$entityId/access/$grantId/revocation', body: {'reason': reason});
+
   /// One entity's tax position over one filing period.
   ///
   /// `from` and `to` are required by the server and are not defaulted anywhere: the first thing

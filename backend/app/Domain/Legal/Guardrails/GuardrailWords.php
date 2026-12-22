@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Guardrails;
 
+use App\Models\LegalGuardrailDecision;
+
 /**
  * The one sentence a person gets, in both languages.
  *
@@ -28,29 +30,27 @@ final class GuardrailWords
         return self::both('guardrails.reason.released.'.$how, $assessment);
     }
 
-    /** What this platform could not put into a sentence is still said, plainly, in both languages. */
     private static function ending(Assessment $assessment): string
     {
-        return $assessment->finding === FindingKind::NONE && $assessment->mode->policy !== null
-            ? 'every_time'
-            : $assessment->finding;
+        return match (true) {
+            $assessment->finding === FindingKind::NONE && $assessment->mode->policy !== null => 'every_time',
+            // A breach can be on record with nobody having said which rule it is a breach of. That
+            // may hold an operation, and never refuses one.
+            $assessment->finding === FindingKind::VIOLATION && $assessment->effect === LegalGuardrailDecision::HELD
+                && $assessment->ruleVersionLabel === null => 'violation_of_no_named_rule',
+            default => $assessment->finding,
+        };
     }
 
     /** @return array{en: string, ar: string} */
     private static function both(string $key, Assessment $assessment): array
     {
         $policy = $assessment->mode->policy;
-        $rule = $assessment->ruleVersionLabel === null ? null : self::whole($assessment->ruleVersionLabel);
+        $rule = self::whole($assessment->ruleVersionLabel ?? '');
 
         return [
-            'en' => (string) __($key, [
-                'policy' => self::whole($policy?->title ?? ''),
-                'rule' => $rule ?? (string) __('guardrails.no_rule_named', [], 'en'),
-            ], 'en'),
-            'ar' => (string) __($key, [
-                'policy' => self::whole($policy?->titleAr ?? ''),
-                'rule' => $rule ?? (string) __('guardrails.no_rule_named', [], 'ar'),
-            ], 'ar'),
+            'en' => (string) __($key, ['policy' => self::whole($policy?->title ?? ''), 'rule' => $rule], 'en'),
+            'ar' => (string) __($key, ['policy' => self::whole($policy?->titleAr ?? ''), 'rule' => $rule], 'ar'),
         ];
     }
 

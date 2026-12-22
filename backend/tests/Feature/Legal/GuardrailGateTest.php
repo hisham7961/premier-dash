@@ -154,6 +154,21 @@ final class GuardrailGateTest extends TestCase
         self::assertSame([1, 1], [$this->decisions(), $this->waitingApprovals()]);
     }
 
+    /** The sentence is what somebody reads, so it leaves no room for a rule nobody named. */
+    #[Test]
+    public function a_breach_of_no_named_rule_is_held_for_and_no_rule_is_spoken_of(): void
+    {
+        $this->establishedBreach();
+        $this->policyInForce($this->about(), self::says('approval'));
+
+        $held = $this->attempt($this->staff())->governing();
+
+        self::assertSame('held', $held?->effect);
+        self::assertStringContainsString('holds this while an established breach is on record.', (string) $held->reason_en);
+        self::assertStringContainsString('ما دامت في السجلات مخالفة ثابتة.', (string) $held->reason_ar);
+        self::assertStringNotContainsString("\u{2068}\u{2069}", $held->reason_en.$held->reason_ar);
+    }
+
     #[Test]
     public function what_one_person_released_happens_exactly_once(): void
     {

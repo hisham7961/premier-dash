@@ -16,6 +16,7 @@ import 'correspondence_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'governance_screen.dart';
+import 'guardrails_screen.dart';
 import 'other_taxes_screen.dart';
 import 'tax_position_screen.dart';
 import 'thresholds_screen.dart';
@@ -60,7 +61,9 @@ enum LegalModule {
   documents(LegalGroup.documents, ['legal.view']),
   correspondence(LegalGroup.documents, ['legal.view']),
 
-  approvals(LegalGroup.work, ['legal.view']);
+  approvals(LegalGroup.work, ['legal.view']),
+
+  guardrails(LegalGroup.settings, ['legal.view']);
 
   const LegalModule(this.group, this.permissions);
 
@@ -89,6 +92,7 @@ enum LegalModule {
     technology || controls => ComplianceScreen(workspace: this, auth: auth, filters: filters),
     correspondence => CorrespondenceScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
+    guardrails => GuardrailsScreen(auth: auth, filters: filters),
   };
 }
 
