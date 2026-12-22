@@ -44,7 +44,7 @@ final class TaskDates implements DatedRecords
                 link: RecordPage::about($task->subject) ?? '/legal/inbox?task='.$task->id,
                 holderId: $task->assigned_to === null ? null : (int) $task->assigned_to,
                 settled: $task->isSettled(),
-                namesSomebody: $task->kind === Task::RISK_CORRECTIVE_ACTION,
+                namesSomebody: in_array($task->kind, Task::NAMES_PARTIES, true),
             );
         }
     }
