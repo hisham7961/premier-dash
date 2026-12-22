@@ -34,3 +34,15 @@ test('a box left empty is not sent, and neither is one that is not on show', () 
 test('a currency with no amount beside it says nothing', () => {
     assert.deepEqual(sendable(fields, { ...openWith(fields), basis: 'assumed', penalty_currency: 'AED' }), { basis: 'assumed' });
 });
+
+test('what a record holds is shown in its box, and a box emptied is taken away rather than left as it was', () => {
+    const held = { title: 'Late', title_ar: 'متأخر', confidence: '0.5700', insured: false, documents: ['a'], penalty: '100', penalty_currency: 'KWD', basis: 'assumed' };
+    const values = openWith(fields, held);
+
+    assert.deepEqual([values.confidence, values.insured], ['57', 'no']);
+    assert.deepEqual(sendable(fields, values, held), { ...held, confidence: 0.57 });
+
+    Object.assign(values, { confidence: '', documents: [], penalty: '' });
+    const body = sendable(fields, values, held);
+    assert.deepEqual([body.confidence, body.documents, body.penalty, body.penalty_currency], [null, [], null, null]);
+});

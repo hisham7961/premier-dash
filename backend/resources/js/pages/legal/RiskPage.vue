@@ -27,7 +27,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
-import { choices, inLanguage, titleOf } from '../../lib/legalRisk.js';
+import { choices, EVIDENCE_KINDS, inLanguage, nameIn, SOURCES, titleOf } from '../../lib/legalRisk.js';
 import { termsInWords } from '../../lib/penaltyTerms.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
@@ -59,7 +59,8 @@ const found = computed(() => {
 /* ── What it could cost ────────────────────────────────────────────────────────────────── */
 
 const priced = computed(() => risk.value.penalty?.currency != null);
-const penaltyLabel = computed(() => (priced.value
+/** What an amount rests on stands in its label. One worked out says so beneath the figure already. */
+const penaltyLabel = computed(() => (priced.value && risk.value.penalty.is_imposed
     ? t('legal.risk.penaltyThat', { basis: t(`legal.risk.penaltyBasis.${risk.value.penalty.basis}`) })
     : t('legal.risk.penalty')));
 /** Words where there is no figure: it is withheld, or nobody has one yet. */
@@ -113,8 +114,8 @@ const evidenceColumns = computed(() => [
 ]);
 
 const evidenceFields = computed(() => [
-    { key: 'kind', type: 'choice', label: t('legal.risk.evidence.kind'), options: choices(['document', 'transaction', 'filing_receipt', 'correspondence', 'calculation', 'external_reference'], t, 'legal.risk.evidenceKind'), required: true },
-    { key: 'provenance', type: 'choice', label: t('legal.risk.evidence.source'), options: choices(['observed', 'asserted', 'verified'], t, 'legal.risk.source'), start: 'observed', required: true },
+    { key: 'kind', type: 'choice', label: t('legal.risk.evidence.kind'), options: choices(EVIDENCE_KINDS, t, 'legal.risk.evidenceKind'), required: true },
+    { key: 'provenance', type: 'choice', label: t('legal.risk.evidence.source'), options: choices(SOURCES, t, 'legal.risk.source'), start: 'observed', required: true },
     { key: 'reference', type: 'text', label: t('legal.risk.evidence.reference'), hint: t('legal.risk.evidence.referenceHint'), required: true, wide: true },
     { key: 'description', type: 'long', label: t('legal.risk.evidence.says') },
 ]);
@@ -131,7 +132,7 @@ const facts = computed(() => {
         { key: 'severity', label: t('legal.risk.severityLabel'), value: t(`legal.risk.severity.${one.severity}`) },
         { key: 'likelihood', label: t('legal.risk.likelihoodLabel'), value: t(`legal.risk.likelihood.${one.likelihood}`) },
         { key: 'confidence', label: t('legal.risk.confidenceLabel'), value: confidence },
-        { key: 'standing', label: t('legal.risk.standing'), value: t(`legal.risk.determination.${one.determination}`), note: one.attested_by ? t('legal.risk.confirmedBy', { name: one.attested_by, date: formatDate(one.attested_at, locale.value) }) : t(`legal.risk.determinationNote.${one.determination}`) },
+        { key: 'standing', label: t('legal.risk.standing'), value: t(`legal.risk.determination.${one.determination}`), note: one.attested_by ? t('legal.risk.confirmedBy', { name: nameIn(one.attested_by), date: formatDate(one.attested_at, locale.value) }) : t(`legal.risk.determinationNote.${one.determination}`) },
         { key: 'document', label: t('legal.risk.confirm.document'), value: one.determining_document },
         { key: 'rule', label: t('legal.risk.ruleBroken'), value: inLanguage(locale.value, one.rule_title, one.rule_title_ar), note: one.source_locator },
         { key: 'plan', label: t('legal.risk.form.plan'), value: one.remediation_plan },

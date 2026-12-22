@@ -239,10 +239,10 @@ test('one risk says what it costs, by when, who confirmed it and what was done t
     const text = await read('/legal/risks/2', onePage());
 
     assert.match(text, /Tax was paid short/);
-    assert.match(text, /Penalty: Estimated from a rule\n736\.000 ?KWD ?Estimate/);
+    assert.match(text, /Penalty\n736\.000 ?KWD ?Estimate/);
     assert.match(text, /Legal deadline\nJan 15, 2027/);
     assert.match(text, /Certainty of the facts\n57%/);
-    assert.match(text, /Confirmed ?Owner, on Dec 20, 2026/);
+    assert.match(text, /Confirmed\nOwner, on Dec 20, 2026/);
     assert.match(text, /Standing of a risk changed: Confirmed \(was Possible\)/);
     assert.match(text, /Still needed on file: Filing receipt\./);
 });
@@ -251,7 +251,7 @@ test('a risk nobody has priced says so and offers a rule, and one an authority p
     const unpriced = await read('/legal/risks/2', onePage({ penalty: penalty({ figure: unavailable('not_yet_measured'), amount: null, low: null, high: null, currency: null, basis: null }) }));
     assert.match(unpriced, /Penalty\nNot worked out\nNobody has recorded an amount for it\.\nWork it out from a rule/);
 
-    const imposed = await read('/legal/risks/2', onePage({ penalty: penalty({ figure: money('90.000'), basis: 'actual' }) }));
+    const imposed = await read('/legal/risks/2', onePage({ penalty: penalty({ figure: money('90.000'), basis: 'actual', is_imposed: true }) }));
     assert.match(imposed, /Penalty: Imposed by an authority\n90\.000 ?KWD/);
     assert.ok(!imposed.includes('Work it out from a rule'));
 });

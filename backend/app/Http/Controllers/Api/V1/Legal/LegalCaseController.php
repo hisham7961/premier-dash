@@ -144,6 +144,9 @@ final class LegalCaseController extends Controller
                 'count' => $cases->count(),
                 'open' => $cases->reject(static fn (LegalCase $case): bool => $case->isClosed())->count(),
                 'overdue' => $cases->filter(static fn (LegalCase $case): bool => $case->isOverdue())->count(),
+
+                // Open with no day to answer by on record, which is not the same as nothing due.
+                'no_deadline' => $cases->filter(static fn (LegalCase $case): bool => ! $case->isClosed() && $case->action_deadline === null)->count(),
                 'proposals' => $cases->filter(static fn (LegalCase $case): bool => $case->isProposal())->count(),
                 'may_read_financial_exposure' => $disclosure->exposure,
                 'may_read_parties' => $disclosure->parties,
@@ -389,6 +392,7 @@ final class LegalCaseController extends Controller
 
             'contests_case_id' => $case->contests_case_id === null ? null : (int) $case->contests_case_id,
             'responsible' => $case->responsible?->name,
+            'responsible_user_id' => $case->responsible_user_id === null ? null : (int) $case->responsible_user_id,
             'risk_count' => (int) ($case->risk_links_count ?? 0),
             'recorded_at' => $case->recorded_at?->toJSON(),
         ];

@@ -36,7 +36,7 @@ function became(row) {
 <template>
   <ol class="trail">
     <li v-for="row in rows" :key="row.id" class="trail__act">
-      <p class="trail__what">{{ act(row) }}<template v-if="became(row).length > 0">: {{ became(row).join(', ') }}</template></p>
+      <p class="trail__what">{{ act(row) }}<template v-if="became(row).length > 0">: {{ became(row).join(locale === 'ar' ? '، ' : ', ') }}</template></p>
       <p class="trail__who"><bdi>{{ row.actor_name ?? t('legal.frame.byItself') }}</bdi><bdi>{{ formatDateTime(row.at, locale) }}</bdi></p>
     </li>
   </ol>

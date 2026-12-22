@@ -383,6 +383,21 @@ final class LegalCaseApiTest extends TestCase
         self::assertSame(RiskVocabulary::HIGH, $risk['severity']);
     }
 
+    /** What a screen leads with: how many to answer, how many late, and how many nobody has dated. */
+    #[Test]
+    public function the_file_says_how_many_open_cases_are_late_and_how_many_have_no_deadline(): void
+    {
+        $this->openCase(['action_deadline' => '2026-01-15']);
+        $this->openCase(['action_deadline' => null]);
+        $over = $this->openCase(['action_deadline' => null]);
+        $over->forceFill(['stage' => CaseVocabulary::WITHDRAWN])->save();
+
+        $meta = $this->actingAs($this->fullReader())->getJson($this->url())->assertOk()->json('meta');
+
+        // The withdrawn one has no deadline either, and nobody is waiting for it to have one.
+        self::assertSame([2, 1, 1], [$meta['open'], $meta['overdue'], $meta['no_deadline']]);
+    }
+
     #[Test]
     public function a_case_cannot_cite_a_risk_of_another_entity(): void
     {

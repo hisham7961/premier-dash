@@ -31,16 +31,12 @@ import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { formatDate } from '../../lib/format.js';
-import { choices, counted, foundFrom, inLanguage, titleOf, today } from '../../lib/legalRisk.js';
+import { choices, counted, foundFrom, inLanguage, LIKELIHOODS, SEVERITIES, STANDINGS, titleOf, today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
-
-const SEVERITIES = ['critical', 'high', 'medium', 'low', 'none'];
-const LIKELIHOODS = ['almost_certain', 'likely', 'possible', 'unlikely', 'rare'];
-const STANDINGS = ['possible', 'established', 'determined'];
 
 /* ── What is being looked at ───────────────────────────────────────────────────────────── */
 
@@ -235,7 +231,7 @@ function recorded() {
           <DataTable :columns="columns" :rows="rows" :row-to="(row) => ({ name: 'legal.risk', params: { risk: row.id } })">
             <template #cell-title="{ row }">
               <router-link :to="{ name: 'legal.risk', params: { risk: row.id } }" class="row__title" @click.stop>{{ titleOf(row, locale) ?? t('legal.risk.titleWithheld') }}</router-link>
-              <span class="row__under"><bdi>{{ placeAndDay(row) }}</bdi></span>
+              <span class="row__under">{{ isolateFigures(placeAndDay(row)) }}</span>
             </template>
             <template #cell-marks="{ row }"><RiskMarks :risk="row" /></template>
             <template #cell-penalty="{ row }"><PenaltyAmount :risk="row" /></template>
@@ -301,6 +297,9 @@ function recorded() {
 .row__under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
 .row__late { display: block; font-size: 12.5px; font-weight: 600; color: var(--danger-text); }
 .row__quiet { color: var(--text-muted); }
+@media (max-width: 640px) {
+    .row__cell { text-align: end; }
+}
 @media (min-width: 641px) {
     .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 }
