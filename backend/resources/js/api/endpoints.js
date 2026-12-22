@@ -543,6 +543,33 @@ export const legal = {
     openTask: (obligation, payload) => api.post(`/legal/obligations/${obligation}/tasks`, payload),
 };
 
+/* What has gone wrong or may: the register, what it could cost, and closing what was dealt with. */
+const risksOf = (entity) => `/legal/entities/${entity}/risks`;
+
+export const risks = {
+    vocabulary: (signal) => api.get('/legal/risk-vocabulary', { signal }),
+    places: (signal) => api.get('/legal/jurisdictions', { signal }),
+    list: (entity, params, signal) => api.get(risksOf(entity), { params, signal }),
+    one: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}`, { signal }),
+    history: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}/history`, { signal }),
+    people: (entity, signal) => api.get(`${risksOf(entity)}/people`, { signal }),
+    exposure: (entity, params, signal) => api.get(`/legal/entities/${entity}/penalty-exposure`, { params, signal }),
+    grid: (entity, params, signal) => api.get(`/legal/entities/${entity}/risk-heatmap`, { params, signal }),
+    forecast: (entity, params, signal) => api.get(`/legal/entities/${entity}/penalty-forecast`, { params, signal }),
+    record: (entity, payload) => api.post(risksOf(entity), payload),
+    confirm: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/promotion`, payload),
+    move: (entity, risk, state) => api.post(`${risksOf(entity)}/${risk}/remediation`, { remediation_state: state }),
+    addEvidence: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/evidence`, payload),
+    openAction: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/actions`, payload),
+    moveAction: (entity, risk, task, payload) => api.post(`${risksOf(entity)}/${risk}/actions/${task}`, payload),
+    penaltyRules: (entity, risk, params, signal) => api.get(`${risksOf(entity)}/${risk}/penalty-rules`, { params, signal }),
+    estimates: (entity, risk, signal) => api.get(`${risksOf(entity)}/${risk}/penalty-estimates`, { signal }),
+    estimate: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/penalty-estimates`, payload),
+    // Asking and closing are two acts with a second person's decision between them.
+    askToClose: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/closure-approval`, payload),
+    close: (entity, risk, approval) => api.post(`${risksOf(entity)}/${risk}/closure`, { approval_id: approval }),
+};
+
 /*
  * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
  *

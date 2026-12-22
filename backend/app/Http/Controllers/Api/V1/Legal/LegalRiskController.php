@@ -9,10 +9,12 @@ use App\Domain\Intelligence\CashFlow\Stratum;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
+use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskClosure;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskHeatmap;
+use App\Domain\Legal\Risk\RiskMoney;
 use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
@@ -95,6 +97,7 @@ final class LegalRiskController extends Controller
         private readonly RiskHeatmap $heatmap,
         private readonly TaskBoard $tasks,
         private readonly RiskClosure $closure,
+        private readonly CaseFile $cases,
 
         /*
          * §21's forecaster, and the one dependency this controller holds that neither module could.
@@ -317,6 +320,14 @@ final class LegalRiskController extends Controller
 
                 // R21.11's second clause: the open actions and who is doing each of them.
                 'corrective_actions' => $this->actionsOn($risk, $disclosure),
+
+                // What is being said about it to an authority or a court, and by whom it was started.
+                'cases' => array_map(static fn (array $case): array => [
+                    ...$case,
+                    'title' => $disclosure->parties ? $case['title'] : null,
+                    'title_ar' => $disclosure->parties ? $case['title_ar'] : null,
+                    'masked' => ! $disclosure->parties,
+                ], $this->cases->casesAbout($risk)),
 
                 // Whether closing it has been asked for, by whom, and what has moved since.
                 'closure' => $this->closure->standing($risk, $this->user($request), $disclosure),
@@ -656,6 +667,7 @@ final class LegalRiskController extends Controller
                  * exposure total in a named one.
                  */
                 'currency' => $series['currency'],
+                'currency_decimals' => $series['currency_decimals'],
 
                 /*
                  * Why there is no series, where there is none. An entity whose verified companies
@@ -869,6 +881,7 @@ final class LegalRiskController extends Controller
             // ── The money, behind its own grant ──
             'penalty' => $disclosure->exposure
                 ? [
+                    'figure' => RiskMoney::penalty($risk),
                     'amount' => $risk->penalty_amount === null ? null : (string) $risk->penalty_amount,
                     'low' => $penalty === null ? null : $penalty[0],
                     'high' => $penalty === null ? null : $penalty[1],
@@ -882,6 +895,7 @@ final class LegalRiskController extends Controller
                 : null,
             'financial_impact' => $disclosure->exposure && $risk->financial_impact !== null
                 ? [
+                    'figure' => RiskMoney::impact($risk),
                     'amount' => (string) $risk->financial_impact,
                     'currency' => $risk->financial_impact_currency,
                 ]

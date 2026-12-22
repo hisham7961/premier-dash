@@ -305,6 +305,14 @@ final class PenaltyExposureTest extends TestCase
 
         self::assertNotNull($named[0]['title']);
         self::assertFalse($named[0]['masked']);
+
+        // Each reading's own figure, and none of it for a reader who may not see the money.
+        self::assertEqualsCanonicalizing(
+            ['500.000', '1000.000'],
+            array_map(static fn (array $row): ?string => $row['penalty']->decimal(), $named),
+        );
+        $withheld = $this->exposure(new RiskDisclosure(exposure: false, parties: true));
+        self::assertSame([null, null], array_column($withheld['excluded']['mutually_exclusive'][0]['alternatives'], 'penalty'));
     }
 
     #[Test]

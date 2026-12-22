@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Risk;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -35,6 +36,10 @@ use Throwable;
  */
 final class PenaltyEstimates
 {
+    private const BASIS = 'What an approved rule charges for the days given. Nobody has imposed it.';
+
+    private const BASIS_AR = 'ما تفرضه قاعدة معتمدة عن الأيام المذكورة، ولم يفرضه أحد.';
+
     /** What an estimate's working holds that is the company's own and not the law's. */
     private const WORKING = ['base', 'base_currency', 'late_from', 'late_until', 'days_late', 'times', 'periods', 'reached_the_cap'];
 
@@ -181,10 +186,19 @@ final class PenaltyEstimates
         $working = is_array($estimate->working) ? $estimate->working : [];
         $currency = (string) $estimate->currency;
 
+        [$low, $high] = [Money::of((string) $estimate->low, $currency), Money::of((string) $estimate->high, $currency)];
+        $isRange = $low->compareTo($high) !== 0;
+
         return [
-            'low' => Money::of((string) $estimate->low, $currency)->toResponseString(),
-            'high' => Money::of((string) $estimate->high, $currency)->toResponseString(),
-            'is_range' => bccomp((string) $estimate->low, (string) $estimate->high, 6) !== 0,
+            'figure' => $isRange
+                ? Metric::range($low, $high, self::BASIS, [], self::BASIS_AR)
+                : Metric::estimated($low, self::BASIS, [], self::BASIS_AR),
+            'base_figure' => filled($working['base'] ?? null)
+                ? Metric::ok(Money::of((string) $working['base'], (string) $working['base_currency']))
+                : null,
+            'low' => $low->toResponseString(),
+            'high' => $high->toResponseString(),
+            'is_range' => $isRange,
             'currency' => $currency,
             ...array_replace(array_fill_keys(self::WORKING, null), Arr::only($working, self::WORKING)),
         ];

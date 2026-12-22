@@ -149,6 +149,42 @@ final class LegalRiskApiTest extends TestCase
     }
 
     #[Test]
+    public function the_amount_on_a_risk_says_what_kind_of_figure_it_is(): void
+    {
+        $this->seedCurrency();
+        $kwd = ['penalty_currency' => 'KWD'];
+        $rows = [
+            'imposed' => [...$kwd, 'penalty_amount' => '4500', 'penalty_basis' => RiskVocabulary::IMPOSED],
+            'agreed' => [...$kwd, 'penalty_amount' => '1200', 'penalty_basis' => RiskVocabulary::AGREED],
+            'estimated' => [...$kwd, 'penalty_amount' => '300', 'penalty_basis' => RiskVocabulary::ESTIMATED_FROM_A_RULE],
+            'band' => [...$kwd, 'penalty_low' => '500', 'penalty_high' => '2000', 'penalty_basis' => RiskVocabulary::ASSUMED],
+            'no_rule' => ['amount_unavailable_reason' => Unavailable::NO_RATE_RULE_IN_FORCE],
+            'silent' => [],
+        ];
+
+        $figures = [];
+
+        foreach ($rows as $name => $row) {
+            $id = $this->risk($row)->id;
+            $figures[$name] = $this->actingAs($this->fullReader())->getJson($this->url()."/{$id}")->assertOk()->json('data.penalty.figure');
+        }
+
+        self::assertSame(['ok', 'ok', 'estimated', 'range', 'unavailable', 'unavailable'], array_column($figures, 'state'));
+        self::assertSame('4500.000', $figures['imposed']['value']);
+        self::assertSame(['500.000', '2000.000'], [$figures['band']['low'], $figures['band']['high']]);
+
+        foreach (['estimated', 'band'] as $modelled) {
+            self::assertNotEmpty($figures[$modelled]['basis']);
+            self::assertNotEmpty($figures[$modelled]['basis_ar']);
+        }
+
+        // Two reasons there is no figure, and neither of them is a nought.
+        self::assertNotSame($figures['no_rule']['detail'], $figures['silent']['detail']);
+        self::assertNull($figures['silent']['value']);
+        self::assertNotEmpty($figures['silent']['detail_ar']);
+    }
+
+    #[Test]
     public function a_reader_without_the_exposure_grant_is_told_the_money_is_withheld(): void
     {
         /*

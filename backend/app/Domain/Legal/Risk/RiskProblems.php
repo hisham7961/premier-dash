@@ -25,7 +25,7 @@ final class RiskProblems
         'a_proposal_is_never_an_imposed_penalty' => ['A model may propose what a rule implies. It cannot record a penalty an authority imposed or the business agreed.', 'للنموذج أن يقترح ما تقتضيه قاعدة، وليس له أن يسجّل غرامة فرضتها جهة أو وافقت عليها الشركة.'],
         'a_proposal_cites_no_determining_document' => ['A model that read a decision has read a document. It has not received one.', 'النموذج الذي قرأ قراراً قرأ مستنداً، ولم يتسلّم قراراً.'],
         'a_proposal_says_what_it_read' => ['A proposal names the rule it applied or the text it read, so that it can be checked.', 'يذكر المقترح القاعدة التي طبّقها أو النص الذي قرأه، ليمكن التحقق منه.'],
-        'a_proposal_is_never_promoted' => ['A risk a model proposed stays a proposal. Record it yourself to establish it.', 'المخاطرة التي اقترحها نموذج تبقى مقترحاً. سجّلها بنفسك لإثباتها.'],
+        'a_proposal_is_never_promoted' => ['A risk the assistant proposed stays a proposal. Record it yourself to confirm it.', 'المخاطرة التي اقترحها المساعد تبقى مقترحاً. سجّلها بنفسك لتأكيدها.'],
 
         'a_penalty_says_what_it_rests_on' => ['Say what the penalty rests on: imposed, agreed, estimated or assumed.', 'اذكر ما تستند إليه الغرامة: مفروضة أو متفق عليها أو مقدَّرة أو مفترضة.'],
         'a_penalty_basis_has_an_amount' => ['A basis was chosen and no amount was given.', 'اختير أساس للغرامة ولم يُذكر مبلغ.'],
@@ -41,7 +41,7 @@ final class RiskProblems
         'missing:reference' => ['Say what was looked at: a file number, an entry, a letter.', 'اذكر ما جرى الاطّلاع عليه: رقم ملف أو قيد أو خطاب.'],
         'missing:provenance' => ['Say where the evidence came from.', 'اذكر مصدر الدليل.'],
 
-        'cannot_promote' => ['A risk moves one step at a time: possible, then established, then determined.', 'تنتقل المخاطرة خطوة واحدة في كل مرة: محتملة ثم ثابتة ثم محدَّدة.'],
+        'cannot_promote' => ['A risk moves one step at a time: possible, then confirmed, then decided by an authority.', 'تنتقل المخاطرة خطوة واحدة في كل مرة: محتملة، ثم مؤكَّدة، ثم مقرَّرة من جهة رسمية.'],
         'nothing_evidences_this_risk' => ['Attach the evidence first. Nothing on file supports this risk yet.', 'أرفق الدليل أولاً. فلا شيء مسجَّل يدعم هذه المخاطرة بعد.'],
         'missing:determining_document' => ['Name the document in which the authority decided it.', 'اذكر المستند الذي قررت فيه الجهة ذلك.'],
 

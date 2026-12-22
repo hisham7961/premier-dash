@@ -515,23 +515,25 @@ watch(
 
         <!-- The same figures as a table, so a screen reader and a printed export both get
              the values rather than a picture of them. -->
-        <table v-if="hasAnyValue" class="sr-only">
-            <caption>{{ label }}</caption>
-            <thead>
-                <tr>
-                    <th scope="col">{{ t('explorer.rowLabel') }}</th>
-                    <th v-for="one in shaped.series" :key="one.id" scope="col">
-                        {{ one.label ?? label }}
-                    </th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="(category, index) in shaped.categories" :key="category.key">
-                    <th scope="row">{{ category.full }}</th>
-                    <td v-for="one in shaped.series" :key="one.id">{{ printed(one.data[index]) }}</td>
-                </tr>
-            </tbody>
-        </table>
+        <div v-if="hasAnyValue" class="sr-only">
+            <table>
+                <caption>{{ label }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ t('explorer.rowLabel') }}</th>
+                        <th v-for="one in shaped.series" :key="one.id" scope="col">
+                            {{ one.label ?? label }}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(category, index) in shaped.categories" :key="category.key">
+                        <th scope="row">{{ category.full }}</th>
+                        <td v-for="one in shaped.series" :key="one.id">{{ printed(one.data[index]) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>
 

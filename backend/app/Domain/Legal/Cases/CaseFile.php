@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Cases;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Risk\RiskMoney;
 use App\Models\LegalCase;
 use App\Models\LegalCaseRisk;
 use App\Models\LegalRisk;
@@ -539,7 +540,7 @@ final class CaseFile
     {
         return LegalCaseRisk::query()
             ->where('legal_case_id', $case->id)
-            ->with(['risk:id,title,title_ar,severity,determination,penalty_amount,penalty_low,penalty_high,penalty_currency,penalty_basis,provenance'])
+            ->with(['risk:id,title,title_ar,severity,determination,penalty_amount,penalty_low,penalty_high,penalty_currency,penalty_basis,amount_unavailable_reason,provenance'])
             ->orderBy('id')
             ->get()
             ->map(static fn (LegalCaseRisk $row): array => [
@@ -553,6 +554,7 @@ final class CaseFile
                     'severity' => (string) $row->risk->severity,
                     'determination' => (string) $row->risk->determination,
                     'is_proposal' => $row->risk->isProposal(),
+                    'penalty_figure' => RiskMoney::penalty($row->risk),
                     'penalty_amount' => $row->risk->penalty_amount === null ? null : (string) $row->risk->penalty_amount,
                     'penalty_low' => $row->risk->penalty_low === null ? null : (string) $row->risk->penalty_low,
                     'penalty_high' => $row->risk->penalty_high === null ? null : (string) $row->risk->penalty_high,
@@ -560,6 +562,24 @@ final class CaseFile
                     'penalty_basis' => $row->risk->penalty_basis,
                 ],
             ])
+            ->all();
+    }
+
+    /**
+     * The cases that concern one risk, and how: the way back along the same links.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function casesAbout(LegalRisk $risk): array
+    {
+        return LegalCaseRisk::query()
+            ->where('legal_risk_id', $risk->id)
+            ->with('legalCase')
+            ->orderBy('id')
+            ->get()
+            ->filter(static fn (LegalCaseRisk $row): bool => $row->legalCase instanceof LegalCase)
+            ->map(fn (LegalCaseRisk $row): array => ['link' => (string) $row->link, ...$this->step($row->legalCase)])
+            ->values()
             ->all();
     }
 

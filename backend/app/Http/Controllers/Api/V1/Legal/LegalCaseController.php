@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Cases\CaseChain;
 use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\Cases\CaseProblems;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Risk\RiskDisclosure;
+use App\Domain\Legal\Risk\RiskMoney;
 use App\Http\Controllers\Controller;
 use App\Http\Support\RecordTrail;
 use App\Models\LegalCase;
 use App\Models\LegalEntity;
+use App\Models\LegalRisk;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -54,7 +57,10 @@ final class LegalCaseController extends Controller
         'responsible:id,name',
     ];
 
-    public function __construct(private readonly CaseFile $cases) {}
+    public function __construct(
+        private readonly CaseFile $cases,
+        private readonly CaseChain $chain,
+    ) {}
 
     /**
      * The vocabulary a client needs before it can render the file.
@@ -173,6 +179,9 @@ final class LegalCaseController extends Controller
                     'contests' => array_map(fn (array $step): array => $this->presentStep($step, $disclosure), $chain['contests']),
                     'contested_by' => array_map(fn (array $step): array => $this->presentStep($step, $disclosure), $chain['contested_by']),
                     'risks' => array_map(fn (array $row): array => $this->presentChainRisk($row, $disclosure), $chain['risks']),
+
+                    // The whole matter in order, from any step of it.
+                    'whole' => array_map(fn (array $step): array => $this->presentWhole($step, $case, $disclosure), $this->chain->wholeOf($case)),
                 ],
 
                 // Which stages are open from here, so a screen offers only those rather than
@@ -402,6 +411,54 @@ final class LegalCaseController extends Controller
     }
 
     /**
+     * One step of the whole matter: a case, or the risk whose penalty it is about.
+     *
+     * @param  array<string, mixed>  $step
+     * @return array<string, mixed>
+     */
+    private function presentWhole(array $step, LegalCase $opened, RiskDisclosure $disclosure): array
+    {
+        $risk = $step['risk'] ?? null;
+
+        if ($risk instanceof LegalRisk) {
+            return [
+                'step' => 'penalty',
+                'id' => (int) $risk->id,
+                'title' => $disclosure->parties ? $risk->title : null,
+                'title_ar' => $disclosure->parties ? $risk->title_ar : null,
+                'masked' => ! $disclosure->parties,
+                'severity' => (string) $risk->severity,
+                'determination' => (string) $risk->determination,
+                'is_proposal' => $risk->isProposal(),
+                'is_contested' => $step['contested'],
+                'penalty' => $disclosure->exposure ? ['figure' => RiskMoney::penalty($risk), 'basis' => $risk->penalty_basis] : null,
+                'exposure_withheld' => ! $disclosure->exposure,
+            ];
+        }
+
+        /** @var LegalCase $case */
+        $case = $step['case'];
+
+        return [
+            'step' => 'case',
+            'is_this' => $case->is($opened),
+            'contests_case_id' => $case->contests_case_id === null ? null : (int) $case->contests_case_id,
+            'id' => (int) $case->id,
+            'type' => (string) $case->type,
+            'stage' => (string) $case->stage,
+            'is_closed' => $case->isClosed(),
+            'is_proposal' => $case->isProposal(),
+            'title' => $disclosure->parties ? $case->title : null,
+            'title_ar' => $disclosure->parties ? $case->title_ar : null,
+            'masked' => ! $disclosure->parties,
+            'filed_on' => $case->filed_on?->toDateString(),
+            'decision_on' => $case->decision_on?->toDateString(),
+            'action_deadline' => $case->action_deadline?->toDateString(),
+            'is_overdue' => $case->isOverdue(),
+        ];
+    }
+
+    /**
      * One risk on the chain, with its penalty behind the exposure gate.
      *
      * @param  array<string, mixed>  $row
@@ -432,6 +489,7 @@ final class LegalCaseController extends Controller
                  * how much.
                  */
                 'penalty' => $disclosure->exposure ? [
+                    'figure' => $risk['penalty_figure'],
                     'amount' => $risk['penalty_amount'],
                     'low' => $risk['penalty_low'],
                     'high' => $risk['penalty_high'],

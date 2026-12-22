@@ -178,6 +178,29 @@ final class LegalCaseApiTest extends TestCase
 
         self::assertSame(CaseVocabulary::CONCERNS, $fromViolation->json('data.chain.risks.0.link'));
         self::assertSame((int) $penalty->id, $fromViolation->json('data.chain.risks.0.risk_id'));
+
+        // Whichever step is opened, the whole matter is there in its order and says which step this is.
+        $whole = [['case', (int) $violation->id], ['penalty', (int) $penalty->id], ['case', (int) $objection->id], ['case', (int) $appeal->id]];
+
+        foreach ([[$fromViolation, 0], [$fromObjection, 2], [$response, 3]] as [$answer, $here]) {
+            $steps = $answer->json('data.chain.whole');
+
+            self::assertSame($whole, array_map(static fn (array $step): array => [$step['step'], $step['id']], $steps));
+            self::assertSame([$here], array_keys(array_filter($steps, static fn (array $step): bool => $step['is_this'] ?? false)));
+            self::assertTrue($steps[1]['is_contested']);
+            self::assertSame('4500.000', $steps[1]['penalty']['figure']['value']);
+        }
+
+        // And the penalty itself leads back to every case about it.
+        $cases = $this->actingAs($this->fullReader())
+            ->getJson("/api/v1/legal/entities/{$this->entity()->id}/risks/{$penalty->id}")
+            ->assertOk()
+            ->json('data.cases');
+
+        self::assertSame(
+            [[(int) $violation->id, CaseVocabulary::CONCERNS], [(int) $objection->id, CaseVocabulary::CONTESTS_PENALTY]],
+            array_map(static fn (array $case): array => [$case['id'], $case['link']], $cases),
+        );
     }
 
     #[Test]
@@ -350,6 +373,8 @@ final class LegalCaseApiTest extends TestCase
 
         self::assertNull($risk['penalty']);
         self::assertTrue($risk['exposure_withheld']);
+        self::assertTrue($response->json('data.chain.whole.0.exposure_withheld'));
+        self::assertNull($response->json('data.chain.whole.0.penalty'));
         self::assertStringNotContainsString('4500', $response->getContent() ?: '');
 
         // The link and the severity are not gated: that there IS a penalty being contested, and

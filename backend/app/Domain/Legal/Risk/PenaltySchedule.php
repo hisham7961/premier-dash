@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Risk;
 
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
@@ -34,6 +35,16 @@ final readonly class PenaltySchedule
      * to the arithmetic cannot quietly restate an earlier figure.
      */
     public const METHOD = '1';
+
+    /** What a penalty is commonly a percentage of. A rule may name another, and it is shown as written. */
+    private const BASES = [
+        'unpaid_tax' => ['en' => 'the tax not paid', 'ar' => 'الضريبة غير المسددة'],
+        'tax_due' => ['en' => 'the tax due', 'ar' => 'الضريبة المستحقة'],
+        'tax_understated' => ['en' => 'the tax understated', 'ar' => 'الضريبة المصرَّح بأقل منها'],
+        'turnover' => ['en' => 'the turnover', 'ar' => 'الإيرادات'],
+        'transaction_value' => ['en' => 'the value of the transaction', 'ar' => 'قيمة المعاملة'],
+        'customs_value' => ['en' => 'the declared value', 'ar' => 'القيمة المصرَّح بها'],
+    ];
 
     private function __construct(
         public ?BigDecimal $amount,
@@ -142,6 +153,16 @@ final readonly class PenaltySchedule
         ], []];
     }
 
+    /** What a percentage is taken of, in words, or as the rule wrote it where it uses its own. */
+    private function chargedOnIn(string $language): ?string
+    {
+        if ($this->chargedOn === null) {
+            return null;
+        }
+
+        return self::BASES[$this->chargedOn][$language] ?? str_replace('_', ' ', $this->chargedOn);
+    }
+
     /**
      * The rule's own words, which are public law and withheld from nobody.
      *
@@ -156,10 +177,20 @@ final readonly class PenaltySchedule
             'currency' => $this->currency,
             'per' => $this->per,
             'cap' => $this->cap === null ? null : (string) $this->cap,
+            'amount_figure' => $this->asMoney($this->amount),
+            'cap_figure' => $this->asMoney($this->cap),
             'charged_on' => $this->chargedOn,
+            'charged_on_label' => $this->chargedOnIn('en'),
+            'charged_on_label_ar' => $this->chargedOnIn('ar'),
             'part_period' => $this->partPeriod,
             'period_days' => $this->periodDays,
         ];
+    }
+
+    /** A figure of the rule's own text, ready to print. Null for one the rule states in no currency. */
+    private function asMoney(?BigDecimal $figure): ?Metric
+    {
+        return $figure === null || $this->currency === null ? null : Metric::ok(Money::of($figure, $this->currency));
     }
 
     /**
