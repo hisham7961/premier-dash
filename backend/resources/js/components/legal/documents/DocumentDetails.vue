@@ -9,7 +9,7 @@ import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import { changedFields } from '../../../lib/documentUpload.js';
 import { formatDate } from '../../../lib/format.js';
-import { nameOf } from '../../../lib/legalWords.js';
+import { kindText, nameOf } from '../../../lib/legalWords.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -28,7 +28,7 @@ const facts = computed(() => {
     const paper = props.document;
 
     return [
-        { key: 'kind', label: t('legal.document.kind'), value: paper.classification_is_suggested ? t('legal.document.suggested', { kind: kind.value }) : kind.value },
+        { key: 'kind', label: t('legal.document.kind'), value: kindText(paper, kind.value, t) },
         { key: 'reference', label: t('legal.document.field.reference'), value: paper.masked && paper.reference ? t('legal.document.file.withheld') : paper.reference ?? NONE.value },
         { key: 'issued', label: t('legal.document.field.issued'), value: paper.issued_on ? formatDate(paper.issued_on, locale.value) : NONE.value },
         {

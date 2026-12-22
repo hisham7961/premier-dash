@@ -862,6 +862,7 @@ export default {
             },
             nameWithheld: 'Title withheld',
             suggested: '{kind}, suggested from its words',
+            unrecognised: 'Not recognised from its words',
             ends: {
                 none: 'No end date',
                 unconfirmed: 'Read from the paper, not confirmed',

@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import DataTable from '../../DataTable.vue';
 import StatusChip from '../../StatusChip.vue';
-import { endsIn, fileKey, inLanguage, nameOf, titleOf } from '../../../lib/legalWords.js';
+import { endsIn, fileKey, inLanguage, kindText, nameOf, titleOf } from '../../../lib/legalWords.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
@@ -31,11 +31,7 @@ const open = (row) => (row.withheld
     ? route.fullPath
     : { name: 'legal.document', params: { document: row.id }, query: { entity: row.legal_entity_id } });
 
-function kindOf(row) {
-    const kind = words.label('documents', 'category_labels', row.classification);
-
-    return row.classification_is_suggested ? t('legal.document.suggested', { kind }) : kind;
-}
+const kindOf = (row) => kindText(row, words.label('documents', 'category_labels', row.classification), t);
 
 /** A file that was read and has nothing else to say for itself. */
 const usual = (row) => fileKey(row) === 'extracted' && !row.legal_hold && !row.content_flags?.length && row.state === 'active';

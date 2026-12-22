@@ -19,8 +19,10 @@ class ApiException implements Exception {
     required this.message,
     this.errors = const {},
     this.problems = const [],
+    this.details = const [],
     this.serverContract,
     this.reauthWindowMinutes,
+    this.payload = const {},
   });
 
   final int status;
@@ -37,12 +39,19 @@ class ApiException implements Exception {
   /// would leave a screen with only the generic message and nothing to say *why*.
   final List<String> problems;
 
+  /// What each of [problems] says to a person, in both languages, where the server wrote it.
+  final List<({String en, String ar})> details;
+
   /// Only set on a contract refusal: the number the server said it serves.
   final int? serverContract;
 
   /// Minutes a confirmation stays good for, when a `reauth_required` refusal said. Null
   /// where it did not, which the prompt reads as "ask without promising a duration".
   final int? reauthWindowMinutes;
+
+  /// The whole refusal, for what a screen can act on beyond its reason: the paper already on file,
+  /// or whose record it is that this reader may not open.
+  final Map<String, dynamic> payload;
 
   bool get isUnauthenticated => status == 401;
   bool get isForbidden => status == 403;
@@ -525,6 +534,13 @@ class ApiClient {
     final rawProblems = payload['problems'];
     final problems = rawProblems is List ? rawProblems.map((p) => '$p').toList() : const <String>[];
 
+    final rawDetails = payload['details'];
+    final details = [
+      for (final said in rawDetails is List ? rawDetails : const <dynamic>[])
+        if (said is Map && said['en'] is String && said['ar'] is String)
+          (en: said['en'] as String, ar: said['ar'] as String),
+    ];
+
     final contract = payload['contract'];
 
     return ApiException(
@@ -533,10 +549,12 @@ class ApiClient {
       message: '${payload['message'] ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
       errors: errors,
       problems: problems,
+      details: details,
       serverContract: contract is Map ? int.tryParse('${contract['server']}') : null,
       // `window_minutes` arrives on a `reauth_required` refusal and is the one thing the
       // prompt can tell the reader that is true of this deployment rather than guessed.
       reauthWindowMinutes: int.tryParse('${payload['window_minutes'] ?? ''}'),
+      payload: payload,
     );
   }
 
