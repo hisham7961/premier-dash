@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\ThresholdCrossing;
+use App\Domain\Legal\LegalFactKey;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityFact;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -34,13 +40,65 @@ final class ThresholdCrossingTest extends TestCase
 
     private const LIMIT = '375000';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+
+        [, $company] = $this->seedCompanies();
+        $this->companyId = (int) $company->id;
+        $this->reader = $this->userWithEverything([$this->companyId]);
+
+        /*
+         * The fiscal-period lookup reads `legal_entity_facts` through the entity scope rather than
+         * around it, which is deliberate — it is the one answer to *whose facts may this caller
+         * see*. So the entity needs a verified company link to be in scope at all, exactly as it
+         * does in production, and these tests need a caller.
+         */
+        $this->actingAs($this->userWithEverything([$this->companyId]));
+    }
+
+    private int $companyId;
+
+    private User $reader;
+
+    /**
+     * Puts the entity this test has created into the reader's scope, after it exists.
+     *
+     * Both contexts, in this order. The entity scope derives its ids from the selected companies,
+     * so resolving it alone turns scoping ON with an empty set — which reaches less than not
+     * resolving at all, and makes every fact read return nothing while looking like a missing
+     * fact. `DerivedFiguresTest` keeps the same helper for the same reason.
+     */
+    private function inScope(): void
+    {
+        app(CompanyContext::class)->resolve($this->reader);
+        app(LegalEntityContext::class)->resolve($this->reader);
+    }
+
     private function entity(): LegalEntity
     {
-        return LegalEntity::query()->withoutLegalEntityScope()->create([
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->create([
             'name' => 'Crossing Fixture FZ-LLC',
             'country_code' => 'AE',
             'functional_currency' => 'KWD',
         ]);
+
+        DB::table('legal_entity_companies')->insert([
+            'legal_entity_id' => $entity->id,
+            'company_id' => $this->companyId,
+            'odoo_connection_id' => DB::table('companies')->where('id', $this->companyId)->value('odoo_connection_id'),
+            'link_state' => 'verified',
+            'verified_by' => $this->userWithEverything()->id,
+            'verified_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->inScope();
+
+        return $entity;
     }
 
     /** @return array<string, string> */
@@ -183,12 +241,16 @@ final class ThresholdCrossingTest extends TestCase
     {
         // The same comparison `ThresholdPosition` makes. A month totalling exactly the limit
         // crosses; one a single unit below does not.
+        // One entity, asked twice: a second fixture would be a second scope resolution, and the
+        // thing under test is the comparison, not the fixture.
+        $entity = $this->entity();
+
         $at = (new ThresholdCrossing)->fold(
-            $this->entity(), 'month', self::LIMIT, [], ['2027-01' => '375000'], CarbonImmutable::parse('2026-12-31'),
+            $entity, 'month', self::LIMIT, [], ['2027-01' => '375000'], CarbonImmutable::parse('2026-12-31'),
         );
 
         $under = (new ThresholdCrossing)->fold(
-            $this->entity(), 'month', self::LIMIT, [], ['2027-01' => '374999'], CarbonImmutable::parse('2026-12-31'),
+            $entity, 'month', self::LIMIT, [], ['2027-01' => '374999'], CarbonImmutable::parse('2026-12-31'),
         );
 
         self::assertTrue($at['crosses']);
@@ -292,6 +354,79 @@ final class ThresholdCrossingTest extends TestCase
         );
 
         self::assertSame('1000', $out['window_totals']['2027-01']);
+    }
+
+    #[Test]
+    public function a_fiscal_year_that_does_not_begin_on_the_first_is_refused_rather_than_folded(): void
+    {
+        /*
+         * A business whose fiscal year starts on 15 April has a window this fold cannot place: it
+         * counts in whole months, and summing April whole would put the first fortnight's trading
+         * inside a year that legally excludes it — moving the crossing date by up to a month.
+         *
+         * The honest answer is to say so. A date computed against a window the entity's own
+         * accounts do not have is the thing `fiscalYearStart()` already refuses for an entity that
+         * records no period at all, and a recorded-but-unfoldable one is the same problem.
+         */
+        $entity = $this->entity();
+
+        LegalEntityFact::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'fact_key' => LegalFactKey::FISCAL_PERIOD,
+            'value' => ['start_month' => 4, 'start_day' => 15],
+            'provenance' => LegalFactKey::ASSERTED,
+            'effective_from' => '2020-01-01',
+            'recorded_at' => now(),
+            'recorded_by' => $this->userWithEverything()->id,
+        ]);
+
+        $out = (new ThresholdCrossing)->fold(
+            $entity,
+            'fiscal_year',
+            self::LIMIT,
+            $this->months('2026-01', 12, '25000'),
+            $this->months('2027-01', 12, '30000'),
+            CarbonImmutable::parse('2026-12-31'),
+        );
+
+        self::assertNull($out['crosses'], 'A window that cannot be placed must not be answered.');
+        self::assertSame(Unavailable::DATA_NOT_AVAILABLE, $out['unavailable_reason']);
+        self::assertStringContainsString('day 15', (string) $out['reason']);
+        self::assertStringContainsString('15', (string) $out['reason_ar']);
+    }
+
+    #[Test]
+    public function a_fiscal_year_that_begins_on_the_first_is_folded_normally(): void
+    {
+        // The guard is about month alignment, not about fiscal years. One starting on 1 April
+        // folds like any other window, so that the refusal above cannot be mistaken for a refusal
+        // of fiscal years in general.
+        $entity = $this->entity();
+
+        LegalEntityFact::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'fact_key' => LegalFactKey::FISCAL_PERIOD,
+            'value' => ['start_month' => 4, 'start_day' => 1],
+            'provenance' => LegalFactKey::ASSERTED,
+            'effective_from' => '2020-01-01',
+            'recorded_at' => now(),
+            'recorded_by' => $this->userWithEverything()->id,
+        ]);
+
+        $out = (new ThresholdCrossing)->fold(
+            $entity,
+            'fiscal_year',
+            self::LIMIT,
+            [],
+            $this->months('2027-04', 12, '40000'),
+            CarbonImmutable::parse('2027-03-31'),
+        );
+
+        // The fiscal year runs April to March, so the tenth month of it is January, by which point
+        // 400,000 has been recorded against a 375,000 limit.
+        self::assertTrue($out['crosses']);
+        self::assertSame('2028-01', $out['bucket']);
+        self::assertSame('400000', $out['at_figure']);
     }
 
     #[Test]

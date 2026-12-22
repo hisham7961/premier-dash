@@ -157,6 +157,37 @@ final class ThresholdCrossing
                 ]);
             }
 
+            if ($start->day !== 1) {
+                /*
+                 * The window does not begin on a month boundary, and this fold counts in whole
+                 * months. A fiscal year recorded as starting on the 15th is the real case:
+                 * `DerivedFigures::fiscalYearStart()` reads `start_day` from the entity's own
+                 * `fiscal_period` fact, and a business may genuinely have one.
+                 *
+                 * Summing whole months anyway would put half of one month's trading inside a
+                 * window that legally excludes it, which moves a crossing date by up to a month in
+                 * either direction. Refused by name instead, because the alternative is a date
+                 * computed against a window the entity's own accounts do not have — the same
+                 * reason `fiscalYearStart()` refuses an entity that records no period at all.
+                 */
+                return array_replace($answer, [
+                    'months_examined' => $examined,
+                    'window_totals' => $totals,
+                    'unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE,
+                    'reason' => sprintf(
+                        'This window begins on day %d of a month, and a crossing is placed by whole '
+                        .'months, so no date can be given without counting trading into a window '
+                        .'that excludes it.',
+                        $start->day,
+                    ),
+                    'reason_ar' => sprintf(
+                        'تبدأ هذه النافذة في اليوم %d من الشهر، وتحديد التجاوز يتم بأشهر كاملة، '
+                        .'فلا يمكن إعطاء تاريخ دون إدخال نشاط في نافذة لا تشمله.',
+                        $start->day,
+                    ),
+                ]);
+            }
+
             [$total, $missing] = $this->sumWindow($start, $end, $measured, $projected);
 
             if ($missing !== null) {

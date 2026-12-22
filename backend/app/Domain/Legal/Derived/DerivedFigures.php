@@ -227,12 +227,17 @@ final class DerivedFigures
             $inSpan++;
 
             /*
-             * The floor is compared against the END of the month, not its start. A backfill that
-             * reached the 10th of a month has imported part of it, and a part-month summed as if
-             * it were whole understates that month — which, in a series a trend is fitted to,
-             * reads as a dip the business never had.
+             * The floor is compared against the FIRST day of the month, so a month the backfill
+             * only partly reached is left out with the months before it.
+             *
+             * Comparing against the last day instead keeps that month — and keeps it summed from
+             * whichever rows happen to have arrived, which is the thing to avoid: a backfill that
+             * reached the 10th has imported a third of the month, and a third of a month sitting
+             * in a series a trend is fitted to reads as a dip the business never had. Being one
+             * month short of history is a smaller error than one fabricated dip in the middle of
+             * it, and `months_not_imported` says which months went.
              */
-            if ($importedFrom !== null && $cursor->endOfMonth()->lessThan($importedFrom)) {
+            if ($importedFrom !== null && $cursor->startOfMonth()->lessThan($importedFrom)) {
                 $notImported++;
                 $cursor = $cursor->addMonthNoOverflow();
 
