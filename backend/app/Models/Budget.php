@@ -52,7 +52,7 @@ class Budget extends Model
 
     public function createdBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->withTrashed();
     }
 
     /** The key a budget and its progress are addressed by in a comparison. */

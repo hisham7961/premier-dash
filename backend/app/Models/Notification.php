@@ -49,7 +49,7 @@ class Notification extends Model
     /** Who took it on, which need not be the person this copy was written for. */
     public function acknowledger(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'acknowledged_by');
+        return $this->belongsTo(User::class, 'acknowledged_by')->withTrashed();
     }
 
     public function deliveries(): HasMany

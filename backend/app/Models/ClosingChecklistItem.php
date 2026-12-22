@@ -51,7 +51,7 @@ class ClosingChecklistItem extends Model
 
     public function completer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'completed_by');
+        return $this->belongsTo(User::class, 'completed_by')->withTrashed();
     }
 
     /** What the registry says this key is, or null where it no longer declares one. */

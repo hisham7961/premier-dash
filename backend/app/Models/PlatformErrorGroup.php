@@ -54,7 +54,7 @@ class PlatformErrorGroup extends Model
 
     public function stateChangedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'state_changed_by');
+        return $this->belongsTo(User::class, 'state_changed_by')->withTrashed();
     }
 
     /** Still wanting somebody's attention. */

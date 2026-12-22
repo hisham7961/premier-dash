@@ -49,7 +49,7 @@ class ClosingPackage extends Model
     /** @return BelongsTo<User, $this> */
     public function maker(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->withTrashed();
     }
 
     /** Whether it was made from figures somebody had signed. */

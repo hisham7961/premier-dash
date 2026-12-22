@@ -40,7 +40,7 @@ class ComplianceWorkflowRunStep extends Model
 
     public function carriedOutBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'carried_out_by');
+        return $this->belongsTo(User::class, 'carried_out_by')->withTrashed();
     }
 
     public function approval(): BelongsTo

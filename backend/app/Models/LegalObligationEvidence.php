@@ -122,17 +122,17 @@ class LegalObligationEvidence extends Model
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewed_by')->withTrashed();
     }
 
     public function holder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'legal_hold_by');
+        return $this->belongsTo(User::class, 'legal_hold_by')->withTrashed();
     }
 
     public function document(): BelongsTo

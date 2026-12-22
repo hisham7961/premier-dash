@@ -73,7 +73,7 @@ class LegalLifecycleStage extends Model
 
     public function settledBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'settled_by');
+        return $this->belongsTo(User::class, 'settled_by')->withTrashed();
     }
 
     public function tasks(): MorphMany

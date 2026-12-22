@@ -28,7 +28,7 @@ class ComplianceReportDefinition extends Model
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->withTrashed();
     }
 
     /** No filter at all is an empty object, not an empty list. */

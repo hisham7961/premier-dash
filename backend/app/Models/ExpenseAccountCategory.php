@@ -40,6 +40,6 @@ final class ExpenseAccountCategory extends Model
 
     public function assignedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assigned_by_user_id');
+        return $this->belongsTo(User::class, 'assigned_by_user_id')->withTrashed();
     }
 }

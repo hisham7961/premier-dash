@@ -40,7 +40,7 @@ final class BooksAuditFinding extends Model
 
     public function explainer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'explained_by');
+        return $this->belongsTo(User::class, 'explained_by')->withTrashed();
     }
 
     public function requests(): HasMany
