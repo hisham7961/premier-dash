@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Models\Company;
+use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\Scopes\TaskScope;
@@ -250,9 +252,38 @@ final class TaskBoard
             // A task that is finished is a hundred per cent done, whatever the last note said.
             'progress_percent' => $state === Task::DONE ? 100 : $task->progress_percent,
         ]);
-        $task->save();
+
+        DB::transaction(function () use ($task): void {
+            $task->save();
+            $this->tellTheRequest($task);
+        });
 
         return [$task, []];
+    }
+
+    /**
+     * A request to put right what an audit found stands where its task stands.
+     *
+     * Written here and nowhere else, so nobody can mark the one done and leave the other open. By
+     * the id the task was opened on, because a run on a schedule may not read the row.
+     */
+    private function tellTheRequest(Task $task): void
+    {
+        // The subject and not the kind: anybody who may open work on an obligation may give it any
+        // kind, and the obligation's id would then name somebody else's request.
+        if ((string) $task->subject_type !== (new LegalAuditRemediationRequest)->getMorphClass()) {
+            return;
+        }
+
+        DB::table('legal_audit_remediation_requests')->where('id', $task->subject_id)->update([
+            'state' => match ((string) $task->state) {
+                Task::OPEN => LegalAuditRemediationRequest::REQUESTED,
+                Task::DONE => LegalAuditRemediationRequest::DONE,
+                Task::CANCELLED => LegalAuditRemediationRequest::DECLINED,
+                default => LegalAuditRemediationRequest::IN_PROGRESS,
+            },
+            'updated_at' => now(),
+        ]);
     }
 
     /**
@@ -311,9 +342,9 @@ final class TaskBoard
     /**
      * Which of the three scopes a subject puts a task in.
      *
-     * An obligation is always legal-entity scoped, because an obligation is. Anything else is global
-     * for now and will name its own scope when V5 gives it one — refused rather than guessed, because
-     * a task that defaulted to `global` would be visible to every reader of the centre.
+     * An obligation is always legal-entity scoped, because an obligation is, and what an audit found
+     * in a company's books is that company's. Anything else is refused rather than guessed, because a
+     * task that defaulted to `global` would be visible to every reader of the centre.
      *
      * @return array{0: string, 1: array<string, int|null>, 2: list<string>}
      */
@@ -343,6 +374,20 @@ final class TaskBoard
                 ],
                 [],
             ];
+        }
+
+        if ($subject instanceof LegalAuditRemediationRequest) {
+            $company = $subject->booksFinding()->withoutCompanyScope()->value('company_id');
+
+            // What was found in one company's books is work for whoever may open that company, and
+            // not for everybody who may open another company of the same entity.
+            return $company === null
+                ? [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []]
+                : [Task::SCOPE_COMPANY, ['company_id' => (int) $company, 'legal_entity_id' => (int) $subject->legal_entity_id], []];
+        }
+
+        if ($subject instanceof Company) {
+            return [Task::SCOPE_COMPANY, ['company_id' => (int) $subject->id], []];
         }
 
         return ['', [], ['no_scope_rule_for_subject:'.$subject->getMorphClass()]];

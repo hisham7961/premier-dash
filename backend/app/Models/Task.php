@@ -79,8 +79,22 @@ class Task extends Model
     /** The kinds a subject may hold more than one live task of. */
     public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION];
 
+    /**
+     * The kinds whose words may name the people a record is about.
+     *
+     * Masked on the shared board for a reader without `legal.view_sensitive_parties`, exactly as
+     * the record they belong to masks them.
+     */
+    public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION];
+
     /** The kinds the database refuses to leave unassigned. */
     public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION];
+
+    /** Somebody asked for what an audit found to be put right in the source system. */
+    public const AUDIT_REMEDIATION = 'audit_remediation';
+
+    /** The checks on the books found something nobody had seen before. */
+    public const AUDIT_REVIEW = 'audit_review';
 
     public const GENERAL = 'general';
 
@@ -89,6 +103,7 @@ class Task extends Model
         self::OBLIGATION_FILING, self::OBLIGATION_EVIDENCE, self::OBLIGATION_REVIEW,
         self::SOURCE_REVIEW, self::RULE_REVIEW, self::REGISTRATION_RENEWAL, self::GENERAL,
         self::RISK_CORRECTIVE_ACTION,
+        self::AUDIT_REMEDIATION, self::AUDIT_REVIEW,
     ];
 
     public const SCOPE_GLOBAL = 'global';

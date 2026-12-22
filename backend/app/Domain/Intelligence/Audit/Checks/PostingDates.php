@@ -40,9 +40,12 @@ final class PostingDates extends CompanyCheck
     {
         return self::said(
             'Posted invoices in the period whose accounting date falls after today are '
-                .'counted, with their totals in document currency.',
+                .'counted, with their totals in document currency. When the period runs to today, '
+                .'so are the ones dated later still: a year typed wrong puts a document in no '
+                .'period anybody would think of asking about.',
             'تُحصى الفواتير المُرحَّلة في المدة التي يقع تاريخها المحاسبي بعد اليوم، مع '
-                .'إجماليها بعملة المستند.',
+                .'إجماليها بعملة المستند. وإذا امتدت المدة إلى اليوم أُحصي معها ما يحمل تاريخاً '
+                .'أبعد: فالسنة المكتوبة خطأً تضع المستند في فترة لن يخطر لأحد أن يسأل عنها.',
         );
     }
 
@@ -78,7 +81,10 @@ final class PostingDates extends CompanyCheck
             ), CheckResult::NEVER_SYNCHRONISED);
         }
 
-        $documents = $books->during($books->table('invoices', 'i'), 'i.invoice_date')->where('i.state', 'posted');
+        $posted = $books->table('invoices', 'i')->where('i.state', 'posted');
+        $documents = $books->to() < $books->today()
+            ? $books->during($posted, 'i.invoice_date')
+            : $posted->where('i.invoice_date', '>=', $books->from());
         $examined = (clone $documents)->count();
 
         if ($examined === 0) {

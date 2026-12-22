@@ -155,6 +155,16 @@ final class BooksAudit
         UnpostedDocuments::class,
     ];
 
+    /**
+     * The checks that read a second company's books to answer about the first.
+     *
+     * What one of these says is shown only to somebody who may open both. Every other check gives
+     * the same answer whatever companies are kept beside the one it is asked about.
+     *
+     * @var list<class-string<LedgerCheck>>
+     */
+    public const BETWEEN_COMPANIES = [IntercompanyMirrors::class];
+
     /** @var list<LedgerCheck> */
     private readonly array $checks;
 
@@ -182,6 +192,31 @@ final class BooksAudit
         }
 
         return null;
+    }
+
+    /**
+     * The keys of the checks somebody may read, whoever ran them.
+     *
+     * @return list<string>
+     */
+    public function readableBy(User $reader): array
+    {
+        return array_values(array_map(
+            static fn (LedgerCheck $check): string => $check->key(),
+            array_filter(
+                $this->checks,
+                static fn (LedgerCheck $check): bool => $check->permission() === null || $reader->hasPermission($check->permission()),
+            ),
+        ));
+    }
+
+    /** @return list<string> the keys of the checks that read a second company's books */
+    public function betweenCompanies(): array
+    {
+        return array_values(array_map(
+            static fn (LedgerCheck $check): string => $check->key(),
+            array_filter($this->checks, static fn (LedgerCheck $check): bool => in_array($check::class, self::BETWEEN_COMPANIES, true)),
+        ));
     }
 
     /**

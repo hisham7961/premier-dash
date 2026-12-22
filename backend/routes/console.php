@@ -232,6 +232,24 @@ Schedule::command('premier:evaluate-obligations')
     ->onOneServer()
     ->description('Work out what each legal entity owes, from the rules in force and the facts on record');
 
+// After the nightly re-read of recent history, so the checks see what it corrected, and before the
+// notices at 07:15 that say what is new.
+Schedule::command('premier:audit-books')
+    ->dailyAt('05:10')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('books-audit')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Run every check on the books of each company a legal entity answers for');
+
+Schedule::command('notifications:evaluate --type=audit_findings')
+    ->dailyAt('07:15')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-audit-findings')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Say what the last checks on the books found that the ones before had not');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

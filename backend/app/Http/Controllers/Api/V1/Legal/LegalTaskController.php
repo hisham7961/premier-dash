@@ -328,9 +328,10 @@ class LegalTaskController extends Controller
          * same words at a second address for less, which is a gate removed rather than narrowed.
          *
          * Masked by kind rather than for every task, because masking an obligation's title would
-         * blank the board for a reader the words were never about.
+         * blank the board for a reader the words were never about. What somebody asked for after an
+         * audit is the other kind that may say who a payment went to.
          */
-        $masked = (string) $task->kind === Task::RISK_CORRECTIVE_ACTION && ! $maySeeParties;
+        $masked = in_array((string) $task->kind, Task::NAMES_PARTIES, true) && ! $maySeeParties;
 
         return [
             'id' => (int) $task->id,

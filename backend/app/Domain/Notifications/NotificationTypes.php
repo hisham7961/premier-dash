@@ -42,6 +42,9 @@ final class NotificationTypes
     /** V4 §21 R21.10: a risk's statutory deadline is approaching, or has passed. */
     public const LEGAL_DEADLINE_APPROACHING = 'legal_deadline_approaching';
 
+    /** The daily checks on the books found something the run before them had not. */
+    public const AUDIT_FINDINGS = 'audit_findings';
+
     public const ODOO_KEY_EXPIRING = 'odoo_key_expiring';
 
     public const ODOO_KEY_EXPIRED = 'odoo_key_expired';
@@ -151,6 +154,19 @@ final class NotificationTypes
                  */
                 'push_body' => 'A compliance deadline needs attention.',
                 'push_body_ar' => 'موعد نظامي للامتثال يحتاج انتباهك.',
+            ],
+            self::AUDIT_FINDINGS => [
+                'name' => 'New audit findings',
+                'name_ar' => 'نتائج تدقيق جديدة',
+
+                // The page it opens costs this. What the notice counts is narrower still: only
+                // findings of the checks its reader may read.
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'The daily checks on a company\'s books found something they had not found before. Only the checks your permissions open are counted.',
+                'push_body' => 'The checks on the books found something new.',
+                'push_body_ar' => 'وجدت فحوص الدفاتر ما لم تجده من قبل.',
             ],
             self::TARGET_REACHED => [
                 'name' => 'Target reached',

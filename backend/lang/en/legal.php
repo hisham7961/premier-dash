@@ -438,6 +438,9 @@ return [
     'audit_remediation_is_a_request_only' => 'This was recorded in this platform only. Nothing was '
         .'sent to the accounting source and no document was changed.',
 
+    'audit_remediation_rejected' => 'This request could not be recorded. The reasons are listed.',
+    'audit_review_task_title' => 'Look at what the checks found in the books of :company',
+    'audit_review_task_detail' => 'The daily checks found something that should not wait and that the run before had not seen. Open the audit page to see which records it is about and what to do in Odoo.',
     'audit_run_rejected' => 'This audit could not be opened. The reasons are listed.',
     'audit_run_not_found' => 'No such audit run for this legal entity.',
     'audit_finding_not_found' => 'No such audit finding for this legal entity.',
