@@ -3731,6 +3731,7 @@ export default {
                         updated: 'Legal entity changed',
                         access_granted: 'Access to a legal entity given',
                         access_revoked: 'Access to a legal entity taken back',
+                        put_back: 'Legal entity records put back from a backup',
                     },
                     fact: {
                         recorded: 'Fact about a legal entity recorded',

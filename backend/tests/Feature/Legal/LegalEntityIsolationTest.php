@@ -20,9 +20,11 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
 use App\Domain\Legal\Modules\Sanctions\SanctionsVocabulary;
+use App\Domain\Legal\Restore\EntityRestore;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
+use App\Models\AuditLog;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -84,9 +86,11 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\RestoresFromACopy;
 use Tests\TestCase;
 
 /**
@@ -104,6 +108,7 @@ use Tests\TestCase;
 final class LegalEntityIsolationTest extends TestCase
 {
     use RefreshDatabase;
+    use RestoresFromACopy;
 
     /**
      * Every model carrying `LegalEntityScoped`, with the entity-id column the scope applies.
@@ -924,6 +929,77 @@ final class LegalEntityIsolationTest extends TestCase
     }
 
     /**
+     * A database is backed up whole, and one company's records come back out of it without the
+     * others. One of everything is lost here, so a register added later is put back or asked about.
+     */
+    #[Test]
+    public function what_one_entity_lost_comes_back_and_nothing_of_anybody_elses_is_touched(): void
+    {
+        Storage::fake('local');
+        $this->seedPermissions();
+        [, $its, $theirs] = $this->seedCompanies();
+        $lost = $this->entityLinkedTo($its, 'Harbour Holding');
+        $other = $this->entityLinkedTo($theirs, 'Saltmarsh Holding');
+        $owner = $this->linkVerifier();
+
+        foreach ([[$lost, $its], [$other, $theirs]] as [$entity, $company]) {
+            $record = $this->strangersRecords($entity, $company);
+            $this->alsoOf($entity, $company, $record);
+            Storage::disk('local')->put($path = "legal-documents/{$entity->id}/licence.pdf", 'The licence of '.$entity->name);
+            DB::table('legal_documents')->where('id', $record[LegalDocument::class])->update(['ai_attachment_id' => DB::table('ai_attachments')->insertGetId([
+                'legal_entity_id' => $entity->id, 'user_id' => $owner->id, 'company_ids' => '[]', 'original_name' => 'licence.pdf', 'mime' => 'application/pdf', 'extension' => 'pdf',
+                'bytes' => 20, 'sha256' => hash('sha256', 'The licence of '.$entity->name), 'path' => $path, 'kind' => 'document', 'state' => 'ready', 'created_at' => now(),
+            ])]);
+        }
+
+        $this->takeACopy();
+        $before = $this->rowsOf($lost->id);
+        self::assertGreaterThan(30, count(array_filter($before)));
+        $this->lose($lost->id);
+        // Another entity has lost something too, and that is not what is being put back.
+        DB::table('legal_costs')->where('legal_entity_id', $other->id)->delete();
+        $others = $this->everythingBut($lost->id);
+        self::assertSame([], array_filter($this->rowsOf($lost->id)));
+
+        // Without --write it says what would happen, and nothing has.
+        [$code, $said] = $this->restoreEntity($lost->id, ['--files' => $this->restoredFiles()]);
+        self::assertSame(0, $code, $said);
+        self::assertStringContainsString('would be put back. Nothing was changed.', $said);
+        self::assertStringContainsString('1 to copy', $said);
+        self::assertSame([], array_filter($this->rowsOf($lost->id)));
+        self::assertSame([], Storage::disk('local')->files("legal-documents/{$lost->id}"));
+
+        [$code, $said] = $this->restoreEntity($lost->id, ['--files' => $this->restoredFiles(), '--write' => true, '--by' => $owner->email]);
+        self::assertSame(0, $code, $said);
+        self::assertStringNotContainsString('Harbour', $said, 'what is printed is numbers, and never what a record says');
+
+        // What gives access, and what could still be used, is not the copy's to give.
+        $kept = array_diff_key($before, EntityRestore::LEFT_ALONE);
+        $after = $this->rowsOf($lost->id);
+        $different = array_keys(array_filter($kept, static fn (array $rows, string $table): bool => $rows !== $after[$table], ARRAY_FILTER_USE_BOTH));
+        self::assertSame(['approvals', 'legal_guardrail_releases'], $different);
+        self::assertSame([], array_diff($after['approvals'], $before['approvals']));
+        self::assertSame(0, DB::table('approvals')->where('legal_entity_id', $lost->id)->whereNull('consumed_at')->count());
+        self::assertGreaterThan(0, count($after['approvals']), 'an approval that was used is part of the record it was used for');
+        self::assertSame([], $after['legal_entity_companies']);
+        self::assertSame('The licence of Harbour Holding', Storage::disk('local')->get("legal-documents/{$lost->id}/licence.pdf"));
+        self::assertSame($others, $this->everythingBut($lost->id));
+        self::assertSame(0, DB::table('pg_trigger')->where('tgenabled', 'D')->count(), 'the rules of a table were left asleep');
+
+        // Nobody who could open it before can now, until somebody matches its company again.
+        $reader = $this->userWith([Permissions::LEGAL_VIEW], [$its->id]);
+        $this->actingAs($reader)->getJson("/api/v1/legal/entities/{$lost->id}")->assertNotFound();
+
+        $entry = AuditLog::query()->where('action', 'legal.entity.put_back')->sole();
+        self::assertSame($owner->id, (int) $entry->user_id);
+        self::assertSame($lost->id, (int) $entry->legal_entity_id);
+
+        // A second time finds nothing to do.
+        [, $said] = $this->restoreEntity($lost->id, ['--files' => $this->restoredFiles(), '--write' => true, '--by' => $owner->email]);
+        self::assertStringContainsString("\n0 row(s) put back", $said);
+    }
+
+    /**
      * @param  array<string, mixed>  $before
      * @param  array<string, mixed>  $after
      * @return list<string>
@@ -1616,6 +1692,28 @@ final class LegalEntityIsolationTest extends TestCase
     }
 
     /** One case under that entity — §21's file, scoped like everything else here. */
+    /**
+     * What no address opens by its own number, and is this entity's all the same.
+     *
+     * @param  array<string, int>  $record
+     */
+    private function alsoOf(LegalEntity $entity, Company $company, array $record): void
+    {
+        $risk = LegalRisk::query()->withoutLegalEntityScope()->findOrFail($record[LegalRisk::class]);
+        $duty = LegalObligation::query()->withoutLegalEntityScope()->findOrFail($record[LegalObligation::class]);
+        $this->factFor($entity);
+        $this->legalCostFor($entity);
+        $this->productComplianceFileFor($entity, $company);
+        $this->riskEvidenceFor($risk);
+        $this->caseRiskFor(LegalCase::query()->withoutLegalEntityScope()->findOrFail($record[LegalCase::class]), $risk);
+        $this->correspondenceEventFor(LegalCorrespondence::query()->withoutLegalEntityScope()->findOrFail($record[LegalCorrespondence::class]));
+        $this->obligationEvidenceFor($duty);
+        $this->obligationContributionFor($duty);
+        $this->obligationExceptionFor($duty);
+        $this->potentialMatchFor($this->screeningRunFor($entity));
+        $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
+    }
+
     private function caseFor(LegalEntity $entity): LegalCase
     {
         return LegalCase::query()->withoutLegalEntityScope()->create([

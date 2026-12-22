@@ -231,3 +231,59 @@ neither is the release's fault.
 
 For anything else — the sync failing, a missing exchange rate, a 401 with the right password —
 DEPLOYMENT.md §8 is the list.
+
+---
+
+## 6. When one legal entity has lost records and the others have not
+
+A backup is the whole database, so the restore in §4 takes every company back with it. When what
+was lost belongs to one legal entity, restore the backup beside the database in use and put back
+that entity's rows alone. Everything everybody else has done since stays as it is.
+
+**The scope is one legal entity, by its number.** Its own records are read out of the copy, those
+that are missing are added, and nothing that is there is changed or removed. The number is in the
+address of any page about the entity, after `entity=`.
+
+```bash
+cd /var/www/premier
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+live="$(grep '^DB_DATABASE=' .env.prod | cut -d= -f2-)"
+
+# The scratch copy, kept this time. Read the last line, as in §4: go on only when it was verified.
+PREMIER_KEEP_RESTORE_CHECK=1 BACKUP_IDENTITY=premier-backup.key \
+  scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
+
+# If the backup is from an earlier version, bring the copy up to this one. The next command says so
+# when it is needed, and names the tables that differ.
+compose run --rm -e DB_DATABASE="${live}_restore_check" php php artisan migrate --force
+
+# What would happen. It does the work and undoes it, so this is the real answer and nothing changes.
+compose run --rm php php artisan premier:restore-legal-entity 7 --from="${live}_restore_check"
+
+# Then for real, naming the owner who answers for it.
+compose run --rm php php artisan premier:restore-legal-entity 7 --from="${live}_restore_check" \
+  --by=<owner-sign-in> --write
+
+# The copy is a complete readable database of every company. Drop it.
+compose exec postgres dropdb -U "$(grep '^DB_USERNAME=' .env.prod | cut -d= -f2-)" "${live}_restore_check"
+```
+
+What to expect of it:
+
+- **Who may open the entity is not taken from the copy**, and neither is the match between the
+  entity and its companies. After a restore of a whole entity only the owner reaches it, until its
+  companies are matched again and people are given access again.
+- **An approval nobody has used yet, and a release that still stands, are left out.** An old copy
+  is no authority to do anything today.
+- **Files** come back only from a folder given with `--files=`, laid out as the private disk is
+  (`legal-documents/<entity>/…`). `scripts/backup.sh` takes the database and not the files: they are
+  in the `app-storage` volume, and need a backup of their own. A file that is not the one recorded
+  when it arrived is taken away again, and the document says that its file is missing.
+- **It stops, and changes nothing,** when a number now belongs to another entity's row, when a
+  record names something that has gone and may not go, and when something recorded since stands in
+  its place. It says which table, and never what a row holds.
+- **What somebody removed on purpose comes back too.** Read the numbers of the first run before the
+  second.
+
+The restore is written to the audit log with the owner's name, the database it came from and how
+many rows of each table came back.
