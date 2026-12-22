@@ -1383,9 +1383,12 @@ class LegalRepository {
   ///
   /// Nothing here is stored on the server — the figures are derived per request — so there is no
   /// "as at" to choose and the response carries the one it was computed at.
-  Future<Map<String, dynamic>> controlTower({List<int> companies = const []}) => _api.get(
+  Future<Map<String, dynamic>> controlTower({
+    List<int> companies = const [],
+    Map<String, String> view = const {},
+  }) => _api.get(
     '/legal/control-tower',
-    query: {if (companies.isNotEmpty) 'companies': (companies.toList()..sort())},
+    query: {...view, if (companies.isNotEmpty) 'companies': (companies.toList()..sort())},
   );
 
   /// The legal entities of the companies chosen at the top, or the one with this number, which the
