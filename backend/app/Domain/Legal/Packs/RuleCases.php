@@ -173,9 +173,10 @@ final class RuleCases
         }
 
         if (isset($gives[self::OF], $gives[self::COMES_TO])) {
-            $came = self::charged($gives[self::OF], $outcome);
+            $expected = BigDecimal::of($gives[self::COMES_TO]);
+            $came = self::charged($gives[self::OF], $outcome, $expected);
 
-            if (! $came->isEqualTo(BigDecimal::of($gives[self::COMES_TO]))) {
+            if (! $came->isEqualTo($expected)) {
                 $why[] = self::unlike(
                     RuleWords::saying('case.charge', ['of' => RuleWords::figure($gives[self::OF], '')]),
                     RuleWords::figure($gives[self::COMES_TO], ''),
@@ -215,12 +216,17 @@ final class RuleCases
         return RuleWords::saying('case.gave_otherwise', ['field' => $field, 'expected' => $expected, 'gave' => $gave]);
     }
 
-    /** A percentage of a sum: multiplied first, divided once, to the hundredth. */
-    private static function charged(string $of, array $outcome): BigDecimal
+    /**
+     * A percentage of a sum: multiplied first, divided once, to the hundredth.
+     *
+     * Finer where the case is written finer: a tax charged in dinars is stated to the thousandth, and
+     * rounding it to two places would fail the case that has it right.
+     */
+    private static function charged(string $of, array $outcome, BigDecimal $expected): BigDecimal
     {
         return BigDecimal::of($of)
             ->multipliedBy(BigDecimal::of((string) $outcome['rate']))
-            ->dividedBy(100, 2, RoundingMode::HalfUp);
+            ->dividedBy(100, max(2, $expected->getScale()), RoundingMode::HalfUp);
     }
 
     private static function theSame(mixed $wanted, mixed $stated): bool
