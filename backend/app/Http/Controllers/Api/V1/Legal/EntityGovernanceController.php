@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Governance\ActField;
 use App\Domain\Legal\Governance\AuthorityRegister;
+use App\Domain\Legal\Governance\ExpansionOutcomes;
+use App\Domain\Legal\Governance\Successions;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Profile\CapitalRegister;
 use App\Domain\Legal\Profile\ShareTransfers;
 use App\Http\Support\EntityActs;
+use App\Http\Support\EntityTimeline;
 use App\Http\Support\Words;
 use App\Models\LegalEntityFact;
+use App\Models\LegalEntitySuccession;
 use App\Models\LegalGovernanceAct;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,9 +29,84 @@ class EntityGovernanceController extends EntityRecordController
 {
     protected const CATALOGUE = 'legal_governance';
 
-    public function __construct(AuditLogger $audit, private readonly ShareTransfers $transfers)
-    {
+    public function __construct(
+        AuditLogger $audit,
+        private readonly ShareTransfers $transfers,
+        private readonly ExpansionOutcomes $outcomes,
+        private readonly Successions $successions,
+    ) {
         parent::__construct($audit);
+    }
+
+    /** What happened to the company, newest first, each entry naming the record it was read from. */
+    public function timeline(Request $request, int $entity): JsonResponse
+    {
+        $company = $this->reach($entity);
+
+        if ($company === null) {
+            return $this->notFound();
+        }
+
+        $told = EntityTimeline::for($request->user())->of($company);
+        $most = min(500, max(1, $request->integer('limit', 200)));
+
+        return response()->json([
+            'data' => ['events' => array_slice($told['events'], 0, $most), 'undated' => $told['undated']],
+            'meta' => ['total' => count($told['events']), 'shown' => min($most, count($told['events']))],
+        ]);
+    }
+
+    /** The one thing a decision to expand led to. */
+    public function outcome(Request $request, int $entity, int $act): JsonResponse
+    {
+        [$outcome, $problems] = $this->outcomes->link(
+            $entity, $act, $request->string('vehicle')->value(), $request->integer('id'), $this->actor($request),
+        );
+
+        if ($outcome === null) {
+            return $this->refused($problems);
+        }
+
+        $shown = EntityActs::for($request->user())->outcome($outcome);
+
+        $this->audit->log('legal.governance.outcome_linked', $outcome, [], [
+            'legal_entity_id' => $entity, 'legal_governance_act_id' => $act, 'vehicle' => $shown['type'] ?? null,
+        ], $this->actor($request));
+
+        return response()->json(['data' => $shown], 201);
+    }
+
+    /** Whose business this company took over, and who took over its own. */
+    public function successions(Request $request, int $entity): JsonResponse
+    {
+        if ($this->reach($entity) === null) {
+            return $this->notFound();
+        }
+
+        $rows = LegalEntitySuccession::query()
+            ->with(['predecessor', 'successor', 'act', 'recordedBy'])
+            ->where(static fn ($mine) => $mine->where('legal_entity_id', $entity)->orWhere('successor_id', $entity))
+            ->orderByDesc('effective_on')->orderByDesc('id')->get();
+        $acts = EntityActs::for($request->user());
+
+        return response()->json([
+            'data' => $rows->map(static fn (LegalEntitySuccession $row): array => $acts->succession($row, $entity))->all(),
+            'meta' => ['structures' => array_map(static fn (string $key): array => ['key' => $key, ...Words::name('legal_governance.choices.'.$key)], ActField::STRUCTURES)],
+        ]);
+    }
+
+    public function succeed(Request $request, int $entity): JsonResponse
+    {
+        [$row, $problems] = $this->successions->record($entity, $request->all(), $this->actor($request));
+
+        return $row === null ? $this->refused($problems) : $this->succession($request, $row, $entity, 'legal.succession.recorded', 201);
+    }
+
+    public function withdrawSuccession(Request $request, int $entity, int $succession): JsonResponse
+    {
+        [$row, $problems] = $this->successions->withdraw($entity, $succession, $request->string('reason')->value(), $this->actor($request));
+
+        return $row === null ? $this->refused($problems) : $this->succession($request, $row, $entity, 'legal.succession.withdrawn');
     }
 
     /** Who could sign for the company on a day, and to whom it had delegated. */
@@ -84,6 +164,20 @@ class EntityGovernanceController extends EntityRecordController
             'decision' => EntityActs::for($request->user())->summary($act),
             'effect' => Words::text('legal_governance.transfer.'.($act->isRegistered() ? 'registered' : 'internal')),
         ]], 201);
+    }
+
+    private function succession(Request $request, LegalEntitySuccession $row, int $entity, string $action, int $status = 200): JsonResponse
+    {
+        $this->audit->log($action, $row, [], [
+            'legal_entity_id' => (int) $row->legal_entity_id,
+            'successor_id' => (int) $row->successor_id,
+            'structure' => $row->structure,
+            'effective_on' => $row->effective_on->toDateString(),
+        ], $this->actor($request));
+
+        return response()->json([
+            'data' => EntityActs::for($request->user())->succession($row->load(['predecessor', 'successor', 'act', 'recordedBy']), $entity),
+        ], $status);
     }
 
     /** @param  \Closure(string): array<mixed>  $read */

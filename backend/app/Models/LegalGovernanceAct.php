@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * What a body decided here. **Not** what any authority did about it.
@@ -153,6 +154,12 @@ class LegalGovernanceAct extends Model
     public function supersededBy(): BelongsTo
     {
         return $this->belongsTo(self::class, 'superseded_by_act_id');
+    }
+
+    /** The one thing a decision to expand led to, where it has led to something. */
+    public function outcome(): HasOne
+    {
+        return $this->hasOne(LegalGovernanceOutcome::class);
     }
 
     /** What authorities did about it — none, one, or several. */

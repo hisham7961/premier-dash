@@ -11,14 +11,42 @@ use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Governance\LifecyclePlan;
 use App\Domain\Legal\Governance\Meeting;
 use App\Domain\Legal\Profile\CapitalRegister;
+use App\Domain\Legal\Profile\IdentityRegister;
+use App\Models\LegalBankOpening;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalLifecycleCase;
+use App\Models\LegalLifecycleStage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /** Everything a decision's record can say is a phrase in both languages, and no key reaches a reader. */
 final class GovernanceWordsTest extends TestCase
 {
+    #[Test]
+    public function every_link_and_every_entry_in_a_companys_life_is_worded(): void
+    {
+        $codes = [];
+
+        foreach (['ExpansionOutcomes', 'Successions'] as $class) {
+            preg_match_all("/'([a-z][a-z_]+):(?:[a-z_]+)?'/", (string) file_get_contents(app_path('Domain/Legal/Governance/'.$class.'.php')), $found);
+            $codes = [...$codes, ...$found[1]];
+        }
+
+        $this->assertGreaterThan(15, count(array_unique($codes)));
+        preg_match_all("/event\(\s*'([a-z_]+[a-z])'/", (string) file_get_contents(app_path('Http/Support/EntityTimeline.php')), $entries);
+        $entries = array_unique([
+            ...$entries[1], 'registered_in_law', 'refused_in_law', 'work_finished', 'work_stopped', 'went_to_another', 'took_over_another',
+            ...array_map(static fn (string $outcome): string => 'step_'.$outcome, LegalLifecycleStage::OUTCOMES),
+            ...array_map(static fn (string $status): string => 'bank_'.$status, [LegalBankOpening::OPENED, LegalBankOpening::REFUSED, LegalBankOpening::WITHDRAWN]),
+        ]);
+
+        foreach (['en', 'ar'] as $locale) {
+            $this->assertSame([], array_values(array_diff($codes, array_keys(trans('legal_governance.problems', [], $locale)))), 'no words in '.$locale);
+            $this->assertEqualsCanonicalizing($entries, array_keys(trans('legal_governance.timeline', [], $locale)));
+            $this->assertEqualsCanonicalizing(IdentityRegister::dated(), array_keys(trans('legal_entities.particulars', [], $locale)));
+        }
+    }
+
     #[Test]
     public function every_reason_a_step_or_a_request_to_a_bank_can_be_refused_for_has_its_sentence(): void
     {

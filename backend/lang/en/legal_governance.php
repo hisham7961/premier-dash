@@ -49,6 +49,18 @@ return [
         'not_a_holder_that_day' => 'One of these holdings was not held on the day of the meeting.',
         'not_an_authority' => 'Choose the authority or the delegation that this ends.',
 
+        // What came of a decision, and one company following another.
+        'needs_a_decision' => 'Choose the decision behind this. It has to be on record first.',
+        'not_what_was_decided' => 'The decision says something else. Choose what it decided.',
+        'this_decision_already_led_to_something' => 'This decision has already led to something, and one decision leads to one thing.',
+        'it_was_there_before_the_decision' => 'That company was already there before this was decided.',
+        'not_in_that_country' => 'That is in another country than the one the decision chose.',
+        'one_or_the_other' => 'Say either which company this one took over, or which one took it over.',
+        'the_same_company' => 'A company cannot follow itself. Choose the other one.',
+        'already_recorded' => 'This is already on record.',
+        'it_was_already_absorbed' => 'This company has already been absorbed by another.',
+        'they_would_follow_each_other' => 'The record already says that company\'s business went to this one. Take that back first if it is wrong.',
+
         // The proof an authority gave.
         'reference_needs_a_registered_outcome' => 'Only what an authority has registered has its number and its date.',
         'not_required_states_no_ground' => 'Say why no registration is needed, or name the rule that says so.',
@@ -95,6 +107,39 @@ return [
     'transfer' => [
         'registered' => 'The register here has changed. An authority has registered the transfer.',
         'internal' => 'The register here has changed. Nothing has passed in law until the authority registers the transfer.',
+    ],
+
+    /** What one company following another means here, said where it is shown. */
+    'succession' => [
+        'registered' => 'An authority has registered the decision behind this. Neither company\'s record was changed by linking them.',
+        'internal' => 'Our own record of a decision. No authority has registered it, so nothing has passed in law. Neither company\'s record was changed by linking them.',
+    ],
+
+    /** What happened, in a few words each, on the line of a company's life. */
+    'timeline' => [
+        'formed' => 'The company was formed',
+        'dissolved' => 'The company was dissolved',
+        'particulars_changed' => 'Its particulars changed',
+        'decided' => 'A decision was taken',
+        'came_of_a_decision' => 'Another company decided to form it',
+        'registered_in_law' => 'An authority registered it',
+        'refused_in_law' => 'An authority refused it',
+        'place_opened' => 'A place opened',
+        'place_closed' => 'A place closed',
+        'registration_began' => 'A registration began',
+        'registration_ended' => 'A registration ended',
+        'work_opened' => 'Work began',
+        'work_finished' => 'Work finished',
+        'work_stopped' => 'Work was given up',
+        'step_done' => 'A step was finished',
+        'step_not_needed' => 'A step was not needed',
+        'step_refused' => 'A step was refused',
+        'bank_asked' => 'A bank was asked for an account',
+        'bank_opened' => 'A bank opened an account',
+        'bank_refused' => 'A bank refused an account',
+        'bank_withdrawn' => 'A request to a bank was withdrawn',
+        'went_to_another' => 'Its business went to another company',
+        'took_over_another' => 'It took over another company\'s business',
     ],
 
     /** What a registered change to the company did here. */

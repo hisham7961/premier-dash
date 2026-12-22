@@ -163,6 +163,22 @@ return [
         'not_recorded' => 'لم يدوّن أحد متى تبدأ السنة المالية.',
     ],
 
+    'particulars' => [
+        'name' => 'الاسم',
+        'name_ar' => 'الاسم بالعربية',
+        'kind' => 'مخطَّط لها أو مسجَّلة',
+        'status' => 'الحالة',
+        'country_code' => 'الدولة',
+        'jurisdiction_id' => 'مكان التسجيل',
+        'entity_form' => 'الشكل القانوني',
+        'registration_number' => 'رقم السجل',
+        'tax_identification_number' => 'الرقم الضريبي',
+        'functional_currency' => 'عملة الدفاتر',
+        'tax_residency_country' => 'دولة الإقامة الضريبية',
+        'formation_date' => 'تاريخ التأسيس',
+        'dissolution_date' => 'تاريخ الحل',
+    ],
+
     'fields' => [
         'name' => 'الاسم',
         'percentage' => 'النسبة المئوية',

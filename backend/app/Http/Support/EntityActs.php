@@ -10,8 +10,10 @@ use App\Domain\Legal\Governance\ActField;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Models\Approval;
 use App\Models\LegalDocument;
+use App\Models\LegalEntitySuccession;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalGovernanceOutcome;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -79,9 +81,11 @@ final readonly class EntityActs
         $order = array_flip([...$required, ...$optional, ...GovernanceActKind::ON_ANY]);
 
         uksort($said, static fn (string $one, string $other): int => ($order[$one] ?? 999) <=> ($order[$other] ?? 999));
+        $act->loadMissing(['outcome.plannedEntity', 'outcome.establishment', 'outcome.registration']);
 
         return [
             ...$this->act($act),
+            'outcome' => $this->outcome($act->outcome),
             'details' => array_map(static fn (string $field, mixed $value): array => [
                 ...self::field((string) $act->kind, $field, required: false),
                 'value' => $value,
@@ -164,6 +168,68 @@ final readonly class EntityActs
             'title_ar' => $masked ? null : $act->title_ar,
             'record_state' => $act->record_state,
             'decided_on' => $act->decided_on?->toDateString(),
+        ];
+    }
+
+    /**
+     * What a decision to expand led to. A new company this reader does not hold is not named.
+     *
+     * @return array{type: string, id: ?int, name: ?string, name_ar: ?string, withheld: bool}|null
+     */
+    public function outcome(?LegalGovernanceOutcome $outcome): ?array
+    {
+        if ($outcome === null) {
+            return null;
+        }
+
+        [$type, $row, $name, $nameAr] = match (true) {
+            $outcome->planned_entity_id !== null => ['planned_entity', $outcome->plannedEntity, $outcome->plannedEntity?->name, $outcome->plannedEntity?->name_ar],
+            $outcome->legal_entity_establishment_id !== null => ['establishment', $outcome->establishment, $outcome->establishment?->name, $outcome->establishment?->name_ar],
+            default => ['registration', $outcome->registration, $outcome->registration?->number, $outcome->registration?->number],
+        };
+
+        return [
+            'type' => $type,
+            'id' => $row === null ? null : (int) $row->getKey(),
+            'name' => $name,
+            'name_ar' => $nameAr,
+            'withheld' => $row === null,
+        ];
+    }
+
+    /**
+     * One company's business passing to another, seen from one of the two.
+     *
+     * @return array<string, mixed>
+     */
+    public function succession(LegalEntitySuccession $row, int $from): array
+    {
+        $went = (int) $row->legal_entity_id === $from;
+        $other = $went ? $row->successor : $row->predecessor;
+        $act = $row->act;
+        $said = $act === null || $this->isMasked($act) || ! is_array($act->particulars) ? [] : $act->particulars;
+
+        return [
+            'id' => (int) $row->id,
+            'side' => $went ? 'successor' : 'predecessor',
+            'company' => $other === null ? null : [
+                'id' => (int) $other->id, 'name' => $other->name, 'name_ar' => $other->name_ar, 'kind' => $other->kind, 'status' => $other->status,
+            ],
+            'withheld' => $other === null,
+            'structure' => ['key' => $row->structure, ...Words::name('legal_governance.choices.'.$row->structure)],
+            'effective_on' => $row->effective_on->toDateString(),
+            'decision' => $this->summary($act),
+            'masked' => $act !== null && $this->isMasked($act),
+            'consideration' => isset($said['consideration_amount'], $said['consideration_currency']) ? [
+                'amount' => $said['consideration_amount'], 'currency' => $said['consideration_currency'], 'on' => $said['consideration_on'] ?? null,
+            ] : null,
+            'conditions' => $said['conditions'] ?? [],
+            // A purchase nobody has registered has moved nothing in law, here least of all.
+            'effect' => $act === null ? null : Words::text('legal_governance.succession.'.($act->isRegistered() ? 'registered' : 'internal')),
+            'recorded_at' => $row->recorded_at?->toIso8601String(),
+            'recorded_by' => $row->recordedBy?->name,
+            'withdrawn_at' => $row->withdrawn_at?->toIso8601String(),
+            'withdrawal_reason' => $row->withdrawal_reason,
         ];
     }
 

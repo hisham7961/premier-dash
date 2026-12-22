@@ -44,8 +44,10 @@ use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalEntitySuccession;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalGovernanceOutcome;
 use App\Models\LegalLifecycleCase;
 use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
@@ -109,6 +111,8 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'work of forming or closing' => [LegalLifecycleCase::class, 'legal_entity_id'];
         yield 'step of that work' => [LegalLifecycleStage::class, 'legal_entity_id'];
         yield 'request to a bank' => [LegalBankOpening::class, 'legal_entity_id'];
+        yield 'what came of a decision' => [LegalGovernanceOutcome::class, 'legal_entity_id'];
+        yield 'one company following another' => [LegalEntitySuccession::class, 'legal_entity_id'];
         yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
         yield 'obligation contribution' => [LegalObligationContribution::class, 'legal_entity_id'];
@@ -192,6 +196,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->registrationFor($entity);
         $this->changeFor($entity);
         $this->lifecycleFor($entity);
+        $this->linksFor($entity);
         $obligation = $this->obligationFor($entity);
         $this->obligationEvidenceFor($obligation);
         $this->obligationContributionFor($obligation);
@@ -235,6 +240,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->registrationFor($entity);
             $this->changeFor($entity);
             $this->lifecycleFor($entity);
+            $this->linksFor($entity);
             $obligation = $this->obligationFor($entity);
             $this->obligationEvidenceFor($obligation);
             $this->obligationContributionFor($obligation);
@@ -814,6 +820,21 @@ final class LegalEntityIsolationTest extends TestCase
         LegalBankOpening::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $entity->id, 'bank_name' => 'Example Bank', 'requested_on' => '2026-01-01',
             'jurisdiction_id' => Jurisdiction::query()->firstOrCreate(['code' => 'ZZ'], ['level' => 'country', 'country_code' => 'ZZ', 'name' => 'Example place'])->id,
+        ]);
+    }
+
+    private function linksFor(LegalEntity $entity): void
+    {
+        $act = $this->governanceActFor($entity);
+        $act->forceFill(['minute_reference' => 'BM-LINK-'.$entity->id])->save();
+        $other = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => 'Another company', 'country_code' => 'ZZ']);
+
+        LegalGovernanceOutcome::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'legal_governance_act_id' => $act->id, 'planned_entity_id' => $other->id,
+        ]);
+        LegalEntitySuccession::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'successor_id' => $other->id, 'structure' => 'asset_purchase', 'effective_on' => '2026-01-01',
+            'legal_governance_act_id' => $act->id, 'act_entity_id' => $entity->id,
         ]);
     }
 

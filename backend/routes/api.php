@@ -1260,6 +1260,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('capital');
                     Route::get('{entity}/lifecycle', [EntityLifecycleController::class, 'index'])
                         ->whereNumber('entity')->name('lifecycle.index');
+                    Route::get('{entity}/timeline', [EntityGovernanceController::class, 'timeline'])
+                        ->whereNumber('entity')->name('timeline');
+                    Route::get('{entity}/successions', [EntityGovernanceController::class, 'successions'])
+                        ->whereNumber('entity')->name('successions.index');
 
                     /*
                     | §21's risk register. `legal.view` opens the register; the money inside it
@@ -1481,6 +1485,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             // how much somebody holds.
                             Route::post('{entity}/ownership/transfers', [EntityGovernanceController::class, 'transfer'])
                                 ->middleware('permission:legal.view_sensitive_parties')->name('ownership.transfer');
+                        });
+
+                        // Links between a decision and what came of it, and between one company and
+                        // the one that followed it. No row at either end changes.
+                        Route::whereNumber(['entity', 'act', 'succession'])->group(function (): void {
+                            Route::post('{entity}/governance-acts/{act}/outcome', [EntityGovernanceController::class, 'outcome'])->name('governance-acts.outcome');
+                            Route::post('{entity}/successions', [EntityGovernanceController::class, 'succeed'])->name('successions.store');
+                            Route::post('{entity}/successions/{succession}/withdraw', [EntityGovernanceController::class, 'withdrawSuccession'])->name('successions.withdraw');
                         });
 
                         // Forming a company and closing one. The steps are work and prove nothing by

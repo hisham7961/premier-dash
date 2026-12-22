@@ -176,6 +176,23 @@ return [
         'not_recorded' => 'Nobody has recorded when the financial year opens.',
     ],
 
+    /** The company's own particulars, as they are called where one of them changed. */
+    'particulars' => [
+        'name' => 'Name',
+        'name_ar' => 'Name in Arabic',
+        'kind' => 'Planned or registered',
+        'status' => 'State',
+        'country_code' => 'Country',
+        'jurisdiction_id' => 'Place of registration',
+        'entity_form' => 'Legal form',
+        'registration_number' => 'Registration number',
+        'tax_identification_number' => 'Tax number',
+        'functional_currency' => 'Currency of its books',
+        'tax_residency_country' => 'Country of tax residence',
+        'formation_date' => 'Formed on',
+        'dissolution_date' => 'Dissolved on',
+    ],
+
     'fields' => [
         'name' => 'Name',
         'percentage' => 'Percentage',
