@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -41,7 +42,7 @@ final class ScenarioDuties
     ) {}
 
     /**
-     * @param  string|(Closure(RuleReading): (string|null))|null  $turnover  the supposed figure, or how to find it for the window a limit is measured over
+     * @param  string|(Closure(RuleReading): (string|Metric|null))|null  $turnover  the supposed figure, or how to find it for the window a limit is measured over
      * @param  list<string>|null  $topics  only packs about these, or every pack
      * @param  bool  $asks  whether a rule nobody can settle should become a question to the author
      * @return array{asked: list<array<string, mixed>>, entries: list<array<string, mixed>>, ruled_out: list<array<string, mixed>>, readings: list<RuleReading>}

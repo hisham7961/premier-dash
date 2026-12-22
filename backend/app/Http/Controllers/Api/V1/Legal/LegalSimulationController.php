@@ -4,83 +4,69 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\Metric;
-use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
-use App\Domain\Intelligence\WhatIf\SimulationEngine;
-use App\Domain\Legal\Simulation\LawfulPlanning;
+use App\Domain\Legal\Simulation\ChargeBasis;
+use App\Domain\Legal\Simulation\GoverningRules;
 use App\Domain\Legal\Simulation\LegalScenarioDefinition;
 use App\Domain\Legal\Simulation\LegalScenarioLibrary;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Domain\Legal\Simulation\LegalScenarioVersion;
-use App\Domain\Legal\Simulation\ScenarioOutcome;
+use App\Domain\Legal\Simulation\RecordedRules;
+use App\Domain\Legal\Simulation\ScenarioEntries;
+use App\Domain\Legal\Simulation\ScenarioInput;
+use App\Domain\Legal\Simulation\ScenarioRecord;
+use App\Domain\Legal\Simulation\ScenarioRuns;
+use App\Domain\Legal\Simulation\ScenariosSideBySide;
+use App\Domain\Legal\Simulation\ScenarioVocabulary;
 use App\Domain\Legal\Simulation\SimulatedBasis;
 use App\Domain\Legal\Simulation\SimulationGuard;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
-use App\Models\Currency;
+use App\Http\Support\LegalSimulation;
+use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 use App\Models\WhatIfScenario;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * §20's legal and tax simulator on the wire — V4 R20.1, R20.2, R20.3, R20.17, R20.25, R20.27.
+ * The tax and compliance simulator on the wire.
  *
- * ## This is where the two modules meet, and it is the only place they may
+ * A legal scenario is a row of the table the finance simulator already keeps, opened here where its
+ * legal half can be read. {@see LegalSimulation} joins the engine that works out figures with the
+ * module that reads approved rules; this asks it, records what the answer rested on, and nothing
+ * else.
  *
- * `ARCHITECTURE.md` §2 gives `Legal` a dependency on `Access`, `Approvals` and `Money`, and gives
- * `Intelligence` no dependency on `Legal`. Neither direction is open, which looks at first like a
- * problem for a requirement that asks for one simulator rather than two.
+ * ## Three permissions, and a withheld figure rather than a closed door
  *
- * It is not, because `ModuleBoundaryTest` reads `app/Domain` and a controller is not in it — and
- * that is not a loophole but the existing design: `AnalyticsRequest::metricContext()` has composed a
- * company scope with an analytics engine since V3, and this composes a legal supposition with the
- * what-if engine the same way. The engine stays the only thing that computes a simulated figure
- * (R20.1's *"no second simulator class"*), the legal module stays the only thing that reads a rule,
- * and the two meet in one method of one controller where the join is visible.
+ * What a jurisdiction requires is public and costs `legal.view`. What this business sold is a
+ * finance figure. What a plan would cost, withhold or expose it to is the modelled exposure. A reader
+ * without one of the last two gets the rest of the answer with that figure withheld by name.
  *
- * What that costs is one honest piece of plumbing: for a `sales_growth` scenario this reads the
- * simulated revenue out of the engine's answer and hands it to `ScenarioOutcome` as a decimal string
- * and a currency. The legal module does not learn what a lever is, and the engine does not learn
- * what a jurisdiction is.
+ * ## What running one writes
  *
- * ## Two permissions, not one, and a withheld figure rather than a closed door
- *
- * The route sits under `legal.view`, because this is a page of the Legal & Compliance Center and §3
- * allows one legal entry and no second workspace. The **measured** revenue a `sales_growth` scenario
- * starts from is a finance figure, so that half additionally needs `finance.view`.
- *
- * A reader holding `legal.view` alone therefore gets the legal half — which limits are in force,
- * what a crossing would require, what it might cost — with the supposed figure withheld by name.
- * That is `ThresholdPosition`'s own behaviour on the measured screen, and it leaks nothing: the
- * limits are public legal knowledge and the business's own turnover is not.
- *
- * ## Nothing here writes outside the scenario
- *
- * Running a simulation writes `last_run_at` and the pinned rule versions, and nothing else. There is
- * no path from this controller to an obligation, a registration, a filing or the Odoo mirror —
- * `SimulationBoundaryTest` asserts the absence rather than this docblock claiming it.
+ * When it ran, which rule versions it read, and the runner's own record of it. There is no path from
+ * here to an obligation, a registration, a filing or the Odoo mirror, and `SimulationBoundaryTest`
+ * holds the module to that.
  */
 final class LegalSimulationController extends Controller
 {
     public function __construct(
         private readonly LegalScenarioLibrary $library,
-        private readonly ScenarioOutcome $outcomes,
-        private readonly LawfulPlanning $planning,
+        private readonly LegalSimulation $simulation,
         private readonly SimulationGuard $guard,
-        private readonly SimulationEngine $engine,
+        private readonly ScenarioRuns $runs = new ScenarioRuns,
+        private readonly ScenarioVocabulary $vocabulary = new ScenarioVocabulary,
     ) {}
 
     /**
-     * The vocabulary a client needs before it can render a scenario form — R20.2.
+     * What a client needs before it can draw a scenario's form.
      *
-     * The twelve types with `modelled` and a reason beside each that is not, the inputs each
-     * modelled one takes, and the catalogue version a new scenario will be stamped with. A
-     * catalogue rather than anybody's data, so it costs `legal.view` alone.
+     * The types and what each is about, the inputs each takes with a name and a sentence for each,
+     * and the words an answer groups its lines by. Nobody's data.
      */
     public function types(): JsonResponse
     {
@@ -89,17 +75,39 @@ final class LegalSimulationController extends Controller
             'meta' => [
                 'modelled' => LegalScenarioType::MODELLED,
                 'fields' => LegalScenarioDefinition::FIELDS,
+                'common_fields' => LegalScenarioDefinition::COMMON,
+                'field_labels' => ScenarioInput::labels(),
                 'groups' => LegalScenarioType::GROUPS,
+                'categories' => ScenarioEntries::categories(),
+                'charged_on' => ChargeBasis::labels(),
                 'planning_statuses' => LegalScenarioLibrary::STATUSES,
+                'comparison_limit' => ScenariosSideBySide::LIMIT,
                 'definition_version' => LegalScenarioVersion::CURRENT,
                 'basis' => SimulatedBasis::legal(),
                 'basis_ar' => SimulatedBasis::legalAr(),
-                'note' => 'Nine of the twelve are declared and not modelled. Each says which missing '
-                    .'input stops it, and a request naming one is refused by name rather than '
-                    .'answered with empty blocks.',
-                'note_ar' => 'تسعةٌ من الاثني عشر معلنة وغير مُنمذَجة. ويذكر كلٌّ منها المُدخَل '
-                    .'الناقص الذي يمنعه، ويُرفض الطلب الذي يسمّي أحدها بالاسم بدلاً من أن يُجاب '
-                    .'بكتلٍ فارغة.',
+                'note' => 'Every type is answered from approved rules. Where no approved rule covers a '
+                    .'place, the answer says that it is unknown.',
+                'note_ar' => 'يُجاب عن كل نوع من قواعد معتمدة. وحيث لا تشمل مكاناً قاعدة معتمدة، يقول '
+                    .'الجواب إن ذلك غير معروف.',
+            ],
+        ]);
+    }
+
+    /** The codes the approved rules of these places use on this date, for a form to offer. */
+    public function vocabulary(Request $request): JsonResponse
+    {
+        $asked = $request->validate([
+            'as_of' => ['required', 'date_format:Y-m-d'],
+            'jurisdiction_ids' => ['required', 'array', 'min:1', 'max:10'],
+            'jurisdiction_ids.*' => ['integer', 'min:1'],
+        ]);
+
+        return response()->json([
+            'data' => $this->vocabulary->for(array_map(intval(...), $asked['jurisdiction_ids']), $asked['as_of']),
+            'meta' => [
+                'as_of' => $asked['as_of'],
+                'note' => 'Only the codes an approved rule names. A code that is not here may still be typed, and the answer will say no rule names it.',
+                'note_ar' => 'الرموز التي تسمّيها قاعدة معتمدة فقط. ويمكن كتابة رمز ليس هنا، وسيقول الجواب إن لا قاعدة تسمّيه.',
             ],
         ]);
     }
@@ -109,7 +117,7 @@ final class LegalSimulationController extends Controller
         $reader = $this->user($request);
 
         $scenarios = WhatIfScenario::query()
-            ->with(['user:id,name'])
+            ->with(['user:id,name', 'planningApproval.decider:id,name'])
             ->whereNotNull('legal_scenario_type')
             ->where(fn ($query) => $query->where('user_id', $reader->id)->orWhere('shared', true))
             ->orderByRaw('(user_id = ?) desc', [$reader->id])
@@ -120,11 +128,11 @@ final class LegalSimulationController extends Controller
             'data' => $scenarios->map(fn (WhatIfScenario $s): array => $this->library->present($s, $reader))->all(),
             'meta' => [
                 'count' => $scenarios->count(),
-                'note' => 'A scenario holds the question and no figures: the answer is recomputed '
+                'note' => 'A scenario holds the question and no figures: the answer is worked out again '
                     .'from the rule versions in force every time it is opened, and a scenario whose '
-                    .'rules have been withdrawn refuses rather than answering under the new ones.',
-                'note_ar' => 'يحمل السيناريو السؤال ولا يحمل أرقاماً: ويُعاد احتساب الجواب من نسخ '
-                    .'القواعد النافذة في كل مرة يُفتح فيها، والسيناريو الذي سُحبت قواعده يرفض بدل '
+                    .'rules have changed says so rather than answering under the new ones.',
+                'note_ar' => 'يحمل السيناريو السؤال ولا يحمل أرقاماً: ويُحتسب الجواب من جديد من نسخ '
+                    .'القواعد النافذة في كل مرة يُفتح فيها، والسيناريو الذي تغيّرت قواعده يقول ذلك بدل '
                     .'أن يُجيب بموجب الجديدة.',
             ],
         ]);
@@ -138,20 +146,21 @@ final class LegalSimulationController extends Controller
     }
 
     /**
-     * Save a legal scenario, refusing an unlawful one before it is stored — R20.23, R20.25.
+     * Save a scenario, refusing an unlawful one before it is stored.
      *
-     * The guard runs before the write rather than on the answer, because a refusal recorded against
-     * a stored scenario is a refusal with a row somebody can later edit the name of. Nothing is
-     * written when a request is refused.
+     * The guard runs before the write and over every word the author typed. A refusal recorded
+     * against a stored scenario would be a refusal with a row somebody can later edit the name of.
      */
     public function store(AnalyticsRequest $request): JsonResponse
     {
         $author = $this->user($request);
         $payload = $this->payload($request);
+        $legal = LegalScenarioDefinition::of($payload['scenario_type'], (array) $request->input('legal_definition'));
 
         $verdict = $this->guard->guard([
             'name' => $payload['name'],
             'description' => $payload['description'] ?? null,
+            ...$legal->typedText(),
         ], $author);
 
         if (! $verdict['permitted']) {
@@ -163,8 +172,6 @@ final class LegalSimulationController extends Controller
                 'is_certified_lawful' => false,
             ], 422);
         }
-
-        $legal = LegalScenarioDefinition::of($payload['scenario_type'], $payload['legal_definition']);
 
         [$saved, $problems] = $this->library->save(
             $author,
@@ -180,21 +187,28 @@ final class LegalSimulationController extends Controller
             return response()->json([
                 'error' => 'unprocessable',
                 'problems' => $problems,
-                'refusal' => LegalScenarioType::declared($payload['scenario_type'])
-                    ? LegalScenarioType::refusal($payload['scenario_type'])
-                    : null,
+
+                // The sentences, for a form to put beside the field each is about.
+                'details' => $legal->problems,
+                'refusal' => LegalScenarioType::refusal($payload['scenario_type']),
             ], 422);
         }
 
         return response()->json(['data' => $this->library->present($saved, $author)], 201);
     }
 
+    public function destroy(Request $request, int $scenario): JsonResponse
+    {
+        abort_unless($this->library->forget($this->readable($request, $scenario), $this->user($request)), 403);
+
+        return response()->json(['data' => ['id' => $scenario, 'removed' => true]]);
+    }
+
     /**
-     * The scenario's answer — R20.3, R20.14, R20.18, R20.19, R20.20, R20.22.
+     * The scenario's answer.
      *
-     * Its own route, like §19's comparison, because computing it reads every pack, every rule
-     * version in force and every source behind them for each jurisdiction named: a list that
-     * computed each row's answer would do that work for scenarios nobody opened.
+     * Its own route, because working it out reads every rule in force for each place named, and a
+     * list that did that for each of its rows would do it for scenarios nobody opened.
      */
     public function outcome(AnalyticsRequest $request, int $scenario): JsonResponse
     {
@@ -204,10 +218,9 @@ final class LegalSimulationController extends Controller
 
         if (! $replay['runnable']) {
             /*
-             * 422 and the reasons, not a partial answer. A scenario whose pinned rule has been
-             * withdrawn is the case this refusal exists for: recomputing it under the successor
-             * would answer a different question under the same heading, and the owner would read
-             * the difference as a change in their own business.
+             * 422 and the reasons, not a partial answer. Working it out under a successor rule would
+             * answer a different question under the same heading, and the owner would read the
+             * difference as a change in their own business.
              */
             return response()->json([
                 'error' => 'unprocessable',
@@ -218,30 +231,20 @@ final class LegalSimulationController extends Controller
             ], 422);
         }
 
-        $definition = $replay['definition'];
-        [$supposedTurnover, $currency, $financial] = $this->supposedTurnover($request, $row, $definition);
+        $worked = $this->work($request, $row, $replay['definition']);
 
-        $outcome = $this->outcomes->for($definition, $supposedTurnover, $currency);
-        $planning = $this->planning->for($definition);
+        if ($worked === null) {
+            return $this->outOfReach($row, $reader);
+        }
 
-        /*
-         * Pin what the answer rested on — the rules the outcome read and the rules the planning
-         * options came from. Both, because an option withdrawn is as much a change to the answer as
-         * a threshold withdrawn, and a reader who acted on a relief needs to be told when the rule
-         * granting it stops being in force.
-         */
-        $this->library->recordRun($row, [...$outcome['rule_versions'], ...$planning['rule_versions']]);
-
-        unset($outcome['rule_versions'], $planning['rule_versions']);
+        $this->library->recordRun($row, $worked['versions']);
+        $run = $this->runs->keep($row, $reader, $worked['rules']->kept(), $worked['record']->all(), $worked['answer']);
 
         return response()->json([
-            'data' => [
-                ...$outcome,
-                'optimization' => $planning,
-                'financial' => $financial,
-            ],
+            'data' => $worked['answer'],
             'meta' => [
-                'scenario' => $this->library->present($row->fresh(['user:id,name']) ?? $row, $reader),
+                'scenario' => $this->library->present($row->fresh(['user:id,name', 'planningApproval.decider:id,name']) ?? $row, $reader),
+                'run' => $this->runs->present($run),
                 'is_a_decided_outcome' => false,
                 'is_a_compliance_status' => false,
             ],
@@ -249,11 +252,96 @@ final class LegalSimulationController extends Controller
     }
 
     /**
-     * Put a scenario up for adoption as the plan — R20.25.
+     * Several scenarios beside each other. Nothing is ranked.
+     */
+    public function compare(AnalyticsRequest $request): JsonResponse
+    {
+        $asked = $request->validate([
+            'ids' => ['required', 'array', 'min:2', 'max:'.ScenariosSideBySide::LIMIT],
+            'ids.*' => ['integer', 'min:1', 'distinct'],
+        ]);
+
+        $reader = $this->user($request);
+        $columns = [];
+
+        foreach (array_map(intval(...), $asked['ids']) as $id) {
+            $row = $this->readable($request, $id);
+            $replay = $this->library->replay($row);
+            $worked = $replay['runnable'] ? $this->work($request, $row, $replay['definition']) : null;
+
+            $columns[] = ['scenario' => $this->library->present($row, $reader), 'answer' => $worked['answer'] ?? null];
+        }
+
+        return response()->json(['data' => ScenariosSideBySide::of($columns)]);
+    }
+
+    /** What this reader's own runs of a scenario rested on. */
+    public function runs(Request $request, int $scenario): JsonResponse
+    {
+        $row = $this->readable($request, $scenario);
+
+        return response()->json([
+            'data' => $this->runs->of($row, $this->user($request))->map($this->runs->present(...))->all(),
+            'meta' => [
+                'note' => 'Your own runs only. A run keeps the figures you were allowed to see, so nobody else is shown it.',
+                'note_ar' => 'مرات تشغيلك أنت فقط. يحتفظ التشغيل بالأرقام التي يحقّ لك الاطلاع عليها، فلا يُعرض على غيرك.',
+            ],
+        ]);
+    }
+
+    /**
+     * Work a past run out again from what it kept, and say whether it comes to the same answer.
+     */
+    public function reproduce(AnalyticsRequest $request, int $scenario, int $run): JsonResponse
+    {
+        $reader = $this->user($request);
+        $row = $this->readable($request, $scenario);
+        $kept = $this->runs->find($row, $run, $reader);
+
+        abort_if($kept === null, 404);
+
+        $problems = $this->runs->problemsWith($kept, $reader);
+
+        if ($problems !== []) {
+            return response()->json([
+                'error' => 'unprocessable',
+                'message' => 'This run cannot be worked out again.',
+                'message_ar' => 'لا يمكن احتساب هذا التشغيل من جديد.',
+                'problems' => $problems,
+                'data' => ['run' => $this->runs->present($kept)],
+            ], 422);
+        }
+
+        $question = $kept->question;
+        $entityId = $question['legal_entity_id'] ?? null;
+        $record = ScenarioRecord::of($kept->readings);
+
+        $worked = $this->simulation->answer(
+            LegalScenarioDefinition::fromRow($question['scenario_type'], (int) $question['legal_definition_version'], $question['legal_definition']),
+            ScenarioDefinition::fromRow($question['definition']),
+            $entityId === null ? null : LegalEntity::query()->find((int) $entityId),
+            $reader,
+            $request->metricContext(),
+            new RecordedRules($kept->rules),
+            $record,
+        );
+
+        return response()->json([
+            'data' => $worked['answer'],
+            'meta' => [
+                'run' => $this->runs->present($kept),
+                'reproduced_exactly' => $record->strayed() === []
+                    && hash_equals($kept->answer_digest, ScenarioRuns::digestOf($worked['answer'])),
+                'is_a_decided_outcome' => false,
+                'is_a_compliance_status' => false,
+            ],
+        ]);
+    }
+
+    /**
+     * Put a scenario up for adoption as the plan.
      *
-     * The decision itself is made through the shared approval surface, not here: §2 forbids a
-     * legal-only workflow engine beside the shared one, and an approval decided on its own
-     * controller is how a second one starts.
+     * The decision is made where every other approval is decided, and never here.
      */
     public function requestApproval(Request $request, int $scenario): JsonResponse
     {
@@ -278,84 +366,70 @@ final class LegalSimulationController extends Controller
         ]], 201);
     }
 
-    /**
-     * The supposed turnover a threshold is compared against, and where it came from.
-     *
-     * Three cases, and each is a different answer rather than a different code path:
-     *
-     * - A `threshold_crossing` scenario states its own figure. Nothing financial is read.
-     * - A `sales_growth` scenario takes it from the engine's simulated revenue — this is the join,
-     *   and it is a decimal string and a currency code crossing the boundary, nothing more.
-     * - A reader without `finance.view` gets neither, and the figure is withheld by name with the
-     *   grant that would open it. Not zero, and not a closed door: the limits are public legal
-     *   knowledge, so the legal half of the answer is still worth opening.
-     *
-     * @return array{0: string|null, 1: string|null, 2: array<string, mixed>|null}
-     */
-    private function supposedTurnover(
-        AnalyticsRequest $request,
-        WhatIfScenario $row,
-        LegalScenarioDefinition $definition,
-    ): array {
-        if ($definition->type !== LegalScenarioType::SALES_GROWTH) {
-            return [$definition->decimal('supposed_turnover'), $definition->inputs['currency'] ?? null, null];
+    /** Mark an approved scenario as the plan, spending the approval that says so. */
+    public function adopt(Request $request, int $scenario): JsonResponse
+    {
+        $row = $this->readable($request, $scenario);
+        $asked = $request->validate(['approval_id' => ['required', 'integer', 'min:1']]);
+
+        [$adopted, $problems] = $this->library->approvePlanning($row, $this->user($request), (int) $asked['approval_id']);
+
+        if ($adopted === null) {
+            return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
         }
 
-        if (! $this->user($request)->hasPermission(Permissions::FINANCE_VIEW)) {
-            return [null, null, [
-                'revenue' => Metric::unavailable(
-                    Unavailable::NOT_PERMITTED,
-                    'The simulated revenue this scenario starts from needs the finance.view '
-                        .'permission. The limits below are public legal knowledge and are shown.',
-                    ['permission' => Permissions::FINANCE_VIEW],
-                    'الإيراد المحاكى الذي ينطلق منه هذا السيناريو يتطلب صلاحية finance.view. أما '
-                        .'الحدود أدناه فمعرفة قانونية عامة وتُعرض.',
-                ),
-            ]];
-        }
-
-        $financialDefinition = ScenarioDefinition::fromRow((array) $row->definition);
-
-        if (! $financialDefinition->isRunnable()) {
-            return [null, null, [
-                'revenue' => Metric::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
-                    'The financial half of this scenario was saved in a shape this platform no '
-                        .'longer runs, so there is no simulated revenue to compare against a limit.',
-                    ['problems' => array_column($financialDefinition->problems, 'code')],
-                    'حُفظ الشق المالي لهذا السيناريو بصيغة لم تعد المنصّة تشغّلها، فلا إيراد محاكى '
-                        .'يُقارَن بحدّ.',
-                ),
-            ]];
-        }
-
-        $context = $request->metricContext()
-            ->withRange($financialDefinition->dateRange())
-            ->withCurrency($financialDefinition->currency ?? $request->metricContext()->reportingCurrency);
-
-        $simulation = $this->engine->run($context, $financialDefinition->assumptions);
-
-        /** @var Metric $revenue */
-        $revenue = $simulation['scenario']['revenue'];
-        $money = $revenue->money();
-
-        return [
-            // `toDecimalString()` and not the rounded response string: this figure is going into a
-            // comparison, and rounding a figure before comparing it with a statutory limit is how a
-            // business comes to be reported over a limit it is a fraction under.
-            $money?->toDecimalString(),
-            $money?->currency,
-            $simulation,
-        ];
+        return response()->json(['data' => $this->library->present($adopted, $this->user($request))]);
     }
 
     /**
-     * The V3 half of the row, built by the engine's own reader.
+     * @return array{answer: array<string, mixed>, versions: list<LegalRuleVersion>, rules: GoverningRules, record: ScenarioRecord}|null null where the scenario is about an entity this reader may not see
+     */
+    private function work(AnalyticsRequest $request, WhatIfScenario $row, LegalScenarioDefinition $definition): ?array
+    {
+        $entity = $row->legal_entity_id === null ? null : LegalEntity::query()->find((int) $row->legal_entity_id);
+
+        if ($row->legal_entity_id !== null && $entity === null) {
+            return null;
+        }
+
+        return $this->simulation->answer(
+            $definition,
+            ScenarioDefinition::fromRow((array) $row->definition),
+            $entity,
+            $this->user($request),
+            $request->metricContext(),
+        );
+    }
+
+    /**
+     * A shared scenario about an entity the reader may not see.
      *
-     * A `sales_growth` scenario carries real lever assumptions. The other modelled types carry one
-     * assumption holding sales volume where it is — `sales_volume` at nought — because
-     * `ScenarioDefinition` refuses a definition that supposes nothing, and a legal scenario still
-     * lives on the row the financial engine owns.
+     * The question was shared, so its title is theirs to read. The entity was not, and answering
+     * from another one's record would answer a different question.
+     */
+    private function outOfReach(WhatIfScenario $row, User $reader): JsonResponse
+    {
+        return response()->json([
+            'error' => 'unprocessable',
+            'message' => 'This scenario is about a legal entity you may not see.',
+            'message_ar' => 'هذا السيناريو عن كيان قانوني لا يحقّ لك الاطلاع عليه.',
+            'problems' => [[
+                'code' => 'the_entity_of_this_scenario_is_out_of_reach',
+                'en' => 'It was shared as a question. Answering it needs access to the entity it is about.',
+                'ar' => 'شُورك بوصفه سؤالاً. والإجابة عنه تتطلب الوصول إلى الكيان الذي يخصّه.',
+            ]],
+            'data' => ['scenario' => $this->library->present($row, $reader)],
+        ], 422);
+    }
+
+    /**
+     * The finance half of the row, built by the engine's own reader.
+     *
+     * A scenario about sales carries real assumptions. The others carry one that holds sales volume
+     * where it is, because a finance definition that supposes nothing is refused, and a legal
+     * scenario still lives on the row the finance engine owns.
+     *
+     * @param  array<string, mixed>  $payload
      */
     private function financialDefinition(AnalyticsRequest $request, array $payload): ScenarioDefinition
     {
@@ -379,6 +453,9 @@ final class LegalSimulationController extends Controller
     }
 
     /**
+     * What surrounds the legal definition. The definition itself is read by the class that owns its
+     * shape, which names each problem in both languages.
+     *
      * @return array<string, mixed>
      */
     private function payload(Request $request): array
@@ -389,41 +466,29 @@ final class LegalSimulationController extends Controller
             'shared' => ['sometimes', 'boolean'],
             'legal_entity_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
 
-            /*
-             * Not validated against the modelled list here. `LegalScenarioLibrary` refuses an
-             * unmodelled type by name and says what is missing, and an `in:` rule would answer "the
-             * selected scenario type is invalid" for a type this platform declares and explains at
-             * length — which is exactly the refusal R20.2 asks not to give.
-             */
+            // Any word. The library refuses one it does not know by name, where an `in:` rule would
+            // say only that the choice is invalid.
             'scenario_type' => ['required', 'string', 'max:48'],
 
-            'legal_definition' => ['required', 'array'],
-            'legal_definition.as_of' => ['required', 'date_format:Y-m-d'],
-            'legal_definition.jurisdiction_ids' => ['required', 'array', 'min:1'],
-            'legal_definition.jurisdiction_ids.*' => ['integer', 'min:1'],
-            'legal_definition.currency' => ['sometimes', ...Currency::codeRules()],
-            // Bounded to four decimal places and three digits before them, as the V3 boundary bounds
-            // a lever: below this point there is no float in the arithmetic at all.
-            'legal_definition.supposed_turnover' => ['sometimes', 'numeric', 'min:0', 'decimal:0,4'],
-            'legal_definition.distribution_amount' => ['sometimes', 'numeric', 'min:0', 'decimal:0,4'],
+            'legal_definition' => ['required', 'array', 'max:40'],
 
             'assumptions' => ['sometimes', 'array', 'max:13'],
-            'assumptions.*.lever' => ['required_with:assumptions', 'string'],
-            'assumptions.*.change_percent' => ['required_with:assumptions', 'numeric', 'decimal:0,4'],
+            'assumptions.*.lever' => ['required_with:assumptions', 'string', 'in:'.implode(',', Lever::MODELLED), 'distinct'],
+            'assumptions.*.change_percent' => ['required_with:assumptions', 'numeric', 'between:-'.Lever::LIMIT.','.Lever::LIMIT, 'decimal:0,4'],
         ]);
     }
 
     /**
      * The scenario, or a 404.
      *
-     * 404 and not 403, because a 403 would confirm that a scenario the reader may not open exists —
-     * and the thing it would confirm is that somebody in this business is thinking about moving
-     * revenue, distributing profits or crossing a registration limit.
+     * 404 and not 403, because a 403 would confirm that a scenario the reader may not open exists,
+     * and what it would confirm is that somebody here is thinking about moving revenue or
+     * distributing profits.
      */
     private function readable(Request $request, int $id): WhatIfScenario
     {
         $scenario = WhatIfScenario::query()
-            ->with(['user:id,name'])
+            ->with(['user:id,name', 'planningApproval.decider:id,name'])
             ->whereNotNull('legal_scenario_type')
             ->whereKey($id)
             ->first();

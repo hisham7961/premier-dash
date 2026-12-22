@@ -32,11 +32,6 @@ final class TradeScenario implements ScenarioBlocks
 
     private const IMPORTING = ['customs_and_trade', 'value_added_tax', 'licensing', 'sector_specific'];
 
-    /** What an import tax may be charged on, as a rule's `basis` names it. */
-    private const ON_THE_VALUE = 'customs_value';
-
-    private const ON_THE_VALUE_AND_DUTY = 'customs_value_plus_duty';
-
     public function __construct(private readonly ScenarioDuties $duties = new ScenarioDuties) {}
 
     public function blocks(ScenarioRun $run): array
@@ -283,7 +278,7 @@ final class TradeScenario implements ScenarioBlocks
         $onImports = array_values(array_filter(
             ScenarioRates::ofTax($rates, TaxType::VAT),
             static fn (RuleReading $r): bool => $r->isAbout('import')
-                || in_array($r->outcome()['basis'] ?? null, [self::ON_THE_VALUE, self::ON_THE_VALUE_AND_DUTY], true),
+                || in_array($r->outcome()['basis'] ?? null, [ChargeBasis::CUSTOMS_VALUE, ChargeBasis::CUSTOMS_VALUE_AND_DUTY], true),
         ));
 
         $decision = ScenarioRates::decide($onImports);
@@ -294,7 +289,7 @@ final class TradeScenario implements ScenarioBlocks
 
         $on = $decision['reading']->outcome()['basis'] ?? null;
 
-        if ($on === self::ON_THE_VALUE_AND_DUTY && $duty === null) {
+        if ($on === ChargeBasis::CUSTOMS_VALUE_AND_DUTY && $duty === null) {
             return [$this->component($place, 'import_tax', $label, SimulatedBasis::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'This tax is charged on the customs value with the duty added, and the duty is not known.',
@@ -302,7 +297,7 @@ final class TradeScenario implements ScenarioBlocks
             )), null];
         }
 
-        if (! in_array($on, [self::ON_THE_VALUE, self::ON_THE_VALUE_AND_DUTY], true)) {
+        if (! in_array($on, [ChargeBasis::CUSTOMS_VALUE, ChargeBasis::CUSTOMS_VALUE_AND_DUTY], true)) {
             return [$this->component($place, 'import_tax', $label, SimulatedBasis::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'The rule states a rate and not what it is charged on, so no amount is worked out.',
@@ -310,7 +305,7 @@ final class TradeScenario implements ScenarioBlocks
             )), null];
         }
 
-        $base = $on === self::ON_THE_VALUE_AND_DUTY ? BigDecimal::of($value)->plus($duty ?? 0) : BigDecimal::of($value);
+        $base = $on === ChargeBasis::CUSTOMS_VALUE_AND_DUTY ? BigDecimal::of($value)->plus($duty ?? 0) : BigDecimal::of($value);
         $amount = ScenarioRates::percentOf($base, (string) $decision['rate']);
 
         return [

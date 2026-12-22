@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Closure;
 
 /**
  * V3 §36: what the period would have looked like under different suppositions.
@@ -72,13 +73,29 @@ final class SimulationEngine
 
     /**
      * @param  array<int, Assumption>  $assumptions
+     * @param  (Closure(Metric): array{tax: Metric, trace: list<array<string, mixed>>})|null  $chargedOn  what the law would take from a net profit, answered by whoever holds the approved rules
      * @return array<string, mixed>
      */
-    public function run(MetricContext $context, array $assumptions): array
+    public function run(MetricContext $context, array $assumptions, ?Closure $chargedOn = null): array
+    {
+        return $this->under($this->baseline($context), $assumptions, $chargedOn);
+    }
+
+    /**
+     * The same arithmetic on six figures already in hand.
+     *
+     * What lets a recorded run be worked out again: the figures it started from are given back to
+     * the one method that ever simulates anything, rather than to a second one that would drift.
+     *
+     * @param  array<string, Metric>  $baseline
+     * @param  array<int, Assumption>  $assumptions
+     * @param  (Closure(Metric): array{tax: Metric, trace: list<array<string, mixed>>})|null  $chargedOn
+     * @return array<string, mixed>
+     */
+    public function under(array $baseline, array $assumptions, ?Closure $chargedOn = null): array
     {
         $assumptions = array_values($assumptions);
 
-        $baseline = $this->baseline($context);
         $scenario = $this->scenario($baseline, $assumptions);
         $impact = $this->impact($baseline, $scenario);
 
@@ -88,10 +105,107 @@ final class SimulationEngine
             'impact' => $impact,
             'cash_flow_impact' => $this->cash($impact['net_profit']['change']),
             'break_even' => $this->breakEven($scenario),
-            'sensitivity' => $this->sensitivity($baseline, $assumptions),
+            'sensitivity' => $this->sensitivity($baseline, $assumptions, $chargedOn),
             'assumptions' => array_values($assumptions),
             'warnings' => $this->warnings($baseline, $assumptions),
+
+            // Only where somebody can say what the law charges. The six figures above are the
+            // finance screen's own and stay before tax, so no reader finds two net profits.
+            ...($chargedOn === null ? [] : ['statutory_tax' => $this->statutoryTax($baseline, $scenario, $chargedOn)]),
         ];
+    }
+
+    /** A measured amount of sales, as these assumptions would leave it. */
+    public function revenueUnder(Metric $measured, array $assumptions): Metric
+    {
+        return $this->apply($measured, $this->revenueFactor($this->factors(array_values($assumptions))));
+    }
+
+    /**
+     * Part of one company's sales moved to another, and the six figures of each before and after.
+     *
+     * The cost of what is sold moves with the sales. Operating expenses stay where they are: this
+     * chain cannot tell which of them would follow, and says so.
+     *
+     * `$addable` is false where the two companies are kept in different databases. Figures from two
+     * of those are never added, so the receiving side is unavailable rather than a sum.
+     *
+     * @param  array<string, Metric>  $from
+     * @param  array<string, Metric>  $to
+     * @return array<string, mixed>
+     */
+    public function transfer(array $from, array $to, string $sharePercent, bool $addable = true): array
+    {
+        $leaving = [Assumption::of(Lever::SALES_VOLUME, (string) BigDecimal::of($sharePercent)->negated())];
+        $left = $this->scenario($from, $leaving);
+
+        $moved = [
+            'revenue' => $this->partOf($from['revenue'], $sharePercent),
+            'cost_of_sales' => $this->partOf($from['cost_of_sales'], $sharePercent),
+        ];
+
+        $revenue = $this->joined($to['revenue'], $moved['revenue'], $addable);
+        $cost = $this->joined($to['cost_of_sales'], $moved['cost_of_sales'], $addable);
+        $gross = $to['gross_profit']->isAvailable() ? $this->difference($revenue, $cost) : $this->withhold($to['gross_profit']);
+        $received = [
+            'revenue' => $revenue,
+            'cost_of_sales' => $cost,
+            'gross_profit' => $gross,
+            'gross_margin_percent' => $this->margin($gross, $revenue),
+            'operating_expenses' => $to['operating_expenses'],
+            'net_profit' => $to['net_profit']->isAvailable()
+                ? $this->difference($gross, $to['operating_expenses'])
+                : $this->withhold($to['net_profit']),
+        ];
+
+        return [
+            'moved' => $moved,
+            'from' => ['baseline' => $from, 'scenario' => $left, 'impact' => $this->impact($from, $left)],
+            'to' => ['baseline' => $to, 'scenario' => $received, 'impact' => $this->impact($to, $received)],
+            'note' => 'Sales and the cost of what is sold move together. Operating expenses stay with the company that has them, because these books do not show which would follow.',
+            'note_ar' => 'تنتقل المبيعات وتكلفة ما يُباع معاً. أما المصروفات التشغيلية فتبقى عند الشركة التي تتحمّلها، لأن هذه الدفاتر لا تُظهر أيّها ينتقل.',
+        ];
+    }
+
+    /** A share of a measured figure. */
+    public function partOf(Metric $measured, string $sharePercent): Metric
+    {
+        return $this->apply($measured, BigDecimal::of($sharePercent)->dividedBy(100, 8, RoundingMode::HalfUp));
+    }
+
+    /** What one company has, with what another hands it. */
+    public function joined(Metric $has, Metric $receives, bool $addable = true): Metric
+    {
+        $a = $has->money();
+        $b = $receives->money();
+
+        if (! $has->isAvailable() || $a === null) {
+            return $this->withhold($has);
+        }
+
+        if (! $receives->isAvailable() || $b === null) {
+            return $this->withhold($receives);
+        }
+
+        if (! $addable) {
+            return Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'The two companies are kept in different Odoo databases, and figures from two databases are never added together.',
+                ['moved' => $b->toResponseString(), 'moved_currency' => $b->currency],
+                'الشركتان محفوظتان في قاعدتي Odoo مختلفتين، ولا تُجمع أبداً أرقام من قاعدتين.',
+            );
+        }
+
+        if ($a->currency !== $b->currency) {
+            return Metric::unavailable(
+                Unavailable::MISSING_EXCHANGE_RATE,
+                'One company keeps its books in '.$a->currency.' and the other in '.$b->currency.'. They are not added on an unstated rate.',
+                ['moved' => $b->toResponseString(), 'moved_currency' => $b->currency],
+                'تمسك إحدى الشركتين دفاترها بعملة '.$a->currency.' والأخرى بعملة '.$b->currency.'. ولا تُجمعان بسعر صرف غير مذكور.',
+            );
+        }
+
+        return Metric::estimated($a->plus($b), self::BASIS, ['had' => $a->toResponseString(), 'receives' => $b->toResponseString()], self::BASIS_AR);
     }
 
     /**
@@ -119,10 +233,7 @@ final class SimulationEngine
     private function scenario(array $baseline, array $assumptions): array
     {
         $factors = $this->factors($assumptions);
-
-        $revenueFactor = $factors[Lever::SELLING_PRICE]
-            ->multipliedBy($factors[Lever::DISCOUNT])
-            ->multipliedBy($factors[Lever::SALES_VOLUME]);
+        $revenueFactor = $this->revenueFactor($factors);
 
         $costFactor = $factors[Lever::SALES_VOLUME]->multipliedBy($factors[Lever::PURCHASE_COST]);
 
@@ -171,6 +282,46 @@ final class SimulationEngine
         }
 
         return $factors;
+    }
+
+    /** @param  array<string, BigDecimal>  $factors */
+    private function revenueFactor(array $factors): BigDecimal
+    {
+        return $factors[Lever::SELLING_PRICE]
+            ->multipliedBy($factors[Lever::DISCOUNT])
+            ->multipliedBy($factors[Lever::SALES_VOLUME]);
+    }
+
+    /**
+     * What the law would take from the profit, before and after, and what would be left.
+     *
+     * The charge is not worked out here. Which rate applies is a question of law, answered from
+     * approved rules by whoever passed the closure in; this carries the answer through the profit.
+     *
+     * @param  array<string, Metric>  $baseline
+     * @param  array<string, Metric>  $scenario
+     * @param  Closure(Metric): array{tax: Metric, trace: list<array<string, mixed>>}  $chargedOn
+     * @return array<string, mixed>
+     */
+    private function statutoryTax(array $baseline, array $scenario, Closure $chargedOn): array
+    {
+        $before = $chargedOn($baseline['net_profit']);
+        $after = $chargedOn($scenario['net_profit']);
+        $leftBefore = $this->difference($baseline['net_profit'], $before['tax']);
+        $leftAfter = $this->difference($scenario['net_profit'], $after['tax']);
+
+        $moved = $this->impact(['tax' => $before['tax'], 'left' => $leftBefore], ['tax' => $after['tax'], 'left' => $leftAfter]);
+
+        return [
+            'baseline' => $before['tax'],
+            'scenario' => $after['tax'],
+            ...$moved['tax'],
+            'net_profit_after_tax' => ['baseline' => $leftBefore, 'scenario' => $leftAfter, ...$moved['left']],
+            'baseline_trace' => $before['trace'],
+            'trace' => $after['trace'],
+            'note' => 'Worked out on the profit in the books. A tax return adjusts that profit, and those adjustments are not here.',
+            'note_ar' => 'محسوبة على الربح الظاهر في الدفاتر. والإقرار الضريبي يعدّل هذا الربح، وتلك التعديلات ليست هنا.',
+        ];
     }
 
     /** One measured figure under one factor. */
@@ -460,14 +611,28 @@ final class SimulationEngine
      *
      * @param  array<string, Metric>  $baseline
      * @param  array<int, Assumption>  $assumptions
+     * @param  (Closure(Metric): array{tax: Metric, trace: list<array<string, mixed>>})|null  $chargedOn
      * @return array<int, array<string, mixed>>
      */
-    private function sensitivity(array $baseline, array $assumptions): array
+    private function sensitivity(array $baseline, array $assumptions, ?Closure $chargedOn = null): array
     {
         $rows = [];
 
         foreach ($assumptions as $index => $assumption) {
             if (! Lever::modelled($assumption->lever)) {
+                $spec = Lever::catalogue()[$assumption->lever] ?? null;
+
+                // Said rather than skipped: a row that is missing looks like a row that did not move.
+                $rows[] = [
+                    'lever' => $assumption->lever,
+                    'label' => $spec['en'] ?? $assumption->lever,
+                    'label_ar' => $spec['ar'] ?? $assumption->lever,
+                    'step_percentage_points' => null,
+                    'points' => [],
+                    'reason' => 'No range is given for this assumption. '.($spec['reason'] ?? 'This platform does not know it.'),
+                    'reason_ar' => 'لا يُعطى مدى لهذا الافتراض. '.($spec['reason_ar'] ?? 'لا تعرفه هذه المنصّة.'),
+                ];
+
                 continue;
             }
 
@@ -476,9 +641,12 @@ final class SimulationEngine
             $step = $step->isLessThan(5) ? BigDecimal::of('5.00') : $step;
 
             $points = [];
+            $beyond = 0;
 
             foreach ([$asked->minus($step), $asked, $asked->plus($step)] as $value) {
                 if ($value->abs()->isGreaterThan(Lever::LIMIT)) {
+                    $beyond++;
+
                     continue;
                 }
 
@@ -491,6 +659,7 @@ final class SimulationEngine
                     'is_the_assumption' => $value->isEqualTo($asked),
                     'revenue' => $scenario['revenue'],
                     'net_profit' => $scenario['net_profit'],
+                    ...$this->afterTax($scenario['net_profit'], $chargedOn),
                 ];
             }
 
@@ -500,10 +669,29 @@ final class SimulationEngine
                 'label_ar' => Lever::catalogue()[$assumption->lever]['ar'],
                 'step_percentage_points' => (string) $step,
                 'points' => $points,
+                ...($beyond === 0 ? [] : [
+                    'reason' => 'A point beyond '.Lever::LIMIT.'% is not shown, because a change that large is not one this model describes.',
+                    'reason_ar' => 'لا تُعرض نقطة تتجاوز '.Lever::LIMIT.'%، لأن تغيّراً بهذا الحجم لا يصفه هذا النموذج.',
+                ]),
             ];
         }
 
         return $rows;
+    }
+
+    /**
+     * @param  (Closure(Metric): array{tax: Metric, trace: list<array<string, mixed>>})|null  $chargedOn
+     * @return array<string, Metric>
+     */
+    private function afterTax(Metric $profit, ?Closure $chargedOn): array
+    {
+        if ($chargedOn === null) {
+            return [];
+        }
+
+        $tax = $chargedOn($profit)['tax'];
+
+        return ['statutory_tax' => $tax, 'net_profit_after_tax' => $this->difference($profit, $tax)];
     }
 
     /**

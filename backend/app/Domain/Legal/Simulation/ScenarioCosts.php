@@ -93,7 +93,7 @@ final class ScenarioCosts
         $items = [];
 
         foreach ($run->places() as $place) {
-            $facts = $this->facts($place, array_keys($wanted));
+            $facts = $this->facts($run, $place, array_keys($wanted));
 
             foreach ($wanted as $dimension => $paid) {
                 $items[] = $this->item($run, $place, $dimension, $paid, $facts[$dimension] ?? null, $entityForm);
@@ -135,7 +135,7 @@ final class ScenarioCosts
         $read = [];
 
         foreach ($wanted === [] ? [] : $run->places() as $place) {
-            foreach ($this->facts($place, $wanted) as $dimension => $fact) {
+            foreach ($this->facts($run, $place, $wanted) as $dimension => $fact) {
                 $read[] = [
                     'jurisdiction_id' => $place,
                     'dimension' => $dimension,
@@ -255,15 +255,23 @@ final class ScenarioCosts
      * @param  list<string>  $dimensions
      * @return array<string, ExpansionFact>
      */
-    private function facts(int $jurisdictionId, array $dimensions): array
+    private function facts(ScenarioRun $run, int $jurisdictionId, array $dimensions): array
     {
-        return ExpansionFact::query()
-            ->authoritative()
-            ->where('jurisdiction_id', $jurisdictionId)
-            ->whereIn('dimension', $dimensions)
-            ->get()
-            ->keyBy(static fn (ExpansionFact $fact): string => (string) $fact->dimension)
-            ->all();
+        sort($dimensions);
+
+        /** @var array<string, array<string, mixed>> $rows */
+        $rows = $run->record->remember(
+            implode('|', ['researched', $jurisdictionId, implode(',', $dimensions)]),
+            static fn (): array => ExpansionFact::query()
+                ->authoritative()
+                ->where('jurisdiction_id', $jurisdictionId)
+                ->whereIn('dimension', $dimensions)
+                ->get()
+                ->mapWithKeys(static fn (ExpansionFact $fact): array => [(string) $fact->dimension => $fact->getAttributes()])
+                ->all(),
+        );
+
+        return array_map(static fn (array $row): ExpansionFact => (new ExpansionFact)->newFromBuilder($row), $rows);
     }
 
     private static function firstCurrencyOf(ExpansionFact $fact): ?string

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\HeldSet;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\SetCompleteness;
@@ -16,7 +15,7 @@ use Carbon\CarbonImmutable;
 /**
  * The evidence a rule is given when it is asked about a supposition.
  *
- * `FactEvidence` answers a rule from what is recorded about an entity. This answers it from what the
+ * `Obligations\FactEvidence` answers a rule from what is recorded about an entity. This answers it from what the
  * author supposes, falls back to the record where the scenario is about an entity that exists, and
  * says for each input which of the two it was. Nothing is defaulted: an input nobody supposed, nobody
  * recorded and nobody answered is left out, and `RuleEvaluator` reports it missing — which is what
@@ -54,6 +53,7 @@ final class SupposedEvidence
         private readonly array $answers = [],
         private readonly ?LegalEntity $entity = null,
         private readonly bool $mayReadFigures = false,
+        private readonly ?ScenarioRecord $record = null,
     ) {}
 
     /**
@@ -182,14 +182,14 @@ final class SupposedEvidence
      */
     private function recordedMembers(string $key, string $type): array
     {
-        [$evidence] = FactEvidence::gather($this->entity, ['recorded' => [
+        [$recorded] = ($this->record ?? ScenarioRecord::live())->evidence($this->entity, [
             'type' => $type,
             'source' => RuleInputs::FROM_FACT,
             'fact_key' => $key,
             'reads' => RuleInputs::READS_SET,
-        ]], $this->asOf);
+        ], $this->asOf);
 
-        return HeldSet::fromEvidence($evidence['recorded'] ?? null)?->members ?? [];
+        return HeldSet::fromEvidence($recorded)?->members ?? [];
     }
 
     /**
@@ -223,16 +223,16 @@ final class SupposedEvidence
             return;
         }
 
-        [$found, $missing] = FactEvidence::gather($this->entity, [$name => $spec], $this->asOf);
+        [$found, $gap] = ($this->record ?? ScenarioRecord::live())->evidence($this->entity, $spec, $this->asOf);
 
-        if (array_key_exists($name, $found)) {
-            $evidence[$name] = $found[$name];
+        if ($gap === null) {
+            $evidence[$name] = $found;
             $basis[$name] = self::RECORDED;
 
             return;
         }
 
-        $gaps[$name] = $missing[$name] ?? $withoutAnEntity;
+        $gaps[$name] = $gap;
     }
 
     /**

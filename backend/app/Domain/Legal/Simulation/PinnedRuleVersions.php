@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Models\LegalRuleVersion;
+use Carbon\CarbonInterface;
 
 /**
  * The rule versions a stored scenario's answer rested on, re-read every time it is opened — V4
@@ -34,22 +35,20 @@ use App\Models\LegalRuleVersion;
  * label and what became of it. The successor version is named too, because the next thing the owner
  * will want is to re-ask the question under it — which is a new question and is theirs to ask.
  *
- * ## Why `active` and not `readable`
+ * ## Superseded since, and superseded already
  *
- * `LegalRuleVersion::READABLE` is `[active, superseded]`, and it is the right set for an obligation
- * filed last year: that obligation names the version it was decided under, and a superseded version
- * still governs the periods it governed. A **simulation** is the opposite case. It makes no claim
- * about a period that has passed; it asks what would happen, which can only be answered under rules
- * that are in force. A superseded version answering a forward-looking question would be stating the
- * old law as though it were the law.
+ * A scenario may ask about a day in the past, or a day after a change that is already published, and
+ * the version governing that day can be one a newer version has replaced. Answering under it is
+ * right. What is not right is answering under a version that was replaced *after* the scenario was
+ * last run: the reader is owed the news before the figure. So a superseded version stops a scenario
+ * unless it was superseded already when the scenario last read it.
  *
  * ## What this does not pin
  *
- * The measured figures. A §20 scenario reads the baseline through the same engine the finance screen
- * uses, and that engine resolves the companies and the permissions against **whoever is running it**
- * — which is R20.26's rule and the reason a shared scenario shares the supposition and never the
- * money. Pinning a baseline would defeat it: the pinned figures would be the author's, and a second
- * reader would see them.
+ * The measured figures. A scenario reads them through the same engine the finance screen uses, and
+ * that engine resolves the companies and the permissions against **whoever is running it**, which is
+ * why a shared scenario shares the supposition and never the money. What one person's run started
+ * from is kept in that person's own run: {@see ScenarioRuns}.
  */
 final class PinnedRuleVersions
 {
@@ -84,9 +83,10 @@ final class PinnedRuleVersions
      * version, and what became of it.
      *
      * @param  mixed  $stored  the raw `pinned_rule_versions` column, trusted no further than read
-     * @return list<array{code: string, en: string, ar: string}>
+     * @param  CarbonInterface|null  $ranAt  when the scenario last read them
+     * @return list<array{code: string, en: string, ar: string, rule_key?: string, version?: string, pack?: string|null, pack_version?: string|null}>
      */
-    public function problemsWith(mixed $stored, string $asOf): array
+    public function problemsWith(mixed $stored, string $asOf, ?CarbonInterface $ranAt = null): array
     {
         $ids = $this->readIds($stored);
 
@@ -103,7 +103,7 @@ final class PinnedRuleVersions
         /** @var array<int, LegalRuleVersion> $found */
         $found = LegalRuleVersion::query()
             ->whereIn('id', $ids)
-            ->with(['rule:id,key', 'supersededBy:id,version_label'])
+            ->with(['rule:id,key', 'supersededBy:id,version_label', 'packVersion.pack:id,code'])
             ->get()
             ->keyBy(static fn (LegalRuleVersion $v): int => (int) $v->id)
             ->all();
@@ -131,7 +131,20 @@ final class PinnedRuleVersions
             $key = (string) ($version->rule?->key ?? 'unknown');
             $label = (string) $version->version_label;
 
-            if (! $version->isActive()) {
+            $pack = $version->packVersion?->pack?->code;
+            $packVersion = $version->packVersion?->version_label;
+            $named = [
+                'rule_key' => $key,
+                'version' => $label,
+                'pack' => $pack === null ? null : (string) $pack,
+                'pack_version' => $packVersion === null ? null : (string) $packVersion,
+            ];
+            $inPack = $pack === null ? ['', ''] : [
+                ' of pack '.$pack.' '.$packVersion,
+                ' من الحزمة '.$pack.' '.$packVersion,
+            ];
+
+            if (! $version->isActive() && ! $this->wasReplacedAlready($version, $ranAt)) {
                 /*
                  * Superseded, withdrawn, or marked unavailable. Named with its successor where it
                  * has one, because the next thing the owner wants is to re-ask the question under
@@ -140,14 +153,14 @@ final class PinnedRuleVersions
                  */
                 $successor = $version->supersededBy;
 
-                $problems[] = $this->problem(
+                $problems[] = $named + $this->problem(
                     'a_pinned_rule_version_is_no_longer_in_force',
-                    'This scenario was answered under '.$key.' version '.$label.', which is now '
+                    'This scenario was answered under '.$key.' version '.$label.$inPack[0].', which is now '
                         .$this->statusInEnglish((string) $version->status)
                         .($successor === null ? '.' : ' by version '.$successor->version_label.'.')
                         .' It is not recomputed under the current version, because that version may '
                         .'say something different from the one the question was asked about.',
-                    'أُجيب هذا السيناريو بموجب '.$key.' النسخة '.$label.' وهي الآن '
+                    'أُجيب هذا السيناريو بموجب '.$key.' النسخة '.$label.$inPack[1].' وهي الآن '
                         .$this->statusInArabic((string) $version->status)
                         .($successor === null ? '.' : ' بالنسخة '.$successor->version_label.'.')
                         .' ولا يُعاد احتسابه بالنسخة الحالية، لأنها قد تقول غير ما قالته النسخة التي '
@@ -164,7 +177,7 @@ final class PinnedRuleVersions
                  * `RulesInForce` makes exactly this distinction for a measured period, and a
                  * supposition is held to it too.
                  */
-                $problems[] = $this->problem(
+                $problems[] = $named + $this->problem(
                     'a_pinned_rule_version_does_not_speak_on_this_date',
                     'Rule '.$key.' version '.$label.' is in force, but not on '.$asOf.', which is '
                         .'the date this scenario asks about.',
@@ -181,7 +194,7 @@ final class PinnedRuleVersions
                  * a change invalidate an approval and this is where a simulation feels it: a rule
                  * edited under an approval is a rule nobody approved.
                  */
-                $problems[] = $this->problem(
+                $problems[] = $named + $this->problem(
                     'a_pinned_rule_version_no_longer_matches_its_approval',
                     'Rule '.$key.' version '.$label.' no longer matches the expression its approval '
                         .'was given for.',
@@ -191,6 +204,20 @@ final class PinnedRuleVersions
         }
 
         return $problems;
+    }
+
+    /**
+     * Whether a replaced version had been replaced already when the scenario last read it.
+     *
+     * Strictly before: a replacement in the same second as the run is treated as after it, because
+     * the mistake that way round costs a question asked again and the other costs a stale answer.
+     */
+    private function wasReplacedAlready(LegalRuleVersion $version, ?CarbonInterface $ranAt): bool
+    {
+        return $version->status === LegalRuleVersion::SUPERSEDED
+            && $ranAt !== null
+            && $version->updated_at !== null
+            && $version->updated_at->lessThan($ranAt);
     }
 
     /**

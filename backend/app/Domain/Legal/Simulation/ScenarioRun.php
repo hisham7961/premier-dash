@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleEvaluator;
@@ -14,6 +15,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
+use Closure;
 use InvalidArgumentException;
 
 /**
@@ -43,12 +45,28 @@ final class ScenarioRun
     /** @var array<int, Jurisdiction|null> */
     private array $places = [];
 
+    public readonly ScenarioRecord $record;
+
     public function __construct(
         public readonly LegalScenarioDefinition $definition,
         public readonly SimulationDisclosure $disclosure,
         private readonly RuleSource $rules,
         public readonly ?LegalEntity $entity = null,
-    ) {}
+
+        ?ScenarioRecord $record = null,
+
+        /**
+         * One of an entity's own figures over a window, as it is and as the scenario would leave it.
+         *
+         * Handed in, because the arithmetic of a supposition is the what-if engine's and this module
+         * may not reach it.
+         *
+         * @var (Closure(LegalEntity, string, string): array{before: Metric, after: Metric})|null
+         */
+        public readonly ?Closure $restated = null,
+    ) {
+        $this->record = $record ?? ScenarioRecord::live();
+    }
 
     public function asOf(): string
     {
@@ -57,7 +75,7 @@ final class ScenarioRun
 
     public function date(): CarbonImmutable
     {
-        return CarbonImmutable::parse($this->asOf())->startOfDay();
+        return $this->definition->day();
     }
 
     /** @return list<int> */
@@ -103,6 +121,7 @@ final class ScenarioRun
             $this->definition->answers,
             $entity,
             $this->disclosure->figures,
+            $this->record,
         );
 
         $settled = $this->rules->governingOn($jurisdictionId, $this->asOf(), $kinds);

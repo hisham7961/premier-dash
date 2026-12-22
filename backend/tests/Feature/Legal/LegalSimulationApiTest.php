@@ -71,15 +71,23 @@ final class LegalSimulationApiTest extends TestCase
         self::assertCount(count(LegalScenarioType::ALL), $response->json('data'));
         self::assertSame(LegalScenarioVersion::CURRENT, $response->json('meta.definition_version'));
 
-        // Three modelled, nine declared-and-not, each of the nine naming its missing input rather
-        // than reading as a type this platform has never heard of.
         // Keyed by type, so a client can look one up without scanning: the shape the expansion
         // dimension catalogue already serves.
         self::assertSame(LegalScenarioType::ALL, array_keys($response->json('data')));
 
         $modelled = array_filter($response->json('data'), fn (array $row): bool => $row['modelled'] === true);
-        self::assertCount(3, $modelled);
+        self::assertCount(12, $modelled);
         self::assertSame(LegalScenarioType::MODELLED, array_keys($modelled));
+
+        // Every input of every type is served with its name in both languages, so that two clients
+        // and the list of assumptions beside an answer call one thing by one name.
+        foreach ($response->json('meta.fields') as $type => $fields) {
+            foreach (array_keys($fields) as $field) {
+                $label = $response->json('meta.field_labels.'.$field);
+                self::assertNotSame('', trim((string) ($label['en'] ?? '')), $type.'.'.$field.' has no name');
+                self::assertNotSame('', trim((string) ($label['ar'] ?? '')), $type.'.'.$field.' has no Arabic name');
+            }
+        }
 
         foreach ($response->json('data') as $type => $row) {
             if ($row['modelled'] === false) {
@@ -128,22 +136,21 @@ final class LegalSimulationApiTest extends TestCase
     }
 
     #[Test]
-    public function an_unmodelled_scenario_type_is_refused_by_name_and_not_as_invalid_input(): void
+    public function a_scenario_type_this_platform_does_not_know_is_refused_by_name(): void
     {
         /*
-         * R20.2's acceptance. "The selected scenario type is invalid" would be a lie about a type
-         * this platform declares, groups and explains at length — the owner would conclude the
-         * feature does not exist rather than that a tariff taxonomy has not been curated.
+         * "The selected scenario type is invalid" would tell nobody what to do next. The refusal
+         * names what was asked for and lists what may be.
          */
         $response = $this->actingAs($this->writer())->postJson('/api/v1/legal/simulations', [
             ...$this->payload(),
-            'scenario_type' => LegalScenarioType::IMPORT,
+            'scenario_type' => 'sell_the_company',
         ]);
 
         $response->assertStatus(422);
-        self::assertSame('a_scenario_type_is_not_modelled', $response->json('refusal.code'));
-        self::assertStringContainsString('tariff', (string) $response->json('refusal.en'));
-        self::assertNotSame('', trim((string) $response->json('refusal.ar')));
+        self::assertSame('a_scenario_type_is_not_declared', $response->json('refusal.code'));
+        self::assertStringContainsString('sell_the_company', (string) $response->json('refusal.en'));
+        self::assertStringContainsString('sell_the_company', (string) $response->json('refusal.ar'));
 
         self::assertSame(0, WhatIfScenario::query()->whereNotNull('legal_scenario_type')->count());
     }

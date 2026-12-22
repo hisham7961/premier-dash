@@ -1164,51 +1164,49 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->middleware('permission:legal.manage_entities')->name('store');
                 });
 
-                // §20's twelve scenario types, nine of them declared and not modelled with the
-                // missing input named. A catalogue and not anybody's data, so `legal.view` alone.
+                // The scenario types and what each asks for, and the codes the approved rules of a
+                // place use. Nobody's data, so `legal.view` alone.
                 Route::get('simulation-types', [LegalSimulationController::class, 'types'])
                     ->name('simulation-types');
+                Route::get('simulation-vocabulary', [LegalSimulationController::class, 'vocabulary'])
+                    ->name('simulation-vocabulary');
 
                 /*
-                | §20's legal and tax simulator. A page of this centre and not a second workspace:
-                | §3 allows one legal main entry, and the V3 finance simulator at /what-if stays
-                | exactly where it is, answering the financial question it always answered.
+                | The tax and compliance simulator: a page of this centre, not a second workspace. A
+                | legal scenario is a row of the finance simulator's own table, reached here where its
+                | legal half can be read. One the reader may not open answers 404 rather than 403: a
+                | 403 would confirm that somebody here is thinking about moving revenue.
                 |
-                | A §20 scenario IS a `what_if_scenarios` row — R20.1 forbids a second simulator, a
-                | legal-only baseline and a `legal_scenarios` table — so these routes reach the same
-                | records the finance library does, filtered to the ones carrying a legal half. A
-                | scenario the reader may not open answers 404 rather than 403: a 403 would confirm
-                | that somebody here is thinking about distributing profits or moving revenue.
-                |
-                | The outcome is its own route because computing it reads every pack, every rule
-                | version in force and every source behind them for each jurisdiction named, and a
-                | list that computed each row's answer would do that for scenarios nobody opened.
-                |
-                | Reads cost `legal.view`. The simulated revenue a sales-growth scenario starts from
-                | additionally needs `finance.view`, applied in the controller rather than on the
-                | route: without it the legal half still answers and the figure is withheld by name,
-                | because a statutory limit is public legal knowledge and this business's turnover
-                | is not.
+                | An answer is its own route because working it out reads every rule in force for each
+                | place named. Reads cost `legal.view`. A figure from the books also needs
+                | `finance.view`, and a modelled tax, cost or penalty needs
+                | `legal.view_financial_exposure`: without them that figure is withheld by name and
+                | the rest still answers.
                 */
                 Route::prefix('simulations')->name('simulations.')->group(function (): void {
                     Route::get('/', [LegalSimulationController::class, 'index'])->name('index');
+                    Route::get('comparison', [LegalSimulationController::class, 'compare'])->name('comparison');
                     Route::get('{scenario}', [LegalSimulationController::class, 'show'])
                         ->whereNumber('scenario')->name('show');
                     Route::get('{scenario}/outcome', [LegalSimulationController::class, 'outcome'])
                         ->whereNumber('scenario')->name('outcome');
+                    Route::get('{scenario}/runs', [LegalSimulationController::class, 'runs'])
+                        ->whereNumber('scenario')->name('runs');
+                    Route::get('{scenario}/runs/{run}', [LegalSimulationController::class, 'reproduce'])
+                        ->whereNumber('scenario')->whereNumber('run')->name('runs.show');
 
-                    // Writing one costs `legal.manage_entities`, the same key a study's write costs
-                    // and for the same reason: both are questions about which legal person to
-                    // create or change next.
-                    Route::post('/', [LegalSimulationController::class, 'store'])
-                        ->middleware('permission:legal.manage_entities')->name('store');
-
-                    // Asking for a plan to be adopted. The decision itself is made on the shared
-                    // approval surface: §2 forbids a legal-only workflow engine beside the shared
-                    // one, and an approval decided on its own route is how a second one starts.
-                    Route::post('{scenario}/approval', [LegalSimulationController::class, 'requestApproval'])
-                        ->whereNumber('scenario')
-                        ->middleware('permission:legal.manage_entities')->name('approval');
+                    // Writing one costs the key a study's write costs, and for the same reason: both
+                    // are questions about which legal person to create or change next. The decision
+                    // on a plan is made on the shared approval surface; `adoption` only spends it.
+                    Route::middleware('permission:legal.manage_entities')->group(function (): void {
+                        Route::post('/', [LegalSimulationController::class, 'store'])->name('store');
+                        Route::delete('{scenario}', [LegalSimulationController::class, 'destroy'])
+                            ->whereNumber('scenario')->name('destroy');
+                        Route::post('{scenario}/approval', [LegalSimulationController::class, 'requestApproval'])
+                            ->whereNumber('scenario')->name('approval');
+                        Route::post('{scenario}/adoption', [LegalSimulationController::class, 'adopt'])
+                            ->whereNumber('scenario')->name('adoption');
+                    });
                 });
 
                 Route::prefix('entities')->name('entities.')->group(function (): void {

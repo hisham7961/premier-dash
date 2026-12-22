@@ -28,6 +28,7 @@ use App\Models\User;
 use App\Models\WhatIfScenario;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
 
 /**
  * V3 §36: the same period under different suppositions.
@@ -115,6 +116,8 @@ class WhatIfController extends Controller
     {
         abort_unless($request->user()->hasPermission(Permissions::FINANCE_VIEW), 403);
 
+        $this->refuseATakenName($request->user(), $request->scenarioName());
+
         $scenario = $this->library->save(
             $request->user(),
             $request->scenarioName(),
@@ -139,6 +142,10 @@ class WhatIfController extends Controller
 
         $changes = $request->changes();
 
+        if (isset($changes['name'])) {
+            $this->refuseATakenName($request->user(), $changes['name']);
+        }
+
         if ($request->changesAssumptions()) {
             $changes['definition'] = $request->definition();
         }
@@ -150,6 +157,16 @@ class WhatIfController extends Controller
         abort_if($updated === null, 403, 'Only the author may change a scenario.');
 
         return response()->json(['data' => $this->library->present($updated, $request->user())]);
+    }
+
+    /** The legal simulator keeps its scenarios beside these, and a name is one slot across both. */
+    private function refuseATakenName(User $author, string $name): void
+    {
+        if ($this->library->nameIsTaken($author, $name)) {
+            throw ValidationException::withMessages([
+                'name' => __('validation.unique', ['attribute' => 'name']),
+            ]);
+        }
     }
 
     public function destroy(AnalyticsRequest $request, int $scenario): JsonResponse

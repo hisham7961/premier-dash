@@ -152,7 +152,7 @@ final class SimulationGuard
 
                     // One refusal per class per field. Three phrases from the same class say the
                     // same thing, and three identical refusals read as three findings.
-                    continue 3;
+                    continue 2;
                 }
             }
         }

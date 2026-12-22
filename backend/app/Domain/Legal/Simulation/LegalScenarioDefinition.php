@@ -377,6 +377,12 @@ final class LegalScenarioDefinition implements JsonSerializable
         return $texts;
     }
 
+    /** The date the rules are read on. */
+    public function day(): CarbonImmutable
+    {
+        return CarbonImmutable::parse((string) $this->asOf)->startOfDay();
+    }
+
     /** @return array<string, mixed> */
     public function toArray(): array
     {

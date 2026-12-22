@@ -9,6 +9,7 @@ use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalSourceVersion;
 
 /**
  * How one line of a scenario's answer is written, whatever type of scenario it came from.
@@ -102,8 +103,8 @@ final class ScenarioEntries
             'effective_from' => $version->effective_from?->toDateString(),
             'pack' => $packVersion?->pack?->code,
             'pack_version' => $packVersion?->version_label,
-            'source_version_ids' => $version->sourceVersions()->pluck('legal_source_versions.id')
-                ->map(intval(...))->all(),
+            'source_version_ids' => $version->sourceVersions
+                ->map(static fn (LegalSourceVersion $source): int => (int) $source->id)->values()->all(),
 
             // An active version can never be a model's proposal, so this is false on every line. It
             // is published so that a reader does not have to know that.

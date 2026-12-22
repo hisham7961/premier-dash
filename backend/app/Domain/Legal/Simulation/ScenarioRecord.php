@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Simulation;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Money\Money;
+use App\Models\LegalEntity;
+use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
+use Closure;
+
+/**
+ * Everything a scenario read that was neither its author's words nor a rule.
+ *
+ * The books, the facts on file about an entity, a researched schedule. Each is read once and
+ * remembered under a name, so that the answer can be worked out again from exactly what it rested
+ * on: a figure that cannot be reproduced cannot be defended a year later.
+ *
+ * Protected facts pass through and are never remembered. A run is a stored row, and a shareholder's
+ * name has no business in one.
+ */
+final class ScenarioRecord
+{
+    /** @var array<string, mixed> */
+    private array $read = [];
+
+    /** @var list<string> */
+    private array $strayed = [];
+
+    /** @param  array<string, mixed>|null  $recorded  what an earlier run read, or null to read now */
+    private function __construct(private readonly ?array $recorded, private readonly DerivedFigures $figures) {}
+
+    public static function live(DerivedFigures $figures = new DerivedFigures): self
+    {
+        return new self(null, $figures);
+    }
+
+    /** @param  array<string, mixed>  $recorded */
+    public static function of(array $recorded): self
+    {
+        return new self($recorded, new DerivedFigures);
+    }
+
+    /**
+     * Read something once. It has to be something JSON can hold.
+     *
+     * @param  Closure(): mixed  $now
+     */
+    public function remember(string $key, Closure $now): mixed
+    {
+        if (array_key_exists($key, $this->read)) {
+            return $this->read[$key];
+        }
+
+        if ($this->recorded !== null && array_key_exists($key, $this->recorded)) {
+            return $this->read[$key] = $this->recorded[$key];
+        }
+
+        if ($this->recorded !== null) {
+            $this->strayed[] = $key;
+        }
+
+        return $this->read[$key] = $now();
+    }
+
+    /** A figure from an entity's books over a window. */
+    public function figure(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf): Metric
+    {
+        return self::toMetric($this->remember(
+            implode('|', ['figure', $entity->id, $figure, $window, $asOf->toDateString()]),
+            fn (): array => self::fromMetric($this->figures->for($entity, $figure, $window, $asOf)['metric']),
+        ));
+    }
+
+    /**
+     * A figure month by month.
+     *
+     * @return array{buckets: array<string, string>, currency: string|null}
+     */
+    public function series(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        /** @var array{buckets: array<string, string>, currency: string|null} */
+        return $this->remember(
+            implode('|', ['series', $entity->id, $figure, $from->toDateString(), $to->toDateString()]),
+            function () use ($entity, $figure, $from, $to): array {
+                $series = $this->figures->seriesFor($entity, $figure, $from, $to, $this->figures->importedFromFor($entity));
+
+                return ['buckets' => $series['buckets'], 'currency' => $series['currency']];
+            },
+        );
+    }
+
+    /**
+     * What is on file about an entity that answers one input of a rule.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return array{0: mixed, 1: string|null} the evidence, or why there is none
+     */
+    public function evidence(LegalEntity $entity, array $spec, CarbonImmutable $asOf): array
+    {
+        $now = function () use ($entity, $spec, $asOf): array {
+            [$found, $missing] = FactEvidence::gather($entity, ['asked' => $spec], $asOf, derived: $this->figures);
+
+            return array_key_exists('asked', $found) ? [$found['asked'], null] : [null, $missing['asked'] ?? 'nothing_on_record'];
+        };
+
+        $factKey = $spec['fact_key'] ?? null;
+
+        if (is_string($factKey) && LegalFactKey::isSensitive($factKey)) {
+            return $now();
+        }
+
+        // Everything that decides the answer, and none of the wording around it.
+        $asked = array_intersect_key($spec, array_flip(['type', 'source', 'fact_key', 'derived_key', 'period', 'reads', 'unit', 'order_unit']));
+        ksort($asked);
+
+        /** @var array{0: mixed, 1: string|null} */
+        return $this->remember(
+            implode('|', ['evidence', $entity->id, $asOf->toDateString(), hash('sha256', (string) json_encode($asked))]),
+            $now,
+        );
+    }
+
+    /** @return array<string, mixed> */
+    public function all(): array
+    {
+        ksort($this->read);
+
+        return $this->read;
+    }
+
+    /**
+     * What a reproduction needed and the record did not hold.
+     *
+     * @return list<string>
+     */
+    public function strayed(): array
+    {
+        return $this->strayed;
+    }
+
+    /** @return array<string, mixed> */
+    public static function fromMetric(Metric $figure): array
+    {
+        $value = static fn (Money|BigDecimal|int|null $v): ?array => match (true) {
+            $v instanceof Money => ['amount' => $v->toDecimalString(), 'currency' => $v->currency],
+            $v === null => null,
+            default => ['amount' => (string) $v, 'currency' => null],
+        };
+
+        return array_filter([
+            'state' => $figure->state,
+            'value' => $value($figure->value),
+            'reason' => $figure->reason,
+            'detail' => $figure->detail,
+            'detail_ar' => $figure->detailAr,
+            'meta' => $figure->meta,
+            'basis' => $figure->basis,
+            'basis_ar' => $figure->basisAr,
+            'low' => $value($figure->low),
+            'high' => $value($figure->high),
+        ], static fn (mixed $part): bool => $part !== null && $part !== []);
+    }
+
+    /** @param  array<string, mixed>  $kept */
+    public static function toMetric(array $kept): Metric
+    {
+        $value = static fn (?array $v): Money|BigDecimal|null => match (true) {
+            $v === null => null,
+            ($v['currency'] ?? null) !== null => Money::of((string) $v['amount'], (string) $v['currency']),
+            default => BigDecimal::of((string) $v['amount']),
+        };
+        $meta = $kept['meta'] ?? [];
+
+        return match ($kept['state'] ?? null) {
+            Metric::OK => Metric::ok($value($kept['value']), $meta),
+            Metric::ESTIMATED => Metric::estimated($value($kept['value']), (string) ($kept['basis'] ?? ''), $meta, $kept['basis_ar'] ?? null),
+            Metric::RANGE => Metric::range($value($kept['low']), $value($kept['high']), (string) ($kept['basis'] ?? ''), $meta, $kept['basis_ar'] ?? null),
+            default => Metric::unavailable((string) ($kept['reason'] ?? 'data_not_available'), $kept['detail'] ?? null, $meta, $kept['detail_ar'] ?? null),
+        };
+    }
+}

@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\User;
+use Closure;
 
 /**
  * What one reader may see of a simulated answer.
@@ -53,9 +54,17 @@ final readonly class SimulationDisclosure
         );
     }
 
-    public function measured(Metric $figure): Metric
+    /**
+     * A figure from the books, read only for somebody who may see it.
+     *
+     * Asked for rather than handed over, because whatever is read is kept with the run: a stored run
+     * must not hold a figure its own runner was refused.
+     *
+     * @param  Closure(): Metric  $figure
+     */
+    public function measured(Closure $figure): Metric
     {
-        return $this->figures ? $figure : self::withheld(
+        return $this->figures ? $figure() : self::withheld(
             Permissions::FINANCE_VIEW,
             'This figure needs permission to view finance.',
             'يتطلب هذا الرقم صلاحية عرض المالية.',

@@ -84,7 +84,7 @@ final class LegalScenarioType
     public const STRUCTURE_CHANGE = 'structure_change';
 
     /**
-     * Every type §20 names, modelled or not, in the order the owner named them.
+     * Every type, modelled or not, in the order the owner named them.
      *
      * @var list<string>
      */
@@ -174,12 +174,16 @@ final class LegalScenarioType
     }
 
     /**
-     * Why a type cannot be run, in both languages, for a refusal that says what to do instead.
+     * Why a type cannot be run, in both languages, or null for one that can.
      *
-     * @return array{code: string, en: string, ar: string}
+     * @return array{code: string, en: string, ar: string}|null
      */
-    public static function refusal(string $type): array
+    public static function refusal(string $type): ?array
     {
+        if (self::modelled($type)) {
+            return null;
+        }
+
         if (! self::declared($type)) {
             return [
                 'code' => 'a_scenario_type_is_not_declared',

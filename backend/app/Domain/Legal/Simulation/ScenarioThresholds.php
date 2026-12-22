@@ -6,7 +6,6 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\Obligations\DeadlineResolver;
@@ -37,19 +36,19 @@ final class ScenarioThresholds
     private const MONTHS_AHEAD = 36;
 
     public function __construct(
-        private readonly DerivedFigures $figures = new DerivedFigures,
         private readonly ThresholdCrossing $crossings = new ThresholdCrossing,
     ) {}
 
     /**
      * One limit, and where the supposed figure stands against it.
      *
+     * @param  string|Metric|null  $supposed  the figure, or the reason there is none
      * @return array<string, mixed>
      */
     public function stand(
         ScenarioRun $run,
         RuleReading $reading,
-        ?string $supposed,
+        string|Metric|null $supposed,
         ?string $currency,
         ?LegalEntity $entity = null,
         ?string $side = null,
@@ -58,6 +57,13 @@ final class ScenarioThresholds
         $unit = isset($outcome['unit']) ? (string) $outcome['unit'] : '';
         $limitCurrency = str_starts_with($unit, 'currency:') ? mb_strtoupper(substr($unit, 9)) : null;
         $limit = isset($outcome['amount']) ? (string) $outcome['amount'] : null;
+        $why = $supposed instanceof Metric && ! $supposed->isAvailable() ? $supposed : null;
+
+        if ($supposed instanceof Metric) {
+            $currency = $supposed->money()?->currency ?? $currency;
+            $supposed = $supposed->money()?->toDecimalString();
+        }
+
         $currency = $currency === null ? null : mb_strtoupper($currency);
 
         $entry = [
@@ -89,6 +95,12 @@ final class ScenarioThresholds
 
         if ($entity !== null) {
             $entry['measured'] = $this->measured($run, $reading, $outcome, $entity);
+        }
+
+        if ($why !== null) {
+            $said = $why->jsonSerialize();
+
+            return [...$entry, 'unavailable' => $why, 'note' => $said['detail'] ?? null, 'note_ar' => $said['detail_ar'] ?? null];
         }
 
         if ($supposed === null) {
@@ -195,7 +207,7 @@ final class ScenarioThresholds
             $projected[$start->addMonthsNoOverflow($i)->format('Y-m')] = $monthly;
         }
 
-        [$history, $gap] = $this->soldBefore($start, $reading, $outcome, $entity, (string) $currency);
+        [$history, $gap] = $this->soldBefore($run, $start, $reading, $outcome, $entity, (string) $currency);
 
         if ($gap !== null) {
             return $this->unplaced(...$gap);
@@ -291,6 +303,7 @@ final class ScenarioThresholds
      * @return array{0: array<string, string>, 1: array{0: string, 1: string}|null}
      */
     private function soldBefore(
+        ScenarioRun $run,
         CarbonImmutable $start,
         RuleReading $reading,
         array $outcome,
@@ -316,13 +329,7 @@ final class ScenarioThresholds
             ]];
         }
 
-        $series = $this->figures->seriesFor(
-            $entity,
-            $figure,
-            $start->subMonthsNoOverflow(12),
-            $start->subDay(),
-            $this->figures->importedFromFor($entity),
-        );
+        $series = $run->record->series($entity, $figure, $start->subMonthsNoOverflow(12), $start->subDay());
 
         if ($series['buckets'] === [] || $series['currency'] !== mb_strtoupper($currency)) {
             return [[], [
@@ -349,7 +356,7 @@ final class ScenarioThresholds
 
         $window = (string) ($outcome['measured_over'] ?? '');
 
-        return $run->disclosure->measured($this->figures->for($entity, $figure, $window, $run->date())['metric']);
+        return $run->disclosure->measured(fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date()));
     }
 
     /** Yes only when the rule covers this business and the limit is passed; no as soon as either fails. */

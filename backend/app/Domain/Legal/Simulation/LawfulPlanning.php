@@ -78,16 +78,18 @@ final class LawfulPlanning
     /**
      * The options in force for a scenario's jurisdictions on its date.
      *
+     * @param  RuleSource|null  $rules  the rules a past run recorded, to reproduce it
      * @return array{options: list<array<string, mixed>>, coverage: Metric|null, verification: string, verification_ar: string, rule_versions: list<LegalRuleVersion>}
      */
-    public function for(LegalScenarioDefinition $definition): array
+    public function for(LegalScenarioDefinition $definition, ?RuleSource $rules = null): array
     {
+        $rules ??= new GoverningRules($this->rules);
         $asOf = (string) $definition->asOf;
         $options = [];
         $read = [];
 
         foreach ($definition->jurisdictionIds as $jurisdictionId) {
-            foreach ($this->rules->forJurisdiction($jurisdictionId, $asOf, self::GRANTING_KINDS) as [$rule, $version]) {
+            foreach ($rules->governingOn($jurisdictionId, $asOf, self::GRANTING_KINDS)['governing'] as [$rule, $version]) {
                 $read[(int) $version->id] = $version;
                 $options[] = $this->option($rule, $version, $jurisdictionId);
             }
@@ -120,21 +122,7 @@ final class LawfulPlanning
         $outcome = (array) ($version->outcome ?? []);
 
         return [
-            'jurisdiction_id' => $jurisdictionId,
-            'rule_id' => (int) $rule->id,
-            'rule_key' => (string) $rule->key,
-            'rule_version_id' => (int) $version->id,
-            'rule_version_label' => (string) $version->version_label,
-            'effective_from' => $version->effective_from?->toDateString(),
-
-            // The *version* of the text, not the publication. §8 requires a rule to cite text
-            // somebody accepted, and a citation naming only the gazette resolves to whatever it
-            // says today.
-            'source_version_ids' => $version->sourceVersions()->pluck('legal_source_versions.id')
-                ->map(intval(...))->all(),
-
-            'title' => $rule->title,
-            'title_ar' => $rule->title_ar,
+            ...ScenarioEntries::citation($rule, $version, $jurisdictionId),
             'scope' => isset($outcome['scope']) ? (string) $outcome['scope'] : null,
 
             // Full or partial, and the reduced rate where the relief is a reduction rather than a

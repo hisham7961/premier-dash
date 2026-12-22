@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use Brick\Math\BigDecimal;
-use Brick\Math\Exception\MathException;
 use Carbon\CarbonImmutable;
 
 /**
@@ -148,12 +147,15 @@ final class ScenarioInput
     private static function decimal(string $name, mixed $raw): array
     {
         // An exact decimal string from here on: a figure that will multiply money does not pass
-        // through a float on its way out of a jsonb column.
-        try {
-            $decimal = BigDecimal::of(is_scalar($raw) && ! is_bool($raw) ? (string) $raw : 'x');
-        } catch (MathException) {
-            return [null, self::wrong('an_input_is_not_a_number', $name, 'is not a number', 'ليست رقماً')];
+        // through a float on its way out of a jsonb column. Bounded in length as well as in shape,
+        // because `1E999999999` is a number to a parser and a machine's whole memory to an adder.
+        $text = is_scalar($raw) && ! is_bool($raw) ? trim((string) $raw) : '';
+
+        if (preg_match('/^-?\d{1,18}(\.\d{1,8})?$/', $text) !== 1) {
+            return [null, self::wrong('an_input_is_not_a_number', $name, 'is not a number this platform can work with', 'ليست رقماً يمكن العمل به')];
         }
+
+        $decimal = BigDecimal::of($text);
 
         if ($decimal->isNegative()) {
             // Taking the absolute value would answer a different question.
