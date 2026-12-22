@@ -7,6 +7,7 @@ namespace App\Http\Guardrails;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailAttempt;
@@ -22,6 +23,7 @@ use App\Models\LegalTaxonomy;
 use App\Models\SavedAnalysis;
 use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
+use App\Providers\Legal\AdvisorPacks;
 use App\Providers\Legal\ClosingPackages;
 use App\Providers\Legal\FilingDocuments;
 use App\Providers\Legal\TaxWorkingRecords;
@@ -52,6 +54,10 @@ final class GuardedExport
 
     public const TAX_WORKPAPER = ReportPackages::TAX_WORKPAPER;
 
+    public const EVIDENCE_PACKAGE = ReportPackages::EVIDENCE;
+
+    public const ADVISOR_PACK = ReportPackages::ADVISOR;
+
     public function __construct(private readonly CompanyContext $companies) {}
 
     /** @param  string  $subject  what the route itself is about; `report` where the request names it */
@@ -64,6 +70,8 @@ final class GuardedExport
             self::CLOSING_PACKAGE => $this->package($request, $user),
             self::FILING_DOCUMENT => $this->ofAFiling($request, $user),
             self::TAX_WORKPAPER => $this->ofATaxWorking($request, $user),
+            self::EVIDENCE_PACKAGE => $this->ofTheRegisters($request, $user),
+            self::ADVISOR_PACK => $this->forAnAdvisor($request, $user),
             default => $this->ofTheSelection($request, $user, $subject),
         };
     }
@@ -204,6 +212,35 @@ final class GuardedExport
         return self::file($user, self::TAX_WORKPAPER, ReportDefinition::PACKAGE_FORMAT, [$asked['from'], $asked['to']], [(int) $found['artifact']->company_id], [(int) $found['entity']->id], [
             'working' => (int) $found['artifact']->id, 'language' => app()->getLocale(),
         ]);
+    }
+
+    /** A pack over a period, and what it is wanted for is part of what was released. */
+    private function forAnAdvisor(Request $request, User $user): ?GuardrailAttempt
+    {
+        $entity = $request->route('entity');
+        [$from, $to] = self::days($request);
+        $purpose = (string) $request->string('purpose');
+
+        if (! $entity instanceof LegalEntity || $from === null || $to === null
+            || ! isset(AdvisorPacks::PURPOSES[$purpose]) || ! ReportPackages::permits(ReportPackages::ADVISOR, $user)) {
+            return null;
+        }
+
+        return self::file($user, self::ADVISOR_PACK, ReportDefinition::PACKAGE_FORMAT, [$from, $to], app(ReadableBooks::class)->of($entity), [(int) $entity->id], [
+            'purpose' => $purpose, 'language' => app()->getLocale(),
+        ]);
+    }
+
+    /** What the compliance registers of one legal person rest on, as it is that day. */
+    private function ofTheRegisters(Request $request, User $user): ?GuardrailAttempt
+    {
+        $entity = $request->route('entity');
+
+        if (! $entity instanceof LegalEntity || ! ReportPackages::permits(ReportPackages::EVIDENCE, $user)) {
+            return null;
+        }
+
+        return self::file($user, self::EVIDENCE_PACKAGE, ReportDefinition::PACKAGE_FORMAT, [null, null], [], [(int) $entity->id], ['language' => app()->getLocale()]);
     }
 
     private function reaches(LegalEntity $entity, int $company): bool

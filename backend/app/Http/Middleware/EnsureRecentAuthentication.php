@@ -40,6 +40,7 @@ class EnsureRecentAuthentication
         return response()->json([
             'error' => 'reauth_required',
             'message' => 'Please confirm your password to continue.',
+            'message_ar' => 'أكّد كلمة المرور للمتابعة.',
             'window_minutes' => Reauthentication::windowMinutes(),
             'confirm_url' => '/api/v1/auth/reauthenticate',
         ], 403);

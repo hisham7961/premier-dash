@@ -145,7 +145,7 @@ onMounted(load);
             <p v-if="basisNote" class="t-body-sm note">{{ basisNote }}</p>
         </UiCard>
 
-        <UiCard padded="false">
+        <UiCard :padded="false">
             <DataTable
                 :columns="columns"
                 :rows="rows"

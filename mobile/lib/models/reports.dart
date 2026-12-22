@@ -207,11 +207,47 @@ enum ReportShape { statement, ledger, records }
 ReportShape shapeOf(List<ReportColumn> columns) {
   bool has(String id) => columns.any((column) => column.id == id);
 
-  if (has('line')) return ReportShape.statement;
+  if (has('line') || has('party')) return ReportShape.statement;
 
   return const ['account', 'entry', 'debit', 'credit', 'balance'].every(has)
       ? ReportShape.ledger
       : ReportShape.records;
+}
+
+/// A statement's columns and its lines.
+typedef Lines = ({List<ReportColumn> columns, List<Map<String, dynamic>> rows});
+
+/// The lines of a statement. Where every row names the party it was with, so that a file can be
+/// read from any row of it, that party is a heading over its rows and is not said again on each.
+Lines linesOf(List<ReportColumn> columns, List<Map<String, dynamic>> rows) {
+  if (columns.any((column) => column.id == 'line')) return (columns: columns, rows: rows);
+
+  Map<String, dynamic> as(String column, String from, Map<String, dynamic> row) => {
+    column: row[from],
+    '${column}_ar': row['${from}_ar'],
+  };
+
+  return (
+    columns: columns
+        .where((column) => !const {'party', 'basis', 'document'}.contains(column.id))
+        .toList(),
+    rows: [
+      for (final own in _together(rows, (row) => (row['company'], row['party']))) ...[
+        if (own.first['party'] != null)
+          {
+            'company': own.first['company'],
+            'level': 'heading',
+            ...as('line', 'party', own.first),
+            ...as('note', 'basis', own.first),
+          },
+        for (final row in own)
+          // What the list could not cover is a line of its own words.
+          row['document'] != null
+              ? {...row, ...as('line', 'document', row)}
+              : {...row, ...as('line', 'note', row), 'note': null, 'note_ar': null},
+      ],
+    ],
+  );
 }
 
 /// One company's rows. [currency] is the one all of them share, and null where they are in two:

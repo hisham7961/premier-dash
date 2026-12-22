@@ -42,12 +42,17 @@ final class RequestedRange
     /**
      * Resolve `range` into `from` and `to` on the request, if one was sent.
      *
-     * Call before validating. `custom` resolves to nothing: it means "use the dates I sent",
-     * which is what `from` and `to` already say.
+     * Call before validating. `custom` means "use the dates I sent". The figures call those two
+     * `start` and `end`, and are answered here in the same words: a file asked for with them would
+     * otherwise cover everything there is.
      */
     public static function resolve(Request $request): void
     {
         $preset = (string) $request->string('range');
+
+        if ($preset === 'custom') {
+            $request->mergeIfMissing(array_filter(['from' => $request->input('start'), 'to' => $request->input('end')]));
+        }
 
         if ($preset === '' || $preset === 'custom' || ! in_array($preset, DateRange::presets(), true)) {
             return;

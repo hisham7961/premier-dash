@@ -72,6 +72,8 @@ final class GuardedDoorsTest extends TestCase
             'the package of a close' => [GuardedExport::CLOSING_PACKAGE, ['report' => 'audit_package', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'the document of a filing' => [GuardedExport::FILING_DOCUMENT, ['report' => 'filing_document', 'format' => 'pdf', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'a kept tax working' => [GuardedExport::TAX_WORKPAPER, ['report' => 'tax_workpaper', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
+            'the evidence behind the registers' => [GuardedExport::EVIDENCE_PACKAGE, ['report' => 'evidence_package', 'format' => 'zip']],
+            'the pack for an advisor' => [GuardedExport::ADVISOR_PACK, ['report' => 'advisor_pack', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
         ];
     }
 
@@ -161,6 +163,9 @@ final class GuardedDoorsTest extends TestCase
         $this->postJson($entity.'/compliance-reports/exports', ['dataset' => 'requirements', 'format' => 'zip'])->assertUnprocessable();
         // A month is not a year, whatever a policy would say about a year.
         $this->postJson('/api/v1/legal/closing/periods/'.$this->openMonth()->id.'/packages', ['kind' => ReportPackages::ANNUAL])->assertUnprocessable();
+        // Given whole or not at all, so somebody who may not see a name in it is not asked to wait for it.
+        $this->actingAs($this->userWith([Permissions::LEGAL_VIEW, Permissions::REPORTS_EXPORT], [$this->company->id]))
+            ->postJson($entity.'/compliance-reports/evidence-package')->assertForbidden();
 
         self::assertSame(0, LegalGuardrailDecision::query()->withoutGlobalScopes()->count());
     }
@@ -304,6 +309,8 @@ final class GuardedDoorsTest extends TestCase
             GuardedExport::CLOSING_PACKAGE => ['/api/v1/legal/closing/periods/'.$this->openMonth()->id.'/packages', ['kind' => ReportPackages::AUDIT]],
             GuardedExport::FILING_DOCUMENT => ['/api/v1/legal/filings/'.$this->filing($this->entity, $this->company)->id.'/documents', ['format' => 'pdf']],
             GuardedExport::TAX_WORKPAPER => ['/api/v1/legal/tax-workings/'.$this->taxWorking()->id.'/workpaper'],
+            GuardedExport::EVIDENCE_PACKAGE => [$entity.'/compliance-reports/evidence-package'],
+            GuardedExport::ADVISOR_PACK => [$entity.'/advisor-packs', ['purpose' => 'audit', 'from' => '2026-11-01', 'to' => '2026-11-30']],
         };
     }
 

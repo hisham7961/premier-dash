@@ -23,6 +23,7 @@ import 'choosing.dart' as choosing show Finder, pickAsk, yesNoAsk;
 import 'expansion_words.dart' show wordsOf;
 import 'form_asks.dart';
 import 'legal_rates.dart' show percentOf;
+import 'period_words.dart' show windowText;
 import 'scenario_words.dart';
 import 'searched_list.dart' show bothOf;
 
@@ -632,9 +633,7 @@ FormSheet answerSheet(
     final label = questionInWords(strings, one);
     final hint = [
       if (one['period'] != null)
-        strings('legal.scenario.askedOver', {
-          'window': strings('legal.threshold.window.${one['period']}'),
-        }),
+        strings('legal.scenario.askedOver', {'window': windowText(strings, one['period'])}),
       askedBy(strings, one),
     ].join(' ');
     final suggested = [

@@ -6,6 +6,7 @@ namespace App\Domain\Reporting;
 
 use App\Domain\Intelligence\ValueType;
 use App\Domain\Reporting\Files\BundledTable;
+use App\Domain\Reporting\Files\PageWidth;
 use App\Domain\Reporting\Files\ReportShape;
 use App\Domain\Reporting\Files\XbrlDocument;
 use App\Domain\Reporting\Files\XbrlFacts;
@@ -175,9 +176,12 @@ final class ReportWriter
     {
         $htmlPath = $path.'.html';
         $handle = self::open($htmlPath);
+        $width = new PageWidth;
+        $width->table($headers);
 
         fwrite($handle, $this->pdfHead($title, $headers, $meta));
-        $count = $this->pdfRows($handle, $rows, $meta);
+        $count = $this->pdfRows($handle, $rows, $meta, $width);
+        fwrite($handle, $width->style(self::languageOf($meta)));
         fwrite($handle, self::pdfFoot($count, $meta));
         fclose($handle);
 
@@ -194,7 +198,7 @@ final class ReportWriter
      * @param  array<string, mixed>  $meta
      * @return int how many rows there were, printed or not
      */
-    private function pdfRows($handle, Generator $rows, array $meta, int $atMost = PHP_INT_MAX): int
+    private function pdfRows($handle, Generator $rows, array $meta, PageWidth $width, int $atMost = PHP_INT_MAX): int
     {
         $cellClasses = $this->cellClasses($meta);
         $count = 0;
@@ -210,6 +214,7 @@ final class ReportWriter
 
             foreach (array_values($this->stringify($row)) as $index => $value) {
                 $class = $cellClasses[$index] ?? '';
+                $width->cell($index, (string) $value, $class !== '');
                 $cells .= '<td'.$class.'>'.self::isolated((string) $value, $class).'</td>';
             }
 
@@ -377,7 +382,7 @@ final class ReportWriter
             $cells = [];
 
             foreach (array_values($row) as $index => $value) {
-                $cells[$columns[$index]] = $value === null || $value === '' ? null : (string) $value;
+                $cells[$columns[$index]] = $value === null || $value === '' ? null : Figures::plain((string) $value);
             }
 
             fwrite($handle, ($count === 0 ? '' : ",\n").self::encoded($cells));
@@ -416,6 +421,7 @@ final class ReportWriter
             $files = [];
             $htmlPath = $workspace.'/reading-copy.html';
             $handle = self::open($htmlPath);
+            $width = new PageWidth;
             fwrite($handle, $this->documentHead($title, $meta));
 
             foreach ($tables as $table) {
@@ -447,8 +453,9 @@ final class ReportWriter
                     fwrite($handle, '<p class="note">'.e(self::said($meta, 'See the file '.$name.'.', 'انظر الملف '.$name.'.')).'</p>');
                 } else {
                     $types = ['column_types' => $table->types()];
+                    $width->table($table->headings());
                     fwrite($handle, $this->tableHead($table->headings(), $types));
-                    $this->pdfRows($handle, self::stream($rows), $types, self::READABLE_ROWS);
+                    $this->pdfRows($handle, self::stream($rows), $types, $width, self::READABLE_ROWS);
 
                     if (count($rows) > self::READABLE_ROWS) {
                         fwrite($handle, '<p class="note">'.e(self::said(
@@ -462,7 +469,7 @@ final class ReportWriter
                 fwrite($handle, '</section>');
             }
 
-            fwrite($handle, '</body></html>');
+            fwrite($handle, $width->style(self::languageOf($meta)).'</body></html>');
             fclose($handle);
 
             $copy = null;
@@ -603,7 +610,7 @@ final class ReportWriter
     /** XML has no way to write most control characters, escaped or not. */
     private static function xmlText(string $value): string
     {
-        return (string) preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', mb_scrub($value, 'UTF-8'));
+        return (string) preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', mb_scrub(Figures::plain($value), 'UTF-8'));
     }
 
     /**
@@ -1141,6 +1148,8 @@ final class ReportWriter
              */
             white-space: normal;
           }
+          /* Said again for a column of figures: ".num" below is the stronger rule, and its nowrap won. */
+          th.num, th.tight { white-space: normal; }
           th.num { text-align: end; }
           td { padding: 4px 7px; border-bottom: 1px solid #e6e8ef; vertical-align: top; }
           .num {
@@ -1230,7 +1239,7 @@ final class ReportWriter
      */
     private function stringify(array $row): array
     {
-        return array_map(static fn ($value): string => self::safeCell($value === null ? '' : (string) $value), $row);
+        return array_map(static fn ($value): string => self::safeCell(Figures::plain((string) $value)), $row);
     }
 
     /**
@@ -1288,7 +1297,7 @@ final class ReportWriter
         // A number in a column of words is still a number.
         return str_contains($class, 'num') || preg_match('/^[-+]?\d[\d,.]*%?$/', $value) === 1
             ? '<bdi dir="ltr">'.e($value).'</bdi>'
-            : '<bdi>'.e($value).'</bdi>';
+            : '<bdi>'.PageWidth::breakable($value).'</bdi>';
     }
 
     public static function safeCell(string $value): string

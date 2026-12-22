@@ -247,7 +247,9 @@ final class UserAdminController extends Controller
             'must_change_password' => ['sometimes', 'boolean'],
 
             'role_id' => ['required', Rule::exists('roles', 'id')],
-            'company_ids' => ['required', 'array', 'min:1'],
+            // Always sent, and it may be empty: a company opens its legal entity with it and has no
+            // last day, so whoever is let into one legal entity by name and until a day holds none.
+            'company_ids' => ['present', 'array'],
             'company_ids.*' => [Rule::exists('companies', 'id')],
             'locale' => ['sometimes', Rule::in(config('premier.supported_locales', ['ar', 'en']))],
             'timezone' => ['sometimes', 'timezone'],
@@ -350,6 +352,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'owner_account_protected',
                 'message' => 'Only the owner can set the owner account\'s password.',
+                'message_ar' => 'لا يضبط كلمة مرور حساب المالك إلا المالك.',
             ], 403);
         }
 
@@ -363,6 +366,7 @@ final class UserAdminController extends Controller
                 return response()->json([
                     'error' => 'role_beyond_your_own',
                     'message' => 'This account holds a role that holds more than you do. Ask the owner.',
+                    'message_ar' => 'يحمل هذا الحساب دوراً صلاحياته أوسع من صلاحياتك. اطلب ذلك من المالك.',
                     'permission' => $refused,
                 ], 403);
             }
@@ -371,6 +375,7 @@ final class UserAdminController extends Controller
                 return response()->json([
                     'error' => 'permission_not_held',
                     'message' => 'This account holds a permission you do not, so you cannot set its password. Ask the owner.',
+                    'message_ar' => 'يملك هذا الحساب صلاحية لا تملكها، فلا يمكنك ضبط كلمة مروره. اطلب ذلك من المالك.',
                     'permission' => $refused,
                 ], 403);
             }
@@ -468,6 +473,7 @@ final class UserAdminController extends Controller
                     return response()->json([
                         'error' => 'owner_account_protected',
                         'message' => 'The owner account\'s role, active state and company access cannot be changed here.',
+                        'message_ar' => 'لا يُغيَّر من هنا دور حساب المالك ولا حالته ولا الشركات التي يصل إليها.',
                     ], 422);
                 }
             }
@@ -482,6 +488,7 @@ final class UserAdminController extends Controller
         }
 
         $before = $user->getAttributes();
+        $reached = self::reach($user);
 
         DB::transaction(function () use ($user, $data): void {
             $user->fill(array_intersect_key($data, array_flip([
@@ -513,6 +520,14 @@ final class UserAdminController extends Controller
 
         $this->audit->logChange('admin.user_updated', $user, $before);
 
+        // Neither is a column of the account, so the entry above does not say that it changed. Who
+        // was given which company is what this trail is read for.
+        foreach (self::reach($user->refresh()) as $act => $now) {
+            if ($now !== $reached[$act]) {
+                $this->audit->log($act, $user, context: ['before' => $reached[$act], 'after' => $now]);
+            }
+        }
+
         /*
          * Anything that narrows what this person may see takes effect on their next request,
          * not whenever their current token happens to expire.
@@ -541,6 +556,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'owner_account_protected',
                 'message' => 'The owner account cannot be deactivated.',
+                'message_ar' => 'لا يمكن تعطيل حساب المالك.',
             ], 422);
         }
 
@@ -548,6 +564,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'cannot_deactivate_self',
                 'message' => 'Deactivate your own account from another administrator\'s session.',
+                'message_ar' => 'لا تعطّل حسابك من جلستك. يعطّله مسؤول آخر من جلسته.',
             ], 422);
         }
 
@@ -596,6 +613,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'owner_account_protected',
                 'message' => 'Only the owner can restore the owner account.',
+                'message_ar' => 'لا يستعيد حساب المالك إلا المالك.',
             ], 403);
         }
 
@@ -608,6 +626,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'role_beyond_your_own',
                 'message' => 'This account holds a role that holds more than you do. Ask the owner.',
+                'message_ar' => 'يحمل هذا الحساب دوراً صلاحياته أوسع من صلاحياتك. اطلب ذلك من المالك.',
                 'permission' => $refused,
             ], 403);
         }
@@ -616,6 +635,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'permission_not_held',
                 'message' => 'This account holds a permission you do not, so you cannot bring it back. Ask the owner.',
+                'message_ar' => 'يملك هذا الحساب صلاحية لا تملكها، فلا يمكنك استعادته. اطلب ذلك من المالك.',
                 'permission' => $refused,
             ], 403);
         }
@@ -670,6 +690,7 @@ final class UserAdminController extends Controller
         return response()->json([
             'error' => 'owner_account_protected',
             'message' => 'Only the owner can change the owner account.',
+            'message_ar' => 'لا يغيّر حساب المالك إلا المالك.',
             'fields' => $refused,
         ], 422);
     }
@@ -695,6 +716,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'own_account',
                 'message' => 'You cannot change your own role or permissions. Ask the owner.',
+                'message_ar' => 'لا يمكنك تغيير دورك ولا صلاحياتك. اطلب ذلك من المالك.',
             ], 422);
         }
 
@@ -705,6 +727,7 @@ final class UserAdminController extends Controller
                 return response()->json([
                     'error' => 'role_beyond_your_own',
                     'message' => 'You can only give somebody a role that holds no more than you do.',
+                    'message_ar' => 'لا تعطِ أحداً دوراً صلاحياته أوسع من صلاحياتك.',
                     'permission' => $refused,
                 ], 422);
             }
@@ -719,6 +742,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'permission_not_held',
                 'message' => 'You can only grant permissions you hold yourself.',
+                'message_ar' => 'لا تمنح إلا الصلاحيات التي تملكها.',
                 'permission' => $refused,
             ], 422);
         }
@@ -772,7 +796,18 @@ final class UserAdminController extends Controller
         return response()->json([
             'error' => 'identifier_required',
             'message' => 'An account needs either an e-mail address or a username to sign in with.',
+            'message_ar' => 'يحتاج الحساب إلى بريد إلكتروني أو اسم مستخدم لتسجيل الدخول.',
         ], 422);
+    }
+
+    /** @return array<string, array<int|string, int|bool>> what somebody was given beside their role, by the act that changes it */
+    private static function reach(User $user): array
+    {
+        return [
+            'admin.company_access_changed' => $user->companies()->orderBy('companies.id')->pluck('companies.id')->map(intval(...))->all(),
+            'admin.permissions_changed' => $user->permissionOverrides()->orderBy('key')->get()
+                ->mapWithKeys(static fn (Permission $permission): array => [$permission->key => (bool) $permission->pivot->granted])->all(),
+        ];
     }
 
     /** @param  array<int, mixed>  $input */

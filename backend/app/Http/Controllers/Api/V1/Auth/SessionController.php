@@ -97,7 +97,7 @@ class SessionController extends Controller
         $token = $user->tokens()->whereKey($tokenId)->first();
 
         if ($token === null) {
-            return response()->json(['message' => 'That session does not exist.'], 404);
+            return response()->json(['message' => 'That session does not exist.', 'message_ar' => 'هذه الجلسة غير موجودة.'], 404);
         }
 
         $this->audit->log('auth.token_revoked', $user, actor: $user, context: [

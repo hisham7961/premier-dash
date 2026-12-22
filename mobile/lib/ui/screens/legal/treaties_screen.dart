@@ -13,6 +13,7 @@ import '../../../models/cross_border.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../state/legal_scope.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
@@ -85,7 +86,19 @@ class _Treaties extends StatefulWidget {
 }
 
 class _TreatiesState extends State<_Treaties> {
-  int? _chosen;
+  LegalScope get _scope => widget.filters.legal;
+
+  /// The country the center is looking at. A treaty binds the whole of one, so a part of a country
+  /// stands for it.
+  int? get _chosen {
+    var place = widget.known.places.where((one) => one['id'] == _scope.place).firstOrNull;
+    while (place != null && place['level'] != 'country') {
+      final above = place['parent_id'];
+      place = widget.known.places.where((one) => one['id'] == above).firstOrNull;
+    }
+
+    return place == null ? null : idOf(place['id']);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +118,7 @@ class _TreatiesState extends State<_Treaties> {
           label: said('seenFrom'),
           value: from == null ? null : '$from',
           choices: [for (final (id, name, _) in countries) (id, name)],
-          onChanged: (id) => setState(() => _chosen = id == null ? null : int.parse(id)),
+          onChanged: (id) => _scope.choosePlace(id == null ? null : int.parse(id)),
         ),
         if (from != null)
           AsyncSection<Json>(

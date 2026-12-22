@@ -37,7 +37,7 @@ const INVOICES = entry('tax_documents', 'Tax documents', [column('company', 'tex
 
 /** What the centre asks for as it opens, with one report answered. */
 const centre = (report, rows, meta = {}) => ({
-    '/reports': { data: [{ id: 'finance', label: 'Finance', label_ar: 'المالية', reports: [PROFIT, RETURN, LEDGER, INVOICES] }], meta: {} },
+    '/reports': { data: [{ id: 'finance', label: 'Finance', label_ar: 'المالية', reports: [PROFIT, RETURN, LEDGER, INVOICES, PRICING, DEALINGS] }], meta: {} },
     '/reports/saved': { data: [] },
     '/reports/schedules': { data: [] },
     [`/reports/${report.id}`]: { data: { columns: report.columns, rows }, meta: { report: report.id, kind: 'records', available: true, formats: report.formats, total: rows.length, per_page: 25, page: 1, last_page: 1, ...meta } },
@@ -139,6 +139,71 @@ test('a list about one company does not repeat it on every row, and opens the in
     });
     await visit('/reports?report=tax_documents', centre(INVOICES, rows), { companies: TWO }, (page) => {
         assert.equal(times(page.all('table')[0].text(), 'First Trading'), 1);
+    });
+});
+
+const PRICING = entry('transfer_pricing', 'Transfer pricing', [
+    column('company', 'text', 'Company'), LINE, column('kind', 'text', 'Transaction', { localised: true }), column('date', 'date', 'Date'), column('amount', 'money', 'Amount'), MONEY,
+    column('method', 'text', 'Method', { localised: true }), column('evidence', 'text', 'Evidence', { localised: true }), column('conclusion', 'text', 'Conclusion', { localised: true }), column('review', 'text', 'Reviewer’s note'), NOTE,
+]);
+
+test('what was argued about a price stands once over the transactions it covers, and opens its file', async () => {
+    const rows = [
+        line('First Trading', 'heading', 'Goods with Example Sister', {
+            method: 'Cost plus. Nothing is added there.', method_ar: 'التكلفة مضافاً إليها هامش.', evidence: 'An invented study of 2026.', evidence_ar: 'An invented study of 2026.',
+            note: 'Version 1, a draft.', note_ar: 'الإصدار 1، مسودة.', source: { type: 'page', page: '/legal/cross-border/transfer-pricing/4?entity=1' },
+        }),
+        line('First Trading', 'account', 'INV/15', { kind: 'Sold', date: '2026-11-26', amount: '4200.000', currency: 'KWD', source: { type: 'invoice', id: 1073 } }),
+        line('First Trading', 'total', 'Total sold', { kind: 'Sold', amount: '4200.000', currency: 'KWD' }),
+        line('First Trading', 'account', 'Loan with Example Sister', { note: 'Agreement: a loan' }),
+    ];
+
+    await visit('/reports?report=transfer_pricing', centre(PRICING, rows), { companies: ONE }, (page) => {
+        const table = page.all('table')[0].text();
+
+        inOrder(table, 'Line', 'Date', 'Amount', 'Goods with Example Sister', 'Version 1, a draft.', 'Method', 'Cost plus. Nothing is added there.', 'Evidence', 'An invented study of 2026.',
+            'INV/15', 'Nov 26, 2026', '4,200.000', 'Total sold', '4,200.000', 'Loan with Example Sister', 'Agreement: a loan');
+        // A point nobody made has no line, a total has no date, and what a total adds up is in its name.
+        assert.deepEqual(['Conclusion', 'Reviewer’s note', 'Transaction', 'Not available'].map((words) => times(table, words)), [0, 0, 0, 0]);
+        assert.deepEqual(page.all('a').filter((link) => String(link.props.href).includes('transfer-pricing/')).map((link) => link.text().trim()), ['Goods with Example Sister']);
+        assert.deepEqual(toInvoice(page), ['INV/15']);
+        assert.deepEqual(page.driftingFigures(), []);
+    });
+    await visit('/reports?report=transfer_pricing', centre(PRICING, rows), { companies: ONE, locale: 'ar' }, (page) => {
+        inOrder(page.all('table')[0].text(), 'الإصدار 1، مسودة.', 'Method ع', 'التكلفة مضافاً إليها هامش.', 'An invented study of 2026.');
+        assert.deepEqual(page.driftingFigures(), []);
+    });
+});
+
+const DEALINGS = entry('related_party', 'Dealings with related parties', [
+    column('company', 'text', 'Company'), column('party', 'text', 'Related party', { localised: true }), column('basis', 'text', 'Why they are related', { localised: true }), column('kind', 'text', 'Transaction', { localised: true }),
+    column('date', 'date', 'Date'), column('document', 'text', 'Document', { localised: true, leads: true }), column('amount', 'money', 'Amount'), MONEY, NOTE,
+]);
+
+test('what was done with a party stands under its name, and what the list cannot cover beside it', async () => {
+    const sister = { company: 'First Trading', party: 'Example Sister', party_ar: 'الشقيقة', basis: 'Common ownership', basis_ar: 'ملكية مشتركة', kind: 'Sold', currency: 'KWD' };
+    const rows = [
+        { ...sister, date: '2026-11-26', document: 'INV/15', document_ar: 'INV/15', amount: '4200.000', level: 'account', source: { type: 'invoice', id: 1073 } },
+        { ...sister, date: '2026-11-28', document: 'RINV/2', document_ar: 'RINV/2', amount: '-200.000', note: 'Credit note given', note_ar: 'إشعار دائن صادر', level: 'account' },
+        { ...sister, document: 'Total sold', document_ar: 'إجمالي البيع', amount: '4000.000', level: 'total' },
+        { company: 'First Trading', party: 'Example Holding', party_ar: 'القابضة', basis: 'Control', basis_ar: 'سيطرة', note: 'No contact is chosen for this party.', note_ar: 'لم تُختر جهة اتصال لهذا الطرف.', level: 'memo' },
+        // The same party, of another company's.
+        { ...sister, company: 'Second Trading', date: '2026-11-30', document: 'BILL/7', document_ar: 'BILL/7', kind: 'Bought', amount: '10.000', level: 'account' },
+        { company: 'Third Trading', note: 'Nobody has confirmed whose books these are.', note_ar: 'لم يؤكد أحد لمن هذه الدفاتر.', level: 'memo' },
+    ];
+
+    await visit('/reports?report=related_party', centre(DEALINGS, rows), { companies: TWO }, (page) => {
+        const table = page.all('table')[0].text();
+
+        inOrder(table, 'Document', 'Date', 'Amount', 'First Trading', 'Example Sister', 'Common ownership', 'INV/15', 'Nov 26, 2026', '4,200.000', 'RINV/2', 'Credit note given', '−200.000', 'Total sold', '4,000.000',
+            'Example Holding', 'Control', 'No contact is chosen for this party.', 'Second Trading', 'Example Sister', 'Common ownership', 'BILL/7', '10.000', 'Third Trading', 'Nobody has confirmed whose books these are.');
+        // Once for each company it is a party to, and never on the lines.
+        assert.deepEqual(['Example Sister', 'Common ownership', 'Related party', 'Why they are related', 'Transaction', 'Not available'].map((words) => times(table, words)), [2, 2, 0, 0, 0, 0]);
+        assert.deepEqual(toInvoice(page), ['INV/15']);
+        assert.deepEqual(page.driftingFigures(), []);
+    });
+    await visit('/reports?report=related_party', centre(DEALINGS, rows), { companies: TWO, locale: 'ar' }, (page) => {
+        inOrder(page.all('table')[0].text(), 'الشقيقة', 'ملكية مشتركة', 'INV/15', 'إشعار دائن صادر', 'إجمالي البيع', 'القابضة', 'لم تُختر جهة اتصال لهذا الطرف.');
     });
 });
 

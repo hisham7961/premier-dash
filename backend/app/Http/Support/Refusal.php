@@ -15,6 +15,47 @@ use Illuminate\Http\JsonResponse;
  */
 final class Refusal
 {
+    /** What kind of refusal a status is, by its name in the `refusals` words. */
+    private const KINDS = [
+        401 => 'signed_out', 403 => 'forbidden', 404 => 'not_found', 405 => 'not_completed', 413 => 'too_large',
+        429 => 'too_many', 500 => 'our_fault', 503 => 'unavailable',
+    ];
+
+    /** Said by the framework or the server in words meant for a developer, so never repeated. */
+    private const NOT_FOR_A_READER = [405, 413, 429, 503];
+
+    /**
+     * What the platform says of itself when it stops a request: English, then Arabic.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function words(string $kind): array
+    {
+        return [(string) __('refusals.'.$kind, locale: 'en'), (string) __('refusals.'.$kind, locale: 'ar')];
+    }
+
+    /**
+     * A sentence written where the request was stopped, in both languages. Its Arabic is in `lang/ar.json`,
+     * and one that has none there is said by the kind of refusal it is.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function inBoth(string $said, int $status): array
+    {
+        [$english, $arabic] = self::words(self::KINDS[$status] ?? 'not_completed');
+
+        if ($said === '' || in_array($status, self::NOT_FOR_A_READER, true)) {
+            return [$english, $arabic];
+        }
+
+        if (preg_match('/\p{Arabic}/u', $said) === 1) {
+            return [$english, $said];
+        }
+
+        // Only among the sentences themselves: a sentence is not a key, and part of it came with the request.
+        return [$said, (string) (app('translator')->getLoader()->load('ar', '*', '*')[$said] ?? $arabic)];
+    }
+
     /**
      * @param  list<string>  $problems
      * @param  string  $catalogue  the language file holding `not_saved` and `problems`
@@ -46,8 +87,12 @@ final class Refusal
         $sentences = [];
 
         foreach (array_unique($problems) as $problem) {
-            // What follows a colon is a value for a developer, and the sentence is about the key.
-            $key = $catalogue.'.problems.'.explode(':', $problem)[0];
+            // What follows a colon is a value for a developer, and the sentence is about the key,
+            // unless the catalogue has a sentence for the two of them together.
+            $key = $catalogue.'.problems.'.$problem;
+            $key = is_string(__($key, locale: 'en')) && trans()->has($key, 'en', false)
+                ? $key
+                : $catalogue.'.problems.'.explode(':', $problem)[0];
             $english = __($key, locale: 'en');
 
             if (is_string($english) && $english !== $key) {

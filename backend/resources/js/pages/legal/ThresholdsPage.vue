@@ -41,10 +41,16 @@ const rows = computed(() => limitRows(payload.value, forecast.data.value?.data ?
 const nearest = computed(() => nearestLimit(rows.value));
 const others = computed(() => rows.value.filter((row) => row !== nearest.value));
 
-const TONES = { crossed: 'warning', under: 'neutral', unknown: 'neutral' };
+const TONES = { crossed: 'warning', near: 'info', under: 'neutral', unknown: 'neutral' };
 
 const inThisLanguage = (english, arabic) => (locale.value === 'ar' ? (arabic ?? english) : english);
 const titleOf = (row) => inThisLanguage(row.title, row.title_ar) ?? row.rule_key;
+/** Which tax the limit is one of, and where. A rule may leave the tax out. */
+function whose({ tax, jurisdiction: place }) {
+    const names = [tax && inThisLanguage(tax.label, tax.label_ar), place && inThisLanguage(place.name, place.name_ar)].filter(Boolean);
+
+    return names.length === 2 ? t('legal.threshold.ofTax', { tax: names[0], place: names[1] }) : (names[0] ?? null);
+}
 const reasonFor = (row) => inThisLanguage(row.reason, row.reason_ar);
 /** The server words one refusal for the figure and for the limit; the figure has said it already. */
 const saidByFigure = (row) => figureNotes([{ label: '', metric: row.figure }], { t, locale: locale.value }).length > 0;
@@ -119,6 +125,7 @@ const method = computed(() => {
             <p class="limit__name"><bdi>{{ titleOf(nearest) }}</bdi></p>
             <StatusChip :tone="TONES[nearest.state]" :label="t(`legal.threshold.state.${nearest.state}`)" />
           </div>
+          <p v-if="whose(nearest)" class="limit__of">{{ whose(nearest) }}</p>
           <dl class="limit">
             <dt>{{ t('legal.threshold.limit') }}</dt>
             <dd><MoneyText :metric="nearest.limit" /></dd>
@@ -134,6 +141,7 @@ const method = computed(() => {
             <dd><bdi>{{ nearest.pack_version }}</bdi></dd>
           </dl>
           <p v-if="nearest.crossed" class="limit__line">{{ meta.crossing_note }}</p>
+          <p v-else-if="nearest.state === 'near'" class="limit__line">{{ isolateFigures(meta.near_note) }}</p>
           <p v-else-if="reasonFor(nearest) && !saidByFigure(nearest)" class="limit__line">{{ reasonFor(nearest) }}</p>
           <p class="limit__line"><router-link class="limit__link" :to="{ name: 'legal.taxRegistrations' }">{{ t('legal.threshold.openRegistrations') }}</router-link></p>
         </LeadFigure>
@@ -142,6 +150,7 @@ const method = computed(() => {
           <DataTable :columns="columns" :rows="others" row-key="rule_version_id">
             <template #cell-title="{ row }">
               <bdi>{{ titleOf(row) }}</bdi>
+              <p v-if="whose(row)" class="note">{{ whose(row) }}</p>
               <p class="note">{{ measured(row) }}</p>
               <p v-if="reasonFor(row)" class="note">{{ reasonFor(row) }}</p>
               <p v-if="outlook(row)" class="note">{{ isolateFigures(outlook(row)) }}</p>
@@ -214,6 +223,7 @@ const method = computed(() => {
     font-weight: 600;
     color: var(--text);
 }
+.limit__of { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
 .limit__line { margin: 10px 0 0; }
 .limit__link { font-weight: 600; color: var(--brand-ink); }
 .note {

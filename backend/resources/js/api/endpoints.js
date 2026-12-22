@@ -734,6 +734,7 @@ export const compliance = {
     reports: (entity, signal) => api.get(`${entityAt(entity)}/compliance-reports`, { signal }),
     report: (entity, dataset, params, signal) => api.get(`${reportsAt(entity, params)}/${dataset}`, { params, signal }),
     exportReport: (entity, payload) => api.post(`${reportsAt(entity, payload)}/exports`, payload),
+    evidencePackage: (entity) => api.post(`${entityAt(entity)}/compliance-reports/evidence-package`, {}),
     saveReport: (entity, payload) => api.post(`${entityAt(entity)}/compliance-reports/saved`, payload),
     forgetReport: (entity, report) => api.delete(`${entityAt(entity)}/compliance-reports/saved/${report}`),
 
@@ -746,6 +747,8 @@ export const compliance = {
 
 /* What a form of the center offers to choose from, asked for when the form is opened. */
 export const legalChoices = {
+    // The countries, their parts and the activities every page of the center can be narrowed to.
+    view: (signal) => api.get('/legal/choices/view', { signal }),
     places: (signal) => api.get('/legal/jurisdictions', { signal }),
     // One place, with the authorities recorded in it.
     place: (place, signal) => api.get(`/legal/jurisdictions/${place}`, { signal }),
@@ -760,7 +763,7 @@ export const legalChoices = {
  */
 export const productFiles = {
     vocabulary: (signal) => api.get('/legal/product-vocabulary', { signal }),
-    summary: (signal) => api.get('/legal/product-summary', { signal }),
+    summary: (params, signal) => api.get('/legal/product-summary', { params, signal }),
     products: (params, signal) => api.get('/legal/products', { params, signal }),
     product: (product, signal) => api.get(`/legal/products/${product}`, { signal }),
     batches: (product, signal) => api.get(`/legal/products/${product}/batches`, { signal }),
@@ -1394,7 +1397,7 @@ export const taxLedger = {
 
 /** Which taxes an entity is registered for, which matters have a rule behind them, and where it stands abroad. */
 export const taxRegister = {
-    all: (entity, signal) => api.get(under(entity, 'tax-registrations'), { signal }),
+    all: (entity, signal, params = {}) => api.get(under(entity, 'tax-registrations'), { params, signal }),
     ask: (entity, body) => api.post(under(entity, 'tax-standing'), body),
     askConclusion: (entity, answer, body) => api.post(under(entity, `tax-standing/${answer}/conclusion-request`), body),
     conclude: (entity, answer, body) => api.post(under(entity, `tax-standing/${answer}/conclusion`), body),

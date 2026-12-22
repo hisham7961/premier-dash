@@ -22,6 +22,7 @@ use App\Models\ComplianceReportDefinition;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\ReportExport;
+use App\Providers\Legal\EvidencePackages;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Http\JsonResponse;
@@ -56,7 +57,8 @@ class ComplianceReportController extends Controller
     /** The questions that can be asked, and the reports somebody saved. */
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
-        $mayCombine = $this->reader($request)->hasPermission(Permissions::REPORTS_VIEW_COMBINED);
+        $reader = $this->reader($request);
+        $mayCombine = $reader->hasPermission(Permissions::REPORTS_VIEW_COMBINED);
 
         return response()->json([
             'data' => [
@@ -73,6 +75,7 @@ class ComplianceReportController extends Controller
                 'documents' => self::choices(ComplianceReports::documentLabels()),
                 // For whoever may read several together.
                 'entities' => $mayCombine ? $this->reports->others($entity) : [],
+                'may_package' => EvidencePackages::mayMake($reader),
             ],
         ]);
     }
@@ -196,6 +199,15 @@ class ComplianceReportController extends Controller
         return $made instanceof JsonResponse ? $made : response()->json($made, 201);
     }
 
+    /** Everything the registers of one entity rest on, as one package, for whoever may see all of it. */
+    public function package(Request $request, LegalEntity $entity, EvidencePackages $packages): JsonResponse
+    {
+        $reader = $this->reader($request);
+        abort_unless(EvidencePackages::mayMake($reader), 403, __('legal.evidence_package_not_permitted'));
+
+        return response()->json(['data' => self::exported($packages->make($entity, $reader, app()->getLocale()))], 201);
+    }
+
     /**
      * @param  list<LegalEntity>  $entities  None where one that was named is not found.
      * @return JsonResponse|array{data: array<string, mixed>, meta: array<string, int>} A refusal, or the file that was written.
@@ -209,12 +221,7 @@ class ComplianceReportController extends Controller
         ]);
 
         if ($data['format'] === 'pdf' && ReportWriter::browser() === null) {
-            return response()->json([
-                'error' => 'pdf_unavailable',
-                // @redaction-exempt: a fixed sentence about this server, carrying no outside input.
-                'message' => (new MissingPdfBrowser)->getMessage(),
-                'formats' => ['csv', 'xlsx'],
-            ], 503);
+            return response()->json([...MissingPdfBrowser::answer(), 'formats' => ['csv', 'xlsx']], 503);
         }
 
         $reader = $this->reader($request);

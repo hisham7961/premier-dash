@@ -94,6 +94,17 @@ test('one missing exchange rate is one sentence, and nothing it touches is a nou
     assert.equal(times(text, 'Not available'), 3);
 });
 
+test('a credit against the tax is taken off beside the estimate, which stays as it was', async () => {
+    assert.ok(!(await taxPosition(position())).includes('Tax credits'), 'none on the register is not a credit of nought');
+
+    const text = await taxPosition(position({ credits: {
+        counted: [{ id: 1 }], review_required: [], excluded: [],
+        credits_applied: estimate('30.000'), liability_after_credits: estimate('70.000'), credit_unused: estimate('0.000'),
+    } }));
+
+    assert.match(text, /Tax credits\nCredits applied\n30\.000 ?KWD ?Estimate\nAfter credits\n70\.000/);
+});
+
 test('a rate that changed is dated, and two versions of one rule are named as unsettled', async () => {
     const text = await taxPosition(position({ basis: {
         rates_in_force: [rateRow({ to: '2026-10-31' }), rateRow({ rule_version_id: 4712, rate: '7.5', from: '2026-11-01' })],
@@ -344,12 +355,14 @@ test('an amount is written at the scale of its own currency', async () => {
 const limit = (over = {}) => ({
     rule_key: 'vat.registration', rule_version_id: 4711, pack_version: '2026.01', title: 'VAT registration', title_ar: 'التسجيل في الضريبة',
     amount: '20000', currency: 'KWD', decimals: 3, measured_over: 'rolling_12_months', measures: 'taxable_turnover',
-    window_from: '2025-12-23', window_to: '2026-12-22', figure: money('5000.000'), crossed: false, headroom: '15000.000', reason: null, reason_ar: null, ...over,
+    window_from: '2025-12-23', window_to: '2026-12-22', figure: money('5000.000'), crossed: false, position: 'below', share_used: '25.0', headroom: '15000.000', reason: null, reason_ar: null,
+    tax: { key: 'vat', label: 'Value added tax', label_ar: 'ضريبة القيمة المضافة' }, jurisdiction: { id: 1, name: 'Kuwait', name_ar: 'الكويت' }, ...over,
 });
+const notCompared = { crossed: null, position: 'unknown', share_used: null, headroom: null };
 
 const limits = (thresholds, over = {}) => ({
     data: { companies_counted: 1, companies_excluded_unverified: 0, thresholds, rules_ambiguous: [], problem: null, problem_ar: null, ...over },
-    meta: { crossing_note: 'Over a limit is not a duty to register.', figures: { taxable_turnover: { label: 'Taxable turnover', label_ar: 'المبيعات الخاضعة للضريبة' } } },
+    meta: { crossing_note: 'Over a limit is not a duty to register.', near_from: '80', near_note: 'A limit is called near once 80% of it is used.', figures: { taxable_turnover: { label: 'Taxable turnover', label_ar: 'المبيعات الخاضعة للضريبة' } } },
 });
 
 const projected = (over) => ({ data: { forecasts: [{ rule_version_id: 4711, projection: { available: true, methodology: 'A mean of months.', caveat: 'It knows nothing of a won tender.' }, reason: null, ...over }] }, meta: { estimate_note: 'Not a legal date.' } });
@@ -363,7 +376,7 @@ test('the nearest limit leads with what was measured, over which window and how 
     const text = await thresholds(limits([limit()]));
 
     assert.match(text, /Taxable turnover, the last 12 months\n5,000\.000 ?KWD\n25\.0% of the limit/);
-    assert.match(text, /VAT registration\nUnder the limit\nLimit\n20,000\.000 ?KWD\nRoom left\n15,000\.000 ?KWD/);
+    assert.match(text, /VAT registration\nUnder the limit\nValue added tax, Kuwait\nLimit\n20,000\.000 ?KWD\nRoom left\n15,000\.000 ?KWD/);
     assert.match(text, /Dec 23, 2025 – Dec 22, 2026/);
     assert.ok(!text.includes('4711'));
 });
@@ -379,7 +392,7 @@ test('a limit is measured over as many months as its law names, and leads to the
 });
 
 test('a limit that was passed says by how much, and that this is not a duty to register', async () => {
-    const text = await thresholds(limits([limit({ figure: money('48000.000'), crossed: true, headroom: '-28000.000' })]));
+    const text = await thresholds(limits([limit({ figure: money('48000.000'), crossed: true, position: 'crossed', share_used: '240.0', headroom: '-28000.000' })]));
     const above = text.slice(0, text.indexOf('How these figures are worked out'));
 
     assert.match(above, /240\.0% of the limit/);
@@ -387,8 +400,18 @@ test('a limit that was passed says by how much, and that this is not a duty to r
     assert.match(above, /Over a limit is not a duty to register\./);
 });
 
+test('a limit that is near says so, and that near is a mark of this page and of no law', async () => {
+    const text = await thresholds(limits([limit({ figure: money('19999.999'), position: 'approaching', share_used: '99.9', headroom: '0.001' })]));
+    const above = text.slice(0, text.indexOf('How these figures are worked out'));
+
+    assert.match(above, /99\.9% of the limit/);
+    assert.match(above, /Near the limit[\s\S]*Room left\n0\.001 ?KWD/);
+    assert.match(above, /A limit is called near once 80% of it is used\./);
+    assert.doesNotMatch(await thresholds(limits([limit()])), /is called near/);
+});
+
 test('a limit nothing was compared with draws no bar and says why', async () => {
-    const text = await thresholds(limits([limit({ figure: null, crossed: null, headroom: null, reason: 'The limit is stated in another currency.' })]), quiet, {}, (page) => {
+    const text = await thresholds(limits([limit({ ...notCompared, figure: null, reason: 'The limit is stated in another currency.' })]), quiet, {}, (page) => {
         assert.equal(page.all('div').filter((piece) => piece.props.role === 'progressbar').length, 0);
     });
 
@@ -399,7 +422,7 @@ test('a limit nothing was compared with draws no bar and says why', async () => 
 
 test('a figure and its limit that are missing for one reason say it once', async () => {
     const reason = 'This limit does not say which figure it is measured on.';
-    const text = await thresholds(limits([limit({ figure: unavailable('data_not_available', reason), crossed: null, headroom: null, reason })]));
+    const text = await thresholds(limits([limit({ ...notCompared, figure: unavailable('data_not_available', reason), reason })]));
 
     assert.equal(times(text, reason), 1);
 });
@@ -425,11 +448,12 @@ test('a forecast this reader may not have takes nothing from the page, and one t
 });
 
 test('several limits are one figure and a table of the rest', async () => {
-    const text = await thresholds(limits([limit(), limit({ rule_version_id: 2, title: 'Voluntary registration', amount: '6000', headroom: '1000.000' })]));
+    const text = await thresholds(limits([limit(), limit({ rule_version_id: 2, title: 'Voluntary registration', amount: '6000', position: 'approaching', share_used: '83.3', headroom: '1000.000', tax: null })]));
 
     assert.match(text, /VAT registration/);
     assert.ok(text.indexOf('83.3% of the limit') < text.indexOf('Other limits'), 'the nearer one leads');
-    assert.match(text.slice(text.indexOf('Other limits')), /VAT registration[\s\S]*25\.0%/);
+    assert.match(text.slice(text.indexOf('Other limits')), /VAT registration\nValue added tax, Kuwait\n[\s\S]*25\.0%/);
+    assert.match(text, /Voluntary registration\nNear the limit\nKuwait\nLimit\n/, 'a rule that names no tax names its place alone');
 });
 
 test('no limit on record says which of the reasons it is', async () => {

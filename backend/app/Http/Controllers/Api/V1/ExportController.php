@@ -18,6 +18,7 @@ use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
+use App\Domain\Reporting\StoppedExport;
 use App\Domain\Support\ArtifactClass;
 use App\Http\Controllers\Concerns\SendsExportedFiles;
 use App\Http\Controllers\Controller;
@@ -146,6 +147,7 @@ final class ExportController extends Controller
             return response()->json([
                 'error' => 'not_permitted',
                 'message' => 'Your role does not include the figures in this report.',
+                'message_ar' => 'صلاحياتك لا تشمل أرقام هذا التقرير.',
             ], 403);
         }
 
@@ -154,6 +156,7 @@ final class ExportController extends Controller
             return response()->json([
                 'error' => 'format_not_offered',
                 'message' => 'This report is not available in that format.',
+                'message_ar' => 'هذا التقرير غير متاح بهذه الصيغة.',
                 'formats' => $report->formats,
             ], 422);
         }
@@ -170,6 +173,7 @@ final class ExportController extends Controller
             return response()->json([
                 'error' => 'no_companies',
                 'message' => 'You have not been granted access to any company.',
+                'message_ar' => 'لم تُمنح صلاحية على أي شركة.',
             ], 403);
         }
 
@@ -189,13 +193,7 @@ final class ExportController extends Controller
             // A capability this server has not got, not a report that went wrong. Saying so
             // by name lets the app offer the formats that do work instead of asking the
             // owner to try again at something that will never succeed.
-            return response()->json([
-                'error' => 'pdf_unavailable',
-                // @redaction-exempt — a fixed sentence this application writes about its
-                // own missing capability. It carries no external input.
-                'message' => (new MissingPdfBrowser)->getMessage(),
-                'formats' => array_values(array_diff($report->formats, ['pdf'])),
-            ], 503);
+            return response()->json([...MissingPdfBrowser::answer(), 'formats' => array_values(array_diff($report->formats, ['pdf']))], 503);
         }
 
         if ($this->shouldQueue((string) ($data['mode'] ?? 'auto'), $filters)) {
@@ -254,6 +252,7 @@ final class ExportController extends Controller
                 'error' => 'not_running',
                 'status' => $row->status,
                 'message' => 'This report has already finished.',
+                'message_ar' => 'اكتمل هذا التقرير من قبل.',
             ], 409);
         }
 
@@ -343,25 +342,30 @@ final class ExportController extends Controller
         // through old conversations, summaries, attachments, embeddings, cached responses, or
         // reports."* The conversation path has always done this; this one did not.
         if (($reason = $this->noLongerPermitted($export, $request->user())) !== null) {
-            return response()->json([
-                'error' => $reason,
-                // A sentence for each reason. The combined case used to be told the first one,
-                // that a company had been taken away from them, when every company was still
-                // theirs and only the permission to see them in one figure had gone.
-                'message' => match ($reason) {
-                    'company_revoked' => 'This file covers a company you no longer have access to.',
-                    'entity_revoked' => 'This file is about a legal entity you no longer have access to.',
-                    'combined_not_permitted' => 'This file covers several companies or legal entities at once, and your role no longer includes combined reporting.',
-                    default => 'Your role no longer includes the figures in this report.',
-                },
-            ], 403);
+            // A sentence for each reason. The combined case used to be told the first one, that a
+            // company had been taken away from them, when every company was still theirs and only
+            // the permission to see them in one figure had gone.
+            [$said, $saidAr] = match ($reason) {
+                'company_revoked' => ['This file covers a company you no longer have access to.', 'يشمل هذا الملف شركة لم تعد لك صلاحية عليها.'],
+                'entity_revoked' => ['This file is about a legal entity you no longer have access to.', 'هذا الملف عن كيان قانوني لم تعد لك صلاحية عليه.'],
+                'combined_not_permitted' => [
+                    'This file covers several companies or legal entities at once, and your role no longer includes combined reporting.',
+                    'يشمل هذا الملف عدة شركات أو كيانات قانونية معاً، ولم تعد صلاحياتك تتيح التقارير المجمّعة.',
+                ],
+                default => ['Your role no longer includes the figures in this report.', 'لم تعد صلاحياتك تشمل أرقام هذا التقرير.'],
+            };
+
+            return response()->json(['error' => $reason, 'message' => $said, 'message_ar' => $saidAr], 403);
         }
 
         if ($export->status !== ReportExport::COMPLETED || $export->file_path === null) {
+            $why = StoppedExport::why($export->error);
+
             return response()->json([
                 'error' => 'not_ready',
                 'status' => $export->status,
-                'message' => $export->error ?? 'The file is not ready.',
+                'message' => $why['en'] ?? 'The file is not ready.',
+                'message_ar' => $why['ar'] ?? 'الملف ليس جاهزاً.',
             ], 409);
         }
 
@@ -369,6 +373,7 @@ final class ExportController extends Controller
             return response()->json([
                 'error' => 'expired',
                 'message' => 'This download has expired. Run the report again.',
+                'message_ar' => 'انتهت مدة هذا الملف. شغّل التقرير من جديد.',
             ], 410);
         }
 
@@ -459,7 +464,20 @@ final class ExportController extends Controller
             return 'not_permitted';
         }
 
-        return ReportCatalogue::get($export->report_key)->permits($user) ? null : 'not_permitted';
+        return ReportCatalogue::get($export->report_key)->permits($user) && self::stillHoldsWhatItReliesOn($export, $user)
+            ? null : 'not_permitted';
+    }
+
+    /** What some of a file's cells needed beyond its own report or route, as it was recorded when the file was written. */
+    private static function stillHoldsWhatItReliesOn(ReportExport $export, User $user): bool
+    {
+        foreach (array_filter((array) ($export->filters['relies_on'] ?? []), is_string(...)) as $permission) {
+            if (! $user->hasPermission($permission)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -531,16 +549,13 @@ final class ExportController extends Controller
             return false;
         }
 
-        // A view whose rows needed more than its route did says so on the row, and that is asked again.
-        $needed = [...self::AD_HOC_VIEW_PERMISSIONS[$view], ...array_filter((array) ($export->filters['relies_on'] ?? []), is_string(...))];
-
-        foreach ($needed as $permission) {
+        foreach (self::AD_HOC_VIEW_PERMISSIONS[$view] as $permission) {
             if (! $user->hasPermission($permission)) {
                 return false;
             }
         }
 
-        return true;
+        return self::stillHoldsWhatItReliesOn($export, $user);
     }
 
     /**
@@ -551,6 +566,7 @@ final class ExportController extends Controller
         $revoked = $this->noLongerPermitted($export, $user);
         $name = ExportNames::of($export);
         $class = ArtifactClass::label((string) $export->artifact_class);
+        $stopped = StoppedExport::why($export->error);
 
         return [
             'id' => $export->id,
@@ -570,7 +586,8 @@ final class ExportController extends Controller
             'attempts' => $export->attempts,
             'file_size' => $export->file_size,
             'filters' => $export->filters,
-            'error' => $export->error,
+            'error' => $stopped['en'],
+            'error_ar' => $stopped['ar'],
             'expires_at' => $export->expires_at?->toIso8601String(),
             // Kept past the retention window because something rests on it.
             'held' => $export->held_for !== null,

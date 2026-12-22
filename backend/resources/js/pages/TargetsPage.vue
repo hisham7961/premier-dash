@@ -157,7 +157,7 @@ onMounted(load);
             </template>
         </PageHeader>
 
-        <UiCard padded="false">
+        <UiCard :padded="false">
             <DataTable
                 :columns="columns"
                 :rows="rows"

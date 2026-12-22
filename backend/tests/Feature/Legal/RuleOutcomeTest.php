@@ -139,6 +139,30 @@ final class RuleOutcomeTest extends TestCase
         yield 'a quorum for one kind of meeting' => [RuleOutcome::MEETING_QUORUM, [
             'share' => '50.5', 'unit' => 'percent', 'body' => 'shareholders_ordinary', 'notice_days' => 21,
         ]];
+
+        yield 'a form of company and what it asks' => [RuleOutcome::ENTITY_FORM, [
+            'form' => 'invented_closed_company',
+            'called' => 'Invented closed company',
+            'called_ar' => 'شركة مغلقة مُختلَقة',
+            'least_capital' => '1000.50',
+            'unit' => 'currency:XTS',
+            'most_held_from_abroad' => '40.5',
+            'needs_a_local_partner' => true,
+            'least_owners' => 2,
+            'most_owners' => 9,
+        ]];
+
+        yield 'a duty an event gives rise to' => [RuleOutcome::EVENT_DUTY, [
+            'form' => 'Invented notice of a transfer of shares',
+            'on_event' => 'share_transfer',
+        ]];
+
+        yield 'a licence that runs for a year' => [RuleOutcome::RENEWAL_CYCLE, [
+            'renews' => 'licence',
+            'every_months' => 12,
+            'notice_days' => 45,
+            'days_before_end' => 5,
+        ]];
     }
 
     /**
@@ -253,6 +277,30 @@ final class RuleOutcomeTest extends TestCase
             $crossing,
             ['question' => 'customs_and_origin', 'answer' => 'document_required'],
             ['needs_a_name:document_required'],
+        ];
+
+        yield 'a capital in no currency' => [
+            RuleOutcome::ENTITY_FORM,
+            ['form' => 'invented_company', 'called' => 'Invented', 'called_ar' => 'مُختلَقة', 'least_capital' => '1000', 'unit' => 'percent'],
+            ['a_capital_is_in_a_currency:entity_form'],
+        ];
+
+        yield 'more than the whole held from abroad' => [
+            RuleOutcome::ENTITY_FORM,
+            ['form' => 'invented_company', 'called' => 'Invented', 'called_ar' => 'مُختلَقة', 'most_held_from_abroad' => '120'],
+            ['a_holding_is_between_0_and_100:entity_form'],
+        ];
+
+        yield 'notice of a thing nobody can see coming' => [
+            RuleOutcome::EVENT_DUTY,
+            ['form' => 'Invented notice', 'on_event' => 'share_transfer', 'notice_days' => 30],
+            ['notice_is_for_something_still_to_come:event_duty'],
+        ];
+
+        yield 'a renewal somebody hears of after its last day' => [
+            RuleOutcome::RENEWAL_CYCLE,
+            ['renews' => 'licence', 'every_months' => 12, 'notice_days' => 5, 'days_before_end' => 10],
+            ['the_notice_comes_before_the_last_day:renewal_cycle'],
         ];
     }
 
@@ -624,7 +672,7 @@ final class RuleOutcomeTest extends TestCase
         // One table, so what a curator is shown and what the validator accepts cannot drift.
         $fields = RuleOutcome::fieldsFor(RuleOutcome::REGISTRATION_THRESHOLD);
 
-        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures', 'dated_by'], array_keys($fields));
+        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures', 'tax', 'dated_by'], array_keys($fields));
         self::assertSame(['type' => 'decimal', 'required' => true], $fields['amount']);
         self::assertSame(['type' => 'text', 'required' => false], $fields['basis']);
 

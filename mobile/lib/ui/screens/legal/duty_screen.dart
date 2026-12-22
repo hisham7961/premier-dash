@@ -431,13 +431,15 @@ class _Duty {
             if (saidOf(strings, duty['applies_because']) case final why?)
               ProseText(why, style: _text.bodyMedium),
             if (duty['origin'] == 'manual') ...[
-              _quiet(
-                [
-                  _w('byHand', {'name': named(duty['recorded_by'])}),
-                  if (from == null && duty['manual_provenance'] != null)
-                    quoted(duty['manual_provenance']),
-                ].join(' '),
-              ),
+              // Nobody recorded a duty that was read off the company's own record.
+              if ([
+                    if (duty['recorded_by'] != null)
+                      _w('byHand', {'name': named(duty['recorded_by'])}),
+                    if (from == null && duty['manual_provenance'] != null)
+                      quoted(duty['manual_provenance']),
+                  ]
+                  case final said when said.isNotEmpty)
+                _quiet(said.join(' ')),
               if (from != null)
                 switch (legalLink(
                   context,

@@ -15,7 +15,8 @@ class ProductFilesRepository {
 
   Future<Json> _record(Future<Json> answer) async => mapOf((await answer)['data']);
 
-  Future<Json> summary() => _record(_api.get('/legal/product-summary'));
+  Future<Json> summary([Map<String, String> view = const {}]) =>
+      _record(_api.get('/legal/product-summary', query: view));
   Future<Json> products(Json query) => _api.get('/legal/products', query: query);
   Future<Json> product(int id) => _record(_api.get('/legal/products/$id'));
   Future<Json> batches(int product) => _record(_api.get('/legal/products/$product/batches'));

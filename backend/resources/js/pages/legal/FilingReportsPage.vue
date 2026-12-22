@@ -27,7 +27,7 @@ import { useI18n } from '../../i18n/index.js';
 const KINDS = ['draft', 'accounting_statement', 'workpaper'];
 
 const { t, locale } = useI18n();
-const { books, book, choose, readInReports } = useEntityBooks();
+const { books, book, closed, choose, readInReports } = useEntityBooks();
 const { period } = useFilingPeriod();
 
 /** The reports with a layout of their own that a program can read too: what an authority takes. */
@@ -60,7 +60,7 @@ const formats = computed(() => formatList([...new Set(reports.value.flatMap((rep
     <FilingsTabs />
 
     <ResourceState :resource="catalogue" :rows="6">
-      <NothingYet v-if="book === null" :text="t('legal.filing.reports.noBooks')" />
+      <NothingYet v-if="book === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.filing.reports.noBooks')" />
       <template v-else>
         <PageSection v-for="{ kind, rows } in kinds" :key="kind" :title="t(`legal.filing.reports.kinds.${kind}.title`)" :subtitle="t(`legal.filing.reports.kinds.${kind}.body`)">
           <RowList :rows="rows" />

@@ -268,7 +268,7 @@ watch(() => route.params.id, () => load());
                 </p>
             </UiCard>
 
-            <UiCard padded="false">
+            <UiCard :padded="false">
                 <template #header>
                     <SegmentedTabs v-model="tab" :options="tabs" :aria-label="t('suppliers.documents')" />
                 </template>

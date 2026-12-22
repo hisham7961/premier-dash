@@ -35,7 +35,7 @@ return [
         'its_conditions_are_not_met' => 'What is recorded about this entity does not meet the conditions of the rule.',
         'something_it_reads_is_missing' => 'Something the rule needs to know is missing, so nobody can say yet.',
         'an_exemption_lets_it_go' => 'An approved exemption releases this entity from the duty.',
-        'recorded_by_hand' => 'Somebody recorded it by hand. No rule was asked.',
+        'recorded_by_hand' => 'It was put on the register, and no rule was asked.',
     ],
 
     // What a compliance share leaves out, and why there is none.
@@ -143,7 +143,7 @@ return [
 
     'rule_standing' => [
         'in_force' => 'Approved, and in force for this period.',
-        'stated_by_hand' => 'Recorded by hand. Its stated origin stands where a rule would.',
+        'stated_by_hand' => 'No rule says so. Its stated origin stands where a rule would.',
         'not_approved' => 'Not approved.',
         'withdrawn' => 'Withdrawn after it was published.',
         'outside_its_dates' => 'Not in force for this period.',
@@ -189,6 +189,8 @@ return [
         'not_every_company_of_this_entity_is_open_to_the_reader' => 'The figure adds up every company of the entity, and you do not hold all of them.',
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => 'The entity states no currency and its companies use different ones, so their figures cannot be added.',
         'the_figures_could_not_be_stated_in_one_currency' => 'An exchange rate is missing, so the figures cannot be stated in one currency.',
+        'part_of_the_window_has_not_been_read' => 'The rule looks back over days Odoo has not been read for yet.',
+        'no_document_of_this_side_carries_a_tax' => 'Nothing in the books carries a tax, so how much of it is taxable is not known.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this entity.',
         'no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this entity.',
     ],
@@ -222,6 +224,8 @@ return [
         'state_the_time_zone' => 'Record the time zone of the jurisdiction.',
         'ask_for_access' => 'Ask whoever manages access for the entity\'s other companies.',
         'answer_it' => 'Somebody who knows what happened has to answer it here.',
+        'wait_for_odoo' => 'Nothing to do here. The older documents are still being read from Odoo.',
+        'check_the_taxes' => 'Check the taxes on these documents in Odoo, or ask a tax adviser what counts towards the limit.',
     ],
 
     // How far a source can still be relied on.

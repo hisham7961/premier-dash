@@ -59,6 +59,7 @@ const BEHIND = ['authority_id', 'severity', 'state', 'direction', 'due_from', 'd
 const list = useLegalList(
     (entity, params, signal) => api.letters(entity, params, signal),
     ['q', 'classification', ...BEHIND, 'unanswered', 'deadline', 'due_within_days', 'deadline_open', 'in_preparation'],
+    ['place'],
 );
 const { resource, meta, filters, rows } = list;
 
@@ -119,7 +120,7 @@ function added(letter) {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.letter.title')" :subtitle="t('legal.letter.subtitle')" entity>
+  <LegalPage :title="t('legal.letter.title')" :subtitle="t('legal.letter.subtitle')" entity :follows="['place']">
     <template #actions>
       <UiButton v-if="mayRecord" variant="primary" @click="adding = true">{{ t('legal.letter.record') }}</UiButton>
     </template>

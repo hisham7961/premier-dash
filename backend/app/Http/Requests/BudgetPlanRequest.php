@@ -48,8 +48,8 @@ class BudgetPlanRequest extends BudgetStoreRequest
     {
         return [
             ...parent::messages(),
-            'cadence.in' => 'A plan either repeats every month or sets a total for the year.',
-            'amount.gt' => 'A plan of nothing is not a plan. Delete it instead.',
+            'cadence.in' => (string) __('requests.plan_cadence'),
+            'amount.gt' => (string) __('requests.plan_of_nothing'),
         ];
     }
 }

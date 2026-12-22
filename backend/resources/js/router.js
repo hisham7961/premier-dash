@@ -666,6 +666,19 @@ export function placeAfter(to, from, saved) {
 }
 
 /**
+ * Where somebody starts whose role has no dashboard: the legal center where it is theirs, for that
+ * is what an outside adviser was let in for, or else the first page of the table that is.
+ */
+function startWithoutDashboard(can) {
+    const pages = routes.flatMap((route) => [route, ...(route.children ?? [])]);
+    const theirs = ({ path, redirect, meta }) => redirect === undefined && !path.includes(':')
+        && requirementsOf(meta).length > 0 && requirementsOf(meta).every(can);
+    const start = [...pages.filter(({ name }) => name === 'legal.overview'), ...pages].find(theirs);
+
+    return start ? { name: start.name } : null;
+}
+
+/**
  * The one global guard, exported so it can be held to the table it reads.
  *
  * Order matters and is the server's: who you are, then whether you must change your password,
@@ -712,7 +725,9 @@ export async function permissionGuard(to) {
     const required = requirementsOf(to.meta);
 
     if (required.length > 0 && !required.every((permission) => auth.can(permission))) {
-        return { name: 'forbidden', query: { next: to.fullPath } };
+        const start = to.name === 'dashboard' ? startWithoutDashboard((permission) => auth.can(permission)) : null;
+
+        return start ?? { name: 'forbidden', query: { next: to.fullPath } };
     }
 
     return true;

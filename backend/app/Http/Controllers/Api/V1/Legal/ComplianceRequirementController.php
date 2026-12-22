@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceRequirement;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,6 +49,7 @@ class ComplianceRequirementController extends Controller
             'status' => ['sometimes', 'string', 'in:'.implode(',', Words::STATUSES)],
             'record_id' => ['sometimes', 'integer'],
             'include_retired' => ['sometimes', 'boolean'],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
         ]);
 
         $reader = $this->reader($request);
@@ -59,6 +61,7 @@ class ComplianceRequirementController extends Controller
             ->when($data['module'] ?? null, fn (Builder $q, string $module) => $q->where('module_key', $module))
             ->when($data['workspace'] ?? null, fn (Builder $q, string $workspace) => $q->whereIn('module_key', array_keys(ComplianceModuleRegistry::in($workspace))))
             ->when($data['record_id'] ?? null, fn (Builder $q, int $id) => $q->where('compliance_record_id', $id))
+            ->when($data['jurisdiction_id'] ?? null, fn (Builder $q, int|string $id) => $q->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id)))
             ->when(! $request->boolean('include_retired'), fn (Builder $q) => $q->whereNull('retired_at'));
 
         $rows = (clone $scope)

@@ -152,12 +152,14 @@ function ariaSort(column) {
                         :class="[
                             `align-${column.align ?? 'start'}`,
                             {
-                                mono: column.mono,
+                                // A total is called by a word, where the rows over it have a reference.
+                                mono: column.mono && !addsUp?.(row),
                                 num: column.numeric && !column.sentence,
                                 figures: column.numeric && column.sentence,
                                 'td--nowrap': column.nowrap || column.numeric,
                                 'td--prose': column.prose,
                                 'td--primary': column.key === primaryKey,
+                                'td--nothing': addsUp?.(row) && row[column.key] == null,
                             },
                         ]"
                     >
@@ -303,6 +305,9 @@ function ariaSort(column) {
 
 html[dir='rtl'] .table th.th--num,
 html[dir='rtl'] .table td.num { text-align: left; }
+
+/* A sentence with a figure in it runs the way the page does, so its end is that same edge. */
+.table td.figures { text-align: end; }
 
 /* What drops beneath a figure for want of room keeps to that edge. In Arabic it already does: the
    cell runs left to right, and its start is the end of the row. */

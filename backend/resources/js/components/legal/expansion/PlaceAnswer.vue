@@ -60,7 +60,7 @@ const taxes = computed(() => (props.cell.rules?.groups ?? []).filter(({ state })
     label: words(group, 'label'),
     lines: group.lines.map((line) => ({
         id: line.rule_version_id,
-        says: line.rate ? rateInWords(line, { t, locale: locale.value }) : nameIn(words(line, 'title')),
+        says: line.rate ? rateInWords(line, { t, tn, locale: locale.value }) : nameIn(words(line, 'title')),
         title: words(line, 'title'),
         depends: line.depends_on.map((one) => words(one, 'label')),
     })),

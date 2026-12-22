@@ -140,7 +140,7 @@ onMounted(load);
             </div>
         </UiCard>
 
-        <UiCard padded="false">
+        <UiCard :padded="false">
             <DataTable
                 :columns="columns"
                 :rows="rows"

@@ -19,6 +19,7 @@ use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Worded;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
+use App\Models\Jurisdiction;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalChangeRecommendation;
 use App\Models\LegalEntity;
@@ -64,7 +65,7 @@ final class SourceChangeController extends Controller
         $found = LegalSourceChange::query()
             ->when($state !== 'all', fn ($q) => $q->where('state', $state))
             ->when($only['source_id'] ?? null, fn ($q, $id) => $q->where('legal_source_id', (int) $id))
-            ->when($only['jurisdiction_id'] ?? null, fn ($q, $id) => $q->whereHas('source', fn ($s) => $s->where('jurisdiction_id', (int) $id)))
+            ->when($only['jurisdiction_id'] ?? null, fn ($q, $id) => $q->whereHas('source', fn ($s) => $s->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id))))
             ->when($request->boolean('mine'), fn ($q) => $q->whereIn('id', Task::query()
                 ->select('subject_id')->where('subject_type', (new LegalSourceChange)->getMorphClass())->where('assigned_to', $user->id)));
 

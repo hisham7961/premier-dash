@@ -519,6 +519,42 @@ test('a report about several entities is asked at their own address and says who
     });
 });
 
+test('whoever may see all of it takes what the registers rest on as one package', async () => {
+    const evidence = area({ key: 'compliance_evidence', label: 'Evidence', label_ar: 'الأدلة', panels: ['evidence'], record_kinds: [] });
+    const columns = [column('document', 'text', 'Document', 'المستند')];
+    const making = `${OF}/compliance-reports/evidence-package`;
+    const answers = (mayPackage) => ({
+        [`${OF}/compliance-modules/compliance_evidence`]: areaPage({ ...evidence, requirements: {}, entries: {}, waiting: {} }),
+        '/legal/compliance-modules': areas(evidence), [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
+        [`${OF}/compliance-reports`]: {
+            data: { reports: [{ key: 'evidence', label: 'Evidence', label_ar: 'الأدلة', about: 'The documents relied on.', about_ar: 'المستندات التي جرى الاستناد إليها.', columns, statuses: [], period: '', period_ar: '', counts_documents: false }], saved: [] },
+            meta: { formats: ['csv'], entities: [], documents: [], may_package: mayPackage },
+        },
+        [`${OF}/compliance-reports/evidence`]: { data: { dataset: 'evidence', columns, rows: [] }, meta: { legal_entity_id: 1, total: 0, page: 1, per_page: 50, pages: 1, withheld: 0, undated: 0 } },
+        [`POST ${making}`]: { data: { download_url: 'https://fixtures.test/api/v1/exports/download/fixture-token' } },
+        '/exports/download/fixture-token': () => new Response('fixture'),
+    });
+
+    // What the browser would be handed to save, by the name it is given.
+    const saved = [];
+    const { createElement } = document;
+    document.createElement = (tag) => (tag === 'a' ? { click() { saved.push(this.download); }, remove() {} } : createElement(tag));
+    try {
+        await look('/legal/controls/compliance_evidence', answers(true), {}, async (page) => {
+            assert.match(page.text(), /who opened the originals\. The originals stay here\./);
+            await page.click('Download the package');
+            assert.deepEqual(page.asked.filter(({ method }) => method === 'POST').map(({ path }) => path), [making]);
+            assert.match(saved.join(), /^compliance-evidence-package-\d{4}-\d{2}-\d{2}\.zip$/);
+        });
+    } finally {
+        document.createElement = createElement;
+    }
+
+    await look('/legal/controls/compliance_evidence', answers(false), {}, async (page) => {
+        assert.doesNotMatch(page.text(), /Evidence package/);
+    });
+});
+
 /* ── Arabic ───────────────────────────────────────────────────────────────────────────── */
 
 /* ── What legal work costs ────────────────────────────────────────────────────────────── */

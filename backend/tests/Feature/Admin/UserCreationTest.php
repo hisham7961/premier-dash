@@ -130,6 +130,21 @@ final class UserCreationTest extends TestCase
     }
 
     /**
+     * An adviser is let into one legal entity by name and until a day. A company would open its
+     * legal entity as well, for good, so their account has to be able to hold none.
+     */
+    #[Test]
+    public function an_account_may_be_made_with_no_company_and_not_by_leaving_the_question_out(): void
+    {
+        $payload = $this->payload(['company_ids' => []]);
+        $this->actingAs($this->owner())->postJson('/api/v1/admin/users', $payload)->assertCreated()->assertJsonPath('data.companies', []);
+        self::assertSame(0, User::query()->where('username', 'colleague')->sole()->companies()->count());
+
+        unset($payload['company_ids']);
+        $this->postJson('/api/v1/admin/users', [...$payload, 'username' => 'another'])->assertUnprocessable()->assertJsonValidationErrors('company_ids');
+    }
+
+    /**
      * The الشركات column was empty on the owner's own row, and it was a display gap.
      *
      * The owner holds no `user_company_access` rows at all: his reach is implied by `is_owner`

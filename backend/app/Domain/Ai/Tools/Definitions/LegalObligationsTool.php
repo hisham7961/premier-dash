@@ -8,13 +8,17 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
+use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RulesInForce;
-use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Legal\Workspace\ObligationReading;
+use App\Models\LegalEntity;
+use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
+use Illuminate\Support\Collection;
 
 /**
  * "What is upcoming and what is overdue?" — three lists, and the third is not optional.
@@ -28,24 +32,24 @@ use App\Models\LegalRuleVersion;
  * ## Grounding, per answer rather than per row
  *
  * Every row already carries the rule version that determined it — the engine wrote it down. What
- * `GroundingGate` decides here is whether the *answer* may be stated definitively, and it may not
+ * {@see LegalGround::decide()} settles here is whether the *answer* may be stated definitively, and it may not
  * while anything is undecided: the honest sentence is then "these are due, and these could not be
  * evaluated", not "you have three filings due". `uncertain` is the verdict for that, and it is a
  * different thing from `refused`.
  *
- * ## Why internal and not confidential
+ * ## Confidential, because each line says whose duty it is
  *
- * An obligation names a topic, a jurisdiction, a period and a date. The evidence rows carry a
- * kind and a reference — an authority's own filing reference, not a counterparty — and the
- * curator's free-text description is deliberately left behind in the reading, because free text
- * is where a name ends up. So nothing here identifies a person or a trading partner, and the
- * declaration is `internal`. If a future evidence kind carries a party, this declaration moves up
- * before that kind is added, not after.
+ * A duty shown without its entity is one entity's position read as another's, so the name is on
+ * every line and the minimiser learns it. The curator's free-text description of a piece of evidence
+ * is left behind in the reading, because free text is where a name ends up.
  */
 final class LegalObligationsTool implements AiTool
 {
     /** The longest horizon the model may ask for, in days. Two years of filings is a list. */
     private const MOST_DAYS = 730;
+
+    /** As many duties as an answer lists; the three counts beside them are of all there are. */
+    private const MOST_ROWS = 40;
 
     public function __construct(
         private readonly ObligationReading $obligations,
@@ -87,7 +91,7 @@ final class LegalObligationsTool implements AiTool
 
     public function ceiling(): string
     {
-        return Classification::INTERNAL;
+        return Classification::CONFIDENTIAL;
     }
 
     public function permission(): ?string
@@ -98,65 +102,68 @@ final class LegalObligationsTool implements AiTool
     public function run(array $arguments, ToolContext $context): ToolResult
     {
         $horizon = Argument::whole($arguments, 'horizon_days', 90, 1, self::MOST_DAYS);
-
         $reading = $this->obligations->read($horizon);
-        $version = $this->mostRecentVersion($reading);
-        $governs = $version instanceof LegalRuleVersion && $this->rules->governs($version, $reading['as_of']);
-
-        $grounding = GroundingGate::decide(
-            $version,
-            self::citedSources($version),
-            (bool) $reading['evidence_complete'],
-            $governs,
-        );
-
         $arabic = $context->isArabic();
+        $listed = $this->listed($reading);
+        $shown = array_slice($listed, 0, self::MOST_ROWS);
+        $duties = LegalObligation::query()->with(['rule', 'jurisdiction'])->whereKey(array_column($shown, 'obligation_id'))->get()->keyBy('id');
+        $entities = LegalEntity::query()->whereKey(array_unique(array_column($listed, 'legal_entity_id')))->orderBy('id')->get()->keyBy('id');
+        $versions = LegalGround::versions(array_map(static fn (array $one): ?int => $one['rule_version']['version_id'] ?? null, $listed));
+        $grounding = LegalGround::decide($versions, $reading['as_of'], (bool) $reading['evidence_complete'], $this->rules);
+        $citations = $this->citations($shown, $duties, $versions, $arabic);
 
-        $disclosure = new LegalDisclosure(
-            evidence: $this->citations($reading),
-            sourceVersion: self::sourceVersion($version, $governs),
+        $disclosed = LegalGround::disclosure(
+            evidence: $citations,
+            versions: $versions,
+            grounding: $grounding,
+            basis: [
+                'en' => 'Whether each duty applies was worked out from the rule versions in force. This list repeats what was worked out and decides nothing.',
+                'ar' => 'جرى تحديد انطباق كل التزام من نسخ القواعد السارية. وتنقل هذه القائمة ما حُدِّد ولا تقرر شيئاً.',
+            ],
+            lawAsOf: $reading['as_of'],
+            dataAsOf: $reading['as_of'],
             assumptions: [[
-                'en' => 'Overdue and upcoming are measured against '.$reading['as_of'].' and a '
-                    .$horizon.'-day horizon. An obligation already accepted or closed is not listed.',
-                'ar' => 'يُقاس المتأخر والقادم مقابل '.$reading['as_of'].' وأفق '.$horizon.' يوماً. '
-                    .'ولا يُدرَج التزام مقبول أو مُغلَق.',
+                'en' => 'Overdue and upcoming are measured from '.$reading['as_of'].' over '.$horizon.' days. A duty already accepted or closed is not listed.',
+                'ar' => 'يُقاس المتأخر والقادم ابتداءً من '.$reading['as_of'].' على مدى '.$horizon.' يوماً. ولا يُدرج التزام قُبل أو أُغلق.',
             ]],
-            applicabilityBasis: [
-                'en' => 'Applicability was determined by the obligation engine from the rule '
-                    .'versions in force; this list reports those determinations and makes none.',
-                'ar' => 'حدَّد محرك الالتزامات الانطباق من نسخ القواعد السارية؛ وتُبلِّغ هذه '
-                    .'القائمة بتلك التحديدات ولا تُحدِّد شيئاً.',
-            ],
-            freshness: ['law_as_of' => $reading['as_of'], 'data_as_of' => $reading['as_of']],
-            uncertainty: $grounding['said'],
-            missingPrerequisite: $reading['reason'] === null ? null : [
-                'en' => 'Some obligations could not be evaluated, so this is not the whole of what '
-                    .'is owed.',
-                'ar' => 'تعذّر تقييم بعض الالتزامات، فليست هذه كل ما هو مستحق.',
-            ],
+            missing: LegalGround::joined(
+                $reading['reason'] === null ? null : [
+                    'en' => 'Some duties could not be evaluated, so this is not the whole of what is owed.',
+                    'ar' => 'تعذّر تقييم بعض الالتزامات، فليست هذه كل ما هو مستحق.',
+                ],
+                count($listed) === count($shown) ? null : [
+                    'en' => (count($listed) - count($shown)).' more duties are counted and not listed.',
+                    'ar' => 'توجد التزامات أخرى محسوبة وغير مدرجة، وعددها '.(count($listed) - count($shown)).'.',
+                ],
+            ),
+            rules: $this->rules,
         );
 
         return new ToolResult(
             data: [
                 'as_of' => $reading['as_of'],
                 'horizon_days' => $reading['horizon_days'],
-                'grounding' => [
-                    'state' => $grounding['state'],
-                    'reason' => $grounding['reason'],
-                    'why' => $arabic ? $grounding['said']['ar'] : $grounding['said']['en'],
-                ],
-                'columns' => $this->columns(),
-                'rows' => $this->rows($reading, $arabic),
+                'grounding' => LegalGround::told($grounding, $arabic),
+                'columns' => LegalGround::columns($entities->count() > 1, [
+                    ['duty', 'Duty', 'الالتزام', 'dimension'],
+                    ['place', 'Jurisdiction', 'الولاية القضائية', 'dimension'],
+                    ['period', 'Period', 'الفترة', 'dimension'],
+                    ['due_on', 'Due on', 'تاريخ الاستحقاق', 'dimension'],
+                    ['state', 'State', 'الحالة', 'dimension'],
+                    ['rule', 'Rule version', 'نسخة القاعدة', 'dimension'],
+                ]),
+                'rows' => array_map(fn (array $one): array => $this->row($one, $duties->get($one['obligation_id']), $entities, $versions, $arabic), $shown),
                 'totals' => $reading['counts'],
                 'findings' => [
                     'overdue' => $reading['overdue'],
                     'upcoming' => $reading['upcoming'],
                     'could_not_be_evaluated' => $reading['undecided'],
                 ],
-                'disclosure' => $disclosure->toArray(),
+                'disclosure' => $disclosed->toArray(),
             ],
-            classification: Classification::INTERNAL,
-            sources: $this->citations($reading),
+            classification: Classification::CONFIDENTIAL,
+            entities: LegalGround::identities($entities, $arabic),
+            sources: $citations,
             note: LegalDisclosure::statement(),
             direction: 'Report the count of obligations that could not be evaluated alongside the '
                 .'other two counts. Do not describe the position as clear, in order, or compliant '
@@ -165,66 +172,19 @@ final class LegalObligationsTool implements AiTool
         );
     }
 
-    /** @return list<array<string, mixed>> */
-    private function columns(): array
-    {
-        return [
-            ['key' => 'state', 'label' => 'State', 'label_ar' => 'الحالة', 'kind' => 'dimension'],
-            ['key' => 'topic', 'label' => 'Topic', 'label_ar' => 'الموضوع', 'kind' => 'dimension'],
-            ['key' => 'obligations', 'label' => 'Obligations', 'label_ar' => 'الالتزامات', 'kind' => 'metric'],
-        ];
-    }
-
     /**
+     * The three lists as one, the overdue first and what could not be settled last.
+     *
      * @param  array<string, mixed>  $reading
      * @return list<array<string, mixed>>
      */
-    private function rows(array $reading, bool $arabic): array
-    {
-        $labels = [
-            'overdue' => $arabic ? 'متأخر' : 'overdue',
-            'upcoming' => $arabic ? 'قادم' : 'upcoming',
-            'undecided' => $arabic ? 'تعذّر تقييمه' : 'could not be evaluated',
-        ];
-
-        $rows = [];
-
-        foreach ($labels as $bucket => $label) {
-            $byTopic = [];
-
-            foreach ((array) $reading[$bucket] as $one) {
-                $topic = (string) ($one['topic'] ?? '');
-                $byTopic[$topic] = ($byTopic[$topic] ?? 0) + 1;
-            }
-
-            ksort($byTopic);
-
-            foreach ($byTopic as $topic => $count) {
-                $rows[] = [
-                    'group' => ['state' => $label, 'topic' => $topic],
-                    'metrics' => ['obligations' => ['value' => (string) $count, 'state' => 'ok']],
-                ];
-            }
-        }
-
-        return $rows;
-    }
-
-    /**
-     * @param  array<string, mixed>  $reading
-     * @return list<array{kind: string, id: int|string, label: string}>
-     */
-    private function citations(array $reading): array
+    private function listed(array $reading): array
     {
         $out = [];
 
         foreach (['overdue', 'upcoming', 'undecided'] as $bucket) {
             foreach ((array) $reading[$bucket] as $one) {
-                $out[] = [
-                    'kind' => 'legal_obligation',
-                    'id' => (int) ($one['obligation_id'] ?? 0),
-                    'label' => (string) ($one['obligation_key'] ?? ''),
-                ];
+                $out[] = ['bucket' => $bucket] + $one;
             }
         }
 
@@ -232,66 +192,42 @@ final class LegalObligationsTool implements AiTool
     }
 
     /**
-     * The rule version the answer's own claim would rest on.
-     *
-     * The most recently determined version among the rows, which is the one a reader asking "on
-     * what law do you say this" is shown first. Null when no row carries one at all — an
-     * obligation list assembled entirely from manual rows is not a statement of law.
-     *
-     * @param  array<string, mixed>  $reading
+     * @param  array<string, mixed>  $one
+     * @param  Collection<int, LegalEntity>  $entities
+     * @param  Collection<int, LegalRuleVersion>  $versions
+     * @return array<string, mixed>
      */
-    private function mostRecentVersion(array $reading): ?LegalRuleVersion
+    private function row(array $one, ?LegalObligation $duty, Collection $entities, Collection $versions, bool $arabic): array
     {
-        $ids = [];
+        $say = $arabic ? 'ar' : 'en';
+        $version = $versions->firstWhere('id', $one['rule_version']['version_id'] ?? null);
 
-        foreach (['overdue', 'upcoming', 'undecided'] as $bucket) {
-            foreach ((array) $reading[$bucket] as $one) {
-                $version = is_array($one['rule_version'] ?? null) ? $one['rule_version'] : null;
-
-                if (isset($version['version_id']) && is_numeric($version['version_id'])) {
-                    $ids[] = (int) $version['version_id'];
-                }
-            }
-        }
-
-        if ($ids === []) {
-            return null;
-        }
-
-        return LegalRuleVersion::query()
-            ->with('rule')
-            ->whereIn('id', $ids)
-            ->orderByDesc('id')
-            ->first();
+        return ['group' => [
+            'entity' => $entities->get($one['legal_entity_id'])?->displayName($say),
+            'duty' => $duty?->called()[$say] ?? RuleCitation::topics()[$one['topic']][$say] ?? $one['topic'],
+            'place' => $duty?->jurisdiction?->displayName($say) ?? $one['jurisdiction'],
+            'period' => $one['period_key'],
+            'due_on' => $one['due_on'],
+            'state' => __('legal_answers.duty.'.$one['bucket'], [], $say),
+            'rule' => $version?->version_label,
+        ], 'metrics' => []];
     }
 
-    /** @return list<int> */
-    private static function citedSources(?LegalRuleVersion $version): array
+    /**
+     * @param  list<array<string, mixed>>  $shown
+     * @param  Collection<int, LegalObligation>  $duties
+     * @param  Collection<int, LegalRuleVersion>  $versions
+     * @return list<array<string, mixed>>
+     */
+    private function citations(array $shown, Collection $duties, Collection $versions, bool $arabic): array
     {
-        return $version === null
-            ? []
-            : array_map(static fn ($source): int => (int) $source->id, $version->sourceVersions()->get()->all());
-    }
-
-    /** @return array<string, mixed>|null */
-    private static function sourceVersion(?LegalRuleVersion $version, bool $governs): ?array
-    {
-        if ($version === null) {
-            return null;
-        }
-
         return [
-            'rule' => (string) ($version->rule?->key ?? ''),
-            'version_id' => (int) $version->id,
-            // The answer a reader needs. The registry's own word for a version whose replacement is
-            // approved and starts later is `superseded`, and it is still the law until then.
-            'status' => $governs ? 'in_force' : (string) $version->status,
-            'in_force_from' => $version->effective_from?->toDateString(),
-            'in_force_to' => $version->effective_to?->toDateString(),
-            'sources' => array_map(
-                static fn (int $id): string => 'legal_source_version:'.$id,
-                self::citedSources($version),
-            ),
+            ...array_map(static function (array $one) use ($duties, $arabic): array {
+                $called = $duties->get($one['obligation_id'])?->called()[$arabic ? 'ar' : 'en'] ?? $one['obligation_key'];
+
+                return LegalGround::cite('legal_obligation', $one['obligation_id'], trim($called.' '.$one['period_key']), $one['legal_entity_id']);
+            }, $shown),
+            ...LegalGround::citeRules($versions, $arabic),
         ];
     }
 }

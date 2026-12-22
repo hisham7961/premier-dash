@@ -140,8 +140,12 @@ const columns = computed(() => (result.value?.columns ?? []).filter((column) => 
 
 const shape = computed(() => shapeOf(result.value?.columns ?? []));
 
-/** Where a row came from, when that is a document this reader can open. */
-const documentOf = (row) => (row.source?.type === 'invoice' && auth.can('finance.view') ? { name: 'invoice', params: { id: row.source.id } } : null);
+/** Where a row came from, when that is something this reader can open. */
+function documentOf({ source }) {
+    if (source?.type === 'page') return source.page;
+
+    return source?.type === 'invoice' && auth.can('finance.view') ? { name: 'invoice', params: { id: source.id } } : null;
+}
 
 /*
  * A record table's columns, adapted for DataTable. The money and status cells are rendered by
@@ -815,7 +819,7 @@ watch(() => filters.analyticsQuery, () => {
                     -->
                     <!-- A record report: declared columns, server-side sorting over the whole set. -->
                     <UiCard v-if="isRecords && answerable" :padded="false">
-                        <StatementTable v-if="shape === STATEMENT && rows.length" :columns="columns" :rows="rows" :caption="label(report)" />
+                        <StatementTable v-if="shape === STATEMENT && rows.length" :columns="columns" :rows="rows" :caption="label(report)" :document-of="documentOf" />
                         <LedgerTable v-else-if="shape === LEDGER && rows.length" :columns="columns" :rows="rows" :caption="label(report)" :document-of="documentOf" />
                         <DataTable
                             v-else
@@ -832,8 +836,8 @@ watch(() => filters.analyticsQuery, () => {
                         >
                             <template v-for="column in columns" :key="column.id" #[`cell-${column.id}`]="{ row }">
                                 <!-- What a total does not add up is not missing from it. -->
-                                <template v-if="row.level === 'total' && row[column.id] == null" />
-                                <router-link v-else-if="column.id === 'document' && documentOf(row)" :to="documentOf(row)"><bdi>{{ row.document }}</bdi></router-link>
+                                <span v-if="row.level === 'total' && row[column.id] == null" />
+                                <router-link v-else-if="column.id === 'document' && documentOf(row)" :to="documentOf(row)" class="opens"><bdi>{{ row.document }}</bdi></router-link>
                                 <MoneyText
                                     v-else-if="column.type === 'money'"
                                     :value="row[column.id]"
@@ -1081,6 +1085,8 @@ watch(() => filters.analyticsQuery, () => {
     max-width: 92ch;
 }
 .stamp { color: var(--text-muted); margin: 0; }
+.opens { color: var(--brand-ink); text-decoration: none; }
+.opens:hover { text-decoration: underline; }
 .export-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .export-label { color: var(--text-muted); align-self: center; margin-inline-end: 2px; }
 

@@ -266,15 +266,23 @@ final class SearchIndexCoverageTest extends TestCase
     }
 
     /**
-     * Which block of a search registry a column belongs to: the model queried nearest above it.
+     * Which block of a search registry a column belongs to: the model queried nearest above it, or
+     * the one its rows are presented as where the block is handed its query by another class.
      *
      * By where the column stands, not by its name. Looked up by name, `title` on six registers was
      * six questions about the first of them.
      */
     private function tableAbove(string $source, int $at, string $column): string
     {
-        preg_match_all('/([A-Za-z]+)::query\(\)/', substr($source, 0, $at), $models);
-        self::assertNotEmpty($models[1], 'no model precedes '.$column.' in the search registry');
+        $block = (int) strrpos(substr($source, 0, $at), "'query' =>");
+        preg_match_all('/([A-Za-z]+)::query\(\)/', substr($source, $block, $at - $block), $models);
+
+        if ($models[1] === []) {
+            preg_match('/->map\(fn \(([A-Za-z]+) \$/', substr($source, $at), $presented);
+            $models[1] = array_slice($presented, 1);
+        }
+
+        self::assertNotEmpty($models[1], 'nothing says whose column '.$column.' is in the search registry');
 
         $class = 'App\\Models\\'.end($models[1]);
         self::assertTrue(class_exists($class), $class.' does not exist');

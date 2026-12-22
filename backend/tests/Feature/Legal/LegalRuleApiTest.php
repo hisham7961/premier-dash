@@ -75,7 +75,7 @@ final class LegalRuleApiTest extends TestCase
         self::assertSame(['=', '!=', '<', '<=', '>', '>='], $response->json('data.comparisons'));
         self::assertSame(['decimal', 'integer', 'date'], $response->json('data.ordered_input_types'));
         self::assertSame(
-            ['amount', 'unit', 'measured_over', 'basis', 'measures', 'dated_by'],
+            ['amount', 'unit', 'measured_over', 'basis', 'measures', 'tax', 'dated_by'],
             array_keys($response->json('data.outcome_fields.registration_threshold')),
         );
         // The figures a threshold may be measured against, derived from the catalogue so a

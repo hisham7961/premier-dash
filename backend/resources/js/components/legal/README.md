@@ -63,10 +63,31 @@ const rows = computed(() => closing.data.value?.data ?? []);
 | `useCompanyResource(loader, also?)` | An answer about the chosen companies, for a page that is not about one entity: `loader(signal)`. |
 | `useLegalEntity()` | `{ entity, entityId, choose }`, when a page needs the entity itself. `?entity=12` in an address opens a page on that entity (see below). |
 | `useFilingPeriod()` | `{ periods, period, choose }`; a period has `key`, `from` and `to`. |
+| `follows` on `LegalPage`, and `useLegalView(follows)` | The country, the activity and the day the center is narrowed to (see below). |
 | `ResourceState` | Loading, empty, refused, failed and offline, for one resource. Give each region that loads on its own one of these, so that one failure does not blank the page. |
 
 A filter that belongs to one page stays in that page. A choice that two pages share goes into
 `stores/filters.js`, never into a second store.
+
+### One country, one activity, one day
+
+A reader chooses a country (or a part of it), an activity and a day once, and every register keeps
+them. A page names the parts its answer can be narrowed by, `['place', 'activity', 'day']`, in two
+places that must agree: `:follows` on `LegalPage`, which draws the choice in words above the page, and
+the loader, which sends them.
+
+```js
+const { view, viewed } = useLegalView(['place', 'day']);
+const summary = useCompanyResource((signal) => api.summary(view.value, signal), () => JSON.stringify(view.value));
+```
+
+`useLegalList(loader, names, follows)` and `useAcrossEntities(loader, names, follows)` do both the
+sending and the asking again, and hand back `view` and `viewed`. A place means that place and
+everything inside it, which the server works out (`Jurisdiction::idsWithin`). While `viewed` is true an
+empty list says `legal.view.nothing`, because "nothing on record" would be about more than was read.
+A page whose answer cannot be narrowed names nothing, and then says nothing about it either: a page
+that shows a choice it does not send lies about every row in it. `legalView.test.mjs` holds the two
+together, and holds the handset to the same parts.
 
 ### An address that names an entity or a company's books
 

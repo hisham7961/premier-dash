@@ -155,6 +155,28 @@ final class LedgerStateRepairTest extends TestCase
         self::assertSame('1000.000', $this->receivables());
     }
 
+    #[Test]
+    public function a_line_follows_its_account_when_the_account_is_given_another_type(): void
+    {
+        $this->journalEntry();
+        DB::table('accounting_accounts')->insert([
+            'odoo_connection_id' => $this->connection->id, 'odoo_id' => 40, 'company_id' => $this->company->id,
+            'code' => '2400', 'name' => 'Deferred income', 'account_type' => 'liability_current',
+            'internal_group' => 'liability', 'created_at' => now(), 'updated_at' => now(), 'synced_at' => now(),
+        ]);
+        // The line was read while the account was still an income account.
+        DB::table('accounting_entry_lines')->where('odoo_id', 910001)->update(['account_odoo_id' => 40]);
+        self::assertSame('500.000', $this->ledgerRevenue());
+
+        self::assertSame(1, (new PostSyncPasses($this->connection))->refreshDenormalisedDates());
+
+        $line = DB::table('accounting_entry_lines')->where('odoo_id', 910001)->first();
+        self::assertSame(['2400', 'liability_current', 'liability'], [$line->account_code, $line->account_type, $line->internal_group]);
+        self::assertSame('0.000', $this->ledgerRevenue());
+        // Nothing is left to repair, so the next cycle writes nothing.
+        self::assertSame(0, (new PostSyncPasses($this->connection))->refreshDenormalisedDates());
+    }
+
     // ── Fixture ──────────────────────────────────────────────────────────────────────
 
     private function postAnInvoiceWithItsLedgerLines(): void

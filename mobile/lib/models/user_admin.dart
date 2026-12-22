@@ -322,7 +322,6 @@ List<String> draftUserProblems({
   required String email,
   required String password,
   required int? roleId,
-  required Set<int> companyIds,
   required PasswordPolicy policy,
   required bool requirePassword,
 }) {
@@ -359,7 +358,6 @@ List<String> draftUserProblems({
   }
 
   if (roleId == null) problems.add('users.problem.role');
-  if (companyIds.isEmpty) problems.add('users.problem.companies');
 
   return problems;
 }

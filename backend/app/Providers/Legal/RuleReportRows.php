@@ -40,6 +40,11 @@ final readonly class RuleReportRows implements RuleReports
         $this->worked = new WeakMap;
     }
 
+    public function answers(string $report): bool
+    {
+        return in_array($report, self::ALL, true);
+    }
+
     public function unmet(string $report, string $from, string $to): ?array
     {
         $why = [];
@@ -54,15 +59,7 @@ final readonly class RuleReportRows implements RuleReports
             $why[$refused['key']][] = [$company->displayName(), $refused];
         }
 
-        $several = count($why) > 1;
-
-        // One reason shared by every company is said once. Two are told apart by whose they are.
-        $sentence = static fn (string $in): string => implode(' ', array_map(
-            static fn (array $because): string => ($several ? implode($in === 'ar' ? '، ' : ', ', array_column($because, 0)).': ' : '').$because[0][1][$in],
-            array_values($why),
-        ));
-
-        return ['available' => false, 'missing' => array_keys($why), 'reason' => $sentence('en'), 'reason_ar' => $sentence('ar')];
+        return NoCompanyAnswers::because($why);
     }
 
     public function rows(string $report, string $from, string $to): array
@@ -93,6 +90,8 @@ final readonly class RuleReportRows implements RuleReports
         return [
             'entity' => $entities === [] ? null : implode($arabic ? '، ' : ', ', $entities),
             'rules' => PackVersions::named(PackVersions::behind(array_values(array_unique($versions)))),
+            'legal_entity_ids' => array_keys($entities),
+            'relies_on' => [],
         ];
     }
 

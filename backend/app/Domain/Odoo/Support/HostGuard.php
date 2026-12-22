@@ -170,17 +170,18 @@ final class HostGuard
         $parts = parse_url($url);
 
         if ($parts === false || ! isset($parts['scheme'], $parts['host'])) {
-            throw new UnsafeOdooHostException("Odoo URL could not be parsed: {$url}");
+            throw new UnsafeOdooHostException("Odoo URL could not be parsed: {$url}", messageAr: "تعذّرت قراءة عنوان Odoo: {$url}");
         }
 
         if (strtolower($parts['scheme']) !== 'https') {
             throw new UnsafeOdooHostException(
-                "Odoo URL must use https, got '{$parts['scheme']}'."
+                "Odoo URL must use https, got '{$parts['scheme']}'.",
+                messageAr: "يجب أن يبدأ عنوان Odoo بـ https، والمكتوب هو '{$parts['scheme']}'.",
             );
         }
 
         if (isset($parts['user']) || isset($parts['pass'])) {
-            throw new UnsafeOdooHostException('Odoo URL must not embed credentials.');
+            throw new UnsafeOdooHostException('Odoo URL must not embed credentials.', messageAr: 'لا تكتب اسم مستخدم ولا كلمة مرور داخل عنوان Odoo.');
         }
 
         // `parse_url` leaves the brackets on an IPv6 literal, so `https://[::1]/` arrives here as
@@ -190,7 +191,7 @@ final class HostGuard
         $port = $parts['port'] ?? 443;
 
         if (! in_array($port, $this->allowedPorts, true)) {
-            throw new UnsafeOdooHostException("Odoo port {$port} is not allowed.");
+            throw new UnsafeOdooHostException("Odoo port {$port} is not allowed.", messageAr: "المنفذ {$port} غير مسموح به لعنوان Odoo.");
         }
 
         if (! $this->hostIsAllowed($host)) {
@@ -255,7 +256,7 @@ final class HostGuard
 
         // A host we cannot resolve is refused rather than optimistically allowed.
         if (! $answer['resolved']) {
-            throw new UnsafeOdooHostException("Odoo host '{$host}' did not resolve.");
+            throw new UnsafeOdooHostException("Odoo host '{$host}' did not resolve.", messageAr: "لا يوجد عنوان للمضيف '{$host}'. تأكد من كتابته.");
         }
 
         $judged = [];
@@ -271,7 +272,8 @@ final class HostGuard
         // vacuous pass as a scanner that scans no files.
         if ($judged === []) {
             throw new UnsafeOdooHostException(
-                "Odoo host '{$host}' resolved, but to no address this guard could examine."
+                "Odoo host '{$host}' resolved, but to no address this guard could examine.",
+                messageAr: "المضيف '{$host}' موجود، لكن بلا عنوان يمكن فحصه.",
             );
         }
 
@@ -382,7 +384,7 @@ final class HostGuard
             return;
         }
 
-        throw new UnsafeOdooHostException("Odoo host '{$host}' resolved to an invalid address.");
+        throw new UnsafeOdooHostException("Odoo host '{$host}' resolved to an invalid address.", messageAr: "يشير المضيف '{$host}' إلى عنوان غير صالح.");
     }
 
     /**
@@ -394,7 +396,7 @@ final class HostGuard
         $long = ip2long($address);
 
         if ($long === false) {
-            throw new UnsafeOdooHostException("Odoo host '{$host}' resolved to an invalid address.");
+            throw new UnsafeOdooHostException("Odoo host '{$host}' resolved to an invalid address.", messageAr: "يشير المضيف '{$host}' إلى عنوان غير صالح.");
         }
 
         foreach (self::BLOCKED_V4_RANGES as $range) {
@@ -404,7 +406,8 @@ final class HostGuard
                 $named = $asWritten === $address ? $address : "{$asWritten} → {$address}";
 
                 throw new UnsafeOdooHostException(
-                    "Odoo host '{$host}' resolves to a non-public address ({$named})."
+                    "Odoo host '{$host}' resolves to a non-public address ({$named}).",
+                    messageAr: "يشير المضيف '{$host}' إلى عنوان غير عام ({$named}).",
                 );
             }
         }
@@ -415,14 +418,15 @@ final class HostGuard
         $packed = inet_pton($ip);
 
         if ($packed === false || strlen($packed) !== 16) {
-            throw new UnsafeOdooHostException("Odoo host '{$host}' resolved to an invalid address.");
+            throw new UnsafeOdooHostException("Odoo host '{$host}' resolved to an invalid address.", messageAr: "يشير المضيف '{$host}' إلى عنوان غير صالح.");
         }
 
         foreach (self::BLOCKED_V6_RANGES as $range) {
             if ($this->inPrefix($packed, $range['prefix'], $range['bits'])) {
                 throw new UnsafeOdooHostException(
                     "Odoo host '{$host}' resolves to a non-public IPv6 address "
-                    ."({$ip}, {$range['why']})."
+                    ."({$ip}, {$range['why']}).",
+                    messageAr: "يشير المضيف '{$host}' إلى عنوان IPv6 غير عام ({$ip}).",
                 );
             }
         }

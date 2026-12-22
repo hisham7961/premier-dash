@@ -4,6 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { legalEntities } from '../../testing/legal.mjs';
 import { inOrder, times, visit as open, written } from '../../testing/visit.mjs';
 
 const visit = (path, answers, options, look = () => {}) => open(path, answers, options, async (page) => {
@@ -67,6 +68,28 @@ test('the reports say what kind of document each is, and open in the report cent
         const ran = page.asked.filter(({ path }) => path === '/reports/vat_return').at(-1)?.query;
         assert.ok(ran === undefined || (ran.get('start') === asked.get('start') && ran.get('end') === asked.get('end')), 'over the days that were chosen');
     });
+});
+
+test('books that are not open to a reader are said to be closed, and never to be missing', async () => {
+    const pages = {
+        '/legal/filings/reports': 'there is nothing to report from',
+        '/legal/filings/adjustments': 'there is no profit to adjust',
+        '/legal/tax-ledger': 'there are no books to set payments against',
+    };
+    // Somebody let into the entity by name, and into no company: the link is told and its name is not.
+    const kept = [{ id: 1, company_id: 8, company_name: null, link_state: 'verified' }];
+    const proposed = [{ ...kept[0], link_state: 'proposed' }];
+
+    for (const [path, none] of Object.entries(pages)) {
+        const said = (company_links, locale = 'en') => visit(path, { '/legal/entities': legalEntities({ company_links }), '/legal/custom-reports': { data: [] } }, { companies: [], locale });
+
+        const closed = await said(kept);
+        assert.equal(times(closed, 'This entity’s books are not open to you'), 2, `${path}: under the entity, and where its figures would stand\n${closed}`);
+        assert.ok(!closed.includes(none) && !closed.includes('No Odoo company is linked'), closed);
+        inOrder(await said(kept, 'ar'), 'دفاتر هذا الكيان غير متاحة لك', 'دفاتر هذا الكيان غير متاحة لك');
+
+        inOrder(await said(proposed), 'No Odoo company is linked', none);
+    }
 });
 
 test('a reader is shown the ways in that will open for them', async () => {
@@ -190,7 +213,7 @@ const published = (id, status, over = {}) => ({
     id, authority_id: 4, authority: 'Example Returns Office', authority_ar: 'مكتب الإقرارات المثال', jurisdiction: 'EX', code: 'EX-1', version: '2026.1',
     title: 'Example return', title_ar: 'إقرار مثال', published_at: 'https://example.invalid/form', effective_from: '2026-01-01', effective_to: null,
     status: status === 'waiting' ? 'draft' : status, status_label: LABELS[status][0], status_label_ar: LABELS[status][1], approved_by: status === 'approved' ? 'Example owner' : null,
-    approved_at: status === 'approved' ? '2026-12-01T06:00:00Z' : null, request_id: status === 'waiting' ? 8 : null, may_change: status === 'draft', still_needs: [], ...over,
+    approved_at: status === 'approved' ? '2026-12-01T06:00:00Z' : null, request_id: status === 'waiting' ? 8 : null, may_change: status === 'draft', still_needs: [], proven_on: null, proven_by: [], ...over,
 });
 const field = (key, label, source, from, over = {}) => ({ key, label, label_ar: `${label} ع`, section: 'Sales', section_ar: 'المبيعات', type: source === 'figure' ? 'money' : 'text', source, from, required: true, ...over });
 const FIELDS = [field('B1', 'Tax on sales', 'figure', 'vat_return.output_tax'), field('C1', 'Who fills it in', 'answer', null, { section: 'Declaration', section_ar: 'الإقرار' }), field('C2', 'Reference', 'none', null, { section: 'Declaration', section_ar: 'الإقرار', required: false })];
@@ -204,7 +227,7 @@ const form = (id, status, over = {}) => ({ [`/legal/filing-forms/${id}`]: { data
 test('the forms described here say whose they are, for when, and whether filings may use them', async () => {
     const answers = { '/legal/filing-forms': { data: [published(1, 'approved'), published(2, 'waiting', { version: '2027.1', effective_from: '2027-01-01', effective_to: '2027-12-31' })], meta: {} } };
 
-    inOrder(await visit('/legal/filings/forms', answers), 'Forms', 'Example return', 'EX-1', 'Version 2026.1', 'Example Returns Office', 'from Jan 01, 2026', 'Approved', 'Version 2027.1', 'Waiting for approval');
+    inOrder(await visit('/legal/filings/forms', answers), 'Forms', 'Example return', 'EX-1', 'Version 2026.1', 'Example Returns Office', 'from Jan 01, 2026', 'Approved', 'Not proven yet', 'Version 2027.1', 'Waiting for approval');
     inOrder(await visit('/legal/filings/forms', { '/legal/filing-forms': { data: [], meta: {} } }), 'No authority’s form is described here yet', 'Describe a form');
 });
 
@@ -216,7 +239,7 @@ test('each field says what fills it, and one that nothing fills is not passed ov
         assert.ok(page.all('button').find((piece) => says(piece, 'Ask for approval')).props.disabled !== undefined);
     });
     const kept = await visit('/legal/filings/forms/1', form(1, 'approved'), { permissions: ['legal.view'] });
-    inOrder(kept, 'Approved', 'it no longer changes', 'by Example owner');
+    inOrder(kept, 'Approved', 'it no longer changes', 'It is not proven yet.', 'by Example owner');
     for (const act of ['Add a field', 'Edit', 'Describe another version', 'Withdraw it']) assert.ok(!kept.includes(act), `"${act}" is not this reader's`);
 });
 

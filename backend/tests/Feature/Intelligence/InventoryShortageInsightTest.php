@@ -117,6 +117,19 @@ final class InventoryShortageInsightTest extends TestCase
         self::assertSame(365.0, $insights[0]->weight);
     }
 
+    #[Test]
+    public function a_quantity_kept_to_more_than_three_decimals_is_shown_to_three(): void
+    {
+        $this->product('resin', 605, 'Resin');
+        $this->balance('resin', '12.345678');
+        $this->flatMonths('resin', 24, '300');
+        $this->threshold('resin', '100');
+        $this->receipt('resin', 6051, '2026-04-01', '2026-04-11');
+        $this->receipt('resin', 6052, '2026-05-01', '2026-05-11');
+
+        self::assertSame('12.346', $this->detect()[0]->figures['on_hand']);
+    }
+
     // ------------------------------------------------------- the two boundaries
 
     #[Test]

@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Filings\FilingConnectors;
 use App\Domain\Legal\Filings\SubmissionGate;
+use App\Domain\Legal\Filings\TaxonomyValidator;
 use App\Domain\Support\ArtifactClass;
 use App\Models\Approval;
 use App\Models\AuditLog;
@@ -17,6 +18,8 @@ use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFilingSubmission;
+use App\Models\LegalTaxonomy;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -174,6 +177,10 @@ final class FilingSubmissionTest extends TestCase
         $this->callAs($this->owner, 'PUT', self::FILINGS.'/submissions/'.$submission.'/receipt', ['receipt_document_id' => $receipt->id])
             ->assertOk()->assertJsonPath('data.submissions.0.receipt.id', (int) $receipt->id);
 
+        // Another paper does not take the place of the one on record.
+        $this->callAs($this->owner, 'PUT', self::FILINGS.'/submissions/'.$submission.'/receipt', ['receipt_document_id' => $this->paper($this->entity)->id])
+            ->assertUnprocessable()->assertJsonPath('problems', ['receipt_already_recorded']);
+
         $this->handedIn($id)->assertUnprocessable()->assertJsonPath('problems.0', 'already_filed');
     }
 
@@ -269,6 +276,68 @@ final class FilingSubmissionTest extends TestCase
         // A rejection does not make the file an accepted one.
         self::assertSame(ArtifactClass::DRAFT, $this->exportOf($this->lastDocumentOf($id))->artifact_class);
         self::assertTrue($seen['may']['amend']);
+    }
+
+    /** Approving a form here says that somebody read it, and not that the authority takes what is made on it. */
+    #[Test]
+    public function a_form_is_proven_only_by_what_its_authority_accepted(): void
+    {
+        $form = $this->adoptedForm();
+        $said = fn (User $by): array => $this->callAs($by, 'GET', '/api/v1/legal/filing-forms/'.$form)->assertOk()->json('data');
+        self::assertSame(['approved', null, []], [$said($this->owner)['status'], $said($this->owner)['proven_on'], $said($this->owner)['proven_by']]);
+
+        $id = $this->approvedFiling($form);
+        $this->handedIn($id)->assertCreated();
+        self::assertNull($said($this->owner)['proven_on'], 'handed in is not accepted');
+
+        $this->acceptedBy($id, 'authority_evidence');
+        $proven = $said($this->owner);
+        self::assertSame(['2026-12-10', [$id]], [$proven['proven_on'], array_column($proven['proven_by'], 'id')]);
+        self::assertSame('2026-12-10', $this->callAs($this->owner, 'GET', '/api/v1/legal/filing-forms')->assertOk()->json('data.0.proven_on'));
+
+        // The form is everybody's to read. Whose filing proved it is not.
+        $stranger = $said($this->userWithEverything([(int) $this->anotherCompany()->id]));
+        self::assertSame(['2026-12-10', []], [$stranger['proven_on'], $stranger['proven_by']]);
+        self::assertStringNotContainsString($this->entity->name, (string) json_encode($stranger));
+    }
+
+    #[Test]
+    public function an_acceptance_somebody_was_only_told_of_proves_no_form(): void
+    {
+        $form = $this->adoptedForm();
+        $id = $this->approvedFiling($form);
+        $this->handedIn($id)->assertCreated();
+        $this->acceptedBy($id, 'manual_entry');
+
+        self::assertSame('accepted', $this->statusOf($id));
+        self::assertNull($this->callAs($this->owner, 'GET', '/api/v1/legal/filing-forms/'.$form)->assertOk()->json('data.proven_on'));
+    }
+
+    /** It takes both: a maintained validator that found the document valid, and the authority's word. */
+    #[Test]
+    public function a_taxonomy_is_proven_by_a_valid_document_that_was_accepted(): void
+    {
+        $this->app->instance(TaxonomyValidator::class, new class implements TaxonomyValidator
+        {
+            public function check(string $bytes, string $format, LegalTaxonomy $taxonomy): ?array
+            {
+                return ['validator' => 'Fixture validator', 'version' => '7.2', 'findings' => []];
+            }
+        });
+        $form = $this->adoptedForm();
+        $id = $this->filledFiling($form);
+        $taxonomy = $this->adoptedTaxonomy();
+        $this->made($id, 'xbrl', $taxonomy)->assertCreated();
+        $this->approvedFilingOf($id);
+        $said = fn (string $what): array => $this->callAs($this->owner, 'GET', '/api/v1/legal/'.$what)->assertOk()->json('data');
+        self::assertNull($said('taxonomies/'.$taxonomy)['proven_on'], 'a validator alone does not prove it');
+
+        $this->handedIn($id)->assertCreated();
+        $this->acceptedBy($id, 'authority_evidence');
+
+        self::assertSame(['2026-12-10', [$id]], [$said('taxonomies/'.$taxonomy)['proven_on'], array_column($said('taxonomies/'.$taxonomy)['proven_by'], 'id')]);
+        // What the authority took was the file, and not the form.
+        self::assertNull($said('filing-forms/'.$form)['proven_on']);
     }
 
     /** Not by a slip in the code, and not by an update typed into the database. */
@@ -424,6 +493,16 @@ final class FilingSubmissionTest extends TestCase
         }
 
         return $id;
+    }
+
+    /** What the authority said of the one time it was handed in, and how that is known. */
+    private function acceptedBy(int $filing, string $source): void
+    {
+        $submission = LegalFilingSubmission::query()->withoutGlobalScopes()->where('legal_filing_id', $filing)->sole();
+        $this->callAs($this->owner, 'PUT', self::FILINGS.'/submissions/'.$submission->id.'/outcome', array_filter([
+            'outcome' => 'accepted', 'outcome_on' => '2026-12-10', 'source' => $source,
+            'document_id' => $source === 'authority_evidence' ? $this->paper($this->entity)->id : null,
+        ]))->assertOk();
     }
 
     private function recorded(string $url): TestResponse

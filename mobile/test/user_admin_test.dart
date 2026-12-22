@@ -218,7 +218,6 @@ void main() {
       String email = '',
       String password = '1234',
       int? roleId = 3,
-      Set<int> companyIds = const {1},
       PasswordPolicy policy = PasswordPolicy.permissive,
       bool requirePassword = true,
     }) => draftUserProblems(
@@ -227,7 +226,6 @@ void main() {
       email: email,
       password: password,
       roleId: roleId,
-      companyIds: companyIds,
       policy: policy,
       requirePassword: requirePassword,
     );
@@ -273,10 +271,6 @@ void main() {
       // Changing a password is `SetPasswordScreen`, which signs every session out; an edit
       // that silently required one would make renaming somebody a credential handover.
       expect(problems(password: '', requirePassword: false), isEmpty);
-    });
-
-    test('no company is refused — figures outside a grant are not theirs to read', () {
-      expect(problems(companyIds: const {}), contains('users.problem.companies'));
     });
 
     test('no role is refused', () {
@@ -325,6 +319,31 @@ void main() {
             'forcing a change hands the account over and takes it back; with no mailbox there '
             'is no reset link',
       );
+    });
+
+    test('an account for one legal entity is made with no company, and says so', () async {
+      Map<String, dynamic>? sent;
+
+      final repository = UserAdminRepository(
+        ApiClient(
+          baseUrl: 'https://example.test/api/v1',
+          readToken: () async => 'token',
+          inner: MockClient((request) async {
+            sent = jsonDecode(request.body) as Map<String, dynamic>;
+            return _json({'data': _row(companies: const [])}, 201);
+          }),
+        ),
+      );
+
+      await repository.create(
+        name: 'Outside Adviser',
+        username: 'adviser',
+        password: '1234',
+        roleId: 3,
+        companyIds: const [],
+      );
+
+      expect(sent!['company_ids'], isEmpty, reason: 'left out, the server would refuse it');
     });
 
     test('an edit leaves out what it was not asked to change', () async {

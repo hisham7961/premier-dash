@@ -112,6 +112,8 @@ return [
         'closing_package' => 'Closing package',
         'filing_document' => 'Document of a filing',
         'tax_workpaper' => 'Tax workpaper',
+        'evidence_package' => 'Evidence package',
+        'advisor_pack' => 'Pack for an advisor',
     ],
 
     'what' => [

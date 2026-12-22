@@ -28,8 +28,14 @@ final class ReportPackages
     /** One kept tax working, with every step, rule and record behind its figures. */
     public const TAX_WORKPAPER = 'tax_workpaper';
 
+    /** What the compliance registers of one legal person rest on, who judged it and who opened it. */
+    public const EVIDENCE = 'evidence_package';
+
+    /** What an outside accountant or lawyer needs to start on one legal person, over a period. */
+    public const ADVISOR = 'advisor_pack';
+
     /** @var list<string> */
-    public const ALL = [self::AUDIT, self::ANNUAL, self::FILING, self::TAX_WORKPAPER];
+    public const ALL = [self::AUDIT, self::ANNUAL, self::FILING, self::TAX_WORKPAPER, self::EVIDENCE, self::ADVISOR];
 
     public static function has(string $key): bool
     {
@@ -44,6 +50,8 @@ final class ReportPackages
             self::ANNUAL => ['en' => 'Annual report', 'ar' => 'التقرير السنوي'],
             self::FILING => ['en' => 'Filing', 'ar' => 'الإقرار'],
             self::TAX_WORKPAPER => ['en' => 'Tax workpaper', 'ar' => 'ورقة عمل ضريبية'],
+            self::EVIDENCE => ['en' => 'Evidence package', 'ar' => 'حزمة الأدلة'],
+            self::ADVISOR => ['en' => 'Pack for an advisor', 'ar' => 'ملف عمل لمستشار'],
         };
     }
 
@@ -106,6 +114,10 @@ final class ReportPackages
             self::ANNUAL => [...$always, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES],
             // Each carries the report of the same tax besides, which may take more.
             self::FILING, self::TAX_WORKPAPER => [...$always, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+            // Every area of the registers, and two of them are closed without these.
+            self::EVIDENCE => [...$always, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+            // The tax of the period and the names of the papers are both in it.
+            self::ADVISOR => [...$always, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::FINANCE_VIEW_TAX],
         };
     }
 
@@ -115,7 +127,7 @@ final class ReportPackages
         return match ($key) {
             self::AUDIT => ['trial_balance', 'balance_sheet', 'profit_and_loss', 'cash_flow_statement'],
             self::ANNUAL => ['balance_sheet', 'profit_and_loss', 'cash_flow_statement'],
-            self::FILING, self::TAX_WORKPAPER => [],
+            self::FILING, self::TAX_WORKPAPER, self::EVIDENCE, self::ADVISOR => [],
         };
     }
 }

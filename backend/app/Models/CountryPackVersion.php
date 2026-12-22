@@ -102,6 +102,12 @@ class CountryPackVersion extends Model
         return $this->hasMany(LegalRuleVersion::class, 'country_pack_version_id');
     }
 
+    /** Every time this version was tried out, the last one first. */
+    public function dryRuns(): HasMany
+    {
+        return $this->hasMany(CountryPackDryRun::class, 'country_pack_version_id')->orderByDesc('id');
+    }
+
     public function approval(): BelongsTo
     {
         return $this->belongsTo(Approval::class);

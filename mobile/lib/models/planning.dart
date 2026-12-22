@@ -132,6 +132,7 @@ class CashStatement {
     this.firstShortfallWithAssumptions,
     this.shortfallOnlyWithAssumptions = false,
     this.legalScenario,
+    this.taxes,
     this.buckets = const [],
     this.warnings = const [],
     this.currency,
@@ -185,6 +186,11 @@ class CashStatement {
   /// The scenario of the compliance simulator laid beside the bills: `{id, name, items, …}`. What it
   /// would have the business pay is among the assumptions. Null where none was asked for.
   final Map<String, dynamic>? legalScenario;
+
+  /// The tax still to be paid that the statement knows of: `{filed, worked_out, items, …}`. What a
+  /// return says is among the commitments and what the rules work out among the assumptions. Null
+  /// where there is none.
+  final Map<String, dynamic>? taxes;
 
   final List<CashBucket> buckets;
   final List<PlanWarning> warnings;
@@ -259,6 +265,10 @@ class CashStatement {
       firstShortfallWithAssumptions: data['first_shortfall_with_assumptions']?.toString(),
       shortfallOnlyWithAssumptions: data['shortfall_only_with_assumptions'] == true,
       legalScenario: mapOrNull(mapOf(data['inputs'])['legal_scenario']),
+      taxes: switch (mapOrNull(mapOf(data['inputs'])['taxes'])) {
+        final taxes? when listOf(taxes['items']).isNotEmpty => taxes,
+        _ => null,
+      },
       buckets: listOf(data['buckets']).map((raw) => CashBucket.from(mapOf(raw))).toList(),
       warnings: listOf(data['warnings']).map((raw) => PlanWarning.from(mapOf(raw))).toList(),
       currency: meta['currency']?.toString(),

@@ -8,6 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/filings.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/choice_menu.dart';
@@ -52,6 +53,7 @@ class _FilingsScreenState extends State<FilingsScreen> {
       auth: auth,
       filters: widget.filters,
       entity: true,
+      follows: const {ViewPart.place},
       floatingAction: auth.may('legal.manage_obligations')
           ? FloatingActionButton.extended(
               onPressed: () => _register.currentState?.open(),
@@ -64,10 +66,11 @@ class _FilingsScreenState extends State<FilingsScreen> {
 
         return [
           AsyncSection<Json>(
-            load: () => desk.filings.list(desk.entityId, const {}),
+            load: () => desk.filings.list(desk.entityId, subject.view),
             panel: true,
             rows: 5,
-            builder: (context, answer) => _Register(key: _register, desk: desk, first: answer),
+            builder: (context, answer) =>
+                _Register(key: _register, desk: desk, view: subject.view, first: answer),
           ),
           WaysOn([
             if (auth.may('reports.view'))
@@ -95,9 +98,10 @@ class _FilingsScreenState extends State<FilingsScreen> {
 }
 
 class _Register extends StatefulWidget {
-  const _Register({super.key, required this.desk, required this.first});
+  const _Register({super.key, required this.desk, required this.view, required this.first});
 
   final Desk desk;
+  final Map<String, String> view;
 
   /// The first page of every filing of the entity, the one due next on top.
   final Json first;
@@ -130,6 +134,7 @@ class _RegisterState extends State<_Register> with Acts {
   }
 
   Future<Json> _ask(int page) => widget.desk.filings.list(widget.desk.entityId, {
+    ...widget.view,
     if (_stage.isNotEmpty) 'status': _stage,
     'page': page,
   });
@@ -141,10 +146,19 @@ class _RegisterState extends State<_Register> with Acts {
     final disclaimer = mapOf(meta['disclaimer']);
     String said(String key, [Json? args]) => strings('legal.filing.$key', args);
 
+    // Filings are kept with the books: some of this entity's may be there and not be this reader's.
+    final closed = (meta['books_closed'] as num? ?? 0) > 0;
+
     if (listOf(widget.first['data']).isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(state: LoadState.empty, title: said('title'), body: said('none')),
+        child: StateBlock(
+          state: LoadState.empty,
+          title: said('title'),
+          body: widget.view.isEmpty || closed
+              ? said(closed ? 'notOpen' : 'none')
+              : strings('legal.view.nothing'),
+        ),
       );
     }
 
@@ -192,6 +206,7 @@ class _RegisterState extends State<_Register> with Acts {
             }),
             style: Theme.of(context).textTheme.bodySmall,
           ),
+        if (closed) ProseText(said('notOpen'), style: Theme.of(context).textTheme.bodySmall),
         ProseText(
           inLanguage(strings, disclaimer['en'], disclaimer['ar']) ?? '',
           style: Theme.of(context).textTheme.bodySmall,

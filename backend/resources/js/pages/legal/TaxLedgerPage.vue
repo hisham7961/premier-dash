@@ -41,7 +41,7 @@ import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
-const { entityId, books, book, choose } = useEntityBooks();
+const { entityId, books, book, closed, choose } = useEntityBooks();
 const { period } = useFilingPeriod();
 
 const asked = () => `${book.value?.id} ${period.value.key}`;
@@ -163,7 +163,7 @@ const claims = computed(() => found.value.claims.map((row) => ({
     <TaxLedgerTabs />
 
     <ResourceState :resource="ledger" :rows="6">
-      <NothingYet v-if="found === null" :text="t('legal.taxLedger.noBooks')" />
+      <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxLedger.noBooks')" />
       <template v-else>
         <StandingLead :label="t('legal.taxLedger.lead')" :standing="standing.word" :why="standing.why" :tone="standing.tone"><FactList :facts="facts" /></StandingLead>
 

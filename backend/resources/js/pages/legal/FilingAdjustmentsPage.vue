@@ -32,7 +32,7 @@ const DIRECTIONS = ['added_back', 'left_out'];
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
-const { entityId, books, book, choose, readInReports } = useEntityBooks();
+const { entityId, books, book, closed, choose, readInReports } = useEntityBooks();
 const { periods, period, choose: choosePeriod } = useFilingPeriod();
 
 const list = useEntityResource(
@@ -164,7 +164,7 @@ const takeOut = (row) => dialog.ask({
     <FilingsTabs />
 
     <ResourceState :resource="list" :rows="6">
-      <NothingYet v-if="found === null" :text="t('legal.filing.adjustments.noBooks')" />
+      <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.filing.adjustments.noBooks')" />
       <template v-else>
         <StandingLead :label="t('legal.filing.adjustments.lead')" :standing="standing.word" :why="standing.why" :tone="standing.tone">
           <template v-if="elsewhere.length > 0" #answer>

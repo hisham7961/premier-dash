@@ -108,6 +108,7 @@ final class FilingWords
         'submitted_in_the_future' => ['It cannot have been handed in at a time that has not come yet.', 'لا يمكن أن يكون قد قُدِّم في وقت لم يأتِ بعد.'],
         'outcome_in_the_future' => ['The answer cannot be dated on a day that has not come yet.', 'لا يمكن أن يكون تاريخ الرد في يوم لم يأتِ بعد.'],
         'outcome_before_submission' => ['The answer cannot be dated before the filing was handed in.', 'لا يمكن أن يسبق تاريخ الرد تاريخ التقديم.'],
+        'receipt_already_recorded' => ['A receipt for this is already on record.', 'إيصال هذا التقديم مسجَّل من قبل.'],
         'outcome_already_recorded' => ['The authority\'s answer to this is already on record.', 'رد الجهة على هذا مسجَّل من قبل.'],
         'rejection_without_a_reason' => ['Write down the reason the authority gave.', 'اكتب السبب الذي ذكرته الجهة.'],
         'evidence_not_named' => ['An answer recorded from the authority\'s own paper names that paper.', 'الرد المستند إلى ورقة من الجهة يذكر تلك الورقة.'],

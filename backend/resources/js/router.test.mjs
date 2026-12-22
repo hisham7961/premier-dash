@@ -119,6 +119,28 @@ test('a reader is sent to the forbidden page, not to a page pretending to be mis
     assert.deepEqual(verdict, { name: 'forbidden', query: { next: '/sales' } });
 });
 
+test('somebody whose role has no dashboard starts on a page that is theirs', async () => {
+    const start = navigation(routes.find((route) => route.name === 'dashboard'));
+    const from = async (...permissions) => {
+        reader(permissions);
+
+        return permissionGuard({ ...start, fullPath: '/' });
+    };
+
+    assert.deepEqual(await from('legal.view', 'products.view', 'sales.view'), { name: 'legal.overview' }, 'an adviser was let in for the legal center');
+    assert.deepEqual(await from('sales.view'), { name: 'sales' });
+    assert.deepEqual(await from('admin.view'), { name: 'forbidden', query: { next: '/' } }, 'a section is not one of its pages');
+    assert.deepEqual(await from(), { name: 'forbidden', query: { next: '/' } });
+    assert.equal(await from('dashboard.view', 'legal.view'), true);
+
+    // Every page it may choose opens for the person it is chosen for, so that nobody is sent round in a circle.
+    for (const { name, required } of gatedRoutes()) {
+        const chosen = await from(...required);
+        if (chosen === true || chosen.name === 'forbidden') continue;
+        assert.equal(await permissionGuard(navigation(routes.find((route) => route.name === chosen.name))), true, `${name} leads to ${chosen.name}`);
+    }
+});
+
 test('a reader reaches every route whose permissions they do hold', async () => {
     const held = ['sales.view', 'sales.view_customers'];
     reader(held);

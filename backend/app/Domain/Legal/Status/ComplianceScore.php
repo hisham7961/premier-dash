@@ -27,20 +27,30 @@ final class ComplianceScore
      */
     public static function count(Builder $obligations): array
     {
-        $rows = $obligations->clone()
+        return self::fold($obligations->clone()
             ->reorder()
             ->selectRaw('applicability, compliance_status, status_because, count(*) as tally')
             ->groupBy('applicability', 'compliance_status', 'status_because')
             ->toBase()
-            ->get();
+            ->get());
+    }
 
+    /**
+     * The same counts from duties already read. A row stands for as many duties as its `tally` says,
+     * and for one where it says nothing.
+     *
+     * @param  iterable<object>  $rows
+     * @return array<string, int>
+     */
+    public static function fold(iterable $rows): array
+    {
         $counts = [
             'total' => 0, 'applicable' => 0, 'does_not_apply' => 0, 'applicability_unknown' => 0,
             'uncovered' => 0, ...array_fill_keys(LegalObligation::STATUSES, 0),
         ];
 
         foreach ($rows as $row) {
-            $tally = (int) $row->tally;
+            $tally = (int) ($row->tally ?? 1);
             $counts['total'] += $tally;
             $counts[$row->compliance_status] = ($counts[$row->compliance_status] ?? 0) + $tally;
             $counts[match ($row->applicability) {

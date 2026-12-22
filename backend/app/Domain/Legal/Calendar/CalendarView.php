@@ -40,6 +40,9 @@ final class CalendarView
     /** @var array<int, ?Jurisdiction> */
     private array $places = [];
 
+    /** @var list<int>|null the places asked about, or null for every one of them */
+    private ?array $within = null;
+
     public function __construct(
         private readonly LegalCalendar $calendar,
         private readonly LegalEntityContext $entities,
@@ -59,15 +62,18 @@ final class CalendarView
         ?array $kinds,
         bool $withSettled,
         bool $mayNamePeople,
+        ?int $jurisdictionId = null,
     ): array {
+        $this->within = $jurisdictionId === null ? null : Jurisdiction::idsWithin($jurisdictionId);
         $this->named = LegalEntity::query()
             ->whereKey($entity === null ? $this->entities->ids() : [$entity->id])
             ->get()->keyBy('id')->all();
 
         $ofTheCompany = $companyId === null ? null : $this->holding($companyId);
-        $theirs = static fn (CalendarEntry $entry): bool => $ofTheCompany === null
+        $theirs = fn (CalendarEntry $entry): bool => ($ofTheCompany === null
             || $entry->companyId === $companyId
-            || ($entry->companyId === null && ($entry->legalEntityId === null || in_array($entry->legalEntityId, $ofTheCompany, true)));
+            || ($entry->companyId === null && ($entry->legalEntityId === null || in_array($entry->legalEntityId, $ofTheCompany, true))))
+            && ($this->within === null || in_array((int) $this->placeOf($entry)?->id, $this->within, true));
 
         $span = fn (CarbonImmutable $a, CarbonImmutable $b, bool $settled): CalendarSpan => $entity === null
             ? CalendarSpan::forTheReader($a, $b, $settled)
@@ -234,6 +240,7 @@ final class CalendarView
     {
         return LegalHoliday::query()
             ->whereIn('jurisdiction_id', array_keys($this->placesOfTheEntities()))
+            ->when($this->within !== null, fn ($q) => $q->whereIn('jurisdiction_id', $this->within))
             ->whereDate('observed_on', '>=', $from->toDateString())
             ->whereDate('observed_on', '<=', $to->toDateString())
             ->orderBy('observed_on')->orderBy('id')->get()

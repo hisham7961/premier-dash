@@ -59,6 +59,7 @@ class AiMessage extends Model
             'company_ids' => 'array',
             'connection_ids' => 'array',
             'legal_entity_ids' => 'array',
+            'legal_basis' => 'array',
             'asked_about' => 'array',
             'evidence' => 'array',
             'required_permissions' => 'array',

@@ -45,7 +45,7 @@ final class ReportAvailability
 
     public function __construct(
         private readonly CompanyContext $companies,
-        private readonly RuleReports $rules,
+        private readonly LegalReports $legal,
     ) {}
 
     /**
@@ -60,8 +60,8 @@ final class ReportAvailability
     {
         $check = $this->check($report->requires);
 
-        return $check['available'] && in_array($report->id, RuleReports::ALL, true)
-            ? ($this->rules->unmet($report->id, $from, $to) ?? $check)
+        return $check['available'] && $this->legal->answers($report->id)
+            ? ($this->legal->unmet($report->id, $from, $to) ?? $check)
             : $check;
     }
 

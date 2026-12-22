@@ -46,14 +46,21 @@ final class MissingFacts
 
     public const ASK_FOR_ACCESS = 'ask_for_access';
 
+    public const WAIT_FOR_ODOO = 'wait_for_odoo';
+
+    public const CHECK_TAXES = 'check_the_taxes';
+
     public const ANSWER = 'answer_it';
 
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
-        self::ASK_FOR_ACCESS, self::ANSWER,
+        self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::ANSWER,
     ];
+
+    /** The remedies with no page of their own: put right in Odoo, by somebody else, or beside the question. */
+    private const ELSEWHERE = [self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::ANSWER];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
     public const GAPS = [
@@ -82,6 +89,8 @@ final class MissingFacts
         'not_every_company_of_this_entity_is_open_to_the_reader' => self::ASK_FOR_ACCESS,
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => self::STATE_CURRENCY,
         'the_figures_could_not_be_stated_in_one_currency' => self::ADD_RATE,
+        'part_of_the_window_has_not_been_read' => self::WAIT_FOR_ODOO,
+        'no_document_of_this_side_carries_a_tax' => self::CHECK_TAXES,
         'no_fiscal_period_is_recorded_for_this_entity' => self::RECORD,
         'no_formation_date_is_recorded_for_this_entity' => self::RECORD,
     ];
@@ -238,7 +247,7 @@ final class MissingFacts
             'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
                 'path' => match (true) {
                     in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
-                    in_array($remedy, [self::ADD_RATE, self::ASK_FOR_ACCESS, self::ANSWER], true) => null,
+                    in_array($remedy, self::ELSEWHERE, true) => null,
                     default => '/legal/sources',
                 },
             ],

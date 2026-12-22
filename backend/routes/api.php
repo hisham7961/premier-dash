@@ -109,6 +109,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalInboxController;
 use App\Http\Controllers\Api\V1\Legal\LegalIndustryController;
 use App\Http\Controllers\Api\V1\Legal\LegalIntercompanyController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
+use App\Http\Controllers\Api\V1\Legal\LegalModuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
 use App\Http\Controllers\Api\V1\Legal\LegalPenaltyEstimateController;
@@ -144,6 +145,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
 use App\Http\Controllers\Api\V1\Legal\LegalWithholdingController;
+use App\Http\Controllers\Api\V1\Legal\LegalWorkspaceController;
 use App\Http\Controllers\Api\V1\Legal\MonitoringRunController;
 use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
 use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
@@ -176,6 +178,7 @@ use App\Http\Controllers\Api\V1\SubscriptionIntelligenceController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TaxController;
 use App\Http\Controllers\Api\V1\WhatIfController;
+use App\Http\Middleware\CapabilityIsOn;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -1173,9 +1176,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | the canonical destination for tax-compliance workflows, and migrating the navigation is
         | M3's work with compatibility redirects; re-gating a screen a reader already holds would be
         | a silent revocation dressed up as a reorganisation.
+        |
+        | Which part of the centre each address belongs to is in `CapabilityRegister`, and a part that is
+        | turned off answers here, before anything below is asked.
         */
         Route::prefix('legal')->name('legal.')
-            ->middleware('permission:legal.view')
+            ->middleware(['permission:legal.view', CapabilityIsOn::class])
             ->group(function (): void {
 
                 // The vocabulary a client needs before it can offer a form: which fact keys exist,
@@ -2081,6 +2087,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::middleware('permission:legal.manage_settings')->group(function (): void {
                     Route::get('settings', [LegalSettingsController::class, 'show'])->name('settings.show');
                     Route::middleware('reauth')->patch('settings', [LegalSettingsController::class, 'update'])->name('settings.update');
+
+                    // Which parts of the centre are on, for everybody, a place or one company, and what
+                    // each needs from outside before what it says can be relied on.
+                    Route::get('modules', [LegalModuleController::class, 'index'])->name('modules.index');
+                    Route::middleware('reauth')->put('modules/{module}', [LegalModuleController::class, 'update'])->name('modules.update');
                 });
 
                 /*
@@ -2396,6 +2407,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
 
                 /*
+                | The workspace: what an answer offered, asked for by the reader. An assistant can
+                | offer a file and never makes one, so the permission, the limit and the line in the
+                | trail are those of the person who presses the button.
+                */
+                Route::post('entities/{entity}/advisor-packs', [LegalWorkspaceController::class, 'advisorPack'])
+                    ->whereNumber('entity')
+                    ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,advisor_pack'])
+                    ->name('entities.advisor-packs.store');
+
+                /*
                 | Compliance reports: the question, a name to ask it again under, and the file. The
                 | file goes through the one export path, with its row, its token and its audit entry.
                 | Several entities are asked about here, by name in `entities`; one at its own address.
@@ -2412,6 +2433,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereAlpha('dataset')->name('show');
                         Route::post('exports', [ComplianceReportController::class, 'export'])
                             ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,compliance_report'])->name('export');
+                        Route::post('evidence-package', [ComplianceReportController::class, 'package'])
+                            ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,evidence_package'])->name('package');
 
                         Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                             Route::post('saved', [ComplianceReportController::class, 'store'])->name('saved.store');
@@ -3350,6 +3373,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *   `legal.approve_actions`       decide a verdict on a claim, and let a person use
                  *                                 a text drafted about a recall.
                  */
+                Route::get('choices/view', [LegalChoiceController::class, 'view'])->name('choices.view');
                 Route::get('choices/accepted-texts', [LegalChoiceController::class, 'acceptedTexts'])->name('choices.accepted-texts');
                 Route::get('choices/people', [LegalChoiceController::class, 'people'])
                     ->middleware('permission:legal.manage_obligations')->name('choices.people');

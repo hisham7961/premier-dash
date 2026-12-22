@@ -55,6 +55,9 @@ final class DerivedFigures
 {
     private const NO_FISCAL_YEAR = 'no_fiscal_period_is_recorded_for_this_entity';
 
+    /** Marks a figure that is missing because no document of its side of trade carries a tax. */
+    private const UNTAXED = 'nothing_is_taxed';
+
     /** @param  bool  $isForAReader  whether somebody is to be shown the figure, and so has to hold every book behind it */
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
@@ -153,9 +156,38 @@ final class DerivedFigures
         }
 
         /** @var CarbonImmutable $from */
+        $unread = EntityBooks::whyNotReadBackTo($companies, $this->tradesFrom($entity, $from)->toDateString());
+
+        if ($unread !== null) {
+            return $this->gap($answer, 'part_of_the_window_has_not_been_read', (string) $unread->reason, $unread->detail, $unread->detailAr);
+        }
+
         $metric = $this->sum($figure, $companies, $from->toDateString(), $asOf->toDateString(), $currency);
 
-        return $answer + ['metric' => $metric, 'gap' => $metric->isAvailable() ? null : 'the_figures_could_not_be_stated_in_one_currency'];
+        return $answer + ['metric' => $metric, 'gap' => match (true) {
+            $metric->isAvailable() => null,
+            self::isUntaxed($metric) => 'no_document_of_this_side_carries_a_tax',
+            default => 'the_figures_could_not_be_stated_in_one_currency',
+        }];
+    }
+
+    /**
+     * Whether a figure is missing because nothing on that side of trade carries a tax.
+     *
+     * Books like these say nothing about how much of the trade is taxable. Somebody who supposes
+     * that all of it is has to say so, and asks this first.
+     */
+    public static function isUntaxed(Metric $figure): bool
+    {
+        return ($figure->meta[self::UNTAXED] ?? false) === true;
+    }
+
+    /** The first day of a window on which there was a business to trade. */
+    private function tradesFrom(LegalEntity $entity, CarbonImmutable $from): CarbonImmutable
+    {
+        $formed = $this->formationDate($entity);
+
+        return $formed !== null && $formed->greaterThan($from) ? $formed : $from;
     }
 
     /**
@@ -259,6 +291,10 @@ final class DerivedFigures
         $rows = $declared['from_tax_rows']
             ? PostedTax::rows($companies, $from->toDateString(), $to->toDateString(), $moveTypes)
             : $this->lineRows($companies, $from->toDateString(), $to->toDateString(), $moveTypes);
+
+        if ($declared['from_tax_rows'] && $rows->isEmpty() && $this->lineRows($companies, $from->toDateString(), $to->toDateString(), $moveTypes)->isNotEmpty()) {
+            return $empty + ['unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE];
+        }
 
         /** @var array<string, MoneySum> $sums */
         $sums = [];
@@ -495,6 +531,10 @@ final class DerivedFigures
             ? PostedTax::rows($companies, $from, $to, $moveTypes)
             : $this->lineRows($companies, $from, $to, $moveTypes);
 
+        if ($declared['from_tax_rows'] && $rows->isEmpty() && $this->lineRows($companies, $from, $to, $moveTypes)->isNotEmpty()) {
+            return self::untaxed($declared['customer']);
+        }
+
         $sum = new MoneySum($currency, $this->converter ?? CurrencyConverter::make());
 
         foreach ($rows as $row) {
@@ -507,6 +547,17 @@ final class DerivedFigures
         }
 
         return Metric::summed($sum);
+    }
+
+    /**
+     * Trade with no tax on any of it. A business that has not registered yet charges none, and a
+     * nought here would tell exactly that business it is far below the limit.
+     */
+    private static function untaxed(bool $customer): Metric
+    {
+        return $customer
+            ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, 'No sale in these books carries a tax, so how much of them is taxable is not known.', [self::UNTAXED => true], 'لا تحمل أي مبيعات في هذه الدفاتر ضريبة، فلا يُعرف كم منها خاضع للضريبة.')
+            : Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, 'No purchase in these books carries a tax, so how much of them is taxable is not known.', [self::UNTAXED => true], 'لا تحمل أي مشتريات في هذه الدفاتر ضريبة، فلا يُعرف كم منها خاضع للضريبة.');
     }
 
     /**
