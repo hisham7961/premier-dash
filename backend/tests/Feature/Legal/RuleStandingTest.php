@@ -293,7 +293,7 @@ final class RuleStandingTest extends TestCase
         // Nobody has said what the new rate is, so there is no figure and not a figure of nought.
         $this->actingAs($reader)->getJson($path)->assertOk()
             ->assertJsonPath('data.figure.total.state', 'unavailable')
-            ->assertJsonPath('data.figure.total.reason', Unavailable::NO_RATE_RULE_IN_FORCE);
+            ->assertJsonPath('data.figure.total.reason', Unavailable::NOTHING_TO_COMPARE);
 
         $this->actingAs($this->watcher())->postJson("/api/v1/legal/changes/{$change->id}/recommendations", [
             'kind' => 'amend_rule', 'what' => 'The rate becomes nine per cent.', 'legal_rule_version_id' => $rule->id,

@@ -11,7 +11,8 @@
  *
  * Each screen is taken in Arabic and English, light and dark, on a desktop and a phone, unless its
  * options narrow it: `locales`, `themes`, `sizes` (`desktop`, `phone`), `as` (`owner`, `reader`),
- * `click` and `select` as in `shoot.mjs`. It exits non-zero on a console error, on an API answer of
+ * `click` and `select` as in `shoot.mjs`. A state the demo data is never in is asked for by name:
+ * `"answers":{"/legal/sources":403}` for a refusal, or a body in place of the number. It exits non-zero on a console error, on an API answer of
  * 4xx or 5xx, and where the page is wider than the window, which are the parts a machine can judge.
  */
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -41,13 +42,20 @@ for (const [name, path, opts = {}] of process.argv.slice(2).map((a) => JSON.pars
         });
         const page = await context.newPage();
 
-        page.on('console', (m) => { if (m.type() === 'error') faults.push(`${shot}: ${m.text()}`); });
+        const wanted = (address) => new URL(address, BASE).pathname.replace('/api/v1', '') in (opts.answers ?? {});
+        page.on('console', (m) => { if (m.type() === 'error' && !wanted(m.location().url)) faults.push(`${shot}: ${m.text()}`); });
         page.on('pageerror', (e) => faults.push(`${shot}: ${e.message}`));
         page.on('response', (r) => {
-          if (r.url().includes('/api/') && r.status() >= 400) {
+          if (r.url().includes('/api/') && r.status() >= 400 && !wanted(r.url())) {
             faults.push(`${shot}: ${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`);
           }
         });
+
+        for (const [asked, answer] of Object.entries(opts.answers ?? {})) {
+          await page.route((url) => url.pathname === `/api/v1${asked}`, (route) => route.fulfill(typeof answer === 'number'
+            ? { status: answer, json: { message: 'Asked for by the photographer' } }
+            : { json: answer }));
+        }
 
         await page.addInitScript(({ token, language, chosen }) => {
           sessionStorage.setItem('premier.token', token);

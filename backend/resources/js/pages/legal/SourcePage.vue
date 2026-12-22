@@ -1,0 +1,158 @@
+<script setup>
+/*
+ * One place the law is read from: whether it was read in time, what was recorded from it, and what
+ * has changed in it.
+ */
+import { computed, ref, watch } from 'vue';
+import ActForm from '../../components/legal/ActForm.vue';
+import BackTo from '../../components/legal/BackTo.vue';
+import ChangeRows from '../../components/legal/source/ChangeRows.vue';
+import Copies from '../../components/legal/source/Copies.vue';
+import FactList from '../../components/legal/FactList.vue';
+import LeadFigure from '../../components/LeadFigure.vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import Looks from '../../components/legal/source/Looks.vue';
+import OptionalSection from '../../components/legal/OptionalSection.vue';
+import PageSection from '../../components/PageSection.vue';
+import ResourceState from '../../components/ResourceState.vue';
+import SourceCare from '../../components/legal/source/SourceCare.vue';
+import StateBlock from '../../components/StateBlock.vue';
+import StatusChip from '../../components/StatusChip.vue';
+import TextsOnRecord from '../../components/legal/source/TextsOnRecord.vue';
+import UiButton from '../../components/UiButton.vue';
+import { legalChanges, legalSources as api } from '../../api/endpoints.js';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { formatDateTime } from '../../lib/format.js';
+import { said } from '../../lib/legalDuty.js';
+import { languageName, placeName, sourceBody, sourceFields } from '../../lib/legalSources.js';
+import { useAuthStore } from '../../stores/auth.js';
+import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useResource } from '../../composables/useResource.js';
+import { useUiStore } from '../../stores/ui.js';
+import { useI18n } from '../../i18n/index.js';
+
+const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
+const id = useRecordId('source');
+const mayKeep = computed(() => auth.can('legal.manage_jurisdictions'));
+
+const record = useCompanyResource((signal) => api.one(id.value, signal), () => id.value);
+const changes = useCompanyResource((signal) => legalChanges.list({ source_id: id.value, state: 'all' }, signal), () => id.value);
+const copies = useCompanyResource((signal) => api.copies(id.value, signal), () => id.value);
+const looks = useCompanyResource((signal) => api.looks(id.value, signal), () => id.value);
+
+const source = computed(() => record.data.value?.data ?? null);
+const meta = computed(() => record.data.value?.meta ?? {});
+const title = computed(() => (source.value ? inLocale(source.value, 'name', locale.value) : t('legal.source.source')));
+const found = computed(() => changes.data.value?.data ?? []);
+
+const reload = () => [record, changes, copies, looks].forEach((resource) => resource.load());
+
+/* ── What it is ────────────────────────────────────────────────────────────────────────── */
+
+const when = (value) => (value ? formatDateTime(value, locale.value) : t('legal.source.never'));
+const reads = computed(() => [
+    { key: 'last', label: t('legal.source.lastRead'), value: when(source.value.last_checked_at) },
+    { key: 'every', label: t('legal.source.often'), value: source.value.staleness_days ? tn('legal.source.everyDays', source.value.staleness_days) : t('legal.source.everyUnset') },
+]);
+
+const facts = computed(() => {
+    const row = source.value;
+
+    return [
+        { key: 'place', label: t('legal.source.place'), value: placeName(row, locale.value) },
+        { key: 'authority', label: t('legal.source.authority'), value: inLocale(row.authority, 'name', locale.value) },
+        { key: 'kind', label: t('legal.source.kind'), value: said(row.worded.kind, locale.value) },
+        { key: 'document', label: t('legal.source.document'), value: row.document_identifier },
+        { key: 'language', label: t('legal.source.language'), value: languageName(row.original_language, locale.value) },
+        { key: 'weight', label: t('legal.source.weight'), value: said(row.worded.trust_tier, locale.value) },
+        { key: 'copies', label: t('legal.source.copies'), value: t(`legal.source.${row.text_is_permitted ? 'copyAllowed' : 'fingerprintOnly'}`), note: row.terms_note },
+    ];
+});
+
+/** A link only for an address a browser opens as a page. */
+const opens = computed(() => /^https?:\/\//i.test(source.value.url ?? ''));
+
+/* ── Correcting it ─────────────────────────────────────────────────────────────────────── */
+
+/** The places a source can speak for are asked for only when somebody opens the form. */
+const places = useResource((signal) => api.places(signal));
+const correcting = ref(false);
+const known = computed(() => (places.data.value?.data ?? []).map(({ jurisdiction }) => jurisdiction));
+watch(correcting, (open) => { if (open && !places.data.value) places.load(); });
+
+const held = computed(() => ({ ...source.value, jurisdiction_id: source.value.jurisdiction ? String(source.value.jurisdiction.id) : '' }));
+
+function corrected(answer) {
+    // A new address is a new place to read, so the permission to read the old one is gone.
+    useUiStore().toast(answer.meta?.note ?? t('app.saved'), 'success');
+    reload();
+}
+</script>
+
+<template>
+  <LegalPage :title="title">
+    <BackTo :to="{ name: 'legal.sources' }" :label="t('legal.source.back')" />
+    <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.source.notHere')" :body="t('legal.source.notHereBody')" :retryable="false" />
+    <ResourceState v-else :resource="record" :rows="6">
+      <LeadFigure :label="t('legal.source.reading')" :statement="said(source.worded.health, locale)">
+        <FactList :facts="reads" />
+        <template #answer>
+          <p class="why">{{ said(source.health, locale) }}</p>
+          <p v-if="source.undecided_changes > 0" class="waits"><StatusChip tone="warning" :label="tn('legal.source.changesWaiting', source.undecided_changes)" /></p>
+        </template>
+      </LeadFigure>
+
+      <OptionalSection :title="t('legal.source.itsChanges')" :resource="changes" :count="found.length">
+        <div class="framed"><ChangeRows :changes="found" of-one /></div>
+      </OptionalSection>
+
+      <TextsOnRecord :source="source" :meta="meta" @changed="reload" />
+      <Copies :source="source" :copies="copies" :may-bring="mayKeep" @changed="reload" />
+      <SourceCare :source="source" :people="meta.possible_readers" @changed="reload" />
+
+      <PageSection :title="t('legal.source.about')">
+        <template v-if="mayKeep" #actions>
+          <UiButton size="sm" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton>
+        </template>
+        <div class="boxed">
+          <FactList :facts="facts" />
+          <p v-if="source.url" class="address">
+            <span>{{ t('legal.source.address') }}</span>
+            <a v-if="opens" :href="source.url" target="_blank" rel="noopener noreferrer" dir="ltr">{{ source.url }}</a>
+            <bdi v-else dir="ltr">{{ source.url }}</bdi>
+          </p>
+        </div>
+      </PageSection>
+
+      <PageSection :title="t('legal.source.looks')"><Looks :looks="looks" /></PageSection>
+
+      <ActForm
+        :open="correcting && known.length > 0"
+        :title="t('legal.source.correctOf', { name: asWritten(title) })"
+        :action="t('app.save')"
+        size="lg"
+        :fields="sourceFields(meta.worded, known, { t, locale })"
+        :held="held"
+        :send="(body) => api.correct(source.id, sourceBody(body, known))"
+        @close="correcting = false"
+        @done="corrected"
+      />
+    </ResourceState>
+  </LegalPage>
+</template>
+
+<style scoped>
+.why { margin: 6px 0 0; max-width: 34rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.waits { margin: 8px 0 0; }
+.boxed { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.address { display: grid; gap: 2px 14px; margin: 0; padding-block: 7px; font-size: 14px; line-height: 1.7; border-block-start: 1px solid var(--border); }
+.address span { color: var(--text-muted); }
+.address a { justify-self: start; min-width: 0; color: var(--brand-ink); overflow-wrap: anywhere; }
+@media (min-width: 641px) {
+    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+}
+@media (min-width: 480px) {
+    .address { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
+</style>

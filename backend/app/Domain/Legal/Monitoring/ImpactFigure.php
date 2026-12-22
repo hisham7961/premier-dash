@@ -47,10 +47,10 @@ final readonly class ImpactFigure
 
         if ($rates === []) {
             return $answer(Metric::unavailable(
-                Unavailable::NO_RATE_RULE_IN_FORCE,
-                'Nobody has recorded a new rate for this change, so its cost cannot be worked out.',
+                Unavailable::NOTHING_TO_COMPARE,
+                'Nobody has recorded a new rate for this change.',
                 [],
-                'لم يسجّل أحد نسبة جديدة لهذا التغيير، فلا يمكن حساب كلفته.',
+                'لم يسجّل أحد نسبة جديدة لهذا التغيير.',
             ));
         }
 

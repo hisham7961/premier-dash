@@ -6,7 +6,7 @@
  * the pages beside this one.
  */
 import { computed, shallowRef, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useAddressFilters } from './useAddressFilters.js';
 import { useCompanyResource } from './useLegalScope.js';
 import { useLegalEntityStore } from '../stores/legalEntities.js';
 import { inLocale } from '../lib/bilingual.js';
@@ -17,18 +17,9 @@ import { useI18n } from '../i18n/index.js';
  * @param {string[]} names the filters this page understands, `entity` among them where it has it
  */
 export function useAcrossEntities(loader, names) {
-    const route = useRoute();
-    const router = useRouter();
     const directory = useLegalEntityStore();
     const { t, locale } = useI18n();
-
-    const here = route.path;
-
-    // Following a link out of the page changes the address before the page is gone. That is not a
-    // new question to ask of it.
-    const asked = computed((before) => (route.path !== here && before
-        ? before
-        : Object.fromEntries(names.filter((name) => route.query[name]).map((name) => [name, String(route.query[name])]))));
+    const { asked, filters, address, set, clear } = useAddressFilters(names);
 
     const resource = useCompanyResource((signal) => loader(asked.value, signal), () => JSON.stringify(asked.value));
 
@@ -38,16 +29,10 @@ export function useAcrossEntities(loader, names) {
 
     directory.ensure();
 
-    function address(changes) {
-        const query = { ...asked.value, ...changes };
-
-        return { path: here, query: Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined && value !== null && value !== '')) };
-    }
-
     return {
         resource,
         answer,
-        filters: computed(() => Object.fromEntries(names.map((name) => [name, asked.value[name] ?? '']))),
+        filters,
         /** "Every entity", then each by name. One entity is no choice, so there is none to draw. */
         entities: computed(() => (directory.rows.length < 2 ? [] : [
             { value: '', label: t('legal.across.everyEntity') },
@@ -55,7 +40,7 @@ export function useAcrossEntities(loader, names) {
         ])),
         narrowed: computed(() => Object.keys(asked.value).length),
         address,
-        set: (changes) => router.replace(address(changes)),
-        clear: () => router.replace({ path: here, query: {} }),
+        set,
+        clear,
     };
 }
