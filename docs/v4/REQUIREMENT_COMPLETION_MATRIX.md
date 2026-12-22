@@ -40,10 +40,10 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 423 |
+| `planned` | 420 |
 | `partial` | 272 |
 | `implemented` | 71 |
-| `tested` | 106 |
+| `tested` | 109 |
 | `externally blocked` | 6 |
 | **total** | **878** |
 
@@ -52,7 +52,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M1 | 36 | 59 | 9 | 31 | — | — | 135 |
 | M2 | 12 | 28 | 15 | 24 | — | 4 | 83 |
 | M3 | 18 | 48 | 35 | 6 | — | 1 | 108 |
-| M4 | 75 | 35 | 5 | 1 | — | — | 116 |
+| M4 | 72 | 35 | 5 | 4 | — | — | 116 |
 | M5 | 55 | 27 | 6 | 8 | — | — | 96 |
 | M6 | 44 | 12 | — | 36 | — | — | 92 |
 | M7 | 61 | 21 | — | — | — | — | 82 |
@@ -127,7 +127,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**97** now `partial`, **62** now `implemented`, **106** now `tested` — 265 of 878 sub-capabilities.
+**97** now `partial`, **62** now `implemented`, **109** now `tested` — 268 of 878 sub-capabilities.
 
 ## Index
 
@@ -3044,7 +3044,7 @@ The owner wants one integrated tax centre that covers twenty-five named tax doma
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 17 | 12 | 2 | 2 |
+| 14 | 12 | 2 | 5 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -3063,9 +3063,9 @@ The owner wants one integrated tax centre that covers twenty-five named tax doma
 | `R10.13` | M4 | `tested` ⟵ | Forecast when a monitored threshold will be crossed, stating the assumptions used and refusing to forecast at all when history or source coverage is insufficient. |
 | `R10.14` | M4 | `partial` | Extend registration-monitoring findings to the per-jurisdiction registration: tax charged while not registered there, nothing charged while registered, charges before or after the registration window, and a registration number Odoo does not evidence — adding codes to the existing consistency engine rather than building a second one. |
 | `R10.15` | M4 | `partial` ⟵ | Apply exemptions, reliefs and exclusions to the taxable base strictly as the approved rule version defines them, and name each applied relief, with its rule reference, in the calculation trace. |
-| `R10.16` | M4 | `planned` | Hold a tax credits register per entity, jurisdiction and period and apply eligible credits against the computed liability, recording the eligibility basis and evidence and flagging a credit as review-required where eligibility is uncertain. |
-| `R10.17` | M4 | `planned` | Maintain a tax loss schedule per entity and jurisdiction — losses arising, utilised and carried forward (or back) by period — honouring the governing rule's expiry and utilisation limits. |
-| `R10.18` | M4 | `planned` | Record a tax provision per entity, jurisdiction and period as an estimated, approval-bound figure that is never posted to Odoo and never presented as a recorded accrual. |
+| `R10.16` | M4 | `tested` ⟵ | Hold a tax credits register per entity, jurisdiction and period and apply eligible credits against the computed liability, recording the eligibility basis and evidence and flagging a credit as review-required where eligibility is uncertain. |
+| `R10.17` | M4 | `tested` ⟵ | Maintain a tax loss schedule per entity and jurisdiction — losses arising, utilised and carried forward (or back) by period — honouring the governing rule's expiry and utilisation limits. |
+| `R10.18` | M4 | `tested` ⟵ | Record a tax provision per entity, jurisdiction and period as an estimated, approval-bound figure that is never posted to Odoo and never presented as a recorded accrual. |
 | `R10.19` | M4 | `partial` ⟵ | Provide the transaction-tax module (VAT, GST and sales tax) computing output and input tax by return line per jurisdiction and period from posted facts and the approved rule, with the recoverable/non-recoverable split taken from the owner's declared return line. |
 | `R10.20` | M4 | `planned` | Provide the corporate income tax module covering federal and state (sub-jurisdiction) layers, building the taxable base from accounting entries with explicit, rule-defined book-to-tax adjustments rather than from transaction tax lines. |
 | `R10.21` | M4 | `planned` | Provide the withholding tax module computing the payer-side withholding obligation on applicable payments and counterparties per the approved rule, separately from VAT and from the recorded withholding return line. |
@@ -3235,27 +3235,45 @@ The owner wants one integrated tax centre that covers twenty-five named tax doma
 
 *Notes.* TaxCategory::ZERO_RATED/EXEMPT/OUT_OF_SCOPE and TaxClassification::ZERO_OR_EXEMPT describe recorded taxes and the owner's return-line declaration, not statutory relief; TaxClassification deliberately does not distinguish zero-rated from exempt, so the distinction has to come from the rule, not the books.
 
-**`R10.16` — M4 · `planned`**
+**`R10.16` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A credits table and application step exist; a test applies an approved credit to a computed liability and shows liability before credit, credit applied and liability after as separate figures in the trace, and shows a credit with uncertain eligibility excluded from the figure and surfaced as review-required.
 
-*Remaining.* Nothing in the repository models a tax credit — no credits table, no migration, no application step, no eligibility or review-required state (grep for tax_credit / credits_register over backend/app/Domain, backend/app/Models and backend/database/migrations returns nothing).
+*Evidence.* TaxCredits.php and Tax/CreditsApplied.php: a register per entity, jurisdiction, tax and period on the shared Tax/TaxLedger.php lifecycle (proposed, approved against a digest, superseded, never edited; frozen by a database trigger). Approved and eligible credits reduce the estimate and all three figures are shown; a credit of uncertain eligibility is left out and put up for review; one that runs outside the period, or is in another currency or jurisdiction, is named and not applied.
+
+*Tests.* `an_approved_credit_reduces_the_computed_liability_and_all_three_figures_are_shown`, `a_credit_of_uncertain_eligibility_is_left_out_of_the_figure_and_put_up_for_review`, `a_credit_that_runs_outside_the_period_is_named_and_not_divided`, `two_businesses_keep_two_registers_even_for_somebody_who_runs_both`
+
+*Remaining.* No screen shows the register yet (R10.33). An approved entry with a mistyped period cannot be released.
 
 *Notes.* Nothing in the repository models a credit. A credit reduces tax, not the base — keep it a distinct step from R10.15 in the trace so the two are separable.
 
-**`R10.17` — M4 · `planned`**
+**`R10.17` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A loss schedule endpoint returns the opening balance, movement and closing balance by period; tests cover a utilisation cap that leaves an unused balance, a loss expiring under the rule, and a replay of an earlier year that reproduces the same carried-forward balance.
 
-*Remaining.* No tax loss schedule exists — nothing records losses arising, utilised or carried forward, and no rule consumes an expiry or utilisation limit.
+*Evidence.* Tax/LossSchedule.php derives the schedule on each read from the approved period results (TaxPeriodResults.php) and the loss relief in force (Tax/LossRelief.php, a kind of rule of its own): oldest loss first, the ceiling and the expiry the rule states, and a stop where a year is missing, a relief is disputed or a currency differs. A carry-back is named with the profit it could reach and is never applied by itself.
+
+*Tests.* `the_oldest_loss_is_used_first`, `a_ceiling_leaves_part_of_a_loss_unused_and_it_is_carried_on`, `what_is_left_of_a_loss_expires_when_the_rule_says_so`, `a_year_nobody_recorded_stops_the_schedule_there`, `a_carry_back_is_named_with_the_profit_left_to_reach_and_never_applied`
+
+*Remaining.* No screen shows the schedule yet (R10.33).
 
 *Notes.* Multi-period state: the schedule must be reproducible from approved rule versions and recorded facts, not stored as a running total nobody can re-derive.
 
-**`R10.18` — M4 · `planned`**
+**`R10.18` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A provision record carries amount, currency, period, basis and an approval state with propose/approve/withdraw transitions, and an approved provision is immutable; a test proves the provision reaches no Odoo mirror table and is rendered as estimated with its basis sentence.
 
-*Remaining.* No tax provision record exists — no table, model or propose/approve/withdraw lifecycle, and nothing renders a provision as an estimated figure with a basis sentence.
+*Evidence.* Tax/TaxProvisions.php on the shared Tax/TaxLedger.php: an estimate per entity, jurisdiction, tax and period, carried only once an approval of its exact content is spent on it, one carried figure for any one day by a database constraint, and served as an estimate with its basis in both languages. Nothing in it reaches a table Odoo owns.
+
+*Tests.* `an_approved_entry_is_carried_as_an_estimate_with_its_basis_in_both_languages`, `an_approval_is_for_every_part_of_what_was_signed`, `the_database_refuses_two_carried_entries_that_share_a_day`, `nothing_here_reaches_what_odoo_owns`
+
+*Remaining.* No screen shows the provisions yet (R10.33).
 
 *Notes.* Model it on backend/app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php + backend/app/Models/CashFlowAssumption.php (PROPOSED/APPROVED/REJECTED/WITHDRAWN, approved figure immutable), but use `use CompanyScoped;` as backend/app/Models/BudgetPlan.php does — CashFlowAssumption's isolation rests on every caller remembering a whereIn, and its approval writes no audit row.
 
