@@ -1290,7 +1290,7 @@ export default {
                 late: 'Days late',
                 title: 'Day to answer by',
                 by: 'Answer by {date}',
-                zone: 'The day ends where the authority is ({zone}).',
+                zone: 'The day ends on {zone} time.',
                 stated: 'The letter gives this day.',
                 counted: 'Counted as {period} {from}.',
                 countedFrom: 'Counted as {period} {from}, {date}.',

@@ -2,9 +2,65 @@
 /// is invented. The web's are in `resources/js/testing/legalPapers.mjs`.
 library;
 
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/data/file_source.dart';
+
 import 'legal_screen.dart';
 
 typedef Json = Map<String, dynamic>;
+
+extension Reading on LegalScreen {
+  /// The last request of this path.
+  Asked last(String path) => asked.lastWhere((one) => one.path == path);
+
+  /// These lines, one under the other and with nothing between them.
+  bool reads(List<String> words) => [
+    for (var i = 0; i + words.length <= lines.length; i++)
+      [for (var j = 0; j < words.length; j++) lines[i + j].contains(words[j])].every((yes) => yes),
+  ].contains(true);
+}
+
+/// Stands in for the phone's files and its camera.
+class HeldFiles extends FileSource {
+  HeldFiles(this.next);
+
+  ChosenFile? next;
+  List<String> offered = const [];
+
+  @override
+  Future<ChosenFile?> choose(List<String> extensions) async {
+    offered = extensions;
+
+    return next;
+  }
+
+  @override
+  bool get hasCamera => true;
+
+  @override
+  Future<ChosenFile?> photograph() async => next;
+}
+
+/// Whatever the page asks this phone for, it is given [file].
+HeldFiles handsOver(ChosenFile? file) {
+  final files = HeldFiles(file);
+  FileSource.instance = files;
+  addTearDown(() => FileSource.instance = const FileSource());
+
+  return files;
+}
+
+/// A file of this name on this machine, gone when the test is.
+File fileHere(String name) {
+  final folder = Directory.systemTemp.createTempSync('papers');
+  addTearDown(() {
+    if (folder.existsSync()) folder.deleteSync(recursive: true);
+  });
+
+  return File('${folder.path}/$name')..writeAsStringSync('%PDF-1.4 invented');
+}
 
 Json both(String en, String ar) => {'en': en, 'ar': ar};
 
@@ -41,9 +97,10 @@ const authority = {
   'name': 'Example Commercial Registry',
   'name_ar': 'السجل التجاري المثال',
 };
-const _place = {'id': 1, 'name': 'Kuwait', 'name_ar': 'الكويت'};
+const place = {'id': 1, 'name': 'Kuwait', 'name_ar': 'الكويت'};
 
-final _uncounted = unavailable('not_yet_measured', 'Awaiting review.', 'بانتظار المراجعة.');
+/// Days nobody can count yet.
+final uncounted = unavailable('not_yet_measured', 'Awaiting review.', 'بانتظار المراجعة.');
 
 /// Where a paper stands in time: `ends('2027-01-31', 40)`, `ends('2026-12-10', -12)`, or `ends()`.
 Json ends([String? on, int? days, Json over = const {}]) => {
@@ -58,7 +115,7 @@ Json ends([String? on, int? days, Json over = const {}]) => {
     <= 60 => 'lapsing',
     _ => 'current',
   },
-  'days_remaining': days == null ? _uncounted : {'state': 'ok', 'value': '$days'},
+  'days_remaining': days == null ? uncounted : {'state': 'ok', 'value': '$days'},
   'note': '',
   'note_ar': '',
   ...over,
@@ -99,7 +156,7 @@ Json paperRow([Json over = const {}]) => {
   'scan_state': 'not_scanned',
   'encrypted_at_rest': true,
   'content_flags': <String>[],
-  'jurisdiction': _place,
+  'jurisdiction': place,
   'authority': authority,
   'expiry': ends('2027-01-31', 40),
   'to_check': 0,
@@ -238,7 +295,7 @@ final aroundPapers = <String, Object>{
   },
   '/legal/jurisdictions': {
     'data': [
-      {..._place, 'code': 'KW', 'level': 'country'},
+      {...place, 'code': 'KW', 'level': 'country'},
     ],
   },
 };

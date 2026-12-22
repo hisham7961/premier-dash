@@ -172,7 +172,7 @@ return static function (LegalDemoWorld $world): void {
         ['kind' => 'wording', 'text' => 'With reference to your letter EX/2026/0412, please find our answer below.', 'text_ar' => 'بالإشارة إلى كتابكم رقم EX/2026/0412، نفيدكم بما يلي.'],
         ['kind' => 'statement', 'text' => 'Our trade licence No. EX-1234567 is enclosed.', 'text_ar' => 'نرفق رخصتنا التجارية رقم EX-1234567.', 'rests_on' => [['kind' => 'document', 'document_id' => $licence['id'], 'quote' => 'Licence No: EX-1234567']]],
         ['kind' => 'statement', 'text' => 'The audited statements for 2025 were signed on time.', 'text_ar' => 'وُقِّعت القوائم المدققة لعام 2025 في موعدها.', 'rests_on' => []],
-        ['kind' => 'gap', 'text' => 'The date on which the statements will be handed over.', 'text_ar' => 'تاريخ تسليم القوائم.'],
+        ['kind' => 'gap', 'about' => ['for' => 'missing_item', 'title' => 'Audited financial statements for 2025', 'title_ar' => 'القوائم المالية المدققة لعام 2025']],
     ]]);
 
     $overdue = $arrives([

@@ -1347,7 +1347,7 @@ export default {
                 late: 'أيام التأخر',
                 title: 'موعد الرد',
                 by: 'يُرد عليها قبل نهاية يوم {date}',
-                zone: 'ينتهي اليوم بتوقيت مقر الجهة ({zone}).',
+                zone: 'ينتهي اليوم بتوقيت {zone}.',
                 stated: 'ذكرت الرسالة هذا اليوم.',
                 counted: 'حُسب على أنه {period} {from}.',
                 countedFrom: 'حُسب على أنه {period} {from}، {date}.',

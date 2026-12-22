@@ -397,7 +397,6 @@ class WordsField extends StatefulWidget {
 
   final String label;
 
-  /// What it opens with. What is written afterwards is the field's own.
   final String value;
   final ValueChanged<String> onChanged;
   final String? hint;
@@ -411,6 +410,13 @@ class WordsField extends StatefulWidget {
 
 class _WordsFieldState extends State<WordsField> {
   late final _words = TextEditingController(text: widget.value);
+
+  @override
+  void didUpdateWidget(WordsField old) {
+    super.didUpdateWidget(old);
+    // Put there by another answer on the form. What is typed here comes back as it is.
+    if (widget.value != old.value && widget.value != _words.text) _words.text = widget.value;
+  }
 
   @override
   void dispose() {
@@ -579,7 +585,7 @@ class FileField extends StatelessWidget {
   }
 }
 
-enum _Asks { words, day, choice, yes, file }
+enum _Asks { words, day, choice, yes, file, own }
 
 /// One thing a [FormSheet] asks for.
 class FormAsk {
@@ -594,14 +600,16 @@ class FormAsk {
        choices = const [],
        kinds = const [],
        from = null,
-       to = null;
+       to = null,
+       draw = null;
 
   const FormAsk.day(this.name, this.label, {this.hint, this.required = false, this.from, this.to})
     : _kind = _Asks.day,
       choices = const [],
       kinds = const [],
       lines = 1,
-      number = false;
+      number = false,
+      draw = null;
 
   const FormAsk.choice(this.name, this.label, this.choices, {this.hint, this.required = false})
     : _kind = _Asks.choice,
@@ -609,7 +617,8 @@ class FormAsk {
       lines = 1,
       number = false,
       from = null,
-      to = null;
+      to = null,
+      draw = null;
 
   const FormAsk.yes(this.name, this.label, {this.hint})
     : _kind = _Asks.yes,
@@ -619,12 +628,25 @@ class FormAsk {
       lines = 1,
       number = false,
       from = null,
-      to = null;
+      to = null,
+      draw = null;
 
   /// Answered with a [ChosenFile].
   const FormAsk.file(this.name, this.label, this.kinds, {this.hint, this.required = false})
     : _kind = _Asks.file,
       choices = const [],
+      lines = 1,
+      number = false,
+      from = null,
+      to = null,
+      draw = null;
+
+  /// Asked in a way of its own, by the field [draw] gives.
+  const FormAsk.own(this.name, this.label, this.draw, {this.required = false})
+    : _kind = _Asks.own,
+      hint = null,
+      choices = const [],
+      kinds = const [],
       lines = 1,
       number = false,
       from = null,
@@ -641,6 +663,7 @@ class FormAsk {
   final bool number;
   final DateTime? from;
   final DateTime? to;
+  final Widget Function(Object? value, ValueChanged<Object?> onChanged, String? error)? draw;
 
   /// This question, as a field that holds [value].
   Widget field(Object? value, ValueChanged<Object?> onChanged, {String? error}) => switch (_kind) {
@@ -688,6 +711,7 @@ class FormAsk {
       error: error,
       onChanged: onChanged,
     ),
+    _Asks.own => draw!(value, onChanged, error),
   };
 }
 
