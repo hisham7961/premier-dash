@@ -12,7 +12,6 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Money\CurrencyConverter;
-use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -532,14 +531,7 @@ final class DerivedFigures
             );
         }
 
-        if (! $sum->isComplete()) {
-            return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
-        }
-
-        return Metric::ok(
-            Money::of($sum->total()->amount, $currency),
-            ['contributions' => $sum->contributions()],
-        );
+        return Metric::summed($sum);
     }
 
     /**

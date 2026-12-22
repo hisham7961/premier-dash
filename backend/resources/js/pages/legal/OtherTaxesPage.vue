@@ -13,7 +13,6 @@ import FigureStrip from '../../components/FigureStrip.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import MoneyText from '../../components/MoneyText.vue';
 import PageSection from '../../components/PageSection.vue';
 import RatesTable from '../../components/legal/RatesTable.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -45,12 +44,13 @@ const others = computed(() => rows.value.filter((row) => row !== lead.value));
 const nameOf = (tax) => t(`legal.otherTax.tax.${tax}`);
 const inThisLanguage = (english, arabic) => (locale.value === 'ar' ? (arabic ?? english) : english);
 
-/** What the amount it is charged on rests on, unless the estimate has just said the same. */
-const baseNote = computed(() => {
-    const { base, estimated } = lead.value;
-    const say = (metric) => figureNotes([{ label: '', metric }], { t, locale: locale.value, basis: true })[0]?.text ?? null;
+/** What the amounts beneath the estimate rest on or are missing, less what the estimate has said. */
+const scopeNotes = computed(() => {
+    const { base, estimated, excluded } = lead.value;
+    const say = (...metrics) => figureNotes(metrics.filter(Boolean).map((metric) => ({ label: '', metric })), { t, locale: locale.value, basis: true })
+        .map((note) => note.text);
 
-    return say(base) === say(estimated) ? null : say(base);
+    return say(base, excluded?.amount).filter((text) => !say(estimated).includes(text));
 });
 
 /** What the credits on the register do to the estimate, where there are any. */
@@ -72,6 +72,12 @@ const rateChanged = computed(() => {
     return dates.length > 0 ? t('legal.otherTax.rateChanged', { dates: formatList(dates, locale.value) }) : null;
 });
 
+/** The taxes with no rate on record, which is another silence than having nothing to apply one to. */
+const withoutRules = computed(() => formatList(
+    others.value.filter((row) => !row.missing && row.rules.length === 0 && row.contested.length === 0).map((row) => nameOf(row.tax)),
+    locale.value,
+));
+
 /** Why a tax has no figure, in one sentence about that tax. */
 function whyNone(row) {
     if (row.missing) return t('legal.otherTax.missing');
@@ -87,12 +93,11 @@ function whyNone(row) {
       <LeadFigure :label="nameOf(lead.tax)" :metric="lead.estimated">
         <p class="scope__period">{{ filingPeriodLabel(period, t) }}</p>
         <p class="scope__base">{{ t('legal.otherTax.base') }} <FigureValue :metric="lead.base" /></p>
-        <p v-if="baseNote" class="scope__line">{{ baseNote }}</p>
-        <p v-if="lead.excluded" class="scope__line">
-          {{ tn('legal.otherTax.excludedDocuments', lead.excluded.documents) }}
-          <MoneyText v-if="lead.excluded.amount !== null" :value="lead.excluded.amount" :currency="lead.excluded.currency" />
-          {{ inThisLanguage(lead.excluded.reason, lead.excluded.reasonAr) }}
-        </p>
+        <template v-if="lead.excluded">
+          <p class="scope__base">{{ tn('legal.otherTax.excludedDocuments', lead.excluded.documents) }} <FigureValue :metric="lead.excluded.amount" /></p>
+          <p class="scope__line">{{ inThisLanguage(lead.excluded.reason, lead.excluded.reasonAr) }}</p>
+        </template>
+        <p v-for="note in scopeNotes" :key="note" class="scope__line">{{ note }}</p>
       </LeadFigure>
 
       <ContestedRules :rules="lead.contested" />
@@ -116,6 +121,7 @@ function whyNone(row) {
             <RatesTable v-if="row.rules.length > 0" class="other__rates" :rates="row.rules" />
           </li>
         </ul>
+        <p v-if="withoutRules" class="elsewhere">{{ t('legal.otherTax.noRulesFor', { taxes: withoutRules }) }}</p>
       </PageSection>
 
       <p v-if="payload?.sales_tax_is_elsewhere" class="elsewhere">
@@ -181,4 +187,5 @@ function whyNone(row) {
     color: var(--text-muted);
 }
 .elsewhere a { font-weight: 600; color: var(--brand-ink); }
+.others + .elsewhere { margin-block-start: 10px; }
 </style>
