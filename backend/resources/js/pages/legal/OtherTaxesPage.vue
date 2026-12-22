@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue';
 import ContestedRules from '../../components/legal/ContestedRules.vue';
+import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import FigureValue from '../../components/FigureValue.vue';
@@ -18,9 +19,11 @@ import PageSection from '../../components/PageSection.vue';
 import RatesTable from '../../components/legal/RatesTable.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import { isolateFigures } from '../../components/figureText.js';
 import { legal as api } from '../../api/endpoints.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
@@ -41,6 +44,28 @@ const meta = computed(() => position.data.value?.meta ?? {});
 const rows = computed(() => taxRows(payload.value));
 const lead = computed(() => leadRow(rows.value));
 const others = computed(() => rows.value.filter((row) => row !== lead.value));
+
+/* A tax worked out country by country may have a figure in one of them and none for them all. */
+const isWorkedOut = (row) => isAvailable(row.estimated) || row.places.some(({ estimated }) => isAvailable(estimated));
+const worked = computed(() => others.value.filter(isWorkedOut));
+const silent = computed(() => others.value.filter((row) => !isWorkedOut(row)));
+
+const placeColumns = (row) => [
+    { key: 'name', label: t('legal.otherTax.place'), primary: true, prose: true },
+    { key: 'base', label: t('legal.otherTax.base'), numeric: true },
+    { key: 'estimated', label: t('legal.otherTax.estimated'), numeric: true },
+    ...(row.places.some((place) => place.after_credits) ? [{ key: 'after_credits', label: t('legal.otherTax.afterCredits'), numeric: true }] : []),
+];
+const placeRows = (row) => row.places.map((place) => ({
+    ...place,
+    id: place.jurisdiction.id,
+    name: inLocale(place.jurisdiction, 'name', locale.value),
+    reasons: figureNotes([place.base, place.estimated].map((metric) => ({ label: '', metric })), { t, locale: locale.value }).map(({ text }) => text),
+}));
+const figuresOf = (row) => [
+    { key: 'base', label: t('legal.otherTax.base'), metric: row.base },
+    { key: 'estimated', label: t('legal.otherTax.estimated'), metric: row.estimated },
+];
 
 const nameOf = (tax) => t(`legal.otherTax.tax.${tax}`);
 const inThisLanguage = (english, arabic) => (locale.value === 'ar' ? (arabic ?? english) : english);
@@ -75,7 +100,7 @@ const rateChanged = computed(() => {
 
 /** The taxes with no rate on record, which is another silence than having nothing to apply one to. */
 const withoutRules = computed(() => formatList(
-    others.value.filter((row) => !row.missing && row.rules.length === 0 && row.contested.length === 0).map((row) => nameOf(row.tax)),
+    silent.value.filter((row) => !row.missing && row.rules.length === 0 && row.contested.length === 0).map((row) => nameOf(row.tax)),
     locale.value,
 ));
 
@@ -111,14 +136,26 @@ function whyNone(row) {
         <RatesTable v-else :rates="lead.rules" />
       </PageSection>
 
-      <PageSection :title="t('legal.otherTax.others')" :subtitle="t('legal.otherTax.othersNote')">
+      <PageSection v-for="row in worked" :key="row.tax" :title="nameOf(row.tax)" :subtitle="row.places.length > 1 ? t('legal.otherTax.onlyByPlace') : null" :framed="row.places.length > 0">
+        <DataTable v-if="row.places.length > 0" class="places" :columns="placeColumns(row)" :rows="placeRows(row)">
+          <template #cell-name="{ row: place }">
+            {{ place.name }}
+            <p v-for="why in place.reasons" :key="why" class="other__why">{{ isolateFigures(why) }}</p>
+          </template>
+          <template v-for="key in ['base', 'estimated', 'after_credits']" :key="key" #[`cell-${key}`]="{ value }"><FigureValue :metric="value" /></template>
+        </DataTable>
+        <FigureStrip v-else :figures="figuresOf(row)" basis />
+        <ContestedRules :rules="row.contested" />
+        <RatesTable v-if="row.rules.length > 0" class="other__rates" :rates="row.rules" />
+        <p v-for="one in row.waiting" :key="one.key" class="places__left">{{ isolateFigures(inThisLanguage(one.text, one.text_ar)) }} <router-link :to="{ name: 'legal.supply-kinds' }">{{ t('legal.otherTax.classify') }}</router-link></p>
+      </PageSection>
+
+      <PageSection v-if="silent.length > 0" :title="t('legal.otherTax.others')" :subtitle="t('legal.otherTax.othersNote')">
         <ul class="others">
-          <li v-for="row in others" :key="row.tax" class="other">
-            <div class="other__head">
-              <h3 class="other__name">{{ nameOf(row.tax) }}</h3>
-              <FigureValue v-if="isAvailable(row.estimated)" :metric="row.estimated" />
-            </div>
-            <p v-if="!isAvailable(row.estimated)" class="other__why">{{ whyNone(row) }}</p>
+          <li v-for="row in silent" :key="row.tax" class="other">
+            <div class="other__head"><h3 class="other__name">{{ nameOf(row.tax) }}</h3></div>
+            <p class="other__why">{{ isolateFigures(whyNone(row)) }}</p>
+            <p v-if="row.waiting.length > 0" class="other__why"><router-link :to="{ name: 'legal.supply-kinds' }">{{ t('legal.otherTax.classify') }}</router-link></p>
             <ContestedRules :rules="row.contested" />
             <RatesTable v-if="row.rules.length > 0" class="other__rates" :rates="row.rules" />
           </li>
@@ -130,6 +167,7 @@ function whyNone(row) {
         {{ inThisLanguage(payload.sales_tax_is_elsewhere.note, payload.sales_tax_is_elsewhere.note_ar) }}
         <router-link :to="{ name: 'legal.taxPosition' }">{{ t('legal.otherTax.openSalesTax') }}</router-link>
       </p>
+      <p class="elsewhere"><router-link :to="{ name: 'legal.taxLedger' }">{{ t('legal.otherTax.openLedger') }}</router-link></p>
 
       <ExplainNotes :notes="[meta.withholding_note, meta.estimate_note, meta.unmeasured_note]" />
     </ResourceState>
@@ -188,6 +226,8 @@ function whyNone(row) {
     line-height: 1.7;
     color: var(--text-muted);
 }
-.elsewhere a { font-weight: 600; color: var(--brand-ink); }
+.elsewhere a, .other__why a, .places__left a { font-weight: 600; color: var(--brand-ink); }
+.places :deep(td) { vertical-align: top; }
+.places__left { margin: 8px 0 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .others + .elsewhere { margin-block-start: 10px; }
 </style>

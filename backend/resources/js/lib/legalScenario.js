@@ -7,6 +7,7 @@
 import { figure } from '../components/figureText.js';
 import { formatDate, formatDateRange, formatList, formatNumber } from './format.js';
 import { inLanguage, nameIn, today } from './legalRisk.js';
+import { windowText } from './measuredOver.js';
 import { decimalsOf, formatDecimal, formatPercent } from './money.js';
 
 /* ── The kinds, and where one stands ───────────────────────────────────────────────────── */
@@ -318,12 +319,12 @@ export function questionInWords(one, { t, locale }) {
 const FIELD_OF = { boolean: 'yes_no', decimal: 'number', integer: 'number', date: 'date' };
 
 /** The fields of the answers: what has been said already first, then what is still open. */
-export function answerFields(questions, { countries, t, locale }) {
+export function answerFields(questions, { countries, t, tn, locale }) {
     return questions.map((one) => {
         const several = one.reads !== 'one';
         const listed = one.type === 'country_code' ? countries : one.values.map(({ value, en, ar }) => ({ value, label: inLanguage(locale, en, ar) }));
         const rules = formatList(one.asked_by.map((rule) => nameIn(inLanguage(locale, rule.title, rule.title_ar) ?? rule.rule_key)), locale);
-        const over = one.period ? t('legal.scenario.askedOver', { window: t(`legal.threshold.window.${one.period}`) }) : null;
+        const over = one.period ? t('legal.scenario.askedOver', { window: windowText(one.period, { t, tn }) }) : null;
 
         return {
             key: one.input,

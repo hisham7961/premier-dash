@@ -1,0 +1,63 @@
+<script setup>
+/*
+ * The tax reports of the report centre, each opened over these books and this period. They are run
+ * there and nowhere else: this is the way to them.
+ */
+import { computed } from 'vue';
+import BookPicker from '../filings/BookPicker.vue';
+import OptionalSection from '../OptionalSection.vue';
+import { isolateFigures } from '../../figureText.js';
+import { reports as api } from '../../../api/endpoints.js';
+import { useEntityBooks } from '../../../composables/useEntityBooks.js';
+import { useEntityResource, useFilingPeriod } from '../../../composables/useLegalScope.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const { t, locale } = useI18n();
+const { books, book, choose, readInReports } = useEntityBooks();
+const { period } = useFilingPeriod();
+
+const catalogue = useEntityResource(async (entity, signal) => {
+    if (book.value === null) return { data: [] };
+    const { data } = await api.catalogue({ range: 'custom', start: period.value.from, end: period.value.to, companies: [book.value.id] }, signal);
+
+    return { data: data.filter(({ id }) => id === 'tax').flatMap(({ reports }) => reports) };
+}, () => `${book.value?.id} ${period.value.key}`);
+
+const reports = computed(() => catalogue.data.value?.data ?? []);
+/** Why some have nothing to print, each reason once. Several reports are usually short of one thing. */
+const reasons = computed(() => [...new Set(reports.value.filter(({ available }) => !available).map((report) => inLocale(report, 'reason', locale.value)).filter(Boolean))]);
+</script>
+
+<template>
+  <OptionalSection :title="t('legal.tax.reports.title')" :subtitle="t('legal.tax.reports.body')" :resource="catalogue" :count="reports.length">
+    <template v-if="books.length > 1" #actions><BookPicker :books="books" :book="book" @choose="choose" /></template>
+    <ul class="reports">
+      <li v-for="report in reports" :key="report.id">
+        <router-link :to="{ name: 'reports', query: { report: report.id } }" @click="readInReports(period)">{{ inLocale(report, 'label', locale) }}</router-link>
+        <span v-if="!report.available" class="reports__none">{{ t('reports.unavailable') }}</span>
+      </li>
+    </ul>
+    <p v-for="reason in reasons" :key="reason" class="reports__why">{{ isolateFigures(reason) }}</p>
+  </OptionalSection>
+</template>
+
+<style scoped>
+.reports {
+    columns: 16rem 3;
+    column-gap: 32px;
+    margin: 0;
+    padding: 14px 16px;
+    list-style: none;
+    font-size: 14px;
+    line-height: 1.7;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+.reports li { break-inside: avoid; padding-block: 4px; }
+.reports a { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.reports a:hover { text-decoration: underline; }
+.reports__none { margin-inline-start: 8px; font-size: 13px; color: var(--text-muted); }
+.reports__why { margin: 8px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+</style>

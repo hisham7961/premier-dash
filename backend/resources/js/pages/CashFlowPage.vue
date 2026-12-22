@@ -33,6 +33,7 @@ import SegmentedTabs from '../components/SegmentedTabs.vue';
 import TrendChart from '../components/TrendChart.vue';
 import DataTable from '../components/DataTable.vue';
 import ScenarioPayments from '../components/legal/scenario/ScenarioPayments.vue';
+import TaxPayments from '../components/legal/tax/TaxPayments.vue';
 import UiButton from '../components/UiButton.vue';
 import UiCard from '../components/UiCard.vue';
 import { cashFlow as api } from '../api/endpoints.js';
@@ -88,15 +89,17 @@ const scenarios = computed(() => (meta.value?.scenarios ?? []).map((key) => ({
     label: t(`cashFlow.scenario.${key}`, {}, key),
 })));
 
-/** What the server says of a scenario stands beside the scenario; the rest is about the balance. */
-const OF_THE_SCENARIO = ['a_scenario_is_supposed', 'a_scenario_payment_has_no_date'];
-const sentences = (ofTheScenario) => (plan.value?.warnings ?? [])
-    .filter((warning) => OF_THE_SCENARIO.includes(warning.code) === ofTheScenario)
+/** What the server says of a scenario or of the taxes stands beside them; the rest is about the balance. */
+const ABOUT = { scenario: /^a_scenario_/, taxes: /^tax_/ };
+const isAbout = (code, subject) => ABOUT[subject].test(code ?? '');
+const sentences = (subject) => (plan.value?.warnings ?? [])
+    .filter(({ code }) => (subject === null ? !Object.keys(ABOUT).some((one) => isAbout(code, one)) : isAbout(code, subject)))
     .map((warning) => bilingual(warning) ?? warning.said ?? warning)
     .filter(Boolean);
 
-const warnings = computed(() => sentences(false));
+const warnings = computed(() => sentences(null));
 const supposed = computed(() => plan.value?.inputs?.legal_scenario ?? null);
+const taxes = computed(() => (plan.value?.inputs?.taxes?.items?.length > 0 ? plan.value.inputs.taxes : null));
 
 /** Why the scenario asked for could not be laid in. A statement without it would read as its answer. */
 const notLaidIn = computed(() => {
@@ -208,7 +211,7 @@ watch(() => filters.currency, reload);
                 v-if="supposed"
                 class="supposed"
                 :supposed="supposed"
-                :said="sentences(true)"
+                :said="sentences('scenario')"
                 :currency="meta?.currency"
                 @leave="withoutIt"
             />
@@ -324,6 +327,8 @@ watch(() => filters.currency, reload);
                     <template #cell-closing_with_assumptions="{ row }"><MoneyText :metric="row.closing_with_assumptions" signed /></template>
                 </DataTable>
             </UiCard>
+
+            <TaxPayments v-if="taxes" :taxes="taxes" :said="sentences('taxes')" />
 
             <!-- Owner assumptions, kept visibly apart from everything measured. -->
             <UiCard :title="t('cashFlow.assumptionsTitle')" :subtitle="t('cashFlow.assumptionsSubtitle')" padded>

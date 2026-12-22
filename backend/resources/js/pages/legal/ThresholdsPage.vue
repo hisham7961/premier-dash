@@ -26,6 +26,7 @@ import { useI18n } from '../../i18n/index.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { formatBucket, formatDateRange } from '../../lib/format.js';
 import { formatPercent } from '../../lib/money.js';
+import { windowText } from '../../lib/measuredOver.js';
 import { limitRows, nearestLimit } from '../../lib/thresholds.js';
 
 const { t, tn, locale } = useI18n();
@@ -54,7 +55,7 @@ function measured(row) {
     const figure = meta.value.figures?.[row.measures];
     const name = figure ? inThisLanguage(figure.label, figure.label_ar) : t('legal.threshold.figure');
 
-    return row.measured_over ? t('legal.threshold.over', { figure: name, window: t(`legal.threshold.window.${row.measured_over}`) }) : name;
+    return row.measured_over ? t('legal.threshold.over', { figure: name, window: windowText(row.measured_over, { t, tn }) }) : name;
 }
 
 const windowOf = (row) => (row.window_from ? formatDateRange(row.window_from, row.window_to, locale.value) : null);
@@ -134,6 +135,7 @@ const method = computed(() => {
           </dl>
           <p v-if="nearest.crossed" class="limit__line">{{ meta.crossing_note }}</p>
           <p v-else-if="reasonFor(nearest) && !saidByFigure(nearest)" class="limit__line">{{ reasonFor(nearest) }}</p>
+          <p class="limit__line"><router-link class="limit__link" :to="{ name: 'legal.taxRegistrations' }">{{ t('legal.threshold.openRegistrations') }}</router-link></p>
         </LeadFigure>
 
         <PageSection v-if="others.length > 0" :title="t('legal.threshold.others')" framed>
@@ -213,6 +215,7 @@ const method = computed(() => {
     color: var(--text);
 }
 .limit__line { margin: 10px 0 0; }
+.limit__link { font-weight: 600; color: var(--brand-ink); }
 .note {
     margin: 2px 0 0;
     font-size: 13px;
