@@ -54,6 +54,21 @@ final class OutsideAdvisers
             ->whereIn('legal_entity_id', LegalEntityContext::grantedTo($reader));
     }
 
+    /**
+     * The engagements given for one entity, to one adviser or to anybody, whatever has become of
+     * them: the record of who was engaged and when. Whether somebody gets in is another question,
+     * and {@see EngagementInForce} answers it.
+     *
+     * @return Builder<UserLegalEntityAccess>
+     */
+    public static function engagementsFor(int $legalEntityId, ?int $adviserId = null): Builder
+    {
+        return UserLegalEntityAccess::query()
+            ->where('legal_entity_id', $legalEntityId)
+            ->whereNotNull('discipline')
+            ->when($adviserId !== null, static fn (Builder $theirs): Builder => $theirs->where('user_id', $adviserId));
+    }
+
     /** @return Builder<User> */
     private static function all(): Builder
     {

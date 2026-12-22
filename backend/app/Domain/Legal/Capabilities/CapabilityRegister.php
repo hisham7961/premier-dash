@@ -17,6 +17,8 @@ namespace App\Domain\Legal\Capabilities;
  */
 final class CapabilityRegister
 {
+    public const ADVISORS = 'advisors';
+
     public const AUDIT = 'audit';
 
     public const CLOSING = 'closing';
@@ -24,6 +26,8 @@ final class CapabilityRegister
     public const CONTROLS = 'controls';
 
     public const CORRESPONDENCE = 'correspondence';
+
+    public const DATA_ROOM = 'dataRoom';
 
     public const FILINGS = 'filings';
 
@@ -268,6 +272,16 @@ final class CapabilityRegister
                 work: ['legal-officer'],
                 notices: ['legal_officer'],
                 betterWith: [Prerequisite::APPROVED_RULES, Prerequisite::ODOO_ACCOUNT],
+            ),
+
+            // Turned off, an adviser gets into no page of the centre, whatever their engagement opens. The
+            // engagements are not ended by it: they stand as they were when it is turned on again, and
+            // one whose last day passed in the meantime has ended like any other.
+            new Capability(self::ADVISORS, true,
+                addresses: ['advisors', 'portal'],
+                ofAnEntity: ['engagements'],
+                waitsFor: [Prerequisite::QUALIFIED_REVIEW],
+                betterWith: [Prerequisite::PROFESSIONAL_REGISTER, Prerequisite::OUTGOING_MAIL],
             ),
 
             new Capability('settings', false,

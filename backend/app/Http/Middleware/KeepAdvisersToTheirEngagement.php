@@ -8,7 +8,10 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Engagement;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\ScopeSelection;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Http\Support\AdviserDoors;
+use App\Http\Support\Refusal;
 use App\Models\ReportExport;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
@@ -40,6 +43,7 @@ final class KeepAdvisersToTheirEngagement
 
     public function __construct(
         private readonly EngagementInForce $engagements,
+        private readonly CapabilityStates $parts,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -111,6 +115,11 @@ final class KeepAdvisersToTheirEngagement
 
         if ($state !== Engagement::STANDING) {
             return $this->refuse($user, $route, 'engagement_'.$state, about: $engagement);
+        }
+
+        // Turned off, it is turned off for whoever comes in through it, whatever page they ask for.
+        if (! $this->parts->isOn(CapabilityRegister::ADVISORS, (int) $engagement->legal_entity_id)) {
+            return $this->refuse($user, $route, 'turned_off', about: $engagement);
         }
 
         $isAnArea = in_array($heading, Engagement::AREAS, true);
@@ -215,7 +224,10 @@ final class KeepAdvisersToTheirEngagement
     {
         $this->record($user, $route, 'unknown', null, $asked);
 
-        return response()->json(['error' => 'not_found', 'message' => 'That does not exist.'], 404);
+        [$english, $arabic] = Refusal::words('not_found');
+
+        // Word for word what an address nobody has answers.
+        return response()->json(['error' => 'not_found', 'message' => $english, 'message_ar' => $arabic], 404);
     }
 
     private function refuse(User $user, ?string $route, string $why, int $status = 403, ?UserLegalEntityAccess $about = null): JsonResponse
