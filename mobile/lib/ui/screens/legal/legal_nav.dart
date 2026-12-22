@@ -1,5 +1,5 @@
-/// The Legal & Compliance Center's own navigation: the group being read, the pages beside this one,
-/// and every page behind the group's button.
+/// The Legal & Compliance Center's own navigation: the group being read, the search of the center,
+/// the pages beside this one, and every page behind the group's button.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../search_screen.dart';
 import 'legal_modules.dart';
 
 class LegalNav extends StatelessWidget {
@@ -69,6 +70,18 @@ class LegalNav extends StatelessWidget {
       ),
     );
 
+    final search = IconButton(
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SearchScreen(auth: auth, filters: filters, ofTheCenter: true),
+        ),
+      ),
+      tooltip: strings('legal.search.label'),
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      color: PremierColors.of(context).muted,
+      icon: const Icon(Icons.search_rounded),
+    );
+
     final pages = beside.length < 2
         ? null
         : _Beside(pages: beside, current: current, onOpen: (module) => _open(context, module));
@@ -82,14 +95,20 @@ class LegalNav extends StatelessWidget {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                button,
+                Row(
+                  children: [
+                    Flexible(child: button),
+                    search,
+                  ],
+                ),
                 if (pages != null) ...[const SizedBox(height: 4), pages],
               ],
             )
           : Row(
               children: [
                 Flexible(flex: 0, child: button),
-                if (pages != null) ...[const SizedBox(width: 4), Expanded(child: pages)],
+                search,
+                if (pages != null) Expanded(child: pages),
               ],
             ),
     );

@@ -16,7 +16,6 @@ import RequirementSource from '../../components/legal/compliance/RequirementSour
 import RecordState from '../../components/legal/RecordState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
@@ -96,11 +95,12 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
 </script>
 
 <template>
-  <LegalPage :title="asked ? said(asked, locale, 'title') : t(`legal.modules.${workspace}`)" :subtitle="asked ? said(asked, locale, 'source_label') : null">
-    <template #choices>
-      <WhoseRecord :list="`legal.${workspace}.module`" :params="{ module: moduleKey }" :label="asked ? said(asked, locale, 'module_label') : t(`legal.modules.${workspace}`)" />
-    </template>
-
+  <LegalPage
+    :title="asked ? said(asked, locale, 'title') : t(`legal.modules.${workspace}`)"
+    :subtitle="asked ? said(asked, locale, 'source_label') : null"
+    whose
+    :within="{ label: asked ? said(asked, locale, 'module_label') : t(`legal.modules.${workspace}`) }"
+  >
     <RecordState :resource="answer" :title="t('legal.compliance.requirement.notHere')" :body="t('legal.compliance.notHereBody')">
       <section class="stands">
         <p class="stands__line">

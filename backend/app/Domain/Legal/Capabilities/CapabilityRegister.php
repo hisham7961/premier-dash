@@ -103,7 +103,7 @@ final class CapabilityRegister
     private static function declared(): array
     {
         return [
-            new Capability('overview', false, addresses: ['choices', 'control-tower']),
+            new Capability('overview', false, addresses: ['choices', 'control-tower', 'search']),
             new Capability('status', false,
                 addresses: ['obligations', 'status'],
                 work: ['legal-obligation-evaluation', 'notifications-legal-deadlines', 'notifications-escalate'],

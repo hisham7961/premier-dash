@@ -1192,6 +1192,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // relied on. Every page draws its own line of this, so it costs what the centre costs.
                 Route::get('modules', [LegalModuleController::class, 'index'])->name('modules.index');
 
+                // The centre's own search box: the kinds of legal record the one search reads, and no others.
+                Route::get('search', [SearchController::class, 'legal'])->middleware('throttle:search')->name('search');
+
                 // The same precedent for §18's twenty-five kinds: what each one requires, which of
                 // them are masked, and the five vocabularies a form needs. A client cannot render
                 // the form without it, and a screen needs it to name a masked act by its kind.

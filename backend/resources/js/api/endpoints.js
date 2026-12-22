@@ -747,6 +747,8 @@ export const compliance = {
 
 /* What a form of the center offers to choose from, asked for when the form is opened. */
 export const legalChoices = {
+    // The center's own records by a word in them. `meta.skipped` names what the reader may not search.
+    search: (params, signal) => api.get('/legal/search', { params, signal }),
     // The countries, their parts and the activities every page of the center can be narrowed to.
     view: (signal) => api.get('/legal/choices/view', { signal }),
     places: (signal) => api.get('/legal/jurisdictions', { signal }),

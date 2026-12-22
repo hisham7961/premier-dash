@@ -16,7 +16,6 @@ import RecordState from '../../components/legal/RecordState.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useBooksOf } from '../../composables/useBooks.js';
@@ -76,9 +75,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 </script>
 
 <template>
-  <LegalPage :title="words(about, 'title') ?? t('legal.audit.title')">
-    <WhoseRecord list="legal.audit" :label="t('legal.audit.title')" :query="address" />
-
+  <LegalPage :title="words(about, 'title') ?? t('legal.audit.title')" whose :within="{ query: address }">
     <RecordState :resource="resource" :title="t('legal.audit.check.notHere')" :body="t('legal.audit.check.notHereBody')">
       <section v-if="about" class="about">
         <p class="about__whose">

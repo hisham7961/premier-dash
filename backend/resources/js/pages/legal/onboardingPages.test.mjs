@@ -219,7 +219,7 @@ test('a part is put off with a reason, and finishing is offered once every part 
 test('a company nobody is entering says so, and offers its own page instead of a broken one', async () => {
     const answers = recordOf({ '/onboarding': () => new Response(JSON.stringify({ message: 'Not found.' }), { status: 404 }) });
     const text = await visit('/legal/onboarding/1', answers);
-    inOrder(text, 'All companies being entered', 'This is not among the companies being entered', 'or it may not belong to the companies chosen above');
+    inOrder(text, '\nAdd a company\nAdd a company\nThis is not among the companies being entered', 'or it may not belong to the companies chosen above');
     assert.doesNotMatch(text, /Try again|Something went wrong/);
 });
 

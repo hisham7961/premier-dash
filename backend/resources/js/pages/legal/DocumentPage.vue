@@ -21,7 +21,6 @@ import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import UiButton from '../../components/UiButton.vue';
 import UploadDialog from '../../components/legal/documents/UploadDialog.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -92,8 +91,7 @@ function replaced(document) {
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="kind">
-    <template #choices><WhoseRecord list="legal.documents" :label="t('legal.document.all')" /></template>
+  <LegalPage :title="title" :subtitle="kind" whose>
     <template #actions>
       <template v-if="paper">
         <UiButton v-if="paper.may_download" variant="secondary" :loading="fetching.busy.value" @click="download">{{ t('legal.document.download') }}</UiButton>

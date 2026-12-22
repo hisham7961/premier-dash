@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Capabilities\CapabilitySwitches;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
@@ -13,12 +16,16 @@ use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Workspace\LegalSearch;
 use App\Models\AiAttachment;
 use App\Models\Company;
+use App\Models\Jurisdiction;
+use App\Models\LegalAuthority;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
+use App\Models\LegalFiling;
 use App\Models\LegalGovernanceAct;
+use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -144,6 +151,77 @@ final class LegalSearchTest extends TestCase
         self::assertSame(['legal'], array_values(array_filter(array_column($answer['meta']['skipped'], 'type'), static fn (string $type): bool => str_starts_with($type, 'legal'))));
     }
 
+    /** Inside the center the same search reads its records alone, and each kind left out is named. */
+    #[Test]
+    public function the_centres_own_box_searches_its_records_and_nothing_else(): void
+    {
+        $look = fn (User $reader): array => $this->actingAs($reader)->getJson('/api/v1/legal/search?q=falcon')->assertOk()->json();
+        $officer = $this->reader([Permissions::LEGAL_VIEW, Permissions::SALES_VIEW]);
+        $answer = $look($officer);
+
+        self::assertSame($this->look($officer, 'falcon')['data']['groups'], $answer['data']['groups'], 'one search, asked from two places');
+        self::assertSame(['legal_entity', 'legal_place', 'legal_obligation', 'legal_filing', 'legal_document', 'legal_governance_act'], $answer['meta']['searched']);
+        self::assertEqualsCanonicalizing(['legal_correspondence', 'legal_case', 'legal_risk'], array_column($answer['meta']['skipped'], 'type'));
+
+        $all = $look($this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]));
+        self::assertSame([], $all['meta']['skipped']);
+        self::assertStringNotContainsString('Falcon Southern', json_encode($all['data']));
+
+        $this->actingAs($this->reader([Permissions::SALES_VIEW]))->getJson('/api/v1/legal/search?q=falcon')->assertForbidden();
+    }
+
+    #[Test]
+    public function a_place_is_found_by_either_name_and_says_what_it_is_part_of(): void
+    {
+        $country = $this->placeCalled('ZZ', 'country', 'Falconia', 'بلاد الصقر');
+        $this->placeCalled('ZZ-1', 'emirate', 'Harbour of Falconia', 'ميناء الصقر', $country);
+        $this->placeCalled('ZZ-2', 'emirate', 'Old Falconia', 'الصقر القديم', $country)->update(['is_active' => false]);
+        $reader = $this->reader([Permissions::LEGAL_VIEW]);
+        $places = fn (string $term): array => collect($this->look($reader, $term)['data']['groups'])->firstWhere('type', 'legal_place') ?? ['total' => 0, 'results' => []];
+
+        self::assertSame(2, $places('falconia')['total'], 'one that is no longer used is not offered');
+        self::assertSame(['Harbour of Falconia', 'Falconia'], [$places('ميناء')['results'][0]['title'], $places('ميناء')['results'][0]['subtitle']]);
+        self::assertStringStartsWith('/legal/jurisdictions/', $places('ميناء')['results'][0]['to']);
+    }
+
+    /** A filing belongs to an entity and to one set of books, and is found by whoever reaches both. */
+    #[Test]
+    public function a_filing_is_found_by_its_form_and_by_nobody_who_does_not_reach_it(): void
+    {
+        $place = $this->placeCalled('ZZ', 'country', 'Fixtureland', 'بلاد التجربة');
+        $authority = LegalAuthority::query()->create(['jurisdiction_id' => $place->id, 'code' => 'FX', 'kind' => 'tax', 'name' => 'Fixture office', 'name_ar' => 'مكتب التجربة']);
+        $mine = $this->filingOf($this->mine, $this->first, $authority);
+        $this->filingOf($this->theirs, $this->second, $authority);
+        $found = fn (User $reader): array => collect($this->look($reader, 'FX-RETURN')['data']['groups'])->firstWhere('type', 'legal_filing') ?? ['total' => 0, 'results' => []];
+
+        $group = $found($this->reader([Permissions::LEGAL_VIEW]));
+        self::assertSame([1, [(int) $mine->id]], [$group['total'], array_column($group['results'], 'id')]);
+        self::assertSame("/legal/filings/{$mine->id}?entity={$this->mine->id}", $group['results'][0]['to']);
+        self::assertSame('2026-11-30', $group['results'][0]['date'], 'the same return is made every month');
+        self::assertSame(0, $found($this->reader([Permissions::SALES_VIEW]))['total']);
+    }
+
+    /** What the menu leaves out the search leaves out, and does not blame a permission for it. */
+    #[Test]
+    public function a_part_of_the_centre_that_is_turned_off_is_not_searched(): void
+    {
+        $reader = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES], [$this->first->id, $this->second->id]);
+        $cases = fn (): ?array => collect($this->look($reader, 'dispute')['data']['groups'])->firstWhere('type', 'legal_case');
+        self::assertSame(2, $cases()['total'], 'the premise');
+
+        $switches = app(CapabilitySwitches::class);
+        app(CompanyContext::class)->resolve($reader);
+        app(LegalEntityContext::class)->resolve($reader);
+        self::assertSame([], $switches->decide('cases', false, $reader, (int) $this->theirs->id));
+        self::assertSame([1, 'Falcon Northern'], [$cases()['total'], $cases()['results'][0]['subtitle']]);
+
+        self::assertSame([], $switches->decide('cases', false, $reader));
+        self::assertSame([], $switches->decide('cases', false, $reader, (int) $this->mine->id));
+        self::assertNull($cases());
+        $answer = $this->look($reader, 'dispute');
+        self::assertNotContains('legal_case', [...$answer['meta']['searched'], ...array_column($answer['meta']['skipped'], 'type')]);
+    }
+
     #[Test]
     public function a_hit_is_named_in_the_readers_language(): void
     {
@@ -220,6 +298,30 @@ final class LegalSearchTest extends TestCase
             'legal_entity_id' => $entity->id, 'direction' => CorrespondenceVocabulary::INCOMING, 'classification' => CorrespondenceVocabulary::INFORMATION_REQUEST,
             'subject' => 'Falcon records asked for', 'subject_ar' => 'طلب سجلات فالكون', 'received_on' => '2026-06-01',
             'state' => CorrespondenceVocabulary::RECEIVED, 'response_due_state' => CorrespondenceVocabulary::DEADLINE_NOT_READ,
+        ]);
+    }
+
+    private function placeCalled(string $code, string $level, string $name, string $nameAr, ?Jurisdiction $within = null): Jurisdiction
+    {
+        return Jurisdiction::query()->create([
+            'code' => $code, 'level' => $level, 'country_code' => 'ZZ', 'parent_id' => $within?->id,
+            'name' => $name, 'name_ar' => $nameAr, 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ]);
+    }
+
+    private function filingOf(LegalEntity $entity, Company $books, LegalAuthority $authority): LegalFiling
+    {
+        $duty = LegalObligation::query()->withoutGlobalScopes()->create([
+            'legal_entity_id' => $entity->id, 'jurisdiction_id' => $authority->jurisdiction_id, 'obligation_key' => 'fixture.return', 'topic' => 'value_added_tax',
+            'recurrence' => 'periodic', 'period_key' => '2026-11', 'period_start' => '2026-11-01', 'period_end' => '2026-11-30',
+            'origin' => LegalObligation::MANUAL, 'manual_provenance' => 'Written for this test.', 'applicability' => 'yes',
+            'compliance_status' => LegalObligation::UNKNOWN, 'lifecycle_state' => LegalObligation::DRAFT, 'determined_at' => now(),
+        ]);
+
+        return LegalFiling::query()->withoutGlobalScopes()->create([
+            'legal_entity_id' => $entity->id, 'company_id' => $books->id, 'jurisdiction_id' => $authority->jurisdiction_id, 'authority_id' => $authority->id,
+            'legal_obligation_id' => $duty->id, 'form_code' => 'FX-RETURN', 'period_from' => '2026-11-01', 'period_to' => '2026-11-30',
+            'status' => LegalFiling::DRAFT, 'version' => 1, 'answers' => [],
         ]);
     }
 
