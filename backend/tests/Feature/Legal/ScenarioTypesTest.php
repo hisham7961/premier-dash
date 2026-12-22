@@ -546,12 +546,15 @@ final class ScenarioTypesTest extends TestCase
 
         $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_MARKET, [
             'jurisdiction_ids' => [$this->here->id],
-            'answers' => ['establishment_kind' => 'branch', 'manager_country' => 'LB', 'has_a_seal' => false, 'colour_of_the_door' => 'blue'],
+            'answers' => ['establishment_kind' => 'branch', 'manager_country' => 'LB', 'has_a_seal' => false, 'colour_of_the_door' => 'blue', 'headcount' => 3],
         ]);
         $said = array_column($answer['answered'], null, 'input');
 
         self::assertSame([], $answer['open_questions']);
-        self::assertSame(['colour_of_the_door'], $answer['answers_nobody_asked_for']);
+        self::assertEquals([
+            'colour_of_the_door' => ['input' => 'colour_of_the_door', 'label' => 'Colour of the door', 'label_ar' => 'colour of the door'],
+            'headcount' => ['input' => 'headcount', 'label' => 'Employees', 'label_ar' => 'عدد الموظفين'],
+        ], array_column($answer['answers_nobody_asked_for'], null, 'input'));
         self::assertEqualsCanonicalizing(['establishment_kind', 'manager_country', 'has_a_seal'], array_keys($said));
 
         self::assertSame(['branch', 'Branch', 'فرع'], [$said['establishment_kind']['value'], $said['establishment_kind']['says'], $said['establishment_kind']['says_ar']]);

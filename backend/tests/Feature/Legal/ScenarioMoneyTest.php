@@ -10,6 +10,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Models\Company;
@@ -178,6 +179,85 @@ final class ScenarioMoneyTest extends TestCase
         $below = $this->lineOf($this->growth($planner, '29.99')['legal_impact'], $limit);
         self::assertFalse($below['crossed']);
         self::assertSame('10.000', $below['headroom']['value']);
+    }
+
+    #[Test]
+    public function books_that_tax_no_sale_are_not_read_as_room_below_a_limit_on_taxable_ones(): void
+    {
+        $limit = $this->limitOnTaxableSales('105000');
+        $planner = $this->planner([$this->companyId]);
+        $counted = 'No sale in these books carries a tax, so all of them are counted as taxable.';
+
+        // 100,000 sold and no tax on any of it. The taxed sales add up to nought, which is what the
+        // books of every business that has not registered yet would say.
+        $answer = $this->growth($planner, '10');
+        $line = $this->lineOf($answer['legal_impact'], $limit);
+        self::assertSame('110000.000', $line['supposed']['value']);
+        self::assertTrue($line['crossed']);
+        self::assertSame('yes', $line['applies']);
+        self::assertNull($line['measured']['value'], 'nought is not what this business has sold');
+        self::assertStringContainsString('is not known', $line['measured']['detail']);
+        self::assertContains($counted, array_column($answer['taken_as'], 'en'));
+        self::assertSame(['sold'], array_column($answer['assumed_answers'], 'input'));
+
+        // Its author knows better, and the limit is held against what they say.
+        $said = $this->answered($planner, LegalScenarioType::SALES_GROWTH, [
+            'jurisdiction_ids' => [$this->home->id], 'answers' => ['sold' => '90000'],
+        ], [...self::YEAR, 'assumptions' => [['lever' => 'sales_volume', 'change_percent' => '10']], 'legal_entity_id' => $this->entity->id]);
+        $line = $this->lineOf($said['legal_impact'], $limit);
+        self::assertSame('90000.000', $line['supposed']['value']);
+        self::assertTrue($line['is_answered']);
+        self::assertFalse($line['crossed']);
+        self::assertSame('15000.000', $line['headroom']['value']);
+        self::assertSame([], $said['assumed_answers']);
+
+        // Once one sale carries a tax the books do answer, and only the taxed ones count.
+        $this->aSale($this->connectionId, $this->companyId, 'out_invoice', '4000.000', tax: '200.000', date: '2026-05-10');
+        $taxed = $this->growth($planner, '10');
+        $line = $this->lineOf($taxed['legal_impact'], $limit);
+        self::assertSame('4000.000', $line['measured']['value']);
+        self::assertSame('4400.000', $line['supposed']['value']);
+        self::assertFalse($line['crossed']);
+        self::assertNotContains($counted, array_column($taxed['taken_as'], 'en'));
+        self::assertSame([], $taxed['assumed_answers']);
+    }
+
+    #[Test]
+    public function untaxed_sales_that_move_are_counted_on_both_sides(): void
+    {
+        $limit = $this->limitOnTaxableSales('60000');
+        $answer = $this->move($this->planner([$this->companyId, $this->secondId]), '30', '?companies=all');
+
+        // 100,000 and 40,000 as they stand; thirty per cent of the first is 30,000.
+        self::assertSame('70000.000', $this->lineOf($answer['legal_impact'], $limit, 'from')['supposed']['value']);
+        $to = $this->lineOf($answer['legal_impact'], $limit, 'to');
+        self::assertSame('70000.000', $to['supposed']['value']);
+        self::assertTrue($to['crossed'], 'the receiving company passes a limit it was 20,000 below');
+        self::assertContains('No sale in these books carries a tax, so all of them are counted as taxable.', array_column($answer['taken_as'], 'en'));
+    }
+
+    #[Test]
+    public function a_turnover_typed_in_says_it_was_counted_as_taxable_and_what_would_change_it(): void
+    {
+        $limit = $this->limitOnTaxableSales('105000');
+        $planner = $this->planner([$this->companyId]);
+        $ask = fn (array $more = []): array => $this->answered($planner, LegalScenarioType::THRESHOLD_CROSSING, [
+            'jurisdiction_ids' => [$this->home->id], 'supposed_turnover' => '110000', 'currency' => 'KWD', ...$more,
+        ], ['legal_entity_id' => $this->entity->id]);
+
+        $answer = $ask();
+        $line = $this->lineOf($answer['legal_impact'], $limit);
+        self::assertTrue($line['crossed']);
+        self::assertNull($line['measured']['value']);
+        self::assertContains('The turnover supposed is counted as taxable in full.', array_column($answer['taken_as'], 'en'));
+        self::assertSame(['sold'], array_column($answer['assumed_answers'], 'input'));
+
+        $said = $ask(['answers' => ['sold' => '104999.999']]);
+        $line = $this->lineOf($said['legal_impact'], $limit);
+        self::assertFalse($line['crossed']);
+        self::assertSame('0.001', $line['headroom']['value']);
+        self::assertSame([], $said['taken_as']);
+        self::assertSame(['sold'], array_column($said['answered'], 'input'));
     }
 
     #[Test]
@@ -420,6 +500,19 @@ final class ScenarioMoneyTest extends TestCase
     {
         return $this->pack($this->home, 'value_added_tax', [
             'vat.registration' => [RuleOutcome::REGISTRATION_THRESHOLD, ['amount' => $amount, 'unit' => 'currency:KWD', 'measured_over' => 'calendar_year', 'measures' => 'turnover']],
+        ])['vat.registration'];
+    }
+
+    /** A limit whose rule asks how much of what was sold is taxable. */
+    private function limitOnTaxableSales(string $amount): LegalRuleVersion
+    {
+        return $this->pack($this->home, 'value_added_tax', [
+            'vat.registration' => [
+                RuleOutcome::REGISTRATION_THRESHOLD,
+                ['amount' => $amount, 'unit' => 'currency:KWD', 'measured_over' => 'calendar_year', 'measures' => DerivedFigure::TAXABLE_TURNOVER],
+                ['compare' => ['input' => 'sold', 'op' => '>=', 'value' => $amount]],
+                ['sold' => ['type' => 'decimal', 'source' => 'derived', 'unit' => 'currency:KWD', 'period' => 'calendar_year', 'derived_key' => DerivedFigure::TAXABLE_TURNOVER]],
+            ],
         ])['vat.registration'];
     }
 

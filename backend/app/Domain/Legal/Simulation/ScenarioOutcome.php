@@ -112,6 +112,7 @@ final class ScenarioOutcome
             'assumptions' => $run->stated(),
             'answered' => $run->answered(),
             'taken_as' => $run->takenAs(),
+            'assumed_answers' => $run->assumed(),
             'open_questions' => $run->questions(),
             'answers_nobody_asked_for' => $this->unread($run),
             'contested_rules' => $run->contested(),
@@ -132,10 +133,13 @@ final class ScenarioOutcome
 
         // An entity's own figure is read over the window each limit is measured on. Any other figure
         // covers the period it came from, and says so.
-        $readOverItsWindow = $run->restated !== null && $run->entity !== null;
-        $supposition = $supposed === null || $currency === null
+        $books = $run->restates() ? $run->entity : null;
+        $selling = $supposed === null || $currency === null
             ? new Supposition
-            : EstablishmentScenario::selling($run, $supposed, mb_strtoupper($currency));
+            : EstablishmentScenario::selling($supposed, mb_strtoupper($currency));
+        $supposition = $books === null
+            ? $selling
+            : new Supposition(named: $selling->named, figureOver: $run->soldAfter($books));
 
         $legal = [];
         $risks = [];
@@ -161,7 +165,7 @@ final class ScenarioOutcome
 
             foreach ($limits as $reading) {
                 $entry = $this->thresholds->stand($run, $reading, $this->measuredFor($run, $reading) ?? $supposed, $currency, $run->entity);
-                $entry = $this->overItsOwnWindow($entry, $readOverItsWindow ? null : $period);
+                $entry = $this->overItsOwnWindow($entry, $books === null ? $period : null);
                 $crossing = $this->thresholds->crossing($run, $reading, $monthly, $currency, $supposition, $run->entity);
 
                 $legal[] = $crossing === null ? $entry : [...$entry, 'crossing' => $crossing];
@@ -207,7 +211,7 @@ final class ScenarioOutcome
      */
     private function measuredFor(ScenarioRun $run, RuleReading $reading): ?Metric
     {
-        if ($run->restated === null || $run->entity === null) {
+        if (! $run->restates() || $run->entity === null) {
             return null;
         }
 
@@ -215,7 +219,7 @@ final class ScenarioOutcome
 
         return $figure === null
             ? SimulatedBasis::unavailable(Unavailable::DATA_NOT_AVAILABLE, $why[0], $why[1])
-            : ($run->restated)($run->entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''))['after'];
+            : $run->over($run->entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''))['after'] ?? null;
     }
 
     /**
@@ -230,7 +234,7 @@ final class ScenarioOutcome
      */
     private function overItsOwnWindow(array $entry, ?array $period): array
     {
-        if ($period === null) {
+        if ($period === null || $entry['is_answered']) {
             return $entry;
         }
 
@@ -275,7 +279,7 @@ final class ScenarioOutcome
      * Kept visible. An answer that changed nothing looks, to the person who typed it, like one that
      * was taken into account.
      *
-     * @return list<string>
+     * @return list<array{input: string, label: string, label_ar: string}>
      */
     private function unread(ScenarioRun $run): array
     {
@@ -288,6 +292,10 @@ final class ScenarioOutcome
             }
         }
 
-        return array_values(array_diff(array_keys($run->definition->answers), array_keys($asked)));
+        return array_map(static function (string $name): array {
+            [$en, $ar] = SuppositionName::called($name, []);
+
+            return ['input' => $name, 'label' => ucfirst($en), 'label_ar' => $ar];
+        }, array_values(array_diff(array_keys($run->definition->answers), array_keys($asked))));
     }
 }

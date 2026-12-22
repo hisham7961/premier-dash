@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\Obligations\DeadlineResolver;
@@ -42,6 +43,9 @@ final class ScenarioThresholds
     /**
      * One limit, and where the supposed figure stands against it.
      *
+     * Where a rule asked for the figure its limit is measured on, the author's own answer is the one
+     * that is compared.
+     *
      * @param  string|Metric|null  $supposed  the figure, or the reason there is none
      * @return array<string, mixed>
      */
@@ -54,9 +58,17 @@ final class ScenarioThresholds
         ?string $side = null,
     ): array {
         $outcome = $reading->outcome();
-        $unit = isset($outcome['unit']) ? (string) $outcome['unit'] : '';
-        $limitCurrency = str_starts_with($unit, 'currency:') ? mb_strtoupper(substr($unit, 9)) : null;
+        $limitCurrency = self::currencyIn((string) ($outcome['unit'] ?? ''));
         $limit = isset($outcome['amount']) ? (string) $outcome['amount'] : null;
+        [$measures] = ThresholdPosition::figureMeasured($reading->version, $outcome);
+        $said = $measures === null ? null : $reading->answeredFigure($measures, $run->definition->answers);
+
+        if ($said !== null) {
+            [$supposed, $currency] = [$said['value'], self::currencyIn($said['unit']) ?? $limitCurrency];
+        } elseif ($measures === DerivedFigure::TAXABLE_TURNOVER && is_string($supposed)) {
+            $run->takeTurnoverAsTaxable();
+        }
+
         $why = $supposed instanceof Metric && ! $supposed->isAvailable() ? $supposed : null;
 
         if ($supposed instanceof Metric) {
@@ -80,6 +92,7 @@ final class ScenarioThresholds
 
             // The same figure as it is shown. The one above is in full, for whoever checks the sum.
             'supposed' => $supposed === null || $currency === null ? null : SimulatedBasis::estimated(Money::of($supposed, $currency)),
+            'is_answered' => $said !== null,
             'crossed' => null,
             'covers' => $reading->answer(),
             'applies' => $reading->verdict->isNo() ? RuleEvaluator::NO : RuleEvaluator::UNKNOWN,
@@ -358,8 +371,29 @@ final class ScenarioThresholds
         }
 
         $window = (string) ($outcome['measured_over'] ?? '');
+        $sold = fn (string $figure): Metric => $run->disclosure->measured(fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date()));
+        $measured = $sold($figure);
 
-        return $run->disclosure->measured(fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date()));
+        if ($figure === DerivedFigure::TAXABLE_TURNOVER && self::holdsNothing($measured) && ! self::holdsNothing($sold(DerivedFigure::TURNOVER))) {
+            return SimulatedBasis::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'No sale in these books carries a tax, so how much of them this limit would count is not known.',
+                'لا تحمل أي مبيعات في هذه الدفاتر ضريبة، فلا يُعرف كم منها يحتسبه هذا الحدّ.',
+            );
+        }
+
+        return $measured;
+    }
+
+    /** Whether nothing at all was added up, which is not the same as a sum that came to nought. */
+    public static function holdsNothing(Metric $figure): bool
+    {
+        return ($figure->meta['contributions'] ?? null) === 0;
+    }
+
+    private static function currencyIn(string $unit): ?string
+    {
+        return str_starts_with($unit, 'currency:') ? mb_strtoupper(substr($unit, 9)) : null;
     }
 
     /** Yes only when the rule covers this business and the limit is passed; no as soon as either fails. */

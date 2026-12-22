@@ -290,10 +290,8 @@ final class ScenarioEntries
 
                 // A date needs a period that has begun, and a supposed company has none.
                 'deadline' => null,
-                'note' => 'A return this rule would require. It has no deadline here: a date comes from '
-                    .'the dating rule it names, applied to a period that has begun.',
-                'note_ar' => 'إقرارٌ تقتضيه هذه القاعدة. ولا موعد نهائي له هنا: فالتاريخ يأتي من قاعدة '
-                    .'التأريخ التي يسمّيها، مطبَّقةً على مدة بدأت.',
+                'note' => 'A return is dated from a period that has begun, so none here has a date.',
+                'note_ar' => 'يُحسب موعد الإقرار من مدة بدأت، فلا موعد هنا لأي إقرار.',
             ],
             RuleOutcome::RECORD_KEEPING => [
                 'years' => $outcome['years'] ?? null,
