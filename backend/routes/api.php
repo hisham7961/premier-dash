@@ -52,6 +52,10 @@ use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\CustomReportController;
+use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
+use App\Http\Controllers\Api\V1\Legal\EntityFactController;
+use App\Http\Controllers\Api\V1\Legal\EntityPlaceController;
+use App\Http\Controllers\Api\V1\Legal\EntityRegistrationController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
@@ -1238,8 +1242,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                 Route::prefix('entities')->name('entities.')->group(function (): void {
                     Route::get('/', [LegalEntityController::class, 'index'])->name('index');
+                    // Before anybody saves a company, whether it is here already.
+                    Route::get('duplicates', [LegalEntityController::class, 'duplicates'])->name('duplicates');
                     Route::get('{entity}', [LegalEntityController::class, 'show'])
                         ->whereNumber('entity')->name('show');
+
+                    // The entity's own records, each as of a day. Protected values are masked in the
+                    // presenter rather than refused here: a reader without the names still has a
+                    // register to read, and is told what is being kept from them.
+                    Route::whereNumber(['entity', 'registration'])->group(function (): void {
+                        Route::get('{entity}/facts', [EntityFactController::class, 'index'])->name('facts.index');
+                        Route::get('{entity}/ownership', [EntityFactController::class, 'ownership'])->name('ownership');
+                        Route::get('{entity}/establishments', [EntityPlaceController::class, 'index'])->name('establishments.index');
+                        Route::get('{entity}/registrations', [EntityRegistrationController::class, 'index'])->name('registrations.index');
+                        Route::get('{entity}/registrations/{registration}', [EntityRegistrationController::class, 'show'])->name('registrations.show');
+                        Route::get('{entity}/changes', [EntityChangeController::class, 'index'])->name('changes.index');
+                    });
 
                     // The register, and the one read that turns a database refusal into a sentence
                     // before a PATCH meets it. `legal.view`, like every other read here.
@@ -1448,8 +1466,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::patch('{entity}', [LegalEntityController::class, 'update'])
                             ->whereNumber('entity')->name('update');
 
-                        Route::post('{entity}/facts', [LegalEntityController::class, 'recordFact'])
-                            ->whereNumber('entity')->name('facts.store');
+                        // Nothing under these is edited or deleted. A fact is followed, corrected,
+                        // ended or taken back; a place closes; a registration ends.
+                        Route::whereNumber(['entity', 'fact', 'place', 'registration'])->group(function (): void {
+                            Route::post('{entity}/facts', [EntityFactController::class, 'store'])->name('facts.store');
+                            Route::post('{entity}/facts/{fact}/end', [EntityFactController::class, 'end'])->name('facts.end');
+                            Route::post('{entity}/facts/{fact}/withdraw', [EntityFactController::class, 'withdraw'])->name('facts.withdraw');
+                            Route::post('{entity}/facts/{fact}/verify', [EntityFactController::class, 'verify'])->name('facts.verify');
+
+                            Route::post('{entity}/establishments', [EntityPlaceController::class, 'store'])->name('establishments.store');
+                            Route::patch('{entity}/establishments/{place}', [EntityPlaceController::class, 'update'])->name('establishments.update');
+                            Route::post('{entity}/establishments/{place}/close', [EntityPlaceController::class, 'close'])->name('establishments.close');
+                            Route::post('{entity}/establishments/{place}/verify', [EntityPlaceController::class, 'verify'])->name('establishments.verify');
+
+                            Route::post('{entity}/registrations', [EntityRegistrationController::class, 'store'])->name('registrations.store');
+                            Route::patch('{entity}/registrations/{registration}', [EntityRegistrationController::class, 'update'])->name('registrations.update');
+                            Route::post('{entity}/registrations/{registration}/verify', [EntityRegistrationController::class, 'verify'])->name('registrations.verify');
+                        });
 
                         /*
                         | §18's register, as M5e builds it. Every write goes through

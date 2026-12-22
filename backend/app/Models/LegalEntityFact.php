@@ -41,6 +41,7 @@ class LegalEntityFact extends Model
             'effective_to' => 'date',
             'recorded_at' => 'datetime',
             'verified_at' => 'datetime',
+            'withdrawn_at' => 'datetime',
             'confidence' => 'decimal:4',
         ];
     }
@@ -58,6 +59,18 @@ class LegalEntityFact extends Model
     public function verifiedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /** Who ended this fact, or took it back as recorded in error. */
+    public function closedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'closed_by');
+    }
+
+    /** The paper that bears it out: one of the entity's own documents, linked and never copied. */
+    public function evidenceDocument(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'evidence_document_id');
     }
 
     public function supersededBy(): BelongsTo
@@ -123,22 +136,26 @@ class LegalEntityFact extends Model
      * A fact entered in December and effective from March answers yes for April. That is the whole
      * difference between a platform that can say what the position was last year and one that can
      * only say what it has been told.
+     *
+     * A fact recorded in error was true on no date, so it answers none of them, however long ago it
+     * was withdrawn. One that ended is still true of the days before it did.
      */
     public function scopeEffectiveOn(Builder $query, CarbonImmutable|string $date): Builder
     {
         $on = $date instanceof CarbonImmutable ? $date->toDateString() : $date;
 
         return $query
+            ->whereNull('withdrawn_at')
             ->whereDate('effective_from', '<=', $on)
             ->where(function (Builder $open) use ($on) {
                 $open->whereNull('effective_to')->orWhereDate('effective_to', '>=', $on);
             });
     }
 
-    /** Not replaced by a later correction. */
+    /** Neither replaced by another row nor taken back. */
     public function scopeCurrent(Builder $query): Builder
     {
-        return $query->whereNull('superseded_by_id');
+        return $query->whereNull('superseded_by_id')->whereNull('withdrawn_at');
     }
 
     public function scopeOfKind(Builder $query, string $key): Builder
@@ -154,6 +171,12 @@ class LegalEntityFact extends Model
     public function isProposal(): bool
     {
         return $this->provenance === LegalFactKey::AI_PROPOSED;
+    }
+
+    /** Still what the record says: nothing replaced it and nobody took it back. */
+    public function isCurrent(): bool
+    {
+        return $this->superseded_by_id === null && $this->withdrawn_at === null;
     }
 
     /**

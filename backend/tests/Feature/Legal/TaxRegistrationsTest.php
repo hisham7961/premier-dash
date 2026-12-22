@@ -89,6 +89,63 @@ final class TaxRegistrationsTest extends TestCase
     }
 
     #[Test]
+    public function whoever_records_the_second_one_is_told_before_the_database_has_to(): void
+    {
+        $adviser = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES], [(int) $this->company->id]);
+        $write = fn (array $more) => $this->ask($adviser, 'POST', "entities/{$this->entity->id}/registrations", [
+            'kind' => 'vat', 'status' => 'active', 'jurisdiction_id' => $this->here->id, 'source_note' => 'Synthetic certificate', ...$more,
+        ]);
+        $first = $write(['number' => 'SYN-111', 'registered_on' => '2024-01-01', 'effective_to' => '2027-03-31'])->assertCreated()->json('data.id');
+
+        $refused = $write(['number' => 'SYN-112', 'effective_from' => '2027-03-31'])->assertUnprocessable()->json();
+        self::assertSame(['same_tax_on_the_same_days:effective_from'], $refused['problems']);
+        self::assertMatchesRegularExpression('/^\p{Arabic}/u', $refused['reasons'][0]['text_ar']);
+
+        // Before the first began, after it ended, or for another tax, there is room.
+        $write(['number' => 'SYN-113', 'effective_from' => '2020-01-01', 'effective_to' => '2023-12-31', 'status' => 'deregistered'])->assertCreated();
+        $write(['number' => 'SYN-114', 'effective_from' => '2027-04-01'])->assertCreated();
+        $write(['number' => 'SYN-115', 'kind' => 'corporate_tax', 'effective_from' => '2024-01-01'])->assertCreated();
+
+        $this->ask($adviser, 'PATCH', "entities/{$this->entity->id}/registrations/{$first}", ['effective_to' => '2027-04-01', 'source_note' => 'Synthetic letter'])
+            ->assertUnprocessable()->assertJsonPath('problems', ['same_tax_on_the_same_days:effective_from']);
+        $this->ask($adviser, 'PATCH', "entities/{$this->entity->id}/registrations/{$first}", ['effective_to' => '2027-03-30', 'source_note' => 'Synthetic letter'])
+            ->assertOk();
+    }
+
+    #[Test]
+    public function a_registration_stands_as_it_stood_on_the_day_and_not_as_it_stands_now(): void
+    {
+        $adviser = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES], [(int) $this->company->id]);
+        $id = $this->ask($adviser, 'POST', "entities/{$this->entity->id}/registrations", [
+            'kind' => 'vat', 'status' => 'active', 'jurisdiction_id' => $this->here->id, 'number' => 'SYN-111',
+            'effective_from' => '2024-01-01', 'source_note' => 'Synthetic certificate',
+        ])->assertCreated()->json('data.id');
+        $this->ask($adviser, 'PATCH', "entities/{$this->entity->id}/registrations/{$id}", [
+            'status' => 'deregistered', 'effective_to' => '2026-08-31', 'effective_on' => '2026-08-31', 'source_note' => 'Synthetic notice',
+        ])->assertOk();
+
+        $at = fn (string $day): array => array_intersect_key($this->read(on: $day)['registrations'][0], ['status' => 1, 'stands' => 1]);
+
+        self::assertSame(['status' => 'active', 'stands' => 'in_force'], $at('2026-05-01'));
+        self::assertSame(['status' => 'deregistered', 'stands' => 'in_force'], $at('2026-08-31'), 'The last day is inside it.');
+        self::assertSame(['status' => 'deregistered', 'stands' => 'ended'], $at('2026-09-01'));
+    }
+
+    #[Test]
+    public function the_fiscal_position_somebody_named_is_the_one_that_is_asked(): void
+    {
+        $this->fiscalPosition('AE', 'SYN-222');
+        $named = $this->fiscalPosition('AE', 'SYN-333');
+        $this->registered($this->there, 'SYN-222');
+
+        self::assertSame(TaxRegistrations::BORNE_OUT, $this->read()['registrations'][0]['evidence']['state']);
+
+        LegalEntityRegistration::query()->withoutLegalEntityScope()->update(['fiscal_position_id' => $named]);
+
+        self::assertSame(TaxRegistrations::ANOTHER_IS_HELD, $this->read()['registrations'][0]['evidence']['state']);
+    }
+
+    #[Test]
     public function a_registration_that_was_taken_off_leaves_room_for_the_next(): void
     {
         $this->registered($this->here, 'SYN-111', status: 'deregistered');
@@ -318,9 +375,9 @@ final class TaxRegistrationsTest extends TestCase
         app(LegalEntityContext::class)->resolveAll($reader);
     }
 
-    private function fiscalPosition(string $country, string $number): void
+    private function fiscalPosition(string $country, string $number): int
     {
-        DB::table('fiscal_positions')->insert([
+        return DB::table('fiscal_positions')->insertGetId([
             'odoo_connection_id' => $this->company->odoo_connection_id, 'odoo_id' => ++$this->nextMoveId, 'company_id' => $this->company->id,
             'name' => 'Synthetic position', 'country_code' => $country, 'foreign_vat' => $number, 'active' => true,
             'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),

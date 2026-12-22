@@ -45,7 +45,7 @@ return new class extends Migration
                 legal_entity_id with =,
                 jurisdiction_id with =,
                 tax_domain with =,
-                daterange(effective_from, effective_to, '[]') with &&
+                daterange(coalesce(effective_from, registered_on), effective_to, '[]') with &&
             ) where (tax_domain is not null and jurisdiction_id is not null and status in ('active', 'suspended'))
         SQL);
 

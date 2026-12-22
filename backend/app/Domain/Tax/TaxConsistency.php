@@ -264,7 +264,8 @@ final class TaxConsistency
                 ->whereIn('r.status', ['active', 'suspended'])
                 ->orWhere(static fn ($ended) => $ended->whereIn('r.status', ['deregistered', 'expired'])->whereNotNull('r.effective_to')))
             ->orderBy('r.effective_from')->orderBy('r.id')
-            ->get(['j.country_code', 'r.effective_from', 'r.effective_to', 'r.number']);
+            ->selectRaw('j.country_code, coalesce(r.effective_from, r.registered_on) as effective_from, r.effective_to, r.number')
+            ->get();
 
         $held = [];
 

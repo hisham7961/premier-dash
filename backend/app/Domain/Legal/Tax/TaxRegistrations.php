@@ -6,8 +6,11 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Profile\RecordHistory;
 use App\Models\CompanyTaxSetting;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityChange;
 use App\Models\LegalEntityRegistration;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -56,12 +59,16 @@ final readonly class TaxRegistrations
         $companies = $this->books->of($entity);
         $held = self::numbersHeld($companies);
 
+        // A row says what is true today. What was changed after the day asked about is put back.
+        $then = RecordHistory::differencesForAll((int) $entity->id, LegalEntityChange::REGISTRATION, $on->toDateString());
+
         return LegalEntityRegistration::query()
             ->where('legal_entity_id', $entity->id)
             ->whereNotNull('tax_domain')
             ->with(['jurisdiction', 'authority'])
             ->orderBy('jurisdiction_id')->orderBy('tax_domain')->orderBy('effective_from')->orderBy('id')
             ->get()
+            ->each(static fn (LegalEntityRegistration $row) => $row->forceFill($then[(int) $row->id] ?? []))
             ->map(static fn (LegalEntityRegistration $row): array => [
                 'id' => (int) $row->id,
                 'domain' => $row->tax_domain,
@@ -81,6 +88,8 @@ final readonly class TaxRegistrations
                 'effective_from' => $row->effective_from?->toDateString(),
                 'effective_to' => $row->effective_to?->toDateString(),
                 'filing_period_days' => $row->filing_period_days,
+                'verified' => $row->provenance === LegalFactKey::VERIFIED,
+                'files_as_a_group' => (bool) $row->group_registration,
                 'evidence' => self::evidence($row, $companies, $held),
             ])
             ->values()
@@ -118,15 +127,18 @@ final readonly class TaxRegistrations
         return EntityBooks::verifiedCompanies($entity) === [] || $this->books->areWhole($entity);
     }
 
+    /** Given the row as it stood that day, which is what its status is of. */
     public static function standsOn(LegalEntityRegistration $row, CarbonImmutable $on): string
     {
         $day = $on->toDateString();
 
         return match (true) {
             $row->effective_to !== null && $row->effective_to->toDateString() < $day => self::ENDED,
-            $row->status !== 'active' => self::NOT_ACTIVE,
-            $row->effective_from !== null && $row->effective_from->toDateString() > $day => self::NOT_YET,
-            default => self::IN_FORCE,
+            in_array($row->status, ['pending', 'suspended'], true) => self::NOT_ACTIVE,
+            // Taken off the register with no day given, so no day can be said to be inside it.
+            $row->status !== 'active' && $row->effective_to === null => self::NOT_ACTIVE,
+            $row->coveredOn($day) => self::IN_FORCE,
+            default => self::NOT_YET,
         };
     }
 
@@ -142,16 +154,19 @@ final readonly class TaxRegistrations
             return null;
         }
 
+        $from = ($row->effective_from ?? $row->registered_on)?->toDateString();
+        $until = $row->effective_to?->toDateString();
+
         return LegalEntityRegistration::query()
             ->where('legal_entity_id', $row->legal_entity_id)
             ->where('jurisdiction_id', $row->jurisdiction_id)
             ->where('tax_domain', $domain)
             ->whereIn('status', ['active', 'suspended'])
             ->when($row->exists, static fn ($q) => $q->whereKeyNot($row->getKey()))
-            ->when($row->effective_to !== null, static fn ($q) => $q->where(static fn ($at) => $at
-                ->whereNull('effective_from')->orWhereDate('effective_from', '<=', $row->effective_to->toDateString())))
-            ->when($row->effective_from !== null, static fn ($q) => $q->where(static fn ($at) => $at
-                ->whereNull('effective_to')->orWhereDate('effective_to', '>=', $row->effective_from->toDateString())))
+            ->when($until !== null, static fn ($q) => $q
+                ->whereRaw('coalesce(effective_from, registered_on, ?::date) <= ?', [$until, $until]))
+            ->when($from !== null, static fn ($q) => $q
+                ->where(static fn ($at) => $at->whereNull('effective_to')->orWhereDate('effective_to', '>=', $from)))
             ->orderBy('id')
             ->first();
     }
@@ -164,12 +179,15 @@ final readonly class TaxRegistrations
 
     /**
      * @param  list<int>  $companies
-     * @param  Collection<string, Collection<int, array{country: string, number: string, company_id: int, company: string, where: string, name: string|null}>>  $held
+     * @param  Collection<string, Collection<int, array{country: string, number: string, company_id: int, company: string, where: string, name: string|null, position_id: int|null}>>  $held
      * @return array{state: string, held_by: list<array{company_id: int, company: string, where: string, name: string|null}>}
      */
     private static function evidence(LegalEntityRegistration $row, array $companies, Collection $held): array
     {
         $there = $held->get((string) $row->jurisdiction?->country_code, collect());
+        // Where somebody said which fiscal position bears it out, that one is asked and no other.
+        $named = $there->where('position_id', $row->fiscal_position_id)->values();
+        $there = $row->fiscal_position_id === null || $named->isEmpty() ? $there : $named;
         $number = self::normalised($row->number);
         $matching = $there->filter(static fn (array $one): bool => $number !== '' && self::normalised($one['number']) === $number)->values();
 
@@ -181,7 +199,7 @@ final readonly class TaxRegistrations
                 $there->isNotEmpty() => self::ANOTHER_IS_HELD,
                 default => self::NONE_IS_HELD,
             },
-            'held_by' => $matching->map(static fn (array $one): array => array_diff_key($one, ['country' => true, 'number' => true]))->all(),
+            'held_by' => $matching->map(static fn (array $one): array => array_diff_key($one, ['country' => true, 'number' => true, 'position_id' => true]))->all(),
         ];
     }
 
@@ -189,7 +207,7 @@ final readonly class TaxRegistrations
      * The numbers the companies' own records carry, by the country each is for.
      *
      * @param  list<int>  $companies
-     * @return Collection<string, Collection<int, array{country: string, number: string, company_id: int, company: string, where: string, name: string|null}>>
+     * @return Collection<string, Collection<int, array{country: string, number: string, company_id: int, company: string, where: string, name: string|null, position_id: int|null}>>
      */
     private static function numbersHeld(array $companies): Collection
     {
@@ -198,7 +216,7 @@ final readonly class TaxRegistrations
             ->orderBy('id')->get(['id', 'name', 'country_code', 'vat'])
             ->map(static fn (\stdClass $row): array => [
                 'country' => (string) $row->country_code, 'number' => (string) $row->vat,
-                'company_id' => (int) $row->id, 'company' => (string) $row->name, 'where' => 'company', 'name' => null,
+                'company_id' => (int) $row->id, 'company' => (string) $row->name, 'where' => 'company', 'name' => null, 'position_id' => null,
             ]);
 
         $abroad = DB::table('fiscal_positions as p')
@@ -206,10 +224,11 @@ final readonly class TaxRegistrations
             ->whereIn('p.company_id', $companies)
             ->whereNull('p.removed_at')->where('p.active', true)
             ->whereNotNull('p.foreign_vat')->whereNotNull('p.country_code')
-            ->orderBy('p.id')->get(['p.company_id', 'c.name as company', 'p.name', 'p.country_code', 'p.foreign_vat'])
+            ->orderBy('p.id')->get(['p.id', 'p.company_id', 'c.name as company', 'p.name', 'p.country_code', 'p.foreign_vat'])
             ->map(static fn (\stdClass $row): array => [
                 'country' => (string) $row->country_code, 'number' => (string) $row->foreign_vat,
                 'company_id' => (int) $row->company_id, 'company' => (string) $row->company, 'where' => 'fiscal_position', 'name' => (string) $row->name,
+                'position_id' => (int) $row->id,
             ]);
 
         return $own->concat($abroad)

@@ -136,6 +136,10 @@ final class FactEvidence
             RuleInputs::STRING => 'classification',
             RuleInputs::COUNTRY_CODE => 'jurisdiction_code',
         ],
+        LegalFactKey::TAX_RESIDENCY => [
+            RuleInputs::STRING => 'basis',
+            RuleInputs::COUNTRY_CODE => 'country',
+        ],
         LegalFactKey::FISCAL_PERIOD => [
             RuleInputs::INTEGER => 'start_month',
         ],
