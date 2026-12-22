@@ -450,8 +450,8 @@ return [
     'audit_window_ends_before_it_starts' => 'The end of the audit window is before its start.',
 
     // §24's additional compliance modules, and §4's legal cost outlook.
-    'modules_absence_is_not_compliance' => 'A module with nothing behind it says so. An absent record store is not evidence that there is nothing to record.',
-    'modules_unknown_is_not_not_applicable' => 'A module nobody has researched reads as unknown. That is not the same as having researched it and found that it does not apply.',
+    'modules_absence_is_not_compliance' => 'An area with nothing in it says so. An empty register does not show that there is nothing to record.',
+    'modules_unknown_is_not_not_applicable' => 'An area nobody has looked into reads as not known. That is not the same as having looked and found that it does not apply.',
     'screening_needs_the_parties_key' => 'The screening position is withheld: it needs permission to view sensitive parties.',
     'screening_is_never_clear_without_a_dated_list' => 'A screening run against a list of unknown age is reported as stale, never as clear. This platform publishes no identity conclusion of its own.',
     'controls_incomplete_is_not_ineffective' => 'A control missing part of its definition is counted as neither effective nor failing. It is reported as incomplete, with the parts it is missing.',

@@ -506,8 +506,8 @@ final class ComplianceModuleRegistry
                 absentBecause: null,
                 absentBecauseAr: null,
                 applicabilityInputs: [],
-                about: 'The documents relied on across every module, at the version they were relied on.',
-                aboutAr: 'المستندات التي يُستند إليها في جميع الوحدات، بالنسخة التي استُند إليها.',
+                about: 'The documents relied on in every area, at the version they were relied on.',
+                aboutAr: 'المستندات التي يُستند إليها في كل المجالات، بالنسخة التي استُند إليها.',
                 panels: [self::PANEL_EVIDENCE],
             ),
         ];

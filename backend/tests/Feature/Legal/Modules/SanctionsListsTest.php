@@ -57,6 +57,11 @@ final class SanctionsListsTest extends TestCase
         self::assertGreaterThan(0.45, (float) $match['likeness']);
         self::assertLessThan(1.0, (float) $match['likeness']);
 
+        self::assertSame(1, $this->waitingIn('sanctions_screening')['waiting']['names']);
+        $other = $this->entityIn($this->country(), 'Second Fixture LLC');
+        $this->grant($this->manager(), $other);
+        self::assertSame(0, $this->waitingIn('sanctions_screening', $other)['waiting']['names'], 'a neighbour was told of a name that is not theirs');
+
         $url = $this->url('sanctions-matches/'.$match['id']);
         $decision = ['adjudication' => 'dismissed', 'reason' => 'Another company with another registration number.'];
 
@@ -65,6 +70,7 @@ final class SanctionsListsTest extends TestCase
         $this->decide($url, $decision, confirmed: false)->assertForbidden()->assertJsonPath('error', 'reauth_required');
         $this->decide($url, ['adjudication' => 'dismissed'])->assertUnprocessable();
         $this->decide($url, $decision)->assertOk()->assertJsonPath('data.decided_by', $this->signer()->name);
+        self::assertSame(0, $this->waitingIn('sanctions_screening')['waiting']['names']);
         $this->decide($url, [...$decision, 'adjudication' => 'confirmed'])->assertUnprocessable()->assertJsonPath('problems.0', 'already_decided');
     }
 

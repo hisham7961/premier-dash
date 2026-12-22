@@ -215,6 +215,11 @@ class ComplianceRequirementController extends Controller
     /** Ask the approved rules again, now that a fact, a record or a rule has changed. */
     public function derive(Request $request, LegalEntity $entity): JsonResponse
     {
+        // No law asks anything of a company that does not exist yet.
+        if ($entity->isPlanned()) {
+            return $this->refused(['entity_not_formed_yet']);
+        }
+
         $summary = $this->derivation->refresh($entity, $this->reader($request));
 
         return response()->json(['data' => $summary, 'meta' => ['legal_entity_id' => (int) $entity->id]]);

@@ -63,6 +63,7 @@ final class ControlsTest extends TestCase
 
         // A test nobody could carry out is on record as that, and opens nothing.
         $this->tested($control, ['result' => 'not_evaluated'])->assertCreated()->assertJsonCount(1, 'data.exceptions');
+        self::assertSame(1, $this->waitingIn('internal_controls')['waiting']['faults']);
     }
 
     #[Test]
@@ -82,6 +83,7 @@ final class ControlsTest extends TestCase
         $closed = $this->close($failure, $proof->id, $second)->assertOk();
         $closed->assertJsonPath('data.exceptions.0.state', 'closed')->assertJsonPath('data.exceptions.0.closed_by', $second->name);
         $closed->assertJsonPath('data.exceptions.0.proof.document.id', $proof->id);
+        self::assertSame(0, $this->waitingIn('internal_controls')['waiting']['faults']);
         $this->close($failure, $proof->id, $second)->assertUnprocessable()->assertJsonPath('problems.0', 'already_closed');
     }
 

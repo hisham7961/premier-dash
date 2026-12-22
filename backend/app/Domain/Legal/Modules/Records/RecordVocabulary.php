@@ -102,6 +102,9 @@ final class RecordVocabulary
     /** The kind runs out and nobody recorded when. Never read as current. */
     public const STANDING_UNDATED = 'undated';
 
+    /** Nobody has approved it, or confirmed what a machine read, where the kind needs that. */
+    public const STANDING_NOT_COUNTED = 'not_counted';
+
     public const STANDING_NOT_STARTED = 'not_started';
 
     /** Closed, retired or replaced: no date on it runs any more. */
@@ -109,7 +112,7 @@ final class RecordVocabulary
 
     /** @var list<string> Worst first, the order a list is read in. */
     public const STANDINGS = [
-        self::STANDING_EXPIRED, self::STANDING_INCOMPLETE, self::STANDING_UNDATED,
+        self::STANDING_EXPIRED, self::STANDING_INCOMPLETE, self::STANDING_UNDATED, self::STANDING_NOT_COUNTED,
         self::STANDING_EXPIRING, self::STANDING_NOT_STARTED, self::STANDING_CURRENT, self::STANDING_ENDED,
     ];
 
@@ -188,6 +191,7 @@ final class RecordVocabulary
             self::STANDING_CURRENT => ['en' => 'Current', 'ar' => 'سارٍ'],
             self::STANDING_INCOMPLETE => ['en' => 'Incomplete', 'ar' => 'غير مكتمل'],
             self::STANDING_UNDATED => ['en' => 'No end date recorded', 'ar' => 'لم يُسجَّل تاريخ انتهاء'],
+            self::STANDING_NOT_COUNTED => ['en' => 'Does not count', 'ar' => 'لا يُعتدّ به'],
             self::STANDING_NOT_STARTED => ['en' => 'Not started yet', 'ar' => 'لم يبدأ بعد'],
             self::STANDING_ENDED => ['en' => 'Ended', 'ar' => 'منتهي المفعول'],
         ];

@@ -376,8 +376,8 @@ return [
     'audit_window_ends_before_it_starts' => 'نهاية نافذة التدقيق قبل بدايتها.',
 
     // §24's additional compliance modules, and §4's legal cost outlook.
-    'modules_absence_is_not_compliance' => 'الوحدة التي لا يوجد خلفها شيء تقول ذلك. وغياب مخزن السجلات ليس دليلاً على عدم وجود ما يُسجَّل.',
-    'modules_unknown_is_not_not_applicable' => 'الوحدة التي لم يبحثها أحد تُقرأ على أنها غير معروفة. وهذا ليس كمن بحثها ووجد أنها لا تنطبق.',
+    'modules_absence_is_not_compliance' => 'المجال الذي لا شيء فيه يذكر ذلك صراحة. والسجل الفارغ لا يدل على أنه لا يوجد ما يُسجَّل.',
+    'modules_unknown_is_not_not_applicable' => 'المجال الذي لم يبحثه أحد يظهر على أنه غير معروف. وهذا يختلف عن أن يكون قد بُحث وتبيّن أنه لا ينطبق.',
     'screening_needs_the_parties_key' => 'حُجب موقف الفحص: فهو يحتاج صلاحية الاطلاع على الأطراف الحسّاسة.',
     'screening_is_never_clear_without_a_dated_list' => 'يُبلَّغ عن الفحص مقابل قائمة مجهولة التاريخ على أنه قديم، لا على أنه خالٍ. ولا تنشر هذه المنصة أي استنتاج هوية من عندها.',
     'controls_incomplete_is_not_ineffective' => 'الضابط الذي ينقصه جزء من تعريفه لا يُحتسب فعّالاً ولا مخفقاً. بل يُبلَّغ عنه على أنه غير مكتمل، مع بيان الأجزاء الناقصة.',

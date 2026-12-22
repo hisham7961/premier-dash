@@ -8,6 +8,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Models\AuditLog;
 use App\Models\ComplianceRequirement;
+use App\Models\LegalEntity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -462,6 +463,26 @@ final class RequirementsTest extends TestCase
         $this->actingAs($this->reader())->patchJson($this->url('compliance-requirements/'.$id), ['status' => 'blocked', 'status_reason' => 'x'])->assertForbidden();
         $this->postJson($this->url('compliance-requirements/derivation'))->assertForbidden();
         $this->postJson($this->url("compliance-requirements/{$id}/assessments"), [])->assertForbidden();
+    }
+
+    #[Test]
+    public function no_law_asks_anything_of_a_company_that_does_not_exist_yet(): void
+    {
+        $this->rule('privacy.duty.notice');
+        $planned = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Planned fixture', 'kind' => 'planned', 'status' => 'draft',
+            'country_code' => 'AE', 'jurisdiction_id' => $this->country()->id,
+        ]);
+        $this->grant($this->manager(), $planned);
+
+        $this->actingAs($this->manager())->postJson($this->url('compliance-requirements/derivation', $planned))
+            ->assertUnprocessable()
+            ->assertJsonPath('problems', ['entity_not_formed_yet'])
+            ->assertJsonPath('explained.0.message', 'This company does not exist yet, so no law asks anything of it.');
+        self::assertSame([], $this->column('id'));
+
+        // The same rule and the same country, for a company that does exist.
+        self::assertSame(1, $this->derive()['added']);
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────────────────────

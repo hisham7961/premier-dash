@@ -34,7 +34,7 @@ final class ProblemWords
         'provenance' => ['Where it came from', 'مصدره'],
         'kind' => ['Register', 'السجل'],
         'legal_entity' => ['Legal entity', 'الكيان القانوني'],
-        'module_key' => ['Module', 'الوحدة'],
+        'module_key' => ['Area', 'المجال'],
         'source_class' => ['What asks for it', 'مصدر المتطلب'],
         'counterparty' => ['Other party', 'الطرف الآخر'],
         'agreement_document_id' => ['Contract document', 'مستند العقد'],
@@ -123,6 +123,7 @@ final class ProblemWords
     /** Keys that stand alone, whatever follows the colon. */
     private const ALONE = [
         'no_approved_rule_applies' => ['No approved rule says this business is covered, so nothing can be recorded here yet.', 'لا توجد قاعدة معتمدة تقول إن هذه المنشأة مشمولة، فلا يمكن تسجيل شيء هنا بعد.'],
+        'entity_not_formed_yet' => ['This company does not exist yet, so no law asks anything of it.', 'هذه الشركة لم تُؤسَّس بعد، فلا يطلب منها أي قانون شيئاً.'],
         'needs_an_assessment' => ['This status comes from an assessment with evidence. Record an assessment.', 'هذه الحالة تأتي من تقييم مدعوم بدليل. سجّل تقييماً.'],
         'applicability' => ['Whether it applies has to be known before it can be assessed.', 'يجب أن يُعرف إن كان ينطبق قبل تقييمه.'],
         'not_open' => ['It is closed, replaced or no longer used, so it cannot be changed.', 'هو مغلق أو حلّ محله غيره أو لم يعد مستخدماً، فلا يمكن تغييره.'],

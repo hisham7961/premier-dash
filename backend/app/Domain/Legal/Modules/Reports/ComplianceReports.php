@@ -228,7 +228,7 @@ final readonly class ComplianceReports
     /** @return array<string, ReportColumn> */
     private function columns(string $dataset, ?User $reader): array
     {
-        $module = new ReportColumn('module', 'text', 'Module', 'الوحدة', static fn (object $row): array => self::moduleWords(self::moduleOf($row)));
+        $module = new ReportColumn('module', 'text', 'Area', 'المجال', static fn (object $row): array => self::moduleWords(self::moduleOf($row)));
         $country = new ReportColumn('jurisdiction', 'text', 'Country', 'الدولة', static fn (object $row): ?array => $row->jurisdiction === null ? null
             : ['en' => $row->jurisdiction->name, 'ar' => $row->jurisdiction->name_ar ?? $row->jurisdiction->name]);
         $owner = new ReportColumn('owner', 'text', 'Owner', 'المسؤول', static fn (object $row): ?string => $row instanceof DueItem ? $row->ownerName : $row->owner?->name);

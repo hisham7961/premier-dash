@@ -184,9 +184,9 @@ final readonly class ModuleApplicability
         if ($answers === []) {
             return Metric::unavailable(
                 Unavailable::NO_COMPANY_IN_SCOPE,
-                'No legal entity is in scope, so no module applicability can be decided.',
+                'No legal entity is in scope, so it cannot be said what applies.',
                 [],
-                'لا يوجد كيان قانوني ضمن النطاق، فلا يمكن البتّ في انطباق أي وحدة.',
+                'لا يوجد كيان قانوني ضمن النطاق، فلا يمكن القول ما الذي ينطبق.',
             );
         }
 
@@ -213,9 +213,9 @@ final readonly class ModuleApplicability
 
         return Metric::estimated(
             $percent,
-            sprintf('Not known for %d of %d modules, and those are counted as neither.', $unknown, count($answers)),
+            sprintf('Not known for %d of %d areas, and those are counted as neither.', $unknown, count($answers)),
             $meta,
-            sprintf('غير معروف في %d من %d وحدة، ولا تُحتسب تلك في أي من الاتجاهين.', $unknown, count($answers)),
+            sprintf('غير معروف في %d من أصل %d، ولا يُحتسب ذلك في أي من الاتجاهين.', $unknown, count($answers)),
         );
     }
 

@@ -52,6 +52,12 @@ final class RecordKindRegistry
         return array_filter(self::all(), static fn (RecordKind $kind): bool => $kind->parent === $parent);
     }
 
+    /** @return list<string> The keys of the kinds whose entries somebody has to approve. */
+    public static function decided(): array
+    {
+        return array_keys(array_filter(self::all(), static fn (RecordKind $kind): bool => $kind->decided));
+    }
+
     /** @return list<string> The keys of the kinds that name people, for a list that must mask them. */
     public static function namingPeople(): array
     {
