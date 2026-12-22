@@ -237,6 +237,8 @@ const Map<String, String> _en = {
   'nav.groupRecords': 'Records',
   'nav.groupCompliance': 'Compliance',
   'nav.legal': 'Legal & Compliance',
+  'nav.waiting': '{n} wait for you',
+  'nav.waitingOne': '1 waits for you',
   // ─── Duties, dates, sources and the work they make ───
   'app.saved': 'Saved',
   'legal.calendar.ahead': '{n} dates from {from} to {to}',
@@ -585,6 +587,8 @@ const Map<String, String> _en = {
   'legal.duty.work.to': 'To',
   'legal.duty.workedOut': 'How the status and the date are worked out',
   'legal.duty.wouldBe': 'Worked out from the record it would read "{status}".',
+  'legal.inbox.alerts.all': 'All notifications',
+  'legal.inbox.alerts.title': 'Alerts',
   'legal.inbox.company': 'Company',
   'legal.inbox.count.later': '{n} are due later',
   'legal.inbox.count.laterOne': '1 is due later',
@@ -1813,6 +1817,7 @@ const Map<String, String> _en = {
   'legal.frame.currency': 'Currency',
   'legal.frame.inEnglish': 'In English',
   'legal.frame.inArabic': 'In Arabic',
+  'legal.approval.openRecord': 'Open the record',
   'legal.approval.record': 'Record {id}',
   'legal.approval.history': 'History',
   'legal.approval.event.requested': 'Asked',
@@ -5418,8 +5423,7 @@ const Map<String, String> _en = {
   'state.offlineBody':
       'The phone cannot reach the server. The figures below, if any, are the last ones loaded.',
   'state.off': 'Not turned on',
-  'state.offBody':
-      'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
+  'state.offBody': 'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
   // Drawn over figures that are real and are the previous answer: the refresh did not
@@ -9256,7 +9260,10 @@ const Map<String, String> _ar = {
   'nav.groupAnalytics': 'نظرة عامة',
   'nav.groupRecords': 'السجلات',
   'nav.groupCompliance': 'الامتثال',
-  'nav.legal': 'القانونية والامتثال',
+  'nav.legal': 'القانون والامتثال',
+  'nav.waiting': '{n} بانتظارك',
+  'nav.waitingOne': 'واحد بانتظارك',
+  'nav.waitingTwo': 'اثنان بانتظارك',
   // ─── Duties, dates, sources and the work they make ───
   'app.saved': 'تم الحفظ',
   'legal.calendar.ahead': '{n} موعدًا من {from} إلى {to}',
@@ -9635,6 +9642,8 @@ const Map<String, String> _ar = {
   'legal.duty.work.to': 'إلى',
   'legal.duty.workedOut': 'كيف تُستخرج الحالة والموعد',
   'legal.duty.wouldBe': 'والحالة المستخرجة من السجل هي «{status}».',
+  'legal.inbox.alerts.all': 'كل التنبيهات',
+  'legal.inbox.alerts.title': 'التنبيهات',
   'legal.inbox.company': 'الشركة',
   'legal.inbox.count.later': '{n} موعدها لاحق',
   'legal.inbox.count.laterFew': '{n} موعدها لاحق',
@@ -10926,6 +10935,7 @@ const Map<String, String> _ar = {
   'legal.frame.currency': 'العملة',
   'legal.frame.inEnglish': 'بالإنجليزية',
   'legal.frame.inArabic': 'بالعربية',
+  'legal.approval.openRecord': 'فتح السجل',
   'legal.approval.record': 'السجل رقم {id}',
   'legal.approval.history': 'السجلّ',
   'legal.approval.event.requested': 'طُلب',
@@ -14686,8 +14696,7 @@ const Map<String, String> _ar = {
   'state.offlineBody':
       'لا يستطيع الجهاز الوصول إلى الخادم. ما يظهر أدناه، إن وُجد، هو آخر ما حُمّل.',
   'state.off': 'غير مفعَّل',
-  'state.offBody':
-      'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
+  'state.offBody': 'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
   'state.notRefreshed': 'لم يجرِ تحديث هذه الأرقام',

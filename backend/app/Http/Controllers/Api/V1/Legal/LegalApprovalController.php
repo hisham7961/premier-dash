@@ -6,10 +6,13 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Filings\FilingWords;
+use App\Domain\Legal\Work\Inbox;
+use App\Domain\Legal\Work\RequestedRecords;
 use App\Http\Controllers\Controller;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
@@ -70,7 +73,14 @@ class LegalApprovalController extends Controller
     /** Requests in hand about a letter of a company this reader has lost. @var list<int> */
     private array $withheld = [];
 
-    public function __construct(private readonly ApprovalGate $gate, private readonly CorrespondenceThread $letters) {}
+    /** @var array<int, ?string> by request, where what it is about can be read */
+    private array $records = [];
+
+    public function __construct(
+        private readonly ApprovalGate $gate,
+        private readonly CorrespondenceThread $letters,
+        private readonly PagesOfParts $pages,
+    ) {}
 
     /**
      * What is waiting, and what has been decided.
@@ -82,7 +92,7 @@ class LegalApprovalController extends Controller
      * who wants every company's queue changes the company selector — which is what §3's "cancel
      * or segregate stale requests after scope switches" means when applied to a list.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, Inbox $inbox): JsonResponse
     {
         $filters = $request->validate([
             'status' => ['sometimes', Rule::in(Approval::STATUSES)],
@@ -102,6 +112,7 @@ class LegalApprovalController extends Controller
 
         $user = $request->user();
         $this->withheld = $this->letters->withheldAmong($rows);
+        $this->records = RequestedRecords::pagesOf($rows);
 
         return response()->json([
             'data' => $rows->map(fn (Approval $row): array => $this->present($row, $user))->all(),
@@ -112,6 +123,8 @@ class LegalApprovalController extends Controller
                     ApprovalOperation::keys(),
                 ),
                 'pending' => $rows->where('status', Approval::PENDING)->count(),
+                // What the menu shows from now on, so that it need not ask.
+                'waiting' => $user === null ? 0 : $inbox->waiting($user),
                 // What this reader may decide at all, so a client can tell "nothing is waiting"
                 // from "things are waiting and none of them are yours".
                 'may_decide' => array_values(array_filter(
@@ -157,6 +170,7 @@ class LegalApprovalController extends Controller
             && ($this->gate->mayDecideThis($user, $approval)
                 || (int) $approval->requested_by === (int) $user->id);
         $this->withheld = $this->letters->withheldAmong([$approval]);
+        $this->records = RequestedRecords::pagesOf([$approval]);
         $lost = $this->withheld !== [];
         $mayRead = $mayRead && ! $lost;
         $words = $this->mayReadWordsOf($approval, $user);
@@ -311,6 +325,8 @@ class LegalApprovalController extends Controller
             ], in_array('not_permitted', $problems, true) ? 403 : 422);
         }
 
+        $this->records = RequestedRecords::pagesOf([$row]);
+
         return response()->json(['data' => $this->present($row, $request->user())]);
     }
 
@@ -336,6 +352,7 @@ class LegalApprovalController extends Controller
             'subject_type' => $row->subject_type,
             'subject_id' => $row->subject_id === null ? null : (int) $row->subject_id,
             'subject_version' => $row->subject_version,
+            'record' => $this->recordOf($row),
             'scope_kind' => $row->scope_kind,
             'company_id' => $row->company_id === null ? null : (int) $row->company_id,
             'legal_entity_id' => $row->legal_entity_id === null ? null : (int) $row->legal_entity_id,
@@ -361,6 +378,17 @@ class LegalApprovalController extends Controller
             // Whatever it is about. The route asks, so there is no weaker way in.
             'needs_a_recent_password' => true,
         ];
+    }
+
+    /** The page of what a request is about, for a reader who can open it. A letter they lost has none. */
+    private function recordOf(Approval $row): ?string
+    {
+        $page = $this->records[(int) $row->id] ?? null;
+
+        return ! in_array((int) $row->id, $this->withheld, true)
+            && $this->pages->isOpen($page, $row->legal_entity_id === null ? null : (int) $row->legal_entity_id, $row->company_id === null ? null : (int) $row->company_id)
+                ? $page
+                : null;
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Notifications\NotificationDispatcher;
+use App\Domain\Notifications\NotificationTypes;
 use App\Models\Approval;
 use App\Models\AppSetting;
 use App\Models\AuditLog;
@@ -19,6 +20,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
+use App\Models\Notification;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -213,6 +215,82 @@ final class LegalInboxTest extends TestCase
         // Somebody who was never granted the other entity is told nothing about it, even as a number.
         Task::query()->withoutGlobalScopes()->update(['assigned_to' => ($colleague = $this->person())->id]);
         self::assertSame(0, $this->inbox($colleague)['meta']['elsewhere']);
+    }
+
+    /** One entry of the menu stands beside every page, so its number is about the reader and not about the company on screen. */
+    #[Test]
+    public function the_menu_counts_what_waits_in_all_a_reader_may_open_and_in_nothing_else(): void
+    {
+        $second = $this->legalEntity($this->other, ['jurisdiction_id' => $this->place->id, 'name' => 'Second Fixture Ltd']);
+        $manager = $this->userWithEverything();
+        $companies = [$this->company->id, $this->other->id];
+        $holdsBoth = $this->userWith([Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::LEGAL_APPROVE_ACTIONS], $companies);
+        $holdsOne = $this->person([Permissions::LEGAL_APPROVE_ACTIONS]);
+        $mayNotDecide = $this->userWith([Permissions::LEGAL_VIEW], $companies);
+        $hasNoCentre = $this->userWith([Permissions::REPORTS_VIEW, Permissions::LEGAL_APPROVE_ACTIONS], $companies);
+
+        $this->given($this->owedOn('2027-01-10'), $holdsBoth, $manager, 'Prepare the return');
+        $this->asking($manager);
+        $this->asking($manager, entityId: (int) $second->id);
+
+        $menu = fn (User $reader): ?int => $this->actingAs($reader)->getJson('/api/v1/auth/me')->assertOk()->json('user.legal_waiting');
+        self::assertSame([3, 1, 0, null], array_map($menu, [$holdsBoth, $holdsOne, $mayNotDecide, $hasNoCentre]));
+
+        // Looking at one company leaves the number as it is, and the list says how much of it is elsewhere.
+        $list = $this->inbox($holdsBoth, '?companies='.$this->company->id);
+        self::assertSame([2, 1, 3], [$list['meta']['counts']['total'], $list['meta']['elsewhere'], $list['meta']['waiting']]);
+        self::assertSame(3, $this->getJson('/api/v1/legal/approvals?companies='.$this->company->id)->assertOk()->json('meta.waiting'));
+
+        // Asking for the number leaves the companies the request was about where they were.
+        self::assertCount(2, $list['data']);
+        self::assertSame([$this->entity->id], array_values(array_unique(array_column(array_column($list['data'], 'entity'), 'id'))));
+    }
+
+    #[Test]
+    public function a_request_leads_to_what_it_is_about_where_the_reader_may_open_that(): void
+    {
+        $duty = $this->owedOn('2027-01-10');
+        $me = $this->person([Permissions::LEGAL_APPROVE_ACTIONS]);
+        $request = $this->asking($this->userWithEverything());
+        $about = fn (string $type, int $id) => DB::table('approvals')->where('id', $request)->update(['subject_type' => $type, 'subject_id' => $id]);
+        $leads = fn (): array => [
+            $this->inbox($me)['data'][0]['record'],
+            $this->getJson('/api/v1/legal/approvals')->assertOk()->json('data.0.record'),
+            $this->getJson('/api/v1/legal/approvals/'.$request)->assertOk()->json('data.record'),
+        ];
+
+        $about(LegalObligation::class, (int) $duty->id);
+        self::assertSame(array_fill(0, 3, "/legal/status/{$duty->id}?entity={$this->entity->id}"), $leads());
+
+        // A record of an entity they were never granted, though the request itself is theirs to see.
+        $second = $this->legalEntity($this->other, ['jurisdiction_id' => $this->place->id, 'name' => 'Second Fixture Ltd']);
+        $about(LegalObligation::class, (int) $this->duty($second, $this->place, $this->filingRule(), '2027-01-11')->id);
+        self::assertSame([null, null, null], $leads());
+    }
+
+    #[Test]
+    public function the_alerts_of_the_centre_stand_beside_the_work_until_they_are_read(): void
+    {
+        $me = $this->person();
+        $colleague = $this->person();
+        $told = fn (User $who, string $type, ?LegalEntity $of): int => (int) Notification::query()->forceCreate([
+            'user_id' => $who->id, 'type' => $type, 'severity' => 'warning', 'title' => 'Example', 'body' => 'Example',
+            'deep_link' => '/legal/status/5', 'legal_entity_id' => $of?->id, 'dedupe_key' => $type.':'.$who->id.':'.$of?->id,
+        ])->id;
+
+        $mine = $told($me, NotificationTypes::LEGAL_OBLIGATION_OVERDUE, $this->entity);
+        $told($colleague, NotificationTypes::LEGAL_OBLIGATION_OVERDUE, $this->entity);
+        // Of an entity they were not granted, of something else, and of a request that is a row of the list already.
+        $told($me, NotificationTypes::LEGAL_RENEWAL_DUE, $this->legalEntity($this->other, ['name' => 'Second Fixture Ltd']));
+        $told($me, NotificationTypes::SYNC_FAILING, null);
+        $told($me, NotificationTypes::LEGAL_APPROVAL_PENDING, $this->entity);
+
+        $alerts = $this->inbox($me)['meta']['alerts'];
+        self::assertSame([1, [$mine]], [$alerts['unread'], array_column($alerts['latest'], 'id')]);
+        self::assertSame('/legal/status/5', $alerts['latest'][0]['deep_link']);
+
+        $this->postJson('/api/v1/notifications/read', ['ids' => [$mine]])->assertOk();
+        self::assertSame(['unread' => 0, 'latest' => []], $this->inbox($me)['meta']['alerts']);
     }
 
     #[Test]
