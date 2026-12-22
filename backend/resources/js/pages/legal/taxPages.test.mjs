@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
 import { estimate, legalEntities, money, unavailable } from '../../testing/legal.mjs';
 
-const noRate = unavailable('missing_exchange_rate', 'Missing USD exchange rates for 3 transactions.', 'أسعار الصرف الناقصة: USD. عدد المعاملات المتأثرة: 3.');
+const noRate = unavailable('missing_exchange_rate', 'Missing USD exchange rate on 2026-10-04.', 'أسعار الصرف الناقصة: USD. في تاريخ 2026-10-04.');
 const rateRow = (over = {}) => ({
     rule_key: 'vat.standard', title: 'Standard rate', title_ar: 'النسبة الأساسية', rule_version_id: 4711,
     pack_version: '2026.01', rate: '5', from: '2026-10-01', to: '2026-12-31', ...over,
@@ -82,7 +82,7 @@ test('the rule is named by its title and its pack, and never by a database numbe
 test('one missing exchange rate is one sentence, and nothing it touches is a nought', async () => {
     const text = await taxPosition(position({ figures: { sales_base: noRate, tax_estimated: noRate, base_at_a_decided_rate: noRate } }));
 
-    assert.equal(times(text, 'Missing USD exchange rates for 3 transactions.'), 2, 'once beneath each group it is about');
+    assert.equal(times(text, 'Missing USD exchange rate on 2026-10-04.'), 2, 'once beneath each group it is about');
     assert.match(text, /Estimated tax, Sales with a settled rate Missing USD/);
     assert.equal(times(text, 'Not available'), 3);
 });
@@ -163,10 +163,10 @@ test('a tax that cannot be worked out is named with what is missing, and carries
 
 test('a reader without the permission is told so, and nothing reads as unmeasurable', async () => {
     const withheld = unavailable('not_permitted', 'This figure needs the finance.view_tax permission.');
-    const text = await otherTaxes(others({ withholding: row({ base: withheld, estimated: withheld, rules_in_force: [withholdingRule] }) }), { permissions: ['legal.view'] });
+    const text = await otherTaxes(others({ withholding: row({ base: withheld, estimated: withheld, rules_in_force: [withholdingRule], excluded_for_unknown_residence: leftOut(withheld) }) }), { permissions: ['legal.view'] });
 
     assert.match(text, /Withholding tax\nNot available\nThis figure needs the finance\.view_tax permission\./);
-    assert.equal(times(text, 'finance.view_tax'), 1);
+    assert.equal(times(text, 'finance.view_tax'), 1, 'one refusal is one sentence, however many figures it covers');
 });
 
 test('a rule nobody could ask is not a rule that does not apply', async () => {
@@ -176,10 +176,20 @@ test('a rule nobody could ask is not a rule that does not apply', async () => {
     assert.match(await say('no'), /Does not apply/);
 });
 
-test('suppliers left out are counted, with the amount and why', async () => {
-    const text = await otherTaxes(others({ withholding: row({ base: estimate('1.000'), estimated: estimate('0.100'), excluded_for_unknown_residence: { documents: 3, amount: '400.000', reason: 'Their country is not recorded.', reason_ar: null } }) }));
+const leftOut = (amount) => ({ documents: 3, amount, reason: 'Their country is not recorded.', reason_ar: null });
 
-    assert.match(text, /3 supplier documents are left out\. 400\.000 ?KWD Their country is not recorded\./);
+test('suppliers left out are counted, with the amount and why', async () => {
+    const say = (amount) => otherTaxes(others({ withholding: row({ base: estimate('1.000'), estimated: estimate('0.100'), excluded_for_unknown_residence: leftOut(amount) }) }));
+
+    assert.match(await say(money('400.000')), /3 supplier documents are left out\. 400\.000 ?KWD\nTheir country is not recorded\./);
+    assert.match(await say(noRate), /3 supplier documents are left out\. Not available\nTheir country is not recorded\.\nMissing USD exchange rate/, 'the count stands without its amount');
+});
+
+test('a tax with no approved rule is told apart from one whose rule has nothing to be applied to', async () => {
+    const social = { ...withholdingRule, key: 'payroll.social', title: 'Social security' };
+
+    assert.match(await otherTaxes(others({ payroll: row({ rules_in_force: [social] }) })), /No approved rule states a rate over this period for: Customs duty, Corporate income tax\./);
+    assert.ok(!(await otherTaxes(others({ payroll: row({ rules_in_force: [social] }), customs: row({ rules_in_force: [social] }), corporate_income: undefined }))).includes('over this period for:'), 'nothing is said of a tax the server forgot');
 });
 
 test('credits are drawn only where the register holds one', async () => {
@@ -279,6 +289,13 @@ test('a limit nothing was compared with draws no bar and says why', async () => 
     assert.ok(!text.includes('of the limit'));
 });
 
+test('a figure and its limit that are missing for one reason say it once', async () => {
+    const reason = 'This limit does not say which figure it is measured on.';
+    const text = await thresholds(limits([limit({ figure: unavailable('data_not_available', reason), crossed: null, headroom: null, reason })]));
+
+    assert.equal(times(text, reason), 1);
+});
+
 test('a month it may be reached in is marked an estimate, and a refusal says why', async () => {
     assert.match(await thresholds(limits([limit()]), projected({ crossing: { crosses: true, bucket: '2027-03', months_examined: 3 } })), /it is reached in March 2027\. ?Estimate/);
     assert.match(await thresholds(limits([limit()])), /it is not reached within 12 months\. ?Estimate/);
@@ -288,12 +305,15 @@ test('a month it may be reached in is marked an estimate, and a refusal says why
     assert.ok(!/five are measured\. ?Estimate/.test(refused), 'a refusal is not an estimate');
 });
 
-test('a forecast this reader may not have takes nothing from the page', async () => {
-    const forbidden = () => new Response(JSON.stringify({ message: 'No.' }), { status: 403 });
-    const text = await thresholds(limits([limit()]), forbidden, { permissions: ['legal.view'] });
+test('a forecast this reader may not have takes nothing from the page, and one that fails is said', async () => {
+    const answered = (status) => () => new Response(JSON.stringify({ message: 'No.' }), { status });
 
-    assert.match(text, /25\.0% of the limit/);
-    assert.ok(!text.includes('At the pace'));
+    const refused = await thresholds(limits([limit()]), answered(403), { permissions: ['legal.view'] });
+    assert.match(refused, /25\.0% of the limit/);
+    assert.ok(!/At the pace|could not be loaded/.test(refused));
+
+    const failed = await thresholds(limits([limit()]), answered(500));
+    assert.match(failed, /25\.0% of the limit\nThe projection could not be loaded\./);
 });
 
 test('several limits are one figure and a table of the rest', async () => {
@@ -314,12 +334,13 @@ test('no limit on record says which of the reasons it is', async () => {
 
 const PAGES = [
     ['/legal/tax-position', '/legal/entities/1/tax-position', position(), {}],
+    ['/legal/tax-position', '/legal/entities/1/tax-position', position({ figures: { sales_base: noRate, tax_estimated: noRate } }), {}],
     ['/legal/other-taxes', '/legal/entities/1/other-taxes', others(), {}],
     ['/legal/thresholds', '/legal/entities/1/thresholds', limits([limit()]), { '/legal/entities/1/thresholds/forecast': quiet }],
 ];
 
 for (const [path, endpoint, answer, also] of PAGES) {
-    test(`${path} in Arabic holds no English sentence and no unfilled word`, async () => {
+    test(`${path} in Arabic holds no English sentence, no unfilled word and no figure out of order`, async () => {
         const text = await read(path, { [endpoint]: answer, ...also }, { locale: 'ar' }, (page) => {
             assert.deepEqual(page.driftingFigures(), [], 'a sign or a currency code that would change sides');
         });

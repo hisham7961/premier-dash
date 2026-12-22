@@ -156,6 +156,10 @@ class FigureFade extends StatelessWidget {
       // No size transition: a figure getting one digit longer must not shove the layout, and
       // the tabular figures mean the width is already stable.
       transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+      // Where the line begins, as the figure would stand without the fade. The switcher's own
+      // layout is centred, which put a figure narrower than its card in the middle of it.
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]),
       child: KeyedSubtree(key: ValueKey(value), child: child),
     );
   }

@@ -7,11 +7,7 @@ import 'package:premier_dashboard/platform/fault_reporter.dart';
 /// make things worse. These cases hold the three properties that keep it safe: it never throws, it
 /// never floods, and it sends nothing about what was on the screen.
 class _RecordingApi extends ApiClient {
-  _RecordingApi()
-      : super(
-          baseUrl: 'https://example.test/api/v1',
-          readToken: _noToken,
-        );
+  _RecordingApi() : super(baseUrl: 'https://example.test/api/v1', readToken: _noToken);
 
   static Future<String?> _noToken() async => null;
 
@@ -44,7 +40,9 @@ void main() {
     final sent = reporter.report(
       'StateError',
       'No element',
-      trace: StackTrace.fromString('#0 FinanceScreen.build (package:premier_dashboard/screens/finance.dart:88)'),
+      trace: StackTrace.fromString(
+        '#0 FinanceScreen.build (package:premier_dashboard/screens/finance.dart:88)',
+      ),
     );
 
     expect(sent, isTrue);
@@ -121,7 +119,10 @@ void main() {
      * is what somebody needs; the rest would cost the handset's data allowance to say nothing.
      */
     final long = StackTrace.fromString(
-      List<String>.generate(400, (int i) => '#$i some.frame.number$i (package:x/y.dart:$i)').join('\n'),
+      List<String>.generate(
+        400,
+        (int i) => '#$i some.frame.number$i (package:x/y.dart:$i)',
+      ).join('\n'),
     );
 
     reporter.report('StateError', 'deep', trace: long);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { LRI, PDI, figure, isolate, isolateFigures } from './figureText.js';
+import { LRI, PDI, WJ, figure, isolate, isolateFigures } from './figureText.js';
 
 const wrap = (text) => LRI + text + PDI;
 
@@ -44,11 +44,12 @@ test('an amount keeps its currency code inside the same isolate', () => {
     );
 });
 
-test('a date is one run, so its parts cannot change places', () => {
+test('a date is one run, so its parts neither change places nor part at the end of a line', () => {
     assert.equal(
         isolateFigures('إيراد مرتفع بشكل غير معتاد في 2026-12-11'),
-        `إيراد مرتفع بشكل غير معتاد في ${wrap('2026-12-11')}`,
+        `إيراد مرتفع بشكل غير معتاد في ${wrap(`2026-${WJ}12-${WJ}11`)}`,
     );
+    assert.equal(isolateFigures('أقل بمقدار -11.5%'), `أقل بمقدار ${wrap('-11.5%')}`, 'a sign is not a date');
 });
 
 test('a figure the server isolated is left exactly as it arrived', () => {

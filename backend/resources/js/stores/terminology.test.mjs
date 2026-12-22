@@ -270,6 +270,26 @@ test('a refused or failed catalogue leaves every default in place', async () => 
     assert.equal(store.term('orders', 'الطلبات'), 'الطلبات');
 });
 
+test('a reader who may not have the catalogue is not refused it on every page', async () => {
+    freshPinia();
+    const stub = stubMetrics(() => RETAIL);
+
+    try {
+        useAuthStore().user = { is_owner: false, permissions: ['legal.view'] };
+        const store = useTerminologyStore();
+        await store.load();
+
+        assert.equal(stub.calls.length, 0);
+        assert.equal(store.term('orders', 'Orders'), 'Orders');
+
+        useAuthStore().user = { is_owner: false, permissions: ['dashboard.view'] };
+        await store.load();
+        assert.equal(stub.calls.length, 1, 'and one who may have it is asked for as before');
+    } finally {
+        stub.restore();
+    }
+});
+
 test('the store reads the profile off the metrics response', async () => {
     freshPinia();
     const store = useTerminologyStore();
