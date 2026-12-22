@@ -15,11 +15,14 @@ use App\Domain\Legal\Guardrails\PolicyDefinition;
 use App\Domain\Legal\Guardrails\PolicyRegistry;
 use App\Domain\Legal\Guardrails\RuleStanding;
 use App\Domain\Legal\Guardrails\TriedVersion;
+use App\Domain\Legal\LegalFactKey;
 use App\Http\Controllers\Controller;
 use App\Http\Guardrails\GuardrailPresenter;
 use App\Http\Guardrails\PastOperations;
+use App\Http\Guardrails\WhatItWasAbout;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityFact;
 use App\Models\LegalGuardrailPolicy;
 use App\Models\LegalGuardrailPolicyVersion;
 use App\Models\LegalRuleVersion;
@@ -100,6 +103,7 @@ final class GuardrailPolicyController extends Controller
                     ->map(fn (LegalEntity $entity): ?array => $this->present->entity((int) $entity->id))->filter()->values()->all(),
                 'places' => Jurisdiction::query()->orderBy('name')->get(['id'])
                     ->map(fn (Jurisdiction $place): ?array => $this->present->place((int) $place->id))->filter()->values()->all(),
+                'activities' => $this->activities($today),
                 'rule_versions' => $rules->map(static function (LegalRuleVersion $version) use ($today): array {
                     $problems = RuleStanding::problemsAsGrounds($version, $today);
 
@@ -114,6 +118,30 @@ final class GuardrailPolicyController extends Controller
                 })->all(),
             ],
         ]);
+    }
+
+    /**
+     * The activities on record for the entities this reader reaches, by code.
+     *
+     * The code is what a rule and a record are matched on. The words beside it are the ones on the
+     * licence, so they are in whichever language it was written in.
+     *
+     * @return list<array{code: string, label: string}>
+     */
+    private function activities(string $today): array
+    {
+        return LegalEntityFact::query()
+            ->whereIn('fact_key', [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY])
+            ->authoritative()
+            ->effectiveOn(CarbonImmutable::parse($today))
+            ->orderBy('id')
+            ->get()
+            ->filter(static fn (LegalEntityFact $fact): bool => is_string($fact->value['code'] ?? null) && $fact->value['code'] !== '')
+            ->unique(static fn (LegalEntityFact $fact): string => $fact->value['code'])
+            ->sortBy(static fn (LegalEntityFact $fact): string => $fact->value['code'])
+            ->map(static fn (LegalEntityFact $fact): array => ['code' => $fact->value['code'], 'label' => (string) ($fact->value['label'] ?? '')])
+            ->values()
+            ->all();
     }
 
     /** Write a policy about something no policy covers yet. It governs nothing until it is approved. */
@@ -282,6 +310,7 @@ final class GuardrailPolicyController extends Controller
                         'at' => $answer['past']->at->toIso8601String(),
                         'operation' => $answer['past']->operation,
                         'summary' => $answer['past']->summary,
+                        'what' => WhatItWasAbout::named($answer['past']->operation, $answer['past']->summary),
                         'before' => $answer['before'],
                     ] + $this->present->answer($answer['past']->operation, $answer['assessment']->unit, $answer['assessment']), $done['answers']),
                     'not_listed' => $done['not_listed'],
@@ -424,7 +453,7 @@ final class GuardrailPolicyController extends Controller
             'error' => 'unprocessable',
             'message' => GuardrailVocabulary::problemsInWords($problems, app()->getLocale()) ?: __($lead),
             'problems' => $problems,
-            'explanations' => array_map(static fn (string $problem): array => ['key' => $problem] + GuardrailVocabulary::problem($problem), $problems),
+            'details' => array_map(static fn (string $problem): array => ['key' => $problem] + GuardrailVocabulary::problem($problem), $problems),
         ], 422);
     }
 }

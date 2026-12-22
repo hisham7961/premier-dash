@@ -114,7 +114,7 @@ final class GuardrailReleaseController extends Controller
             'error' => 'unprocessable',
             'message' => GuardrailVocabulary::problemsInWords($problems, app()->getLocale()) ?: __('guardrails.release_rejected'),
             'problems' => $problems,
-            'explanations' => array_map(static fn (string $problem): array => ['key' => $problem] + GuardrailVocabulary::problem($problem), $problems),
+            'details' => array_map(static fn (string $problem): array => ['key' => $problem] + GuardrailVocabulary::problem($problem), $problems),
         ], 422);
     }
 }
