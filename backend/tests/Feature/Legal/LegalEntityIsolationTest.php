@@ -76,6 +76,9 @@ use App\Models\Invoice;
 use App\Models\Jurisdiction;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
+use App\Models\LegalAdviceNote;
+use App\Models\LegalAdviceRequest;
+use App\Models\LegalAdviceReview;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
@@ -91,6 +94,9 @@ use App\Models\LegalCorrespondenceDraft;
 use App\Models\LegalCorrespondenceEvent;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalCost;
+use App\Models\LegalDataRoom;
+use App\Models\LegalDataRoomDocument;
+use App\Models\LegalDataRoomLink;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
@@ -207,6 +213,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\EngagesAnAdviser;
 use Tests\Support\RestoresFromACopy;
 use Tests\TestCase;
 
@@ -224,6 +231,7 @@ use Tests\TestCase;
  */
 final class LegalEntityIsolationTest extends TestCase
 {
+    use EngagesAnAdviser;
     use RefreshDatabase;
     use RestoresFromACopy;
 
@@ -361,6 +369,13 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'suggestion of the legal officer' => [LegalOfficerProposal::class, 'legal_entity_id'];
         yield 'attempt to do something outside' => [LegalOutwardAttempt::class, 'legal_entity_id'];
         yield 'something done outside' => [LegalOutwardOutcome::class, 'legal_entity_id'];
+
+        yield 'question to an adviser' => [LegalAdviceReview::class, 'legal_entity_id'];
+        yield 'what an adviser asks for' => [LegalAdviceRequest::class, 'legal_entity_id'];
+        yield 'note between a business and its adviser' => [LegalAdviceNote::class, 'legal_entity_id'];
+        yield 'room of papers' => [LegalDataRoom::class, 'legal_entity_id'];
+        yield 'paper in a room' => [LegalDataRoomDocument::class, 'legal_entity_id'];
+        yield 'link into a room' => [LegalDataRoomLink::class, 'legal_entity_id'];
 
         yield 'filing' => [LegalFiling::class, 'legal_entity_id'];
         yield 'filing document' => [LegalFilingArtifact::class, 'legal_entity_id'];
@@ -1166,6 +1181,7 @@ final class LegalEntityIsolationTest extends TestCase
         'party' => [RelatedParty::class, Partner::class],
         'closing_period_id' => ClosingPeriod::class,
         'policy' => LegalGuardrailPolicy::class,
+        'document' => LegalDocument::class,
         'jurisdiction_id' => null,
         'authority_id' => null,
         'source_id' => null,
@@ -1186,7 +1202,7 @@ final class LegalEntityIsolationTest extends TestCase
     public function a_number_in_a_question_opens_no_more_than_one_in_an_address(): void
     {
         // Numbers that cannot be taken for a count of something.
-        foreach (['companies', 'legal_entities', 'legal_closing_periods', 'legal_guardrail_policies', 'compliance_records', 'products', 'partners', 'related_parties'] as $place => $table) {
+        foreach (['companies', 'legal_entities', 'legal_closing_periods', 'legal_guardrail_policies', 'compliance_records', 'products', 'partners', 'related_parties', 'legal_documents'] as $place => $table) {
             DB::select("select setval(pg_get_serial_sequence('{$table}', 'id'), ?)", [7_700_000 + 10_000 * $place]);
         }
 
@@ -1343,11 +1359,17 @@ final class LegalEntityIsolationTest extends TestCase
         $kept = array_diff_key($before, EntityRestore::LEFT_ALONE);
         $after = $this->rowsOf($lost->id);
         $different = array_keys(array_filter($kept, static fn (array $rows, string $table): bool => $rows !== $after[$table], ARRAY_FILTER_USE_BOTH));
-        self::assertSame(['approvals', 'legal_guardrail_releases'], $different);
+        self::assertSame(['approvals', 'legal_data_room_links', 'legal_guardrail_releases'], $different);
+        self::assertSame([], $after['legal_data_room_links'], 'a link somebody still holds would open a room again');
         self::assertSame([], array_diff($after['approvals'], $before['approvals']));
         self::assertSame(0, DB::table('approvals')->where('legal_entity_id', $lost->id)->whereNull('consumed_at')->count());
         self::assertGreaterThan(0, count($after['approvals']), 'an approval that was used is part of the record it was used for');
         self::assertSame([], $after['legal_entity_companies']);
+
+        // What an adviser wrote hangs from an engagement, which comes back with it and is over.
+        $engagement = DB::table('user_legal_entity_access')->where('legal_entity_id', $lost->id)->sole();
+        self::assertNotNull($engagement->revoked_at);
+        self::assertSame('accounting', $engagement->discipline);
         self::assertSame('The licence of Harbour Holding', Storage::disk('local')->get("legal-documents/{$lost->id}/licence.pdf"));
         self::assertSame($others, $this->everythingBut($lost->id));
         self::assertSame(0, DB::table('pg_trigger')->where('tgenabled', 'D')->count(), 'the rules of a table were left asleep');
@@ -1604,8 +1626,12 @@ final class LegalEntityIsolationTest extends TestCase
             'user_id' => $this->linkVerifier()->id, 'name' => 'Fixture '.$entity->id, 'shared' => true, 'definition' => '{}', 'legal_scenario_type' => 'growth', 'legal_definition' => '{}', 'legal_definition_version' => 1,
         ]);
         $mirrored = ['odoo_connection_id' => $company->odoo_connection_id, 'odoo_id' => 70_000 + $entity->id];
+        $engagement = DB::table('user_legal_entity_access')->where('legal_entity_id', $entity->id)->whereNotNull('discipline')->sole();
 
         return [
+            'engagement' => (int) $engagement->id,
+            'advisor' => (int) $engagement->user_id,
+            'credential' => (int) DB::table('advisor_standings')->where('user_id', $engagement->user_id)->value('id'),
             ClosingDocument::class => DB::table('legal_closing_documents')->insertGetId($books + ['closing_period_id' => $period, 'ai_attachment_id' => $upload, 'attached_at' => now()]),
             ClosingPackage::class => DB::table('legal_closing_packages')->insertGetId($books + [
                 'closing_period_id' => $period, 'kind' => 'audit_package', 'language' => 'en', 'report_export_id' => $export, 'calculation_artifact_id' => $figures, 'source_fingerprint' => $digest, 'content_digest' => $digest,
@@ -1691,7 +1717,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->taxSettlementsFor($entity);
         $this->auditSweepFor($entity);
         $this->productComplianceFileFor($entity, $company);
-        $this->documentFor($entity);
+        $paper = $this->documentFor($entity);
         $this->correspondenceEventFor($this->correspondenceFor($entity));
         $this->potentialMatchFor($this->screeningRunFor($entity));
         $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
@@ -1699,6 +1725,26 @@ final class LegalEntityIsolationTest extends TestCase
         $this->complianceFor($entity);
         $this->filingFor($obligation, $company);
         $this->officerFor($entity, $obligation);
+        $this->outsidersOf($entity, $obligation, $paper);
+    }
+
+    /** An adviser with a licence, engaged for it, who was asked, asked for a paper and wrote a note. And a room with that paper in it. */
+    private function outsidersOf(LegalEntity $entity, LegalObligation $obligation, LegalDocument $paper): void
+    {
+        $adviser = $this->adviserFromOutside();
+        $this->licensed($adviser);
+        $under = [
+            'legal_entity_id' => $entity->id, 'engagement_id' => $this->engage($adviser, $entity)->id, 'subject_kind' => 'obligation', 'subject_id' => $obligation->id,
+            'created_at' => now(), 'updated_at' => now(),
+        ];
+
+        DB::table('legal_advice_reviews')->insert($under + ['reviewer_id' => $adviser->id, 'asked_at' => now(), 'subject_facts' => '{}', 'asked_digest' => str_repeat('a', 64)]);
+        DB::table('legal_advice_requests')->insert($under + [
+            'asked_by' => $adviser->id, 'kind' => 'missing_data', 'title' => 'Fixture', 'dedupe_key' => str_repeat('d', 64),
+            'state' => 'answered', 'answered_at' => now(), 'answer_document_id' => $paper->id,
+        ]);
+        DB::table('legal_advice_notes')->insert($under + ['written_by' => $adviser->id, 'body' => 'Fixture']);
+        $this->roomBehindALink($paper);
     }
 
     /** The officer's leave, one turn of it with a step, what it read and what it suggested, and one act outside. */

@@ -11,13 +11,16 @@ use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Documents\CorrespondenceThread;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Filings\FilingWords;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
+use App\Http\Support\RoomView;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
+use App\Models\LegalDataRoom;
 use App\Models\LegalDocument;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -209,7 +212,7 @@ class LegalApprovalController extends Controller
 
         return response()->json([
             'data' => $this->present($approval, $user) + [
-                'payload' => $mayRead ? self::asked($approval) : null,
+                'payload' => $mayRead ? self::asked($approval, $user) : null,
                 // Named rather than absent, for the reason a withheld figure is named everywhere
                 // else in this product: a payload that simply vanished would read as a request
                 // about nothing.
@@ -244,10 +247,12 @@ class LegalApprovalController extends Controller
      *
      * @return array<array-key, mixed>|null
      */
-    private static function asked(Approval $approval): ?array
+    private static function asked(Approval $approval, User $reader): ?array
     {
         $payload = $approval->payload;
         [$list, $number] = self::PAPERS[(string) $approval->operation] ?? [null, null];
+        // A room of papers goes out as a list, where one paper on its own goes out by its number.
+        $list ??= $approval->subject_type === LegalDataRoom::class ? 'documents' : null;
 
         if (! is_array($payload) || $number === null) {
             return $payload;
@@ -255,11 +260,15 @@ class LegalApprovalController extends Controller
 
         $lines = $list === null ? [$payload] : (array) ($payload[$list] ?? []);
         $named = array_filter(array_column($lines, $number));
-        $told = $named === [] ? [] : LegalDocument::query()->whereKey($named)->pluck('id')->all();
-        $isTold = static fn (array $line): bool => ($line[$number] ?? null) === null || in_array((int) $line[$number], $told, true);
+        $told = $named === [] ? collect() : LegalDocument::query()->whereKey($named)->get()->keyBy('id');
+        $isTold = static fn (array $line): bool => ($line[$number] ?? null) === null || $told->has((int) $line[$number]);
+        $shown = DocumentDisclosure::visibleTo($reader);
+        // The title of a contract names the other side, to whoever may be told of that.
+        $asNamed = static fn (array $line): array => isset($line['title'], $line[$number]) && ! $shown->showsWordsOf($told[(int) $line[$number]])
+            ? array_replace($line, ['title' => DocumentDisclosure::MASK]) : $line;
 
         return match (true) {
-            $list !== null => array_replace($payload, [$list => array_values(array_filter($lines, $isTold))]),
+            $list !== null => array_replace($payload, [$list => array_map($asNamed, array_values(array_filter($lines, $isTold)))]),
             $isTold($payload) => $payload,
             default => array_replace($payload, [$number => null]),
         };
@@ -337,6 +346,7 @@ class LegalApprovalController extends Controller
         return match (true) {
             in_array($operation, ClosingApproval::STAGES, true) => ClosingProblems::explain($problems),
             $operation === ApprovalOperation::ADVISER_ENGAGE, in_array($operation, AdviceSubject::SIGNED, true) => Refusal::sentences($problems, 'legal_advisers'),
+            $operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => Refusal::sentences($problems, RoomView::WORDS),
             default => FilingWords::explain($problems),
         };
     }
