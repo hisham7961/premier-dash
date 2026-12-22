@@ -476,12 +476,6 @@ final class LegalRiskController extends Controller
         ]);
     }
 
-    /** Who can be made responsible for something of this entity: those who may open it. */
-    public function people(LegalEntity $entity): JsonResponse
-    {
-        return response()->json(['data' => WorkHolder::forEntity((int) $entity->id)]);
-    }
-
     /**
      * Open one step of a risk's remediation plan — R21.11.
      *

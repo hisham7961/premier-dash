@@ -21,6 +21,7 @@ use App\Domain\Legal\Audit\RemediationRequests;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Reporting\AuditFindingsView;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\MissingPdfBrowser;
@@ -34,6 +35,7 @@ use App\Models\BooksAuditSweep;
 use App\Models\Company;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalEntity;
+use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -216,7 +218,7 @@ final class BooksAuditController extends Controller
         $assignee = null;
 
         if (($asked['assign_to'] ?? null) !== null) {
-            $assignee = $this->whoMayOpen($row)->firstWhere('id', (int) $asked['assign_to']);
+            $assignee = $this->whoMayOpen($entity, $row)->firstWhere('id', (int) $asked['assign_to']);
 
             if ($assignee === null) {
                 return $this->refused(['the_assignee_may_not_open_this_finding']);
@@ -514,20 +516,15 @@ final class BooksAuditController extends Controller
     }
 
     /**
-     * Everybody who may open this finding, and so may be asked to deal with it.
+     * Everybody who may be asked to deal with this finding: of those its work could go to, the ones
+     * who may read what this check reads, and the second company where it names one.
      *
      * @return Collection<int, User>
      */
-    private function whoMayOpen(BooksAuditFinding $finding): Collection
+    private function whoMayOpen(LegalEntity $entity, BooksAuditFinding $finding): Collection
     {
-        return User::query()
-            ->where('is_active', true)
-            ->with(['role.permissions', 'permissionOverrides', 'companyAccess'])
-            ->orderBy('name')
-            ->get()
-            ->filter(fn (User $user): bool => $user->hasPermission(Permissions::LEGAL_VIEW)
-                && in_array((string) $finding->check_key, $this->audit->readableBy($user), true)
-                && $user->canAccessCompany((int) $finding->company_id)
+        return WorkHolder::people((int) $entity->id, (int) $finding->company_id, Task::AUDIT_REMEDIATION)
+            ->filter(fn (User $user): bool => in_array((string) $finding->check_key, $this->audit->readableBy($user), true)
                 && ($finding->other_company_id === null || $user->canAccessCompany((int) $finding->other_company_id)))
             ->values();
     }
@@ -559,7 +556,7 @@ final class BooksAuditController extends Controller
                 'requests' => $finding->requests()->with(['requester', 'task.assignee'])->orderByDesc('id')->get()
                     ->map(static fn (LegalAuditRemediationRequest $row): array => RemediationRequestResource::one($row, $request->user()))->all(),
                 'may_be_asked' => $mayAct
-                    ? $this->whoMayOpen($finding)->map(static fn (User $user): array => ['id' => (int) $user->id, 'name' => (string) $user->name])->all()
+                    ? $this->whoMayOpen($entity, $finding)->map(static fn (User $user): array => ['id' => (int) $user->id, 'name' => (string) $user->name])->all()
                     : [],
             ],
             'meta' => $this->meta($request),

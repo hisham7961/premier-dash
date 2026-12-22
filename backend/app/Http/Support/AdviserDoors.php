@@ -108,7 +108,7 @@ final class AdviserDoors
             'legal.entities.establishments.index', 'legal.entities.activities.index',
             'legal.entities.governance-acts.index', 'legal.entities.governance-acts.show', 'legal.governance-act-kinds',
             'legal.entities.governance-standing', 'legal.entities.authorities',
-            'legal.entities.ownership', 'legal.entities.capital', 'legal.entities.responsible-people.index',
+            'legal.entities.ownership', 'legal.entities.capital',
             'legal.entities.lifecycle.index', 'legal.entities.successions.index',
             'legal.entities.arrangements.index', 'legal.entities.arrangements.show',
             'legal.entities.related-parties.index', 'legal.entities.presences.index',

@@ -10,7 +10,6 @@ use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\Governance\Promotion;
 use App\Domain\Legal\Profile\ChangeLog;
-use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Support\EntityActs;
 use App\Http\Support\EntityLifecycle;
 use App\Http\Support\Refusal;
@@ -95,14 +94,6 @@ class EntityLifecycleController extends EntityRecordController
         $this->audit->log('legal.lifecycle.given_up', $closed, [], ['legal_entity_id' => $entity, 'kind' => $closed->kind], $this->actor($request));
 
         return response()->json(['data' => EntityLifecycle::for($request->user())->case($closed)]);
-    }
-
-    /** Who can be given a step: whoever may open this company. */
-    public function people(int $entity): JsonResponse
-    {
-        return $this->reach($entity) === null
-            ? $this->notFound()
-            : response()->json(['data' => WorkHolder::forEntity($entity)]);
     }
 
     public function assign(Request $request, int $entity, int $stage): JsonResponse

@@ -11,12 +11,12 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
 use App\Domain\Legal\Modules\Requirements\ModuleRules;
 use App\Domain\Legal\Modules\Requirements\RequirementDerivation;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\ComplianceAssessment;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRecordLink;
@@ -467,7 +467,7 @@ final readonly class ComplianceRecords
         $exists = [
             'jurisdiction_id' => static fn (int $id): bool => Jurisdiction::query()->whereKey($id)->exists(),
             'authority_id' => static fn (int $id): bool => LegalAuthority::query()->whereKey($id)->exists(),
-            'owner_user_id' => static fn (int $id): bool => EntityPeople::includes((int) ($entity->id ?? $existing?->legal_entity_id), $id),
+            'owner_user_id' => static fn (int $id): bool => WorkHolder::mayBe($id, (int) ($entity->id ?? $existing?->legal_entity_id)),
             'legal_document_id' => fn (int $id): bool => $entity !== null && $this->evidence->documentOf((int) $entity->id, $id) !== null,
         ];
 

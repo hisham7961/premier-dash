@@ -133,21 +133,4 @@ final class LegalCorrespondenceWorkController extends Controller
 
         return $this->view->answer([$task === null ? null : $correspondence->fresh(), $problems], $request->user(), 201);
     }
-
-    /** Who a task about this letter could be given to: whoever can open the letter. */
-    public function people(LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
-    {
-        $this->view->admit($entity, $correspondence);
-
-        $people = collect(WorkHolder::forEntity((int) $entity->id));
-
-        if ($correspondence->company_id !== null) {
-            $reaching = User::query()->whereKey($people->pluck('id')->all())->get()
-                ->filter(static fn (User $person): bool => $person->canAccessCompany((int) $correspondence->company_id))
-                ->modelKeys();
-            $people = $people->whereIn('id', $reaching);
-        }
-
-        return response()->json(['data' => $people->values()->all()]);
-    }
 }

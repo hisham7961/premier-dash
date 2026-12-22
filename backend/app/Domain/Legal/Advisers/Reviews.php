@@ -258,7 +258,7 @@ final class Reviews
             return ['engagement_not_standing'];
         }
 
-        return [...WorkHolder::problems($engagement->user, (int) $engagement->legal_entity_id, askedForAdvice: true), ...array_keys(array_filter([
+        return [...WorkHolder::problems($engagement->user, (int) $engagement->legal_entity_id, kind: Task::ADVISER_REVIEW), ...array_keys(array_filter([
             'area_not_opened:'.$subject->area() => ! in_array($subject->area(), $engagement->areas ?? [], true),
             'needs_copies' => $subject->kind === AdviceSubject::REPORT && ! $engagement->may_take_copies,
             'not_your_report' => ! $subject->mayBeAskedAboutBy($by),

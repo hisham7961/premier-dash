@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Access\Permissions;
-use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\Monitoring\SourceHealth;
 use App\Domain\Legal\Refusal;
 use App\Domain\Legal\SourceDigest;
@@ -111,7 +109,7 @@ class LegalSourceController extends Controller
     }
 
     /** One source with its whole version history, newest effective date first. */
-    public function show(Request $request, int $source): JsonResponse
+    public function show(int $source): JsonResponse
     {
         $row = LegalSource::query()
             ->withCount(['versions', 'changes as undecided_changes_count' => fn ($q) => $q->where('state', LegalSourceChange::OPEN)])
@@ -148,11 +146,6 @@ class LegalSourceController extends Controller
                 'worded' => self::choices(),
                 'verification_states' => Worded::all('verification', LegalSourceVersion::VERIFICATION_STATES),
                 'version_kinds' => Worded::all('version_kind', LegalSourceVersion::CHANGE_KINDS),
-                // Only for somebody who may name one: a list of colleagues is not public knowledge.
-                'possible_readers' => $request->user()?->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS) === true
-                    ? User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides'])->orderBy('name')->get()
-                        ->filter(SourceChanges::mayReadChanges(...))->map->only(['id', 'name'])->values()->all()
-                    : [],
             ],
         ]);
     }

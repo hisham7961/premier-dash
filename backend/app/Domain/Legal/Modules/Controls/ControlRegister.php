@@ -8,8 +8,8 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityClock;
-use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\ComplianceControl;
 use App\Models\ComplianceControlException;
 use App\Models\ComplianceControlTest;
@@ -230,7 +230,7 @@ final readonly class ControlRegister
 
         $problems = [];
 
-        if (filled($input['owner_user_id'] ?? null) && ! EntityPeople::includes((int) $exception->legal_entity_id, (int) $input['owner_user_id'])) {
+        if (filled($input['owner_user_id'] ?? null) && ! WorkHolder::mayBe((int) $input['owner_user_id'], (int) $exception->legal_entity_id)) {
             $problems[] = 'unknown:owner_user_id';
         }
 
@@ -337,7 +337,7 @@ final readonly class ControlRegister
             $problems[] = 'unknown:test_frequency';
         }
 
-        if (filled($input['owner_user_id'] ?? null) && ! EntityPeople::includes($entityId, (int) $input['owner_user_id'])) {
+        if (filled($input['owner_user_id'] ?? null) && ! WorkHolder::mayBe((int) $input['owner_user_id'], $entityId)) {
             $problems[] = 'unknown:owner_user_id';
         }
 

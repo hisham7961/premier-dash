@@ -8,9 +8,9 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
-use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary as Words;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\ComplianceAssessment;
 use App\Models\ComplianceControl;
 use App\Models\ComplianceRecord;
@@ -536,7 +536,7 @@ final readonly class ComplianceRequirements
     {
         $problems = [];
 
-        if (filled($input['owner_user_id'] ?? null) && ! EntityPeople::includes((int) $entity->id, (int) $input['owner_user_id'])) {
+        if (filled($input['owner_user_id'] ?? null) && ! WorkHolder::mayBe((int) $input['owner_user_id'], (int) $entity->id)) {
             $problems[] = 'unknown:owner_user_id';
         }
 

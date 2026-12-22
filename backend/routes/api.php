@@ -1727,9 +1727,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->middleware('permission:legal.view_financial_exposure')
                                 ->whereNumber('risk')->name('penalty-estimates.store');
 
-                            // Colleagues' names, so it asks for the grant that lets work be given out.
-                            Route::get('/people', [LegalRiskController::class, 'people'])->name('people');
-
                             /*
                             | R21.11's corrective actions, which are tasks on the shared board
                             | rather than a second work table. Opening one names who is doing it —
@@ -1890,7 +1887,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->prefix('{entity}/correspondence/{correspondence}')->name('correspondence.')
                         ->whereNumber('entity')->whereNumber('correspondence')
                         ->group(function (): void {
-                            Route::get('people', [LegalCorrespondenceWorkController::class, 'people'])->name('people');
                             Route::post('tasks', [LegalCorrespondenceWorkController::class, 'openTask'])->name('tasks.store');
                         });
 
@@ -1954,7 +1950,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         // Forming a company and closing one. The steps are work and prove nothing by
                         // themselves; `promotion` is refused until the registrar's paper is on file.
                         Route::whereNumber(['entity', 'case', 'stage', 'opening'])->name('lifecycle.')->group(function (): void {
-                            Route::get('{entity}/lifecycle/people', [EntityLifecycleController::class, 'people'])->name('people');
                             Route::post('{entity}/lifecycle/cases', [EntityLifecycleController::class, 'store'])->name('store');
                             Route::post('{entity}/lifecycle/cases/{case}/give-up', [EntityLifecycleController::class, 'giveUp'])->name('give-up');
                             Route::patch('{entity}/lifecycle/stages/{stage}', [EntityLifecycleController::class, 'assign'])->name('assign');
@@ -2515,8 +2510,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{obligation}/overrides/{override}/end', [ObligationOverrideController::class, 'end'])
                             ->whereNumber('obligation')->whereNumber('override')->name('overrides.end');
 
-                        Route::get('{obligation}/people', [ObligationWorkController::class, 'people'])
-                            ->whereNumber('obligation')->name('people');
                         Route::post('{obligation}/assign', [ObligationWorkController::class, 'assign'])
                             ->whereNumber('obligation')->name('assign');
                         Route::post('{obligation}/progress', [ObligationWorkController::class, 'progress'])
@@ -2640,13 +2633,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('entities/{entity}/compliance-due-items', [ComplianceModuleController::class, 'due'])
                     ->whereNumber('entity')->name('entities.compliance-due-items.index');
 
-                // What a module's page shows beside its registers: invoices short of a detail, the
-                // law and this entity's documents searched apart, and who can be given work.
+                // What a module's page shows beside its registers: invoices short of a detail, and the
+                // law and this entity's documents searched apart.
                 Route::prefix('entities/{entity}')->whereNumber('entity')->name('entities.')->group(function (): void {
                     Route::get('invoice-readiness', [ComplianceEntityController::class, 'invoices'])->name('invoice-readiness.show');
                     Route::get('legal-knowledge', [ComplianceEntityController::class, 'knowledge'])
                         ->middleware('throttle:search')->name('legal-knowledge.search');
-                    Route::get('responsible-people', [ComplianceEntityController::class, 'people'])->name('responsible-people.index');
                 });
 
                 /*
@@ -3264,6 +3256,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::prefix('tasks')->name('tasks.')->group(function (): void {
                     Route::get('/', [LegalTaskController::class, 'index'])->name('index');
 
+                    // Who a piece of work could be given to, for every form that names somebody. Each
+                    // kind of work is given out by one of these three, and the kind says by which.
+                    Route::get('people', [LegalTaskController::class, 'people'])
+                        ->middleware('permission:legal.manage_obligations|legal.manage_entities|legal.manage_jurisdictions')->name('people');
+
                     Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                         Route::patch('{task}', [LegalTaskController::class, 'update'])
                             ->whereNumber('task')->name('update');
@@ -3641,8 +3638,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::get('choices/view', [LegalChoiceController::class, 'view'])->name('choices.view');
                 Route::get('choices/accepted-texts', [LegalChoiceController::class, 'acceptedTexts'])->name('choices.accepted-texts');
-                Route::get('choices/people', [LegalChoiceController::class, 'people'])
-                    ->middleware('permission:legal.manage_obligations')->name('choices.people');
 
                 Route::get('product-vocabulary', [LegalProductController::class, 'vocabulary'])->name('product-vocabulary');
                 Route::get('product-summary', [LegalProductController::class, 'summary'])->name('products.summary');
@@ -3886,7 +3881,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('/', [StandingTaskController::class, 'index'])->name('index');
 
                     Route::middleware('permission:legal.manage_obligations')->group(function (): void {
-                        Route::get('people', [StandingTaskController::class, 'people'])->name('people');
                         Route::post('/', [StandingTaskController::class, 'store'])->name('store');
                         Route::put('{standing}', [StandingTaskController::class, 'update'])
                             ->whereNumber('standing')->name('update');

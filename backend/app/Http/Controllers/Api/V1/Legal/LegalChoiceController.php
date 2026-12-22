@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
 use App\Http\Controllers\Controller;
@@ -14,7 +13,6 @@ use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalObligation;
 use App\Models\LegalSourceVersion;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -88,26 +86,5 @@ final class LegalChoiceController extends Controller
                 'code' => $one->key, 'label' => $one->label, 'label_ar' => $one->labelAr,
             ], ActivityRegistry::all())),
         ]]);
-    }
-
-    /** The people who can open what a task about this company points at. */
-    public function people(Request $request): JsonResponse
-    {
-        $data = $request->validate(['company_id' => ['required', 'integer']]);
-        $company = (int) $data['company_id'];
-
-        abort_unless($request->user()->canAccessCompany($company), 404);
-
-        return response()->json([
-            'data' => User::query()
-                ->where('is_active', true)
-                ->with(['role.permissions', 'permissionOverrides'])
-                ->orderBy('name')
-                ->get()
-                ->filter(static fn (User $user): bool => $user->canAccessCompany($company) && $user->hasPermission(Permissions::LEGAL_VIEW))
-                ->map(static fn (User $user): array => ['id' => (int) $user->id, 'name' => $user->name])
-                ->values()
-                ->all(),
-        ]);
     }
 }
