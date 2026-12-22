@@ -477,6 +477,9 @@ export const legal = {
     entities: (params, signal) => api.get('/legal/entities', { params, signal }),
     // §5's one entity, with its facts, registrations, establishments and ownership total.
     entity: (entity, signal) => api.get(`/legal/entities/${entity}`, { signal }),
+    entityAccess: (entity, signal) => api.get(`/legal/entities/${entity}/access`, { signal }),
+    giveEntityAccess: (entity, payload) => api.post(`/legal/entities/${entity}/access`, payload),
+    endEntityAccess: (entity, grant, payload) => api.post(`/legal/entities/${entity}/access/${grant}/revocation`, payload),
     // The decision surface. `seenDigest` is echoed back from what the screen rendered, never
     // read from the row: reading it from the row would compare the payload with itself.
     approvals: (params, signal) => api.get('/legal/approvals', { params, signal }),
@@ -995,6 +998,33 @@ export const subscriptions = {
     renewals: (params, signal) => api.get('/analytics/subscriptions/renewals', { params, signal }),
     cohorts: (params, signal) => api.get('/analytics/subscriptions/cohorts', { params, signal }),
     coverage: (params, signal) => api.get('/analytics/subscriptions/coverage', { params, signal }),
+};
+
+/*
+ * What this platform holds back or lets through, the policies that say so, and what became of each
+ * hold. Releasing one operation once is an ordinary approval, so it is under `legal`.
+ */
+export const guardrails = {
+    vocabulary: (signal) => api.get('/legal/guardrail-vocabulary', { signal }),
+    standing: (entity, signal) => api.get(`/legal/entities/${entity}/guardrails`, { signal }),
+    holds: (signal) => api.get('/legal/guardrails/holds', { signal }),
+    decisions: (params, signal) => api.get('/legal/guardrails/decisions', { params, signal }),
+    decision: (id, signal) => api.get(`/legal/guardrails/decisions/${id}`, { signal }),
+    override: (id, payload) => api.post(`/legal/guardrails/decisions/${id}/override`, payload),
+    correct: (id, payload) => api.post(`/legal/guardrails/decisions/${id}/correction`, payload),
+    releaseInAnEmergency: (id, payload) => api.post(`/legal/guardrails/decisions/${id}/emergency-release`, payload),
+    askMorePeople: (id) => api.post(`/legal/guardrails/decisions/${id}/escalation`),
+    takeBack: (release, payload) => api.post(`/legal/guardrails/releases/${release}/revocation`, payload),
+    policies: (signal) => api.get('/legal/guardrails/policies', { signal }),
+    policy: (id, signal) => api.get(`/legal/guardrails/policies/${id}`, { signal }),
+    policyForm: (signal) => api.get('/legal/guardrails/policy-form', { signal }),
+    write: (payload) => api.post('/legal/guardrails/policies', payload),
+    revise: (id, payload) => api.post(`/legal/guardrails/policies/${id}/versions`, payload),
+    goBack: (id, payload) => api.post(`/legal/guardrails/policies/${id}/rollback`, payload),
+    end: (id, payload) => api.post(`/legal/guardrails/policies/${id}/ending`, payload),
+    putInForce: (version) => api.post(`/legal/guardrails/versions/${version}/activation`),
+    tryVersion: (version, days, signal) => api.get(`/legal/guardrails/versions/${version}/dry-run`, { params: { days }, signal }),
+    tryWords: (payload, signal) => api.post('/legal/guardrails/dry-run', payload, { signal }),
 };
 
 export const abc = {

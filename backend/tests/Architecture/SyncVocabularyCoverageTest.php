@@ -89,9 +89,14 @@ final class SyncVocabularyCoverageTest extends TestCase
 
         $source = (string) file_get_contents($path);
 
-        // `steps: {` appears once inside the admin.sync section; take that block up to its
-        // closing brace. The entries are one per line, `key: 'label',`.
-        $start = strpos($source, "            steps: {\n");
+        // `steps: {` appears once inside the admin.sync section, and other pages have steps of their
+        // own: find the section first, then take the block up to its closing brace. The entries are
+        // one per line, `key: 'label',`.
+        $section = strpos($source, "\n        sync: {\n", (int) strpos($source, "\n    admin: {\n"));
+
+        self::assertNotFalse($section, $relative.' has no admin.sync section.');
+
+        $start = strpos($source, "            steps: {\n", $section);
 
         self::assertNotFalse($start, $relative.' has no admin.sync.steps block.');
 

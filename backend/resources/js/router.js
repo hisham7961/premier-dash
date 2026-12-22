@@ -406,6 +406,9 @@ export const routes = [
                 meta: { permission: 'legal.view' },
             },
             { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), beforeEnter: openingRecord('legal.risk', 'risk'), meta: { permission: 'legal.view' } },
+            // Either of two permissions opens it, which the server decides and a list of keys cannot say.
+            { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/cases', name: 'legal.cases', component: () => import('./pages/legal/CasesPage.vue'), beforeEnter: openingRecord('legal.case', 'case'), meta: { permission: 'legal.view' } },
             { path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view' } },
@@ -451,6 +454,15 @@ export const routes = [
                 component: () => import('./pages/legal/GovernancePage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /*
+             * What this platform holds back, and why. Reading it is reading the centre; releasing an
+             * operation and agreeing to a policy cost what the server asks for each. Only the form
+             * asks for more here, because a reader who cannot propose anything has no use for it.
+             */
+            { path: '/legal/guardrails', name: 'legal.guardrails', component: () => import('./pages/legal/GuardrailsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/guardrails/decisions/:decision(\\d+)', name: 'legal.guardrail-decision', component: () => import('./pages/legal/GuardrailDecisionPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/guardrails/policies/:policy(\\d+)', name: 'legal.guardrail-policy', component: () => import('./pages/legal/GuardrailPolicyPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/guardrails/policies/:policy(\\d+|new)/write', name: 'legal.guardrail-policy-write', component: () => import('./pages/legal/GuardrailPolicyForm.vue'), meta: { permission: ['legal.view', 'legal.manage_settings'] } },
             /*
              * The papers the center keeps and the letters it answers, each as a list and a record.
              * Reading costs `legal.view`. The server withholds what names a party this reader may not

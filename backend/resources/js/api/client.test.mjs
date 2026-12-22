@@ -18,7 +18,7 @@ globalThis.sessionStorage = {
 };
 
 const client = await import('./client.js');
-const { api, ApiError, setReauthHandler, setUnauthenticatedHandler, setToken, getToken } = client;
+const { api, ApiError, setAdviceHandler, setReauthHandler, setUnauthenticatedHandler, setToken, getToken } = client;
 
 function respond(status, payload) {
     return {
@@ -135,4 +135,23 @@ test('a 401 clears the token and calls the sign-out handler', async () => {
     await assert.rejects(() => api.get('/dashboard'), ApiError);
     assert.equal(getToken(), null);
     assert.equal(signedOut, 1);
+});
+
+test('what a policy said about an operation that went ahead reaches the shell, for a file as for an answer', async () => {
+    const said = [];
+    setAdviceHandler((message) => said.push(message));
+
+    const advised = (status, message) => ({
+        ...respond(status, { data: 1 }),
+        headers: new Headers(message ? { 'X-Guardrail-Message': encodeURIComponent(message) } : {}),
+    });
+    scriptFetch([advised(200, 'A breach is on record.'), advised(200, 'توجد مخالفة مسجَّلة.'), advised(200, null), advised(409, 'Not advice: it was stopped.')]);
+
+    await api.post('/analytics/query/export', {});
+    await api.raw('/admin/reconciliation/export');
+    await api.get('/exports');
+    await assert.rejects(() => api.post('/exports', {}));
+
+    assert.deepEqual(said, ['A breach is on record.', 'توجد مخالفة مسجَّلة.']);
+    setAdviceHandler(() => {});
 });
