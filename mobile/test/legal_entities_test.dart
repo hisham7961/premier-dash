@@ -90,7 +90,9 @@ Map<String, dynamic> _fact({
   'sensitive': true,
   'masked': masked,
   'source_note_masked': noteMasked,
-  'value': value ?? (masked ? {'name': mask, 'percentage': mask} : {'name': 'Holder One', 'percentage': '60'}),
+  'value':
+      value ??
+      (masked ? {'name': mask, 'percentage': mask} : {'name': 'Holder One', 'percentage': '60'}),
   'provenance': 'asserted',
   'confidence': 'high',
   'effective_from': '2026-01-01',
@@ -192,7 +194,11 @@ class _Client extends http.BaseClient {
         'meta': {
           'registered': registered,
           'planned': planned,
-          'scope': {'entity_ids': const [7], 'is_combined': false, 'connection_ids': connectionIds},
+          'scope': {
+            'entity_ids': const [7],
+            'is_combined': false,
+            'connection_ids': connectionIds,
+          },
         },
       },
       '/legal/entities/7' => {'data': entity},
@@ -316,10 +322,13 @@ void main() {
     });
 
     testWidgets('a proposed link says its figures are not this entity\u2019s yet', (tester) async {
-      await open(tester, _entity(
-        source: 'link_proposed',
-        links: [_link(state: 'proposed')],
-      ));
+      await open(
+        tester,
+        _entity(
+          source: 'link_proposed',
+          links: [_link(state: 'proposed')],
+        ),
+      );
 
       expect(hasText(tester, 'Link awaiting verification'), isTrue);
       expect(hasText(tester, 'nobody has verified it yet'), isTrue);
@@ -329,10 +338,16 @@ void main() {
     });
 
     testWidgets('two verified connections carry the rule about never combining', (tester) async {
-      await open(tester, _entity(
-        source: 'multi_source',
-        links: [_link(id: 1, connection: 3), _link(id: 2, connection: 4, company: 'Fixture Two')],
-      ));
+      await open(
+        tester,
+        _entity(
+          source: 'multi_source',
+          links: [
+            _link(id: 1, connection: 3),
+            _link(id: 2, connection: 4, company: 'Fixture Two'),
+          ],
+        ),
+      );
 
       expect(hasText(tester, 'never added across them'), isTrue);
     });
@@ -342,9 +357,15 @@ void main() {
        * A proposed link is not yet a second source of figures. Counting it would have proposing a
        * link silently change what the screen claims about the entity's totals.
        */
-      await open(tester, _entity(
-        links: [_link(id: 1, connection: 3), _link(id: 2, connection: 4, state: 'proposed')],
-      ));
+      await open(
+        tester,
+        _entity(
+          links: [
+            _link(id: 1, connection: 3),
+            _link(id: 2, connection: 4, state: 'proposed'),
+          ],
+        ),
+      );
 
       expect(hasText(tester, 'never added across them'), isFalse);
     });
@@ -363,22 +384,23 @@ void main() {
     testWidgets('an unrecorded tax residency is never the country of registration', (tester) async {
       await open(tester, _entity(taxResidency: null));
 
-      final residency = find.ancestor(
-        of: find.text('Tax residency'),
-        matching: find.byType(Row),
-      );
+      final residency = find.ancestor(of: find.text('Tax residency'), matching: find.byType(Row));
 
       expect(residency, findsWidgets);
 
       // §10's withholding treatment turns on tax residence, and defaulting it to KW — the country
       // of registration — would invent a legal conclusion.
-      final row = tester.widgetList<Text>(find.descendant(of: residency.first, matching: find.byType(Text)));
+      final row = tester.widgetList<Text>(
+        find.descendant(of: residency.first, matching: find.byType(Text)),
+      );
 
       expect(row.map((t) => t.data).contains('KW'), isFalse);
       expect(row.map((t) => t.data).contains('Not recorded'), isTrue);
     });
 
-    testWidgets('an entity with no facts says so rather than showing an empty card', (tester) async {
+    testWidgets('an entity with no facts says so rather than showing an empty card', (
+      tester,
+    ) async {
       await open(tester, _entity());
 
       expect(hasText(tester, 'No fact has been recorded about this entity.'), isTrue);
@@ -388,7 +410,9 @@ void main() {
   });
 
   group('A masked fact', () {
-    testWidgets('keeps its rows and its keys, and gains a word for the withholding', (tester) async {
+    testWidgets('keeps its rows and its keys, and gains a word for the withholding', (
+      tester,
+    ) async {
       await open(tester, _entity(facts: [_fact(masked: true, noteMasked: true)]));
 
       expect(find.text('Shareholder'), findsOneWidget);
@@ -431,35 +455,47 @@ void main() {
 
   group('The ownership total', () {
     testWidgets('is shown whole when the register adds up and nothing is masked', (tester) async {
-      await open(tester, _entity(
-        facts: [_fact()],
-        shareholding: const {'total': '100.0000', 'problem': null},
-      ));
+      await open(
+        tester,
+        _entity(facts: [_fact()], shareholding: const {'total': '100.0000', 'problem': null}),
+      );
 
-      expect(hasText(tester, '100.0000'), isTrue);
+      expect(find.textContaining('100%'), findsOneWidget);
+      expect(hasText(tester, '100.0000'), isFalse, reason: 'four places nobody claimed');
       expect(hasText(tester, 'account for the whole company'), isTrue);
     });
 
     testWidgets('is stated, not flagged, when the register is short', (tester) async {
       // A cap table is entered over days: under a hundred on a Tuesday means one more shareholder
       // is coming, so it is said in words and left for a person to judge.
-      await open(tester, _entity(
-        facts: [_fact()],
-        shareholding: const {'total': '60.0000', 'problem': 'under_one_hundred'},
-      ));
+      await open(
+        tester,
+        _entity(
+          facts: [_fact()],
+          shareholding: const {'total': '66.6660', 'problem': 'under_one_hundred'},
+        ),
+      );
 
-      expect(hasText(tester, '60.0000'), isTrue);
+      expect(find.textContaining('66.666%'), findsOneWidget);
       expect(hasText(tester, 'do not yet account for the whole company'), isTrue);
     });
 
     testWidgets('is dropped where the percentages behind it are withheld', (tester) async {
       // An older server sent the total beside the bullets. It is not printed.
-      await open(tester, _entity(
-        facts: [_fact(masked: true)],
-        shareholding: const {'total': '60.0000', 'problem': 'under_one_hundred'},
-      ));
+      await open(
+        tester,
+        _entity(
+          facts: [_fact(masked: true)],
+          shareholding: const {'total': '60.0000', 'problem': 'under_one_hundred'},
+        ),
+      );
 
-      expect(hasText(tester, '60.0000'), isFalse, reason: 'the masked holding came back as a total');
+      expect(find.textContaining('60%'), findsNothing, reason: 'the masked holding came back');
+      expect(
+        hasText(tester, '60.0000'),
+        isFalse,
+        reason: 'the masked holding came back as a total',
+      );
       expect(hasText(tester, 'its figures are withheld from you'), isTrue);
       expect(hasText(tester, 'legal.view_sensitive_parties'), isTrue);
     });
@@ -492,16 +528,21 @@ void main() {
 
   group('A filing cycle', () {
     testWidgets('nobody has established reads as unestablished, never as annual', (tester) async {
-      await open(tester, _entity(registrations: const [
-        {
-          'id': 1,
-          'kind': 'vat',
-          'number': 'V-1',
-          'status': 'active',
-          'filing_period_days': null,
-          'notes': null,
-        },
-      ]));
+      await open(
+        tester,
+        _entity(
+          registrations: const [
+            {
+              'id': 1,
+              'kind': 'vat',
+              'number': 'V-1',
+              'status': 'active',
+              'filing_period_days': null,
+              'notes': null,
+            },
+          ],
+        ),
+      );
 
       expect(find.text('Value added tax'), findsOneWidget);
       expect(hasText(tester, 'Not established'), isTrue);
@@ -514,16 +555,21 @@ void main() {
     });
 
     testWidgets('in days is printed in days', (tester) async {
-      await open(tester, _entity(registrations: const [
-        {
-          'id': 1,
-          'kind': 'vat',
-          'number': null,
-          'status': 'pending',
-          'filing_period_days': 90,
-          'notes': null,
-        },
-      ]));
+      await open(
+        tester,
+        _entity(
+          registrations: const [
+            {
+              'id': 1,
+              'kind': 'vat',
+              'number': null,
+              'status': 'pending',
+              'filing_period_days': 90,
+              'notes': null,
+            },
+          ],
+        ),
+      );
 
       expect(hasText(tester, 'every 90 days'), isTrue);
       expect(find.text('Pending'), findsOneWidget);
@@ -534,70 +580,81 @@ void main() {
        * §6: a jurisdiction can require a registration kind nobody has met before, and adding one
        * must not be a migration. The fallback is the server's raw word, not a dotted key.
        */
-      await open(tester, _entity(registrations: const [
-        {
-          'id': 1,
-          'kind': 'zakat',
-          'number': null,
-          'status': 'active',
-          'filing_period_days': null,
-          'notes': null,
-        },
-      ]));
+      await open(
+        tester,
+        _entity(
+          registrations: const [
+            {
+              'id': 1,
+              'kind': 'zakat',
+              'number': null,
+              'status': 'active',
+              'filing_period_days': null,
+              'notes': null,
+            },
+          ],
+        ),
+      );
 
       expect(hasText(tester, 'zakat'), isTrue);
-      expect(hasText(tester, 'legal.entity.regKind'), isFalse, reason: 'a dictionary key reached the screen');
+      expect(
+        hasText(tester, 'legal.entity.regKind'),
+        isFalse,
+        reason: 'a dictionary key reached the screen',
+      );
     });
   });
 
   group('A place of operation', () {
     testWidgets('with a warehouse says so, and one without says nothing', (tester) async {
-      await open(tester, _entity(establishments: const [
-        {
-          'id': 3,
-          'kind': 'warehouse',
-          'name': 'Fixture Store',
-          'display_name': 'Fixture Store',
-          'country_code': 'KW',
-          'licence_number': null,
-          'address': null,
-          'warehouse_id': 44,
-          'opened_on': '2021-01-01',
-          'closed_on': null,
-        },
-        {
-          'id': 4,
-          'kind': 'office',
-          'name': 'Fixture Office',
-          'display_name': 'Fixture Office',
-          'country_code': 'KW',
-          'licence_number': null,
-          'address': null,
-          'warehouse_id': null,
-          'opened_on': null,
-          'closed_on': null,
-        },
-      ]));
+      await open(
+        tester,
+        _entity(
+          establishments: const [
+            {
+              'id': 3,
+              'kind': 'warehouse',
+              'name': 'Fixture Store',
+              'display_name': 'Fixture Store',
+              'country_code': 'KW',
+              'licence_number': null,
+              'address': null,
+              'warehouse_id': 44,
+              'opened_on': '2021-01-01',
+              'closed_on': null,
+            },
+            {
+              'id': 4,
+              'kind': 'office',
+              'name': 'Fixture Office',
+              'display_name': 'Fixture Office',
+              'country_code': 'KW',
+              'licence_number': null,
+              'address': null,
+              'warehouse_id': null,
+              'opened_on': null,
+              'closed_on': null,
+            },
+          ],
+        ),
+      );
 
       expect(find.text('Fixture Store'), findsOneWidget);
       expect(find.text('Fixture Office'), findsOneWidget);
 
       // Exactly once: the office's null means the place is not a warehouse OR its warehouse is out
       // of this reader's scope, and nothing in the payload separates the two.
-      expect(
-        _texts(tester).where((text) => text.contains('linked to a warehouse')).length,
-        1,
-      );
+      expect(_texts(tester).where((text) => text.contains('linked to a warehouse')).length, 1);
     });
   });
 
   group('In Arabic', () {
     testWidgets('the words and the sentences are the reader\u2019s own language', (tester) async {
-      await open(tester, _entity(
-        source: 'standalone',
-        links: const [],
-        facts: [_fact(masked: true)],
-      ), locale: 'ar');
+      await open(
+        tester,
+        _entity(source: 'standalone', links: const [], facts: [_fact(masked: true)]),
+        locale: 'ar',
+      );
 
       expect(find.text('لا يوجد نظام موارد خلفه'), findsOneWidget);
       expect(find.text('القيم محجوبة'), findsOneWidget);
@@ -606,7 +663,12 @@ void main() {
     });
 
     testWidgets('a figure inside Arabic prose is isolated', (tester) async {
-      await open(tester, _entity(facts: [_fact()]), locale: 'ar', connectionIds: const [3, 4]);
+      await open(
+        tester,
+        _entity(facts: [_fact()]),
+        locale: 'ar',
+        connectionIds: const [3, 4],
+      );
 
       final isolated = _raw(tester).where((text) => text.contains('\u2066')).toList();
 
@@ -633,7 +695,10 @@ void main() {
         tester,
         _entity(
           source: 'multi_source',
-          links: [_link(id: 1, connection: 3), _link(id: 2, connection: 4, company: 'Fixture Two')],
+          links: [
+            _link(id: 1, connection: 3),
+            _link(id: 2, connection: 4, company: 'Fixture Two'),
+          ],
           facts: [_fact(masked: true, noteMasked: true)],
           shareholding: const {'total': '60.0000', 'problem': 'under_one_hundred'},
           registrations: const [
@@ -673,11 +738,7 @@ void main() {
 
   group('In the dark theme', () {
     testWidgets('the same words are on the screen', (tester) async {
-      await open(
-        tester,
-        _entity(facts: [_fact(masked: true)]),
-        theme: AppTheme.dark(),
-      );
+      await open(tester, _entity(facts: [_fact(masked: true)]), theme: AppTheme.dark());
 
       expect(tester.takeException(), isNull);
       expect(find.text('Values withheld'), findsOneWidget);

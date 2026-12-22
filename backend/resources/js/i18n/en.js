@@ -536,7 +536,7 @@ export default {
             noneBody: 'No legal entity in your scope matches this search. Clear it to see the register.',
             listLabel: 'Legal entities',
             unknownValue: 'Not recorded',
-            perCent: 'per cent recorded',
+            perCent: 'of the company recorded',
             withheld: 'Values withheld',
             kind: {
                 registered: 'Registered',
@@ -805,7 +805,7 @@ export default {
             },
         },
         threshold: {
-            title: 'Registration thresholds',
+            title: 'Registration limits',
             subtitle: 'What the law sets as a limit, and what this business has done against it.',
             none: 'No threshold on record',
             limit: 'Limit',

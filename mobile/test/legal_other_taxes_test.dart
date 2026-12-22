@@ -557,7 +557,7 @@ void main() {
     ) async {
       await open(tester, _position(), entities: const []);
 
-      expect(find.text('No legal entity yet'), findsOneWidget);
+      expect(find.text('No legal entity for these companies'), findsOneWidget);
       expect(find.text('Withholding tax'), findsNothing);
     });
   });
