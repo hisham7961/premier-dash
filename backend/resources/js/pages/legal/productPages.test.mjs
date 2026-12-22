@@ -4,8 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openPage } from '../../testing/openPage.mjs';
-import { legalEntities } from '../../testing/legal.mjs';
+import { times, visit } from '../../testing/visit.mjs';
 
 const KUWAIT = { id: 1, code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
 const OMAN = { id: 2, code: 'OM', name: 'Oman', name_ar: 'عُمان' };
@@ -53,18 +52,7 @@ const products = {
 
 const READER = ['legal.view'];
 
-async function visit(path, answers, options = {}, look = () => {}) {
-    const page = await openPage(path, { ...options, answers: { '/legal/entities': legalEntities(), '/analytics/metrics': { data: [], meta: {} }, '/ai/capabilities': { data: {} }, ...answers } });
-    try {
-        await look(page);
-
-        return page.text();
-    } finally {
-        page.close();
-    }
-}
 const readFile = (answer, options, look, more = {}) => visit('/legal/products/files/7', { '/legal/product-files/7': answer, ...more }, options, look);
-const times = (text, words) => text.split(words).length - 1;
 
 /* ── The list ─────────────────────────────────────────────────────────────────────────── */
 

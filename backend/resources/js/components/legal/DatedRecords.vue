@@ -1,0 +1,58 @@
+<script setup>
+/*
+ * Dated records about one thing, a line each: what it says, for how long, who stands behind it, and
+ * the two things a person can do to it.
+ */
+import StatusChip from '../StatusChip.vue';
+import UiButton from '../UiButton.vue';
+import { useI18n } from '../../i18n/index.js';
+import { isolateFigures } from '../figureText.js';
+import { periodText, provenanceOf, provenanceTone } from '../../lib/records.js';
+
+defineProps({
+    /** `{ id, says, note?, provenance, is_confirmed, effective_from, effective_to }` */
+    records: { type: Array, required: true },
+    mayWrite: { type: Boolean, default: false },
+});
+defineEmits(['confirm', 'end']);
+
+const { t, locale } = useI18n();
+</script>
+
+<template>
+  <ul class="dated" :class="{ 'dated--written': mayWrite }">
+    <li v-for="record in records" :key="record.id">
+      <div class="dated__what">
+        <span class="dated__says">{{ isolateFigures(record.says) }}</span>
+        <span class="dated__when">{{ isolateFigures(periodText(record, { t, locale })) }}</span>
+        <span v-if="record.note" class="dated__note"><bdi>{{ record.note }}</bdi></span>
+      </div>
+      <StatusChip :tone="provenanceTone(record)" :label="t(`legal.shared.${provenanceOf(record)}`)" />
+      <div v-if="mayWrite" class="dated__acts">
+        <UiButton v-if="!record.is_confirmed" size="sm" @click="$emit('confirm', record)">{{ t('legal.shared.confirm') }}</UiButton>
+        <UiButton v-if="record.effective_to === null" size="sm" variant="ghost" @click="$emit('end', record)">{{ t('legal.shared.end') }}</UiButton>
+      </div>
+    </li>
+  </ul>
+</template>
+
+<style scoped>
+.dated { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
+.dated > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 14px;
+    padding-block: 9px;
+}
+.dated > li + li { border-block-start: 1px solid var(--border); }
+.dated__says { font-size: 13.5px; font-weight: 500; line-height: 1.6; color: var(--text); }
+.dated__when, .dated__note { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.dated__acts { grid-column: 1 / -1; display: flex; gap: 4px; margin-inline-start: -2px; }
+.dated__acts:empty { display: none; }
+@container (min-width: 36rem) {
+    /* One width for the buttons of every line, so that the words before them stand in a column. */
+    .dated--written > li { grid-template-columns: minmax(0, 1fr) auto 10rem; }
+    .dated__acts { grid-column: 3; justify-content: flex-end; }
+}
+</style>
