@@ -323,7 +323,11 @@ final class ScenarioMoneyTest extends TestCase
 
         $author = $this->planner([$this->companyId, $this->secondId]);
         $id = $this->saved($author, LegalScenarioType::RELOCATION, $this->moving('25'), [...self::YEAR, 'shared' => true], '?companies=all');
-        $answer = $this->outcomeOf($this->planner([$this->secondId]), $id)->assertOk()->json('data');
+        $given = $this->outcomeOf($this->planner([$this->secondId]), $id)->assertOk();
+        $answer = $given->json('data');
+
+        // Both companies exist, so a move is not about one that nobody has formed.
+        self::assertFalse($given->json('meta.scenario.is_about_a_prospect'));
 
         [$from, $to] = $answer['legs'];
         self::assertFalse($from['reachable']);
@@ -333,8 +337,8 @@ final class ScenarioMoneyTest extends TestCase
         // Not the other company's sales, nor the quarter of them that would arrive.
         $said = (string) json_encode($answer);
 
-        foreach (['First Entity', '100000', '75000', '25000.000', '65000'] as $given) {
-            self::assertStringNotContainsString($given, $said, $given.' reached somebody who may not see the first company');
+        foreach (['First Entity', '100000', '75000', '25000.000', '65000'] as $theirs) {
+            self::assertStringNotContainsString($theirs, $said, $theirs.' reached somebody who may not see the first company');
         }
 
         // What would arrive is not known to them, so neither is whether their own limit is passed.

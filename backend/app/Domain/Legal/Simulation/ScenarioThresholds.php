@@ -77,6 +77,9 @@ final class ScenarioThresholds
             'measured_over' => isset($outcome['measured_over']) ? (string) $outcome['measured_over'] : null,
             'supposed_figure' => $supposed,
             'supposed_currency' => $currency,
+
+            // The same figure as it is shown. The one above is in full, for whoever checks the sum.
+            'supposed' => $supposed === null || $currency === null ? null : SimulatedBasis::estimated(Money::of($supposed, $currency)),
             'crossed' => null,
             'covers' => $reading->answer(),
             'applies' => $reading->verdict->isNo() ? RuleEvaluator::NO : RuleEvaluator::UNKNOWN,
@@ -140,7 +143,7 @@ final class ScenarioThresholds
         );
 
         $entry['note'] = match (true) {
-            ! $crossed => 'This supposed figure is below the limit on '.$run->asOf().'.',
+            ! $crossed => 'This supposed figure is below the limit.',
             $reading->verdict->isYes() => 'This supposed figure is at or above the limit. Whether '
                 .'registration is then required depends on this rule\'s applicability, and what this '
                 .'scenario supposes meets the rule\'s condition.',
@@ -151,7 +154,7 @@ final class ScenarioThresholds
                 .'required depends on this rule\'s applicability, which is not settled yet.',
         };
         $entry['note_ar'] = match (true) {
-            ! $crossed => 'هذا الرقم المفترَض دون الحدّ في '.$run->asOf().'.',
+            ! $crossed => 'هذا الرقم المفترَض دون الحدّ.',
             $reading->verdict->isYes() => 'هذا الرقم المفترَض عند الحدّ أو فوقه. أما وجوب التسجيل '
                 .'فيتوقّف على انطباق هذه القاعدة، وما يفترضه هذا السيناريو يستوفي شرطها.',
             $reading->verdict->isNo() => 'هذا الرقم المفترَض عند الحدّ أو فوقه. أما وجوب التسجيل '

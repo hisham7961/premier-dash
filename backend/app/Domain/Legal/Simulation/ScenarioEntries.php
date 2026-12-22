@@ -155,7 +155,7 @@ final class ScenarioEntries
      *
      * @return array<string, mixed>
      */
-    public static function uncovered(int $jurisdictionId, string $topic, string $asOf, ?string $category = null): array
+    public static function uncovered(int $jurisdictionId, string $topic, ?string $category = null): array
     {
         $label = self::topics()[$topic] ?? ['en' => str_replace('_', ' ', $topic), 'ar' => str_replace('_', ' ', $topic)];
 
@@ -163,10 +163,10 @@ final class ScenarioEntries
             ...self::unknown(
                 $jurisdictionId,
                 'coverage',
-                'No approved rule here covers '.$label['en'].' on '.$asOf.'. What it would require is '
-                    .'unknown, which is not the same as nothing.',
-                'لا توجد هنا قاعدة معتمدة عن '.$label['ar'].' في '.$asOf.'. وما تقتضيه غير معروف، '
-                    .'وهذا ليس كعدم اقتضاء شيء.',
+                'No approved rule here covers '.$label['en'].'. What it would require is unknown, which '
+                    .'is not the same as nothing.',
+                'لا توجد هنا قاعدة معتمدة عن '.$label['ar'].'. وما تقتضيه غير معروف، وهذا ليس كعدم '
+                    .'اقتضاء شيء.',
                 $category,
             ),
             'topic' => $topic,

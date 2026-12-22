@@ -401,7 +401,7 @@ final class ScenarioTypesTest extends TestCase
     #[Test]
     public function a_question_offers_the_answers_its_rules_would_understand(): void
     {
-        $this->pack($this->here, 'company_formation', [
+        $this->pack($this->here, 'licensing', [
             'formation.register' => [
                 RuleOutcome::APPLICABILITY, [],
                 ['in' => ['input' => 'entity_form', 'values' => ['free_zone_company', 'mainland_company']]],
@@ -451,6 +451,40 @@ final class ScenarioTypesTest extends TestCase
     }
 
     #[Test]
+    public function a_rule_about_another_subject_asks_nothing_and_does_not_hold_the_plan(): void
+    {
+        $asks = static fn (string $input): array => ['compare' => ['input' => $input, 'op' => '=', 'value' => 'x']];
+        $rules = [
+            ...$this->pack($this->here, 'payroll_and_social', [
+                'payroll.register' => [RuleOutcome::APPLICABILITY, [], $asks('kind_of_work'), ['kind_of_work' => $this->supplied('string')]],
+                'payroll.employer' => [RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => 'payroll', 'basis' => 'employer_salary']],
+            ]),
+            ...$this->pack($this->here, 'company_formation', [
+                'formation.register' => [RuleOutcome::APPLICABILITY, [], $asks('entity_form'), ['entity_form' => $this->supplied('string')]],
+            ]),
+            ...$this->pack($this->here, 'customs_and_trade', [
+                'customs.duty' => [RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'], $asks('classification_code'), ['classification_code' => $this->supplied('string')]],
+            ]),
+        ];
+
+        $reader = $this->planner($this->companyIds);
+        $scenario = $this->saved($reader, LegalScenarioType::HIRING, [
+            'jurisdiction_ids' => [$this->here->id], 'currency' => 'AED',
+            'salary_bands' => [['headcount' => 2, 'annual_salary' => '60000']],
+        ]);
+        $outcome = $this->outcomeOf($reader, $scenario);
+
+        // What a company is called in the register, and what a parcel is called at the border, are
+        // not asked of somebody who is thinking of hiring.
+        self::assertSame(['kind_of_work'], array_column($outcome['data']['open_questions'], 'input'));
+
+        // Nor would a change to either of those rules stop the plan from being read again.
+        $rested = array_column($outcome['meta']['run']['rule_versions'], 'id');
+        self::assertEqualsCanonicalizing([(int) $rules['payroll.register']->id, (int) $rules['payroll.employer']->id], $rested);
+        self::assertEqualsCanonicalizing($rested, $outcome['meta']['scenario']['pinned_rule_versions']);
+    }
+
+    #[Test]
     public function a_penalty_that_names_no_duty_is_not_the_price_of_missing_one(): void
     {
         $rules = [
@@ -487,7 +521,7 @@ final class ScenarioTypesTest extends TestCase
     #[Test]
     public function what_the_author_answers_is_said_back_as_theirs_and_is_a_question_no_longer(): void
     {
-        $rules = $this->pack($this->here, 'company_formation', [
+        $rules = $this->pack($this->here, 'licensing', [
             'formation.branch' => [
                 RuleOutcome::APPLICABILITY, [],
                 ['compare' => ['input' => 'establishment_kind', 'op' => '=', 'value' => 'branch']],

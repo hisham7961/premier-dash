@@ -148,9 +148,9 @@ final class RelocationScenario implements ScenarioBlocks
             $place,
             ScenarioEntries::INTERCOMPANY,
             'No approved rule here says what two companies of one group must document when one sells '
-                .'through the other on '.$run->asOf().'. Whether a report or a file is due is unknown.',
+                .'through the other. Whether a report or a file is due is unknown.',
             'لا توجد هنا قاعدة معتمدة تقول ما الذي توثّقه شركتان من مجموعة واحدة حين تبيع إحداهما عبر '
-                .'الأخرى في '.$run->asOf().'. وهل يلزم تقرير أو ملف أمرٌ غير معروف.',
+                .'الأخرى. وهل يلزم تقرير أو ملف أمرٌ غير معروف.',
             ScenarioEntries::INTERCOMPANY,
             $side,
         )];

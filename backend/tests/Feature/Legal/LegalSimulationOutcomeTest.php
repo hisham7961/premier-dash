@@ -80,7 +80,7 @@ final class LegalSimulationOutcomeTest extends TestCase
         $unavailable = $entry['unavailable'];
         self::assertSame(Metric::UNAVAILABLE, $unavailable->state);
         self::assertSame(Unavailable::NO_LEGAL_COVERAGE, $unavailable->reason);
-        self::assertStringContainsString('not the same as not crossing', (string) $unavailable->detail);
+        self::assertStringContainsString('not the same as not passing', (string) $unavailable->detail);
         self::assertStringContainsString('ليس كعدم التجاوز', (string) $unavailable->detailAr);
 
         // And no risk is asserted from an absence: a crossing nobody can test raises no finding.

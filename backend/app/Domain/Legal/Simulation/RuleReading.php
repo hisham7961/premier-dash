@@ -50,7 +50,13 @@ final readonly class RuleReading
 
     public function topic(): string
     {
-        return (string) ($this->version->packVersion?->pack?->topic ?? '');
+        return self::topicOf($this->version);
+    }
+
+    /** The subject of the pack a version was approved in. */
+    public static function topicOf(LegalRuleVersion $version): string
+    {
+        return (string) ($version->packVersion?->pack?->topic ?? '');
     }
 
     /** Whether one of the key's own segments is this word: `tax.permanent_establishment.services`. */

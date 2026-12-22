@@ -100,10 +100,9 @@ final class LawfulPlanning
             'options' => $options,
             'coverage' => $options === [] ? SimulatedBasis::unavailable(
                 Unavailable::NO_LEGAL_COVERAGE,
-                'No approved rule on file grants a relief or exemption in these places on '.$asOf.'. '
-                    .'Whether the law grants one is not known.',
-                'لا قاعدة معتمدة مسجَّلة تمنح إعفاءً أو استثناءً في هذه الأماكن في '.$asOf.'. '
-                    .'ولا يُعرف هل يمنحه القانون.',
+                'No approved rule on file grants a relief or exemption in these places. Whether the law '
+                    .'grants one is not known.',
+                'لا قاعدة معتمدة مسجَّلة تمنح إعفاءً أو استثناءً في هذه الأماكن. ولا يُعرف هل يمنحه القانون.',
                 ['jurisdictions' => $definition->jurisdictionIds, 'as_of' => $asOf],
             ) : null,
             'verification' => self::VERIFICATION,
