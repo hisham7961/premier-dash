@@ -16,8 +16,10 @@ import { useRoute } from 'vue-router';
 import SearchBox from '../SearchBox.vue';
 import UiIcon from '../UiIcon.vue';
 import UiModal from '../UiModal.vue';
+import WaitingCount from './WaitingCount.vue';
 import { legalChoices as choicesApi } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { useLegalWaitingStore } from '../../stores/legalWaiting.js';
 import { useI18n } from '../../i18n/index.js';
 import { legalNavigation } from '../../lib/legalModules.js';
 
@@ -35,6 +37,16 @@ const pageCount = computed(() => groups.value.reduce((n, group) => n + group.pag
 
 const groupName = (group) => t(`legal.groups.${group.key}`);
 const pageName = (page) => t(`legal.modules.${page.key}`);
+/*
+ * The one entry in the main menu says how much waits for this reader in all. In here the number of
+ * requests for a decision stands beside the page where they are decided, and it is asked for only here.
+ */
+const waiting = useLegalWaitingStore();
+watch(() => route.path, () => waiting.keep(), { immediate: true });
+
+/** Where requests are decided: the page itself, or its group while that one is closed. */
+const decides = (page) => page.key === 'approvals';
+const holdsDecisions = (group) => !(group.current && group.pages.length > 1) && group.pages.some(decides);
 
 const maySearch = computed(() => auth.can('legal.view'));
 
@@ -79,7 +91,7 @@ watch([siblings, () => route.path], ([bar]) => {
               'lnav__group--page': group.current && group.pages.length === 1,
             }"
             :aria-current="group.current && group.pages.length === 1 ? 'page' : undefined"
-          >{{ groupName(group) }}</router-link>
+          >{{ groupName(group) }}<WaitingCount v-if="holdsDecisions(group)" /></router-link>
 
           <ul v-if="group.current && group.pages.length > 1" class="lnav__pages">
             <li v-for="page in group.pages" :key="page.to">
@@ -88,7 +100,7 @@ watch([siblings, () => route.path], ([bar]) => {
                 class="lnav__page"
                 :class="{ 'lnav__page--current': page.current }"
                 :aria-current="page.current ? 'page' : undefined"
-              >{{ pageName(page) }}</router-link>
+              >{{ pageName(page) }}<WaitingCount v-if="decides(page)" /></router-link>
             </li>
           </ul>
         </li>
@@ -113,7 +125,7 @@ watch([siblings, () => route.path], ([bar]) => {
           class="lnav__sibling"
           :class="{ 'lnav__sibling--current': page.current }"
           :aria-current="page.current ? 'page' : undefined"
-        >{{ pageName(page) }}</router-link>
+        >{{ pageName(page) }}<WaitingCount v-if="decides(page)" class="lnav__count" /></router-link>
       </div>
     </nav>
 
@@ -133,7 +145,7 @@ watch([siblings, () => route.path], ([bar]) => {
             :class="{ 'lnav__sheet-page--current': page.current }"
             :aria-current="page.current ? 'page' : undefined"
             @click="open = false"
-          >{{ pageName(page) }}</router-link>
+          >{{ pageName(page) }}<WaitingCount v-if="decides(page)" /></router-link>
         </section>
       </div>
     </UiModal>

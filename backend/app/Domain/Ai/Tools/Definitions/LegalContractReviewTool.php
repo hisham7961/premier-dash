@@ -12,6 +12,7 @@ use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Workspace\ContractReading;
 use App\Domain\Legal\Workspace\DocumentReading;
 use App\Domain\Legal\Workspace\GroundingGate;
@@ -113,7 +114,7 @@ final class LegalContractReviewTool implements AiTool
                 'en' => 'The clauses this platform looks for in any contract, against the text that was read from this one.',
                 'ar' => 'البنود التي تبحث عنها المنصة في أي عقد، قياساً على النص المقروء من هذا العقد.',
             ],
-            lawAsOf: now()->toDateString(),
+            lawAsOf: (new EntityClock)->today($entity)->toDateString(),
             dataAsOf: $contract->latestExtraction?->created_at?->toIso8601String(),
             assumptions: [[
                 'en' => 'Only the text that could be read was looked at. Schedules and pictures may hold more.',

@@ -37,7 +37,7 @@ final readonly class PathToForce
 
     public const LATER = 'later';
 
-    /** Not asked of it, and worth having. */
+    /** Not asked of it when it was put in force, and worth having. */
     public const OPEN = 'open';
 
     private const KEEPER = Permissions::LEGAL_MANAGE_JURISDICTIONS;
@@ -106,9 +106,9 @@ final readonly class PathToForce
             ...($version->isProposal() ? [self::step('claimed', false, self::SIGNER)] : []),
             ...($pack?->isSynthetic() === true ? [] : [self::step('cited', $readable || $cites, self::KEEPER)]),
             self::step('dated', $version->effective_from !== null, self::KEEPER),
-            $cases === []
+            $cases === [] && $readable
                 ? ['step' => 'tested', 'state' => self::OPEN, 'permission' => self::KEEPER, 'by' => null, 'at' => null]
-                : self::step('tested', ($tried['failed'] ?? 0) === 0, self::KEEPER),
+                : self::step('tested', $cases !== [] && ($tried['failed'] ?? 0) === 0, self::KEEPER),
             self::step(
                 'reviewed',
                 $readable || in_array($version->status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true),

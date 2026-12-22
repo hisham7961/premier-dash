@@ -167,7 +167,8 @@ class OdooVerifyReadonly extends Command
             return self::FAILURE;
         }
 
-        $this->info('PASSED — the integration user holds read access only on every model the platform uses.');
+        $this->info('PASSED — the integration user holds read access only on every model the platform uses'
+            .($open === [] ? '.' : ', apart from the files Odoo lets everybody keep.'));
 
         if ($this->option('mark')) {
             $connection->forceFill([

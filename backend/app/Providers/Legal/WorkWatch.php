@@ -179,15 +179,12 @@ final class WorkWatch
 
     private static function lateWithNothingOnFile(): int
     {
-        return self::owed()->whereDate('due_on', '<', now()->toDateString())->whereDoesntHave('evidence')->count();
+        return self::owed()->pastDueAt(CarbonImmutable::now())->whereDoesntHave('evidence')->count();
     }
 
     private static function dueSoon(): int
     {
-        return self::owed()
-            ->whereDate('due_on', '>=', now()->toDateString())
-            ->whereDate('due_on', '<=', now()->addDays(self::DEADLINE_DAYS)->toDateString())
-            ->count();
+        return self::owed()->dueWithin(CarbonImmutable::now(), self::DEADLINE_DAYS)->count();
     }
 
     /** @return Builder<LegalObligation> */

@@ -1,0 +1,146 @@
+/*
+ * What the pages about places, packs and rules say, from what the server sends.
+ *
+ * Every word for a state comes from the server in both languages. This file holds their colors, their
+ * order and the forms.
+ */
+import { asWritten, inLocale } from './bilingual.js';
+import { formatDate, formatDateTime, formatPercent } from './format.js';
+import { daysCovered } from './legalSources.js';
+import { inOneLine, said } from './legalDuty.js';
+
+/** How far a place is supported. Only a signature that still covers everything is green. */
+export const SUPPORT_TONES = { certified: 'positive', rules_approved: 'info' };
+
+/** Where one subject of a place's law has got to. */
+export const SUBJECT_TONES = { in_force: 'positive', starts_later: 'info', reviewed: 'warning', verified: 'warning', no_longer: 'warning' };
+
+/** Where one version of a pack or of a rule has got to. */
+export const VERSION_TONES = { active: 'positive', reviewed: 'warning', verified: 'warning', draft: 'info', researched: 'info' };
+
+export const ANSWER_TONES = { yes: 'positive', no: 'neutral', unknown: 'warning' };
+export const CHANGE_TONES = { added: 'info', changed: 'warning', removed: 'danger' };
+export const TRIAL_TONES = { passed: 'positive', failed: 'danger' };
+
+/** `[{ code, en, ar }]` as the choices of a menu. */
+export const offered = (words, locale) => (words ?? []).map((one) => ({ value: one.code, label: said(one, locale) }));
+
+/**
+ * The places in the order a reader looks for them: each country by name, and what lies in it under it.
+ *
+ * @param {Array<{id: number, parent_id: ?number}>} places
+ * @returns {Array<object>} the same rows, each with how `deep` it lies and the names it lies `within`
+ */
+export function inTree(places, locale) {
+    const byId = new Set(places.map(({ id }) => id));
+    const inside = new Map();
+    const rows = [];
+
+    for (const place of places) {
+        // One whose country is not on the list stands by itself, or it would never be drawn.
+        const above = byId.has(place.parent_id) ? place.parent_id : null;
+        inside.set(above, [...(inside.get(above) ?? []), place]);
+    }
+
+    const add = (above, deep, within) => (inside.get(above) ?? [])
+        .sort((a, b) => String(inLocale(a, 'name', locale)).localeCompare(String(inLocale(b, 'name', locale)), locale))
+        .forEach((place) => {
+            rows.push({ ...place, deep, within });
+            add(place.id, deep + 1, [...within, inLocale(place, 'name', locale)]);
+        });
+
+    add(null, 0, []);
+
+    return rows;
+}
+
+/** A place by its name, its code or the country it lies in, whatever case it was typed in. */
+export function matches(place, words, locale) {
+    const looked = words.trim().toLocaleLowerCase(locale);
+
+    return looked === '' || [place.name, place.name_ar, place.code, ...place.within].some((text) => String(text ?? '').toLocaleLowerCase(locale).includes(looked));
+}
+
+/** The steps a version takes to force, as lines with a mark: who did each one, and when. */
+export const stepRows = (path, { t, locale }) => path.steps.map((step) => ({
+    key: step.step,
+    name: said(step.name, locale),
+    done: step.state === 'done',
+    about: [
+        step.state === 'done' && inOneLine([step.by && asWritten(step.by), step.at && formatDateTime(step.at, locale)], locale),
+        step.state === 'open' && t('legal.law.noCases'),
+    ].filter(Boolean),
+    ...(step.state === 'now' ? { state: t('legal.law.now'), tone: 'warning' } : {}),
+}));
+
+/** A version by its name and the days it covers. */
+export const versionLine = (version, { t, locale }) => inOneLine([
+    asWritten(version.version_label),
+    version.effective_from ? daysCovered(version.effective_from, version.effective_to, { t, locale }) : t('legal.law.noDay'),
+], locale);
+
+/** How sure a model said it was of its own proposal, out of a hundred. */
+export const sureness = (confidence, locale) => formatPercent(Number(confidence) * 100, { locale, decimals: 0 });
+
+/** What was one and is now another, field by field: "28 days", "20 days". */
+export const beside = (words, locale) => inOneLine(words.map((one) => said(one, locale)), locale);
+
+/** When a text was last read against the official one. The most neglected of them speaks for all. */
+export function lastRead(subject, { t, tn, locale }) {
+    if (subject.sources.length === 0) return subject.rules.length === 0 ? null : t('legal.place.noSource');
+    if (subject.not_verified > 0) return tn('legal.place.notRead', subject.not_verified);
+
+    return t('legal.place.readOn', { date: formatDate(subject.last_verified_on, locale) });
+}
+
+/* ── Forms ─────────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The form that adds a place and the one that corrects it.
+ *
+ * @param {Array} levels what a place can be
+ * @param {Array} places the places it can lie in
+ */
+export const placeFields = (levels, places, { t, locale }) => [
+    { key: 'name', type: 'both', label: t('legal.place.name'), required: true },
+    { key: 'level', type: 'choice', label: t('legal.place.level'), options: offered(levels, locale), required: true },
+    { key: 'parent_id', type: 'choice', label: t('legal.place.liesIn'), placeholder: t('legal.place.liesInNothing'), options: places.map((place) => ({ value: String(place.id), label: [inLocale(place, 'name', locale), ...[...(place.within ?? [])].reverse()].join(locale === 'ar' ? '، ' : ', ') })) },
+    { key: 'code', type: 'text', label: t('legal.place.code'), hint: t('legal.place.codeHint'), required: true },
+    { key: 'country_code', type: 'text', label: t('legal.place.countryCode'), hint: t('legal.place.countryCodeHint'), required: true, when: ({ parent_id: above }) => !above },
+    { key: 'currency_code', type: 'text', label: t('legal.place.currency'), hint: t('legal.place.currencyHint') },
+    { key: 'timezone', type: 'text', label: t('legal.place.timezone'), hint: t('legal.place.timezoneHint'), options: zones() },
+    { key: 'notes', type: 'long', label: t('legal.place.notes') },
+];
+
+/** What that form sends. A place inside another one has the country of the place around it. */
+export function placeBody(body, places) {
+    const above = places.find(({ id }) => String(id) === String(body.parent_id));
+
+    return { ...body, ...(above ? { parent_id: above.id, country_code: above.country_code } : {}) };
+}
+
+export const authorityFields = (kinds, { t, locale }) => [
+    { key: 'name', type: 'both', label: t('legal.place.authorityName'), required: true },
+    { key: 'kind', type: 'choice', label: t('legal.place.authorityKind'), options: offered(kinds, locale), required: true },
+    { key: 'code', type: 'text', label: t('legal.place.code'), hint: t('legal.place.authorityCodeHint'), required: true },
+    { key: 'website', type: 'text', wide: true, label: t('legal.place.website'), placeholder: 'https://' },
+    { key: 'notes', type: 'long', label: t('legal.place.notes') },
+];
+
+/** A version of a pack: its name, the days it covers and what it is about. */
+export const versionFields = ({ t }) => [
+    { key: 'version_label', type: 'text', label: t('legal.law.versionName'), hint: t('legal.law.versionNameHint'), required: true },
+    { key: 'effective_from', type: 'date', label: t('legal.source.from'), required: true },
+    { key: 'effective_to', type: 'date', label: t('legal.source.until'), hint: t('legal.law.untilHint') },
+    { key: 'published_on', type: 'date', label: t('legal.source.publishedOn') },
+    { key: 'summary', type: 'bothLong', label: t('legal.law.summary') },
+];
+
+/** The names of time zones this browser knows. */
+function zones() {
+    try {
+        return Intl.supportedValuesOf('timeZone').map((zone) => ({ value: zone, label: zone }));
+    } catch {
+        return [];
+    }
+}

@@ -1,0 +1,355 @@
+/// One country or place: how much of its law is held here, subject by subject, what each rests on
+/// and when that was last read, the rules in force on the chosen day, and who applies them.
+///
+/// A subject with nothing on record is said to have nothing on record. It is not said to ask
+/// nothing.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/duties.dart';
+import '../../../models/json.dart';
+import '../../../models/law.dart';
+import '../../../models/legal_view.dart';
+import '../../../models/papers.dart';
+import '../../../models/sources.dart';
+import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
+import '../../widgets/figures.dart';
+import '../../widgets/metrics.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'compliance_pieces.dart' show LinkLine, RowTile, RowsCard;
+import 'law_pieces.dart';
+import 'legal_modules.dart';
+import 'legal_page.dart';
+import 'market_pieces.dart' show NothingYet, inTurn;
+import 'paper_pieces.dart';
+import 'searched_list.dart' show bothOf;
+
+class JurisdictionScreen extends StatelessWidget {
+  const JurisdictionScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    required this.id,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+  final int id;
+
+  @override
+  Widget build(BuildContext context) {
+    final desk = Desk(auth: auth, filters: filters, entity: const {});
+
+    return LegalPage(
+      module: LegalModule.jurisdictions,
+      title: Strings.of(context)('legal.trail.place'),
+      auth: auth,
+      filters: filters,
+      follows: const {ViewPart.day},
+      regions: (context, subject) => [
+        AsyncSection<(Json, Json)?>(
+          rows: 8,
+          panel: true,
+          load: () =>
+              unlessGone(() => bothOf(desk.rules.place(id), desk.rules.lawOf(id, subject.view))),
+          builder: (context, answers) => answers == null
+              ? const _Gone()
+              : _Place(
+                  desk: desk,
+                  place: mapOf(answers.$1['data']),
+                  law: mapOf(answers.$2['data']),
+                  day: subject.view[ViewPart.day.parameter],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Gone extends StatelessWidget {
+  const _Gone();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 28),
+      child: StateBlock(
+        state: LoadState.empty,
+        title: strings('legal.place.notHere'),
+        body: strings('legal.place.notHereBody'),
+      ),
+    );
+  }
+}
+
+class _Place extends StatelessWidget {
+  const _Place({required this.desk, required this.place, required this.law, required this.day});
+
+  final Desk desk;
+  final Json place;
+
+  /// Its law, subject by subject.
+  final Json law;
+
+  /// The day it is read on, or null for today.
+  final String? day;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final summary = mapOf(law['summary']);
+    final support = mapOf(law['support']);
+    final above = rowsOf(place['lineage']).skip(1).toList();
+    final parts = rowsOf(place['children']);
+    final subjects = rowsOf(law['topics']);
+    final begun = [
+      for (final subject in subjects)
+        if (isBegun(subject)) subject,
+    ];
+    final untouched = [
+      for (final subject in subjects)
+        if (!isBegun(subject)) saidOf(strings, subject['name']),
+    ];
+    final preparing = (summary['in_preparation'] as num?)?.toInt() ?? 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        RecordHead(
+          title: nameOf(strings, place) ?? '',
+          lines: [
+            together(strings, [
+              saidOf(strings, place['level_name']),
+              for (final one in above) nameOf(strings, one),
+            ]),
+          ],
+        ),
+        LeadFigure(
+          label: strings('legal.place.withRules'),
+          metric: counted(summary['in_force']),
+          kind: MetricKind.count,
+          answer: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: StatusChip(
+                saidOf(strings, support) ?? '',
+                tone: supportTone(context, support['code']),
+              ),
+            ),
+            ProseText(saidOf(strings, support['means']) ?? '', style: small),
+          ],
+          scope: [
+            ProseText(
+              strings('legal.place.ofSubjects', {
+                'n': formatsOf(context).count((summary['of'] as num?)?.toInt() ?? 0),
+              }),
+              style: small,
+            ),
+            if (preparing > 0)
+              ProseText(strings.plural('legal.place.inPreparation', preparing), style: small),
+          ],
+        ),
+        RowsCard(
+          title: strings('legal.place.bySubject'),
+          rows: [for (final subject in begun) _subject(context, strings, subject)],
+          empty: strings('legal.place.nothingBegun'),
+        ),
+        if (untouched.isNotEmpty)
+          Panel(
+            title: strings('legal.place.untouched'),
+            note: strings('legal.place.untouchedNote'),
+            rows: [
+              PanelRow(children: [ProseText(together(strings, untouched))]),
+            ],
+          ),
+        _InForce(desk: desk, place: idOf(place['id']), day: day, above: above),
+        if (parts.isNotEmpty)
+          Panel(
+            title: strings('legal.place.partsOfIt'),
+            rows: [
+              for (final part in parts)
+                PanelRow(
+                  onTap: () => openPlace(context, desk, part['id']),
+                  children: [Text(isolated(nameOf(strings, part) ?? ''))],
+                ),
+            ],
+          ),
+        _authorities(context, strings),
+        Panel(
+          title: strings('legal.place.about'),
+          rows: [
+            PanelRow(
+              children: [
+                for (final (label, value) in [
+                  ('code', place['code']),
+                  ('currency', place['currency_code']),
+                  ('timezone', place['timezone']),
+                  ('notes', place['notes']),
+                ])
+                  Fact(
+                    strings('legal.place.$label'),
+                    value == null || '$value'.isEmpty
+                        ? strings('legal.shared.notRecorded')
+                        : isolated('$value'),
+                    quiet: value == null || '$value'.isEmpty,
+                  ),
+              ],
+            ),
+          ],
+          foot: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (words, module) in [
+                ('legal.place.toSources', LegalModule.sources),
+                ('legal.place.toCalendar', LegalModule.calendar),
+              ])
+                LinkLine(strings(words), () {
+                  final view = desk.filters.legal;
+                  view.setView(place: idOf(place['id']), activity: view.activity, asOf: view.asOf);
+                  openPage<void>(context, module.screen(desk.auth, desk.filters));
+                }),
+            ],
+          ),
+        ),
+        ExplainNotes([
+          strings('legal.place.howWord'),
+          strings('legal.place.howInForce'),
+          strings('legal.place.howRead'),
+        ], title: strings('legal.place.howItWorks')),
+      ],
+    );
+  }
+
+  Widget _subject(BuildContext context, Strings strings, Json subject) {
+    final standing = mapOf(subject['standing']);
+    final waiting = mapOrNull(subject['waiting']);
+    final byModel = (subject['proposed_by_a_model'] as num?)?.toInt() ?? 0;
+    final sources = [
+      for (final source in rowsOf(subject['sources'])) named(nameOf(strings, source)),
+    ];
+
+    return RowTile(
+      title: saidOf(strings, subject['name']) ?? '',
+      chips: [
+        StatusChip(saidOf(strings, standing) ?? '', tone: standingTone(context, standing['code'])),
+        if (subject['test_only'] == true) StatusChip(strings('legal.law.invented')),
+      ],
+      lines: [
+        if (subject['version_label'] != null) versionLine(strings, subject),
+        if (waiting != null)
+          strings('legal.place.waiting', {
+            'name': named(waiting['version_label']),
+            'standing': saidOf(strings, waiting['standing']),
+          }),
+        inTurn([
+          rowsOf(subject['rules']).isEmpty
+              ? strings('legal.place.noRules')
+              : rulesStanding(strings, subject),
+          if (byModel > 0) strings.plural('legal.place.byModel', byModel),
+        ]),
+        if (sources.isNotEmpty) formatsOf(context).list(sources),
+        lastRead(strings, subject),
+      ],
+      onTap: () => openSubject(context, desk, subject['pack_id'], version: waiting?['version_id']),
+    );
+  }
+
+  Widget _authorities(BuildContext context, Strings strings) {
+    final found = rowsOf(place['authorities']);
+    final small = Theme.of(context).textTheme.bodySmall;
+
+    return Panel(
+      title: strings('legal.place.authorities'),
+      rows: [
+        if (found.isEmpty) NothingYet(strings('legal.place.noAuthority')),
+        for (final one in found)
+          PanelRow(
+            children: [
+              Text(
+                isolated(nameOf(strings, one) ?? ''),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              ProseText(saidOf(strings, one['kind_name']) ?? '', style: small),
+              if (one['website'] case final String site) Text(isolated(site), style: small),
+              if (one['notes'] case final String notes) ProseText(notes, style: small),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// The rules that govern the place on a day. Two versions that claim the same day are shown as
+/// that, and neither is called the law.
+class _InForce extends StatelessWidget {
+  const _InForce({required this.desk, required this.place, required this.day, required this.above});
+
+  final Desk desk;
+  final int place;
+  final String? day;
+  final List<Json> above;
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<Json>(
+    rows: 3,
+    panel: true,
+    load: () => desk.rules.inForce(place, day: day),
+    builder: (context, answer) {
+      final strings = Strings.of(context);
+      final data = mapOf(answer['data']);
+      final contested = [
+        for (final group in rowsOf(data['ambiguous'])) ...rowsOf(group['versions']),
+      ];
+      final rules = [...contested, ...rowsOf(data['governing'])];
+
+      return RowsCard(
+        title: strings('legal.place.rulesInForce'),
+        note: day == null
+            ? null
+            : strings('legal.place.onDay', {'date': isolated(formatsOf(context).date(day))}),
+        empty: strings(day == null ? 'legal.place.noRuleNow' : 'legal.place.noRuleThen'),
+        rows: [
+          for (final (at, rule) in rules.indexed)
+            RowTile(
+              title: isolated(titleIn(strings, mapOf(rule['rule'])) ?? ''),
+              chips: [
+                if (at < contested.length)
+                  StatusChip(
+                    strings('legal.law.contested'),
+                    tone: PremierColors.of(context).negative,
+                  ),
+              ],
+              lines: [
+                saidOf(strings, rule['kind_name']),
+                givesInBrief(strings, rule),
+                daysCovered(strings, rule['effective_from'], rule['effective_to']),
+              ],
+              onTap: () => openRule(context, desk, rule['version_id']),
+            ),
+        ],
+        foot: [
+          if (above.isNotEmpty) ...[
+            ProseText(
+              strings('legal.place.alsoAbove'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            for (final one in above)
+              LinkLine(
+                isolated(nameOf(strings, one) ?? ''),
+                () => openPlace(context, desk, one['id']),
+              ),
+          ],
+        ],
+      );
+    },
+  );
+}

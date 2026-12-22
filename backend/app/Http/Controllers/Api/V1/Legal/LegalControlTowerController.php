@@ -60,6 +60,12 @@ class LegalControlTowerController extends Controller
         ]);
     }
 
+    /** What wants somebody, in a few lines, for a dashboard that is about something else. */
+    public function brief(Request $request): JsonResponse
+    {
+        return response()->json(['data' => $this->tower->inShort($request->user())]);
+    }
+
     /** Null where there is no one set of books to project: the tower says which reason applies. */
     private function legalCostForecast(?int $place): ?Metric
     {

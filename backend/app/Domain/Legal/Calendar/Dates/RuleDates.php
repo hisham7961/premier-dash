@@ -11,6 +11,7 @@ use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Monitoring\RuleProvenance;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalEntity;
@@ -58,7 +59,7 @@ final class RuleDates implements DatedRecords
                 title: ['en' => $version->rule?->title, 'ar' => $version->rule?->title_ar ?? $version->rule?->title],
                 legalEntityId: $span->entityId,
                 jurisdictionId: (int) $change['jurisdiction_id'],
-                link: '/legal/sources',
+                link: RecordPage::about($version),
                 ruleVersionId: (int) $version->id,
             );
         }

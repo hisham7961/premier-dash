@@ -84,7 +84,9 @@ a deliberate, owner-authorised action:
 3. In **Administration → Odoo connection**, paste the key and run **Test connection**.
 4. Read the per-model capability table the test produces. It reports, for every model,
    whether the integration user can read it **and whether it can write it**. A model
-   reported writable is a misconfiguration to fix in Odoo, not a result to accept.
+   reported writable is a misconfiguration to fix in Odoo, not a result to accept. Only the
+   right to keep files (`ir.attachment`) is printed without failing the check: Odoo gives it to
+   every user.
 5. Switch the provider from the mock to live, then run the first sync.
 
 Until step 3 the platform stays on the mock provider. It never falls back to demo data when

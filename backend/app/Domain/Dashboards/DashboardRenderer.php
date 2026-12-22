@@ -134,6 +134,9 @@ final class DashboardRenderer
                 ...$this->envelope($widget, $kind),
                 'state' => self::PANEL,
                 'source' => $spec['source'],
+                // Whose answer it is, for a panel that shows some of it here: this dashboard's
+                // companies, which its own endpoint holds against the reader again.
+                'companies' => $scope,
                 'range' => $this->rangeName($widget, $pageRange),
             ];
         }

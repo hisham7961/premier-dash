@@ -67,6 +67,34 @@ return [
         'added_not_certified' => 'On the list. None of its law is in force here.',
     ],
 
+    'level' => [
+        'country' => 'Country',
+        'federal' => 'Federal level',
+        'state' => 'State',
+        'province' => 'Province',
+        'emirate' => 'Emirate',
+        'governorate' => 'Governorate',
+        'region' => 'Region',
+        'free_zone' => 'Free zone',
+        'municipality' => 'City or municipality',
+        'local' => 'Local district',
+        'economic_bloc' => 'Group of countries',
+    ],
+
+    'authority' => [
+        'tax' => 'Tax authority',
+        'registrar' => 'Register of companies',
+        'ministry' => 'Ministry',
+        'customs' => 'Customs',
+        'labor' => 'Labour authority',
+        'regulator' => 'Regulator',
+        'court' => 'Court',
+        'municipality' => 'Municipality',
+        'central_bank' => 'Central bank',
+        'statistics' => 'Statistics office',
+        'other' => 'Another authority',
+    ],
+
     'step' => [
         'written' => 'Written',
         'claimed' => 'Somebody answers for it',
@@ -87,7 +115,7 @@ return [
         'claimed' => 'A model wrote this. Read it against its text, then answer for it or leave it as it is.',
         'cited' => 'Name the accepted text it rests on.',
         'dated' => 'Give the day it takes effect.',
-        'tested' => 'One of its cases does not come out as expected. Put the rule or the case right.',
+        'tested' => 'It needs at least one case, and every case has to come out as its text says.',
         'filled' => 'Write its first rule.',
         'tried_out' => 'Try the whole version out. It cannot be approved before that.',
         'reviewed' => 'Read it against its text and mark it as checked.',
@@ -114,6 +142,14 @@ return [
     ],
 
     // The kinds of answer a question may have.
+    'unit' => [
+        'percent' => 'Percent',
+        'days' => 'Days',
+        'months' => 'Months',
+        'years' => 'Years',
+        'count' => 'How many',
+    ],
+
     'type' => [
         'decimal' => 'A figure',
         'integer' => 'A whole number',
@@ -617,6 +653,7 @@ return [
         'not_reachable_without_an_approval' => 'Putting it in force needs an approval.',
         'status_is_not_set_by_hand' => 'Its standing follows from what was done to it and is not typed in.',
         'coverage_is_not_set_by_hand' => 'What is covered follows from the packs in force and is not typed in.',
+        'has_no_case_to_pass' => 'Nobody has written a case for it yet. Write at least one: what is on record, and what its text says should come of it.',
         'a_case_fails' => 'One of its own cases does not come out as expected. Put the rule or the case right first.',
         'unknown:kind' => 'Choose what it is from the list.',
         'unknown:topic' => 'Choose the subject from the list.',

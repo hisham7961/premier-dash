@@ -109,11 +109,14 @@ final class SourceTextController extends Controller
     }
 
     /** Texts somebody has to bring because this platform could not read them. */
-    public function requests(): JsonResponse
+    public function requests(Request $request): JsonResponse
     {
+        $place = $request->validate(['jurisdiction_id' => ['sometimes', 'nullable', 'integer']])['jurisdiction_id'] ?? null;
+
         return response()->json([
             'data' => LegalEvidenceRequest::query()
                 ->where('state', LegalEvidenceRequest::OPEN)
+                ->when($place, fn ($q, $id) => $q->whereHas('source', fn ($s) => $s->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id))))
                 ->with('source:id,name,name_ar,country_code,url,text_is_permitted')
                 ->orderBy('asked_at')
                 ->limit(200)
@@ -129,14 +132,15 @@ final class SourceTextController extends Controller
     }
 
     /** What is on record for each jurisdiction, how far it was checked, and who signed for it. */
-    public function coverage(SourceCoverage $coverage, PlaceSupport $support): JsonResponse
+    public function coverage(Request $request, SourceCoverage $coverage, PlaceSupport $support): JsonResponse
     {
+        $place = $request->validate(['jurisdiction_id' => ['sometimes', 'nullable', 'integer']])['jurisdiction_id'] ?? null;
         $earned = $support->ofAll();
 
         return response()->json([
             'data' => array_map(static fn (array $row): array => $row + [
                 'support' => ['level' => PlaceSupport::worded($earned[$row['jurisdiction']['id']]['level'])] + $earned[$row['jurisdiction']['id']],
-            ], $coverage->report()),
+            ], $coverage->report($place === null ? null : Jurisdiction::idsWithin((int) $place))),
             'meta' => [
                 'states' => Worded::all('certification', SourceCoverage::STATES),
                 'support_levels' => array_map(PlaceSupport::worded(...), PlaceSupport::LEVELS),

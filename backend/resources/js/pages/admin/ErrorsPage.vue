@@ -38,6 +38,7 @@ import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import DataTable from '../../components/DataTable.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import LegalWorkHealth from '../../components/legal/work/LegalWorkHealth.vue';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
@@ -365,6 +366,8 @@ async function move(row, nextState) {
                     </ul>
                 </div>
             </UiCard>
+
+            <LegalWorkHealth />
         </template>
     </PageBody>
 </template>

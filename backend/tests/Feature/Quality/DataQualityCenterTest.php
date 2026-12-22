@@ -87,9 +87,9 @@ final class DataQualityCenterTest extends TestCase
             array_keys($report['counts']),
         );
         self::assertNull($report['methodology']['score']);
-        self::assertSame(26, $report['methodology']['conditions_total']);
+        self::assertSame(29, $report['methodology']['conditions_total']);
         self::assertNotSame('', $report['methodology']['why_no_score']['ar']);
-        self::assertSame(26, $report['methodology']['checks_run']);
+        self::assertSame(29, $report['methodology']['checks_run']);
     }
 
     #[Test]
@@ -221,7 +221,7 @@ final class DataQualityCenterTest extends TestCase
                 'healthy', 'methodology'],
             'meta' => ['conditions', 'note'],
         ]);
-        self::assertCount(26, $response->json('meta.conditions'));
+        self::assertCount(29, $response->json('meta.conditions'));
         self::assertNull($response->json('data.methodology.score'));
         self::assertSame([['id' => $this->first->id, 'name' => 'First Company']],
             $response->json('data.scope.companies'));
