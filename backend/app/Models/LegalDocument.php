@@ -116,8 +116,10 @@ class LegalDocument extends Model
         static::retrieved(static fn (self $document) => app(DocumentPrivilege::class)->read($document));
 
         static::creating(static function (self $document): void {
-            if ($document->supersedes_id !== null) {
-                $document->forceFill(DocumentPrivilege::inherited((int) $document->supersedes_id));
+            $source = $document->supersedes_id ?? $document->redacted_from_id;
+
+            if ($source !== null) {
+                $document->forceFill(DocumentPrivilege::inherited((int) $source));
             }
         });
 
@@ -179,6 +181,17 @@ class LegalDocument extends Model
     public function supersededBy(): BelongsTo
     {
         return $this->belongsTo(self::class, 'superseded_by_id');
+    }
+
+    /** The version of the paper this one was made from by taking passages out of it. */
+    public function redactedFrom(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'redacted_from_id');
+    }
+
+    public function redactedCopies(): HasMany
+    {
+        return $this->hasMany(self::class, 'redacted_from_id');
     }
 
     public function recordedBy(): BelongsTo

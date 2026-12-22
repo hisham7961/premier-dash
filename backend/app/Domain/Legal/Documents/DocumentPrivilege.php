@@ -123,10 +123,10 @@ final class DocumentPrivilege
         $this->audit->log(self::READ, $document, [], ['legal_entity_id' => (int) $document->legal_entity_id], $reader);
     }
 
-    /** What a new version of a document inherits from the one it replaces. */
-    public static function inherited(int $supersedesId): array
+    /** What a new version of a document inherits from the one it replaces, and a redacted copy from its source. */
+    public static function inherited(int $sourceId): array
     {
-        $before = LegalDocument::query()->withoutGlobalScope(PrivilegeScope::class)->whereKey($supersedesId)->toBase()
+        $before = LegalDocument::query()->withoutGlobalScope(PrivilegeScope::class)->whereKey($sourceId)->toBase()
             ->first(['privileged_at', 'privileged_by', 'privilege_reason', 'privileged_for_case_id']);
 
         return $before === null || $before->privileged_at === null ? [] : (array) $before;
