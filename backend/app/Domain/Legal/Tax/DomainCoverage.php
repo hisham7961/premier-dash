@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -148,13 +149,14 @@ final readonly class DomainCoverage
             ->whereIn('question', [CrossBorderVocabulary::PERMANENT_ESTABLISHMENT, ...CrossBorderVocabulary::STANDING])
             ->selectRaw('question, count(*) as n')->groupBy('question')->pluck('n', 'question');
 
-        $counts = [
+        $books = app(ReadableBooks::class);
+        $counts = $books->opened($books->of($entity), static fn (): array => [
             TaxDomain::CREDITS => LegalTaxCredit::query()->where('legal_entity_id', $entity->id)->current()->count(),
             TaxDomain::PROVISIONS => LegalTaxProvision::query()->where('legal_entity_id', $entity->id)->current()->count(),
             TaxDomain::LOSSES => LegalTaxPeriodResult::query()->where('legal_entity_id', $entity->id)->current()->count(),
             TaxDomain::PAYMENTS => LegalTaxPayment::query()->where('legal_entity_id', $entity->id)->standing()->count(),
             TaxDomain::REFUNDS => LegalTaxRefundClaim::query()->where('legal_entity_id', $entity->id)->count(),
-        ];
+        ]);
 
         foreach (TaxDomain::QUESTION_OF as $domain => $question) {
             $counts[$domain] = (int) ($concluded[$question] ?? 0);

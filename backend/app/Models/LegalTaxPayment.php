@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Money\Money;
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\FoundByGrant;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class LegalTaxPayment extends Model
 {
     use CompanyScoped;
+    use FoundByGrant;
     use LegalEntityScoped;
 
     protected $guarded = ['id'];
