@@ -544,6 +544,96 @@ export const legal = {
 };
 
 /*
+ * The registers, requirements and tools behind /legal/controls and /legal/technology.
+ *
+ * A module is a declaration the server sends, so these calls name no module and no register of
+ * their own. A refused write answers sentences in both languages (`payload.explained`), which the
+ * forms print as they are: see `lib/compliance.js`.
+ */
+const entityAt = (entity) => `/legal/entities/${entity}`;
+
+export const compliance = {
+    modules: (entity, workspace, signal) => api.get('/legal/compliance-modules', { params: { legal_entity_id: entity, workspace }, signal }),
+    module: (entity, module, signal) => api.get(`${entityAt(entity)}/compliance-modules/${module}`, { signal }),
+    due: (entity, params, signal) => api.get(`${entityAt(entity)}/compliance-due-items`, { params, signal }),
+
+    // What a form chooses from
+    places: (signal) => api.get('/legal/compliance-places', { signal }),
+    jurisdictions: (signal) => api.get('/legal/jurisdictions', { signal }),
+    people: (entity, signal) => api.get(`${entityAt(entity)}/responsible-people`, { signal }),
+    documents: (entity, signal) => api.get(`${entityAt(entity)}/documents`, { signal }),
+    duties: (entity, signal) => api.get('/legal/obligations', { params: { legal_entity_id: entity, per_page: 200 }, signal }),
+    risks: (entity, signal) => api.get(`${entityAt(entity)}/risks`, { signal }),
+
+    records: (entity, params, signal) => api.get(`${entityAt(entity)}/compliance-records`, { params, signal }),
+    record: (entity, record, signal) => api.get(`${entityAt(entity)}/compliance-records/${record}`, { signal }),
+    addRecord: (entity, payload) => api.post(`${entityAt(entity)}/compliance-records`, payload),
+    reviseRecord: (entity, record, payload) => api.patch(`${entityAt(entity)}/compliance-records/${record}`, payload),
+    addVersion: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/versions`, payload),
+    moveRecord: (entity, record, status) => api.patch(`${entityAt(entity)}/compliance-records/${record}/status`, { status }),
+    confirmRecord: (entity, record) => api.post(`${entityAt(entity)}/compliance-records/${record}/confirmation`, {}),
+    askForDecision: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/decision-request`, payload),
+    draftNotice: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/notices`, payload),
+
+    reviseNotice: (entity, notice, payload) => api.patch(`${entityAt(entity)}/compliance-notices/${notice}`, payload),
+    askForNoticeApproval: (entity, notice, payload) => api.post(`${entityAt(entity)}/compliance-notices/${notice}/approval-request`, payload),
+    recordHandover: (entity, notice, payload) => api.post(`${entityAt(entity)}/compliance-notices/${notice}/handover`, payload),
+    withdrawNotice: (entity, notice, payload) => api.post(`${entityAt(entity)}/compliance-notices/${notice}/withdrawal`, payload),
+
+    requirements: (entity, params, signal) => api.get(`${entityAt(entity)}/compliance-requirements`, { params, signal }),
+    requirement: (entity, requirement, signal) => api.get(`${entityAt(entity)}/compliance-requirements/${requirement}`, { signal }),
+    addRequirement: (entity, payload) => api.post(`${entityAt(entity)}/compliance-requirements`, payload),
+    askTheRules: (entity) => api.post(`${entityAt(entity)}/compliance-requirements/derivation`, {}),
+    reviseRequirement: (entity, requirement, payload) => api.patch(`${entityAt(entity)}/compliance-requirements/${requirement}`, payload),
+    assess: (entity, requirement, payload) => api.post(`${entityAt(entity)}/compliance-requirements/${requirement}/assessments`, payload),
+    linkControl: (entity, requirement, control) => api.post(`${entityAt(entity)}/compliance-requirements/${requirement}/controls`, { compliance_control_id: control }),
+    unlinkControl: (entity, requirement, control) => api.delete(`${entityAt(entity)}/compliance-requirements/${requirement}/controls/${control}`),
+
+    // `subject` is `compliance-records/12`, `compliance-requirements/12` or a workflow's step
+    attach: (entity, subject, payload) => api.post(`${entityAt(entity)}/${subject}/evidence`, payload),
+    detach: (entity, subject, evidence) => api.delete(`${entityAt(entity)}/${subject}/evidence/${evidence}`),
+    askForReview: (entity, subject, payload) => api.post(`${entityAt(entity)}/${subject}/review-task`, payload),
+
+    workflows: (entity, signal) => api.get(`${entityAt(entity)}/compliance-workflows`, { signal }),
+    workflowRun: (entity, run, signal) => api.get(`${entityAt(entity)}/compliance-workflows/runs/${run}`, { signal }),
+    addWorkflow: (entity, payload) => api.post(`${entityAt(entity)}/compliance-workflows`, payload),
+    reviseWorkflow: (entity, workflow, payload) => api.patch(`${entityAt(entity)}/compliance-workflows/${workflow}`, payload),
+    startRun: (entity, workflow, payload) => api.post(`${entityAt(entity)}/compliance-workflows/${workflow}/runs`, payload),
+    stopRun: (entity, run, payload) => api.post(`${entityAt(entity)}/compliance-workflows/runs/${run}/stop`, payload),
+    completeStep: (entity, step, payload) => api.post(`${entityAt(entity)}/compliance-workflows/run-steps/${step}/completion`, payload),
+
+    sanctionsLists: (signal) => api.get('/legal/sanctions-lists', { signal }),
+    addSanctionsList: (form) => api.post('/legal/sanctions-lists', form),
+    screenings: (entity, signal) => api.get(`${entityAt(entity)}/sanctions-runs`, { signal }),
+    screen: (entity, payload) => api.post(`${entityAt(entity)}/sanctions-runs`, payload),
+    decideMatch: (entity, match, payload) => api.patch(`${entityAt(entity)}/sanctions-matches/${match}`, payload),
+
+    controls: (entity, signal) => api.get(`${entityAt(entity)}/internal-controls`, { signal }),
+    addControl: (entity, payload) => api.post(`${entityAt(entity)}/internal-controls`, payload),
+    reviseControl: (entity, control, payload) => api.patch(`${entityAt(entity)}/internal-controls/${control}`, payload),
+    recordTest: (entity, control, payload) => api.post(`${entityAt(entity)}/internal-controls/${control}/tests`, payload),
+    planRemedy: (entity, exception, payload) => api.patch(`${entityAt(entity)}/internal-controls/exceptions/${exception}`, payload),
+    closeException: (entity, exception, payload) => api.post(`${entityAt(entity)}/internal-controls/exceptions/${exception}/closure`, payload),
+
+    cases: (entity, signal) => api.get(`${entityAt(entity)}/cases`, { params: { open: 1 }, signal }),
+    changesInTheLaw: (signal) => api.get('/legal/sources/pending-changes', { signal }),
+    invoiceReadiness: (entity, params, signal) => api.get(`${entityAt(entity)}/invoice-readiness`, { params, signal }),
+    knowledge: (entity, q, signal) => api.get(`${entityAt(entity)}/legal-knowledge`, { params: { q }, signal }),
+
+    reports: (entity, signal) => api.get(`${entityAt(entity)}/compliance-reports`, { signal }),
+    report: (entity, dataset, params, signal) => api.get(`${entityAt(entity)}/compliance-reports/${dataset}`, { params, signal }),
+    exportReport: (entity, payload) => api.post(`${entityAt(entity)}/compliance-reports/exports`, payload),
+    saveReport: (entity, payload) => api.post(`${entityAt(entity)}/compliance-reports/saved`, payload),
+    forgetReport: (entity, report) => api.delete(`${entityAt(entity)}/compliance-reports/saved/${report}`),
+
+    costs: (entity, signal) => api.get(`${entityAt(entity)}/legal-costs`, { signal }),
+    costEntries: (entity, params, signal) => api.get(`${entityAt(entity)}/legal-cost-entries`, { params, signal }),
+    addCost: (entity, payload) => api.post(`${entityAt(entity)}/legal-cost-entries`, payload),
+    reviseCost: (entity, cost, payload) => api.patch(`${entityAt(entity)}/legal-cost-entries/${cost}`, payload),
+    removeCost: (entity, cost) => api.delete(`${entityAt(entity)}/legal-cost-entries/${cost}`),
+};
+
+/*
  * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
  *
  * Grouped by the question each answers rather than by the controller behind it, because that is

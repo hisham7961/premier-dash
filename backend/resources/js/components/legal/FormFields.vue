@@ -1,0 +1,139 @@
+<script setup>
+/* The fields of a form, drawn from the list `lib/formFields.js` describes. */
+import { computed, useId } from 'vue';
+import PickSeveral from './PickSeveral.vue';
+import RowsField from './RowsField.vue';
+import TwoLanguages from './TwoLanguages.vue';
+import UiField from '../UiField.vue';
+import UiInput from '../UiInput.vue';
+import UiSelect from '../UiSelect.vue';
+import UiTextArea from '../UiTextArea.vue';
+import { shownFields } from '../../lib/formFields.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({ fields: { type: Array, required: true } });
+/** The values by key, from `openWith()`. */
+const values = defineModel({ type: Object, required: true });
+
+const { t } = useI18n();
+const id = useId();
+
+const shown = computed(() => shownFields(props.fields, values.value));
+const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);
+
+const WIDE = ['long', 'both', 'bothLong', 'several', 'words'];
+/** More than this is a list to choose from, not one to tick through. */
+const TICKED = 12;
+const idOf = (field) => `${id}-${field.key}`;
+
+function tick(field, value, on) {
+    const held = values.value[field.key];
+    values.value[field.key] = on ? [...held, value] : held.filter((one) => one !== value);
+}
+</script>
+
+<template>
+  <div class="fields">
+    <template v-for="field in shown" :key="field.key">
+      <TwoLanguages
+        v-if="field.type === 'both' || field.type === 'bothLong'"
+        v-model:english="values[field.key]"
+        v-model:arabic="values[`${field.key}_ar`]"
+        class="fields__wide"
+        :label="field.label"
+        :long="field.type === 'bothLong'"
+        :required="Boolean(field.required)"
+      />
+      <RowsField
+        v-else-if="field.type === 'rows'"
+        v-model="values[field.key]"
+        class="fields__wide"
+        :label="field.label"
+        :hint="field.hint"
+        :required="Boolean(field.required)"
+        :of="field.of"
+        :add="field.add"
+      />
+      <fieldset v-else-if="field.type === 'several' && field.options.length <= TICKED" class="fields__wide several">
+        <legend class="t-label several__label">{{ field.label }}</legend>
+        <div class="several__all">
+          <label v-for="option in field.options" :key="option.value" class="several__one">
+            <input type="checkbox" :checked="values[field.key].includes(option.value)" @change="tick(field, option.value, $event.target.checked)" />
+            <span>{{ option.label }}</span>
+          </label>
+        </div>
+        <p v-if="field.hint" class="t-body-sm several__hint">{{ field.hint }}</p>
+      </fieldset>
+      <UiField
+        v-else
+        :class="{ fields__wide: field.wide || WIDE.includes(field.type) }"
+        :label="field.label"
+        :hint="field.hint"
+        :for-id="idOf(field)"
+        :required="Boolean(field.required)"
+      >
+        <UiTextArea v-if="field.type === 'long'" :id="idOf(field)" v-model="values[field.key]" />
+        <PickSeveral
+          v-else-if="field.type === 'several' || field.type === 'words'"
+          :id="idOf(field)"
+          v-model="values[field.key]"
+          :options="field.options"
+          :free="field.type === 'words'"
+        />
+        <UiSelect
+          v-else-if="field.type === 'choice' || field.type === 'yes_no'"
+          :id="idOf(field)"
+          v-model="values[field.key]"
+          :options="field.type === 'yes_no' ? yesNo : field.options"
+          :placeholder="field.placeholder ?? t('legal.frame.choose')"
+        />
+        <div v-else-if="field.type === 'money'" class="money">
+          <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
+          <UiInput v-model="values[field.currency]" dir="ltr" maxlength="3" :aria-label="`${field.label}: ${t('legal.frame.currency')}`" />
+        </div>
+        <div v-else-if="field.type === 'share' || field.type === 'percent'" class="share">
+          <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
+          <span class="share__sign" aria-hidden="true">%</span>
+        </div>
+        <template v-else>
+          <UiInput
+            :id="idOf(field)"
+            v-model="values[field.key]"
+            :type="field.type === 'date' ? 'date' : 'text'"
+            :inputmode="field.type === 'number' ? 'decimal' : null"
+            :numeric="field.type === 'number'"
+            :placeholder="field.placeholder"
+            :dir="field.type === 'text' ? 'auto' : null"
+            :list="field.options ? `${idOf(field)}-known` : null"
+          />
+          <datalist v-if="field.options" :id="`${idOf(field)}-known`">
+            <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label === option.value ? null : option.label }}</option>
+          </datalist>
+        </template>
+      </UiField>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 16px;
+}
+.fields__wide { grid-column: 1 / -1; }
+.money { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: 8px; }
+.share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.share__sign { color: var(--text-muted); }
+.several { margin: 0; padding: 0; border: 0; min-width: 0; }
+.several__label { padding: 0; color: var(--text-muted); }
+.several__all {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: 0 16px;
+    margin-block-start: 4px;
+}
+.several__one { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; line-height: 1.5; color: var(--text); }
+.several__one input { flex: none; width: 18px; height: 18px; accent-color: var(--brand-500); }
+.several__hint { margin: 4px 0 0; color: var(--text-subtle); }
+</style>

@@ -163,7 +163,7 @@ final class ProblemWords
 
     /**
      * @param  list<string>  $problems
-     * @return list<array{key: string, field: string|null, message: string, message_ar: string}>
+     * @return list<array{code: string, field: string|null, en: string, ar: string}>
      */
     public static function explain(array $problems, ?RecordKind $kind = null): array
     {
@@ -171,7 +171,7 @@ final class ProblemWords
             [$what, $field] = [...explode(':', $problem, 2), null];
             [$en, $ar] = self::sentence($what, $field, $kind);
 
-            return ['key' => $problem, 'field' => $field, 'message' => $en, 'message_ar' => $ar];
+            return ['code' => $problem, 'field' => $field, 'en' => $en, 'ar' => $ar];
         }, array_values($problems));
     }
 
