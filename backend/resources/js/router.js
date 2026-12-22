@@ -455,6 +455,9 @@ export const routes = [
                 component: () => import('./pages/legal/ApprovalsPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            { path: '/legal/approvals/outside', name: 'legal.outside', component: () => import('./pages/legal/OutsidePage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.outside' } },
+            { path: '/legal/officer', name: 'legal.officer', component: () => import('./pages/legal/OfficerPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/officer/runs/:run(\\d+)', name: 'legal.officerRun', component: () => import('./pages/legal/OfficerRunPage.vue'), meta: { permission: 'legal.view', within: 'legal.officer', label: 'legal.trail.officerRun' } },
             /*
              * §10's registration thresholds. `legal.view` alone, because the limits themselves are
              * public legal knowledge already readable through the rule registry; the figure beside each

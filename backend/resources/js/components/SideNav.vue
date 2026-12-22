@@ -3,16 +3,20 @@
  * The navigation. Every item declares the permission it needs and is simply absent without
  * it — an executive with no finance permission should not see a Finance link that 403s.
  */
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useTerminologyStore } from '../stores/terminology.js';
+import { useLegalWaitingStore } from '../stores/legalWaiting.js';
 import { useI18n } from '../i18n/index.js';
 import UiIcon from './UiIcon.vue';
+import WaitingCount from './legal/WaitingCount.vue';
 
 const auth = useAuthStore();
 const ui = useUiStore();
 const { t } = useI18n();
+const route = useRoute();
 
 /*
  * What this business calls an order and a product — V3 §15. The navigation is the first place
@@ -23,6 +27,10 @@ const { t } = useI18n();
  */
 const terminology = useTerminologyStore();
 terminology.load();
+
+/* What waits for this reader's decision in the legal center, beside the one entry it has here. */
+const waiting = useLegalWaitingStore();
+watch(() => route.path, () => waiting.keep(), { immediate: true });
 
 const groups = computed(() => [
     {
@@ -54,7 +62,7 @@ const groups = computed(() => [
          */
         key: 'groupCompliance',
         items: [
-            { to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view' },
+            { to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view', counted: true },
         ],
     },
     {
@@ -154,6 +162,7 @@ const visibleGroups = computed(() =>
                 >
                     <UiIcon :name="item.icon" class="nav__icon" />
                     <span>{{ item.label }}</span>
+                    <WaitingCount v-if="item.counted" />
                 </router-link>
             </div>
         </div>

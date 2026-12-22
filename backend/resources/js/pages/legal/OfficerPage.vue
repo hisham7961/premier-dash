@@ -1,0 +1,46 @@
+<script setup>
+/*
+ * The legal officer for one entity: whether it works by itself and on whose authority, what it put
+ * forward, what each run did, and the one list of what it may do alone.
+ *
+ * `?suggestion=` marks one of the suggestions, which is where a run and a notice lead.
+ */
+import { computed, ref } from 'vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
+import OfficerLeave from '../../components/legal/officer/OfficerLeave.vue';
+import OfficerMayDo from '../../components/legal/officer/OfficerMayDo.vue';
+import OfficerRuns from '../../components/legal/officer/OfficerRuns.vue';
+import OfficerSuggestions from '../../components/legal/officer/OfficerSuggestions.vue';
+import ResourceState from '../../components/ResourceState.vue';
+import { legalOfficer as api } from '../../api/endpoints.js';
+import { said } from '../../lib/legalDuty.js';
+import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useI18n } from '../../i18n/index.js';
+
+const { t, locale } = useI18n();
+const { entityId } = useLegalEntity();
+
+const officer = useEntityResource((entity, signal) => api.standing(entity, signal));
+const standing = computed(() => officer.data.value?.data ?? null);
+const meta = computed(() => officer.data.value?.meta ?? null);
+const allowed = computed(() => (standing.value?.leave?.stands ? standing.value.leave.operations : null));
+
+const runs = ref(null);
+function changed() {
+    officer.load();
+    runs.value?.load();
+}
+</script>
+
+<template>
+  <LegalPage :title="t('legal.officer.title')" :subtitle="t('legal.officer.subtitle')" entity>
+    <ResourceState :resource="officer" :rows="6">
+      <OfficerLeave :entity="entityId" :standing="standing" :meta="meta" @changed="changed" />
+      <OfficerSuggestions :key="entityId" :entity="entityId" @decided="officer.load()" />
+      <OfficerRuns ref="runs" />
+      <OfficerMayDo :operations="meta.operations" :allowed="allowed" />
+      <ListNotes :notes="[said(meta.note, locale)]" />
+    </ResourceState>
+  </LegalPage>
+</template>

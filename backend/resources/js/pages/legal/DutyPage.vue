@@ -15,6 +15,7 @@ import ExplainNotes from '../../components/ExplainNotes.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MissingPieces from '../../components/legal/duty/MissingPieces.vue';
+import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
 import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -113,6 +114,7 @@ const about = computed(() => [
         </p>
         <p class="stands__why">{{ judged ?? said(duty.status.because, locale) }}</p>
         <p v-if="duty.status.since" class="stands__since">{{ isolateFigures(t('legal.duty.since', { date: day(duty.status.since) })) }}</p>
+        <OfficerMark :trace="duty.from_the_officer" />
       </div>
 
       <LeadFigure :label="t('legal.duty.due')" :statement="due ? day(due) : t('legal.duty.noDate')">

@@ -398,6 +398,8 @@ export const admin = {
      * without one — the screen asks for the reason rather than discovering the refusal.
      */
     platformErrors: (params) => api.get('/admin/errors', { params }),
+    // Whether the legal work is running: what is counted each hour, and what gave up.
+    legalWork: (signal) => api.get('/admin/legal-work', { signal }),
     platformError: (group) => api.get(`/admin/errors/${group}`),
     triagePlatformError: (group, payload) => api.put(`/admin/errors/${group}/state`, payload),
 
@@ -483,6 +485,8 @@ export const legal = {
     // The decision surface. `seenDigest` is echoed back from what the screen rendered, never
     // read from the row: reading it from the row would compare the payload with itself.
     approvals: (params, signal) => api.get('/legal/approvals', { params, signal }),
+    // How many wait, and how many of those for this reader. For the number beside the menu.
+    approvalsWaiting: (signal) => api.get('/legal/approvals/waiting', { signal }),
     approval: (id, signal) => api.get(`/legal/approvals/${id}`, { signal }),
     approveRequest: (id, payload) => api.post(`/legal/approvals/${id}/approval`, payload),
     rejectRequest: (id, payload) => api.post(`/legal/approvals/${id}/refusal`, payload),
@@ -932,6 +936,28 @@ export const legalMonitoring = {
     subjects: (entity, signal) => api.get('/legal/monitoring/subjects', { params: { entity }, signal }),
     /** The latest first, fifty at a time. */
     looks: (params, signal) => api.get('/legal/monitoring/runs', { params, signal }),
+};
+
+/** What works by itself on one entity: on whose leave, what each run made, and what it put forward. */
+export const legalOfficer = {
+    standing: (entity, signal) => api.get(`/legal/entities/${entity}/officer`, { signal }),
+    allow: (entity, body) => api.put(`/legal/entities/${entity}/officer/leave`, body),
+    stop: (entity) => api.delete(`/legal/entities/${entity}/officer/leave`),
+    workNow: (entity) => api.post(`/legal/entities/${entity}/officer/runs`, {}),
+    runs: (entity, params, signal) => api.get(`/legal/entities/${entity}/officer/runs`, { params, signal }),
+    run: (run, signal) => api.get(`/legal/officer/runs/${run}`, { signal }),
+    suggestions: (entity, params, signal) => api.get(`/legal/entities/${entity}/officer/suggestions`, { params, signal }),
+    accept: (suggestion, body) => api.post(`/legal/officer/suggestions/${suggestion}/accept`, body),
+    decline: (suggestion, body) => api.post(`/legal/officer/suggestions/${suggestion}/decline`, body),
+};
+
+/** What has to be done outside for one entity: asked for, approved, recorded as done, and tried from here. */
+export const legalOutside = {
+    read: (entity, signal) => api.get(`/legal/entities/${entity}/outward`, { signal }),
+    records: (entity, params) => api.get(`/legal/entities/${entity}/outward/records`, { params }),
+    ask: (entity, body) => api.post(`/legal/entities/${entity}/outward/approvals`, body),
+    attempt: (entity, body) => api.post(`/legal/entities/${entity}/outward/attempts`, body),
+    record: (entity, body) => api.post(`/legal/entities/${entity}/outward/outcomes`, body),
 };
 
 /** How the center is run: which decisions take two people, how often it looks, what it may spend. */

@@ -68,6 +68,8 @@ export const LEGAL_MODULES = [
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
     { to: '/legal/monitoring', key: 'monitoring', group: 'work', permission: ['legal.view'] },
 
+    { to: '/legal/officer', key: 'officer', group: 'assistant', permission: ['legal.view'] },
+
     { to: '/legal/settings', key: 'settings', group: 'settings', permission: ['legal.view', 'legal.manage_settings'] },
     { to: '/legal/guardrails', key: 'guardrails', group: 'settings', permission: ['legal.view'] },
 ];

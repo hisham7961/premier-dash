@@ -14,6 +14,7 @@ import FilingStanding from '../../components/legal/filings/FilingStanding.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MakeDocument from '../../components/legal/filings/MakeDocument.vue';
+import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
 import PaperForm from '../../components/legal/filings/PaperForm.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
@@ -107,6 +108,7 @@ function again() {
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.notHere')" :body="t('legal.filing.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <FilingStanding :one="one" :dialog="dialog" @make="making = true" @paper="ask" />
+      <OfficerMark :trace="one.from_the_officer" />
 
       <div class="views"><SegmentedTabs :model-value="view" :options="views" :aria-label="t('legal.filing.view.label')" @update:model-value="show" /></div>
       <template v-if="view === 'says'">
