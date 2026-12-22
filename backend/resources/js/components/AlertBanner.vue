@@ -2,7 +2,7 @@
 /* The amber "needs attention" banner from the reference material, with a circular badge. */
 defineProps({
     tone: { type: String, default: 'warning' }, // info | success | warning | danger
-    title: { type: String, required: true },
+    title: { type: String, default: null },
     body: { type: String, default: null },
     icon: { type: String, default: '!' },
 });
@@ -12,7 +12,7 @@ defineProps({
     <div class="banner" :class="`banner--${tone}`" role="status">
         <span class="banner__badge" aria-hidden="true">{{ icon }}</span>
         <div class="banner__text">
-            <p class="t-label banner__title">{{ title }}</p>
+            <p v-if="title" class="t-label banner__title">{{ title }}</p>
             <p v-if="body" class="t-body-sm banner__body">{{ body }}</p>
             <slot />
         </div>

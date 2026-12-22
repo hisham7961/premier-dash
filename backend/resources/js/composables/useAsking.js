@@ -1,0 +1,163 @@
+/*
+ * One conversation about one thing: what was asked and answered, the question being written, and
+ * the answer being read aloud.
+ *
+ * Another subject is another conversation. The thread goes to the model with the next question, so
+ * one carried from record to record would put the first one's figures into a question about the
+ * second.
+ */
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { conversations as api } from '../api/endpoints.js';
+import { capabilities, loadCapabilities } from '../lib/aiCapabilities.js';
+import { askContext, intentLabel, intentsFor } from '../lib/askAbout.js';
+import { reasonOf } from '../lib/refusals.js';
+import { canSpeak, speak, spokenText, stopSpeaking } from '../lib/voice.js';
+import { useFilterStore } from '../stores/filters.js';
+import { useUiStore } from '../stores/ui.js';
+import { useI18n } from '../i18n/index.js';
+
+/**
+ * @param {import('vue').Ref<{kind: string, id: string|number}|null>} subject
+ * @param {{answered?: (conversation: object) => void}} on `answered` hears of the conversation an answer belongs to
+ */
+export function useAsking(subject, { answered = () => {} } = {}) {
+    const { t } = useI18n();
+    const ui = useUiStore();
+    const filters = useFilterStore();
+
+    const messages = ref([]);
+    const conversation = ref(null);
+    const question = ref('');
+    const sending = ref(false);
+    const speaking = ref(null);
+    /** `loading` while an earlier conversation is fetched, and then why it could not be: `missing`, `offline`, `error`. */
+    const opening = ref(null);
+    /** The element the turns stand in, so that a new one can be brought into view. */
+    const thread = ref(null);
+
+    /** Which thread is on screen. What arrives for one that has been left is not drawn. */
+    let turnOf = 0;
+
+    function hush() {
+        stopSpeaking();
+        speaking.value = null;
+    }
+
+    function clear() {
+        turnOf += 1;
+        hush();
+        messages.value = [];
+        conversation.value = null;
+        sending.value = false;
+        opening.value = null;
+    }
+
+    function startAgain() {
+        clear();
+        question.value = '';
+    }
+
+    watch(subject, (next, before) => {
+        if (next && (before?.kind !== next.kind || String(before?.id) !== String(next.id))) startAgain();
+        if (next) loadCapabilities();
+        else hush();
+    }, { immediate: true });
+
+    async function toTheEnd() {
+        await nextTick();
+        thread.value?.lastElementChild?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
+    }
+
+    /** Put the written question, or one of the questions this subject offers. */
+    async function ask({ intent = null } = {}) {
+        const words = question.value.trim();
+        if (sending.value || !subject.value || (intent === null && words.length < 2)) return;
+
+        const mine = turnOf;
+        const put = intent === null ? words : intentLabel(capabilities.value, intent);
+
+        sending.value = true;
+        messages.value = [...messages.value, { id: 'pending', role: 'user', state: 'answered', content: put, blocks: [], sources: [] }];
+        if (intent === null) question.value = '';
+        await toTheEnd();
+
+        try {
+            const { data } = await api.ask({
+                context: askContext(subject.value, filters.$state),
+                ...(intent === null ? { question: words } : { intent }),
+                ...(conversation.value ? { conversation_id: conversation.value.id } : {}),
+            });
+            if (mine !== turnOf) return;
+
+            conversation.value = data.conversation;
+            messages.value = [
+                ...messages.value.filter((message) => message.id !== 'pending'),
+                // The server's own record of the question, with the subject it read.
+                { ...data.question, id: `q-${data.message.id}` },
+                data.message,
+            ];
+            answered(data.conversation);
+            await toTheEnd();
+        } catch (error) {
+            if (mine !== turnOf) return;
+
+            messages.value = messages.value.filter((message) => message.id !== 'pending');
+            if (intent === null) question.value = words;
+            ui.toast(reasonOf(error, t('assistant.failed')), 'danger');
+        } finally {
+            if (mine === turnOf) sending.value = false;
+        }
+    }
+
+    /** Go on with a conversation had before. What is being written stays. */
+    async function goOn(id) {
+        clear();
+        const mine = turnOf;
+        opening.value = 'loading';
+
+        try {
+            const { data } = await api.show(id);
+            if (mine !== turnOf) return;
+
+            conversation.value = data;
+            messages.value = data.messages ?? [];
+            opening.value = null;
+            await toTheEnd();
+        } catch (error) {
+            if (mine === turnOf) opening.value = { 0: 'offline', 404: 'missing' }[error.status] ?? 'error';
+        }
+    }
+
+    function readAloud(message) {
+        if (speaking.value === message.id) return hush();
+
+        const words = spokenText(message.blocks);
+        if (!words) return undefined;
+
+        speaking.value = speak(words, ui.locale) ? message.id : null;
+        if (speaking.value === null) ui.toast(t('assistant.speakUnavailable'), 'warning');
+
+        return undefined;
+    }
+
+    onBeforeUnmount(hush);
+
+    return {
+        messages,
+        conversation,
+        question,
+        sending,
+        speaking,
+        opening,
+        thread,
+        canReadAloud: canSpeak(),
+        /** The questions this subject offers, in the server's words. */
+        offered: computed(() => (subject.value ? intentsFor(capabilities.value, subject.value.kind) : [])
+            .map((intent) => ({ intent, label: intentLabel(capabilities.value, intent) }))),
+        ask,
+        goOn,
+        startAgain,
+        readAloud,
+        hush,
+    };
+}

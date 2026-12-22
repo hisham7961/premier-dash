@@ -494,6 +494,17 @@ export const routes = [
                 meta: { permission: 'legal.view' },
             },
             { path: '/legal/approvals/outside', name: 'legal.outside', component: () => import('./pages/legal/OutsidePage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.outside' } },
+            {
+                path: '/legal/workspace',
+                name: 'legal.workspace',
+                component: () => import('./pages/legal/WorkspacePage.vue'),
+                meta: { permission: 'legal.view' },
+                // Whoever may not ask the assistant still reads the reviews and the legal history.
+                beforeEnter: ({ query }) => (useAuthStore().can('ai.use') ? true : { name: 'legal.reviews', query: { entity: query.entity } }),
+            },
+            { path: '/legal/workspace/reviews', name: 'legal.reviews', component: () => import('./pages/legal/ReviewsPage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.reviews' } },
+            { path: '/legal/workspace/reviews/:review(\\d+)', name: 'legal.review', component: () => import('./pages/legal/ReviewPage.vue'), meta: { permission: 'legal.view', within: 'legal.reviews', label: 'legal.trail.review' } },
+            { path: '/legal/workspace/history', name: 'legal.legalHistory', component: () => import('./pages/legal/HistoryPage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.legalHistory' } },
             { path: '/legal/officer', name: 'legal.officer', component: () => import('./pages/legal/OfficerPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/officer/runs/:run(\\d+)', name: 'legal.officerRun', component: () => import('./pages/legal/OfficerRunPage.vue'), meta: { permission: 'legal.view', within: 'legal.officer', label: 'legal.trail.officerRun' } },
             /*

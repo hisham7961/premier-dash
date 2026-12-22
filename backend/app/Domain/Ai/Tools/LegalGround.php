@@ -40,6 +40,7 @@ final class LegalGround
         'legal_document' => LegalDocument::class,
         'legal_filing' => LegalFiling::class,
         'legal_risk' => LegalRisk::class,
+        'legal_rule_version' => LegalRuleVersion::class,
     ];
 
     /**
@@ -174,6 +175,7 @@ final class LegalGround
                 'title_ar' => (string) ($version->rule?->title_ar ?? ''),
                 'version_id' => (int) $version->id,
                 'version_label' => (string) $version->version_label,
+                'href' => RecordPage::of(RecordPage::PAGES[LegalRuleVersion::class].$version->id, null),
                 // The registry's own word for a version whose replacement is approved and starts later
                 // is `superseded`, and it is still the law until then.
                 'status' => $rules->governs($version, $on) ? 'in_force' : (string) $version->status,

@@ -70,6 +70,7 @@ export const LEGAL_MODULES = [
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
     { to: '/legal/monitoring', key: 'monitoring', group: 'work', permission: ['legal.view'] },
 
+    { to: '/legal/workspace', key: 'workspace', group: 'assistant', permission: ['legal.view'] },
     { to: '/legal/officer', key: 'officer', group: 'assistant', permission: ['legal.view'] },
 
     { to: '/legal/settings', key: 'settings', group: 'settings', permission: ['legal.view', 'legal.manage_settings'] },
