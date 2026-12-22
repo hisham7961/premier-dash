@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal\Concerns;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\EntityPeople;
@@ -75,11 +76,22 @@ trait AnswersForCompliance
             return [null, ['unknown:assigned_to']];
         }
 
-        return $tasks->openFor($subject, Task::COMPLIANCE_REVIEW, [
+        [$task, $problems] = $tasks->openFor($subject, Task::COMPLIANCE_REVIEW, [
             'title' => $title,
             'detail' => $data['detail'] ?? null,
             'target_on' => $data['target_on'] ?? null,
         ], $this->reader($request), User::query()->findOrFail((int) $data['assigned_to']));
+
+        // Asked again while the first review is open, the board answers with that one and nothing is new.
+        if ($task !== null && $task->wasRecentlyCreated) {
+            app(AuditLogger::class)->log('legal.task.opened', $task, [], [
+                'legal_entity_id' => (int) $entity->id,
+                'kind' => $task->kind,
+                'assigned_to' => (int) $data['assigned_to'],
+            ], $this->reader($request));
+        }
+
+        return [$task, $problems];
     }
 
     /**
