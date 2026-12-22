@@ -8,15 +8,13 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Profile\FiscalCalendar;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\LegalEntity;
-use App\Models\LegalEntityFact;
 use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -56,6 +54,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class DerivedFigures
 {
+    private const NO_FISCAL_YEAR = 'no_fiscal_period_is_recorded_for_this_entity';
+
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
     ) {}
@@ -101,7 +101,9 @@ final class DerivedFigures
         [$from, $windowGap] = $this->windowStart($entity, $window, $asOf);
 
         if ($windowGap !== null) {
-            return $this->gap($answer, $windowGap);
+            return $this->gap($answer, $windowGap, $windowGap === self::NO_FISCAL_YEAR
+                ? Unavailable::FINANCIAL_YEAR_NOT_RECORDED
+                : Unavailable::DATA_NOT_AVAILABLE);
         }
 
         $answer['from'] = $from?->toDateString();
@@ -453,46 +455,19 @@ final class DerivedFigures
     }
 
     /**
-     * The start of the fiscal year this date falls in, from the entity's own recorded period.
+     * The start of the fiscal year this date falls in, from the entity's own calendar.
      *
-     * Read from `legal_entity_facts` under `fiscal_period`, which records `start_month` and
-     * `start_day` — the same fact {@see FactEvidence} answers an
-     * integer input from. Refused where nobody recorded one: a business whose year ends in March,
-     * measured against a calendar year, is measured against a window its own accounts do not
-     * have, and a threshold crossed in the wrong window is an obligation asserted on the wrong
-     * day.
+     * Refused where nobody recorded one: a business whose year ends in March, measured against a
+     * calendar year, is measured against a window its own accounts do not have, and a threshold
+     * crossed in the wrong window is an obligation asserted on the wrong day.
      *
      * @return array{0: ?CarbonImmutable, 1: ?string}
      */
     private function fiscalYearStart(LegalEntity $entity, CarbonImmutable $asOf): array
     {
-        // Through the scope, not around it. `FactEvidence` reads the same table the same way, and
-        // a second reader that dropped the guard would be a second answer to *whose facts may this
-        // caller see* — the one question §29 is about. A caller that reaches the entity reaches its
-        // facts; one that does not gets a gap, which is the correct answer and not a bug.
-        $fact = LegalEntityFact::query()
-            ->where('legal_entity_id', $entity->id)
-            ->ofKind(LegalFactKey::FISCAL_PERIOD)
-            ->authoritative()
-            ->effectiveOn($asOf)
-            ->orderByDesc('effective_from')
-            ->orderByDesc('id')
-            ->first();
+        $year = FiscalCalendar::of($entity)->yearOf($asOf);
 
-        $value = is_array($fact?->value) ? $fact->value : null;
-        $month = isset($value['start_month']) ? (int) $value['start_month'] : null;
-        $day = isset($value['start_day']) ? (int) $value['start_day'] : 1;
-
-        if ($month === null || $month < 1 || $month > 12 || $day < 1 || $day > 28) {
-            return [null, 'no_fiscal_period_is_recorded_for_this_entity'];
-        }
-
-        $start = $asOf->setDate($asOf->year, $month, $day);
-
-        // A year that began this calendar year but after the date being asked about began last
-        // one. Checked rather than assumed, because a December year-start and a January question
-        // is the ordinary case for half the businesses that have one.
-        return [$start->greaterThan($asOf) ? $start->subYear() : $start, null];
+        return $year === null ? [null, self::NO_FISCAL_YEAR] : [$year->from, null];
     }
 
     /**

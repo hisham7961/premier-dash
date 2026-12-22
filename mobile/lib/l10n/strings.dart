@@ -1127,6 +1127,7 @@ const Map<String, String> _en = {
   'dimension.salesperson': 'Salesperson',
   'dimension.sales_team': 'Sales team',
   'dimension.country': 'Country',
+  'dimension.supplier_country': 'Supplier country',
   'dimension.city': 'City',
   'dimension.currency': 'Currency',
   'dimension.invoice_status': 'Invoicing status',
@@ -1354,6 +1355,8 @@ const Map<String, String> _en = {
       'A figure this one is worked out from is not known, so this one is not either.',
   'metric.reason.nobody_recorded_it':
       'Nobody has recorded this here yet, so it is left empty and not read as nought.',
+  'metric.reason.financial_year_not_recorded':
+      'Nobody has recorded when this company\'s financial year opens, so a figure for the year has no first day. Record it on the company\'s page and the figure appears.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
@@ -4220,6 +4223,7 @@ const Map<String, String> _ar = {
   'dimension.salesperson': 'المندوب',
   'dimension.sales_team': 'فريق المبيعات',
   'dimension.country': 'الدولة',
+  'dimension.supplier_country': 'دولة المورّد',
   'dimension.city': 'المدينة',
   'dimension.currency': 'العملة',
   'dimension.invoice_status': 'حالة الفوترة',
@@ -4433,6 +4437,8 @@ const Map<String, String> _ar = {
       'أحد الأرقام التي يُحتسب منها هذا الرقم غير معروف، فهو غير معروف كذلك.',
   'metric.reason.nobody_recorded_it':
       'لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً.',
+  'metric.reason.financial_year_not_recorded':
+      'لم يدوّن أحد متى تبدأ السنة المالية لهذه الشركة، فلا أول يوم لأي رقم عن السنة. دوّنه في صفحة الشركة ليظهر الرقم.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',
   'metric.reason.recurring_amount_not_recorded':
       'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها.',

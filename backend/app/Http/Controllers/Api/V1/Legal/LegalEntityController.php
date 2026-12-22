@@ -14,11 +14,13 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Profile\IdentityConflicts;
 use App\Domain\Legal\Profile\IdentityRegister;
+use App\Domain\Legal\Profile\MinimumEvidence;
 use App\Domain\Legal\Profile\OwnershipRegister;
 use App\Domain\Legal\Profile\Statement;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\Refusal;
+use App\Http\Support\Words;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
@@ -317,14 +319,20 @@ class LegalEntityController extends Controller
         foreach (LegalFactKey::catalogue() as $key => [$sensitive, $required, $optional]) {
             $keys[] = [
                 'key' => $key,
+                ...Words::name('legal_entities.asked.'.$key),
+                'section' => MinimumEvidence::sectionOf($key),
+                'evidence' => MinimumEvidence::behind($key),
                 'sensitive' => $sensitive,
                 'required' => $required,
                 'optional' => $optional,
                 'fields' => array_map(static fn (string $field): array => [
-                    'name' => $field,
+                    'key' => $field,
+                    ...Words::name('legal_entities.fields.'.$field),
                     'type' => FactField::typeOf($key, $field),
                     'required' => in_array($field, $required, true),
-                    'choices' => FactField::choicesFor($key, $field),
+                    'choices' => array_map(static fn (string $choice): array => [
+                        'key' => $choice, ...Words::name('legal_entities.choices.'.$choice),
+                    ], FactField::choicesFor($key, $field)),
                 ], [...$required, ...$optional]),
                 // One row that later rows replace, as opposed to one row for each thing.
                 'one_state' => LegalFactKey::recordsOneStateOverTime($key),

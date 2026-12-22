@@ -440,6 +440,23 @@ final class DimensionRegistry
                     FactSource::INVOICES => ['key' => 'dim_partner.country_code', 'label' => 'coalesce(dim_partner.country_name, dim_partner.country_code)', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                 ],
             ),
+            /*
+             * Where goods and services are bought from. The supplier's own country where its
+             * parent record has one, since a purchase is placed with a contact of the supplier and
+             * the country is the supplier's.
+             */
+            new DimensionDefinition(
+                id: 'supplier_country', label: 'Supplier country', labelAr: 'دولة المورّد', group: 'geography',
+                expressions: array_map(static fn (string $partner): array => [
+                    'key' => 'coalesce(dim_parent.country_code, dim_partner.country_code)',
+                    'label' => 'coalesce(dim_parent.country_name, dim_parent.country_code, dim_partner.country_name, dim_partner.country_code)',
+                    'joins' => [$partnerJoin($partner), $parentJoin("coalesce(dim_partner.commercial_partner_odoo_id, {$partner})")],
+                ], [
+                    FactSource::PURCHASE_LINES => 'h.partner_odoo_id',
+                    FactSource::PURCHASE_ORDERS => 'f.partner_odoo_id',
+                    FactSource::RECEIPTS => 'f.partner_odoo_id',
+                ]),
+            ),
             new DimensionDefinition(
                 id: 'city', label: 'Customer city', labelAr: 'مدينة العميل', group: 'geography',
                 expressions: [

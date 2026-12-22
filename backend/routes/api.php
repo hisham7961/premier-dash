@@ -64,6 +64,7 @@ use App\Http\Controllers\Api\V1\Legal\CustomReportController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
 use App\Http\Controllers\Api\V1\Legal\EntityPlaceController;
+use App\Http\Controllers\Api\V1\Legal\EntityProfileController;
 use App\Http\Controllers\Api\V1\Legal\EntityRegistrationController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
@@ -1338,6 +1339,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('{entity}/registrations', [EntityRegistrationController::class, 'index'])->name('registrations.index');
                         Route::get('{entity}/registrations/{registration}', [EntityRegistrationController::class, 'show'])->name('registrations.show');
                         Route::get('{entity}/changes', [EntityChangeController::class, 'index'])->name('changes.index');
+                        // The entity as a whole on a day, and what its record lacks. Composed from
+                        // the registers above; nothing is kept twice.
+                        Route::get('{entity}/twin', [EntityProfileController::class, 'twin'])->name('twin');
+                        Route::get('{entity}/completeness', [EntityProfileController::class, 'completeness'])->name('completeness');
+                        Route::get('{entity}/calendar', [EntityProfileController::class, 'calendar'])->name('calendar');
+                        Route::get('{entity}/footprint', [EntityProfileController::class, 'footprint'])->name('footprint');
                     });
 
                     // The register, and the one read that turns a database refusal into a sentence

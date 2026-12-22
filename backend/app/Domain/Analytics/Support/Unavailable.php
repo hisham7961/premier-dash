@@ -293,6 +293,13 @@ final class Unavailable
     public const NOBODY_RECORDED_IT = 'nobody_recorded_it';
 
     /**
+     * A figure for the company's own year, where nobody has said when that year opens.
+     *
+     * Not a gap in Odoo, which has no such field here: a person records it once on the company.
+     */
+    public const FINANCIAL_YEAR_NOT_RECORDED = 'financial_year_not_recorded';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -464,6 +471,10 @@ final class Unavailable
             self::NOBODY_RECORDED_IT => [
                 'en' => 'Nobody has recorded this here yet, so it is left empty and not read as nought.',
                 'ar' => 'لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً.',
+            ],
+            self::FINANCIAL_YEAR_NOT_RECORDED => [
+                'en' => 'Nobody has recorded when this company\'s financial year opens, so a figure for the year has no first day. Record it on the company\'s page and the figure appears.',
+                'ar' => 'لم يدوّن أحد متى تبدأ السنة المالية لهذه الشركة، فلا أول يوم لأي رقم عن السنة. دوّنه في صفحة الشركة ليظهر الرقم.',
             ],
             default => [
                 'en' => 'This figure is not available.',
