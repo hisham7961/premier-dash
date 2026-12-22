@@ -154,6 +154,24 @@ final readonly class DeadlineResolver
             return Deadline::none($fromReason ?? 'the_anchor_date_is_not_on_record:'.$anchor);
         }
 
+        return $this->dated($version, $key, $anchor, $from, $outcome, $zone, $jurisdiction);
+    }
+
+    /**
+     * The date a version gives, counted from the day its anchor fell on, and moved off a day off only
+     * where the version itself says so.
+     *
+     * @param  array<string, mixed>  $outcome
+     */
+    private function dated(
+        LegalRuleVersion $version,
+        string $key,
+        string $anchor,
+        CarbonImmutable $from,
+        array $outcome,
+        string $zone,
+        Jurisdiction $jurisdiction,
+    ): Deadline {
         $stated = $this->apply($from, $outcome);
         [$due, $because] = $this->offADayOff($stated, $outcome['on_a_day_off'] ?? null, $jurisdiction);
 
