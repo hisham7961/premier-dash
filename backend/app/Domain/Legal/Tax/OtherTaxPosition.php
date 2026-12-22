@@ -22,13 +22,14 @@ use Illuminate\Support\Facades\DB;
 /**
  * The taxes that are not the sales tax — V4 §10's *"other tax types"*.
  *
- * {@see TaxPosition} answers the sales tax. This answers withholding, payroll and customs, and
- * most of what it does is decline to answer them — which is the requirement, not a shortfall.
+ * {@see TaxPosition} answers the sales tax. This answers withholding, payroll, customs and corporate
+ * income, and most of what it does is decline to answer them — which is the requirement, not a
+ * shortfall.
  *
  * ## The question this class exists to answer honestly
  *
- * §10 asks for the other tax types. The obvious implementation computes all three from whatever
- * the mirror happens to hold, and it would be wrong about two of them:
+ * §10 asks for the other tax types. The obvious implementation computes all four from whatever
+ * the mirror happens to hold, and it would be wrong about three of them:
  *
  * - **Payroll** is measured on wages. This platform mirrors no employees and no payroll runs. The
  *   nearest thing available is a wage expense account in the ledger, and reading that as a
@@ -38,8 +39,11 @@ use Illuminate\Support\Facades\DB;
  *   holds neither. `inventory_movements` records quantity, and the owner's instruction is
  *   explicit that a movement is not a sale and quantities from different sources are not added.
  *   A customs estimate from quantity alone would be a figure invented and then presented as tax.
+ * - **Corporate income** is charged on taxable profit. The books hold accounting profit, which is
+ *   where taxable profit starts and not what it is: the law's own adjustments come between the two,
+ *   and no approved rule here states them.
  *
- * So both answer `Unavailable::BASE_NOT_MIRRORED`, by name, with a sentence saying what is
+ * So all three answer `Unavailable::BASE_NOT_MIRRORED`, by name, with a sentence saying what is
  * missing and what would be needed. The rate rules for them are still READ, reported and counted
  * — the owner can see that his pack states a payroll rate and that this platform cannot apply it
  * — because "we hold no rule" and "we hold a rule and cannot measure its base" are different
@@ -80,7 +84,10 @@ final class OtherTaxPosition
     /** @var list<string> */
     private const RATE_KINDS = [RuleOutcome::RATE];
 
-    public function __construct(private readonly RulesInForce $rules = new RulesInForce) {}
+    public function __construct(
+        private readonly RulesInForce $rules = new RulesInForce,
+        private readonly CreditsApplied $credits = new CreditsApplied,
+    ) {}
 
     /**
      * Every tax but the sales tax, over one period.
@@ -156,20 +163,21 @@ final class OtherTaxPosition
         ], $rates);
 
         if ($notEstimable !== null) {
+            $unmeasured = Metric::unavailable(
+                Unavailable::BASE_NOT_MIRRORED,
+                $notEstimable['reason'],
+                ['tax' => $tax],
+                $notEstimable['reason_ar'],
+            );
+
             return [
                 'tax' => $tax,
-                'base' => Metric::unavailable(
-                    Unavailable::BASE_NOT_MIRRORED,
-                    $notEstimable['reason'],
-                    ['tax' => $tax],
-                    $notEstimable['reason_ar'],
-                ),
-                'estimated' => Metric::unavailable(
-                    Unavailable::BASE_NOT_MIRRORED,
-                    $notEstimable['reason'],
-                    ['tax' => $tax],
-                    $notEstimable['reason_ar'],
-                ),
+                'base' => $unmeasured,
+                'estimated' => $unmeasured,
+
+                // Still asked. A credit recorded against a tax this platform cannot estimate has
+                // nothing to be taken from, and is listed rather than lost.
+                'credits' => $this->credits->against($entity, $tax, $from, $to, $unmeasured, $currency, $disclosure),
                 'rules_in_force' => $rulesSeen,
                 'excluded_for_unknown_residence' => null,
             ];
@@ -179,18 +187,22 @@ final class OtherTaxPosition
 
         $estimated = $this->estimate($base['base'], $rates, $currency);
 
+        // Before anything is withheld: what a reader may see of the credits is settled there.
+        $credits = $this->credits->against($entity, $tax, $from, $to, $estimated, $currency, $disclosure);
+
         if (! $disclosure->recorded) {
-            $base['base'] = $this->withheld('finance.view_tax');
+            $base['base'] = TaxDisclosure::withheld('finance.view_tax');
         }
 
         if (! $disclosure->modelled) {
-            $estimated = $this->withheld('legal.view_financial_exposure');
+            $estimated = TaxDisclosure::withheld('legal.view_financial_exposure');
         }
 
         return [
             'tax' => $tax,
             'base' => $base['base'],
             'estimated' => $estimated,
+            'credits' => $credits,
             'rules_in_force' => $rulesSeen,
             'excluded_for_unknown_residence' => $base['excluded'],
         ];
@@ -443,15 +455,5 @@ final class OtherTaxPosition
         }
 
         return $byTax;
-    }
-
-    private function withheld(string $permission): Metric
-    {
-        return Metric::unavailable(
-            Unavailable::NOT_PERMITTED,
-            'This figure needs the '.$permission.' permission.',
-            ['permission' => $permission],
-            'يتطلب هذا الرقم صلاحية '.$permission.'.',
-        );
     }
 }

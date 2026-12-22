@@ -67,12 +67,26 @@ final class UnavailableReasonCoverageTest extends TestCase
     {
         $contents = (string) file_get_contents(__DIR__.'/../../../mobile/lib/l10n/strings.dart');
 
-        foreach ($this->reasons() as $reason) {
-            self::assertSame(
-                2,
-                substr_count($contents, "'metric.reason.{$reason}':"),
-                "strings.dart should carry '{$reason}' in both the English and the Arabic table",
-            );
+        /*
+         * Each table on its own, not a count of two across the file.
+         *
+         * It used to count two, and two in the English table satisfied it: a code inserted twice
+         * into `_en` and never into `_ar` passed, which is a duplicate key in a Dart constant map
+         * — a compile error — and a raw code on every Arabic screen. The count answered "is it in
+         * the file twice", and the question is "is it in each table once".
+         */
+        $halves = explode('const Map<String, String> _ar = {', $contents);
+
+        self::assertCount(2, $halves, 'strings.dart no longer declares an `_ar` table this test can find');
+
+        foreach (['English' => $halves[0], 'Arabic' => $halves[1]] as $language => $table) {
+            foreach ($this->reasons() as $reason) {
+                self::assertSame(
+                    1,
+                    substr_count($table, "'metric.reason.{$reason}':"),
+                    "strings.dart should carry '{$reason}' exactly once in the {$language} table",
+                );
+            }
         }
     }
 

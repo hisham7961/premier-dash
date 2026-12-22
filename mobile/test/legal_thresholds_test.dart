@@ -299,12 +299,14 @@ void main() {
       expect(find.text('The last 12 months'), findsWidgets);
     });
 
-    testWidgets('prints the window as one left-to-right run', (tester) async {
+    testWidgets('prints the window as one run, in the reader’s own words for a date', (
+      tester,
+    ) async {
       await open(tester, _position(), locale: 'ar');
 
-      // Isolating each date separately leaves the order of the two to the paragraph direction,
-      // and the window then reads from its end to its start.
-      expect(hasText(tester, '2025-12-21 → 2026-12-21'), isTrue);
+      // One isolate around both dates. Isolating each separately leaves the order of the two to
+      // the paragraph direction, and the window then reads from its end to its start.
+      expect(hasText(tester, '\u206821 ديسمبر 2025 – 21 ديسمبر 2026'), isTrue);
     });
   });
 
@@ -416,7 +418,7 @@ void main() {
     ) async {
       await open(tester, _position(), entities: const []);
 
-      expect(find.text('No legal entity yet'), findsOneWidget);
+      expect(find.text('No legal entity for these companies'), findsOneWidget);
       expect(find.text('Limit'), findsNothing);
     });
   });

@@ -29,106 +29,46 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'legal_modules.dart';
+import 'legal_page.dart';
 
-class ThresholdsScreen extends StatefulWidget {
+class ThresholdsScreen extends StatelessWidget {
   const ThresholdsScreen({super.key, required this.auth, required this.filters});
 
   final AuthController auth;
-
-  /// Carried only so the module strip can hand it back to the other modules. This screen sends no
-  /// company selection: which companies count is the server's answer, and only verified links
-  /// count.
   final FiltersController filters;
 
   @override
-  State<ThresholdsScreen> createState() => _ThresholdsScreenState();
-}
-
-class _ThresholdsScreenState extends State<ThresholdsScreen> {
-  final _view = GlobalKey<AsyncViewState<Map<String, dynamic>>>();
-
-  int? _entityId;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final repository = LegalRepository(widget.auth.api);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(strings('legal.threshold.title'))),
-      body: AsyncView<Map<String, dynamic>>(
-        key: _view,
-        skeleton: const PanelSkeleton(rows: 4),
-        load: () async {
-          final entities = listOf(mapOf(await repository.entities())['data']);
-
-          if (entities.isEmpty) return <String, dynamic>{'entities': const []};
-
-          _entityId ??= (mapOf(entities.first)['id'] as num?)?.toInt();
-
-          return <String, dynamic>{
-            'entities': entities,
-            'position': await repository.thresholds(entityId: _entityId!),
-          };
-        },
-        builder: (context, payload, state) {
-          final entities = listOf(payload['entities']);
-
-          if (entities.isEmpty) {
-            return StateBlock(
-              state: LoadState.empty,
-              title: strings('legal.threshold.noEntity'),
-              body: strings('legal.threshold.noEntityBody'),
-            );
-          }
-
-          final position = mapOf(payload['position']);
-
-          return _Body(
-            auth: widget.auth,
-            filters: widget.filters,
-            entities: entities,
-            entityId: _entityId,
-            onEntity: (id) {
-              setState(() => _entityId = id);
-              _view.currentState?.refresh();
-            },
-            data: mapOf(position['data']),
-            meta: mapOf(position['meta']),
-          );
-        },
+  Widget build(BuildContext context) => LegalPage(
+    module: LegalModule.thresholds,
+    title: Strings.of(context)('legal.threshold.title'),
+    auth: auth,
+    filters: filters,
+    entity: true,
+    regions: (context, subject) => [
+      AsyncSection<Map<String, dynamic>>(
+        rows: 4,
+        load: () => LegalRepository(auth.api).thresholds(entityId: subject.entityId),
+        builder: (context, payload) =>
+            _Body(data: mapOf(payload['data']), meta: mapOf(payload['meta'])),
       ),
-    );
-  }
+    ],
+  );
 }
 
 class _Body extends StatelessWidget {
-  const _Body({
-    required this.auth,
-    required this.filters,
-    required this.entities,
-    required this.entityId,
-    required this.onEntity,
-    required this.data,
-    required this.meta,
-  });
+  const _Body({required this.data, required this.meta});
 
-  final AuthController auth;
-  final FiltersController filters;
-  final List<dynamic> entities;
-  final int? entityId;
-  final ValueChanged<int?> onEntity;
   final Map<String, dynamic> data;
   final Map<String, dynamic> meta;
 
@@ -136,7 +76,7 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
 
     final thresholds = listOf(data['thresholds']);
 
@@ -150,45 +90,18 @@ class _Body extends StatelessWidget {
         }),
     ];
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
       children: [
-        LegalModuleStrip(current: LegalModule.thresholds, auth: auth, filters: filters),
-
-        SectionCard(
-          title: strings('legal.threshold.entity'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              EntityMenu(entities: entities, value: entityId, onChanged: onEntity),
-              const SizedBox(height: 14),
-
-              // The two sentences this screen exists to keep true, above the rows rather than
-              // beneath them: a reader who stops after the first figure has still read them.
-              for (final key in const ['crossing_note', 'no_forecast_note'])
-                if (meta[key] != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      '${meta[key]}',
-                      style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                  ),
-
-              for (final line in scope)
-                Text(
-                  // One key with its figure in it, never fragments the layout puts in order:
-                  // Arabic and English do not order these sentences the same way.
-                  isolateFiguresInProse(line),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
-                ),
-            ],
-          ),
-        ),
+        // The two sentences this screen exists to keep true, above the rows rather than beneath
+        // them: a reader who stops after the first figure has still read them.
+        for (final key in const ['crossing_note', 'no_forecast_note'])
+          if (meta[key] != null) Text('${meta[key]}', style: small?.copyWith(color: colors.muted)),
 
         if (thresholds.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 24),
+            padding: const EdgeInsets.symmetric(vertical: 20),
             child: StateBlock(
               state: LoadState.empty,
               title: strings('legal.threshold.none'),
@@ -198,11 +111,16 @@ class _Body extends StatelessWidget {
             ),
           )
         else
-          for (final row in thresholds.whereType<Map>())
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: _Threshold(row: row.cast<String, dynamic>(), figures: mapOf(meta['figures'])),
-            ),
+          for (final row in thresholds.whereType<Map<dynamic, dynamic>>())
+            _Threshold(row: row.cast<String, dynamic>(), figures: mapOf(meta['figures'])),
+
+        for (final line in scope)
+          Text(
+            // One key with its figure in it, never fragments the layout puts in order: Arabic and
+            // English do not order these sentences the same way.
+            isolateFiguresInProse(line),
+            style: small?.copyWith(color: colors.subtle),
+          ),
       ],
     );
   }
@@ -223,6 +141,7 @@ class _Threshold extends StatelessWidget {
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
 
+    final formats = Formats(strings.locale.languageCode);
     final figure = Metric.from(row['figure']);
     final crossed = row['crossed'] as bool?;
     final currency = row['currency'] as String?;
@@ -316,17 +235,9 @@ class _Threshold extends StatelessWidget {
                 signed: true,
               ),
             ),
-          if (row['window_from'] != null)
-            _Fact(
-              label: strings('legal.threshold.windowLabel'),
-              // One isolate around the whole range, not one per date: isolating each separately
-              // leaves the *order* of the two to the paragraph's direction, and the window then
-              // reads from its end to its start.
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text('${row['window_from']} → ${row['window_to']}'),
-              ),
-            ),
+          if (formats.range(row['window_from'] as String?, row['window_to'] as String?)
+              case final window?)
+            _Fact(label: strings('legal.threshold.windowLabel'), child: Text(window)),
 
           if (share != null) ...[
             const SizedBox(height: 12),
