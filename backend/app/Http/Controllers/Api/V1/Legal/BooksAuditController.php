@@ -555,9 +555,7 @@ final class BooksAuditController extends Controller
                 ],
                 'requests' => $finding->requests()->with(['requester', 'task.assignee'])->orderByDesc('id')->get()
                     ->map(static fn (LegalAuditRemediationRequest $row): array => RemediationRequestResource::one($row, $request->user()))->all(),
-                'may_be_asked' => $mayAct
-                    ? $this->whoMayOpen($entity, $finding)->map(static fn (User $user): array => ['id' => (int) $user->id, 'name' => (string) $user->name])->all()
-                    : [],
+                'may_be_asked' => $mayAct ? WorkHolder::listed($this->whoMayOpen($entity, $finding)) : [],
             ],
             'meta' => $this->meta($request),
         ]);

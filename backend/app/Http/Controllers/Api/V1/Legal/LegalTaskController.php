@@ -143,10 +143,7 @@ class LegalTaskController extends Controller
 
         abort_unless($request->user()?->hasPermission(WorkHolder::givenWith($asked['kind'])) === true, 403, 'You do not have permission to view this.');
 
-        return response()->json([
-            'data' => WorkHolder::people($named('entity'), $named('company'), $asked['kind'])
-                ->map(static fn (User $person): array => ['id' => (int) $person->id, 'name' => (string) $person->name])->all(),
-        ]);
+        return response()->json(['data' => WorkHolder::listed(WorkHolder::people($named('entity'), $named('company'), $asked['kind']))]);
     }
 
     /** Open a task against an obligation, or hand back the one already open for it. */

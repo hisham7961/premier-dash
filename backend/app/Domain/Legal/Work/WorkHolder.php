@@ -89,6 +89,24 @@ final class WorkHolder
             ->values();
     }
 
+    /**
+     * People as a form lists them. Two of one name are told apart by what each signs in with, or the
+     * work goes to the wrong one of them.
+     *
+     * @param  Collection<int, User>  $people
+     * @return list<array{id: int, name: string, sign_in: ?string}>
+     */
+    public static function listed(Collection $people): array
+    {
+        $names = $people->countBy('name');
+
+        return array_values($people->map(static fn (User $person): array => [
+            'id' => (int) $person->id,
+            'name' => (string) $person->name,
+            'sign_in' => $names[$person->name] > 1 ? $person->signInLabel() : null,
+        ])->all());
+    }
+
     /** What handing work of this kind out costs, and so what the list of who could have it costs. */
     public static function givenWith(string $kind): string
     {
