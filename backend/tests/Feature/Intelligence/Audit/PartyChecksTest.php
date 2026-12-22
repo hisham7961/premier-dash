@@ -61,6 +61,24 @@ final class PartyChecksTest extends AuditTestCase
         self::assertStringNotContainsString('Fixture Holding', self::written($result->jsonSerialize()));
     }
 
+    /** Two records for one business. Each sale is listed under the one that stood on its own day. */
+    #[Test]
+    public function the_relationship_shown_is_the_one_that_stood_on_the_day(): void
+    {
+        $related = $this->books->partner('Fixture Holding', ['vat' => 'KW100200']);
+        $this->relate(['identifier' => 'KW100200', 'relationship' => 'Fixture associate'], '2026-01-01', '2026-03-31');
+        $this->relate(['identifier' => 'KW100200', 'relationship' => 'Fixture subsidiary'], '2026-04-01');
+        $this->books->invoice('INV/1', '2026-03-31', ['partner' => $related]);
+        $this->books->invoice('INV/2', '2026-04-01', ['partner' => $related]);
+        // An address of the same business that Odoo has since removed.
+        $former = $this->books->partner('Fixture Holding, old office', ['commercial_partner_odoo_id' => $related, 'removed_at' => '2026-06-01 00:00:00']);
+        $this->books->invoice('INV/3', '2026-05-05', ['partner' => $former, 'commercial_partner_odoo_id' => $related]);
+
+        $shown = array_map(self::values(...), array_column($this->examine('related_party_transactions')->evidence, null, 'reference'));
+
+        self::assertEquals(['INV/1' => ['Fixture associate'], 'INV/2' => ['Fixture subsidiary'], 'INV/3' => ['Fixture subsidiary']], $shown);
+    }
+
     /** A model proposed one, and another was recorded without a number. Neither names a contact. */
     #[Test]
     public function a_proposal_is_not_a_relationship_and_a_party_without_a_number_is_counted(): void
