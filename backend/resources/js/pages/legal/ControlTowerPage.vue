@@ -30,44 +30,25 @@
  * built. The alternative — omitting them — is worse, because a figure absent from a dashboard
  * reads as a figure that is zero.
  */
-import { computed, onMounted, watch } from 'vue';
-import LegalModuleNav from '../../components/LegalModuleNav.vue';
+import { computed } from 'vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
 import MetricTile from '../../components/MetricTile.vue';
-import PageBody from '../../components/PageBody.vue';
-import PageHeader from '../../components/PageHeader.vue';
-import StateBlock from '../../components/StateBlock.vue';
+import ResourceState from '../../components/ResourceState.vue';
 import UiCard from '../../components/UiCard.vue';
 import { legal as api } from '../../api/endpoints.js';
-import { useResource } from '../../composables/useResource.js';
-import { useFilterStore } from '../../stores/filters.js';
+import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 
 const { t, locale } = useI18n();
-const filters = useFilterStore();
 
 /*
- * Only the company selection is sent. These figures are as-at-now by definition — an obligation
- * is overdue today or it is not — so the period, the currency and the tax basis in the shared
- * filter say nothing about them, and passing them would imply a period this screen does not
- * have. `PageHeader` is drawn without the range pill for the same reason.
+ * The figures are as at now by definition — an obligation is overdue today or it is not — so the
+ * companies are the whole of the question, and there is no period on this page.
  */
-const tower = useResource((signal) =>
-    api.controlTower({ companies: filters.companies.length > 0 ? filters.companies : undefined }, signal));
-
-onMounted(() => tower.load());
-
-/*
- * The company selector is §3's "persistent shared company/connection selector", and the figures
- * are computed over whatever it leaves in scope. Reloading on a scope change is not a
- * convenience: a compliance score drawn for the previous selection, sitting above the new
- * company's name, is the most confidently wrong thing this screen could show. `useResource`
- * aborts the older request, so the last scope chosen is the one that answers — §3's "cancel or
- * segregate stale requests after scope switches", which is already how the composable behaves.
- */
-watch(() => filters.companies, () => tower.load(), { deep: true });
+const tower = useCompanyResource((signal) => api.controlTower({}, signal));
 
 const payload = computed(() => tower.data.value?.data ?? null);
 const meta = computed(() => tower.data.value?.meta ?? null);
@@ -199,154 +180,141 @@ const asOf = computed(() => {
 </script>
 
 <template>
-  <div>
-    <PageHeader :title="t('legal.title')" :subtitle="t('legal.subtitle')" />
-
-    <PageBody>
-      <LegalModuleNav />
-
-      <StateBlock
-        v-if="tower.state.value !== 'ready'"
-        :state="tower.state.value === 'idle' ? 'loading' : tower.state.value"
-        :rows="4"
-        @retry="tower.load()"
-      />
-
-      <template v-else>
+  <LegalPage :title="t('legal.title')" :subtitle="t('legal.subtitle')">
+    <ResourceState :resource="tower">
+      <!--
+        The lead figure and its denominator. One region, one question: what does this platform
+        actually claim about compliance, and over what.
+      -->
+      <UiCard>
         <!--
-          The lead figure and its denominator. One region, one question: what does this platform
-          actually claim about compliance, and over what.
+          The grid is on this wrapper, not on `UiCard` itself: the card puts its slot inside
+          `card__body`, so a `display: grid` on the card's own section has exactly one child and
+          lays nothing out. It looked like a two-column hero in the source and rendered as a
+          column of text beside two-thirds of empty page.
         -->
-        <UiCard>
-          <!--
-            The grid is on this wrapper, not on `UiCard` itself: the card puts its slot inside
-            `card__body`, so a `display: grid` on the card's own section has exactly one child and
-            lays nothing out. It looked like a two-column hero in the source and rendered as a
-            column of text beside two-thirds of empty page.
-          -->
-          <div class="tower-lead">
-          <div class="tower-lead__figure">
-            <p class="tower-lead__label">{{ t('legal.tower.scoreLabel') }}</p>
-            <p class="tower-lead__value" :class="{ 'tower-lead__value--unknown': !isAvailable(score) }">
-              {{ scoreText }}
-            </p>
-            <p v-if="scoreReason" class="tower-lead__reason">{{ scoreReason }}</p>
-          </div>
+        <div class="tower-lead">
+        <div class="tower-lead__figure">
+          <p class="tower-lead__label">{{ t('legal.tower.scoreLabel') }}</p>
+          <p class="tower-lead__value" :class="{ 'tower-lead__value--unknown': !isAvailable(score) }">
+            {{ scoreText }}
+          </p>
+          <p v-if="scoreReason" class="tower-lead__reason">{{ scoreReason }}</p>
+        </div>
 
-          <div class="tower-lead__denominator">
-            <!--
-              The population, written out. §4 asks for a figure a reader can act on, and the two
-              exclusion counts are what let them judge the one above.
-            -->
-            <p v-if="scoreMeta.denominator !== undefined" class="tower-lead__count figures">{{ denominatorLine }}</p>
-            <ul class="tower-lead__exclusions figures">
-              <li v-for="line in exclusionLines" :key="line">{{ line }}</li>
-            </ul>
-            <!-- §4 asks that these two sentences appear on the screen, not only in a document. -->
-            <p v-if="meta?.coverage_note" class="tower-lead__note">{{ meta.coverage_note }}</p>
-            <p v-if="meta?.score_note" class="tower-lead__note">{{ meta.score_note }}</p>
-            <p v-if="asOf" class="tower-lead__asof">{{ t('legal.tower.asOf') }} {{ asOf }}</p>
-          </div>
-          </div>
+        <div class="tower-lead__denominator">
+          <!--
+            The population, written out. §4 asks for a figure a reader can act on, and the two
+            exclusion counts are what let them judge the one above.
+          -->
+          <p v-if="scoreMeta.denominator !== undefined" class="tower-lead__count figures">{{ denominatorLine }}</p>
+          <ul class="tower-lead__exclusions figures">
+            <li v-for="line in exclusionLines" :key="line">{{ line }}</li>
+          </ul>
+          <!-- §4 asks that these two sentences appear on the screen, not only in a document. -->
+          <p v-if="meta?.coverage_note" class="tower-lead__note">{{ meta.coverage_note }}</p>
+          <p v-if="meta?.score_note" class="tower-lead__note">{{ meta.score_note }}</p>
+          <p v-if="asOf" class="tower-lead__asof">{{ t('legal.tower.asOf') }} {{ asOf }}</p>
+        </div>
+        </div>
+      </UiCard>
+
+      <section class="tower-group" :aria-label="t('legal.tower.needsYou')">
+        <h2 class="tower-group__heading">{{ t('legal.tower.needsYou') }}</h2>
+        <div class="tower-tiles">
+          <MetricTile
+            v-for="tile in needsYou"
+            :key="tile.key"
+            :label="tile.label"
+            :metric="tile.metric"
+            :kind="kindOf(tile.key)"
+            inverted
+            compact
+          />
+        </div>
+      </section>
+
+      <section class="tower-group" :aria-label="t('legal.tower.whatIsOwed')">
+        <h2 class="tower-group__heading">{{ t('legal.tower.whatIsOwed') }}</h2>
+        <p class="tower-group__note">{{ t('legal.tower.dueSoonWindow', { days: meta?.due_soon_days ?? 30 }) }}</p>
+        <div class="tower-tiles">
+          <MetricTile
+            v-for="tile in owed"
+            :key="tile.key"
+            :label="tile.label"
+            :metric="tile.metric"
+            :kind="kindOf(tile.key)"
+            compact
+          />
+        </div>
+      </section>
+
+      <section class="tower-group" :aria-label="t('legal.tower.workInHand')">
+        <h2 class="tower-group__heading">{{ t('legal.tower.workInHand') }}</h2>
+        <div class="tower-tiles">
+          <MetricTile
+            v-for="tile in work"
+            :key="tile.key"
+            :label="tile.label"
+            :metric="tile.metric"
+            :kind="kindOf(tile.key)"
+            compact
+          />
+        </div>
+      </section>
+
+      <section class="tower-group" :aria-label="t('legal.tower.scope')">
+        <h2 class="tower-group__heading">{{ t('legal.tower.scope') }}</h2>
+        <div class="tower-tiles">
+          <MetricTile
+            v-for="tile in scopeTiles"
+            :key="tile.key"
+            :label="tile.label"
+            :metric="tile.metric"
+            :kind="kindOf(tile.key)"
+            compact
+          />
+        </div>
+
+        <!--
+          The countries the score excluded, named. A count of uncovered jurisdictions tells a
+          reader that a gap exists; the names tell them which pack to commission, which is the
+          only action available from this figure.
+        -->
+        <UiCard :title="t('legal.tower.uncovered')" class="tower-uncovered">
+          <p class="tower-group__note">{{ t('legal.tower.uncoveredBody') }}</p>
+          <p v-if="uncovered.length === 0" class="tower-group__note">{{ t('legal.tower.noUncovered') }}</p>
+          <ul v-else class="tower-uncovered__list">
+            <li v-for="row in uncovered" :key="row.id">
+              <span class="tower-uncovered__code">{{ row.code }}</span>
+              <span>{{ locale === 'ar' && row.name_ar ? row.name_ar : row.name }}</span>
+            </li>
+          </ul>
         </UiCard>
+      </section>
 
-        <section class="tower-group" :aria-label="t('legal.tower.needsYou')">
-          <h2 class="tower-group__heading">{{ t('legal.tower.needsYou') }}</h2>
-          <div class="tower-tiles">
-            <MetricTile
-              v-for="tile in needsYou"
-              :key="tile.key"
-              :label="tile.label"
-              :metric="tile.metric"
-              :kind="kindOf(tile.key)"
-              inverted
-              compact
-            />
+      <section class="tower-group" :aria-label="t('legal.tower.notMeasured')">
+        <h2 class="tower-group__heading">{{ t('legal.tower.notMeasured') }}</h2>
+        <!--
+          No explanatory line here. Each row below already carries the server's own sentence,
+          which opens by saying the figure is left empty rather than shown as a zero — so a
+          heading, a body note and six rows said the same thing eight times.
+        -->
+        <!--
+          A list, not tiles. Each of these carries a sentence explaining what it waits for, and
+          six sentences in six bordered boxes is a wall of text that dominates the page and
+          reads as six failures of the screen. One row each says the same thing once, and keeps
+          the reason — which is the honest part — rather than dropping it to look tidier.
+        -->
+        <dl class="tower-pending">
+          <div v-for="tile in notMeasured" :key="tile.key" class="tower-pending__row">
+            <dt class="tower-pending__label">{{ tile.label }}</dt>
+            <dd class="tower-pending__why">{{ unavailableText(tile.metric, t, locale) }}</dd>
           </div>
-        </section>
-
-        <section class="tower-group" :aria-label="t('legal.tower.whatIsOwed')">
-          <h2 class="tower-group__heading">{{ t('legal.tower.whatIsOwed') }}</h2>
-          <p class="tower-group__note">{{ t('legal.tower.dueSoonWindow', { days: meta?.due_soon_days ?? 30 }) }}</p>
-          <div class="tower-tiles">
-            <MetricTile
-              v-for="tile in owed"
-              :key="tile.key"
-              :label="tile.label"
-              :metric="tile.metric"
-              :kind="kindOf(tile.key)"
-              compact
-            />
-          </div>
-        </section>
-
-        <section class="tower-group" :aria-label="t('legal.tower.workInHand')">
-          <h2 class="tower-group__heading">{{ t('legal.tower.workInHand') }}</h2>
-          <div class="tower-tiles">
-            <MetricTile
-              v-for="tile in work"
-              :key="tile.key"
-              :label="tile.label"
-              :metric="tile.metric"
-              :kind="kindOf(tile.key)"
-              compact
-            />
-          </div>
-        </section>
-
-        <section class="tower-group" :aria-label="t('legal.tower.scope')">
-          <h2 class="tower-group__heading">{{ t('legal.tower.scope') }}</h2>
-          <div class="tower-tiles">
-            <MetricTile
-              v-for="tile in scopeTiles"
-              :key="tile.key"
-              :label="tile.label"
-              :metric="tile.metric"
-              :kind="kindOf(tile.key)"
-              compact
-            />
-          </div>
-
-          <!--
-            The countries the score excluded, named. A count of uncovered jurisdictions tells a
-            reader that a gap exists; the names tell them which pack to commission, which is the
-            only action available from this figure.
-          -->
-          <UiCard :title="t('legal.tower.uncovered')" class="tower-uncovered">
-            <p class="tower-group__note">{{ t('legal.tower.uncoveredBody') }}</p>
-            <p v-if="uncovered.length === 0" class="tower-group__note">{{ t('legal.tower.noUncovered') }}</p>
-            <ul v-else class="tower-uncovered__list">
-              <li v-for="row in uncovered" :key="row.id">
-                <span class="tower-uncovered__code">{{ row.code }}</span>
-                <span>{{ locale === 'ar' && row.name_ar ? row.name_ar : row.name }}</span>
-              </li>
-            </ul>
-          </UiCard>
-        </section>
-
-        <section class="tower-group" :aria-label="t('legal.tower.notMeasured')">
-          <h2 class="tower-group__heading">{{ t('legal.tower.notMeasured') }}</h2>
-          <!--
-            No explanatory line here. Each row below already carries the server's own sentence,
-            which opens by saying the figure is left empty rather than shown as a zero — so a
-            heading, a body note and six rows said the same thing eight times.
-          -->
-          <!--
-            A list, not tiles. Each of these carries a sentence explaining what it waits for, and
-            six sentences in six bordered boxes is a wall of text that dominates the page and
-            reads as six failures of the screen. One row each says the same thing once, and keeps
-            the reason — which is the honest part — rather than dropping it to look tidier.
-          -->
-          <dl class="tower-pending">
-            <div v-for="tile in notMeasured" :key="tile.key" class="tower-pending__row">
-              <dt class="tower-pending__label">{{ tile.label }}</dt>
-              <dd class="tower-pending__why">{{ unavailableText(tile.metric, t, locale) }}</dd>
-            </div>
-          </dl>
-        </section>
-      </template>
-    </PageBody>
-  </div>
+        </dl>
+      </section>
+    </ResourceState>
+  </LegalPage>
 </template>
 
 <style scoped>

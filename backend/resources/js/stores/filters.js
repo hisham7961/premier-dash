@@ -146,6 +146,8 @@ function restore() {
          */
         if (saved.range && saved.range !== 'custom' && !RANGE_PRESETS.includes(saved.range)) delete saved.range;
         if (saved.tax && !TAX_PRESENTATIONS.includes(saved.tax)) delete saved.tax;
+        if (!Number.isInteger(saved.entity)) delete saved.entity;
+        if (typeof saved.filingPeriod !== 'string') delete saved.filingPeriod;
 
         return saved;
     } catch {
@@ -202,6 +204,14 @@ export const useFilterStore = defineStore('filters', {
          * recorded figure — net, gross, the tax itself, or all three side by side.
          */
         tax: 'excluding',
+        /*
+         * The legal entity and the filing period the Legal & Compliance Center is looking at, kept
+         * so that moving between its pages does not change whose filings are being read. Null is
+         * "not chosen": the center then opens on an entity with books behind it, and on the
+         * current quarter. Neither is part of `query` — a sales figure has no filing period.
+         */
+        entity: null,
+        filingPeriod: null,
         ...(restore() ?? {}),
         // A period named in the link wins over the one saved from an earlier page.
         ...(fromUrl() ?? {}),
@@ -291,6 +301,16 @@ export const useFilterStore = defineStore('filters', {
             this.persist();
         },
 
+        setEntity(id) {
+            this.entity = Number.isInteger(id) ? id : null;
+            this.persist();
+        },
+
+        setFilingPeriod(key) {
+            this.filingPeriod = key || null;
+            this.persist();
+        },
+
         setTaxBasis(basis) {
             this.taxBasis = basis === 'including_tax' ? 'including_tax' : 'excluding_tax';
             // And the engine's own switch with it. These two say the same thing to two
@@ -364,6 +384,8 @@ export const useFilterStore = defineStore('filters', {
                     currency: this.currency,
                     taxBasis: this.taxBasis,
                     tax: this.tax,
+                    entity: this.entity,
+                    filingPeriod: this.filingPeriod,
                 }),
             );
         },
