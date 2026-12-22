@@ -10898,6 +10898,9 @@ export default {
                     offered: 'إتاحة لغة للمستخدمين',
                     withdrawn: 'سحب لغة',
                 },
+                platform_encryption: {
+                    renewed: 'إعادة تشفير الأسرار والبيانات الشخصية والملفات المحفوظة بالمفتاح الجديد',
+                },
                 platform_error: {
                     state_moved: 'معالجة بلاغ خطأ',
                 },

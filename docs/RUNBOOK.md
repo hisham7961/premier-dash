@@ -332,3 +332,66 @@ happened.
 replace `AUDIT_SEAL_KEY`, move the old one to `AUDIT_PREVIOUS_SEAL_KEYS` first. If the old one is
 gone, the entries it marked stay readable and can no longer be checked, and the platform says that
 instead of calling them good.
+
+---
+
+## 8. When the key that everything is encrypted with has to be replaced
+
+`APP_KEY` encrypts what nobody should read in a copy of the database or of the disk: the Odoo API key,
+the keys of the other services, each account's second factor, the names and contact details in
+compliance records, notices, contracts and reports about products, what a rule read when an
+obligation was worked out, and the original files of legal documents. Nothing else in the database is
+encrypted by the platform. That includes the words read out of those documents, because they are
+searched. What keeps them from somebody who takes the disk is the encryption of the disk, which the
+server or its provider has to turn on.
+
+**Who holds the key.** It is one line of `.env.prod`, which only the account that runs the containers
+can read. The owner keeps one copy of it off the server, in a password manager or a sealed envelope,
+and **never beside the backups**: a backup or the key alone is of no use to whoever finds it. If the
+key is lost and there is no copy, the API keys have to be entered again and every account has to set
+up its second factor again, and the original files and the personal details are gone.
+
+**When to replace it.** At once, when somebody who should not have `.env.prod` may have seen it, or
+when somebody who had it leaves. Otherwise when the owner decides.
+
+```bash
+cd /var/www/premier
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+
+scripts/backup.sh infrastructure/backups
+
+# The new key.
+docker run --rm php:8.3-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)), PHP_EOL;"
+
+# In .env.prod, move what stands after APP_KEY= to APP_PREVIOUS_KEYS=, and put the new key in its place.
+$EDITOR .env.prod
+compose up -d --no-build
+
+# From here on everything new is encrypted with the new key and everything old still opens.
+# What is under which key, and then everything under the new one. It can be stopped and started again.
+compose run --rm php php artisan premier:reencrypt --check
+compose run --rm php php artisan premier:reencrypt
+```
+
+It answers 0 when everything is under the new key, and 1 when something could not be opened or could
+not be written again. Whatever that was is left as it was. Keep the old key where it is until the
+reason is known.
+
+When it answers 0, move the old key from `APP_PREVIOUS_KEYS` to `AUDIT_PREVIOUS_SEAL_KEYS`, and run
+`compose up -d --no-build` once more. In that place it opens nothing. It is only what older marks are
+checked with: the marks of the audit log, and the ones that tie an approval to the words it was given
+for. Delete it altogether and both read as something that can no longer be confirmed.
+
+What to expect of it:
+
+- **What was decided about an obligation is never changed**, so what a rule read at the time stays
+  under the old key. The command says how many. Once the old key has gone from `APP_PREVIOUS_KEYS`
+  those decisions stand, with their reasons, and can no longer be worked out again to compare. Where
+  the key was replaced as a routine and nobody else ever had it, it can stay where it is.
+- **The assistant's connection has to be tested again** from its page, because the last test is
+  remembered under the old key.
+- **Nobody is signed out.**
+
+**If the key got out**, replacing it is half of the work. Whoever has the old key and an older copy
+of the database still reads what was in that copy. So replace that as well: the Odoo API key
+(SECURITY.md §4), the key of every other service from its own page, and each account's second factor.
