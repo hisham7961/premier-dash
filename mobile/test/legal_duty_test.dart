@@ -700,6 +700,21 @@ void main() {
     expect(arabic.says('يستند إلى المستند رقم 37، وآخر يوم فيه 28 فبراير 2027.'), isTrue);
     expect(arabic.says('Renewal'), isFalse);
 
+    // One read off the company's own record was recorded by nobody, and no empty name is printed.
+    final read = await _open(
+      tester,
+      byHand({
+        'recorded_by': null,
+        'came_from': {
+          'en': 'It rests on a licence on the company\'s own record.',
+          'ar': 'يستند إلى ترخيص في سجل الشركة.',
+          'link': '/legal/entities/1',
+        },
+      }),
+    );
+    expect(read.says('It rests on a licence on the company\'s own record.'), isTrue);
+    expect(read.says('Recorded by'), isFalse);
+
     // What a person wrote about it is shown as they wrote it.
     final said = await _open(
       tester,
