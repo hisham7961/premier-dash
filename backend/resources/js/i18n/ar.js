@@ -389,6 +389,7 @@ export default {
             runNow: 'تشغيل الفحوص الآن',
             running: 'الفحوص جارية: اكتمل {done} من {total}.',
             runningBack: 'الرجوع إلى الخلف منذ {from}: اكتمل {done} من {total} فحصاً.',
+            runningLast: 'اكتمل آخرها في {when}.',
             stop: 'إيقاف',
             stopped: 'توقّف الفحص، وبقي ما اكتمل منه محفوظاً.',
             found: 'ما وُجد',

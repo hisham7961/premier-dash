@@ -310,6 +310,8 @@ final class BooksReading
             // Null for the daily run, which nobody asked for.
             'opened_by' => $sweep->opener?->name,
             'opened_at' => $sweep->opened_at->toIso8601String(),
+            // An open run whose worker was lost still says it is open. This says when it last moved.
+            'last_advanced_at' => $sweep->last_advanced_at?->toIso8601String(),
             'finished_at' => $sweep->finished_at?->toIso8601String(),
         ];
     }

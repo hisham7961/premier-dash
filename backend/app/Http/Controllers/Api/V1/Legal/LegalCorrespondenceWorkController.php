@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\LegalCorrespondenceView;
@@ -29,7 +29,7 @@ final class LegalCorrespondenceWorkController extends Controller
         private readonly Checklist $checklist,
         private readonly TaskBoard $board,
         private readonly LegalCorrespondenceView $view,
-        private readonly AuditLogger $audit = new AuditLogger,
+        private readonly TaskTrail $trail,
     ) {}
 
     /** List something the authority asked to be sent. */
@@ -124,11 +124,7 @@ final class LegalCorrespondenceWorkController extends Controller
         );
 
         if ($task !== null) {
-            $this->audit->log('legal.task.opened', $task, [], [
-                'kind' => (string) $task->kind,
-                'correspondence_id' => (int) $correspondence->id,
-                'assigned_to' => $to?->id,
-            ], $request->user());
+            $this->trail->opened($task, $request->user(), ['correspondence_id' => (int) $correspondence->id]);
         }
 
         return $this->view->answer([$task === null ? null : $correspondence->fresh(), $problems], $request->user(), 201);

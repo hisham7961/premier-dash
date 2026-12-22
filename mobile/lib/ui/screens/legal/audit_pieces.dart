@@ -768,12 +768,13 @@ class AuditOutcomes extends StatelessWidget {
   }
 }
 
-/// A run of the checks that is still going: how far it is, and a way to stop it.
+/// A run of the checks that is still going: how far it is, when it last moved, and a way to stop it.
 class RunProgress extends StatelessWidget {
   const RunProgress({
     super.key,
     required this.said,
     required this.percent,
+    this.last,
     this.action,
     this.onAct,
   });
@@ -796,6 +797,10 @@ class RunProgress extends StatelessWidget {
         'from': formats.date('${run['from']}'),
       }),
       percent: asked == 0 ? 0 : 100 * settled / asked,
+      last: switch (run['last_advanced_at']) {
+        final String at => strings('legal.audit.runningLast', {'when': formats.dateTime(at)}),
+        _ => null,
+      },
       action: action,
       onAct: onStop,
     );
@@ -803,6 +808,7 @@ class RunProgress extends StatelessWidget {
 
   final String said;
   final double percent;
+  final String? last;
   final String? action;
 
   /// Null while it is under way, or where this reader may not.
@@ -818,6 +824,10 @@ class RunProgress extends StatelessWidget {
           ProseText(said, style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: 10),
           ProgressBar(percent: percent, height: 6),
+          if (last case final words?) ...[
+            const SizedBox(height: 8),
+            ProseText(words, style: Theme.of(context).textTheme.bodySmall),
+          ],
           if (action case final words?) ...[
             const SizedBox(height: 10),
             Align(

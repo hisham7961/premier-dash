@@ -52,6 +52,7 @@ use App\Models\LegalTaxonomy;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
 use App\Models\ProductClaimVerdict;
+use App\Models\ProductComplianceProfile;
 use App\Models\ProductRecall;
 use App\Models\ProductRecallText;
 use App\Models\TaxTreatyVersion;
@@ -88,6 +89,7 @@ final class RecordPage
         LegalRuleVersion::class => '/legal/rules/versions/',
         LegalSource::class => '/legal/sources/',
         LegalSourceChange::class => '/legal/sources/changes/',
+        ProductComplianceProfile::class => '/legal/products/files/',
         ProductRecall::class => '/legal/products/recalls/',
         TransferPricingWorkpaper::class => '/legal/cross-border/transfer-pricing/',
         WhatIfScenario::class => '/legal/simulator/',
@@ -101,6 +103,8 @@ final class RecordPage
         LegalObligationOverride::class => ['legal_obligation_id', LegalObligation::class],
         LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
+        // A claim is decided for one market, on the product's papers for it.
+        ProductClaimVerdict::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
         ProductRecallText::class => ['product_recall_id', ProductRecall::class],
     ];
 
@@ -153,8 +157,6 @@ final class RecordPage
             $record instanceof LegalOfficerProposal => '/legal/officer?suggestion='.$record->id,
             $record instanceof LegalOutwardAttempt => '/legal/approvals/outside?attempt='.$record->id,
             $record instanceof LegalOutwardOutcome => '/legal/approvals/outside?outcome='.$record->id,
-            // A claim is decided for one market, on the product's papers for it.
-            $record instanceof ProductClaimVerdict => '/legal/products/files/'.$record->product_compliance_profile_id,
             // Kept at a desk, so the phone opens the filings that use them.
             $record instanceof LegalFormDefinition => '/legal/filings/forms/'.$record->id,
             $record instanceof LegalTaxonomy => '/legal/filings/taxonomies/'.$record->id,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal\Concerns;
 
-use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\EntityPeople;
@@ -12,6 +11,7 @@ use App\Domain\Legal\Modules\ProblemWords;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\TaskTrail;
 use App\Models\LegalEntity;
 use App\Models\Task;
 use App\Models\User;
@@ -84,11 +84,7 @@ trait AnswersForCompliance
 
         // Asked again while the first review is open, the board answers with that one and nothing is new.
         if ($task !== null && $task->wasRecentlyCreated) {
-            app(AuditLogger::class)->log('legal.task.opened', $task, [], [
-                'legal_entity_id' => (int) $entity->id,
-                'kind' => $task->kind,
-                'assigned_to' => (int) $data['assigned_to'],
-            ], $this->reader($request));
+            app(TaskTrail::class)->opened($task, $this->reader($request), ['assigned_to' => (int) $data['assigned_to']]);
         }
 
         return [$task, $problems];
