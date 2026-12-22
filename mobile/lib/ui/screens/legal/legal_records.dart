@@ -12,6 +12,7 @@ import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
 import 'case_screen.dart';
 import 'change_screen.dart';
+import 'closing_period_screen.dart';
 import 'compliance_links.dart';
 import 'crossing_screen.dart';
 import 'document_screen.dart';
@@ -78,6 +79,11 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     '/legal/status' => DutyScreen(desk: desk, id: id),
     '/legal/sources' => SourceScreen(desk: desk, id: id),
     '/legal/sources/changes' => ChangeScreen(desk: desk, id: id),
+    '/legal/closing' => ClosingPeriodScreen(
+      desk: desk,
+      id: id,
+      view: address.queryParameters['view'],
+    ),
     '/legal/audit/findings' => withItsNumber(
       (entity) => AuditFindingScreen(
         books: AuditBooks(auth: auth, filters: filters, entityId: entity),
