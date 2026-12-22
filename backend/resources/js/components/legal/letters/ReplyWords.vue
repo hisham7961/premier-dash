@@ -2,7 +2,7 @@
 /*
  * The words of an answer, a paragraph at a time, each statement with what it rests on.
  *
- * One nothing on file supports says so where it stands, and why. A place nobody has written yet is
+ * One without a source that holds it says so where it stands, and why. A place nobody has written yet is
  * drawn as an empty place, so that it is not read past.
  */
 import { computed } from 'vue';

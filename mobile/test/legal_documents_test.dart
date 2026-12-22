@@ -786,6 +786,15 @@ void main() {
     expect(page.asked.any((one) => one.path == '/legal/entities/1/cases/12'), isTrue);
 
     expect((await _paper(tester, paper())).says('privileged'), isFalse);
+
+    final listed = await _register(
+      tester,
+      papers([
+        paperRow(),
+        paperRow({'id': 2, 'title': 'Advice of counsel', 'is_privileged': true}),
+      ]),
+    );
+    expect(listed.lines.where((line) => line == 'Privileged'), hasLength(1));
   });
 
   testWidgets('a paper of another entity is not here, and one of a company since lost says which', (
