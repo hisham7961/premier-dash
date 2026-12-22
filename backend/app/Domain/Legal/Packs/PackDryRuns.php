@@ -112,6 +112,35 @@ final class PackDryRuns
     }
 
     /** The version a reader is answered from today, which this one would take the place of. */
+    /**
+     * What came of trying it out, as a client shows it. The rules one by one only where asked for.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function told(?CountryPackDryRun $run, CountryPackVersion $version, bool $whole = false): ?array
+    {
+        if ($run === null) {
+            return null;
+        }
+
+        $run->loadMissing(['runner:id,name', 'comparedWith:id,version_label']);
+
+        return [
+            'id' => (int) $run->id,
+            'verdict' => $run->verdict,
+            // Something may have changed since, and then this says nothing about what is written now.
+            'is_current' => self::isOf($run, $version),
+            'rules' => (int) $run->rules,
+            'cases_passed' => (int) $run->cases_passed,
+            'cases_failed' => (int) $run->cases_failed,
+            'rules_without_cases' => (int) $run->rules_without_cases,
+            'compared_with' => $run->comparedWith?->only(['id', 'version_label']),
+            'ran_by' => $run->runner?->name,
+            'ran_at' => $run->ran_at->toIso8601String(),
+            ...($whole ? ['results' => $run->results] : []),
+        ];
+    }
+
     public static function inForceBeside(CountryPackVersion $version): ?CountryPackVersion
     {
         return CountryPackVersion::query()

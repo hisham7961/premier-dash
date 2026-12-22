@@ -5,9 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\Monitoring\ReEvaluation;
+use App\Domain\Legal\Packs\PackDryRuns;
+use App\Domain\Legal\Packs\PackSheet;
+use App\Domain\Legal\Packs\PathToForce;
+use App\Domain\Legal\Packs\PlaceCoverage;
+use App\Domain\Legal\Rules\RuleCitation;
+use App\Domain\Legal\Rules\RuleWords;
 use App\Http\Controllers\Controller;
+use App\Http\Support\Refusal;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
@@ -92,7 +100,7 @@ class CountryPackController extends Controller
     }
 
     /** One pack, with its versions newest first. */
-    public function show(int $pack): JsonResponse
+    public function show(int $pack, PathToForce $path): JsonResponse
     {
         $row = CountryPack::query()
             ->with(['jurisdiction:id,code,level,name,name_ar,country_code,coverage_status'])
@@ -108,11 +116,20 @@ class CountryPackController extends Controller
             ->withCount('ruleVersions')
             ->orderByDesc('id')
             ->get();
+        $standing = PlaceCoverage::standingOf($row, BusinessTime::today()->toDateString());
 
         return response()->json([
             'data' => $this->present($row) + [
+                'topic_name' => RuleCitation::topics()[$row->topic] ?? null,
+                'standing' => PlaceCoverage::worded($standing),
                 'versions' => $versions
-                    ->map(fn (CountryPackVersion $version): array => $this->presentVersion($version))
+                    ->map(fn (CountryPackVersion $version): array => $this->presentVersion($version) + [
+                        'worded' => RuleWords::say('status.'.$version->status),
+                        // Where it stands on its way, and what somebody has to do next. One that was
+                        // replaced or taken back has come to the end of it.
+                        'path' => $version->isActive() || PackSheet::isOnItsWay($version) ? $path->ofPack($version) : null,
+                        'tried_out' => PackDryRuns::told(PackDryRuns::last($version), $version),
+                    ])
                     ->all(),
             ],
             'meta' => ['note' => __('legal.country_pack_coverage_is_derived')],
@@ -135,10 +152,7 @@ class CountryPackController extends Controller
         [$pack, $problems] = $this->registry->createPack($data, $request->user());
 
         if ($pack === null) {
-            return response()->json(
-                ['message' => __('legal.country_pack_rejected'), 'problems' => $problems],
-                in_array('unknown:jurisdiction_id', $problems, true) ? 404 : 422,
-            );
+            return Refusal::because($problems, 'legal_rules', in_array('unknown:jurisdiction_id', $problems, true) ? 404 : 422);
         }
 
         $this->audit->log('legal.country_pack.created', $pack, [], [
@@ -183,10 +197,7 @@ class CountryPackController extends Controller
         [$updated, $problems] = $this->registry->updatePack($row, $data);
 
         if ($updated === null) {
-            return response()->json(
-                ['message' => __('legal.country_pack_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         $this->audit->log('legal.country_pack.updated', $updated, array_keys($data), [], $request->user());
@@ -220,10 +231,7 @@ class CountryPackController extends Controller
         [$version, $problems] = $this->registry->recordVersion($row, $data, $request->user());
 
         if ($version === null) {
-            return response()->json(
-                ['message' => __('legal.country_pack_version_rejected'), 'problems' => $problems],
-                in_array('unknown:supersedes_id', $problems, true) ? 404 : 422,
-            );
+            return Refusal::because($problems, 'legal_rules', in_array('unknown:supersedes_id', $problems, true) ? 404 : 422);
         }
 
         $this->audit->log('legal.country_pack_version.recorded', $version, [], [
@@ -257,10 +265,7 @@ class CountryPackController extends Controller
         [$marked, $problems] = $this->registry->markVersion($row, $data['status'], $request->user());
 
         if ($marked === null) {
-            return response()->json(
-                ['message' => __('legal.country_pack_version_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         $this->audit->log('legal.country_pack_version.marked', $marked, ['status'], [
@@ -288,10 +293,7 @@ class CountryPackController extends Controller
         [$approval, $problems] = $this->registry->requestPublication($row, $request->user());
 
         if ($approval === null) {
-            return response()->json(
-                ['message' => __('legal.country_pack_version_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         $this->audit->log('legal.country_pack_version.publication_requested', $row, [], [
@@ -325,10 +327,7 @@ class CountryPackController extends Controller
         [$published, $problems] = $this->registry->publish($row, $request->user(), (int) $data['approval_id']);
 
         if ($published === null) {
-            return response()->json(
-                ['message' => __('legal.country_pack_version_rejected'), 'problems' => $problems],
-                in_array('unknown:approval', $problems, true) ? 404 : 422,
-            );
+            return Refusal::because($problems, 'legal_rules', in_array('unknown:approval', $problems, true) ? 404 : 422);
         }
 
         $this->audit->log('legal.country_pack_version.published', $published, ['status'], [
@@ -367,10 +366,7 @@ class CountryPackController extends Controller
         [$withdrawn, $problems] = $this->registry->withdrawVersion($row, $request->user(), $data['reason']);
 
         if ($withdrawn === null) {
-            return response()->json(
-                ['message' => __('legal.country_pack_version_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         $this->audit->log('legal.country_pack_version.withdrawn', $withdrawn, ['status'], [
@@ -402,36 +398,7 @@ class CountryPackController extends Controller
             return response()->json(['message' => __('legal.jurisdiction_not_found')], 404);
         }
 
-        $packs = CountryPack::query()
-            ->where('jurisdiction_id', $row->id)
-            ->get()
-            ->keyBy('topic');
-
-        // `activeVersion()` is a method rather than a relation, so it cannot be eager-loaded: asking
-        // each pack in the loop would be thirteen queries for a view that is one.
-        $active = CountryPackVersion::query()
-            ->whereIn('country_pack_id', $packs->pluck('id')->all())
-            ->where('status', CountryPackVersion::ACTIVE)
-            ->get()
-            ->keyBy('country_pack_id');
-
-        $topics = [];
-
-        foreach (CountryPack::TOPICS as $topic) {
-            $pack = $packs->get($topic);
-            $live = $pack === null ? null : $active->get($pack->id);
-
-            $topics[] = [
-                'topic' => $topic,
-                'pack_id' => $pack === null ? null : (int) $pack->id,
-                'test_only' => $pack?->isSynthetic() ?? false,
-                'status' => $live?->status,
-                'version_label' => $live?->version_label,
-                'effective_from' => $live?->effective_from?->toDateString(),
-                // No active version is not a figure of zero. Nothing is held for this topic.
-                'has_content' => $live !== null && ! ($pack?->isSynthetic() ?? false),
-            ];
-        }
+        $on = BusinessTime::today()->toDateString();
 
         return response()->json([
             'data' => [
@@ -443,7 +410,8 @@ class CountryPackController extends Controller
                     'coverage_status' => $row->coverage_status,
                     'has_coverage' => $row->hasCoverage(),
                 ],
-                'topics' => $topics,
+                'on' => $on,
+                ...PlaceCoverage::of($row, $on),
             ],
             'meta' => ['note' => __('legal.country_pack_coverage_is_derived')],
         ]);
