@@ -19210,7 +19210,7 @@
         "/api/v1/legal/entities/{entity}/audit-runs/{run}": {
             "get": {
                 "operationId": "legalEntitiesAuditRunsShow",
-                "summary": "One §11 historical sweep: its periods, its findings, and what was withheld from this reader. periods is the list of them and period_counts says how many were examined, could not be checked and were not reached, under the same name on every answer about a sweep. Each period names the approved rule versions that governed it, read at its own dates and never at today's, which is what makes a historical conclusion reproducible against the law that applied then rather than the law that applies now. A period before a rate change is judged on the old rate and a period after it on the new one, and where the law changed inside a period each sale is judged by the version in force on its own day, with every version that was read named beside the days it answered for. Where two approved versions claim the same date and nothing says which replaced which, that is the finding, and no difference is computed. A period is examined only where the comparison was made: one that has not ended yet, one with no sales, and one where the tax engine could produce no figure are not_checked with their reasons, and where the approved rates reach only part of a period's sales the finding is the part they do not reach, with no difference reported. not_checked and not_attempted are separate keys beside findings, with a bilingual reason on every not-checked entry, because a client rendering only the findings would present a sweep over an empty mirror as a clean one. Every finding carries all seven attributes §11 names — type, scope, evidence, methodology, confidence, affected periods and remediation — where evidence is references, counts and rule version identifiers and never a value anybody typed into the accounting source, and confidence says what the finding rests on rather than how likely it is, because a percentage beside a finding would read as a measurement this platform cannot make. The figures inside a finding need both finance.view_tax and legal.view_financial_exposure, since they put tax the source posted beside tax a rule states; a reader holding fewer gets the finding with its numbers named as withheld and the grants that would open them listed, never a finding whose difference silently reads as nothing. Which rule version decided a period is never withheld: it is public legal knowledge already served by the rule registry. Every response states that this is a set of checks and not an audit opinion, an assurance conclusion, a certification or a sign-off.",
+                "summary": "One §11 historical sweep: its periods, its findings, and what was withheld from this reader. periods is the list of them and period_counts says how many were examined, could not be checked and were not reached, under the same name on every answer about a sweep. Each period names the approved rule versions that governed it, read at its own dates and never at today's, which is what makes a historical conclusion reproducible against the law that applied then rather than the law that applies now. A period before a rate change is judged on the old rate and a period after it on the new one, and where the law changed inside a period each sale is judged by the version in force on its own day, with every version that was read named beside the days it answered for. Where two approved versions claim the same date and nothing says which replaced which, that is the finding, and no difference is computed. A period is examined only where the comparison was made: one that has not ended yet, one with no sales, and one where the tax engine could produce no figure are not_checked with their reasons, and where the approved rates reach only part of a period's sales the finding is the part they do not reach, with no difference reported. not_checked and not_attempted are separate keys beside findings, with a bilingual reason on every not-checked entry, because a client rendering only the findings would present a sweep over an empty mirror as a clean one. Every finding carries all seven attributes §11 names — type, scope, evidence, methodology, confidence, affected periods and remediation — where evidence is references, counts and rule version identifiers and never a value anybody typed into the accounting source, and confidence says what the finding rests on rather than how likely it is, because a percentage beside a finding would read as a measurement this platform cannot make. The figures inside a finding need both finance.view_tax and legal.view_financial_exposure, since they put tax the source posted beside tax a rule states; a reader holding fewer gets the finding with its numbers named as withheld and the grants that would open them listed, never a finding whose difference silently reads as nothing. Which rule version decided a period is never withheld: it is public legal knowledge already served by the rule registry. The requests to deal with a finding come with it, and one whose task is done says what was done and names the paper that shows it, to a reader who may read the words and know of the paper. Every response states that this is a set of checks and not an audit opinion, an assurance conclusion, a certification or a sign-off.",
                 "tags": [
                     "Analytics"
                 ],
@@ -19977,7 +19977,7 @@
         "/api/v1/legal/entities/{entity}/books-audit/findings/{finding}": {
             "get": {
                 "operationId": "legalEntitiesBooksAuditFindingsShow",
-                "summary": "One finding under the seven names every finding carries: type, scope, evidence, method, confidence, affected periods and remediation. Evidence is references, dates and recorded values; a value that needs a permission of its own says it is withheld, and so does the name of the party, which is looked up for a reader who may see parties and is stored in no finding. With it come the explanation somebody gave and whether it still stands for the present amount, the requests to put it right with the state of their tasks, and the people who may be asked, for a reader who may ask. 404 for a finding of another entity's company, of a company or a second company the reader may not open, or of a check they may not read: the answer does not say which.",
+                "summary": "One finding under the seven names every finding carries: type, scope, evidence, method, confidence, affected periods and remediation. Evidence is references, dates and recorded values; a value that needs a permission of its own says it is withheld, and so does the name of the party, which is looked up for a reader who may see parties and is stored in no finding. With it come the explanation somebody gave and whether it still stands for the present amount, the requests to put it right with the state of their tasks, and the people who may be asked, for a reader who may ask. A request whose task is done says who finished it and when, what was done, and the paper that shows it; words that may name somebody say they are withheld, a paper this reader may not know of is null, and `may_finish` says whether they could finish the task themselves. 404 for a finding of another entity's company, of a company or a second company the reader may not open, or of a check they may not read: the answer does not say which.",
                 "tags": [
                     "Analytics"
                 ],
@@ -35655,9 +35655,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_entities"
+                    "legal.manage_entities",
+                    "tax.manage_registrations"
                 ],
-                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_entities, tax.manage_registrations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -35789,9 +35790,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_entities"
+                    "legal.manage_entities",
+                    "tax.manage_registrations"
                 ],
-                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_entities, tax.manage_registrations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -35859,9 +35861,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_entities"
+                    "legal.manage_entities",
+                    "tax.manage_registrations"
                 ],
-                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_entities, tax.manage_registrations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -44140,7 +44143,7 @@
         "/api/v1/legal/inbox/tasks/{task}/progress": {
             "post": {
                 "operationId": "legalInboxTasksProgress",
-                "summary": "Say how far along your own task is: started, stopped with a reason, or done. Only the person holding it, on reading permission alone. Finishing a task is a statement about work and never about compliance.",
+                "summary": "Say how far along your own task is: started, stopped with a reason, or done. Only the person holding it, on reading permission alone. Finishing takes `completion_note`, what was done, and `completion_document_id`, a paper of the same entity that shows it and that the holder could open themselves; either may be left out unless the kind of work asks for one of them. Finishing a task is a statement about work and never about compliance.",
                 "tags": [
                     "Analytics"
                 ],
@@ -57043,7 +57046,7 @@
         "/api/v1/legal/tasks/{task}": {
             "patch": {
                 "operationId": "legalTasksUpdate",
-                "summary": "Move a task's state, record progress, or set the team's own target. Blocking states its reason and finishing names the person, both because the database insists. Progress on a live task is capped below complete: an open task reading 100% is the kind of almost-true a reader rounds up. Done and cancelled are the end — new work is a new task, so the record of what was finished under the rules of the day survives a change in the law. Finishing a task is a claim about effort and never about compliance.",
+                "summary": "Move a task's state, record progress, or set the team's own target. Blocking states its reason and finishing names the person, both because the database insists. Progress on a live task is capped below complete: an open task reading 100% is the kind of almost-true a reader rounds up. Done and cancelled are the end — new work is a new task, so the record of what was finished under the rules of the day survives a change in the law. Finishing takes `completion_note`, what was done, and `completion_document_id`, a paper of the same entity that shows it. Some kinds of work ask for one of the two. A paper the caller could not open themselves is refused as one that is not there. Finishing a task is a claim about effort and never about compliance.",
                 "tags": [
                     "Analytics"
                 ],
@@ -63123,6 +63126,256 @@
                 ],
                 "description": "Requires: targets.manage. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/tax/changes/{approval}": {
+            "get": {
+                "operationId": "taxChangesShow",
+                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "approval",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "tax.view_registrations"
+                ],
+                "description": "Requires: tax.view_registrations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/tax/changes/{approval}/approval": {
+            "post": {
+                "operationId": "taxChangesApprove",
+                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "approval",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/GuardrailHeld"
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/GuardrailRefused"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "tax.view_registrations",
+                    "tax.approve_settings"
+                ],
+                "description": "Requires: tax.view_registrations, tax.approve_settings. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "x-requires-recent-authentication": true,
+                "x-guardrail": "approval.grant",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/tax/changes/{approval}/refusal": {
+            "post": {
+                "operationId": "taxChangesReject",
+                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "approval",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "tax.view_registrations"
+                ],
+                "description": "Requires: tax.view_registrations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/tax/changes/{approval}/withdrawal": {
+            "post": {
+                "operationId": "taxChangesWithdraw",
+                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "approval",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "tax.view_registrations"
+                ],
+                "description": "Requires: tax.view_registrations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/tax/consistency": {
