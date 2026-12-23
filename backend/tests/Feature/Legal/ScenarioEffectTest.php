@@ -389,6 +389,26 @@ final class ScenarioEffectTest extends TestCase
         self::assertNull($again()->json('meta.reproduced_exactly'));
     }
 
+    #[Test]
+    public function a_run_that_shows_companies_together_closes_when_its_reader_loses_one_of_them(): void
+    {
+        $planner = $this->everyone();
+        $id = $this->saved($planner, LegalScenarioType::THRESHOLD_CROSSING, [
+            'jurisdiction_ids' => [$this->home->id], 'supposed_turnover' => '150000', 'running_costs' => '120000', 'currency' => 'KWD',
+        ], ['legal_entity_id' => $this->first->id], self::ALL);
+        $first = $this->outcomeOf($planner, $id, self::ALL)->assertOk();
+        self::assertSame(['140000.000', '190000.000', '50000.000'], $this->amounts($this->part($first->json('data'), 'group'), 'sales'));
+
+        // The question is about the first company, whose books they still see. The answer was not of those alone.
+        $planner->companyAccess()->where('company_id', $this->secondCompany)->delete();
+        $this->app->forgetScopedInstances();
+        $closed = $this->actingAs(User::query()->findOrFail($planner->id))
+            ->getJson('/api/v1/legal/simulations/'.$id.'/runs/'.$first->json('meta.run.id').'?company_id='.$this->companyId)
+            ->assertStatus(422)
+            ->assertJsonPath('problems.0.code', 'this_run_rested_on_figures_you_may_no_longer_see');
+        self::assertStringNotContainsString('140000', (string) $closed->getContent());
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private function everyone(): User
