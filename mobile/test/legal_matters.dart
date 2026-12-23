@@ -221,6 +221,17 @@ const noRuleNamed = {
   'may_change': true,
 };
 
+/// A risk no authority has decided a fine for.
+const noFine = {
+  'standing': null,
+  'waiting': null,
+  'earlier': <Json>[],
+  'left': null,
+  'payments': <Json>[],
+  'withheld': false,
+  'may': {'record': false, 'pay': false, 'loosen': false, 'put_on_its_tax': false},
+};
+
 /// One risk with everything the page of one says about it.
 Json oneRisk([Json over = const {}, Json closure = const {}]) => {
   'data': {
@@ -238,8 +249,15 @@ Json oneRisk([Json over = const {}, Json closure = const {}]) => {
         'description': 'Line by line.',
         'provenance': 'observed',
         'recorded_at': '2026-12-22T16:52:48.000000Z',
+        'recorded_by': 'Second reader',
+        'content_digest': null,
+        'document': null,
+        'affects': <Json>[],
       },
     ],
+    'tied_papers': <Json>[],
+    'obligation': null,
+    'fine': noFine,
     'corrective_actions': <Json>[],
     'cases': <Json>[],
     'may_move_to': ['in_hand', 'awaiting_review'],
@@ -375,6 +393,9 @@ Json oneCase([Json over = const {}]) => {
     'decision_summary': null,
     'decision_summary_ar': null,
     'decision_document': null,
+    'authority_id': null,
+    'fines': <Json>[],
+    'fine_on': <Json>[],
     'chain': {
       'contests': <Json>[],
       'contested_by': <Json>[],

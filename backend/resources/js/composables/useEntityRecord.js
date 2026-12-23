@@ -40,6 +40,8 @@ export function provideEntityRecord(entityId) {
         taxNumber: auth.can('tax.manage_registrations'),
         parties: auth.can('legal.view_sensitive_parties'),
         money: auth.can('finance.view'),
+        /** What was typed into its books by hand. No engagement opens that to somebody from outside. */
+        entries: auth.can('finance.view') && !auth.isFromOutside,
         papers: auth.can('legal.manage_documents'),
     };
 

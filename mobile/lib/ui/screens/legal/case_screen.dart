@@ -12,6 +12,9 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'case_acts.dart';
+import 'case_correction.dart';
+import 'duty_pieces.dart' show linkerOf;
+import 'fine_pieces.dart';
 import 'form_asks.dart';
 import 'paper_pieces.dart';
 import 'record_trail.dart';
@@ -19,6 +22,7 @@ import 'risk_acts.dart';
 import 'risk_screen.dart';
 import 'risk_words.dart';
 import 'searched_list.dart' show bothOf;
+import 'tax_pieces.dart' show settled;
 
 class CaseScreen extends StatelessWidget {
   const CaseScreen({super.key, required this.desk, required this.id});
@@ -48,6 +52,7 @@ class CaseScreen extends StatelessWidget {
       regions: (context, one, _) => [
         _head(context, strings, one),
         _lead(context, strings, one),
+        if (CaseFine.isCalledFor(desk, one)) CaseFine(desk: desk, one: one),
         _matter(context, strings, one),
         if (desk.auth.user?.can('legal.view_privileged') ?? false) _Papers(desk: desk, one: one),
         FoldedParts([
@@ -57,6 +62,7 @@ class CaseScreen extends StatelessWidget {
             children: [
               RecordTrail(
                 rowsOf(one['trail']),
+                link: linkerOf(context, desk),
                 words: (field, value) => switch (field) {
                   'type' => strings('legal.risk.caseType.$value'),
                   'stage' => strings('legal.risk.caseStage.$value'),
@@ -219,7 +225,16 @@ class CaseScreen extends StatelessWidget {
               ),
               quiet: true,
             ),
-          ]),
+          ])
+        // Whatever ended stays as it ended.
+        else if (desk.mayOblige && listOf(one['may_move_to']).isNotEmpty)
+          ActRow([
+            RecordAct.asking(
+              strings('legal.case.correct.title'),
+              () => CaseCorrection(desk: desk, one: one),
+              quiet: true,
+            ),
+          ], done: (answer) => settled(context, answer)),
       ],
     );
   }

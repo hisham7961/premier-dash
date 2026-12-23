@@ -372,6 +372,9 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Legal/Restore/EntityRestore.php::user_legal_entity_access' => 'A command run on the server, ending an engagement that comes back out of a copy. Only the day the same adviser was next engaged for the same business is read.',
         'app/Console/Commands/UpgradeInstallation.php::legal_entity_module_switches' => 'A command run on the server, asking which parts of the centre were ever turned on or off. Only the names of parts come out, and of no business.',
         'app/Console/Commands/UpgradeInstallation.php::legal_monitoring_runs' => 'The same command, counting the businesses nothing was ever worked out for. Only a number comes out.',
+        'app/Domain/Legal/Workspace/LegalSearch.php::legal_obligations' => 'What a filing is called, by the duty it answers, asked of filings the search already found through their model. It puts the nearest name first.',
+        'app/Domain/Legal/Workspace/Search/GroupKinds.php::intercompany_arrangements' => 'The same for a pricing file, by the agreement it is about.',
+        'app/Domain/Legal/Workspace/Search/LawKinds.php::legal_guardrail_policy_versions' => 'The same for a guardrail policy, by the title of its latest version.',
         'app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php::legal_documents' => 'Not a statement. It tells the model the name of another tool, which reads through the model.',
     ];
 
@@ -485,10 +488,12 @@ final class EveryTableIsIsolatedTest extends TestCase
                 continue;
             }
 
-            $sql = $class::query()->toBase()->toRawSql();
+            $table = (new $class)->getTable();
+            // Kept over one set of books: no company is held, and of the rows without one no entity is.
+            $sql = str_replace(sprintf('(1 = 0 or ("%s"."company_id" is null and 0 = 1))', $table), '1 = 0', $class::query()->toBase()->toRawSql());
 
             if (preg_match('/\bwhere 1 = 0\b|"scope_kind" = \'global\'\)+$/', $sql) === 1) {
-                $held[(new $class)->getTable()] = $class;
+                $held[$table] = $class;
             }
         }
 

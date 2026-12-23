@@ -224,9 +224,18 @@ final class SyncStatusTool implements AiTool
     /** @return array{string, string} hours up to two days, and days from there */
     private function age(int $hours): array
     {
+        $count = $hours < 48 ? $hours : intdiv($hours, 24);
+        // Arabic counts three to ten in the plural, and from eleven on in the singular again.
+        $few = $count % 100 >= 3 && $count % 100 <= 10;
+
         return $hours < 48
-            ? [$hours.' hours', $hours.' ساعة']
-            : [intdiv($hours, 24).' days', intdiv($hours, 24).' يوماً'];
+            ? [$count.' hours', $count.($few ? ' ساعات' : ' ساعة')]
+            : [$count.' days', match (true) {
+                $count === 2 => 'يومان',
+                $few => $count.' أيام',
+                $count % 100 > 10 => $count.' يوماً',
+                default => $count.' يوم',
+            }];
     }
 
     /**

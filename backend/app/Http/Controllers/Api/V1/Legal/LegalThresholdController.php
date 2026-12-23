@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
@@ -81,6 +82,12 @@ class LegalThresholdController extends Controller
                 'near_from' => ThresholdPosition::NEAR_FROM,
                 'near_note' => __('legal.threshold_near_is_our_own_mark', ['share' => ThresholdPosition::NEAR_FROM]),
                 'may_read_figures' => $mayReadFigures && $everyBookIsOpen,
+                // What each figure is called. A row says so of its own, and the phone app of the release
+                // before looks for it here.
+                'figures' => [...DerivedFigure::catalogue(), ...array_map(
+                    static fn (array $named): array => ['label' => $named['en'], 'label_ar' => $named['ar']],
+                    array_filter(array_column($position['thresholds'] ?? [], 'measures_name', 'measures')),
+                )],
             ],
         ]);
     }

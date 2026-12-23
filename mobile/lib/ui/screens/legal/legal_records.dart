@@ -12,7 +12,9 @@ import '../../../models/json.dart' show idOf;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import 'adviser_screen.dart';
+import 'advisers_screen.dart';
 import 'agreement_screen.dart';
+import 'agreements_screen.dart';
 import 'approvals_screen.dart';
 import 'audit_check_screen.dart';
 import 'audit_comparison_screen.dart';
@@ -30,21 +32,26 @@ import 'crossing_screen.dart';
 import 'custom_report_screen.dart';
 import 'data_room_screen.dart';
 import 'data_rooms_screen.dart';
+import 'dealings_screen.dart';
 import 'decision_screen.dart';
 import 'document_screen.dart';
 import 'duty_screen.dart';
 import 'engagement_screen.dart';
+import 'entities_compared_screen.dart';
 import 'entity_access_screen.dart';
 import 'entity_file_screen.dart';
 import 'everybodys_work_screen.dart';
 import 'executive_review_screen.dart';
 import 'executive_reviews_screen.dart';
 import 'expansion_study_screen.dart';
+import 'filing_adjustments_screen.dart';
+import 'filing_reports_screen.dart';
 import 'filing_screen.dart';
 import 'guardrail_decision_screen.dart';
 import 'guardrail_pieces.dart';
 import 'guardrail_policy_screen.dart';
 import 'inbox_screen.dart';
+import 'industry_coverage_screen.dart';
 import 'jurisdiction_screen.dart';
 import 'legal_history_screen.dart';
 import 'legal_modules.dart';
@@ -57,11 +64,15 @@ import 'onboarding_steps_screen.dart';
 import 'outside_screen.dart';
 import 'pack_screen.dart';
 import 'paper_pieces.dart';
+import 'presence_screen.dart';
 import 'pricing_file_screen.dart';
+import 'pricing_files_screen.dart';
 import 'product_cases_screen.dart';
 import 'product_file_screen.dart';
+import 'product_makers_screen.dart';
 import 'product_markets_screen.dart';
 import 'redacted_copy_screen.dart';
+import 'related_parties_screen.dart';
 import 'related_party_screen.dart';
 import 'risk_screen.dart';
 import 'risks_screen.dart';
@@ -69,6 +80,7 @@ import 'rule_version_screen.dart';
 import 'scenario_screen.dart';
 import 'source_screen.dart';
 import 'status_screen.dart';
+import 'supply_kinds_screen.dart';
 import 'tax_alternatives_screen.dart';
 import 'tax_matters_screen.dart';
 import 'tax_reconciliation_screen.dart';
@@ -77,6 +89,7 @@ import 'tax_standing_screen.dart';
 import 'tax_withholding_screen.dart';
 import 'tax_working_screen.dart';
 import 'tax_workings_screen.dart';
+import 'treaties_screen.dart';
 import 'treaty_screen.dart';
 import 'what_applies_screen.dart';
 import 'workspace_screen.dart';
@@ -120,6 +133,27 @@ Widget? _ofTax(Uri address, AuthController auth, FiltersController filters) {
     _ => null,
   };
 }
+
+/// A page behind the first one of a part, where the web has a tab for it.
+Widget? _behind(String path, AuthController auth, FiltersController filters) => switch (path) {
+  '/legal/filings/reports' => FilingReportsScreen(auth: auth, filters: filters),
+  '/legal/filings/adjustments' => FilingAdjustmentsScreen(auth: auth, filters: filters),
+  '/legal/industries/coverage' => IndustryCoverageScreen(auth: auth, filters: filters),
+  '/legal/products/recalls' => ProductRecallsScreen(auth: auth, filters: filters),
+  '/legal/products/reports' => ProductReportsScreen(auth: auth, filters: filters),
+  '/legal/products/parties' => ProductMakersScreen(auth: auth, filters: filters),
+  '/legal/cross-border/classifications' => SupplyKindsScreen(auth: auth, filters: filters),
+  '/legal/cross-border/by-country' => DealingsScreen(auth: auth, filters: filters),
+  '/legal/cross-border/presence' => PresenceScreen(auth: auth, filters: filters),
+  '/legal/cross-border/related-parties' => RelatedPartiesScreen(auth: auth, filters: filters),
+  '/legal/cross-border/agreements' => AgreementsScreen(auth: auth, filters: filters),
+  '/legal/cross-border/transfer-pricing' => PricingFilesScreen(auth: auth, filters: filters),
+  '/legal/cross-border/treaties' => TreatiesScreen(auth: auth, filters: filters),
+  '/legal/cross-border/entities' => EntitiesComparedScreen(auth: auth, filters: filters),
+  // The engagements stand above the advisers here, on one page.
+  '/legal/advisors/engagements' => AdvisersScreen(auth: auth, filters: filters),
+  _ => null,
+};
 
 /// Null where no page of this phone is about a record at that address, or where it does not say
 /// whose record it is and the page has to know.
@@ -283,7 +317,9 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     );
   }
 
-  if (_ofTax(address, auth, filters) case final page?) return page;
+  if (_ofTax(address, auth, filters) ?? _behind(address.path, auth, filters) case final page?) {
+    return page;
+  }
 
   // A check is asked of one company's books, and those name the entity where the address does not.
   final books = asked('company');

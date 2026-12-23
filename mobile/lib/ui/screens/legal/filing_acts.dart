@@ -306,6 +306,9 @@ class FilingActs {
       for (final key in const ['pdf', 'xlsx', 'csv', 'xml', 'json', 'xbrl', 'ixbrl'])
         if (offered.contains(key)) key,
     ];
+    // The authority's own, approved for this form and period. Each says what kind of file it is.
+    final layouts = rowsOf(_may['layouts']);
+    const ownLayout = 'layout';
     final end = '${one['period_to']}';
 
     return RecordAct(
@@ -330,11 +333,29 @@ class FilingActs {
             held: {
               'format': 'pdf',
               if (versions.length == 1) 'taxonomy': '${versions.single['id']}',
+              if (layouts.length == 1) 'layout': '${layouts.single['id']}',
             },
             asks: (answers) => [
               FormAsk.choice('format', _said('documents.format'), [
                 for (final key in formats) (key, formatName(key), null),
+                if (layouts.isNotEmpty) (ownLayout, _said('documents.ownLayout'), null),
               ], required: true),
+              if (answers['format'] == ownLayout) ...[
+                FormAsk.choice('layout', _said('documents.layout'), [
+                  for (final row in layouts)
+                    (
+                      '${row['id']}',
+                      _said('documents.inLayout', {
+                        'layout': isolated(
+                          inLanguage(strings, row['title'], row['title_ar']) ?? '${row['id']}',
+                        ),
+                        'format': isolated(formatName(row['format'])),
+                      }),
+                      null,
+                    ),
+                ], required: true),
+                _says('noRoom', _said('documents.inLayoutNote')),
+              ],
               if (inTaxonomy.contains(answers['format']))
                 versions.isEmpty
                     ? _says('taxonomy', _said('documents.noTaxonomy'), holds: true)
@@ -343,11 +364,16 @@ class FilingActs {
                           ('${row['id']}', versionName(strings, row), null),
                       ], required: true),
             ],
-            send: (answers) => _api.makeDocument(_id, {
-              'format': answers['format'],
-              if (inTaxonomy.contains(answers['format']))
-                'taxonomy_id': int.parse('${answers['taxonomy']}'),
-            }),
+            send: (answers) => _api.makeDocument(
+              _id,
+              answers['format'] == ownLayout
+                  ? {'layout_id': int.parse('${answers['layout']}')}
+                  : {
+                      'format': answers['format'],
+                      if (inTaxonomy.contains(answers['format']))
+                        'taxonomy_id': int.parse('${answers['taxonomy']}'),
+                    },
+            ),
           );
         },
       ),

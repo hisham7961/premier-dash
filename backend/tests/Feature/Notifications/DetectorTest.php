@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Notifications;
 
 use App\Domain\Analytics\Kpi\InventoryMetrics;
+use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\Detectors\ExpiringStockDetector;
 use App\Domain\Notifications\Detectors\LargeOrderDetector;
@@ -266,6 +267,47 @@ final class DetectorTest extends TestCase
         self::assertSame(12, $candidates[0]->data['failing_steps']);
     }
 
+    /** One alert about Odoo would leave whoever reads it to find out which of the two has stopped. */
+    #[Test]
+    public function each_account_that_fails_has_its_own_alert_which_names_it_and_opens_it(): void
+    {
+        $second = $this->secondAccount();
+
+        foreach ([$this->connection, $second] as $account) {
+            $this->checkpoint('companies', failures: 5, account: $account);
+            $this->checkpoint('invoices', failures: 5, account: $account);
+        }
+
+        $found = [];
+
+        foreach ((new SyncFailingDetector)->detect($this->window()) as $candidate) {
+            $found[$candidate->odooAccountId] = $candidate;
+        }
+
+        self::assertEqualsCanonicalizing([$this->connection->id, $second->id], array_keys($found));
+        self::assertNotSame($found[$this->connection->id]->dedupeKey, $found[$second->id]->dedupeKey);
+
+        foreach ([$this->connection, $second] as $account) {
+            self::assertStringContainsString($account->name, $found[$account->id]->title);
+            self::assertStringContainsString($account->name, $found[$account->id]->titleAr);
+            self::assertSame("/admin/sync?connection={$account->id}", $found[$account->id]->deepLink);
+        }
+    }
+
+    /** Nothing arrives from it because somebody wanted it so. */
+    #[Test]
+    public function an_account_switched_off_is_not_reported_as_failing(): void
+    {
+        $second = $this->secondAccount();
+        $this->checkpoint('companies', failures: 5);
+        $this->checkpoint('companies', failures: 5, lastSuccess: CarbonImmutable::now()->subMonth(), account: $second);
+        $second->forceFill(['is_active' => false])->save();
+
+        $found = iterator_to_array((new SyncFailingDetector)->detect($this->window()), false);
+
+        self::assertSame([$this->connection->id], array_map(static fn (Candidate $one): ?int => $one->odooAccountId, $found));
+    }
+
     #[Test]
     public function a_step_that_has_merely_blipped_is_not_an_alert(): void
     {
@@ -453,10 +495,18 @@ final class DetectorTest extends TestCase
         ]);
     }
 
-    private function checkpoint(string $stepKey, int $failures, ?CarbonImmutable $lastSuccess = null): SyncCheckpoint
+    private function secondAccount(): OdooConnection
+    {
+        $account = $this->connection->replicate()->fill(['name' => 'Second account', 'base_url' => 'https://second-account.odoo.example']);
+        $account->save();
+
+        return $account;
+    }
+
+    private function checkpoint(string $stepKey, int $failures, ?CarbonImmutable $lastSuccess = null, ?OdooConnection $account = null): SyncCheckpoint
     {
         return SyncCheckpoint::query()->create([
-            'odoo_connection_id' => $this->connection->id,
+            'odoo_connection_id' => ($account ?? $this->connection)->id,
             'model' => 'sale.order',
             'step_key' => $stepKey,
             'consecutive_failures' => $failures,

@@ -195,6 +195,7 @@ They grow. The first two are the ones to watch in a backup.
 | How long it is left alone | 60 seconds | `premier.ai.breaker.cooldown_seconds`, `AI_BREAKER_COOLDOWN_SECONDS` | One question is let through as a trial |
 | Size of an attached file | 10 MB | `premier.ai.attachments.max_bytes`, `AI_ATTACHMENT_MAX_BYTES` | Refused with a sentence. The same number holds for a legal document |
 | Waiting for the malware scan of an upload, where one is connected | 30 seconds | `premier.ai.attachments.clamav.seconds`, `CLAMAV_SECONDS` | The file is held and opens for nobody. The scanner is asked again within five minutes, with more time |
+| The time the scanner is given then | 150 seconds | `ClamAvScanner::PATIENCE` | The file goes on being held and the scanner is asked again |
 | Files in one conversation | 20 | `premier.ai.attachments.max_per_conversation`, `AI_ATTACHMENT_MAX_PER_CONVERSATION` | Refused with a sentence |
 | Files with one question | 4 | `premier.ai.attachments.max_per_question`, `AI_ATTACHMENT_MAX_PER_QUESTION` | Refused with a sentence |
 | Text kept of one file | 200,000 characters | `premier.ai.attachments.max_text_characters`, `AI_ATTACHMENT_MAX_TEXT_CHARACTERS` | The rest is not read, and the file is marked as read in part |
@@ -203,8 +204,6 @@ They grow. The first two are the ones to watch in a backup.
 | Columns read of a table | 64 | `premier.ai.attachments.max_columns`, `AI_ATTACHMENT_MAX_COLUMNS` | Marked as read in part |
 | Pages of a PDF that are told apart | 200 | `premier.ai.attachments.max_pages`, `AI_ATTACHMENT_MAX_PAGES` | The text of a longer one is read all the same, and no page is named for a passage of it |
 | One part of a PDF once it is unpacked | 32 MB | `premier.ai.attachments.max_inflated_stream_bytes`, `AI_ATTACHMENT_MAX_INFLATED_STREAM_BYTES` | That part is not read |
-| Waiting for the malware scanner while somebody uploads a file, where one is connected | 30 seconds | `premier.ai.attachments.clamav.seconds`, `CLAMAV_SECONDS` | The file is kept and opens for nobody until the scanner has looked at it, which is tried again every five minutes |
-| The time the scanner is given then | 150 seconds | `ClamAvScanner::PATIENCE` | The same |
 | Length of a recording | 120 seconds | `premier.ai.voice.max_seconds`, `AI_VOICE_MAX_SECONDS` | Refused with a sentence |
 | Size of a recording | 25 MB | `premier.ai.voice.max_bytes`, `AI_VOICE_MAX_BYTES` | Refused with a sentence. The web server stops earlier, see section 10 |
 
@@ -247,7 +246,7 @@ question that does not fit is refused.
 | Between two readings of one source when somebody asks for it | 2 minutes | `ReadOnRequest::MINUTES_BETWEEN` | Refused with a sentence |
 | Readings of official texts the legal officer begins in one run, and searches for where a law is published | 2 of each | `LawCoverage::BEGUN_AT_ONCE` | The rest is left for its next run, which says how many |
 | Pages kept from one search for where a law is published | 20 | `KeptPages::AT_MOST` | The rest is counted and not kept |
-| Times a model may search the web for one question | 5 | `SourceFinder::SEARCHES` | What the spending limit has to cover before a search is asked for |
+| Searches of the web a spending limit has to cover before one question is asked | 5 | `SourceFinder::SEARCHES` | The question is not asked. What the provider charges is what counts afterwards |
 | Rows in one file of records | 500 | `RecordsFile::MOST_ROWS` | The whole file is refused and nothing is written |
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |
