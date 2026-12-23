@@ -533,6 +533,100 @@ void main() {
       expect(body, isNot(contains('kind')), reason: 'what it is for would be another registration');
     });
 
+    testWidgets('a registration for a tax is kept only by whoever may keep those', (tester) async {
+      const why = {
+        'en': 'It needs the permission “See tax registrations”.',
+        'ar': 'يحتاج إلى صلاحية «الاطلاع على التسجيلات الضريبية».',
+      };
+      final page = await open(
+        tester,
+        'registrations',
+        registrations: [
+          {
+            'id': 41,
+            'is_tax': true,
+            'kind_name': called('Tax registration', 'تسجيل ضريبي'),
+            'masked': true,
+            'withheld_because': why,
+          },
+          registrationOf({
+            'id': 42,
+            'kind': 'trade_licence',
+            'kind_name': called('Commercial licence', 'رخصة تجارية'),
+            'is_tax': false,
+          }),
+        ],
+        permissions: const ['legal.view', 'legal.manage_entities'],
+      );
+      expect(page.says(why['en']!), isTrue);
+      expect(page.says('Nobody has said how often'), isFalse, reason: 'withheld is not unknown');
+
+      await page.tap('Tax registration');
+      expect(page.says('Change'), isFalse, reason: 'which one it is cannot be seen');
+
+      await page.tap('Commercial licence');
+      expect(page.says('Change'), isTrue);
+
+      await page.tap('Add');
+      await page.tap('Registered for');
+      expect(page.says('Value added tax'), isFalse, reason: 'a kind this reader does not keep');
+    });
+
+    testWidgets('a change that waits is not called done, and is decided where it was asked', (
+      tester,
+    ) async {
+      const waits = {'text': 'Nothing has changed yet.', 'text_ar': 'لم يتغيّر شيء بعد.'};
+      final page = await open(
+        tester,
+        'registrations',
+        more: {
+          '$_at/registrations': registrationsFor(
+            writer,
+            [registrationOf()],
+            {
+              'waiting': [
+                {
+                  'id': 7,
+                  'operation': 'legal.tax_registration.change',
+                  'operation_label': {'en': 'Change a tax registration', 'ar': 'تغيير تسجيل ضريبي'},
+                  'status': 'pending',
+                  'payload_digest': 'a' * 64,
+                  'summary': [
+                    {
+                      'label': {'en': 'Number', 'ar': 'الرقم'},
+                      'kind': 'typed',
+                      'text': {'en': 'EXAMPLE-VAT-2', 'ar': 'EXAMPLE-VAT-2'},
+                    },
+                  ],
+                  'requested_by': 'Test clerk',
+                  'requested_at': '2026-05-01T08:00:00Z',
+                  'request_note': null,
+                  'is_mine': true,
+                  'may_decide': false,
+                  'needs_somebody_else': true,
+                },
+              ],
+            },
+          ),
+          'PATCH $_at/registrations/41': (
+            202,
+            {
+              'data': <String, dynamic>{},
+              'meta': {'waits': waits},
+            },
+          ),
+        },
+      );
+      page.inOrder(['Waiting for approval', 'Change a tax registration', 'EXAMPLE-VAT-2']);
+      expect(page.says('Read and decide'), isFalse, reason: 'whoever asked does not decide');
+
+      await page.tap('Value added tax');
+      await page.tap('Change');
+      await page.day('Changed on', '07/01/2026');
+      await page.tap('Save');
+      expect(page.says(waits['text']!), isTrue);
+    });
+
     testWidgets('an authority is one of those of the place chosen', (tester) async {
       final page = await open(
         tester,

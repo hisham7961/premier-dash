@@ -365,7 +365,7 @@ class _Asking extends StatelessWidget {
             )
           else
             for (final line in rowsOf(request['summary']))
-              _About(line, auth: auth, filters: filters),
+              RequestLine(line, auth: auth, filters: filters),
         ],
         const SizedBox(height: 8),
         ExpansionTile(
@@ -427,8 +427,8 @@ class _Asking extends StatelessWidget {
 }
 
 /// One line of what a request is about, in the server's own words.
-class _About extends StatelessWidget {
-  const _About(this.line, {required this.auth, required this.filters});
+class RequestLine extends StatelessWidget {
+  const RequestLine(this.line, {super.key, required this.auth, required this.filters});
 
   final Json line;
   final AuthController auth;

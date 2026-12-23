@@ -14,7 +14,12 @@ typedef Json = Map<String, dynamic>;
 /// What the server puts where a value is withheld.
 const mask = '\u2022\u2022\u2022';
 
-const writer = ['legal.view', 'legal.manage_entities'];
+const writer = [
+  'legal.view',
+  'legal.manage_entities',
+  'tax.view_registrations',
+  'tax.manage_registrations',
+];
 
 Json called(String english, [String? arabic]) => {'name': english, 'name_ar': arabic};
 
@@ -186,6 +191,7 @@ Json catalogueOf([List<Json> kinds = const []]) => {
     ],
     'registration_kinds': [
       {'key': 'vat', ...called('Value added tax', 'ضريبة القيمة المضافة')},
+      {'key': 'trade_licence', ...called('Commercial licence', 'رخصة تجارية')},
     ],
     'registration_statuses': [
       {'key': 'active', ...called('Active', 'سارٍ')},
@@ -255,6 +261,9 @@ Json registrationOf([Json over = const {}]) => {
   'id': 41,
   'kind': 'vat',
   'kind_name': called('Value added tax', 'ضريبة القيمة المضافة'),
+  'is_tax': true,
+  'masked': false,
+  'withheld_because': null,
   'number': 'EXAMPLE-VAT-1',
   'status': 'active',
   'status_name': called('Active', 'سارٍ'),
@@ -273,6 +282,21 @@ Json registrationOf([Json over = const {}]) => {
   'verified_by': null,
   'evidence': null,
   ...over,
+};
+
+/// `GET /legal/entities/{entity}/registrations`, as somebody who holds [permissions] reads it.
+Json registrationsFor(List<String> permissions, List<Json> rows, [Json over = const {}]) => {
+  'data': rows,
+  'meta': {
+    'taxes': const ['vat', 'withholding'],
+    'may': {
+      'keep': permissions.contains('legal.manage_entities'),
+      'keep_taxes': permissions.contains('tax.manage_registrations'),
+    },
+    'taxes_withheld_because': null,
+    'waiting': const <Json>[],
+    ...over,
+  },
 };
 
 Json ownershipOf([Json over = const {}]) => {
@@ -406,7 +430,7 @@ Map<String, Object> recordOf({
       'data': places,
       'meta': {'warehouses': warehouses},
     },
-    '$at/registrations': {'data': registrations},
+    '$at/registrations': {'data': registrations, 'meta': null},
     '$at/ownership': {'data': ownershipOf(ownership)},
     '$at/authorities': {'data': authorities},
     '$at/governance-standing': {'data': standing ?? standingOf()},
@@ -445,10 +469,16 @@ Future<LegalScreen> openCompany(
   Brightness brightness = Brightness.light,
 }) async {
   final directory = legalEntities([companyOf(company), ...others]);
+  const kept = '/legal/entities/1/registrations';
   final page = await openLegalScreen(
     tester,
     module,
-    answers: answers,
+    answers: {
+      ...answers,
+      // What may be kept of them is the server's to say, and follows from who reads.
+      if (answers[kept] case {'data': final List<Json> rows, 'meta': null})
+        kept: registrationsFor(permissions, rows),
+    },
     entities: {
       ...directory,
       'meta': {...directory['meta'] as Json, ...meta},
