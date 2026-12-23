@@ -1583,7 +1583,7 @@ export const expansion = {
     one: (id, signal) => api.get(`/legal/expansion-studies/${id}`, { signal }),
     /** `on` is the day whose rules are read, today where it is empty. */
     comparison: (id, on, signal) => api.get(`/legal/expansion-studies/${id}/comparison`, { params: on ? { as_of: on } : {}, signal }),
-    suggestions: (id, signal) => api.get(`/legal/expansion-studies/${id}/recommendations`, { signal }),
+    suggestions: (id, on, signal) => api.get(`/legal/expansion-studies/${id}/recommendations`, { params: on ? { as_of: on } : {}, signal }),
     save: (payload) => api.post('/legal/expansion-studies', payload),
     record: (place, subject, payload) => api.put(`/legal/jurisdictions/${place}/research/${subject}`, payload),
 };
