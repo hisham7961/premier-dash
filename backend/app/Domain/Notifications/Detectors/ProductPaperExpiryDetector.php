@@ -29,7 +29,8 @@ use Illuminate\Support\Facades\DB;
  * A registration that expires in ninety days is ninety alerts if it is announced daily, and a
  * reader who has learned to swipe those away swipes away the last one. So a paper is announced as
  * it crosses each of {@see self::STEPS}, once more on the day it lapses, and then left to the
- * screen. The date is part of the key, so a paper that was renewed counts down again.
+ * screen. The date is part of the key, so a paper that was given a later day counts down again. One
+ * that another took over from says nothing more, and that one counts down by itself.
  */
 final class ProductPaperExpiryDetector implements Detector
 {
@@ -78,10 +79,10 @@ final class ProductPaperExpiryDetector implements Detector
                     ? 'انتهت صلاحية وثيقة تخص منتجاً'
                     : ($days === 0 ? 'تنتهي اليوم صلاحية وثيقة تخص منتجاً' : "تنتهي صلاحية وثيقة تخص منتجاً خلال {$days} يوماً"),
                 body: $days < 0
-                    ? 'A document kept for a product ran out on '.PeriodName::day($paper['on'], 'en').' and no renewal is recorded.'
+                    ? 'A document kept for a product ran out on '.PeriodName::day($paper['on'], 'en').', and nothing on record has taken its place.'
                     : 'A document kept for a product runs out on '.PeriodName::day($paper['on'], 'en').'.',
                 bodyAr: $days < 0
-                    ? 'انتهت صلاحية وثيقة محفوظة لمنتج في '.PeriodName::day($paper['on'], 'ar').' ولم يُسجل تجديد لها.'
+                    ? 'انتهت صلاحية وثيقة محفوظة لمنتج في '.PeriodName::day($paper['on'], 'ar').'، ولا يوجد في السجل ما حلّ محلها.'
                     : 'تنتهي صلاحية وثيقة محفوظة لمنتج في '.PeriodName::day($paper['on'], 'ar').'.',
                 data: [
                     'paper' => $paper['what'],
@@ -133,12 +134,13 @@ final class ProductPaperExpiryDetector implements Detector
             ->select([$table.'.id', $table.'.legal_entity_id', 'files.company_id', 'files.id as file_id', $table.'.'.$date.' as runs_out_on']);
 
         $sources = [
-            'document' => $ofAFile(ProductComplianceRecord::query()->decidedInFavour(), 'product_compliance_records', 'expires_on'),
+            'document' => $ofAFile(ProductComplianceRecord::query()->decidedInFavour()->notRenewed($today), 'product_compliance_records', 'expires_on'),
             'safety_document' => $ofAFile(ProductSafetyDocument::query()->whereNull('product_safety_documents.superseded_by_id'), 'product_safety_documents', 'review_due_on'),
-            'party' => $ofAFile(ProductMarketParty::query(), 'product_market_parties', 'effective_to'),
+            'party' => $ofAFile(ProductMarketParty::query()->notRenewed($today), 'product_market_parties', 'effective_to'),
             'site_certificate' => ProductSiteCertificate::query()
                 ->withoutGlobalScopes()
                 ->whereNull('withdrawn_on')
+                ->notRenewed($today)
                 ->whereBetween('expires_on', [$from, $to])
                 ->orderBy('expires_on')
                 // One certificate covers many products, so it belongs to none of their files.
