@@ -316,6 +316,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'three ids a row and queues a job each; the job reads one submission under the one company and '
                 .'the one entity it belongs to, asks about that one and writes down there what it hears.',
         ],
+        'Console/Commands/SettleAdviserQuestions.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'An engagement runs out because a day has passed, and nobody is signed in then. It reads '
+                .'which adviser has something open with which entity, two ids a row, and hands each pair to the '
+                .'method below, which works held to that one entity.',
+        ],
         'Console/Commands/RaiseLicenceRenewals.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'A licence comes near its end because a day has passed, so nobody is signed in and '

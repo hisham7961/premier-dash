@@ -10,12 +10,17 @@ use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Tax\TaxType;
+use App\Http\Middleware\ProofIsOpenToWhoeverNamesIt;
 use App\Models\Company;
+use App\Models\LegalLifecycleCase;
 use App\Models\LegalTaxLiabilityEvent;
+use App\Models\ProductComplianceRecord;
 use App\Models\User;
 use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\FilesUnderTwoCompanies;
@@ -77,31 +82,35 @@ final class NamedAsProofTest extends TestCase
         }
     }
 
-    /** A form sends back what it was given. That says nothing new, and to put another in its place does. */
+    /**
+     * A form sends back what it was given. That says nothing new, and to put another in its place does.
+     *
+     * These are the forms that the question before every form leaves to their registers, each of them.
+     */
     #[Test]
     public function what_a_record_names_already_goes_back_with_it_and_no_other_takes_its_place(): void
     {
-        [$paper, $another] = [(int) $this->filedPaper('Kestrel', $this->holdsBoth)->id, (int) $this->filedPaper('Falcon', $this->holdsBoth)->id];
-        $doors = $this->doors();
-        $made = fn (string $door): int => (int) $this->send($this->holdsBoth, 'POST', $doors[$door][0], $doors[$door][2]($paper))->assertCreated()->json('data.id');
+        $filed = fn (string $word): array => [
+            'paper' => (int) $this->filedPaper($word, $this->holdsBoth)->id, 'letter' => (int) $this->filedLetter($word, $this->holdsBoth)->id,
+        ];
+        [$named, $another] = [$filed('Kestrel'), $filed('Falcon')];
+        $forms = $this->formsOfWhatNames($named);
+        self::assertEqualsCanonicalizing(ProofIsOpenToWhoeverNamesIt::THE_REGISTER_ASKS, array_keys($forms));
 
-        $list = static fn (int $number): array => ['checklist' => $doors['what a bank was sent'][2]($number)['checklist']];
-        $opening = 'bank-openings/'.$made('what a bank was sent');
-        $this->send($this->holdsTheFirst, 'PATCH', $opening, $list($paper) + ['purpose' => 'Payroll'])->assertOk()
-            // They are told that the list names a paper, and not which.
-            ->assertJsonPath('data.checklist.0.document.title', null)->assertJsonPath('data.checklist.0.document.title_masked', true);
-        $this->send($this->holdsTheFirst, 'PATCH', $opening, $list($another))->assertUnprocessable()->assertJsonPath('problems', ['unknown:checklist']);
+        foreach ($forms as $form => [$method, $address, $what, $body]) {
+            self::assertSame($form, Route::getRoutes()->match(Request::create($address, $method))->getName());
+            $sent = fn (int $number): TestResponse => $this->callAs($this->holdsTheFirst->fresh(), $method, $address, $body($number));
 
-        $entry = 'compliance-records/'.$made('an entry of a register');
-        $body = $doors['an entry of a register'][2];
-        $this->send($this->holdsTheFirst, 'PATCH', $entry, ['label' => 'Corrected'] + $body($paper))->assertOk()->assertJsonPath('data.label', 'Corrected');
-        $this->send($this->holdsTheFirst, 'PATCH', $entry, $body($another))->assertUnprocessable()->assertJsonPath('problems', ['unknown:legal_document_id']);
+            self::assertSame(
+                $sent(self::NOBODYS)->assertUnprocessable()->json(),
+                $sent($another[$what])->assertUnprocessable()->json(),
+                "{$form} says that there is such a {$what}",
+            );
 
-        $party = ['replaces_id' => $made('a related party')];
-        $body = $doors['a related party'][2];
-        $this->send($this->holdsTheFirst, 'POST', 'related-parties', $party + $body($another))->assertUnprocessable()
-            ->assertJsonPath('problems', ['the_document_is_not_in_this_entity_s_file']);
-        $this->send($this->holdsTheFirst, 'POST', 'related-parties', $party + $body($paper))->assertCreated();
+            $kept = $sent($named[$what]);
+            self::assertContains($kept->status(), [200, 201], "{$form} refuses what its record names");
+            self::assertStringNotContainsString('Kestrel', (string) $kept->getContent(), "{$form} tells what it says");
+        }
     }
 
     /**
@@ -161,6 +170,63 @@ final class NamedAsProofTest extends TestCase
 
         $this->send($this->holdsAllBut(Permissions::LEGAL_VIEW_ADVERSE_EVENTS, $this->first, $this->second), 'POST', 'correspondence', $answer($letter))->assertForbidden();
         $this->send($this->holdsBoth, 'POST', 'correspondence', $answer($letter))->assertCreated();
+    }
+
+    /**
+     * One record for each form that sends its paper or its letters back, made by whoever can open them.
+     *
+     * @param  array{paper: int, letter: int}  $named
+     * @return array<string, array{0: string, 1: string, 2: string, 3: Closure(int): array<string, mixed>}>
+     */
+    private function formsOfWhatNames(array $named): array
+    {
+        $doors = $this->doors();
+        $legal = '/api/v1/legal/';
+        $at = fn (string $address): string => $this->entityUrl($this->entity, $address);
+        $made = fn (string $address, array $body): int => (int) $this->callAs($this->holdsBoth->fresh(), 'POST', $address, $body)->assertCreated()->json('data.id');
+        $record = fn (string $door): int => $made($at($doors[$door][0]), $doors[$door][2]($named[$doors[$door][1]]));
+
+        $decision = static fn (int $number): array => [
+            'title' => 'A new name', 'kind' => GovernanceActKind::NAME_CHANGE, 'decision_mode' => 'meeting',
+            'particulars' => ['previous_name' => 'A', 'new_name' => 'B', 'document_ids' => [$number]],
+        ];
+        $finished = static fn (int $number): array => ['outcome' => 'done', 'evidence_document_id' => $number];
+        $study = static fn (int $number): array => ['benchmark_document_id' => $number];
+        $closing = $this->send($this->holdsBoth, 'POST', 'lifecycle/cases', [
+            'kind' => LegalLifecycleCase::DISSOLUTION, 'steps' => ['creditor_clearance', 'deregistration', 'final_deregistration'],
+        ])->assertCreated()->json('data.stages.0.id');
+        $this->send($this->holdsBoth, 'POST', "lifecycle/stages/{$closing}/outcome", $finished($named['paper']))->assertOk();
+
+        $party = $record('a related party');
+        $product = (int) DB::table('products')->insertGetId(['odoo_connection_id' => $this->first->odoo_connection_id, 'odoo_id' => 501, 'name' => 'Synthetic cream']);
+        $file = $made("{$legal}products/{$product}/files", [
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->first->id, 'jurisdiction_id' => $this->place->id, 'role' => 'importer',
+        ]);
+        $made("{$legal}product-files/{$file}/documents", [
+            'kind' => 'market_registration', 'status' => 'submitted', 'number' => 'EX-1', 'submitted_on' => '2026-11-01', 'legal_document_id' => $named['paper'],
+        ]);
+
+        return [
+            'api.v1.legal.entities.compliance-records.update' => ['PATCH', $at('compliance-records/'.$record('an entry of a register')), 'paper',
+                static fn (int $number): array => ['label' => 'Corrected'] + $doors['an entry of a register'][2]($number)],
+            'api.v1.legal.entities.compliance-records.supersede' => ['POST', $at('compliance-records/'.$record('an entry of a register').'/versions'), 'paper',
+                static fn (int $number): array => ['fields' => ['starts_on' => '2027-01-01'], 'legal_document_id' => $number]],
+            'api.v1.legal.entities.governance-acts.update' => ['PATCH', $at('governance-acts/'.$made($at('governance-acts'), $decision($named['paper']))), 'paper', $decision],
+            'api.v1.legal.entities.lifecycle.bank-openings.update' => ['PATCH', $at('bank-openings/'.$record('what a bank was sent')), 'paper',
+                static fn (int $number): array => ['checklist' => $doors['what a bank was sent'][2]($number)['checklist'], 'purpose' => 'Payroll']],
+            'api.v1.legal.entities.lifecycle.settle' => ['POST', $at("lifecycle/stages/{$closing}/outcome"), 'paper',
+                static fn (int $number): array => $finished($number) + ['correction' => true, 'note' => 'The day was wrong.']],
+            'api.v1.legal.entities.related-parties.store' => ['POST', $at('related-parties'), 'paper',
+                static fn (int $number): array => ['replaces_id' => $party] + $doors['a related party'][2]($number)],
+            'api.v1.legal.entities.transfer-pricing.update' => ['PATCH', $at('transfer-pricing/'.$made($at('transfer-pricing'), [
+                'related_party_id' => $made($at('related-parties'), ['name' => 'Example Sister'] + $doors['a related party'][2]($named['paper'])),
+                'category' => 'goods', 'period_from' => '2026-11-01', 'period_to' => '2026-11-30',
+            ] + $study($named['paper']))), 'paper', $study],
+            'api.v1.legal.product-files.documents.update' => ['PATCH', "{$legal}product-files/{$file}/documents/".ProductComplianceRecord::query()->withoutGlobalScopes()
+                ->where('product_compliance_profile_id', $file)->sole()->id, 'paper', static fn (int $number): array => ['number' => 'EX-2', 'legal_document_id' => $number]],
+            'api.v1.legal.tax-refund-claims.steps.store' => ['POST', "{$legal}tax-refund-claims/".$record('a tax asked back').'/steps', 'letter',
+                static fn (int $number): array => ['state' => 'claimed', 'happened_on' => '2026-12-08', 'correspondence_id' => $number]],
+        ];
     }
 
     private function holdsAllBut(string $permission, Company ...$companies): User

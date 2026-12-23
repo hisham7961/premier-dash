@@ -107,7 +107,7 @@ final class UserAdminController extends Controller
     public function index(Request $request): JsonResponse
     {
         $users = User::query()
-            ->with(['role:id,key,name,name_ar', 'companies:id,name,display_name_override', 'permissionOverrides'])
+            ->with(['role:id,key,name,name_ar', 'companies:id,name,display_name_override', 'permissionOverrides', 'madeBy:id,name', 'passwordSetBy:id,name'])
             // Both spellings. The web client has always asked for `include_deactivated`, this
             // handler has always read `with_deleted`, and nothing failed loudly: the screen
             // simply never showed a deactivated account, and the "restore" action it renders
@@ -295,20 +295,19 @@ final class UserAdminController extends Controller
             return $refused;
         }
 
-        $user = DB::transaction(function () use ($data): User {
+        $user = DB::transaction(function () use ($data, $request): User {
             $user = new User;
             $user->name = $data['name'];
             $user->username = $this->normaliseUsername($data['username'] ?? null);
             $user->email = filled($data['email'] ?? null) ? mb_strtolower((string) $data['email']) : null;
-            $user->password = Hash::make($data['password']);
+            $user->givePassword(Hash::make($data['password']), $request->user(), (bool) ($data['must_change_password'] ?? false));
+            $user->created_by = $request->user()?->id;
             $user->role_id = $data['role_id'];
             $user->locale = $data['locale'] ?? config('app.locale');
             $user->timezone = $data['timezone'] ?? config('premier.business_timezone', 'Asia/Kuwait');
             $user->reporting_currency = $data['reporting_currency'] ?? null;
             $user->is_owner = false;
             $user->is_active = true;
-            $user->must_change_password = (bool) ($data['must_change_password'] ?? false);
-            $user->password_changed_at = now();
             $user->save();
 
             $user->companies()->sync($data['company_ids']);
@@ -400,11 +399,8 @@ final class UserAdminController extends Controller
             return $refused;
         }
 
-        $revoked = DB::transaction(function () use ($user, $data): int {
-            $user->forceFill([
-                'password' => Hash::make($data['password']),
-                'password_changed_at' => now(),
-                'must_change_password' => (bool) ($data['must_change_password'] ?? false),
+        $revoked = DB::transaction(function () use ($user, $data, $actor): int {
+            $user->givePassword(Hash::make($data['password']), $actor, (bool) ($data['must_change_password'] ?? false))->forceFill([
                 // The streak and the lockout belong to the old password. An account locked out
                 // by somebody guessing is an account whose owner is now being handed a new
                 // password, and making them wait out the lockout as well helps nobody.
@@ -655,12 +651,10 @@ final class UserAdminController extends Controller
 
         $temporaryPassword = Str::password(16);
 
-        DB::transaction(function () use ($user, $temporaryPassword): void {
+        DB::transaction(function () use ($user, $temporaryPassword, $actor): void {
             $user->restore();
             $user->is_active = true;
-            $user->must_change_password = true;
-            $user->password = Hash::make($temporaryPassword);
-            $user->save();
+            $user->givePassword(Hash::make($temporaryPassword), $actor, mustChange: true)->save();
 
             $user->tokens()->delete();
         });
@@ -916,6 +910,10 @@ final class UserAdminController extends Controller
             'is_active' => $user->is_active,
             'is_deactivated' => $user->trashed(),
             'must_change_password' => $user->must_change_password,
+            // Whoever made an account or gave its password is no second person beside its holder.
+            // Null where nobody recorded it, and where they chose the password themselves.
+            'made_by' => $user->madeBy?->name,
+            'password_given_by' => $user->password_set_by === $user->id ? null : $user->passwordSetBy?->name,
             'two_factor_enabled' => $user->hasTwoFactorEnabled(),
             'locale' => $user->locale,
             'timezone' => $user->timezone,

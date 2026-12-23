@@ -34,6 +34,7 @@ return [
         'event_duty' => 'A duty that starts with an event',
         'renewal_cycle' => 'How a licence is renewed',
         'profit_division' => 'How a profit is divided between places',
+        'double_tax_relief' => 'How a profit taxed in two countries is relieved',
     ],
 
     // Beside a heading: how far one version has come.
@@ -403,6 +404,13 @@ return [
         'divided_when' => 'When it is divided',
         'what_counts' => 'What the text counts',
         'for_its_parts' => 'About the parts of this place',
+        'relief_method' => 'How it is relieved',
+        'left_out_percent' => 'Part of that profit left out',
+        'losses_too' => 'A loss made there is left out as well',
+        'credit_limit' => 'Most that comes off',
+        'income_counted' => 'Income from there is counted',
+        'limited_for' => 'The limit is for',
+        'over_a_treaty' => 'Also where a treaty names the other way',
     ],
     // Under a field on the form, where its name alone could be read two ways.
     'field_hint' => [
@@ -423,6 +431,9 @@ return [
         'sales_parts' => 'A whole number. Thirds by sales, wages and property are 1, 1 and 1, and a division by sales alone is 1 with the others left out.',
         'what_counts' => 'Which sales, wages, property or people it means, so that the right figures are recorded.',
         'for_its_parts' => 'Say yes where a law of the country divides a profit between its states, emirates or municipalities. Left out, it is about the tax of this place itself.',
+        'left_out_percent' => 'A percentage. All of it is 100.',
+        'losses_too' => 'Leave it unanswered where the text does not say. A year with a loss there is then not settled.',
+        'over_a_treaty' => 'Say yes only where the text applies whatever a treaty says. Left out, a treaty that names the other way leaves the question open.',
     ],
     // What a percentage is a share of, beside the names the lists of rates and penalties hold.
     'share' => [
@@ -650,6 +661,7 @@ return [
         'deductible_cost' => 'Somebody has to decide which costs it takes off the profit, so no amount is worked out.',
         'loss_relief' => 'What becomes of a loss depends on the profits of later years, so no amount is worked out.',
         'across_a_border' => 'How something across a border is treated is settled case by case, so no amount is worked out.',
+        'credit_for_tax_abroad' => 'It changes how much of the tax paid in another country comes off, after the tax here is worked out. The tax itself stays as it is.',
         'no_money' => 'This rule sets a duty and not an amount.',
         'no_wording' => 'Nobody has written down the new wording yet, so no amount is worked out.',
         'the_rate_ends' => 'The rate ends, and nothing says what is charged after it.',
@@ -672,6 +684,23 @@ return [
     'division_moment' => [
         'before_adjustments' => 'Before the adjustments for tax, which each place then makes to its part',
         'after_adjustments' => 'After the adjustments for tax, which are made to the whole profit',
+    ],
+    // What becomes of a profit another country has taxed as well.
+    'relief_method' => [
+        'credit' => 'The tax paid there comes off the tax here',
+        'exemption' => 'What was earned there is left out of the profit taxed here',
+    ],
+    'credit_limit' => [
+        'none' => 'No limit: all of the tax paid there',
+        'share_of_the_tax' => 'The tax here on the income from there',
+    ],
+    'income_counted' => [
+        'before_costs' => 'Before its costs, as the tax there was taken from it',
+        'after_costs' => 'After its costs, as what was earned there',
+    ],
+    'limited_for' => [
+        'each_country' => 'Each country by itself',
+        'all_countries' => 'All other countries together',
     ],
 
     // Amounts of time and counts, on their own.
@@ -1068,6 +1097,15 @@ return [
         'a_weight_is_for_a_share' => 'A weight belongs to a division by shares. Choose that way, or leave the weights out.',
         'a_share_needs_its_moment' => 'Say whether the profit is divided before or after the adjustments for tax. The two come to different taxes.',
         'a_moment_is_for_a_share' => 'Before or after the adjustments is asked only of a division by shares.',
+
+        // A profit taxed in two countries
+        'only_a_tax_on_a_profit_is_relieved' => 'Only a tax on a profit is relieved in this way.',
+        'an_exemption_says_how_much' => 'Say how much of what was earned there is left out.',
+        'a_part_left_out_is_up_to_a_hundred' => 'The part left out is above 0 and no more than 100 percent.',
+        'a_credit_says_its_limit' => 'Say whether the credit has a limit.',
+        'a_limit_says_how_it_is_measured' => 'A limit needs both: how the income from there is counted, and whether each country has its own. Without a limit leave both out.',
+        'this_is_asked_of_a_credit' => 'A limit belongs to a credit. Leave it out where the profit itself is left out.',
+        'this_is_asked_of_an_exemption' => 'The part left out and its losses belong to a profit that is left out. Leave them out for a credit.',
 
         // Cases
         'too_many_cases' => 'That is more cases than one rule can carry.',

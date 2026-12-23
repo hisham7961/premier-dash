@@ -157,6 +157,16 @@ final class SearchOfEveryRecordTest extends TestCase
         DB::table('compliance_records')->insert($of + ['module_key' => 'banking_kyc', 'kind' => 'bank_account', 'label' => 'Harrier Bank']);
         self::assertSame([1, 0], [$this->told($everything, 'harrier', 'legal_register_entry')[0], $this->told($noParties, 'harrier', 'legal_register_entry')[0]]);
 
+        // A contract somebody is writing is called after whom it is with. The template it came from is not.
+        $template = (int) DB::table('legal_contract_texts')->where('legal_entity_id', $this->mine->id)->value('id');
+        $words = DB::table('legal_contract_text_versions')->insertGetId([
+            'legal_entity_id' => $this->mine->id, 'legal_contract_text_id' => $template, 'version' => 1, 'how' => 'written',
+            'clauses' => json_encode([['key' => 'c1', 'heading' => 'Subject', 'text' => 'Invented words']]), 'filled' => '[]', 'text_sha256' => str_repeat('a', 64), 'written_at' => now(),
+        ]);
+        DB::table('legal_contract_texts')->insert($of + ['kind' => 'draft', 'contract_type' => 'supply', 'language' => 'en', 'title' => 'Harrier supply', 'title_ar' => 'توريد الباز', 'template_version_id' => $words]);
+        self::assertSame([1, 0], [$this->told($everything, 'harrier', 'legal_contract_text')[0], $this->told($noParties, 'harrier', 'legal_contract_text')[0]]);
+        self::assertSame(1, $this->told($noParties, 'falcon', 'legal_contract_text')[0]);
+
         // A tax number, and a finding of a check over figures somebody may not see.
         self::assertSame([1, 0], [$this->told($everything, 'falcon', 'legal_registration')[0], $this->told($this->without(Permissions::TAX_VIEW_REGISTRATIONS), 'falcon', 'legal_registration')[0]]);
         self::assertSame([1, 0], [$this->told($everything, 'falcon', 'legal_finding')[0], $this->told($this->without(Permissions::FINANCE_VIEW), 'falcon', 'legal_finding')[0]]);

@@ -18,6 +18,7 @@ return [
         'the_company_is_not_linked_to_this_entity_by_a_verified_link' => 'هذه الشركة غير مرتبطة بهذا الكيان القانوني، أو لم يُتحقق من الارتباط بعد.',
         'the_product_is_not_in_this_company_s_books' => 'هذا المنتج ليس في دفاتر هذه الشركة.',
         'the_market_is_not_on_record' => 'هذه الدولة غير مسجلة. أضفها من صفحة الدول أولاً.',
+        'another_company_keeps_this_file' => 'لهذا المنتج ملف لهذه الدولة بهذا الدور تحتفظ به شركة أخرى تابعة للكيان القانوني نفسه. افتحه من تلك الشركة، أو اطلب ذلك ممّن يمكنه فتحها.',
         'the_role_is_not_one_of_ours' => 'اختر الدور من القائمة.',
         'the_document_is_not_in_this_entity_s_file' => 'هذا المستند لا يخص هذا الكيان القانوني.',
         'the_authority_is_not_on_record' => 'هذه الجهة غير مسجلة. أضفها ضمن الدولة أولاً.',
@@ -218,6 +219,35 @@ return [
         'stock_never_read' => 'لم يُقرأ المخزون من أودو بعد، فلا يُعرف ما أوشك على النفاد.',
         'not_ranked' => 'تعذّر ترتيب المنتجات بحسب مبيعاتها.',
         'low_too_many' => 'أكثر من :count منتج عند حده الأدنى في المخزون أو دونه، وهذا أكثر مما يُنظر فيه هنا، فلا يُحسب ما يلزم طلبه.',
+    ],
+
+    // ما تُسمّى به كل وثيقة للمنتج وكل دور وكل قيد عليه خارج ملفه
+    'paper' => [
+        'market_registration' => 'تسجيل في السوق',
+        'health_licence' => 'ترخيص صحي',
+        'conformity_certificate' => 'شهادة مطابقة',
+        'safety_assessment' => 'تقييم السلامة',
+        'safety_data_sheet' => 'صحيفة بيانات السلامة',
+        'stability_report' => 'تقرير الثبات',
+        'challenge_test' => 'اختبار فعالية الحفظ',
+        'clinical_evidence' => 'الأدلة السريرية',
+        'hazard_and_warning_data' => 'المخاطر والتحذيرات',
+        'product_information_file' => 'ملف معلومات المنتج',
+        'manufacturer' => 'المصنّع',
+        'importer' => 'المستورد',
+        'distributor' => 'الموزّع',
+        'authorised_representative' => 'الممثل المعتمد',
+        'classification' => 'تصنيف',
+        'prohibited' => 'الاستيراد محظور',
+        'restricted' => 'الاستيراد مقيّد',
+        'quota' => 'حصة استيراد',
+        'pre_import_approval' => 'موافقة قبل الاستيراد',
+        // لموقع تُصنع فيه المنتجات
+        'good_manufacturing_practice' => 'ممارسات التصنيع الجيدة',
+        'quality_management' => 'إدارة الجودة',
+        'factory_licence' => 'ترخيص المصنع',
+        'halal_site' => 'إنتاج حلال',
+        'other' => 'شهادة لموقع إنتاج',
     ],
 
     // ما يُباع من المنتج وما في المخزون منه، بجانب ملفاته

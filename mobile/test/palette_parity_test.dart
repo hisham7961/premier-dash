@@ -68,6 +68,7 @@ const _mapping = {
   'warning': ('--warning-text', '--warning-text'),
   'info': ('--info-text', '--info-text'),
   'brand': ('--brand-600', '--brand-500'),
+  'subtle': ('--text-subtle', '--text-subtle'),
   // The chart tooltip, which the handset did not draw from these at all: fl_chart's own
   // default stood behind the app's text colour and measured 3.13:1 in the light theme.
   'chartTooltipBackground': ('--chart-tooltip-bg', '--chart-tooltip-bg'),
@@ -80,6 +81,7 @@ Color _pick(PremierColors colours, String name) => switch (name) {
   'warning' => colours.warning,
   'info' => colours.info,
   'brand' => colours.brand,
+  'subtle' => colours.subtle,
   'chartTooltipBackground' => colours.chartTooltipBackground,
   'chartTooltipText' => colours.chartTooltipText,
   _ => throw ArgumentError(name),

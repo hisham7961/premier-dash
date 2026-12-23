@@ -25,6 +25,7 @@ return [
         'event_duty' => 'Duty that follows something happening',
         'renewal_cycle' => 'Renewal',
         'profit_division' => 'Division of the profit',
+        'double_tax_relief' => 'Relief for a profit taxed in two countries',
     ],
 
     'over' => [

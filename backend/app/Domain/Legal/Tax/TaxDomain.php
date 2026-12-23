@@ -227,6 +227,7 @@ final class TaxDomain
             RuleOutcome::EXEMPTION => [self::EXEMPTIONS],
             RuleOutcome::REGISTRATION_THRESHOLD => [self::REGISTRATION_MONITORING],
             RuleOutcome::LOSS_RELIEF => [self::LOSSES],
+            RuleOutcome::DOUBLE_TAX_RELIEF => [($outcome['relief_method'] ?? null) === DoubleTaxRelief::CREDIT ? self::CREDITS : self::EXEMPTIONS],
             RuleOutcome::FILING_REQUIREMENT => [self::FILING],
             RuleOutcome::PENALTY => [self::PENALTIES],
             RuleOutcome::CROSS_BORDER_TREATMENT => [$question === false ? null : $question],

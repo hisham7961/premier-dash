@@ -7,8 +7,8 @@ namespace App\Console\Commands;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\PasswordPolicy;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 use function Laravel\Prompts\password as promptPassword;
@@ -85,9 +85,7 @@ final class ResetPassword extends Command
 
         $revoked = $user->tokens()->count();
 
-        $user->password = $plain;
-        $user->password_changed_at = CarbonImmutable::now();
-        $user->must_change_password = false;
+        $user->givePassword(Hash::make($plain), $user);
         $user->failed_login_count = 0;
         $user->locked_until = null;
         $user->save();

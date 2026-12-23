@@ -18,6 +18,8 @@ use App\Models\User;
  */
 final class SignOffDecision implements DecisionRule
 {
+    public function __construct(private readonly WhatMayBeAsked $asked) {}
+
     public function entrusts(Approval $request, User $by): bool
     {
         return (int) (((array) $request->payload)['adviser_id'] ?? 0) === (int) $by->id;
@@ -39,9 +41,9 @@ final class SignOffDecision implements DecisionRule
             return [];
         }
 
-        $now = AdviceSubject::find((string) $review->subject_kind, (int) $review->subject_id, (int) $review->legal_entity_id);
+        $now = AdviceSubject::of($review);
 
-        return $now === null || $now->digest !== $request->subject_version ? ['state_moved'] : [];
+        return $now === null || $now->digest !== $request->subject_version ? ['state_moved'] : $this->asked->now($review, $now);
     }
 
     /** What follows from it is written with the verdict, in the same transaction, by {@see Reviews}. */

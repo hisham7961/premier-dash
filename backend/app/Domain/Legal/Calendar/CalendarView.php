@@ -31,7 +31,7 @@ final class CalendarView
     /** The records that have such a day. */
     private const LEAVE_SOMETHING_UNDONE = [
         'duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'closing', 'task', 'register', 'requirement', 'control', 'workflow',
-        'dividend',
+        'dividend', 'product',
     ];
 
     /** Before any record there is, so that nothing unmet falls off the end of the list by itself. */

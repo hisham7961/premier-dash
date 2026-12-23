@@ -44,6 +44,9 @@ final class AdviserDoorsBoundaryTest extends TestCase
             'opens_accounting' => true, 'opens_payroll' => true, 'opens_owners' => true, 'opens_privileged' => true,
         ]);
 
+        // As a session reads them: an account just made lacks the columns the database fills in itself.
+        $adviser = User::query()->findOrFail($adviser->id);
+
         $answered = [];
         $asked = 0;
 

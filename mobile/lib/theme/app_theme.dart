@@ -122,7 +122,8 @@ class AppTheme {
         PremierColors(
           text: text,
           muted: muted,
-          subtle: muted.withValues(alpha: 0.75),
+          // The web's `--text-subtle`. Three quarters of `muted` came to 4.0:1 on a white card.
+          subtle: isDark ? const Color(0xFF94A3B8) : const Color(0xFF647084),
           // The web's `--positive-text`, `--danger-text`, `--warning-text`, `--info-text`
           // and `--brand-500`, value for value. They are the readable member of each tone
           // rather than the vivid one, and they invert with the theme: #047857 on white is
@@ -232,7 +233,7 @@ class PremierColors extends ThemeExtension<PremierColors> {
   static const _fallback = PremierColors(
     text: Color(0xFF0F172A),
     muted: Color(0xFF475569),
-    subtle: Color(0xFF94A3B8),
+    subtle: Color(0xFF647084),
     positive: Color(0xFF047857),
     negative: Color(0xFFB91C1C),
     warning: Color(0xFFB45309),
