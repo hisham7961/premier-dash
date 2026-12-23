@@ -998,6 +998,7 @@ final class LegalEntityIsolationTest extends TestCase
             'check' => app(BooksAudit::class)->checks()[0]->key(),
             'subject' => ExpansionDimension::ALL[0],
             'item' => ChecklistRegistry::ids()[0],
+            'format' => 'xml',
         ];
     }
 

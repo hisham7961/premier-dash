@@ -10,6 +10,7 @@ use App\Domain\Access\MissingPermission;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Reporting\AdHocView;
 use App\Domain\Reporting\CustomReport;
+use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
@@ -21,6 +22,7 @@ use App\Models\SavedAnalysis;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * The reports somebody put together for an authority with no form of its own here.
@@ -130,6 +132,8 @@ class CustomReportController extends Controller
                 'report' => $presented,
                 'total' => $built['total_groups'],
                 'notes' => $built['notes'],
+                // Why there is no row, where that is not because nothing was recorded.
+                'unanswered' => $built['unanswered'],
                 'period' => ['from' => $asked->dateRange()->start->toDateString(), 'to' => $asked->dateRange()->end->toDateString()],
                 'currency' => $this->context($asked)->reportingCurrency,
                 'artifact_class' => ArtifactClass::DRAFT,
@@ -173,7 +177,9 @@ class CustomReportController extends Controller
             $filters,
             ReportMeta::build($filters, app()->getLocale()),
             fn (string $locale): array => [
-                ...$this->view->build($asked->question($user), $this->context($asked), $user, $locale, wholeSet: true),
+                ...($asked->isForAProgram()
+                    ? $this->view->records($asked->question($user), $this->context($asked), self::shapeName($report), $locale)
+                    : $this->view->build($asked->question($user), $this->context($asked), $user, $locale, wholeSet: true)),
                 'title' => (string) $report->name,
                 'class' => ArtifactClass::DRAFT,
             ],
@@ -188,6 +194,34 @@ class CustomReportController extends Controller
                 ? url('/api/v1/exports/download/'.$export->download_token)
                 : null,
         ]], 201);
+    }
+
+    /**
+     * What this report looks like as XML or JSON, for whoever writes the program that reads it. The
+     * file is checked against the same document before anybody is given it.
+     */
+    public function shape(Request $request, SavedAnalysis $report, string $format): Response|JsonResponse
+    {
+        $user = $this->user($request);
+        abort_unless($this->isOne($report) && $report->isVisibleTo($user) && in_array($format, ReportDefinition::PROGRAM_FORMATS, true), 404);
+
+        $asked = CustomReport::fromStored($report);
+        $problems = $asked->problemsFor($user);
+
+        if ($problems !== []) {
+            return self::refused('unrunnable', $problems);
+        }
+
+        $shape = AdHocView::shapeOf($asked->question($user), self::shapeName($report), app()->getLocale());
+
+        return $format === 'xml'
+            ? response($shape->xmlSchema(), 200, ['Content-Type' => 'application/xml; charset=utf-8'])
+            : response()->json($shape->jsonSchema(), options: JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
+    private static function shapeName(SavedAnalysis $report): string
+    {
+        return 'custom-report-'.$report->id;
     }
 
     private function context(CustomReport $asked): MetricContext
