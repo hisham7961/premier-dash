@@ -58,7 +58,8 @@ final readonly class EvidenceDisclosure
             'id' => (int) $row->id,
             'document' => $this->document($row->document),
             'version' => (int) $row->document_version,
-            'sha256' => $row->document === null || $this->documents->reaches($row->document) ? $row->document_sha256 : null,
+            // Somebody with a file in hand could tell by it that this is the paper, so it is given with the paper only.
+            'sha256' => $row->document !== null && $this->documents->reaches($row->document) ? $row->document_sha256 : null,
             'replaced_since' => $row->document !== null && $row->document->state !== LegalDocument::ACTIVE,
             'note' => $row->note,
             'linked_at' => $row->linked_at?->toIso8601String(),
