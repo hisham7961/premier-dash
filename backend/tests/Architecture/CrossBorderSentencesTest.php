@@ -95,7 +95,9 @@ final class CrossBorderSentencesTest extends TestCase
             ...array_diff(glob(app_path('Domain/Legal/CrossBorder/*.php')) ?: [], [app_path('Domain/Legal/CrossBorder/IntercompanyMatching.php')]),
             // Asks three of the same questions, and is answered in the same sentences.
             app_path('Domain/Legal/Tax/TaxStanding.php'),
-            ...glob(app_path('Http/Controllers/Api/V1/Legal/Legal{Crossing,Presence,RelatedParty,Intercompany,Arrangement,Treaty,TransferPricing,GroupComparison}Controller.php'), GLOB_BRACE) ?: [],
+            // What the books say of the same dealings.
+            app_path('Domain/Legal/Derived/DealingsShown.php'),
+            ...glob(app_path('Http/Controllers/Api/V1/Legal/Legal{Crossing,Dealing,Presence,RelatedParty,Intercompany,Arrangement,Treaty,TransferPricing,GroupComparison}Controller.php'), GLOB_BRACE) ?: [],
         ];
 
         return implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), $files));
