@@ -377,7 +377,8 @@
     "search band, bracket, slice in docs/v4/TAX_CALCULATION_AND_RECONCILIATION.md: nothing"
    ],
    "where": "backend/app/Domain/Legal/Tax/CorporateTaxComputation.php and backend/app/Domain/Legal/Rules/RatesForEntity.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A rate on a profit may be charged on one part of it. backend/app/Domain/Legal/Tax/ProfitBand.php reads the part a rule names, and backend/app/Domain/Legal/Tax/ProfitBands.php charges each part at its own rate and adds them up before rounding. It is the one reader of the tax centre, the return and its form, the balance with each authority, the reports, the cash forecast, the examples of a pack and the simulator. With only the upper part approved nothing is charged on the rest and no total is given: the part nobody has a rule for is named. Two rules that claim one part settle neither. Bands are for a year, so a shorter period is told to choose a whole one. A relief of the tax stands in place of every band. Each part is shown with what it came to on the web (backend/resources/js/components/legal/RatesTable.vue) and on the phone (mobile/lib/ui/screens/legal/legal_rates.dart). Held by backend/tests/Unit/Legal/ProfitBandsByHandTest.php and backend/tests/Feature/Legal/ProfitTaxInBandsTest.php, not run."
   },
   "S6.2": {
    "piece": "ask",
@@ -430,7 +431,8 @@
     "search foreign_vat: read only by TaxRegistrations.php and Domain/Tax/TaxConsistency.php"
    ],
    "where": "backend/app/Domain/Legal/Tax and backend/app/Providers/Legal",
-   "state": "open"
+   "state": "closed",
+   "how": "An estimate, the figures of a return, a balance and an amount in the cash forecast for every other place the entity is registered in, for value added tax, sales tax and tax withheld from suppliers, by that place's own approved rules and in its currency (backend/app/Domain/Legal/Tax/RegisteredPlaces.php, PositionAbroad.php, backend/app/Providers/Legal/TaxesAbroad.php). Documents are placed by an approved rule, by a person's record, by the tax position in the books or, for a sales tax, by the address (PlacedDocuments.php); one that nothing places is counted and leaves the sum open. A form states the figures of the country it goes to: before, it was given the home country's. Shown on both clients (backend/resources/js/components/legal/tax/TaxAbroad.vue, mobile/lib/ui/screens/legal/tax_position_pieces.dart). As the brief says, the home place is read exactly as before, so a sale that falls abroad stands in the home estimate too, and the page says so. Held by backend/tests/Feature/Legal/TaxInASecondCountryTest.php, not run."
   },
   "S6.4": {
    "piece": "taxes",
@@ -452,7 +454,8 @@
     "mobile/lib/ui/screens/legal/change_screen.dart and pack_screen.dart"
    ],
    "where": "backend/app/Domain/Legal/Monitoring/ImpactFigure.php and backend/app/Domain/Legal/Packs/PackImpact.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Monitoring/ImpactFigure.php no longer adds up sales by itself. Each tax a change touches is worked out twice by the part that owns it, under the law as it stands and as proposed (backend/app/Domain/Legal/Tax/TaxesByRule.php, backend/app/Domain/Legal/Rules/SupposedLaw.php): value added tax, sales tax, withholding, online services, and the tax on profit with its bands, adjustments, division, exemptions and reliefs. A changed limit or penalty, a credit, or a rate that ends with nothing after it is listed with the reason why no amount is worked out, and never as nought. Two currencies are never added. The same answer on the page of a change and on the page of a pack version, on both clients (backend/resources/js/components/legal/law/CostOfChange.vue, mobile/lib/ui/screens/legal/cost_of_change.dart). Held by backend/tests/Feature/Legal/CostOfAChangeTest.php, not run."
   },
   "S6.5": {
    "piece": "when",
@@ -698,7 +701,8 @@
     "TaxWorkingTest.php:180-197 (the refusal)"
    ],
    "where": "backend/app/Domain/Legal/Tax/TaxCurrency.php and backend/app/Domain/Legal/Derived/ThresholdPosition.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Exchange rates an authority publishes are recorded as printed, from a text of the authority that was accepted and compared, approved by somebody with the right to approve rules, and taken back with a reason (backend/app/Domain/Legal/Exchange/RateLists.php, PublishedRates.php, backend/app/Http/Controllers/Api/V1/Legal/LegalExchangeRateController.php). A rule that asks for them is worked out by them and by no other. A limit may now say at which day's rate its total is compared, or that each amount goes at the rate of its own day (backend/app/Domain/Legal/Derived/LimitCurrency.php); the limits page, the duty, the day it was passed, the months ahead and a scenario go by that. Where a rate is missing the page says which. On both clients (backend/resources/js/components/legal/law/PublishedRates.vue, mobile/lib/ui/screens/legal/published_rates.dart). No rate ships with the platform. Held by backend/tests/Feature/Legal/PublishedExchangeRatesTest.php and LimitInAnotherCurrencyTest.php beside it, not run."
   },
   "S6.15": {
    "piece": "ask",
@@ -791,7 +795,8 @@
     "row R10.20, 'remains'"
    ],
    "where": "backend/app/Domain/Legal/Tax/ProfitTaxPlaces.php and backend/app/Domain/Legal/Rules/RuleOutcome.php",
-   "state": "open"
+   "state": "closed",
+   "how": "How a profit is divided is a kind of rule (backend/app/Domain/Legal/Tax/ProfitDivision.php): the whole, the result of the establishment there, or a share by weights of sales, wages, property and people, before or after the adjustments. A rule of a country can speak for its states. What it needs, and the profit earned in another country, is recorded by a person with what it rests on, corrected with a reason, never overwritten (backend/app/Models/LegalTaxPlaceFigure.php, backend/app/Http/Controllers/Api/V1/Legal/LegalTaxPlaceFigureController.php). Without an approved rule the part stays open as before, and the page says what is missing. Recorded and shown on both clients (backend/resources/js/components/legal/filings/PlacesOfProfit.vue, mobile/lib/ui/screens/legal/places_of_profit.dart). The simulator refuses a tax on a supposed profit of which only a part is taxed there. Held by backend/tests/Feature/Legal/ProfitDividedBetweenPlacesTest.php, not run."
   },
   "S6.19": {
    "piece": "law",
@@ -1029,7 +1034,8 @@
     "grep foreign_tax|double tax|paid abroad over backend/app"
    ],
    "where": "backend/app/Domain/Legal/CrossBorder/Withholding.php and backend/app/Domain/Legal/Tax/CorporateTaxComputation.php",
-   "state": "open"
+   "state": "closed",
+   "how": "What the recipient's own country gives back is a kind of rule (backend/app/Domain/Legal/Tax/DoubleTaxRelief.php): an exemption with the share it leaves out, or a credit with its limit. The answer about a payment received goes on to the tax due at home and what comes back (backend/app/Domain/Legal/CrossBorder/ReliefAtHome.php). In the tax on a profit it is worked out for each other country (ReliefAbroad.php, CreditsAbroad.php beside the first). Tax that customers abroad held back is listed from the books by country and put forward as a credit with its paper, confirmed by a second person (backend/app/Providers/Legal/TaxWithheldAbroad.php). On both clients (backend/resources/js/components/legal/crossBorder/ReliefHere.vue, backend/resources/js/components/legal/tax/HeldBackAbroad.vue, mobile/lib/ui/screens/legal/relief_here.dart, mobile/lib/ui/screens/legal/tax_held_back.dart). For a payment this business makes, what the other side gets back stays named and without an amount: its profit is not known here. Held by backend/tests/Feature/Legal/ProfitTaxedInTwoCountriesTest.php, TaxHeldBackAbroadTest.php and ReliefOnAPaymentReceivedTest.php beside it, not run."
   },
   "S11.9": {
    "piece": "work",
@@ -2266,7 +2272,8 @@
     "grep TaxReconciliation over backend/app: the tax position page and Providers/Legal/BooksSnapshot.php (closing)"
    ],
    "where": "backend/app/Domain/Quality/QualityRegistry.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A fourth legal check on the data quality page: tax that the books, the approved rules and the register do not agree on (backend/app/Domain/Quality/Checks/TaxInAgreement.php, registered in backend/app/Domain/Quality/QualityRegistry.php, asked through backend/app/Providers/Legal/TaxInThreePlaces.php). A finding names both amounts and what is between them, says that either can be the wrong one, and opens the page that shows both. What rounding makes is no difference, and what cannot be compared is unknown with its reason. Who may not see both halves of a tax is told nothing of it. On the existing page of both clients. Held by backend/tests/Feature/Quality/TaxAgreementTest.php and TaxOnTheRegisterAgreesTest.php beside it, not run."
   },
   "S31.15": {
    "piece": "center",
