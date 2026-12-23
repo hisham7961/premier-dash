@@ -73,7 +73,8 @@ final class AdviceAwaited
      * The same as one reader sees it, and what they could still tie to it.
      *
      * What was asked for can say whose dispute or whose bill it is about, and is read by whoever may
-     * read that anywhere else.
+     * read that anywhere else. One that holds the period is named all the same, by who asked and when,
+     * and so is one whose company this reader cannot open: a period is not held without a word.
      *
      * @param  bool  $signed  the period is approved, and nothing in it changes
      * @return array{adviser_requests: list<array<string, mixed>>, adviser_requests_to_tie: list<array<string, mixed>>}
@@ -93,26 +94,42 @@ final class AdviceAwaited
             'asked_at' => $one->created_at?->toIso8601String(),
             'needed_on' => $one->needed_on?->toDateString(),
         ];
+        $standing = static fn (string $state): array => ['state' => $state, 'state_said' => [
+            'en' => (string) __('legal_advisers.request_state.'.$state, [], 'en'),
+            'ar' => (string) __('legal_advisers.request_state.'.$state, [], 'ar'),
+        ]];
 
         /** @var Rows<int, LegalAdviceRequest> $tied */
         $tied = LegalAdviceRequest::query()->where('closing_period_id', $period->id)->with(self::PEOPLE)->orderBy('id')->get();
         $work = WorkAbout::openOn($tied, $reader);
 
+        $shown = $tied->toBase()->map(static fn (LegalAdviceRequest $one): array => [
+            ...$said($one),
+            ...$standing((string) $one->state),
+            'answered_by' => $one->answeredBy?->name,
+            'answered_at' => $one->answered_at?->toIso8601String(),
+            // Who here has it now, and where it is answered.
+            'work' => $work[(int) $one->id] ?? null,
+            'link' => $opens ? RecordPage::about($one) : null,
+            'may_untie' => $works && $one->isOpen() && ! self::namedByTheAdviser($one),
+        ]);
+        $outOfReach = self::tiedTo([$period])->whereNotIn('id', $tied->modelKeys())->map(static fn (object $one): array => [
+            'id' => (int) $one->id,
+            'title' => null,
+            'is_title_withheld' => true,
+            'asked_by' => (string) $one->asked_by,
+            'asked_at' => CarbonImmutable::parse((string) $one->created_at)->toIso8601String(),
+            'needed_on' => null,
+            ...$standing((string) $one->state),
+            'answered_by' => null,
+            'answered_at' => null,
+            'work' => null,
+            'link' => null,
+            'may_untie' => false,
+        ]);
+
         return [
-            'adviser_requests' => $tied->map(static fn (LegalAdviceRequest $one): array => [
-                ...$said($one),
-                'state' => (string) $one->state,
-                'state_said' => [
-                    'en' => (string) __('legal_advisers.request_state.'.$one->state, [], 'en'),
-                    'ar' => (string) __('legal_advisers.request_state.'.$one->state, [], 'ar'),
-                ],
-                'answered_by' => $one->answeredBy?->name,
-                'answered_at' => $one->answered_at?->toIso8601String(),
-                // Who here has it now, and where it is answered.
-                'work' => $work[(int) $one->id] ?? null,
-                'link' => $opens ? RecordPage::about($one) : null,
-                'may_untie' => $works && $one->isOpen() && ! self::namedByTheAdviser($one),
-            ])->values()->all(),
+            'adviser_requests' => $shown->concat($outOfReach)->sortBy('id')->values()->all(),
             'adviser_requests_to_tie' => ! $works ? [] : LegalAdviceRequest::query()
                 ->whereIn('legal_entity_id', $entities)
                 ->whereNull('closing_period_id')

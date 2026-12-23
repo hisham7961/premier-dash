@@ -92,6 +92,37 @@ final class DocumentPostings
         return $found;
     }
 
+    /**
+     * The documents of named contacts from before a day on which something is still open at the end of another.
+     *
+     * @param  list<int>  $contacts  the numbers Odoo gives them
+     * @return list<int> by the numbers Odoo gives their entries
+     */
+    public function stillOpen(int $companyId, array $contacts, string $before, string $on): array
+    {
+        if ($contacts === []) {
+            return [];
+        }
+
+        $day = DB::connection()->getPdo()->quote($on).'::date';
+        $owed = DB::table('accounting_entry_lines')
+            ->where('accounting_entry_lines.company_id', $companyId)
+            ->where('accounting_entry_lines.move_state', 'posted')
+            ->whereNull('accounting_entry_lines.removed_at')
+            ->whereIn('accounting_entry_lines.account_type', [AccountingEntryLine::RECEIVABLE_TYPE, AccountingEntryLine::PAYABLE_TYPE])
+            ->whereRaw('accounting_entry_lines.partner_odoo_id = any (?::bigint[])', ['{'.implode(',', $contacts).'}'])
+            ->where('accounting_entry_lines.date', '<', $before)
+            ->where('accounting_entry_lines.date', '<=', $on);
+
+        return AccountingEntryLine::joinReconciledUpTo($owed, $day, companyIds: [$companyId])
+            ->groupBy('accounting_entry_lines.move_odoo_id')
+            ->havingRaw('sum('.AccountingEntryLine::residualAsOfSql($day, AccountingEntryLine::RECONCILED_ALIAS).') <> 0')
+            ->orderBy('accounting_entry_lines.move_odoo_id')
+            ->pluck('accounting_entry_lines.move_odoo_id')
+            ->map(intval(...))
+            ->all();
+    }
+
     /** @param  list<int>  $moves */
     private static function posted(int $companyId, array $moves): Builder
     {

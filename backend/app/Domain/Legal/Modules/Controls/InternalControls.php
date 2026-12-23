@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Modules\Controls;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Support\Figures;
+use App\Domain\Support\PeriodName;
 use App\Models\ComplianceControl;
 use App\Models\ComplianceControlException;
 use App\Models\ComplianceControlTest;
@@ -148,19 +149,19 @@ final readonly class InternalControls
 
         if ($incomplete !== []) {
             $gaps[] = sprintf(
-                '%d control(s) are missing part of their definition and are counted as neither '
-                .'effective nor ineffective',
+                'controls missing part of their definition, counted as neither effective nor '
+                .'ineffective: %d',
                 count($incomplete),
             );
             $gapsAr[] = sprintf(
-                '%d ضابطاً ينقص تعريفه ولا يُحتسب فعّالاً ولا غير فعّال',
+                'ضوابط ينقص تعريفها ولا تُحتسب فعّالة ولا غير فعّالة، وعددها %d',
                 count($incomplete),
             );
         }
 
         if ($untested > 0) {
-            $gaps[] = sprintf('%d have not been tested inside the window at all', $untested);
-            $gapsAr[] = sprintf('ولم يُختبر %d منها داخل النافذة إطلاقاً', $untested);
+            $gaps[] = sprintf('controls not tested inside the window at all: %d', $untested);
+            $gapsAr[] = sprintf('ضوابط لم تُختبر داخل النافذة إطلاقاً، وعددها %d', $untested);
         }
 
         return Metric::estimated(
@@ -237,14 +238,14 @@ final readonly class InternalControls
                 'description' => sprintf(
                     'Control %s tested ineffective for the period %s to %s.',
                     Figures::name((string) $control->control_key),
-                    Figures::inline($periodStart),
-                    Figures::inline($periodEnd),
+                    PeriodName::day($periodStart, 'en'),
+                    PeriodName::day($periodEnd, 'en'),
                 ),
                 'description_ar' => sprintf(
                     'اختُبر الضابط %s فتبيّن أنه غير فعّال للفترة من %s إلى %s.',
                     Figures::name((string) $control->control_key),
-                    Figures::inline($periodStart),
-                    Figures::inline($periodEnd),
+                    PeriodName::day($periodStart, 'ar'),
+                    PeriodName::day($periodEnd, 'ar'),
                 ),
                 // The control's owner carries the remediation unless somebody reassigns it. Null
                 // where the control has no owner, which is one of the five parts it is missing.

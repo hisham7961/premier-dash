@@ -445,7 +445,7 @@ class _SlowPayerRow extends StatelessWidget {
                   child: Text(
                     isolated(name),
                     style: theme.textTheme.titleSmall,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

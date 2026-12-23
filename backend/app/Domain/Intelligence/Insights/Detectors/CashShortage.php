@@ -288,7 +288,7 @@ final class CashShortage implements Detector
         }
 
         $parts[] = $arabic
-            ? ($found === 1 ? 'وفترة واحدة تهبط دون الصفر.' : Figures::inline((string) $found).' فترات تهبط دون الصفر.')
+            ? 'ويهبط الرصيد دون الصفر في '.Figures::periods($found).'.'
             : $found.' '.($found === 1 ? 'period falls' : 'periods fall').' below nothing.';
 
         if ($withAssumptions) {

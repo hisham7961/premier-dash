@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\V1\CashFlowController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CompanySelectionController;
 use App\Http\Controllers\Api\V1\Consolidation\ChartController as ConsolidationChartController;
+use App\Http\Controllers\Api\V1\Consolidation\ContactController as ConsolidationContactController;
 use App\Http\Controllers\Api\V1\Consolidation\EntryController as ConsolidationEntryController;
 use App\Http\Controllers\Api\V1\Consolidation\GroupController as ConsolidationGroupController;
 use App\Http\Controllers\Api\V1\Consolidation\MatchController as ConsolidationMatchController;
@@ -118,6 +119,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
 use App\Http\Controllers\Api\V1\Legal\LegalCalendarController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalChoiceController;
+use App\Http\Controllers\Api\V1\Legal\LegalContractTextController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceWorkController;
@@ -169,6 +171,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxesAbroadController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLatenessController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLiabilityController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxPlaceFigureController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxReconciliationController;
@@ -229,6 +232,7 @@ use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Controllers\Api\V1\TaxController;
 use App\Http\Controllers\Api\V1\WhatIfController;
 use App\Http\Middleware\CapabilityIsOn;
+use App\Http\Middleware\ProofIsOpenToWhoeverNamesIt;
 use App\Http\Support\Consolidation\GroupAccess;
 use App\Http\Support\Consolidation\RunFile;
 use Illuminate\Support\Facades\Route;
@@ -289,9 +293,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('finish', [RecoveryController::class, 'finish'])->name('finish');
         });
 
-        // "I did not ask for this." It takes what signing in takes, so it spends the same allowance.
+        // "I did not ask for this." It takes what signing in takes, and has an allowance of its own, so
+        // that nobody can spend it for them at the sign-in page.
         Route::post('recovery/contest', [RecoveryController::class, 'contest'])
-            ->middleware(['recovery.refusals', 'throttle:login'])
+            ->middleware(['recovery.refusals', 'throttle:recovery-stop'])
             ->name('recovery.contest');
     });
 
@@ -1082,8 +1087,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::prefix('matches')->name('matches.')->middleware($figures)->group(function () use ($prepare): void {
                         Route::get('/', [ConsolidationMatchController::class, 'index'])->name('index');
                         Route::get('alone', [ConsolidationMatchController::class, 'alone'])->middleware('throttle:analytics')->name('alone');
+                        Route::get('contacts', [ConsolidationContactController::class, 'index'])->middleware('throttle:analytics')->name('contacts.index');
                         Route::get('{match}', [ConsolidationMatchController::class, 'show'])->name('show');
                         Route::middleware($prepare)->group(function (): void {
+                            Route::post('contacts', [ConsolidationContactController::class, 'settle'])->middleware('throttle:analytics')->name('contacts.settle');
                             Route::post('/', [ConsolidationMatchController::class, 'store'])->name('store');
                             Route::post('find', [ConsolidationMatchController::class, 'find'])->middleware('throttle:analytics')->name('find');
                             Route::post('decisions', [ConsolidationMatchController::class, 'decideMany'])->name('decide-many');
@@ -1368,10 +1375,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | a silent revocation dressed up as a reorganisation.
         |
         | Which part of the centre each address belongs to is in `CapabilityRegister`, and a part that is
-        | turned off answers here, before anything below is asked.
+        | turned off answers here, before anything below is asked. A paper or a letter named in a form is
+        | looked at next: one its sender could not open is read as one that is not there.
         */
         Route::prefix('legal')->name('legal.')
-            ->middleware(['permission:legal.view', CapabilityIsOn::class])
+            ->middleware(['permission:legal.view', CapabilityIsOn::class, ProofIsOpenToWhoeverNamesIt::class])
             ->group(function (): void {
 
                 // The vocabulary a client needs before it can offer a form: which fact keys exist,
@@ -1409,6 +1417,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('document-vocabulary');
                 Route::get('correspondence-vocabulary', [LegalCorrespondenceController::class, 'vocabulary'])
                     ->name('correspondence-vocabulary');
+                // Kinds of contract, the headings one usually has and the places that fill themselves.
+                Route::get('contract-words', [LegalContractTextController::class, 'vocabulary'])->name('contract-words');
 
                 // Every document the reader reaches, across entities. The register of one entity is
                 // under that entity, and this is where somebody looks who does not know which.
@@ -1854,6 +1864,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->whereNumber('correspondence')->whereNumber('version')
                         ->name('correspondence.drafts.show');
 
+                    // Templates of contracts and the drafts made from them. What a draft says costs
+                    // `legal.view_sensitive_parties` besides, because it names the other side.
+                    Route::prefix('{entity}/contract-texts')->name('contract-texts.')->whereNumber(['entity', 'text', 'version'])->group(function (): void {
+                        Route::get('/', [LegalContractTextController::class, 'index'])->name('index');
+                        Route::get('{text}', [LegalContractTextController::class, 'show'])->name('show');
+                        Route::get('{text}/versions/{version}', [LegalContractTextController::class, 'version'])->name('versions.show');
+                    });
+
                     /*
                     | §21's writes, and NOT inside the `legal.manage_entities` group below.
                     |
@@ -2091,6 +2109,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('correspondence')->middleware('guardrail:draft.finalise,correspondence')->name('state');
                             Route::post('{correspondence}/extraction-review', [LegalCorrespondenceController::class, 'review'])
                                 ->whereNumber('correspondence')->name('extraction-review');
+                        });
+
+                    // Writing a contract. There is no `send` and no `sign`: approved words are taken outside
+                    // by a person, and the contract that comes back signed is a paper of its own.
+                    Route::middleware('permission:legal.manage_documents')
+                        ->prefix('{entity}/contract-texts')->name('contract-texts.')->whereNumber(['entity', 'text'])
+                        ->group(function (): void {
+                            Route::post('/', [LegalContractTextController::class, 'store'])->name('store');
+                            Route::post('{text}/versions', [LegalContractTextController::class, 'save'])->name('versions.store');
+                            Route::post('{text}/places', [LegalContractTextController::class, 'fill'])->name('places');
+                            // A model is asked, so it is a use of the assistant as well, and is paid for by whoever asks.
+                            Route::post('{text}/wording', [LegalContractTextController::class, 'word'])
+                                ->middleware('permission:ai.use')->name('wording');
+                            Route::post('{text}/wording-accepted', [LegalContractTextController::class, 'takeOver'])->name('wording-accepted');
+                            Route::post('{text}/paper', [LegalContractTextController::class, 'paper'])->name('paper');
+                            Route::post('{text}/approval-request', [LegalContractTextController::class, 'requestApproval'])->name('approval-request');
+                            Route::post('{text}/ending', [LegalContractTextController::class, 'end'])->name('ending');
                         });
 
                     // Work given out about a letter goes on the shared board, so it costs what every
@@ -3346,6 +3381,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 }
 
                 /*
+                 * Tax that customers in another country held back, as the books show it, waiting to be put on
+                 * the register of credits. Reading it takes the grants for recorded tax; putting a country's
+                 * documents on the register takes the one for preparing besides, and the paper that proves them.
+                 */
+                Route::get('entities/{entity}/tax-withheld-abroad', [LegalTaxCreditController::class, 'withheldAbroad'])
+                    ->whereNumber('entity')->middleware('permission:tax.view_exposure')->name('entities.tax-withheld-abroad.index');
+                Route::post('entities/{entity}/tax-withheld-abroad', [LegalTaxCreditController::class, 'storeWithheldAbroad'])
+                    ->whereNumber('entity')->middleware('permission:tax.prepare_calculations')->name('entities.tax-withheld-abroad.store');
+
+                /*
                  * R10.17's loss schedule: what the recorded results add up to under the approved
                  * relief that governed each period.
                  *
@@ -3485,6 +3530,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('adjustment')
                     ->middleware('permission:tax.prepare_calculations')
                     ->name('tax-adjustments.destroy');
+                // What was earned, sold, paid or owned in one of the places that tax the same profit.
+                Route::post('entities/{entity}/tax-place-figures', [LegalTaxPlaceFigureController::class, 'store'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:tax.prepare_calculations')
+                    ->name('entities.tax-place-figures.store');
+                Route::delete('tax-place-figures/{figure}', [LegalTaxPlaceFigureController::class, 'destroy'])
+                    ->whereNumber('figure')
+                    ->middleware('permission:tax.prepare_calculations')
+                    ->name('tax-place-figures.destroy');
 
                 /*
                  * §11's continuous financial audit, walked through history.
@@ -3927,7 +3981,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{layout}/approval', [FilingLayoutController::class, 'requestApproval'])
                             ->whereNumber('layout')->name('approval.request');
                         Route::post('{layout}/files', [FilingLayoutController::class, 'upload'])
-                            ->whereNumber('layout')->name('files.store');
+                            ->middleware('scanned')->whereNumber('layout')->name('files.store');
                         Route::delete('{layout}/files/{schema}', [FilingLayoutController::class, 'removeUpload'])
                             ->whereNumber('layout')->whereNumber('schema')->name('files.destroy');
                     });
@@ -3952,7 +4006,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{taxonomy}/approval', [FilingTaxonomyController::class, 'requestApproval'])
                             ->whereNumber('taxonomy')->name('approval.request');
                         Route::post('{taxonomy}/parts', [FilingTaxonomyController::class, 'upload'])
-                            ->whereNumber('taxonomy')->name('parts.store');
+                            ->middleware('scanned')->whereNumber('taxonomy')->name('parts.store');
                         Route::delete('{taxonomy}/parts/{part}', [FilingTaxonomyController::class, 'removeUpload'])
                             ->whereNumber('taxonomy')->whereNumber('part')->name('parts.destroy');
                         Route::put('{taxonomy}/mappings', [FilingTaxonomyController::class, 'map'])
@@ -4045,7 +4099,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('product-recalls/{recall}', [LegalProductRecallController::class, 'show'])->whereNumber('recall')->name('product-recalls.show');
 
                 Route::middleware('permission:legal.manage_documents')
-                    ->whereNumber(['product', 'entity', 'party', 'site', 'certificate', 'claim', 'profile', 'record', 'held'])
+                    ->whereNumber(['product', 'entity', 'party', 'site', 'certificate', 'claim', 'profile', 'record', 'held', 'class'])
                     ->group(function (): void {
                         Route::post('products/{product}/files', [LegalProductFileController::class, 'store'])->name('products.files.store');
                         Route::post('products/{product}/formulations', [LegalProductController::class, 'storeFormulation'])->name('products.formulations.store');
@@ -4059,6 +4113,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                         Route::prefix('product-files/{profile}')->name('product-files.')->group(function (): void {
                             Route::patch('/', [LegalProductFileController::class, 'update'])->name('update');
+                            Route::post('classifications', [LegalProductFileController::class, 'storeClass'])->name('classifications.store');
+                            Route::patch('classifications/{class}', [LegalProductFileController::class, 'endClass'])->name('classifications.end');
                             Route::post('documents', [LegalProductFileController::class, 'storeDocument'])->name('documents.store');
                             Route::patch('documents/{record}', [LegalProductFileController::class, 'updateDocument'])->name('documents.update');
                             Route::post('parties', [LegalProductFileController::class, 'storeParty'])->name('parties.store');
@@ -4080,7 +4136,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
 
                 Route::middleware('permission:legal.manage_obligations')
-                    ->whereNumber(['event', 'recall', 'text'])
+                    ->whereNumber(['event', 'recall', 'text', 'profile'])
                     ->group(function (): void {
                         Route::post('product-adverse-events', [LegalProductSafetyController::class, 'store'])->name('product-adverse-events.store');
                         Route::prefix('product-adverse-events/{event}')->name('product-adverse-events.')
@@ -4089,6 +4145,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 Route::post('corrections', [LegalProductSafetyController::class, 'correct'])->name('corrections.store');
                                 Route::post('tasks', [LegalProductSafetyController::class, 'storeTask'])->name('tasks.store');
                             });
+
+                        Route::post('product-files/{profile}/tasks', [LegalProductFileController::class, 'storeTask'])->name('product-files.tasks.store');
 
                         Route::post('product-recalls', [LegalProductRecallController::class, 'store'])->name('product-recalls.store');
                         Route::prefix('product-recalls/{recall}')->name('product-recalls.')->group(function (): void {
@@ -4168,6 +4226,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // costs its own `finance` permission, which the answer says part by part.
                 Route::get('entities/{entity}/dealings', [LegalDealingController::class, 'index'])->whereNumber('entity')->name('entities.dealings.index');
                 Route::get('entities/{entity}/dealings/records', [LegalDealingController::class, 'records'])->whereNumber('entity')->name('entities.dealings.records');
+                Route::get('entities/{entity}/dealings/traded', [LegalDealingController::class, 'traded'])->whereNumber('entity')->name('entities.dealings.traded');
 
                 Route::prefix('entities/{entity}/related-parties')->name('entities.related-parties.')
                     ->whereNumber(['entity', 'party', 'fact', 'link'])
@@ -4359,6 +4418,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::middleware(['permission:admin.manage_users', 'two_factor'])
                     ->prefix('users')->name('users.')->group(function (): void {
                         Route::get('/', [UserAdminController::class, 'index'])->name('index');
+
+                        // Who may say yes to what waits for a second person, for whoever hands that out.
+                        Route::get('who-decides', [UserAdminController::class, 'whoDecides'])->name('who-decides');
 
                         // §28's effective-permission preview. A read, so no `reauth`: an
                         // administrator checking what somebody can see should not pay a password

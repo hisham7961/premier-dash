@@ -7,6 +7,9 @@ import { crossBorder as api, exportsApi } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
 import { choices as listed } from '../../../lib/legalRisk.js';
 import { PRICING_METHODS } from '../../../lib/crossBorder.js';
+import { agreementName } from '../../../lib/agreements.js';
+import { formatList } from '../../../lib/format.js';
+import { periodText } from '../../../lib/records.js';
 import { saveResponse, tokenOf } from '../../../lib/download.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -20,6 +23,10 @@ export function usePricingActs(dialog, entity) {
     const choices = useChoices();
     const word = (key) => t(`legal.crossBorder.pricing.${key}`);
     const open = (id) => router.push(`/legal/cross-border/transfer-pricing/${id}`);
+    // Two of one kind are told apart by their days where this reader is not told their names.
+    const nameOf = (one) => (one.title_withheld
+        ? formatList([agreementName(one, t), periodText(one, { t, locale: locale.value })], locale.value)
+        : one.title);
 
     return {
         draft: (period) => dialog.ask(async () => {
@@ -35,7 +42,7 @@ export function usePricingActs(dialog, entity) {
                         key: 'about', type: 'choice', label: word('about'), required: true, wide: true,
                         options: [
                             { value: DEALINGS, label: word('onDealings') },
-                            ...agreements.data.filter((one) => one.kind !== 'dividend').map((one) => ({ value: String(one.id), label: one.title })),
+                            ...agreements.data.filter((one) => one.kind !== 'dividend').map((one) => ({ value: String(one.id), label: nameOf(one) })),
                         ],
                     },
                     { key: 'related_party_id', type: 'choice', label: t('legal.crossBorder.party.name'), options: parties.data.map((one) => ({ value: String(one.id), label: one.name ?? t('legal.crossBorder.party.withheld') })), required: true, when: onDealings },

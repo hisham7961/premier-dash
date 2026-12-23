@@ -17,6 +17,7 @@ use App\Domain\Legal\Work\WorkAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListAcross;
+use App\Http\Support\WorkflowRunView;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceRequirement;
 use App\Models\Jurisdiction;
@@ -279,8 +280,12 @@ class ComplianceRequirementController extends Controller
         $reader = $this->reader($request);
 
         $body = [
-            // Who was asked to review it, by when, and whether they did.
-            'data' => RequirementDisclosure::visibleTo($reader)->full($requirement) + ['work' => WorkAbout::of($requirement, $reader)],
+            'data' => RequirementDisclosure::visibleTo($reader)->full($requirement) + [
+                // Who was asked to review it, by when, and whether they did.
+                'work' => WorkAbout::of($requirement, $reader),
+                // The steps begun about it: how far they got and whose turn it is.
+                'runs' => WorkflowRunView::about($requirement),
+            ],
             'meta' => ['legal_entity_id' => (int) $requirement->legal_entity_id, 'words' => self::requirementWords()],
         ];
 

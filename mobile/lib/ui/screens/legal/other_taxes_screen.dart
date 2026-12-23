@@ -28,7 +28,9 @@ import 'legal_rates.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'supply_kinds_screen.dart';
+import 'tax_credit_pieces.dart';
 import 'tax_pieces.dart';
+import 'tax_register_screen.dart' show registerOfCredits;
 import 'tax_withholding_screen.dart';
 
 class OtherTaxesScreen extends StatelessWidget {
@@ -62,6 +64,7 @@ class OtherTaxesScreen extends StatelessWidget {
           meta: mapOf(payload['meta']),
           // What a sale is called abroad is where the answer to an unclassified service is kept.
           classify: auth.fromOutside ? null : () => SupplyKindsScreen(auth: auth, filters: filters),
+          credits: registerOfCredits(context, auth, filters),
         ),
       ),
       WaysOn([
@@ -89,6 +92,7 @@ class _Taxes extends StatelessWidget {
     required this.data,
     required this.meta,
     required this.classify,
+    required this.credits,
   });
 
   final FilingPeriod period;
@@ -99,6 +103,9 @@ class _Taxes extends StatelessWidget {
   /// from outside, who reads that it waits.
   final Widget Function()? classify;
 
+  /// The register of credits. Null for a reader it stays closed to.
+  final VoidCallback? credits;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -107,7 +114,6 @@ class _Taxes extends StatelessWidget {
 
     final taxes = OtherTax.all(data);
     final lead = OtherTax.lead(taxes);
-    final credits = lead.credits;
     final changed = [for (final date in lead.changedOn) isolated(formats.date(date))];
     final elsewhere = mapOf(data['sales_tax_is_elsewhere']);
     final worked = taxes.where((tax) => tax != lead && tax.isWorkedOut).toList();
@@ -130,7 +136,7 @@ class _Taxes extends StatelessWidget {
           scope: _scope(context, lead),
         ),
         if (lead.contested.isNotEmpty) ContestedRules(lead.contested),
-        if (credits != null) CreditsHeld(credits),
+        if (lead.credits case final held?) CreditsHeld(held, open: credits),
         SectionCard(
           title: strings('legal.tax.ratesInForce'),
           subtitle: changed.isEmpty
@@ -140,7 +146,11 @@ class _Taxes extends StatelessWidget {
               ? Text(strings('legal.otherTax.noRules'), style: small)
               : RatesInForce(lead.rules),
         ),
-        for (final tax in worked) _WorkedOut(tax, classify: classify),
+        for (final tax in worked) ...[
+          _WorkedOut(tax, classify: classify),
+          if (tax.credits case final held?)
+            CreditsHeld(held, tax: strings('legal.otherTax.tax.${tax.tax}'), open: credits),
+        ],
         if (others.isNotEmpty)
           SectionCard(
             title: strings('legal.otherTax.others'),

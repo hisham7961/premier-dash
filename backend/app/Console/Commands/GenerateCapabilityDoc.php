@@ -228,7 +228,7 @@ final class GenerateCapabilityDoc extends Command
             '| Official texts | '.ucfirst(implode('; ', $texts)).' | No, over any protocol |',
             '| A company’s facts, places and registrations | Typed, or from a table in a file | No. What Odoo holds about a company is offered beside them and never taken as a legal fact |',
             '| Papers | Added as files | No |',
-            '| Figures from the books | An Odoo account, over any of the three protocols alike; or a file of entries | Income and expenses of a company come from either. Every other figure needs the account |',
+            '| Figures from the books | An Odoo account, over any of the three protocols alike; or the entries of a company that is not on Odoo, typed or from a file | Income, expenses, profit, a limit of turnover, the statements, the checks of the books and a close come from either. The tax on a line, customers, products, payments and bank lines need the account |',
             '',
             'Nothing here depends on which protocol an account speaks: what is mirrored from it is the same. These',
             'parts say nothing about a company whose books are in no Odoo account that has been read: '.implode(', ', $waiting).'.',

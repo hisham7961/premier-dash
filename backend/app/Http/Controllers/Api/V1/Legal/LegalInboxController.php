@@ -142,8 +142,9 @@ final class LegalInboxController extends Controller
                 'page' => $page,
                 'per_page' => $perPage,
                 'last_page' => max(1, (int) ceil($work['total'] / $perPage)),
-                // Of what is over only the latest are listed. The rest is on the pages of what it was about.
+                // Of what is over only the latest are listed, and whether there is more than those.
                 'limit' => Inbox::LIMIT,
+                'is_cut' => $work['is_cut'],
                 // Whoever has something still to do, whether or not they still sign in.
                 'people' => WorkHolder::listed(User::withTrashed()->whereKey($work['people'])->orderBy('name')->get()),
                 'works' => Worded::all('task_kind', $work['works']),

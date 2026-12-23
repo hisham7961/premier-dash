@@ -35,6 +35,7 @@ use App\Models\LegalAdviceReview;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
+use App\Models\LegalContractText;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDividendPayment;
@@ -77,9 +78,15 @@ use App\Models\LegalTaxProvision;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
 use App\Models\ProductClaimVerdict;
+use App\Models\ProductClassification;
 use App\Models\ProductComplianceProfile;
+use App\Models\ProductComplianceRecord;
+use App\Models\ProductImportRestriction;
+use App\Models\ProductMarketParty;
 use App\Models\ProductRecall;
 use App\Models\ProductRecallText;
+use App\Models\ProductSafetyDocument;
+use App\Models\ProductSiteCertificate;
 use App\Models\RelatedParty;
 use App\Models\Task;
 use App\Models\TaxTreaty;
@@ -110,6 +117,7 @@ final class RecordPage
         Jurisdiction::class => '/legal/jurisdictions/',
         LegalAuditRun::class => '/legal/audit/periods/',
         LegalCase::class => '/legal/cases/',
+        LegalContractText::class => '/legal/documents/contracts/',
         LegalCorrespondence::class => '/legal/correspondence/',
         LegalDataRoom::class => '/legal/data-room/',
         LegalDocument::class => '/legal/documents/',
@@ -151,8 +159,13 @@ final class RecordPage
         LegalSourceSearch::class => ['jurisdiction_id', Jurisdiction::class],
         LegalExchangeRateList::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
-        // A claim is decided for one market, on the product's papers for it.
+        // A claim is decided for one market, on the product's papers for it, and each of those is read there.
         ProductClaimVerdict::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
+        ProductClassification::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
+        ProductComplianceRecord::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
+        ProductImportRestriction::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
+        ProductMarketParty::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
+        ProductSafetyDocument::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
         ProductRecallText::class => ['product_recall_id', ProductRecall::class],
     ];
 
@@ -164,10 +177,14 @@ final class RecordPage
         LegalTaxLiabilityEvent::class => '/legal/tax-ledger',
         LegalTaxPeriodResult::class => '/legal/tax-ledger/results',
         LegalTaxProvision::class => '/legal/tax-ledger/provisions',
+        ProductSiteCertificate::class => '/legal/products/parties',
         TaxTreatyVersion::class => '/legal/cross-border/treaties',
         // Not a legal record. A plan is decided on where the cash it changes is forecast.
         CashFlowAssumption::class => '/cash-flow',
     ];
+
+    /** What one company of a legal entity keeps, and another company of the same entity does not open. */
+    public const KEPT_BY_ONE_COMPANY = [ProductAdverseEvent::class, ProductComplianceProfile::class, ProductRecall::class];
 
     /** What a group of companies rests on, each read under the group. */
     public const OF_A_GROUP = [
@@ -245,6 +262,20 @@ final class RecordPage
             $record instanceof Product => '/reorder?product='.$record->id,
             default => null,
         };
+    }
+
+    /**
+     * The page of what a piece of work is about.
+     *
+     * Work stays on the lists of whoever may see it when they turn to another company. What one company
+     * keeps opens on that company alone, so its address says which. It is made from the work itself,
+     * because from another company the record is out of view.
+     */
+    public static function ofWork(Task $task): ?string
+    {
+        return $task->company_id !== null && in_array($task->subject_type, self::KEPT_BY_ONE_COMPANY, true)
+            ? self::PAGES[$task->subject_type].$task->subject_id.'?company='.$task->company_id
+            : self::about($task->subject);
     }
 
     private static function partOf(Model $record): ?string

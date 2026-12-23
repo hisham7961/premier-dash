@@ -33,6 +33,8 @@ return [
         'entity_form' => 'A form of company',
         'event_duty' => 'A duty that starts with an event',
         'renewal_cycle' => 'How a licence is renewed',
+        'profit_division' => 'How a profit is divided between places',
+        'double_tax_relief' => 'How a profit taxed in two countries is relieved',
     ],
 
     // Beside a heading: how far one version has come.
@@ -294,6 +296,20 @@ return [
         'abroad' => 'Outside the country it was formed in',
         'anywhere' => 'Anywhere',
     ],
+    // The part of what was sold or bought a figure is kept to: as it is chosen, and as it is then read.
+    'part_of_trade' => [
+        'goods' => 'Goods',
+        'services' => 'Services, those supplied online among them',
+        'services_online' => 'Services supplied online',
+        'category' => 'One category of products',
+    ],
+    'kept_to' => [
+        'named' => ':what, :only',
+        'goods' => 'goods only',
+        'services' => 'services only',
+        'services_online' => 'services supplied online only',
+        'category' => 'only the category :category',
+    ],
     'registered_for' => [
         'vat' => 'Registered for value added tax',
         'gst' => 'Registered for goods and services tax',
@@ -380,6 +396,21 @@ return [
         'every_months' => 'Months between renewals',
         'days_before_end' => 'Last day to renew, days before it ends',
         'days_after_end' => 'Last day to renew, days after it ends',
+        'divided_by' => 'How it is divided',
+        'sales_parts' => 'Weight of sales',
+        'wages_parts' => 'Weight of wages',
+        'property_parts' => 'Weight of property',
+        'people_parts' => 'Weight of the number of people',
+        'divided_when' => 'When it is divided',
+        'what_counts' => 'What the text counts',
+        'for_its_parts' => 'About the parts of this place',
+        'relief_method' => 'How it is relieved',
+        'left_out_percent' => 'Part of that profit left out',
+        'losses_too' => 'A loss made there is left out as well',
+        'credit_limit' => 'Most that comes off',
+        'income_counted' => 'Income from there is counted',
+        'limited_for' => 'The limit is for',
+        'over_a_treaty' => 'Also where a treaty names the other way',
     ],
     // Under a field on the form, where its name alone could be read two ways.
     'field_hint' => [
@@ -394,9 +425,15 @@ return [
         'abroad_too' => 'Leave it out where the text speaks only of what happens in its own country.',
         'most_held_from_abroad' => 'Between people and companies from outside, together. Leave it out where no text says.',
         'least_capital' => 'Leave it out where no text says. An empty field is read as unknown, never as none.',
-        'first_period_after_registration' => 'A period that was over before the company was registered for this tax is not asked for. Name the tax as well.',
+        'first_period_after_registration' => 'Only periods in which the company was registered for this tax are asked for, from the one it was registered in. Name the tax as well.',
         'rate_share' => 'Left empty, the rate is one on what this tax is usually charged on.',
         'penalty_share' => 'For a percentage. With words that are not on the list the amount is asked for each time, and nothing is worked out without it.',
+        'sales_parts' => 'A whole number. Thirds by sales, wages and property are 1, 1 and 1, and a division by sales alone is 1 with the others left out.',
+        'what_counts' => 'Which sales, wages, property or people it means, so that the right figures are recorded.',
+        'for_its_parts' => 'Say yes where a law of the country divides a profit between its states, emirates or municipalities. Left out, it is about the tax of this place itself.',
+        'left_out_percent' => 'A percentage. All of it is 100.',
+        'losses_too' => 'Leave it unanswered where the text does not say. A year with a loss there is then not settled.',
+        'over_a_treaty' => 'Say yes only where the text applies whatever a treaty says. Left out, a treaty that names the other way leaves the question open.',
     ],
     // What a percentage is a share of, beside the names the lists of rates and penalties hold.
     'share' => [
@@ -405,6 +442,7 @@ return [
         'unread' => 'The platform does not know these words, so it takes the rate as one on what the tax is charged on. The next version of the rule can choose from the list.',
         'taken_as_the_base' => 'what its rule calls ":words", which is taken as what the tax is charged on',
     ],
+    'first_period_follows_none' => 'The rule names no tax, so nobody can tell which registration this follows, and the return is asked for whenever its conditions are met. The next version of the rule can name the tax.',
 
     'yes' => 'Yes',
     'no' => 'No',
@@ -623,6 +661,8 @@ return [
         'deductible_cost' => 'Somebody has to decide which costs it takes off the profit, so no amount is worked out.',
         'loss_relief' => 'What becomes of a loss depends on the profits of later years, so no amount is worked out.',
         'across_a_border' => 'How something across a border is treated is settled case by case, so no amount is worked out.',
+        'credit_for_tax_abroad' => 'It changes how much of the tax paid in another country comes off, after the tax here is worked out. The tax itself stays as it is.',
+        'credit_or_exemption' => 'One wording leaves the profit out, and the other takes the tax paid abroad off the tax here. What a credit takes off is no part of this working, so the two are not compared.',
         'no_money' => 'This rule sets a duty and not an amount.',
         'no_wording' => 'Nobody has written down the new wording yet, so no amount is worked out.',
         'the_rate_ends' => 'The rate ends, and nothing says what is charged after it.',
@@ -636,6 +676,32 @@ return [
         'licence' => 'A licence',
         'certificate' => 'A certificate',
         'registration' => 'A registration',
+    ],
+    'division' => [
+        'whole_profit' => 'Not divided: the whole profit is taxed here',
+        'own_result' => 'By what was earned here, from the accounts of the place',
+        'shares' => 'By how much of the sales, wages, property or people is here',
+    ],
+    'division_moment' => [
+        'before_adjustments' => 'Before the adjustments for tax, which each place then makes to its part',
+        'after_adjustments' => 'After the adjustments for tax, which are made to the whole profit',
+    ],
+    // What becomes of a profit another country has taxed as well.
+    'relief_method' => [
+        'credit' => 'The tax paid there comes off the tax here',
+        'exemption' => 'What was earned there is left out of the profit taxed here',
+    ],
+    'credit_limit' => [
+        'none' => 'No limit: all of the tax paid there',
+        'share_of_the_tax' => 'The tax here on the income from there',
+    ],
+    'income_counted' => [
+        'before_costs' => 'Before its costs, as the tax there was taken from it',
+        'after_costs' => 'After its costs, as what was earned there',
+    ],
+    'limited_for' => [
+        'each_country' => 'Each country by itself',
+        'all_countries' => 'All other countries together',
     ],
 
     // Amounts of time and counts, on their own.
@@ -973,7 +1039,10 @@ return [
         'record_key_is_recorded_in_another_unit' => 'That part of the item is recorded in another unit.',
         'a_rule_asks_about_one_kind_of_record' => 'One rule can ask about one kind of item. Write a second rule for the other.',
         'an_ownership_figure_is_a_percentage' => 'A share of ownership is a percentage.',
-        'a_number_of_sales_is_counted' => 'How many sales there were is a number and not a sum of money.',
+        'a_number_of_sales_is_counted' => 'How many there are is a number and not a sum of money.',
+        'it_is_counted_as_it_stands_on_a_day' => 'This is counted as it stands on the day the rule is read, so it has no period.',
+        'not_a_part_of_what_is_traded' => 'Choose from the list what part of it the rule asks about.',
+        'the_category_is_not_named' => 'Name the category of products, as Odoo names it.',
         'not_a_state_on_the_register' => 'Choose the state from the places on record. One that is missing is added there first.',
         'a_named_day_needs_its_date' => 'Give the day whose exchange rate the law names.',
         'a_date_is_for_a_named_day' => 'A day goes with an exchange rate the law fixes for one day. Choose one of those, or leave the day out.',
@@ -1022,6 +1091,22 @@ return [
         'a_cycle_is_at_least_a_month' => 'A licence is renewed after one month at the earliest.',
         'before_the_end_or_after_it' => 'The last day to renew is before the end or after it. Give one of them.',
         'the_notice_comes_before_the_last_day' => 'The notice has to come before the last day to renew.',
+
+        // A profit divided between places
+        'only_a_tax_on_a_profit_is_divided' => 'Only a tax on a profit is divided between places in this way.',
+        'a_share_needs_a_weight' => 'Give the weight of at least one of them: sales, wages, property or people.',
+        'a_weight_is_for_a_share' => 'A weight belongs to a division by shares. Choose that way, or leave the weights out.',
+        'a_share_needs_its_moment' => 'Say whether the profit is divided before or after the adjustments for tax. The two come to different taxes.',
+        'a_moment_is_for_a_share' => 'Before or after the adjustments is asked only of a division by shares.',
+
+        // A profit taxed in two countries
+        'only_a_tax_on_a_profit_is_relieved' => 'Only a tax on a profit is relieved in this way.',
+        'an_exemption_says_how_much' => 'Say how much of what was earned there is left out.',
+        'a_part_left_out_is_up_to_a_hundred' => 'The part left out is above 0 and no more than 100 percent.',
+        'a_credit_says_its_limit' => 'Say whether the credit has a limit.',
+        'a_limit_says_how_it_is_measured' => 'A limit needs both: how the income from there is counted, and whether each country has its own. Without a limit leave both out.',
+        'this_is_asked_of_a_credit' => 'A limit belongs to a credit. Leave it out where the profit itself is left out.',
+        'this_is_asked_of_an_exemption' => 'The part left out and its losses belong to a profit that is left out. Leave them out for a credit.',
 
         // Cases
         'too_many_cases' => 'That is more cases than one rule can carry.',

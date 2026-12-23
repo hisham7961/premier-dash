@@ -173,6 +173,12 @@ final class RevenueCategory
         ];
     }
 
+    /** Whether only an owner can say which accounts are of this kind. */
+    public static function isGivenByHand(string $category): bool
+    {
+        return $category !== self::OTHER && ! array_key_exists($category, self::discoverable());
+    }
+
     /** The extra permission a category needs, if any. None does today. */
     public static function permissionFor(string $category): ?string
     {

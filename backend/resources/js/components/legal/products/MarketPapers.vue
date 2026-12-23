@@ -8,7 +8,7 @@ import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDate } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
-import { paperTone } from '../../../lib/legalProducts.js';
+import { endingSoon, paperTone } from '../../../lib/legalProducts.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -20,13 +20,16 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 
+/** The papers somebody can be asked to renew, by their number, each with its day. */
+const ends = computed(() => (props.acts.mayAssign ? endingSoon(props.file, 'document') : new Map()));
+
 const columns = computed(() => [
     { key: 'kind', label: t('legal.shared.kind'), primary: true },
     { key: 'status', label: t('legal.shared.status') },
     { key: 'authority', label: t('legal.products.file.authority') },
     { key: 'expires_on', label: t('legal.products.file.expiresOn'), nowrap: true },
     { key: 'covers', label: t('legal.products.file.covers'), prose: true },
-    ...(props.acts.mayWrite ? [{ key: 'act', label: '', align: 'end' }] : []),
+    ...(props.acts.mayWrite || ends.value.size > 0 ? [{ key: 'act', label: '', align: 'end' }] : []),
 ]);
 
 /** An approval with no expiry on record has none recorded, which is not the same as having none. */
@@ -53,7 +56,10 @@ const covers = (row) => (COVERS[row.matches_the_current_version] ? t(`legal.prod
       <template #cell-expires_on="{ row }">{{ expiry(row) }}</template>
       <template #cell-covers="{ row }"><span class="quiet">{{ covers(row) ?? t('legal.shared.notRecorded') }}</span></template>
       <template #cell-act="{ row }">
-        <UiButton size="sm" variant="ghost" :loading="opening === `paper-${row.id}`" @click="acts.changePaper(row)">{{ t('legal.products.file.changePaper') }}</UiButton>
+        <div class="acts">
+          <UiButton v-if="acts.mayWrite" size="sm" variant="ghost" :loading="opening === `paper-${row.id}`" @click="acts.changePaper(row)">{{ t('legal.products.file.changePaper') }}</UiButton>
+          <UiButton v-if="ends.has(row.id)" size="sm" variant="ghost" :loading="opening === `renew-document-${row.id}`" @click="acts.renew(ends.get(row.id), row.number)">{{ t('legal.products.file.assignRenewal') }}</UiButton>
+        </div>
       </template>
     </DataTable>
   </PageSection>
@@ -62,4 +68,5 @@ const covers = (row) => (COVERS[row.matches_the_current_version] ? t(`legal.prod
 <style scoped>
 .under { display: block; margin-block-start: 2px; font-size: 12.5px; color: var(--text-muted); }
 .quiet { font-size: 13px; color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 </style>

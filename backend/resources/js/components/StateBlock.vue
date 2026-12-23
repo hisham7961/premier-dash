@@ -18,6 +18,8 @@ defineProps({
     body: { type: String, default: null },
     retryable: { type: Boolean, default: true },
     rows: { type: Number, default: 3 },
+    /** Where this is all there is on the page, its title is the title of the page. */
+    page: { type: Boolean, default: false },
 });
 defineEmits(['retry']);
 
@@ -37,9 +39,9 @@ const { t } = useI18n();
             <span v-else-if="state === 'unknown'">?</span>
             <span v-else>&#9675;</span>
         </div>
-        <p class="t-h3 state__title">
+        <component :is="page ? 'h1' : 'p'" class="t-h3 state__title">
             {{ title ?? t(`states.${state}Title`) }}
-        </p>
+        </component>
         <p class="t-body-sm state__body">
             {{ body ?? t(`states.${state}Body`, {}, '') }}
         </p>

@@ -98,7 +98,7 @@ final readonly class TransferPricingRows implements LegalReports
      */
     private function standing(LegalEntity $entity, string $from, string $to): Collection
     {
-        return TransferPricingWorkpaper::query()->with(['party', 'arrangement'])
+        return TransferPricingWorkpaper::query()->with(['party', 'arrangement.party'])
             ->where('legal_entity_id', $entity->id)
             ->whereIn('state', [CrossBorderVocabulary::WORKPAPER_APPROVED, CrossBorderVocabulary::WORKPAPER_DRAFT])
             ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
@@ -243,7 +243,7 @@ final readonly class TransferPricingRows implements LegalReports
             ...$bare->map(fn (IntercompanyArrangement $agreement): array => [
                 'company' => $whose, 'level' => StatementLine::ACCOUNT,
                 ...$this->priced((string) $agreement->kind, $this->parties->mentioned($agreement->party)),
-                ...self::both('note', static fn (string $in): string => self::said('dealings.agreement', $in, ['title' => Figures::name($agreement->title)])),
+                ...self::both('note', fn (string $in): ?string => self::agreement($this->parties->mayTitle($agreement) ? $agreement->title : null, $in)),
             ])->all(),
         ];
     }
@@ -361,8 +361,14 @@ final readonly class TransferPricingRows implements LegalReports
         return self::sentences($in, [
             $file['benchmark_source'],
             $document === null ? null : self::said('dealings.document', $in, ['title' => Figures::name($in === 'ar' ? ($document['title_ar'] ?? $document['title']) : $document['title'])]),
-            $file['arrangement'] === null ? null : self::said('dealings.agreement', $in, ['title' => Figures::name($file['arrangement']['title'])]),
+            $file['arrangement'] === null ? null : self::agreement($file['arrangement']['title'], $in),
         ]);
+    }
+
+    /** The agreement it is about, by its name. For whoever may not be told that, its line says already with whom and what it is. */
+    private static function agreement(?string $title, string $in): ?string
+    {
+        return $title === null ? null : self::said('dealings.agreement', $in, ['title' => Figures::name($title)]);
     }
 
     /** @param  array<string, mixed>  $file */

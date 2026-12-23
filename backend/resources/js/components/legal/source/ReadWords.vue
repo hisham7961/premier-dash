@@ -12,6 +12,7 @@ import UiModal from '../../UiModal.vue';
 import { legalSources as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { said } from '../../../lib/legalDuty.js';
+import { picturesIn } from '../../../lib/legalSources.js';
 import { useResource } from '../../../composables/useResource.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -21,7 +22,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const kept = useResource((signal) => api.copy(props.text.source, props.text.copy, signal));
 
 watch(() => props.text?.copy, (id) => {
@@ -36,6 +37,7 @@ const notes = computed(() => [
     copy.value && !copy.value.is_intact && t('legal.source.altered'),
     copy.value?.addresses_an_assistant && t('legal.source.aimed'),
     copy.value?.truncated && t('legal.source.cut'),
+    copy.value && picturesIn(copy.value, { tn, locale: locale.value }),
 ].filter(Boolean));
 
 /** Why there is nothing to read, where nothing above has said it. */

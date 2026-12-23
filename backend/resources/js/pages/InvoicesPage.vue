@@ -93,7 +93,7 @@ const directionOptions = computed(() => {
 
 const paymentOptions = computed(() => [
     { value: '', label: t('app.all') },
-    ...['not_paid', 'partial', 'in_payment', 'paid', 'reversed'].map((key) => ({
+    ...['not_paid', 'partial', 'in_payment', 'paid', 'reversed', 'blocked'].map((key) => ({
         value: key,
         label: t(`invoices.paymentStates.${key}`),
     })),
@@ -104,6 +104,7 @@ const PAYMENT_TONES = {
     partial: 'warning',
     in_payment: 'info',
     not_paid: 'danger',
+    blocked: 'danger',
     reversed: 'neutral',
     invoicing_legacy: 'neutral',
 };

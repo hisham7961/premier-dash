@@ -7,16 +7,22 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Audit\AuditFinding;
-use App\Domain\Legal\Audit\AuditPeriod;
 use App\Domain\Legal\Audit\AuditProblems;
+use App\Domain\Legal\Audit\AuditSubject;
 use App\Domain\Legal\Audit\FindingConfidence;
 use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Audit\HistoricalAudit;
 use App\Domain\Legal\Audit\RemediationRequests;
+use App\Domain\Legal\Audit\WhatWasCompared;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Domain\Legal\Tax\WithholdingReturn;
+use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RemediationRequestResource;
+use App\Jobs\CarryLegalAudit;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
@@ -43,6 +49,10 @@ use Illuminate\Validation\ValidationException;
  * to ask. Advancing is a POST rather than a GET for the reason every bounded pass in this codebase is:
  * it changes the stored state, and a GET that advanced a cursor would be advanced by a browser's
  * prefetch.
+ *
+ * Of the subjects of {@see AuditSubject} only the tax on sales goes forward with the page. For the others
+ * a job is queued that carries the run to its end, the page asks how far it is, and advancing one means
+ * having a run go on whose job was lost.
  *
  * ## Reading is gated three times, and a withheld figure is still named
  *
@@ -91,7 +101,7 @@ class LegalAuditController extends Controller
     }
 
     /**
-     * Open a sweep and run its first pass.
+     * Open a sweep and run its first pass, or queue the job that carries it.
      *
      * The first pass is run here rather than left to a second call because a run with no settled
      * period is indistinguishable, on a screen, from a run that found nothing — and the caller who
@@ -99,8 +109,11 @@ class LegalAuditController extends Controller
      */
     public function store(Request $request, LegalEntity $entity, AuditLogger $trail): JsonResponse
     {
+        $subject = $request->validate(['subject' => ['nullable', 'string', 'in:'.implode(',', AuditSubject::ALL)]])['subject'] ?? AuditSubject::SALES_TAX;
+        $lengths = AuditSubject::frequencies($subject);
         $validated = $request->validate([
-            'frequency' => ['required', 'string', 'in:'.implode(',', AuditPeriod::FREQUENCIES)],
+            // Not asked where the subject has periods of one length only.
+            'frequency' => [count($lengths) === 1 ? 'nullable' : 'required', 'string', 'in:'.implode(',', $lengths)],
             // Nullable, and null means from the entity's formation — R11.20's "from-formation
             // scope". It is not defaulted to a date, because a default would silently decide how far
             // back the owner's audit reaches.
@@ -118,18 +131,25 @@ class LegalAuditController extends Controller
 
         [$run, $problems] = $this->audit->open(
             $entity,
-            $validated['frequency'],
+            $validated['frequency'] ?? $lengths[0],
             $validated['from'] ?? null,
             $validated['to'],
             $request->user(),
+            $subject,
         );
 
         if (! $run instanceof LegalAuditRun) {
             return $this->refused($problems, 422);
         }
 
-        $trail->log('legal.audit.run_opened', $run, context: ['frequency' => $validated['frequency'], 'from' => $validated['from'] ?? null, 'to' => $validated['to']]);
-        $pass = $this->audit->advance($run);
+        $trail->log('legal.audit.run_opened', $run, context: ['subject' => $subject, 'frequency' => $run->period_frequency, 'from' => $validated['from'] ?? null, 'to' => $validated['to']]);
+        $pass = null;
+
+        if ($run->isCarried()) {
+            CarryLegalAudit::dispatch((int) $entity->id, (int) $run->id);
+        } else {
+            $pass = $this->audit->advance($run);
+        }
 
         return response()->json([
             'data' => $this->runPayload($run->fresh() ?? $run),
@@ -137,7 +157,7 @@ class LegalAuditController extends Controller
         ], 201);
     }
 
-    /** Settle the next bounded batch of periods. */
+    /** Settle the next bounded batch of periods, or have a run go on whose job was lost. */
     public function advance(Request $request, LegalEntity $entity, LegalAuditRun $run, AuditLogger $trail): JsonResponse
     {
         if ((int) $run->legal_entity_id !== (int) $entity->id) {
@@ -152,8 +172,15 @@ class LegalAuditController extends Controller
             return $this->refused(['not_every_company_is_open'], 403);
         }
 
-        $pass = $this->audit->advance($run);
-        $trail->log('legal.audit.run_advanced', $run);
+        $pass = null;
+
+        if (! $run->isCarried()) {
+            $pass = $this->audit->advance($run);
+            $trail->log('legal.audit.run_advanced', $run);
+        } elseif ($this->audit->takeUp($run)) {
+            CarryLegalAudit::dispatch((int) $entity->id, (int) $run->id);
+            $trail->log('legal.audit.run_advanced', $run);
+        }
 
         return response()->json([
             'data' => $this->runPayload($run->fresh() ?? $run),
@@ -168,6 +195,9 @@ class LegalAuditController extends Controller
      * that paginated them would let a reader see the findings without seeing which periods were
      * never examined. A run is capped at {@see HistoricalAudit::MAX_PERIODS} for exactly this
      * reason: so the whole coverage statement fits in one answer.
+     *
+     * The duties of a year are the one thing asked for apart, by `period`: every year says how many of
+     * them stand which way, and one at a time is read duty by duty.
      */
     public function show(Request $request, LegalEntity $entity, LegalAuditRun $run): JsonResponse
     {
@@ -175,18 +205,31 @@ class LegalAuditController extends Controller
             return response()->json(['message' => __('legal.audit_run_not_found')], 404);
         }
 
+        $asked = $request->validate(['period' => ['nullable', 'string', 'max:32']])['period'] ?? null;
         $withheld = self::whyFiguresAreWithheld($request->user(), $run);
+        $salesWithheld = self::whyLimitsAreWithheld($request->user(), $run);
+        $registrationsWithheld = self::whyRegistrationsAreWithheld($request->user(), $run);
+        $compared = self::comparedFor($request->user(), $run);
 
         $periods = LegalAuditPeriod::query()
             ->where('legal_audit_run_id', $run->id)
             ->orderBy('period_start')
             ->get();
 
+        $opened = $asked === null ? null : $periods->firstWhere('period_key', $asked);
+
+        if ($asked !== null && $opened === null) {
+            return response()->json(['message' => __('legal.audit_period_not_found')], 404);
+        }
+
         $findings = LegalAuditFinding::query()
             ->where('legal_audit_run_id', $run->id)
             ->with(['remediationRequests' => static fn ($rows) => $rows->with(RemediationRequestResource::RELATIONS)->orderByDesc('id')])
             ->orderBy('id')
             ->get();
+        [$findings, $kept] = $findings->partition(
+            static fn (LegalAuditFinding $finding): bool => $compared->shows($finding, $periods->firstWhere('id', $finding->legal_audit_period_id)),
+        );
 
         $versions = LegalRuleVersion::query()
             ->with('rule')
@@ -205,8 +248,12 @@ class LegalAuditController extends Controller
                     'reason_ar' => $period->reason_ar,
                     'rule_version_ids' => $period->ruleVersionIds(),
                     'rules_resolved_on' => $period->rules_resolved_on?->toDateString(),
-                    'findings_count' => (int) $period->findings_count,
+                    'findings_count' => (int) $period->findings_count - $kept->where('legal_audit_period_id', $period->id)->count(),
+                    'compared' => $compared->inShort($period),
                 ])->all(),
+
+                // One year of duties, where it was asked for.
+                'opened' => $opened === null ? null : $compared->inFull($opened, $findings),
 
                 // The coverage statement, separated out so a client cannot render the findings
                 // without it. §35: a check that could not run is not a clean check.
@@ -233,10 +280,15 @@ class LegalAuditController extends Controller
                             ->map(static fn (LegalAuditRemediationRequest $row): array => RemediationRequestResource::one($row, $request->user()))
                             ->all(),
                     ])
+                    ->values()
                     ->all(),
 
                 // What this reader was not shown, named with what would show it.
-                'withheld' => $withheld === null ? [] : [['what' => 'finding_figures', ...$withheld]],
+                'withheld' => [
+                    ...($withheld === null ? [] : [['what' => 'finding_figures', ...$withheld]]),
+                    ...($periods->contains($compared->keepsLimitsBack(...)) ? [['what' => 'registration_limits', ...$salesWithheld]] : []),
+                    ...($periods->contains($compared->keepsRegistrationsBack(...)) ? [['what' => 'tax_registrations', ...$registrationsWithheld]] : []),
+                ],
             ]),
             'meta' => $this->meta($request, $entity),
         ]);
@@ -251,7 +303,8 @@ class LegalAuditController extends Controller
      */
     public function requestRemediation(Request $request, LegalEntity $entity, LegalAuditFinding $finding): JsonResponse
     {
-        if ((int) $finding->legal_entity_id !== (int) $entity->id) {
+        // One that its page does not show is not there to be asked about either.
+        if ((int) $finding->legal_entity_id !== (int) $entity->id || ! self::comparedFor($request->user(), $finding->run)->shows($finding, $finding->period)) {
             return response()->json(['message' => __('legal.audit_finding_not_found')], 404);
         }
 
@@ -300,6 +353,7 @@ class LegalAuditController extends Controller
         return [
             'id' => (int) $run->id,
             'legal_entity_id' => (int) $run->legal_entity_id,
+            'subject' => (string) $run->subject,
             'state' => (string) $run->state,
             'period_frequency' => (string) $run->period_frequency,
             'from_formation' => (bool) $run->from_formation,
@@ -322,6 +376,11 @@ class LegalAuditController extends Controller
                 'not_checked' => (int) $run->periods_not_checked,
                 'not_attempted' => $run->periodsNotAttempted(),
             ],
+            // Carried by a job, or taken forward by whoever looks at it. One whose job was lost says so.
+            'is_carried' => $run->isCarried(),
+            'waits_for_somebody' => $run->waitsForSomebody(),
+            'last_sign_at' => $run->updated_at?->toIso8601String(),
+            'time' => ['spent_seconds' => (int) ceil($run->milliseconds_spent / 1000), 'left_seconds' => $run->secondsLeft()],
             'passes_run' => (int) $run->passes_run,
             'opened_at' => $run->opened_at?->toIso8601String(),
             'finished_at' => $run->finished_at?->toIso8601String(),
@@ -414,14 +473,28 @@ class LegalAuditController extends Controller
      * every company the sweep read, because neither figure is of one of them. The finding, its periods,
      * its evidence and its methodology are shown either way.
      *
+     * A tax that has a report of its own costs here what that report costs: the tax on profit says what
+     * the profit was. What a year asked for has no figure to withhold.
+     *
      * @return array{needs: string, reason: string, reason_ar: string}|null
      */
     private static function whyFiguresAreWithheld(User $reader, LegalAuditRun $run): ?array
     {
+        if ($run->subject === AuditSubject::DUTIES) {
+            return null;
+        }
+
         $missing = array_values(array_filter(
             array_unique([...TaxDisclosure::RECORDED, ...TaxDisclosure::MODELLED]),
             static fn (string $permission): bool => ! $reader->hasPermission($permission),
         ));
+        $report = match ($run->subject) {
+            AuditSubject::PROFIT_TAX => CorporateTaxComputation::KIND,
+            AuditSubject::WITHHOLDING_TAX => WithholdingReturn::KIND,
+            default => null,
+        };
+        $lacks = $report === null ? null : ReportCatalogue::get($report)->whatIsMissing($reader);
+        $missing = array_values(array_unique([...$missing, ...($lacks === null ? [] : [$lacks])]));
 
         if ($missing !== []) {
             $names = Permissions::namesOf($missing);
@@ -439,6 +512,49 @@ class LegalAuditController extends Controller
 
         return $unread === null ? null : [
             'needs' => 'every_company_of_the_entity', 'reason' => (string) $unread->detail, 'reason_ar' => (string) $unread->detailAr,
+        ];
+    }
+
+    /** What a sweep was compared by, with what this reader may not see left out. */
+    private static function comparedFor(User $reader, LegalAuditRun $run): WhatWasCompared
+    {
+        return new WhatWasCompared(
+            $run,
+            showsSales: self::whyLimitsAreWithheld($reader, $run) === null,
+            showsRegistrations: self::whyRegistrationsAreWithheld($reader, $run) === null,
+            showsTaxes: self::whyFiguresAreWithheld($reader, $run) === null,
+        );
+    }
+
+    /**
+     * Why this reader is not told whether the company registered and when, or null where they are.
+     *
+     * @return array{needs: string, reason: string, reason_ar: string}|null
+     */
+    private static function whyRegistrationsAreWithheld(User $reader, LegalAuditRun $run): ?array
+    {
+        $why = RegistrationDisclosure::visibleTo($reader)->why((int) $run->legal_entity_id);
+
+        return $why === null ? null : [
+            'needs' => Permissions::TAX_VIEW_REGISTRATIONS,
+            'reason' => __('legal_audit.registrations_are_kept_back', [], 'en').' '.$why['en'],
+            'reason_ar' => __('legal_audit.registrations_are_kept_back', [], 'ar').' '.$why['ar'],
+        ];
+    }
+
+    /**
+     * Why this reader is not told which limits to register at were passed, or null where they are.
+     *
+     * @return array{needs: string, reason: string, reason_ar: string}|null
+     */
+    private static function whyLimitsAreWithheld(User $reader, LegalAuditRun $run): ?array
+    {
+        $isOpen = $reader->hasPermission(Permissions::FINANCE_VIEW) && EntityBooks::whyNotReadable($run->companyIds()) === null;
+
+        return $isOpen ? null : [
+            'needs' => $reader->hasPermission(Permissions::FINANCE_VIEW) ? 'every_company_of_the_entity' : Permissions::FINANCE_VIEW,
+            'reason' => __('legal_audit.limits_are_kept_back', [], 'en'),
+            'reason_ar' => __('legal_audit.limits_are_kept_back', [], 'ar'),
         ];
     }
 

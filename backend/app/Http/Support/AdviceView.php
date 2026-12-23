@@ -12,6 +12,7 @@ use App\Domain\Reporting\ExportNames;
 use App\Models\LegalAdviceNote;
 use App\Models\LegalAdviceRequest;
 use App\Models\LegalAdviceReview;
+use App\Models\LegalDocument;
 use App\Models\ReportExport;
 use App\Models\User;
 
@@ -27,7 +28,7 @@ final class AdviceView
     /** What a list of reviews reads. */
     public const REVIEW_WITH = ['reviewer:id,name,deleted_at', 'askedBy:id,name,deleted_at', 'approval:id,status', 'engagement'];
 
-    public const REQUEST_WITH = ['askedBy:id,name,deleted_at', 'askedOf:id,name,deleted_at', 'answeredBy:id,name,deleted_at', 'answerDocument'];
+    public const REQUEST_WITH = ['askedBy:id,name,deleted_at', 'askedOf:id,name,deleted_at', 'answeredBy:id,name,deleted_at', 'answerDocument.'.LegalDocument::FILED_UNDER];
 
     public const NOTE_WITH = ['writtenBy:id,name,role_id,is_owner,deleted_at', 'writtenBy.role'];
 

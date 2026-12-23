@@ -10,6 +10,7 @@ use App\Domain\Legal\Rules\RecordAttribute;
 use App\Models\CrossBorderFact;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
+use App\Models\Partner;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -178,7 +179,7 @@ final class Crossings
     {
         return [
             'company:id,country_code,name',
-            'partner' => static fn ($q) => $q->withoutCompanyScope()->withRemoved()->select(['id', 'country_code', 'is_company']),
+            'partner' => static fn ($q) => $q->withoutCompanyScope()->withRemoved()->select(['id', 'country_code']),
         ];
     }
 
@@ -236,6 +237,7 @@ final class Crossings
             ->keyBy('invoice_id');
 
         $kinds = $this->kindsOn($entity, $ids);
+        $businesses = self::businessesOn($invoices);
 
         // Not a list of models any more, not even where it is empty: what it is joined to has no number.
         return $invoices->toBase()->map(static fn (Invoice $invoice): Supply => Supply::onAnInvoice(
@@ -243,7 +245,25 @@ final class Crossings
             $facts->get($invoice->id),
             $kinds[(int) $invoice->id] ?? ['kind' => null, 'id' => null, 'provenance' => null],
             $entity->country_code,
+            $businesses[$invoice->odoo_connection_id.':'.($invoice->commercial_partner_odoo_id ?? $invoice->partner_odoo_id)] ?? null,
         ))->values();
+    }
+
+    /**
+     * Whether the other party to each document is a business. It is asked of whoever the contact stands
+     * for, because an invoice may be made out to one of the people of a business.
+     *
+     * @param  Collection<int, Invoice>  $invoices
+     * @return array<string, bool|null> by the account and the number there
+     */
+    private static function businessesOn(Collection $invoices): array
+    {
+        return Partner::query()->withoutCompanyScope()->withRemoved()
+            ->whereIn('odoo_connection_id', $invoices->pluck('odoo_connection_id')->unique()->all())
+            ->whereIn('odoo_id', $invoices->map(static fn (Invoice $one): mixed => $one->commercial_partner_odoo_id ?? $one->partner_odoo_id)->filter()->unique()->all())
+            ->get(['odoo_connection_id', 'odoo_id', 'is_company', 'vat', 'country_code'])
+            ->mapWithKeys(static fn (Partner $one): array => [$one->odoo_connection_id.':'.$one->odoo_id => $one->isABusiness()])
+            ->all();
     }
 
     /**

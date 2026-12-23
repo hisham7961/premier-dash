@@ -68,6 +68,15 @@ return [
         'nothing_shows_the_service_was_rendered' => 'Nothing on file shows that the service was rendered.',
         'nothing_shows_how_the_shares_were_counted' => 'Nothing on file shows how the shares were counted.',
         'its_price_has_no_approved_workpaper' => 'No approved transfer pricing file covers its price.',
+        'no_approved_rule_gives_it_back' => 'No approved rule of this entity\'s own country says what comes back of tax held back abroad on money it receives.',
+        'the_treaty_leaves_it_out_and_no_rule_says_how' => 'The treaty names an exemption, and no approved rule of this entity\'s own country says what that leaves out of its profit.',
+        'what_is_given_back_is_not_settled' => 'The approved rules of this entity\'s own country do not settle what comes back. The page of the tax on profit says why.',
+        'no_approved_rate_on_profit_at_home' => 'No approved rule states a rate on profit in this entity\'s own country.',
+        'the_rate_on_profit_is_not_settled' => 'The rate on profit in this entity\'s own country is not settled. The page of the tax on profit says why.',
+        'the_rate_turns_on_the_whole_profit' => 'The tax on profit in this entity\'s own country is charged in bands, so what is due on one payment turns on how large the whole profit is.',
+        'the_costs_of_earning_it_are_not_given' => 'The approved rule counts what is left after costs. Give what this payment cost to earn, and work it out again.',
+        'the_treaty_names_an_exemption_and_the_rule_a_credit' => 'The treaty names an exemption, and the approved rule gives a credit for tax held back on money received. The credit is what is worked out here. Have somebody check that the exemption does not cover this payment.',
+        'a_rule_keeps_some_income_out' => 'Some income is kept out of the profit here: :names. Where that covers this payment, no tax is due on it here and nothing comes back.',
     ],
 
     'problems' => [
@@ -192,6 +201,7 @@ return [
         'one_entity_alone' => 'This is what one entity owes. Where you can open several, each stands beside the others with its own.',
         'an_estimate_is_not_owed_yet' => 'What is called an estimate was worked out from the books and the approved rules. No return says it, and nobody has assessed it.',
         'a_country_as_odoo_has_it' => 'The country is the one on the contact in Odoo. A party without one stands on a line of its own and is counted with no country.',
+        'what_a_line_was' => 'What a line was is what somebody said of its document or of its product, or else the kind of product it is in Odoo. Odoo does not say whether a service is supplied online.',
         'what_a_link_allows' => 'A link lets somebody who can open both entities read them side by side. It does not join their accounts or give anybody access to either.',
     ],
 
@@ -203,9 +213,16 @@ return [
         'interest_actual_365' => 'Simple interest at :rate% a year on what was owed each day, over a year of 365 days.',
         'interest_actual_360' => 'Simple interest at :rate% a year on what was owed each day, over a year of 360 days.',
         'interest_thirty_360' => 'Simple interest at :rate% a year on what was owed, counting every month as 30 days and the year as 360.',
+        'still_owed_after_the_last_day' => 'Money was still owed after the last day of the agreement. No interest is worked out for those days, because nothing on record says what was agreed for them.',
         'price_cost_plus' => 'The recorded cost plus :rate%.',
         'price_share_of_revenue' => ':rate% of the recorded revenue.',
         'price_share_of_sales' => ':rate% of the recorded sales.',
+    ],
+
+    /** What the tax at home on one payment was worked out from. */
+    'at_home' => [
+        'before_costs' => 'Taken as part of a profit taxed at one rate, before any cost of earning it.',
+        'after_costs' => 'Taken as part of a profit taxed at one rate, after the costs that were given.',
     ],
 
     /** The words of a transfer pricing file when it is saved. */
@@ -247,11 +264,18 @@ return [
 
     /** What the reports on related parties say about a dealing, and about how it was priced. */
     'dealings' => [
-        // What the sales, the payments and the dealings of a page are read from.
+        // What each figure of a page is read from.
         'source' => [
             'sales' => 'Posted customer invoices less credit notes, before tax.',
             'payments' => 'Payments recorded in Odoo. The bank account itself was not examined.',
             'own_entities' => 'Posted invoices, bills and credit notes in this entity\'s own books, before tax. An entity is listed once it is named among the related parties, and only to somebody who can open it.',
+            'purchases' => 'Posted supplier bills less their credit notes, before tax.',
+            'imports' => 'Posted supplier bills for goods, with where the goods were sent from and where they arrived, as somebody recorded it.',
+            'taxes' => 'Posted supplier bills whose tax Odoo booked as owed by the buyer, before tax.',
+            'orders' => 'Confirmed purchase orders, before tax. What was ordered is not what was received or billed.',
+            'expenses' => 'Posted entries on expense accounts, without the cost of what was sold.',
+            'subscriptions' => 'Subscriptions in Odoo that are live now and had begun by the last day.',
+            'own_entries' => 'All the income in the entries of its own books.',
         ],
         'withheld' => 'Name withheld (entry :entry on the register)',
         'somebody' => 'a related party whose name is withheld',

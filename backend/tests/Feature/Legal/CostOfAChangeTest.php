@@ -16,6 +16,10 @@ use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Rules\SupposedLaw;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
+use App\Domain\Legal\Tax\PlaceFigures;
+use App\Domain\Legal\Tax\PlaceMeasure;
+use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\Company;
@@ -24,6 +28,7 @@ use App\Models\CurrencyRate;
 use App\Models\Invoice;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityEstablishment;
 use App\Models\LegalRuleVersion;
 use App\Models\Partner;
 use App\Models\User;
@@ -198,6 +203,104 @@ final class CostOfAChangeTest extends TestCase
         ));
         self::assertSame('-10.000', $this->said($moved(['profit.lower', 'profit.upper'])['total']));
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $moved(['profit.lower'])['total']->reason);
+    }
+
+    /** A country that says how a profit is divided between its states moves their taxes, and none of its own. */
+    #[Test]
+    public function a_change_of_how_a_profit_is_divided_moves_the_tax_of_each_place(): void
+    {
+        $this->journalEntry($this->company, '2026-04-30', [['5000', '300', '0'], ['1200', '0', '300']]);
+        $division = $this->whole($this->pack($this->home, 'corporate_tax', ['profit.parts' => [RuleOutcome::PROFIT_DIVISION, [
+            'tax' => TaxType::CORPORATE_INCOME, 'divided_by' => ProfitDivision::SHARES, 'sales_parts' => 1,
+            'divided_when' => ProfitDivision::BEFORE_ADJUSTMENTS, 'for_its_parts' => true,
+        ]]])['profit.parts']);
+        $rates = [];
+
+        foreach (['N' => ['North State', '10', '250', '40'], 'S' => ['South State', '20', '750', '60']] as $code => [$name, $rate, $sales, $wages]) {
+            $state = $this->place('ZZ-'.$code, $name);
+            $state->forceFill(['level' => 'state', 'parent_id' => $this->home->id, 'country_code' => 'ZZ'])->save();
+            LegalEntityEstablishment::query()->withoutGlobalScopes()->create([
+                'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $state->id, 'name' => 'Synthetic office '.$code,
+                'kind' => 'branch', 'country_code' => 'ZZ', 'opened_on' => self::FROM,
+            ]);
+            $rates[$code] = $this->taxed($state, 'corporate_tax', ['profit.'.strtolower($code) => ['rate' => $rate, 'tax' => TaxType::CORPORATE_INCOME]])['profit.'.strtolower($code)];
+
+            foreach ([PlaceMeasure::SALES => [$sales, '1000'], PlaceMeasure::WAGES => [$wages, '100']] as $measure => [$here, $everywhere]) {
+                [$row, $problems] = app(PlaceFigures::class)->record($this->entity, [
+                    'company_id' => (int) $this->company->id, 'period_from' => self::FROM, 'period_to' => self::TO, 'jurisdiction_id' => (int) $state->id,
+                    'measure' => $measure, 'here' => $here, 'everywhere' => $everywhere, 'basis' => 'Written for this test.',
+                ], $this->owner);
+                self::assertNotNull($row, implode(', ', $problems));
+            }
+        }
+
+        // A profit of 700. By sales 175 at 10 and 525 at 20; by wages 280 and 420.
+        $byWages = RuleChange::worded($division, ['outcome' => ['sales_parts' => null, 'wages_parts' => 1]]);
+        $cost = $this->cost([$byWages]);
+        self::assertSame(['North State', 'South State'], array_map(static fn (array $tax): string => $tax['place']['name'], $cost['taxes']));
+        self::assertSame(['17.500', '28.000', '10.500'], array_map(fn (string $of): ?string => $this->said($cost['taxes'][0][$of]), ['now', 'then', 'difference']));
+        self::assertSame(['105.000', '84.000', '-21.000'], array_map(fn (string $of): ?string => $this->said($cost['taxes'][1][$of]), ['now', 'then', 'difference']));
+        self::assertSame('-10.500', $this->said($cost['total']));
+
+        // The one rule has a line for each place, on the profit that place then taxes.
+        self::assertSame([['North State', '280.000'], ['South State', '420.000']], array_map(
+            fn (array $row): array => [$row['place']['name'], $this->said($row['base'])], $cost['rules'],
+        ));
+        self::assertStringContainsString('divided by sales', (string) $cost['rules'][0]['said_now']['en']);
+        self::assertStringContainsString('divided by wages', (string) $cost['rules'][0]['said_proposed']['en']);
+
+        // With the rate of one state beside it, 420 at 30: each change is told by itself there.
+        $both = $this->cost([$byWages, RuleChange::ofRate($rates['S'], '30')]);
+        self::assertSame(['31.500', '21.000'], [$this->said($both['total']), $this->said($both['taxes'][1]['difference'])]);
+        self::assertSame([['profit.parts', '10.500', false], ['profit.parts', '-21.000', true], ['profit.s', '52.500', true]], array_map(
+            fn (array $row): array => [$row['rule_key'], $this->said($row['difference']), $row['by_itself']], $both['rules'],
+        ));
+
+        // Without the rule nothing says how the profit is divided, and a tax nobody can work out is no saving.
+        $gone = $this->cost([new RuleChange($division->rule, $division, null, [], ends: true)]);
+        self::assertSame([Unavailable::RULES_DO_NOT_SETTLE_IT, null], [$gone['total']->reason, $gone['total']->money()]);
+        self::assertStringContainsString('North State', (string) $gone['total']->detail);
+    }
+
+    /** What was earned abroad and stays out of the profit moves the tax. What comes off a finished tax does not. */
+    #[Test]
+    public function a_changed_exemption_is_worked_out_twice_and_a_credit_is_only_named(): void
+    {
+        $this->journalEntry($this->company, '2026-04-30', [['5000', '300', '0'], ['1200', '0', '300']]);
+        $this->taxed($this->home, 'corporate_tax', ['profit.standard' => ['rate' => '10', 'tax' => TaxType::CORPORATE_INCOME]]);
+        $exemption = $this->whole($this->pack($this->home, 'accounting_and_audit', ['profit.relief' => [RuleOutcome::DOUBLE_TAX_RELIEF, [
+            'tax' => TaxType::CORPORATE_INCOME, 'relief_method' => DoubleTaxRelief::EXEMPTION, 'left_out_percent' => '100',
+        ]]])['profit.relief']);
+        LegalEntityEstablishment::query()->withoutGlobalScopes()->create([
+            'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $this->other->id, 'name' => 'Synthetic office abroad',
+            'kind' => 'branch', 'country_code' => $this->other->country_code, 'opened_on' => self::FROM,
+        ]);
+        [$row, $problems] = app(PlaceFigures::class)->record($this->entity, [
+            'company_id' => (int) $this->company->id, 'period_from' => self::FROM, 'period_to' => self::TO, 'jurisdiction_id' => (int) $this->other->id,
+            'measure' => PlaceMeasure::PROFIT, 'here' => '200', 'everywhere' => null, 'basis' => 'Written for this test.',
+        ], $this->owner);
+        self::assertNotNull($row, implode(', ', $problems));
+
+        // Of 700, 200 were earned abroad: 500 at ten, and with half of it left out 600 at ten.
+        $half = $this->cost([RuleChange::worded($exemption, ['outcome' => ['left_out_percent' => '50']])]);
+        self::assertSame(['50.000', '60.000', '10.000'], array_map(fn (string $of): ?string => $this->said($half['taxes'][0][$of]), ['now', 'then', 'difference']));
+        self::assertSame(['profit.relief', '10.000'], [$half['rules'][0]['rule_key'], $this->said($half['rules'][0]['difference'])]);
+        self::assertSame('20.000', $this->said($this->cost([new RuleChange($exemption->rule, $exemption, null, [], ends: true)])['total']));
+
+        // The tax here stays what it is, whatever of the tax paid there comes off it afterwards.
+        $credit = $this->supersedeApprovedRule($exemption, [
+            'tax' => TaxType::CORPORATE_INCOME, 'relief_method' => DoubleTaxRelief::CREDIT, 'credit_limit' => DoubleTaxRelief::WITHOUT_LIMIT,
+        ], '2.0', '2.0', effectiveFrom: self::FROM);
+        $credit = $this->whole($credit);
+
+        foreach ([
+            'credit_for_tax_abroad' => ['credit_limit' => DoubleTaxRelief::LIMITED, 'income_counted' => DoubleTaxRelief::AFTER_COSTS, 'limited_for' => DoubleTaxRelief::EACH_COUNTRY],
+            'credit_or_exemption' => ['relief_method' => DoubleTaxRelief::EXEMPTION, 'credit_limit' => null, 'left_out_percent' => '100'],
+        ] as $why => $outcome) {
+            $named = $this->cost([RuleChange::worded($credit, ['outcome' => $outcome])]);
+            self::assertSame([null, [$why]], [$named['total']->money(), array_column(array_column($named['without_an_amount'], 'why'), 'code')]);
+            self::assertNotSame($named['without_an_amount'][0]['why']['en'], $named['without_an_amount'][0]['why']['ar']);
+        }
     }
 
     #[Test]

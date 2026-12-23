@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Budgeting;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\Profiles\ActivityRegistry;
@@ -278,11 +279,16 @@ final class BudgetApiTest extends TestCase
 
         $period = $this->getJson(self::INDEX)->assertOk()->json('data.0.periods.0');
 
-        // Nothing is classified in this test, so the whole 11,000 is `other` and none of it is
-        // product sales. A measured nought, not a missing figure: the question was asked and the
-        // answer is none.
-        self::assertSame('0.000', $period['actual']['value']);
-        self::assertSame('ok', $period['actual']['state']);
+        // Nothing is classified in this test, so the whole 11,000 is `other` and nobody has said how
+        // much of it is product sales. Not known, which is not the same as nothing sold.
+        self::assertNull($period['actual']['value']);
+        self::assertSame(['unavailable', Unavailable::ACCOUNTS_NOT_CLASSIFIED], [$period['actual']['state'], $period['actual']['reason']]);
+        self::assertSame(['unknown', null], [$period['status'], $period['favourable']]);
+
+        // Once an account is given to it, what the others earned is still not counted, and nothing is an answer.
+        $this->classifyRevenue($this->budgetAccount(6002, '4100', 'Sales by post', 'income'), RevenueCategory::PRODUCT_SALES);
+        $period = $this->getJson(self::INDEX)->assertOk()->json('data.0.periods.0');
+        self::assertSame(['ok', '0.000'], [$period['actual']['state'], $period['actual']['value']]);
     }
 
     #[Test]
@@ -498,6 +504,24 @@ final class BudgetApiTest extends TestCase
         self::assertSame('Doubled for the autumn campaign.', $budget->note);
         self::assertSame('operating_expenses', $budget->measure);
         self::assertSame('2026-09-01', $budget->period_start->toDateString());
+    }
+
+    /** The note and the amount say what a company plans, and the trail is read by the companies of its reader. */
+    #[Test]
+    public function a_change_of_a_budget_or_a_plan_is_on_the_trail_of_its_own_company_only(): void
+    {
+        $this->postJson('/api/v1/budgets', $this->marketingBudget())->assertCreated();
+        $this->patchJson('/api/v1/budgets/'.Budget::query()->withoutCompanyScope()->sole()->id, ['note' => 'Doubled for the campaign'])->assertOk();
+        $this->postJson('/api/v1/budgets/plans', ['member_key' => ExpenseCategory::RENT] + $this->marketingPlan())->assertCreated();
+        $this->patchJson('/api/v1/budgets/plans/'.BudgetPlan::query()->withoutCompanyScope()->sole()->id, ['amount' => '1500.000'])->assertOk();
+
+        $trail = fn (int $companyId): TestResponse => $this->actingAs($this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_AUDIT_LOG], [$companyId]))
+            ->getJson('/api/v1/admin/audit-log')->assertOk();
+
+        $theirs = $trail($this->companyId);
+        self::assertEqualsCanonicalizing(['budget_created', 'budget_updated', 'budget_plan_created', 'budget_plan_updated'], $theirs->json('meta.actions'));
+        self::assertStringContainsString('Doubled for the campaign', $theirs->getContent());
+        self::assertSame([], $trail($this->secondCompanyId)->json('meta.actions'));
     }
 
     #[Test]

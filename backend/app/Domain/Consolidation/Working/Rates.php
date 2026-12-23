@@ -51,6 +51,20 @@ final class Rates
         return $this->of($company, $currency, ConsolidationPolicy::CLOSING, $this->to);
     }
 
+    /** What was earned or spent on a day, by the policy: at the rate of that day, or at the average of its month. */
+    public function flow(Taken $taken, string $on): Rate
+    {
+        return $this->of($taken->company, $taken->currency, (string) $this->policy->flows_rate, $this->policy->flows_rate === ConsolidationPolicy::MONTHLY_AVERAGE ? substr($on, 0, 7) : $on);
+    }
+
+    /** What was put into equity on a day, by the policy: at the rate of that day, or at that of the last. */
+    public function equity(Taken $taken, string $on): Rate
+    {
+        return $this->policy->equity_rate === ConsolidationPolicy::CLOSING
+            ? $this->closing($taken->company, $taken->currency)
+            : $this->of($taken->company, $taken->currency, (string) $this->policy->equity_rate, $on);
+    }
+
     /** @param  string  $period  a day, or a month as `2026-03` where the average is what is asked for */
     public function of(int $company, string $currency, string $basis, string $period): Rate
     {
@@ -71,11 +85,26 @@ final class Rates
         return array_values($this->used);
     }
 
+    /**
+     * The rates of the last day that were given before it. Such a rate holds until the next one, for as
+     * long as the platform lets one stand, and whoever reads the report is told which day it is of.
+     *
+     * @return list<array{code: string, with: array<string, scalar|null>}>
+     */
+    public function olderThanTheEnd(): array
+    {
+        $older = array_filter($this->used, static fn (array $one): bool => $one['basis'] === ConsolidationPolicy::CLOSING && $one['given_on'] !== null && $one['given_on'] < $one['period']);
+
+        return Reason::together(...array_map(static fn (array $one): array => [
+            Reason::of('closing_rate_is_older', ['currency' => $one['from_currency'], 'into' => $one['to_currency'], 'on' => $one['given_on'], 'last' => $one['period']]),
+        ], array_values($older)));
+    }
+
     private function day(int $company, string $currency, string $basis, string $on): Rate
     {
-        $rate = $this->on($company, $currency, $on);
+        [$rate, $given] = $this->on($company, $currency, $on);
 
-        return new Rate($rate, $basis, $on, $rate === null ? [$this->lacks($currency, $on)] : [], $rate === null ? $on : null);
+        return new Rate($rate, $basis, $on, $rate === null ? [$this->lacks($currency, $on)] : [], $rate === null ? $on : null, givenOn: $given);
     }
 
     /**
@@ -89,19 +118,21 @@ final class Rates
         $last = min($day->endOfMonth()->toDateString(), $this->to);
         $sum = BigDecimal::zero();
         $days = 0;
+        $oldest = null;
 
         for (; $day->toDateString() <= $last; $day = $day->addDay()) {
-            $rate = $this->on($company, $currency, $day->toDateString());
+            [$rate, $given] = $this->on($company, $currency, $day->toDateString());
 
             if ($rate === null) {
                 return new Rate(null, ConsolidationPolicy::MONTHLY_AVERAGE, $month, [$this->lacks($currency, $day->toDateString())], $day->toDateString());
             }
 
             $sum = $sum->plus($rate);
+            $oldest = min($oldest ?? $given, $given);
             $days++;
         }
 
-        return new Rate($sum->dividedBy($days, self::PLACES, RoundingMode::HalfUp), ConsolidationPolicy::MONTHLY_AVERAGE, $month, days: $days);
+        return new Rate($sum->dividedBy($days, self::PLACES, RoundingMode::HalfUp), ConsolidationPolicy::MONTHLY_AVERAGE, $month, days: $days, givenOn: $oldest);
     }
 
     /**
@@ -109,23 +140,28 @@ final class Rates
      *
      * A table says what one unit of the currency it is kept in is worth in each other one. Where that
      * is the company's own the answer stands in it, and otherwise it is the one worth over the other.
+     *
+     * @return array{0: BigDecimal|null, 1: string|null} the rate, and the day it was given on: of two it rests on, the older
      */
-    private function on(int $company, string $currency, string $on): ?BigDecimal
+    private function on(int $company, string $currency, string $on): array
     {
         $table = $this->companies[$this->policy->rate_source === ConsolidationPolicy::ONE_COMPANYS_RATES ? (int) $this->policy->rate_company_id : $company] ?? null;
 
         if ($table === null) {
-            return null;
+            return [null, null];
         }
 
         $base = strtoupper((string) $table->currency_code);
         $day = CarbonImmutable::parse($on);
         $worth = fn (string $of): ?BigDecimal => $this->converter->rateOn($of, $base, $day, (int) $table->id, (int) $table->odoo_connection_id);
+        $age = fn (string $of): int => $this->converter->rateAgeOn($of, $base, $day, (int) $table->id, (int) $table->odoo_connection_id) ?? 0;
 
         $theirs = $worth($currency);
         $ours = $theirs === null ? null : $worth($this->group());
 
-        return $ours === null || $theirs === null ? null : $ours->dividedBy($theirs, self::PLACES, RoundingMode::HalfUp);
+        return $ours === null || $theirs === null ? [null, null] : [
+            $ours->dividedBy($theirs, self::PLACES, RoundingMode::HalfUp), $day->subDays(max($age($currency), $age($this->group())))->toDateString(),
+        ];
     }
 
     /** @return array{code: string, with: array<string, scalar|null>} */
@@ -138,7 +174,7 @@ final class Rates
     {
         $this->used[] = [
             'company_id' => $company, 'from_currency' => $currency, 'to_currency' => $this->group(), 'basis' => $rate->basis, 'period' => $rate->period,
-            'rate' => $rate->value === null ? null : (string) $rate->value, 'days' => $rate->days, 'missing_on' => $rate->missingOn,
+            'rate' => $rate->value === null ? null : (string) $rate->value, 'days' => $rate->days, 'missing_on' => $rate->missingOn, 'given_on' => $rate->givenOn,
         ];
 
         return $rate;

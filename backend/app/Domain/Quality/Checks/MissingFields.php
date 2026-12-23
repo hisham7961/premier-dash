@@ -81,11 +81,11 @@ abstract class MissingFields extends MirrorCheck
 
                 /** @var array<string, mixed> $available */
                 $available = json_decode((string) $row->fields, true) ?: [];
-                $wanted = $spec[$required ? 'required' : 'optional'] ?? [];
-                $absent = array_values(array_filter(
-                    $wanted,
-                    static fn (string $field): bool => ! array_key_exists($field, $available),
-                ));
+                // Judged by what is known. A field that stands under the name another release gives it
+                // is not missing.
+                $absent = $required
+                    ? ModelRegistry::missingFrom($model, $available)
+                    : ModelRegistry::notOffered($model, $available);
 
                 if ($absent === []) {
                     $clean++;
@@ -120,15 +120,13 @@ abstract class MissingFields extends MirrorCheck
                             'ar' => 'لا يعرض '.$model.' '.count($absent).' حقلاً اختيارياً',
                         ],
                         [
-                            'en' => 'Absent: '.implode(', ', $absent).'. These are registered '
-                                .'optional because Odoo has moved or renamed them between versions, '
-                                .'so this is usually a version difference the platform already '
-                                .'handles rather than a fault. A figure that needs one of them is '
+                            'en' => 'Absent: '.implode(', ', $absent).'. This Odoo has them under '
+                                .'no name the platform knows, which is usually a difference between '
+                                .'releases rather than a fault. A figure that needs one of them is '
                                 .'reported unavailable with its reason rather than estimated.',
-                            'ar' => 'الغائب: '.implode('، ', $absent).'. وهذه مسجَّلة اختيارية لأن '
-                                .'أودو نقلها أو غيّر أسماءها بين الإصدارات، فهذا غالباً فرق إصدار '
-                                .'تتعامل معه المنصة أصلاً لا عطل. والرقم الذي يحتاج أحدها يُعرض غير '
-                                .'متاح مع سببه لا مقدَّراً.',
+                            'ar' => 'الغائب: '.implode('، ', $absent).'. ولا يحملها هذا الأودو تحت أي '
+                                .'اسم تعرفه المنصة، وهذا في الغالب فرق بين الإصدارات لا عطل. والرقم '
+                                .'الذي يحتاج أحدها يُعرض غير متاح مع سببه لا مقدَّراً.',
                         ],
                         ['model' => $model, 'missing_fields' => $absent, 'fields_available' => count($available)],
                         $connectionId, $scope->connectionName($connectionId), null, null,

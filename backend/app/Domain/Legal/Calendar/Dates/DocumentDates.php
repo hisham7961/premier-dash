@@ -57,6 +57,7 @@ final class DocumentDates implements DatedRecords
         $papers = LegalDocument::query();
 
         return $span->ofTheEntity($span->withPrivileged ? $papers->withoutGlobalScope(PrivilegeScope::class) : $papers)
+            ->with(LegalDocument::FILED_UNDER)
             ->when(! $span->withSettled, fn (Builder $q): Builder => $q->current());
     }
 
@@ -76,6 +77,7 @@ final class DocumentDates implements DatedRecords
             settled: $document->state !== LegalDocument::ACTIVE,
             namesSomebody: $document->namesAParty(),
             needs: $document->privileged_at === null ? null : Permissions::LEGAL_VIEW_PRIVILEGED,
+            filedUnder: $document->attachment?->companyIds() ?? [],
         );
     }
 }

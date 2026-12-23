@@ -5,18 +5,16 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\Freshness;
+use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
 use App\Models\AccountingEntryLine;
-use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Scopes\CompanyScope;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The accounting view: revenue, cost, profit, cash and what is owed.
@@ -33,8 +31,7 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * Every figure here is guarded twice: once for permission, and once for whether the table it
  * reads has ever been synchronised at all. The second guard exists because a sum over an
- * empty mirror is 0.000, and 0.000 is a claim about the business. See neverSynced(). Over several
- * Odoo accounts of which one was never read the sum is too small, and says so. See summed().
+ * empty mirror is 0.000, and 0.000 is a claim about the business. See `WhatWasRead`.
  *
  * Where several of the owner's companies are read at once, a cash transfer between two of them
  * is eliminated from the figures that would otherwise count it twice — `collections`,
@@ -44,30 +41,10 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class FinanceMetrics
 {
-    /** The synchronisation step that fills `accounting_entry_lines`. */
-    private const LEDGER_STEP = 'ledger_lines';
-
-    /** The synchronisation step that fills `invoices`. */
-    private const INVOICE_STEP = 'invoices';
-
-    private const PARTLY_READ = 'The books of at least one Odoo account in view have never been read, so its companies are missing from this figure.';
-
-    private const PARTLY_READ_AR = 'لم تُقرأ قط دفاتر حساب واحد على الأقل من حسابات أودو المعروضة، فشركاته غائبة عن هذا الرقم.';
-
-    /**
-     * Per-instance memo for accounts(), keyed by company scope and step.
-     *
-     * One finance view asks the same question of the ledger eight times. The answer cannot
-     * change inside a single request — the sync runs in another process — so it is looked up
-     * once.
-     *
-     * @var array<string, array{all: int, unread: int}>
-     */
-    private array $accounts = [];
-
     public function __construct(
         private readonly MoneyAggregator $aggregator,
         private readonly IntercompanyTransfers $intercompany,
+        private readonly WhatWasRead $read,
     ) {}
 
     /**
@@ -87,13 +64,13 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::INVOICE_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::INVOICES)) !== null) {
             return $missing;
         }
 
         return $this->summed(
             $context,
-            self::INVOICE_STEP,
+            WhatWasRead::INVOICES,
             $this->invoiceQuery($context, Invoice::INVOICED_SALES_TYPES),
             $context->includeTax ? 'amount_total_signed' : 'amount_untaxed_signed',
             'invoice_date',
@@ -114,13 +91,13 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::INVOICE_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::INVOICES)) !== null) {
             return $missing;
         }
 
         return $this->summed(
             $context,
-            self::INVOICE_STEP,
+            WhatWasRead::INVOICES,
             $this->invoiceQuery($context, ['out_refund']),
             'ABS('.($context->includeTax ? 'amount_total_signed' : 'amount_untaxed_signed').')',
             'invoice_date',
@@ -140,13 +117,13 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
         return $this->summed(
             $context,
-            self::LEDGER_STEP,
+            WhatWasRead::LEDGER,
             $this->ledgerQuery($context)->income(),
             'credit - debit',
             'date',
@@ -175,27 +152,39 @@ class FinanceMetrics
      */
     public function costOfSales(MetricContext $context): Metric
     {
+        return $this->withKindsWeighed($context, $this->costPosted($context));
+    }
+
+    /** The cost of sales the ledger names as such. */
+    private function costPosted(MetricContext $context): Metric
+    {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
         $query = $this->ledgerQuery($context)->cogs();
 
         if ((clone $query)->doesntExist()) {
-            return Metric::unavailable(
-                Unavailable::NO_COST_BASIS,
-                'No cost-of-revenue entries were posted in this period.',
-                detailAr: 'لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد.',
-            );
+            return $this->expensesOfUnknownKind($context) === 0
+                ? Metric::unavailable(
+                    Unavailable::NO_COST_BASIS,
+                    'No cost-of-revenue entries were posted in this period.',
+                    detailAr: 'لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد.',
+                )
+                : Metric::missing(
+                    Unavailable::ACCOUNTS_NOT_CLASSIFIED,
+                    'No entry of this period is known to be the cost of what was sold, and Odoo does not say what kind of expense some of the others are.',
+                    'لا يُعرف في هذه الفترة قيد لتكلفة ما بيع، ولا يقول أودو ما نوع المصروف في بعض القيود الأخرى.',
+                );
         }
 
         return $this->summed(
             $context,
-            self::LEDGER_STEP,
+            WhatWasRead::LEDGER,
             $query,
             'debit - credit',
             'date',
@@ -210,6 +199,12 @@ class FinanceMetrics
      */
     public function grossProfit(MetricContext $context): Metric
     {
+        return $this->withKindsWeighed($context, $this->grossPosted($context));
+    }
+
+    /** Revenue less the cost of sales the ledger names as such. */
+    private function grossPosted(MetricContext $context): Metric
+    {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
             return $guard;
         }
@@ -220,7 +215,7 @@ class FinanceMetrics
             return $revenue;
         }
 
-        $cost = $this->costOfSales($context);
+        $cost = $this->costPosted($context);
 
         if (! $cost->isAvailable()) {
             return $cost;
@@ -291,43 +286,53 @@ class FinanceMetrics
      * Operating expenses: expense accounts other than cost of revenue.
      *
      * COGS is excluded here so that revenue − COGS − expenses is a clean chain and no amount
-     * is subtracted twice.
+     * is subtracted twice. An expense whose kind Odoo does not say is counted here, so that none
+     * is left out of the chain, and {@see ExpenseBasis} says so.
      */
     public function operatingExpenses(MetricContext $context): Metric
+    {
+        return $this->withKindsWeighed($context, $this->expensesPosted($context));
+    }
+
+    /** Every expense but the cost of sales the ledger names as such. */
+    private function expensesPosted(MetricContext $context): Metric
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_EXPENSES)) !== null) {
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
         return $this->summed(
             $context,
-            self::LEDGER_STEP,
-            $this->ledgerQuery($context)
-                ->expense()
-                ->whereNotIn('account_type', AccountingEntryLine::COGS_TYPES),
+            WhatWasRead::LEDGER,
+            $this->ledgerQuery($context)->operatingExpense(),
             'debit - credit',
             'date',
         );
     }
 
-    /** Net profit = ledger revenue − cost of sales − operating expenses. */
+    /**
+     * Net profit = ledger revenue − cost of sales − operating expenses.
+     *
+     * An expense of unknown kind is subtracted once whichever of the two it is, so it does not make
+     * this figure an estimate as it does the two before it.
+     */
     public function netProfit(MetricContext $context): Metric
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
             return $guard;
         }
 
-        $gross = $this->grossProfit($context);
+        $gross = $this->grossPosted($context);
 
         if (! $gross->isAvailable()) {
             return $gross;
         }
 
-        $expenses = $this->operatingExpenses($context);
+        $expenses = $this->expensesPosted($context);
 
         if (! $expenses->isAvailable()) {
             return $expenses;
@@ -390,13 +395,13 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
         return $this->summed(
             $context,
-            self::LEDGER_STEP,
+            WhatWasRead::LEDGER,
             $this->withoutIntercompanyLegs(
                 $this->ledgerQuery($context)->liquidity()->fromCustomer()->where('debit', '>', 0),
                 $context,
@@ -435,7 +440,7 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
@@ -443,7 +448,7 @@ class FinanceMetrics
 
         return $this->summed(
             $context,
-            self::LEDGER_STEP,
+            WhatWasRead::LEDGER,
             $this->ledgerWithResidualAsOfQuery($context, $asOf)->receivable(),
             AccountingEntryLine::residualAsOfSql(
                 $this->quoteDate($asOf).'::date',
@@ -460,7 +465,7 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
@@ -471,7 +476,7 @@ class FinanceMetrics
         // receivablesAsOf() for why this is residual rather than `credit - debit`.
         return $this->summed(
             $context,
-            self::LEDGER_STEP,
+            WhatWasRead::LEDGER,
             $this->ledgerWithResidualAsOfQuery($context, $asOf)->payable(),
             '-('.AccountingEntryLine::residualAsOfSql(
                 $this->quoteDate($asOf).'::date',
@@ -521,7 +526,7 @@ class FinanceMetrics
             return $guard;
         }
 
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return $missing;
         }
 
@@ -529,7 +534,7 @@ class FinanceMetrics
 
         return $this->summed(
             $context,
-            self::LEDGER_STEP,
+            WhatWasRead::LEDGER,
             $this->ledgerAsOfQuery($context, $asOf)->liquidity(),
             'debit - credit',
             $this->quoteDate($asOf).'::date',
@@ -578,7 +583,7 @@ class FinanceMetrics
         // Every bucket, and the total, rather than one: an ageing table with five zeros and
         // a zero total is a statement that nothing is overdue, and over a ledger that has
         // never been read it is a statement nobody made.
-        if (($missing = $this->neverSynced($context, self::LEDGER_STEP)) !== null) {
+        if (($missing = $this->read->missing($context, WhatWasRead::LEDGER)) !== null) {
             return [
                 'current' => $missing,
                 'overdue_1_30' => $missing,
@@ -621,7 +626,7 @@ class FinanceMetrics
                 $query->whereRaw("{$ageExpression} BETWEEN ? AND ?", [$from, $to]);
             }
 
-            $result[$key] = $this->summed($context, self::LEDGER_STEP, $query, $residual, 'date');
+            $result[$key] = $this->summed($context, WhatWasRead::LEDGER, $query, $residual, 'date');
         }
 
         $total = Money::zero($context->reportingCurrency);
@@ -785,84 +790,31 @@ class FinanceMetrics
     }
 
     /**
-     * Unavailable when the table this figure reads has never been synchronised from Odoo.
+     * One figure over the companies in scope, in the reporting currency. A sum that misses the books of an
+     * account nobody has read says so.
      *
-     * The distinction this draws is the whole point of the guard, and it is not a formality:
-     *
-     *   - "No invoices were posted in this period" is a verified zero. A business that
-     *     invoiced nothing in a week invoiced nothing, and that zero must stay a zero.
-     *   - "The ledger has never been read from Odoo" is not a measurement. A sum over an
-     *     empty mirror produces 0.000, and printing it next to a currency code states that
-     *     the business holds no cash, is owed nothing and owes nothing.
-     *
-     * The sync checkpoint is what tells the two apart, which is why it, and not the row
-     * count alone, decides. The probe is deliberately the WHOLE mirror for the companies in
-     * scope rather than this metric's own filtered query: a company with sales but no
-     * receivables has a real zero receivable, and the ledger plainly arrived.
-     *
-     * @param  'ledger_lines'|'invoices'  $stepKey
-     */
-    private function neverSynced(MetricContext $context, string $stepKey): ?Metric
-    {
-        ['all' => $all, 'unread' => $unread] = $this->accounts($context, $stepKey);
-
-        return $unread < $all ? null : Metric::unavailable(Unavailable::NEVER_SYNCED);
-    }
-
-    /**
-     * One figure over the companies in scope, and an estimate where an account of theirs was never read.
-     *
-     * What that account holds is missing from the sum. The sum is too small then and cannot show it.
-     *
-     * @param  'ledger_lines'|'invoices'  $stepKey
      * @param  Builder<Invoice>|Builder<AccountingEntryLine>  $query
      */
-    private function summed(MetricContext $context, string $stepKey, Builder $query, string $amount, string $on): Metric
+    private function summed(MetricContext $context, string $dataset, Builder $query, string $amount, string $on): Metric
     {
-        $figure = $this->aggregator->sum($query, $amount, 'company_currency_code', $on, $context->reportingCurrency);
-
-        return $this->accounts($context, $stepKey)['unread'] === 0
-            ? $figure
-            : $figure->doubted(self::PARTLY_READ, self::PARTLY_READ_AR);
+        return $this->read->marked(
+            $this->aggregator->sum($query, $amount, 'company_currency_code', $on, $context->reportingCurrency),
+            $context,
+            $dataset,
+        );
     }
 
-    /**
-     * How many Odoo accounts stand behind the companies in scope, and how many were never read.
-     *
-     * @return array{all: int, unread: int}
-     */
-    private function accounts(MetricContext $context, string $stepKey): array
+    /** The same figure, doubted where some of the period's expenses are of unknown kind. */
+    private function withKindsWeighed(MetricContext $context, Metric $figure): Metric
     {
-        $ids = $context->companyIds;
-        sort($ids);
-
-        return $this->accounts[$stepKey.'|'.implode(',', $ids)] ??= (function () use ($ids, $stepKey): array {
-            $accounts = Company::query()->whereIn('id', $ids)->get(['id', 'odoo_connection_id'])
-                ->groupBy('odoo_connection_id')
-                ->map(static fn (Collection $companies): array => $companies->modelKeys());
-
-            return [
-                'all' => $accounts->count(),
-                'unread' => $accounts->reject(fn (array $companies): bool => $this->mirrorExists($companies, $stepKey)
-                    || Freshness::hasEverSynced([$stepKey], $companies))->count(),
-            ];
-        })();
+        return $figure->isAvailable()
+            ? ExpenseBasis::decide($figure, [ExpenseBasis::UNKNOWN => $this->expensesOfUnknownKind($context)])
+            : $figure;
     }
 
-    /**
-     * Has anything at all landed in this mirror for these companies?
-     *
-     * @param  list<int>  $companies
-     */
-    private function mirrorExists(array $companies, string $stepKey): bool
+    /** Asked anew each time: an index holds these postings alone, and most books have none. */
+    private function expensesOfUnknownKind(MetricContext $context): int
     {
-        $query = $stepKey === self::INVOICE_STEP
-            ? Invoice::query()
-            : AccountingEntryLine::query();
-
-        return $query
-            ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('company_id', $companies)
-            ->exists();
+        return $this->ledgerQuery($context)->expense()->whereNull('account_type')->count();
     }
 }

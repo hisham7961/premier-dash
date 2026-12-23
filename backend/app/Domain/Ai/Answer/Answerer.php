@@ -538,10 +538,10 @@ final class Answerer implements Answers
                             $reports[(string) ($payloadOf['report']['key'] ?? count($reports))] = $payloadOf['report'];
                         }
 
-                        // A file that could be made, once for each thing it would be about.
-                        foreach ((array) ($payloadOf['offers'] ?? []) as $offer) {
+                        // What the reader can have made, once for each thing it would be about.
+                        foreach ([...(array) ($payloadOf['offers'] ?? []), ...$outcome->offers] as $offer) {
                             if (is_array($offer)) {
-                                $offers[($offer['key'] ?? '').'|'.($offer['path'] ?? '')] = $offer;
+                                $offers[implode('|', [$offer['key'] ?? '', $offer['path'] ?? '', $offer['of'] ?? ''])] = $offer;
                             }
                         }
 

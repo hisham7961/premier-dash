@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Sync;
 
 use App\Domain\Money\RateCalendar;
+use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\ProductBrand;
 use App\Models\ProductBrandMapping;
@@ -28,6 +29,7 @@ final class PostSyncPasses
             'location_tree' => $this->recomputeLocationTree(),
             'brands' => $this->assignBrands(),
             'denormalised_dates' => $this->refreshDenormalisedDates(),
+            'rates_of_the_own_currency' => $this->quoteAgainstTheOwnCurrency(),
             'rate_calendar' => $this->rebuildRateCalendar(),
             'uom_tree_factors' => $this->normaliseUnitTree(),
             'uom_reference_names' => $this->nameUnitReferences(),
@@ -199,6 +201,91 @@ final class PostSyncPasses
     }
 
     /**
+     * Set the rates of an Odoo 14 against the company's own currency.
+     *
+     * That release only says how much of a currency one unit of the first currency buys. A rate between
+     * two currencies is the one divided by the other on the same day, and which rate counts on a day is
+     * read as Odoo reads it: the company's own before a shared one, the latest up to that day, and one
+     * where the currency has none. A shared rate is quoted against the first company's currency, as it is
+     * everywhere here. It cannot be done while they arrive, because the own currency may come last.
+     */
+    public function quoteAgainstTheOwnCurrency(): int
+    {
+        return DB::update(<<<'SQL'
+            with quoted as (
+                select r.id, r.rate_as_given,
+                       coalesce((
+                           select own.rate_as_given
+                             from currency_rates as own
+                            where own.odoo_connection_id = r.odoo_connection_id
+                              and own.currency_code = r.base_currency_code
+                              and own.rate_as_given is not null
+                              and (own.company_key in (r.company_key, 0) or (r.company_key = 0 and own.company_id = (
+                                  select c.id from companies as c
+                                   where c.odoo_connection_id = r.odoo_connection_id and c.is_active
+                                   order by c.odoo_id limit 1
+                              )))
+                              and own.rate_date <= r.rate_date
+                            order by own.company_key desc, own.rate_date desc
+                            limit 1
+                       ), 1) as own_rate
+                  from currency_rates as r
+                 where r.odoo_connection_id = ?
+                   and r.rate_as_given is not null
+            )
+            update currency_rates as r
+               set rate = round(q.rate_as_given / q.own_rate, 12),
+                   inverse_rate = round(q.own_rate / q.rate_as_given, 12),
+                   updated_at = now()
+              from quoted as q
+             where q.id = r.id
+               and r.rate is distinct from round(q.rate_as_given / q.own_rate, 12)
+        SQL, [$this->connection->id]);
+    }
+
+    /**
+     * Say which warehouse a place of an Odoo 14 belongs to.
+     *
+     * Later releases say it, and find it the same way: the warehouse whose own tree the place stands in.
+     * Only where the account does not say it, because a place without a warehouse is an answer too.
+     */
+    private function placeLocationsInWarehouses(): void
+    {
+        $says = OdooCapability::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('model', 'stock.location')
+            ->first();
+
+        if ($says === null || blank($says->fields) || $says->hasField('warehouse_id')) {
+            return;
+        }
+
+        DB::update(<<<'SQL'
+            with recursive beneath as (
+                select w.id as warehouse_id, w.view_location_odoo_id as odoo_id, 0 as steps
+                  from warehouses as w
+                 where w.odoo_connection_id = ?
+                   and w.active
+                   and w.view_location_odoo_id is not null
+                union all
+                select b.warehouse_id, l.odoo_id, b.steps + 1
+                  from beneath as b
+                  join inventory_locations as l on l.parent_odoo_id = b.odoo_id
+                 where l.odoo_connection_id = ?
+                   and b.steps < 60
+            ), nearest as (
+                select distinct on (odoo_id) odoo_id, warehouse_id from beneath order by odoo_id, steps
+            )
+            update inventory_locations as l
+               set warehouse_id = n.warehouse_id
+              from nearest as n
+             where l.odoo_connection_id = ?
+               and l.odoo_id = n.odoo_id
+               and l.warehouse_id is distinct from n.warehouse_id
+        SQL, [$this->connection->id, $this->connection->id, $this->connection->id]);
+    }
+
+    /**
      * Mark which locations are leaves.
      *
      * A location is a leaf when no other active location names it as parent. Only leaf
@@ -233,16 +320,22 @@ final class PostSyncPasses
             ->where('usage', 'view')
             ->update(['is_leaf' => false]);
 
-        // Keep the denormalised usage on quants in step with the location tree.
+        $this->placeLocationsInWarehouses();
+
+        // Keep the denormalised usage on quants in step with the location tree, and the warehouse of a
+        // quant whose own release does not name one.
         DB::update(<<<'SQL'
             UPDATE inventory_balances AS b
                SET location_usage = l.usage,
-                   inventory_location_id = l.id
+                   inventory_location_id = l.id,
+                   warehouse_id = COALESCE(b.warehouse_id, l.warehouse_id)
               FROM inventory_locations AS l
              WHERE l.odoo_connection_id = b.odoo_connection_id
                AND l.odoo_id = b.location_odoo_id
                AND b.odoo_connection_id = ?
-               AND (b.location_usage IS DISTINCT FROM l.usage OR b.inventory_location_id IS NULL)
+               AND (b.location_usage IS DISTINCT FROM l.usage
+                    OR b.inventory_location_id IS NULL
+                    OR (b.warehouse_id IS NULL AND l.warehouse_id IS NOT NULL))
         SQL, [$connectionId]);
 
         return $updated;
@@ -394,7 +487,8 @@ final class PostSyncPasses
         SQL, [$connectionId]);
 
         /*
-         * ...and their copy of the move's state, from whichever table mirrors the move.
+         * ...and their copy of the move's state and kind, from whichever table mirrors the move. Up to
+         * Odoo 15 a line does not say what kind of entry it is in, so the kind is only ever filled in.
          *
          * `accounting_entry_lines.move_state` is a denormalised copy of the header's state,
          * written once by AccountingEntryLineMapper from `parent_state` and, until this
@@ -415,13 +509,15 @@ final class PostSyncPasses
         foreach (['accounting_entries', 'invoices'] as $header) {
             $fixed += DB::update(<<<SQL
                 UPDATE accounting_entry_lines AS l
-                   SET move_state = h.state
+                   SET move_state = h.state,
+                       move_type = COALESCE(l.move_type, h.move_type)
                   FROM {$header} AS h
                  WHERE h.odoo_connection_id = l.odoo_connection_id
                    AND h.odoo_id = l.move_odoo_id
                    AND h.company_id = l.company_id
                    AND l.odoo_connection_id = ?
-                   AND l.move_state IS DISTINCT FROM h.state
+                   AND (l.move_state IS DISTINCT FROM h.state
+                        OR (l.move_type IS NULL AND h.move_type IS NOT NULL))
             SQL, [$connectionId]);
         }
 

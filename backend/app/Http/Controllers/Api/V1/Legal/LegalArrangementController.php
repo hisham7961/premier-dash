@@ -202,6 +202,7 @@ final class LegalArrangementController extends Controller
         $data = $request->validate([
             'paid_on' => ['required', 'date_format:Y-m-d'],
             'gross' => ['sometimes', 'nullable', ...self::AMOUNT],
+            'costs' => ['sometimes', 'nullable', ...self::AMOUNT],
             ...self::dates(),
         ]);
 
@@ -220,9 +221,12 @@ final class LegalArrangementController extends Controller
             return Refusal::because(['there_is_no_amount_to_withhold_from'], self::CATALOGUE);
         }
 
-        $answer = $review->ofPayment($entity, $arrangement, $gross->rounded()->toDecimalString(), CarbonImmutable::parse($data['paid_on']), $request->user());
+        $answer = $review->ofPayment(
+            $entity, $arrangement, $gross->rounded()->toDecimalString(), CarbonImmutable::parse($data['paid_on']), $request->user(),
+            isset($data['costs']) ? (string) $data['costs'] : null,
+        );
 
-        return response()->json(['data' => ArrangementView::withholding($answer, $request->user()), 'meta' => self::note()]);
+        return response()->json(['data' => ArrangementView::withholding($answer, $arrangement, $request->user()), 'meta' => self::note()]);
     }
 
     /** @return array<string, mixed> */

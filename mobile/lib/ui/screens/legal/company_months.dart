@@ -15,6 +15,7 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../state/legal_scope.dart' show readsOwnEntries;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -25,6 +26,7 @@ import 'company_books.dart' show BookedLine, BooksPanel;
 import 'company_pieces.dart';
 import 'company_words.dart';
 import 'form_asks.dart' show amountAsk, amountOf;
+import 'own_books.dart' show StatementsPanel;
 import 'paper_pieces.dart';
 
 const _marks = <String, Mark>{'booked': Mark.good, 'running': Mark.info, 'unknown': Mark.warning};
@@ -347,6 +349,7 @@ class _EntrySheet extends StatelessWidget {
     final strings = Strings.of(context);
     final asking = Asking(context, desk.auth);
     final accounts = rowsOf(meta['accounts']);
+    final all = countOf(meta['accounts_in_all']);
     final own = '${meta['currency'] ?? desk.company['functional_currency'] ?? ''}';
     final now = Formats.apiDate(DateTime.now());
 
@@ -368,8 +371,14 @@ class _EntrySheet extends StatelessWidget {
                   isolated([one['code'], one['name']].nonNulls.join(' ')),
                   nameOf(strings, one['type_name']),
                 ),
-              (_another, strings('legal.books.entry.another'), null),
             ],
+            otherwise: (_another, strings('legal.books.entry.another'), null),
+            leftOut: () => all > accounts.length
+                ? strings('legal.books.entry.listed', {
+                    'n': formatsOf(context).count(accounts.length),
+                    'all': formatsOf(context).count(all),
+                  })
+                : null,
           ),
         if (isNew) ...[
           FormAsk.words(
@@ -578,11 +587,14 @@ class _Quiet extends StatelessWidget {
   }
 }
 
-/// Its months and its files, for whoever may see what a company's books say. No engagement opens the
-/// months to somebody from outside.
+/// Its months, what its entries come to and its files, for whoever may see what a company's books say. No
+/// engagement opens the first two to somebody from outside.
 List<Widget> booksOf(CompanyDesk desk, {required Future<void> Function() onWritten}) => [
   if (BooksPanel.isFor(desk.auth)) ...[
-    if (!desk.auth.fromOutside) MonthsPanel(desk, onWritten: onWritten),
+    if (!desk.auth.fromOutside) ...[
+      MonthsPanel(desk, onWritten: onWritten),
+      if (readsOwnEntries(desk.company)) StatementsPanel(desk),
+    ],
     BooksPanel(desk, onWritten: onWritten),
   ],
 ];

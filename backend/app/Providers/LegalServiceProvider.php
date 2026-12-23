@@ -10,6 +10,7 @@ use App\Domain\Ai\Executives\ExecutiveReview;
 use App\Domain\Ai\Executives\ReviewsInMemory;
 use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Ai\Research\ChangeExplainer;
+use App\Domain\Ai\Research\ClauseWriter;
 use App\Domain\Ai\Research\RuleDrafter;
 use App\Domain\Ai\Research\SourceFinder;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
@@ -37,6 +38,10 @@ use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Legal\DataRooms\RoomReleaseDecision;
 use App\Domain\Legal\Derived\DealingsInTheBooks;
+use App\Domain\Legal\Derived\TradeInTheBooks;
+use App\Domain\Legal\Documents\Contracts\ContractDecision;
+use App\Domain\Legal\Documents\Contracts\KeepsDraftPapers;
+use App\Domain\Legal\Documents\Contracts\WordsAClause;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Fetch\Search\FindsOfficialPages;
 use App\Domain\Legal\Filings\AdoptionDecision;
@@ -60,6 +65,7 @@ use App\Domain\Legal\Officer\ReviewsTogether;
 use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
 use App\Domain\Legal\Products\ProductCaseNews;
+use App\Domain\Legal\Products\ProductRequests;
 use App\Domain\Legal\Products\ProductsInDemand;
 use App\Domain\Legal\Products\ProductTrade;
 use App\Domain\Legal\Profile\RegistrationChanges;
@@ -67,6 +73,7 @@ use App\Domain\Legal\Risk\RiskFineDecision;
 use App\Domain\Legal\Tax\OutstandingTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
 use App\Domain\Legal\Tax\ProfitTaxOfBooks;
+use App\Domain\Legal\Tax\SalesTaxedAbroad;
 use App\Domain\Legal\Tax\SupplierDocuments;
 use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
@@ -95,10 +102,13 @@ use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksOfDealings;
+use App\Providers\Legal\BooksOfTrade;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\CompanyTaxChanges;
+use App\Providers\Legal\ContractPapers;
+use App\Providers\Legal\CustomersWhoHeldTaxBack;
 use App\Providers\Legal\DemandOfProducts;
 use App\Providers\Legal\DocumentsOfSuppliers;
 use App\Providers\Legal\FindingsInSearch;
@@ -250,9 +260,14 @@ class LegalServiceProvider extends ServiceProvider
                 $rules->register($operation, AdoptionDecision::class);
             }
 
+            foreach (array_keys(ProductRequests::ABOUT) as $operation) {
+                $rules->register($operation, ProductRequests::class);
+            }
+
             $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
             $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
             $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
+            $rules->register(ApprovalOperation::CONTRACT_TEXT_APPROVE, ContractDecision::class);
             $rules->register(ApprovalOperation::TAX_LIABILITY_RESOLVE, TaxLiabilityDecision::class);
             $rules->register(ApprovalOperation::RISK_FINE_LOWER, RiskFineDecision::class);
             $rules->register(ApprovalOperation::TAX_SETTINGS_CHANGE, CompanyTaxChanges::class);
@@ -271,6 +286,9 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
         $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
         $this->app->bind(DraftsFromLaw::class, RuleDrafter::class);
+        // A clause a model words, and the paper of a draft, which takes what prints a page.
+        $this->app->bind(WordsAClause::class, ClauseWriter::class);
+        $this->app->bind(KeepsDraftPapers::class, ContractPapers::class);
         $this->app->bind(FindsOfficialPages::class, SourceFinder::class);
         // Which subjects of law are worth looking up for a line of work: the profiles of the business say it.
         $this->app->bind(UsualSubjects::class, SubjectsOfActivities::class);
@@ -278,7 +296,9 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(DealingsInTheBooks::class, BooksOfDealings::class);
         $this->app->bind(PostedTaxLines::class, TaxLinesOfTheBooks::class);
         $this->app->bind(TradeLines::class, LinesOfTrade::class);
+        $this->app->bind(TradeInTheBooks::class, BooksOfTrade::class);
         $this->app->bind(SupplierDocuments::class, DocumentsOfSuppliers::class);
+        $this->app->bind(SalesTaxedAbroad::class, CustomersWhoHeldTaxBack::class);
         $this->app->bind(ProductsInDemand::class, DemandOfProducts::class);
         $this->app->bind(ProductTrade::class, TradeInProducts::class);
 

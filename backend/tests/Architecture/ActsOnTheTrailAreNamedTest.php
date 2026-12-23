@@ -24,6 +24,7 @@ use App\Domain\Legal\CrossBorder\EstablishmentConclusions;
 use App\Domain\Legal\CrossBorder\IntercompanyRelationships;
 use App\Domain\Legal\CrossBorder\Treaties;
 use App\Domain\Legal\CrossBorder\Workpapers;
+use App\Domain\Legal\Documents\Contracts\ContractTexts;
 use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Legal\Exchange\RateLists;
@@ -36,6 +37,7 @@ use App\Domain\Legal\Risk\FinePayments;
 use App\Domain\Legal\Risk\RiskFines;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Tax\FinesOnTaxes;
+use App\Domain\Legal\Tax\PlaceFigures;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
@@ -81,6 +83,10 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         EntityBooksController::class => ['legal.books.read', 'legal.books.accepted', 'legal.books.discarded', 'legal.books.withdrawn', 'legal.books.nothing_booked_withdrawn'],
         TaskTrail::class => ['legal.task.opened', 'legal.task.assigned', 'legal.task.updated'],
         Checklist::class => ['legal.correspondence.requirement_added', 'legal.correspondence.requirement_decided', 'legal.correspondence.requirement_removed'],
+        ContractTexts::class => [
+            'legal.contract_text.written', 'legal.contract_text.composed', 'legal.contract_text.filled', 'legal.contract_text.worded', 'legal.contract_text.taken_over',
+            'legal.contract_text.approval_requested', 'legal.contract_text.put_aside', 'legal.contract_text.signed_paper_named',
+        ],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
         SourceChanges::class => ['legal.source_change.accepted', 'legal.source_change.refused'],
         EngagementDecision::class => [EngagementDesk::GIVEN],
@@ -103,6 +109,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.exchange_rates.recorded', 'legal.exchange_rates.corrected', 'legal.exchange_rates.approved',
             'legal.exchange_rates.refused', 'legal.exchange_rates.withdrawn',
         ],
+        PlaceFigures::class => ['legal.tax_place_figure_recorded', 'legal.tax_place_figure_corrected', 'legal.tax_place_figure_removed'],
         OutwardDoor::class => [OutwardDoor::BLOCKED, OutwardDoor::HANDED_OVER, OutwardDoor::NO_ANSWER],
         OfficerProposals::class => [OfficerProposals::ACCEPTED, OfficerProposals::DECLINED],
         Corrections::class => [RiskRegister::CORRECTED, CaseFile::CORRECTED],

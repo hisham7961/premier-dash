@@ -284,7 +284,8 @@ final class UploadedFilesAreScannedTest extends TestCase
 
         $source = implode('', array_slice((array) file((string) $held->getFileName()), $held->getStartLine() - 1, $held->getEndLine() - $held->getStartLine() + 1));
 
-        if (str_contains($source, "\$request->file('")) {
+        // By asking the request for it, or by a rule that lets a field be one.
+        if (str_contains($source, "\$request->file('") || preg_match("/,\s*'file'\s*[,\]]|\[\s*'file'\s*,/", $source) === 1) {
             return true;
         }
 

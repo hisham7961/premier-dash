@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Workspace\Memory;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\RecordPage;
@@ -20,8 +19,6 @@ use App\Models\User;
  */
 final readonly class PapersInMemory implements MemoryStore
 {
-    public function __construct(private CompanyContext $companies) {}
-
     public function kind(): string
     {
         return self::PAPER;
@@ -31,6 +28,8 @@ final readonly class PapersInMemory implements MemoryStore
     {
         return ['paper_filed' => LegalDocument::query()
             ->where('legal_documents.legal_entity_id', $entity->id)
+            // Each version of a draft makes a paper, and none of them is something that happened.
+            ->whereDoesntHave('draftedAs')
             ->selectRaw(
                 'legal_documents.id as id, '
                 ."coalesce(legal_documents.issued_on, (legal_documents.created_at at time zone 'UTC' at time zone ?)::date) as day, "
@@ -46,7 +45,7 @@ final readonly class PapersInMemory implements MemoryStore
         $out = [];
 
         foreach (LegalDocument::query()->with(['attachment', 'recordedBy:id,name'])->whereKey($ids)->get() as $paper) {
-            if ($paper->attachment !== null && ! $paper->attachment->stillReadableBy($this->companies->grantedIds())) {
+            if (! $shown->reaches($paper)) {
                 continue;
             }
 

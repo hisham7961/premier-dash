@@ -2807,7 +2807,7 @@
         "/api/v1/admin/odoo/{connection}/protocol": {
             "post": {
                 "operationId": "adminOdooProtocol",
-                "summary": "Choose which protocol and which Odoo version this account speaks, and optionally ask the server which protocols it answers. Three protocols, each with a real adapter behind it: JSON-2 (`/json/2/`, Odoo 19 and later, a Bearer key and no round trip), JSON-RPC (`/jsonrpc`, Odoo 8 and later) and XML-RPC (`/xmlrpc/2/`, every version) — the last two authenticate with the database name, a login and the key together, so switching to one without those is refused with the missing field named rather than discovered from thirty failed datasets. A pairing the endpoint does not exist in is refused outright: `/json/2/` arrived in Odoo 19, so against 18 and earlier it answers 404 to every call. A pairing that merely has not been tested is allowed and warned about, because claiming an untested version works and claiming it does not are both things this platform has no right to say. Changing the protocol, or the login of a protocol that signs in with one, clears the capability ladder, the verification and the health state — what was verified was verified over the old protocol, as the old user — so the account reads degraded until it is tested again. Nothing is deleted: the key, the companies, the mirror and the synchronisation history are untouched. Costs the password again.",
+                "summary": "Choose which protocol and which Odoo version this account speaks. With `detect` the server is asked which version it is, which needs no sign-in, and each protocol is asked whether it lets this account in: `data.protocol_answers` says for each of them that it answers, refuses and why, was not asked because the account lacks what it signs in with, or is not there in that version. An account in automatic mode is moved to the first one that answers; one a person has set stays. What was typed as the version stays beside what the server says, and `data.protocol_problems` names what stands against the present choice. Three protocols, each with a real adapter behind it: JSON-2 (`/json/2/`, Odoo 19 and later, a Bearer key and no round trip), JSON-RPC (`/jsonrpc`, Odoo 8 and later) and XML-RPC (`/xmlrpc/2/`, every version) — the last two authenticate with the database name, a login and the key together, so switching to one without those is refused with the missing field named rather than discovered from thirty failed datasets. A protocol somebody chose is refused where no version that is known of the server has it: `/json/2/` arrived in Odoo 19, so against 18 and earlier it answers 404 to every call. In automatic mode the version is saved and the same is said as a warning, because nobody chose that protocol. A pairing that merely has not been tested is allowed and warned about, because claiming an untested version works and claiming it does not are both things this platform has no right to say. Changing the protocol, or the login of a protocol that signs in with one, clears the capability ladder, the verification and the health state — what was verified was verified over the old protocol, as the old user — so the account reads degraded until it is tested again. Nothing is deleted: the key, the companies, the mirror and the synchronisation history are untouched. Costs the password again.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -4977,6 +4977,55 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/admin/users/who-decides": {
+            "get": {
+                "operationId": "adminUsersWhoDecides",
+                "summary": "Who holds each permission that only an owner gives, as it stands today: with their role, by name, for named companies only or through an engagement. Each of them is the yes an act of two people waits for. The owners, who hold all of them, are named once in `meta.owners`.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_users"
+                ],
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/admin/users/{id}/restore": {
@@ -9722,7 +9771,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-rate-limit": "login",
+                "x-rate-limit": "recovery-stop",
                 "security": [],
                 "requestBody": {
                     "required": true,
@@ -14552,7 +14601,7 @@
         "/api/v1/finance/consolidation/groups/{group}/matches": {
             "get": {
                 "operationId": "financeConsolidationGroupsMatchesIndex",
-                "summary": "Invoices and bills between companies of the group, two and two: both documents, their amounts and days, what they differ by, why they were put together and what somebody decided. What waits comes first. `meta.counts` has how many of each state.",
+                "summary": "Invoices and bills between companies of the group, two and two: both documents, their amounts and days, what they differ by, why they were put together and what somebody decided. `digest` is of the two as they are shown, and verifying them sends it back. `needs_note` says that whoever verifies them has to write down why. What waits comes first. `meta.counts` has how many of each state.",
                 "tags": [
                     "Analytics"
                 ],
@@ -14655,7 +14704,7 @@
             },
             "post": {
                 "operationId": "financeConsolidationGroupsMatchesStore",
-                "summary": "Put an invoice and a bill together by hand. It waits to be verified like any other. Needs `finance.prepare_consolidation`.",
+                "summary": "Put an invoice and a bill together by hand. Each of the two has to be with the company the other is of. It waits to be verified like any other. Needs `finance.prepare_consolidation`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -14836,10 +14885,182 @@
                 "x-rate-limit": "api, analytics"
             }
         },
+        "/api/v1/finance/consolidation/groups/{group}/matches/contacts": {
+            "get": {
+                "operationId": "financeConsolidationGroupsMatchesContactsIndex",
+                "summary": "Contacts in the books that may be a company of the group where name and tax number leave more than one, or contradict each other: in whose books each is, which companies it may be, what points to them, and what somebody settled about it. `meta.open` is how many wait. The tax number itself is never given.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "group",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    },
+                    {
+                        "name": "range",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "today",
+                                "yesterday",
+                                "last_7_days",
+                                "last_14_days",
+                                "last_30_days",
+                                "last_60_days",
+                                "last_90_days",
+                                "last_180_days",
+                                "last_365_days",
+                                "this_week",
+                                "last_week",
+                                "this_month",
+                                "last_month",
+                                "this_quarter",
+                                "last_quarter",
+                                "month_to_date",
+                                "this_year",
+                                "year_to_date",
+                                "last_year"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "currency",
+                        "in": "query",
+                        "required": false,
+                        "description": "Reporting currency. A figure whose rate is missing comes back unavailable, never converted at parity.",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 3
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "finance.view_consolidation",
+                    "finance.view",
+                    "finance.view_expenses",
+                    "finance.view_payroll_expenses",
+                    "finance.view_profit",
+                    "finance.view_receivables",
+                    "finance.view_payables",
+                    "finance.view_bank_balances"
+                ],
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics"
+            },
+            "post": {
+                "operationId": "financeConsolidationGroupsMatchesContactsSettle",
+                "summary": "Say once which company of the group a contact is, or with `company_id` null that it is none of them, with a remark. It holds for the whole group from the next report on, and until the contact gets another name or tax number. It can be said anew. Needs every company of the group and `finance.prepare_consolidation`.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "group",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "finance.view_consolidation",
+                    "finance.view",
+                    "finance.view_expenses",
+                    "finance.view_payroll_expenses",
+                    "finance.view_profit",
+                    "finance.view_receivables",
+                    "finance.view_payables",
+                    "finance.view_bank_balances",
+                    "finance.prepare_consolidation"
+                ],
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, analytics",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/finance/consolidation/groups/{group}/matches/decisions": {
             "post": {
                 "operationId": "financeConsolidationGroupsMatchesDecideMany",
-                "summary": "The same said of several pairs at once. One that cannot be is left as it was, with the reason. Needs `finance.prepare_consolidation`.",
+                "summary": "The same said of several pairs at once. Verifying them takes `seen_digests`, an object with the `digest` of each under its number. One that cannot be is left as it was, with the reason. Needs `finance.prepare_consolidation`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -15090,7 +15311,7 @@
         "/api/v1/finance/consolidation/groups/{group}/matches/{match}/decision": {
             "post": {
                 "operationId": "financeConsolidationGroupsMatchesDecide",
-                "summary": "Say of two documents that they are one dealing or that they are not, or take that back with `candidate`. Verifying keeps both as they stand, and one that changes in Odoo afterwards is no longer taken out. Needs `finance.prepare_consolidation`.",
+                "summary": "Say of two documents that they are one dealing or that they are not, or take that back with `candidate`. Verifying takes `seen_digest`, the `digest` the pair was shown with, and is refused where one of the two has changed since or is with somebody else. Where a contact is not known for certain it takes a note, and the report names the pair. Verifying keeps both as they stand, and one that changes in Odoo afterwards is no longer taken out. Needs `finance.prepare_consolidation`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -19109,7 +19330,7 @@
         "/api/v1/legal/arrangements": {
             "get": {
                 "operationId": "legalAcrossArrangements",
-                "summary": "What several companies have arranged with their related parties, the latest first. An arrangement between two of them is a line of each. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
+                "summary": "What several companies have arranged with their related parties, the latest first. An arrangement between two of them is a line of each. Whoever typed the name of an agreement often named the other side in it, so `title` is null and `title_withheld` true for a reader who may not be told who that is. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
                 "tags": [
                     "Analytics"
                 ],
@@ -20160,7 +20381,7 @@
         "/api/v1/legal/closing/authority": {
             "get": {
                 "operationId": "legalClosingAuthority",
-                "summary": "Who may prepare, review and approve a close, for each company of this reader's selection: the people, whether each holds it as an owner, by role or by a permission given for that company, and how many could approve. delegations lists the permissions given for named companies with their first and last day, whether they count today and who gave them. may_give is empty for anybody but an owner. Why a permission was given or taken back is shown to owners, its holder and whoever gave it.",
+                "summary": "Who may prepare, review and approve a close, for each company of this reader's selection: the people, whether each holds it as an owner, by role or by a permission given for that company, and how many could approve. delegations lists the permissions given for named companies with their first and last day, whether they count today and who gave them. may_give is empty for anybody but an owner. Why a permission was given or taken back is shown to owners, its holder and whoever gave it. own_books lists the companies that are not on Odoo with the same people. A permission given for named companies does not reach them.",
                 "tags": [
                     "Authentication"
                 ],
@@ -20539,7 +20760,7 @@
         "/api/v1/legal/closing/periods": {
             "get": {
                 "operationId": "legalClosingPeriodsIndex",
-                "summary": "The closing periods within this reader's company selection, newest span first. Each row carries the span, the fiscal anchor it was resolved against, the lifecycle state and which states it may move to, who opened it and when, and the reason it was reopened where it was. version is the version of the close, the approved one or the one being worked on, approved says who signed the approval that stands and when, and waiting names the decision it is waiting for and who asked. meta.may_open_for lists the companies this reader may open a close for. The readiness is not computed here — it reads the checklist, the register and the reconciliation for each period — so ask for one period to see what is holding it.",
+                "summary": "The closing periods within this reader's company selection, newest span first. Each row carries the span, the fiscal anchor it was resolved against, the lifecycle state and which states it may move to, who opened it and when, and the reason it was reopened where it was. version is the version of the close, the approved one or the one being worked on, approved says who signed the approval that stands and when, and waiting names the decision it is waiting for and who asked. meta.may_open_for lists the companies this reader may open a close for, and meta.may_open_own_books_of the legal entities that are not on Odoo whose own books they may close. A period of own books has company_id null and names its legal entity. The readiness is not computed here — it reads the checklist, the register and the reconciliation for each period — so ask for one period to see what is holding it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20584,7 +20805,7 @@
             },
             "post": {
                 "operationId": "legalClosingPeriodsStore",
-                "summary": "Open the close of the period containing a date, for one company. The date is required and is never defaulted to today, because a close is *of* a period and a route that guessed would open the wrong three months for anybody working on last quarter. The span is resolved from the company's own fiscal year — the legal entity's recorded fiscal-period fact, through a verified link — and pinned onto the period, so a fact superseded next year cannot silently re-span a reviewed close. A quarter or a year for a company with no recorded fiscal period is refused by name rather than resolved against an assumed January: assuming is how twelve months of the wrong revenue end up under a filing window that does not exist. Opening the same span twice returns the one period. Costs legal.prepare_closing, held in general or for this company, and whoever opens a period counts as one of those who prepared it.",
+                "summary": "Open the close of the period containing a date, for one company, or with legal_entity_id in its place for the own books of a legal entity that has no company on Odoo. The date is required and is never defaulted to today, because a close is *of* a period and a route that guessed would open the wrong three months for anybody working on last quarter. The span is resolved from the company's own fiscal year — the legal entity's recorded fiscal-period fact, through a verified link — and pinned onto the period, so a fact superseded next year cannot silently re-span a reviewed close. A quarter or a year for a company with no recorded fiscal period is refused by name rather than resolved against an assumed January: assuming is how twelve months of the wrong revenue end up under a filing window that does not exist. Opening the same span twice returns the one period. Costs legal.prepare_closing, held in general or for this company, and whoever opens a period counts as one of those who prepared it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21015,7 +21236,7 @@
         "/api/v1/legal/closing/periods/{period}/bank-and-cash": {
             "get": {
                 "operationId": "legalClosingBankAndCash",
-                "summary": "What each bank and cash journal of the period's company holds in the ledger, and what has been posted there that nothing has been matched to. statements holds, for each account at the end of each month, what the bank's own statement says beside what the books say, with the difference and how much of it arose in that month, read by the rules of the financial audit's check. An account without a statement is listed with the reason, and where no statement can be read at all there is one reason and no rows. Without finance.view_bank_balances the answer carries the reason and no figures.",
+                "summary": "What each bank and cash journal of the period's company holds in the ledger, and what has been posted there that nothing has been matched to. statements holds, for each account at the end of each month, what the bank's own statement says beside what the books say, with the difference and how much of it arose in that month, read by the rules of the financial audit's check. An account without a statement is listed with the reason, and where no statement can be read at all there is one reason and no rows. Without finance.view_bank_balances the answer carries the reason and no figures. The own entries of a company that is not on Odoo do not say which account is a bank, so its answer is that reason.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22134,7 +22355,7 @@
         "/api/v1/legal/closing/periods/{period}/tax": {
             "get": {
                 "operationId": "legalClosingTax",
-                "summary": "The tax the company's books recorded for the period beside the tax the approved rules work out to, as two separate sets of figures with the difference as a third. The recorded side says what was charged, what was collected, what is recoverable, what was paid over and what is still owed, each from the posted tax entries, and names what it could not read. Without finance.view_tax or legal.view_financial_exposure the matching half says it is withheld, and without tax.view_exposure both do.",
+                "summary": "The tax the company's books recorded for the period beside the tax the approved rules work out to, as two separate sets of figures with the difference as a third. The recorded side says what was charged, what was collected, what is recoverable, what was paid over and what is still owed, each from the posted tax entries, and names what it could not read. Without finance.view_tax or legal.view_financial_exposure the matching half says it is withheld, and without tax.view_exposure both do. The own entries of a company that is not on Odoo name no tax: the recorded side is then unavailable with not_said_by_own_entries.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22192,7 +22413,7 @@
         "/api/v1/legal/closing/periods/{period}/tax-working-paper": {
             "get": {
                 "operationId": "legalClosingTaxWorkingPaper",
-                "summary": "The working behind the period's tax: one line for each tax, side of the trade, currency and exchange rate, with the rate recorded on the tax, what the tax comes to at the exchange rate held for those days, and the first of the Odoo entries it rests on. declared names the metrics and dimensions asked for. totals are asked for on their own over the whole period and lines_agree_with_totals says whether the lines add up to them. register names the report that lists every entry. Without finance.view_tax and tax.view_exposure the answer is unavailable with not_permitted.",
+                "summary": "The working behind the period's tax: one line for each tax, side of the trade, currency and exchange rate, with the rate recorded on the tax, what the tax comes to at the exchange rate held for those days, and the first of the Odoo entries it rests on. declared names the metrics and dimensions asked for. totals are asked for on their own over the whole period and lines_agree_with_totals says whether the lines add up to them. register names the report that lists every entry. Without finance.view_tax and tax.view_exposure the answer is unavailable with not_permitted. The own entries of a company that is not on Odoo name no tax, and its answer says so.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22573,6 +22794,53 @@
             "get": {
                 "operationId": "legalAcrossComplianceRequirements",
                 "summary": "What is asked of several companies by laws, contracts, platforms and their own policies, the law first. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/contract-words": {
+            "get": {
+                "operationId": "legalContractWords",
+                "summary": "What a contract is written with: the kinds of contract, the headings a contract of each kind usually has, the languages, and the places in square brackets that fill themselves from what is on record. Headings and names of places only. No wording of a clause comes with the platform.",
                 "tags": [
                     "Analytics"
                 ],
@@ -23638,7 +23906,7 @@
         "/api/v1/legal/entities/{entity}": {
             "get": {
                 "operationId": "legalEntitiesShow",
-                "summary": "One legal entity in full: its identity, its dated facts with their provenance and the periods they were true in, its establishments, its registrations with each authority, and its company links with whoever proposed, verified or ended each one. A fact whose key is sensitive comes back masked unless the reader holds the sensitive-parties permission; the mask is applied where the row is presented, not where it is stored, so no copy of the value reaches a client that may not see it. `shareholding` says whether the recorded holdings add up: null means none are recorded, and `withheld` true means some are and the total is kept back with the percentages it is made of. An entity this reader cannot cite answers 404 rather than 403, because a 403 would confirm that it exists.",
+                "summary": "One legal entity in full: its identity, its dated facts with their provenance and the periods they were true in, its establishments, its registrations with each authority, and its company links with whoever proposed, verified or ended each one. A fact whose key is sensitive comes back masked unless the reader holds the sensitive-parties permission; the mask is applied where the row is presented, not where it is stored, so no copy of the value reaches a client that may not see it. `shareholding` says whether the recorded holdings add up: null means none are recorded, and `withheld` true means some are and the total is kept back with the percentages it is made of. An entity this reader cannot cite answers 404 rather than 403, because a 403 would confirm that it exists. `own_books` is what a company that is not on Odoo keeps itself: whether its figures are read from them, and whether any entry is in them.",
                 "tags": [
                     "Analytics"
                 ],
@@ -24353,7 +24621,7 @@
         "/api/v1/legal/entities/{entity}/arrangements": {
             "get": {
                 "operationId": "legalEntitiesArrangementsIndex",
-                "summary": "Loans, shared costs, management fees, royalties and dividends between a legal entity and its related parties, each with what its file still lacks. An agreement with no evidence for its price is for a person to review, whatever its figures.",
+                "summary": "Loans, shared costs, management fees, royalties and dividends between a legal entity and its related parties, each with what its file still lacks. An agreement with no evidence for its price is for a person to review, whatever its figures. Whoever typed the name of an agreement often named the other side in it, so `title` is null and `title_withheld` true for a reader who may not be told who that is.",
                 "tags": [
                     "Analytics"
                 ],
@@ -24471,7 +24739,7 @@
         "/api/v1/legal/entities/{entity}/arrangements/{arrangement}": {
             "get": {
                 "operationId": "legalEntitiesArrangementsShow",
-                "summary": "One agreement: its terms, what was recorded under it, what that comes to over a period and how it was worked out, the papers behind it from either side, and what is withheld from a payment under it. A paper of the other side keeps its row and loses its content when the two are no longer linked.",
+                "summary": "One agreement: its terms, what was recorded under it, what that comes to over a period and how it was worked out, the papers behind it from either side, and what is withheld from a payment under it. A paper of the other side keeps its row and loses its content when the two are no longer linked. Whoever typed the name of an agreement often named the other side in it, so `title` is null and `title_withheld` true for a reader who may not be told who that is.",
                 "tags": [
                     "Analytics"
                 ],
@@ -24875,7 +25143,7 @@
         "/api/v1/legal/entities/{entity}/arrangements/{arrangement}/withholding": {
             "post": {
                 "operationId": "legalEntitiesArrangementsWithholding",
-                "summary": "Work out what the paying country withholds from one payment, before and after any treaty: gross, withholding, relief, net, the rule or treaty version each rate came from and the facts relied on. Relief is applied only under an activated treaty version and only on verified facts; otherwise the domestic figures are given and the answer is `review_required`. tax.prepare_calculations.",
+                "summary": "Work out what the paying country withholds from one payment, before and after any treaty: gross, withholding, relief, net, the rule or treaty version each rate came from and the facts relied on. Relief is applied only under an activated treaty version and only on verified facts; otherwise the domestic figures are given and the answer is `review_required`. Of a payment this entity receives, `treaty.residence_relief.at_home` also works out what its own country gives back by the approved rule in force that day: the tax here on the payment, the most that counts, what comes back, what is still due here, what comes off the tax on the rest of the profit and what does not come back. The optional `costs` are what the payment cost to earn; without them a rule that counts what is left after costs is answered with the reason. tax.prepare_calculations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -25015,7 +25283,7 @@
         "/api/v1/legal/entities/{entity}/audit-runs": {
             "get": {
                 "operationId": "legalEntitiesAuditRunsIndex",
-                "summary": "§11's continuous financial audit: every historical sweep recorded for one legal entity, newest first, capped at fifty. Each row carries the window the sweep covers, the window the caller asked for before it was widened to whole periods, how many periods were examined, how many could not be checked and how many nobody has reached yet, and what the window was anchored on — the formation date on record and the earliest document the mirror holds. A sweep that is still open is not a sweep that found nothing.",
+                "summary": "§11's continuous financial audit: every historical sweep recorded for one legal entity, newest first, capped at fifty. Each row carries the window the sweep covers, the window the caller asked for before it was widened to whole periods, how many periods were examined, how many could not be checked and how many nobody has reached yet, and what the window was anchored on — the formation date on record and the earliest document the mirror holds. subject says what the sweep is about: sales_tax, purchase_tax, withholding_tax, profit_tax or duties, one to a sweep. is_carried says that a job takes it to its end, time.spent_seconds how long it has worked and time.left_seconds about how long the rest will take at that pace, and waits_for_somebody that its job was lost and a person has to have it go on. A sweep that is still open is not a sweep that found nothing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -25071,7 +25339,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesAuditRunsStore",
-                "summary": "Open a §11 historical audit over one legal entity and run its first bounded pass. frequency is month, quarter or year; to is required; from is optional and null means from the entity's formation date, falling back to the earliest document the mirror holds, with the reply recording which of the two was used — the start is never defaulted to a date, because a default would silently decide how far back the owner's audit reaches. The window is widened to whole periods and the reply gives both, because a tax figure for half a month is a figure no return covers. The work is enumerated up front: every period is written as not attempted and promoted as a pass reaches it, so a sweep abandoned half-way presents the periods nobody reached as unreached rather than as periods with nothing wrong. A window longer than four hundred and eighty periods is refused with the count rather than written. Costs tax.prepare_calculations.",
+                "summary": "Open a §11 historical audit over one legal entity. subject says what it is about: sales_tax where none is given, purchase_tax, withholding_tax, profit_tax, or duties, which asks for each year which returns, renewals, registrations and limits its law asked for by the rules in force then and sets them beside what is on record. The first bounded pass over the tax on sales is run at once; every other subject is long work, is queued and answers how far it has come. A second one about the same subject is refused with the_same_is_under_way while the first still works. frequency is month, quarter or year, and is left out for the tax on profit, which goes by the entity's own financial years, and for duties, which go by the calendar year; to is required; from is optional and null means from the entity's formation date, falling back to the earliest document the mirror holds, with the reply recording which of the two was used — the start is never defaulted to a date, because a default would silently decide how far back the owner's audit reaches. The window is widened to whole periods and the reply gives both, because a tax figure for half a month is a figure no return covers. The work is enumerated up front: every period is written as not attempted and promoted as a pass reaches it, so a sweep abandoned half-way presents the periods nobody reached as unreached rather than as periods with nothing wrong. A window longer than four hundred and eighty periods is refused with the count rather than written. Costs tax.prepare_calculations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -25133,7 +25401,7 @@
         "/api/v1/legal/entities/{entity}/audit-runs/{run}": {
             "get": {
                 "operationId": "legalEntitiesAuditRunsShow",
-                "summary": "One §11 historical sweep: its periods, its findings, and what was withheld from this reader. periods is the list of them and period_counts says how many were examined, could not be checked and were not reached, under the same name on every answer about a sweep. Each period names the approved rule versions that governed it, read at its own dates and never at today's, which is what makes a historical conclusion reproducible against the law that applied then rather than the law that applies now. A period before a rate change is judged on the old rate and a period after it on the new one, and where the law changed inside a period each sale is judged by the version in force on its own day, with every version that was read named beside the days it answered for. Where two approved versions claim the same date and nothing says which replaced which, that is the finding, and no difference is computed. A period is examined only where the comparison was made: one that has not ended yet, one with no sales, and one where the tax engine could produce no figure are not_checked with their reasons, and where the approved rates reach only part of a period's sales the finding is the part they do not reach, with no difference reported. not_checked and not_attempted are separate keys beside findings, with a bilingual reason on every not-checked entry, because a client rendering only the findings would present a sweep over an empty mirror as a clean one. Every finding carries all seven attributes §11 names — type, scope, evidence, methodology, confidence, affected periods and remediation — where evidence is references, counts and rule version identifiers and never a value anybody typed into the accounting source, and confidence says what the finding rests on rather than how likely it is, because a percentage beside a finding would read as a measurement this platform cannot make. The figures inside a finding need finance.view_tax, legal.view_financial_exposure and tax.view_exposure, since they put tax the source posted beside tax a rule states; a reader holding fewer gets the finding with its numbers named as withheld and the grants that would open them listed, never a finding whose difference silently reads as nothing. Which rule version decided a period is never withheld: it is public legal knowledge already served by the rule registry. The requests to deal with a finding come with it, and one whose task is done says what was done and names the paper that shows it, to a reader who may read the words and know of the paper. Every response states that this is a set of checks and not an audit opinion, an assurance conclusion, a certification or a sign-off.",
+                "summary": "One §11 historical sweep: its periods, its findings, and what was withheld from this reader. compared on a period says how its lines stand: for a tax each company and place with whether it agrees with what is on record, differs, has nothing on record or could not be settled and why, for duties how many of the year stand which way and how many things the year could not be asked about. period names one year of duties to be read in full under opened: each rule with its place, and each duty with its days, its last day, the day on record, how it stands, the reason and what is missing. Whether a limit was passed is left out for a reader without finance.view or without every company, and so is every line that says whether the company registered for a tax for a reader without tax.view_registrations; both are named under withheld. periods is the list of them and period_counts says how many were examined, could not be checked and were not reached, under the same name on every answer about a sweep. Each period names the approved rule versions that governed it, read at its own dates and never at today's, which is what makes a historical conclusion reproducible against the law that applied then rather than the law that applies now. A period before a rate change is judged on the old rate and a period after it on the new one, and where the law changed inside a period each sale is judged by the version in force on its own day, with every version that was read named beside the days it answered for. Where two approved versions claim the same date and nothing says which replaced which, that is the finding, and no difference is computed. A period is examined only where the comparison was made: one that has not ended yet, one with no sales, and one where the tax engine could produce no figure are not_checked with their reasons, and where the approved rates reach only part of a period's sales the finding is the part they do not reach, with no difference reported. not_checked and not_attempted are separate keys beside findings, with a bilingual reason on every not-checked entry, because a client rendering only the findings would present a sweep over an empty mirror as a clean one. Every finding carries all seven attributes §11 names — type, scope, evidence, methodology, confidence, affected periods and remediation — where evidence is references, counts and rule version identifiers and never a value anybody typed into the accounting source, and confidence says what the finding rests on rather than how likely it is, because a percentage beside a finding would read as a measurement this platform cannot make. The figures inside a finding need finance.view_tax, legal.view_financial_exposure and tax.view_exposure, since they put tax the source posted beside tax a rule states; what is found about the tax on profit or the tax held back needs the permissions of the report on it as well; a reader holding fewer gets the finding with its numbers named as withheld and the grants that would open them listed, never a finding whose difference silently reads as nothing. Which rule version decided a period is never withheld: it is public legal knowledge already served by the rule registry. The requests to deal with a finding come with it, and one whose task is done says what was done and names the paper that shows it, to a reader who may read the words and know of the paper. Every response states that this is a set of checks and not an audit opinion, an assurance conclusion, a certification or a sign-off.",
                 "tags": [
                     "Analytics"
                 ],
@@ -25199,7 +25467,7 @@
         "/api/v1/legal/entities/{entity}/audit-runs/{run}/passes": {
             "post": {
                 "operationId": "legalEntitiesAuditRunsAdvance",
-                "summary": "Settle the next bounded batch of periods of an open §11 sweep, oldest first, twelve at a time. Safe to call repeatedly and safe to stop between calls: a period already examined or already recorded as not checked is never revisited, so a finding cannot come or go depending on when a pass happened to run relative to a curator activating a rule. A POST rather than a GET because it advances a stored cursor. Costs tax.prepare_calculations.",
+                "summary": "Settle the next bounded batch of periods of an open §11 sweep over the tax on sales, oldest first, twelve at a time. For a sweep that a job carries it puts the job back on the queue where that was lost, and otherwise changes nothing and says how far it is. Safe to call repeatedly and safe to stop between calls: a period already examined or already recorded as not checked is never revisited, so a finding cannot come or go depending on when a pass happened to run relative to a curator activating a rule. A POST rather than a GET because it advances a stored cursor. Costs tax.prepare_calculations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -26668,7 +26936,7 @@
         "/api/v1/legal/entities/{entity}/books/months": {
             "get": {
                 "operationId": "legalEntitiesBooksMonths",
-                "summary": "One `year` of the books of a company that is not on Odoo, month by month: what came in, what went out, and `state`, which is booked, quiet where somebody recorded that nothing was, running for the month that is not over, or unknown. `meta.books` says which books every figure about this company is read from, `meta.quiet` lists what was said of quiet months, and `meta.accounts` the accounts anything was booked to.",
+                "summary": "One `year` of the books of a company that is not on Odoo, month by month: what came in, what went out, and `state`, which is booked, quiet where somebody recorded that nothing was, running for the month that is not over, or unknown. `meta.books` says which books every figure about this company is read from, `meta.quiet` lists what was said of quiet months, `meta.accounts` the accounts anything was booked to, and `meta.accounts_in_all` how many there are, which is more than the list holds where they are more than 300.",
                 "tags": [
                     "Analytics"
                 ],
@@ -31150,6 +31418,755 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/contract-texts": {
+            "get": {
+                "operationId": "legalEntitiesContractTextsIndex",
+                "summary": "The templates a legal entity drafts contracts from and the drafts made from them, what was last worked on first, with where each stands. `kind` is \"template\" or \"draft\", `record_id` leaves those for one contract of the register, and what was signed or put aside is given with include_ended. `meta.begin` holds what a draft can be begun from: the templates with an approved version, and the contracts of the register nobody has filed a paper for. It is null for a reader who may not write here. A reader without legal.view_sensitive_parties is given no title of a draft.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesContractTextsStore",
+                "summary": "Write a template in the company's own words, or begin a draft of one contract. A draft is put together from the approved version of a template: known places are filled from the company's file and the contract's entry, from confirmed facts only, and everything else stays open in the text under its name. A value the writer may not see stays open too. The draft gets a paper in the archive that says \"draft\" on every page. Costs legal.manage_documents.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/contract-texts/{text}": {
+            "get": {
+                "operationId": "legalEntitiesContractTextsShow",
+                "summary": "One template or draft: its clauses in the languages of the contract, whose words each is in and the rule it rests on, the places that are still open and what is on record for them, where every filled place came from, its versions, the last request for approval, and its paper in the archive. What a draft says costs legal.view_sensitive_parties, and finance.view besides where it gives a value out of the register. A reader without them is told which is missing and is given no words.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "text",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/contract-texts/{text}/approval-request": {
+            "post": {
+                "operationId": "legalEntitiesContractTextsApprovalRequest",
+                "summary": "Ask for this version, and no other, to be approved. Refused while a place is open, a clause is missing in one of the languages, a clause is still in the words of a model, or one rests on a rule that is no longer in force. Decided with legal.approve_actions through the approvals. Approving a template lets drafts be made from it. Approving a draft lets a person take its words outside. Nothing is sent and nothing is signed.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "text",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/contract-texts/{text}/ending": {
+            "post": {
+                "operationId": "legalEntitiesContractTextsEnding",
+                "summary": "End a text. `document_id` names the signed contract, which has to be on file, and closes an approved draft. `because` puts a template or a draft aside. Its versions stay readable, and the draft's paper is taken out of use.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "text",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/contract-texts/{text}/paper": {
+            "post": {
+                "operationId": "legalEntitiesContractTextsPaper",
+                "summary": "Make the paper of a draft as it stands now and file it as the next version of its paper. Where the page could not be made `meta.beside` says so, and the words stand without it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "text",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/contract-texts/{text}/places": {
+            "post": {
+                "operationId": "legalEntitiesContractTextsPlaces",
+                "summary": "Fill open places of a draft with what is given, and with everything that is on record by now. A value in square brackets loses them, so that it cannot read as another open place.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "text",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/contract-texts/{text}/versions": {
+            "post": {
+                "operationId": "legalEntitiesContractTextsVersionsStore",
+                "summary": "Save all clauses as they now stand as the next version. `based_on_version` is the one the writer had open, and is refused when somebody else saved in between. Whose words a clause is in is worked out from the version before and is never taken from the request. A rule named on a clause has to be in force where the entity is registered. A request for approval that waits is withdrawn, because it was about other words.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "text",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/contract-texts/{text}/versions/{version}": {
+            "get": {
+                "operationId": "legalEntitiesContractTextsVersionsShow",
+                "summary": "One saved version as it was written. No version is ever changed.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "text",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/contract-texts/{text}/wording": {
+            "post": {
+                "operationId": "legalEntitiesContractTextsWording",
+                "summary": "Put one clause in the words of a model, marked as such until a person changes it or takes it over. The model is told the kind of contract, the heading, the languages and the sentence in `says`, which is refused when it holds a figure or names somebody on record. It never sees the rest of the contract or a value of it. An answer that holds a figure or names a law is thrown away.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "text",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents",
+                    "ai.use"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents, ai.use. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/contract-texts/{text}/wording-accepted": {
+            "post": {
+                "operationId": "legalEntitiesContractTextsWordingAccepted",
+                "summary": "A person has read what a model wrote and makes it the company's own. That a model wrote it first stays on the clause.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "text",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/entities/{entity}/correspondence": {
             "get": {
                 "operationId": "legalEntitiesCorrespondenceIndex",
@@ -34135,6 +35152,64 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{entity}/dealings/traded": {
+            "get": {
+                "operationId": "legalEntitiesDealingsTraded",
+                "summary": "What a legal entity sold and bought over a period, line by line, each as a rule that asks for it is told. `sold`: turnover, the goods, services and services supplied online in it, and how many subscriptions are live on the last day. `bought`: purchases, the goods and services in them, purchases from suppliers abroad, goods imported, purchases whose tax the buyer owes (reverse charge), purchases ordered and operating expenses. A line has its `key`, its name in both languages, `is_part` where it is a part of the line before it, `is_number` where it counts and does not add up, the `metric` it is published under elsewhere or null, its `source`, which is null where a company that is not on Odoo has no entry that says it, and `is_open`, which is false where the reader may not see that part of the books: `amount` is then null. The `amount` is a figure, a range where part of the books does not say whether it belongs there, or a reason; `at_least` says that there may be more, `because` why, and `to_do` what would settle it, with the `path` of the page it is done on. What nobody recorded is never told as none: an Odoo account without subscriptions answers that they are not available. `categories` lists sales by category of products as Odoo writes the path, the largest first, with `others` for those beyond the first twenty and `none` for lines without a category. Dates and `company` as for the dealings above.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/documents": {
             "get": {
                 "operationId": "legalEntitiesDocumentsIndex",
@@ -35022,7 +36097,7 @@
         "/api/v1/legal/entities/{entity}/documents/{document}/privilege": {
             "post": {
                 "operationId": "legalEntitiesDocumentsPrivilege",
-                "summary": "Mark a document privileged, with a reason and, where there is one, the case it was written for. It covers every version of the document and any later one. From then on a reader without legal.view_privileged is not told it exists: it is missing from the list, the count and the version chain, and its number answers 404. Each opening by a reader who has the key is recorded. Needs legal.view_privileged and legal.manage_documents.",
+                "summary": "Mark a document privileged, with a reason and, where there is one, the case it was written for. It covers every version of the document and any later one, and the redacted copies made from any of them, those already in a data room too; `data.redacted_copies_marked` says how many. A copy that was privileged already keeps its own reason. From then on a reader without legal.view_privileged is not told it exists: it is missing from the list, the count and the version chain, and its number answers 404. Each opening by a reader who has the key is recorded. Needs legal.view_privileged and legal.manage_documents.",
                 "tags": [
                     "Analytics"
                 ],
@@ -35093,7 +36168,7 @@
         "/api/v1/legal/entities/{entity}/documents/{document}/privilege-lift": {
             "post": {
                 "operationId": "legalEntitiesDocumentsPrivilegeLift",
-                "summary": "Lift the privilege from every version of a document, with a reason. The reason is kept in the record of the act, since the marker itself is gone afterwards. Needs legal.view_privileged and legal.manage_documents.",
+                "summary": "Lift the privilege from every version of a document, with a reason. The redacted copies made from it stay privileged, and each is lifted by itself. The reason is kept in the record of the act, since the marker itself is gone afterwards. Needs legal.view_privileged and legal.manage_documents.",
                 "tags": [
                     "Analytics"
                 ],
@@ -37702,7 +38777,7 @@
         "/api/v1/legal/entities/{entity}/filing-options": {
             "get": {
                 "operationId": "legalEntitiesFilingOptions",
-                "summary": "What a filing of this entity can be opened for: the obligations it carries, each with its period, its due date, the authorities of its place and of every place above it, the forms approved here that are for that period, and the filings already open. books holds the sets of books linked to the entity among the companies chosen, and books_not_shown names the ones the reader holds and did not choose. legal.view.",
+                "summary": "What a filing of this entity can be opened for: the obligations it carries, each with its period, its due date, the authorities of its place and of every place above it, the forms approved here that are for that period, and the filings already open. books holds the sets of books linked to the entity among the companies chosen, and books_not_shown names the ones the reader holds and did not choose. legal.view. A company that is not on Odoo has its own books there, with id null.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45570,7 +46645,7 @@
         "/api/v1/legal/entities/{entity}/tax-adjustments": {
             "get": {
                 "operationId": "legalEntitiesTaxAdjustmentsIndex",
-                "summary": "What somebody recorded between the accounting profit and the taxable one for one period of one set of books (company_id, from, to): costs put back and income left out, each with what it is, the approved rule it is made under and what it came to in the books. An amount nobody knows yet is null and never nought. rules lists the approved rules an adjustment may be made under on the last day of the period, with the share each states and, in why, what keeps one from settling anything for this entity yet. Books that are not verified as this entity's answer 404. legal.view_financial_exposure and tax.view_exposure.",
+                "summary": "What somebody recorded between the accounting profit and the taxable one for one period of one set of books (company_id, from, to): costs put back and income left out, each with what it is, the approved rule it is made under and what it came to in the books. An amount nobody knows yet is null and never nought. rules lists the approved rules an adjustment may be made under on the last day of the period, with the share each states and, in why, what keeps one from settling anything for this entity yet. places says, where the profit is taxed in more than one place, what an approved rule says of the part each of them taxes, or in why that none does, and under figures what was recorded for it and what is still asked, a figure nobody recorded being null and never nought. It is empty for a business in one place. measures names what can be recorded. Books that are not verified as this entity's answer 404. legal.view_financial_exposure and tax.view_exposure.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45690,7 +46765,7 @@
         "/api/v1/legal/entities/{entity}/tax-alternatives": {
             "get": {
                 "operationId": "legalEntitiesTaxAlternatives",
-                "summary": "What approved reliefs and treaties offer in place of the ordinary tax of one set of books (company_id, from, to), for a qualified person to review. Each alternative carries the rule version or the treaty it rests on, its conditions with what the record says of each by name and never by value, its standing (record_meets_it, not_established, record_does_not_meet_it), what it covers (for sales with kind_not_said, how many of the lines counted may be the cost of a sale) and what the figure takes as given. `takes_off` is given only where the record meets it, and the tax worked out already counts it. `would_take_off` is what the tax would fall by if every condition were shown, and nothing counts it. Every figure is an estimate and none is a decision. legal.view_financial_exposure and tax.view_exposure, and what each tax costs its report to read.",
+                "summary": "What approved reliefs and treaties offer in place of the ordinary tax of one set of books (company_id, from, to), for a qualified person to review. Each alternative carries the rule version or the treaty it rests on, its conditions with what the record says of each by name and never by value, its standing (record_meets_it, not_established, record_does_not_meet_it), what it covers (for sales with kind_not_said, how many of the lines counted may be the cost of a sale) and what the figure takes as given. `takes_off` is given only where the record meets it, and the tax worked out already counts it. `would_take_off` is what the tax would fall by if every condition were shown, and nothing counts it. Every figure is an estimate and none is a decision. legal.view_financial_exposure and tax.view_exposure, and what each tax costs its report to read. Without `company_id` it is about the entity's own books.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45812,7 +46887,7 @@
         "/api/v1/legal/entities/{entity}/tax-credits": {
             "get": {
                 "operationId": "legalEntitiesTaxCreditsIndex",
-                "summary": "R10.16's tax credits for one legal entity: what this business claims against a tax, with what it rests on. A credit has two independent answers. status says whether somebody approved putting it on the register; eligibility says whether the business is entitled to it, and uncertain is a complete answer — such a credit stays on the register, reduces nothing and is counted in counts.to_review until somebody settles it. Every amount is an estimate with its eligibility basis in both languages. What a credit does to a liability is on the tax position, beside the figure it reduces, and not here. evidence_kind says what sort of document supports the claim and evidence_is_referenced whether anybody wrote down where it is; the reference itself is never served, because it is usually the number on an authority's letter. Several credits may cover one period. legal.view_financial_exposure and tax.view_exposure.",
+                "summary": "R10.16's tax credits for one legal entity: what this business claims against a tax, with what it rests on. A credit has two independent answers. status says whether somebody approved putting it on the register; eligibility says whether the business is entitled to it, and uncertain is a complete answer — such a credit stays on the register, reduces nothing and is counted in counts.to_review until somebody settles it. Every amount is an estimate with its eligibility basis in both languages. What a credit does to a liability is on the tax position, beside the figure it reduces, and not here. evidence_kind says what sort of document supports the claim and evidence_is_referenced whether anybody wrote down where it is; the reference itself is never served, because it is usually the number on an authority's letter. A credit for tax paid in another country names it (taxed_in), what was taxed there (taxed_on: the profit of a presence there, or money received from there), the income it was taken from before costs and the paper that proves it; whether the approved rules let it count, and up to how much, is said on the tax position and with the other taxes. `documents` counts the customers' documents a credit was made from, and withheld_from names them to whoever may also read recorded tax (finance.view_tax). Several credits may cover one period. legal.view_financial_exposure and tax.view_exposure.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45870,7 +46945,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesTaxCreditsStore",
-                "summary": "Propose a tax credit. Required: jurisdiction, tax type, period, amount, currency, whether the business is entitled to it (eligible, uncertain or ineligible) and the basis for that answer in both languages. The kind of evidence and a reference to it are optional, and the document itself is never sent here. The same limits apply as to a provision: six decimal places, fourteen digits, a known currency, no amount below nought. A second credit for a period that already has one is accepted, because credits come from different sources and add up. Answers with the new row's id and status and no figure. tax.prepare_calculations.",
+                "summary": "Propose a tax credit. Required: jurisdiction, tax type, period, amount, currency, whether the business is entitled to it (eligible, uncertain or ineligible) and the basis for that answer in both languages. The kind of evidence and a reference to it are optional, and the document itself is never sent here. The same limits apply as to a provision: six decimal places, fourteen digits, a known currency, no amount below nought. For tax paid in another country: taxed_in_id (that country), taxed_on (branch_profit or income_received), and optionally income_amount (before any tax or cost, in the credit's currency) and document_id (the paper that proves it, one of this entity's). It is refused for the country the credit is claimed in, against a tax that is not on a profit, and where the tax is more than the income. A second credit for a period that already has one is accepted, because credits come from different sources and add up. Answers with the new row's id and status and no figure. tax.prepare_calculations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45932,7 +47007,7 @@
         "/api/v1/legal/entities/{entity}/tax-lateness": {
             "get": {
                 "operationId": "legalEntitiesTaxLateness",
-                "summary": "What late returns and late payments of one set of books could cost (company_id, from, to, optional `until`, today or a day to come). Each row of `late` is one tax of one place for one period that was due, with a delay for the return and one for the money: since, until, days_late, and `charges`, one for each approved penalty rule of the day it was due, with its version, its terms, the amounts it was put to, the days counted, whether the cap was reached and the figure. A figure is an estimate or a range and nothing is added together. `charged_by_an_authority` is what the risk register holds as imposed, under words of its own. A rule that does not say what it is for is in `unplaced`. legal.view_financial_exposure and tax.view_exposure; the tax due is also withheld from a reader who may not open its return.",
+                "summary": "What late returns and late payments of one set of books could cost (company_id, from, to, optional `until`, today or a day to come). Each row of `late` is one tax of one place for one period that was due, with a delay for the return and one for the money: since, until, days_late, and `charges`, one for each approved penalty rule of the day it was due, with its version, its terms, the amounts it was put to, the days counted, whether the cap was reached and the figure. A figure is an estimate or a range and nothing is added together. `charged_by_an_authority` is what the risk register holds as imposed, under words of its own. A rule that does not say what it is for is in `unplaced`. legal.view_financial_exposure and tax.view_exposure; the tax due is also withheld from a reader who may not open its return. Without `company_id` it is about the entity's own books.",
                 "tags": [
                     "Analytics"
                 ],
@@ -46235,6 +47310,68 @@
             "post": {
                 "operationId": "legalEntitiesTaxPeriodResultsStore",
                 "summary": "Propose the taxable result of a period that has ended. Signed: a loss is sent below nought. Only a tax that bears losses is accepted, which today is corporate_income — a quarter with little output tax is not a loss a later quarter may absorb. The result is the period's own, before any loss brought forward is taken off it: the loss schedule does that, and one recorded after it would have the same loss taken twice. A period that has not ended is refused, because what a year is expected to come to is a forecast. A period sharing a day with a result already recorded for the same tax and jurisdiction is refused; correcting one is a revision. Answers with the new row's id and status and no figure. tax.prepare_calculations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "tax.prepare_calculations"
+                ],
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/tax-place-figures": {
+            "post": {
+                "operationId": "legalEntitiesTaxPlaceFiguresStore",
+                "summary": "Record what was earned in one place over a period, or how much of the sales, the wages, the property or the people was there out of the whole (measure profit, sales, wages, property or people; here; everywhere for all but a profit), so that an approved rule can say how much of the profit is taxed there. Amounts are in the currency of the books. One figure stands at a time for each place, period and measure: a second is refused, and instead_of with a reason corrects the first, which is kept. Answers with the row's id and no figure. tax.prepare_calculations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -46711,7 +47848,7 @@
         "/api/v1/legal/entities/{entity}/tax-settlements": {
             "get": {
                 "operationId": "legalEntitiesTaxSettlementsIndex",
-                "summary": "What is owed on each tax for each period of one set of books (company_id, from, to), or was owed on an earlier day with `as_of`. A row of `balances` is one tax of one place for one period, and `kind` says whether it is a recorded liability, an estimated obligation or a settled liability; `kinds` puts each into words. `due` is what the authority assessed (`basis` assessed), what the return that was handed in states (filed) or what the approved rules work out to (worked_out); `charged` adds penalties, `paid` and `given_back` are what moved, `removed` is what a reversal, a cancellation or another settlement took off, `awaited` is what is still to come back, and `outstanding` follows from the others on each read. `counted_how` says where one tax is held by a longer or a shorter period and is therefore not counted again. `payments`, `claims` and `events` are the registers behind them. `register` says whether the tax ledger is turned on for this entity, since when it is not and why: turning it off changes none of these figures except the estimates it was asked to stop. With `as_of`, what happened later is left out, `known_later` marks what happened before that day and was written down after it, and a day to come answers 422. legal.view_financial_exposure and tax.view_exposure, and `due` also needs the grants of the return it is on.",
+                "summary": "What is owed on each tax for each period of one set of books (company_id, from, to), or was owed on an earlier day with `as_of`. A row of `balances` is one tax of one place for one period, and `kind` says whether it is a recorded liability, an estimated obligation or a settled liability; `kinds` puts each into words. `due` is what the authority assessed (`basis` assessed), what the return that was handed in states (filed) or what the approved rules work out to (worked_out); `charged` adds penalties, `paid` and `given_back` are what moved, `removed` is what a reversal, a cancellation or another settlement took off, `awaited` is what is still to come back, and `outstanding` follows from the others on each read. `counted_how` says where one tax is held by a longer or a shorter period and is therefore not counted again. `payments`, `claims` and `events` are the registers behind them. `register` says whether the tax ledger is turned on for this entity, since when it is not and why: turning it off changes none of these figures except the estimates it was asked to stop. With `as_of`, what happened later is left out, `known_later` marks what happened before that day and was written down after it, and a day to come answers 422. legal.view_financial_exposure and tax.view_exposure, and `due` also needs the grants of the return it is on. Without `company_id` it is about the entity's own books: their entries name no tax, so `due` comes from a return or an assessment, or from the approved rules for the tax on profit, and what moved from the registers.",
                 "tags": [
                     "Analytics"
                 ],
@@ -46972,10 +48109,129 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/tax-withheld-abroad": {
+            "get": {
+                "operationId": "legalEntitiesTaxWithheldAbroadIndex",
+                "summary": "Tax that customers in other countries held back, as the documents of the books record it (from, to, at most three years; company_id where the entity has several sets of books), by country: what is still waiting to be put on the register of credits, the income it was taken from, and each document with the credit it already stands on. A document counts where its tax was sorted as withholding in the tax settings; `unsorted` counts documents with a tax taken off that nobody sorted, `unplaced` those whose customer has no country on record, and `why` says why nothing could be read at all. Tax a customer took off only when paying is in no document and is recorded on the register by hand. Customers' names need legal.view_sensitive_parties and are otherwise marked withheld. claimed_in lists the places at home that tax the profit. finance.view_tax and tax.view_exposure.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "tax.view_exposure"
+                ],
+                "description": "Requires: legal.view, tax.view_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesTaxWithheldAbroadStore",
+                "summary": "Put one country's documents on the register as one proposed credit against the tax on profit (company_id, country, documents, period_from, period_to, document_id for the paper that proves it, eligibility and its basis in both languages; jurisdiction_id where the profit is taxed in several places at home). The amounts are read again from the books and are never taken from the request. Refused where one of the documents is not such a document of these days, or already stands on the register, and without the paper. It takes nothing off a tax until somebody else has approved it, as every credit. tax.prepare_calculations, with finance.view_tax and tax.view_exposure.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "tax.prepare_calculations"
+                ],
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/entities/{entity}/tax-withholding": {
             "get": {
                 "operationId": "legalEntitiesTaxWithholding",
-                "summary": "What one set of books has to hold back from its suppliers (company_id, from, to, optional `state` and `page`), one line for each supplier's document: its date, the supplier and the country recorded for it, the rate the rules gave on that day with the rule version, the tax, what the document itself shows as withheld, and `why` where nothing is to be withheld or no rate is settled. `treaty` says where a lower treaty rate stands for that supplier; the whole rate is used until one is concluded. `balances` is what is still to be handed over. Costs `finance.view_tax` for the documents, `legal.view_financial_exposure` for the tax, `tax.view_exposure` for either and `legal.view_sensitive_parties` for names; what is not opened says so.",
+                "summary": "What one set of books has to hold back from its suppliers (company_id, from, to, optional `state` and `page`), one line for each supplier's document: its date, the supplier and the country recorded for it, the rate the rules gave on that day with the rule version, the tax, what the document itself shows as withheld, and `why` where nothing is to be withheld or no rate is settled. `treaty` says where a lower treaty rate stands for that supplier; the whole rate is used until one is concluded. `balances` is what is still to be handed over. Costs `finance.view_tax` for the documents, `legal.view_financial_exposure` for the tax, `tax.view_exposure` for either and `legal.view_sensitive_parties` for names; what is not opened says so. The entity's own books, asked for without `company_id`, name no supplier's document: the answer says so, and `balances` rests on returns, assessments and payments alone.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47033,7 +48289,7 @@
         "/api/v1/legal/entities/{entity}/tax-working": {
             "get": {
                 "operationId": "legalEntitiesTaxWorking",
-                "summary": "How one tax was worked out for one set of books over one period (kind vat_return, sales_tax or corporate_tax, company_id, from, to). `lines` carries each line with its base, rate, amount, the rule version, a sentence in both languages and, where a rate or a relief was applied, `working`: the amounts read, each exchange rate with its day, the reliefs by name, the rate and the rounding. `in_your_currency` repeats the figures in the currency the reader works in, for reading only. `place` asks for the same tax in another country where the entity is registered for it, worked out by that place's rules, in its currency and from the documents that fall there; a place without such a registration is not found. Costs what the report of the same name costs.",
+                "summary": "How one tax was worked out for one set of books over one period (kind vat_return, sales_tax or corporate_tax, company_id, from, to). `lines` carries each line with its base, rate, amount, the rule version, a sentence in both languages and, where a rate or a relief was applied, `working`: the amounts read, each exchange rate with its day, the reliefs by name, the rate and the rounding. `in_your_currency` repeats the figures in the currency the reader works in, for reading only. `place` asks for the same tax in another country where the entity is registered for it, worked out by that place's rules, in its currency and from the documents that fall there; a place without such a registration is not found. Costs what the report of the same name costs. Without `company_id` it is about the entity's own books, where it has no company on Odoo: the tax on profit is worked out from their entries once every month of the period is covered, and any other tax answers why entries cannot give it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47147,7 +48403,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesTaxWorkingsStore",
-                "summary": "Keep a tax working as it comes out now (kind, company_id, from, to, and `place` for a registration abroad). Asking twice with nothing moved answers with the one already kept. It is never edited: a later working is another one. tax.prepare_calculations, and what the report of the same name costs.",
+                "summary": "Keep a tax working as it comes out now (kind, company_id, from, to, and `place` for a registration abroad). Asking twice with nothing moved answers with the one already kept. It is never edited: a later working is another one. tax.prepare_calculations, and what the report of the same name costs. Without `company_id` it keeps the one of the entity's own books.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47268,7 +48524,7 @@
         "/api/v1/legal/entities/{entity}/thresholds": {
             "get": {
                 "operationId": "legalEntitiesThresholds",
-                "summary": "§10's registration thresholds for one legal entity, as at today. No period is taken: each approved rule states its own window — twelve rolling months, a fiscal year — and the only question a caller could ask is as at when. Each row carries the limit, the window, the figure it is measured on and a signed headroom, and names the approved rule version it came from. The comparison is refused rather than coerced wherever one of three things is not settled: which figure (the threshold's own measures field, or the single derived figure its rule reads, and never a guess), which window, or which unit — a limit in dirhams against turnover in dinars is not converted, because the rate would have to be chosen for a date and a source neither the rule nor the figure names. Nothing in the answer says registered or must-register: a figure over a limit means the figure is over the limit, and whether the business must register depends on residency, activity and exemptions that the obligation engine decides from evidence this route does not gather. These figures are measured, never projected: a projection of when a limit would be reached is served by the separate forecast route, so a screen cannot render a measured figure and an extrapolated date in the same row in the same weight. legal.view reaches the limits, which are public legal knowledge already readable through the rule registry; the figure and the crossing cost finance.view, because one bit saying a business is over a limit is the same disclosure in one character. Each row names the tax and the place its rule is for, and the share of the limit reached. near_from in meta is the share from which a limit is called near, which is this platform's own mark and no law's. The limits are those of every place the entity answers to, has a branch or a registration in, is on record as dealing with, or sells into by its own books, the nearest first; known_from says which of these it is. left_out names the limits on file for those places that are not held against the entity, each with why, and may_miss says why a limit of a place it only sells into may not be here. passed says on which day the documents show the limit as passed and whether it may have been earlier, with the figure and the limit of that day and the earlier times it was over it. registered is the registration on record for that tax there, and duty is the duty to register with its last day, or why no approved rule gives one. passed and duty cost what the figure costs.",
+                "summary": "§10's registration thresholds for one legal entity, as at today. No period is taken: each approved rule states its own window — twelve rolling months, a fiscal year — and the only question a caller could ask is as at when. Each row carries the limit, the window, the figure it is measured on and a signed headroom, and names the approved rule version it came from. The comparison is refused rather than coerced wherever one of three things is not settled: which figure (the threshold's own measures field, or the single derived figure its rule reads, and never a guess), which window, or which unit — a limit in dirhams against turnover in dinars is not converted, because the rate would have to be chosen for a date and a source neither the rule nor the figure names. Nothing in the answer says registered or must-register: a figure over a limit means the figure is over the limit, and whether the business must register depends on residency, activity and exemptions that the obligation engine decides from evidence this route does not gather. These figures are measured, never projected: a projection of when a limit would be reached is served by the separate forecast route, so a screen cannot render a measured figure and an extrapolated date in the same row in the same weight. legal.view reaches the limits, which are public legal knowledge already readable through the rule registry; the figure and the crossing cost finance.view, because one bit saying a business is over a limit is the same disclosure in one character. Each row names the tax and the place its rule is for, and the share of the limit reached. near_from in meta is the share from which a limit is called near, which is this platform's own mark and no law's. The limits are those of every place the entity answers to, has a branch or a registration in, is on record as dealing with, or sells into by its own books, the nearest first; known_from says which of these it is. left_out names the limits on file for those places that are not held against the entity, each with why, and may_miss says why a limit of a place it only sells into may not be here. passed says on which day the documents show the limit as passed and whether it may have been earlier, with the figure and the limit of that day and the earlier times it was over it. registered is the registration on record for that tax there, for whoever may see tax registrations; registrations_withheld says to anybody else that it is not told, whether there is one or not. duty is the duty to register with its last day, or why no approved rule gives one. passed and duty cost what the figure costs.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47443,7 +48699,7 @@
         "/api/v1/legal/entities/{entity}/transfer-pricing": {
             "get": {
                 "operationId": "legalEntitiesTransferPricingIndex",
-                "summary": "The transfer pricing workpapers of a legal entity, by related party, by what was priced and by period, with every version.",
+                "summary": "The transfer pricing workpapers of a legal entity, by related party, by what was priced and by period, with every version. `arrangement` is the agreement one is about, whose `title` is null and `title_withheld` true for a reader who may not be told who it is with.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47561,7 +48817,7 @@
         "/api/v1/legal/entities/{entity}/transfer-pricing/{workpaper}": {
             "get": {
                 "operationId": "legalEntitiesTransferPricingShow",
-                "summary": "One workpaper: the method and why, the comparison and range, the transactions it was drawn up on, the approved rules it cites, and whether the books have moved since. Transactions of companies the reader cannot open are left out and counted.",
+                "summary": "One workpaper: the method and why, the comparison and range, the transactions it was drawn up on, the approved rules it cites, and whether the books have moved since. Transactions of companies the reader cannot open are left out and counted. The `title` of the agreement it is about is null and `title_withheld` true for a reader who may not be told who that is with.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47972,7 +49228,7 @@
         "/api/v1/legal/entities/{legalEntity}/legal-costs": {
             "get": {
                 "operationId": "legalLegalCostsShow",
-                "summary": "§4's legal cost outlook (R4.18) and §24's cost module (R24.25) for one legal entity, as three keys that are never added: incurred (money already spent, read from the date it was incurred), committed (money owed, read from the date it falls due) and forecast (a projection by the shared forecast engine, returned as an estimate with its method, accuracy, horizon and a basis sentence in both languages). A month with no recorded spend is absent from the history rather than present as nought, and a month whose conversion failed is named rather than silently dropped. Too short a history is unavailable with insufficient_history, never a forecast of nothing. The currency is the one the entity's verified books state; an entity with no verified company link reports that instead of a figure. Needs legal.view_financial_exposure.",
+                "summary": "§4's legal cost outlook (R4.18) and §24's cost module (R24.25) for one legal entity, as three keys that are never added: incurred (money already spent, read from the date it was incurred), committed (money owed, read from the date it falls due) and forecast (a projection by the shared forecast engine, returned as an estimate with its method, accuracy, horizon and a basis sentence in both languages). A month with no recorded spend is absent from the history rather than present as nought, and a month whose conversion failed is named rather than silently dropped. Too short a history is unavailable with insufficient_history, never a forecast of nothing. The currency is the entity's own, or the one its books are kept in; where neither names one, meta.reason says why instead of a figure: its companies differ, the entries of its own books do, or there are no books. Needs legal.view_financial_exposure.",
                 "tags": [
                     "Analytics"
                 ],
@@ -49787,7 +51043,7 @@
             },
             "post": {
                 "operationId": "legalFilingsStore",
-                "summary": "Open a filing for one obligation, one authority and one set of books. The obligation's own period is the filing's period. An entity with several books has to name one, an entity that is only planned has nothing to file, and a second filing for the same obligation and period is refused: amend the first. The filing starts as a draft. tax.prepare_returns.",
+                "summary": "Open a filing for one obligation, one authority and one set of books. The obligation's own period is the filing's period. An entity with several books has to name one, an entity that is only planned has nothing to file, and a second filing for the same obligation and period is refused: amend the first. The filing starts as a draft. tax.prepare_returns. Without company_id it is opened over the entity's own books, where it has no company on Odoo.",
                 "tags": [
                     "Analytics"
                 ],
@@ -49960,7 +51216,7 @@
         "/api/v1/legal/filings/submissions/{submission}/outcome": {
             "put": {
                 "operationId": "legalFilingsSubmissionsOutcome",
-                "summary": "Record what the authority decided, accepted or rejected, on which day. source says where it was learned: authority_evidence names the paper it is written on, and manual_entry is what somebody was told and stays marked as that. A rejection needs its reason. Only a recorded acceptance makes the document an accepted submission. tax.prepare_returns.",
+                "summary": "Record what the authority decided, accepted or rejected, on which day. source says where it was learned: authority_evidence names the paper it is written on, or rests on what its system answered when it was asked, and manual_entry is what somebody was told and stays marked as that. A rejection needs its reason. Only a recorded acceptance makes the document an accepted submission. tax.prepare_returns.",
                 "tags": [
                     "Analytics"
                 ],
@@ -50264,7 +51520,7 @@
         "/api/v1/legal/filings/{filing}/answers": {
             "put": {
                 "operationId": "legalFilingsAnswers",
-                "summary": "Write down what nothing here can work out, by the key of the field. An answer to a field that is filled from the books is refused. A filing in review or approved goes back to a draft, because what was approved is not what it says now. tax.prepare_returns.",
+                "summary": "Write down what nothing here can work out, by the key of the field. An answer to a field that is filled from the books is refused. A filing in review or approved goes back to a draft, because what was approved is not what it says now. tax.prepare_returns. Where the figures come from own entries, a line they cannot give has may_be_typed and takes an amount from the company's papers here; net tax follows from the two that make it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -52121,7 +53377,7 @@
         "/api/v1/legal/inbox/everybody": {
             "get": {
                 "operationId": "legalInboxEverybody",
-                "summary": "Everybody's work, in pages: who has each piece and by when, and what nobody has. The rows are those of legal/inbox, with `holder`, `hand_on` and, once it is done, `finished`. Narrowed by entity, company, jurisdiction_id, assigned_to, unassigned, work (the kind), due or state; the counts, the people and the kinds are of what is still to do for the entity, the company and the place alone. Asked for done or cancelled work it lists the latest of it. Decisions and requests to step in are not on it, because each is one person's to answer.",
+                "summary": "Everybody's work, in pages: who has each piece and by when, and what nobody has. The rows are those of legal/inbox, with `holder`, `hand_on` and, once it is done, `finished`. Narrowed by entity, company, jurisdiction_id, assigned_to, unassigned, work (the kind), due or state; the counts, the people and the kinds are of what is still to do for the entity, the company and the place alone. Asked for done or cancelled work it lists the latest `meta.limit` of what was asked for, and `meta.is_cut` says whether there can be more. Decisions and requests to step in are not on it, because each is one person's to answer.",
                 "tags": [
                     "Analytics"
                 ],
@@ -54815,7 +56071,7 @@
         "/api/v1/legal/obligations/matrix": {
             "get": {
                 "operationId": "legalObligationsMatrix",
-                "summary": "What applies, per jurisdiction and per activity — §15's matrix. The question an owner of several businesses in several countries actually asks: what does each thing I do, in each place I do it, make me owe? Every row comes from obligations the engine derived and the contributions behind them, and the activity on a row is the activity a contributing rule actually read from a verified fact — never the dashboard business profile. A row with no activity is the honest one for everything owed regardless: a general return is owed whatever the business does. Unknowns are counted under their own name and never folded into anything else, and an activity with no approved rules naming it is reported with a stated reason rather than left out, because an empty cell reads as nothing owed and that is a different sentence. Scoped by the obligation, so a jurisdiction filter narrows what is shown and never widens who may see it.",
+                "summary": "Which duties each thing a company does brings it in each place: one line for a company, a place and an activity, with how many duties were given each answer in `counts` and everything called by its name in both languages. It is read from the duties on record that nobody has closed, so a line has the counts of `legal/discovery` narrowed the same way. What two activities both call for stands under each of them, so the lines can add up to more than there are duties. A line with `applies_regardless_of_activity` is what is asked of every business, and has an empty `activity_code`. `is_confirmed` says that somebody confirmed the activity for the company. What is asked only about activities nobody confirmed is in `meta.not_confirmed`, one line for a company and a place, with those activities. A confirmed activity that no approved rule names is in `meta.activities_with_nothing_researched` with its places and no counts, because a nought there would say that nothing is owed; `research` says whether rules about it are recorded and not in force, or nothing is held at all. `jurisdiction_id` narrows it to a place with everything inside it and `activity_code` to one activity; `legal_entity_ids` and `jurisdiction_ids` name several. None of them widens who may see it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -60677,7 +61933,7 @@
         "/api/v1/legal/product-files/{profile}": {
             "get": {
                 "operationId": "legalProductFilesShow",
-                "summary": "The file of one product in one market. In order: what restricts it at the border, its status with the document behind it, how it is classified and in which accepted text, what the approved rules of that market ask for and what the file answers to each, and then the documents, parties, site certificates, formulation, label, claims and safety file. `requirements.researched` false means no approved rule exists there, which is not the same as nothing being required. Names of parties need `legal.view_sensitive_parties`.",
+                "summary": "The file of one product in one market. In order: what restricts it at the border, its status with the document behind it, how it is classed under each scheme with the accepted text and the days of each class and what it was before, what the approved rules of that market ask for and what the file answers to each, and then the documents, parties, site certificates, formulation, label, claims and safety file. `tasks` says who has what to do about it, what is still to do first. `requirements.researched` false means no approved rule exists there, which is not the same as nothing being required. Names of parties need `legal.view_sensitive_parties`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -60733,7 +61989,7 @@
             },
             "patch": {
                 "operationId": "legalProductFilesUpdate",
-                "summary": "Record what was found out about a market: that it was researched, that nothing is required there and where that was read, or the class the product falls in. A class is saved only with the accepted source text it was read in.",
+                "summary": "Record what was found out about a market: that it was researched, that nothing is required there and where that was read, or the class the product falls in. A class is saved only with the accepted source text it was read in. One said here has no days: `product-files.classifications.store` takes them.",
                 "tags": [
                     "Analytics"
                 ],
@@ -60820,6 +62076,138 @@
                 "responses": {
                     "201": {
                         "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/product-files/{profile}/classifications": {
+            "post": {
+                "operationId": "legalProductFilesClassificationsStore",
+                "summary": "Say how the market classes the product under one scheme, in which accepted text that was read, and from and until when. A market can class it under several schemes at once. A class that holds from a day on ends the one of its scheme the day before. With `replaces`, a wrong one is set aside for this one and stays readable. Two for one day are refused.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/product-files/{profile}/classifications/{class}": {
+            "patch": {
+                "operationId": "legalProductFilesClassificationsEnd",
+                "summary": "Say with `effective_to` when the product stopped being classed that way, or with `taken_back_because` that it never was. The class stays on the file with that.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "class",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -61361,6 +62749,68 @@
                     "legal.manage_documents"
                 ],
                 "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/product-files/{profile}/tasks": {
+            "post": {
+                "operationId": "legalProductFilesTasksStore",
+                "summary": "Give somebody something the file asks for: a registration to renew, a label to put right. It appears on the same work board as everything else, and changes no paper. Somebody who could not open the file is refused.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -65207,7 +66657,7 @@
         "/api/v1/legal/sources/{source}/texts": {
             "get": {
                 "operationId": "legalSourcesTextsIndex",
-                "summary": "Every copy of one source's text this platform holds, newest first: read over the network, uploaded or typed, with what came of reading it and its checksum. A scanned file is listed as holding no words. The words themselves are read one copy at a time.",
+                "summary": "Every copy of one source's text this platform holds, newest first: read over the network, uploaded or typed, with what came of reading it and its checksum. A scanned file is listed as holding no words, and `picture_pages` names the pages of a file with text that are pictures: what stands on them is not among the words. The words themselves are read one copy at a time.",
                 "tags": [
                     "Analytics"
                 ],
@@ -67610,6 +69060,51 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/tax-place-figures/{figure}": {
+            "delete": {
+                "operationId": "legalTaxPlaceFiguresDestroy",
+                "summary": "Take a figure of a place out of the working, with a reason. The row is kept with who took it out and why; one already taken out answers 409. tax.prepare_calculations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "figure",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Done. No body."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "tax.prepare_calculations"
+                ],
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/tax-provisions/{provision}/approval": {
@@ -73161,11 +74656,11 @@
                     },
                     "demo_mode": {
                         "type": "boolean",
-                        "description": "Follows the active connection's provider, not an environment flag — so it cannot be left true after go-live."
+                        "description": "Whether any Odoo account behind the companies this account may choose between shows demonstration data. It follows the provider of each, not an environment flag, so it cannot be left true after go-live."
                     },
                     "data_source": {
-                        "type": "string",
-                        "description": "Where the figures on this server come from."
+                        "type": "object",
+                        "description": "Where the figures come from, account by account (`connections`). Only the accounts behind the companies this account may choose between are named, unless it looks after the accounts."
                     }
                 },
                 "required": [

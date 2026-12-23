@@ -133,7 +133,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('subscriptions.title')),
+        title: ScreenTitle(strings('subscriptions.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: AsyncView<_Answer>(

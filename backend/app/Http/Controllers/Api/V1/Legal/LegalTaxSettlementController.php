@@ -272,12 +272,7 @@ final class LegalTaxSettlementController extends Controller
                 'needs_an_amount' => in_array($next, LegalTaxRefundStep::STATES_AN_AMOUNT, true),
                 'needs_a_reason' => in_array($next, [LegalTaxRefundStep::REFUSED, LegalTaxRefundStep::DROPPED], true),
             ], LegalTaxRefundStep::TRANSITIONS[$state] ?? []),
-            'correspondence' => $row->correspondence === null ? null : [
-                'id' => (int) $row->correspondence->id,
-                'subject' => $row->correspondence->subject,
-                'subject_ar' => $row->correspondence->subject_ar,
-                'reference' => $row->correspondence->authority_reference,
-            ],
+            'correspondence' => TaxSettlementView::letter($row->correspondence_id, $row->correspondence),
             'steps' => $row->steps->map(static fn (LegalTaxRefundStep $step): array => [
                 'state' => $step->state,
                 'label' => LegalTaxRefundStep::describe($step->state)['en'],

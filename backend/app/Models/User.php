@@ -54,6 +54,33 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * A new password, and who knows it. Nothing is saved here.
+     *
+     * Every password of an account is written by this and by nothing else, because whether somebody can
+     * be the second of two people rests on who typed the password they sign in with. `$knownTo` is
+     * nobody where it was made up and told to no one, and then it counts as never chosen.
+     */
+    public function givePassword(string $hashed, ?self $knownTo, bool $mustChange = false): static
+    {
+        return $this->forceFill([
+            'password' => $hashed,
+            'password_set_by' => $knownTo?->getKey(),
+            'password_changed_at' => $knownTo === null ? null : now(),
+            'must_change_password' => $mustChange,
+        ]);
+    }
+
+    public function madeBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'created_by')->withTrashed();
+    }
+
+    public function passwordSetBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'password_set_by')->withTrashed();
+    }
+
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
@@ -341,6 +368,10 @@ class User extends Authenticatable
     public function registerFailedLogin(): void
     {
         $this->increment('failed_login_count');
+
+        // As it is stored by now: attempts that arrive together each read the count from before the others.
+        $this->forceFill(['failed_login_count' => (int) self::query()->withTrashed()->whereKey($this->getKey())->value('failed_login_count')])
+            ->syncOriginalAttribute('failed_login_count');
 
         $max = (int) config('premier.login.max_attempts', 5);
 

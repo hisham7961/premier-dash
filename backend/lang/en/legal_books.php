@@ -13,12 +13,14 @@ return [
         'odoo_and_not_own' => 'Every figure about this company is read from Odoo. The entries of its own books are left out, so that nothing is counted twice.',
         'own_entries' => 'This company is not on Odoo. Its figures are read from the entries of its own books, as far as an entry says anything.',
         'neither' => 'There are no books to read: no company on Odoo is linked to this legal entity with a verified link, and no entries of its own books were brought in.',
+        'nothing_to_compare' => 'No company on Odoo is confirmed as this entity\'s, so there is nothing there to set beside what is on record here.',
     ],
 
     // What stands with a figure made of them.
     'figures' => [
         'from_entries' => 'From the entries of this company\'s own books, dated :days.',
         'nothing_was_booked' => 'Somebody recorded that nothing was booked in this company\'s own books in :period.',
+        'before_the_company' => 'Nothing is booked in :period, which is before this company was formed.',
         'all_income_counts' => 'All of their income is counted, because an entry does not say which of it is a sale.',
         'nothing_of' => 'The entries of its own books say nothing of :months.',
         'nothing_of_many' => 'The entries of its own books say nothing of :count of these :of months, the first of them :first.',
@@ -30,6 +32,7 @@ return [
         'taxes' => 'This company is not on Odoo, and an entry of its own books does not say what tax was charged on a sale or paid on a purchase.',
         'dealings' => 'This company is not on Odoo, and an entry of its own books does not say whom it was with or where they are.',
         'purchases' => 'This company is not on Odoo, and an entry of its own books says that something was an expense and not that it was bought.',
+        'traded' => 'This company is not on Odoo, and an entry of its own books does not say what was sold or bought.',
         'taxable' => 'This company is not on Odoo, and an entry of its own books does not say whether an amount was taxable.',
         'journals' => 'This company is not on Odoo, so there is no journal or bank line there to read this from.',
         'costs' => 'This company is not on Odoo, and an entry of its own books does not say whether an expense was a cost of what was sold.',
@@ -117,8 +120,6 @@ return [
     // Closing a period of them.
     'closing' => [
         'never' => 'No entry of this company\'s own books was ever brought in, so there are no books to close.',
-        'on_odoo' => 'This company\'s books are read from Odoo. Close the period of its Odoo company instead.',
-        'planned' => 'This company has not been formed yet, so it has no period to close.',
     ],
 
     // What is known of one month of them.

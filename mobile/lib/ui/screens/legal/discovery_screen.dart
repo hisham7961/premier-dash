@@ -1,14 +1,15 @@
 /// Which duties the approved rules put on the companies in view: how many apply, how many nobody can
-/// decide, by place and by company. Each row opens the step below it.
+/// decide, by place, by company and by what each of them does. Each row opens the step below it.
 ///
-/// A place nobody has rules for and a company nobody has gone through have no counts. A nought there
-/// would say that nothing is owed.
+/// A place or an activity nobody has rules for and a company nobody has gone through have no counts.
+/// A nought there would say that nothing is owed.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/duties_repository.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
@@ -19,8 +20,10 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'industries_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'market_pieces.dart' show NothingYet;
 import 'paper_pieces.dart';
 import 'what_applies_screen.dart';
 
@@ -134,6 +137,11 @@ class _Everybody extends StatelessWidget {
           title: strings('legal.applies.byCompany'),
           rows: [for (final row in companies) _company(context, strings, row)],
         ),
+        AsyncSection<Json>(
+          rows: 4,
+          load: () => DutiesRepository(auth.api).byActivity(view),
+          builder: (context, answer) => _byActivity(context, strings, answer),
+        ),
         howApplied(strings),
       ],
     );
@@ -211,6 +219,110 @@ class _Everybody extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// Each activity with its two counts, and behind it the companies and the places it brings them in.
+  Widget _byActivity(BuildContext context, Strings strings, Json answer) {
+    final brought = broughtByActivity(strings, answer);
+
+    return Panel(
+      title: strings('legal.applies.byActivity'),
+      note: strings('legal.applies.byActivityNote'),
+      rows: [
+        if (brought.isEmpty)
+          NothingYet(strings(view.isEmpty ? 'legal.applies.noActivityBody' : 'legal.view.nothing')),
+        for (final one in brought)
+          FoldedPart(
+            key: ValueKey(one.code),
+            title: one.title,
+            said: _brings(context, strings, one),
+            rows: true,
+            children: [
+              for (final line in one.lines) ...[
+                const Divider(),
+                _line(context, strings, line, code: one.code),
+              ],
+            ],
+          ),
+      ],
+    );
+  }
+
+  /// What an activity brings in all, and how many places no approved rule names it in.
+  String _brings(BuildContext context, Strings strings, BroughtBy one) {
+    final formats = formatsOf(context);
+    final counts = [for (final line in one.lines) ?line.counts];
+    final silent = {
+      for (final line in one.lines)
+        if (line.counts == null) ...line.places.map((place) => place['id']),
+    }.length;
+
+    return formats.facts([
+      if (counts.isNotEmpty)
+        for (final key in const ['yes', 'unknown'])
+          '${strings('legal.applies.columns.$key')} '
+              '${formats.count(counts.fold<int>(0, (sum, row) => sum + _of(row, key)))}',
+      if (silent > 0) strings.plural('legal.applies.silentIn', silent),
+    ]);
+  }
+
+  Widget _line(BuildContext context, Strings strings, ActivityLine line, {required String? code}) {
+    final theme = Theme.of(context);
+    final counts = line.counts;
+
+    return PanelRow(
+      onTap: () => counts == null || code == null
+          ? _whatItDoes(context, line.company)
+          : _duties(context, line, code),
+      children: [
+        Text(isolated(nameOf(strings, line.company) ?? ''), style: theme.textTheme.titleMedium),
+        if (counts != null)
+          _counts(context, strings, counts)
+        else
+          SaidText((
+            text: strings('legal.industries.reason.${line.research}'),
+            tone: Urgency.warning,
+          )),
+        ProseText(
+          together(strings, [for (final place in line.places) named(nameOf(strings, place))]),
+          style: theme.textTheme.bodySmall,
+        ),
+        if (line.asksAbout.isNotEmpty)
+          ProseText(
+            strings('legal.applies.asksAbout', {
+              'activities': together(strings, [
+                for (final activity in line.asksAbout) named(saidOf(strings, activity)),
+              ]),
+            }),
+            style: theme.textTheme.bodySmall,
+          ),
+      ],
+    );
+  }
+
+  /// The company's duties in that place, for that activity where the line is about one.
+  Future<void> _duties(BuildContext context, ActivityLine line, String code) async {
+    final legal = filters.legal;
+    final before = (legal.place, legal.activity);
+    final asked = (idOf(line.places.first['id']), code.isEmpty ? null : code);
+
+    legal
+      ..chooseEntity(idOf(line.company['id']))
+      ..setView(place: asked.$1, activity: asked.$2, asOf: legal.asOf);
+    await openPage<void>(context, WhatAppliesScreen(auth: auth, filters: filters));
+
+    // This page was about more than one line, and is again, unless something else was chosen since.
+    if ((legal.place, legal.activity) == asked) {
+      legal.setView(place: before.$1, activity: before.$2, asOf: legal.asOf);
+    }
+    if (context.mounted) await SectionedPage.refresh(context);
+  }
+
+  /// What the company does, which is where an activity is confirmed.
+  Future<void> _whatItDoes(BuildContext context, Json company) async {
+    filters.legal.chooseEntity(idOf(company['id']));
+    await openPage<void>(context, IndustriesScreen(auth: auth, filters: filters));
+    if (context.mounted) await SectionedPage.refresh(context);
   }
 
   Future<void> _open(BuildContext context, Json company) async {

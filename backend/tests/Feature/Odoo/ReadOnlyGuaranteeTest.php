@@ -121,7 +121,9 @@ final class ReadOnlyGuaranteeTest extends TestCase
         // could quietly undo the whole guarantee, so the list is asserted, not just used.
         self::assertSame([
             'search', 'search_read', 'search_count', 'read', 'read_group', 'fields_get',
-            'name_search', 'web_search_read', 'web_read_group', 'search_fetch',
+            'name_search', 'web_search_read', 'web_read_group',
+            // What `read_group` is called from 19.0 on. It answers the same sums and writes nothing.
+            'formatted_read_group', 'search_fetch',
             // Odoo renamed the access-check methods in 18.0. Two names are listed so one
             // codebase answers on 17, 18 and 19; neither of them writes.
             //

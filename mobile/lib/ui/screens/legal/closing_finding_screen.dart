@@ -1,4 +1,5 @@
-/// What one check found in a period's books: the records behind it, and who has answered for it.
+/// What the checks made of a set of books and, of one that found something, the records behind it and who
+/// has answered for it.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -16,8 +17,64 @@ import 'audit_pieces.dart' show FactValue;
 import 'closing_acts.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'legal_links.dart';
-import 'market_pieces.dart' show PlainPage;
+import 'market_pieces.dart' show PlainPage, RecordRow;
 import 'paper_pieces.dart';
+
+/// What could not be looked at, then what was found and who has answered for it. The checks that found
+/// nothing are one row, opened by whoever wants their names.
+List<Widget> checkRows(
+  BuildContext context, {
+
+  /// Every check that was made, `clean` or not.
+  required List<Json> findings,
+
+  /// Every check that could not be, each with why.
+  required List<Json> notMade,
+
+  /// What is known of a finding, on a page of its own.
+  required Widget Function(Json finding) pageOf,
+  required void Function(Widget page) open,
+}) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
+  String said(String key) => strings('legal.closing.checks.$key');
+  String? words(Json row, String key) => inLanguage(strings, row[key], row['${key}_ar']);
+  final found = findings.where((row) => row['status'] != 'clean').toList();
+  final clean = findings.where((row) => row['status'] == 'clean').toList();
+
+  return [
+    // One that could not be made has not found nothing: it never joins the clean ones.
+    for (final row in notMade)
+      RecordRow(
+        title: words(row, 'label') ?? '',
+        end: StateChip(
+          said(row['nothing_to_check'] == true ? 'nothing' : 'notChecked'),
+          row['nothing_to_check'] == true || row['required'] == false
+              ? Signal.none
+              : Signal.warning,
+        ),
+        lines: [
+          words(row, 'reason'),
+          // One that needs what the business may not keep is said, and nobody has to wait for it.
+          if (row['required'] == false && row['nothing_to_check'] != true) said('holdsNothing'),
+        ],
+      ),
+    for (final finding in found)
+      RecordRow(
+        title: words(finding, 'label') ?? '',
+        end: findingChip(strings, finding),
+        lines: [findingWorth(strings, finding), findingAnswer(strings, formats, finding)],
+        onTap: () => open(pageOf(finding)),
+      ),
+    if (clean.isNotEmpty)
+      RecordRow(
+        title: said(found.isEmpty && notMade.isEmpty ? 'every' : 'others'),
+        end: StateChip(said('clean'), Signal.positive),
+        lines: [strings.plural('legal.closing.checks.counted', clean.length)],
+        onTap: () => open(ClosingCleanChecksScreen(checks: clean)),
+      ),
+  ];
+}
 
 /// Whether somebody has answered for what was found, or how much of it there is.
 Widget findingChip(Strings strings, Json finding) => finding['explanation'] == null
@@ -54,6 +111,49 @@ String? findingAnswer(Strings strings, Formats formats, Json finding) {
   return before == null
       ? null
       : strings('legal.closing.checks.before', {'what': written('${before['explanation']}')});
+}
+
+/// Which check it is, and how much it found.
+Widget _head(Strings strings, Json finding) => RecordHead(
+  title: inLanguage(strings, finding['label'], finding['label_ar']) ?? '',
+  lines: [
+    strings.plural('legal.closing.checks.found', (finding['affected'] as num?)?.toInt() ?? 0),
+    findingWorth(strings, finding),
+  ],
+);
+
+/// The records behind it, as far as they were kept.
+List<Widget> _records(Strings strings, Json finding) => [
+  if (rowsOf(finding['evidence']) case final evidence when evidence.isNotEmpty)
+    Panel(
+      title: strings('legal.closing.checks.records'),
+      note: finding['evidence_capped'] == true ? strings('legal.closing.checks.capped') : null,
+      rows: [for (final row in evidence) _Record(row)],
+    ),
+];
+
+/// What a check found in a company's own books, as the page behind it read it. Nobody answers for it
+/// here: that is done where a period is closed.
+class OwnFindingScreen extends StatelessWidget {
+  const OwnFindingScreen(this.finding, {super.key});
+
+  final Json finding;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String? words(String key) => inLanguage(strings, finding[key], finding['${key}_ar']);
+
+    return PlainPage(
+      title: strings('legal.closing.checks.title'),
+      regions: (context) => [
+        _head(strings, finding),
+        ..._records(strings, finding),
+        ProseText(words('method') ?? '', style: Theme.of(context).textTheme.bodySmall),
+        if (words('remediation') case final said?) ProseText(said),
+      ],
+    );
+  }
 }
 
 class ClosingFindingScreen extends StatelessWidget {
@@ -116,7 +216,6 @@ class _Finding extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall;
     final acts = ClosingActs(context, desk, one);
     final given = mapOrNull(finding['explanation']);
-    final evidence = rowsOf(finding['evidence']);
     final may = mapOf(one['may'])['work'] == true && finding['finding_digest'] != null;
     // The same check in the audit of these books, which keeps what was found before and what came of it.
     // A company's own books are checked there over the days a reader chooses.
@@ -135,16 +234,7 @@ class _Finding extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        RecordHead(
-          title: inLanguage(strings, finding['label'], finding['label_ar']) ?? '',
-          lines: [
-            strings.plural(
-              'legal.closing.checks.found',
-              (finding['affected'] as num?)?.toInt() ?? 0,
-            ),
-            findingWorth(strings, finding),
-          ],
-        ),
+        _head(strings, finding),
         Panel(
           title: said('explanation'),
           note: given == null ? said('explainBody') : null,
@@ -167,12 +257,7 @@ class _Finding extends StatelessWidget {
                 ], done: (_) => SectionedPage.refresh(context))
               : null,
         ),
-        if (evidence.isNotEmpty)
-          Panel(
-            title: said('records'),
-            note: finding['evidence_capped'] == true ? said('capped') : null,
-            rows: [for (final row in evidence) _Record(row)],
-          ),
+        ..._records(strings, finding),
         ProseText(inLanguage(strings, finding['method'], finding['method_ar']) ?? '', style: small),
         if (audit != null) LinkText(said('inTheAudit'), onTap: audit),
       ],

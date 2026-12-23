@@ -739,18 +739,21 @@ Odoo, and `AttachmentApiTest` counts the rows in `partners`, `products`, `sales_
 `sales_order_items`, `invoices` and `payments` before and after an upload to keep it that way.
 
 **What is accepted.** `csv`, `tsv`, `txt`, `md`, `json`, `xlsx`, `ods`, `docx`, `pdf`, at
-10 MiB a file, 20 a conversation and 4 a question. `GET /ai/capabilities` reports the list,
+10 MiB a file, 20 a conversation and 4 a question. Where text recognition answers, also
+pictures: `png`, `jpg`, `gif`, `webp`, `tif` and `bmp`. `GET /ai/capabilities` reports the list,
 both clients read it from there, and neither hard-codes it.
 
 **What is refused, and why in words.** Macro-enabled formats (`xlsm`, `docm`, …) because
 Premier never runs the code inside one. Legacy binary formats (`xls`, `doc`, …). Archives.
-Images, because there is no text recognition and a photographed invoice would otherwise be
+Images where there is no text recognition, because a photographed invoice would otherwise be
 accepted and silently contribute nothing. Every refusal carries a sentence in both languages
 saying which and what to do instead. The extension is checked, and then the first bytes are
 sniffed: a `.pdf` that is really a zip is refused for what it is.
 
 **Parsing, defensively.** Each reader is a small, dedicated parser — no shell, no external
-converter, no new dependency. The workbook reader checks the compression ratio from the zip
+converter, no new dependency. The pages nobody found words on are the exception: Tesseract reads
+them, and `pdftoppm` draws them for it, each as a process of its own with a limit on time and
+memory (`Recognition/BoundedProgram.php`). The workbook reader checks the compression ratio from the zip
 central directory before inflating anything. The `.docx` reader parses with `LIBXML_NONET`
 and without entity substitution, so an XXE entity resolves to nothing; there is a test that
 feeds it one. The PDF reader inflates `FlateDecode` streams and reads only text-showing
@@ -760,8 +763,10 @@ operators; `/JavaScript`, `/OpenAction`, `/Launch`, `/EmbeddedFile` and `/RichMe
 **Honest about what it could not read.** A formula cell with no stored value is rendered as
 `(formula, no stored value)` and never as `0` — openspout cannot tell the two apart through
 its public API, so the sheet XML is pre-scanned for `<f>` without `<v>`. A scan with no text
-layer comes back `no_text_layer` with the reason `scanned_pages`, and that is what both
-clients print.
+layer comes back `no_text_layer` with the reason `scanned_pages` where nothing can recognise it,
+and that is what both clients print. Where it was recognised, the file says so with how sure the
+engine was of each page, `[?]` stands for every figure it was not sure of, and the model is told
+all of it with the text.
 
 **Document text is quoted material.** Contents reach the model only through the
 `read_attachment` tool, inside a fenced envelope whose framing says so in the application's
@@ -934,9 +939,9 @@ reader may already read.
 - **No voice other than the device's own for speaking.** Reading an answer aloud uses
   the browser or handset voice, so the range of accents and the Arabic pronunciation
   are whatever that device ships. Premier neither improves nor measures them.
-- **No optical character recognition.** A photograph or a scan of a document is accepted,
-  stored, listed and reported as a file nothing could be read from — never guessed at, and
-  never described as processed. Image formats are refused at upload with that reason.
+- **No recognition of handwriting, of a third language or of HEIC photographs.** Printed Arabic
+  and English are read from photographs and scans; figures written ٠ to ٩ are not: `[?]`
+  stands for them, or no mark at all, and the file says so. `docs/RUNBOOK.md` §11 has what was measured.
 - **A register's rows are never sent to a model.** A report of individual documents returns its
   shape and its totals; the rows are read in the Reports Centre. See §6b.
 - **No real model has ever answered.** Every test runs against `MockChat` or a faked HTTP

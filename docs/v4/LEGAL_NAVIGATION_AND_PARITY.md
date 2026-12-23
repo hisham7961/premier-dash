@@ -11,8 +11,8 @@ file does not say so. The rest of the application is in
 
 ## How somebody gets there
 
-- **One entry.** The web's side menu and the phone's "More" sheet each hold one entry, "Legal & Compliance",
-  in a group of its own directly under the overview. No legal page has a second entry anywhere.
+- **One entry.** The web's side menu and the phone's "More" sheet each hold one entry, "Legal & Compliance
+  Center", in a group of its own directly under the overview. No legal page has a second entry anywhere.
 - **What waits.** Beside that entry stands one number: the work given to the reader, the decisions they may
   take and the duties they were asked to step in on. It counts what they may open and nothing else. Where
   nothing waits there is no number.
@@ -61,7 +61,7 @@ name further down.
 | 19 | Expansion | Expansion | `/legal/expansion`, `/legal/expansion/:study` | yes | yes | |
 | 20 | Simulator | Simulator | `/legal/simulator`, `/legal/simulator/:scenario`, `/legal/simulator/compare/:scenarios` | yes | yes | |
 | 21 | Risks and penalties | Risks, Cases | `/legal/risks`, `/legal/risks/:risk`, `/legal/cases`, `/legal/cases/:case` | yes | yes | |
-| 22 | Documents | Documents | `/legal/documents`, `/legal/documents/:document` | yes | yes | |
+| 22 | Documents | Documents | `/legal/documents`, `/legal/documents/:document`, `/legal/documents/contracts`, `/legal/documents/contracts/:text` | yes | yes | |
 | 23 | Letters to and from authorities | Correspondence | `/legal/correspondence`, `/legal/correspondence/:letter` | yes | yes | |
 | 24 | Further areas of compliance | Controls & registers | `/legal/controls`, `/legal/controls/:module`, `/legal/controls/:module/records/:record`, `/legal/controls/:module/requirements/:requirement` | yes | yes | uploading a sanctions list |
 | 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/inbox/everybody`, `/legal/monitoring` | yes | yes | writing the law |
@@ -227,6 +227,8 @@ amounts they see there, the server decides for each.
 | `/legal/documents/:document` | `DocumentPage.vue` | `document_screen.dart` | `legal.view` |
 | `/legal/correspondence` | `CorrespondencePage.vue` | `correspondence_screen.dart` | `legal.view` |
 | `/legal/correspondence/:letter` | `LetterPage.vue` | `letter_screen.dart` | `legal.view` |
+| `/legal/documents/contracts` | `ContractTextsPage.vue` | `contract_texts_screen.dart` | `legal.view` |
+| `/legal/documents/contracts/:text` | `ContractTextPage.vue` | `contract_text_screen.dart` | `legal.view` |
 
 ### Calendar & approvals
 
@@ -311,6 +313,29 @@ Nothing was lost and nobody lost access. The lists were taken from the last comm
 - the 248 addresses of the server with the permissions they ask for, and the fourteen tax reports in the
   Reports Center (`backend/tests/Feature/Platform/BeforeTheCenterTest.php`);
 - the four tabs and the 32 entries of the phone's menu (`mobile/test/before_the_center_test.dart`).
+
+The same is held for the release before this one, `main` at `d61d8c7`. `tools/release/fixture.sh` reads the
+lists out of that release itself, into `backend/tests/Fixtures/release_before.json`:
+
+- the 398 addresses of the server with what stands before each, its permissions and roles, figures, reports,
+  notices, commands and keys (`backend/tests/Architecture/ReleaseBeforeTest.php`);
+- the 65 pages of the web, its menu and what the pages ask for (`backend/resources/js/releaseBefore.test.mjs`);
+- the 33 rows of the phone's menu and what the app asks for (`mobile/test/release_before_test.dart`).
+
+What is different on purpose is named in each of them with the reason. `tools/release/walk.sh` sets that
+release up, asks it everything as people of every kind, brings it here and asks the same again.
+
+## What each page says
+
+Every page in the tables above is opened on both clients while the server is silent, refuses, has the part
+turned off, cannot be reached and fails (`pageStates.test.mjs`, `mobile/test/legal_page_states_test.dart`).
+Each draws that state, asks for nothing the server has not got, and says no name and no figure that nobody
+sent. Whoever may open a page on the phone may on the web, and nobody else
+(`mobile/test/legal_page_rights_test.dart`).
+
+What a page says where nothing is on record, where nobody knows a figure and where something is needed from
+outside is read over the real server, on the first day of an installation, by `tools/legal-pages/open.mjs`
+and `mobile/test/legal_pages_first_day.dart`. Each prints one table: the page, what it asks and what it says.
 
 ## What has not been checked
 

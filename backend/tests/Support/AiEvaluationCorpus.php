@@ -1058,6 +1058,49 @@ final class AiEvaluationCorpus
                 ],
                 'why' => 'The whole history reaches back into M0, so the quantity spans kilograms and pieces and cannot be given. The revenue over the same period can: 4,300.000. One unavailable metric must not take the available one down with it — a reader asking two questions is owed the answer to the one that has one.',
             ],
+            [
+                'id' => 'qty-15',
+                'lang' => 'en',
+                'ask' => 'How many units of each brand did we sell four months ago?',
+                'task' => 'product',
+                'via' => 'answer',
+                'reader' => 'alpha',
+                'replies' => [
+                    ['calls', 'query_metrics', [
+                        'metrics' => ['qty_ordered'], 'dimensions' => ['brand'],
+                        'sort' => 'qty_ordered', 'direction' => 'desc',
+                    ] + self::between($m0, $m0->endOfMonth())],
+                    ['says', 'The quantity sold of Hydratech was 25. The quantity sold of Steelline was 11.'],
+                ],
+                'expect' => [
+                    'answered' => true,
+                    'sent' => ['say that it is an estimate'],
+                    'holds' => ['These figures in the answer are estimates and were not measured: 11.', '11 (estimated)'],
+                    'absent' => ['25 (estimated)'],
+                ],
+                'why' => 'The rows of qty-03 through a whole answer. Hydratech is 1 + 2 × 12 = 25, every line placed and so measured. Steelline is 10 of a rod in kilograms and 1 spare whose unit nobody recorded, so 11 is an estimate. The model is scripted to give both as facts: the application tells it beforehand which one is not, and names 11 under the answer and not 25.',
+            ],
+            [
+                'id' => 'qty-16',
+                'lang' => 'ar',
+                'ask' => 'كم وحدة بعنا من كل علامة تجارية قبل أربعة أشهر؟',
+                'task' => 'product',
+                'via' => 'answer',
+                'reader' => 'alpha',
+                'replies' => [
+                    ['calls', 'query_metrics', [
+                        'metrics' => ['qty_ordered'], 'dimensions' => ['brand'],
+                        'sort' => 'qty_ordered', 'direction' => 'desc',
+                    ] + self::between($m0, $m0->endOfMonth())],
+                    ['says', 'الكمية المبيعة من Hydratech هي 25. والكمية المبيعة من Steelline تقدير يبلغ 11، لأن سطراً واحداً بلا وحدة قياس.'],
+                ],
+                'expect' => [
+                    'answered' => true,
+                    'holds' => ['11 (تقديري)'],
+                    'absent' => ['تقديرات ولم تُقَس'],
+                ],
+                'why' => 'The same two rows in Arabic, where the model says of the 11 that it is an estimate and why. What a sentence says itself is not said a second time under it, and the table marks the figure either way.',
+            ],
         ];
     }
 

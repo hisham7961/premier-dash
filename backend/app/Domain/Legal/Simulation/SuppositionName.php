@@ -9,6 +9,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\Places;
 use App\Domain\Legal\Rules\CodedValue;
 use App\Domain\Legal\Rules\EntityAttribute;
+use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleWords;
@@ -244,6 +245,7 @@ final class SuppositionName
      */
     public static function called(string $name, array $spec): array
     {
+        $spec = FirstPeriod::declared($name) ?? $spec;
         $own = $spec['label'] ?? null;
         $ownAr = $spec['label_ar'] ?? null;
 
@@ -257,6 +259,8 @@ final class SuppositionName
             // Before the names a question goes by: the recipient of a payment is not a shareholder.
             ?? (RecordAttribute::exists($field) ? RuleWords::say('record.'.$field) : null)
             ?? EntityAttribute::called($spec)
+            // A figure of one place, or of one part of what is sold, is not what its name in the rule may say.
+            ?? (isset($spec['of']) || isset($spec['country']) || isset($spec['state']) ? FigureName::read($spec) : null)
             ?? self::labels()[$name]
             ?? self::labels()[(string) ($spec['sale_key'] ?? '')]
             ?? self::sales()[(string) ($spec['sale_key'] ?? '')]

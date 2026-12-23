@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\MissingPermission;
+use App\Domain\Legal\Documents\Contracts\ContractStanding;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Reporting\MissingPdfBrowser;
@@ -43,6 +45,13 @@ final class LegalDocumentDelivery
                 'message_ar' => 'قد يذكر الملف أشخاصاً لا يحق لك الاطلاع عليهم، ولذلك لا يُسلَّم لك.',
                 'problems' => ['withheld:file'],
             ], 403);
+        }
+
+        // The paper of a draft can hold a price out of the register, which costs what it costs there.
+        if (($lacks = ContractStanding::lackedForPaper($reader, $document)) !== null) {
+            [$english, $arabic] = MissingPermission::said($lacks, $reader);
+
+            return response()->json(['message' => $english, 'message_ar' => $arabic, 'problems' => ['withheld:file']], 403);
         }
 
         return $this->give($document, $reader, $via);

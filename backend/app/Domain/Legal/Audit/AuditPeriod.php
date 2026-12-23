@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Audit;
 
+use App\Domain\Legal\Profile\FiscalCalendar;
+use App\Models\LegalAuditPeriod;
 use Carbon\CarbonImmutable;
 
 /**
@@ -27,14 +29,11 @@ use Carbon\CarbonImmutable;
  * widens the caller's window to whole periods and says in its reply that it did — which is why
  * {@see self::spanOf()} exists beside the enumeration.
  *
- * ## No fiscal year here
+ * ## The company's own year
  *
- * `ObligationPeriod` can place a fiscal year because an obligation belongs to one entity whose own
- * `fiscal_period` fact says when its year opens. This enumerates a multi-year sweep and would have
- * to read that fact to place every period in it; where the fact is absent there is no fiscal year
- * to compute and §1 forbids assuming January. Rather than have a frequency that silently fails for
- * most entities, the three offered are the three the calendar can always place, and an entity
- * auditing on its own fiscal year is left for the milestone that reads the fact.
+ * The calendar can always place a month, a quarter and a year. A financial year is placed only where
+ * somebody recorded when it opens, and January is never assumed: the days nobody recorded it for are kept
+ * as days without one, and whoever judges them says that ({@see self::financialYears()}).
  */
 final readonly class AuditPeriod
 {
@@ -44,8 +43,11 @@ final readonly class AuditPeriod
 
     public const YEAR = 'year';
 
-    /** @var list<string> */
+    /** @var list<string> the lengths the calendar gives */
     public const FREQUENCIES = [self::MONTH, self::QUARTER, self::YEAR];
+
+    /** The company's own year, which only its record can place. */
+    public const FINANCIAL_YEAR = 'financial_year';
 
     private function __construct(
         public string $key,
@@ -108,6 +110,51 @@ final readonly class AuditPeriod
         }
 
         return $periods;
+    }
+
+    /**
+     * The company's own years that touch a window, whole, and between them the days for which nobody has
+     * recorded when its year opened, cut where a calendar year ends.
+     *
+     * @return list<self> earliest first. One that is no financial year is called by its first day
+     */
+    public static function financialYears(FiscalCalendar $calendar, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $periods = [];
+        $day = $from->startOfDay();
+        $last = $to->startOfDay();
+
+        foreach ($calendar->between($day, $last) as $year) {
+            $periods = [...$periods, ...self::unplaced($day, $year->from->subDay()), new self($year->name, $year->from, $year->to)];
+            $day = $year->to->addDay();
+        }
+
+        return [...$periods, ...self::unplaced($day, $last)];
+    }
+
+    /** @return list<self> */
+    private static function unplaced(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $periods = [];
+
+        for ($day = $from; ! $day->greaterThan($to); $day = $end->addDay()) {
+            $end = $day->endOfYear()->startOfDay()->min($to);
+            $periods[] = new self($day->toDateString(), $day, $end);
+        }
+
+        return $periods;
+    }
+
+    /** Whether it is one of the company's own years, and not days for which nobody recorded when it opened. */
+    public function isAFinancialYear(): bool
+    {
+        return str_starts_with($this->key, 'FY');
+    }
+
+    /** A period as the run that enumerated it wrote it down. */
+    public static function stored(LegalAuditPeriod $row): self
+    {
+        return new self((string) $row->period_key, CarbonImmutable::parse($row->period_start->toDateString()), CarbonImmutable::parse($row->period_end->toDateString()));
     }
 
     /**

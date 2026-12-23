@@ -134,7 +134,8 @@ final class CompletenessVerifier
                 continue;
             }
 
-            $rows[] = $this->compare($base, $step, $table, $step['domain'], $companyOdooIds, null, $compareIds, $liveSince, $running);
+            $domain = MapperRegistry::domainFor($step, $capability);
+            $rows[] = $this->compare($base, $step, $table, $domain, $companyOdooIds, null, $compareIds, $liveSince, $running);
 
             // A model whose own company says something else than whose record it is (the company of
             // whoever attached a file) is compared as a whole only.
@@ -149,7 +150,7 @@ final class CompletenessVerifier
                         [...$base, 'company_id' => $company->id],
                         $step,
                         $table,
-                        [...$step['domain'], ['company_id', '=', (int) $company->odoo_id]],
+                        [...$domain, ['company_id', '=', (int) $company->odoo_id]],
                         [(int) $company->odoo_id],
                         (int) $company->id,
                         $compareIds,
@@ -285,7 +286,7 @@ final class CompletenessVerifier
         }
 
         if ($demo > 0) {
-            $notes[] = "{$demo} mirrored row(s) were last written before the switch to the live server (demo residue).";
+            $notes[] = "Mirrored rows last written before the switch to the live server (demo residue): {$demo}.";
         }
 
         return $notes === [] ? null : implode(' ', $notes);

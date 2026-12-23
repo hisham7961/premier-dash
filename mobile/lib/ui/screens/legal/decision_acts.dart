@@ -135,6 +135,11 @@ extension DecisionActs on RecordForms {
     final strings = Strings.of(context);
     final title = strings('legal.decision.proof.title');
     final isRegistered = answered('outcome', const {'registered'});
+    final standing = [
+      for (final proof in rowsOf(act['registrations']))
+        if (proof['outcome'] == 'registered' && proof['withdrawn_at'] == null)
+          if (!isReplaced(act, proof)) proof,
+    ];
 
     return _asked(
       context,
@@ -179,6 +184,24 @@ extension DecisionActs on RecordForms {
                   Choice('$kind', strings('legal.decision.instrument.$kind')),
               ],
             ),
+            if (standing.isNotEmpty)
+              Box.choice(
+                'supersedes_registration_id',
+                strings('legal.decision.proof.replaces'),
+                hint: strings('legal.decision.proof.replacesHint'),
+                when: isRegistered,
+                choices: [
+                  for (final proof in standing)
+                    Choice(
+                      '${proof['id']}',
+                      together(strings, [
+                        proof['external_party'] as String?,
+                        proof['authority_reference'] as String?,
+                      ]),
+                      sent: idOf(proof['id']),
+                    ),
+                ],
+              ),
             Box.choice(
               'requirement',
               strings('legal.decision.proof.requirement'),
@@ -192,6 +215,7 @@ extension DecisionActs on RecordForms {
               'requirement_basis',
               strings('legal.decision.proof.basis'),
               hint: strings('legal.decision.proof.basisHint'),
+              required: true,
               when: answered('requirement', const {'not_required'}),
             ),
             paper(strings),

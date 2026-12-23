@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Sync\Mappers;
 
+use App\Domain\Sync\Support\AccountKind;
 use App\Domain\Sync\Support\OdooValue;
 use App\Domain\Sync\Support\ReferenceResolver;
 use App\Models\OdooConnection;
@@ -11,34 +12,12 @@ use App\Models\OdooConnection;
 /**
  * account.account.
  *
- * internal_group is what every P&L figure depends on. Odoo 19 does not always expose it as
- * a stored field, so it is derived from account_type when absent — using Odoo's own
- * account_type -> group mapping, not a guess.
+ * `internal_group` is what every profit and loss figure depends on, and `account_type` is what a
+ * statement places the account by. Which of them a release has, and what an older one says instead, is
+ * read in {@see AccountKind}. An account whose kind Odoo has not told stays without one.
  */
 final class AccountMapper extends BaseMapper
 {
-    /** Odoo's own account_type prefixes, mapped to the group they belong to. */
-    private const GROUP_BY_TYPE = [
-        'asset_receivable' => 'asset',
-        'asset_cash' => 'asset',
-        'asset_current' => 'asset',
-        'asset_non_current' => 'asset',
-        'asset_prepayments' => 'asset',
-        'asset_fixed' => 'asset',
-        'liability_payable' => 'liability',
-        'liability_credit_card' => 'liability',
-        'liability_current' => 'liability',
-        'liability_non_current' => 'liability',
-        'equity' => 'equity',
-        'equity_unaffected' => 'equity',
-        'income' => 'income',
-        'income_other' => 'income',
-        'expense' => 'expense',
-        'expense_depreciation' => 'expense',
-        'expense_direct_cost' => 'expense',
-        'off_balance' => 'off_balance',
-    ];
-
     public function model(): string
     {
         return 'account.account';
@@ -74,16 +53,15 @@ final class AccountMapper extends BaseMapper
             return null;
         }
 
-        $accountType = OdooValue::string($record['account_type'] ?? null, 'asset_current');
+        $kind = AccountKind::of($record);
 
         return [
             ...$this->envelope($record, $connection),
             'company_id' => $companyId,
             'code' => OdooValue::string($record['code'] ?? null, (string) $record['id']),
             'name' => OdooValue::string($record['name'] ?? null, 'Account '.$record['id']),
-            'account_type' => $accountType,
-            'internal_group' => OdooValue::string($record['internal_group'] ?? null)
-                ?? (self::GROUP_BY_TYPE[$accountType] ?? null),
+            'account_type' => $kind,
+            'internal_group' => AccountKind::groupOf($record, $kind),
             'reconcile' => OdooValue::bool($record['reconcile'] ?? false),
             // 19.0 replaced `deprecated` with `active`; an archived account is a deprecated one.
             'deprecated' => array_key_exists('deprecated', $record)

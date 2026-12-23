@@ -1,5 +1,9 @@
 <script setup>
-defineProps({
+/*
+ * A button that waits for its answer keeps the keyboard. One that is switched off meanwhile drops it,
+ * and whoever pressed it by a key begins again at the top of the page, also after the form it opened.
+ */
+const props = defineProps({
     variant: { type: String, default: 'secondary' }, // primary | secondary | ghost | danger
     size: { type: String, default: 'md' }, // sm | md
     type: { type: String, default: 'button' },
@@ -7,6 +11,13 @@ defineProps({
     loading: { type: Boolean, default: false },
     block: { type: Boolean, default: false },
 });
+
+/** A second press while the first is waiting is none. */
+function whileItWaits(event) {
+    if (!props.loading) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+}
 </script>
 
 <template>
@@ -14,8 +25,10 @@ defineProps({
         :type="type"
         class="btn"
         :class="[`btn--${variant}`, `btn--${size}`, { 'btn--block': block }]"
-        :disabled="disabled || loading"
+        :disabled="disabled"
+        :aria-disabled="loading ? 'true' : null"
         :aria-busy="loading ? 'true' : 'false'"
+        @click.capture="whileItWaits"
     >
         <span v-if="loading" class="btn__spinner" aria-hidden="true" />
         <slot />
@@ -49,7 +62,8 @@ defineProps({
 .btn--block {
     width: 100%;
 }
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
     opacity: 0.55;
     cursor: not-allowed;
 }

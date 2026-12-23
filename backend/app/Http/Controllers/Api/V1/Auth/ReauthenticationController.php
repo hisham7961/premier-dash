@@ -8,7 +8,6 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CredentialCheck;
 use App\Domain\Access\Reauthentication;
 use App\Domain\Access\StrongReauthentication;
-use App\Domain\Access\TwoFactor;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureStrongAuthentication;
 use App\Models\User;
@@ -32,8 +31,9 @@ use Illuminate\Validation\ValidationException;
  */
 class ReauthenticationController extends Controller
 {
+    private const PURPOSE = 'reauthentication';
+
     public function __construct(
-        private readonly TwoFactor $twoFactor,
         private readonly AuditLogger $audit,
         private readonly CredentialCheck $credentials,
     ) {}
@@ -62,20 +62,18 @@ class ReauthenticationController extends Controller
          * Through `CredentialCheck`, so the attempt is counted and the account locks after
          * five, as it would at the sign-in screen. The `auth.reauth_failed` row stays as well:
          * it is the one that says which gate was being cleared, and the permission centre's
-         * own history reads it.
+         * own history reads it. A wrong code has a row of its own, which says what it was for.
          */
         try {
-            $this->credentials->verify($user, $data['password'], 'reauthentication', field: 'password');
+            $this->credentials->verify($user, $data['password'], self::PURPOSE, field: 'password');
         } catch (ValidationException $invalid) {
             $this->audit->log('auth.reauth_failed', $user, actor: $user, context: ['reason' => 'password']);
 
             throw $invalid;
         }
 
-        if ($strong) {
-            $this->verifyForOneAct($user, $data);
-        } elseif ($user->hasTwoFactorEnabled()) {
-            $this->verifySecondFactor($user, $data);
+        if ($user->hasTwoFactorEnabled()) {
+            $this->verifySecondFactor($user, $data, $strong);
         }
 
         if ($token === null) {
@@ -106,69 +104,21 @@ class ReauthenticationController extends Controller
     }
 
     /**
-     * A code from the authenticator, met for the first time.
-     *
-     * A recovery code is what is left when the telephone is gone. An administrator down to those is
-     * the one who needs help, and lets nobody else in until they have set up a new second factor.
+     * For one act it is a code from the authenticator and nothing else. A recovery code is what is left
+     * when the telephone is gone. An administrator down to those is the one who needs help, and lets nobody
+     * else in until they have set up a new second factor.
      *
      * @param  array<string, mixed>  $data
      */
-    private function verifyForOneAct(User $user, array $data): void
+    private function verifySecondFactor(User $user, array $data, bool $forOneAct): void
     {
-        if (blank($data['code'] ?? null)) {
-            throw ValidationException::withMessages(filled($data['recovery_code'] ?? null)
-                ? ['recovery_code' => [__('account_recovery.no_recovery_code_here')]]
-                : ['code' => [__('auth.code_missing')]]);
-        }
-
-        $this->verifySecondFactor($user, ['code' => $data['code']]);
-
-        if (! StrongReauthentication::isFirstUseOf($user, (string) $data['code'])) {
-            $this->audit->log('auth.reauth_failed', $user, actor: $user, context: ['reason' => 'code_used_before']);
-
-            throw ValidationException::withMessages(['code' => [__('account_recovery.code_used_before')]]);
-        }
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function verifySecondFactor(User $user, array $data): void
-    {
-        $recovery = $data['recovery_code'] ?? null;
         $code = $data['code'] ?? null;
+        $recovery = $data['recovery_code'] ?? null;
 
-        if (blank($recovery) && blank($code)) {
-            throw ValidationException::withMessages([
-                'code' => [__('auth.code_missing')],
-            ]);
+        if ($forOneAct && blank($code) && filled($recovery)) {
+            throw ValidationException::withMessages(['recovery_code' => [__('account_recovery.no_recovery_code_here')]]);
         }
 
-        if (filled($recovery)) {
-            if (! $this->twoFactor->consumeRecoveryCode($user, (string) $recovery)) {
-                $this->audit->log('auth.reauth_failed', $user, actor: $user, context: ['reason' => 'recovery_code']);
-
-                throw ValidationException::withMessages([
-                    'recovery_code' => [__('auth.recovery_code_wrong')],
-                ]);
-            }
-
-            $this->audit->log('auth.recovery_code_used', $user, actor: $user, context: [
-                'remaining_codes' => $this->twoFactor->remainingRecoveryCodes($user),
-                'purpose' => 'reauthentication',
-            ]);
-
-            return;
-        }
-
-        $secret = $user->two_factor_secret;
-
-        if (! is_string($secret) || ! $this->twoFactor->verify($secret, (string) $code)) {
-            $this->audit->log('auth.reauth_failed', $user, actor: $user, context: ['reason' => 'totp']);
-
-            throw ValidationException::withMessages([
-                'code' => [__('auth.code_wrong')],
-            ]);
-        }
+        $this->credentials->verifySecondFactor($user, $code, $forOneAct ? null : $recovery, self::PURPOSE);
     }
 }

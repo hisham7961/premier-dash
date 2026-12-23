@@ -32,6 +32,7 @@ return [
     'attempt_expired' => 'This sign-in attempt has expired. Please sign in again.',
     'attempt_over' => 'This sign-in attempt is no longer valid. Please sign in again.',
     'code_missing' => 'Enter the code from your authenticator app.',
+    'code_used_before' => 'That code was used a moment ago. Wait for the next one.',
     'code_wrong' => 'That code is not correct.',
     'code_wrong_at_setup' => 'That code is not correct. Check your authenticator and try again.',
     'password_same' => 'Choose a password you have not used here before.',

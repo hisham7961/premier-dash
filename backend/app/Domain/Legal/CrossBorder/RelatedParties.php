@@ -51,7 +51,7 @@ final readonly class RelatedParties
             'the_other_entity_was_not_found' => $otherId !== null && ($other === null || $other->is($entity)),
         ]));
 
-        $problems = [...$problems, ...CrossBorderRecords::problemsWithDocument($entity, $values), ...CrossBorderRecords::problemsWithDates($values)];
+        $problems = [...$problems, ...CrossBorderRecords::problemsWithDocument($entity, $values, $replaces?->legal_document_id), ...CrossBorderRecords::problemsWithDates($values)];
 
         $row = new RelatedParty([
             'legal_entity_id' => (int) $entity->id,
@@ -228,6 +228,17 @@ final readonly class RelatedParties
     {
         return $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES)
             && ($row->counterparty_legal_entity_id === null || $this->sides->held((int) $row->counterparty_legal_entity_id) !== null);
+    }
+
+    /**
+     * Whether this reader may be told what an agreement is called. Somebody typed it, and often named
+     * the other side in it, so it goes by the rule for that name. Needs `party` loaded.
+     */
+    public function mayTitle(IntercompanyArrangement $row, User $reader): bool
+    {
+        return $row->party === null
+            ? $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES)
+            : $this->mayName($row->party, $reader);
     }
 
     /**

@@ -149,6 +149,7 @@ final class StatusLabels
                 'draft' => ['en' => 'Draft', 'ar' => 'مسودة'],
                 'in_process' => ['en' => 'In process', 'ar' => 'قيد المعالجة'],
                 'paid' => ['en' => 'Paid', 'ar' => 'مدفوعة'],
+                'reconciled' => ['en' => 'Matched', 'ar' => 'مطابَقة'],
                 'posted' => ['en' => 'Posted', 'ar' => 'مرحّلة'],
                 'cancel' => ['en' => 'Cancelled', 'ar' => 'ملغاة'],
                 'rejected' => ['en' => 'Rejected', 'ar' => 'مرفوضة'],

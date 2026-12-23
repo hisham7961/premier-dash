@@ -84,9 +84,18 @@ final class SoldWithoutAProductFile extends CompanyCheck implements RestsOnLegal
             );
         }
 
+        $onFile = $this->papers->of($books->companyId);
+
+        if ($onFile === null) {
+            return CheckResult::notChecked(self::said(
+                'Products & markets is not turned on for this company, so its sales are not held against any files.',
+                'قسم «المنتجات والأسواق» غير مفعَّل لهذه الشركة، فلا تُقارَن مبيعاتها بأي ملفات.',
+            ), CheckResult::SOURCE_NOT_HELD);
+        }
+
         $products = [];
 
-        foreach ($this->papers->of($books->companyId) as $product) {
+        foreach ($onFile as $product) {
             $products[$product->odooId] = $product;
         }
 

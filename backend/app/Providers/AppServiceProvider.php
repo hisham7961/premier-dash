@@ -27,6 +27,7 @@ use App\Domain\Ai\Tools\Definitions\CashFlowTool;
 use App\Domain\Ai\Tools\Definitions\DataQualityTool;
 use App\Domain\Ai\Tools\Definitions\ForecastTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
+use App\Domain\Ai\Tools\Definitions\LegalContractDraftTool;
 use App\Domain\Ai\Tools\Definitions\LegalContractReviewTool;
 use App\Domain\Ai\Tools\Definitions\LegalDocumentsTool;
 use App\Domain\Ai\Tools\Definitions\LegalExpansionTool;
@@ -76,6 +77,7 @@ use App\Domain\Legal\Documents\Correspondence\Mailbox\NoMailboxConnector;
 use App\Domain\Legal\Documents\Correspondence\SendDecision;
 use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Support\DataVersion;
+use App\Http\Support\RecoveryView;
 use App\Http\Support\SpokenValidator;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -217,6 +219,7 @@ class AppServiceProvider extends ServiceProvider
             app(LegalMissingDocumentsTool::class),
             app(LegalLawTool::class),
             app(LegalContractReviewTool::class),
+            app(LegalContractDraftTool::class),
             app(LegalRisksTool::class),
             app(LegalWorkpaperPackTool::class),
         ], app(GuardrailToolGuard::class)));
@@ -331,6 +334,16 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('ip:'.$request->ip()),
             Limit::perMinute(10)->by('link:'.hash('sha256', self::spoken($request, 'token').'|'.self::spoken($request, 'session'))),
         ]);
+
+        // The person who did not ask for it. By their name from this address and by the address, and not
+        // by the name alone: whoever knows it could keep them out by typing it, here or at the sign-in.
+        RateLimiter::for('recovery-stop', fn (Request $request) => array_map(
+            static fn (Limit $limit): Limit => $limit->response(static fn (Request $request, array $headers) => RecoveryView::stopTriedTooOften($headers)),
+            [
+                Limit::perMinute(5)->by('stop:'.hash('sha256', mb_strtolower(trim(self::spoken($request, 'email'))).'|'.$request->ip())),
+                Limit::perMinute(20)->by('ip:'.$request->ip()),
+            ],
+        ));
 
         RateLimiter::for('api', fn (Request $request) => $request->user()
             ? Limit::perMinute(300)->by('user:'.$request->user()->getAuthIdentifier())

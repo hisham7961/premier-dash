@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Mirror of account.tax.group — the line of a return a tax is reported on.
+ *
+ * Up to Odoo 16.0 a group names no company, because it serves all of them.
  */
 class TaxGroup extends Model
 {
@@ -21,6 +23,11 @@ class TaxGroup extends Model
     protected $table = 'tax_groups';
 
     protected $guarded = ['id'];
+
+    public function companyColumnIsNullable(): bool
+    {
+        return true;
+    }
 
     protected function casts(): array
     {

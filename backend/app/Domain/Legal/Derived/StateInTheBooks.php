@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Derived;
 
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\SoldTo;
+use App\Domain\Support\ReadOnce;
 use App\Models\Jurisdiction;
 
 /**
@@ -74,6 +75,8 @@ final readonly class StateInTheBooks
 
     private static function onTheRegister(string $code): ?Jurisdiction
     {
-        return Jurisdiction::query()->where('code', mb_strtoupper(trim($code)))->first();
+        $code = mb_strtoupper(trim($code));
+
+        return ReadOnce::of('the place '.$code, static fn (): ?Jurisdiction => Jurisdiction::query()->where('code', $code)->first());
     }
 }

@@ -1,6 +1,8 @@
 <script setup>
-/* The form a page has open (`composables/useDialog.js`), or nothing. */
+/* The form a page has open (`composables/useDialog.js`), what it has to tell, or nothing. */
 import ActForm from './ActForm.vue';
+import UiButton from '../UiButton.vue';
+import UiModal from '../UiModal.vue';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({ dialog: { type: Object, required: true } });
@@ -10,7 +12,7 @@ const { t } = useI18n();
 
 <template>
   <ActForm
-    :open="spec !== null"
+    :open="spec !== null && !spec.tells"
     :title="spec?.title ?? ''"
     :action="spec?.action ?? t('app.save')"
     :body="spec?.body"
@@ -23,4 +25,15 @@ const { t } = useI18n();
     @close="close"
     @done="done"
   />
+  <UiModal :open="Boolean(spec?.tells)" :title="spec?.title ?? ''" @close="close">
+    <p v-for="line in spec?.tells" :key="line" class="told">{{ line }}</p>
+    <template #footer>
+      <UiButton variant="primary" @click="close">{{ t('app.close') }}</UiButton>
+    </template>
+  </UiModal>
 </template>
+
+<style scoped>
+.told { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.told + .told { margin-block-start: 10px; }
+</style>

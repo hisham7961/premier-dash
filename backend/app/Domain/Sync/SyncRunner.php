@@ -213,7 +213,7 @@ final class SyncRunner
             if ($this->truncated) {
                 // A page limit is a smoke test, never an import. The job says so, and the
                 // checkpoint above neither moved its cursor nor claimed completeness.
-                $this->finish($job, 'partial', $startedAt, "Stopped after {$pageLimit} page(s) by the page limit; Odoo had more records. This read is NOT complete.", $window);
+                $this->finish($job, 'partial', $startedAt, "Stopped by the limit of pages ({$pageLimit}); Odoo had more records. This read is not complete.", $window);
             } elseif ($this->recordsFailed > 0) {
                 // Records Odoo gave us and the mapper could not write. Each one is a row in
                 // `sync_errors`; the step is NOT a success, and advanceCheckpoint() above held
@@ -222,7 +222,7 @@ final class SyncRunner
                     $job,
                     'partial',
                     $startedAt,
-                    "{$this->recordsFailed} record(s) were read and could not be mapped; see the recorded errors for this step. This read is NOT complete.",
+                    "Records that were read and could not be mapped: {$this->recordsFailed}. See the recorded errors for this step. This read is not complete.",
                     $window,
                 );
             } else {
@@ -331,7 +331,7 @@ final class SyncRunner
         $seenTable = $reconciling ? $this->openSeenTable() : null;
         $seenCount = 0;
 
-        $domain = $step['domain'];
+        $domain = MapperRegistry::domainFor($step, $capability);
 
         if (! $hasWriteDate && ($window['from'] !== null || $window['to'] !== null)) {
             // No write_date means no incremental window: read the model whole. Upserts are

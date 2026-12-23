@@ -43,6 +43,7 @@ final class OwnBooks
 
     public const UNKNOWN = 'unknown';
 
+    /** Accounts offered for the next entry. One that is not among them is typed by its name. */
     private const MOST_ACCOUNTS = 300;
 
     /** What an entry has no place for, each with a sentence of its own. */
@@ -51,6 +52,9 @@ final class OwnBooks
     public const DEALINGS = 'dealings';
 
     public const PURCHASES = 'purchases';
+
+    /** What was sold or bought: goods, a service, a subscription. */
+    public const TRADED = 'traded';
 
     public const TAXABLE = 'taxable';
 
@@ -233,17 +237,22 @@ final class OwnBooks
     }
 
     /**
-     * The accounts anything was booked to, so that the next entry names one of them again.
+     * The accounts anything was booked to, so that the next entry names one of them again, and how many
+     * there are where the list ends before they do.
      *
-     * @return list<array{code: ?string, name: ?string, type: string}>
+     * @return array{0: list<array{code: ?string, name: ?string, type: string}>, 1: int}
      */
     public static function accounts(LegalEntity $entity): array
     {
-        return self::counted($entity)
+        $all = self::counted($entity)
             ->groupBy('account_code', 'account_name', 'account_type')
-            ->orderBy('account_type')->orderBy('account_code')->orderBy('account_name')->limit(self::MOST_ACCOUNTS)
-            ->toBase()->select(['account_code as code', 'account_name as name', 'account_type as type'])->get()
-            ->map(static fn (object $row): array => ['code' => $row->code, 'name' => $row->name, 'type' => (string) $row->type])->all();
+            ->toBase()->select(['account_code as code', 'account_name as name', 'account_type as type']);
+
+        return [
+            (clone $all)->orderBy('account_type')->orderBy('account_code')->orderBy('account_name')->limit(self::MOST_ACCOUNTS)->get()
+                ->map(static fn (object $row): array => ['code' => $row->code, 'name' => $row->name, 'type' => (string) $row->type])->all(),
+            $all->getCountForPagination(),
+        ];
     }
 
     /** The first day anything was booked on, or null where nothing ever was. */
@@ -352,7 +361,7 @@ final class OwnBooks
     /**
      * The answer to a question no entry can answer.
      *
-     * @param  string  $what  one of the seven above
+     * @param  string  $what  one of the eight above
      */
     public static function doNotSay(string $what): Metric
     {

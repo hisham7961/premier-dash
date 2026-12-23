@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Status;
 
 use App\Domain\Legal\Derived\FigureName;
+use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\Obligations\FilingCycles;
+use App\Domain\Legal\Obligations\Happenings;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Domain\Legal\Rules\RuleWords;
@@ -71,6 +74,18 @@ final class MissingFacts
 
     public const ASK_THE_AUTHORITY = 'ask_the_authority';
 
+    public const SAY_WHAT_IT_SELLS = 'say_what_it_sells';
+
+    public const DESCRIBE_THE_DOCUMENTS = 'describe_the_documents';
+
+    public const FILE_THE_PRODUCTS = 'file_the_products_in_odoo';
+
+    public const COMPLETE_SUPPLIERS = 'complete_the_suppliers_in_odoo';
+
+    public const ASK_WHO_OWES_THE_TAX = 'ask_who_owes_the_tax';
+
+    public const COMPLETE_THE_CASE = 'complete_the_case';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
@@ -78,6 +93,8 @@ final class MissingFacts
         self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::NAME_THE_PARTY,
         self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
+        self::SAY_WHAT_IT_SELLS, self::DESCRIBE_THE_DOCUMENTS, self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS,
+        self::ASK_WHO_OWES_THE_TAX, self::COMPLETE_THE_CASE,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
@@ -90,6 +107,7 @@ final class MissingFacts
     private const ELSEWHERE = [
         self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
+        self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS, self::ASK_WHO_OWES_THE_TAX, self::COMPLETE_THE_CASE,
     ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
@@ -131,6 +149,7 @@ final class MissingFacts
         // What the entity itself is.
         'no_legal_form_is_recorded' => self::RECORD,
         'it_is_recorded_only_for_a_wider_place' => self::COMPLETE,
+        'it_is_recorded_only_for_a_part_of_the_period' => self::COMPLETE,
         'the_register_and_the_tax_settings_disagree' => self::COMPLETE,
         'its_registration_is_suspended' => self::ASK_THE_AUTHORITY,
         'no_rule_in_force_names_the_forms_of_company' => self::APPROVE_RULE,
@@ -158,6 +177,24 @@ final class MissingFacts
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => self::CHECK_THE_BANK,
         'no_other_entity_is_named_among_the_related_parties' => self::NAME_THE_PARTY,
         'only_entities_named_among_the_related_parties_are_counted' => self::NAME_THE_PARTY,
+        // What it sold and bought.
+        'some_lines_do_not_say_what_was_traded' => self::DESCRIBE_THE_DOCUMENTS,
+        'nobody_said_which_services_are_supplied_online' => self::SAY_WHAT_IT_SELLS,
+        'some_lines_have_no_product_category' => self::FILE_THE_PRODUCTS,
+        'nobody_said_where_some_goods_were_sent_from' => self::DESCRIBE_THE_DOCUMENTS,
+        'some_suppliers_have_no_country_on_record' => self::COMPLETE_SUPPLIERS,
+        'some_purchases_from_abroad_carry_no_tax_in_the_books' => self::ASK_WHO_OWES_THE_TAX,
+        'some_documents_are_missing_their_tax_lines' => self::WAIT_FOR_ODOO,
+        'only_subscriptions_kept_in_odoo_are_counted' => self::ASK_WHO_KEEPS_THEM,
+        'this_odoo_account_keeps_no_subscriptions' => self::ASK_WHO_KEEPS_THEM,
+    ];
+
+    /** Whether something that happened is what the rule means. The words are those told with what happened. */
+    private const DOUBTS = [
+        Happenings::BOOKS_DO_NOT_GO_BACK => self::ASK_WHO_KEEPS_THEM,
+        Happenings::A_SALE_WITH_NO_COUNTRY => self::COMPLETE_IN_ODOO,
+        Happenings::A_CASE_WITH_NO_MARKET => self::COMPLETE_THE_CASE,
+        Happenings::NOBODY_SAID_HOW_SERIOUS => self::COMPLETE_THE_CASE,
     ];
 
     /** Why an obligation that applies has no date, and whose move that is. */
@@ -186,7 +223,7 @@ final class MissingFacts
         'the_day_it_was_passed_turns_on_an_exchange_rate' => self::ADD_RATE,
         'the_day_it_was_passed_turns_on_sales_without_a_tax' => self::CHECK_TAXES,
         'the_law_of_the_days_before_is_not_settled' => self::APPROVE_RULE,
-        'a_registration_ended_after_the_limit_was_passed' => self::ASK_WHO_KEEPS_THEM,
+        'its_registrations_leave_the_first_day_open' => self::ASK_WHO_KEEPS_THEM,
     ];
 
     /** No rule describes the duty, and whoever added it named no day. */
@@ -238,7 +275,7 @@ final class MissingFacts
      * @param  array<string, mixed>  $declared  what the rule says it reads
      * @param  list<string>  $unread  what it read and nothing answered
      * @param  array<string, string>  $gaps  why each was not there, by input
-     * @param  list<string>  $refused  what was there and could not be used
+     * @param  list<string>  $refused  what was there and could not be used, and what else left the answer open
      * @return list<array<string, mixed>>
      */
     public static function forARule(int $entity, array $declared, array $unread, array $gaps, array $refused): array
@@ -247,16 +284,37 @@ final class MissingFacts
 
         foreach (array_unique([...$unread, ...array_keys($gaps)]) as $input) {
             $code = is_string($gaps[$input] ?? null) ? $gaps[$input] : 'nobody_recorded_it';
-            $found[] = self::entry(self::APPLICABILITY, (string) $input, $declared[$input] ?? null, 'gap', $code, self::GAPS, $entity);
+            $found[] = self::entry(self::APPLICABILITY, (string) $input, $declared[$input] ?? FirstPeriod::declared((string) $input), 'gap', $code, self::GAPS, $entity);
         }
 
         foreach ($refused as $one) {
-            $code = $one === RuleVerdict::COULD_NOT_BE_EVALUATED ? $one : 'what_was_read_does_not_fit_the_rule';
+            $said = explode(':', (string) $one, 2)[0];
+
+            // Told above, beside what it is about.
+            if (in_array($said, $gaps, true)) {
+                continue;
+            }
+
+            $isADoubt = isset(self::DOUBTS[$said]);
+            $code = $isADoubt || isset(self::GAPS[$said]) ? $said : 'what_was_read_does_not_fit_the_rule';
             $input = is_string($one) && str_contains($one, ':') ? substr($one, (int) strrpos($one, ':') + 1) : null;
-            $found[] = self::entry(self::APPLICABILITY, $input, $input === null ? null : ($declared[$input] ?? null), 'gap', $code, self::GAPS, $entity);
+            $found[] = self::entry(
+                self::APPLICABILITY, $input, $input === null ? null : ($declared[$input] ?? null),
+                $isADoubt ? 'doubt' : 'gap', $code, $isADoubt ? self::DOUBTS : self::GAPS, $entity,
+            );
         }
 
         return $found;
+    }
+
+    /**
+     * What would settle one of {@see self::GAPS}, for a page that shows a figure and asks no rule.
+     *
+     * @return array{code: string, en: string, ar: string, path: string|null}
+     */
+    public static function whatToDo(string $gap, int $entity): array
+    {
+        return self::cure(self::GAPS[$gap] ?? self::CORRECT_RULE, $entity);
     }
 
     /**
@@ -290,7 +348,7 @@ final class MissingFacts
                 // One missing headcount can hold up nine filings. It is one thing to go and find.
                 // A registration for one tax and one for another are two things to find, and only their names differ.
                 $about = $piece['fact_key'] ?? $piece['derived_key'] ?? ($piece['entity_key'] === null ? $piece['input'] : $piece['called']['en']) ?? '';
-                $key = implode('|', [$piece['stops'], $about, $piece['country'] ?? $piece['state'] ?? '', $piece['why']['code']]);
+                $key = implode('|', [$piece['stops'], $about, $piece['country'] ?? $piece['state'] ?? '', $piece['kept_to'] ?? '', $piece['why']['code']]);
                 $items[$key] ??= [...$piece, 'obligations' => []];
                 $items[$key]['obligations'][] = [
                     'id' => (int) $row->id,
@@ -337,21 +395,31 @@ final class MissingFacts
             // Sales to one country and sales to another are two figures, and two things to find.
             'country' => in_array($source, self::OF_A_PLACE, true) ? ($declared['country'] ?? null) : null,
             'state' => in_array($source, self::OF_A_PLACE, true) ? ($declared['state'] ?? null) : null,
+            // And so are the sales of goods and those of services.
+            'kept_to' => $source === RuleInputs::FROM_DERIVED ? PartOfTrade::read($declared)?->code() : null,
             'called' => self::called($declared)
                 // What a person is asked has no page of its own whose words could be used instead, and
                 // what is asked of the company is told apart by what it is registered for and where.
                 ?? (in_array($source, [...self::ASKED_OF_A_PERSON, RuleInputs::FROM_ENTITY], true) ? RuleWords::input((string) $input, $declared) : null),
-            'why' => ['code' => $code] + self::said($sentences.'.'.$code),
-            'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
-                'path' => match (true) {
-                    in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
-                    $remedy === self::BRING_ENTRIES => RecordPage::PAGES[LegalEntity::class].$entity.'/money',
-                    in_array($remedy, self::ELSEWHERE, true) => null,
-                    $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
-                    $remedy === self::NAME_THE_PARTY => '/legal/cross-border/related-parties',
-                    default => '/legal/rules',
-                },
-            ],
+            'why' => ['code' => $code] + ($sentences === 'doubt' ? RuleWords::say('doubt.'.$code) : self::said($sentences.'.'.$code)),
+            'remediation' => self::cure($remedy, $entity),
+        ];
+    }
+
+    /** @return array{code: string, en: string, ar: string, path: string|null} what to do, and the page it is done on where there is one */
+    private static function cure(string $remedy, int $entity): array
+    {
+        return ['code' => $remedy] + self::said('remedy.'.$remedy) + [
+            'path' => match (true) {
+                in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
+                $remedy === self::BRING_ENTRIES => RecordPage::PAGES[LegalEntity::class].$entity.'/money',
+                in_array($remedy, self::ELSEWHERE, true) => null,
+                $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
+                $remedy === self::NAME_THE_PARTY => '/legal/cross-border/related-parties',
+                $remedy === self::SAY_WHAT_IT_SELLS => '/legal/cross-border/classifications',
+                $remedy === self::DESCRIBE_THE_DOCUMENTS => '/legal/cross-border',
+                default => '/legal/rules',
+            },
         ];
     }
 

@@ -6,6 +6,7 @@ namespace App\Domain\Intelligence;
 
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\ExpenseClassification;
 use App\Domain\Business\RevenueCategory;
@@ -611,22 +612,21 @@ final class FactSource
              * two engines agree on real lines, so a future edit to either one is caught here
              * rather than read as a discrepancy by an owner.
              *
-             * `whereNotIn` and not `NOT IN ... OR IS NULL`, which is the same three-valued logic
-             * the dashboard has always had: a line whose account type the mirror never recorded is
-             * dropped by both. Being more careful on one side alone would put the two a few fils
-             * apart, which is worse than the gap it closes; an expense line with no account type
-             * is a gap in the sync and the sync is where to answer it.
+             * An expense whose kind Odoo does not say is counted, by the dashboard and here through
+             * one condition, `AccountingEntryLine::whereKindIsNot()`. Dropped, as both used to do, it
+             * left operating expenses too low and profit too high, and an Odoo up to 15.0 whose
+             * business named its own account types can have a whole chart of them. Each metric over
+             * this source counts how many there are and says so. {@see ExpenseBasis}
              *
              * Only posted lines are real — `AccountingEntryLine::scopePosted` is the house rule
              * and a draft move has charged nobody anything. `internal_group` is Odoo's own
              * classification of the account, so the narrowing needs no list of types to maintain.
              */
             self::OPERATING_EXPENSE_LINES => self::withoutWithheldExpenses(
-                $query
+                AccountingEntryLine::whereKindIsNot($query, AccountingEntryLine::COGS_TYPES, 'f.account_type')
                     ->whereNull('f.removed_at')
                     ->where('f.move_state', 'posted')
                     ->where('f.internal_group', 'expense')
-                    ->whereNotIn('f.account_type', AccountingEntryLine::COGS_TYPES)
                     ->where('f.date', '>=', $range->startDate())
                     ->where('f.date', '<=', $range->endDate()),
                 $context,
@@ -757,7 +757,7 @@ final class FactSource
             self::PURCHASE_ORDERS => ['purchase_orders'],
             self::DELIVERIES, self::RECEIPTS => ['shipments'],
             self::RETURNED_GOODS => ['stock_moves'],
-            // The same step `FinanceMetrics::LEDGER_STEP` names.
+            // The same step `WhatWasRead::LEDGER` names.
             self::OPERATING_EXPENSE_LINES, self::INCOME_LINES => ['ledger_lines'],
             default => throw new \InvalidArgumentException("Unknown fact source '{$source}'."),
         };

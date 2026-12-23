@@ -243,6 +243,15 @@ return [
     'rule_gap_the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
     'rule_gap_no_other_entity_is_named_among_the_related_parties' => 'None of the owner\'s other legal entities is named among this one\'s related parties.',
     'rule_gap_only_entities_named_among_the_related_parties_are_counted' => 'Only the entities named among the related parties are counted, and there may be others.',
+    'rule_gap_some_lines_do_not_say_what_was_traded' => 'Some of the lines name no product and nobody described their document, so part of this amount may belong here.',
+    'rule_gap_nobody_said_which_services_are_supplied_online' => 'Nobody has said of some of the services whether they are supplied online, so part of this amount may belong here.',
+    'rule_gap_some_lines_have_no_product_category' => 'Some of the lines have no product category in Odoo, so part of this amount may belong here.',
+    'rule_gap_nobody_said_where_some_goods_were_sent_from' => 'Nobody has said where some of the goods were sent from and where they arrived, so more of them may be imports.',
+    'rule_gap_some_suppliers_have_no_country_on_record' => 'Some of the suppliers have no country on record, so part of these purchases may belong here.',
+    'rule_gap_some_purchases_from_abroad_carry_no_tax_in_the_books' => 'Some purchases from abroad carry no tax in the books, and nobody has said whether the buyer owes any on them.',
+    'rule_gap_some_documents_are_missing_their_tax_lines' => 'Some of the documents charged a tax and its lines have not arrived from Odoo, so what was taxed is not known.',
+    'rule_gap_only_subscriptions_kept_in_odoo_are_counted' => 'Only subscriptions kept in Odoo are counted, so there may be more.',
+    'rule_gap_this_odoo_account_keeps_no_subscriptions' => 'No subscriptions were found in this Odoo account, and that does not mean that the company sells none.',
     'rule_gap_no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this legal entity.',
     'rule_gap_nothing_on_record_answers_this_of_a_company' => 'This is not something the record of a company answers.',
     'rule_gap_no_legal_form_is_recorded' => 'No legal form is recorded for this entity.',
@@ -254,9 +263,12 @@ return [
     'rule_gap_its_registration_is_suspended' => 'Its registration is suspended, and nobody has said what is still asked of it.',
     'rule_gap_the_register_and_the_tax_settings_disagree' => 'Its record says that the registration ended or has not begun, and its tax settings say that it is registered.',
     'rule_gap_it_is_recorded_only_for_a_wider_place' => 'It is recorded for a wider place than the one asked about, so nobody can say it of this one.',
+    'rule_gap_it_is_recorded_only_for_a_part_of_the_period' => 'It is recorded for a part of this period only, and nothing is on record about its other days.',
     'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this legal entity.',
     'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'The rule asks for something this record has no place for.',
     'rule_gap_this_record_is_not_the_kind_the_rule_asks_about' => 'The rule asks about another kind of record.',
+    'rule_gap_the_product_has_no_class_in_the_scheme_the_rule_names' => 'The rule asks how the product is classed under a scheme it has no class in yet. The class it has under another scheme does not answer that.',
+    'rule_gap_the_product_has_several_classes_and_the_rule_names_no_scheme' => 'The product is classed under several schemes and the rule does not say which one it means. They give different answers.',
     'rule_gap_the_recorded_value_is_not_readable' => 'What is recorded here cannot be read as an answer to the rule.',
     'rule_gap_the_recorded_figure_is_in_another_unit' => 'The recorded figure is in another unit from the one the rule uses.',
 
@@ -346,6 +358,7 @@ return [
         .'would plan a registration around must be read as the extrapolation it is.',
     'threshold_near_is_our_own_mark' => 'A limit is called near once :share% of it is used. That mark '
         .'is this platform\'s own and is written in no law.',
+    'threshold_registration_is_not_said' => 'Whether the company is registered already for one of these taxes, and since when, is not said here.',
     'threshold_forecast_is_an_estimate' => 'A projected crossing is an estimate, not a legal date '
         .'and not a filing deadline. It extends the shape of measured history and knows nothing of '
         .'a won tender, a lost customer or a change of activity. The month is given because a '
@@ -427,6 +440,7 @@ return [
         'legal.obligation_status.override' => 'Replace a worked-out compliance status with a judgement',
         'legal.filing.submit_external' => 'Submit a filing to an authority',
         'legal.correspondence.send' => 'Send correspondence to an authority',
+        'legal.contract_text.approve' => 'Approve the words of a contract',
         'legal.document.share_external' => 'Share a document outside this installation',
         'legal.advisor.engage' => 'Engage an outside adviser for one legal entity',
         'legal.advisor.rule_sign_off' => 'An adviser\'s sign-off on a rule version',
@@ -591,6 +605,7 @@ return [
     'audit_step_refused' => 'This could not be done. The reasons are listed.',
     'audit_run_rejected' => 'This audit could not be opened. The reasons are listed.',
     'audit_run_not_found' => 'No such audit run for this legal entity.',
+    'audit_period_not_found' => 'This audit has no such period.',
     'audit_finding_not_found' => 'No such audit finding for this legal entity.',
     'audit_window_ends_before_it_starts' => 'The end of the audit window is before its start.',
 
@@ -600,7 +615,12 @@ return [
     'screening_needs_the_parties_key' => 'The screening position is withheld: it needs permission to view sensitive parties.',
     'screening_is_never_clear_without_a_dated_list' => 'A screening run against a list of unknown age is reported as stale, never as clear. This platform publishes no identity conclusion of its own.',
     'controls_incomplete_is_not_ineffective' => 'A control missing part of its definition is counted as neither effective nor failing. It is reported as incomplete, with the parts it is missing.',
-    'costs_need_verified_books' => 'This legal entity has no verified company link, so there is no set of books to report a legal cost in.',
+    // Why an amount about an entity has no currency to stand in.
+    'no_one_currency' => [
+        'of_its_companies' => 'This entity states no functional currency and its companies do not agree on one, so there is no one currency to say this in.',
+        'of_its_own_entries' => 'This entity states no functional currency and the entries of its own books do not settle on one, so there is no one currency to say this in.',
+        'no_books' => 'This entity states no functional currency and has no books to take one from: no company on Odoo is linked to it with a verified link, and no entries of its own were brought in.',
+    ],
     'costs_are_never_one_number' => 'Money already spent, money still owed and a projection are three figures. They are published separately and never added into one total.',
     'cost_budget' => [
         'no_books' => 'A budget is measured against the books a company keeps on Odoo. No company there is linked to this legal entity with a verified link, so none can be set yet.',
@@ -632,6 +652,9 @@ return [
     'sanctions_list_has_no_names' => 'This list is on record without its names, so nothing can be compared with it.',
 
     // The withholding schedule: how a document stands, and where a treaty's rate stands for its supplier.
+    'withheld_abroad' => [
+        'note' => 'What the documents of customers in other countries show as tax held back. Tax a customer took off only when paying is in no document: record it on the register by hand. Nothing here comes off a tax until it is on the register with its paper and somebody else has approved it.',
+    ],
     'withholding' => [
         'note' => 'Worked out on each supplier\'s document, not on the day it was paid. A supplier is taken to be resident in the country recorded for it, which is not the legal test. Nothing is withheld or paid from here.',
         'state' => [

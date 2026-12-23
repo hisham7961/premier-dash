@@ -183,6 +183,16 @@ integration user the right to manage keys, which is a larger permission than rea
   metadata address was refused when written plainly and accepted when written as a mapped one.
   Tested over every range in every encoding in
   `backend/tests/Unit/Odoo/HostGuardIpRangeTest.php`.
+- **Files that arrive.** A file is checked against its bytes, whatever its name says. Archives and files
+  that carry macros are refused, and nothing in a file is ever run or followed. As delivered, no file is
+  scanned for malware, and every page that shows one says so. Once ClamAV is connected, a file it has not
+  looked at opens for nobody, one it finds something in is never opened again, and somebody with
+  `admin.decide_files` decides whether it is kept shut or destroyed. A scanner that does not answer never
+  counts as clean. docs/RUNBOOK.md §10 says what it takes and how to switch it on.
+- **Photographs and scans** are read on the server by two programs, started without a shell, in an empty
+  folder of their own that is removed afterwards, with no key and no setting of the platform and with a
+  limit on time and memory. What they read is told apart from text that was in the file, and no value is
+  taken from it until somebody has compared it with the paper. docs/RUNBOOK.md §11.
 
 ---
 
@@ -273,6 +283,8 @@ process. If you have been given access and you find something, tell the owner di
 - [ ] `APP_KEY` generated on the server, not copied from anywhere, with one copy kept by the owner
       where the database's backups are not
 - [ ] The disk under the database and the stored files encrypted, by the server or its provider
+- [ ] Decided whether uploaded files are to be scanned for malware, which is off as delivered and takes 3
+      to 4 GB of memory (docs/RUNBOOK.md §10). ClamAV's port reachable from the platform only
 - [ ] `AUDIT_SEAL_KEY` generated on the server, with a copy kept where the database's backups are not
 - [ ] `.env` readable only by the application user (`chmod 600`)
 - [ ] PostgreSQL listening on localhost or a private network only

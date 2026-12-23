@@ -42,13 +42,15 @@ import UiSwitch from '../../components/UiSwitch.vue';
 import DataTable from '../../components/DataTable.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
+import CopyButton from '../../components/CopyButton.vue';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatList } from '../../lib/format.js';
-import { ApiError } from '../../api/client.js';
+import { asWritten } from '../../lib/bilingual.js';
+import { linesOf } from '../../lib/refusals.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -171,16 +173,6 @@ function payload() {
     return body;
 }
 
-function absorb(cause) {
-    if (cause instanceof ApiError && cause.isValidation) {
-        errors.value = Object.fromEntries(
-            Object.entries(cause.errors ?? {}).map(([key, messages]) => [key, messages[0]]),
-        );
-    } else {
-        errors.value = { _: cause.message };
-    }
-}
-
 async function submit() {
     busy.value = true;
     errors.value = {};
@@ -195,7 +187,7 @@ async function submit() {
         }
         await load();
     } catch (cause) {
-        absorb(cause);
+        errors.value = linesOf(cause);
     } finally {
         busy.value = false;
     }
@@ -222,7 +214,7 @@ async function submitPassword() {
         ui.toast(t('admin.users.passwordSet'), 'success');
         await load();
     } catch (cause) {
-        absorb(cause);
+        errors.value = linesOf(cause);
     } finally {
         busy.value = false;
     }
@@ -248,9 +240,13 @@ async function remove(user) {
     }
 }
 
+/** An account that came back, and the password it came back with, which the server says this once. */
+const restored = ref(null);
+
 async function restore(user) {
     try {
-        await admin.restoreUser(user.id);
+        const { meta } = await admin.restoreUser(user.id);
+        restored.value = { name: user.name, password: meta.temporary_password };
         await load();
     } catch (cause) {
         ui.toast(cause.message, 'danger');
@@ -279,6 +275,11 @@ onMounted(load);
                 :state="state"
                 @retry="load"
             >
+                <template #cell-name="{ row }">
+                    {{ row.name }}
+                    <!-- Whoever gave somebody their password is no second person beside them until they have chosen another. -->
+                    <span v-if="row.password_given_by" class="t-body-sm muted block">{{ t('admin.users.passwordGivenBy', { name: asWritten(row.password_given_by) }) }}</span>
+                </template>
                 <template #cell-identifier="{ row }">
                     <bdi class="mono">{{ row.sign_in_identifier }}</bdi>
                     <!--
@@ -311,10 +312,9 @@ onMounted(load);
                 </template>
                 <template #cell-actions="{ row }">
                     <span class="actions">
-                        <template v-if="!row.is_owner">
+                        <template v-if="!row.is_owner && !row.is_deactivated">
                             <button type="button" class="link" @click.stop="startEdit(row)">{{ t('app.edit') }}</button>
                             <button
-                                v-if="!row.is_deactivated"
                                 type="button"
                                 class="link"
                                 @click.stop="setActive(row, !row.is_active)"
@@ -362,7 +362,7 @@ onMounted(load);
                     tone="info"
                     icon="✓"
                     :title="t('admin.users.created')"
-                    :body="t('admin.users.createdHint')"
+                    :body="`${t('admin.users.createdHint')} ${t('admin.users.notSecondYet')}`"
                 />
                 <UiButton variant="primary" @click="open = false">{{ t('app.close') }}</UiButton>
             </div>
@@ -440,6 +440,8 @@ onMounted(load);
                     {{ twoFactorRequired ? t('admin.users.twoFactorRequired') : t('admin.users.twoFactorOptional') }}
                 </p>
 
+                <p v-if="editing?.made_by" class="t-body-sm muted">{{ t('admin.users.madeBy', { name: asWritten(editing.made_by) }) }}</p>
+
                 <p v-if="errors._" class="t-body-sm error">{{ errors._ }}</p>
             </div>
 
@@ -459,7 +461,7 @@ onMounted(load);
                     tone="warning"
                     icon="!"
                     :title="t('admin.users.setPassword')"
-                    :body="t('admin.users.setPasswordHint')"
+                    :body="passwordFor?.id === auth.user?.id ? t('admin.users.setPasswordHint') : `${t('admin.users.setPasswordHint')} ${t('admin.users.notSecondYet')}`"
                 />
 
                 <UiField
@@ -487,12 +489,42 @@ onMounted(load);
                 <UiButton variant="primary" :loading="busy" @click="submitPassword">{{ t('app.save') }}</UiButton>
             </template>
         </UiModal>
+
+        <UiModal
+            :open="Boolean(restored)"
+            :title="t('admin.users.restoredTitle', { name: asWritten(restored?.name) })"
+            @close="restored = null"
+        >
+            <div v-if="restored" class="form">
+                <UiField :label="t('admin.users.oneTimePassword')" for-id="one-time-password" :hint="t('admin.users.oneTimePasswordHint')">
+                    <div class="once">
+                        <output id="one-time-password" class="once__password mono" dir="ltr">{{ restored.password }}</output>
+                        <CopyButton :text="restored.password" :label="t('admin.users.copyPassword')" :copied="t('app.copied')" />
+                    </div>
+                </UiField>
+            </div>
+
+            <template #footer>
+                <UiButton variant="primary" @click="restored = null">{{ t('app.close') }}</UiButton>
+            </template>
+        </UiModal>
     </PageBody>
 </template>
 
 <style scoped>
 .form { display: flex; flex-direction: column; gap: 14px; }
 .companies { display: flex; flex-direction: column; gap: 4px; }
+.once { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.once__password {
+    padding: 8px 12px;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    user-select: all;
+    overflow-wrap: anywhere;
+}
 .created { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 .actions { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
 .link {

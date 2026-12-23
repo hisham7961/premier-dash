@@ -6,11 +6,13 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Closing\ClosingScope;
+use App\Models\Approval;
 use App\Models\Company;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ClosesBooks;
 use Tests\Support\MirroredBooks;
@@ -168,15 +170,20 @@ final class ClosingBankStatementTest extends TestCase
         $asked = $this->page($id, $blind)['readiness']['exceptions'][0];
         self::assertNull($asked['because']);
         self::assertStringNotContainsString('statement', $asked['missing']);
-        $this->callAs($blind, 'POST', '/api/v1/legal/approvals/'.$asked['waiting']['approval_id'].'/approval', [
-            'seen_digest' => $this->approvalWaitingOn($id)->payload_digest, 'qualification' => 'Chartered accountant',
-        ])->assertUnprocessable()->assertJsonPath('problems', ['cannot_read_what_is_missing']);
+        // What waits is about the exception and not about the period, and the second name is asked for on its own.
+        $yes = function (User $by) use ($id): TestResponse {
+            $waits = Approval::query()->withoutGlobalScopes()->findOrFail($this->page($id, $by)['readiness']['exceptions'][0]['waiting']['approval_id']);
+
+            return $this->callAs($by, 'POST', '/api/v1/legal/approvals/'.$waits->id.'/approval', [
+                'seen_digest' => $waits->payload_digest, 'qualification' => 'Chartered accountant',
+            ]);
+        };
+        $yes($blind)->assertUnprocessable()->assertJsonPath('problems', ['cannot_read_what_is_missing']);
 
         foreach (range(1, 2) as $_) {
-            $approver = $this->userWith([
+            $yes($this->userWith([
                 Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_CLOSING, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_BANK_BALANCES,
-            ], [(int) $this->company->id]);
-            $this->agreesTo($id, $approver);
+            ], [(int) $this->company->id]))->assertOk();
         }
 
         self::assertNull($this->step($this->page($id)['readiness'])['held_by']);

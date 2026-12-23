@@ -1,7 +1,7 @@
 /// What the audit pages ask of the server.
 ///
 /// Two engines that stay two, as they are behind it: the checks on the records of one company a
-/// legal entity answers for, and the entity's past tax periods, each against the rule that was in
+/// legal entity answers for, and the entity's past periods, each against the rules that were in
 /// force on its own dates.
 library;
 
@@ -109,19 +109,27 @@ class AuditRepository {
     body: {'company_id': companyId, 'format': format, 'state': state},
   );
 
-  // ─── Past tax periods against their own rules ───
+  // ─── Past periods against their own rules ───
 
   Future<Map<String, dynamic>> comparisons() => _api.get(_periods);
 
-  Future<Map<String, dynamic>> comparison(int id) => _api.get('$_periods/$id');
+  /// What one comparison came to. The duties of a year stand in it only where [period] names one.
+  Future<Map<String, dynamic>> comparison(int id, {String? period}) =>
+      _api.get('$_periods/$id', query: {'period': ?period});
 
+  /// [frequency] is left out where what is compared has one length of its own.
   Future<Map<String, dynamic>> startComparison({
-    required String frequency,
+    required String subject,
     required String to,
+    String? frequency,
     String? from,
-  }) => _api.post(_periods, body: {'frequency': frequency, 'to': to, 'from': ?from});
+  }) => _api.post(
+    _periods,
+    body: {'subject': subject, 'frequency': ?frequency, 'to': to, 'from': ?from},
+  );
 
-  /// The next few periods. A comparison goes forward only while somebody is looking at it.
+  /// The next few periods of a tax on sales, which goes forward only while somebody is looking at
+  /// it. Any other comparison is put back to work, where it had stopped.
   Future<Map<String, dynamic>> continueComparison(int id) => _api.post('$_periods/$id/passes');
 
   Future<Map<String, dynamic>> askAboutPeriod(int finding, Map<String, dynamic> asked) => _api.post(

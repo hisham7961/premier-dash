@@ -10,6 +10,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\Derived\StateInTheBooks;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
@@ -17,6 +18,8 @@ use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Products\ProductRequirement;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
+use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\TaxRelief;
@@ -40,6 +43,27 @@ final class RuleGrammar
     /** The fields of a rule that say so. */
     private const SHARES = ['rate_share', 'penalty_share', 'taxable_base'];
 
+    /**
+     * What is asked only beside certain answers to another question, and whether it has to be answered then.
+     *
+     * @var array<string, array<string, array{field: string, is: list<string>, needed: bool}>>
+     */
+    private const BESIDE = [
+        RuleOutcome::PROFIT_DIVISION => [
+            'sales_parts' => self::BY_SHARES, 'wages_parts' => self::BY_SHARES, 'property_parts' => self::BY_SHARES, 'people_parts' => self::BY_SHARES,
+            'divided_when' => ['needed' => true] + self::BY_SHARES,
+        ],
+        RuleOutcome::DOUBLE_TAX_RELIEF => [
+            'left_out_percent' => ['field' => 'relief_method', 'is' => [DoubleTaxRelief::EXEMPTION], 'needed' => true],
+            'losses_too' => ['field' => 'relief_method', 'is' => [DoubleTaxRelief::EXEMPTION], 'needed' => false],
+            'credit_limit' => ['field' => 'relief_method', 'is' => [DoubleTaxRelief::CREDIT], 'needed' => true],
+            'income_counted' => ['field' => 'credit_limit', 'is' => [DoubleTaxRelief::LIMITED], 'needed' => true],
+            'limited_for' => ['field' => 'credit_limit', 'is' => [DoubleTaxRelief::LIMITED], 'needed' => true],
+        ],
+    ];
+
+    private const BY_SHARES = ['field' => 'divided_by', 'is' => [ProfitDivision::SHARES], 'needed' => false];
+
     /** @return array<string, mixed> */
     public static function offered(): array
     {
@@ -57,6 +81,10 @@ final class RuleGrammar
             'windows' => array_map(static fn (string $one): array => ['code' => $one, ...RuleWords::period($one)], DerivedFigure::WINDOWS),
             // The states, emirates and governorates on record, for a figure that is of one of them.
             'states' => StateInTheBooks::offered(),
+            // The part of what was sold or bought a figure can be kept to, and how it then reads.
+            'parts' => array_map(static fn (string $of): array => [
+                'code' => $of, ...RuleWords::say('part_of_trade.'.$of), 'named' => RuleWords::say('kept_to.'.$of),
+            ], PartOfTrade::ALL),
             // What a company can be registered for, where that or a place of its own is asked about,
             // and the forms the rules on file describe, for a rule that asks about the company itself.
             'registrations' => RuleWords::offered('registered_for', LegalRegistrationKind::KNOWN),
@@ -120,6 +148,7 @@ final class RuleGrammar
                     $field === 'requirement' => 'demands',
                     default => array_key_exists($type, self::lists()) ? $type : null,
                 },
+                'beside' => self::BESIDE[$kind][$field] ?? null,
             ];
         }
 
@@ -173,6 +202,12 @@ final class RuleGrammar
             'duty_event' => RuleWords::offered('event', DutyEvent::ALL),
             'renewable' => RuleWords::offered('renewable', DutyEvent::RENEWABLE),
             ...array_combine(array_values(self::SHARE_OF), array_map(ShareOf::offered(...), array_keys(self::SHARE_OF))),
+            'division' => RuleWords::offered('division', ProfitDivision::WAYS),
+            'division_moment' => RuleWords::offered('division_moment', ProfitDivision::MOMENTS),
+            'relief_method' => RuleWords::offered('relief_method', DoubleTaxRelief::METHODS),
+            'credit_limit' => RuleWords::offered('credit_limit', DoubleTaxRelief::LIMITS),
+            'income_counted' => RuleWords::offered('income_counted', DoubleTaxRelief::INCOMES),
+            'limited_for' => RuleWords::offered('limited_for', DoubleTaxRelief::REACHES),
             'tax_type' => self::keyed(RuleCitation::taxes()),
             // What a limit can be measured on: what the books add up to, and what was sold where.
             'derived_key' => array_map(
@@ -208,17 +243,18 @@ final class RuleGrammar
         return $offered;
     }
 
-    /** @return list<array<string, mixed>> what the platform works out, whether it is over a window, and whether it is of one country or state */
+    /** @return list<array<string, mixed>> what the platform works out, whether it is over a window, whether it is of one country or state, and what it can be kept to */
     private static function figures(): array
     {
         $one = static fn (string $key, bool $over, ?string $unit): array => [
             'code' => $key, ...(array) FigureName::of($key), 'type' => RuleInputs::DECIMAL,
             'over' => $over, 'unit' => $unit, 'country' => DealingFigure::namesACountry($key), 'state' => DealingFigure::namesAState($key),
+            'parts' => PartOfTrade::offeredFor($key),
         ];
 
         return [
             ...array_map(
-                static fn (string $key): array => $one($key, true, DealingFigure::isANumber($key) ? 'count' : null),
+                static fn (string $key): array => $one($key, ! DealingFigure::isOfADay($key), DealingFigure::isANumber($key) ? 'count' : null),
                 [...DerivedFigure::all(), ...array_keys(DealingFigure::catalogue())],
             ),
             ...array_map(static fn (string $key): array => $one($key, false, OwnershipFigure::UNIT), array_keys(OwnershipFigure::catalogue())),

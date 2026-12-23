@@ -242,6 +242,40 @@ final class ThresholdPolicyApiTest extends TestCase
     }
 
     #[Test]
+    public function what_another_account_shares_is_refused_like_a_number_that_never_was(): void
+    {
+        // Shared within one Odoo account is not shared with everybody: that a row names no company says
+        // nothing about which account it came from.
+        [, , , $far] = $this->seedTwoConnections();
+        $theirs = [
+            'product_id' => Product::query()->create([
+                'odoo_connection_id' => $far->id, 'odoo_id' => 951, 'company_id' => null,
+                'name' => 'Far product', 'product_type' => 'consu', 'is_storable' => true,
+                'uom_name' => 'Units', 'list_price' => '1.000', 'standard_price' => '0.500',
+                'currency_code' => 'SAR', 'active' => true, 'synced_at' => now(),
+            ])->id,
+            'supplier_id' => DB::table('partners')->insertGetId([
+                'odoo_connection_id' => $far->id, 'odoo_id' => 4401, 'company_id' => null,
+                'name' => 'Far supplier', 'is_company' => true, 'is_supplier' => true,
+                'supplier_rank' => 3, 'active' => true, 'created_at' => now(), 'updated_at' => now(),
+            ]),
+        ];
+        $manager = $this->manager();
+
+        foreach ($theirs as $field => $id) {
+            [$there, $nowhere] = array_map(fn (int $number): array => $this->actingAs($manager)
+                ->postJson($this->url(), ['company_id' => $this->companyId, $field => $number, 'lead_time_days' => '4'])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors([$field])
+                ->json(), [$id, 999999]);
+
+            $this->assertSame($nowhere, $there, "the answer about {$field} tells whether another account has it");
+        }
+
+        $this->assertSame(0, DB::table('inventory_thresholds')->count());
+    }
+
+    #[Test]
     public function a_partner_who_is_not_a_supplier_is_refused(): void
     {
         $customer = DB::table('partners')->insertGetId([

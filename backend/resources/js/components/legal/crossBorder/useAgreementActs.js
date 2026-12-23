@@ -5,7 +5,7 @@
 import { crossBorder as api, legal } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
 import { choices as listed, today } from '../../../lib/legalRisk.js';
-import { AGREEMENT_KINDS, ALLOCATION_BASES, DAY_COUNTS, EVIDENCE_PURPOSES, PRICE_BASES, SIDES, amountText, percentText } from '../../../lib/agreements.js';
+import { AGREEMENT_KINDS, ALLOCATION_BASES, DAY_COUNTS, EVIDENCE_PURPOSES, PRICE_BASES, SIDES, agreementName, amountText, percentText } from '../../../lib/agreements.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -72,7 +72,7 @@ export function useAgreementActs(dialog, entity) {
 
         change: (one) => dialog.ask(async () => ({
             title: word('change'),
-            body: one.title,
+            body: agreementName(one, t),
             size: 'lg',
             held: {
                 title: one.title, covers: one.covers, our_side: one.our_side, currency_code: one.currency,
@@ -83,7 +83,8 @@ export function useAgreementActs(dialog, entity) {
                 gross_amount: one.terms.gross_amount?.amount,
                 shareholding_fact_id: one.terms.shareholding ? String(one.terms.shareholding.fact_id) : '',
             },
-            fields: await terms(() => one.kind),
+            // What this reader is not told stays as it is on record.
+            fields: (await terms(() => one.kind)).filter(({ key }) => key !== 'title' || !one.title_withheld),
             send: (body) => api.changeAgreement(entity.value, one.id, body),
         }), 'change'),
 
@@ -171,6 +172,8 @@ export function useAgreementActs(dialog, entity) {
             fields: [
                 { key: 'paid_on', type: 'date', label: t('legal.crossBorder.withhold.paidOn'), required: true },
                 { key: 'gross', type: 'percent', label: `${t('legal.crossBorder.withhold.gross')} (${one.currency})`, hint: t('legal.crossBorder.withhold.grossHint') },
+                // Only whoever receives a payment knows what it cost to earn, and only its own country asks.
+                ...(one.we_pay === false ? [{ key: 'costs', type: 'number', label: t('app.inCurrency', { label: t('legal.crossBorder.withhold.costs'), currency: one.currency }), hint: t('legal.crossBorder.withhold.costsHint') }] : []),
             ],
             send: (body) => api.addToAgreement(entity.value, one.id, 'withholding', { ...body, ...within(span) }),
             said: t('legal.crossBorder.answer.asked'),

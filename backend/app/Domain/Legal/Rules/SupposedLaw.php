@@ -19,14 +19,14 @@ use Closure;
  * and a tax on a whole year refuses a year that straddles two rates: neither says what the new wording
  * comes to over a year, which is the question.
  *
- * Only rates and reliefs are supposed. Losses are carried through years that each had a law of their
- * own, and those years stay as they were.
+ * Only rates, reliefs and how a profit is divided are supposed. Losses are carried through years that
+ * each had a law of their own, and those years stay as they were.
  *
  * Nothing is saved, and it ends when the work does, whichever way that ends.
  */
 final class SupposedLaw
 {
-    private const ABOUT = [RuleOutcome::RATE, RuleOutcome::EXEMPTION];
+    private const ABOUT = [RuleOutcome::RATE, RuleOutcome::EXEMPTION, RuleOutcome::PROFIT_DIVISION, RuleOutcome::DOUBLE_TAX_RELIEF];
 
     private static ?self $supposed = null;
 

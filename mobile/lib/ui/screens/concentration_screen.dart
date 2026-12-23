@@ -106,7 +106,7 @@ class _ConcentrationScreenState extends State<ConcentrationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('abc.title')),
+        title: ScreenTitle(strings('abc.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: switch ((options, _optionsFailure)) {
@@ -589,7 +589,7 @@ class _Entry extends StatelessWidget {
           const SizedBox(height: 4),
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 28),
-            child: Row(
+            child: Wrap(
               children: [
                 if (entry.classText(arabic) != null)
                   Padding(

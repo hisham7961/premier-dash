@@ -9,6 +9,7 @@ import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { comma, howFar, said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({
     /** An entry of `GET /legal/calendar`. */
@@ -18,6 +19,10 @@ const props = defineProps({
 });
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
+
+/** An adviser is told of days in records whose own page is not among theirs. */
+const page = computed(() => opens(props.entry.link));
 
 const title = computed(() => (props.entry.is_title_withheld ? t('legal.calendar.withheld') : said(props.entry.title, locale.value) ?? said(props.entry.kind, locale.value)));
 
@@ -46,7 +51,7 @@ const fallsOn = computed(() => (props.entry.moved_from
   <div class="dated">
     <div class="dated__what">
       <p class="dated__title" :class="{ 'dated__title--withheld': entry.is_title_withheld }">
-        <router-link v-if="entry.link" :to="entry.link">{{ title }}</router-link>
+        <router-link v-if="page" :to="page">{{ title }}</router-link>
         <template v-else>{{ title }}</template>
       </p>
       <p class="dated__line">{{ about }}</p>

@@ -8,6 +8,9 @@ How to read the third column:
 
 - A name with dots is a setting. The name in capitals beside it is its variable in `.env`. After a change
   the configuration is cached again and the workers start again, as at the end of [`UPGRADE.md`](UPGRADE.md).
+  With Docker the variable goes into `.env.prod`, and `compose up -d` starts the containers again with it.
+  Leave out what you do not change: a name with nothing behind it does not stand for the number here, and
+  for most settings it means 0.
   A setting without a variable is changed in its file under `backend/config/`.
 - A name with `::` is fixed in the program. Changing it is a change of the program.
 - "limiter" is a count per minute or hour, kept in Redis. All of them answer 429 with the seconds to
@@ -91,9 +94,10 @@ works it out, the others wait for it.
 |---|---|---|---|
 | Attempts on one account | 5 a minute | limiter `login` | 429 |
 | Attempts from one address | 20 a minute | limiter `login` | 429 |
-| Wrong passwords in a row | 5 | `premier.login.max_attempts`, `LOGIN_MAX_ATTEMPTS` | The account is locked, and an entry is written in the audit log |
+| Wrong passwords and codes in a row, at whatever door | 5 | `premier.login.max_attempts`, `LOGIN_MAX_ATTEMPTS` | The account is locked, and an entry is written in the audit log |
 | How long it stays locked | 15 minutes | `premier.login.lockout_minutes`, `LOGIN_LOCKOUT_MINUTES` | It opens by itself |
 | Codes of the second factor in one sign-in | 10 a minute | limiter `two-factor` | 429 |
+| A code from the authenticator that was right | 120 seconds | `SecondFactorCheck::A_CODE_LIVES_SECONDS` | It is remembered that long, which is longer than it is good for, and is not taken a second time at any door |
 | The password asked for again inside a session | 5 a minute | limiter `password-verify` | 429 |
 | A sign-in on one device | 10,080 minutes | `premier.token_ttl_minutes`, `SANCTUM_TOKEN_TTL_MINUTES` | The device signs in again |
 | After the password was given for an administrative act | 15 minutes | `premier.admin_reauth_window_minutes`, `ADMIN_REAUTH_WINDOW_MINUTES` | The password is asked for again |
@@ -108,6 +112,11 @@ works it out, the others wait for it.
 | A recovery nobody finished | 24 hours | `RecoveryTerms::STANDS_HOURS` | It ends within five minutes, and the person can sign in again |
 | Recoveries of one account in 7 days | 3 | `RecoveryTerms::OPENED_PER_PERSON` | Refused with a sentence |
 | Recoveries opened by one administrator in 24 hours | 10 | `RecoveryTerms::OPENED_PER_ADMINISTRATOR` | Refused with a sentence |
+| How long a second person has to agree to a recovery | 24 hours | `RecoveryTerms::SECOND_PERSON_HOURS` | The recovery is over, and the person can sign in again |
+| After somebody else gave a person a password or another name to sign in with | 14 days | `RecoveryTerms::CHANGED_DAYS` | Until then a recovery of their account takes a second person, unless an owner opens it |
+| After a person stopped a recovery of their account | 30 days | `RecoveryTerms::CONTESTED_DAYS` | Until then the next one takes a second person |
+| Attempts to stop a recovery, for one name from one address | 5 a minute | limiter `recovery-stop` | 429, and the answer names what else can be done. Nobody can use it up from another address |
+| The same from one address, whatever the name | 20 a minute | limiter `recovery-stop` | The same |
 
 ## 5. Work behind the screens
 
@@ -230,6 +239,8 @@ question that does not fit is refused.
 | Entries of the calendar, in each of its three lists | 500 | `CalendarView::LIMIT` | The numbers above count all of them |
 | Longest period of the calendar | 366 days | `LegalCalendarController::LONGEST_DAYS` | Refused with 422 |
 | Pieces of work in the inbox | 500 | `Inbox::LIMIT` | The 500 with the nearest dates are listed; the numbers above count all |
+| Finished work on the list of everybody's work | 500 | `Inbox::LIMIT` | The latest 500 of what was asked for are listed, and the page says that only those were looked through. What is still to do is listed whole |
+| Finished work on the page of what it was about | 10 | `WorkAbout::FINISHED` | The latest 10 are shown. What is still to do is all there, and what is older is on the list of everybody's work |
 | Records behind one number of the control tower | 50 | `References::CAP` | The number is exact, the first 50 are linked |
 | Entities compared side by side | 10 | `LegalGroupComparisonController::MOST_AT_ONCE` | The next page has the rest |
 | Plans compared side by side for what they would bring in law | 5 | `ScenariosSideBySide::LIMIT` | Refused with 422 |
@@ -259,6 +270,9 @@ question that does not fit is refused.
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |
 | Size of such a file | 10 MB | `EntityBooksController::LARGEST_KILOBYTES` | Refused with a sentence |
+| Accounts offered when an entry is typed | 300 | `OwnBooks::MOST_ACCOUNTS` | The form says how many there are. One that is not in the list is typed by its name |
+| Entries out of files shown under one month | 200 | `EntityEntriesController::LINES_SHOWN` | The latest are shown, and the page says how many there are |
+| Days in one statement or check of a company's own books | 3 years | `EntityStatementsController::LONGEST_YEARS` | Refused with a sentence |
 | A workbook once it is unpacked | 100 MB | `TableFile::MOST_UNPACKED` | Refused with a sentence |
 | Rows in one sanctions list | 100,000 | `SanctionsLists::MOST_ROWS` | The whole list is refused |
 | The files of one filing taxonomy, together | 24 MB | `TaxonomyLibrary::MOST_BYTES` | The file that crosses it is refused |
@@ -290,7 +304,7 @@ Notices have ceilings that keep one bad night from becoming a thousand messages:
 |---|---|---|---|
 | Records one kind of notice looks at in one run | 200 | `premier.notifications.detector_row_limit`, `PREMIER_DETECTOR_ROW_LIMIT` | The rest is not told, now or later. The run and the log say that there was more |
 | How old something may be to be told | 48 hours | `premier.notifications.max_event_age_hours` | No notice. It is still on its page |
-| Before a notice nobody took on is sent again | 48 hours | `premier.notifications.escalate_after_hours`, `NOTIFICATIONS_ESCALATE_AFTER_HOURS` | It is sent once more, to the people who can act on it, and never a third time |
+| Before a notice nobody took on is sent again | 48 hours | `premier.notifications.escalate_after_hours`, `NOTIFICATIONS_ESCALATE_AFTER_HOURS` | It is sent once more, to the people who can act on it, and never a third time. What is still open after its day is asked about again under a notice of its own: once a week for a month, then every 30 days |
 
 ## 10. The server in front
 

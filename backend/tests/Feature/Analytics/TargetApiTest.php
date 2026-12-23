@@ -10,6 +10,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\TargetMetrics;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\SalesTarget;
 use App\Models\User;
@@ -313,6 +314,9 @@ final class TargetApiTest extends TestCase
         self::assertSame('300000.000000', $fresh->target_amount);
         self::assertSame('AED', $fresh->currency_code);
         self::assertSame('Raised after the Q1 review.', $fresh->note);
+
+        // The trail is read by the companies of its reader, so the change is filed under the one it was on.
+        self::assertSame((int) $this->mine->id, AuditLog::query()->where('action', 'admin.target_updated')->sole()->company_id);
     }
 
     #[Test]

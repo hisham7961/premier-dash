@@ -89,6 +89,79 @@ String countedIn(Strings strings, String part, Json cell) {
   ]);
 }
 
+String _whyMissing(Strings strings, Object? amount) =>
+    Metric.from(amount).refusalText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
+    strings('metric.unavailable');
+
+String _linesNamed(Strings strings, List<Json> lines) =>
+    together(strings, [for (final line in lines) labelOf(strings, line['called'], '')]);
+
+/// Why none of what was sold and bought can be told, or null where some of it can: one reason that
+/// holds for all of it, or that this reader's role opens none of it.
+String? whyNothingIsTraded(Strings strings, List<Json> lines) {
+  final open = lines.where((line) => line['is_open'] == true).toList();
+  if (open.isEmpty) return strings('legal.crossBorder.traded.closed');
+
+  final reasons = {
+    for (final line in open)
+      mapOf(line['amount'])['state'] == 'unavailable' ? _whyMissing(strings, line['amount']) : null,
+  };
+
+  return reasons.length == 1 ? reasons.single : null;
+}
+
+/// What stands beneath some lines of it: why a figure is missing, each reason once, and what is not
+/// open to this reader.
+List<String> tradedNotes(Strings strings, List<Json> lines) {
+  final missing = <String, List<Json>>{};
+  for (final line in lines) {
+    if (mapOf(line['amount'])['state'] != 'unavailable') continue;
+    missing.putIfAbsent(_whyMissing(strings, line['amount']), () => []).add(line);
+  }
+  // A part is closed with the line it is a part of, which says so for both.
+  final closed = [
+    for (final line in lines)
+      if (line['is_open'] == false && line['is_part'] != true) line,
+  ];
+
+  return [
+    for (final MapEntry(key: why, value: those) in missing.entries)
+      strings('legal.crossBorder.traded.about', {'name': _linesNamed(strings, those), 'what': why}),
+    if (closed.isNotEmpty)
+      strings('legal.crossBorder.dealing.withheld', {'names': _linesNamed(strings, closed)}),
+  ];
+}
+
+/// Sales by category as lines: each category, then the smaller ones together, then what is filed
+/// under none.
+List<Json> categoryRows(Strings strings, Json categories) {
+  final others = mapOrNull(categories['others']);
+  final none = mapOrNull(categories['none']);
+
+  return [
+    for (final row in rowsOf(categories['rows']))
+      {
+        'called': {'en': row['category']},
+        'amount': row['amount'],
+      },
+    if (others != null)
+      {
+        'called': {
+          'en': strings.plural(
+            'legal.crossBorder.traded.otherCategories',
+            (others['count'] as num).toInt(),
+          ),
+        },
+        'amount': others['amount'],
+      },
+    if (none != null)
+      {
+        'called': {'en': strings('legal.crossBorder.traded.noCategory')},
+        ...none,
+      },
+  ];
+}
+
 /// The kinds of agreement something is paid under, so that a tax may be withheld from it.
 const paidUnder = ['loan', 'management_fee', 'royalty', 'dividend'];
 
@@ -240,6 +313,13 @@ String partyFactText(Strings strings, Json fact) => switch (fact) {
 String partyName(Strings strings, Object? party) => switch (mapOf(party)['name']) {
   final String name when name.isNotEmpty => named(name),
   _ => strings('legal.crossBorder.party.withheld'),
+};
+
+/// What an agreement is called. Whoever typed that often named the other side in it, so somebody who
+/// may not be told who that is reads the kind of agreement in its place.
+String agreementName(Strings strings, Json one) => switch (one['title']) {
+  final String name when name.isNotEmpty => name,
+  _ => strings('legal.crossBorder.agreement.kind.${one['kind']}'),
 };
 
 /// The terms this kind of agreement has, each with its name. What nobody filled in is left out.

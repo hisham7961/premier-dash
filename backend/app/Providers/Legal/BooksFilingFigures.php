@@ -81,8 +81,11 @@ final class BooksFilingFigures implements FilingFigures
         ],
         CorporateTaxComputation::KIND => [
             CorporateTaxComputation::ACCOUNTING_PROFIT => ['Accounting profit', 'الربح المحاسبي'],
+            CorporateTaxComputation::TAXED_HERE => ['Part of the profit taxed in this place', 'ما يخضع من الربح للضريبة في هذا المكان'],
+            CorporateTaxComputation::LOSSES => ['Losses of earlier periods set against it', 'خسائر فترات سابقة مخصومة منه'],
             CorporateTaxComputation::TAXABLE_PROFIT => ['Taxable profit', 'الربح الخاضع للضريبة'],
             CorporateTaxComputation::CHARGE => ['Tax on profit', 'الضريبة على الأرباح'],
+            CorporateTaxComputation::CREDITS => ['Credits counted', 'الائتمانات المحتسبة'],
             CorporateTaxComputation::DUE => ['Tax on profit after credits', 'الضريبة على الأرباح بعد الائتمانات'],
         ],
         WithholdingReturn::KIND => [
@@ -404,7 +407,11 @@ final class BooksFilingFigures implements FilingFigures
         $amount = $line?->amount('amount');
 
         if ($amount !== null) {
-            return Metric::ok(Money::of($amount, (string) $statement->currency));
+            $money = Money::of($amount, (string) $statement->currency);
+
+            return $line->isEstimate
+                ? Metric::estimated($money, (string) $line->note, [], (string) $line->noteAr)
+                : Metric::ok($money);
         }
 
         // A line it does not have is not a line of nought. Whoever files it says which of the two it is.

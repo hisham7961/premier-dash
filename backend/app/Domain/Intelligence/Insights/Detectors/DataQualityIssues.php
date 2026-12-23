@@ -168,12 +168,12 @@ final class DataQualityIssues implements Detector
                 [
                     'en' => $report['counts']['unknowns'] === 0
                         ? 'Every condition could be evaluated for this scope.'
-                        : $report['counts']['unknowns'].' condition(s) could not be evaluated at all '
-                            .'and are reported as unknown rather than clean, so this card is not a '
+                        : 'Conditions that could not be evaluated at all: '.$report['counts']['unknowns']
+                            .'. They are reported as unknown rather than clean, so this card is not a '
                             .'statement that nothing else is wrong.',
                     'ar' => $report['counts']['unknowns'] === 0
                         ? 'أمكن تقييم كل حالة ضمن هذا النطاق.'
-                        : 'تعذّر تقييم '.$report['counts']['unknowns'].' حالة إطلاقاً، وتُعرض مجهولةً '
+                        : 'حالات تعذّر تقييمها إطلاقاً: '.$report['counts']['unknowns'].'. وتُعرض مجهولةً '
                             .'لا سليمة، فليست هذه البطاقة تصريحاً بأن لا خطأ سواها.',
                 ],
             ],

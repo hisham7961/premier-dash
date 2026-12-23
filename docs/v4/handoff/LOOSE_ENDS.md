@@ -4,11 +4,21 @@ What an engineer saw in somebody else's part, and nobody has yet. The lead takes
 
 | # | What | Seen by | State |
 |---|---|---|---|
-| 2 | Whoever may approve a change of tax settings and has no `legal.view` gets no notice that one waits: the type `legal_approval_pending` asks for `legal.view` and leads to `/legal/approvals`. The same for a cash plan and a purchase. | d3 | piece `work` was told by its brief; see at its hand-in |
-| 4 | Web, steps of forming and closing (`useLifecycleActs.js`, `CaseSection.vue`): a correction opens empty with today as its day, so the earlier day and an extra document are lost unless given again; none is offered once the work is finished; a tax registration that is over is offered. The phone does each of them right and can be copied. | acts | given to `company` |
-| 5 | Web, decisions (`useDecisionActs.js`, `ProofSection.vue`): what needs `legal.approve_actions` is offered to every writer and then refused; the day of filing is not marked as needed; a title in Arabic alone is sent and refused; the notice about the last proof of existence is not shown. | acts | given to `company` |
 | 10 | Phone: `_Change` in `change_screen.dart` and `_Source` in `source_screen.dart` are longer than the 520 lines `legal_shared_parts_test` allows a class. | add, run | open |
-| 13 | `Quality/Checks/StaleRecords.php` puts the technical name of a step into its sentence. | v1 | `mend` has the file open |
 | 15 | Phone: on eleven pages the main button does nothing until their list has arrived. | v1 | for `pages` |
-| 17 | R30.14, the review of the assistant on a schedule, has no test. | v1 | open |
-| 18 | `FiledTax::firstHandedInOn()` opens the books of `company_id`, which a return without a company on Odoo does not have. | the lead | `own` has the file open; see at its hand-in |
+| 19 | Both forms for a new record offer a duty recorded by hand without its name (`choices.js`, `compliance_form.dart`). | several | `mend` has mended it (`8913bb2a`); look on the phone |
+| 20 | `RiskPapers::numbered()` repeats `DocumentLinks::numbered()`: call that one. | risk | open |
+| 21 | `FinesOnTaxes` and `RiskFineView::offer` name books by `company_id` and have to take the books of a company outside Odoo too. | risk | open, after `own` |
+| 22 | Over two Odoo accounts a figure counts as measured as soon as one of them was read (`FinanceMetrics::neverSynced`). | p1 | `mend` changed it (`8913bb2a`); look whether that settles it |
+| 23 | The phone's findings of data quality open only pages about accounts. | accounts | open |
+| 24 | No test of the server holds the legal form or the choices of a register in the lists over all companies. | wide | open |
+| 25 | The evaluation corpus has no case for a figure that is an estimate. | p1 | open |
+| 27 | Phone: a refusal to ask what became of a filing can stand twice on the page of the filing. | file | open |
+| 28 | Phone: the search by name does not know the pages under Settings, files set aside among them; the web's does. | engines | open |
+| 29 | Phone: a form, a layout or a taxonomy that the search finds opens the page of filings, because setting them up stays on the web. | center | stays, unless `pages` finds better |
+| 30 | Both clients set goals for three figures of sales and the budget for legal costs; the other budgets the server takes have no form. | center | open |
+| 31 | The stand-ins of `LegalEntityIsolationTest` for an executive review, a tax registration, a presence, a kept working of a tax and a filing are thinner than what the engines write, so five addresses answer 500 there and two equal errors are compared. | work | open |
+| 32 | A tax that is split between two accounts, or owed by the buyer, posts two lines that name one base, and the registered figures for the base of a tax add both. | lead | for the second half of the review, then to be mended |
+| 33 | Phone: the class `ProductFileActs` has 526 lines, and `legal_shared_parts_test` allows 520. | own | open |
+| 34 | Trying a policy on past days (`PastOperations.php`) finds none for a company without Odoo: it reads files and closings by company only. The live guard works. | own | open |
+| 35 | `RULE_ENGINE_AND_SOURCE_VERSIONING.md` names three of the six sources of an input, and the tracker says that whether a customer is a business is read from Odoo's mark alone. | ask | for `w1` |

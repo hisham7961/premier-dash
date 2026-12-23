@@ -17,13 +17,13 @@ export function useChoices() {
     const named = (row) => inLocale(row, 'name', locale.value);
     const dayOf = (on) => (on ? formatDate(on, locale.value) : null);
 
-    /** A paper kept in this entity's archive. */
-    const paper = (entity, more = {}) => ({
+    /** A paper kept in this entity's archive. `among` narrows which are offered, as the archive's own filters do. */
+    const paper = (entity, more = {}, among = {}) => ({
         key: 'legal_document_id',
         type: 'pick',
         label: t('legal.shared.paper'),
         hint: t('legal.shared.paperHint'),
-        search: async (words) => (words.length < 2 ? [] : (await api.documents(entity, { q: words })).data)
+        search: async (words) => (words.length < 2 ? [] : (await api.documents(entity, { ...among, q: words })).data)
             .filter((row) => !row.withheld)
             .slice(0, MOST)
             .map((row) => ({ value: row.id, label: inLocale(row, 'title', locale.value), note: dayOf(row.issued_on) })),
@@ -86,13 +86,16 @@ export function useChoices() {
 
         language: (more = {}) => ({ key: 'language', type: 'choice', options: languageOptions(locale.value), ...more }),
 
-        /** A country or a part of one, as the center has them on record. */
-        place: async (more = {}) => ({
+        /** Every place on record, for a form that names more than one and is to ask for them once. */
+        places: async () => (await api.places()).data,
+
+        /** A country or a part of one, as the center has them on record. `among` are those to choose from, where they are at hand. */
+        place: async ({ among = null, ...more } = {}) => ({
             key: 'jurisdiction_id',
             type: 'choice',
             label: t('legal.shared.place'),
             // As text: a list of several is chosen from a menu, and a menu gives its values back as text.
-            options: placeOptions((await api.places()).data, locale.value).map(({ value, label: name }) => ({ value: String(value), label: name })),
+            options: placeOptions(among ?? (await api.places()).data, locale.value).map(({ value, label: name }) => ({ value: String(value), label: name })),
             ...more,
         }),
 

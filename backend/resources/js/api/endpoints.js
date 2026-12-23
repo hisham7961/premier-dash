@@ -352,6 +352,8 @@ export const admin = {
     // §28's effective-permission preview: what the application will actually answer for this
     // person, key by key, with where each answer comes from. Read-only, and outside `reauth`.
     userPermissions: (id, signal) => api.get(`/admin/users/${id}/permissions`, { signal }),
+    /** Who holds each permission that only an owner gives, which is who may say yes where two people are asked for. */
+    whoDecides: (signal) => api.get('/admin/users/who-decides', { signal }),
     /** What one person may do for named companies only, and what this reader may give them. */
     companyPermissions: (id, signal) => api.get(`/admin/users/${id}/company-permissions`, { signal }),
     giveForCompanies: (id, body) => api.post(`/admin/users/${id}/company-permissions`, body),
@@ -683,8 +685,8 @@ export const risks = {
 
 /*
  * Behind /legal/audit, and two engines that stay two. The first half is about the records of one
- * company the entity answers for; `comparisons` are the entity's past tax periods, each against the
- * rule in force on its own dates.
+ * company the entity answers for; `comparisons` are the entity's past periods, each against the rules
+ * in force on its own dates.
  */
 const booksAudit = (entity) => `/legal/entities/${entity}/books-audit`;
 const periodAudit = (entity) => `/legal/entities/${entity}/audit-runs`;
@@ -705,9 +707,10 @@ export const audit = {
     makeFile: (entity, payload) => api.post(`${booksAudit(entity)}/export`, payload),
 
     comparisons: (entity, signal) => api.get(periodAudit(entity), { signal }),
-    comparison: (entity, run, signal) => api.get(`${periodAudit(entity)}/${run}`, { signal }),
+    /** `period` opens one year of duties. */
+    comparison: (entity, run, params, signal) => api.get(`${periodAudit(entity)}/${run}`, { params, signal }),
     startComparison: (entity, payload) => api.post(periodAudit(entity), payload),
-    /** The next few periods. A comparison goes forward only while somebody is looking at it. */
+    /** The next few periods of one that goes forward with its page, or another start for one whose work was lost. */
     continueComparison: (entity, run) => api.post(`${periodAudit(entity)}/${run}/passes`, {}),
     askAboutPeriod: (entity, finding, payload) => api.post(`/legal/entities/${entity}/audit-findings/${finding}/remediation-requests`, payload),
 };
@@ -803,6 +806,7 @@ export const compliance = {
     forgetReport: (entity, report) => api.delete(`${entityAt(entity)}/compliance-reports/saved/${report}`),
 
     costs: (entity, signal) => api.get(`${entityAt(entity)}/legal-costs`, { signal }),
+    costBudget: (entity, params, signal) => api.get(`${entityAt(entity)}/cost-budget`, { params, signal }),
     costEntries: (entity, params, signal) => api.get(`${entityAt(entity)}/legal-cost-entries`, { params, signal }),
     addCost: (entity, payload) => api.post(`${entityAt(entity)}/legal-cost-entries`, payload),
     reviseCost: (entity, cost, payload) => api.patch(`${entityAt(entity)}/legal-cost-entries/${cost}`, payload),
@@ -843,7 +847,7 @@ export const productFiles = {
 
     file: (file, signal) => api.get(`/legal/product-files/${file}`, { signal }),
     update: (file, payload) => api.patch(`/legal/product-files/${file}`, payload),
-    // documents, parties, site-certificates, labels, safety-documents, import-restrictions
+    // classifications, documents, parties, site-certificates, labels, safety-documents, import-restrictions
     add: (file, what, payload) => api.post(`/legal/product-files/${file}/${what}`, payload),
     change: (file, what, id, payload) => api.patch(`/legal/product-files/${file}/${what}/${id}`, payload),
     suggestVerdict: (file, claim, payload) => api.post(`/legal/product-files/${file}/claims/${claim}/verdicts`, payload),
@@ -911,6 +915,7 @@ export const crossBorder = {
     // Whom it sold to, was paid by and paid, country by country, and the records behind a line of it.
     dealings: (entity, params, signal) => api.get(under(entity, 'dealings'), { params, signal }),
     dealingRecords: (entity, params, signal) => api.get(under(entity, 'dealings/records'), { params, signal }),
+    traded: (entity, params, signal) => api.get(under(entity, 'dealings/traded'), { params, signal }),
 
     parties: (entity, params, signal) => api.get(under(entity, 'related-parties'), { params, signal }),
     counterparties: (entity, params, signal) => api.get(under(entity, 'related-parties/counterparties'), { params, signal }),
@@ -966,6 +971,7 @@ export const duties = {
     /** Which duties the rules put on every company in view, and on one of them with the reasons. */
     whatApplies: (params, signal) => api.get('/legal/discovery', { params, signal }),
     whatAppliesTo: (entity, params, signal) => api.get(`/legal/discovery/${entity}`, { params, signal }),
+    byActivity: (params, signal) => api.get('/legal/obligations/matrix', { params, signal }),
     /** What a person may add to a company by hand: the duties its rules describe, and the subjects of one of its own. */
     toAdd: (entity) => api.get(`/legal/entities/${entity}/obligations/choices`),
     add: (entity, body) => api.post(`/legal/entities/${entity}/obligations`, body),
@@ -1041,6 +1047,21 @@ export const legalWorkspace = {
     history: (entity, params, signal) => api.get(`/legal/entities/${entity}/memory`, { params, signal }),
     /** The papers an adviser or an auditor asks for, as one file. */
     advisorPack: (entity, body) => api.post(`/legal/entities/${entity}/advisor-packs`, body),
+};
+
+const contractTextAt = (entity, text, rest = '') => `/legal/entities/${entity}/contract-texts/${text}${rest}`;
+
+/** Contracts written here: the templates a company keeps, and the drafts made from them. */
+export const contractTexts = {
+    /** Kinds of contract, the headings of each, and the places that fill themselves. Nobody's data. */
+    words: (signal) => api.get('/legal/contract-words', { signal }),
+    list: (entity, params, signal) => api.get(`/legal/entities/${entity}/contract-texts`, { params, signal }),
+    one: (entity, text, signal) => api.get(contractTextAt(entity, text), { signal }),
+    version: (entity, text, version, signal) => api.get(contractTextAt(entity, text, `/versions/${version}`), { signal }),
+    /** A template (`kind: 'template'`), or a draft of one contract. */
+    begin: (entity, payload) => api.post(`/legal/entities/${entity}/contract-texts`, payload),
+    /** `act` is versions, places, wording, wording-accepted, paper, approval-request or ending. */
+    act: (entity, text, act, payload = {}) => api.post(contractTextAt(entity, text, `/${act}`), payload),
 };
 
 /** What has to be done outside for one entity: asked for, approved, recorded as done, and tried from here. */
@@ -1518,11 +1539,11 @@ export const budgets = {
     measures: (signal) => api.get('/budgets/measures', { signal }),
     create: (payload) => api.post('/budgets', payload),
     update: (id, payload) => api.patch(`/budgets/${id}`, payload),
-    remove: (id) => api.delete(`/budgets/${id}`),
+    remove: (id, params) => api.delete(`/budgets/${id}`, { params }),
     plans: (signal) => api.get('/budgets/plans', { signal }),
     createPlan: (payload) => api.post('/budgets/plans', payload),
     updatePlan: (id, payload) => api.patch(`/budgets/plans/${id}`, payload),
-    removePlan: (id) => api.delete(`/budgets/plans/${id}`),
+    removePlan: (id, params) => api.delete(`/budgets/plans/${id}`, { params }),
     exportCsv: (payload) => api.post('/budgets/export', payload),
 };
 
@@ -1748,6 +1769,9 @@ export const taxLedger = {
     /** `step` is approval, approve, reject, withdraw, release-approval or release. */
     step: (register, entry, step, body = {}) => api.post(taxEntry(register, entry, step), body),
     losses: (entity, params, signal) => api.get(under(entity, 'tax-loss-schedule'), { params, signal }),
+    /** Tax that customers in other countries held back, from the documents of one period, and putting one country's on the register. */
+    heldBackAbroad: (entity, params, signal) => api.get(under(entity, 'tax-withheld-abroad'), { params, signal }),
+    putHeldBackAbroad: (entity, body) => api.post(under(entity, 'tax-withheld-abroad'), body),
 };
 
 /** Which taxes an entity is registered for, which matters have a rule behind them, and where it stands abroad. */
@@ -1777,6 +1801,9 @@ export const taxAdjustments = {
     list: (entity, params, signal) => api.get(`/legal/entities/${entity}/tax-adjustments`, { params, signal }),
     record: (entity, body) => api.post(`/legal/entities/${entity}/tax-adjustments`, body),
     remove: (adjustment, reason) => api.delete(`/legal/tax-adjustments/${adjustment}`, { body: { reason } }),
+    /** What was earned, sold, paid or owned in one of the places that tax the profit. */
+    recordPlace: (entity, body) => api.post(`/legal/entities/${entity}/tax-place-figures`, body),
+    removePlace: (figure, reason) => api.delete(`/legal/tax-place-figures/${figure}`, { body: { reason } }),
 };
 
 /*

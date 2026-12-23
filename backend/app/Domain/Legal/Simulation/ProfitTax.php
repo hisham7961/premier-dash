@@ -6,8 +6,12 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\LawOfAPlace;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\DivisionInForce;
 use App\Domain\Legal\Tax\ProfitBands;
+use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\TaxType;
@@ -30,6 +34,9 @@ use Carbon\CarbonImmutable;
  *
  * The profit is the one in the ledger. A return adjusts it, and those adjustments are not here, so
  * every figure says what it was worked out on.
+ *
+ * Where an approved rule taxes only a part of a profit in this place, the part is a fact somebody records
+ * for a period that has been. There is none of a profit that is supposed, so there is no tax either.
  */
 final class ProfitTax
 {
@@ -70,10 +77,9 @@ final class ProfitTax
 
         $rates = [];
         $undecided = [];
+        $supposed = $shape->with($this->profitOf($money));
 
-        $found = $run->read(
-            $place, [RuleOutcome::RATE], $shape->with($this->profitOf($money)), $payer, about: self::isARateOnProfit(...),
-        );
+        $found = $run->read($place, [RuleOutcome::RATE], $supposed, $payer, about: self::isARateOnProfit(...));
 
         foreach ($found as $reading) {
             if ($reading->verdict->isUnknown()) {
@@ -83,7 +89,7 @@ final class ProfitTax
             }
         }
 
-        $bands = $rates === [] ? self::noRate($undecided) : ProfitBands::of($rates);
+        $bands = $rates === [] ? self::noRate($undecided) : (self::onlyAPart($run, $place, $supposed, $payer) ?? ProfitBands::of($rates));
         $why = $bands instanceof Metric ? $bands : $bands->whyNot($money, $from->toDateString(), $to->toDateString());
 
         if ($why !== null) {
@@ -144,6 +150,40 @@ final class ProfitTax
             && isset($outcome['rate'])
             && RateBasis::of($outcome) === null
             && in_array($outcome['tax'] ?? TaxType::CORPORATE_INCOME, [TaxType::CORPORATE_INCOME, ''], true);
+    }
+
+    /** Why the whole of this profit is not what is taxed here, or null where no approved rule taxes less of it. */
+    private static function onlyAPart(ScenarioRun $run, int $place, Supposition $supposed, ?LegalEntity $payer): ?Metric
+    {
+        foreach (LawOfAPlace::reaching($place) as $from) {
+            $found = $run->read(
+                $from, [RuleOutcome::PROFIT_DIVISION], $supposed, $payer, asks: false,
+                about: static fn (LegalRuleVersion $version): bool => DivisionInForce::speaksOf($version, $place, TaxType::CORPORATE_INCOME)
+                    && ProfitDivision::mayTaxLess((array) $version->outcome),
+            );
+
+            foreach ($found as $reading) {
+                if ($reading->verdict->isNo()) {
+                    continue;
+                }
+
+                [$named, $namedAr] = RuleName::of($reading->rule);
+
+                return $reading->verdict->isYes()
+                    ? SimulatedBasis::unavailable(
+                        Unavailable::RULES_DO_NOT_SETTLE_IT,
+                        'The approved rule '.$named.' taxes only a part of the profit here, and nothing says how much of a supposed profit that is. The tax is unknown, which is not nought.',
+                        'لا تُخضع القاعدة المعتمدة '.$namedAr.' للضريبة هنا إلا جزءاً من الربح، ولا شيء يبيّن مقداره من ربح مفترَض. والضريبة غير معروفة، وهذا ليس صفراً.',
+                    )
+                    : SimulatedBasis::unavailable(
+                        Unavailable::RATE_NOT_SETTLED,
+                        'The approved rule '.$named.' may tax only a part of the profit here, and whether it applies turns on something this scenario does not say.',
+                        'قد لا تُخضع القاعدة المعتمدة '.$namedAr.' للضريبة هنا إلا جزءاً من الربح، ويتوقّف انطباقها على ما لا يذكره هذا السيناريو.',
+                    );
+            }
+        }
+
+        return null;
     }
 
     /** @return array<string, mixed> as {@see ProfitBands} reads one, with the reading it came from */

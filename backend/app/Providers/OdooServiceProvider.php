@@ -165,6 +165,6 @@ class OdooServiceProvider extends ServiceProvider
         });
 
         // For the same reason a record of what an account offers is told here what it has to offer.
-        OdooCapability::cannotDoWithout(static fn (string $model): array => ModelRegistry::get($model)['required'] ?? []);
+        OdooCapability::cannotDoWithout(ModelRegistry::missingFrom(...));
     }
 }

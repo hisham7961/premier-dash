@@ -68,12 +68,14 @@ final class LimitPassages
      *
      * @param  bool  $wholeWay  whether to go back to the first day of the limit or of the company where it was
      *                          over the limit on the first day the look back reaches
+     * @param  CarbonImmutable|null  $since  the first day to look at, where that is not the one the look back
+     *                                       over earlier periods reaches
      */
-    public function of(LegalEntity $entity, LegalRule $rule, CarbonImmutable $asOf, bool $wholeWay = true): LimitPassage
+    public function of(LegalEntity $entity, LegalRule $rule, CarbonImmutable $asOf, bool $wholeWay = true, ?CarbonImmutable $since = null): LimitPassage
     {
         $asOf = CarbonImmutable::parse($asOf->toDateString());
         $begins = self::beginningOf($entity, $rule) ?? $asOf;
-        $first = CarbonImmutable::parse(EarlierPeriods::horizon($asOf)->toDateString())->max($begins)->min($asOf);
+        $first = CarbonImmutable::parse(($since ?? EarlierPeriods::horizon($asOf))->toDateString())->max($begins)->min($asOf);
         $days = $this->eachDay($entity, $rule, $first, $asOf);
 
         if ($wholeWay && $first->greaterThan($begins) && array_all($days, static fn (array $day): bool => $day[0] === self::OVER)) {
@@ -99,6 +101,7 @@ final class LimitPassages
                 'to_is_exact' => in_array($run['after'], [self::UNDER, self::NO_LIMIT], true),
             ], $isOver ? array_slice($runs, 0, -1) : $runs)),
             lookedFrom: $first->toDateString(),
+            open: array_find(array_column($days, 0), static fn (string $one): bool => ! in_array($one, [self::OVER, self::UNDER, self::NO_LIMIT], true)),
         );
     }
 
@@ -116,6 +119,14 @@ final class LimitPassages
             null => $isTheBeginning ? null : self::NOT_LOOKED_FURTHER,
             default => $before,
         };
+    }
+
+    /** @return array{code: string, en: string, ar: string} why a day is open, or what else is known of it, as a sentence */
+    public static function said(string $code): array
+    {
+        $key = 'legal.'.(in_array($code, self::CODES, true) ? 'limit_passed_' : 'rule_gap_').$code;
+
+        return ['code' => $code, 'en' => (string) __($key, [], 'en'), 'ar' => (string) __($key, [], 'ar')];
     }
 
     /** The first day there was a company to pass the limit and a limit to pass, or null where neither is on record. */

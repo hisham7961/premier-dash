@@ -18,8 +18,7 @@ use Carbon\CarbonImmutable;
  * What the connected Odoo database actually exposes, asked of Odoo itself.
  *
  * The registry lists the fields this platform wants, including the alternatives different
- * Odoo versions use for the same fact (`product_uom` / `product_uom_id`, `ref` / `memo`,
- * `company_id` / `company_ids`). Sending that list unfiltered to an Odoo 19 database asks for
+ * Odoo versions use for the same fact ({@see ReleaseNames}). Sending that list unfiltered to an Odoo 19 database asks for
  * fields it does not have, and the ORM answers every such call with a 500. Until this class
  * existed the map was built only by the `odoo:discover` command, by hand; a sync that ran
  * without it requested the whole static list.
@@ -58,26 +57,36 @@ final class CapabilityDiscovery
     /**
      * Probe one model now and store what Odoo said.
      *
+     * An older release may have the model under another name. That one is asked for only once Odoo has
+     * said there is none of the present name: a model somebody may not read is not one to look for
+     * elsewhere.
+     *
      * @throws OdooException when Odoo could not be asked; nothing is stored then, so
      *                       a half-known map never replaces a known one
      */
     public function discover(string $model): OdooCapability
     {
         $spec = ModelRegistry::get($model) ?? throw new \InvalidArgumentException("Unknown model {$model}.");
+        $fields = null;
+        $name = $model;
 
-        try {
-            $fields = $this->provider->fieldsGet($model, self::ATTRIBUTES);
-        } catch (OdooPermissionException $e) {
-            if (($e->context['category'] ?? null) === 'not_found') {
-                return $this->store($model, false, false, [], $spec['required'], 'This model is not installed on the Odoo database.');
+        foreach (ReleaseNames::namesOf($model) as $name) {
+            try {
+                $fields = $this->provider->fieldsGet($name, self::ATTRIBUTES);
+
+                break;
+            } catch (OdooPermissionException $e) {
+                if (($e->context['category'] ?? null) !== 'not_found') {
+                    return $this->store($model, true, false, [], $spec['required'], Redactor::string($e->getMessage()), $name);
+                }
+            } catch (OdooException $e) {
+                if (! self::saysThereIsNone($name, $e)) {
+                    throw $e;
+                }
             }
+        }
 
-            return $this->store($model, true, false, [], $spec['required'], Redactor::string($e->getMessage()));
-        } catch (OdooException $e) {
-            if (! self::saysThereIsNone($model, $e)) {
-                throw $e;
-            }
-
+        if ($fields === null) {
             return $this->store($model, false, false, [], $spec['required'], 'This model is not installed on the Odoo database.');
         }
 
@@ -92,7 +101,7 @@ final class CapabilityDiscovery
         // fields_get is metadata and does not prove the user may read the rows. A count of a
         // record that cannot exist reads nothing and is refused exactly when reads are.
         try {
-            $this->provider->searchCount($model, [['id', '=', 0]]);
+            $this->provider->searchCount($name, [['id', '=', 0]]);
             $readable = true;
             $note = null;
         } catch (OdooPermissionException $e) {
@@ -100,14 +109,14 @@ final class CapabilityDiscovery
             $note = Redactor::string($e->getMessage());
         }
 
-        $missingRequired = array_values(array_diff($spec['required'], array_keys($fields)));
-        $missingOptional = array_values(array_diff($spec['optional'], array_keys($fields)));
+        $missingRequired = ModelRegistry::missingFrom($model, $fields);
+        $missingOptional = ModelRegistry::notOffered($model, $fields);
 
         if ($missingRequired !== []) {
             $note = trim(($note ?? '').' Missing required fields: '.implode(', ', $missingRequired).'.');
         }
 
-        return $this->store($model, true, $readable, $fields, [...$missingRequired, ...$missingOptional], $note);
+        return $this->store($model, true, $readable, $fields, [...$missingRequired, ...$missingOptional], $note, $name);
     }
 
     /**
@@ -153,13 +162,20 @@ final class CapabilityDiscovery
     /**
      * The fields to request: every registered field the database has, nothing else.
      *
+     * Without those that are only an older name for something it has under the present one, and mean
+     * something else there.
+     *
      * @return list<string>
      */
     public static function fieldsFor(string $model, OdooCapability $capability): array
     {
         $present = $capability->presentFields(ModelRegistry::allFields($model));
+        $needless = array_keys(array_filter(
+            ModelRegistry::get($model)['only_without'] ?? [],
+            static fn (string $now): bool => in_array($now, $present, true),
+        ));
 
-        return array_values(array_unique(['id', ...$present]));
+        return array_values(array_unique(['id', ...array_diff($present, $needless)]));
     }
 
     /**
@@ -173,10 +189,8 @@ final class CapabilityDiscovery
      */
     public static function assertQueryable(string $model, OdooCapability $capability, array $domain, string $order): void
     {
-        $spec = ModelRegistry::get($model);
         $fields = $capability->fields ?? [];
-
-        $missing = array_values(array_filter($spec['required'] ?? [], fn (string $f) => ! isset($fields[$f])));
+        $missing = ModelRegistry::missingFrom($model, $fields);
 
         if ($missing !== []) {
             throw new OdooRequestException(
@@ -239,8 +253,9 @@ final class CapabilityDiscovery
     /**
      * @param  array<string, mixed>  $fields
      * @param  list<string>  $missing
+     * @param  string|null  $name  what this Odoo calls the model, where it has it
      */
-    private function store(string $model, bool $available, bool $readable, array $fields, array $missing, ?string $notes): OdooCapability
+    private function store(string $model, bool $available, bool $readable, array $fields, array $missing, ?string $notes, ?string $name = null): OdooCapability
     {
         $previous = $this->stored($model);
         $signature = self::signature($fields);
@@ -251,6 +266,7 @@ final class CapabilityDiscovery
             [
                 'available' => $available,
                 'readable' => $readable,
+                'odoo_name' => $name === $model ? null : $name,
                 'fields' => $fields,
                 'missing_fields' => array_values($missing),
                 'notes' => $notes,

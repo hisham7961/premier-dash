@@ -5,22 +5,26 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\CrossBorder\RecordedDealings;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxType;
+use App\Models\CompanyTaxSetting;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderFact;
 use App\Models\CrossBorderPresence;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityChange;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\SupplyClassification;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -52,11 +56,14 @@ final class DutiesOfThen
     ) {}
 
     /**
+     * `places` says how many approved rules spoke in each place the company was in or dealt with, and
+     * `silent` for which days none did in each it was in.
+     *
      * @param  CarbonImmutable  $to  a day that is over
-     * @return array{asked: list<AskedDuty>, places: array<int, int>, switched_off: list<int>, gaps: list<array{why: string, company_id: null, rule_id: int|null}>}
-     *                                                                                                                                                              places: how many approved rules spoke in each place the company was in or dealt with
+     * @param  bool  $renewedToo  whether a licence that was renewed since is asked about as well
+     * @return array{asked: list<AskedDuty>, places: array<int, int>, silent: array<int, list<array{from: string, to: string}>>, switched_off: list<int>, gaps: list<array{why: string, company_id: null, rule_id: int|null}>}
      */
-    public function between(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to): array
+    public function between(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to, bool $renewedToo = false): array
     {
         $this->gaps = [];
         $from = $from->startOfDay();
@@ -64,7 +71,7 @@ final class DutiesOfThen
         $formed = self::day($entity->formation_date);
         $from = $formed === null || $formed->lessThan($from) ? $from : $formed;
         $to = min($to, self::day($entity->dissolution_date) ?? $to);
-        $found = ['asked' => [], 'places' => [], 'switched_off' => []];
+        $found = ['asked' => [], 'places' => [], 'silent' => [], 'switched_off' => []];
 
         if ($from->greaterThan($to)) {
             return [...$found, 'gaps' => []];
@@ -79,7 +86,7 @@ final class DutiesOfThen
         }
 
         $on[$to->toDateString()] = $this->placesOn($entity, $to);
-        $happened = $this->happenedBetween($entity, $from, $to);
+        $happened = $this->happenedBetween($entity, $from, $to, $renewedToo);
         $places = self::together([...array_values($on), $this->happenings->reach($happened)]);
         $off = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
 
@@ -94,12 +101,18 @@ final class DutiesOfThen
 
             $events = [];
             $spoke = [];
+            // Every place it was in is named, so that one with no silent day can be told from one it was not in.
+            $found['silent'] += $through === null ? [$place => []] : [];
 
             foreach ((new RulesInForce)->stretchesOf($place, $from->toDateString(), $to->toDateString(), [
                 RuleOutcome::FILING_REQUIREMENT, RuleOutcome::EXEMPTION, ...ObligationEngine::EVENT_KINDS,
             ]) as $stretch) {
                 foreach ($stretch['ambiguous'] as $clash) {
                     $this->stopped(self::CONTESTED, (int) $clash['rule_id']);
+                }
+
+                if ($through === null && $stretch['governing'] === [] && $stretch['ambiguous'] === []) {
+                    $found['silent'][$place][] = ['from' => $stretch['from'], 'to' => $stretch['to']];
                 }
 
                 foreach ($stretch['governing'] as [$rule, $version]) {
@@ -119,7 +132,7 @@ final class DutiesOfThen
                 }
             }
 
-            $found['asked'] = [...$found['asked'], ...$this->engine->askedForWhatHappenedBetween($from, $to, $entity, $jurisdiction, array_values($events), $through, $happened, $summary)];
+            $found['asked'] = [...$found['asked'], ...$this->engine->askedForWhatHappenedBetween($from, $to, $entity, $jurisdiction, array_values($events), $through, $happened, $summary, $renewedToo)];
             $found['places'][$place] = count($spoke);
         }
 
@@ -132,7 +145,8 @@ final class DutiesOfThen
 
     /**
      * What decides the answer, as far as it can be read cheaply: how many records there are of each
-     * kind it is read from and when one of them last changed.
+     * kind it is read from and when one of them last changed. What the company is, and what its tax
+     * settings say of a registration, are among them, because a rule may ask for either.
      *
      * Two of these that are the same mean that asking again would say the same. What is read out of the
      * books is not among them, and whoever keeps an answer asks again now and then for that.
@@ -142,7 +156,9 @@ final class DutiesOfThen
     public function restsOn(LegalEntity $entity, CarbonImmutable $today): array
     {
         $state = static fn (Builder $query): array => (array) $query->toBase()->selectRaw('count(*) as how_many, max(updated_at) as changed')->first();
-        $held = [LegalEntityRegistration::class, LegalEntityEstablishment::class, LegalEntityFact::class, CrossBorderFact::class, CrossBorderPresence::class, LegalGovernanceAct::class];
+        $held = [LegalEntityRegistration::class, LegalEntityEstablishment::class, LegalEntityFact::class, CrossBorderFact::class, CrossBorderPresence::class, SupplyClassification::class, LegalGovernanceAct::class];
+        $companies = EntityBooks::verifiedCompanies($entity);
+        sort($companies);
 
         $places = array_unique([
             ...array_keys($this->placesOn($entity, $today)),
@@ -154,10 +170,13 @@ final class DutiesOfThen
 
         return [
             $entity->formation_date?->toDateString(), $entity->dissolution_date?->toDateString(), $entity->jurisdiction_id, $countries,
+            $entity->country_code, $entity->entity_form,
+            LegalEntityChange::query()->where('legal_entity_id', $entity->id)->where('subject', LegalEntityChange::IDENTITY)->max('id'),
+            $companies, $state(CompanyTaxSetting::query()->whereIn('company_id', $companies)),
             array_map(static fn (string $model): array => $state($model::query()->where('legal_entity_id', $entity->id)), $held),
             $state(CountryPackVersion::query()->whereHas('pack', $packs)),
             $state(LegalRuleVersion::query()->whereHas('packVersion.pack', $packs)->whereHas('rule', static fn (Builder $rule): Builder => $rule->whereIn('kind', [
-                RuleOutcome::FILING_REQUIREMENT, RuleOutcome::EXEMPTION, RuleOutcome::DUE_DATE, ...ObligationEngine::EVENT_KINDS,
+                RuleOutcome::FILING_REQUIREMENT, RuleOutcome::EXEMPTION, RuleOutcome::DUE_DATE, RuleOutcome::ENTITY_FORM, ...ObligationEngine::EVENT_KINDS,
             ]))),
             Jurisdiction::idsSwitchedOff(),
         ];
@@ -250,10 +269,10 @@ final class DutiesOfThen
     }
 
     /** @return list<Happening> */
-    private function happenedBetween(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to): array
+    private function happenedBetween(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to, bool $renewedToo): array
     {
         return array_values(array_filter(
-            $this->happenings->of($entity, $to),
+            $this->happenings->of($entity, $to, $renewedToo),
             static fn (Happening $one): bool => ! $one->on->lessThan($from) && ! $one->on->greaterThan($to),
         ));
     }

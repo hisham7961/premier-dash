@@ -39,11 +39,11 @@ export const KINDS = {
 };
 
 /** The kinds whose fault is in how something is drawn or written, whatever it says. */
-const SAYS_WHICH = ['contrast', 'keyboard', 'hand', 'cut', 'time', 'code', 'digits', 'style', 'plural'];
+const SAYS_WHICH = ['width', 'contrast', 'keyboard', 'hand', 'cut', 'time', 'code', 'digits', 'style', 'plural'];
 
 /** The same fault on two pages: figures, days and names differ, and it is one fault still. */
 export const alike = ({ kind, what, file, at }) => {
-    const said = SAYS_WHICH.includes(kind) ? what.replace(/"[^"]*"/g, '"…"').replace(/\d+px|\d+ by \d+ pixels/, '') : kind === 'answer' ? what.replace(/\/\d+(?=\/|\?|:| )/g, '/1').replace(/\?[^:]*/, '') : what;
+    const said = SAYS_WHICH.includes(kind) ? what.replace(/"[^"]*"/g, '"…"').replace(/[\d.]+px|\d+ by \d+ (?:pixels|points)|[\d.]+ points/, '') : kind === 'answer' ? what.replace(/\/\d+(?=\/|\?|:| )/g, '/1').replace(/\?[^:]*/, '') : what;
 
     return JSON.stringify([kind, said, file, ['answer', 'closed', 'language', 'dictionary', 'link'].includes(kind) ? null : at?.split(' > ').at(-1).replace(/\.[\w-]+--[\w-]+/g, '')]);
 };
@@ -70,7 +70,7 @@ export function gathered(faults) {
         || new Set(b.found.map(({ address }) => address)).size - new Set(a.found.map(({ address }) => address)).size);
 }
 
-export function write(folder, { faults, views, corners, minutes, command, cut = false }) {
+export function write(folder, { faults, views, pageless = [], corners, minutes, command, cut = false }) {
     const groups = gathered(faults);
     const files = new Map();
     for (const group of groups) {
@@ -110,8 +110,10 @@ export function write(folder, { faults, views, corners, minutes, command, cut = 
         lines.push('');
     }
 
+    if (pageless.length > 0) lines.push('## Addresses the app has no page for', '', pageless.map((address) => `\`${address}\``).join(', '), '');
+
     writeFileSync(join(folder, 'faults.md'), lines.join('\n'));
-    writeFileSync(join(folder, 'faults.json'), `${JSON.stringify({ command, corners: called, minutes, whole: !cut, views, faults }, null, 1)}\n`);
+    writeFileSync(join(folder, 'faults.json'), `${JSON.stringify({ command, corners: called, minutes, whole: !cut, pageless, views, faults }, null, 1)}\n`);
 
     return groups;
 }

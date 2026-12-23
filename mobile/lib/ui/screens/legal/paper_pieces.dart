@@ -194,6 +194,9 @@ class RecordPageState<W> extends State<RecordPage<W>> {
     }
   }
 
+  /// The record as the page has it now. Null while there is none to show.
+  Json? get record => _shown.value;
+
   Future<void> again() async => _section.currentState?.refresh();
 
   /// Shows what an act answered with, or opens it where it is another record.

@@ -54,6 +54,8 @@ final class RedactedCopies
         $reading = $source->latestExtraction()->first()?->asText();
 
         return match (true) {
+            // A copy of it would be a paper of its own, and no page of that one would say "draft".
+            $source->isADraft() => [null, ['paper_is_a_draft']],
             $reading === null, ! $reading->hasWords() => [null, ['no_words']],
             // Whoever is given the copy could not tell that the rest of it is missing.
             $reading->truncated, self::pictures($source)->unread() !== [] => [null, ['words_cut_short']],
