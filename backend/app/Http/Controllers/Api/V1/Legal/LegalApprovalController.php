@@ -27,6 +27,7 @@ use App\Http\Support\Refusal;
 use App\Http\Support\Requests\RequestInWords;
 use App\Http\Support\RequestsInAList;
 use App\Http\Support\RoomView;
+use App\Http\Support\WhoAsked;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\LegalDataRoom;
@@ -404,11 +405,13 @@ class LegalApprovalController extends Controller
     private function answer(Approval $asked, ?Approval $row, array $problems, Request $request): JsonResponse
     {
         if ($row === null) {
-            return BothDigests::beside(response()->json([
+            $refusal = response()->json([
                 'message' => __('legal.approval_rejected'),
                 'problems' => $problems,
                 'details' => self::inWords($asked, $problems),
-            ], array_intersect(['not_permitted', 'not_yours_to_take_back'], $problems) !== [] ? 403 : 422), $request->input('seen_digest'), (string) $asked->payload_digest);
+            ], array_intersect(['not_permitted', 'not_yours_to_take_back'], $problems) !== [] ? 403 : 422);
+
+            return WhoAsked::beside(BothDigests::beside($refusal, $request->input('seen_digest'), (string) $asked->payload_digest), $asked->requester?->name);
         }
 
         $this->records = RequestedRecords::pagesOf([$row]);

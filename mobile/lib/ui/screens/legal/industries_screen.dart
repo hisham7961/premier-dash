@@ -30,6 +30,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'products_first.dart';
 
 class IndustriesScreen extends StatelessWidget {
   const IndustriesScreen({super.key, required this.auth, required this.filters});
@@ -57,6 +58,10 @@ class IndustriesScreen extends StatelessWidget {
           filters: filters,
         ),
       ),
+      // One company can be without products while the next one has them.
+      if (auth.opens(LegalModule.products) &&
+          !listOf(subject.entity['parts_off']).contains(LegalModule.products.name))
+        ProductsToSeeTo(auth: auth, filters: filters, view: subject.view, entity: subject.entityId),
     ],
   );
 }

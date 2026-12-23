@@ -123,6 +123,28 @@ final class EngagementInForce
     }
 
     /**
+     * Everything that signing in to this account could open, under one engagement or another and
+     * counting those still to begin.
+     *
+     * For whoever could get into the account, who would choose the engagement themselves. What a
+     * request may do is {@see self::keysOf()}, which is held to one.
+     *
+     * @return array{keys: list<string>, companies: list<int>, entities: list<int>}
+     */
+    public function everythingOf(User $user): array
+    {
+        $rows = array_values(self::ofPerson($user)->get()
+            ->filter(static fn (UserLegalEntityAccess $row): bool => in_array(Engagement::stateOf($row), [Engagement::STANDING, Engagement::NOT_BEGUN], true))
+            ->all());
+
+        return [
+            'keys' => array_values(array_diff(array_unique(array_merge(...array_map(Engagement::keysOf(...), $rows))), $this->takenAway($user))),
+            'companies' => $this->companiesOpenedBy($rows),
+            'entities' => array_values(array_unique(array_map(static fn (UserLegalEntityAccess $row): int => (int) $row->legal_entity_id, $rows))),
+        ];
+    }
+
+    /**
      * The companies whose books this person may read: every verified company of the entities whose
      * accounts were opened to them, and none otherwise.
      *

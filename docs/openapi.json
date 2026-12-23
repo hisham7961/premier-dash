@@ -18734,7 +18734,7 @@
         "/api/v1/legal/approvals/{approval}/approval": {
             "post": {
                 "operationId": "legalApprovalsApprove",
-                "summary": "Approve a pending request against seen_digest, the digest the decider was shown. If the payload changed since — a figure corrected, a recipient edited — the digests differ and the decision is refused with digest_mismatch, which is §4's \"changes invalidate approval\". The route carries no permission of its own: the authority is the one the operation names, read through ApprovalOperation::permissionFor, and a middleware here would be a second coarser gate that could only disagree with it. Refusals are the gate's own machine keys — not_pending, not_permitted, digest_mismatch, needs_a_second_person, you_prepared_it, needs_a_stated_qualification — with not_permitted answering 403 and the rest 422. **Approving does not perform the act**: the act is separate, spends the approval, and the payload is checked again at that moment. Signing off a close asks for the password again here too, and answers 403 with reauth_required until it has been typed.",
+                "summary": "Approve a pending request against seen_digest, the digest the decider was shown. If the payload changed since — a figure corrected, a recipient edited — the digests differ and the decision is refused with digest_mismatch, which is §4's \"changes invalidate approval\". The route carries no permission of its own: the authority is the one the operation names, read through ApprovalOperation::permissionFor, and a middleware here would be a second coarser gate that could only disagree with it. Refusals are the gate's own machine keys — not_pending, not_permitted, digest_mismatch, needs_a_second_person, you_prepared_it, needs_a_stated_qualification — with not_permitted answering 403 and the rest 422. Beside digest_mismatch both fingerprints are given, and beside needs_a_second_person `requested_by` says whose request it is. **Approving does not perform the act**: the act is separate, spends the approval, and the payload is checked again at that moment. Signing off a close asks for the password again here too, and answers 403 with reauth_required until it has been typed.",
                 "tags": [
                     "Analytics"
                 ],
@@ -57980,6 +57980,53 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/product-priorities": {
+            "get": {
+                "operationId": "legalProductsPriorities",
+                "summary": "The products whose missing registration or licence matters first, one answer for each Odoo account in view and never one over two. `on_file` holds the products a file says lack one or have it unsettled, with each lack by market, the standing of the registration (`status`) or of the paper a rule asks for (`state`), and the approved rule where one asks. `without_a_file` holds goods that sell or run low and that nobody has opened a file for: what a market asks of them is not known, so they are neither missing something nor in order. What has to be ordered now comes first, then what sells most: `sales` is the place and the share in percent among confirmed orders of the last year, `running_low` whether the stock is at or under the quantity set for it, and `outlook` one line for each company with the demand expected per day, what to order now, by when, and when the stock runs out, all as the pages of those figures show them. They need `sales.view`, and the orders `inventory.view` as well: without them the figures are left out with the reason under `withheld`, the order is by what is missing and by name, and `without_a_file` is null. Filters: `legal_entity_id`, `jurisdiction_id`, `as_of` for the files, `limit` for the rows of each list.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/product-recalls": {

@@ -168,15 +168,13 @@ class _Overview extends StatelessWidget {
 
   void _openPart(BuildContext context, String part, String title) => openPage<void>(
     context,
-    CompanyPartScreen(
-      desk: desk,
-      part: part,
-      title: title,
-      onWritten: () async {
-        if (context.mounted) await SectionedPage.refresh(context);
-      },
-    ),
+    CompanyPartScreen(desk: desk, part: part, title: title, onWritten: () => _again(context)),
   );
+
+  /// Something was written on a page opened from here.
+  Future<void> _again(BuildContext context) async {
+    if (context.mounted) await SectionedPage.refresh(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -233,12 +231,22 @@ class _Overview extends StatelessWidget {
         row(
           strings('legal.parts.decisions'),
           strings('legal.governance.subtitle'),
-          () => openPage<void>(context, GovernanceScreen(auth: desk.auth, filters: desk.filters)),
+          () => openPage<void>(
+            context,
+            GovernanceScreen(
+              auth: desk.auth,
+              filters: desk.filters,
+              onWritten: () => _again(context),
+            ),
+          ),
         ),
         row(
           strings('legal.parts.lifecycle'),
           strings('legal.timeline.title'),
-          () => openPage<void>(context, CompanyLifeScreen(desk: desk)),
+          () => openPage<void>(
+            context,
+            CompanyLifeScreen(desk: desk, onWritten: () => _again(context)),
+          ),
         ),
       ],
     );

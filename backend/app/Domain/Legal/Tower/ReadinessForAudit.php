@@ -102,7 +102,7 @@ final readonly class ReadinessForAudit
         $books = Company::query()->whereKey(EntityBooks::verifiedCompanies($entity))->orderBy('id')->get();
 
         if ($books->isEmpty()) {
-            self::nothingToRead($entity, 'readiness.no_books', '/legal/entities/'.$entity->id, null, $mark);
+            self::nothingToRead($entity, 'readiness.no_books', (string) RecordPage::about($entity), null, $mark);
         }
 
         foreach ($books as $book) {

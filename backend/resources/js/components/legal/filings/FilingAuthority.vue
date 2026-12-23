@@ -79,7 +79,7 @@ const nothingYet = computed(() => `legal.filing.authorityPart.${{ approved: 'not
 
 const gate = useCompanyResource((signal) => api.sending(props.one.id, signal), () => [props.one.id, props.one.status]);
 const missing = computed(() => (gate.data.value?.data?.missing ?? []));
-const approves = computed(() => auth.can('tax.approve_returns'));
+const approves = computed(() => !props.one.register && auth.can('tax.approve_returns'));
 /** Everything but the approval that sending needs of its own is in place. */
 const askable = computed(() => approves.value && missing.value.length > 0 && missing.value.every(({ code }) => code === 'sending_not_approved'));
 /** It leaves this platform, which takes the permission for that as well as the one for returns. */

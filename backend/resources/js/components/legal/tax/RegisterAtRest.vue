@@ -5,6 +5,7 @@
  *
  * What is recorded in it is read below as before, and is owed as before. A page that only said "off"
  * would be read as "nothing is due", so this says it. Nothing is asked for while the register is on.
+ * One record answers for its own register, because it may be another entity's than the one on show.
  */
 import { computed } from 'vue';
 import StatusChip from '../../StatusChip.vue';
@@ -21,14 +22,16 @@ const props = defineProps({
     register: { type: String, required: true },
     /** What can still be written on the page it stands on: `nothing`, `liability` or `filed`. */
     still: { type: String, default: 'nothing' },
+    /** How its register stands, where a record came with it. */
+    of: { type: Object, default: null },
 });
 
 const { t, locale } = useI18n();
 const word = (key, params) => t(`legal.atRest.${key}`, params);
 
 const rests = useResting(props.register);
-const answer = useEntityResource(async (entity, signal) => (rests.value ? api.registers(entity, signal) : null), () => `${props.register} ${rests.value}`);
-const state = computed(() => (answer.data.value?.data ?? []).find(({ key, on }) => key === props.register && !on) ?? null);
+const answer = useEntityResource(async (entity, signal) => (rests.value && !props.of ? api.registers(entity, signal) : null), () => `${props.register} ${rests.value}`);
+const state = computed(() => props.of ?? (answer.data.value?.data ?? []).find(({ key, on }) => key === props.register && !on) ?? null);
 
 const day = (on) => formatDate(on, locale.value);
 const since = computed(() => word(state.value.by ? 'sinceBy' : 'since', { on: day(state.value.since), name: asWritten(state.value.by) }));

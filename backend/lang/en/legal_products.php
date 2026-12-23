@@ -163,4 +163,11 @@ return [
         'this_product_has_no_batches' => 'This account tracks batches and has none for this product.',
         'the_moves_of_a_batch_are_not_mirrored' => 'Where a batch has been is not copied here. This is where it is now.',
     ],
+
+    // Whose missing paper comes first
+    'first' => [
+        'sales_withheld' => 'What sells most is not shown to you here.',
+        'purchases_withheld' => 'What is running low and what should be ordered is not shown to you here.',
+        'not_ranked' => 'The products could not be put in order of what they sell.',
+    ],
 ];
