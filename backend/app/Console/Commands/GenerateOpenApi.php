@@ -1231,6 +1231,12 @@ final class GenerateOpenApi extends Command
                             'description' => 'What was wrong with each field, in the language of `X-Locale` alone. '
                                 .'Read these before the message, which repeats the first and counts the others.',
                         ],
+                        'digests' => [
+                            'type' => 'object',
+                            'description' => 'Where an approval was given for something else than what is there: '
+                                .'the SHA-256 of what was approved, and of what it was to be used for.',
+                            'properties' => ['approved' => ['type' => 'string'], 'now' => ['type' => 'string']],
+                        ],
                     ],
                 ],
             ],

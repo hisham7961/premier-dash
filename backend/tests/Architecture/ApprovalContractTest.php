@@ -231,6 +231,42 @@ final class ApprovalContractTest extends TestCase
         $this->assertSame([], $offenders, 'These do not say what the approval is spent on.');
     }
 
+    /**
+     * Whoever is told that an approval was given for something else is shown both fingerprints, and the gate
+     * is where the two are remembered. An act that compares them on its own says the same and shows neither.
+     */
+    #[Test]
+    public function only_the_gate_says_that_an_approval_was_given_for_something_else(): void
+    {
+        $said = $offenders = [];
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path()));
+
+        foreach ($files as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $name = str_replace(app_path().'/', '', $file->getPathname());
+            $code = (string) file_get_contents($file->getPathname());
+
+            // Given as a reason, and not asked about or put into words.
+            if (preg_match("/(?:\\[\\] = |, |=> \\[null, \\[)'digest_mismatch'(?:;|\\])(?! =>)/", $code) !== 1 || $name === 'Domain/Approvals/ApprovalGate.php') {
+                continue;
+            }
+
+            $said[] = $name;
+
+            if (! str_contains($code, '->covers(')) {
+                $offenders[] = $name;
+            }
+        }
+
+        $this->assertNotSame([], $said, 'the reason is given another way now, and this reads none of it');
+        $this->assertSame([], $offenders, 'These compare the two themselves, so nobody is shown them.');
+    }
+
     #[Test]
     public function the_gate_is_resolvable_with_both_scopes(): void
     {
