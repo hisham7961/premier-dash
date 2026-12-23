@@ -14,15 +14,11 @@ typedef Json = Map<String, dynamic>;
 /// What the server puts where a value is withheld.
 const mask = '\u2022\u2022\u2022';
 
-const writer = [
-  'legal.view',
-  'legal.manage_entities',
-  'tax.view_registrations',
-  'tax.manage_registrations',
-];
+/// Keeps the company's file, and nothing of its standing with a tax authority.
+const writer = ['legal.view', 'legal.manage_entities'];
 
-/// Keeps the company's file, and its standing with a tax authority as well.
-const taxWriter = [...writer, 'tax.manage_registrations'];
+/// Keeps both.
+const taxWriter = [...writer, 'tax.view_registrations', 'tax.manage_registrations'];
 
 Json called(String english, [String? arabic]) => {'name': english, 'name_ar': arabic};
 
@@ -293,21 +289,6 @@ Json registrationOf([Json over = const {}]) => {
   ...over,
 };
 
-/// `GET /legal/entities/{entity}/registrations`, as somebody who holds [permissions] reads it.
-Json registrationsFor(List<String> permissions, List<Json> rows, [Json over = const {}]) => {
-  'data': rows,
-  'meta': {
-    'taxes': const ['vat', 'withholding'],
-    'may': {
-      'keep': permissions.contains('legal.manage_entities'),
-      'keep_taxes': permissions.contains('tax.manage_registrations'),
-    },
-    'taxes_withheld_because': null,
-    'waiting': const <Json>[],
-    ...over,
-  },
-};
-
 /// One for a tax, as it goes out to somebody who may not see which.
 Json registrationWithheld(Json why) => {
   for (final key in registrationOf().keys) key: null,
@@ -526,16 +507,10 @@ Future<LegalScreen> openCompany(
   Brightness brightness = Brightness.light,
 }) async {
   final directory = legalEntities([companyOf(company), ...others]);
-  const kept = '/legal/entities/1/registrations';
   final page = await openLegalScreen(
     tester,
     module,
-    answers: {
-      ...answers,
-      // What may be kept of them is the server's to say, and follows from who reads.
-      if (answers[kept] case {'data': final List<Json> rows, 'meta': null})
-        kept: registrationsFor(permissions, rows),
-    },
+    answers: answers,
     entities: {
       ...directory,
       'meta': {...directory['meta'] as Json, ...meta},
