@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Intake;
 
+use App\Domain\Support\WorkbookClaims;
 use DateTimeInterface;
 use Generator;
 use OpenSpout\Common\Entity\Cell\FormulaCell;
@@ -41,7 +42,7 @@ final class TableFile
      */
     public static function rows(string $path, string $format): Generator
     {
-        if (! in_array($format, self::FORMATS, true) || ($format === 'xlsx' && ! self::unpacksToSomethingSane($path))) {
+        if (! in_array($format, self::FORMATS, true) || ($format === 'xlsx' && (! self::unpacksToSomethingSane($path) || WorkbookClaims::areAbsurd($path)))) {
             throw new NotATable;
         }
 
