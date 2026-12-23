@@ -143,6 +143,9 @@ class _Tour {
   late final FiltersController _filters;
   late final SettingsController _settings;
 
+  /// Whoever was signed in when the walk began, and nobody for a guest.
+  late final int? _who;
+
   /// What went wrong since it was last read, by the framework's own account and by what nobody caught.
   final _wrong = <Json>[];
 
@@ -228,6 +231,7 @@ class _Tour {
     DateFormat.useNativeDigitsByDefaultFor('ar', false);
     await _settings.load();
     await _auth.bootstrap(biometricRequired: false);
+    _who = _auth.user?.id;
     _auth
       ..setApiLocale(_language)
       ..companiesInScope = (() => _filters.companyIds)
@@ -340,7 +344,10 @@ class _Tour {
 
   Future<void> _visit(_Stop stop) async {
     await _home();
-    if (!await stop.open()) return;
+    if (!await stop.open()) {
+      if (stop.address case final address?) return _say('none $address');
+      throw StateError('it stood in the menu at the start, and does not now');
+    }
 
     final called = (name: stop.name, address: stop.address, pressed: const <String>[], by: null);
     final page = await _look(called);
@@ -432,7 +439,11 @@ class _Tour {
 
   /// The start, as somebody finds it who has just opened the app.
   Future<void> _home() async {
-    if (_auth.stage != AuthStage.ready) await _auth.bootstrap(biometricRequired: false);
+    // Signing out is one of the things that can be pressed. Nobody else would find the pages after it.
+    if (_auth.stage != AuthStage.ready || _auth.user?.id != _who) {
+      await _auth.bootstrap(biometricRequired: false);
+      if (_auth.user?.id != _who) throw StateError('whoever reads is no longer signed in');
+    }
     await _back(1);
     await _dress(height: _high, scale: 1);
     _filters.reset();
@@ -628,9 +639,11 @@ class _Tour {
     // The theme it was opened in comes first and the next page is opened in the last, so that a page
     // is not drawn once more only to be as it was. A form or a menu keeps some of the colours of the
     // moment it was opened in, and nobody changes the theme before one: it is judged in that alone.
+    // So is the word at the foot of the page that something was done or was not.
     final texts = <Json>[];
     final isPage = _layers.open.last is PageRoute<dynamic>;
-    for (final theme in [_theme, if (isPage) ..._themes.where((one) => one != _theme)]) {
+    final opened = _theme;
+    for (final theme in [opened, if (isPage) ..._themes.where((one) => one != opened)]) {
       await _dress(theme: theme);
       final picture = await _picture();
       final isFirst = texts.isEmpty;
@@ -639,6 +652,7 @@ class _Tour {
         // What the framework draws and does not say is what cannot be chosen, as a day out of reach.
         if (state != 'ordinary' ||
             _isOff(element) ||
+            theme != opened && element.findAncestorWidgetOfExactType<SnackBar>() != null ||
             said['file'] == null && said['drawn'] == true) {
           continue;
         }
