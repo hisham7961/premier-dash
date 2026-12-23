@@ -145,6 +145,7 @@ return [
         // Transfer pricing files
         'that_agreement_is_not_on_this_entity_s_record' => 'That agreement is not on this legal entity\'s record.',
         'say_what_was_priced' => 'Say what was priced.',
+        'it_is_not_on_odoo_so_choose_an_agreement' => 'This company is not on Odoo, so what it sold to them or bought from them cannot be read. Choose an agreement with them instead: what was done under it is recorded there by hand.',
         'there_is_already_a_draft_of_it' => 'There is already a draft for the same subject and period.',
         'it_is_no_longer_a_draft' => 'This version is no longer a draft. Start a new one to change it.',
         'a_range_has_two_ends_and_a_unit' => 'Give both ends of the range, the lower first, and what it is measured in.',
@@ -193,6 +194,7 @@ return [
         'an_estimate_is_not_owed_yet' => 'What is called an estimate was worked out from the books and the approved rules. No return says it, and nobody has assessed it.',
         'a_country_as_odoo_has_it' => 'The country is the one on the contact in Odoo. A party without one stands on a line of its own and is counted with no country.',
         'what_a_line_was' => 'What a line was is what somebody said of its document or of its product, or else the kind of product it is in Odoo. Odoo does not say whether a service is supplied online.',
+        'some_companies_are_closed' => 'Some companies of this legal entity are not open to you or were taken out of view, so what is in their books is not listed.',
         'what_a_link_allows' => 'A link lets somebody who can open both entities read them side by side. It does not join their accounts or give anybody access to either.',
     ],
 
@@ -296,6 +298,8 @@ return [
     'ledgers' => [
         'ours_has_no_books' => 'No company\'s books are linked to this entity, so there is nothing of its own to compare.',
         'theirs_has_no_books' => 'No company\'s books are linked to the other entity, so there is nothing of its own to compare.',
+        'ours_is_not_on_odoo' => 'This entity is not on Odoo, and an entry of its own books does not say whom it was with, so there is nothing of its own to compare.',
+        'theirs_is_not_on_odoo' => 'The other entity is not on Odoo, and an entry of its own books does not say whom it was with, so there is nothing of its own to compare.',
         'ours_names_nobody' => 'Nobody has said which contact in this entity\'s books is the other one, so its side cannot be read.',
         'theirs_names_nobody' => 'Nobody has said which contact in the other entity\'s books is this one, so the other side cannot be read.',
         'ours_is_read_in_part' => 'Part of this entity\'s books has not been read from Odoo to the end, so some of what they hold may be missing here.',
