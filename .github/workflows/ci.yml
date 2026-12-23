@@ -147,7 +147,7 @@ jobs:
 
       - name: Every requirement on record names files and tests that are there
         working-directory: .
-        run: python3 tools/v4/record.py --all
+        run: python3 tools/v4/record.py --all && python3 tools/v5/matrix.py --all
 
       - name: A backup can be taken, and brought back only where it should be
         working-directory: .
