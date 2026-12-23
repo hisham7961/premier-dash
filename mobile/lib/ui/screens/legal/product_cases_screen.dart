@@ -46,7 +46,9 @@ FormAsk _productAsk(Strings strings, ProductFilesRepository api) => pickAsk(
   strings('legal.products.about'),
   required: true,
   search: (words) async => [
-    for (final row in rowsOf((await api.products({'search': words, 'per_page': 20}))['data']))
+    for (final row in rowsOf(
+      (await api.products({if (words.isNotEmpty) 'search': words, 'per_page': 20}))['data'],
+    ))
       ('${row['id']}', '${row['name']}', row['reference'] as String?),
   ],
 );
