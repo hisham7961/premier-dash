@@ -82,6 +82,7 @@ class EachCompany extends StatefulWidget {
     super.key,
     required this.desk,
     required this.figures,
+    this.title,
     this.instead,
     this.under,
   });
@@ -90,6 +91,9 @@ class EachCompany extends StatefulWidget {
   final Json meta;
   final Desk desk;
   final List<CompanyFigure> figures;
+
+  /// What is counted, on a page with more than one such list.
+  final String? title;
 
   /// Said in the place of a company's counts where they would say something that is not so. Null where
   /// they stand.
@@ -137,7 +141,7 @@ class _EachCompanyState extends State<EachCompany> with Acts {
     if (companies.isEmpty) return note!;
 
     return Panel(
-      title: strings('legal.frame.eachCompany'),
+      title: widget.title ?? strings('legal.frame.eachCompany'),
       note: strings('legal.frame.eachCompanyNote'),
       rows: [
         for (final company in companies)
@@ -216,4 +220,32 @@ List<String> namesNone(BuildContext context, Json meta) {
     ?said('names_no_place', 'legal.view.namesNoPlace'),
     ?said('names_no_activity', 'legal.view.namesNoActivity'),
   ];
+}
+
+/// The same for a part of a page that has no list of its own to say it under. Nothing is drawn where
+/// nothing was left out.
+class LeftOut extends StatelessWidget {
+  const LeftOut(this.meta, {super.key, this.above = 0});
+
+  final Json meta;
+
+  /// The room between it and what stands over it.
+  final double above;
+
+  @override
+  Widget build(BuildContext context) {
+    final notes = namesNone(context, meta);
+    if (notes.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(2, above, 2, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          for (final note in notes) ProseText(note, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
 }
