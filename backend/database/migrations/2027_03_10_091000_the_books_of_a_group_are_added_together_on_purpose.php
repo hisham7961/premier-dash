@@ -58,6 +58,8 @@ return new class extends Migration
             // The days its results belong to the group, where that is not the whole of the books.
             $table->date('joined_on')->nullable();
             $table->date('left_on')->nullable();
+            // Whether another company of the group carries what was paid for this one. Null until somebody says.
+            $table->string('investment', 16)->nullable();
             $table->text('basis')->nullable();
             $table->timestampsTz();
             $table->unique(['consolidation_structure_id', 'company_id'], 'consolidation_members_once');
@@ -75,6 +77,7 @@ return new class extends Migration
             or method = 'equity' and control in ('joint', 'influence')
         SQL);
         $this->check('consolidation_members', 'head_is_whole', "control <> 'head' or ownership = 100");
+        $this->check('consolidation_members', 'investment_known', "investment is null or investment in ('carried', 'not_carried')");
         $this->check('consolidation_members', 'days_in_order', 'left_on is null or joined_on is null or left_on >= joined_on');
 
         // Two mirrored companies that look like one business: which of them counts, or that they are two.

@@ -67,6 +67,8 @@ final class FinancialEngineTest extends TestCase
         // wrong by a coin a month and nobody notices until two entities disagree.
         'Domain/Legal/CrossBorder',
         'Domain/Reconciliation',
+        // The books of a group translated, added together and set against each other, to the last place.
+        'Domain/Consolidation',
     ];
 
     /**

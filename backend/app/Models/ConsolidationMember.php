@@ -54,6 +54,14 @@ class ConsolidationMember extends Model implements ReadByHolders
         self::NONE => [self::EXCLUDED],
     ];
 
+    /** Another company of the group carries what was paid for this one, so an entry has to take it out. */
+    public const CARRIED = 'carried';
+
+    /** None does, and there is nothing to take out. */
+    public const NOT_CARRIED = 'not_carried';
+
+    public const INVESTMENTS = [self::CARRIED, self::NOT_CARRIED];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
