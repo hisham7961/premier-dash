@@ -284,10 +284,12 @@ return Application::configure(basePath: dirname(__DIR__))
             $inArabic = app()->getLocale() === 'ar';
 
             // What was wrong with each field is said in the reader's language alone, so the first of
-            // it takes the place of the general sentence in that language and not in the other.
+            // it takes the place of the general sentence. In Arabic it stands in `message` as well: the
+            // phone app of the release before reads that one alone, in either language.
             if ($e instanceof ValidationException) {
                 $payload['errors'] = $e->errors();
-                $payload[$inArabic ? 'message_ar' : 'message'] = $e->getMessage();
+                $payload['message'] = $e->getMessage();
+                $payload['message_ar'] = $inArabic ? $e->getMessage() : $arabic;
             }
 
             if ($e instanceof InvalidAnalyticsQuery) {
