@@ -75,7 +75,14 @@ config(['database.redis.options.prefix' => $own]);
 $app->forgetInstance('redis');
 Redis::clearResolvedInstance('redis');
 
-$around = ['DB_DATABASE' => $options['database'], 'QUEUE_CONNECTION' => 'redis', 'CACHE_STORE' => 'redis', 'REDIS_PREFIX' => $own, 'CACHE_PREFIX' => 'cache:'];
+// All it starts works on this database, whatever configuration somebody cached, and tells nobody anything:
+// a copy of a business has its people and their telephones in it.
+$around = [
+    'DB_DATABASE' => $options['database'], 'APP_CONFIG_CACHE' => $folder.'/no-config.php',
+    'QUEUE_CONNECTION' => 'redis', 'CACHE_STORE' => 'redis', 'REDIS_PREFIX' => $own, 'CACHE_PREFIX' => 'cache:',
+    'MAIL_MAILER' => 'array', 'FCM_ENABLED' => 'false',
+    'HTTPS_PROXY' => 'http://127.0.0.1:9', 'HTTP_PROXY' => 'http://127.0.0.1:9', 'NO_PROXY' => '',
+];
 $run = static fn (array $command): Process => new Process($command, $backend, $around, timeout: null);
 $artisan = static fn (string ...$said): array => [PHP_BINARY, 'artisan', ...$said];
 
