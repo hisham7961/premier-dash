@@ -17,6 +17,7 @@ use App\Domain\Legal\Industries\ActivityCoverage;
 use App\Domain\Legal\Industries\ActivityRequirements;
 use App\Domain\Legal\Industries\BusinessScope;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
@@ -40,6 +41,9 @@ use Illuminate\Support\Collection;
 final class LegalIndustryController extends Controller
 {
     private const CATALOGUE = 'legal_industries';
+
+    /** Pages of the center that say nothing of one kind of business more than of another. */
+    private const OF_EVERY_BUSINESS = ['overview', 'approvals', 'industries'];
 
     public function __construct(private readonly BusinessScope $scope) {}
 
@@ -82,6 +86,7 @@ final class LegalIndustryController extends Controller
             'data' => [
                 'legal_entity' => ['id' => (int) $row->id, 'name' => $row->name, 'name_ar' => $row->name_ar],
                 'activities' => array_map(static function (array $activity) use ($requirements, $coverage): array {
+                    $declared = ActivityRegistry::get((string) $activity['code']);
                     $brings = array_values(array_filter(
                         $requirements,
                         static fn (array $one): bool => in_array($activity['code'], $one['activities'], true),
@@ -94,7 +99,9 @@ final class LegalIndustryController extends Controller
                         'actual' => array_map(self::fact(...), $activity['actual']),
                         // What the law of a country usually asks about for this activity. Questions
                         // worth researching, and never a statement that any of them applies.
-                        'topics' => ActivityRegistry::get((string) $activity['code'])?->obligationFamilies ?? [],
+                        'topics' => $declared?->obligationFamilies ?? [],
+                        // The pages of the center that deal with it, without those every business opens.
+                        'pages' => array_values(array_diff($declared?->legalSections ?? [], self::OF_EVERY_BUSINESS)),
                         'requirement_ids' => array_column($brings, 'obligation_id'),
                         'counts' => ActivityRequirements::counts($brings),
                         'coverage' => array_map(
@@ -118,6 +125,7 @@ final class LegalIndustryController extends Controller
                 'as_of' => $asOf->toDateString(),
                 'activities' => self::onTheList(),
                 'kinds' => LegalFactKey::NEEDS_VERIFICATION,
+                'topics' => RuleCitation::topics(),
                 'note' => __(self::CATALOGUE.'.what_is_listed', locale: 'en'),
                 'note_ar' => __(self::CATALOGUE.'.what_is_listed', locale: 'ar'),
             ],
