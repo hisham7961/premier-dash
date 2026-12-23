@@ -7,6 +7,7 @@ namespace App\Domain\Ai\Executives;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Workspace\Memory\MemoryEntry;
 use App\Domain\Legal\Workspace\Memory\MemoryStore;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
 use App\Models\LegalExecutiveRun;
 use App\Models\User;
@@ -45,9 +46,10 @@ final readonly class ReviewsInMemory implements MemoryStore
 
             $line = $this->reviews->line($run, $reader);
             $said = $line['conclusion'];
+            ['from' => $from, 'to' => $to] = $line['period'];
             $out[(int) $run->id] = MemoryEntry::of(
                 title: ['en' => $line['cause']['en'], 'ar' => $line['cause']['ar']],
-                detail: ['en' => $line['period']['from'].' – '.$line['period']['to'], 'ar' => $line['period']['from'].' – '.$line['period']['to']],
+                detail: ['en' => PeriodName::between($from, $to, 'en'), 'ar' => PeriodName::between($from, $to, 'ar')],
                 state: $said === null || $said['withheld'] ? null : MemoryEntry::state((string) $said['code'], $said),
                 by: $line['asked_by'],
                 href: RecordPage::of(RecordPage::about($run), (int) $entity->id),
