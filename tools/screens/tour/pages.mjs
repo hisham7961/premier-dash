@@ -86,20 +86,36 @@ export async function theRouter() {
             } else {
                 auth.status = 'guest';
             }
-            const way = await permissionGuard(router.resolve(address));
+            const to = router.resolve(address);
+            const way = await permissionGuard(to);
+            if (way === true) return true;
+            const place = router.resolve(way);
 
-            return way === true ? true : way.name ?? router.resolve(way).name;
+            // Sent to the same page with whose it is said in its address, as an adviser is: it is open.
+            return place.name === to.name && (await permissionGuard(place)) === true ? true : place.name;
         },
     };
 }
 
-/** The pages the server has beside the application: for somebody who holds a link, and for a reviewer of the app stores. */
-export async function pagesOfTheServer() {
+/**
+ * What the server answers with: the pages it has beside the application, for somebody who holds a
+ * link and for a reviewer of the app stores, and which file answers an address of its API.
+ */
+export async function theServer() {
     const { stdout } = await run('php', ['artisan', 'route:list', '--json', '--method=GET', '--except-vendor'], { cwd: BACKEND, maxBuffer: 64e6 });
+    const routes = JSON.parse(stdout);
+    const api = routes.filter(({ uri, action }) => /^api\//.test(uri) && /^App\\/.test(action ?? '')).map(({ uri, action }) => ({
+        fits: new RegExp(`^/${uri.replace(/\/\{\w+\?\}/g, '(?:/[^/]+)?').replace(/\{\w+\}/g, '[^/]+')}$`),
+        exact: !uri.includes('{'),
+        file: `backend/app/${action.split('@')[0].slice(4).replaceAll('\\', '/')}.php`,
+    }));
 
-    return JSON.parse(stdout)
-        .filter(({ uri, action }) => !/^(api|up|storage|sanctum)(\/|$)/.test(uri) && !uri.includes('{') && !/^Laravel\\/.test(action ?? ''))
-        .map(({ uri, name }) => ({ name: name ?? uri, path: `/${uri.replace(/^\/+/, '')}`, file: null }));
+    return {
+        beside: routes
+            .filter(({ uri, action }) => !/^(api|up|storage|sanctum)(\/|$)/.test(uri) && !uri.includes('{') && !/^Laravel\\/.test(action ?? ''))
+            .map(({ uri, name }) => ({ name: name ?? uri, path: `/${uri.replace(/^\/+/, '')}`, file: null })),
+        fileOf: (path) => api.filter(({ fits }) => fits.test(path)).sort((a, b) => Number(b.exact) - Number(a.exact))[0]?.file ?? null,
+    };
 }
 
 /** What `records.php` finds for one person. */

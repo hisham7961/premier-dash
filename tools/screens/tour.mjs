@@ -32,7 +32,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { Lane, SIZES, opener } from './tour/opening.mjs';
-import { BACKEND, filesByMark, itinerary, mostDifferent, pagesOfTheServer, plainAddresses, recordsFor, theRouter } from './tour/pages.mjs';
+import { BACKEND, filesByMark, itinerary, mostDifferent, plainAddresses, recordsFor, theRouter, theServer } from './tour/pages.mjs';
 import { write } from './tour/report.mjs';
 import { vocabulary } from './tour/words.mjs';
 
@@ -65,7 +65,7 @@ mkdirSync(join(OUT, 'pictures'), { recursive: true });
 /* ── What there is to open ─────────────────────────────────────────────────────────────── */
 
 const router = await theRouter();
-const beside = await pagesOfTheServer();
+const { beside, fileOf } = await theServer();
 const pages = new Map([...router.pages, ...beside].map((page) => [page.name, page]));
 const fits = ({ name, address }) => ONLY === null || ONLY.test(address) || ONLY.test(name);
 const [faults, views, asked] = [[], [], []];
@@ -115,7 +115,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
 const browser = await chromium.launch({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
 const marks = await filesByMark();
 const open = opener({
-    base: BASE, tokens, router, pages, frameOf, press: Boolean(flags.press), book: await vocabulary(),
+    base: BASE, tokens, router, pages, fileOf, frameOf, press: Boolean(flags.press), book: await vocabulary(),
     pictures: flags.pictures ? ({ reader, address, language, theme, width, state, pressed }) => join(OUT, 'pictures', `${[reader, address.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'start', language, theme, width, state === 'ordinary' ? null : state, pressed?.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)].filter(Boolean).join('.')}.jpg`) : null,
 });
 
