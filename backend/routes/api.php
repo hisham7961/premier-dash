@@ -1964,6 +1964,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('document')->whereNumber('finding')->name('clauses.obligation');
                             Route::post('{document}/renewal-obligation', [LegalDocumentReadingController::class, 'renewalObligation'])
                                 ->whereNumber('document')->name('renewal-obligation');
+                            // What an entry of the register of contracts would begin with. Nothing is written.
+                            Route::get('{document}/contract-entry', [ComplianceRegisterController::class, 'beginFromPaper'])
+                                ->whereNumber('document')->name('contract-entry');
                         });
 
                     /*
@@ -2940,6 +2943,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 Route::post('versions', [ComplianceRegisterController::class, 'supersede'])->name('supersede');
                                 Route::patch('status', [ComplianceRegisterController::class, 'move'])->name('move');
                                 Route::post('confirmation', [ComplianceRegisterController::class, 'confirm'])->name('confirm');
+                                // One thing read in its paper, taken over or left as it is.
+                                Route::post('readings', [ComplianceRegisterController::class, 'compare'])->name('readings.compare');
                                 Route::post('decision-request', [ComplianceRegisterController::class, 'askForDecision'])->name('decision-request');
                                 Route::post('evidence', [ComplianceRegisterController::class, 'attach'])->name('evidence.attach');
                                 Route::delete('evidence/{evidence}', [ComplianceRegisterController::class, 'detach'])
