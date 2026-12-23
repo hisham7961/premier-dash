@@ -217,6 +217,10 @@ final class AdviserEngagementTest extends TestCase
             $refused->json('problems'),
         );
 
+        // Some pages show what not everybody here may see.
+        $this->callAs($manager, 'POST', $this->engagementsUrl(), $this->terms($adviser, ['areas' => ['obligations', 'tax']]))->assertUnprocessable()
+            ->assertJsonPath('problems', ['more_than_you_hold:areas']);
+
         // Whoever does not reach the business cannot let anybody into it.
         $elsewhere = $this->person(self::RUNS_THE_ADVISERS, $this->harbour, $this->harbourBooks);
         $this->callAs($elsewhere, 'POST', $this->engagementsUrl(), $this->terms($adviser))->assertNotFound();
@@ -401,7 +405,9 @@ final class AdviserEngagementTest extends TestCase
         foreach (Engagement::CATEGORIES as $part => ['column' => $column, 'keys' => $keys]) {
             $adviser = $this->adviserFromOutside();
             $this->engage($adviser, $this->cedar, ['areas' => Engagement::AREAS, 'may_take_copies' => true, $column => true]);
-            self::assertEqualsCanonicalizing([Permissions::LEGAL_VIEW, Permissions::REPORTS_EXPORT, ...$keys], $adviser->fresh()->permissionKeys(), $part);
+            // Beside its own, what the pages and the copies come with.
+            $always = [Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::REPORTS_EXPORT, Permissions::TAX_EXPORT];
+            self::assertEqualsCanonicalizing([...$always, ...$keys], $adviser->fresh()->permissionKeys(), $part);
 
             [$owners, $privileged, $accounts] = [$part === Engagement::OWNERS, $part === Engagement::PRIVILEGED, $part === Engagement::ACCOUNTING];
             $papers = collect($this->callAs($adviser, 'GET', $this->documentsUrl())->assertOk()->json('data'))->keyBy('id');
