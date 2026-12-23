@@ -11,7 +11,6 @@ use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
-use Closure;
 
 /**
  * What is on record of one tax for exactly some days: what the authority set it at, else what the return
@@ -55,7 +54,10 @@ final readonly class RecordOfATax
         ));
 
         if ($rows === []) {
-            return new self(self::NOTHING);
+            $own = Book::ofEntity($entity);
+
+            // What was recorded before the business was on Odoo stays over its own books, and is on record still.
+            return Book::of($book)->is($own) ? new self(self::NOTHING) : self::of($known, $entity, $own, $places, $tax, $from, $to);
         }
 
         usort($rows, static fn (TaxOnRecord $one, TaxOnRecord $other): int => $one->from <=> $other->from);
@@ -89,25 +91,16 @@ final readonly class RecordOfATax
     }
 
     /**
-     * This one, or where there is nothing, what was recorded before the business was on Odoo. Its returns
-     * were recorded over its own books then, and that is where they stay.
-     *
-     * @param  Closure(): self  $before  asked only where it is wanted
-     */
-    public function orFromBefore(Closure $before): self
-    {
-        return $this->stands === self::NOTHING ? $before() : $this;
-    }
-
-    /**
      * The records of several companies of one business, which hands in one return for them all or one for
-     * each. Which of them have any is kept, so that a difference can be followed.
+     * each. Which of them have any is kept, so that a difference can be followed. What was recorded before
+     * the business was on Odoo is found for each of them: it is one record, and counts where none has its own.
      *
      * @param  list<self>  $each
      */
     public static function together(array $each): self
     {
         $some = array_values(array_filter($each, static fn (self $one): bool => $one->stands !== self::NOTHING));
+        $some = array_values(array_filter($some, static fn (self $one): bool => $one->companies !== [])) ?: array_slice($some, 0, 1);
 
         if ($some === []) {
             return new self(self::NOTHING);

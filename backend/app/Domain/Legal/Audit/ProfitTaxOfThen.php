@@ -100,7 +100,6 @@ final readonly class ProfitTaxOfThen implements PeriodCheck
     {
         [$from, $to] = [$period->start->toDateString(), $period->end->toDateString()];
         $about = [...($book instanceof Company ? ['company_id' => (int) $book->id] : []), 'jurisdiction_id' => (int) $place->id];
-        $recordOf = fn (Book $of): RecordOfATax => RecordOfATax::of($this->known, $entity, $of, [(int) $place->id], TaxType::CORPORATE_INCOME, $from, $to);
         $worked = $this->figures->of(array_map(static fn (string $part): string => Working::KIND.'.'.$part, self::PARTS), $book, $from, $to, $place);
         $asked = $worked['figures'][self::figure()]->money();
 
@@ -114,10 +113,9 @@ final readonly class ProfitTaxOfThen implements PeriodCheck
             ], [], null];
         }
 
-        $record = $recordOf(Book::of($book));
         $compared = TaxBesideItsRecord::of(
             $asked,
-            $book instanceof Company ? $record->orFromBefore(static fn (): RecordOfATax => $recordOf(Book::ofEntity($entity))) : $record,
+            RecordOfATax::of($this->known, $entity, Book::of($book), [(int) $place->id], TaxType::CORPORATE_INCOME, $from, $to),
             null,
             TaxType::CORPORATE_INCOME,
             RatesInForce::in($this->rules, (int) $place->id, TaxType::CORPORATE_INCOME, $from, $to)->listed(),

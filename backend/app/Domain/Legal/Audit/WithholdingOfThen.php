@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Audit;
 
-use App\Domain\Access\Book;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxesOnRecord;
@@ -40,10 +39,11 @@ final readonly class WithholdingOfThen implements PeriodCheck
         $place = (int) $entity->jurisdiction_id;
         $rates = $schedule->rates->rates;
         $versions = array_map(static fn (array $pair): int => (int) $pair[1]->id, $rates->governing());
-        $recordOf = fn (Book|int $book): RecordOfATax => RecordOfATax::of($this->known, $entity, $book, LawOfAPlace::reaching($place), TaxType::WITHHOLDING, $from, $to);
         $compared = TaxBesideItsRecord::of(
             $asked->money(),
-            RecordOfATax::together(array_map($recordOf, $run->companyIds()))->orFromBefore(static fn (): RecordOfATax => $recordOf(Book::ofEntity($entity))),
+            RecordOfATax::together(array_map(fn (int $companyId): RecordOfATax => RecordOfATax::of(
+                $this->known, $entity, $companyId, LawOfAPlace::reaching($place), TaxType::WITHHOLDING, $from, $to,
+            ), $run->companyIds())),
             $schedule->withheldOnDocuments()->money(),
             TaxType::WITHHOLDING, $rates->listed(), $period, $scope,
             [
