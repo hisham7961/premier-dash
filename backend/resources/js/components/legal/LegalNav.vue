@@ -12,7 +12,7 @@
  * group and for whom, is `lib/legalModules.js`.
  */
 import { computed, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import LegalNavSheet from './LegalNavSheet.vue';
 import SearchBox from '../SearchBox.vue';
 import UiIcon from '../UiIcon.vue';
@@ -20,23 +20,32 @@ import { legalChoices as choicesApi } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 import { legalNavigation } from '../../lib/legalModules.js';
+import { opensPage } from '../../lib/outsider.js';
 
 const auth = useAuthStore();
 const route = useRoute();
+const router = useRouter();
 const { t } = useI18n();
 
 const open = ref(false);
 const siblings = ref(null);
 const sheet = ref(null);
 
-const groups = computed(() => legalNavigation((permission) => auth.can(permission), route.path, auth.user?.legal_parts_off));
+/** Somebody from outside has their own pages first, and after them the ones their engagement opens. */
+const groups = computed(() => (auth.isFromOutside
+    ? [
+        { key: 'yours', to: '/legal/portal', current: Boolean(route.meta.fromOutside), pages: [{ to: '/legal/portal', key: 'yours', current: Boolean(route.meta.fromOutside) }] },
+        ...legalNavigation(auth.can, route.path, auth.user.legal_parts_off, ({ to }) => opensPage(auth.engagement, router.resolve(to).name)),
+    ]
+    : legalNavigation(auth.can, route.path, auth.user?.legal_parts_off)));
 const current = computed(() => groups.value.find((group) => group.current) ?? null);
 const pageCount = computed(() => groups.value.reduce((n, group) => n + group.pages.length, 0));
 
 const groupName = (group) => t(`legal.groups.${group.key}`);
-const pageName = (page) => t(`legal.modules.${page.key}`);
+const pageName = (page) => t(page.key === 'yours' ? 'legal.portal.title' : `legal.modules.${page.key}`);
 
-const maySearch = computed(() => auth.can('legal.view'));
+/** A search looks through everything a reader may open, and an adviser is answered for one entity at a time. */
+const maySearch = computed(() => auth.can('legal.view') && !auth.isFromOutside);
 
 function look() {
     open.value = true;
@@ -114,7 +123,7 @@ watch([siblings, () => route.path], ([bar]) => {
       </div>
     </nav>
 
-    <LegalNavSheet ref="sheet" :open="open" :groups="groups" @close="open = false" />
+    <LegalNavSheet ref="sheet" :open="open" :groups="groups" :may-search="maySearch" :name-of="pageName" @close="open = false" />
   </div>
 </template>
 

@@ -55,7 +55,8 @@ export function useNamedEntity() {
     async function look(about) {
         const isLeft = () => named.value !== about;
 
-        if (!isNamed(about) || isShown(about)) {
+        // An adviser's own pages are drawn from their engagements, one that has ended among them.
+        if (!isNamed(about) || route.meta.fromOutside || isShown(about)) {
             state.value = 'here';
 
             return;

@@ -972,6 +972,79 @@ export const legalOutside = {
     record: (entity, body) => api.post(`/legal/entities/${entity}/outward/outcomes`, body),
 };
 
+const engagementAt = (entity, engagement, rest = '') => `/legal/entities/${entity}/engagements/${engagement}${rest}`;
+
+/** People from outside the business: who they are, what each is engaged for, and what passes between them and it. */
+export const legalAdvisers = {
+    all: (signal) => api.get('/legal/advisors', { signal }),
+    one: (adviser, signal) => api.get(`/legal/advisors/${adviser}`, { signal }),
+    /** Answers with the link they set their password with, and never answers with it again. */
+    invite: (body) => api.post('/legal/advisors', body),
+    inviteAgain: (adviser) => api.post(`/legal/advisors/${adviser}/invitation`, {}),
+    withdrawInvitation: (adviser) => api.post(`/legal/advisors/${adviser}/invitation/withdrawal`, {}),
+    recordStanding: (adviser, body) => api.post(`/legal/advisors/${adviser}/credentials`, body),
+    withdrawStanding: (adviser, standing, body) => api.post(`/legal/advisors/${adviser}/credentials/${standing}/withdrawal`, body),
+
+    engagements: (entity, signal) => api.get(`/legal/entities/${entity}/engagements`, { signal }),
+    engage: (entity, body) => api.post(`/legal/entities/${entity}/engagements`, body),
+    engagement: (entity, engagement, signal) => api.get(engagementAt(entity, engagement), { signal }),
+    end: (entity, engagement, body) => api.post(engagementAt(entity, engagement, '/end'), body),
+    activity: (entity, engagement, params, signal) => api.get(engagementAt(entity, engagement, '/activity'), { params, signal }),
+    askable: (entity, engagement, params) => api.get(engagementAt(entity, engagement, '/askable'), { params }),
+    ask: (entity, engagement, body) => api.post(engagementAt(entity, engagement, '/reviews'), body),
+    withdrawQuestion: (entity, engagement, review) => api.post(engagementAt(entity, engagement, `/reviews/${review}/withdrawal`), {}),
+    writeNote: (entity, engagement, body) => api.post(engagementAt(entity, engagement, '/notes'), body),
+    answer: (entity, engagement, request, body) => api.post(engagementAt(entity, engagement, `/requests/${request}/answer`), body),
+};
+
+const portalAt = (entity, rest = '') => `/legal/portal/entities/${entity}${rest}`;
+
+/** The pages of somebody from outside, about the one entity they are engaged for. Nobody else is answered here. */
+export const myEngagement = {
+    start: (entity, signal) => api.get(portalAt(entity), { signal }),
+    activity: (entity, params, signal) => api.get(portalAt(entity, '/activity'), { params, signal }),
+    reviews: (entity, signal) => api.get(portalAt(entity, '/reviews'), { signal }),
+    review: (entity, review, signal) => api.get(portalAt(entity, `/reviews/${review}`), { signal }),
+    reviewFile: (entity, review) => api.raw(portalAt(entity, `/reviews/${review}/file`)),
+    /** `how` is `verdict`, or `rule-signature` and `report-approval` where the answer is a signature. */
+    answer: (entity, review, how, body) => api.post(portalAt(entity, `/reviews/${review}/${how}`), body),
+    notes: (entity, signal) => api.get(portalAt(entity, '/notes'), { signal }),
+    writeNote: (entity, body) => api.post(portalAt(entity, '/notes'), body),
+    markNote: (entity, note, privileged) => api.post(portalAt(entity, `/notes/${note}/mark`), { privileged }),
+    requests: (entity, signal) => api.get(portalAt(entity, '/requests'), { signal }),
+    raise: (entity, body) => api.post(portalAt(entity, '/requests'), body),
+    close: (entity, request) => api.post(portalAt(entity, `/requests/${request}/closure`), {}),
+    papers: (entity, signal) => api.get(portalAt(entity, '/documents'), { signal }),
+    bring: (entity, { file, ...said }) => upload(portalAt(entity, '/documents'), { file, ...said }),
+    paperFile: (entity, paper) => api.raw(portalAt(entity, `/documents/${paper}/download`)),
+};
+
+const roomAt = (entity, room, rest = '') => `/legal/entities/${entity}/data-rooms/${room}${rest}`;
+
+/** Rooms of papers for one person outside, who comes in through a link and has no account. */
+export const legalRooms = {
+    all: (entity, params, signal) => api.get(`/legal/entities/${entity}/data-rooms`, { params, signal }),
+    one: (entity, room, signal) => api.get(roomAt(entity, room), { signal }),
+    make: (entity, body) => api.post(`/legal/entities/${entity}/data-rooms`, body),
+    change: (entity, room, body) => api.patch(roomAt(entity, room), body),
+    putIn: (entity, room, body) => api.post(roomAt(entity, room, '/documents'), body),
+    takeOut: (entity, room, paper) => api.post(roomAt(entity, room, `/documents/${paper}/removal`), {}),
+    release: (entity, room, body) => api.post(roomAt(entity, room, '/release'), body),
+    /** Answers with the link, and never answers with it again. */
+    issueLink: (entity, room, body) => api.post(roomAt(entity, room, '/links'), body),
+    takeLinkBack: (entity, room, link) => api.post(roomAt(entity, room, `/links/${link}/revocation`), {}),
+    end: (entity, room, body) => api.post(roomAt(entity, room, '/end'), body),
+    activity: (entity, room, params, signal) => api.get(roomAt(entity, room, '/activity'), { params, signal }),
+    /** Which link a file somebody holds was given out through, by the digest of the file. */
+    proof: (entity, room, sha256) => api.get(roomAt(entity, room, '/proof'), { params: { sha256 } }),
+};
+
+/** A copy of a paper with passages taken out of it: the words to choose from, and making it. */
+export const redaction = {
+    words: (entity, document, signal) => api.get(`/legal/entities/${entity}/documents/${document}/words`, { signal }),
+    make: (entity, document, body) => api.post(`/legal/entities/${entity}/documents/${document}/redacted-copies`, body),
+};
+
 /** How the center is run: which decisions take two people, how often it looks, what it may spend. */
 export const legalSettings = {
     read: (signal) => api.get('/legal/settings', { signal }),

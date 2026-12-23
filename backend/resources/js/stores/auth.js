@@ -11,6 +11,7 @@ import { auth as authApi } from '../api/endpoints.js';
 import { setToken, getToken, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
 import { setLocale } from '../i18n/index.js';
 import { remainingMs } from '../lib/session.js';
+import { engagementFor } from '../lib/outsider.js';
 import { resetReaderScopedStores } from './readerScoped.js';
 import { useFilterStore } from './filters.js';
 
@@ -52,22 +53,35 @@ export const useAuthStore = defineStore('auth', {
     getters: {
         isAuthenticated: (state) => state.status === 'authenticated' && state.user !== null,
         isOwner: (state) => Boolean(state.user?.is_owner),
-        permissions: (state) => state.user?.permissions ?? [],
+        /** Somebody from outside the business, let in for one engagement or more and for nothing else. */
+        isFromOutside: (state) => Boolean(state.user?.from_outside),
+        /**
+         * The engagement they are working under now. What one business opened to them is not open in
+         * another, so everything drawn for them is drawn from this one. Null for everybody who works here.
+         */
+        engagement: (state) => (state.user?.from_outside ? engagementFor(state.user.engagements ?? [], null, useFilterStore().entity) : null),
+        permissions() {
+            return this.engagement?.permissions ?? this.user?.permissions ?? [];
+        },
         mustChangePassword: (state) => Boolean(state.user?.security?.must_change_password),
         twoFactorEnabled: (state) => Boolean(state.user?.security?.two_factor_enabled),
         companies: (state) => state.user?.companies ?? [],
         reportingCurrency: (state) => state.user?.preferences?.reporting_currency ?? 'KWD',
         /** How much waits for this reader in the legal center, in every company they may open. */
         legalWaiting: (state) => state.user?.legal_waiting ?? null,
-        can: (state) => (permission) => {
-            if (!state.user) return false;
-            if (state.user.is_owner) return true;
-            return (state.user.permissions ?? []).includes(permission);
+        can() {
+            return (permission) => {
+                if (!this.user) return false;
+                if (this.user.is_owner) return true;
+                return this.permissions.includes(permission);
+            };
         },
-        canAny: (state) => (list) => {
-            if (!state.user) return false;
-            if (state.user.is_owner) return true;
-            return list.some((p) => (state.user.permissions ?? []).includes(p));
+        canAny() {
+            return (list) => {
+                if (!this.user) return false;
+                if (this.user.is_owner) return true;
+                return list.some((p) => this.permissions.includes(p));
+            };
         },
 
         /** Milliseconds left in this session, or null when the server named no end. */
