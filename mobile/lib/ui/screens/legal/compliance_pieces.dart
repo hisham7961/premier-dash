@@ -21,6 +21,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_form.dart';
 import 'legal_modules.dart';
+import 'paper_pieces.dart' show Desk;
 
 /// Whose file a compliance page reads and what its reader may do there, handed on to every page
 /// opened from it.
@@ -42,6 +43,9 @@ class ComplianceDesk {
   final Json entity;
 
   int get entityId => idOf(entity['id']);
+
+  /// What the pages of the center outside the compliance ones are opened with.
+  Desk get center => Desk(auth: auth, filters: filters, entity: entity);
 
   ComplianceRepository get repository => ComplianceRepository(auth.api, entityId);
 

@@ -749,7 +749,6 @@ export const compliance = {
     closeException: (entity, exception, payload) => api.post(`${entityAt(entity)}/internal-controls/exceptions/${exception}/closure`, payload),
 
     cases: (entity, signal) => api.get(`${entityAt(entity)}/cases`, { params: { open: 1 }, signal }),
-    changesInTheLaw: (signal) => api.get('/legal/sources/pending-changes', { signal }),
     invoiceReadiness: (entity, params, signal) => api.get(`${entityAt(entity)}/invoice-readiness`, { params, signal }),
     knowledge: (entity, q, signal) => api.get(`${entityAt(entity)}/legal-knowledge`, { params: { q }, signal }),
 

@@ -7,14 +7,20 @@ namespace App\Domain\Legal\Monitoring;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
+use App\Domain\Legal\Modules\ComplianceModule;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
+use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalRuleVersionSource;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -43,6 +49,39 @@ final readonly class ChangeImpact
             ->with(['rule', 'packVersion.pack', 'citations.sourceVersion'])
             ->orderBy('id')
             ->get();
+    }
+
+    /**
+     * The sources the rules of one part of compliance quote. A change in one of them is that part's.
+     *
+     * The part that is about changed texts themselves has no rules of its own, and is about every
+     * source there is. That is the only null.
+     *
+     * @return list<int>|null
+     */
+    public function sourcesBehind(ComplianceModule $module): ?array
+    {
+        if ($module->key === ComplianceModuleRegistry::REGULATORY_CHANGE_IMPACT) {
+            return null;
+        }
+
+        $topics = CountryPack::query()->real()->pluck('topic', 'id');
+        $rules = LegalRule::query()
+            ->whereIn('country_pack_id', $topics->keys())
+            ->get(['id', 'key', 'country_pack_id'])
+            ->filter(static fn (LegalRule $rule): bool => ComplianceModuleRegistry::forRule($rule, (string) $topics[$rule->country_pack_id])?->key === $module->key);
+        $versions = LegalRuleVersion::query()
+            ->select('id')
+            ->whereIn('legal_rule_id', $rules->modelKeys())
+            ->whereIn('status', LegalRuleVersion::READABLE);
+
+        return LegalSourceVersion::query()
+            ->whereIn('id', LegalRuleVersionSource::query()->select('legal_source_version_id')->whereIn('legal_rule_version_id', $versions))
+            ->distinct()
+            ->orderBy('legal_source_id')
+            ->pluck('legal_source_id')
+            ->map(intval(...))
+            ->all();
     }
 
     /** How many entities it concerns. Asking again brings the list up to date and removes nobody. */

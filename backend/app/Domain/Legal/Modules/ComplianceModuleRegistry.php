@@ -232,7 +232,8 @@ final class ComplianceModuleRegistry
         $keyed = [];
 
         foreach ([...self::general(), ...self::digital()] as $module) {
-            $keyed[$module->key] = $module;
+            // A text its rules quote can change. Its own page says so, before what is kept about it.
+            $keyed[$module->key] = $module->servesEveryEntity() ? $module : $module->opening(self::PANEL_CHANGES);
         }
 
         return $keyed;

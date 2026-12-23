@@ -18,12 +18,16 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'change_screen.dart';
 import 'compliance_area_screen.dart';
 import 'compliance_checks.dart';
 import 'compliance_lists.dart';
 import 'compliance_pieces.dart';
 import 'compliance_reports.dart';
 import 'compliance_workflows.dart';
+import 'legal_modules.dart';
+import 'paper_pieces.dart' show Desk, Panel;
+import 'source_pieces.dart';
 
 /// The part of the page the server calls [name], or null for one this app does not know yet.
 Widget? compliancePanel(
@@ -42,7 +46,7 @@ Widget? compliancePanel(
   'controls' => ControlsPanel(desk),
   'invoice_readiness' when period != null => _Invoices(desk, area, period),
   'cases' => _Cases(desk, area),
-  'changes' => _Changes(desk),
+  'changes' => _Changes(desk, area),
   'workflows' => WorkflowsPanel(desk),
   'knowledge' => _Knowledge(desk),
   'reports' => ReportsPanel(desk),
@@ -587,20 +591,37 @@ class _Cases extends StatelessWidget {
   }
 }
 
-/// Published texts that no longer read as they did when they were approved, and that nobody has
-/// read again.
+/// The changes in official texts that wait for a person, each opening on what is different.
+Future<Json> _changesFor(Desk law, Json area) =>
+    law.law.changes(state: 'open', module: '${area['key']}');
+
+List<Widget> _changeRows(BuildContext context, ComplianceDesk desk, Desk law, Json answer) => [
+  for (final change in rowsOf(answer['data']))
+    ChangeRow(
+      change,
+      onTap: () => desk.open(context, ChangeScreen(desk: law, id: idOf(change['id']))),
+    ),
+];
+
+/// Every official text that no longer reads as it did when it was approved.
 class _Changes extends StatelessWidget {
-  const _Changes(this.desk);
+  const _Changes(this.desk, this.area);
 
   final ComplianceDesk desk;
+  final Json area;
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
-    load: desk.repository.changesInTheLaw,
+    load: () => _changesFor(desk.center, area),
     panel: true,
     builder: (context, answer) {
       final strings = Strings.of(context);
-      final rows = rowsOf(answer['data']);
+      final small = Theme.of(context).textTheme.bodySmall;
+      final rows = _changeRows(context, desk, desk.center, answer);
+      final meta = mapOf(answer['meta']);
+      final unread = countOf(meta['unread']);
+      // Read by somebody, and waiting for whoever may decide.
+      final read = countOf(meta['total']) - unread;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -608,32 +629,39 @@ class _Changes extends StatelessWidget {
         children: [
           LeadFigure(
             label: strings('legal.compliance.change.waiting'),
-            metric: Metric(state: MetricState.ok, raw: '${rows.length}'),
+            metric: Metric(state: MetricState.ok, raw: '$unread'),
             kind: MetricKind.count,
             scope: [
-              ProseText(
-                strings('legal.compliance.change.notAFinding'),
-                style: Theme.of(context).textTheme.bodySmall,
+              if (read > 0)
+                ProseText(strings.plural('legal.compliance.change.read', read), style: small),
+              ProseText(strings('legal.compliance.change.notAFinding'), style: small),
+              LinkLine(
+                strings('legal.compliance.change.review'),
+                () => desk.open(context, LegalModule.sources.screen(desk.auth, desk.filters)),
               ),
             ],
           ),
-          if (rows.isNotEmpty)
-            RowsCard(
-              title: strings('legal.compliance.change.list'),
-              rows: [
-                for (final row in rows)
-                  RowTile(
-                    title: isolated(said(strings, row['source'], 'name')),
-                    lines: [
-                      '${strings('legal.compliance.change.seen')} '
-                          '${isolated(formatsOf(context).dateTime('${row['checked_at']}'))}',
-                    ],
-                  ),
-              ],
-            ),
+          if (rows.isNotEmpty) Panel(title: strings('legal.compliance.change.list'), rows: rows),
         ],
       );
     },
+  );
+}
+
+/// The official texts that the rules of one area quote and that no longer read as they did. The
+/// page of that area says nothing of them while none has changed.
+class LawChanged extends StatelessWidget {
+  const LawChanged(this.desk, this.area, {super.key});
+
+  final ComplianceDesk desk;
+  final Json area;
+
+  @override
+  Widget build(BuildContext context) => OptionalPart(
+    title: Strings.of(context)('legal.compliance.change.ofItsRules'),
+    note: Strings.of(context)('legal.compliance.change.notAFinding'),
+    load: () => _changesFor(desk.center, area),
+    rows: (context, answer) => _changeRows(context, desk, desk.center, answer),
   );
 }
 

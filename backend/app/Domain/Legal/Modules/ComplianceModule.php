@@ -84,6 +84,12 @@ final readonly class ComplianceModule
         return $this->topics === [] && $this->rulePrefixes === [];
     }
 
+    /** The same module with one more part on its page, before those it declares. */
+    public function opening(string $panel): self
+    {
+        return new self(...[...get_object_vars($this), 'panels' => [$panel, ...$this->panels]]);
+    }
+
     public function isIn(string $workspace): bool
     {
         return in_array($workspace, $this->workspaces, true);
