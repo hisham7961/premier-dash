@@ -210,7 +210,7 @@ final class MissingFacts
         'the_day_it_was_passed_turns_on_an_exchange_rate' => self::ADD_RATE,
         'the_day_it_was_passed_turns_on_sales_without_a_tax' => self::CHECK_TAXES,
         'the_law_of_the_days_before_is_not_settled' => self::APPROVE_RULE,
-        'a_registration_ended_after_the_limit_was_passed' => self::ASK_WHO_KEEPS_THEM,
+        'its_registrations_leave_the_first_day_open' => self::ASK_WHO_KEEPS_THEM,
     ];
 
     /** No rule describes the duty, and whoever added it named no day. */

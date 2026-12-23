@@ -667,8 +667,9 @@ final class ObligationEngine
         return [
             match (true) {
                 ! $passed->isExact() => Deadline::none($passed->whyNoDay()),
-                // The one who was registered in between did what the limit asked for at the time.
-                $registered->contains($wasInBetween) => Deadline::none('a_registration_ended_after_the_limit_was_passed'),
+                // The one who was registered in between did what the limit asked for at the time. That a
+                // registration ended is told where registrations are, and a duty is read by more people.
+                $registered->contains($wasInBetween) => Deadline::none('its_registrations_leave_the_first_day_open'),
                 default => $this->deadlines->ofPassedLimit($entity, $jurisdiction, $rule, (array) $passed->law?->outcome, $passed->on),
             },
             ['event' => ['code' => $passed->isExact() ? Happening::LIMIT_PASSED : Happening::LIMIT_PASSED_BY, 'on' => $on]],
