@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\FilingAuthorities;
 use App\Domain\Legal\Filings\FilingCounts;
 use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Legal\Filings\FilingRegister;
+use App\Domain\Legal\Filings\FilingWords;
 use App\Domain\Legal\Filings\SubmissionGate;
 use App\Http\Controllers\Concerns\AnswersForFilings;
 use App\Http\Controllers\Controller;
@@ -147,11 +150,11 @@ class FilingController extends Controller
 
         return response()->json(['data' => [
             'planned' => $entity->isPlanned(),
-            'books' => $this->books->companies($entity)
-                ->whereIn('id', $this->companies->ids())
-                ->map(static fn (Company $company): array => ['id' => (int) $company->id, 'name' => $company->displayName()])
-                ->values()
-                ->all(),
+            // Its own, where it is not on Odoo, have no number: a return is opened for them by naming none.
+            'books' => array_map(
+                static fn (Company|LegalEntity $whose): array => ['id' => Book::of($whose)->companyId, 'name' => $whose->displayName(), 'name_ar' => $whose->displayName('ar')],
+                array_values(array_filter($this->books->sets($entity), fn (Company|LegalEntity $whose): bool => $whose instanceof LegalEntity || in_array((int) $whose->id, $this->companies->ids(), true))),
+            ),
             ...$this->booksLeftOut($entity),
             'obligations' => $obligations->map(static fn (LegalObligation $obligation): array => [
                 'id' => (int) $obligation->id,
@@ -180,7 +183,7 @@ class FilingController extends Controller
                         ])->values()->all(),
                 ], $authorities->of((int) $obligation->jurisdiction_id)),
                 'filings' => ($open->get($obligation->id) ?? collect())
-                    ->map(static fn (LegalFiling $filing): array => ['id' => (int) $filing->id, 'company_id' => (int) $filing->company_id])
+                    ->map(static fn (LegalFiling $filing): array => ['id' => (int) $filing->id, 'company_id' => $filing->book()->companyId])
                     ->values()->all(),
             ])->all(),
         ]]);
@@ -238,8 +241,10 @@ class FilingController extends Controller
         ]);
 
         $problems = $this->register->answer($filing, $data['answers'], self::reader($request));
+        // A form's fields are quoted by the key the authority gave them. The lines of the statement have names.
+        $named = array_map(static fn (array $line): array => ['en' => $line['label'], 'ar' => $line['label_ar']], FilingDraft::lines());
 
-        return $problems === [] ? $this->answer($request, $filing) : self::refused($problems);
+        return $problems === [] ? $this->answer($request, $filing) : self::refused(FilingWords::say($problems, $named));
     }
 
     /** Another version of a filing that has been handed in. The earlier one stays as it is. */

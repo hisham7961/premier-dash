@@ -68,8 +68,10 @@ final class FilingPresenter
             'legal_entity_id' => (int) $filing->legal_entity_id,
             'legal_entity' => $filing->legalEntity?->name,
             'legal_entity_ar' => $filing->legalEntity?->name_ar ?? $filing->legalEntity?->name,
-            'company_id' => (int) $filing->company_id,
-            'company' => $filing->company?->displayName(),
+            // None where the books are the entity's own, and then it is named in the company's place.
+            'company_id' => $filing->book()->companyId,
+            'company' => $filing->whose()->displayName(),
+            'company_ar' => $filing->whose()->displayName('ar'),
             'jurisdiction' => $filing->jurisdiction?->code,
             'jurisdiction_name' => $filing->jurisdiction?->name,
             'jurisdiction_name_ar' => $filing->jurisdiction?->name_ar ?? $filing->jurisdiction?->name,
@@ -383,9 +385,8 @@ final class FilingPresenter
      */
     private static function versions(LegalFiling $filing): array
     {
-        return LegalFiling::query()
+        return $filing->book()->narrow(LegalFiling::query())
             ->where('legal_obligation_id', '=', $filing->legal_obligation_id)
-            ->where('company_id', '=', $filing->company_id)
             ->whereDate('period_from', $filing->period_from->toDateString())
             ->whereDate('period_to', $filing->period_to->toDateString())
             ->orderBy('version')

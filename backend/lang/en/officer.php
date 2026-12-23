@@ -207,6 +207,8 @@ return [
         'its_account_is_not_connected' => 'A company whose Odoo account is not connected.',
         'entity_has_no_books' => 'No company with books is linked to this entity.',
         'books_never_checked' => 'Books no audit has ever gone through.',
+        'own_books_never_read' => 'A company that is not on Odoo, and no entry of its own books was ever brought in.',
+        'months_without_entries' => 'Months no entry was brought in for, and nobody said that nothing was booked in them.',
         'company_out_of_their_reach' => 'A company that whoever gave it leave may not open.',
         'rule_could_not_be_put_to_it' => 'Rules that could not be put to the entity.',
         'rule_could_not_be_worked_out' => 'Rules that could not be worked out, so the duty is unknown.',

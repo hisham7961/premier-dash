@@ -68,8 +68,8 @@ final class OwnStatements
 
         return match (true) {
             $statement->withheldBecause !== null => Metric::missing($statement->withheldBecause['reason'], $statement->withheldBecause['en'], $statement->withheldBecause['ar']),
-            // A line these statements do not have is one that splits the expenses by what they were for.
-            $held === null => OwnBooks::doNotSay(OwnBooks::COSTS),
+            // A line these statements do not have splits the expenses by what they were for, or tells one kind of account from another.
+            $held === null => OwnBooks::doNotSay(in_array($line, ['cost_of_sales', 'gross_profit'], true) ? OwnBooks::COSTS : OwnBooks::KINDS),
             default => Metric::ok(Money::of((string) $held->amount('amount'), (string) $statement->currency)),
         };
     }

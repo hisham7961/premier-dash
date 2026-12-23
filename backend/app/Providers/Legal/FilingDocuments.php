@@ -186,8 +186,10 @@ final class FilingDocuments
         $filters = [
             'from' => $filing->period_from->toDateString(),
             'to' => $filing->period_to->toDateString(),
-            'companies' => [(int) $filing->company_id],
+            'companies' => $filing->book()->companyIds(),
             'legal_entity_id' => (int) $filing->legal_entity_id,
+            // What a file of no company is kept to.
+            ...($filing->book()->isOwn() ? ['legal_entity_ids' => $filing->book()->entityIds()] : []),
             'legal_filing_id' => (int) $filing->id,
             // Whoever loses one of these reports loses the file as well.
             'carries' => $this->carriedBy($filing, $content->figures(), $taxonomy),

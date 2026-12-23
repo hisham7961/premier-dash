@@ -90,8 +90,8 @@ final class GuardedRequest
         return new GuardrailAttempt(
             operation: GuardedOperation::CLOSING,
             actor: $user,
-            companyIds: [(int) $period->company_id],
-            legalEntityIds: [],
+            companyIds: $period->book()->companyIds(),
+            legalEntityIds: $period->book()->entityIds(),
             subjectKey: 'closing_period:'.$period->id.':'.$to,
             request: ['from' => (string) $period->status, 'to' => $to],
             summary: ['closing_period' => (string) $period->label, 'state' => $to],
@@ -109,8 +109,8 @@ final class GuardedRequest
         return new GuardrailAttempt(
             operation: GuardedOperation::REOPENING,
             actor: $user,
-            companyIds: [(int) $period->company_id],
-            legalEntityIds: [],
+            companyIds: $period->book()->companyIds(),
+            legalEntityIds: $period->book()->entityIds(),
             subjectKey: 'closing_period:'.$period->id.':'.ClosingLifecycle::REOPENED,
             // The reason is part of what somebody releases. It is digested here and never copied.
             request: ['reason' => (string) $request->string('reason')],

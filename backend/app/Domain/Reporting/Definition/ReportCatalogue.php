@@ -1479,7 +1479,7 @@ final class ReportCatalogue
                 filters: ['companies'],
                 columns: [
                     ReportColumn::localisedText('entity', 'Legal entity', 'الكيان القانوني'),
-                    ReportColumn::text('books', 'Books', 'الدفاتر'),
+                    ReportColumn::localisedText('books', 'Books', 'الدفاتر'),
                     ReportColumn::localisedText('filing', 'Filing', 'الإقرار', leads: true),
                     ReportColumn::localisedText('authority', 'Authority', 'الجهة'),
                     ReportColumn::localisedText('place', 'Place', 'المكان'),
