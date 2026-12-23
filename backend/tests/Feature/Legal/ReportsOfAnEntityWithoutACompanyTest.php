@@ -195,6 +195,30 @@ final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
         self::assertStringNotContainsString($this->company->displayName(), (string) json_encode($answer));
     }
 
+    /** An empty list of what is wrong with somebody's books would read as books with nothing wrong. */
+    #[Test]
+    public function a_report_of_the_business_says_on_the_screen_that_there_is_no_company_to_read(): void
+    {
+        $reader = $this->userWith([
+            Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::PRODUCTS_VIEW, Permissions::SALES_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH,
+        ]);
+        $this->let($reader, $this->abroad);
+
+        foreach (['data_quality', 'products', 'sales_orders'] as $report) {
+            $answer = $this->reportOf($reader, $report);
+
+            self::assertSame([false, ['company'], []], [$answer['meta']['available'], $answer['meta']['missing_requirements'], $answer['data']['rows']], $report);
+            self::assertStringContainsString('companies from Odoo', $answer['meta']['unavailable_reason']);
+        }
+
+        // Both lists a report is chosen from say the same, and leave the registers of the entity open.
+        $onScreen = collect($this->getJson('/api/v1/reports')->assertOk()->json('data'))->flatMap(static fn (array $shelf): array => $shelf['reports'])->pluck('available', 'id');
+        $asFiles = collect($this->getJson('/api/v1/exports')->assertOk()->json('data.reports'))->pluck('available', 'key');
+
+        self::assertSame([false, true], [$onScreen['data_quality'], $onScreen['legal_licences']]);
+        self::assertSame([false, true], [$asFiles['data_quality'], $asFiles['legal_licences']]);
+    }
+
     private function isAboutTheEntityAbroadAlone(string $file): void
     {
         self::assertStringContainsString('HV-100', $file);

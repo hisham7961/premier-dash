@@ -56,7 +56,7 @@ final class ExportController extends Controller
         // One catalogue for the screen and the file. An export offered here that the Reports
         // Centre does not list, or the other way round, is how the two drift apart.
         foreach (ReportCatalogue::permitted($user) as $report) {
-            $check = $availability->check($report->requires);
+            $check = $availability->of($report);
             // One that may be read here and not carried away stays in the list, and says what it needs.
             $lacks = $report->whatAFileLacks($user);
 
