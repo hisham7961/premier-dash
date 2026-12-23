@@ -74,7 +74,8 @@ final class NothingKeptOutlivesAccessTest extends TestCase
     private const LINKS = [
         'legal_data_room_links' => true, 'report_exports' => true,
         // These open an account or are a session, and what the account may see is asked as ever.
-        'advisor_invitations' => false, 'device_tokens' => false, 'password_reset_tokens' => false, 'personal_access_tokens' => false, 'users' => false,
+        'account_recoveries' => false, 'advisor_invitations' => false, 'device_tokens' => false, 'password_reset_tokens' => false,
+        'personal_access_tokens' => false, 'users' => false,
     ];
 
     private Company $company;
@@ -255,7 +256,7 @@ final class NothingKeptOutlivesAccessTest extends TestCase
     private function everyTableWithALink(): array
     {
         return DB::table('information_schema.columns')
-            ->where('table_schema', 'public')->whereRaw("column_name ~ '(^|_)token(_hash)?$'")
+            ->where('table_schema', 'public')->whereRaw("column_name ~ '(^|_)(token(_hash)?|link_hash)$'")
             ->distinct()->pluck('table_name')->all();
     }
 
