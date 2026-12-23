@@ -47,6 +47,8 @@ final readonly class EntitiesSideBySide
         $ids = $entities->map(static fn (LegalEntity $entity): int => (int) $entity->id)->all();
         $duties = self::duties($ids, $now);
         $questions = self::questions($ids);
+        // By the law of its seat an entity's own taxes are worked out.
+        $entities->load('jurisdiction');
 
         return array_values($entities->map(function (LegalEntity $entity) use ($from, $to, $tax, $risk, $duties, $questions): array {
             $id = (int) $entity->id;

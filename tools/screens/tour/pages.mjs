@@ -1,0 +1,219 @@
+/*
+ * Which pages there are, and an address for each.
+ *
+ * Nothing is listed here. The pages are the client's own routes and the server's few pages beside
+ * them, and the records are those of the demonstration world (`records.php`) and whatever a page
+ * links to. A page that is added to the router is opened by the next tour, and one that no address
+ * was found for is said to have stayed closed.
+ */
+import { execFile } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
+
+export const BACKEND = resolve(fileURLToPath(new URL('../../../backend', import.meta.url)));
+const from = (path) => import(pathToFileURL(join(BACKEND, 'resources/js', path)).href);
+
+/** How many of the addresses that differ only in the words behind the `?` are opened of one page. */
+const WORDED = 6;
+/** What is said behind the `?` about whose figures and which days, and never about which page. */
+const NOT_THE_PAGE = new Set(['entity', 'entities', 'companies', 'range', 'from', 'to', 'page', 'per_page', 'sort', 'direction', 'next']);
+
+/** An address nobody gave to anything, for the page that says so. */
+const NOWHERE = '/nowhere';
+
+/** Four digits in an address are a year, and the one that is running has less in it than the one before. */
+const YEARS = [1, 0].map((back) => String(new Date().getFullYear() - back));
+
+const isNumber = (value) => /^\d[\d,]*$/.test(value);
+
+/** The router of the client, with what stops somebody at a page, outside a browser. */
+export async function theRouter() {
+    await from('testing/openPage.mjs');
+    const { router, routes, permissionGuard, requirementsOf } = await from('router.js');
+    const { createPinia, setActivePinia } = await import(pathToFileURL(join(BACKEND, 'node_modules/pinia/dist/pinia.mjs')).href);
+    const { useAuthStore } = await from('stores/auth.js');
+
+    const files = new Map();
+    const read = (route) => {
+        const file = /import\(['"]\.\/([^'"]+)['"]\)/.exec(String(route.component))?.[1];
+        if (file) files.set(route.name, `backend/resources/js/${file}`);
+        route.children?.forEach(read);
+    };
+    routes.forEach(read);
+
+    /** Every page, with the parts of its address that change and what each may be. */
+    const pages = router.getRoutes()
+        .filter(({ name, redirect }) => typeof name === 'string' && redirect === undefined)
+        .map(({ name, path, meta }) => ({
+            name,
+            path,
+            file: files.get(name) ?? null,
+            guest: Boolean(meta.guest),
+            fromOutside: Boolean(meta.fromOutside),
+            asks: requirementsOf(meta),
+            within: typeof meta.within === 'object' && meta.within ? meta.within.name : meta.within ?? null,
+            params: [...path.matchAll(/:(\w+)(?:\(((?:[^()\\]|\\.)*)\))?([?*+])?/g)].map(([, key, asked, many]) => ({ key, asked: asked ?? null, optional: many === '?' })),
+        }));
+
+    return {
+        pages,
+        /** The page an address opens, and what tells it from the other addresses of that page. */
+        placeOf(address) {
+            const { name, params, query, matched } = router.resolve(address);
+            if (name === 'not-found' || matched.length === 0) return address === NOWHERE ? { name, page: name, view: '', exact: '' } : null;
+            const words = Object.values(params).flat().filter((value) => value !== '' && !isNumber(value));
+            const said = Object.keys(query).filter((key) => !NOT_THE_PAGE.has(key) && query[key]).sort();
+
+            return {
+                name,
+                // Each word in an address is a page of its own. A number is one record of many.
+                page: [name, ...words].join(' '),
+                view: said.join('&'),
+                exact: said.map((key) => (isNumber(String(query[key])) ? key : `${key}=${query[key]}`)).join('&'),
+            };
+        },
+        /** Where somebody comes to who follows an address: `true` for the page itself, or the name of another. */
+        async leadsTo(address, me = null) {
+            setActivePinia(createPinia());
+            const auth = useAuthStore();
+            if (me) {
+                auth.user = me;
+                auth.status = 'authenticated';
+            } else {
+                auth.status = 'guest';
+            }
+            const to = router.resolve(address);
+            const way = await permissionGuard(to);
+            if (way === true) return true;
+            const place = router.resolve(way);
+
+            // Sent to the same page with whose it is said in its address, as an adviser is: it is open.
+            return place.name === to.name && (await permissionGuard(place)) === true ? true : place.name;
+        },
+    };
+}
+
+/**
+ * What the server answers with: the pages it has beside the application, for somebody who holds a
+ * link and for a reviewer of the app stores, and which file answers an address of its API.
+ */
+export async function theServer() {
+    const { stdout } = await run('php', ['artisan', 'route:list', '--json', '--method=GET', '--except-vendor'], { cwd: BACKEND, maxBuffer: 64e6 });
+    const routes = JSON.parse(stdout);
+    const api = routes.filter(({ uri, action }) => /^api\//.test(uri) && /^App\\/.test(action ?? '')).map(({ uri, action }) => ({
+        fits: new RegExp(`^/${uri.replace(/\/\{\w+\?\}/g, '(?:/[^/]+)?').replace(/\{\w+\}/g, '[^/]+')}$`),
+        exact: !uri.includes('{'),
+        file: `backend/app/${action.split('@')[0].slice(4).replaceAll('\\', '/')}.php`,
+    }));
+
+    return {
+        beside: routes
+            .filter(({ uri, action }) => !/^(api|up|storage|sanctum)(\/|$)/.test(uri) && !uri.includes('{') && !/^Laravel\\/.test(action ?? ''))
+            .map(({ uri, name }) => ({ name: name ?? uri, path: `/${uri.replace(/^\/+/, '')}`, file: null })),
+        fileOf: (path) => api.filter(({ fits }) => fits.test(path)).sort((a, b) => Number(b.exact) - Number(a.exact))[0]?.file ?? null,
+    };
+}
+
+/** What `records.php` finds for one person. */
+export async function recordsFor(tokens, reader) {
+    const { stdout } = await run('php', [join(BACKEND, '../tools/screens/tour/records.php'), tokens, reader], {
+        cwd: BACKEND, maxBuffer: 64e6, env: { ...process.env, CACHE_STORE: 'array' },
+    });
+
+    return JSON.parse(stdout);
+}
+
+/** The addresses of a page that need no record: with each word its address may hold, a year, and without what may be left out. */
+export function plainAddresses({ name, path, params }) {
+    if (name === 'not-found') return [NOWHERE];
+    let addresses = [path];
+
+    for (const { key, asked, optional } of params) {
+        const words = asked === '\\d{4}' ? YEARS : asked !== null && /^\w+(\|\w+)*$/.test(asked) ? asked.split('|') : [];
+        const part = new RegExp(`/:${key}(\\((?:[^()\\\\]|\\\\.)*\\))?[?*+]?`);
+        addresses = addresses.flatMap((address) => [
+            ...(optional ? [address.replace(part, '')] : []),
+            ...words.map((word) => address.replace(part, `/${word}`)),
+        ]);
+    }
+
+    return addresses.filter((address) => !address.includes(':'));
+}
+
+/**
+ * Of the records of one page, those that between them show the most: each one taken has more that the
+ * others did not have than any that is left.
+ */
+export function mostDifferent(records, count) {
+    const seen = new Set();
+    const left = [...records];
+    const taken = [];
+
+    while (taken.length < count && left.length > 0) {
+        const news = left.map(({ shows = [] }) => shows.filter((one) => !seen.has(one)).length);
+        const at = news.indexOf(Math.max(...news));
+        const [one] = left.splice(at, 1);
+        one.shows?.forEach((what) => seen.add(what));
+        taken.push(one);
+    }
+
+    return taken;
+}
+
+/**
+ * The addresses to open, taken in as they are found and never more of one page than was asked for.
+ *
+ * @param {object} router what `theRouter()` gave
+ * @param {number} records how many records of one kind are opened
+ */
+export function itinerary(router, records) {
+    const taken = new Map(); // address → { address, name, page, found }
+    const counts = new Map();
+    const views = new Map();
+
+    return {
+        all: () => [...taken.values()],
+        has: (name) => [...taken.values()].some((one) => one.name === name),
+        /** Takes an address in, or says null where the page has enough of them, or null where it leads to none. */
+        take(address, found) {
+            const place = router.placeOf(address);
+            if (place === null) return null;
+
+            const query = [...new URL(address, 'http://here').searchParams].filter(([key]) => key !== 'next');
+            const clean = new URL(address, 'http://here').pathname + (query.length > 0 ? `?${new URLSearchParams(query)}` : '');
+            if (taken.has(clean)) return null;
+
+            // One record is opened once as it is, and once in each view that a link asks for.
+            const key = `${place.page} ? ${place.exact}`;
+            const ofView = `${place.page} ? ${place.view}`;
+            if ((counts.get(key) ?? 0) >= (/\d/.test(new URL(clean, 'http://here').pathname) || place.exact.length > 0 ? (place.exact.length > 0 ? 1 : records) : 1)) return null;
+            if (place.view !== '' && (views.get(ofView) ?? 0) >= WORDED) return null;
+
+            counts.set(key, (counts.get(key) ?? 0) + 1);
+            views.set(ofView, (views.get(ofView) ?? 0) + 1);
+            const one = { address: clean, ...place, found };
+            taken.set(clean, one);
+
+            return one;
+        },
+    };
+}
+
+/** Which file of the client an element was written in, by the mark the build puts on it. */
+export async function filesByMark() {
+    const { createHash } = await import('node:crypto');
+    const { readdirSync } = await import('node:fs');
+    const marks = {};
+
+    for (const file of readdirSync(join(BACKEND, 'resources/js'), { recursive: true }).filter((name) => name.endsWith('.vue'))) {
+        const path = `resources/js/${file}`;
+        const source = readFileSync(join(BACKEND, path), 'utf8');
+        marks[createHash('sha256').update(path + source).digest('hex').slice(0, 8)] = `backend/${path}`;
+    }
+
+    return marks;
+}

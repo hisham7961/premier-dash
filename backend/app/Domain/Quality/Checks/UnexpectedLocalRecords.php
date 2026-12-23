@@ -110,16 +110,16 @@ final class UnexpectedLocalRecords extends MirrorCheck
                 $company = $row->company_id === null ? null : (int) $row->company_id;
                 $unexpected = (int) ($row->unexpected_count ?? 0);
                 $demo = (int) ($row->demo_count ?? 0);
+                $name = self::called((string) $row->step_key);
 
                 $findings[] = $this->confirmed(
                     // Overstating is worse than understating, and a demo row is a known cause
                     // rather than an open question, so it ranks one step lower.
                     $demo >= $unexpected && $demo > 0 ? Finding::MEDIUM : Finding::HIGH,
                     [
-                        'en' => 'The mirror holds '.$unexpected.' '.$row->step_key.' record'
-                            .($unexpected === 1 ? '' : 's').' Odoo did not return',
-                        'ar' => 'تحوي المرآة '.$unexpected.' سجلاً من '.$row->step_key
-                            .' لم يُعدها أودو',
+                        'en' => $name['en'].': '.$unexpected.' record'.($unexpected === 1 ? '' : 's')
+                            .' here that Odoo did not return',
+                        'ar' => $name['ar'].': سجلات هنا لم يُعدها أودو، وعددها '.$unexpected,
                     ],
                     [
                         'en' => $demo > 0
@@ -129,14 +129,14 @@ final class UnexpectedLocalRecords extends MirrorCheck
                                 .'deleted there after the mirror read them.'
                             : 'They were read from Odoo and are no longer returned by it, which '
                                 .'usually means they were deleted there after the mirror read '
-                                .'them. Every figure over this step counts them, so it is '
+                                .'them. Every figure built on them counts them, so it is '
                                 .'overstated rather than short.',
                         'ar' => $demo > 0
                             ? 'كتب مزوّد العيّنة '.$demo.' منها وهي بيانات تجريبية لا سجلات أعمال. '
                                 .'أما البقية فقُرئت من أودو ولم يعد يعيدها، وهذا يعني غالباً أنها '
                                 .'حُذفت هناك بعد أن قرأتها المرآة.'
                             : 'قُرئت من أودو ولم يعد يعيدها، وهذا يعني غالباً أنها حُذفت هناك بعد '
-                                .'أن قرأتها المرآة. وكل رقم على هذه الخطوة يحتسبها، فهو مبالَغ فيه لا ناقص.',
+                                .'أن قرأتها المرآة. وكل رقم يُبنى عليها يحتسبها، فهو مبالَغ فيه لا ناقص.',
                     ],
                     [
                         'step' => $row->step_key,

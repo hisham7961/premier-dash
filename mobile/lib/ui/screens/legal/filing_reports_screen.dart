@@ -2,7 +2,8 @@
 /// for one that asks for its own layout.
 ///
 /// The first are run in the report centre, over these books and this period: this page is the way
-/// there and not a second place that answers.
+/// there and not a second place that answers. A company that is not on Odoo has those that are answered
+/// from the legal record, and the statements out of its own entries on its own page.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,6 @@ import '../../../models/compliance.dart' show Signal;
 import '../../../models/filings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../models/records.dart' show Company;
 import '../../../models/reports.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
@@ -27,6 +27,8 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show NothingYet, RecordRow;
 import 'paper_pieces.dart';
+import 'tax_pieces.dart' show TaxDesk;
+import 'tax_registrations_screen.dart' show companyFilePart;
 
 /// What a document of each kind is, in the order somebody filing needs them.
 const _kinds = ['draft', 'accounting_statement', 'workpaper'];
@@ -38,18 +40,18 @@ class FilingReportsScreen extends StatelessWidget {
   final FiltersController filters;
 
   /// The reports with a layout of their own that a program can read too: what an authority takes.
-  Future<List<ReportInfo>> _taken(Company book, LegalSubject subject) async {
+  Future<List<ReportInfo>> _taken(Book book, LegalSubject subject) async {
     final (:categories, ranges: _) = await ReportsRepository(auth.api).catalogue({
       'range': 'custom',
       'start': subject.period.from,
       'end': subject.period.to,
-      'companies': '${book.id}',
+      'companies': book.id,
     });
 
     return [
       for (final category in categories)
         for (final report in category.reports)
-          if (report.formats.contains('xml')) report,
+          if (report.formats.contains('xml') && (report.aboutLegalEntities || !book.isOwn)) report,
     ];
   }
 
@@ -74,12 +76,27 @@ class FilingReportsScreen extends StatelessWidget {
             ProseText(withoutBooks(strings, desk, 'legal.filing.reports.noBooks'))
           else
             AsyncSection<List<ReportInfo>>(
-              key: ValueKey(book.id),
+              key: ValueKey(book.key),
               panel: true,
               rows: 5,
               load: () => _taken(book, subject),
-              builder: (context, reports) =>
+              builder: (context, reports) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
                   _Taken(reports, desk: desk, book: book, subject: subject),
+                  if (book.isOwn) ...[
+                    ProseText(strings('legal.filing.reports.ownStatements')),
+                    LinkText(
+                      strings('legal.books.statements.title'),
+                      onTap: () => openPage<void>(
+                        context,
+                        companyFilePart(context, TaxDesk(auth, filters, subject), 'money'),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           AsyncSection<List<Json>>(
             title: strings('legal.filing.reports.own'),
@@ -97,7 +114,7 @@ class _Taken extends StatelessWidget {
 
   final List<ReportInfo> reports;
   final Desk desk;
-  final Company book;
+  final Book book;
   final LegalSubject subject;
 
   @override

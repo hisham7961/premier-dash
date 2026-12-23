@@ -65,6 +65,8 @@ require $backend.'/vendor/autoload.php';
 
 $app = require $backend.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+// Laravel's own prints what broke and lets the script end with 0, as if nothing had.
+restore_exception_handler();
 
 if (app()->isProduction() || ! str_starts_with(DB::connection()->getDatabaseName(), 'pd_')) {
     fwrite(STDERR, "Refused: this writes invented law, and only into a database whose name starts with pd_.\n");
@@ -72,8 +74,9 @@ if (app()->isProduction() || ! str_starts_with(DB::connection()->getDatabaseName
 }
 
 // What is written down once an hour is remembered in the cache. In the shared one, a second world
-// built within that hour would lack those entries.
-config(['cache.default' => 'array']);
+// built within that hour would lack those entries. And nothing is left in a queue: a worker that reads
+// it works for another database. A section carries out itself what it needs done.
+config(['cache.default' => 'array', 'queue.default' => 'null']);
 
 final class LegalDemoWorld
 {

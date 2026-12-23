@@ -198,6 +198,8 @@ final class JurisdictionRetention
     public const KNOWLEDGE_TABLES = [
         'country_packs', 'legal_sources', 'legal_holiday_years', 'legal_holidays', 'tax_treaty_parties',
         'legal_form_definitions', 'legal_form_layouts', 'legal_taxonomies',
+        // Its own exchange rates: a rate published by nobody could not be checked by anybody.
+        'legal_exchange_rate_lists', 'legal_exchange_rates',
         // What a model was asked about its law, over which texts, and what came of it.
         'legal_rule_research_runs',
         // And where it was looked for on the web.
@@ -356,7 +358,7 @@ final class JurisdictionRetention
 
         throw new RuntimeException(sprintf(
             'Refusing to delete jurisdiction %d (%s): %d child jurisdictions, %d authorities, '
-            .'%d business records, %d packs, legal sources and holiday lists and %d approvals reference it. '
+            .'%d business records, %d packs, legal sources, holiday lists and exchange rates and %d approvals reference it. '
             .'Reassign or remove them first; deleting this row would detach every one of them silently.',
             $jurisdiction->id,
             (string) $jurisdiction->code,

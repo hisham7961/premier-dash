@@ -28,6 +28,7 @@ import 'act_sheet.dart';
 import 'document_screen.dart';
 import 'finish_work.dart';
 import 'paper_pieces.dart' show ActRow, Desk, LinkText;
+import 'product_markets_screen.dart';
 import 'work_pieces.dart';
 
 export 'act_sheet.dart' show ActSheet, Acts, DayField, RefusalNote, formatsOf;
@@ -961,6 +962,7 @@ class RecordLink extends StatelessWidget {
         title: reference,
         filters: filters,
       ),
+      'product' => ProductMarketsScreen(auth: auth, filters: filters, id: id),
       _ => null,
     };
   }

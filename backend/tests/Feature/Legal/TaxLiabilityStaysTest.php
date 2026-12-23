@@ -346,7 +346,7 @@ final class TaxLiabilityStaysTest extends TestCase
         $stays = $this->callAs($stranger, 'GET', '/api/v1/legal/modules/'.CapabilityRegister::TAX_LEDGER.'/stays')->assertOk();
         self::assertSame([], $stays->json('data.entities'));
         $this->callAs($stranger, 'GET', '/api/v1/legal/modules/'.CapabilityRegister::TAX_LEDGER.'/stays?legal_entity_id='.$this->entity->id)->assertNotFound();
-        self::assertStringNotContainsString('120', (string) json_encode($stays->json('data')));
+        self::assertFigureNowhere('120', $stays->json('data'));
     }
 
     #[Test]

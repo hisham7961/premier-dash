@@ -15,6 +15,8 @@ class LegalScope extends ChangeNotifier {
   int? _entityId;
   bool _every = false;
   String? _periodKey;
+
+  /// The company whose books were chosen, or [ownBooks].
   int? _booksOf;
   int? _placeId;
   String? _activity;
@@ -66,9 +68,11 @@ class LegalScope extends ChangeNotifier {
 
     bool registered(Map<String, dynamic> row) => row['kind'] != 'planned';
 
+    bool hasFigures(Map<String, dynamic> row) => booksOf(row).isNotEmpty || readsOwnEntries(row);
+
     return firstWhere((row) => row['id'] == _entityId) ??
         firstWhere((row) => keepsBooksOf(row, _booksOf)) ??
-        firstWhere((row) => registered(row) && booksOf(row).isNotEmpty) ??
+        firstWhere((row) => registered(row) && hasFigures(row)) ??
         firstWhere(registered) ??
         rows.firstOrNull;
   }
@@ -151,9 +155,21 @@ class LegalScope extends ChangeNotifier {
   int? booksCompanyIn(Map<String, dynamic> entity) =>
       keepsBooksOf(entity, _booksOf) ? _booksOf : null;
 
+  /// The books chosen last, whosever they are: a company by its number, or [ownBooks].
+  int? get books => _booksOf;
+
   void chooseBooks(int companyId) {
     if (_booksOf == companyId) return;
     _booksOf = companyId;
+    notifyListeners();
+  }
+
+  /// The books this entity keeps by itself. They name no company that would lead back to it, so it is
+  /// chosen with them.
+  void chooseOwnBooks(int entityId) {
+    if (_booksOf == ownBooks && _entityId == entityId) return;
+    _entityId = entityId;
+    _booksOf = ownBooks;
     notifyListeners();
   }
 
@@ -255,6 +271,16 @@ class LegalScope extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+/// Stands for the books an entity keeps by itself, where every other choice is a company's number.
+const ownBooks = 0;
+
+/// Whether an entity is not on Odoo, so that its figures come from its own books, empty or not.
+bool isNotOnOdoo(Map<String, dynamic> entity) => mapOf(entity['own_books'])['are_read'] == true;
+
+/// Whether those books have an entry in them.
+bool readsOwnEntries(Map<String, dynamic> entity) =>
+    isNotOnOdoo(entity) && mapOf(entity['own_books'])['have_entries'] == true;
 
 /// Whether an entity answers for the books of this company.
 bool keepsBooksOf(Map<String, dynamic> entity, int? companyId) =>

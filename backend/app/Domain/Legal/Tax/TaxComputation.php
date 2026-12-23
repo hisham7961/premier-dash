@@ -75,7 +75,10 @@ final readonly class TaxComputation
     private function read(string $key, callable $part): Metric
     {
         if ($this->refused !== null) {
-            return Metric::unavailable($this->refused['reason'], $this->refused['en'], [], $this->refused['ar']);
+            // What the entries of an entity's own books leave out is said in full, and needs no sentence before it.
+            return in_array($this->refused['reason'], [Unavailable::NOT_SAID_BY_OWN_ENTRIES, Unavailable::MONTHS_WITHOUT_ENTRIES], true)
+                ? Metric::missing($this->refused['reason'], $this->refused['en'], $this->refused['ar'])
+                : Metric::unavailable($this->refused['reason'], $this->refused['en'], [], $this->refused['ar']);
         }
 
         if ($this->notApplicable !== null) {

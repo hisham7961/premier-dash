@@ -14,7 +14,9 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'common_asks.dart' show Asking;
 import 'expansion_forms.dart';
+import 'expansion_next.dart' show TextOnFile;
 import 'expansion_words.dart';
 import 'form_asks.dart';
 import 'law_pieces.dart' show openRule;
@@ -58,7 +60,7 @@ class ExpansionSubjectScreen extends StatelessWidget {
     context,
     () => findingChoices(auth.api),
     (choices) => findingSheet(
-      Strings.of(context),
+      Asking(context, auth),
       auth.api,
       choices,
       places: [place],
@@ -167,7 +169,17 @@ class _Place extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 5, 16, 7),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [for (final (label, says) in facts) Fact(label, says)],
+              children: [
+                for (final (label, says) in facts) Fact(label, says),
+                if (mapOrNull(cell['source']) case final text?) ...[
+                  const SizedBox(height: 7),
+                  Text(
+                    strings('legal.expansion.source.text'),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  TextOnFile(text, desk: desk),
+                ],
+              ],
             ),
           ),
       ],

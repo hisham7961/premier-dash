@@ -148,12 +148,12 @@ final class DownPaymentInvoiceLines extends MirrorCheck
             }
 
             if (isset($answers['unanswered'])) {
-                $findings[] = $this->unanswered(
+                $findings[] = $this->settledByReading($this->unanswered(
                     $scope,
                     $companyId,
                     $answers['unanswered'],
                     (int) ($answers['true']->lines ?? 0) + (int) ($answers['false']->lines ?? 0),
-                );
+                ));
             }
         }
 

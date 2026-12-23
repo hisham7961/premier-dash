@@ -44,7 +44,7 @@ name further down.
 | 2 | Approved architectural decisions | | No page of its own: one entry, one choice of companies and one set of shared parts, each held by a test | no page | no page | |
 | 3 | The legal officer and how far it may go | Legal officer, Approvals, Center settings | `/legal/officer`, `/legal/officer/runs/:run`, `/legal/approvals`, `/legal/approvals/outside`, `/legal/settings` | yes | yes | |
 | 4 | Control tower | Control tower | `/legal` | yes | yes | |
-| 5 | Adding a company, and its digital twin | Add a company, Entities | `/legal/onboarding`, `/legal/onboarding/:entity/:step?`, `/legal/entities`, `/legal/entities/:entity/:part?`, `/legal/entities/:entity/from-file/:holds?` | yes | yes | |
+| 5 | Adding a company, and its digital twin | Add a company, Entities | `/legal/onboarding`, `/legal/onboarding/:entity/:step?`, `/legal/entities`, `/legal/entities/:entity/:part?`, `/legal/entities/:entity/from-file/:holds?`, `/legal/entities/:entity/on/:day?` | yes | yes | |
 | 6 | Country builder | Countries & places, Rules | `/legal/jurisdictions`, `/legal/jurisdictions/:place`, `/legal/rules`, `/legal/rules/packs/:pack`, `/legal/rules/packs/:pack/write` | yes | yes | writing the law |
 | 7 | Legal intelligence engine | Rules, Official sources | `/legal/rules/versions/:version`, `/legal/sources`, `/legal/sources/:source` | yes | yes | writing the law |
 | 8 | Watching the law for changes | Official sources, Monitoring | `/legal/sources`, `/legal/sources/changes/:change`, `/legal/monitoring` | yes | yes | |
@@ -52,7 +52,7 @@ name further down.
 | 10 | Tax compliance | Tax position, Other taxes, Tax ledger, Tax registrations, Registration limits, Tax settings | `/legal/tax-position`, `/legal/tax-position/reconciliation`, `/legal/tax-position/workings`, `/legal/tax-position/workings/:working`, `/legal/tax-position/alternatives`, `/legal/other-taxes`, `/legal/other-taxes/withholding`, `/legal/tax-ledger`, `/legal/tax-ledger/:register`, `/legal/tax-registrations`, `/legal/tax-registrations/standing`, `/legal/tax-registrations/matters`, `/legal/thresholds`, `/legal/tax` | yes | yes | |
 | 11 | Continuous audit | Financial audit | `/legal/audit`, `/legal/audit/checks/:check`, `/legal/audit/findings/:finding`, `/legal/audit/years/:year`, `/legal/audit/periods/:run` | yes | yes | |
 | 12 | Tax readiness and closing | Financial closing | `/legal/closing`, `/legal/closing/people`, `/legal/closing/:period` | yes | yes | |
-| 13 | Filing and regulatory reports | Government filings | `/legal/filings`, `/legal/filings/:filing`, `/legal/filings/reports`, `/legal/filings/reports/:report`, `/legal/filings/adjustments`, `/legal/filings/forms`, `/legal/filings/forms/:form`, `/legal/filings/taxonomies`, `/legal/filings/taxonomies/:taxonomy`, `/legal/filings/connections` | yes | yes | setting up filing |
+| 13 | Filing and regulatory reports | Government filings | `/legal/filings`, `/legal/filings/:filing`, `/legal/filings/reports`, `/legal/filings/reports/:report`, `/legal/filings/adjustments`, `/legal/filings/forms`, `/legal/filings/forms/:form`, `/legal/filings/layouts/:layout`, `/legal/filings/taxonomies`, `/legal/filings/taxonomies/:taxonomy`, `/legal/filings/connections` | yes | yes | setting up filing |
 | 14 | Across borders and between companies | Cross-border | `/legal/cross-border`, `/legal/cross-border/documents/:id`, `/legal/cross-border/classes/:id`, `/legal/cross-border/classifications`, `/legal/cross-border/by-country`, `/legal/cross-border/by-country/records`, `/legal/cross-border/presence`, `/legal/cross-border/related-parties`, `/legal/cross-border/related-parties/:id`, `/legal/cross-border/agreements`, `/legal/cross-border/agreements/:id`, `/legal/cross-border/transfer-pricing`, `/legal/cross-border/transfer-pricing/:id`, `/legal/cross-border/entities`, `/legal/cross-border/treaties` | yes | yes | |
 | 15 | Industries | Industries | `/legal/industries`, `/legal/industries/coverage` | yes | yes | |
 | 16 | Products | Products & markets | `/legal/products`, `/legal/products/:id`, `/legal/products/files/:file`, `/legal/products/recalls`, `/legal/products/recalls/:recall`, `/legal/products/reports`, `/legal/products/reports/:report`, `/legal/products/parties` | yes | yes | |
@@ -95,10 +95,11 @@ amounts they see there, the server decides for each.
 
 | Address | On the web | On the phone | Asks for |
 |---|---|---|---|
-| `/legal/entities` | `EntitiesPage.vue` | `entities_screen.dart` | `legal.view` |
+| `/legal/entities` | `EntitiesPage.vue` | `companies_screen.dart`, `entities_screen.dart` | `legal.view` |
 | `/legal/entities/:entity/:part?` | `EntityPage.vue` | `company_part_screen.dart`, `company_life_screen.dart` | `legal.view` |
 | `/legal/entities/:entity/access` | `EntityAccessPage.vue` | `entity_access_screen.dart` | `legal.view` |
 | `/legal/entities/:entity/from-file/:holds?` | `EntityFilePage.vue` | `entity_file_screen.dart` | `legal.view`, `legal.manage_documents` |
+| `/legal/entities/:entity/on/:day?` | `EntityDayPage.vue` | `company_day_screen.dart` | `legal.view` |
 | `/legal/onboarding` | `OnboardingPage.vue` | `onboarding_screen.dart` | `legal.view`, `legal.manage_entities` |
 | `/legal/onboarding/:entity/:step?` | `OnboardingStepsPage.vue` | `onboarding_steps_screen.dart` | `legal.view`, `legal.manage_entities` |
 | `/legal/governance` | `GovernancePage.vue` | `governance_screen.dart` | `legal.view` |
@@ -142,6 +143,7 @@ amounts they see there, the server decides for each.
 | `/legal/filings/adjustments` | `FilingAdjustmentsPage.vue` | `filing_adjustments_screen.dart` | `legal.view`, `legal.view_financial_exposure`, `tax.view_exposure` |
 | `/legal/filings/forms` | `FilingFormsPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/forms/:form` | `FilingFormPage.vue` | web only: setting up filing | `legal.view` |
+| `/legal/filings/layouts/:layout` | `FilingLayoutPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/taxonomies` | `FilingTaxonomiesPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/taxonomies/:taxonomy` | `FilingTaxonomyPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/connections` | `FilingConnectionsPage.vue` | web only: setting up filing | `legal.view` |
@@ -288,10 +290,15 @@ The second column is the name under which the phone's own list gives the same re
 | Name | In `legalWebOnly` | What stays there | Why | What the phone has |
 |---|---|---|---|---|
 | writing the law | | Adding a country, a place or an authority, a place's weekend and holidays, writing a rule, having it approved and published, taking a subject in from a file, settling whether two rules are one | A rule's conditions, the text it rests on and the cases it has to pass are weighed side by side, and a slip would be every company's. A year's holidays are copied from a notice, day by day | Every place, rule and text with its history, trying a rule on made-up facts, and what a new version changes for a company |
-| setting up filing | | An authority's forms and taxonomies, and the connections to it with their keys | They are sources and credentials | Every filing with its package, its answer and its reports |
+| setting up filing | | An authority's forms, file layouts and taxonomies, and the connections to it with their keys | They are sources and credentials | Every filing with its package, its answer and its reports |
 | uploading a sanctions list | | The list itself | It is a source, and a file from its publisher | Comparing names with the lists, and settling what was found |
 | opening an invitation | `invitation` | Choosing the password of an account nobody has signed in to yet | It is opened once, from a link somebody passed on. A browser asks nobody to install an app before they have an account | Inviting an adviser, the link to pass on, and taking it back |
 | reading a room | `room` | Reading the documents of a room with a link and no account | Whoever reads it has no account here and never will have, and the app begins with signing in | Making a room, releasing it, its links, its log and its end |
+
+Outside the center it is the same with the invoice lines of an account: reading them again, and marking as
+gone those Odoo no longer returns, are administration of sources and stay on the web. The phone shows where
+they stand. The list for the rest of the application is in
+[FEATURE_PARITY_MATRIX.md](../v3/FEATURE_PARITY_MATRIX.md) §4.
 
 ## What was there before the center
 

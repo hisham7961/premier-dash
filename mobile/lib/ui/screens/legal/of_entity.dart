@@ -17,12 +17,16 @@ import 'act_sheet.dart';
 /// The row of `GET /legal/entities` that an address names, once it is among those on show: where none
 /// of its companies was chosen, one of them comes into view, and the reader is told. Null where this
 /// reader cannot open it.
+///
+/// What only one company has, as the closing of its books, is read with that company in view
+/// ([ofOneCompany]), and not with another of the same entity.
 Future<Json?> broughtIntoView(
   BuildContext context, {
   required AuthController auth,
   required FiltersController filters,
   int? entityId,
   int? booksOf,
+  bool ofOneCompany = false,
 }) async {
   final (scope, api) = (filters.legal, LegalRepository(auth.api));
 
@@ -34,10 +38,12 @@ Future<Json?> broughtIntoView(
     return answer;
   }
 
+  bool holds(Object? id) => filters.available.any((company) => company.id == id);
+  final isOfOne = ofOneCompany && holds(booksOf);
+
   /// The reader's own companies that show it, or null where it is not theirs to open.
   Future<List<int>?> companiesBehind() async {
-    bool holds(Object? id) => filters.available.any((company) => company.id == id);
-    if (entityId == null) return holds(booksOf) ? [booksOf!] : null;
+    if (entityId == null || isOfOne) return holds(booksOf) ? [booksOf!] : null;
 
     final row = entityAmong(await api.entities(only: entityId), entityId, booksOf);
     if (row == null) return null;
@@ -54,7 +60,10 @@ Future<Json?> broughtIntoView(
     entityId,
     booksOf,
   );
-  if (found != null) return found;
+  final isInView = !isOfOne || filters.companyIds.contains(booksOf);
+  // The books of a company can be closed before anybody said which entity they are of.
+  if (found != null && isInView) return found;
+  if (isOfOne && isInView) return {'id': ?entityId};
 
   final companies = await companiesBehind();
   if (companies == null || !context.mounted) return null;
@@ -66,7 +75,7 @@ Future<Json?> broughtIntoView(
   }
 
   // Where no company had to move, it was recorded after the list was read.
-  return entityAmong(await directory(), entityId, booksOf);
+  return entityAmong(await directory(), entityId, booksOf) ?? (isOfOne ? {'id': ?entityId} : null);
 }
 
 /// The entity with this number in a list of them, or the one that answers for these books where only
@@ -89,6 +98,7 @@ class OfEntity extends StatefulWidget {
     required this.filters,
     required this.entityId,
     this.booksOf,
+    this.ofOneCompany = false,
     required this.title,
     required this.page,
   });
@@ -99,6 +109,9 @@ class OfEntity extends StatefulWidget {
   /// The number of the entity, or null where the address names only the company whose books it is about.
   final int? entityId;
   final int? booksOf;
+
+  /// As in [broughtIntoView].
+  final bool ofOneCompany;
 
   /// Over the page while it waits.
   final String title;
@@ -118,11 +131,14 @@ class _OfEntityState extends State<OfEntity> {
   void initState() {
     super.initState();
     final filters = widget.filters;
-    _entity = entityAmong(
-      filters.legal.directoryFor(filters.companyIds),
-      widget.entityId,
-      widget.booksOf,
-    );
+    final books = widget.booksOf;
+    if (!widget.ofOneCompany || books == null || filters.companyIds.contains(books)) {
+      _entity = entityAmong(
+        filters.legal.directoryFor(filters.companyIds),
+        widget.entityId,
+        widget.booksOf,
+      );
+    }
     if (_entity == null) _find();
   }
 
@@ -135,6 +151,7 @@ class _OfEntityState extends State<OfEntity> {
         filters: widget.filters,
         entityId: widget.entityId,
         booksOf: widget.booksOf,
+        ofOneCompany: widget.ofOneCompany,
       );
     } on ApiException {
       // Without the list there is still the record, which says itself whether it can be read.

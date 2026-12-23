@@ -97,7 +97,7 @@ final class NotificationController extends Controller
         if (($data['all'] ?? false) !== true) {
             if (($data['ids'] ?? []) === []) {
                 return response()->json([
-                    'errors' => ['ids' => ['Give the notifications to mark, or set "all" to true.']],
+                    'errors' => ['ids' => [__('requests.notices_to_mark')]],
                 ], 422);
             }
 

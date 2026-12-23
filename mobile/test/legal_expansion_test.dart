@@ -3,7 +3,8 @@
 ///
 /// What has to hold: a place nobody has reviewed is named and never set beside the others, no row
 /// says which place is better, a rule that is silent is not a tax of nought, a cost under other
-/// conditions says so, and nothing is converted, added or put in order here.
+/// conditions says so, and nothing is converted, added or put in order here. What to find out next
+/// names what it rests on, and a correction loses neither what an answer assumes nor its text.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -343,6 +344,118 @@ Json _comparison([Json over = const {}]) => {
   },
 };
 
+/// The text a finding was read in, waiting for somebody to accept it.
+Json _law([Json over = const {}]) => {
+  'source_version_id': 31,
+  'name': 'Example company law',
+  'name_ar': 'قانون الشركات (مثال)',
+  'version': '2025',
+  'document': null,
+  'article': 'Article 9',
+  'published_on': null,
+  'read_on': null,
+  'to': '/legal/sources/12',
+  'is_accepted': false,
+  'standing': {'code': 'draft', 'en': 'Waiting to be accepted', 'ar': 'بانتظار الاعتماد'},
+  ...over,
+};
+
+/// What follows for each place, as the server words it. Dubai has nothing left open, and nobody has
+/// reviewed Oman.
+Json _next([Json over = const {}]) => {
+  'data': {
+    'state': 'not_about_an_entity',
+    'reason': 'Nothing on file.',
+    'reason_ar': 'لا شيء على الملف.',
+    'recommendations': <Json>[],
+    'about_the_places': {
+      'rules_as_of': '2026-12-22',
+      'together': <Json>[],
+      'places': [
+        {
+          'id': _kuwait,
+          'name': 'Kuwait',
+          'name_ar': 'الكويت',
+          'remarks': [
+            {
+              'key': 'ask_how_to_hold_the_share',
+              'subjects': ['foreign_ownership'],
+              'statement':
+                  'The owners want to hold 100%, and what is on file for Kuwait stops at 49%.',
+              'statement_ar': 'يريد المُلّاك امتلاك 100%، والمسجَّل عن الكويت يقف عند 49%.',
+              'rests_on': [
+                {
+                  'kind': 'asked',
+                  'field': 'intended_ownership_percent',
+                  'label': 'Share they want to hold',
+                  'label_ar': 'النسبة التي يريدون امتلاكها',
+                  'says': '100%',
+                  'says_ar': '100%',
+                },
+                {
+                  'kind': 'finding',
+                  'jurisdiction_id': _kuwait,
+                  'place': null,
+                  'place_ar': null,
+                  'dimension': 'foreign_ownership',
+                  'label': 'Foreign ownership',
+                  'label_ar': 'الملكية الأجنبية',
+                  'says': 'Up to 49% without a licence for more.',
+                  'says_ar': 'يجوز تملّك 49% من الشركة.',
+                  'read_on': '2026-08-24',
+                  'read_in': 'Example schedule, page 4',
+                  'provenance': 'observed',
+                  'is_checked': false,
+                  'source': _law(),
+                },
+                {
+                  'kind': 'rule',
+                  'rule_version_id': 5,
+                  'title': 'Example ownership rule',
+                  'title_ar': 'قاعدة ملكية (مثال)',
+                  'version': '2026.1',
+                  'effective_from': '2026-01-01',
+                  'texts': [
+                    _law({'standing': null, 'is_accepted': null}),
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {'id': _dubai, 'name': 'Dubai', 'name_ar': 'دبي', 'remarks': <Json>[]},
+        {
+          'id': _oman,
+          'name': 'Oman',
+          'name_ar': 'عُمان',
+          'remarks': [
+            {
+              'key': 'have_the_rules_reviewed',
+              'subjects': <String>[],
+              'statement': 'Nobody has reviewed what is on file for Oman.',
+              'statement_ar': 'لم يراجع أحد المسجَّل عن عُمان.',
+              'rests_on': [
+                {
+                  'kind': 'place',
+                  'jurisdiction_id': _oman,
+                  'name': 'Oman',
+                  'name_ar': 'عُمان',
+                  'is_covered': false,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    ...over,
+  },
+  'meta': {
+    'places_note': 'Each of these follows from what is on file about the place.',
+    'places_note_ar': 'كل بند هنا مبنيّ على المسجَّل عن المكان.',
+  },
+};
+
 /// What a study may ask about, and what can be written down about a place.
 final _choices = {
   '/legal/expansion-choices': {
@@ -397,6 +510,7 @@ final _answers = <String, Object>{
   },
   '$_studies/2': _one(),
   '$_studies/2/comparison': _comparison(),
+  '$_studies/2/recommendations': _next(),
   ..._choices,
 };
 
@@ -594,7 +708,14 @@ void main() {
       ),
       isTrue,
     );
-    expect(page.times('Oman'), 1, reason: 'an unreviewed place has an answer');
+    // What to do next names it once more: to have it reviewed.
+    expect(
+      page.lines
+          .takeWhile((line) => line != 'What to find out or do next')
+          .where((line) => line.contains('Oman')),
+      hasLength(1),
+      reason: 'an unreviewed place has an answer',
+    );
     expect(page.says('No reviewed rules on file'), isFalse);
   });
 
@@ -700,6 +821,7 @@ void main() {
         ),
         '$_studies/8': _one({'id': 8, 'title': 'The question as it is now'}),
         '$_studies/8/comparison': _comparison(),
+        '$_studies/8/recommendations': _next(),
       },
     );
     await page.tap('Change the question');
@@ -731,22 +853,97 @@ void main() {
           'legal_entity_id': 1,
           'legal_entity': 'First Trading Company W.L.L.',
         }),
-        '$_studies/2/recommendations': {
-          'data': {
-            'state': 'derived',
-            'recommendations': [
-              {
-                'key': 'registrations',
-                'statement': 'The company is already registered for tax in Kuwait.',
-                'statement_ar': 'الشركة مسجَّلة ضريبياً في الكويت.',
-              },
-            ],
-          },
-        },
+        '$_studies/2/recommendations': _next({
+          'state': 'derived',
+          'recommendations': [
+            {
+              'key': 'registrations',
+              'statement': 'The company is already registered for tax in Kuwait.',
+              'statement_ar': 'الشركة مسجَّلة ضريبياً في الكويت.',
+              'rests_on': [
+                {
+                  'legal_entity_fact_id': 8,
+                  'fact_key': 'tax_classification',
+                  'provenance': 'asserted',
+                  'is_sensitive': false,
+                },
+              ],
+            },
+          ],
+        }),
       },
     );
 
     expect(page.says('The company is already registered for tax in Kuwait.'), isTrue);
+
+    // Which fact it rests on and how that is known, and never what the fact holds. The company's
+    // file stands under the places.
+    await page.tap('What this rests on');
+    expect(page.reads(['Company file', 'Tax classification', 'Told to us']), isTrue);
+  });
+
+  testWidgets('a company not yet formed is told what to find out about each place, and on what', (
+    tester,
+  ) async {
+    final page = await _opened(tester, more: {'/legal/sources/12': 404});
+
+    expect(
+      page.reads([
+        'What to find out or do next',
+        'Each of these follows from what is on file about the place.',
+        'Kuwait',
+        'The owners want to hold 100%, and what is on file for Kuwait stops at 49%.',
+        'What this rests on',
+        'Record what was found about Kuwait',
+        // Nothing left open is not a place approved of.
+        'Dubai',
+        'That does not mean the company would be allowed or safe there.',
+        'Record what was found about Dubai',
+        'Oman',
+        'Nobody has reviewed what is on file for Oman.',
+        'What this rests on',
+      ]),
+      isTrue,
+    );
+    expect(page.says('Record what was found about Oman'), isFalse);
+    expect(page.says('From the company\'s own file'), isFalse);
+
+    final first = find.text('What this rests on').first;
+    await tester.ensureVisible(first);
+    await tester.tap(first);
+    await page.settle();
+    expect(
+      page.reads([
+        'This study',
+        'Share they want to hold',
+        '100%',
+        'Found',
+        'Foreign ownership: Up to 49% without a licence for more.',
+        'Read on 24 Aug 2026 in Example schedule, page 4',
+        'Not checked by an expert',
+        'Example company law, 2025, Article 9',
+        'Waiting to be accepted',
+        'Approved rule',
+        'Example ownership rule',
+        'Version 2026.1, in force since 1 Jan 2026',
+        'Example company law, 2025, Article 9',
+      ]),
+      isTrue,
+    );
+
+    await page.tap('Example company law, 2025, Article 9');
+    expect(page.asked.last.path, '/legal/sources/12', reason: 'the text is not opened');
+  });
+
+  testWidgets('where one place is read alone, so is what follows for it', (tester) async {
+    final page = await _list(tester);
+    await page.tap('Every place');
+    await page.tap('Dubai (United Arab Emirates)');
+    await page.tap('Where to open next');
+
+    expect(page.says('What is on file leaves nothing open here'), isTrue);
+    expect(page.says('The owners want to hold 100%'), isFalse);
+    expect(page.says('Nobody has reviewed what is on file for Oman.'), isFalse);
   });
 
   // ─── One subject, whole ───
@@ -850,6 +1047,115 @@ void main() {
     );
   });
 
+  testWidgets('a finding can say what it assumes and which official text it was read in', (
+    tester,
+  ) async {
+    const path = '/legal/jurisdictions/$_dubai/research/banking';
+    final page = await _opened(
+      tester,
+      more: {
+        'PUT $path': <String, dynamic>{},
+        '/legal/choices/accepted-texts': {
+          'data': [
+            {
+              'id': 44,
+              'name': 'Example banking circular',
+              'name_ar': 'تعميم مصرفي (مثال)',
+              'version_label': '2026',
+              'country_code': 'AE',
+              'effective_from': null,
+            },
+          ],
+          'meta': {'has_more': false},
+        },
+      },
+    );
+    await page.tap('Record what was found about Dubai');
+    await page.tap('Subject');
+    await page.tap('Banking');
+    await page.enter('What was found, in English', 'A resident manager is asked for.');
+    await page.enter('What was found, in Arabic', 'يُطلب مدير مقيم.');
+    await page.tap('Add an assumption');
+    await page.enter('It assumes that, in English', 'One owner.');
+    await page.enter('It assumes that, in Arabic', 'مالك واحد.');
+    await page.tap('Add');
+    await page.enter('Where it was read', 'Page 2');
+    await page.tap('Official text it was read in');
+    await page.tap('Example banking circular');
+    await page.tap('How it is known');
+    await page.tap('Read in the source itself');
+    await page.tap('Save');
+
+    final put = page.asked.lastWhere((one) => one.method == 'PUT');
+    final body = put.body! as Map<String, dynamic>;
+    expect(put.path, path, reason: 'the place it was begun from is not the one it is kept for');
+    expect(body['assumptions'], [
+      {'en': 'One owner.', 'ar': 'مالك واحد.'},
+    ]);
+    expect(body['legal_source_version_id'], 44);
+  });
+
+  // The server keeps an answer whole as it is sent, so correcting one word used to erase both.
+  testWidgets('a correction keeps what the answer assumes and the text it was read in', (
+    tester,
+  ) async {
+    const path = '/legal/jurisdictions/$_kuwait/research/foreign_ownership';
+    final page = await _opened(
+      tester,
+      subject: 'foreign_ownership',
+      more: {
+        'PUT $path': <String, dynamic>{},
+        '$_studies/2/comparison': _comparison({
+          'dimensions': [
+            _row(
+              'foreign_ownership',
+              'eligibility',
+              'permission',
+              _found('foreign_ownership', 'Up to 49% without a licence for more.', {
+                'outcome': 'capped',
+                'cap_percent': '49.0000',
+                'for_this_study': {
+                  'outcome': 'capped',
+                  'reason': 'The intended 100% is above the 49% limit.',
+                  'reason_ar': 'نسبة 100% تتجاوز حدّ 49%.',
+                },
+                'assumptions': [
+                  {'en': 'No licence for more.', 'ar': 'دون ترخيص إضافي.'},
+                ],
+                'legal_source_version_id': 31,
+                'source': _law(),
+              }),
+              _cell('foreign_ownership'),
+            ),
+          ],
+        }),
+      },
+    );
+    expect(
+      page.reads(['Assumes', 'No licence for more.', 'Read in', 'Example schedule, page 4']),
+      isTrue,
+    );
+    expect(
+      page.reads([
+        'Official text',
+        'Example company law, 2025, Article 9',
+        'Waiting to be accepted',
+      ]),
+      isTrue,
+    );
+
+    await page.tap('Correct this');
+    await page.enter('What was found, in English', 'Up to 49%.');
+    await page.tap('Save');
+
+    final body = _sent(page)! as Map<String, dynamic>;
+    expect(body['statement'], 'Up to 49%.');
+    expect(body['assumptions'], [
+      {'en': 'No licence for more.', 'ar': 'دون ترخيص إضافي.'},
+    ]);
+    expect(body['legal_source_version_id'], 31);
+  });
+
   testWidgets('correcting a cost starts from what is on file, part by part', (tester) async {
     const path = '/legal/jurisdictions/$_kuwait/research/formation_cost';
     final page = await _opened(
@@ -941,6 +1247,12 @@ void main() {
       // The name of the books.
       everyElement(contains('First Trading')),
     );
+    final rests = find.text('ما يستند إليه هذا').first;
+    await tester.ensureVisible(rests);
+    await tester.tap(rests);
+    await page.settle();
+    expect(page.says('قُرئ بتاريخ'), isTrue);
+    expect(page.driftingFigures(), isEmpty);
 
     final one = await _opened(tester, subject: 'dissolution', locale: 'ar');
     expect(one.says('1,900.00'), isTrue);

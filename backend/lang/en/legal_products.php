@@ -223,7 +223,15 @@ return [
     'first' => [
         'sales_withheld' => 'What sells most is not shown to you here.',
         'purchases_withheld' => 'What is running low and what should be ordered is not shown to you here.',
+        'sales_never_read' => 'Sales orders have not been read from Odoo yet, so what sells is not known.',
+        'stock_never_read' => 'Stock has not been read from Odoo yet, so what is running low is not known.',
         'not_ranked' => 'The products could not be put in order of what they sell.',
         'low_too_many' => 'More than :count products are at or below their stock threshold, too many to look at here. What has to be ordered is not taken into account.',
+    ],
+
+    // What is sold and held of a product, beside its files
+    'trade' => [
+        'sales_withheld' => 'How much is sold in each country is not shown to you here, nor whether it is sold where nothing is on file.',
+        'stock_withheld' => 'What is in stock is not shown to you here.',
     ],
 ];

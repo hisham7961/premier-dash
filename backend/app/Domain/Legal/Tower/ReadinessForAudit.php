@@ -14,6 +14,7 @@ use App\Domain\Legal\RecordPage;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\LegalAdviceRequest;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use Illuminate\Database\Eloquent\Builder;
@@ -157,6 +158,16 @@ final readonly class ReadinessForAudit
             // One that was taken back is asked of nobody any more.
             if ($asked['blocking'] && $asked['status'] !== ClosingBlocker::WITHDRAWN) {
                 $mark(self::PAPERS, $asked['status'] === ClosingBlocker::ANSWERED, self::item(self::PAPERS, $entity, [(string) $asked['subject'], (string) $asked['subject_ar']], $page, $named));
+            }
+        }
+
+        foreach ($read['adviser_requests'] as $asked) {
+            if ($asked['state'] !== LegalAdviceRequest::WITHDRAWN) {
+                $words = $asked['title'] === null
+                    ? TowerWords::pair('readiness.asked_by_an_adviser', ['name' => (string) $asked['asked_by']])
+                    : [(string) $asked['title'], (string) $asked['title']];
+
+                $mark(self::PAPERS, $asked['state'] !== LegalAdviceRequest::OPEN, self::item(self::PAPERS, $entity, $words, $page, $named));
             }
         }
 

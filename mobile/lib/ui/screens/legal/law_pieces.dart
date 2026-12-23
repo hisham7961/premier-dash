@@ -145,7 +145,7 @@ class PathCard extends StatelessWidget {
                 if (_who(context, strings, step) case final who when who.isNotEmpty)
                   ProseText(who, style: theme.textTheme.bodySmall),
               if (step['state'] == 'open')
-                ProseText(strings('legal.law.noCases'), style: theme.textTheme.bodySmall),
+                ProseText(saidOf(strings, step['note']) ?? '', style: theme.textTheme.bodySmall),
               if (next != null && step['step'] == next['step']) ...[
                 ProseText(saidOf(strings, next) ?? '', style: theme.textTheme.bodyMedium),
                 if (whoseStep(strings, next, mine: mine) case final whose?)

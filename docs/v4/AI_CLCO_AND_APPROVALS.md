@@ -29,7 +29,7 @@ declared specialist serves each: the compliance officer and the risk analyst are
 
 | Operation | What it is | Who | The yes it takes | The guardrail it meets |
 |---|---|---|---|---|
-| `research_the_law` | See which law is on file | by itself | none | none |
+| `research_the_law` | See which law is on file, and have the rest looked for | by itself | none | none |
 | `watch_the_law` | Watch the law for changes | by itself | none | none |
 | `read_the_books` | Read what the audits found | by itself | none | none |
 | `find_duties_and_risks` | Find duties and risks | by itself | none | none |
@@ -96,6 +96,22 @@ with the reason, and the next one goes on.
 - A run that was cut off is taken up where it stopped, and what it had made is not made twice.
 - The books of an entity's companies are read one after another and never added together.
 - Everything a run makes stands in its list, and the trail says which run did it.
+
+**One step can spend money**, the one about the law on file. As shipped it does not: paid research is
+off. Where it is on, and whoever gave the leave could ask for the same thing themselves, the step has
+two things done:
+
+- An accepted official text is on file for a place the entity answers to, and no rule speaks to a
+  subject the entity's own file names. A model reads that text and drafts the rules it states.
+- A place has no approved law and no text on file. A model whose provider searches the web is asked
+  where the law on that subject is published.
+
+Whoever switched paid research on pays, within their own limit, and only while they could still ask for
+it themselves. Out go the place, the subject and the official text, and nothing about the business. At
+most two of each begin in a turn. A text is read once for a subject, and a place is searched once for
+it. What comes back is a draft that two people go through, or the address of a page, which nobody here
+opened and which a person makes a source of or puts aside. What was not begun stands in the run with
+the reason.
 
 Nothing is guessed on the way. A place without approved law is said to have none. A filing is opened
 only on a form somebody approved, of one authority, for one set of books. A risk is suggested and not
@@ -270,6 +286,7 @@ for their own permission as well.
 | `legal.filing.approve` | Approve a filing | `tax.approve_returns` | yes | as long as it stands | no end of its own | yes |
 | `legal.filing_form.adopt` | Take a description of an authority’s form into use | `legal.approve_rules` | yes | as long as it stands | 14 days | yes |
 | `legal.taxonomy.adopt` | Take a reporting taxonomy into use | `legal.approve_rules` | yes | as long as it stands | 14 days | yes |
+| `legal.filing_layout.adopt` | Take an authority’s own layout for a file into use | `legal.approve_rules` | yes | as long as it stands | 14 days | yes |
 | `legal.compliance_record.decide` | Decide on a compliance record | `legal.approve_actions` | yes | as long as it stands | no end of its own | no |
 | `legal.compliance_notice.release` | Approve the exact text of a notice | `legal.approve_actions` | yes | once | 7 days | no |
 | `legal.workflow_step.approve` | Approve a finished workflow step | `legal.approve_actions` | yes | once | 14 days | no |
@@ -279,6 +296,7 @@ for their own permission as well.
 | `legal.intercompany_relationship.approve` | Allow two of your own entities to be read side by side | `legal.approve_actions` | no | once | 14 days | no |
 | `legal.transfer_pricing_workpaper.approve` | Approve a transfer pricing file | `tax.review_calculations` | yes | once | 14 days | yes |
 | `legal.treaty_version.activate` | Put a verified treaty version in force | `legal.approve_rules` | no | once | 14 days | yes |
+| `legal.exchange_rates.approve` | Use the exchange rates an authority published | `legal.approve_rules` | no | once | 14 days | no |
 | `legal.permanent_establishment.conclude` | Record a conclusion on a permanent establishment | `legal.approve_actions` | no | once | 14 days | yes |
 | `legal.tax_standing.conclude` | Record a conclusion on residence, nexus or a treaty claim | `tax.review_calculations` | yes | once | 14 days | yes |
 | `admin.account.recover` | Let somebody back into their account | `admin.recover_accounts` | yes | once | 4 days | no |

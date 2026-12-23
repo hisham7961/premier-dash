@@ -13,6 +13,8 @@ import '../../../models/papers.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'common_asks.dart' show Asking;
+import 'expansion_next.dart' show TextOnFile;
 import 'expansion_words.dart';
 import 'form_asks.dart';
 import 'searched_list.dart' show bothOf;
@@ -209,16 +211,18 @@ const _one = 'one', _range = 'range', _parts = 'parts';
 ///
 /// The day it was read and where are asked for every time: an answer without them looks current for
 /// ever, and nobody else can check it. [cell] is the answer being written over, or the empty place
-/// where one would stand.
+/// where one would stand; [about] is the place a new one was begun from.
 FormSheet findingSheet(
-  Strings strings,
+  Asking asking,
   ApiClient api,
   FindingChoices choices, {
   required List<Json> places,
   required String currency,
   required bool seesCosts,
   Json? cell,
+  Object? about,
 }) {
+  final strings = asking.strings;
   final (:offered, :subjects) = choices;
   final correcting = cell != null && isFound(cell);
   final countries = countriesOffered(strings, offered);
@@ -240,7 +244,12 @@ FormSheet findingSheet(
             'place': named(wordsOf(strings, places.single, 'name')),
           }),
     action: strings('app.save'),
-    held: {'as_of': today(), 'currency': currency, if (cell != null) ..._onFile(cell, currency)},
+    held: {
+      'as_of': today(),
+      'currency': currency,
+      if (about != null) 'place': '$about',
+      if (cell != null) ..._onFile(strings, cell, currency),
+    },
     // The answers to one subject are not answers to another.
     settle: (name, answers) {
       if (name != 'subject') return;
@@ -385,12 +394,24 @@ FormSheet findingSheet(
           hint: forms.isEmpty ? null : strings('legal.place.form.suggested'),
           offers: forms,
         ),
+        rowsAsk(
+          'assumptions',
+          strings('legal.expansion.form.assumptions'),
+          add: strings('legal.expansion.form.addAssumption'),
+          hint: strings('legal.expansion.form.assumptionsHint'),
+          of: (_) =>
+              bothAsks(strings, 'said', strings('legal.expansion.form.assumption'), required: true),
+          row: (answers) => {'en': answers['said'], 'ar': answers['said_ar']},
+          held: (row) => {'said': row['en'], 'said_ar': row['ar']},
+          said: (row) => written(inLanguage(strings, row['en'], row['ar']) ?? ''),
+        ),
         FormAsk.words(
           'source_locator',
           strings('legal.expansion.form.where'),
           hint: strings('legal.expansion.form.whereHint'),
           required: true,
         ),
+        asking.acceptedText('legal_source_version_id', label: strings('legal.expansion.form.text')),
         FormAsk.day('as_of', strings('legal.expansion.form.readOn'), required: true),
         FormAsk.choice(
           'provenance',
@@ -433,6 +454,11 @@ FormSheet findingSheet(
         if (written == _one || written == _range || bySize(answers))
           'currency': answers['currency'],
         if (_trade.contains(subject)) 'requirements': rowsOf(answers['requirements']),
+        // An answer is kept whole as it is sent: what is left out here is taken off the file.
+        if (rowsOf(answers['assumptions']) case final assumed when assumed.isNotEmpty)
+          'assumptions': assumed,
+        if (answers['legal_source_version_id'] case (final String id, _, _))
+          'legal_source_version_id': int.parse(id),
         'needs_expert_verification': answers['checked'] != true,
       });
 
@@ -609,7 +635,7 @@ String? _typed(Object? amount) {
 }
 
 /// What is on file about a place on a subject, as the answers that would write it again.
-Json _onFile(Json cell, String currency) {
+Json _onFile(Strings strings, Json cell, String currency) {
   final conditions = mapOf(cell['applicability']);
   final cost = mapOf(mapOf(cell['figure'])['meta']);
   final parts = partsOf(cell);
@@ -628,6 +654,14 @@ Json _onFile(Json cell, String currency) {
       key: cell[key],
     for (final key in const ['activities', 'zone', 'entity_form', 'requirements'])
       key: conditions[key],
+    'assumptions': cell['assumptions'],
+    // It stays with the answer, accepted or not, until somebody chooses another.
+    if (mapOrNull(cell['source']) case final text?)
+      'legal_source_version_id': (
+        '${text['source_version_id']}',
+        TextOnFile.called(strings, text),
+        null,
+      ),
     for (final key in const ['turnover_threshold', 'headcount_threshold'])
       key: _typed(conditions[key]),
     'cap_percent': _typed(cell['cap_percent']),

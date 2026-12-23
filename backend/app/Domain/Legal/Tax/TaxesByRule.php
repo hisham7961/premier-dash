@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -52,6 +53,12 @@ final readonly class TaxesByRule
         // Asked before anything is added up: records nobody may read, or nobody has imported, come to no
         // lines at all, and a sum over none of them would be nought.
         $companies = EntityBooks::verifiedCompanies($entity);
+
+        // Entries of its own say what came in and what went out, which is all this one tax begins from.
+        if ($tax === TaxType::CORPORATE_INCOME && $companies === [] && OwnBooks::areRead($entity)) {
+            return $this->onProfit($place, $entity, [$entity], $from, $to);
+        }
+
         $currency = EntityBooks::currencyFor($entity, $companies);
         $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from, of: $entity);
 
@@ -331,7 +338,7 @@ final readonly class TaxesByRule
         return $worked;
     }
 
-    /** @param  list<Company>  $books */
+    /** @param  non-empty-list<Company|LegalEntity>  $books */
     private function onProfit(Jurisdiction $place, LegalEntity $entity, array $books, string $from, string $to): TaxByRule|Metric
     {
         $taxing = ProfitTaxPlaces::of($entity, $to);

@@ -76,7 +76,7 @@ final class ProfileOutcome
     {
         $wanted = BigDecimal::of($profile->intendedOwnershipPercent);
         $cap = $fact->cap_percent === null ? null : BigDecimal::of((string) $fact->cap_percent);
-        $share = self::percent($wanted);
+        $share = AskedFor::percent($wanted);
 
         if ((string) $fact->outcome === ExpansionDimension::NOT_PERMITTED) {
             return $this->answer(
@@ -103,7 +103,7 @@ final class ProfileOutcome
             );
         }
 
-        $limit = self::percent($cap);
+        $limit = AskedFor::percent($cap);
         $basis = ['intended_percent' => $profile->intendedOwnershipPercent, 'cap_percent' => (string) $fact->cap_percent];
 
         return $wanted->isLessThanOrEqualTo($cap)
@@ -311,12 +311,6 @@ final class ProfileOutcome
                 $basis,
             ),
         };
-    }
-
-    /** A share as a person writes it: 49%, not 49.0000%. */
-    private static function percent(BigDecimal $share): string
-    {
-        return $share->strippedOfTrailingZeros().'%';
     }
 
     /** The threshold in the study's currency, on the day it was read, or null where no rate says. */

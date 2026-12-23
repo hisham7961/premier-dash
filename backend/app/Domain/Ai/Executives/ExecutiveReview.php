@@ -254,7 +254,7 @@ final class ExecutiveReview implements ReviewsTogether
             // nobody can say which of its words rest on which of them. One that opened nothing is not
             // among them: half of what an amount of tax takes would close the step to whoever asked.
             'permissions' => array_values(array_unique([
-                Permissions::LEGAL_VIEW, ...$step->needs(),
+                Permissions::LEGAL_VIEW, ...$step->needs(), ...$told->permissions,
                 ...array_filter($step->opens(), $by->mayReadFiguresOf(...)),
             ])),
             'finished_at' => now(),

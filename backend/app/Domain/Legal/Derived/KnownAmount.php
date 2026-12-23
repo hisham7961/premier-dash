@@ -39,6 +39,12 @@ final readonly class KnownAmount
         return new self($why, true, null, $because);
     }
 
+    /** The same said in another currency: no more certain than it was, and for the same reason. */
+    public function as(Metric $amount, Money|int|null $upTo): self
+    {
+        return new self($amount, $this->isExact, $upTo, $this->because);
+    }
+
     public function isKnown(): bool
     {
         return $this->amount->isAvailable();

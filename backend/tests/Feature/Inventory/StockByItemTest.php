@@ -205,7 +205,7 @@ final class StockByItemTest extends TestCase
 
         $body = $response->getContent();
         $this->assertStringNotContainsString('Partner Depot', (string) $body);
-        $this->assertStringNotContainsString('900', (string) $body);
+        self::assertFigureNowhere('900', $body);
     }
 
     #[Test]

@@ -50,6 +50,7 @@ use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
+use App\Domain\Approvals\DifferingDigests;
 use App\Domain\Intelligence\Insights\Detectors\AnomalousPeriod;
 use App\Domain\Intelligence\Insights\Detectors\BudgetVariance;
 use App\Domain\Intelligence\Insights\Detectors\CashShortage;
@@ -112,6 +113,10 @@ class AppServiceProvider extends ServiceProvider
         // One for the request, because it remembers which privileged papers this request has
         // already been recorded as opening.
         $this->app->scoped(DocumentPrivilege::class);
+
+        // One for the request, because the gate says no deep inside an act and the answer is written by
+        // whichever address asked for it.
+        $this->app->scoped(DifferingDigests::class);
 
         // One counter for the whole process, because a write anywhere invalidates a figure
         // remembered anywhere. `boot` hangs the listener that moves it off this instance.

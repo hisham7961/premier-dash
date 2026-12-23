@@ -9,6 +9,7 @@ use App\Domain\Ai\Agents\ExecutiveRoles;
 use App\Domain\Ai\Executives\ExecutiveStep;
 use App\Domain\Ai\Executives\StepAt;
 use App\Domain\Ai\Executives\StepTold;
+use App\Domain\Legal\Books\ChecksOfOwnBooks;
 use App\Domain\Legal\Workspace\PapersReading;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\QualityCenter;
@@ -21,7 +22,7 @@ use App\Domain\Quality\QualityScope;
  *
  * It runs the checks of the data quality page, on one set of books after another. A check that failed
  * and a check that could not run both leave the review unable to say anything for certain, and it names
- * them.
+ * them. Of an entity that is not on Odoo it runs the checks of its own entries.
  */
 final readonly class Evidence implements ExecutiveStep
 {
@@ -35,7 +36,7 @@ final readonly class Evidence implements ExecutiveStep
         'unsupported subscription data', 'down payments counted as units sold',
     ];
 
-    public function __construct(private PapersReading $papers) {}
+    public function __construct(private PapersReading $papers, private ChecksOfOwnBooks $own) {}
 
     public function key(): string
     {
@@ -65,9 +66,12 @@ final readonly class Evidence implements ExecutiveStep
     public function take(StepAt $at): StepTold
     {
         $checks = self::bearing();
-        $told = new StepTold('quality_center', substr(hash('sha256', implode('|', $checks)), 0, 12));
+        $isOwn = $at->readsOwnBooks();
+        $told = $isOwn
+            ? new StepTold('own_books', substr(hash('sha256', implode('|', ChecksOfOwnBooks::ALL)), 0, 12))
+            : new StepTold('quality_center', substr(hash('sha256', implode('|', $checks)), 0, 12));
 
-        $this->books($at, $told, $checks);
+        $isOwn ? $this->ownBooks($at, $told) : $this->books($at, $told, $checks);
 
         $papers = $this->papers->of($at->entity, $at->by);
 
@@ -89,6 +93,33 @@ final readonly class Evidence implements ExecutiveStep
             static fn (string $class): string => self::keyOf(new $class),
             array_diff_key(QualityRegistry::all(), array_flip(self::NO_BEARING)),
         ));
+    }
+
+    /** What was entered of an entity that is not on Odoo, and the months nothing was. */
+    private function ownBooks(StepAt $at, StepTold $told): void
+    {
+        if (! $at->by->hasPermission(Permissions::FINANCE_VIEW)) {
+            $told->found('own_books_not_checked', [], StepTold::UNKNOWN)->doubt('books_not_checked');
+
+            return;
+        }
+
+        $told->permissions[] = Permissions::FINANCE_VIEW;
+        $made = $this->own->over($at->entity, $at->from(), $at->to());
+        $failed = array_filter($made['findings'], static fn (array $one): bool => $one['status'] !== 'clean');
+
+        if (($missing = count($made['read']->without ?? [])) > 0) {
+            $told->found('own_books_gaps', ['count' => $missing], StepTold::UNKNOWN)->doubt('own_books_gaps');
+        }
+
+        foreach ($failed as $one) {
+            $with = ['check' => $one['check'], 'what' => ['en' => $one['title'], 'ar' => $one['title_ar']]];
+            $told->found('check_failed', $with, StepTold::UNKNOWN)->doubt('check:'.$one['check'], $with);
+        }
+
+        if ($failed === [] && $made['checks_run'] > 0) {
+            $told->found('books_passed', ['count' => $made['checks_run']]);
+        }
     }
 
     /** @param  list<string>  $checks */

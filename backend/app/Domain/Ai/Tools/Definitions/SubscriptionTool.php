@@ -19,6 +19,7 @@ use App\Domain\Business\Subscriptions\RenewalSchedule;
 use App\Domain\Business\Subscriptions\SubscriptionCohorts;
 use App\Domain\Business\Subscriptions\SubscriptionCoverage;
 use App\Domain\Business\Subscriptions\SubscriptionMovement;
+use App\Domain\Support\PeriodName;
 
 /**
  * §17's recurring revenue, read by the model from the same four answers the screens read.
@@ -382,7 +383,7 @@ final class SubscriptionTool implements AiTool, OpensMore
 
         return [
             'en' => ($narrowed
-                ? 'Measured from '.$from.' rather than '.$asked.', because that is when this platform '
+                ? 'Measured from '.PeriodName::day($from, 'en').' rather than '.PeriodName::day($asked, 'en').', because that is when this platform '
                     .'first observed these contracts. '
                 : '')
                 .(($bridge['reconciles'] ?? true) === true
@@ -391,7 +392,7 @@ final class SubscriptionTool implements AiTool, OpensMore
                         .'its own measurement rather than as a decomposition.')
                 .($withheld ? ' '.(string) ($bridge['rates_reason'] ?? '') : ''),
             'ar' => ($narrowed
-                ? 'مقيس من '.$from.' لا من '.$asked.'، لأن ذلك أول ما لاحظت فيه هذه المنصة هذه العقود. '
+                ? 'مقيس من '.PeriodName::day($from, 'ar').' لا من '.PeriodName::day($asked, 'ar').'، لأن ذلك أول ما لاحظت فيه هذه المنصة هذه العقود. '
                 : '')
                 .(($bridge['reconciles'] ?? true) === true
                     ? ''

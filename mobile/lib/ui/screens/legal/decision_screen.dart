@@ -16,6 +16,7 @@ import 'company_forms.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
 import 'decision_acts.dart';
+import 'decision_dividend.dart';
 import 'decision_forms.dart';
 import 'market_pieces.dart' show ApprovalStep;
 import 'paper_pieces.dart';
@@ -165,6 +166,10 @@ class DecisionScreen extends StatelessWidget {
           for (final request in requests)
             if (request['does'] == 'withdraw') _Request(forms, act, request, written: written),
           _What(act, holders),
+          if (mapOrNull(act['dividend']) case final dividend?) ...[
+            DividendOwners(desk, dividend),
+            DividendPayments(forms, act, onWritten: written),
+          ],
           if (mapOrNull(act['meeting']) case final meeting?) _Meeting(meeting),
           if (act['record_state'] != 'drafted') _Answers(forms, act, written: written),
           for (final request in requests)
