@@ -12,6 +12,7 @@ import '../../core/api_client.dart';
 import '../../core/formats.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
+import '../../models/duties.dart' show saidOf;
 import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../../models/planning.dart';
@@ -69,11 +70,12 @@ class WaitingRequest extends StatelessWidget {
         if (waiting['request_note'] case final note?) QuoteText('$note'),
         if (!mayDecide)
           ProseText(
-            strings(
-              waiting['needs_somebody_else'] == true
-                  ? 'legal.approval.needsSomebodyElse'
-                  : 'legal.approval.notYours',
-            ),
+            saidOf(strings, waiting['why_not_yours']) ??
+                strings(
+                  waiting['needs_somebody_else'] == true
+                      ? 'legal.approval.needsSomebodyElse'
+                      : 'legal.approval.notYours',
+                ),
             style: quiet,
           ),
         if (mayDecide || isMine)
