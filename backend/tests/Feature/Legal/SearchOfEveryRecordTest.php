@@ -296,6 +296,7 @@ final class SearchOfEveryRecordTest extends TestCase
             'consolidation_group' => $group,
             'legal_register_entry' => $made('compliance_records', $of + ['module_key' => 'insurance', 'kind' => 'policy', 'label' => 'Falcon cover']),
             'legal_requirement' => $made('compliance_requirements', $of + ['module_key' => 'insurance', 'source_class' => 'guidance', 'title' => 'Falcon guidance', 'issuer' => 'A fixture body', 'is_binding' => false]),
+            'legal_contract_text' => $made('legal_contract_texts', $of + ['kind' => 'template', 'contract_type' => 'supply', 'language' => 'en', 'title' => 'Falcon supply', 'title_ar' => 'توريد الصقر']),
             'legal_registration' => $made('legal_entity_registrations', $of + ['kind' => LegalRegistrationKind::TAXES[0], 'number' => 'FALCON-'.$entity->id, 'jurisdiction_id' => $this->nowhere()->id]),
             'legal_product_file' => $made('product_compliance_profiles', $ofTheProduct + ['jurisdiction_id' => $this->nowhere()->id, 'role' => 'importer']),
             'legal_recall' => $made('product_recalls', $ofTheProduct + ['reference' => 'RC-'.$entity->id, 'kind' => 'recall', 'title' => 'Falcon recall', 'reason' => 'Fixture', 'opened_at' => now()]),

@@ -22,6 +22,7 @@ export default {
             legal_obligation: 'الالتزامات',
             legal_filing: 'الإقرارات الحكومية',
             legal_document: 'المستندات القانونية',
+            legal_contract_text: 'مسودات العقود وقوالبها',
             legal_governance_act: 'قرارات الحوكمة',
             legal_correspondence: 'المراسلات',
             legal_case: 'القضايا',
