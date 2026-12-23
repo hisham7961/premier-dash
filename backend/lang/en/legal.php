@@ -602,6 +602,15 @@ return [
     'controls_incomplete_is_not_ineffective' => 'A control missing part of its definition is counted as neither effective nor failing. It is reported as incomplete, with the parts it is missing.',
     'costs_need_verified_books' => 'This legal entity has no verified company link, so there is no set of books to report a legal cost in.',
     'costs_are_never_one_number' => 'Money already spent, money still owed and a projection are three figures. They are published separately and never added into one total.',
+    'cost_budget' => [
+        'no_books' => 'A budget is measured against the books a company keeps on Odoo. No company there is linked to this legal entity with a verified link, so none can be set yet.',
+        'out_of_reach' => '{1} One more company keeps books for this legal entity, and you may not open them. Its budget is not shown.|[2,*] :count more companies keep books for this legal entity, and you may not open them. Their budgets are not shown.',
+        'withheld' => 'What is still to be paid needs the permission to see legal amounts.',
+        'nothing' => 'The legal register holds nothing that falls due by the end of the year. That is not to say that nothing is owed.',
+        'basis' => 'On the legal register with the day it falls due. A bill for it may be in the books already, so it is not added to what was spent.',
+        'no_day_known' => '{1} One fine is owed and the day to pay it by is not on record. It is not counted.|[2,*] :count fines are owed and the day to pay them by is not on record. They are not counted.',
+        'payment_not_recorded' => '{1} One cost or fine fell due before today and nobody recorded whether it was paid. It is not counted.|[2,*] :count costs or fines fell due before today and nobody recorded whether they were paid. They are not counted.',
+    ],
 
     // §19's recommendations (R19.19).
     'recommendations_are_about_the_record' => 'Each of these is about what is on file here: something stated and not checked, a market with nothing recorded, a number that differs from the one on file. None of them says what a law requires. The comparison answers that from published rules, or says it cannot.',

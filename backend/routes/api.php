@@ -3179,6 +3179,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->middleware('permission:legal.view_financial_exposure')
                     ->name('legal-costs.show');
 
+                // Set, changed and removed where every budget is. What was spent of it is an expense of the books.
+                Route::get('entities/{entity}/cost-budget', [LegalCostController::class, 'budget'])
+                    ->whereNumber('entity')
+                    ->middleware(['permission:targets.view', 'permission:finance.view_expenses'])
+                    ->name('entities.cost-budget.show');
+
                 Route::prefix('entities/{entity}/legal-cost-entries')->whereNumber('entity')
                     ->middleware('permission:legal.view_financial_exposure')
                     ->name('entities.legal-cost-entries.')->group(function (): void {

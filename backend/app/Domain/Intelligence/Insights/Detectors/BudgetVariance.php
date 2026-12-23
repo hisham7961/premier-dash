@@ -190,6 +190,7 @@ final class BudgetVariance implements Detector
         $currency = (string) $finding['currency'];
 
         $what = (string) ($subject['member_label'] ?? $subject['member_key']);
+        $whatAr = (string) ($subject['member_label_ar'] ?? $what);
         $measure = (string) $subject['measure_label'];
         $measureAr = (string) $subject['measure_label_ar'];
         $shape = $period['period'];
@@ -202,7 +203,7 @@ final class BudgetVariance implements Detector
         $plannedText = $planned === null ? null : Figures::money($planned->amount, $currency);
         $actualText = $actual === null ? null : Figures::money($actual->amount, $currency);
 
-        $title = $this->title($spend, $over, $what, $measure, $measureAr, $percent);
+        $title = $this->title($spend, $over, $what, $whatAr, $measure, $measureAr, $percent);
 
         return new Insight(
             kind: $this->key(),
@@ -308,6 +309,7 @@ final class BudgetVariance implements Detector
         bool $spend,
         bool $over,
         string $what,
+        string $whatAr,
         string $measure,
         string $measureAr,
         BigDecimal $percent,
@@ -319,14 +321,14 @@ final class BudgetVariance implements Detector
                 'en' => $over
                     ? $what.': '.$measure.' is at '.$percent.'% of budget'
                     : $what.': '.$measure.' is at '.$percent.'% of budget and rising',
-                'ar' => $what.': '.$measureAr.' عند '.$figure.' من الميزانية'
+                'ar' => $whatAr.': '.$measureAr.' عند '.$figure.' من الميزانية'
                     .($over ? '' : ' وفي ارتفاع'),
             ];
         }
 
         return [
             'en' => $what.': '.$measure.' is at '.$percent.'% of budget',
-            'ar' => $what.': '.$measureAr.' عند '.$figure.' من الميزانية',
+            'ar' => $whatAr.': '.$measureAr.' عند '.$figure.' من الميزانية',
         ];
     }
 

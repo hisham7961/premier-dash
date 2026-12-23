@@ -173,7 +173,7 @@ final class RuleOutcome
      * @var list<string>
      */
     public const COSTS = [
-        'operating', 'administrative', 'selling_and_marketing', 'payroll', 'hosting_and_software',
+        'operating', 'administrative', 'legal_and_compliance', 'selling_and_marketing', 'payroll', 'hosting_and_software',
         'rent', 'logistics', 'utilities', 'financial', 'direct_costs', 'depreciation', 'other',
     ];
 
