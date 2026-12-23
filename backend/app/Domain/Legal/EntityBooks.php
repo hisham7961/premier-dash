@@ -108,11 +108,11 @@ final class EntityBooks
     /** Linked but not verified: counted, named as excluded, and never summed. */
     public static function proposedCompanyCount(LegalEntity $entity): int
     {
-        return DB::table('legal_entity_companies')
+        return ReadOnce::of('how many companies are proposed for '.$entity->id, static fn (): int => DB::table('legal_entity_companies')
             ->where('legal_entity_id', $entity->id)
             ->where('link_state', 'proposed')
             ->distinct()
-            ->count('company_id');
+            ->count('company_id'));
     }
 
     /**
@@ -241,12 +241,12 @@ final class EntityBooks
             return null;
         }
 
-        $id = DB::table('companies')
+        $id = ReadOnce::of('whose rates of '.$currency.' among companies '.implode(',', $companies), static fn (): mixed => DB::table('companies')
             ->whereIn('id', $companies)
             ->orderByRaw('case when upper(currency_code) = ? then 0 else 1 end', [strtoupper($currency)])
             ->orderBy('sequence')
             ->orderBy('id')
-            ->value('id');
+            ->value('id'));
 
         return $id === null ? null : (int) $id;
     }
