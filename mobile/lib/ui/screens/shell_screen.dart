@@ -15,6 +15,7 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../widgets/primitives.dart';
+import 'account_sync_screen.dart';
 import 'analytics_screens.dart';
 import 'assistant_screen.dart';
 import 'cash_flow_screen.dart';
@@ -37,6 +38,7 @@ import 'brands_screen.dart';
 import 'budgets_screen.dart';
 import 'decisions_screen.dart';
 import 'what_if_screen.dart';
+import 'comparison_screen.dart';
 import 'concentration_screen.dart';
 import 'reorder_screen.dart';
 import 'reports_screen.dart';
@@ -474,6 +476,20 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.dataQuality',
             'admin.view_sync_health',
             () => DataQualityScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          // How the reading of each Odoo account goes, and whether what is kept here says the same
+          // as that Odoo.
+          (
+            Icons.sync_rounded,
+            'nav.synchronisation',
+            'admin.view_sync_health',
+            () => AccountSyncScreen(auth: widget.auth),
+          ),
+          (
+            Icons.compare_arrows_rounded,
+            'reconciliation.title',
+            'admin.view_sync_health',
+            () => ComparisonScreen(auth: widget.auth),
           ),
           // Beside Data Quality, because it answers the question one layer further back: not
           // "what in the mirror is wrong" but "which Odoo account is this mirror of, and is
