@@ -31,10 +31,11 @@ final class RedactorTest extends TestCase
             'api_key' => 'short',
             'two_factor_secret' => 'NOT-A-REAL-TOTP-SEED',
             'session_id' => 'abc',
+            'spoken_number' => '482 715',
             'name' => 'Federal Tax Authority',
         ]);
 
-        foreach (['authorization', 'password', 'api_key', 'two_factor_secret', 'session_id'] as $key) {
+        foreach (['authorization', 'password', 'api_key', 'two_factor_secret', 'session_id', 'spoken_number'] as $key) {
             self::assertSame('[redacted]', $out[$key], $key);
         }
 

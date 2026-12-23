@@ -14337,6 +14337,7 @@ export default {
             title: 'رابط {name}',
             now: 'يعمل مرة واحدة، من الآن وحتى {until}.',
             later: 'يعمل مرة واحدة، من {from} حتى {until}.',
+            number: 'ستة أرقام تقولها له شفهياً',
         },
         one: {
             title: 'استعادة حساب {name}',

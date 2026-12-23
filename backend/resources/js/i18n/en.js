@@ -13654,6 +13654,7 @@ export default {
             title: 'The link for {name}',
             now: 'It works once, now and until {until}.',
             later: 'It works once, from {from} until {until}.',
+            number: 'Six digits to tell them by voice',
         },
         one: {
             title: 'Recovery of {name}',

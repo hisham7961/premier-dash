@@ -17,9 +17,9 @@ use Illuminate\Support\Facades\Hash;
 /**
  * The side of the person whose account it is. They have no session here and are given none.
  *
- * The link is used once, with their password, and what it starts reaches one thing: setting up the new
- * second factor. The old one stands until a code from the new one is right, so somebody who closes the
- * page half way has lost nothing but the link.
+ * The link is used once, with their password, or with the number they were told where they choose a new
+ * one. What it starts reaches one thing: setting up the new second factor. The old one stands until a
+ * code from the new one is right, so somebody who closes the page half way has lost nothing but the link.
  *
  * And they can say that they never asked for it. That takes everything a sign-in takes, their password
  * and their second factor, which is what shows that nothing was lost.
@@ -57,12 +57,14 @@ final class RecoveryUse
      * Use the link. The answer is the word of a session that reaches the new second factor and nothing
      * else.
      *
+     * @param  string  $password  the one they have, or the new one
+     * @param  string|null  $spokenNumber  what they were told beside the link, where the password is a new one
      * @return array{recovery: AccountRecovery|null, session: string|null, problems: list<string>} no
      *                                                                                             recovery where the link cannot be used, or was used up by this
      */
-    public function begin(string $word, string $password): array
+    public function begin(string $word, string $password, ?string $spokenNumber = null): array
     {
-        return DB::transaction(function () use ($word, $password): array {
+        return DB::transaction(function () use ($word, $password, $spokenNumber): array {
             $found = $this->look($word);
             [$held, $recovery] = $found === null ? [null, null] : ($this->door->hold((int) $found->id) ?? [null, null]);
 
@@ -75,8 +77,13 @@ final class RecoveryUse
                 return ['recovery' => $recovery, 'session' => null, 'problems' => ['too_early']];
             }
 
-            if ($recovery->password_mode === AccountRecovery::CONFIRM && ! Hash::check($password, $held->password)) {
-                return ['recovery' => $this->countWrong($recovery), 'session' => null, 'problems' => ['password_wrong']];
+            // The link shows that somebody has the link. Who they are is shown by one of these.
+            $wrong = $recovery->password_mode === AccountRecovery::SET
+                ? (SpokenNumber::matches((string) $spokenNumber, (string) $recovery->spoken_hash) ? null : 'spoken_number_wrong')
+                : (Hash::check($password, $held->password) ? null : 'password_wrong');
+
+            if ($wrong !== null) {
+                return ['recovery' => $this->countWrong($recovery), 'session' => null, 'problems' => [$wrong]];
             }
 
             $now = CarbonImmutable::now();
@@ -217,7 +224,7 @@ final class RecoveryUse
         });
     }
 
-    /** One more wrong password or code. The last one there is uses the link or the session up. */
+    /** One more wrong password, number or code. The last one there is uses the link or the session up. */
     private function countWrong(AccountRecovery $recovery): ?AccountRecovery
     {
         $wrong = $recovery->wrong_attempts + 1;
