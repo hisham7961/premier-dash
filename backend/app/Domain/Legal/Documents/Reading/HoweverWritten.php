@@ -127,9 +127,9 @@ final readonly class HoweverWritten
     /**
      * Whether a passage can be made out more often here than in the words this was printed from.
      *
-     * What is read out of a printed file has a line end wherever two letters were moved together, and Arabic in
-     * the order it was drawn. So the letters and digits alone are counted, whatever is between them: what they
-     * make by chance is in both.
+     * What is read out of a printed file can have a line end where two letters were moved together, and Arabic
+     * in the order it was drawn. So the letters and digits alone are counted, whatever is between them: what
+     * they make by chance is in both.
      *
      * @param  list<string>  $passages
      */
