@@ -154,8 +154,12 @@ final readonly class TaxAlternatives
                 continue;
             }
 
-            $say = fn (string $standing, array $record, ?Metric $figure, ?int $sales): array => $this->alternative(
-                self::SALES, $place, $tax, $rule, $version, $relief, $standing, $record, $figure, $sales === null ? null : ['kind' => self::SALES, 'count' => $sales],
+            $say = fn (string $standing, array $record, ?Metric $figure, ?array $part): array => $this->alternative(
+                self::SALES, $place, $tax, $rule, $version, $relief, $standing, $record, $figure, $part === null ? null : [
+                    'kind' => self::SALES,
+                    'count' => $part['lines'],
+                    ...($part['kind_not_said'] === 0 ? [] : ['kind_not_said' => $part['kind_not_said']]),
+                ],
             );
 
             if ($refused !== null) {
@@ -168,15 +172,15 @@ final readonly class TaxAlternatives
             $parts = $this->onSales->of($relief->key, $rates, $tax, $entity, $companies, $in, $only);
 
             if ($parts['covered'] !== null) {
-                $found[] = $say(LawfulPlanning::RECORD_MEETS_IT, array_fill_keys(array_keys($relief->inputs), LawfulPlanning::MEETS), $parts['covered']['figure'], $parts['covered']['lines']);
+                $found[] = $say(LawfulPlanning::RECORD_MEETS_IT, array_fill_keys(array_keys($relief->inputs), LawfulPlanning::MEETS), $parts['covered']['figure'], $parts['covered']);
             }
 
             if ($parts['open'] !== null) {
-                $found[] = $say(LawfulPlanning::NOT_ESTABLISHED, array_fill_keys($parts['open']['not_recorded'], LawfulPlanning::NOT_RECORDED), $parts['open']['figure'], $parts['open']['lines']);
+                $found[] = $say(LawfulPlanning::NOT_ESTABLISHED, array_fill_keys($parts['open']['not_recorded'], LawfulPlanning::NOT_RECORDED), $parts['open']['figure'], $parts['open']);
             }
 
             if ($parts['covered'] === null && $parts['open'] === null) {
-                $found[] = $say(LawfulPlanning::RECORD_DOES_NOT_MEET_IT, [], null, 0);
+                $found[] = $say(LawfulPlanning::RECORD_DOES_NOT_MEET_IT, [], null, ['lines' => 0, 'kind_not_said' => 0]);
             }
         }
 
@@ -303,7 +307,7 @@ final readonly class TaxAlternatives
 
     /**
      * @param  array<string, string>  $record
-     * @param  array{kind: string, count: int}|null  $covers
+     * @param  array{kind: string, count: int, kind_not_said?: int}|null  $covers
      * @return array<string, mixed>
      */
     private function alternative(string $kind, Jurisdiction $place, string $tax, LegalRule $rule, LegalRuleVersion $version, TaxRelief $relief, string $standing, array $record, ?Metric $figure, ?array $covers): array

@@ -8,6 +8,7 @@ use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\StatusLabels;
+use App\Domain\Reporting\ReportFile;
 use App\Domain\Tax\TaxRate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -250,6 +251,36 @@ final class TaxReportsTest extends TestCase
         // web, the phone and the export files all read, so all three say the same thing.
         self::assertSame('None recorded', StatusLabels::label(StatusLabels::LINE_TAX_STATE, 'none', false));
         self::assertSame('لم تقرأها هذه النسخة', StatusLabels::label(StatusLabels::LINE_TAX_STATE, 'unread', true));
+    }
+
+    /** The cost of a sale carries no tax either, so a line of no known kind is no sale nobody taxed. */
+    #[Test]
+    public function a_line_that_may_be_the_cost_of_a_sale_is_listed_as_that_and_counted_beside_the_list(): void
+    {
+        self::assertSame([], $this->report('untaxed_sales')->json('meta.remarks'), 'every line here is of a known kind');
+
+        $invoice = $this->invoice(9107, 'INV-4', 'out_invoice', '2026-06-20', 'Gulf Trading', 901, headerTax: '0.000');
+        $this->invoiceLine($invoice, 9107, 'Goods', '80.000', '2026-06-20', taxes: '[]', kind: null);
+        $this->invoiceLine($invoice, 9107, 'Goods taxed nowhere yet', '70.000', '2026-06-20', taxes: null, kind: null);
+
+        $report = $this->report('untaxed_sales');
+        $states = collect($report->json('data.rows'))->pluck('tax_state', 'product')->all();
+
+        self::assertEquals(
+            ['Consultancy' => 'none', 'Delivery charge' => 'unread', 'Goods' => 'kind_unknown', 'Goods taxed nowhere yet' => 'kind_unknown'], $states,
+        );
+        self::assertCount(1, $report->json('meta.remarks'));
+        self::assertStringContainsString('2 of these 4 lines', $report->json('meta.remarks.0.en'));
+        self::assertStringContainsString('2 من هذه البنود الـ4', $report->json('meta.remarks.0.ar'));
+
+        // The file outlives the screen, so it says the same of itself and of each of the two.
+        $file = app(ReportFile::class)->build(
+            ReportCatalogue::get('untaxed_sales'), ['from' => '2026-06-01', 'to' => '2026-06-30', 'currency' => 'KWD'], $this->owner, 'en',
+        );
+        $said = array_count_values(array_map(static fn (array $row): string => (string) end($row), [...$file['rows']]));
+
+        self::assertSame(2, $said[StatusLabels::label(StatusLabels::LINE_TAX_STATE, 'kind_unknown', false)]);
+        self::assertStringContainsString('2 of these 4 lines', implode(' ', $file['notes']));
     }
 
     // ------------------------------------------------------------- the register
@@ -884,6 +915,7 @@ final class TaxReportsTest extends TestCase
         string $date,
         ?string $taxes,
         string $moveType = 'out_invoice',
+        ?string $kind = 'product',
     ): void {
         static $odooId = 72000;
 
@@ -904,6 +936,7 @@ final class TaxReportsTest extends TestCase
             'move_state' => 'posted',
             'invoice_date' => $date,
             'sign' => 1,
+            'display_type' => $kind,
             'tax_odoo_ids' => $taxes,
             'created_at' => now(),
             'updated_at' => now(),
