@@ -9,6 +9,7 @@ use App\Domain\Access\Reauthentication;
 use App\Domain\Access\Recovery\PrivilegedAccount;
 use App\Domain\Access\Recovery\Recoveries;
 use App\Domain\Access\Recovery\RecoveryTerms;
+use App\Domain\Access\Roles;
 use App\Domain\Access\StrongReauthentication;
 use App\Domain\Access\TwoFactor;
 use App\Domain\Access\TwoPeople;
@@ -484,5 +485,49 @@ final class AccountRecoveryTest extends TestCase
         $this->by($owner, 'PUT', "/admin/users/{$subject->id}/password", ['password' => 'Another-Password-1!'])
             ->assertConflict()->assertJsonPath('error', 'account_in_recovery');
         self::assertSame($subject->password, User::query()->findOrFail($subject->id)->password);
+
+        // Nor by closing it and bringing it back, which gives it one as well.
+        $this->by($owner, 'DELETE', "/admin/users/{$subject->id}")->assertOk();
+        $this->by($owner, 'POST', "/admin/users/{$subject->id}/restore")->assertConflict()->assertJsonPath('error', 'account_in_recovery');
+        self::assertTrue(User::onlyTrashed()->whereKey($subject->id)->exists());
+    }
+
+    /** What they sign in with is how they stop it, and what they may do is why one person or two had to agree. */
+    #[Test]
+    public function nothing_of_the_account_changes_while_it_is_recovered(): void
+    {
+        [, $token] = $this->administrator();
+        [$subject] = $this->somebody();
+        $id = $this->opened($token, $subject)->json('data.id');
+        [, $owner] = $this->somebody(isOwner: true);
+        Reauthentication::stamp($this->rowOf($owner));
+        $change = fn (array $sent) => $this->by($owner, 'PATCH', "/admin/users/{$subject->id}", $sent);
+        $stands = static fn (): array => [
+            $subject->refresh()->only(['name', 'email', 'username', 'role_id']),
+            $subject->companies()->count(),
+            $subject->permissionOverrides()->count(),
+        ];
+        $before = $stands();
+
+        foreach ([
+            'name' => 'Somebody Else',
+            'email' => 'somebody.else@premier-dash.test',
+            'username' => 'somebody.else',
+            'role_id' => Role::query()->where('key', Roles::MANAGER)->value('id'),
+            'company_ids' => [Company::query()->value('id')],
+            'permission_overrides' => [['key' => Permissions::SALES_VIEW, 'granted' => true]],
+        ] as $field => $other) {
+            $change([$field => $other])->assertConflict()->assertJsonPath('error', 'account_in_recovery')
+                ->assertJsonPath('message_ar', __('account_recovery.account_waits', locale: 'ar'));
+            self::assertSame($before, $stands(), $field);
+        }
+
+        // A form that leaves all of it as it was is saved, and an account can be turned off at any time.
+        $change(['name' => $subject->name, 'email' => $subject->email, 'role_id' => $subject->role_id, 'company_ids' => [], 'timezone' => 'Asia/Dubai'])->assertOk();
+        $change(['is_active' => false])->assertOk();
+        self::assertSame($before, $stands());
+
+        $this->by($this->confirmed($token), 'POST', "/admin/recoveries/{$id}/withdrawal")->assertOk();
+        $change(['email' => 'somebody.else@premier-dash.test'])->assertOk();
     }
 }

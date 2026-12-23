@@ -14394,6 +14394,8 @@ export default {
             created: 'تم إنشاء الحساب',
             oneTimePassword: 'كلمة مرور لمرة واحدة',
             oneTimePasswordHint: 'سلّمها للشخص عبر قناة تثق بها. عليه تغييرها عند أول دخول. تُعرض مرة واحدة ولا يمكن استرجاعها.',
+            restoredTitle: 'أُعيد فتح حساب {name}',
+            copyPassword: 'نسخ كلمة المرور',
             deactivate: 'تعطيل',
             activate: 'تفعيل',
             remove: 'إزالة',

@@ -13711,6 +13711,8 @@ export default {
             created: 'Account created',
             oneTimePassword: 'One-time password',
             oneTimePasswordHint: 'Give this to the person over a channel you trust. They must change it at first sign-in. It is shown once and cannot be retrieved again.',
+            restoredTitle: 'The account of {name} is open again',
+            copyPassword: 'Copy the password',
             deactivate: 'Deactivate',
             activate: 'Activate',
             remove: 'Remove',

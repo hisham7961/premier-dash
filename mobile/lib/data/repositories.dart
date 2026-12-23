@@ -2214,10 +2214,11 @@ class UserAdminRepository {
   Future<void> deactivate(int userId) => _api.delete('/admin/users/$userId');
 
   /// Switches a deactivated account back on. Behind `reauth`.
-  Future<AdminUser> restore(int userId) async {
+  /// The password it comes back with, which the server says this once.
+  Future<String> restore(int userId) async {
     final body = await _api.post('/admin/users/$userId/restore');
 
-    return AdminUser.from(mapOf(body['data']));
+    return '${mapOf(body['meta'])['temporary_password'] ?? ''}';
   }
 }
 

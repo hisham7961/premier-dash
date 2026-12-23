@@ -113,3 +113,31 @@ test('the list says whose password somebody still signs in with, and the forms w
         assert.match(page.text(), /Account made by Example owner\./);
     });
 });
+
+test('an account that is brought back comes with a password, which whoever did it is shown once', async () => {
+    const closed = account({ is_active: false, is_deactivated: true });
+    const answers = (restore) => ({
+        '/admin/users': { data: [closed], meta: { roles: [], companies: [], password_policy: { min_length: 4 } } },
+        'POST /admin/users/9/restore': restore,
+    });
+
+    await open('/admin/users', answers({ data: account(), meta: { temporary_password: 'Kd4-uQ!z82mm-Ex' } }), {}, async (page) => {
+        assert.ok(!buttons(page).includes('Edit'), 'a closed account is offered for changing');
+        await page.click('Restore');
+        assert.match(page.text(), /The account of Example colleague is open again/);
+        assert.match(page.text(), /Kd4-uQ!z82mm-Ex/);
+        assert.match(page.text(), /It is shown once and cannot be retrieved again\./);
+
+        await page.click('Close');
+        assert.doesNotMatch(page.text(), /Kd4-uQ!z82mm-Ex/);
+    });
+
+    const refused = () => new Response(JSON.stringify({
+        error: 'outside_account', message: 'Only an owner can bring it back.', message_ar: 'لا يعيده إلا المالك.',
+    }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+    await open('/admin/users', answers(refused), { locale: 'ar' }, async (page) => {
+        await page.click('استعادة');
+        assert.deepEqual(page.toasts(), ['لا يعيده إلا المالك.']);
+        assert.deepEqual(page.driftingFigures(), []);
+    });
+});
