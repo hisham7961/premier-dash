@@ -10,6 +10,7 @@ use App\Domain\Legal\Status\EvidenceRegister;
 use App\Domain\Legal\Status\EvidenceStanding;
 use App\Domain\Legal\Status\ObligationJudge;
 use App\Domain\Legal\Status\RuleStanding;
+use App\Models\Invoice;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
@@ -19,6 +20,7 @@ use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
 use App\Models\LegalRule;
 use App\Models\LegalSourceVersion;
+use App\Models\Payment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -998,10 +1000,13 @@ final class ObligationRegistry
      * same reason, and its digest is copied so that a file replaced later can be told from the one
      * somebody read.
      *
+     * An entry of the books is taken as the entry and never as a number, because which books belong to
+     * this entity and to whoever is asking is settled where it is looked up ({@see DutyTransactions::find()}).
+     *
      * @param  array<string, mixed>  $attributes
      * @return array{0: LegalObligationEvidence|null, 1: list<string>}
      */
-    public function recordEvidence(LegalObligation $obligation, array $attributes, ?User $by = null): array
+    public function recordEvidence(LegalObligation $obligation, array $attributes, ?User $by = null, Payment|Invoice|null $entry = null): array
     {
         $kind = (string) ($attributes['kind'] ?? '');
         $reference = trim((string) ($attributes['reference'] ?? ''));
@@ -1035,6 +1040,10 @@ final class ObligationRegistry
             $problems[] = 'source_version_not_found';
         }
 
+        if ($entry !== null && $kind !== LegalObligationEvidence::TRANSACTION) {
+            $problems[] = 'only_a_transaction_names_an_entry';
+        }
+
         $occurred = $attributes['occurred_on'] ?? null;
         $until = $attributes['valid_until'] ?? null;
 
@@ -1053,7 +1062,7 @@ final class ObligationRegistry
 
         return DB::transaction(function () use (
             $obligation, $attributes, $by, $kind, $reference, $provenance, $shows,
-            $sourceVersionId, $occurred, $until, $document, $digest, $replaces,
+            $sourceVersionId, $occurred, $until, $document, $digest, $replaces, $entry,
         ): array {
             $evidence = new LegalObligationEvidence;
             $evidence->forceFill([
@@ -1066,6 +1075,8 @@ final class ObligationRegistry
                 'shows' => $shows,
                 'legal_source_version_id' => $sourceVersionId,
                 'legal_document_id' => $document?->id,
+                'payment_id' => $entry instanceof Payment ? $entry->id : null,
+                'invoice_id' => $entry instanceof Invoice ? $entry->id : null,
                 'sha256' => $digest,
                 'occurred_on' => $occurred,
                 'valid_until' => $until,

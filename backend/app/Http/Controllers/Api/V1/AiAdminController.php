@@ -286,8 +286,11 @@ class AiAdminController extends Controller
             // hand (LAR-01).
             'supports_transcription' => ['nullable', 'boolean'],
             'supports_json' => ['nullable', 'boolean'],
+            // Asked before a model may look for where a law is published.
+            'supports_web_search' => ['nullable', 'boolean'],
             'cost_input_per_million' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'cost_output_per_million' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'cost_per_web_search' => ['nullable', 'numeric', 'min:0', 'max:9999'],
             'is_enabled' => ['required', 'boolean'],
         ]);
 

@@ -39,6 +39,7 @@ final class EncryptedAtRest
         'legal_obligation_contributions' => ['inputs_sealed'],
         'odoo_connections' => ['api_key_encrypted'],
         'platform_integrations' => ['secret_encrypted'],
+        'product_adverse_event_changes' => ['reason'],
         'product_adverse_events' => ['reporter_name', 'reporter_contact', 'patient_description', 'narrative', 'assessment'],
         'users' => ['two_factor_secret', 'two_factor_recovery_codes'],
     ];
@@ -60,6 +61,12 @@ final class EncryptedAtRest
      * @var array<string, list<string>>
      */
     public const KEPT_AS_WRITTEN = ['legal_obligation_evaluations' => ['inputs_sealed']];
+
+    /**
+     * What this says to the database while it writes. A row that is kept as it was written takes the
+     * same words under another key from here, and no other change from anybody.
+     */
+    private const SEALING_AGAIN = 'premier.sealing_again';
 
     /** Under the key in use already. */
     public const CURRENT = 'current';
@@ -169,7 +176,9 @@ final class EncryptedAtRest
             }
 
             if ($write && $sealed !== []) {
+                DB::select('select set_config(?, ?, true)', [self::SEALING_AGAIN, 'yes']);
                 DB::table($table)->where('id', $id)->update($sealed);
+                DB::select('select set_config(?, ?, true)', [self::SEALING_AGAIN, '']);
             }
 
             return $outcomes;

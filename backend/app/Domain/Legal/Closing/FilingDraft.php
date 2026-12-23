@@ -80,6 +80,12 @@ final class FilingDraft
         ['modelled_less_recorded', 'Approved rules less recorded', 'القواعد المعتمدة ناقص المسجَّل', 'estimate_difference', true],
     ];
 
+    /**
+     * Those an approved rule works out from each sale. The entries of a company's own books have no
+     * sales in them, so a statement of such books is whole without these and says why they are missing.
+     */
+    private const OF_EACH_SALE = ['output_tax_modelled', 'modelled_less_recorded'];
+
     /** @return array<string, array{label: string, label_ar: string, figure: string}> what the statement holds, by line */
     public static function lines(): array
     {
@@ -113,6 +119,7 @@ final class FilingDraft
      *
      * @param  array<string, mixed>  $position
      * @param  array<string, mixed>|null  $closingReadiness
+     * @param  bool  $ownBooks  whether it is of the own books of a company that is not on Odoo
      * @return array<string, mixed>
      */
     public function from(
@@ -120,6 +127,7 @@ final class FilingDraft
         ?ClosingPeriod $period = null,
         ?CarbonImmutable $generatedAt = null,
         ?array $closingReadiness = null,
+        bool $ownBooks = false,
     ): array {
         /** @var array<string, Metric> $figures */
         $figures = $position['figures'];
@@ -129,6 +137,7 @@ final class FilingDraft
 
         foreach (self::LINES as [$key, $label, $labelAr, $figureKey, $required]) {
             $metric = $figures[$figureKey] ?? null;
+            $required = $required && ! ($ownBooks && in_array($key, self::OF_EACH_SALE, true));
 
             if (! $metric instanceof Metric) {
                 /*

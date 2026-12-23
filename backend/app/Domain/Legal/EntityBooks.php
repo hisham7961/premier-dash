@@ -97,6 +97,30 @@ final class EntityBooks
     }
 
     /**
+     * The set of books meant: a company confirmed as this entity's, or where none is named its own. It has
+     * those where it is formed and no company on Odoo is confirmed as its. Null where there is no such set.
+     *
+     * Whether a reader may open them is asked of `ReadableBooks::chosen()`.
+     *
+     * @param  int|string|null  $companyId  as a request gave it
+     */
+    public static function named(LegalEntity $entity, int|string|null $companyId): Company|LegalEntity|null
+    {
+        $companies = self::verifiedCompanies($entity);
+
+        return match (true) {
+            $companyId !== null => in_array((int) $companyId, $companies, true) ? Company::query()->find((int) $companyId) : null,
+            default => $companies === [] && ! $entity->isPlanned() ? $entity : null,
+        };
+    }
+
+    /** What one set of books is kept in, or null where a company never said and its entries are in several. */
+    public static function currencyOf(Company|LegalEntity $whose): ?string
+    {
+        return $whose instanceof LegalEntity ? OwnBooks::currencyOf($whose) : strtoupper((string) $whose->currency_code);
+    }
+
+    /**
      * The currency a figure about this entity is stated in, or null where there is no one answer.
      *
      * The entity's own functional currency where it declares one — a legal entity files in the

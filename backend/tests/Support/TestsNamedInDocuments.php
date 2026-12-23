@@ -39,10 +39,10 @@ trait TestsNamedInDocuments
         );
     }
 
-    /** Every file a document names in its text, in a link or on a line of its own is there. */
-    private function assertEveryFileIsThere(string $document): void
+    /** Every file a document, or this part of it, names in its text, in a link or on a line of its own is there. */
+    private function assertEveryFileIsThere(string $document, ?string $part = null): void
     {
-        preg_match_all('/`((?:backend|docs|scripts|mobile|tools)\/[^`]+)`|\]\(([^)#]+)\)|^(scripts\/\S+)$/m', $this->document($document), $named, PREG_SET_ORDER);
+        preg_match_all('/`((?:backend|docs|scripts|mobile|tools)\/[^`]+)`|\]\(([^)#]+)\)|^(scripts\/\S+)$/m', $part ?? $this->document($document), $named, PREG_SET_ORDER);
         self::assertNotEmpty($named);
 
         foreach ($named as $match) {

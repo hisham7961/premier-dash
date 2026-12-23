@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Filings;
 
+use App\Models\LegalFormLayout;
 use App\Models\LegalTaxonomy;
 
 /**
@@ -29,6 +30,13 @@ final class FilingChecks
 
     /** The ones a document may be handed on with. */
     public const PASSED = [self::COMPLETE, self::VALID];
+
+    /** Whether a file in an authority's own layout was held against the schema the authority published for it. */
+    public const HELD = 'held';
+
+    public const NO_SCHEMA = 'none';
+
+    public const SCHEMA_NOT_USABLE = 'unusable';
 
     /** The name and version this platform signs its own checks with. */
     public const OWN = 'Premier';
@@ -65,6 +73,36 @@ final class FilingChecks
             'validator' => self::OWN,
             'validator_version' => self::OWN_VERSION,
             'findings' => $findings,
+        ];
+    }
+
+    /** What is said of the schema beside a file in an authority's own layout. @return array{en: string, ar: string} */
+    public static function describeSchema(string $state): array
+    {
+        return match ($state) {
+            self::HELD => ['en' => 'Held against the schema on record for this layout.', 'ar' => 'قورن بالمخطط المسجَّل لهذا التنسيق.'],
+            self::NO_SCHEMA => ['en' => 'No schema is on record for this layout, so the file was held against none.', 'ar' => 'لا يوجد مخطط مسجَّل لهذا التنسيق، فلم يُقارن الملف بأي مخطط.'],
+            default => ['en' => 'The schema on record for this layout could not be read, so the file was held against none.', 'ar' => 'تعذّرت قراءة المخطط المسجَّل لهذا التنسيق، فلم يُقارن الملف بأي مخطط.'],
+        };
+    }
+
+    /**
+     * What the form says about a file in an authority's own layout and, for an XML file, where it departs
+     * from the authority's schema. Departing nowhere is not being valid: only the authority can say that.
+     *
+     * @return array{outcome: string, validator: string, validator_version: string, findings: list<array{rule: string, message: string, message_ar: string}>, schema?: string}
+     */
+    public static function ofLayout(FilingContent $content, string $bytes, LegalFormLayout $layout): array
+    {
+        $fields = self::ofFields($content);
+        [$state, $found] = LayoutLibrary::held($layout, $bytes);
+
+        return [
+            ...$fields,
+            'outcome' => $found === [] ? $fields['outcome'] : self::INVALID,
+            'findings' => [...$fields['findings'], ...$found],
+            // There is a schema for nothing else.
+            ...($layout->kind === LegalFormLayout::XML ? ['schema' => $state] : []),
         ];
     }
 

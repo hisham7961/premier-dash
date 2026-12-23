@@ -848,7 +848,10 @@ class _Stock extends StatelessWidget {
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _width),
-            child: reading(free ?? Metric.missing, theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
+            child: reading(
+              free ?? Metric.missing,
+              theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
           ),
           SizedBox(
             width: _width,

@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Access;
 
+use App\Domain\Ai\Attachments\Scanning\ClamAvScanner;
+use App\Domain\Support\PrivateHost;
 use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /**
@@ -27,6 +31,7 @@ final class EncryptedInTransitTest extends TestCase
      */
     private const OPENS_A_CONNECTION = [
         'Domain/Access/FederatedToken.php' => 'two addresses written in the class',
+        'Domain/Ai/Attachments/Scanning/ClamAvScanner.php' => 'its language has no encryption, so a private network alone: a_file_is_not_sent_to_a_scanner_outside_a_private_network, below',
         'Domain/Ai/Control/GatewayProbe.php' => 'the assistant\'s own gateway, which AiGateway allows on a private network alone',
         'Domain/Ai/Gateway/AiChat.php' => 'the same gateway, asked of AiGateway before every call',
         'Domain/Ai/Gateway/AiTranscribe.php' => 'the same gateway, asked of AiGateway before every call',
@@ -54,6 +59,7 @@ final class EncryptedInTransitTest extends TestCase
         'http://www.xbrl.org/2003/arcrole/summation-item', 'http://www.xbrl.org/2003/instance',
         'http://www.xbrl.org/2003/iso4217', 'http://www.xbrl.org/2003/linkbase',
         'http://www.xbrl.org/2013/inlineXBRL',
+        'http://xbrl.org/2005/xbrldt', 'http://xbrl.org/2006/xbrldi', 'http://xbrl.org/int/dim/arcrole/',
     ];
 
     /** @return array<string, array{string, string|null, bool|null}> */
@@ -130,6 +136,38 @@ final class EncryptedInTransitTest extends TestCase
         self::assertSame(array_keys(self::OPENS_A_CONNECTION), $found, 'Say what holds a new connection to https.');
         self::assertSame([], $clear, 'an address that is not encrypted is written in the code');
         self::assertSame([], array_intersect($names, $found), 'a class that names an XML vocabulary opens connections too, so the name may be opened');
+    }
+
+    /** The gateway of the assistant and the malware scanner are spoken to without encryption, so nobody outside may stand between. */
+    #[Test]
+    #[TestWith(['litellm', true])]
+    #[TestWith(['LOCALHOST', true])]
+    #[TestWith(['127.0.0.1', true])]
+    #[TestWith(['[::1]', true])]
+    #[TestWith(['10.1.2.3', true])]
+    #[TestWith(['172.16.0.4', true])]
+    #[TestWith(['192.168.1.9', true])]
+    #[TestWith(['[fd00::1]', true])]
+    #[TestWith(['clamav.internal', true])]
+    #[TestWith(['scanner.example.com', false])]
+    #[TestWith(['203.0.113.7', false])]
+    #[TestWith(['169.254.169.254', false])]
+    #[TestWith(['2001:4860:4860::8888', false])]
+    #[TestWith(['', false])]
+    public function a_host_is_private_where_only_a_private_network_can_reach_it(string $host, bool $private): void
+    {
+        self::assertSame($private, PrivateHost::is($host));
+    }
+
+    #[Test]
+    #[TestWith(['203.0.113.7:3310'])]
+    #[TestWith(['scanner.example.com'])]
+    public function a_file_is_not_sent_to_a_scanner_outside_a_private_network(string $address): void
+    {
+        Log::spy();
+
+        self::assertTrue((new ClamAvScanner($address, 1))->scan(__FILE__)->isWaiting());
+        Log::shouldHaveReceived('warning')->with('The malware scanner is not on a private network, so no file is sent to it and every file is held.')->once();
     }
 
     /**

@@ -30,7 +30,7 @@ final class RecheckFilings extends Command
             ->whereIn('status', [LegalFiling::IN_REVIEW, LegalFiling::APPROVED])
             ->orderBy('id')
             ->get(['id', 'company_id', 'legal_entity_id'])
-            ->map(static fn (LegalFiling $filing): array => [(int) $filing->id, (int) $filing->company_id, (int) $filing->legal_entity_id])
+            ->map(static fn (LegalFiling $filing): array => [(int) $filing->id, $filing->book()->companyId, (int) $filing->legal_entity_id])
             ->all()));
         $on = $parts->awake(CapabilityRegister::FILINGS, array_values(array_unique(array_column($waiting, 2))));
         $waiting = array_filter($waiting, static fn (array $filing): bool => in_array($filing[2], $on, true));
