@@ -1690,6 +1690,10 @@ class ComplianceRepository {
     ...view,
   });
 
+  /// Whatever is on the registers of one area, for a form that chooses an entry.
+  Future<Map<String, dynamic>> entriesOf(String? area) =>
+      listOver(_api, entityId, 'compliance-records', {'module': ?area, 'per_page': 200});
+
   /// What an area is, its registers as they are declared, and how much each company has on them, for
   /// a page of every company.
   Future<Map<String, dynamic>> held(String area, [Map<String, String> view = const {}]) =>

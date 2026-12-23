@@ -15,6 +15,7 @@ use App\Models\LegalAuthority;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\Product;
+use App\Models\ProductClassification;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
 use App\Models\User;
@@ -771,12 +772,17 @@ final class ProductMarketStatusTest extends TestCase
 
         $entity = $this->entityLinkedTo($company);
 
-        $this->expectException(QueryException::class);
+        $file = $this->profile($entity, $company, $this->product($company), $this->jurisdiction('KW', 'Kuwait'));
 
-        $this->profile($entity, $company, $this->product($company), $this->jurisdiction('KW', 'Kuwait'), [
-            'classification_scheme' => 'synthetic_scheme',
-            'classification_code' => 'SYN-1',
-            'classification_source_version_id' => null,
+        $this->expectException(QueryException::class);
+        $this->expectExceptionMessage('legal_source_version_id');
+
+        ProductClassification::query()->create([
+            'legal_entity_id' => $entity->id,
+            'product_compliance_profile_id' => $file->id,
+            'scheme' => 'synthetic_scheme',
+            'code' => 'SYN-1',
+            'legal_source_version_id' => null,
         ]);
     }
 

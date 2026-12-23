@@ -844,7 +844,7 @@ export const productFiles = {
 
     file: (file, signal) => api.get(`/legal/product-files/${file}`, { signal }),
     update: (file, payload) => api.patch(`/legal/product-files/${file}`, payload),
-    // documents, parties, site-certificates, labels, safety-documents, import-restrictions
+    // classifications, documents, parties, site-certificates, labels, safety-documents, import-restrictions
     add: (file, what, payload) => api.post(`/legal/product-files/${file}/${what}`, payload),
     change: (file, what, id, payload) => api.patch(`/legal/product-files/${file}/${what}/${id}`, payload),
     suggestVerdict: (file, claim, payload) => api.post(`/legal/product-files/${file}/claims/${claim}/verdicts`, payload),

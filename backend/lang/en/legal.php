@@ -257,6 +257,8 @@ return [
     'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this legal entity.',
     'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'The rule asks for something this record has no place for.',
     'rule_gap_this_record_is_not_the_kind_the_rule_asks_about' => 'The rule asks about another kind of record.',
+    'rule_gap_the_product_has_no_class_in_the_scheme_the_rule_names' => 'The rule asks how the product is classed under a scheme it has no class in yet. The class it has under another scheme does not answer that.',
+    'rule_gap_the_product_has_several_classes_and_the_rule_names_no_scheme' => 'The product is classed under several schemes and the rule does not say which one it means. They give different answers.',
     'rule_gap_the_recorded_value_is_not_readable' => 'What is recorded here cannot be read as an answer to the rule.',
     'rule_gap_the_recorded_figure_is_in_another_unit' => 'The recorded figure is in another unit from the one the rule uses.',
 

@@ -10,6 +10,7 @@ import FactList from '../FactList.vue';
 import StandingLead from '../StandingLead.vue';
 import { formatDate } from '../../../lib/format.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { inOneLine } from '../../../lib/legalDuty.js';
 import { stateTone } from '../../../lib/legalProducts.js';
 import { soldHere, tradeFacts } from '../../../lib/productTrade.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -29,7 +30,8 @@ const reasons = computed(() => [
 ].filter(Boolean));
 
 const facts = computed(() => {
-    const { classification, research } = props.file;
+    const { research } = props.file;
+    const classes = props.file.classifications.filter(({ standing }) => standing === 'now').map(({ scheme, code }) => asWritten(`${scheme} ${code}`));
 
     return [
         {
@@ -38,8 +40,8 @@ const facts = computed(() => {
         },
         { key: 'until', label: t('legal.products.file.until'), value: status.value.expires_on ? formatDate(status.value.expires_on, locale.value) : null },
         {
-            key: 'class', label: t('legal.products.file.class'), value: classification ? `${classification.scheme} ${classification.code}` : t('legal.shared.notRecorded'),
-            note: classification?.source ? t('legal.products.file.classSource', { source: asWritten(classification.source) }) : null,
+            key: 'class', label: t('legal.products.file.class'),
+            value: classes.length > 0 ? inOneLine(classes, locale.value) : t('legal.shared.notRecorded'),
         },
         {
             key: 'research', label: t('legal.products.file.research'), sentence: true, value: t(`legal.products.file.researchState.${research.state}`),

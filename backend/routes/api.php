@@ -4057,7 +4057,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('product-recalls/{recall}', [LegalProductRecallController::class, 'show'])->whereNumber('recall')->name('product-recalls.show');
 
                 Route::middleware('permission:legal.manage_documents')
-                    ->whereNumber(['product', 'entity', 'party', 'site', 'certificate', 'claim', 'profile', 'record', 'held'])
+                    ->whereNumber(['product', 'entity', 'party', 'site', 'certificate', 'claim', 'profile', 'record', 'held', 'class'])
                     ->group(function (): void {
                         Route::post('products/{product}/files', [LegalProductFileController::class, 'store'])->name('products.files.store');
                         Route::post('products/{product}/formulations', [LegalProductController::class, 'storeFormulation'])->name('products.formulations.store');
@@ -4071,6 +4071,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                         Route::prefix('product-files/{profile}')->name('product-files.')->group(function (): void {
                             Route::patch('/', [LegalProductFileController::class, 'update'])->name('update');
+                            Route::post('classifications', [LegalProductFileController::class, 'storeClass'])->name('classifications.store');
+                            Route::patch('classifications/{class}', [LegalProductFileController::class, 'endClass'])->name('classifications.end');
                             Route::post('documents', [LegalProductFileController::class, 'storeDocument'])->name('documents.store');
                             Route::patch('documents/{record}', [LegalProductFileController::class, 'updateDocument'])->name('documents.update');
                             Route::post('parties', [LegalProductFileController::class, 'storeParty'])->name('parties.store');
@@ -4092,7 +4094,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
 
                 Route::middleware('permission:legal.manage_obligations')
-                    ->whereNumber(['event', 'recall', 'text'])
+                    ->whereNumber(['event', 'recall', 'text', 'profile'])
                     ->group(function (): void {
                         Route::post('product-adverse-events', [LegalProductSafetyController::class, 'store'])->name('product-adverse-events.store');
                         Route::prefix('product-adverse-events/{event}')->name('product-adverse-events.')
@@ -4101,6 +4103,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 Route::post('corrections', [LegalProductSafetyController::class, 'correct'])->name('corrections.store');
                                 Route::post('tasks', [LegalProductSafetyController::class, 'storeTask'])->name('tasks.store');
                             });
+
+                        Route::post('product-files/{profile}/tasks', [LegalProductFileController::class, 'storeTask'])->name('product-files.tasks.store');
 
                         Route::post('product-recalls', [LegalProductRecallController::class, 'store'])->name('product-recalls.store');
                         Route::prefix('product-recalls/{recall}')->name('product-recalls.')->group(function (): void {

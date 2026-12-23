@@ -43,8 +43,8 @@ class ProductFilesRepository {
   Future<Json> update(int file, Json body) =>
       _record(_api.patch('/legal/product-files/$file', body: body));
 
-  /// [what] is `documents`, `parties`, `site-certificates`, `labels`, `safety-documents` or
-  /// `import-restrictions`.
+  /// [what] is `classifications`, `documents`, `parties`, `site-certificates`, `labels`,
+  /// `safety-documents` or `import-restrictions`.
   Future<Json> add(int file, String what, Json body) =>
       _record(_api.post('/legal/product-files/$file/$what', body: body));
 
