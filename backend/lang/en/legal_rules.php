@@ -121,6 +121,12 @@ return [
         'put_out' => 'Published',
     ],
 
+    // Why a step stands open on something that is in force, or was.
+    'not_asked_then' => [
+        'compared' => 'Not all of them have been compared.',
+        'tested' => 'No case is written for it.',
+    ],
+
     'next' => [
         'claimed' => 'A model wrote this. Read it against its text, then answer for it or leave it as it is.',
         'cited' => 'Name the accepted text it rests on.',
