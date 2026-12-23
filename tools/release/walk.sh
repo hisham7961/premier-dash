@@ -12,8 +12,8 @@
 # the installation here, and this release is asked the same by the same people. What it does not give any
 # more is named with whom it was taken from (`compare.py`), and ends this with 1.
 #
-# Not everything it names is a loss. Whatever was changed on purpose stands in docs/UPGRADE.md; the rest
-# is put back.
+# What was changed on purpose stands in `on_purpose.json` with the reason and is named apart. The rest is
+# put back, or decided and written there.
 #
 # FROM starts at a copy of a database that is at the release before already, instead of a demonstration.
 # Only the copy is written to. It then needs the APP_KEY that database was written with, in backend/.env.
