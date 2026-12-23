@@ -818,7 +818,7 @@ void main() {
       more: {'$_list/6': 404},
     );
 
-    expect(page.says('3 places taken out: A person and An amount'), isTrue);
+    expect(page.says('3 places taken out: a person and an amount'), isTrue);
     expect(page.says('Why: The rent is not theirs to know'), isTrue);
     await page.tap('Made from Lease of the shop');
     expect(page.asked.any((one) => one.path == '$_list/6'), isTrue);

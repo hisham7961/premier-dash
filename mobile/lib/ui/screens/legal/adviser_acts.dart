@@ -371,13 +371,7 @@ Widget askReviewSheet(BuildContext page, Desk desk, Json engagement) {
                 (
                   '${row['id']}',
                   inLanguage(strings, row['title'], row['title_ar']) ?? '${row['id']}',
-                  together(strings, [
-                    if (row['period'] != null) '${row['period']}',
-                    if (row['from'] != null) formats.date('${row['from']}'),
-                    if (row['until'] != null) formats.date('${row['until']}'),
-                    if (row['version'] != null)
-                      strings('legal.adviser.version', {'version': '${row['version']}'}),
-                  ]),
+                  lineAbout(strings, formats, row),
                 ),
             ],
           ),
