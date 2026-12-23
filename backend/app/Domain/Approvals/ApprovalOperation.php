@@ -23,8 +23,8 @@ use App\Models\AppSetting;
  * - **`second_person`** — whether the requester may also be the decider. Default false, because V4
  *   §4 asks for "an authorized human approval", singular, and a single-owner business must not be
  *   locked out of its own filings. True only where the act changes what the platform itself will
- *   do to a person — enforcement, and cross-connection consolidation — because there a mistake is
- *   not recoverable by filing again.
+ *   do to a person, or what the figures of a whole group rest on, because there a mistake is not
+ *   recoverable by filing again.
  * - **`single_use`** — whether the approval is spent when it is acted on. True for everything that
  *   leaves Premier. §29 names "repeated external action attempts" as a scenario to test; a
  *   single-use approval is how that test can pass.
@@ -112,13 +112,25 @@ final class ApprovalOperation
     public const AI_PROPOSAL_ACCEPT = 'legal.ai_proposal.accept';
 
     /**
-     * Enable consolidated figures across independent Odoo connections.
+     * What the figures of a group rest on: who belongs to it and how, the policy they are worked out
+     * by, the group's own accounts with where each company's accounts go, and every entry the group
+     * makes of its own.
      *
-     * The owner's handoff is explicit that this stays disabled until a methodology and an
-     * authorization policy are approved. It is declared here so the approval that would enable it
-     * has a name and a shape; nothing reads it yet, and nothing consolidates.
+     * Four, because each is a different claim and is approved on its own. None is the approval of a
+     * report: a report is worked out from what was approved and says which versions those were.
      */
-    public const CONSOLIDATION_ENABLE = 'legal.consolidation.enable';
+    public const CONSOLIDATION_STRUCTURE_APPROVE = 'finance.consolidation_structure.approve';
+
+    public const CONSOLIDATION_POLICY_APPROVE = 'finance.consolidation_policy.approve';
+
+    public const CONSOLIDATION_CHART_APPROVE = 'finance.consolidation_chart.approve';
+
+    public const CONSOLIDATION_ADJUSTMENT_APPROVE = 'finance.consolidation_adjustment.approve';
+
+    public const FOR_A_GROUP = [
+        self::CONSOLIDATION_STRUCTURE_APPROVE, self::CONSOLIDATION_POLICY_APPROVE,
+        self::CONSOLIDATION_CHART_APPROVE, self::CONSOLIDATION_ADJUSTMENT_APPROVE,
+    ];
 
     /**
      * §18's two: recording that a body decided something, and recording that an authority
@@ -569,13 +581,16 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => false,
             ],
-            self::CONSOLIDATION_ENABLE => [
-                'permission' => Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            // Applied the moment it is approved, so there is nothing to spend and nothing to run out.
+            // Always a second person, the owner included: whoever chose the rate or wrote the entry is
+            // not the one who says it is right.
+            ...array_fill_keys(self::FOR_A_GROUP, [
+                'permission' => Permissions::FINANCE_APPROVE_CONSOLIDATION,
                 'second_person' => true,
                 'single_use' => false,
                 'ttl_minutes' => null,
-                'qualified_reviewer' => true,
-            ],
+                'qualified_reviewer' => false,
+            ]),
 
             /*
              * Recording a decision costs the permission that already lets somebody write this

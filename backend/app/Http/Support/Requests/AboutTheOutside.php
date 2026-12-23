@@ -23,8 +23,6 @@ final class AboutTheOutside implements SaysWhatIsAsked
             ApprovalOperation::CONTRACT_SIGN => $this->contract($asked, $said),
             ApprovalOperation::PROCEDURE_PERFORM => $this->procedure($asked, $said),
             ApprovalOperation::AI_PROPOSAL_ACCEPT => $this->proposal($asked, $said),
-            // Nothing asks for this one yet. Whoever is asked still reads what it would allow.
-            ApprovalOperation::CONSOLIDATION_ENABLE => $said->words('what_is_done', Said::both('consolidation')),
         };
     }
 

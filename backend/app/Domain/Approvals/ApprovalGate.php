@@ -9,6 +9,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
+use App\Models\ConsolidationGroup;
 use App\Models\Jurisdiction;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -97,6 +98,7 @@ final class ApprovalGate
         ?string $recipient = null,
         ?string $note = null,
         ?string $idempotencyKey = null,
+        ?int $consolidationGroupId = null,
     ): array {
         $problems = [];
 
@@ -108,7 +110,7 @@ final class ApprovalGate
             $problems[] = 'empty:payload';
         }
 
-        if ($companyId !== null && $legalEntityId !== null) {
+        if (count(array_filter([$companyId, $legalEntityId, $consolidationGroupId], is_int(...))) > 1) {
             // Two scopes would mean two answers to "who may see this", and the CHECK constraints
             // would refuse the row anyway. Refuse here, with a reason, rather than let PostgreSQL
             // raise an exception a caller cannot read.
@@ -121,6 +123,12 @@ final class ApprovalGate
 
         if ($legalEntityId !== null && ! $this->entities->isGranted($legalEntityId)) {
             $problems[] = 'unknown:legal_entity';
+        }
+
+        // Every company of the group and not one of them, which is what being told of it takes too.
+        if ($consolidationGroupId !== null
+            && array_diff(ConsolidationGroup::query()->find($consolidationGroupId)?->companyIds() ?? [0], $this->companies->heldIds()) !== []) {
+            $problems[] = 'unknown:consolidation_group';
         }
 
         if ($jurisdictionId !== null && ! Jurisdiction::query()->whereKey($jurisdictionId)->exists()) {
@@ -152,12 +160,14 @@ final class ApprovalGate
         $scopeKind = match (true) {
             $companyId !== null => Approval::SCOPE_COMPANY,
             $legalEntityId !== null => Approval::SCOPE_LEGAL_ENTITY,
+            $consolidationGroupId !== null => Approval::SCOPE_CONSOLIDATION,
             default => Approval::SCOPE_GLOBAL,
         };
 
         $row = DB::transaction(function () use (
             $operation, $by, $payload, $digest, $scopeKind, $companyId, $legalEntityId,
             $jurisdictionId, $subjectType, $subjectId, $subjectVersion, $recipient, $note, $idempotencyKey,
+            $consolidationGroupId,
         ): Approval {
             /** @var Approval $created */
             $created = Approval::query()->create([
@@ -168,6 +178,7 @@ final class ApprovalGate
                 'scope_kind' => $scopeKind,
                 'company_id' => $companyId,
                 'legal_entity_id' => $legalEntityId,
+                'consolidation_group_id' => $consolidationGroupId,
                 'jurisdiction_id' => $jurisdictionId,
                 'recipient' => $recipient,
                 'payload' => $payload,
@@ -570,6 +581,7 @@ final class ApprovalGate
             self::ON_THE_TRAIL[$action],
             $row,
             context: ['operation' => (string) $row->operation, 'payload_digest' => (string) $row->payload_digest]
+                + ($row->consolidation_group_id === null ? [] : ['consolidation_group_id' => (int) $row->consolidation_group_id])
                 + ($action === ApprovalEvent::REFUSED ? ['attempted' => $to ?? 'used', 'problems' => explode(' ', (string) $note)] : []),
             actor: $actor,
             companyId: $row->company_id === null ? null : (int) $row->company_id,

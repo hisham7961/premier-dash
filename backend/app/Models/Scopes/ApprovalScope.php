@@ -6,6 +6,7 @@ namespace App\Models\Scopes;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Models\Approval;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Scope;
 /**
  * An approval is visible to a reader who holds what it is about.
  *
- * Three branches, because an approval has three kinds of subject and they are not interchangeable:
+ * Four branches, because an approval has four kinds of subject and they are not interchangeable:
  *
  * - `global` — public legal knowledge. A country pack, an accepted source version, a published
  *   rule. §29 permits sharing these "without company facts", and the route that lists them is
@@ -22,6 +23,9 @@ use Illuminate\Database\Eloquent\Scope;
  * - `company` — bound to one `companies` row, and visible to a reader who holds that company.
  * - `legal_entity` — bound to one `legal_entities` row, and visible to a reader whose legal
  *   entity scope holds it.
+ * - `consolidation` — bound to one group of companies, and visible to a reader who holds every
+ *   company in it and may see it consolidated. The companies of a group are kept in several Odoo
+ *   accounts, which no selection reaches over, so this one asks what the reader was given.
  *
  * ## Why this is not the nullable-column trap
  *
@@ -62,7 +66,9 @@ final class ApprovalScope implements Scope
         $companyIds = $companies->ids();
         $entityIds = app(LegalEntityContext::class)->ids();
 
-        $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds): void {
+        $held = $companies->user()?->hasPermission(Permissions::FINANCE_VIEW_CONSOLIDATION) === true ? $companies->heldIds() : [];
+
+        $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds, $held): void {
             $outer->where($table.'.scope_kind', '=', Approval::SCOPE_GLOBAL);
 
             if ($companyIds !== []) {
@@ -76,6 +82,13 @@ final class ApprovalScope implements Scope
                 $outer->orWhere(function (Builder $inner) use ($table, $entityIds): void {
                     $inner->where($table.'.scope_kind', '=', Approval::SCOPE_LEGAL_ENTITY)
                         ->whereIn($table.'.legal_entity_id', $entityIds);
+                });
+            }
+
+            if ($held !== []) {
+                $outer->orWhere(function (Builder $inner) use ($table, $held): void {
+                    $inner->where($table.'.scope_kind', '=', Approval::SCOPE_CONSOLIDATION)
+                        ->whereIn($table.'.consolidation_group_id', ConsolidationScope::whole('consolidation_group_companies', 'consolidation_group_id', $held));
                 });
             }
         });

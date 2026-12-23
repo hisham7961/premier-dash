@@ -171,11 +171,16 @@ final class Said
     /** A company by its name, for a reader who may have it. */
     public function company(mixed $id): self
     {
+        return $this->typed('company', $this->companyNamed($id));
+    }
+
+    public function companyNamed(mixed $id): ?string
+    {
         $id = is_numeric($id) ? (int) $id : null;
 
         return $id === null || ! in_array($id, $this->companies->nameableCompanyIds(), true)
-            ? $this
-            : $this->typed('company', Company::query()->whereKey($id)->value('name'));
+            ? null
+            : Company::query()->whereKey($id)->value('name');
     }
 
     /**
