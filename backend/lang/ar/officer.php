@@ -222,6 +222,8 @@ return [
         'its_account_is_not_connected' => 'شركة حسابها في أودو غير متصل.',
         'entity_has_no_books' => 'لا توجد شركة لها دفاتر مرتبطة بهذا الكيان.',
         'books_never_checked' => 'دفاتر لم يمرّ عليها أي تدقيق.',
+        'own_books_never_read' => 'شركة ليست على أودو، ولم يُدخل أي قيد من دفاترها.',
+        'months_without_entries' => 'أشهر لم يُدخل لها قيد، ولم يقل أحد إن شيئاً لم يُقيَّد فيها.',
         'company_out_of_their_reach' => 'شركة لا يحق لمن أذن له أن يفتحها.',
         'rule_could_not_be_put_to_it' => 'قواعد تعذّر تطبيقها على الكيان.',
         'rule_could_not_be_worked_out' => 'قواعد تعذّر حسابها، فالواجب غير معلوم.',
