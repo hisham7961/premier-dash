@@ -13541,6 +13541,7 @@ export default {
         subtitle: 'The same figure asked of Odoo and of the mirror, side by side. Neither is adjusted to meet the other.',
         headline: 'Comparisons that disagree',
         ofComparisons: 'of {n} comparisons',
+        withheld: 'Whether the two sides agree is shown, and how much each says is withheld. {why}',
         run: 'Run a comparison',
         runConfirm: 'Start a read-only comparison against Odoo? It aggregates the source in passes and saves its place, so an interrupted run resumes rather than restarting. Nothing is written to Odoo.',
         queued: 'Comparison queued',
