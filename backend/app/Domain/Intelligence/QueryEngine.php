@@ -6,6 +6,7 @@ namespace App\Domain\Intelligence;
 
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
+use App\Domain\Analytics\Kpi\WhatWasRead;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
@@ -33,13 +34,15 @@ use Illuminate\Support\Facades\DB;
  * - Sorting happens after every group has been folded, so the ranking is over the whole dataset
  *   and not over whichever rows the database happened to return first.
  * - A group a source has no records for yields a true zero for a flow, and the metric's own
- *   unavailable state for anything that could not be computed. The two are never confused.
+ *   unavailable state for anything that could not be computed or was never read from Odoo. The two
+ *   are never confused.
  */
 final class QueryEngine
 {
     public function __construct(
         private readonly MoneyAggregator $aggregator,
         private readonly SqlMoneyFold $sqlFold,
+        private readonly WhatWasRead $read,
     ) {}
 
     public function run(AnalyticsQuery $query, MetricContext $context): QueryResult
@@ -65,6 +68,8 @@ final class QueryEngine
         $buckets = [];
         /** @var array<string, ResultRow> $identity */
         $identity = [];
+        /** @var list<string> $unread the figures of a source nobody has ever read from Odoo */
+        $unread = [];
         $truncated = false;
         $refusedBecause = null;
 
@@ -92,6 +97,11 @@ final class QueryEngine
                 continue;
             }
 
+            if ($this->nobodyRead($rows, $source, $context)) {
+                array_push($unread, ...$metricIds);
+                $rows = array_map(self::withheld(...), $rows);
+            }
+
             foreach ($rows as $row) {
                 $key = $row->fingerprint();
                 $identity[$key] ??= $row;
@@ -107,11 +117,11 @@ final class QueryEngine
 
         foreach ($buckets as $key => $metrics) {
             $row = $identity[$key];
-            $rows[] = $row->withMetrics($this->complete($metrics, $computed, $context));
+            $rows[] = $row->withMetrics($this->complete($metrics, $computed, $context, $unread));
         }
 
         if ($query->grain !== null && $query->dimensions === []) {
-            $rows = $this->fillTimeAxis($rows, $query, $context, $computed);
+            $rows = $this->fillTimeAxis($rows, $query, $context, $computed, $unread);
         }
 
         $rows = $this->sortRows($rows, $query);
@@ -126,7 +136,7 @@ final class QueryEngine
         $totals = match (true) {
             ! $query->withTotals => [],
             $query->dimensions === [] && $query->grain === null && count($rows) === 1 => $rows[0]->metrics,
-            default => $this->totals($query, $context, $computed),
+            default => $this->totals($query, $context, $computed, $unread),
         };
 
         return new QueryResult(
@@ -949,11 +959,14 @@ final class QueryEngine
      * Fill in the metrics a group has no contribution for, then recompute every ratio from the
      * group's own numerator and denominator.
      *
+     * No contribution is nought where the records were read, and nothing at all where nobody ever read them.
+     *
      * @param  array<string, Metric>  $metrics
      * @param  list<string>  $computed
+     * @param  list<string>  $unread
      * @return array<string, Metric>
      */
-    private function complete(array $metrics, array $computed, MetricContext $context): array
+    private function complete(array $metrics, array $computed, MetricContext $context, array $unread = []): array
     {
         foreach ($computed as $id) {
             $definition = MetricRegistry::get($id);
@@ -962,7 +975,9 @@ final class QueryEngine
                 continue;
             }
 
-            $metrics[$id] ??= $this->zeroFor($definition, $context);
+            $metrics[$id] ??= in_array($id, $unread, true)
+                ? Metric::unavailable(Unavailable::NEVER_SYNCED)
+                : $this->zeroFor($definition, $context);
         }
 
         foreach ($computed as $id) {
@@ -1144,9 +1159,10 @@ final class QueryEngine
      * The totals row: the same question asked without any grouping.
      *
      * @param  list<string>  $computed
+     * @param  list<string>  $unread
      * @return array<string, Metric>
      */
-    private function totals(AnalyticsQuery $query, MetricContext $context, array $computed): array
+    private function totals(AnalyticsQuery $query, MetricContext $context, array $computed, array $unread): array
     {
         $metrics = [];
 
@@ -1156,7 +1172,7 @@ final class QueryEngine
                 static fn (string $id): bool => MetricRegistry::get($id)->source === $source,
             ));
 
-            if ($ids === []) {
+            if (array_diff($ids, $unread) === []) {
                 continue;
             }
 
@@ -1169,7 +1185,42 @@ final class QueryEngine
             $metrics = [...$metrics, ...$rows[0]->metrics];
         }
 
-        return $this->complete($metrics, $computed, $context);
+        return $this->complete($metrics, $computed, $context, $unread);
+    }
+
+    /**
+     * Whether nothing came back because nobody has ever read the source from Odoo.
+     *
+     * Asked only where nothing came back at all: one matching record proves that somebody read it, and a
+     * week without a sale in books that were read is a real nought.
+     *
+     * @param  list<ResultRow>  $rows
+     */
+    private function nobodyRead(array $rows, string $source, MetricContext $context): bool
+    {
+        foreach ($rows as $row) {
+            // Without a grouping there is always one row, also over no records.
+            if ($row->keys !== [] || $row->bucket !== null) {
+                return false;
+            }
+
+            foreach ($row->metrics as $metric) {
+                if ($this->decimalOf($metric)?->isZero() === false) {
+                    return false;
+                }
+            }
+        }
+
+        return $this->read->neverRead($context->companyIds, FactSource::syncSteps($source));
+    }
+
+    /** The same row with no nought in it. What was missing already keeps its own reason. */
+    private static function withheld(ResultRow $row): ResultRow
+    {
+        return $row->withMetrics(array_map(
+            static fn (Metric $metric): Metric => $metric->isAvailable() ? Metric::unavailable(Unavailable::NEVER_SYNCED) : $metric,
+            $row->metrics,
+        ));
     }
 
     /**
@@ -1181,9 +1232,10 @@ final class QueryEngine
      *
      * @param  list<ResultRow>  $rows
      * @param  list<string>  $computed
+     * @param  list<string>  $unread
      * @return list<ResultRow>
      */
-    private function fillTimeAxis(array $rows, AnalyticsQuery $query, MetricContext $context, array $computed): array
+    private function fillTimeAxis(array $rows, AnalyticsQuery $query, MetricContext $context, array $computed, array $unread): array
     {
         $present = [];
 
@@ -1212,14 +1264,14 @@ final class QueryEngine
          * measurement, and refusing it would be the mirror image of the same lie.
          */
         $importedFrom = HistoricalCoverage::importedFrom($query->sources(), $context);
-        $unread = null;
+        $before = null;
 
         while ($cursor->lessThanOrEqualTo($end) && $guard++ < 2000) {
             $key = $cursor->toDateTimeString();
 
             if (! isset($present[$key]) && $importedFrom !== null && $cursor->lessThan($importedFrom)) {
-                $unread ??= $this->allUnread($computed);
-                $filled[] = new ResultRow(keys: [], labels: [], bucket: $key, metrics: $unread);
+                $before ??= $this->allUnread($computed);
+                $filled[] = new ResultRow(keys: [], labels: [], bucket: $key, metrics: $before);
 
                 $cursor = $this->advance($cursor, $query->grain);
 
@@ -1230,7 +1282,7 @@ final class QueryEngine
                 keys: [],
                 labels: [],
                 bucket: $key,
-                metrics: $this->complete([], $computed, $context),
+                metrics: $this->complete([], $computed, $context, $unread),
             );
 
             $cursor = $this->advance($cursor, $query->grain);

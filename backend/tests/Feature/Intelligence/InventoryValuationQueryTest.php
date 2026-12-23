@@ -24,6 +24,7 @@ use Brick\Math\RoundingMode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\SaysWhatWasRead;
 use Tests\TestCase;
 
 /**
@@ -47,6 +48,7 @@ use Tests\TestCase;
 final class InventoryValuationQueryTest extends TestCase
 {
     use RefreshDatabase;
+    use SaysWhatWasRead;
 
     private int $connectionId;
 
@@ -213,6 +215,8 @@ final class InventoryValuationQueryTest extends TestCase
     {
         // Nothing on the shelves. Stock worth nothing is a figure, and the engine must still
         // give it — the two cases that both reach the engine as a null SUM are not the same.
+        $this->wasRead($this->connectionId, 'quants');
+
         $result = $this->ask(['inventory_value']);
 
         $value = $result->totals['inventory_value'];
@@ -240,6 +244,8 @@ final class InventoryValuationQueryTest extends TestCase
     {
         // The distinction the engine now draws must not swallow the honest zero. Nothing was
         // invoiced in June; that is activity of none, not a figure the platform cannot produce.
+        $this->wasRead($this->connectionId, 'invoices');
+
         $result = $this->ask(['invoiced_total', 'invoice_count']);
 
         self::assertTrue($result->totals['invoiced_total']->isAvailable());

@@ -21,6 +21,7 @@ use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\SaysWhatWasRead;
 use Tests\TestCase;
 
 /**
@@ -40,6 +41,7 @@ use Tests\TestCase;
 final class FilteredMoneyMetricTest extends TestCase
 {
     use RefreshDatabase;
+    use SaysWhatWasRead;
 
     private int $connectionId;
 
@@ -219,6 +221,8 @@ final class FilteredMoneyMetricTest extends TestCase
     #[Test]
     public function an_empty_warehouse_is_worth_zero_and_says_so(): void
     {
+        $this->wasRead($this->connectionId, 'quants');
+
         $value = $this->ask(['inventory_value'])->totals['inventory_value'];
 
         self::assertTrue($value->isAvailable());
