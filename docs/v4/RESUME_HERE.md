@@ -71,7 +71,7 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `ask` what a rule may ask | 6 | **joined**, all closed |
 | `when` the day a duty falls | 6 | **joined**, all closed |
 | `law` sources, research, what may put a rule in force | 6 | **joined**, five closed; the sixth (S6.11) waits for the owner's model, budget and hosts |
-| `lawphone` writing the law on the phone | 3 | being built |
+| `lawphone` writing the law on the phone | 3 | **joined**, all closed |
 | `run` settings, guardrails and tax settings on both clients | 7 | **joined**, all closed |
 | `product` products, harm and recalls | 6 | **joined**, all closed |
 | `company` the life of a company | 7 | **joined**, all closed |

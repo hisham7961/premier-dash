@@ -45,8 +45,8 @@ name further down.
 | 3 | The legal officer and how far it may go | Legal officer, Approvals, Center settings | `/legal/officer`, `/legal/officer/runs/:run`, `/legal/approvals`, `/legal/approvals/outside`, `/legal/settings` | yes | yes | |
 | 4 | Control tower | Control tower | `/legal` | yes | yes | |
 | 5 | Adding a company, and its digital twin | Add a company, Entities | `/legal/onboarding`, `/legal/onboarding/:entity/:step?`, `/legal/entities`, `/legal/entities/:entity/:part?`, `/legal/entities/:entity/from-file/:holds?`, `/legal/entities/:entity/on/:day?` | yes | yes | |
-| 6 | Country builder | Countries & places, Rules | `/legal/jurisdictions`, `/legal/jurisdictions/:place`, `/legal/rules`, `/legal/rules/packs/:pack`, `/legal/rules/packs/:pack/write` | yes | yes | writing the law |
-| 7 | Legal intelligence engine | Rules, Official sources | `/legal/rules/versions/:version`, `/legal/sources`, `/legal/sources/:source` | yes | yes | writing the law |
+| 6 | Country builder | Countries & places, Rules | `/legal/jurisdictions`, `/legal/jurisdictions/:place`, `/legal/rules`, `/legal/rules/packs/:pack`, `/legal/rules/packs/:pack/write` | yes | yes | |
+| 7 | Legal intelligence engine | Rules, Official sources | `/legal/rules/versions/:version`, `/legal/sources`, `/legal/sources/:source` | yes | yes | |
 | 8 | Watching the law for changes | Official sources, Monitoring | `/legal/sources`, `/legal/sources/changes/:change`, `/legal/monitoring` | yes | yes | |
 | 9 | Finding what a company owes | What applies, Compliance status | `/legal/discovery`, `/legal/discovery/duties`, `/legal/status`, `/legal/status/:duty` | yes | yes | |
 | 10 | Tax compliance | Tax position, Other taxes, Tax ledger, Tax registrations, Registration limits, Tax settings | `/legal/tax-position`, `/legal/tax-position/reconciliation`, `/legal/tax-position/workings`, `/legal/tax-position/workings/:working`, `/legal/tax-position/alternatives`, `/legal/other-taxes`, `/legal/other-taxes/withholding`, `/legal/tax-ledger`, `/legal/tax-ledger/:register`, `/legal/tax-registrations`, `/legal/tax-registrations/standing`, `/legal/tax-registrations/matters`, `/legal/thresholds`, `/legal/tax` | yes | yes | |
@@ -64,7 +64,7 @@ name further down.
 | 22 | Documents | Documents | `/legal/documents`, `/legal/documents/:document`, `/legal/documents/contracts`, `/legal/documents/contracts/:text` | yes | yes | |
 | 23 | Letters to and from authorities | Correspondence | `/legal/correspondence`, `/legal/correspondence/:letter` | yes | yes | |
 | 24 | Further areas of compliance | Controls & registers | `/legal/controls`, `/legal/controls/:module`, `/legal/controls/:module/records/:record`, `/legal/controls/:module/requirements/:requirement` | yes | yes | uploading a sanctions list |
-| 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/inbox/everybody`, `/legal/monitoring` | yes | yes | writing the law |
+| 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/inbox/everybody`, `/legal/monitoring` | yes | yes | |
 | 26 | Status and evidence | Compliance status | `/legal/status`, `/legal/status/:duty` | yes | yes | |
 | 27 | AI legal workspace and memory | Legal assistant | `/legal/workspace`, `/legal/workspace/history` | yes | yes | |
 | 28 | Advisers and the data room | Advisers, Data rooms | `/legal/advisors`, `/legal/advisors/:advisor`, `/legal/advisors/engagements`, `/legal/advisors/:entity/engagements/:engagement`, `/legal/data-room`, `/legal/data-room/:room`, `/legal/documents/:document/redacted-copy`, `/legal/portal`, `/legal/portal/reviews`, `/legal/portal/reviews/:review`, `/legal/portal/requests`, `/legal/portal/notes`, `/legal/portal/papers`, `/legal/portal/reports`, `/legal/portal/log`. Whoever has a link and no account opens `/invitation` or `/room` | yes | yes | opening an invitation, reading a room |
@@ -113,7 +113,7 @@ amounts they see there, the server decides for each.
 | `/legal/jurisdictions/:place` | `JurisdictionPage.vue` | `jurisdiction_screen.dart` | `legal.view` |
 | `/legal/rules` | `RulesPage.vue` | `rules_screen.dart` | `legal.view` |
 | `/legal/rules/packs/:pack` | `PackPage.vue` | `pack_screen.dart` | `legal.view` |
-| `/legal/rules/packs/:pack/write` | `WriteRulePage.vue` | web only: writing the law | `legal.view`, `legal.manage_jurisdictions` |
+| `/legal/rules/packs/:pack/write` | `WriteRulePage.vue` | `write_rule_screen.dart` | `legal.view`, `legal.manage_jurisdictions` |
 | `/legal/rules/versions/:version` | `RuleVersionPage.vue` | `rule_version_screen.dart` | `legal.view` |
 | `/legal/sources` | `SourcesPage.vue` | `sources_screen.dart` | `legal.view` |
 | `/legal/sources/:source` | `SourcePage.vue` | `source_screen.dart` | `legal.view` |
@@ -291,7 +291,6 @@ The second column is the name under which the phone's own list gives the same re
 
 | Name | In `legalWebOnly` | What stays there | Why | What the phone has |
 |---|---|---|---|---|
-| writing the law | | Adding a country, a place or an authority, a place's weekend and holidays, writing a rule, having it approved and published, taking a subject in from a file, settling whether two rules are one | A rule's conditions, the text it rests on and the cases it has to pass are weighed side by side, and a slip would be every company's. A year's holidays are copied from a notice, day by day | Every place, rule and text with its history, trying a rule on made-up facts, and what a new version changes for a company |
 | setting up filing | | An authority's forms, file layouts and taxonomies, and the connections to it with their keys | They are sources and credentials | Every filing with its package, its answer and its reports |
 | uploading a sanctions list | | The list itself | It is a source, and a file from its publisher | Comparing names with the lists, and settling what was found |
 | opening an invitation | `invitation` | Choosing the password of an account nobody has signed in to yet | It is opened once, from a link somebody passed on. A browser asks nobody to install an app before they have an account | Inviting an adviser, the link to pass on, and taking it back |

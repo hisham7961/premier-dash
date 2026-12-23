@@ -751,7 +751,8 @@
     "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, 'Only on the web': 'writing the law' and 'tax settings'"
    ],
    "where": "mobile/lib/data/rules_repository.dart and mobile/lib/ui/screens/legal",
-   "state": "open"
+   "state": "closed",
+   "how": "The phone writes to /legal/jurisdictions, /legal/packs and their rules (mobile/lib/data/places_repository.dart, mobile/lib/data/rules_repository.dart). Places and authorities: mobile/lib/ui/screens/legal/place_acts.dart. Weekend and holidays: mobile/lib/ui/screens/legal/working_days.dart. A version from its beginning to its publication or withdrawal, its marks and its file out: mobile/lib/ui/screens/legal/version_acts.dart; file in: mobile/lib/ui/screens/legal/bring_pack.dart. A rule in steps with its cases: mobile/lib/ui/screens/legal/write_rule_screen.dart; its texts, answering a model's draft and putting it in force: mobile/lib/ui/screens/legal/rule_version_screen.dart. Two rules that are one: mobile/lib/ui/screens/legal/rule_pairs.dart. The tax settings stood already in mobile/lib/ui/screens/legal/tax_settings_screen.dart. Analysed, not run."
   },
   "S6.17": {
    "piece": "ask",
@@ -1944,7 +1945,8 @@
     "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, 'writing the law'"
    ],
    "where": "mobile/lib/ui/screens/legal/calendar_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/screens/legal/working_days.dart, on the calendar: the weekend of a place and the holidays of a year with where they were read and whether the list is whole. What is on record is fetched before the form opens, so saving does not lose it. Offered to whoever keeps the places. Analysed, not run."
   },
   "S22.18": {
    "piece": "papers",
@@ -2127,7 +2129,8 @@
     "grep for writes to /legal/jurisdictions, /legal/packs, /legal/rules over mobile/lib/data: only a research note (planning_repository.dart:46)"
    ],
    "where": "mobile/lib/ui/screens/legal (rules_screen.dart, pack_screen.dart, jurisdiction_screen.dart)",
-   "state": "open"
+   "state": "closed",
+   "how": "Everything it names is done on the phone by the files named under S6.16. The lines that take it off 'Only on the web' are in the report of this piece for the lead to enter. Analysed, not run."
   },
   "S31.8": {
    "piece": "run",
