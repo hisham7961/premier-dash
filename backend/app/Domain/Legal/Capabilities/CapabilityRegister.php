@@ -250,8 +250,9 @@ final class CapabilityRegister
             new Capability('industries', true, addresses: ['activity-coverage'], waitsFor: [Prerequisite::APPROVED_RULES]),
             new Capability(self::PRODUCTS, true,
                 addresses: [
-                    'product-adverse-events', 'product-claims', 'product-files', 'product-parties', 'product-recalls',
-                    'product-site-certificates', 'product-sites', 'product-summary', 'product-vocabulary', 'products',
+                    'product-adverse-events', 'product-claims', 'product-files', 'product-parties', 'product-priorities',
+                    'product-recalls', 'product-site-certificates', 'product-sites', 'product-summary', 'product-vocabulary',
+                    'products',
                 ],
                 ofAnEntity: ['product-parties'],
                 notices: ['product_paper_expiring'],
