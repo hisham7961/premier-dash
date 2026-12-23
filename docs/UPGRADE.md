@@ -417,6 +417,7 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_07_090000` | Nothing: an address the settings of the server allow is no longer named on the page. The settings go on allowing it | Nothing |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
+| `2027_03_20_090000` | Nothing: an entry somebody typed into a company's own books, and somebody's word that nothing was booked in a month, are deleted, because the older release knows only entries that came in a file. Those stay | Restore the backup to have them |
 | `2027_03_20_092000` | All that it made, where a company that is not on Odoo has a return, a payment, a closing or a calculation of its own. It goes with those tables when they are taken back as well, up to one function nothing calls any more | Nothing |
 | `2027_02_07_096000`, `2027_02_13_090000` | Conversations with the assistant about a legal entity, which no longer say so | An older release shows them to whoever asked, also where that person has lost the company since. Delete them first: `delete from ai_conversations where legal_entity_ids <> '[]'` |
 | `2027_02_14_090000` | Tasks that the legal officer opened, which no longer say who opened them | Nothing |

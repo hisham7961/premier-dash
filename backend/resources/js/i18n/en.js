@@ -3758,6 +3758,7 @@ export default {
                 creditName: 'Credit: name of the account it comes from',
                 account: '{name} ({kind})',
                 another: 'Another account',
+                listed: 'These are the first {n} of {all} accounts. For one that is not here, choose Another account and type its name.',
                 kind: 'Kind of account',
                 code: 'Account number, if it has one',
                 what: 'What it was for',

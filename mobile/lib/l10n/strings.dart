@@ -5220,6 +5220,8 @@ const Map<String, String> _en = {
       'A sale comes from an income account. A payment comes from the bank.',
   'legal.books.entry.creditName': 'Credit: name of the account it comes from',
   'legal.books.entry.another': 'Another account',
+  'legal.books.entry.listed':
+      'These are the first {n} of {all} accounts. For one that is not here, choose Another account and type its name.',
   'legal.books.entry.kind': 'Kind of account',
   'legal.books.entry.code': 'Account number, if it has one',
   'legal.books.entry.what': 'What it was for',
@@ -19333,6 +19335,8 @@ const Map<String, String> _ar = {
   'legal.books.entry.creditHint': 'مبلغ البيع يأتي من حساب إيراد. والدفعة تأتي من البنك.',
   'legal.books.entry.creditName': 'الدائن: اسم الحساب الذي يأتي منه',
   'legal.books.entry.another': 'حساب آخر',
+  'legal.books.entry.listed':
+      'هذه أول {n} حساب من أصل {all}. إن لم تجد الحساب هنا فاختر «حساب آخر» واكتب اسمه.',
   'legal.books.entry.kind': 'نوع الحساب',
   'legal.books.entry.code': 'رقم الحساب إن وُجد',
   'legal.books.entry.what': 'الغرض منه',

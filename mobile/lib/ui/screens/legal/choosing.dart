@@ -24,12 +24,14 @@ typedef Choice = (String, String, String?);
 /// Asks the server for what goes by these words.
 typedef Finder = Future<List<Choice>> Function(String words);
 
-/// One thing, out of [choices] or found by [search]. Answered with a [Choice]. What [leftOut] says is
-/// read once something was looked for: why the reader is not offered all there is.
+/// One thing, out of [choices] or found by [search]. Answered with a [Choice]. What [leftOut] says
+/// stands under what is offered: why it is not all there is. [otherwise] is offered whatever was typed,
+/// for something the list does not hold.
 FormAsk pickAsk(
   String name,
   String label, {
   List<Choice> choices = const [],
+  Choice? otherwise,
   Finder? search,
   String? Function()? leftOut,
   String? hint,
@@ -42,6 +44,7 @@ FormAsk pickAsk(
     hint: hint,
     error: error,
     choices: choices,
+    otherwise: otherwise,
     search: search,
     leftOut: leftOut,
     chosen: [?chosen],
@@ -311,6 +314,7 @@ class _ChooseField extends StatelessWidget {
     required this.choices,
     required this.chosen,
     required this.onChanged,
+    this.otherwise,
     this.search,
     this.leftOut,
     this.several = false,
@@ -321,6 +325,7 @@ class _ChooseField extends StatelessWidget {
 
   final String label;
   final List<Choice> choices;
+  final Choice? otherwise;
   final Finder? search;
   final String? Function()? leftOut;
   final List<Choice> chosen;
@@ -347,6 +352,7 @@ class _ChooseField extends StatelessWidget {
               _ChooseSheet(
                 title: label,
                 choices: choices,
+                otherwise: otherwise,
                 search: search,
                 leftOut: leftOut,
                 chosen: chosen,
@@ -366,11 +372,13 @@ class _ChooseSheet extends StatefulWidget {
     required this.search,
     required this.chosen,
     required this.several,
+    this.otherwise,
     this.leftOut,
   });
 
   final String title;
   final List<Choice> choices;
+  final Choice? otherwise;
   final Finder? search;
   final String? Function()? leftOut;
   final List<Choice> chosen;
@@ -439,9 +447,10 @@ class _ChooseSheetState extends State<_ChooseSheet> {
                   ),
                 ),
                 null => SingleChildScrollView(
-                  child: _rows([
+                  child: _found(context, [
                     for (final one in widget.choices)
                       if (one.$2.toLowerCase().contains(wanted)) one,
+                    ?widget.otherwise,
                   ]),
                 ),
               },
