@@ -15,6 +15,7 @@ use App\Domain\Consolidation\Papers\ReversalDesk;
 use App\Domain\Consolidation\Reason;
 use App\Domain\Consolidation\RunDesk;
 use App\Domain\Support\Figures;
+use App\Http\Support\Consolidation\MatchView;
 use App\Jobs\RunConsolidation;
 use App\Models\Company;
 use App\Models\ConsolidationAdjustment;
@@ -301,10 +302,17 @@ trait ConsolidatesAGroup
         return ConsolidationMatch::query()->sole();
     }
 
-    protected function decided(ConsolidationMatch $match, string $state): void
+    /** By somebody who has the pair in front of them as it is now. */
+    protected function decided(ConsolidationMatch $match, string $state, ?string $note = null): void
     {
         $this->contextFor($this->preparer);
-        self::assertSame([], app(MatchDesk::class)->decide($match, $this->preparer, $state, null)[1]);
+        self::assertSame([], app(MatchDesk::class)->decide($match, $this->preparer, $state, $note, $this->shownOf($match))[1]);
+    }
+
+    /** The digest the page gives of a pair. */
+    protected function shownOf(ConsolidationMatch $match): ?string
+    {
+        return app(MatchView::class)->all(collect([$match]))[0]['digest'];
     }
 
     /** @return list<string> what each company brings to the line of one of Odoo's types, lowest company number first */

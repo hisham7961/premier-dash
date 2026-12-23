@@ -261,13 +261,27 @@ final class ConsolidationFiguresTest extends TestCase
     #[Test]
     public function a_verified_pair_stops_counting_once_one_of_its_documents_changes(): void
     {
-        [, $bill] = $this->oneInvoicesTheOther();
+        [$invoice, $bill] = $this->oneInvoicesTheOther();
         $this->approveTheBasis();
         $this->decided($this->proposed(), ConsolidationMatch::VERIFIED);
         DB::table('invoices')->where('id', $bill->id)->update(['amount_total' => '201']);
         $run = $this->report();
 
         self::assertSame('6065.1', $this->plain($this->stated($run, 'assets')));
+        self::assertContains('dealings_changed', $this->lacking($run, $this->dollars));
+        self::assertFalse($run->is_complete);
+
+        // The bill is as it was, and the invoice was made out anew to somebody outside, over the same amount.
+        DB::table('invoices')->where('id', $bill->id)->update(['amount_total' => '200']);
+        $run = $this->report();
+        self::assertSame('6004.1', $this->plain($this->stated($run, 'assets')));
+        self::assertNotContains('dealings_changed', $this->lacking($run, $this->dollars));
+
+        $outside = $this->headBooks->partner('An Outside Customer');
+        DB::table('invoices')->where('id', $invoice->id)->update(['partner_odoo_id' => $outside, 'commercial_partner_odoo_id' => $outside, 'partner_name' => 'An Outside Customer']);
+        $run = $this->report();
+
+        $this->assertTotals(['assets' => '6065.1', 'liabilities' => '61', 'income' => '911.2', 'expenses' => '296', 'result' => '615.2'], $run);
         self::assertContains('dealings_changed', $this->lacking($run, $this->dollars));
         self::assertFalse($run->is_complete);
     }

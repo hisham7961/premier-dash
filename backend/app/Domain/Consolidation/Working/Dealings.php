@@ -11,7 +11,7 @@ use Brick\Math\BigDecimal;
 final readonly class Dealings
 {
     /**
-     * @param  list<array{match: ConsolidationMatch, sold: array<string, mixed>, bought: array<string, mixed>}>  $standing  verified, and as they were then
+     * @param  list<array{match: ConsolidationMatch, sold: array<string, mixed>, bought: array<string, mixed>, on_a_word: bool}>  $standing  verified, and as they were then. `on_a_word` where a contact is not known for certain and whoever verified it answers for that
      * @param  list<Held>  $held
      * @param  array<int, array<int, string>>  $with  company => the number of a contact => whom it stands for
      * @param  array<int, array{verified: int, waiting: int, changed: int, left_in: int, may_be: int}>  $companies  documents of each
@@ -28,6 +28,28 @@ final readonly class Dealings
     public function inside(): array
     {
         return array_values(array_filter($this->held, static fn (Held $one): bool => $one->isInside()));
+    }
+
+    /**
+     * What was taken out on the word of whoever verified it, for each two companies and each currency
+     * the seller asked for.
+     *
+     * @param  array<int, true>  $takenOut  the pairs something of this report was taken out for
+     * @return list<array{company: int, other: int, amount: string, currency: string}>
+     */
+    public function onAWord(array $takenOut): array
+    {
+        $found = [];
+
+        foreach ($this->standing as ['match' => $match, 'sold' => $sold, 'bought' => $bought, 'on_a_word' => $isOnAWord]) {
+            if ($isOnAWord && isset($takenOut[(int) $match->id])) {
+                $key = $sold['company'].':'.$bought['company'].':'.$sold['currency'];
+                $found[$key] ??= ['company' => $sold['company'], 'other' => $bought['company'], 'amount' => BigDecimal::zero(), 'currency' => $sold['currency']];
+                $found[$key]['amount'] = $found[$key]['amount']->plus(BigDecimal::of($sold['untaxed'])->abs());
+            }
+        }
+
+        return array_values(array_map(static fn (array $one): array => ['amount' => (string) $one['amount']] + $one, $found));
     }
 
     /**

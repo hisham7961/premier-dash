@@ -37,6 +37,22 @@ final class Sheet
         return isset($this->lines[$key]);
     }
 
+    /** @return array<int, true> the pairs of documents something was taken out for */
+    public function matches(): array
+    {
+        $found = [];
+
+        foreach ($this->lines as $line) {
+            foreach ($line['parts'] as $part) {
+                if ($part->match !== null) {
+                    $found[$part->match] = true;
+                }
+            }
+        }
+
+        return $found;
+    }
+
     /** One line on all its sides. A line nobody wrote is nought. */
     public function line(string $key): Total
     {

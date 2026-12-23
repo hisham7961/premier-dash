@@ -126,6 +126,7 @@ final readonly class Consolidator
             ...$rates->olderThanTheEnd(),
             ...$waits,
             ...array_map(static fn (int $number): array => Reason::of('entry_says_not_whose', ['number' => $number]), $isShared ? GroupEntries::ofNobody($standing) : []),
+            ...array_map(static fn (array $one): array => Reason::of('taken_out_on_a_word', $one), $dealings->onAWord($sheet->matches())),
             ...array_map(static fn (array $one): array => Reason::of('paid_and_not_matched', $one), $out->notMatched),
             ...count($inTheLines) < 2 ? [] : self::unseen($this->partners->silent($groupId, array_keys($inTheLines))),
             ...$sheet->has('own:goods_bought_inside') ? [Reason::of('stock_may_hold_a_profit')] : [],

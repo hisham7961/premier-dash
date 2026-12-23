@@ -7,6 +7,7 @@ namespace App\Domain\Consolidation\Working;
 use App\Domain\Consolidation\AccountClass;
 use App\Domain\Consolidation\Matching\Documents;
 use App\Domain\Consolidation\Matching\KnownPartners;
+use App\Domain\Consolidation\Matching\WithEachOther;
 use App\Domain\Reporting\Statements\DocumentPostings;
 use App\Domain\Reporting\Statements\PartnerBalances;
 use App\Models\AccountingEntryLine;
@@ -25,7 +26,13 @@ use App\Models\Scopes\ConsolidationScope;
  */
 final readonly class IntercompanyDealings
 {
-    public function __construct(private Documents $documents, private KnownPartners $partners, private DocumentPostings $postings, private PartnerBalances $balances) {}
+    public function __construct(
+        private Documents $documents,
+        private KnownPartners $partners,
+        private WithEachOther $between,
+        private DocumentPostings $postings,
+        private PartnerBalances $balances,
+    ) {}
 
     /** @param  array<int, Taken>  $taken  the companies in the lines of the report */
     public function among(int $groupId, array $taken, string $from, string $to): Dealings
@@ -43,11 +50,13 @@ final readonly class IntercompanyDealings
             $documents += $this->documents->byId([...$some->pluck('seller_invoice_id'), ...$some->pluck('buyer_invoice_id')], $companyIds);
         }
 
-        [$standing, $changed] = Eliminations::standing($verified, $documents);
-        // Nothing dated after the last day is in the figures, so nothing of it is taken out of them.
-        $standing = array_values(array_filter($standing, static fn (array $one): bool => $one['sold']['on'] <= $to || $one['bought']['on'] <= $to));
         $known = $this->partners->among($groupId, $companyIds);
         $open = $this->partners->open($groupId, $companyIds);
+        [$standing, $changed] = Eliminations::standing($verified, $documents);
+        [$standing, $withSomebodyElse] = $this->stillWithEachOther($groupId, $standing);
+        $changed = [...$changed, ...$withSomebodyElse];
+        // Nothing dated after the last day is in the figures, so nothing of it is taken out of them.
+        $standing = array_values(array_filter($standing, static fn (array $one): bool => $one['sold']['on'] <= $to || $one['bought']['on'] <= $to));
         [$with, $names] = self::contacts($known, $open, $documents);
         $held = $moves = [];
         $latest = max([$from, ...array_values(array_map(static fn (Taken $one): string => $one->from, $taken))]);
@@ -109,6 +118,28 @@ final readonly class IntercompanyDealings
         }
 
         return $dealings->counting($counts);
+    }
+
+    /**
+     * The contacts of verified pairs asked again. Where one has turned out to be somebody else the pair
+     * no longer counts, and where one is not known for certain it says so.
+     *
+     * @param  list<array{match: ConsolidationMatch, sold: array<string, mixed>, bought: array<string, mixed>}>  $standing
+     * @return array{0: list<array{match: ConsolidationMatch, sold: array<string, mixed>, bought: array<string, mixed>, on_a_word: bool}>, 1: list<ConsolidationMatch>}
+     */
+    private function stillWithEachOther(int $groupId, array $standing): array
+    {
+        $hold = $not = [];
+
+        foreach ($this->between->of($groupId, $standing) as $position => ['problem' => $problem, 'remark' => $remark]) {
+            if ($problem === WithEachOther::SOMEBODY_ELSE) {
+                $not[] = $standing[$position]['match'];
+            } else {
+                $hold[] = $standing[$position] + ['on_a_word' => ($problem ?? $remark) !== null];
+            }
+        }
+
+        return [$hold, $not];
     }
 
     /**

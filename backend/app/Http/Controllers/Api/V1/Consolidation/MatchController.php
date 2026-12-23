@@ -121,28 +121,42 @@ final class MatchController extends ConsolidationController
         return $match === null ? self::refused($problems) : response()->json(['data' => $this->shown($match)], $match->wasRecentlyCreated ? 201 : 200);
     }
 
+    /** Verifying takes the digest of the two as they were shown. */
     public function decide(Request $request, ConsolidationGroup $group, ConsolidationMatch $match): JsonResponse
     {
-        $asked = $request->validate(self::decision());
-        [$decided, $problems] = $this->desk->decide($match, self::reader($request), $asked['state'], $asked['note'] ?? null);
-
-        return $decided === null ? self::refused($problems) : response()->json(['data' => $this->shown($decided)]);
-    }
-
-    /** The same said of several at once. One that cannot be is left as it was, and says why. */
-    public function decideMany(Request $request, ConsolidationGroup $group): JsonResponse
-    {
-        $asked = $request->validate(self::decision() + [
-            'ids' => ['required', 'array', 'min:1', 'max:'.MatchDesk::MOST_AT_ONCE],
-            'ids.*' => ['integer', 'min:1', 'distinct'],
-        ]);
         $stops = $this->holding->stopsChanging($group);
 
         if ($stops !== []) {
             return self::refused($stops);
         }
 
-        $done = $this->desk->decideMany($group, self::reader($request), array_map(intval(...), $asked['ids']), $asked['state'], $asked['note'] ?? null);
+        $asked = $request->validate(self::decision() + ['seen_digest' => [self::toVerify(), 'string', 'size:64']]);
+        [$decided, $problems] = $this->desk->decide($match, self::reader($request), $asked['state'], $asked['note'] ?? null, $asked['seen_digest'] ?? null);
+
+        return $decided === null ? self::refused($problems) : response()->json(['data' => $this->shown($decided)]);
+    }
+
+    /**
+     * The same said of several at once, with what was shown of each under its number. One that cannot
+     * be is left as it was, and says why.
+     */
+    public function decideMany(Request $request, ConsolidationGroup $group): JsonResponse
+    {
+        $stops = $this->holding->stopsChanging($group);
+
+        if ($stops !== []) {
+            return self::refused($stops);
+        }
+
+        $asked = $request->validate(self::decision() + [
+            'ids' => ['required', 'array', 'min:1', 'max:'.MatchDesk::MOST_AT_ONCE],
+            'ids.*' => ['integer', 'min:1', 'distinct'],
+            'seen_digests' => [self::toVerify(), 'array', 'max:'.MatchDesk::MOST_AT_ONCE, 'required_array_keys:'.implode(',', array_filter((array) $request->input('ids'), is_scalar(...)))],
+            'seen_digests.*' => ['string', 'size:64'],
+        ]);
+        $done = $this->desk->decideMany(
+            $group, self::reader($request), array_map(intval(...), $asked['ids']), $asked['state'], $asked['note'] ?? null, $asked['seen_digests'] ?? [],
+        );
 
         return response()->json(['data' => [
             'done' => $done['done'],
@@ -154,6 +168,11 @@ final class MatchController extends ConsolidationController
     private function shown(ConsolidationMatch $match): array
     {
         return $this->view->all(ConsolidationMatch::query()->whereKey($match->id)->with(MatchView::WITH)->get())[0];
+    }
+
+    private static function toVerify(): string
+    {
+        return 'required_if:state,'.ConsolidationMatch::VERIFIED;
     }
 
     /** @return array<string, list<mixed>> back to `candidate` takes a decision back */

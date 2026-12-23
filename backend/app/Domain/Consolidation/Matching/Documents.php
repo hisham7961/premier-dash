@@ -72,15 +72,15 @@ final class Documents
     }
 
     /**
-     * Of both sides as they stand. One of them changing in Odoo makes another of it, and what was
-     * verified about the two no longer holds.
+     * Of both sides as they stand, with whom each is made out to. One of them changing in Odoo makes
+     * another of it, and what was verified about the two no longer holds.
      *
      * @param  array<string, mixed>  $sold
      * @param  array<string, mixed>  $bought
      */
     public static function digestOf(array $sold, array $bought): string
     {
-        $kept = static fn (array $one): array => array_intersect_key($one, array_flip(['id', 'company', 'type', 'state', 'on', 'currency', 'untaxed', 'tax', 'total', 'gone']));
+        $kept = static fn (array $one): array => array_intersect_key($one, array_flip(['id', 'company', 'contact', 'business', 'type', 'state', 'on', 'currency', 'untaxed', 'tax', 'total', 'gone']));
 
         return CanonicalJson::digest(['sold' => $kept($sold), 'bought' => $kept($bought)]);
     }

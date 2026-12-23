@@ -40,7 +40,7 @@ final class KnownPartners
     /** Contacts read in one go. */
     private const AT_ONCE = 2000;
 
-    /** @var array<int, array{known: array<int, array<int, int>>, open: array<int, array<int, array<string, mixed>>>}> by group */
+    /** @var array<int, array{known: array<int, array<int, int>>, open: array<int, array<int, array<string, mixed>>>, nobody: array<int, array<int, true>>}> by group */
     private array $read = [];
 
     public function __construct(private readonly CompanyRegisters $registers, private readonly Governing $governing) {}
@@ -107,6 +107,18 @@ final class KnownPartners
     }
 
     /**
+     * All that is known of a few contacts, without reading every other one: which company of the group
+     * each is or may be, and of which it is known that they are none.
+     *
+     * @param  list<int>  $numbers  as Odoo gives them, whichever account they are of
+     * @return array{known: array<int, array<int, int>>, open: array<int, array<int, array<string, mixed>>>, nobody: array<int, array<int, true>>} each by the company in whose books the contact is, and its number
+     */
+    public function these(int $groupId, array $numbers): array
+    {
+        return $this->read[$groupId] ?? $this->resolved($groupId, $numbers);
+    }
+
+    /**
      * The companies in whose books no contact was recognised as another of these. Either they have no
      * dealings with each other, or their contacts carry neither the name nor the number.
      *
@@ -132,14 +144,17 @@ final class KnownPartners
         return CanonicalJson::digest(['name' => BusinessName::plain($name), 'number' => Duplicates::number($vat)]);
     }
 
-    /** @return array{known: array<int, array<int, int>>, open: array<int, array<int, array<string, mixed>>>} */
+    /** @return array{known: array<int, array<int, int>>, open: array<int, array<int, array<string, mixed>>>, nobody: array<int, array<int, true>>} */
     private function of(int $groupId): array
     {
         return $this->read[$groupId] ??= $this->resolved($groupId);
     }
 
-    /** @return array{known: array<int, array<int, int>>, open: array<int, array<int, array<string, mixed>>>} */
-    private function resolved(int $groupId): array
+    /**
+     * @param  list<int>|null  $only  the contacts to read, or null for all there are
+     * @return array{known: array<int, array<int, int>>, open: array<int, array<int, array<string, mixed>>>, nobody: array<int, array<int, true>>}
+     */
+    private function resolved(int $groupId, ?array $only = null): array
     {
         $listed = DB::table('consolidation_group_companies')->where('consolidation_group_id', $groupId)->pluck('company_id')->map(intval(...))->all();
         $all = DB::table('companies')->whereIn('id', $listed)->orderBy('id')->get(['id', 'odoo_connection_id', 'name', 'legal_name', 'vat'])->keyBy('id')->all();
@@ -153,10 +168,10 @@ final class KnownPartners
             $in[(int) $company->odoo_connection_id][] = (int) $company->id;
         }
 
-        $known = $open = array_fill_keys(array_keys($companies), []);
+        $known = $open = $nobody = array_fill_keys(array_keys($companies), []);
         [$settled, $recorded] = [$this->settled($groupId, $copies), $this->recorded(array_keys($companies), array_keys($all), $copies)];
 
-        foreach ($this->contacts(array_keys($in), $signs, [...array_keys($settled), ...array_keys($recorded)]) as $contact) {
+        foreach ($this->contacts(array_keys($in), $signs, [...array_keys($settled), ...array_keys($recorded)], $only) as $contact) {
             [$is, $why] = self::pointedTo($contact, $signs);
             [$number, $partner, $digest] = [(int) $contact->odoo_id, (int) $contact->id, self::digestOf($contact->name, $contact->vat)];
             $said = $settled[$partner] ?? null;
@@ -172,7 +187,7 @@ final class KnownPartners
 
                 if ($isSettled || $one !== null) {
                     // In its own books a company is a contact of its own, and no dealing with it is one inside the group.
-                    $one === null || $one === $company ?: $known[$company][$number] = $one;
+                    $one === null || $one === $company ? $nobody[$company][$number] = true : $known[$company][$number] = $one;
 
                     continue;
                 }
@@ -180,7 +195,8 @@ final class KnownPartners
                 $others = array_values(array_diff($is, [$company]));
 
                 match (true) {
-                    $others === [] => null,
+                    $is === [] => null,
+                    $others === [] => $nobody[$company][$number] = true,
                     $why === [] && count($is) === 1 => $known[$company][$number] = $others[0],
                     default => $open[$company][$number] = [
                         'partner' => $partner, 'name' => (string) $contact->name, 'may_be' => $others,
@@ -190,7 +206,7 @@ final class KnownPartners
             }
         }
 
-        return $this->withTheirPeople($in, $known, $open);
+        return $only === null ? $this->withTheirPeople($in, $known, $open) + ['nobody' => $nobody] : ['known' => $known, 'open' => $open, 'nobody' => $nobody];
     }
 
     /**
@@ -342,13 +358,15 @@ final class KnownPartners
      * @param  list<int>  $connections
      * @param  array<string, mixed>  $signs
      * @param  list<int>  $spokenOf  contacts somebody said something about
+     * @param  list<int>|null  $only
      * @return iterable<object>
      */
-    private function contacts(array $connections, array $signs, array $spokenOf): iterable
+    private function contacts(array $connections, array $signs, array $spokenOf, ?array $only): iterable
     {
         $isSpokenOf = array_flip($spokenOf);
 
         foreach (self::kept($connections)
+            ->when($only !== null, static fn (Builder $these): Builder => $these->whereIn('odoo_id', $only))
             ->where(static fn (Builder $own): Builder => $own->whereNull('commercial_partner_odoo_id')->orWhereColumn('commercial_partner_odoo_id', 'odoo_id')->orWhereIn('id', $spokenOf))
             ->select(['id', 'odoo_id', 'odoo_connection_id', 'company_id', 'name', 'vat'])
             ->lazyById(self::AT_ONCE) as $contact) {

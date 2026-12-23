@@ -404,19 +404,23 @@ final class ConsolidationDoorsTest extends TestCase
         $match = ConsolidationMatch::query()->withoutGlobalScopes()->sole();
         $part = $this->holderOfTwo();
 
-        $this->actingAs($part)->getJson($this->at('/matches/'.$match->id))->assertOk();
+        $seen = $this->actingAs($part)->getJson($this->at('/matches/'.$match->id))->assertOk()->json('data.digest');
 
+        // Whether what was sent is whole or not, they are told the same.
         foreach ([
             '/matches/find' => $quarter,
             '/matches' => ['sold_id' => $sold->id, 'bought_id' => $bought->id],
-            '/matches/'.$match->id.'/decision' => ['state' => ConsolidationMatch::VERIFIED],
-            '/matches/decisions' => ['ids' => [$match->id], 'state' => ConsolidationMatch::VERIFIED],
+            '/matches/'.$match->id.'/decision' => ['state' => ConsolidationMatch::VERIFIED, 'seen_digest' => $seen],
+            '/matches/decisions' => ['ids' => [$match->id], 'state' => ConsolidationMatch::VERIFIED, 'seen_digests' => [$match->id => $seen]],
         ] as $address => $sent) {
             $this->actingAs($part)->postJson($this->at($address), $sent)->assertNotFound();
         }
 
+        $this->actingAs($part)->postJson($this->at('/matches/'.$match->id.'/decision'), [])->assertNotFound();
+        $this->actingAs($part)->postJson($this->at('/matches/decisions'), [])->assertNotFound();
+
         self::assertSame(ConsolidationMatch::CANDIDATE, $match->fresh()->state);
-        $this->actingAs($this->preparer)->postJson($this->at('/matches/'.$match->id.'/decision'), ['state' => ConsolidationMatch::VERIFIED])->assertOk();
+        $this->actingAs($this->preparer)->postJson($this->at('/matches/'.$match->id.'/decision'), ['state' => ConsolidationMatch::VERIFIED, 'seen_digest' => $seen])->assertOk();
     }
 
     /** The policy is of the whole group and a combined view of some of it, so what the rates came from may not be theirs to know. */
