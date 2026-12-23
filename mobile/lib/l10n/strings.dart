@@ -11037,7 +11037,8 @@ const Map<String, String> _en = {
   'quality.evidenceValue.invoice_taxes': 'Taxes of invoices',
   'quality.evidenceValue.invoice_without_source_order': 'An invoice whose order was not found',
   'quality.evidenceValue.invoices': 'Invoices and bills',
-  'quality.evidenceValue.ledger_line_without_document': 'A journal line whose document was not found',
+  'quality.evidenceValue.ledger_line_without_document':
+      'A journal line whose document was not found',
   'quality.evidenceValue.ledger_line_without_invoice': 'A journal line whose invoice was not found',
   'quality.evidenceValue.lines_do_not_sum': 'The lines do not add up to the total',
   'quality.evidenceValue.never_run': 'Never run',

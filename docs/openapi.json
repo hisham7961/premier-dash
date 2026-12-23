@@ -3118,7 +3118,7 @@
         "/api/v1/admin/odoo/{connection}/test": {
             "post": {
                 "operationId": "adminOdooTest",
-                "summary": "Test one account, only when asked. An account with a key is asked at its own server, also while it still shows demo data; without a key the demo data answers, `meta.warning` says so and no capability is reported. `meta.capabilities` has each rung with its evidence. The companies and what the Odoo user may do are read right behind a test that passed: follow them in `meta.check` of the setup address. 502 where nobody was signed in, with `meta.failure`: what it means, what to do and which setup step it is about, in both languages.",
+                "summary": "Test one account, only when asked. An account with a key is asked at its own server, also while it still shows demo data; without a key the demo data answers, `meta.warning` says so and no capability is reported. The server is asked which Odoo it is, and an account whose protocol was left open is moved to the newest one that answered it. `meta.capabilities` has each rung with its evidence. The companies and what the Odoo user may do are read right behind a test that passed: follow them in `meta.check` of the setup address. 502 where nobody was signed in, with `meta.failure`: what it means, what to do and which setup step it is about, in both languages.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -3538,7 +3538,7 @@
         "/api/v1/admin/recoveries/{recovery}": {
             "get": {
                 "operationId": "adminRecoveriesShow",
-                "summary": "One recovery: how the person was checked, why, how far it has come and every step of it. No link and no secret is in it.",
+                "summary": "One recovery: how the person was checked, why, how far it has come and every step of it. `person_told` says whether a notice went out to them by a way that still reaches them, and in `ask` that somebody has to call them where none did. No link and no secret is in it.",
                 "tags": [
                     "Administration"
                 ],
