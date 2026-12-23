@@ -73,8 +73,10 @@ export function standingOf(by, statuses) {
     };
 }
 
-/** The same duty falls due every quarter, so its period is part of its name. */
-export const forPeriod = (title, { period_start: from, period_end: to }, locale) => together([title, from && to && formatDateRange(from, to, locale)], locale);
+/** The same duty falls due every quarter, so its period is part of its name, or its day where it has none. */
+export const forPeriod = (title, { period_start: from, period_end: to, due_on: due }, locale) => together([
+    title, from && to ? formatDateRange(from, to, locale) : due && formatDate(due, locale),
+], locale);
 
 /** What one time through a workflow is for, or that the reader may not open the area it is in. */
 export const runIsFor = (t, about, locale) => (about.withheld

@@ -49,7 +49,8 @@ String together(Strings strings, List<Object?> parts) => [
 /// A duty by its name and its period, because the same one falls due every quarter.
 String forPeriod(Strings strings, Formats formats, String title, Json row) => together(strings, [
   title,
-  formats.range(row['period_start'] as String?, row['period_end'] as String?),
+  formats.range(row['period_start'] as String?, row['period_end'] as String?) ??
+      (row['due_on'] == null ? null : formats.date('${row['due_on']}')),
 ]);
 
 /// The words for one value of a closed list the server sent.
