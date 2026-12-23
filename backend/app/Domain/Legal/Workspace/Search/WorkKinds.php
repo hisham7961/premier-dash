@@ -37,11 +37,11 @@ final readonly class WorkKinds
     /** @return array<string, array<string, mixed>> */
     public function kinds(User $reader): array
     {
-        $parties = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        $kept = Task::kindsWithheldFrom($reader);
         $live = "'".implode("', '", Task::LIVE)."'";
 
         return [
-            // Some work says in its title whom it is about. Those words cost what the parties cost.
+            // Some work says in its title whom it is about. Those words cost what they cost on that record.
             'legal_task' => [
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/inbox',
@@ -51,7 +51,7 @@ final readonly class WorkKinds
                 'order' => 'asc',
                 'query' => static fn (string $like): Builder => Task::query()
                     ->where('title', 'ilike', $like)
-                    ->when(! $parties, static fn (Builder $q): Builder => $q->whereNotIn('kind', Task::NAMES_PARTIES))
+                    ->whereNotIn('kind', $kept)
                     ->withSubjectNamed()
                     ->with('assignee:id,name'),
                 'present' => function ($rows) use ($reader): array {
