@@ -43,8 +43,8 @@ final class WhatAnAdviserIsToldTest extends TestCase
 
         self::assertSame(array_values(array_unique($days)), $days, 'a day is opened by two parts');
         self::assertSame([], array_values(array_diff($days, $calendar)), 'the calendar has no such days');
-        // Of work, of a closing and of the registers. An adviser hears of work of their own and of none of the rest.
-        self::assertEqualsCanonicalizing(['register', 'requirement', 'control', 'workflow', 'closing', 'approval', Engagement::WORK], array_values(array_diff($calendar, $days)));
+        // Of work, of a closing, of the registers and of products. An adviser hears of work of their own and of none of the rest.
+        self::assertEqualsCanonicalizing(['register', 'requirement', 'control', 'workflow', 'closing', 'approval', 'product', Engagement::WORK], array_values(array_diff($calendar, $days)));
         self::assertEqualsCanonicalizing(['closing', Engagement::WORK], array_values(array_diff($told, $days)));
     }
 

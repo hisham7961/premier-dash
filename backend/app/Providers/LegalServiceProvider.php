@@ -65,6 +65,7 @@ use App\Domain\Legal\Officer\ReviewsTogether;
 use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
 use App\Domain\Legal\Products\ProductCaseNews;
+use App\Domain\Legal\Products\ProductRequests;
 use App\Domain\Legal\Products\ProductsInDemand;
 use App\Domain\Legal\Products\ProductTrade;
 use App\Domain\Legal\Profile\RegistrationChanges;
@@ -255,6 +256,10 @@ class LegalServiceProvider extends ServiceProvider
 
             foreach (PublishedLibrary::OPERATIONS as $operation) {
                 $rules->register($operation, AdoptionDecision::class);
+            }
+
+            foreach (array_keys(ProductRequests::ABOUT) as $operation) {
+                $rules->register($operation, ProductRequests::class);
             }
 
             $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
