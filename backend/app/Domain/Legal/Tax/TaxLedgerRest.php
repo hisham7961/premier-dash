@@ -41,7 +41,7 @@ final readonly class TaxLedgerRest
 
         return [
             'since' => $decision === null ? null : BusinessTime::dayOf($decision->decided_at),
-            'by' => $decision?->decider?->signInLabel(),
+            'by' => $decision?->decider?->name,
             // Empty where it was turned off before a reason was asked for.
             'reason' => $decision?->reason,
             'decided_for' => $behind['level'],

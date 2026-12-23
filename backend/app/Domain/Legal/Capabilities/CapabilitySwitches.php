@@ -6,9 +6,12 @@ namespace App\Domain\Legal\Capabilities;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityModuleDecision;
 use App\Models\LegalEntityModuleSwitch;
+use App\Models\LegalModuleDecision;
 use App\Models\LegalModuleSwitch;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +37,9 @@ final readonly class CapabilitySwitches
 
     public const NO_REASON = 'no_reason';
 
+    /** Whoever turns a tax register off is shown what stays owed first, so they have to be able to see it. */
+    public const MAY_NOT_SEE_WHAT_STAYS = 'may_not_see_what_stays';
+
     /** Shorter than this and it is a word and not a reason. */
     public const REASON_IS_AT_LEAST = 12;
 
@@ -46,13 +52,17 @@ final readonly class CapabilitySwitches
 
     /**
      * What was decided, for whoever may decide: for the installation, for places, and for the
-     * entities this person can open.
+     * entities this person can open. With the reason, where one was given.
      *
-     * @return array<string, array{everywhere: ?bool, places: list<array<string, mixed>>, entities: list<array<string, mixed>>}>
+     * @return array<string, array{everywhere: ?bool, everywhere_because: array<string, mixed>|null, places: list<array<string, mixed>>, entities: list<array<string, mixed>>}>
      */
     public function decisions(): array
     {
-        $found = array_fill_keys(CapabilityRegister::thatMayRest(), ['everywhere' => null, 'places' => [], 'entities' => []]);
+        $found = array_fill_keys(CapabilityRegister::thatMayRest(), ['everywhere' => null, 'everywhere_because' => null, 'places' => [], 'entities' => []]);
+        // The last decision about each is the one that holds, and the ones before it are its history.
+        $said = LegalModuleDecision::query()->with('decider')->orderBy('id')->get()->keyBy(static fn (LegalModuleDecision $one): string => $one->module.'|'.$one->jurisdiction_id);
+        $saidOfOne = LegalEntityModuleDecision::query()->orderBy('id')->get()->keyBy(static fn (LegalEntityModuleDecision $one): string => $one->module.'|'.$one->legal_entity_id);
+        $because = static fn (LegalModuleDecision|LegalEntityModuleDecision|null $one): array => ['reason' => $one?->reason, 'stops_estimates' => $one?->stops_estimates === true];
 
         foreach (LegalModuleSwitch::query()->with(['jurisdiction:id,name,name_ar', 'decider:id,name'])->orderBy('id')->get() as $row) {
             if (! isset($found[$row->module])) {
@@ -61,10 +71,14 @@ final readonly class CapabilitySwitches
 
             if ($row->jurisdiction_id === null) {
                 $found[$row->module]['everywhere'] = $row->is_on;
+                $found[$row->module]['everywhere_because'] = [
+                    ...$because($said[$row->module.'|'] ?? null), 'by' => $row->decider?->name, 'at' => $row->updated_at?->toIso8601String(),
+                ];
             } else {
                 $found[$row->module]['places'][] = [
                     'id' => (int) $row->jurisdiction_id, 'name' => $row->jurisdiction?->name, 'name_ar' => $row->jurisdiction?->name_ar,
                     'on' => $row->is_on, 'by' => $row->decider?->name, 'at' => $row->updated_at?->toIso8601String(),
+                    ...$because($said[$row->module.'|'.$row->jurisdiction_id] ?? null),
                 ];
             }
         }
@@ -74,6 +88,7 @@ final readonly class CapabilitySwitches
                 $found[$row->module]['entities'][] = [
                     'id' => (int) $row->legal_entity_id, 'name' => $row->legalEntity?->name, 'name_ar' => $row->legalEntity?->name_ar,
                     'on' => $row->is_on, 'by' => $row->decider?->name, 'at' => $row->updated_at?->toIso8601String(),
+                    ...$because($saidOfOne[$row->module.'|'.$row->legal_entity_id] ?? null),
                 ];
             }
         }
@@ -92,6 +107,7 @@ final readonly class CapabilitySwitches
         string $key, ?bool $on, User $by, ?int $legalEntityId = null, ?int $jurisdictionId = null, ?string $reason = null, bool $stopsEstimates = false,
     ): array {
         $reason = trim((string) $reason);
+        $keepsRecords = CapabilityRegister::find($key)?->keepsRecords === true;
 
         if ($legalEntityId !== null && ! $this->entities->allows($legalEntityId)) {
             return ['unknown:legal_entity'];
@@ -105,7 +121,8 @@ final readonly class CapabilitySwitches
             },
             $legalEntityId !== null && $jurisdictionId !== null ? self::ONE_AT_A_TIME : null,
             $jurisdictionId !== null && ! Jurisdiction::query()->whereKey($jurisdictionId)->exists() ? self::UNKNOWN_PLACE : null,
-            $on === false && CapabilityRegister::find($key)?->keepsRecords === true && mb_strlen($reason) < self::REASON_IS_AT_LEAST ? self::NO_REASON : null,
+            $on === false && $keepsRecords && mb_strlen($reason) < self::REASON_IS_AT_LEAST ? self::NO_REASON : null,
+            $on === false && $keepsRecords && ! TaxDisclosure::opens($by, TaxDisclosure::MODELLED) ? self::MAY_NOT_SEE_WHAT_STAYS : null,
         ]));
 
         if ($problems !== []) {

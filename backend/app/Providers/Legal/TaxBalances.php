@@ -151,6 +151,49 @@ final readonly class TaxBalances implements OutstandingTax
         ));
     }
 
+    /**
+     * Every tax some record says is owed, of whatever year, with what is left of it. An estimate is not
+     * among them, and neither is a tax that is over.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function recorded(LegalEntity $entity, Company $book, string $to, User $reader): array
+    {
+        $rows = array_filter(
+            $this->records->of($entity, (int) $book->id, self::SINCE_EVER, $to, RatesInForce::onValueAdded($this->rules, $entity, $to, $to)[0]),
+            static fn (TaxOnRecord $row): bool => $row->isRecorded(),
+        );
+
+        return array_values(array_map(
+            static fn (array $row): array => array_diff_key($row, ['entry' => true]),
+            array_filter($this->told(array_values($rows), $entity, $book, $reader), static fn (array $row): bool => $row['kind']['key'] !== TaxRecordKind::SETTLED_LIABILITY),
+        ));
+    }
+
+    /**
+     * The taxes a period that begins after a day would be estimated for: the ones a duty on record or an
+     * approved rule asks for, each once.
+     *
+     * @return list<TaxOnRecord> one for each tax and place, for the day after
+     */
+    public function estimatedAfter(LegalEntity $entity, Company $book, string $day): array
+    {
+        $next = CarbonImmutable::parse($day)->addDay()->toDateString();
+        $until = CarbonImmutable::parse($day)->addDays(self::LOOKED_BACK)->toDateString();
+        [$named] = RatesInForce::onValueAdded($this->rules, $entity, $next, $until);
+        $asked = array_map(
+            static fn (TaxOnRecord $row): array => [$row->place, $row->tax],
+            array_values(array_filter($this->records->of($entity, (int) $book->id, $next, $until, $named), static fn (TaxOnRecord $row): bool => ! $row->isRecorded())),
+        );
+        $found = [];
+
+        foreach ([...$asked, ...$this->charged($entity, $named, $next, $until)] as [$place, $tax]) {
+            $found[$place.'|'.$tax] ??= new TaxOnRecord($place, $tax, $next, $next);
+        }
+
+        return array_values($found);
+    }
+
     public function left(LegalEntity $entity, int $companyId, int $jurisdictionId, string $tax, string $from, string $to): Metric
     {
         /** @var Company $book */

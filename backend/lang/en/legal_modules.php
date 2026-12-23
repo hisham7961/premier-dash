@@ -21,6 +21,33 @@ return [
         'unknown_place' => 'That place is not on record.',
         'an_entity_or_a_place' => 'Choose one company or one place, not both.',
         'no_reason' => 'Say why it is turned off, in a sentence. Whoever opens the register later reads it.',
+        'may_not_see_what_stays' => 'Turning a tax register off takes being able to see what stays owed on it. Ask somebody who can see amounts of tax.',
+    ],
+
+    // A register that is off and is still read.
+    'resting' => [
+        'as_before' => 'What is recorded here stays owed until it is paid, reversed, cancelled or settled another way. What is not recorded goes on being estimated.',
+        'without_estimates' => 'What is recorded here stays owed until it is paid, reversed, cancelled or settled another way. A period that begins after it was turned off is not estimated for a tax whose registration is on record as ended.',
+    ],
+    'decided_for' => [
+        'entity' => 'This company',
+        'place' => 'A place',
+        'installation' => 'Every company',
+    ],
+    'act' => [
+        'turned_on' => 'Turned on',
+        'turned_off' => 'Turned off',
+        'left_to_the_rest' => 'Left to what holds for the others',
+    ],
+
+    // Read before a register is turned off.
+    'stays' => [
+        'kept' => 'Nothing below leaves the tax records, the statements or the cash forecast when the register is turned off. Each stays until it is paid, or until a document records that it was reversed, cancelled or settled another way.',
+        'law' => 'Whether a tax is due is for the law and the authority to say. Turning a register off says nothing about it.',
+        'whom' => 'Only companies you can open are listed. The decision holds for the others as well.',
+        'one' => 'The decision is about this company only.',
+        'estimates' => 'Estimates can stop only for a tax whose registration is on record as ended, and only for periods that begin after today.',
+        'nobody' => 'None of the companies you can open is reached by this decision.',
     ],
 
     'name' => [

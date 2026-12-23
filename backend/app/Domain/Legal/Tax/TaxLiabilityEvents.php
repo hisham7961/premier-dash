@@ -105,7 +105,7 @@ final readonly class TaxLiabilityEvents
             ]);
 
             $problems = [
-                ...($this->isThereAlready($row) ? ['already_recorded'] : []),
+                ...($this->isThereAlready($row) ? ['already_recorded:event'] : []),
                 ...$this->aboutWhatIsLeft($entity, $row, waitingToo: true),
             ];
 

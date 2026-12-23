@@ -377,7 +377,7 @@ final class ApprovalOperation
             // A second person for the same reason, and spent once: what it takes off a statement is one
             // liability at one amount, and saying yes to that says nothing about the next.
             self::TAX_LIABILITY_RESOLVE => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'permission' => Permissions::TAX_REVIEW_CALCULATIONS,
                 'second_person' => true,
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,

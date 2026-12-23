@@ -23,7 +23,10 @@ final readonly class LiabilityHistory
     public function of(LegalEntity $entity, int $companyId, string $from, string $to): Collection
     {
         return $this->books->opened([$companyId], static fn (): Collection => LegalTaxLiabilityEvent::query()
-            ->with(['recorder', 'withdrawer', 'document', 'correspondence'])
+            ->with([
+                'jurisdiction', 'authority', 'recorder', 'withdrawer', 'document', 'correspondence',
+                'approval.requester', 'approval.decider', 'takeBackRequest.requester', 'takeBackRequest.decider',
+            ])
             ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
             ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
             ->orderBy('happened_on')->orderBy('id')
