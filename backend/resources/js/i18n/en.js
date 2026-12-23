@@ -749,6 +749,39 @@ export default {
                 olderVersion: 'The version before it',
                 notHere: 'This entry is not here',
             },
+            // What was read in the document an entry rests on, beside what the entry says
+            paperRead: {
+                title: 'Read in its document',
+                subtitle: 'Each is beside the words it was read from. It is not in this entry until you take it over.',
+                notRead: 'No words could be read in its document, so nothing is proposed from it.',
+                nothing: 'Nothing this entry has a place for was found in its document.',
+                allDone: 'Everything read in its document has been dealt with.',
+                withheld: 'Not compared with this entry yet: {n}. Comparing needs the permission to see sensitive parties, because the words can name people.',
+                take: 'Take it over',
+                record: 'Record it',
+                leave: 'Leave it out',
+                afterAll: 'Take it over after all',
+                open: 'Open it',
+                settled: 'Dealt with: {n}',
+                saysNow: 'The entry says {value}.',
+                before: {
+                    days: { one: '{n} day', other: '{n} days' },
+                    months: { one: '{n} month', other: '{n} months' },
+                },
+                from: {
+                    sentence: '{length} before {date}, the day the words themselves name.',
+                    entry: '{length} before {date}, the end this entry gives.',
+                    paper: '{length} before {date}, the end its document gives.',
+                    unknown: '{length} before the end. Record the end first, and the day is counted from it.',
+                },
+                state: {
+                    waits: 'To compare',
+                    same: 'The entry agrees',
+                    left: 'Left out',
+                    changed: 'Changed since it was taken over',
+                    recorded: 'Recorded',
+                },
+            },
             deadline: {
                 title: 'By when',
                 from: 'Counted from {moment}',
@@ -4687,6 +4720,11 @@ export default {
                 empty: 'This entity has no record of this kind.',
                 withheld: 'Name withheld',
                 chooseKind: 'Choose a kind',
+            },
+            contract: {
+                unrecorded: 'This contract is not on the register of contracts, so nothing follows its dates or what each side owes.',
+                record: 'Record this contract',
+                check: 'The dates and the parties are the ones read in this document. Check them before you save.',
             },
             restsOn: {
                 title: 'What rests on it',
@@ -13383,6 +13421,8 @@ export default {
                         decision_requested: 'Decision on a compliance record requested',
                         people_read: 'People named in a compliance record read',
                         personal_data_erased: 'Personal data erased from a compliance record',
+                        reading_taken: 'Something read in its document taken over into a compliance record',
+                        reading_left: 'Something read in its document left out of a compliance record',
                     },
                     notice: {
                         drafted: 'Notice drafted',

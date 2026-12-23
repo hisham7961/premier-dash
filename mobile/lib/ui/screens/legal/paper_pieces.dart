@@ -719,6 +719,7 @@ class ReadRow extends StatelessWidget {
     this.more = const [],
     this.lines = const [],
     this.acts = const [],
+    this.foot,
   });
 
   final String name;
@@ -733,6 +734,9 @@ class ReadRow extends StatelessWidget {
   final List<Widget> more;
   final List<String> lines;
   final List<RecordAct?> acts;
+
+  /// What can be done about it, on a page that is not one record and takes no [acts].
+  final Widget? foot;
 
   @override
   Widget build(BuildContext context) {
@@ -761,6 +765,7 @@ class ReadRow extends StatelessWidget {
         for (final line in lines) ProseText(line, style: theme.textTheme.bodySmall),
         if (acts.nonNulls.isNotEmpty)
           Padding(padding: const EdgeInsets.only(top: 6), child: ActRow(acts)),
+        if (foot case final foot?) Padding(padding: const EdgeInsets.only(top: 6), child: foot),
       ],
     );
   }

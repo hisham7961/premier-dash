@@ -1664,6 +1664,15 @@ class ComplianceRepository {
   Future<Map<String, dynamic>> confirmRecord(int id) =>
       _api.post('$_entity/compliance-records/$id/confirmation');
 
+  /// One thing read in its document: `{about, reading, outcome: 'taken' | 'left'}`, and for a clause
+  /// what its own entry says.
+  Future<Map<String, dynamic>> compareWithPaper(int id, Map<String, dynamic> compared) =>
+      _api.post('$_entity/compliance-records/$id/readings', body: compared);
+
+  /// What an entry of the register of contracts would begin with, from the paper of one.
+  Future<Map<String, dynamic>> contractFrom(int document) =>
+      _api.get('$_entity/documents/$document/contract-entry');
+
   Future<Map<String, dynamic>> askForDecision(int id, Map<String, dynamic> asked) =>
       _api.post('$_entity/compliance-records/$id/decision-request', body: asked);
 

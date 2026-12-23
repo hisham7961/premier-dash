@@ -14,6 +14,7 @@ import '../../widgets/primitives.dart';
 import '../ask_sheet.dart';
 import 'act_sheet.dart';
 import 'case_screen.dart';
+import 'compliance_paper.dart' show recordContract;
 import 'document_acts.dart';
 import 'document_file.dart';
 import 'document_part.dart';
@@ -98,7 +99,7 @@ class _Paper extends PaperPart {
       if (clauses.isNotEmpty) readings.clauses(clauses),
       _details(),
       _links(),
-      if (uses.isNotEmpty || withheld > 0) _restsOn(uses, withheld),
+      if (uses.isNotEmpty || withheld > 0 || _unrecorded(uses)) _restsOn(uses, withheld),
       FoldedParts([
         if (listOf(paper['version_chain']).length > 1) onFile.versions(),
         if (onFile.mayBeRedacted || listOf(paper['redacted_copies']).isNotEmpty)
@@ -372,12 +373,27 @@ class _Paper extends PaperPart {
     );
   }
 
+  /// A contract's days and duties are followed from its entry on the register of contracts, so one
+  /// nobody has recorded there says so.
+  bool _unrecorded(List<Json> uses) =>
+      paper['classification'] == 'contract' &&
+      active &&
+      uses.every((use) => use['record_kind'] != 'contract');
+
   /// Replacing a paper leaves whatever was judged on it standing on the old text, so what rests on
   /// any of its versions is here. A part this account may not open is counted and not named.
   Widget _restsOn(List<Json> uses, int withheld) {
     return Panel(
       title: w('restsOn.title'),
       rows: [
+        if (_unrecorded(uses))
+          PanelRow(
+            children: [
+              line(w('contract.unrecorded')),
+              if (desk.mayOblige)
+                ActRow([RecordAct(w('contract.record'), () => recordContract(context, desk, id))]),
+            ],
+          ),
         for (final use in uses)
           PanelRow(
             children: [
