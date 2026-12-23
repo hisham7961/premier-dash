@@ -121,7 +121,8 @@ class _DealingsState extends State<_Dealings> {
             label: home.isEmpty ? said('leadAbroad.$lead') : said('lead.$lead', {'country': home}),
             metric: Metric.from(leading['why'] ?? abroad['amount']),
             scope: [
-              ProseText(formatsOf(context).range('${meta['from']}', '${meta['to']}'), style: small),
+              if (formatsOf(context).range('${meta['from']}', '${meta['to']}') case final days?)
+                ProseText(days, style: small),
               ProseText(
                 inLanguage(strings, leading['source'], leading['source_ar']) ?? '',
                 style: small,
