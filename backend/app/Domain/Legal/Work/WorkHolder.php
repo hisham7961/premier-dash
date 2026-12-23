@@ -72,6 +72,22 @@ final class WorkHolder
         return $companyId !== null && ! $person->canAccessCompany($companyId) ? [self::NOT_THIS_COMPANY] : [];
     }
 
+    /**
+     * What is wrong with an account a form named by its number. Naming nobody is nothing wrong.
+     *
+     * @return list<string>
+     */
+    public static function problemsWith(mixed $userId, int $legalEntityId): array
+    {
+        if ($userId === null) {
+            return [];
+        }
+
+        $person = User::query()->find((int) $userId);
+
+        return $person instanceof User ? self::problems($person, $legalEntityId) : [self::NO_ACCOUNT];
+    }
+
     /** The same question about an account a form named by its number. */
     public static function mayBe(int $userId, int $legalEntityId): bool
     {
