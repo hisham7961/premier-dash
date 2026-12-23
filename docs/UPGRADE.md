@@ -425,9 +425,9 @@ Taking one of these back does nothing, or not everything it did. None of them st
 After going back to `main` the schema is the older one but for this. The extension `btree_gist` and the
 function `premier_a_part_is_of_the_same_books` may stay, and do nothing. Three lists of allowed words stay as
 long as this release made them, because records with the new words may stand there: the kinds of task, the
-kinds of rule, and what happens to an approval. Three more are asked of new records and not of those that
-are there: the topic of a pack, the kind of a source and what a look at it came to. The older release uses
-the words it knows and works with each of them.
+kinds of rule, and what happens to an approval. The kinds of rule, the topic of a pack, the kind of a source
+and what a look at it came to are asked of new records and not of those that are there. The older release
+uses the words it knows and works with each of them.
 
 ## 7. What was rehearsed, and what was not
 
@@ -440,7 +440,7 @@ On 22 and 23 December 2026, on PostgreSQL 16, on one development machine and wit
 | Back with the legal tables full: 153 of the 169 new tables held records, 6,275 rows | `migrate:rollback --batch=2`, `premier:upgrade` | At first six migrations could not be undone with records in place and stopped the rollback half way. They were repaired, and then all 126 went back in 1.2 seconds and forward again in 3.3 |
 | Backup and restore drill of a database with the legal centre in use | `scripts/backup.sh`, `scripts/restore.sh` | Taken in 1.7 seconds and verified in 8: 272 tables and 97 stored files |
 | What a restore leaves behind: 6 jobs, 7 held places, 2 sessions, 226 telephones signed in, 3 pieces of work under way | `premier:after-restore`, `premier:after-restore --write`, `premier:after-restore` | The first changed nothing. The second put all of it away in half a second and left the workers' own records. The third found nothing |
-| From `main` at `d61d8c7`, with invented records in 127 of its 128 tables: 44,358 records | [`tools/upgrade/rehearse.sh`](../tools/upgrade/rehearse.sh): `premier:upgrade --dry-run`, `premier:upgrade` twice, `migrate:rollback --batch=2`, `premier:upgrade` | 182 migrations in 4 to 8 seconds, back in 2 to 6 with records in 329 of 335 tables, forward again in 4 to 11. After every step each record of `main` was the same, apart from two duties that are worked out again and the description of one permission |
+| From `main` at `d61d8c7`, with invented records in 127 of its 128 tables: 44,358 records | [`tools/upgrade/rehearse.sh`](../tools/upgrade/rehearse.sh): `premier:upgrade --dry-run`, `premier:upgrade` twice, `migrate:rollback --batch=2`, `premier:upgrade` | 191 migrations in 4 to 8 seconds, back in 2 to 9 with records in 335 of 338 tables, forward again in 4 to 13. After every step each record of `main` was the same, apart from two duties that are worked out again and the description of one permission |
 | From the same with trading of six years in two Odoo accounts: 8.0 million records, 3.4 GB | the same | 28 seconds, 9 of them for the migrations and the rest for the first evaluation of 24 legal entities, which a server leaves to its workers. Back in 3, forward again in 29. Two migrations build an index over ledger lines and lines of orders, in 1 or 2 seconds each. No other works through the lines of trade |
 | A backup of that database, at an earlier state of this release | `scripts/backup.sh`, `scripts/restore.sh` | 2 minutes 39 seconds and 254 MB, and the drill 1 minute 46 seconds |
 | What everybody could do before, asked again afterwards: each of the 370 addresses of `main` at `d61d8c7`, by the owner, by one person of each role, by one who holds every permission, by one who holds none and by one who holds only what the address asks | `tools/release/walk.sh` | Nobody is shut out of an address or refused what they were given before, and nothing they were told is gone, but for 49 differences that were decided. Each stands in `tools/release/on_purpose.json` with its reason. One table of the older release held no record to ask for: what an authority registered of a decision |
