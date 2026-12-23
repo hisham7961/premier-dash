@@ -223,7 +223,7 @@ const qualifiers = computed(() =>
     })),
 );
 
-/** What is left of the revenue once cost and discount are taken off it. */
+/** What is left of the revenue once cost and discount are taken off it. One that is not there is not drawn, and why is said beneath. */
 const EARNS = ['gross_profit', 'margin_percent', 'average_selling_price', 'discount_amount'];
 const earns = computed(() =>
     EARNS.filter((id) => defs.value[id] && isAvailable(period.value?.[id])).map((id) => ({
@@ -475,7 +475,7 @@ watch(() => route.params.id, () => load());
                     </div>
                     <p v-if="costCoverage" class="strip__note">{{ costCoverage }}</p>
                     <p v-if="returns.sentence" class="strip__note">{{ returns.sentence }}</p>
-                    <RowNotes class="strip__why" :figures="[...noted(earns.map((item) => item.id)), ...returns.notes]" missing />
+                    <RowNotes class="strip__why" :figures="[...noted(EARNS), ...returns.notes]" missing />
                 </section>
             </template>
 
