@@ -161,7 +161,7 @@ class CrossingScreen extends StatelessWidget {
             Fact(strings('legal.shared.company'), named(mapOf(document['company'])['name'])),
             if (document['amount'] != null)
               Fact(said('amount'), amountText(strings, document['amount'])),
-            if (auth.may('finance.view'))
+            if (auth.mayBeside('finance.view'))
               LinkText(
                 said('inTheBooks'),
                 onTap: () => openPage<void>(

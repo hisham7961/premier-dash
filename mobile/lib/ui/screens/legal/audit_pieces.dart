@@ -27,6 +27,8 @@ import '../record_detail_screens.dart';
 import 'act_sheet.dart';
 import 'document_screen.dart';
 import 'finish_work.dart';
+import 'legal_modules.dart';
+import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart' show ActRow, Desk, LinkText;
 import 'product_markets_screen.dart';
 import 'work_pieces.dart';
@@ -947,7 +949,12 @@ class RecordLink extends StatelessWidget {
   Widget? _page() {
     final id = countOf(link?['id']);
 
+    // As the web asks: a page of the business by its permission, and the product's in the center.
     return switch (link?['type']) {
+      'invoice' || 'payment' when !auth.mayBeside('finance.view') => null,
+      'order' when !auth.mayBeside('sales.view') => null,
+      'purchase_order' when !auth.mayBeside('purchases.view') => null,
+      'product' when !auth.opens(LegalModule.products) => null,
       'invoice' => RecordDetailScreen.invoice(
         auth: auth,
         id: id,

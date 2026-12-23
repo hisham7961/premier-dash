@@ -743,13 +743,14 @@ class AuthController extends ChangeNotifier {
   /// device identity so the next sign-in registers afresh, from a session that simply ran
   /// out, where the device is still the same device.
   Future<void> _endSession({bool forgetDevice = false}) async {
+    // Before whatever listens below, which would draw this reader's pages once more.
+    user = null;
     // What this business calls things: the words are a fact about what kind of business the
     // signed-out reader's company is, `load()` returns immediately while it reads `ready`,
     // and the next person holding the phone would have been shown them and never re-fetched
     // their own. Done first, and synchronously, so no frame is drawn with them still in
     // place.
     terminology.reset();
-    user = null;
     _confirmedUntil = null;
     legalWaiting.value = null;
     onSessionEnded?.call();
