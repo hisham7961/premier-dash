@@ -88,3 +88,14 @@ test('a test run on this screen stamps the account it was run against', () => {
         'a ladder set by a test must record which account it is about',
     );
 });
+
+test('an answer that arrives after another account was chosen is kept for neither', () => {
+    const script = page.slice(0, page.indexOf('<template>'));
+    const keeper = script.slice(script.indexOf('function keepLadder(asked, result)'));
+
+    // The account is named before the question is sent, and compared when the answer is there. The
+    // stamp alone would put the first account's rungs under whichever account is open by then.
+    assert.ok(keeper.indexOf('if (selectedId.value !== asked) return;') < keeper.indexOf('ladder.value ='));
+    assert.match(script, /const asked = selectedId\.value;[\s\S]{0,200}await admin\.testOdoo\(asked\)/);
+    assert.match(script, /if \(selectedId\.value === asked\) testFailure\.value = meta\.failure;/);
+});

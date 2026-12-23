@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Models\CalculationArtifact;
 use App\Models\Company;
@@ -109,6 +110,22 @@ final class TaxWorkingRecordsTest extends TestCase
         // Nobody edits one, whoever they are.
         $this->expectExceptionMessageMatches('/calculation_artifacts|artifact/i');
         CalculationArtifact::query()->withoutGlobalScopes()->whereKey($first)->update(['subject' => 'legal_entity:0:x']);
+    }
+
+    /** A working kept under one definition of a figure is not to be taken for one made under another. */
+    #[Test]
+    public function what_was_kept_names_the_registered_figures_it_starts_from_and_their_version(): void
+    {
+        $kept = CalculationArtifact::query()->withoutGlobalScopes()->findOrFail(
+            $this->ask($this->keeper, 'POST', $this->workings(), $this->question())->assertCreated()->json('data.id'),
+        );
+
+        self::assertSame(
+            ['invoiced_revenue', 'invoiced_revenue_incl_tax', 'tax_collected', 'taxable_base_collected', 'tax_paid', 'taxable_base_paid'],
+            $kept->metric_ids,
+        );
+        self::assertSame([], array_diff($kept->metric_ids, array_keys(MetricRegistry::all())));
+        self::assertStringEndsWith('.'.MetricRegistry::version(), $kept->engine_version);
     }
 
     #[Test]

@@ -201,6 +201,9 @@ final class HttpCompanyScopeTest extends TestCase
             // it costs, and is told and shown only to whoever holds that.
             'Jobs/WatchLegalEntity.php',
             'Providers/Legal/BooksForMonitoring.php',
+            // Asks the analytics engine for the legal centre, over the companies an entity's own reader
+            // has settled on. What somebody may see of a figure is asked where it is shown to them.
+            'Providers/Legal/RecordSets.php',
             // The same for one filing, over the one company and the one entity it is of.
             'Jobs/RecheckFiling.php',
             // Writes notices. Each names what it costs to be told, which the dispatcher asks of every

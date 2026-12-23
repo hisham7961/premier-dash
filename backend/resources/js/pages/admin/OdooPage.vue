@@ -29,7 +29,7 @@
  * key-expiry reminder can link to the account whose key is expiring rather than to whichever
  * one happens to sort first.
  */
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
@@ -48,6 +48,7 @@ import ConnectionList from '../../components/odoo/ConnectionList.vue';
 import ConnectionCompanies from '../../components/odoo/ConnectionCompanies.vue';
 import AddConnectionDialog from '../../components/odoo/AddConnectionDialog.vue';
 import RemoveConnectionDialog from '../../components/odoo/RemoveConnectionDialog.vue';
+import SetupGuide from '../../components/odoo/SetupGuide.vue';
 import { keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
@@ -152,7 +153,7 @@ const protocolBusy = ref(false);
 const protocolErrors = ref({});
 
 /** The lists the server offers, so the screen cannot drift from the adapters behind them. */
-const protocolChoices = ref(null);
+const protocolChoices = computed(() => data.value?.meta?.choices ?? null);
 
 const protocolOptions = computed(() => (protocolChoices.value?.protocols ?? ['json2', 'jsonrpc', 'xmlrpc'])
     .map((value) => ({ value, label: t(`admin.odoo.protocol.name.${value}`, {}, value) })));
@@ -295,6 +296,7 @@ watch(selectedId, (id) => {
     // account's integration user, and showing the previous account's answer under this
     // account's name would be a claim about a database nobody asked about.
     capabilities.data.value = null;
+    testFailure.value = null;
     if (id !== null) capabilities.load();
 
     /*
@@ -317,6 +319,9 @@ watch(selectedId, (id) => {
     if (id !== null) loadStoredLadder(id);
 });
 
+// Every action on this page ends by loading the accounts again, and any of them may finish a step.
+watch([selectedId, data], ([id]) => loadGuide(id));
+
 /** Fill the protocol draft from the selected account. */
 function syncProtocolDraft() {
     const account = connection.value;
@@ -325,8 +330,8 @@ function syncProtocolDraft() {
         protocol: account?.protocol ?? 'json2',
         protocol_mode: account?.protocol_mode ?? 'automatic',
         configured_series: account?.configured_series ?? '',
-        hosting_type: account?.hosting_type ?? '',
-        edition: account?.edition ?? '',
+        hosting_type: account?.server?.hosting_type ?? '',
+        edition: account?.server?.edition ?? '',
         auth_login: account?.auth_login ?? '',
     };
 }
@@ -357,7 +362,6 @@ async function saveProtocol(detect) {
             detect,
         });
 
-        protocolChoices.value = body?.data ?? null;
         protocolWarnings.value = body?.meta?.warnings ?? [];
 
         await load();
@@ -368,15 +372,15 @@ async function saveProtocol(detect) {
          * the old one, so the account reads degraded until it is tested again — and an owner who
          * is not told that will read the degraded badge as a new fault.
          */
-        if (body?.meta?.must_be_tested_again) {
-            ui.toast(t('admin.odoo.protocol.retestNeeded'), 'warning');
-        } else if (body?.meta?.detection?.switched) {
+        if (body?.meta?.detection?.switched) {
             ui.toast(
                 t('admin.odoo.protocol.switchedTo', {
                     protocol: t(`admin.odoo.protocol.name.${body.meta.detection.detected}`, {}, body.meta.detection.detected),
                 }),
                 'success',
             );
+        } else if (body?.meta?.must_be_tested_again) {
+            ui.toast(t('admin.odoo.protocol.retestNeeded'), 'warning');
         } else {
             ui.toast(t('app.saved'), 'success');
         }
@@ -421,6 +425,87 @@ async function loadStoredLadder(id) {
 
         ladder.value = null;
         ladderFor.value = null;
+    }
+}
+
+/*
+ * What is left before this account can be synchronised. Read again after every change on this page,
+ * because each of them may finish a step or undo one.
+ */
+const guide = ref(null);
+/** Why the last test signed nobody in. Shown until the next test, or until another account is chosen. */
+const testFailure = ref(null);
+let follow = null;
+
+const shownGuide = computed(() => (guide.value?.data?.connection_id === selectedId.value ? guide.value : null));
+const setupIsOpen = computed(() => shownGuide.value !== null
+    && (testFailure.value !== null || !shownGuide.value.data.complete || Boolean(shownGuide.value.meta?.check?.says)));
+
+async function loadGuide(id) {
+    window.clearTimeout(follow);
+
+    if (id === null) return;
+
+    let read = null;
+
+    try {
+        read = await admin.odooSetup(id);
+    } catch {
+        // The rest of the page says what it knows about the account. A card that says nothing is
+        // better than a step that is no longer the next one.
+    }
+
+    if (selectedId.value !== id) return;
+
+    const wasReading = guide.value?.data?.connection_id === id && guide.value.meta?.check?.state === 'reading';
+    guide.value = read;
+
+    if (read?.meta?.check?.state === 'reading') {
+        follow = window.setTimeout(() => loadGuide(id), 5000);
+    } else if (wasReading) {
+        // The companies and the models have just come in.
+        await load();
+        capabilities.load();
+    }
+}
+
+onBeforeUnmount(() => window.clearTimeout(follow));
+
+/** What the button of the next step does. */
+function actOn(step) {
+    switch (step) {
+        case 'host_authorized': return authoriseHost();
+        case 'host_approved': return approveHost();
+        case 'credential': keyOpen.value = true; return null;
+        case 'companies_selected': return router.push({ path: '/admin/companies' });
+        case 'activated':
+            if (connection.value?.provider !== 'mock') return setActive(true);
+            providerOpen.value = true;
+
+            return null;
+        case 'synchronised': return router.push({ path: '/admin/sync', query: { connection: String(selectedId.value) } });
+        default: return testConnection();
+    }
+}
+
+/** The list above holds the address as well, so it is drawn again once this account's is on it. */
+const hostsDrawn = ref(0);
+
+async function authoriseHost() {
+    const host = connection.value?.host?.host;
+    if (!host || busy.value || !window.confirm(t('admin.odoo.setup.authoriseConfirm', { host }))) return;
+
+    busy.value = true;
+
+    try {
+        await admin.authorizeOdooHost({ host });
+        hostsDrawn.value += 1;
+        ui.toast(t('admin.odoo.hosts.authorized'), 'success');
+        await load();
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+    } finally {
+        busy.value = false;
     }
 }
 
@@ -519,19 +604,34 @@ async function clearKey() {
     }
 }
 
+/** What the server says of a version nobody has tested, once it has asked for a second yes. */
+const untested = ref(null);
+const untestedAck = ref(false);
+
+function closeProvider() {
+    providerOpen.value = false;
+    providerAck.value = false;
+    untested.value = null;
+    untestedAck.value = false;
+}
+
 async function switchProvider(provider) {
     busy.value = true;
     try {
         await admin.switchProvider(selectedId.value, {
             provider,
             ...(provider === 'json2' ? { acknowledge_demo_data_replaced: true } : {}),
+            ...(untestedAck.value ? { acknowledge_unverified_version: true } : {}),
         });
-        providerOpen.value = false;
-        providerAck.value = false;
+        closeProvider();
         ui.toast(t('app.saved'), 'success');
         await load();
     } catch (cause) {
-        ui.toast(cause.message, 'danger');
+        if (cause?.error === 'version_not_verified') {
+            untested.value = cause.payload?.meta?.says ?? null;
+        } else {
+            ui.toast(cause.message, 'danger');
+        }
     } finally {
         busy.value = false;
     }
@@ -541,39 +641,51 @@ async function testConnection() {
     // The account is named in the question. With several connected, "test the connection" is
     // not a question anybody can answer.
     if (!window.confirm(t('admin.odoo.testConfirmFor', { name: connection.value?.name ?? '' }))) return;
+    const asked = selectedId.value;
     busy.value = true;
+    testFailure.value = null;
     try {
-        const result = await admin.testOdoo(selectedId.value);
-        /*
-         * What was verified, rung by rung, kept for the panel below.
-         *
-         * The toast used to carry `result.message` alone — "Connected. 0 company(ies) visible" —
-         * which is how an account whose every field discovery failed came to sit under a green
-         * tick. The verdict now comes from the ladder, and the rungs are drawn out rather than
-         * summarised into a word.
-         */
-        ladder.value = result.meta?.capabilities ?? null;
-        ladderVerified.value = result.meta?.capabilities_verified ?? null;
-        // The account this ladder is about, stamped at the moment it is set rather than inferred
-        // later: a reader who switches account mid-test must not be shown this result.
-        ladderFor.value = ladder.value ? selectedId.value : null;
-        ladderCheckedAt.value = new Date().toISOString();
+        const result = await admin.testOdoo(asked);
+        const { meta } = result;
+        keepLadder(asked, result);
 
-        ui.toast(
-            result.meta?.capabilities_verified === false
-                ? t('admin.odoo.capabilityIncomplete', {
-                    step: t(`admin.odoo.capability.${result.meta?.capabilities_failed_at}`, {}, result.meta?.capabilities_failed_at ?? ''),
-                })
-                : (result.meta?.warning ?? result.meta?.result?.message ?? t('app.saved')),
-            result.meta?.capabilities_verified === false || result.meta?.warning ? 'warning' : 'success',
-        );
-        await load();
+        if (meta?.capabilities_verified === false) {
+            // Signed in, and stopped before everything a synchronisation needs was shown to work. Where
+            // Odoo refused nothing and simply showed nothing, the next step says so by itself.
+            if (selectedId.value === asked) testFailure.value = meta.failure;
+            ui.toast(t('admin.odoo.capabilityIncomplete', {
+                step: t(`admin.odoo.capability.${meta.capabilities_failed_at}`, {}, meta.capabilities_failed_at ?? ''),
+            }), 'warning');
+        } else {
+            ui.toast(meta?.warning ?? meta?.note ?? t('admin.odoo.testPassed'), meta?.warning ? 'warning' : 'success');
+        }
     } catch (cause) {
-        ui.toast(cause.message, 'danger');
-        await load();
+        const failure = cause?.payload?.meta?.failure ?? null;
+
+        if (failure !== null && selectedId.value === asked) {
+            testFailure.value = failure;
+            keepLadder(asked, cause.payload);
+        }
+
+        ui.toast(failure === null ? cause.message : failure.title[locale.value === 'ar' ? 'ar' : 'en'], 'danger');
     } finally {
+        await load();
         busy.value = false;
     }
+}
+
+/*
+ * What a test showed, rung by rung, under the account it was asked of. A reader who chose another
+ * account while it ran is not shown this one's answer. The demo shows nothing about a server and sends
+ * no rungs.
+ */
+function keepLadder(asked, result) {
+    if (selectedId.value !== asked) return;
+
+    ladder.value = result.meta?.capabilities ?? null;
+    ladderVerified.value = result.meta?.capabilities_verified ?? null;
+    ladderFor.value = ladder.value ? selectedId.value : null;
+    ladderCheckedAt.value = new Date().toISOString();
 }
 
 /*
@@ -681,7 +793,7 @@ onMounted(async () => {
                 adding an account, not a property of an account that already exists. It is the
                 first thing an owner needs and the last thing they could do.
             -->
-            <AuthorizedHosts />
+            <AuthorizedHosts :key="hostsDrawn" />
 
             <UiCard :title="t('admin.odoo.accounts')" :subtitle="t('admin.odoo.accountsHint')">
                 <ConnectionList
@@ -701,6 +813,15 @@ onMounted(async () => {
             />
 
             <template v-else-if="connection">
+                <SetupGuide
+                    v-if="setupIsOpen"
+                    :guide="shownGuide"
+                    :account="connection"
+                    :failure="testFailure"
+                    :busy="busy"
+                    @act="actOn"
+                />
+
                 <UiCard :title="connection.name" :subtitle="several ? t('admin.odoo.administering') : null">
                     <template #actions>
                         <StatusChip
@@ -978,7 +1099,7 @@ onMounted(async () => {
                                 :disabled="!key?.installed && connection.provider === 'mock'"
                                 @click="connection.provider === 'mock' ? (providerOpen = true) : switchProvider('mock')"
                             >
-                                {{ connection.provider === 'mock' ? t('admin.odoo.providerJson2') : t('admin.odoo.providerMock') }}
+                                {{ connection.provider === 'mock' ? t('admin.odoo.setup.act.goLive') : t('admin.odoo.setup.act.goBack') }}
                             </UiButton>
                         </div>
                     </div>
@@ -1085,16 +1206,25 @@ onMounted(async () => {
             </template>
         </UiModal>
 
-        <UiModal :open="providerOpen" :title="t('admin.odoo.providerJson2')" size="sm" @close="providerOpen = false">
-            <AlertBanner tone="warning" icon="!" :title="t('freshness.demo')" :body="t('freshness.demoBody')" />
+        <UiModal :open="providerOpen" :title="t('admin.odoo.setup.act.goLive')" size="sm" @close="closeProvider">
+            <AlertBanner tone="warning" icon="!" :title="t('freshness.demo')" :body="t('admin.odoo.setup.goLiveBody', { name: connection?.name ?? '' })" />
             <div class="ack">
-                <UiSwitch v-model="providerAck" :label="t('app.confirm')" />
+                <UiSwitch v-model="providerAck" :label="t('admin.odoo.setup.goLiveAck')" />
             </div>
+            <template v-if="untested">
+                <AlertBanner class="ack" tone="warning" icon="!" :title="t('admin.odoo.setup.untested')" :body="locale === 'ar' ? untested.ar : untested.en" />
+                <div class="ack">
+                    <UiSwitch v-model="untestedAck" :label="t('admin.odoo.setup.untestedAck')" />
+                </div>
+            </template>
             <template #footer>
-                <UiButton variant="ghost" @click="providerOpen = false">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="primary" :disabled="!providerAck" :loading="busy" @click="switchProvider('json2')">
-                    {{ t('app.confirm') }}
-                </UiButton>
+                <UiButton variant="ghost" @click="closeProvider">{{ t('app.cancel') }}</UiButton>
+                <UiButton
+                    variant="primary"
+                    :disabled="!providerAck || (untested !== null && !untestedAck)"
+                    :loading="busy"
+                    @click="switchProvider('json2')"
+                >{{ t('admin.odoo.setup.act.goLive') }}</UiButton>
             </template>
         </UiModal>
 

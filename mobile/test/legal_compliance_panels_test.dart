@@ -13,6 +13,7 @@ import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'compliance_answers.dart';
 import 'compliance_pages.dart';
 import 'legal_screen.dart';
+import 'legal_texts.dart' show changeRow;
 
 const _notConnected = {
   'key': 'example_source',
@@ -336,13 +337,21 @@ final _changes = tool('regulatory_change_impact', 'Changes in the law', 'تغي�
   'changes',
 ]);
 
-const _changedTexts = {
+final _changedTexts = {
   'data': [
-    {
-      'source': {'name': 'Example Gazette', 'name_ar': 'الجريدة التجريبية'},
-      'checked_at': '2026-12-20T06:00:00+00:00',
-    },
+    changeRow(
+      over: {
+        'source': {
+          'id': 21,
+          'name': 'Example Gazette',
+          'name_ar': 'الجريدة التجريبية',
+          'country_code': 'KW',
+          'jurisdiction': {'id': 1, 'name': 'Kuwait', 'name_ar': 'الكويت'},
+        },
+      },
+    ),
   ],
+  'meta': {'total': 2, 'unread': 1},
 };
 
 // ─── Search and reports ───
@@ -615,14 +624,19 @@ void main() {
         tester,
         LegalModule.controls,
         page: areaOf('regulatory_change_impact'),
-        answers: panelOf(_changes, const {'/legal/sources/pending-changes': _changedTexts}),
+        answers: panelOf(_changes, {'/legal/changes': _changedTexts}),
       );
 
       inOrder(page, const [
         'Changed texts nobody has read again',
+        '1 more has been read and waits for a decision.',
         'A page that reads differently is not yet a change in the law.',
         'Example Gazette',
       ]);
+      expect(page.asked.lastWhere((one) => one.path == '/legal/changes').query, {
+        'state': 'open',
+        'module': 'regulatory_change_impact',
+      });
     });
 
     testWidgets('a search that finds nothing says what it did not look through', (tester) async {
@@ -965,7 +979,7 @@ void main() {
   group('in both languages', () {
     /// Names, numbers and what somebody typed, which stay as they were written.
     final written = RegExp(
-      r'Example (Reviewer|Director)|Test reader|First Trading|Payment log|PAY-1|CR-77|INV/2026/00267|CSV',
+      r'Example (Reviewer|Director|owner)|Test reader|First Trading|Payment log|PAY-1|CR-77|INV/2026/00267|CSV',
     );
     final pages = <String, (String, Map<String, Object>)>{
       'controls': ('internal_controls', _controls([_control()], coverage: _nothingToMeasure)),
@@ -976,7 +990,7 @@ void main() {
       'invoices': ('e_invoicing', panelOf(_invoicing, _invoices)),
       'changed texts': (
         'regulatory_change_impact',
-        panelOf(_changes, const {'/legal/sources/pending-changes': _changedTexts}),
+        panelOf(_changes, {'/legal/changes': _changedTexts}),
       ),
       'a search': ('legal_knowledge_search', panelOf(_search, const {})),
       'reports': ('compliance_reports', panelOf(_reports, _reportAnswers)),

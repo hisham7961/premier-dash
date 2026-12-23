@@ -95,6 +95,7 @@ const readings = computed(() => props.legal.readings.map((reading) => ({
   <section class="basis">
     <p class="basis__head">
       <StatusChip :tone="TONES[legal.standing] ?? 'neutral'" :label="word(`standing.${legal.standing}`)" />
+      <StatusChip v-if="legal.draft" tone="neutral" :label="word('draft')" />
       <bdi v-if="about" class="basis__about">{{ about }}</bdi>
     </p>
     <details v-if="readings.length > 0" class="basis__more">

@@ -10,6 +10,7 @@ use App\Domain\Ai\Benchmark\BenchmarkCorpus;
 use App\Domain\Ai\Benchmark\BenchmarkMeasure;
 use App\Domain\Ai\Benchmark\BenchmarkRunner;
 use App\Domain\Ai\Benchmark\BenchmarkVersions;
+use App\Domain\Ai\Benchmark\LegalFailure;
 use App\Http\Controllers\Controller;
 use App\Jobs\RunAiBenchmark;
 use App\Models\AiBenchmarkCase;
@@ -55,6 +56,12 @@ use Illuminate\Validation\Rule;
  */
 final class AiBenchmarkController extends Controller
 {
+    /** Said wherever models are set beside each other: two of them wrong in the same way still agree. */
+    private const AGREEMENT = [
+        'en' => 'Models agreeing with one another is no evidence of what the law says. Only an approved version of a rule, with its source, states that. No result here approves a rule, changes a figure or routes a question.',
+        'ar' => 'اتفاق النماذج على جواب ليس دليلاً على ما يقوله القانون. فلا يقرّر ذلك إلا نسخة معتمدة من قاعدة مع مصدرها. ولا تعتمد أي نتيجة هنا قاعدةً، ولا تغيّر رقماً، ولا توجّه سؤالاً.',
+    ];
+
     /** What a comparison can be made of, and what it would cost. */
     public function index(Request $request, CompanyContext $companies): JsonResponse
     {
@@ -71,6 +78,7 @@ final class AiBenchmarkController extends Controller
                 'version' => BenchmarkCorpus::version(),
                 'cases' => $cases,
                 'sample_sizes' => BenchmarkCorpus::sampleSizes(),
+                'cases_by_failure' => BenchmarkCorpus::casesByFailure(),
                 'exported' => BenchmarkCorpus::exists(),
             ],
             'versions' => [
@@ -79,6 +87,8 @@ final class AiBenchmarkController extends Controller
             ],
             'measures' => array_values(BenchmarkMeasure::all()),
             'categories' => array_values(BenchmarkCategory::all()),
+            'failures' => array_values(LegalFailure::all()),
+            'agreement' => self::AGREEMENT,
             'halves' => [
                 'fixture' => [
                     'en' => 'The deterministic suite. No model is asked anything: the application is asked the corpus\'s questions and its answers are checked against figures calculated by hand from a written-down fixture. It runs in CI and costs nothing.',
@@ -255,8 +265,10 @@ final class AiBenchmarkController extends Controller
             // taken on different corpora are not comparable, and a table that showed them
             // together without saying so would be worse than not having the table.
             'comparable' => $versions->count() === 1,
+            'agreement' => self::AGREEMENT,
             'runs' => $runs->map(fn (AiBenchmarkRun $run): array => $this->runPayload($run))->values(),
             'measures' => array_values(BenchmarkMeasure::all()),
+            'failures' => array_values(LegalFailure::all()),
         ]);
     }
 

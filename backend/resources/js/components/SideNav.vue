@@ -37,6 +37,7 @@ const groups = computed(() => [
             { to: '/sales', label: t('nav.sales'), icon: 'sales', permission: 'sales.view' },
             { to: '/subscriptions', label: t('nav.subscriptions'), icon: 'subscriptions', permission: 'sales.view' },
             { to: '/finance', label: t('nav.finance'), icon: 'finance', permission: 'finance.view' },
+            { to: '/finance/consolidation', label: t('nav.consolidation'), icon: 'consolidation', permission: 'finance.view_consolidation' },
             { to: '/inventory', label: t('nav.inventory'), icon: 'inventory', permission: 'inventory.view' },
         ],
     },

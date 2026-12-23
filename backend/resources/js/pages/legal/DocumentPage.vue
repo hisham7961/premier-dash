@@ -30,6 +30,7 @@ import { saveResponse } from '../../lib/download.js';
 import { FILE_NOTE, named, titleOf } from '../../lib/legalWords.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { useCopies } from '../../composables/useCopies.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useLegalVocabulary } from '../../stores/legalVocabulary.js';
 import { useI18n } from '../../i18n/index.js';
@@ -83,8 +84,9 @@ const maySave = computed(() => auth.can('legal.manage_documents'));
 const isAskedAbout = computed(() => paper.value.classification === 'contract' && !paper.value.privilege);
 
 const fetching = useAct();
+const { fileOf } = useCopies();
 const download = () => fetching.run(async () => {
-    await saveResponse(await api.downloadDocument(paper.value.legal_entity_id, paper.value.id), paper.value.original_name ?? `document-${paper.value.id}`);
+    await saveResponse(await fileOf(paper.value.legal_entity_id, paper.value.id), paper.value.original_name ?? `document-${paper.value.id}`);
 });
 
 const replacing = ref(false);
@@ -154,7 +156,7 @@ function replaced(document) {
 .column { display: grid; align-content: start; gap: 28px; min-width: 0; }
 /* A narrow column: the button stays at the end of its heading, level with it, and its words end
    where the column does. */
-.column :deep(.section__names) { flex-basis: 9rem; }
+.column :deep(.section__names) { flex-basis: 7rem; }
 .column :deep(.section__head) { align-items: center; }
 .column :deep(.section__head > .btn) { margin-block: -4px; margin-inline-end: -11px; }
 @media (min-width: 1100px) {

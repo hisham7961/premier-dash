@@ -65,6 +65,9 @@ final class ExportAiCorpus extends Command
                 'task' => $case['task'] ?? null,
                 'tool' => $case['tool'] ?? null,
                 'arguments' => (array) ($case['arguments'] ?? []),
+                // Only on the cases that have them, so that the rest are exported as they were.
+                ...(isset($case['examines']) ? ['examines' => (string) $case['examines']] : []),
+                ...(($case['refused_to_everybody'] ?? false) === true ? ['expect_refusal' => true] : []),
             ];
         }
 

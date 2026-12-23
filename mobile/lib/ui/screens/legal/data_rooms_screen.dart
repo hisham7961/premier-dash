@@ -130,7 +130,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
     return RowTile(
       title: isolated('${row['name'] ?? ''}'),
       quiet: const {'over', 'ended'}.contains(row['state']),
-      chips: [stateOf(strings, row, roomSignals)],
+      chips: [roomState(strings, row, waits: row['waits_for_approval'] == true)],
       lines: [
         isolated('${row['recipient'] ?? ''}'),
         daysOf(context, row),

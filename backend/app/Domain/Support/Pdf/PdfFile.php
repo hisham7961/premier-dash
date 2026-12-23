@@ -105,6 +105,12 @@ final class PdfFile
         return $value;
     }
 
+    /** A name as it is meant. One can be written with a letter spelled out, which hides it from whoever looks for it. */
+    public static function name(string $written): string
+    {
+        return (string) preg_replace_callback('~#([0-9A-Fa-f]{2})~', static fn (array $code): string => chr((int) hexdec($code[1])), $written);
+    }
+
     /** The bytes of a stream packed the usual way, or as they are. Any other way is not needed here and is refused. */
     public function opened(PdfStream $stream): string
     {
@@ -447,10 +453,8 @@ final class PdfFile
                 return new PdfDict($of);
             }
 
-            $name = self::matched('~\G/[^\x00\s()<>\[\]{}/%]*~A', $in, $at);
-            // A name may be written with a letter spelled out, which hides it from whoever looks for it.
-            $name = (string) preg_replace_callback('~#([0-9A-Fa-f]{2})~', static fn (array $code): string => chr((int) hexdec($code[1])), substr($name, 1));
-            $of[$name] = $this->value($in, $at, $deep + 1);
+            $name = self::name(self::matched('~\G/[^\x00\s()<>\[\]{}/%]*~A', $in, $at));
+            $of[substr($name, 1)] = $this->value($in, $at, $deep + 1);
         }
     }
 

@@ -3,7 +3,7 @@
  * Every paper kept with a letter, what each one is there for, and taking a copy of it.
  *
  * A copy is asked for through the letter, so whoever may no longer read the letter may no longer
- * have its papers either.
+ * have its papers either. Somebody from outside is given theirs on their own pages.
  */
 import { ref } from 'vue';
 import PageSection from '../../PageSection.vue';
@@ -15,12 +15,14 @@ import { isolateFigures } from '../../figureText.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { saveResponse } from '../../../lib/download.js';
 import { useAct } from '../../../composables/useAct.js';
+import { useCopies } from '../../../composables/useCopies.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ letter: { type: Object, required: true } });
 
 const { t, locale } = useI18n();
 const { busy, refusals, run } = useAct();
+const { fileOf } = useCopies();
 
 const purpose = (paper) => paper.held_as.map((as) => t(`legal.letter.evidence.as.${as}`)).join(locale.value === 'ar' ? '، ' : ', ');
 /** A file nobody could read is said to be so here, because its words will be missing everywhere else. */
@@ -32,8 +34,10 @@ const taking = ref(null);
 function take(paper) {
     taking.value = paper.id;
 
+    const { id, legal_entity_id: entity } = props.letter;
+
     return run(async () => {
-        await saveResponse(await api.downloadEvidence(props.letter.legal_entity_id, props.letter.id, paper.id), paper.original_name ?? `document-${paper.id}`);
+        await saveResponse(await fileOf(entity, paper.id, () => api.downloadEvidence(entity, id, paper.id)), paper.original_name ?? `document-${paper.id}`);
     });
 }
 </script>

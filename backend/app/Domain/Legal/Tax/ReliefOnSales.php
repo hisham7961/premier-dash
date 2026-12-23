@@ -8,8 +8,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
-use Closure;
-use Illuminate\Database\Query\Builder;
 
 /**
  * What one approved relief takes off the tax on a period's sales, and on how many it is still open.
@@ -26,10 +24,10 @@ final readonly class ReliefOnSales
 
     /**
      * @param  list<int>  $companies
-     * @param  (Closure(Builder): mixed)|null  $only  which sales, where the tax goes by place
+     * @param  SoldTo|null  $only  the customers whose sales are meant, where the tax goes by place
      * @return array{covered: ?Part, open: ?Part}
      */
-    public function of(string $key, RatesInForce $rates, string $tax, LegalEntity $entity, array $companies, TaxCurrency $in, ?Closure $only = null): array
+    public function of(string $key, RatesInForce $rates, string $tax, LegalEntity $entity, array $companies, TaxCurrency $in, ?SoldTo $only = null): array
     {
         $parts = ['covered' => null, 'open' => null];
 
@@ -62,7 +60,7 @@ final readonly class ReliefOnSales
      * @param  list<int>  $companies
      * @return array<string, array<string, mixed>> by what the rules read of each sale
      */
-    private function sales(RatesInForce $rates, array $stretch, string $tax, LegalEntity $entity, array $companies, TaxCurrency $in, ?Closure $only, SupposedRelief $supposing): array
+    private function sales(RatesInForce $rates, array $stretch, string $tax, LegalEntity $entity, array $companies, TaxCurrency $in, ?SoldTo $only, SupposedRelief $supposing): array
     {
         $answer = $this->decision->over(
             $companies, $stretch['from'], $stretch['to'], $stretch['governing'], $in,

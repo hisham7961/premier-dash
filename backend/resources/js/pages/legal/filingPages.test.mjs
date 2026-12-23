@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inOrder, times, visit as open, written } from '../../testing/visit.mjs';
+import { fromOutside } from '../../testing/legal.mjs';
 
 /** Every page is also read for a word nobody wrote: a key that has no sentence prints itself. */
 const visit = (path, answers, options, look = () => {}) => open(path, answers, options, async (page) => {
@@ -253,6 +254,17 @@ test('every document says what it is, what its checks found and which one the fi
             'CSV', 'It holds figures your role does not open', 'XLSX', 'The file is no longer kept');
         assert.equal(page.all('button').filter((piece) => piece.text().trim() === 'Download').length, 2, 'only what can be downloaded offers to be');
     });
+});
+
+test('a document is offered to somebody from outside only where their engagement gives them copies', async () => {
+    const one = whole(1, 'draft', { documents: [document(9)] });
+
+    for (const [may, offers] of [[[], 0], [['reports.export'], 1]]) {
+        await visit('/legal/filings/1?view=documents&entity=1', at(1, one, { '/auth/me': fromOutside(['filings'], ...may) }), {}, (page) => {
+            assert.match(page.text(), /PDF, in English/);
+            assert.equal(page.all('button').filter((piece) => piece.text().trim() === 'Download').length, offers);
+        });
+    }
 });
 
 /* ── Signing ──────────────────────────────────────────────────────────────────────────── */

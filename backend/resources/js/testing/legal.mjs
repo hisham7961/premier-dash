@@ -23,6 +23,22 @@ export function legalEntities(...entities) {
     return { data: rows, meta: { registered: rows.length, planned: 0, scope: { entity_ids: rows.map((row) => row.id), is_combined: false, connection_ids: [1] } } };
 }
 
+/**
+ * `GET /auth/me` for somebody from outside the business, engaged by the first entity: which parts it
+ * opens to them, and what they may do there beside reading.
+ */
+export const fromOutside = (areas, ...may) => ({
+    user: {
+        id: 41, name: 'Salem Example', from_outside: true, is_owner: false, permissions: [], companies: [], selected_company_ids: [],
+        security: { must_change_password: false, two_factor_enabled: true }, preferences: { locale: 'en', reporting_currency: 'KWD' },
+        engagements: [{
+            id: 4, state: 'standing', areas, permissions: ['legal.view', ...may],
+            entity: { id: 1, name: 'First Trading Company W.L.L.', name_ar: 'شركة الأولى للتجارة ذ.م.م' },
+        }],
+    },
+    demo_mode: false, server_time: '2026-12-22T09:00:00Z',
+});
+
 /** `GET /legal/choices/view`: the places and the activities a register can be narrowed to. */
 export const legalChoices = () => ({
     data: {

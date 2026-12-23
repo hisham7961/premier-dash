@@ -266,6 +266,65 @@ void main() {
     expect(find.text(link), findsNothing);
   });
 
+  testWidgets(
+    'a room somebody else has to agree to says that it waits, in the list and by itself',
+    (tester) async {
+      final asked = {'asked_by': 'Reem Example', 'asked_at': '2026-12-21T08:00:00Z'};
+      final waits = {
+        'released_at': null,
+        'state': 'preparing',
+        'state_label': named('Being prepared', 'قيد الإعداد'),
+      };
+      final list = await openLegalScreen(
+        tester,
+        LegalModule.dataRoom,
+        permissions: looksAfterAdvisers,
+        answers: {
+          _rooms: {
+            'data': [
+              {
+                ...room(waits)['data'] as Json,
+                'papers': 1,
+                'links_standing': 0,
+                'waits_for_approval': true,
+              },
+            ],
+            'meta': {...room()['meta'] as Json, 'total': 1, 'current_page': 1, 'last_page': 1},
+          },
+        },
+      );
+      expect(list.lines, contains(en('legal.adviser.waitsForApproval')));
+      expect(list.lines, isNot(contains('Being prepared')));
+
+      var page = await _room(tester, room({...waits, 'waiting': asked}));
+      expect(page.lines, contains(en('legal.adviser.waitsForApproval')));
+
+      // What was agreed to stays open while more is asked for, and both are said.
+      page = await _room(tester, room({'waiting': asked}));
+      expect(page.lines, contains('Open'));
+      expect(page.lines, isNot(contains(en('legal.adviser.waitsForApproval'))));
+      expect(page.says('asked for more to be released on'), isTrue);
+      expect(page.says('Kuwait Time'), isTrue);
+    },
+  );
+
+  testWidgets('a paper added later is released by itself, and not the room again', (tester) async {
+    final whole = room();
+    final papers = (whole['data'] as Json)['documents'] as List;
+    final page = await _room(
+      tester,
+      room({
+        'documents': [
+          ...papers,
+          {...papers.first as Json, 'id': 12, 'document_id': 2, 'released': false},
+        ],
+      }),
+    );
+
+    expect(page.lines, contains(en('legal.room.release.again')));
+    expect(page.lines, isNot(contains(en('legal.room.release.title'))));
+  });
+
   testWidgets('nobody is given a link to a room that was not agreed to', (tester) async {
     final whole = room();
     final page = await _room(tester, {

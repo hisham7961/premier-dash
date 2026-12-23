@@ -1,0 +1,148 @@
+<script setup>
+/*
+ * What is left before one Odoo account can be synchronised: every step with its state, the one to do
+ * next with its reason, and what Odoo said this account's user may do.
+ *
+ * The server decides the order, the state and the sentences, and this draws them. It never offers two
+ * things to do, because the later one is refused until the earlier one is done.
+ */
+import { computed } from 'vue';
+import UiCard from '../UiCard.vue';
+import UiButton from '../UiButton.vue';
+import StatusChip from '../StatusChip.vue';
+import AlertBanner from '../AlertBanner.vue';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    /** The answer of `GET /admin/odoo/{id}/setup`. */
+    guide: { type: Object, required: true },
+    account: { type: Object, required: true },
+    /** Why the last test signed nobody in, as the server puts it, or null. */
+    failure: { type: Object, default: null },
+    busy: { type: Boolean, default: false },
+});
+
+const emit = defineEmits(['act']);
+
+const { t, locale } = useI18n();
+
+const TONES = { done: 'positive', waiting: 'warning', blocked: 'neutral' };
+
+const steps = computed(() => {
+    const said = new Map((props.guide.meta?.steps ?? []).map((step) => [step.key, step]));
+
+    return (props.guide.data?.steps ?? []).map((step) => ({ ...step, title: said.get(step.key)?.title ?? step.key, says: said.get(step.key)?.reason ?? null }));
+});
+
+const next = computed(() => steps.value.find((step) => step.key === props.guide.data?.next) ?? null);
+const check = computed(() => props.guide.meta?.check ?? {});
+const reading = computed(() => check.value.state === 'reading');
+
+/** What Odoo said about the user of this account, each list only where it has something in it. */
+const rights = computed(() => ['may_change', 'may_not_read', 'unanswered']
+    .map((key) => ({ key, models: check.value[key] ?? [] }))
+    .filter((group) => group.models.length > 0));
+
+/** What the button of the next step says. None while what it waits for is being read. */
+const act = computed(() => {
+    switch (next.value?.key) {
+        case 'host_authorized': return t('admin.odoo.setup.act.authorise');
+        case 'host_approved': return t('admin.odoo.approval.approve');
+        case 'credential': return t('admin.odoo.installKey');
+        case 'companies_selected': return t('admin.odoo.setup.act.companies');
+        case 'activated': return t(props.account.provider === 'mock' ? 'admin.odoo.setup.act.goLive' : 'admin.odoo.setup.act.switchOn');
+        case 'synchronised': return t('admin.odoo.setup.act.synchronise');
+        case undefined: return null;
+        default: return reading.value ? null : t('admin.odoo.testConnection');
+    }
+});
+</script>
+
+<template>
+    <UiCard
+        :title="t('admin.odoo.setup.title', { name: account.name })"
+        :subtitle="t('admin.odoo.setup.progress', { done: guide.data.done, total: guide.data.total })"
+    >
+        <AlertBanner
+            v-if="failure"
+            tone="danger"
+            icon="!"
+            :title="locale === 'ar' ? failure.title.ar : failure.title.en"
+            :body="locale === 'ar' ? failure.fix.ar : failure.fix.en"
+        />
+        <AlertBanner v-if="check.says" :tone="reading ? 'info' : 'warning'" :icon="reading ? 'i' : '!'" :body="check.says" />
+
+        <div v-if="next" class="next">
+            <div>
+                <p class="next__title">{{ next.title }}</p>
+                <p v-if="next.says && !reading" class="next__why">{{ next.says }}</p>
+            </div>
+            <UiButton v-if="act" variant="primary" size="sm" :loading="busy" @click="emit('act', next.key)">{{ act }}</UiButton>
+        </div>
+
+        <dl v-if="rights.length" class="rights">
+            <div v-for="group in rights" :key="group.key">
+                <dt>{{ t(`admin.odoo.setup.rights.${group.key}`) }}</dt>
+                <dd><bdi v-for="model in group.models" :key="model" dir="ltr">{{ model }}</bdi></dd>
+            </div>
+        </dl>
+
+        <ol class="steps">
+            <li v-for="step in steps" :key="step.key">
+                <span>{{ step.title }}</span>
+                <StatusChip :tone="TONES[step.state] ?? 'neutral'" :label="guide.meta?.states?.[step.state] ?? step.state" />
+            </li>
+        </ol>
+    </UiCard>
+</template>
+
+<style scoped>
+.next {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 24px;
+    flex-wrap: wrap;
+    padding-block-end: 14px;
+}
+.next > div { flex: 1 1 320px; }
+.next__title { margin: 0; font-weight: 600; }
+.next__why { margin: 4px 0 0; color: var(--text-muted); max-inline-size: 72ch; }
+.rights {
+    display: grid;
+    gap: 10px 24px;
+    margin: 0 0 14px;
+}
+@media (min-width: 900px) {
+    .rights { grid-template-columns: repeat(3, 1fr); }
+}
+.rights dt { font-weight: 600; font-size: 0.8125rem; }
+.rights dd { display: flex; flex-direction: column; margin: 4px 0 0; font-size: 0.8125rem; color: var(--text-muted); }
+.rights bdi { unicode-bidi: isolate; text-align: start; }
+.steps {
+    display: grid;
+    gap: 0 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    border-block-start: 1px solid var(--border);
+}
+@media (min-width: 900px) {
+    .steps { grid-template-columns: 1fr 1fr; }
+}
+.steps li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 7px;
+    border-block-end: 1px solid var(--border);
+    counter-increment: step;
+}
+.steps li > span:first-child::before {
+    content: counter(step) '. ';
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+</style>

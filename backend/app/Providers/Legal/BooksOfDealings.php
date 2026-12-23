@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
-use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
+use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\StatisticsPanel;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\Derived\DealingFigure;
@@ -36,9 +35,8 @@ use Illuminate\Support\Facades\DB;
  * same question put to the Data Explorer gives the same answer. Payments have no such cut there,
  * because the engine's payments are what customers paid and nothing else, so they are added up here.
  *
- * What a rule asks is asked on nobody's behalf and over exactly the books behind the entity. A
- * reader's permission is settled first and the sum is the same one: it does not change with whoever
- * is looking, and a company they have put out of view is not dropped from it in silence.
+ * What a rule asks is asked on nobody's behalf and over exactly the books behind the entity
+ * ({@see RecordSets}). A reader's permission is settled first and the sum is the same one.
  */
 final readonly class BooksOfDealings implements DealingsInTheBooks
 {
@@ -49,7 +47,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
     /** Whose country it is: the business's own, and its contact's where the business has none. */
     private const COUNTRY = "nullif(upper(trim(coalesce(nullif(business.country_code, ''), contact.country_code, ''))), '')";
 
-    public function __construct(private QueryEngine $engine, private CompanyContext $companies) {}
+    public function __construct(private QueryEngine $engine, private RecordSets $books) {}
 
     public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader): array|Metric
     {
@@ -57,11 +55,11 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
         }
 
-        $result = $this->companies->runOver($companies, function () use ($from, $to, $currency) {
-            $context = MetricContext::from($this->companies, DateRange::of($from, $to), $currency);
-
-            return $this->engine->run(AnalyticsQuery::forTheBooks(self::panel(), $context), $context);
-        });
+        $result = $this->books->ask(
+            $companies, $from, $to,
+            fn (MetricContext $over): QueryResult => $this->engine->run(AnalyticsQuery::forTheBooks(self::panel(), $over), $over),
+            $currency,
+        );
 
         $refused = $result->totals[self::SOLD] ?? null;
 
@@ -150,6 +148,27 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
         }
 
         return array_map(static fn (array $row): array => [...$row, 'amount' => Metric::summed($row['amount'])], array_values($rows));
+    }
+
+    public function withRelated(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $totals = [];
+
+        foreach (RelatedDealings::rows((int) $entity->id, $companies, $from, $to)
+            ->where('state', RelatedDealings::POSTED)
+            ->groupBy('party_id', 'flow', 'currency_code')
+            ->orderBy('party_id')->orderBy('currency_code')
+            ->selectRaw('party_id, flow, currency_code, count(*) as documents, sum(CASE WHEN reverses THEN -total ELSE total END) as amount')
+            ->get() as $row) {
+            $totals[(int) $row->party_id][] = [
+                'flow' => (string) $row->flow,
+                'currency' => (string) $row->currency_code,
+                'count' => (int) $row->documents,
+                'amount' => Money::fromDatabase($row->amount, (string) $row->currency_code),
+            ];
+        }
+
+        return $totals;
     }
 
     public function behind(DealingLine $line, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, int $perPage): LengthAwarePaginator

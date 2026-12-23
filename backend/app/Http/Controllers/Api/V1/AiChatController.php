@@ -614,7 +614,12 @@ class AiChatController extends Controller
                 : [],
             // What an answer about the law stands on, as the application recorded it, and the names of
             // the entities its figures and citations belong to. Null for an answer about anything else.
-            'legal' => $message->legal_basis === null ? null : [...$message->legal_basis, 'entities' => $this->named($message)],
+            'legal' => $message->legal_basis === null ? null : [
+                // A turn from before it was written down was a draft all the same.
+                'draft' => ! ($message->legal_basis['withdrawn'] ?? false),
+                ...$message->legal_basis,
+                'entities' => $this->named($message),
+            ],
             'attachments' => $message->relationLoaded('attachments')
                 ? $message->attachments->map(static fn (AiAttachment $a): array => [
                     'id' => $a->id,

@@ -1,0 +1,34 @@
+<script setup>
+/* One of the two documents of a dealing: which it is, whose, its day and what it comes to before tax. */
+import AmountCell from './AmountCell.vue';
+import { formatDate } from '../../lib/format.js';
+import { said } from '../../lib/consolidation.js';
+import { useI18n } from '../../i18n/index.js';
+
+defineProps({
+    /** Null where the reader does not hold the company it belongs to. */
+    document: { type: Object, default: null },
+});
+
+const { t, locale } = useI18n();
+</script>
+
+<template>
+  <div v-if="document" class="document">
+    <router-link :to="{ name: 'invoice', params: { id: document.id } }" class="document__name"><bdi>{{ document.name ?? t('consolidation.matches.noNumber') }}</bdi></router-link>
+    <span><bdi>{{ document.company?.name }}</bdi></span>
+    <span class="figures">{{ said(document.kind, locale) }}, {{ formatDate(document.on, locale) }}</span>
+    <span class="document__amount"><AmountCell :metric="document.untaxed" /></span>
+    <span v-if="document.reference" class="document__reference">{{ t('consolidation.matches.reference') }} <bdi>{{ document.reference }}</bdi></span>
+  </div>
+  <span v-else class="hidden">{{ t('consolidation.notYours') }}</span>
+</template>
+
+<style scoped>
+.document { display: grid; gap: 1px; min-width: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.document__name { font-size: 14px; font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.document__name:hover { text-decoration: underline; }
+.document__amount { font-size: 14px; font-weight: 600; color: var(--text); }
+.document__reference { overflow-wrap: anywhere; }
+.hidden { font-size: 13px; color: var(--text-muted); }
+</style>
