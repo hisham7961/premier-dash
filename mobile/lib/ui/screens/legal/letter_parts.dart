@@ -117,6 +117,20 @@ class LetterDeadline extends LetterPart {
           'date': period['from'] == null ? '' : day(context, period['from']),
         });
 
+    // Where the period runs in working days: what counting it passed over, or what nobody has on record
+    // yet, and the day it ends on by what is on record now.
+    final working = mapOrNull(period?['working']);
+    final ends = working?['ends_on'];
+
+    String? offDays(Json? working) => working == null || working['missing'] != null
+        ? null
+        : together(strings, [
+            if (working['weekend_days'] case final int weekend when weekend > 0)
+              strings.plural('legal.letter.deadline.weekendDays', weekend),
+            for (final off in rowsOf(working['holidays']))
+              '${named(inLanguage(strings, off['name'], off['name_ar']) ?? '')} (${day(context, off['on'])})',
+          ]);
+
     return LeadFigure(
       label: w(context, switch (days) {
         null || 0 => 'deadline.title',
@@ -172,6 +186,15 @@ class LetterDeadline extends LetterPart {
             if (passages.length > 1) w(context, 'deadline.several'),
             if (period != null) from(period),
             if (period?['day_type'] == 'unstated') w(context, 'deadline.unsure'),
+            if (offDays(working) case final days? when days.isNotEmpty)
+              w(context, 'deadline.passedOver', {'days': days}),
+            if (mapOrNull(working?['missing']) case final missing?)
+              w(context, 'deadline.missing.${missing['what']}', {
+                'place': named(nameOf(strings, letter['jurisdiction']) ?? ''),
+                'year': '${missing['year'] ?? ''}',
+              }),
+            if (!finished && on != null && ends != null && ends != on)
+              w(context, 'deadline.countsOtherwise', {'date': day(context, ends)}),
             if (on != null && deadline['zone'] != null)
               w(context, 'deadline.zone', {
                 'zone': named(nameOf(strings, letter['jurisdiction']) ?? deadline['zone']),

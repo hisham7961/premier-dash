@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Calendar\WorkingDays;
 use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Documents\Correspondence\Exchange;
 use App\Domain\Legal\Documents\Correspondence\NoticeReading;
@@ -87,7 +88,7 @@ final class LegalCorrespondenceView
     }
 
     /** @return array<string, mixed> */
-    public function row(LegalCorrespondence $letter, User $reader): array
+    public function row(LegalCorrespondence $letter, User $reader, WorkingDays $calendar = new WorkingDays): array
     {
         if (! $this->letters->reaches($letter)) {
             return $this->withheld($letter);
@@ -133,7 +134,7 @@ final class LegalCorrespondenceView
             'response_due_confidence' => $letter->response_due_confidence === null ? null : (string) $letter->response_due_confidence,
             'response_due_reviewed_at' => $letter->response_due_reviewed_at?->toIso8601String(),
             'deadline_actionable' => $letter->deadlineIsActionable(),
-            'deadline' => ResponseDeadline::of($letter, $answered),
+            'deadline' => ResponseDeadline::of($letter, $answered, calendar: $calendar),
             'answered' => $answered,
 
             ...$this->amount($letter, $reader),

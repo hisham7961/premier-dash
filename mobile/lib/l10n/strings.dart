@@ -2139,6 +2139,14 @@ const Map<String, String> _en = {
   'legal.letter.deadline.day': 'Day to answer by',
   'legal.letter.deadline.several':
       'The letter gives more than one day. Which of them applies is for a person to say.',
+  'legal.letter.deadline.passedOver': 'Not counted: {days}.',
+  'legal.letter.deadline.weekendDays': '{n} days of the weekend',
+  'legal.letter.deadline.weekendDaysOne': '{n} day of the weekend',
+  'legal.letter.deadline.missing.place': 'It is not said which country this letter is from, so its weekend and holidays are not known and the working days cannot be counted.',
+  'legal.letter.deadline.missing.weekend':
+      'The weekend in {place} is not on record, so the working days cannot be counted.',
+  'legal.letter.deadline.missing.holidays': 'The official holidays in {place} for {year} are not all on record, so the working days cannot be counted.',
+  'legal.letter.deadline.countsOtherwise': 'By the weekend and the holidays on record today, the period ends on {date}. Look at the day again.',
   'legal.letter.demand.title': 'What it asks for',
   'legal.letter.demand.none': 'Nothing has been noted yet.',
   'legal.letter.demand.unconfirmed': 'Copied from the letter. Nobody has confirmed it yet.',
@@ -14386,6 +14394,19 @@ const Map<String, String> _ar = {
   'legal.letter.deadline.none': 'لا تذكر موعداً',
   'legal.letter.deadline.day': 'موعد الرد',
   'legal.letter.deadline.several': 'تذكر الرسالة أكثر من موعد، وتحديد المعتمد منها يعود إلى شخص.',
+  'legal.letter.deadline.passedOver': 'لم يُحتسب: {days}.',
+  'legal.letter.deadline.weekendDays': '{n} يوماً من عطلة نهاية الأسبوع',
+  'legal.letter.deadline.weekendDaysOne': 'يوم واحد من عطلة نهاية الأسبوع',
+  'legal.letter.deadline.weekendDaysTwo': 'يومان من عطلة نهاية الأسبوع',
+  'legal.letter.deadline.weekendDaysFew': '{n} أيام من عطلة نهاية الأسبوع',
+  'legal.letter.deadline.missing.place':
+      'لم يُحدَّد البلد الذي صدرت منه الرسالة، فلا تُعرف عطلاته ولا يمكن عدّ أيام العمل.',
+  'legal.letter.deadline.missing.weekend':
+      'عطلة نهاية الأسبوع في {place} غير مسجَّلة، فلا يمكن عدّ أيام العمل.',
+  'legal.letter.deadline.missing.holidays':
+      'العطلات الرسمية في {place} لسنة {year} غير مسجَّلة كاملةً، فلا يمكن عدّ أيام العمل.',
+  'legal.letter.deadline.countsOtherwise':
+      'بحسب العطلات المسجَّلة اليوم تنتهي المدة في {date}. راجع الموعد من جديد.',
   'legal.letter.demand.title': 'ما تطلبه الرسالة',
   'legal.letter.demand.none': 'لم يُدوَّن شيء بعد.',
   'legal.letter.demand.unconfirmed': 'نُقل من الرسالة ولم يؤكده أحد بعد.',

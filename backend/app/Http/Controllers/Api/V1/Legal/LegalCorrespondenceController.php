@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Calendar\WorkingDays;
 use App\Domain\Legal\Documents\Correspondence\CorrespondenceSearch;
 use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
 use App\Domain\Legal\Documents\Correspondence\StatementSupport;
@@ -287,12 +288,14 @@ final class LegalCorrespondenceController extends Controller
         $found = $this->search->page($filters, $disclosure, $companies, $entityId, $page, $perPage);
         $place = isset($filters['jurisdiction_id']) ? (int) $filters['jurisdiction_id'] : null;
         $next = $this->search->next($companies, $entityId, $place);
+        // Read once for the page: many letters count by the weekend and holidays of one place.
+        $calendar = new WorkingDays;
 
         return response()->json([
             'data' => $found['rows']
                 ->load(LegalCorrespondenceView::RELATIONS)
-                ->map(function (LegalCorrespondence $letter) use ($reader, $filters): array {
-                    $row = $this->view->row($letter, $reader);
+                ->map(function (LegalCorrespondence $letter) use ($reader, $filters, $calendar): array {
+                    $row = $this->view->row($letter, $reader, $calendar);
 
                     return isset($filters['q']) && ! isset($row['withheld'])
                         ? $row + ['matched_in' => self::matchedIn($letter)]
@@ -311,7 +314,7 @@ final class LegalCorrespondenceController extends Controller
                 'parties_visible' => $disclosure->parties,
                 'summary' => $this->search->summary($companies, $entityId, $place),
                 'next_to_answer' => $next === null ? null : array_intersect_key(
-                    $this->view->row($next, $reader),
+                    $this->view->row($next, $reader, $calendar),
                     array_flip(['id', 'legal_entity_id', 'subject', 'subject_ar', 'masked', 'authority', 'deadline', 'severity']),
                 ),
                 'transmission' => 'blocked',
