@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents\Correspondence;
 
 use App\Domain\Legal\Documents\Reading\Clause;
+use App\Models\LegalAuthority;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
+use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
 /**
@@ -35,19 +37,17 @@ final class ReplyComposer
         $notice->loadMissing(['authority', 'legalEntity', 'requirements.document.attachment']);
 
         return [
-            $this->greeting($notice),
+            self::greeting($notice->authority),
             $this->reference($notice),
             ...$this->answers($notice),
             ...$this->enclosures($notice),
-            $this->closing($notice),
+            self::closing($notice->legalEntity),
         ];
     }
 
     /** @return array<string, mixed> */
-    private function greeting(LegalCorrespondence $notice): array
+    public static function greeting(?LegalAuthority $authority): array
     {
-        $authority = $notice->authority;
-
         return $authority === null
             ? self::wording('To whom it may concern,', 'إلى من يهمه الأمر،')
             : self::wording('To: '.$authority->name, 'السادة '.($authority->name_ar ?? $authority->name).' المحترمين،');
@@ -161,11 +161,9 @@ final class ReplyComposer
     }
 
     /** @return array<string, mixed> */
-    private function closing(LegalCorrespondence $notice): array
+    public static function closing(?LegalEntity $entity): array
     {
         // The registered name and not the short one: this is signed on behalf of the legal person.
-        $entity = $notice->legalEntity;
-
         return self::wording(
             "Yours faithfully,\n".$entity?->name,
             "وتفضلوا بقبول فائق الاحترام،\n".($entity?->name_ar ?? $entity?->name),
@@ -179,7 +177,7 @@ final class ReplyComposer
     }
 
     /** @return array<string, mixed> */
-    private static function gap(string $for, ?LegalCorrespondenceRequirement $item = null): array
+    public static function gap(string $for, ?LegalCorrespondenceRequirement $item = null): array
     {
         return ['kind' => StatementSupport::GAP, 'about' => ['for' => $for] + ($item === null ? [] : [
             'title' => (string) $item->title,
@@ -187,7 +185,7 @@ final class ReplyComposer
         ])];
     }
 
-    private static function ar(CarbonImmutable $day): string
+    public static function ar(CarbonImmutable $day): string
     {
         return $day->day.' '.self::MONTHS_AR[$day->month].' '.$day->year;
     }

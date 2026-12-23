@@ -96,6 +96,32 @@ test('narrowing the list asks again and leaves what is true of the entity where 
     });
 });
 
+test('what nothing is recorded about is in no share, is not called late, and is listed where it is asked for', async () => {
+    const untold = dutyRow({
+        id: 40, status: 'unknown', period_key: '2025-Q1', due_on: '2025-04-30', owner: null,
+        because: worded('nothing_is_recorded_about_it', 'Nothing is recorded about it.'),
+    });
+    const tally = counts({ total: 4, applicable: 3, compliant: 1, pending: 1, unknown: 1, not_applicable: 1, nothing_recorded: 1 });
+    const earlier = {
+        state: 'looked', from: '2024-12-01', looked_at: '2026-12-21T01:10:00+00:00', months: 24, nothing_recorded: 1, could_not_tell: 3,
+        gaps: [{ code: 'facts_of_then_are_missing', en: 'What “Example rule” asks about is not on record for some earlier periods.', ar: 'ما تسأل عنه القاعدة غير مسجّل.', how_many: 3 }],
+    };
+    const report = ({ query }) => statusReport({ rows: query.get('due') === 'nothing_recorded' ? [untold] : mixed(), counts: tally, earlier });
+
+    await status(report, {}, async (page) => {
+        assert.match(page.text(), /1 of the 2 duties that apply/);
+        assert.match(page.text(), /Looked back on Dec 21, 2026 as far as Dec 1, 2024/);
+        assert.match(page.text(), /Nothing is recorded about 1 duty of an earlier period\./);
+        assert.match(page.text(), /For 3 more, nobody can say whether they were asked for\./);
+        assert.ok(!page.text().includes('Q1 2025'));
+
+        await page.click('Open the list');
+        assert.equal(page.where().query.due, 'nothing_recorded');
+        assert.match(page.text(), /Q1 2025/);
+        assert.ok(!page.text().includes('Passed'));
+    });
+});
+
 test('a piece nobody recorded is named once, with what it holds up and where to record it', async () => {
     const held = [16, 17].map((id) => ({ id, title: { en: `Example duty ${id}`, ar: `التزام ${id}` }, jurisdiction: 'KW', period_key: '2026' }));
     const missing = { obligations_unknown: 2, obligations_undated: 0, pieces_missing: 1, items: [{ ...piece(), obligations: held }] };

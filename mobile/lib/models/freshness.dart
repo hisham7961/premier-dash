@@ -96,7 +96,10 @@ class Freshness {
   /// the same ones (`lib/freshness.js`).
   List<FreshnessWarning> get warnings {
     final behind = accounts.isEmpty ? [this] : accounts;
-    final demo = [for (final account in behind) if (account.demo) account];
+    final demo = [
+      for (final account in behind)
+        if (account.demo) account,
+    ];
     String? named(Freshness account) => accounts.length > 1 ? account.name ?? '' : null;
 
     return [

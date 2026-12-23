@@ -156,7 +156,8 @@ final class ClosingReadiness
         }
 
         $holding = self::without($holding, $accepted);
-        $since = [...self::without($noticed, $accepted), ...self::ranOut($everything, $noticed, $exceptions)];
+        $open = self::without($noticed, $accepted);
+        $since = [...$open, ...self::ranOut($everything, $noticed, $exceptions)];
 
         return [
             'state' => $signed ? self::APPROVAL_RECORDED : $this->state($holding, $approval),
@@ -164,7 +165,7 @@ final class ClosingReadiness
             'holding_the_close' => $signed ? [] : $holding,
             'accepted_as_missing' => $accepted,
             'noticed_since_approval' => $signed ? $since : [],
-            'checklist' => $checklist,
+            'checklist' => self::heldByChecks($checklist, $signed ? [] : $open),
             'missing_data' => $blockers,
             'reconciliation' => $ledger,
             'exceptions' => ClosingExceptions::described($period, array_column($everything, 'digest')),
@@ -174,6 +175,41 @@ final class ClosingReadiness
                 + ['accepted_as_missing' => count($accepted)],
             'disclaimer' => self::disclaimer(),
         ];
+    }
+
+    /**
+     * Whether a check of the books speaks against this step, and nobody has answered for what it found.
+     */
+    public function isHeld(ClosingPeriod $period, string $itemKey): bool
+    {
+        $items = array_column($this->for($period)['checklist']['items'], null, 'key');
+
+        return ($items[$itemKey]['held_by'] ?? null) !== null;
+    }
+
+    /**
+     * The checklist, each step with the finding that stands against it.
+     *
+     * A step that was recorded before the check found anything stays recorded: somebody did it on that
+     * day. What was found since is said beside it.
+     *
+     * @param  array<string, mixed>  $checklist
+     * @param  list<array<string, mixed>>  $open  what the ledger checks hold against the period, neither explained nor accepted
+     * @return array<string, mixed>
+     */
+    private static function heldByChecks(array $checklist, array $open): array
+    {
+        $found = array_column(array_filter($open, static fn (array $hold): bool => $hold['reason'] === 'reconciliation_finding'), null, 'subject');
+
+        return array_replace($checklist, ['items' => array_map(static function (array $item) use ($found): array {
+            $hold = $item['check'] === null ? null : ($found[$item['check']] ?? null);
+
+            return array_replace($item, ['held_by' => $hold === null ? null : [
+                'check' => (string) $hold['subject'],
+                'detail' => $hold['detail'],
+                'detail_ar' => $hold['detail_ar'],
+            ]]);
+        }, $checklist['items'])]);
     }
 
     /**
@@ -265,65 +301,108 @@ final class ClosingReadiness
     /**
      * The same readiness as far as one reader may see it.
      *
-     * Every ledger check costs the financial permission, so a reader without it is told that the
-     * checks exist, that something in them is holding the close if it is, and what they would need
-     * to read it. The state itself is not changed: a close that is held is held for everybody.
+     * Every ledger check costs the financial permission, and one that reads what costs more costs that
+     * as well. A reader without it is told that the checks exist, that something in them is holding the
+     * close if it is, and what they would need to read it. The state itself is not changed: a close that
+     * is held is held for everybody.
      *
      * @return array<string, mixed>
      */
     public function readFor(ClosingPeriod $period, User $reader): array
     {
         $readiness = $this->for($period);
-
-        // The totals behind the digest, account by account. Never in a response.
-        unset($readiness['reconciliation']['figures']);
-
-        if ($reader->hasPermission(Permissions::FINANCE_VIEW)) {
-            $readiness['reconciliation']['findings'] = array_map(
-                static fn (array $finding): array => self::toPrint($finding, $period->company),
-                $readiness['reconciliation']['findings'],
-            );
-
-            return $readiness;
-        }
-
         $ledger = $readiness['reconciliation'];
 
-        $readiness['reconciliation'] = [
-            'clean' => null,
-            'checks_run' => null,
-            'findings' => [],
-            'not_checked' => [],
-            'withheld' => array_map(
-                static fn (array $row): array => [
-                    'key' => $row['key'] ?? null,
-                    'label' => $row['label'] ?? null,
-                    'label_ar' => $row['label_ar'] ?? null,
-                ],
-                [...$ledger['findings'], ...$ledger['not_checked'], ...$ledger['withheld']],
-            ),
-            'gaps' => $ledger['gaps'] ?? [],
-            'read_at' => $ledger['read_at'] ?? null,
-            'reason' => 'What these checks found is shown to people who may see the company\'s financial figures.',
-            'reason_ar' => 'تظهر نتائج هذه الفحوص لمن يملك صلاحية الاطلاع على الأرقام المالية للشركة.',
-        ];
+        // The totals behind the digest, account by account. Never in a response.
+        unset($ledger['figures']);
+
+        $readiness['reconciliation'] = $reader->hasPermission(Permissions::FINANCE_VIEW)
+            ? self::ledgerShownTo($reader, $ledger, $period->company)
+            : [
+                'clean' => null,
+                'checks_run' => null,
+                'findings' => [],
+                'not_checked' => [],
+                'withheld' => array_map(self::named(...), [...$ledger['findings'], ...$ledger['not_checked'], ...$ledger['withheld']]),
+                'gaps' => $ledger['gaps'] ?? [],
+                'read_at' => $ledger['read_at'] ?? null,
+                'reason' => 'What these checks found is shown to people who may see the company\'s financial figures.',
+                'reason_ar' => 'تظهر نتائج هذه الفحوص لمن يملك صلاحية الاطلاع على الأرقام المالية للشركة.',
+            ];
 
         foreach (['holding_the_close', 'noticed_since_approval', 'accepted_as_missing'] as $list) {
-            $readiness[$list] = self::withoutWhatChecksSaid($readiness[$list]);
+            $readiness[$list] = self::withoutWhatIsWithheld($readiness[$list], $reader);
         }
 
-        $readiness['exceptions'] = array_map(ClosingExceptions::withheld(...), $readiness['exceptions']);
-
-        $readiness['how_this_was_measured']['reconciliation_checks_run'] = null;
-        $readiness['how_this_was_measured']['findings_explained'] = null;
+        $readiness['exceptions'] = array_map(static fn (array $one): array => ClosingExceptions::shownTo($reader, $one), $readiness['exceptions']);
+        $readiness['checklist']['items'] = array_map(static fn (array $item): array => self::stepShownTo($reader, $item), $readiness['checklist']['items']);
         $readiness['how_this_was_measured']['reasons_holding_the_close'] = count($readiness['holding_the_close']);
+
+        if (! $reader->hasPermission(Permissions::FINANCE_VIEW)) {
+            $readiness['how_this_was_measured']['reconciliation_checks_run'] = null;
+            $readiness['how_this_was_measured']['findings_explained'] = null;
+        }
 
         return $readiness;
     }
 
     /**
-     * A finding with the number of decimals its currency is written in, on it and on each record
-     * behind it. Added for a screen and after the digest, which is of what was found.
+     * What the checks found, less what this reader may not see the figures of: that is named and no more.
+     *
+     * Why a check could not be made is no figure, and is said to everybody who may read the ledger.
+     *
+     * @param  array<string, mixed>  $ledger
+     * @return array<string, mixed>
+     */
+    private static function ledgerShownTo(User $reader, array $ledger, ?Company $books): array
+    {
+        $shown = [];
+        $shut = [];
+
+        foreach ($ledger['findings'] as $finding) {
+            if (ChecklistRegistry::mayReadCheck($reader, (string) ($finding['key'] ?? ''))) {
+                $shown[] = self::toPrint($finding, $books);
+            } else {
+                $shut[] = self::named($finding);
+            }
+        }
+
+        return array_replace($ledger, [
+            // Whether all of it was clean is not for somebody who may not be told what one of them found.
+            'clean' => $shut === [] ? $ledger['clean'] : null,
+            'findings' => $shown,
+            'withheld' => [...$ledger['withheld'], ...$shut],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $check
+     * @return array{key: mixed, label: mixed, label_ar: mixed}
+     */
+    private static function named(array $check): array
+    {
+        return ['key' => $check['key'] ?? null, 'label' => $check['label'] ?? null, 'label_ar' => $check['label_ar'] ?? null];
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     * @return array<string, mixed>
+     */
+    private static function stepShownTo(User $reader, array $item): array
+    {
+        return $item['held_by'] === null || ChecklistRegistry::mayReadCheck($reader, (string) $item['held_by']['check'])
+            ? $item
+            : array_replace($item, ['held_by' => [
+                'check' => null,
+                'detail' => 'A check of the books found something about this. Reading it needs permission to see the figures it is about.',
+                'detail_ar' => 'وجد فحص الدفاتر أمراً يخص هذه الخطوة، والاطلاع عليه يحتاج صلاحية رؤية الأرقام التي يتعلق بها.',
+            ]]);
+    }
+
+    /**
+     * A finding with the number of decimals its currency is written in, on it, on each record behind
+     * it and on each value of a record. Added for a screen and after the digest, which is of what was
+     * found.
      *
      * @param  array<string, mixed>  $finding
      * @return array<string, mixed>
@@ -335,7 +414,10 @@ final class ClosingReadiness
             'decimals' => ($row['currency'] ?? '') === '' ? null : CurrencyPrecision::for((string) $row['currency'], $books),
         ];
 
-        return $scaled([...$finding, 'evidence' => array_map($scaled, $finding['evidence'] ?? [])]);
+        return $scaled([...$finding, 'evidence' => array_map(
+            static fn (array $row): array => $scaled([...$row, 'values' => array_map($scaled, $row['values'] ?? [])]),
+            $finding['evidence'] ?? [],
+        )]);
     }
 
     /**
@@ -405,15 +487,17 @@ final class ClosingReadiness
     }
 
     /**
-     * Every hold that came from what a check read, folded into one that says only that.
+     * Every hold that came from a check this reader may not read, folded into one that says only that.
      *
      * @param  list<array<string, mixed>>  $holds
      * @return list<array<string, mixed>>
      */
-    private static function withoutWhatChecksSaid(array $holds): array
+    private static function withoutWhatIsWithheld(array $holds, User $reader): array
     {
-        $fromChecks = static fn (array $hold): bool => str_starts_with((string) $hold['reason'], 'reconciliation_');
-        $rest = array_values(array_filter($holds, static fn (array $hold): bool => ! $fromChecks($hold)));
+        $rest = array_values(array_filter(
+            $holds,
+            static fn (array $hold): bool => ClosingExceptions::mayRead((string) $hold['reason'], (string) $hold['subject'], $reader),
+        ));
 
         if (count($rest) === count($holds)) {
             return $rest;
@@ -422,8 +506,8 @@ final class ClosingReadiness
         return [...$rest, [
             'reason' => 'reconciliation_withheld',
             'subject' => 'ledger',
-            'detail' => 'The ledger checks have something to say about this period. Reading it needs permission to see financial figures.',
-            'detail_ar' => 'لدى فحوص دفتر الأستاذ ما تقوله عن هذه الفترة، والاطلاع عليه يحتاج صلاحية رؤية الأرقام المالية.',
+            'detail' => 'The ledger checks have something to say about this period. Reading it needs permission to see the figures it is about.',
+            'detail_ar' => 'لدى فحوص دفتر الأستاذ ما تقوله عن هذه الفترة، والاطلاع عليه يحتاج صلاحية رؤية الأرقام التي يتعلق بها.',
             // Nobody accepts what they may not read.
             'digest' => null,
             'may_be_accepted' => false,
@@ -435,6 +519,8 @@ final class ClosingReadiness
      *
      * The outstanding set is the registry minus the stored completions, so it cannot drift from what
      * is stored — there is nowhere for an outstanding item to be recorded wrongly.
+     *
+     * No check is run for it, so `held_by` is null here and is written by {@see self::for()}.
      *
      * @return array<string, mixed>
      */
@@ -460,6 +546,7 @@ final class ClosingReadiness
                 'completed_at' => $row?->completed_at?->toIso8601String(),
                 'evidence_reference' => $row?->evidence_reference,
                 'note' => $row?->note,
+                'held_by' => null,
             ];
 
             unset($completions[$key]);
@@ -636,6 +723,9 @@ final class ClosingReadiness
      * A check that ran and found nothing is in `findings` too, and holds nothing. Neither does one
      * whose finding has been explained. A row that does not say it is clean is a finding.
      *
+     * A check a close is asked against only where the business keeps what it needs holds nothing when it
+     * could not be made. That it was not made is said on the page.
+     *
      * @param  array<string, mixed>  $ledger
      * @return list<array<string, mixed>>
      */
@@ -663,7 +753,7 @@ final class ClosingReadiness
         }
 
         /** @var list<array<string, mixed>> $notChecked */
-        $notChecked = $ledger['not_checked'];
+        $notChecked = array_values(array_filter($ledger['not_checked'], static fn (array $row): bool => ($row['required'] ?? true) === true));
         $empty = array_filter($notChecked, static fn (array $row): bool => ($row['nothing_to_check'] ?? false) === true);
 
         // A company that did nothing all month was looked at, and there was nothing to find.

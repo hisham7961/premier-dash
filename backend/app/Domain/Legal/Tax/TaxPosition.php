@@ -536,6 +536,7 @@ final class TaxPosition
                 'from' => $group['from'],
                 'to' => $group['to'],
                 'lines' => $group['lines'],
+                'kind_not_said' => $group['kind_not_said'],
                 'base' => $base,
                 'tax' => $group['tax'],
                 'state' => $group['state'],

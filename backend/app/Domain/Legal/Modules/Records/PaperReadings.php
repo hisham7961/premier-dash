@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\DocumentReadings;
+use App\Domain\Legal\Documents\Reading\AmountsInText;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Documents\Reading\Folded;
 use App\Domain\Legal\Documents\Reading\NoticeBeforeTheEnd;
@@ -21,6 +22,7 @@ use App\Models\LegalDocument;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntityFact;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -215,15 +217,23 @@ final readonly class PaperReadings
     /**
      * What an entry about this paper would begin with, before there is one.
      *
-     * The dates the paper states once, and the parties where the reader may read them. A second end
-     * date on the same paper is a question for whoever records it.
+     * The dates and the value the paper states once, and the parties where the reader may read them. A
+     * second end date on the same paper is a question for whoever records it.
      *
      * @return array<string, mixed> field => value
      */
-    public function toBeginWith(LegalDocument $paper, RecordKind $kind, bool $people): array
+    public function toBeginWith(LegalDocument $paper, RecordKind $kind, RecordDisclosure $may): array
     {
         $facts = $this->standingIn([(int) $paper->id]);
         $begin = [];
+
+        foreach ($may->moneyInPapers ? $this->amountFields($kind) : [] as $read => $field) {
+            $amounts = $facts->where('fact_key', LegalFactKey::DOCUMENT_AMOUNT)->where('value.kind', $read)->map(self::amountOf(...))->unique(null, true);
+
+            if ($amounts->count() === 1) {
+                $begin[$field->key] = $amounts->first();
+            }
+        }
 
         foreach ($this->dateFields($kind) as $read => $field) {
             $days = $facts->where('fact_key', LegalFactKey::DOCUMENT_DATE)->where('value.kind', $read)->pluck('value.date')->unique();
@@ -235,7 +245,7 @@ final readonly class PaperReadings
 
         $parties = $kind->field('parties');
 
-        if ($people && $parties?->type === RecordField::WORDS) {
+        if ($may->people && $parties?->type === RecordField::WORDS) {
             $names = $facts->where('fact_key', LegalFactKey::DOCUMENT_PARTY)->pluck('value.name')->unique()->values()->all();
             $begin += $names === [] ? [] : [$parties->key => $names];
         }
@@ -255,13 +265,15 @@ final readonly class PaperReadings
         }
 
         // Comparing is reading the passage. Somebody it is withheld from has nothing to compare.
-        if (! $by->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES)) {
+        $may = RecordDisclosure::visibleTo($by);
+
+        if (! $may->people) {
             return [null, ['nothing_to_compare_with']];
         }
 
         foreach ($this->of($record) as $one) {
             if ($one->about === $about && hash_equals($one->identity, $reading)) {
-                return [$one, []];
+                return $one->money && ! $may->moneyInPapers ? [null, ['nothing_to_compare_with']] : [$one, []];
             }
         }
 
@@ -287,6 +299,12 @@ final readonly class PaperReadings
         foreach ($this->dateFields($kind) as $read => $field) {
             foreach ($facts->where('fact_key', LegalFactKey::DOCUMENT_DATE)->where('value.kind', $read) as $fact) {
                 $found[] = [$field, $fact->value['date'], self::passageOf($fact), (string) ($fact->confidence ?? ProposedValue::CLEAR), null, null, (int) $fact->id, null];
+            }
+        }
+
+        foreach ($this->amountFields($kind) as $read => $field) {
+            foreach ($facts->where('fact_key', LegalFactKey::DOCUMENT_AMOUNT)->where('value.kind', $read) as $fact) {
+                $found[] = [$field, self::amountOf($fact), self::passageOf($fact), (string) ($fact->confidence ?? ProposedValue::CLEAR), null, null, (int) $fact->id, null];
             }
         }
 
@@ -339,6 +357,7 @@ final readonly class PaperReadings
                 factId: $factId,
                 findingId: $findingId,
                 decision: $row,
+                money: $field->type === RecordField::AMOUNT,
             );
         }
 
@@ -567,8 +586,33 @@ final readonly class PaperReadings
         ]);
     }
 
+    /**
+     * Which amount of a paper answers which amount of an entry. What a contract is worth is the one it
+     * calls that: a fee or a rent it names is a part of it, or of another agreement.
+     *
+     * @return array<string, RecordField> what the amount is for => field
+     */
+    private function amountFields(RecordKind $kind): array
+    {
+        $value = $kind->key === 'contract' ? $kind->field('value') : null;
+
+        return $value?->type === RecordField::AMOUNT ? ['contract_value' => $value] : [];
+    }
+
+    /** @return array{amount: string, currency: string} */
+    private static function amountOf(LegalEntityFact $fact): array
+    {
+        return ['amount' => (string) $fact->value['amount'], 'currency' => (string) $fact->value['currency']];
+    }
+
     private static function heldBy(ComplianceRecord $record, RecordField $field): mixed
     {
+        if ($field->type === RecordField::AMOUNT) {
+            $held = $record->amounts->firstWhere('field_key', $field->key);
+
+            return $held === null ? null : ['amount' => AmountsInText::plain(BigDecimal::of((string) $held->amount)), 'currency' => (string) $held->currency];
+        }
+
         $value = $record->fieldValue($field->key);
 
         return $field->type === RecordField::DATE && $value !== null ? CarbonImmutable::parse($value)->toDateString() : $value;

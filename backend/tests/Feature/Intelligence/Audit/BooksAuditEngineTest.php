@@ -287,11 +287,12 @@ final class BooksAuditEngineTest extends AuditTestCase
     // ─── The run a close is held against ───
 
     /**
-     * Only the checks that ask whether the books agree with themselves. One of the others waits for
-     * a bank statement nobody mirrors, and a close held by it would be held for ever.
+     * The checks that ask whether the books agree with themselves, and the one that holds them against
+     * the bank. That one needs statements a business may not enter in Odoo, so it says that it was not
+     * made and a close does not wait for it.
      */
     #[Test]
-    public function a_close_is_held_against_the_seven_checks_the_engine_began_with(): void
+    public function a_close_is_held_against_the_seven_checks_the_engine_began_with_and_the_banks_own_record(): void
     {
         $this->books->invoice('INV/1', '2026-03-10');
 
@@ -300,8 +301,13 @@ final class BooksAuditEngineTest extends AuditTestCase
 
         self::assertEqualsCanonicalizing([
             'entries_balance', 'reconciliation_consistency', 'invoice_tax_agreement', 'tax_settings_agreement',
-            'exchange_rates_present', 'posting_dates', 'unposted_documents',
+            'exchange_rates_present', 'posting_dates', 'unposted_documents', 'bank_statement_agreement',
         ], array_values(array_unique($asked)));
+        self::assertFalse($this->notChecked($report, 'bank_statement_agreement')['required']);
+        self::assertSame(
+            ['bank_statement_agreement'],
+            array_column(array_filter($report['not_checked'], static fn (array $row): bool => ! $row['required']), 'check'),
+        );
         self::assertSame([], $report['withheld']);
         self::assertSame(
             array_map(static fn (array $row): bool => $row['code'] === CheckResult::NOTHING_TO_EXAMINE, $report['not_checked']),

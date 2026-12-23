@@ -4,9 +4,10 @@ import { isolateFigures } from '../figureText.js';
 
 defineProps({
     /**
-     * `{ key, label, value, note?, sentence?, mono? }`. A value keeps its own direction, unless it
+     * `{ key, label, value, to?, note?, sentence?, mono? }`. A value keeps its own direction, unless it
      * is a `sentence` of this page: one that begins with a name in the other alphabet would be
-     * turned round by it. A fact with no value is not drawn.
+     * turned round by it. `to` is the page of what the value names, where this reader can open it
+     * (`useOpenable`). A fact with no value is not drawn.
      */
     facts: { type: Array, required: true },
 });
@@ -23,6 +24,7 @@ const parts = (fact) => written(fact).split(/(?<=\S@)(?=\S)/);
         <dt>{{ fact.label }}</dt>
         <dd>
           <template v-if="fact.sentence">{{ isolateFigures(String(fact.value)) }}</template>
+          <router-link v-else-if="fact.to" :to="fact.to"><bdi>{{ written(fact) }}</bdi></router-link>
           <bdi v-else :class="{ mono: fact.mono }"><template v-for="(part, index) in parts(fact)" :key="index"><wbr v-if="index > 0" />{{ part }}</template></bdi>
           <div v-if="fact.note" class="facts__note">{{ fact.note }}</div>
         </dd>
@@ -43,6 +45,7 @@ const parts = (fact) => written(fact).split(/(?<=\S@)(?=\S)/);
 .facts__row:last-child { border-block-end: 0; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.facts a { font-weight: 600; color: var(--brand-ink); }
 .facts .mono { font-size: 12px; }
 .facts__note { font-size: 13px; color: var(--text-muted); }
 </style>

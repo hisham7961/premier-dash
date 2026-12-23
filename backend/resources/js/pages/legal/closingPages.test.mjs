@@ -393,6 +393,63 @@ test('the balances are called the ledger\'s own, and tax recorded stands apart f
     await visit('/legal/closing/11?view=figures', { [at]: whole(november), ...figures }, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), []));
 });
 
+test('what the bank states stands beside the books, and an account without a statement says so', async () => {
+    const none = (detail, detailAr) => unavailable('nothing_to_compare', detail, detailAr);
+    const silent = none('No statement of this account is entered in Odoo for this period.', 'لا كشف لهذا الحساب في أودو عن هذه الفترة.');
+    const beside = (journal, name, name_ar, sides) => ({ journal, code: `BNK${journal}`, name, name_ar, on_date: '2026-11-30', ...sides });
+    const rows = [
+        beside(1, 'Main account', 'الحساب الرئيسي', { bank: money('70.000'), books: money('63.000'), difference: money('7.000'), arose: money('2.500') }),
+        beside(2, 'Second account', 'الحساب الثاني', { bank: silent, books: money('15.000'), difference: silent, arose: silent }),
+    ];
+    const answers = (statements) => ({
+        [at]: whole(november), ...figures,
+        [`${at}/bank-and-cash`]: { data: { ...figures[`${at}/bank-and-cash`].data, statements } },
+    });
+
+    inOrder(await visit('/legal/closing/11?view=figures', answers({ state: 'ok', reason: null, reason_ar: null, rows })),
+        'The bank statement beside the books', 'At the end of', 'According to the bank', 'In the books', 'Difference', 'Of which arose in that month',
+        'Main account', 'Nov 30, 2026', '70.000KWD', '63.000KWD', '7.000KWD', '2.500KWD',
+        'Second account', 'No statement of this account is entered in Odoo for this period.', 'Nov 30, 2026', '15.000KWD', 'Tax recorded in the books');
+    inOrder(await visit('/legal/closing/11?view=figures', answers({ state: 'ok', reason: null, reason_ar: null, rows }), { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])),
+        'كشف البنك إلى جانب الدفاتر', 'الحساب الثاني', 'لا كشف لهذا الحساب في أودو عن هذه الفترة.');
+
+    // Where nothing was ever read there is one reason, and no table of empty places.
+    const unread = await visit('/legal/closing/11?view=figures', answers({ state: 'unavailable', reason: 'Nobody has entered a bank statement in Odoo for this company.', reason_ar: 'لم يُدخِل أحد كشفاً بنكياً.', rows: [] }));
+    inOrder(unread, 'The bank statement beside the books', 'Nobody has entered a bank statement in Odoo for this company.');
+    assert.ok(!unread.includes('According to the bank'));
+});
+
+test('a step the books speak against leads to what was found and is not ticked', async () => {
+    const against = { check: 'bank_statement_agreement', detail: 'The bank statement agrees with the books: 1 to look at.', detail_ar: 'كشف البنك يطابق الدفاتر: أمر واحد.' };
+    const found = {
+        ...drafts(), key: 'bank_statement_agreement', label: 'The bank statement agrees with the books', label_ar: 'كشف البنك يطابق الدفاتر', affected: 1, amount: null,
+        evidence: [{ kind: 'account_month', reference: 'BNK1 2026-11', date: '2026-11-30', values: [
+            { label: 'Balance according to the bank', label_ar: 'الرصيد حسب البنك', value: '70.000', kind: 'money', currency: 'KWD', decimals: 3 },
+            { label: 'Difference', label_ar: 'الفرق', value: '7.000', kind: 'money', currency: 'KWD', decimals: 3 },
+        ] }],
+    };
+    const readiness = {
+        holding_the_close: [hold('reconciliation_finding', 'bank_statement_agreement', against.detail, against.detail_ar)],
+        checklist: { items: [{ ...bank, held_by: against }, bills], retired: [] }, reconciliation: ledger({ findings: [found] }),
+    };
+
+    await visit('/legal/closing/11', { [at]: whole(november, { readiness }), ...figures }, {}, async (page) => {
+        inOrder(page.text(), 'Steps', 'Bank and cash accounts are reconciled', `Still open in the books. ${against.detail}`, 'Supplier bills are entered');
+        assert.ok(!page.all('button').some((button) => button.text().trim() === 'Mark as done'), 'the step cannot be ticked while the books speak against it');
+
+        await page.click('See the checks');
+        inOrder(page.text(), 'Checks on the books', 'The bank statement agrees with the books', 'BNK1 2026-11', 'Balance according to the bank', '70.000', 'Difference', '7.000', 'See this check in the audit');
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/checks/bank_statement_agreement?company=1&year=2026'), 'it leads to the same check in the audit of the same books');
+    });
+});
+
+test('a check of what the business may not keep is said, and nobody waits for it', async () => {
+    const readiness = { reconciliation: ledger({ not_checked: [{ key: 'bank_statement_agreement', label: 'The bank statement agrees with the books', label_ar: 'كشف البنك يطابق الدفاتر', reason: 'Nobody has entered a bank statement in Odoo.', reason_ar: 'لم يُدخِل أحد كشفاً بنكياً.', nothing_to_check: false, required: false }] }) };
+
+    inOrder(await visit('/legal/closing/11?view=figures', { [at]: whole(november, { readiness }), ...figures }),
+        'The bank statement agrees with the books', 'Nobody has entered a bank statement in Odoo.', 'It does not hold the close.', 'Not checked');
+});
+
 test('a reader without the financial permissions is told so once for each part, and shown no figure', async () => {
     const shut = unavailable('not_permitted', 'It needs the permission “View tax”.', 'يحتاج إلى صلاحية «عرض الضريبة».');
     const kept = (en, ar) => ({ data: { state: 'withheld', reason: en, reason_ar: ar, journals: [], lines: [], what_this_is: what } });

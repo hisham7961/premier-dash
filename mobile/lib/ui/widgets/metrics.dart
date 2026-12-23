@@ -399,7 +399,10 @@ class FreshnessBanners extends StatelessWidget {
     return Column(
       children: [
         for (final warning in warnings)
-          Padding(padding: const EdgeInsets.only(bottom: 10), child: _said(context, strings, warning)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _said(context, strings, warning),
+          ),
       ],
     );
   }
@@ -426,7 +429,9 @@ class FreshnessBanners extends StatelessWidget {
         Icons.visibility_off_outlined,
         strings('freshness.neverSyncedTitle'),
         switch (of.neverSyncedCount) {
-          null => strings(several ? 'freshness.neverSyncedOfBodyAll' : 'freshness.neverSyncedBodyAll'),
+          null => strings(
+            several ? 'freshness.neverSyncedOfBodyAll' : 'freshness.neverSyncedBodyAll',
+          ),
           final count => strings.plural(
             several ? 'freshness.neverSyncedOfBody' : 'freshness.neverSyncedBody',
             count,

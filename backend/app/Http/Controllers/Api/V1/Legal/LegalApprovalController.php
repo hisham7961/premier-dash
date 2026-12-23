@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\MissingPermission;
-use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Advisers\AdviceSubject;
@@ -266,9 +265,9 @@ class LegalApprovalController extends Controller
     {
         $payload = $approval->payload;
 
-        // What the ledger checks found is for whoever may see financial figures, here as on the close.
-        if (is_array($payload) && ClosingApproval::subjectOf($approval) === ClosingApproval::EXCEPTION && ! $reader->hasPermission(Permissions::FINANCE_VIEW)) {
-            return ClosingExceptions::withheld($payload);
+        // What the ledger checks found is for whoever may see the figures it is about, here as on the close.
+        if (is_array($payload) && ClosingApproval::subjectOf($approval) === ClosingApproval::EXCEPTION) {
+            return ClosingExceptions::shownTo($reader, $payload);
         }
 
         [$list, $number] = self::PAPERS[(string) $approval->operation] ?? [null, null];

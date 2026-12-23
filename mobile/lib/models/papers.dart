@@ -8,6 +8,7 @@ library;
 import 'dart:convert';
 
 import '../core/formats.dart';
+import '../core/money.dart';
 import '../l10n/strings.dart';
 import 'json.dart';
 import 'metric.dart';
@@ -159,6 +160,12 @@ String? valueText(Strings strings, Json? value) {
     return Formats(strings.locale.languageCode).date('${value['date']}');
   }
   if (value['days'] != null) return periodText(strings, value);
+  if (value['amount'] != null) {
+    final amount = Decimal.tryParse(value['amount']);
+
+    return '${amount == null ? value['amount'] : const MoneyFormat().format(amount)} ${value['currency'] ?? ''}'
+        .trim();
+  }
 
   // Kept whole: the dash of "EX-1234567" is not a sign, and changes ends in Arabic if it is let go.
   final words = named(value['number'] ?? value['name']);
@@ -256,11 +263,16 @@ enum LetterStep { open, prepare, write, ask, decide, send, revise }
 
 /// Null where the letter waits for somebody else, or for nothing. The server refuses what is out of
 /// turn; this decides what is offered, so that no button only ever answers with a refusal.
+///
+/// Whoever works on letters writes most of them. One about a report of harm is written by whoever may
+/// read about the person, and what became of it is recorded by anybody who works on letters.
 LetterStep? nextStep(Json letter, {required bool mayFile}) {
+  final mayWrite = mayFile && letter['may_be_written'] != false;
+
   if (!isOurs(letter)) {
     if (replyTo(letter) != null) return LetterStep.open;
 
-    return mayFile &&
+    return mayWrite &&
             letter['answered'] != true &&
             letter['masked'] != true &&
             letter['state'] == 'received'
@@ -276,7 +288,7 @@ LetterStep? nextStep(Json letter, {required bool mayFile}) {
     if (approval?['status'] == 'pending' && covers) {
       return approval?['may_decide'] == true ? LetterStep.decide : null;
     }
-    if (!mayFile || letter['masked'] == true) return null;
+    if (!mayWrite || letter['masked'] == true) return null;
 
     return isWritten(letter) ? LetterStep.ask : LetterStep.write;
   }
@@ -285,6 +297,7 @@ LetterStep? nextStep(Json letter, {required bool mayFile}) {
   if (approval?['status'] == 'approved' && covers && !lapsed && approval?['consumed_at'] == null) {
     return LetterStep.send;
   }
+  if (!mayWrite) return null;
 
   // Approved, and either time has run out on it or what it covered has changed since.
   return lapsed && covers ? LetterStep.ask : LetterStep.revise;
@@ -362,7 +375,8 @@ String gapText(Strings strings, Json? about) => strings
     .or('legal.letter.reply.gapFor.${about?['for']}', strings('legal.letter.reply.gapPlain'))
     .replaceAll('{title}', named(inLanguage(strings, about?['title'], about?['title_ar'])));
 
-/// What a statement rests on, by name: a paper and its version, a rule, or the letter being answered.
+/// What a statement rests on, by name: a paper and its version, a rule, the letter being answered, or
+/// the case it is about.
 String sourceName(Strings strings, Json source) {
   if (source['withheld'] == true) return strings('legal.letter.reply.source.withheld');
   if (source['kind'] == 'letter') return strings('legal.letter.reply.source.letter');

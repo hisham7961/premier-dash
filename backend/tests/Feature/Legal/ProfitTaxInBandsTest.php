@@ -59,6 +59,8 @@ final class ProfitTaxInBandsTest extends TestCase
         $this->owner = $this->userWith([], [], true);
         $this->home = $this->place('ZZ', 'Fixtureland');
         $this->entity = $this->entityIn('Invented Entity', $this->home, (int) $this->company->id, 'KWD');
+        // Formed on the first day looked at, so no earlier loss can be set against its profit.
+        $this->entity->update(['formation_date' => self::FROM]);
 
         $this->openBook($this->company);
         $this->booksRead($this->company, '2027-01-09 22:00:00');

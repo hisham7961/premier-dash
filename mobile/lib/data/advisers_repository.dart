@@ -8,6 +8,7 @@ library;
 import '../core/api_client.dart';
 import '../models/json.dart';
 import '../models/papers.dart';
+import 'every_company.dart';
 import 'file_source.dart';
 
 /// What a write answered: the record as it then stands, and what is said about it beside.
@@ -54,12 +55,14 @@ class EngagementsRepository {
   const EngagementsRepository(this._api, this.entityId);
 
   final ApiClient _api;
-  final int entityId;
+
+  /// Null for every company the reader may open, over which only the list is read.
+  final int? entityId;
 
   String get _entity => '/legal/entities/$entityId';
   String _of(int id) => '$_entity/engagements/$id';
 
-  Future<Json> list() => _api.get('$_entity/engagements');
+  Future<Json> list([Json query = const {}]) => listOver(_api, entityId, 'engagements', query);
   Future<Json> one(int id) => _withMeta(_api.get(_of(id)));
 
   /// The engagement is null where a second person has to agree first, and `meta` says so.
@@ -96,14 +99,20 @@ class RoomsRepository {
   const RoomsRepository(this._api, this.entityId);
 
   final ApiClient _api;
-  final int entityId;
+
+  /// Null for every company the reader may open, over which only the list is read.
+  final int? entityId;
 
   String get _rooms => '/legal/entities/$entityId/data-rooms';
   String _of(int id) => '$_rooms/$id';
 
   /// [document] keeps only the rooms that paper is in.
-  Future<Json> list({int page = 1, int? document}) =>
-      _api.get(_rooms, query: {'page': page, 'per_page': 20, 'document': ?document});
+  Future<Json> list({int page = 1, int? document, Json view = const {}}) => listOver(
+    _api,
+    entityId,
+    'data-rooms',
+    {...view, 'page': page, 'per_page': 20, 'document': ?document},
+  );
 
   Future<Json> one(int id) => _withMeta(_api.get(_of(id)));
   Future<Json> make(Json body) => _withMeta(_api.post(_rooms, body: body));

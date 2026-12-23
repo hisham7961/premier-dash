@@ -26,6 +26,9 @@ export const STATUS_TONES = {
 /** Statuses whose reason adds nothing to the status itself. */
 const SAYS_IT_ALL = ['compliant', 'not_applicable', 'under_review', 'pending'];
 
+/** Of a period that was over before anybody looked, with nothing recorded about it since. Nobody says that it was missed. */
+export const isUntold = (row) => row.status === 'unknown' && row.because?.code === 'nothing_is_recorded_about_it';
+
 /** Why a duty stands as it does, where the status alone does not say it. */
 export const reasonOf = (row, locale) => (SAYS_IT_ALL.includes(row.status) ? null : said(row.because, locale));
 
