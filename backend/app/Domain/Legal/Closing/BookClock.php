@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Closing;
 
 use App\Domain\Access\Book;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityClock;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Which day it is where a set of books is kept.
@@ -40,21 +41,21 @@ final class BookClock
         return array_reduce($ends, static fn (?CarbonImmutable $last, CarbonImmutable $end): CarbonImmutable => $last === null || $end->greaterThan($last) ? $end : $last);
     }
 
-    /**
-     * The entities are read whatever the reader may open: only their clock is asked, and a close does
-     * not end sooner for one reader than for another.
-     *
-     * @return list<string>
-     */
+    /** @return list<string> the zones of the entities the book is kept for */
     private static function zones(Book $book): array
     {
-        $entities = LegalEntity::query()->withoutLegalEntityScope()->with('jurisdiction')->when(
-            $book->entityId !== null,
-            static fn (Builder $query): Builder => $query->whereKey($book->entityId),
-            static fn (Builder $query): Builder => $query->whereIn('id', LegalEntityCompany::query()->withoutLegalEntityScope()
-                ->where('company_id', $book->companyId)->where('link_state', LegalEntityCompany::VERIFIED)->select('legal_entity_id')),
-        )->get();
+        $entities = $book->entityId !== null ? [$book->entityId] : DB::table('legal_entity_companies')
+            ->where('company_id', $book->companyId)->where('link_state', LegalEntityCompany::VERIFIED)
+            ->orderBy('legal_entity_id')->pluck('legal_entity_id')->all();
 
-        return array_values(array_unique($entities->map(static fn (LegalEntity $entity): string => (new EntityClock)->zoneOf($entity)['zone'])->all()));
+        return array_values(array_unique(array_map(static fn (int|string $one): string => self::zoneOf((int) $one), $entities)));
+    }
+
+    /** Read whatever the reader may open: a close does not end sooner for one reader than for another. */
+    private static function zoneOf(int $legalEntityId): string
+    {
+        return app(LegalEntityContext::class)->runUnscoped(
+            static fn (): string => (new EntityClock)->zoneOf(LegalEntity::query()->with('jurisdiction')->findOrFail($legalEntityId))['zone'],
+        );
     }
 }

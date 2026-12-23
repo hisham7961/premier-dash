@@ -23,6 +23,7 @@ final class OneRuleEvaluatorTest extends TestCase
      */
     private const READS_THE_PARTS = [
         'Domain/Ai/Research/RulesInBrief.php' => 'Tells a model how an expression is written.',
+        'Domain/Legal/Packs/PackComparison.php' => 'Writes out the conditions of two versions, to show what changed between them.',
         'Domain/Legal/Rules/Ordering.php' => 'Says for the evaluator whether every way to break a tie comes to one answer.',
         'Domain/Legal/Rules/RuleGrammar.php' => 'Lists the parts for the form a rule is written in.',
         'Domain/Legal/Rules/RuleReach.php' => 'Says which companies a rule can speak about at all.',
