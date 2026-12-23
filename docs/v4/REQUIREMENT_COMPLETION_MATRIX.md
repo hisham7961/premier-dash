@@ -41,9 +41,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 22 |
+| `planned` | 12 |
 | `partial` | 168 |
-| `implemented` | 266 |
+| `implemented` | 276 |
 | `tested` | 213 |
 | `verified` | 256 |
 | `externally blocked` | 10 |
@@ -60,7 +60,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M7 | — | 10 | 31 | 2 | 35 | 4 | 82 |
 | M8 | 5 | 9 | 49 | 14 | 17 | — | 94 |
 | M9 | 5 | 12 | 15 | 1 | 26 | — | 59 |
-| M10 | 10 | 6 | 51 | 2 | — | 1 | 70 |
+| M10 | — | 6 | 61 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -123,13 +123,13 @@ noticing: most corrections were `partial` → `planned`, where the named code ex
 exactly the line claimed and was not the thing the requirement asked for. A file path that
 resolves is not evidence that the requirement is met.
 
-**Not re-checked.** Sections §17, §36, §37, §39, §40 claimed existing evidence that was not put through the second pass. Treat an `evidence` line there as a first-pass claim, not a confirmed one.
+**Not re-checked.** Sections §17, §36, §37, §38, §39, §40 claimed existing evidence that was not put through the second pass. Treat an `evidence` line there as a first-pass claim, not a confirmed one.
 
 ## What has been delivered since the extraction
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**122** now `partial`, **260** now `implemented`, **213** now `tested`, **256** now `verified`, **4** now `externally blocked` — 855 of 935 sub-capabilities.
+**122** now `partial`, **270** now `implemented`, **213** now `tested`, **256** now `verified`, **4** now `externally blocked` — 865 of 935 sub-capabilities.
 
 ## Index
 
@@ -13822,65 +13822,145 @@ For an employee who lost both the MFA device and the recovery codes. No permanen
 
 Company-scoped permissions for tax settings and tax information. A hidden control is not a boundary, and `legal.view` alone opens no sensitive tax figure.
 
-| `planned` |
+| `implemented` |
 |---|
 | 10 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R38.1` | M10 | `planned` | Separate permissions for viewing tax registrations and settings, and for viewing financial and tax exposure. |
-| `R38.2` | M10 | `planned` | Separate permissions for creating and editing tax settings, and for managing tax registrations. |
-| `R38.3` | M10 | `planned` | Separate permissions for preparing and for reviewing tax calculations. |
-| `R38.4` | M10 | `planned` | Separate permissions for preparing and for approving tax returns. |
-| `R38.5` | M10 | `planned` | A permission of its own for exporting sensitive tax information. |
-| `R38.6` | M10 | `planned` | A permission of its own for approving sensitive tax configuration changes, and those changes wait for approval. |
-| `R38.7` | M10 | `planned` | The owner decides who holds each permission and for which companies. |
-| `R38.8` | M10 | `planned` | Enforcement at the backend, API, reporting, export, AI tools and both clients. |
-| `R38.9` | M10 | `planned` | Existing holders keep what the owner had already given them for the screens they use, without widening; the change is explained in the upgrade notes. |
-| `R38.10` | M10 | `planned` | Both clients show what the reader may do and why something is withheld, in both languages. |
+| `R38.1` | M10 | `implemented` ⟵ | Separate permissions for viewing tax registrations and settings, and for viewing financial and tax exposure. |
+| `R38.2` | M10 | `implemented` ⟵ | Separate permissions for creating and editing tax settings, and for managing tax registrations. |
+| `R38.3` | M10 | `implemented` ⟵ | Separate permissions for preparing and for reviewing tax calculations. |
+| `R38.4` | M10 | `implemented` ⟵ | Separate permissions for preparing and for approving tax returns. |
+| `R38.5` | M10 | `implemented` ⟵ | A permission of its own for exporting sensitive tax information. |
+| `R38.6` | M10 | `implemented` ⟵ | A permission of its own for approving sensitive tax configuration changes, and those changes wait for approval. |
+| `R38.7` | M10 | `implemented` ⟵ | The owner decides who holds each permission and for which companies. |
+| `R38.8` | M10 | `implemented` ⟵ | Enforcement at the backend, API, reporting, export, AI tools and both clients. |
+| `R38.9` | M10 | `implemented` ⟵ | Existing holders keep what the owner had already given them for the screens they use, without widening; the change is explained in the upgrade notes. |
+| `R38.10` | M10 | `implemented` ⟵ | Both clients show what the reader may do and why something is withheld, in both languages. |
 
 <details>
 <summary>Acceptance and evidence for §38</summary>
 
-**`R38.1` — M10 · `planned`**
+**`R38.1` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* `legal.view` alone is refused both; each key opens only its own.
 
-**`R38.2` — M10 · `planned`**
+*Evidence.* app/Domain/Access/Permissions.php carries tax.view_registrations and tax.view_exposure in a group of their own. app/Domain/Legal/Tax/RegistrationDisclosure.php judges each registration, number and setting, and app/Domain/Legal/Tax/TaxDisclosure.php each amount. An amount out of the books also takes finance.view_tax and an estimate legal.view_financial_exposure, so nobody sees more than before. With legal.view alone somebody reads that a company has a tax registration and never which: in its file, the calendar (app/Domain/Legal/Calendar/CalendarView.php), the notices and the tasks of the officer.
+
+*Tests.* `an_address_that_asks_at_the_door_is_closed_without_what_it_asks_for`, `a_page_shows_each_figure_to_whoever_holds_its_permissions_and_withholds_that_one_from_the_rest`, `nothing_that_can_be_read_shows_tax_to_whoever_lacks_both_permissions_to_see_it`, `a_registration_for_a_tax_keeps_its_day_and_names_the_tax_only_to_whoever_may_see_those`, `a_notice_says_that_a_tax_registration_ends_and_not_for_which_tax`, `what_a_tax_assessment_comes_to_costs_the_grant_for_amounts_of_tax_as_well`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.2` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Reading does not write; each write is refused without its key.
 
-**`R38.3` — M10 · `planned`**
+*Evidence.* tax.manage_settings and tax.manage_registrations. app/Http/Controllers/Api/V1/TaxController.php asks for the one or the other by what is changed, app/Http/Controllers/Api/V1/Legal/EntityRegistrationController.php asks for the second for every kind that is a tax, and a tax number takes it wherever one can be written: a company entered, corrected or registered (app/Http/Controllers/Api/V1/Legal/EntityOnboardingController.php, app/Http/Controllers/Api/V1/Legal/EntityLifecycleController.php). Reading writes nothing.
+
+*Tests.* `an_address_that_asks_at_the_door_is_closed_without_what_it_asks_for`, `nothing_opens_tax_with_the_permission_that_opened_it_before`, `who_may_change_one_company_changes_nothing_at_the_other`, `a registration for a tax is kept by whoever manages those, and no other is`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.3` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Whoever prepared a calculation cannot review it.
 
-**`R38.4` — M10 · `planned`**
+*Evidence.* tax.prepare_calculations and tax.review_calculations, asked by every address of the ledger, the workings, the standing, payments, claims, withholding and transfer pricing in backend/routes/api.php. app/Domain/Approvals/NamesWhoPrepared.php and app/Domain/Approvals/ApprovalGate.php turn whoever prepared a figure away from its approval, whoever asked for it and the owner included.
+
+*Tests.* `somebody_holding_both_grants_never_approves_what_they_proposed`, `the_owner_does_not_approve_a_figure_they_proposed_either`, `whoever_put_the_question_does_not_agree_to_the_conclusion`, `whoever_drew_it_up_does_not_approve_it`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.4` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A return cannot be approved by whoever prepared it, nor with the preparing key.
 
-**`R38.5` — M10 · `planned`**
+*Evidence.* tax.prepare_returns and tax.approve_returns. app/Models/LegalFiling.php keeps everybody who had a hand in a return, app/Domain/Legal/Filings/FilingDecision.php refuses each of them the approval, and the review takes another holder of the first permission. An amendment has preparers of its own. app/Domain/Legal/Filings/SubmissionGate.php asks for tax.approve_returns and legal.approve_actions together, and nothing is sent as shipped.
+
+*Tests.* `nobody_who_had_a_hand_in_a_return_says_yes_to_it`, `an_owner_who_prepared_it_is_no_exception`, `preparing_one_and_approving_one_are_two_permissions`, `an_amendment_has_preparers_of_its_own`, `whoever_prepared_a_filing_does_not_let_it_be_sent`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.5` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Every export, report and package that holds tax figures is refused without it.
 
-**`R38.6` — M10 · `planned`**
+*Evidence.* tax.export. app/Domain/Access/Permissions.php (figuresNeed, filesNeed) says what a file takes, and app/Domain/Reporting/ReportFile.php, app/Http/Support/ExportContents.php, app/Http/Guardrails/GuardedExport.php and app/Providers/Legal/ClosingPackages.php, TaxWorkpapers, AdvisorPacks and FilingDocuments beside it ask for it when a file is made, when it is handed over and when one is offered. A file about tax is refused and names the permission. One that also holds other things leaves its tax out and says so.
+
+*Tests.* `a_file_with_tax_in_it_takes_what_its_page_takes_and_the_permission_to_take_tax_along`, `a_register_that_can_do_without_its_tax_numbers_leaves_them_out_and_says_so`, `an_annual_report_leaves_tax_numbers_out_for_whoever_may_not_take_them_along`, `a_file_of_the_forecast_leaves_the_tax_out_for_whoever_may_not_take_it_along`, `what_tax_comes_to_is_kept_from_an_administrator_who_may_not_see_it`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.6` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A change to a sensitive setting takes effect only when somebody else who holds the key approves it.
 
-**`R38.7` — M10 · `planned`**
+*Evidence.* tax.approve_settings. Changing a scheme, a period, which taxes count and how, a registration, a tax number, or whether a register is used becomes a request in app/Domain/Approvals/ApprovalGate.php (app/Domain/Approvals/WaitingChange.php, app/Providers/Legal/CompanyTaxChanges.php, app/Domain/Legal/Profile/RegistrationChanges.php, app/Domain/Legal/Capabilities/RegisterSwitches.php). Nothing changes until another holder agrees, the owner and the first set-up included, and an answer is to exactly what was asked. It is read and decided on the page of what it would change (backend/resources/js/components/legal/WaitingChanges.vue, mobile/lib/ui/screens/legal/waiting_changes.dart), which names the permission it waits for. The tax settings have no page on the phone yet.
+
+*Tests.* `it_takes_effect_when_somebody_else_who_may_approve_it_agrees`, `a_no_leaves_it_as_it_was`, `a_yes_is_to_what_was_asked_and_to_nothing_that_moved_since`, `an_owner_who_asks_does_not_agree_to_it_either`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.7` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A grant for one company opens nothing in another, on every door.
 
-**`R38.8` — M10 · `planned`**
+*Evidence.* app/Domain/Access/CompanyAuthority.php: one permission for one person for named companies, with a purpose, a first and a last day, taken back at any time. app/Domain/Access/CompanyAuthorityDesk.php gives it under the rule for every other permission, with the password, and only an owner gives one that approves. app/Domain/Access/AuthorityInView.php judges it by the companies a record is of, all of them. Given and ended in the permission centre (backend/resources/js/components/access/CompanyGrants.vue) and on the page of a person on the phone (mobile/lib/ui/screens/person_permissions_screen.dart).
+
+*Tests.* `a_permission_given_for_one_company_opens_nothing_at_another`, `a_legal_entity_with_two_companies_needs_it_for_both`, `it_counts_from_its_first_day_to_the_end_of_its_last_and_not_after_it_is_taken_back`, `nobody_gives_what_they_may_not_hand_on`, `what_was_given_for_one_company_shows_nothing_of_the_other`, `who_may_change_one_company_changes_nothing_at_the_other`, `who_may_approve_for_one_company_decides_nothing_about_the_other`, `a_file_is_made_and_opened_for_the_company_it_was_given_for`, `an_answer_kept_and_a_notice_are_judged_by_the_company_they_are_about`, `the_two_selectors_are_not_played_against_each_other`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.8` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A matrix of every tax door against every key holds in a test that fails on a door without a key.
 
-**`R38.9` — M10 · `planned`**
+*Evidence.* tests/Feature/Access/TaxDoorsTest.php holds the matrix: every address of tax found in the router against every permission, every page, report, figure, file and lookup of the assistant, and one sweep over everything that can be read, which looks for amounts, numbers and names of taxes. An address of tax without a permission fails it. The assistant asks through app/Domain/Ai/Chat/ReadScope.php and app/Domain/Ai/Tools/ToolRegistry.php, figures through app/Domain/Intelligence/MetricRegistry.php, the web in backend/resources/js/router.js and backend/resources/js/lib/legalModules.js, the phone in mobile/lib/ui/screens/legal/legal_modules.dart.
+
+*Tests.* `every_address_of_tax_asks_for_a_permission_of_its_own_or_judges_each_figure`, `an_address_that_asks_at_the_door_is_closed_without_what_it_asks_for`, `nothing_that_can_be_read_shows_tax_to_whoever_lacks_both_permissions_to_see_it`, `the_assistant_looks_up_no_more_than_the_page_shows`, `every_report_and_figure_of_tax_is_closed_without_each_of_its_permissions`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.9` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The migration maps today's grants one for one and adds no sensitive access to a holder of `legal.view` alone.
 
-**`R38.10` — M10 · `planned`**
+*Evidence.* backend/database/migrations/2027_03_12_091000_tax_has_permissions_of_its_own.php gives roles, single persons and engagements what the permissions they held had opened, and legal.view alone nothing. backend/database/migrations/2027_03_12_093000_what_was_kept_about_tax_asks_for_its_permissions.php does the same for files, notices and answers already kept. docs/UPGRADE.md, "Who may do what with tax", lists old against new, what closes, the one thing that opens wider, and what the owner has to give: tax.approve_settings goes to nobody by itself.
+
+*Tests.* `whatever_a_role_held_it_opens_the_same_doors_and_no_other`, `the_one_door_that_closes_does_so_only_for_whoever_had_no_part_in_tax`, `whoever_could_write_a_registration_in_one_place_may_ask_for_it_in_the_other`, `somebody_whose_account_differs_from_their_role_keeps_what_they_themselves_could_do`, `what_was_kept_about_tax_asks_for_the_permission_its_page_asks_for_now`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R38.10` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The administration of roles lists the keys with descriptions; a refused figure says which key is missing.
+
+*Evidence.* Every permission has a name and a description in both languages. The roles (backend/resources/js/pages/admin/RolesPage.vue), the permission centre and the page of a person on the phone list them. app/Domain/Access/MissingPermission.php words what a refusal or a withheld figure needs, and for which company it is missing. A closed page (backend/resources/js/pages/ForbiddenPage.vue), a withheld amount, a file that is not offered (backend/resources/js/components/FileNeeds.vue) and a request that waits name the permission. Roles are changed on the web only, the permissions of one person on both.
+
+*Tests.* `a_page_shows_each_figure_to_whoever_holds_its_permissions_and_withholds_that_one_from_the_rest`, `one for a tax that is withheld is on the list, and says why no more is`, `a permission the reader does not hold is not theirs to give`, `what an owner or an adviser may do is read, and decided elsewhere`
+
+*Remaining.* Its tests are written and have not been run.
 
 </details>
 

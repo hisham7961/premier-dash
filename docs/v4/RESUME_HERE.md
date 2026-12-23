@@ -32,8 +32,8 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `d1` consolidation across Odoo accounts, server and web | §36 | **joined** |
 | `d1p` the same on the phone | §36 | **joined** |
 | `d2` account recovery | §37 | **joined** |
-| `d3` tax permissions company by company | §38 | being built |
-| `d4` liabilities kept, closing delegated | §39, §40 | being built |
+| `d3` tax permissions company by company | §38 | **joined** |
+| `d4` liabilities kept, closing delegated | §39, §40 | **joined** |
 | `j2` advisers and rooms of papers on the web | R28.28 | **joined** |
 | `j3` the same on the phone, the notice, tests of the adviser's doors | R28.1 to R28.28, R22.19 | **joined** |
 | `u1` figures for rules out of the books, research that writes drafts, books in two accounts | R9.8, R9.11, R9.12, R6.19, R2.8, R31.15 | **joined** |
