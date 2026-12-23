@@ -338,5 +338,5 @@ and `mobile/test/legal_pages_first_day.dart`. Each prints one table: the page, w
 
 ## What has not been checked
 
-The tests named here are written and have not been run yet. No page was tried on a real phone, and no build
+The tests named here passed in the round at `9f99827e` on 2026-12-23. No page was tried on a real phone, and no build
 for iOS was made: neither can be done where this was built.

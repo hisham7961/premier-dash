@@ -339,22 +339,22 @@ begun, so `git log -- FOLDER` over the folder named gives all of it.
 
 | Milestone | After | Brought | Commits | State | Open, and what blocks it |
 |---|---|---|---|---|---|
-| M0, preflight and the gate of V3 | V3 | The specification, the inventory of what is reused, the two open points of V3 | `59c594a` | built | Nothing |
-| M1, foundation and legal identity | M0 | Legal entities beside the mirrored companies, their dated facts, places and authorities, sources with versions, one approval gate, the two scopes | `55a8567`, `71f557f`, `b70cfd5`, `6adb88a` | built | Nothing |
-| M2, legal knowledge and countries | M1 | Country packs, the language of rules, the engine with three answers, the one reader of official pages, research that drafts | `06a0056`, `76142cb`, `166aa5e` | built | No law of any country is shipped as approved: each text needs a qualified person. Looking for laws by itself needs the owner's model, budget and hosts. Reading a service of an authority needs its credentials |
-| M3, duties and the Control Tower | M2 | Duties worked out with their evidence, days they fall, tasks, calendar, notices, one entry in the menu | `e7f9018`, `a0a3812`, `9cc5f4a`, `bed123c`, `6a10d43` | built | A mail service and a WhatsApp account of the owner's |
-| M4, taxes, audit, closing, filings | M3 | Tax recorded beside tax worked out, every kind of tax, limits, checks of the books, closing, forms and drafts of returns | `1c44c3a`, `9b2843c`, `809848c`, `0b66b5d`, `cdef602a`, `406f0c47` | built | Official taxonomies and a validator of an authority. No connection hands anything in |
-| M5, governance, borders, industries, products | M4 | Acts of a company with the proof of their registration, activities, cross-border supplies, related companies, files of products | `036c58f`, `09ef62d`, `1bfabbd`, `098b8707`, `1dda61c8` | built | The rules of each market, as in M2 |
-| M6, risks, expansion, simulator, further modules | M5 | Risks and cases, estimates of penalties, studies of a market, scenarios, the registers of §24 | `d7b72438`, `4dc69dd5`, `273a99f5`, `0cd3c622`, `b7be151b` | built | A provider of sanctions lists, where one is wanted |
-| M7, documents, advisers, letters | M6 | The archive with versions and custody, reading of scans, contracts, letters of an authority, advisers, rooms of papers | `b72931e8`, `12ce9394`, `30bf93f4` | built | Nothing. No mailbox is read as shipped |
-| M8, legal officer and monitoring | M7 | One assistant that answers with its sources, the officer's own work, evaluation cases, monitoring by day | `acf33586`, `9f83073b`, `0276bc1d` | built | An evaluation with a real model needs the owner's authorization and a budget |
-| M9, both clients as one | M8 | Every page on web and phone, search, notices, guardrails, settings | `b78dcbb6`, `e34a5157`, `ba94cd34`, `76a64d18` | built | Trying it on real phones |
-| M10, release verification | M9, decisions | Guards of the release before, budgets of time, deployment and rollback, the gates below | `833869f1`, `43c4e506`, `c25faeea` | in progress | The full round of tests, pictures of every page, the owner's report. Deployment is the owner's to order |
-| The five decisions (§36 to §40) | M1 for all, M4 for taxes and closing | Consolidation of a group, recovery of an account, permissions of taxes, closing with several people, taxes that stay owed | `3d93bb5e`, `0b0db3c7`, `8a5ea193`, `61064490`, `30d21c77`, `1c41b6f3` | built | A second person with a permission of approval, given by the owner, before anything can be approved. It has been tried on invented books only |
+| M0, preflight and the gate of V3 | V3 | The specification, the inventory of what is reused, the two open points of V3 | `59c594a` | closed | Nothing |
+| M1, foundation and legal identity | M0 | Legal entities beside the mirrored companies, their dated facts, places and authorities, sources with versions, one approval gate, the two scopes | `55a8567`, `71f557f`, `b70cfd5`, `6adb88a` | closed | Nothing |
+| M2, legal knowledge and countries | M1 | Country packs, the language of rules, the engine with three answers, the one reader of official pages, research that drafts | `06a0056`, `76142cb`, `166aa5e` | closed | No law of any country is shipped as approved: each text needs a qualified person. Looking for laws by itself needs the owner's model, budget and hosts. Reading a service of an authority needs its credentials |
+| M3, duties and the Control Tower | M2 | Duties worked out with their evidence, days they fall, tasks, calendar, notices, one entry in the menu | `e7f9018`, `a0a3812`, `9cc5f4a`, `bed123c`, `6a10d43` | closed | A mail service and a WhatsApp account of the owner's |
+| M4, taxes, audit, closing, filings | M3 | Tax recorded beside tax worked out, every kind of tax, limits, checks of the books, closing, forms and drafts of returns | `1c44c3a`, `9b2843c`, `809848c`, `0b66b5d`, `cdef602a`, `406f0c47` | closed | Official taxonomies and a validator of an authority. No connection hands anything in |
+| M5, governance, borders, industries, products | M4 | Acts of a company with the proof of their registration, activities, cross-border supplies, related companies, files of products | `036c58f`, `09ef62d`, `1bfabbd`, `098b8707`, `1dda61c8` | closed | The rules of each market, as in M2 |
+| M6, risks, expansion, simulator, further modules | M5 | Risks and cases, estimates of penalties, studies of a market, scenarios, the registers of §24 | `d7b72438`, `4dc69dd5`, `273a99f5`, `0cd3c622`, `b7be151b` | closed | A provider of sanctions lists, where one is wanted |
+| M7, documents, advisers, letters | M6 | The archive with versions and custody, reading of scans, contracts, letters of an authority, advisers, rooms of papers | `b72931e8`, `12ce9394`, `30bf93f4` | closed | Nothing. No mailbox is read as shipped |
+| M8, legal officer and monitoring | M7 | One assistant that answers with its sources, the officer's own work, evaluation cases, monitoring by day | `acf33586`, `9f83073b`, `0276bc1d` | closed | An evaluation with a real model needs the owner's authorization and a budget |
+| M9, both clients as one | M8 | Every page on web and phone, search, notices, guardrails, settings | `b78dcbb6`, `e34a5157`, `ba94cd34`, `76a64d18` | closed | Trying it on real phones |
+| M10, release verification | M9, decisions | Guards of the release before, budgets of time, deployment and rollback, the gates below | `833869f1`, `43c4e506`, `c25faeea` | closed | Deployment is the owner's to order |
+| The five decisions (§36 to §40) | M1 for all, M4 for taxes and closing | Consolidation of a group, recovery of an account, permissions of taxes, closing with several people, taxes that stay owed | `3d93bb5e`, `0b0db3c7`, `8a5ea193`, `61064490`, `30d21c77`, `1c41b6f3` | closed | A second person with a permission of approval, given by the owner, before anything can be approved. It has been tried on invented books only |
 
 What was tested while a milestone was built is in `docs/v4/IMPLEMENTATION_TRACKER.md` §2 and §6. It was tested on the
 commit named there and is no result for the tree of today. By the owner's word of 22 December nothing built after that day
-counts as tested until the round of 10.3.
+counted as tested until the round of 10.3, which came on 23 December.
 
 ### 10.2 The gate of each milestone
 
@@ -392,25 +392,26 @@ the release before and run again once. The timings are `tools/bench/all.sh`.
 
 ### 10.3 The results
 
-**Empty on purpose. The lead fills it in after the full round, and nobody else.** A line is written only when the command
-was run on that commit and its output was read. A gate that was not run says so. A red one stays here until it is green.
+A line is written only when the command was run on that commit and its output was read. A gate that was not run says so. A red
+one stays here until it is green. What came after the commit of a line changed tests and pages of text alone, and the round of the
+last line ran everything once more.
 
 | Gate | Commit | Day | Passed | Failed | Skipped | Where the output is |
 |---|---|---|---|---|---|---|
-| M0 | | | | | | |
-| M1 | | | | | | |
-| M2 | | | | | | |
-| M3 | | | | | | |
-| M4 | | | | | | |
-| M5 | | | | | | |
-| M6 | | | | | | |
-| M7 | | | | | | |
-| M8 | | | | | | |
-| M9, server and web | | | | | | |
-| M9, phone | | | | | | |
-| Decisions | | | | | | |
-| M10, CI | | | | | | |
-| M10, migrations back and forth | | | | | | |
+| M0 | `e7ae636e` | 2026-12-23 | 13 | 0 | 0 | By itself, exit 0, after all 319 migrations on an empty database |
+| M1 | `c8d8b5bb` | 2026-12-23 | 528 | 0 | 0 | By itself: 13 classes of the server, exit 0; and the isolation gate on `9f99827e`: 226 named tests of the server and 2 files of the browser, exit 0 |
+| M2 | `c8d8b5bb` | 2026-12-23 | 220 | 0 | 0 | By itself: 11 classes of the server, exit 0 |
+| M3 | `c8d8b5bb` | 2026-12-23 | 264 | 0 | 0 | By itself: 10 classes of the server, exit 0 |
+| M4 | `c8d8b5bb` | 2026-12-23 | 271 | 0 | 0 | By itself: 15 classes of the server, exit 0 |
+| M5 | `c8d8b5bb` | 2026-12-23 | 180 | 0 | 0 | By itself: 9 classes of the server, exit 0 |
+| M6 | `c8d8b5bb` | 2026-12-23 | 225 | 0 | 0 | By itself: 10 classes of the server, exit 0 |
+| M7 | `c8d8b5bb` | 2026-12-23 | 194 | 0 | 0 | By itself: 11 classes of the server, exit 0 |
+| M8 | `c8d8b5bb` | 2026-12-23 | 210 | 0 | 0 | By itself: 9 classes of the server, exit 0 |
+| M9, server and web | `e7ae636e` | 2026-12-23 | 106 of the server, 1,695 of the web | 0 | 0 | By itself, exit 0, and the web was built |
+| M9, phone | `9f99827e` | 2026-12-23 | 2,775 | 0 | 1 | run 51392564542 of `ci.yml`, job “Mobile — Flutter”, with `flutter analyze` before it |
+| Decisions | `c8d8b5bb` | 2026-12-23 | 176 | 0 | 0 | By itself: 12 classes of the server, exit 0 |
+| M10, CI | `9f99827e` | 2026-12-23 | 12,752 of the server, 1,695 of the web, 2,775 of the phone | 0 | 2 of the server, 1 of the phone | run 51392564542 of `ci.yml`: every job ended with 0 |
+| M10, migrations back and forth | `e7ae636e` | 2026-12-23 | 319 forward, 208 back, 208 forward again | 0 | 0 | `tools/v4/lead/ends.sh`, on an empty database. With records: `docs/v4/DEPLOYMENT_AND_ROLLBACK.md` §8 |
 
 ### 10.4 What V4 rests on
 

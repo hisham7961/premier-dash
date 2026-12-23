@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -105,8 +106,8 @@ final readonly class WithholdingReturn
         return new TaxComputationLine(
             'document:'.$line['document']['id'],
             in_array($line['state'], [WithholdingSchedule::NOT_COVERED, WithholdingSchedule::NO_COUNTRY], true) ? TaxComputationLine::MEMO : TaxComputationLine::LINE,
-            implode(', ', array_filter([$line['document']['number'], $line['document']['date']])),
-            implode('، ', array_filter([$line['document']['number'], $line['document']['date']])),
+            implode(', ', array_filter([$line['document']['number'], PeriodName::day((string) $line['document']['date'], 'en')])),
+            implode('، ', array_filter([$line['document']['number'], PeriodName::day((string) $line['document']['date'], 'ar')])),
             match (true) {
                 $line['working'] instanceof TaxWorking => Metric::estimated($line['working']->tax, $how, [], $howAr),
                 $line['working'] instanceof Metric => $line['working'],

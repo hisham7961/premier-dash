@@ -577,8 +577,9 @@ final class WithholdingScheduleTest extends TestCase
 
         [$covered, $not] = $this->report();
 
-        self::assertSame([$this->numberOf($bill).', 2026-03-10', 'United Arab Emirates', 'الإمارات', '1000.000', '15', '150.000'], [
-            $covered['line'], $covered['place'], $covered['place_ar'], $covered['base'], $covered['rate'], $covered['amount'],
+        self::assertSame([$this->numberOf($bill).', 10 March 2026', $this->numberOf($bill).'، 10 مارس 2026'], [$covered['line'], $covered['line_ar']]);
+        self::assertSame(['United Arab Emirates', 'الإمارات', '1000.000', '15', '150.000'], [
+            $covered['place'], $covered['place_ar'], $covered['base'], $covered['rate'], $covered['amount'],
         ]);
         self::assertSame(['memo', null], [$not['level'], $not['amount']]);
         self::assertStringNotContainsString('Synthetic Supplier', (string) json_encode($this->report()));
