@@ -7,7 +7,8 @@
  * caught only by photographing the owner's matrix, which reported nought of thirty-eight.
  *
  * The server sends, for every permission: `from_role`, `override` ('granted' | 'revoked' | null),
- * `effective`, and `source` ('owner' | 'role' | 'override' | 'none'). What follows answers what
+ * `effective`, `source` ('owner' | 'role' | 'override' | 'companies' | 'none'), and `refines`, the
+ * permissions of which one has to be held for this one to open anything. What follows answers what
  * the state WOULD be with the administrator's unsaved edits applied — which is not the same
  * question, and is the one the screen is asking.
  */
@@ -39,6 +40,22 @@ export function wouldHold(row, state = stateOf(row)) {
     return Boolean(row.from_role);
 }
 
+/**
+ * Would it open anything, if the pending edits were saved? Tax in finance opens nothing for somebody
+ * who may not see finance, however it was given to them.
+ *
+ * @param rows     every permission of this person, among which what it refines is looked up
+ * @param stateFor a function from row to its pending state
+ */
+export function wouldOpen(row, rows, stateFor = stateOf) {
+    if (row.source === 'owner') return true;
+    if (!wouldHold(row, stateFor(row))) return false;
+
+    const refines = row.refines ?? [];
+
+    return refines.length === 0 || rows.some((one) => refines.includes(one.key) && wouldOpen(one, rows, stateFor));
+}
+
 /** Does a pending state disagree with the role? The owner never does: there is no role to differ from. */
 export function conflicts(row, state = stateOf(row)) {
     if (row.source === 'owner' || state === INHERIT) return false;
@@ -58,7 +75,7 @@ export function summarise(rows, stateFor = stateOf) {
     rows.forEach((row) => {
         const state = stateFor(row);
 
-        if (wouldHold(row, state)) {
+        if (wouldOpen(row, rows, stateFor)) {
             counts.held++;
 
             if (row.sensitive) counts.sensitive++;

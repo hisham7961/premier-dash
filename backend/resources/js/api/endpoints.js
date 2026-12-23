@@ -336,6 +336,10 @@ export const admin = {
     // §28's effective-permission preview: what the application will actually answer for this
     // person, key by key, with where each answer comes from. Read-only, and outside `reauth`.
     userPermissions: (id, signal) => api.get(`/admin/users/${id}/permissions`, { signal }),
+    /** What one person may do for named companies only, and what this reader may give them. */
+    companyPermissions: (id, signal) => api.get(`/admin/users/${id}/company-permissions`, { signal }),
+    giveForCompanies: (id, body) => api.post(`/admin/users/${id}/company-permissions`, body),
+    takeBackForCompany: (id, grant, reason) => api.post(`/admin/users/${id}/company-permissions/${grant}/revocation`, { reason }),
 
     roles: () => api.get('/admin/roles'),
     createRole: (payload) => api.post('/admin/roles', payload),
@@ -1252,8 +1256,6 @@ export const closing = {
     version: (period, number, signal) => api.get(periodAt(period, `/versions/${number}`), { signal }),
     /** Who may take which part of a close in each company, and what was given to whom for a time. */
     people: (signal) => api.get('/legal/closing/authority', { signal }),
-    give: (person, body) => api.post(`/admin/users/${person}/company-permissions`, body),
-    takeFrom: (person, grant, reason) => api.post(`/admin/users/${person}/company-permissions/${grant}/revocation`, { reason }),
     documents: (period, signal) => api.get(periodAt(period, '/documents'), { signal }),
     attach: (period, file, step) => upload(periodAt(period, '/documents'), { file, item_key: step }),
     detach: (document) => api.delete(`/legal/closing/documents/${document}`),

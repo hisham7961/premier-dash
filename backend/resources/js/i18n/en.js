@@ -13733,6 +13733,27 @@ export default {
         allowed: 'Allowed',
         notAllowed: 'Not allowed',
         differs: 'Differs from the role',
+        inert: 'Opens nothing yet',
+        inertWhy: { one: 'It opens nothing until this person also has: {names}', other: 'It opens nothing until this person also has one of these: {names}' },
+        byCompany: {
+            title: 'For named companies only',
+            note: 'A permission given here counts for the company on its line and opens nothing in another. One from the role, or decided below, counts for every company this person reaches.',
+            none: 'Nothing is given for named companies only.',
+            give: 'Give one for some companies',
+            giveBody: 'It counts for the companies and the days you name, and you can take it back at any time.',
+            which: 'Permission',
+            untilHint: 'Leave it empty if it has no last day.',
+            purposeHint: 'For example: prepares the returns of this company.',
+            some: 'For some companies',
+            only: 'Only for {companies}',
+        },
+        // Named on a page that stays closed for want of one, in the server's words.
+        named: {
+            finance: { view: 'View finance', view_tax: 'View tax' },
+            legal: { view: 'Open the Legal & Compliance Center', view_financial_exposure: 'View estimated liability and exposure' },
+            reports: { view: 'View reports' },
+            tax: { view_registrations: 'View tax registrations and settings', view_exposure: 'View amounts of tax' },
+        },
         closing: 'A permission is enforced on the server on every request — a page, an export, a report, a search and an assistant answer are all checked the same way. Hiding a menu is not authorisation.',
         role: {
             heading: 'Role',
@@ -13762,6 +13783,8 @@ export default {
             notifications: 'Notifications',
             admin: 'Administration',
             ai: 'Assistant',
+            legal: 'Legal and compliance',
+            tax: 'Tax',
         },
     },
 
@@ -13854,6 +13877,10 @@ export default {
         errorBody: 'The server could not answer that request.',
         forbiddenTitle: 'Not available to your role',
         forbiddenBody: 'You do not have the permission this page needs. Ask the owner if you need it.',
+        forbiddenNeeds: {
+            one: 'This page needs a permission you do not have: {names}. Ask the owner if you need it.',
+            other: 'This page needs permissions you do not have: {names}. Ask the owner if you need them.',
+        },
         // The way back for somebody whose role has no dashboard.
         start: 'Your start page',
         offTitle: 'Not turned on',

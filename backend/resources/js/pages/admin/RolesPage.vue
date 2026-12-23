@@ -50,6 +50,14 @@ const busy = ref(false);
 const errors = ref({});
 const form = ref({ key: '', name: '', name_ar: '', description: '', permissions: [] });
 
+const nameOf = (key) => {
+    const known = catalogue.value[key];
+
+    return (locale.value === 'ar' ? known?.name_ar : known?.name) ?? known?.name ?? key;
+};
+/** What it opens, for whoever has to decide whether a role gets it. */
+const says = (item) => (locale.value === 'ar' ? item.description_ar : item.description) ?? item.description;
+
 const removesPermission = computed(
     () => editing.value && editing.value.permissions.some((key) => !form.value.permissions.includes(key)),
 );
@@ -153,7 +161,7 @@ onMounted(load);
                     v-for="key in role.permissions"
                     :key="key"
                     :tone="catalogue[key]?.sensitive ? 'warning' : 'neutral'"
-                    :label="catalogue[key]?.name ?? key"
+                    :label="nameOf(key)"
                 />
             </div>
         </UiCard>
@@ -183,14 +191,17 @@ onMounted(load);
                 <div v-for="group in groups" :key="group.group" class="group">
                     <p class="group__title">{{ t(`permissions.group.${group.group}`, {}, group.group) }}</p>
                     <div class="group__items">
-                        <label v-for="item in group.permissions" :key="item.key" class="perm">
-                            <UiSwitch
-                                :model-value="form.permissions.includes(item.key)"
-                                :label="locale === 'ar' ? item.name_ar ?? item.name : item.name"
-                                @update:model-value="togglePermission(item.key)"
-                            />
-                            <StatusChip v-if="item.sensitive" tone="warning" :label="t('admin.roles.sensitive')" />
-                        </label>
+                        <div v-for="item in group.permissions" :key="item.key">
+                            <label class="perm">
+                                <UiSwitch
+                                    :model-value="form.permissions.includes(item.key)"
+                                    :label="nameOf(item.key)"
+                                    @update:model-value="togglePermission(item.key)"
+                                />
+                                <StatusChip v-if="item.sensitive" tone="warning" :label="t('admin.roles.sensitive')" />
+                            </label>
+                            <p v-if="says(item)" class="perm__what" dir="auto">{{ says(item) }}</p>
+                        </div>
                     </div>
                 </div>
 
@@ -219,11 +230,12 @@ onMounted(load);
     font-weight: 600;
     color: var(--text-muted);
 }
-.group__items { display: grid; gap: 4px; grid-template-columns: 1fr; }
+.group__items { display: grid; gap: 10px 20px; grid-template-columns: 1fr; }
 @media (min-width: 640px) {
     .group__items { grid-template-columns: 1fr 1fr; }
 }
 .perm { display: flex; align-items: center; gap: 8px; }
+.perm__what { margin: 2px 0 0; max-width: 44rem; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
 .link {
     border: 0;
     background: transparent;

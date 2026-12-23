@@ -6,24 +6,39 @@
  * that exists and is not theirs, and saying "that page does not exist" to an executive who was
  * shown the link is both untrue and unhelpful — `StateBlock`'s own note says a forbidden page
  * "explains the missing permission instead of pretending the page is missing". The address
- * they asked for is named, so the reader can tell the owner what to grant, and nothing else
+ * they asked for is named, so the reader can tell the owner what to grant. Where the page is one of
+ * finance, tax or the legal centre, the permissions that are missing are named as well. Nothing else
  * about it is said: a permission's description would be a disclosure of its own.
  */
 import { computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import StateBlock from '../components/StateBlock.vue';
+import { asWritten } from '../lib/bilingual.js';
+import { formatList } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
 import { useAuthStore } from '../stores/auth.js';
 
-const { t } = useI18n();
+const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const route = useRoute();
+const router = useRouter();
 
 /** What they asked for, as typed, or nothing when the guard named no page. */
 const attempted = computed(() => {
     const next = route.query.next;
 
     return typeof next === 'string' && next.startsWith('/') ? next : null;
+});
+
+const why = computed(() => {
+    if (auth.isFromOutside) return t('legal.portal.notPartBody');
+
+    const asked = attempted.value === null ? [] : [router.resolve(attempted.value).meta.permission ?? []].flat();
+    const missing = asked.filter((one) => !auth.canSomewhere(one)).map((one) => t(`permissions.named.${one}`, {}, ''));
+
+    return missing.length > 0 && missing.every(Boolean)
+        ? tn('states.forbiddenNeeds', missing.length, { names: formatList(missing.map(asWritten), locale.value) })
+        : t('states.forbiddenBody');
 });
 </script>
 
@@ -32,7 +47,7 @@ const attempted = computed(() => {
         <StateBlock
             state="forbidden"
             :title="t(auth.isFromOutside ? 'legal.portal.notPart' : 'states.forbiddenTitle')"
-            :body="t(auth.isFromOutside ? 'legal.portal.notPartBody' : 'states.forbiddenBody')"
+            :body="why"
             :retryable="false"
         />
         <p v-if="attempted" class="forbidden__path">{{ attempted }}</p>

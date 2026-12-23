@@ -70,14 +70,18 @@ test('a reader is offered what they may open and nothing else', () => {
     const offered = reader.flatMap((g) => g.pages).map((p) => p.key);
 
     assert.ok(offered.includes('entities'));
-    assert.ok(!offered.includes('tax'), 'the tax settings ask for the administration pair');
+    for (const page of ['tax', 'taxPosition', 'otherTaxes', 'taxLedger', 'taxRegistrations']) assert.ok(!offered.includes(page), `${page} asks for a permission on tax`);
 
-    // Half of the pair is not the pair.
-    assert.deepEqual(legalNavigation((key) => key === 'admin.manage_settings', '/legal/tax'), []);
+    // One of the three it asks for is not the three, and neither are two.
+    const settings = ['finance.view', 'finance.view_tax', 'tax.view_registrations'];
+    for (const one of settings) {
+        assert.deepEqual(legalNavigation((key) => key === one, '/legal/tax'), []);
+        assert.deepEqual(legalNavigation((key) => key !== one && settings.includes(key), '/legal/tax'), []);
+    }
 
     // A group is entered by the first page inside it that opens.
-    const admin = legalNavigation((key) => key.startsWith('admin.'), '/legal/tax');
-    assert.deepEqual(admin.map((g) => [g.key, g.to]), [['tax', '/legal/tax']]);
+    const finance = legalNavigation((key) => settings.includes(key), '/legal/tax');
+    assert.deepEqual(finance.map((g) => [g.key, g.to]), [['tax', '/legal/tax']]);
 });
 
 test('a part that is turned off is not offered, and neither is a group with nothing left in it', () => {
