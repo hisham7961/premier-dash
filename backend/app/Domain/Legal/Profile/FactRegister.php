@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Profile;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Obligations\CompanyEvidence;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityChange;
@@ -61,6 +64,7 @@ final class FactRegister
 
         $problems = [
             ...LegalFactKey::problemsWith($key, $value),
+            ...self::permissionProblems($key, $value, $by),
             ...self::provenanceProblems($said),
             ...$said->problemsFor($entityId, self::decisionsBehind($key)),
         ];
@@ -78,7 +82,7 @@ final class FactRegister
         }
 
         $value = FactField::written($key, $value);
-        $problems = $this->referenceProblems($entity, $key, $value, $by);
+        $problems = $this->referenceProblems($entity, $key, $value, $by) ?: self::againstTheRecord($entity, $key, $value, $said);
 
         if ($problems !== []) {
             return [null, $problems, []];
@@ -142,7 +146,7 @@ final class FactRegister
      */
     public function end(int $entityId, int $factId, string $lastDay, ?string $note, User $by, ?int $causedByActId = null): array
     {
-        return $this->closing($entityId, $factId, function (LegalEntity $entity, LegalEntityFact $fact) use ($lastDay, $note, $by, $causedByActId): array {
+        return $this->closing($entityId, $factId, $by, function (LegalEntity $entity, LegalEntityFact $fact) use ($lastDay, $note, $by, $causedByActId): array {
             $said = new Statement($lastDay, sourceNote: $note, causedByActId: $causedByActId, dateField: 'effective_to');
             $problems = $said->problemsFor((int) $entity->id, self::decisionsBehind((string) $fact->fact_key));
 
@@ -174,7 +178,7 @@ final class FactRegister
      */
     public function withdraw(int $entityId, int $factId, string $reason, User $by): array
     {
-        return $this->closing($entityId, $factId, function (LegalEntity $entity, LegalEntityFact $fact) use ($reason, $by): array {
+        return $this->closing($entityId, $factId, $by, function (LegalEntity $entity, LegalEntityFact $fact) use ($reason, $by): array {
             // Asked once it is known whose fact this is, or the answer would tell a fact that is not
             // here from one that is.
             if (trim($reason) === '') {
@@ -219,7 +223,7 @@ final class FactRegister
      */
     public function verify(int $entityId, int $factId, User $by, ?int $evidenceDocumentId = null): array
     {
-        return $this->closing($entityId, $factId, function (LegalEntity $entity, LegalEntityFact $fact) use ($by, $evidenceDocumentId): array {
+        return $this->closing($entityId, $factId, $by, function (LegalEntity $entity, LegalEntityFact $fact) use ($by, $evidenceDocumentId): array {
             $said = new Statement($fact->effective_from->toDateString(), LegalFactKey::VERIFIED, evidenceDocumentId: $evidenceDocumentId);
             $problems = match (true) {
                 $fact->isProposal() => ['a_proposal_is_recorded_by_a_person:provenance'],
@@ -397,6 +401,36 @@ final class FactRegister
         }
 
         return $problems === [] ? self::placeProblems($value) : $problems;
+    }
+
+    /**
+     * Whether what is said takes a right that recording a fact does not bring.
+     *
+     * That a company is registered for no such tax is said by whoever may say that it is. A duty can
+     * fall away on either.
+     *
+     * @param  array<string, mixed>  $value
+     * @return list<string>
+     */
+    private static function permissionProblems(string $key, array $value, User $by): array
+    {
+        return $key === LegalFactKey::HAS_NONE && LegalRegistrationKind::isTax(is_string($value['what'] ?? null) ? $value['what'] : '')
+            && ! $by->hasPermission(Permissions::TAX_MANAGE_REGISTRATIONS)
+                ? ['takes_the_right_to_manage_tax_registrations:what']
+                : [];
+    }
+
+    /**
+     * Whether somebody says the company has none of what is on its own record that day.
+     *
+     * @param  array<string, mixed>  $value
+     * @return list<string>
+     */
+    private static function againstTheRecord(LegalEntity $entity, string $key, array $value, Statement $said): array
+    {
+        return $key === LegalFactKey::HAS_NONE && Statement::isDate($said->effectiveOn) && CompanyEvidence::isOnRecord($entity, $value, $said->effectiveOn)
+            ? ['it_is_on_record:what']
+            : [];
     }
 
     /**
@@ -620,7 +654,7 @@ final class FactRegister
      * @param  Closure(LegalEntity, LegalEntityFact): array{0: ?LegalEntityFact, 1: list<string>}  $work
      * @return array{0: ?LegalEntityFact, 1: list<string>}
      */
-    private function closing(int $entityId, int $factId, Closure $work): array
+    private function closing(int $entityId, int $factId, User $by, Closure $work): array
     {
         $entity = $this->entity($entityId);
 
@@ -628,14 +662,15 @@ final class FactRegister
             return [null, ['unknown:legal_entity']];
         }
 
-        return $this->alone($entity, function (LegalEntity $entity) use ($factId, $work): array {
+        return $this->alone($entity, function (LegalEntity $entity) use ($factId, $by, $work): array {
             $fact = $this->find((int) $entity->id, $factId);
-
-            return match (true) {
-                $fact === null => [null, ['unknown:fact']],
-                $fact->withdrawn_at !== null => [null, ['already_withdrawn:fact']],
-                default => $work($entity, $fact),
+            $problems = match (true) {
+                $fact === null => ['unknown:fact'],
+                $fact->withdrawn_at !== null => ['already_withdrawn:fact'],
+                default => self::permissionProblems((string) $fact->fact_key, (array) $fact->value, $by),
             };
+
+            return $problems !== [] || $fact === null ? [null, $problems] : $work($entity, $fact);
         });
     }
 }

@@ -228,6 +228,12 @@ final class RuleWords
             return self::say('record.'.$key);
         }
 
+        $asked = EntityAttribute::called($spec);
+
+        if ($asked !== null) {
+            return $asked;
+        }
+
         $called = FigureName::read($spec);
 
         if ($called !== null) {

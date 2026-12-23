@@ -44,6 +44,7 @@ use App\Domain\Legal\LegalFactKey;
  * What an entity sold costs `finance.view` and every company behind it wherever it is shown, and a
  * stored trace is served to whoever may open the entity's duties. So a computed figure is masked
  * too, whichever it is, and is read where its cost is asked: the thresholds and the tax position.
+ * Which tax an entity is registered for has a permission of its own, and is masked for that reason.
  *
  * ## What is not masked, and why
  *
@@ -79,7 +80,8 @@ final class ProtectedEvidence
         // recorded fields says which of them carry a protected fact.
         return (is_string($key) && LegalFactKey::isSensitive($key))
             || (is_string($record) && RecordAttribute::isProtected($record))
-            || (is_string($derived) && $derived !== '');
+            || (is_string($derived) && $derived !== '')
+            || EntityAttribute::isProtected($declaration);
     }
 
     /**

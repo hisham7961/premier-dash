@@ -68,22 +68,27 @@ final class MissingFacts
 
     public const ASK_WHO_KEEPS_THEM = 'ask_who_keeps_its_books';
 
+    public const ASK_THE_AUTHORITY = 'ask_the_authority';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
         self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::NAME_THE_PARTY,
-        self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM,
+        self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
     private const ASKED_OF_A_PERSON = [RuleInputs::FROM_SUPPLIED, RuleInputs::FROM_SALE, RuleInputs::FROM_RECORD];
 
+    /** Where a rule may name the country or the state it asks about. */
+    private const OF_A_PLACE = [RuleInputs::FROM_DERIVED, RuleInputs::FROM_ENTITY];
+
     /** The remedies with no page of their own: put right in Odoo, by somebody else, or beside the question. */
     private const ELSEWHERE = [
         self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
-        self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::ASK_WHO_KEEPS_THEM,
+        self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
     ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
@@ -122,6 +127,17 @@ final class MissingFacts
         'an_entry_of_its_own_books_does_not_say_this' => self::ASK_WHO_KEEPS_THEM,
         'no_fiscal_period_is_recorded_for_this_entity' => self::RECORD,
         'no_formation_date_is_recorded_for_this_entity' => self::RECORD,
+        // What the entity itself is.
+        'no_legal_form_is_recorded' => self::RECORD,
+        'it_is_recorded_only_for_a_wider_place' => self::COMPLETE,
+        'the_register_and_the_tax_settings_disagree' => self::COMPLETE,
+        'its_registration_is_suspended' => self::ASK_THE_AUTHORITY,
+        'no_rule_in_force_names_the_forms_of_company' => self::APPROVE_RULE,
+        'no_rule_in_force_names_this_form' => self::APPROVE_RULE,
+        'two_rules_on_forms_claim_the_day' => self::CORRECT_RULE,
+        'two_forms_answer_to_that_name' => self::CORRECT_RULE,
+        'it_was_formed_under_the_law_of_another_country' => self::CORRECT_RULE,
+        'nothing_on_record_answers_this_of_a_company' => self::CORRECT_RULE,
         // Who owns the entity, and from where.
         'this_entity_records_no_country' => self::RECORD,
         'nobody_has_recorded_who_owns_it' => self::RECORD,
@@ -251,7 +267,9 @@ final class MissingFacts
 
             foreach ($missing as $piece) {
                 // One missing headcount can hold up nine filings. It is one thing to go and find.
-                $key = implode('|', [$piece['stops'], $piece['fact_key'] ?? $piece['derived_key'] ?? $piece['input'] ?? '', $piece['country'] ?? $piece['state'] ?? '', $piece['why']['code']]);
+                // A registration for one tax and one for another are two things to find, and only their names differ.
+                $about = $piece['fact_key'] ?? $piece['derived_key'] ?? ($piece['entity_key'] === null ? $piece['input'] : $piece['called']['en']) ?? '';
+                $key = implode('|', [$piece['stops'], $about, $piece['country'] ?? $piece['state'] ?? '', $piece['why']['code']]);
                 $items[$key] ??= [...$piece, 'obligations' => []];
                 $items[$key]['obligations'][] = [
                     'id' => (int) $row->id,
@@ -294,12 +312,14 @@ final class MissingFacts
             'input' => $input,
             'fact_key' => $source === RuleInputs::FROM_FACT ? ($declared['fact_key'] ?? null) : null,
             'derived_key' => $source === RuleInputs::FROM_DERIVED ? ($declared['derived_key'] ?? null) : null,
+            'entity_key' => $source === RuleInputs::FROM_ENTITY ? ($declared['entity_key'] ?? null) : null,
             // Sales to one country and sales to another are two figures, and two things to find.
-            'country' => $source === RuleInputs::FROM_DERIVED ? ($declared['country'] ?? null) : null,
-            'state' => $source === RuleInputs::FROM_DERIVED ? ($declared['state'] ?? null) : null,
+            'country' => in_array($source, self::OF_A_PLACE, true) ? ($declared['country'] ?? null) : null,
+            'state' => in_array($source, self::OF_A_PLACE, true) ? ($declared['state'] ?? null) : null,
             'called' => self::called($declared)
-                // What a person is asked has no page of its own whose words could be used instead.
-                ?? (in_array($source, self::ASKED_OF_A_PERSON, true) ? RuleWords::input((string) $input, $declared) : null),
+                // What a person is asked has no page of its own whose words could be used instead, and
+                // what is asked of the company is told apart by what it is registered for and where.
+                ?? (in_array($source, [...self::ASKED_OF_A_PERSON, RuleInputs::FROM_ENTITY], true) ? RuleWords::input((string) $input, $declared) : null),
             'why' => ['code' => $code] + self::said($sentences.'.'.$code),
             'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
                 'path' => match (true) {

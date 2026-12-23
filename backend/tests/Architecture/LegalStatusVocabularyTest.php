@@ -27,6 +27,7 @@ use App\Domain\Legal\Monitoring\SourceTexts;
 use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
 use App\Domain\Legal\Monitoring\Watch\SettlementWatcher;
 use App\Domain\Legal\Monitoring\Watch\WatchedCompanies;
+use App\Domain\Legal\Obligations\CompanyEvidence;
 use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Obligations\ObligationDesk;
@@ -127,7 +128,7 @@ final class LegalStatusVocabularyTest extends TestCase
     #[Test]
     public function every_gap_a_rule_can_meet_says_whose_move_it_is(): void
     {
-        preg_match_all("/\[null, '([a-z_]+)'\]|= '([a-z_]+_[a-z_]+)';/", self::source(FactEvidence::class), $facts);
+        preg_match_all("/\[null, '([a-z_]+)'\]|= '([a-z_]+_[a-z_]+)';/", self::source(FactEvidence::class).self::source(CompanyEvidence::class), $facts);
         preg_match_all("/gap\(\s*\\\$answer,\s*'([a-z_]+)'|\[null, '([a-z_]+)'\]|: '(the_figures_[a-z_]+)'/", self::source(DerivedFigures::class), $derived);
         preg_match_all("/none\('([a-z_]+)|\? '([a-z_]+)'|: '([a-z_]+)'\.|, '((?:the|no)_[a-z_]+)'\]|'((?:the|no)_[a-z_]+)',/", self::source(DeadlineResolver::class), $dates);
 

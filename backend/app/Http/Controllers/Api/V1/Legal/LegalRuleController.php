@@ -13,6 +13,7 @@ use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Products\ProductRequirement;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\Ordering;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleEvaluator;
@@ -540,6 +541,9 @@ class LegalRuleController extends Controller
                 'sale_attributes' => SaleAttribute::catalogue(),
                 // What a rule of source `record` may ask, and of which kind of record.
                 'record_attributes' => RecordAttribute::catalogue(),
+                // And of source `entity`, about the company itself, somewhere in `where`.
+                'entity_attributes' => EntityAttribute::catalogue(),
+                'entity_wheres' => EntityAttribute::WHERES,
                 'product_requirements' => ProductRequirement::ALLOWED,
                 'cross_border_questions' => CrossBorderVocabulary::ANSWERS,
                 // And the figures this platform computes, which a `derived` input names with a
