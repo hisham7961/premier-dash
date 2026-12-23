@@ -214,7 +214,7 @@ class MissingPieces extends StatelessWidget {
 class UncoveredSubjects extends StatelessWidget {
   const UncoveredSubjects(this.places, {super.key, this.note});
 
-  /// `[{name, name_ar, topics: [{topic, why, periods}]}]`
+  /// `[{name, name_ar, is_switched_off, topics: [{topic, why, periods}]}]`
   final List<Json> places;
   final String? note;
 
@@ -245,6 +245,8 @@ class UncoveredSubjects extends StatelessWidget {
           for (final (index, place) in places.indexed) ...[
             if (index > 0) const SizedBox(height: 12),
             Text(isolated(nameOf(strings, place) ?? ''), style: theme.textTheme.labelLarge),
+            if (place['is_switched_off'] == true)
+              ProseText(strings('legal.place.off.brings'), style: theme.textTheme.bodyMedium),
             ProseText(
               formats.list([for (final gap in rowsOf(place['topics'])) subject(gap)]),
               style: theme.textTheme.bodyMedium,

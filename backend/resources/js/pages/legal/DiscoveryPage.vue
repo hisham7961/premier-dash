@@ -104,7 +104,7 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
             </template>
             <template #cell-subjects_spoken_for="{ row, value }">
               <span v-if="row.hasRules" class="figures">{{ isolateFigures(t('legal.applies.spokenFor', { count: count(value), all: count(answer.subjects) })) }}</span>
-              <StatusChip v-else tone="warning" :label="t('legal.tower.hasNoRules')" />
+              <StatusChip v-else tone="warning" :label="t(row.is_switched_off ? 'legal.place.off.is' : 'legal.tower.hasNoRules')" />
             </template>
           </DataTable>
         </PageSection>
