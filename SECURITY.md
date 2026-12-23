@@ -27,10 +27,10 @@ can.
 
 | Layer | Where | What it stops |
 |---|---|---|
-| 1. Method allowlist | `app/Domain/Odoo/MethodAllowlist.php` | A call to anything but the 13 verified read methods. No pattern matching, no `starts_with('get_')`, no configuration override. |
+| 1. Method allowlist | `app/Domain/Odoo/MethodAllowlist.php` | A call to anything but the 15 verified read methods. No pattern matching, no `starts_with('get_')`, no configuration override. |
 | 2. Model allowlist | `app/Domain/Odoo/ModelRegistry.php` | A read of a model this platform has no business reading. |
 | 3. Request-body scan | `MethodAllowlist::assertBodyIsClean()` | A mutating method smuggled into a context or a nested call, at any depth. Only keys that *name* a method are inspected; `['state', '=', 'cancel']` stays an ordinary filter, because keys carry intent and values are data. |
-| 4. Odoo-side rights | The integration user's own access rights, in Odoo | Everything, if the first three were bypassed. **Verified with `check_access_rights`, not assumed.** |
+| 4. Odoo-side rights | The integration user's own access rights, in Odoo | Everything, if the first three were bypassed. **Verified by asking Odoo itself, not assumed.** |
 
 Layer 4 is the one the code cannot create for the owner. See §4.
 
@@ -113,15 +113,17 @@ The code cannot create this user. Until it exists, layer 4 does not.
 4. Generate an API key **on that user**, not on the owner's account.
 5. Install the key through the admin panel (Admin → Odoo connection). It is encrypted on the
    way in and never leaves the server.
-6. Run the connection test. It calls `check_access_rights` for every model and reports which
-   are readable and which are writable. **A model reported writable is a misconfiguration**:
+6. Run the connection test. It asks Odoo for every model whether this user may read it and whether it
+   may write it, and reports both. **A model reported writable is a misconfiguration**:
    fix the rights in Odoo before going further.
 
 ### Key rotation
 
-Odoo 19 API keys expire after at most three months. The platform warns at 30, 14, 7 and 1
-days. Rotation is manual and deliberately so: automating it would require granting the
-integration user the right to manage keys, which is a larger permission than reading data.
+From version 18 on an ordinary user's key in Odoo ends after at most 90 days, unless an administrator of
+Odoo allows more. The platform warns at 30, 14, 7 and 1 days. A key of an older Odoo has no end, so there
+nothing reminds anybody: change it on a day of your own. Rotation is manual and deliberately so:
+automating it would require granting the integration user the right to manage keys, which is a larger
+permission than reading data.
 
 ---
 

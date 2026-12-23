@@ -260,7 +260,7 @@ return [
         ],
         'auth' => [
             'title' => 'Odoo did not accept the API key',
-            'fix' => 'Install a current API key for this account. Odoo 19 issues keys for at most three months, and a key that has been revoked, has expired or belongs to another database is refused in exactly this way. Over the two older protocols the login is checked together with the key, so check the login of this account as well.',
+            'fix' => 'Install a current API key for this account. A key that has been revoked, has expired or belongs to another database is refused in exactly this way. Since version 18 a key of an ordinary user of Odoo lasts at most 90 days, unless somebody there allowed more. Over the two older protocols the login is checked together with the key, so check the login of this account as well.',
         ],
         'database_unknown' => [
             'title' => 'Odoo does not know the database name sent with the request',

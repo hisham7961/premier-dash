@@ -163,6 +163,16 @@ then the old containers may already have been replaced. That is why section 2 ru
   with every kind of record, the platform asks by itself with the next readings, with the workers running.
   It stops only if Odoo refuses it. `premier:upgrade` names each account that stands still and the step
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
+- **An Odoo other than 19.** Each release is asked for what it has under the names it uses itself, from this
+  release of the platform on. What an older Odoo has under another name is read again by itself with the next
+  readings, and what it does not say at all is unknown and no longer nought. Its page under Administration,
+  Odoo accounts lists what that is, once the account was tested: the test asks the server which Odoo it is.
+  An account whose protocol was left open takes the newest one its server speaks, in that same test.
+- **Keys without an end date.** Odoo 17 and older give a key none. Until now such a key needed an invented
+  day, on which its account stopped being read. "Correct the end date" on the page of the account puts that
+  right, without the key.
+- **Another port than 443.** It can be allowed together with one host on the same page. Whatever
+  `ODOO_ALLOWED_PORTS` names stays open for every host.
 - **Invoice lines that were copied before quantities were corrected.** They have to be read from Odoo
   once more, account by account, and `php artisan odoo:invoice-lines --all` says for each account with
   which command. Until then every quantity counted from them is not available or an estimate, and says so
@@ -273,8 +283,9 @@ What to compare with Odoo afterwards stands in
   on a real Odoo.
 - **A company that is archived.** Odoo is not asked for its lines, so a pass takes them for gone. Step 1
   names such a company and how many lines it has.
-- **An Odoo before version 16** does not say what kind of line each one is. Step 1 says so, the quantities
-  stay unavailable, and the amounts are right all the same.
+- **An Odoo before version 16** says in a field of its own which lines are the cost. It is asked for that one
+  from this release on, so its lines are read again like those of any other. Where an Odoo does not say it,
+  step 1 says so, the quantities stay unavailable, and the amounts are right all the same.
 - **Down payments.** The same reading asks whether a line is a down payment, which is no goods. Until Odoo
   has answered, the quantities count every line and are estimates. An Odoo without the sales application
   has no such field: there step 1 says that nothing is left to do, and they stay estimates.
@@ -415,6 +426,9 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_03_092000` | Nothing: what each reading of a scanned legal paper noted about its pages is deleted. The words stay, and the file itself goes on saying which of its pages came from a picture and how sure each was | Nothing. Whoever wants it in the paper's list of readings has the paper read again after coming forward |
 | `2027_04_03_093000` | Nothing: which pages of an official text are pictures is deleted, so nothing says any longer that they are missing from its words | Bring the file again after coming forward |
 | `2027_04_07_090000` | Nothing: an address the settings of the server allow is no longer named on the page. The settings go on allowing it | Nothing |
+| `2027_04_12_090000` | What an older Odoo does not say reads as something again: an unknown quantity and an unknown discount as nought, an unknown kind of account as current assets. A group of taxes that belongs to no company is deleted | Nothing. The older release stored them so |
+| `2027_04_12_093000` | Nothing: that a key has no end date is deleted. The key goes on working | Nothing. The page says that no end is recorded |
+| `2027_04_12_094000` | Nothing: a port that was allowed on the page together with its host is deleted, and an account that answers there is no longer read | Name the port in `ODOO_ALLOWED_PORTS` before going back |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
 | `2027_03_20_090000` | Nothing: an entry somebody typed into a company's own books, and somebody's word that nothing was booked in a month, are deleted, because the older release knows only entries that came in a file. Those stay | Restore the backup to have them |
