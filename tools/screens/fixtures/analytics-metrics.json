@@ -1028,6 +1028,44 @@
             "totals_by_sum": true
         },
         {
+            "id": "invoiced_revenue_incl_tax",
+            "label": "Invoiced revenue including tax",
+            "label_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f \u0627\u0644\u0645\u0641\u0648\u062a\u0631 \u0634\u0627\u0645\u0644\u0627\u064b \u0627\u0644\u0636\u0631\u064a\u0628\u0629",
+            "description": "What the lines of posted customer documents charged with the tax Odoo put on each, with credit notes subtracted once through Odoo's own sign.",
+            "description_ar": "\u0645\u0627 \u062d\u0645\u0651\u0644\u062a\u0647 \u0628\u0646\u0648\u062f \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0645\u0639 \u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u062a\u064a \u0648\u0636\u0639\u0647\u0627 \u0623\u0648\u062f\u0648 \u0639\u0644\u0649 \u0643\u0644 \u0628\u0646\u062f\u060c \u0645\u0639 \u0637\u0631\u062d \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629 \u0639\u0628\u0631 \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0627\u0644\u062a\u064a \u064a\u0636\u0639\u0647\u0627 \u0623\u0648\u062f\u0648.",
+            "group": "finance",
+            "source": "invoice_lines",
+            "source_description": "Lines of posted customer invoices and credit notes, measured on the invoice date.",
+            "source_description_ar": "\u0628\u0646\u0648\u062f \u0641\u0648\u0627\u062a\u064a\u0631 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u062f\u0627\u0626\u0646 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629\u060c \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629.",
+            "value_type": "money",
+            "aggregation": "additive",
+            "unit": null,
+            "currency_behaviour": "converted_at_transaction_date",
+            "tax_basis": "gross",
+            "responds_to_tax_switch": false,
+            "date_basis": "invoice_date",
+            "permission": "finance.view",
+            "nullable_measure": false,
+            "dimensions": [
+                "company",
+                "connection",
+                "product",
+                "brand",
+                "product_type",
+                "customer",
+                "currency",
+                "payment_status",
+                "document_type",
+                "fiscal_position"
+            ],
+            "sortable": true,
+            "higher_is_better": true,
+            "drilldown": "invoices",
+            "derivation": null,
+            "derivation_ar": null,
+            "totals_by_sum": true
+        },
+        {
             "id": "invoiced_qty",
             "label": "Invoiced quantity (net of returns)",
             "label_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0641\u0648\u062a\u0631\u0629 (\u0635\u0627\u0641\u064a \u0627\u0644\u0645\u0631\u062a\u062c\u0639\u0627\u062a)",
@@ -3507,6 +3545,7 @@
             ],
             "finance": [
                 "invoiced_revenue",
+                "invoiced_revenue_incl_tax",
                 "returned_value",
                 "invoiced_revenue_gross_of_returns",
                 "return_rate",
@@ -3588,7 +3627,7 @@
             "percent",
             "decimal"
         ],
-        "total": 93,
-        "of": 93
+        "total": 94,
+        "of": 94
     }
 }
