@@ -18,9 +18,11 @@ use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\Grain;
+use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\TaxPresentation;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\FigureStates;
 use App\Domain\Reporting\ReportExecutor;
 use App\Domain\Support\Redactor;
 use Throwable;
@@ -246,6 +248,8 @@ final class ReportTool implements AiTool, OpensMore
         // all to reach this line.
         $identifying = EngineReading::identifying($dimensions);
         $read = EngineReading::walk($data['rows'] ?? [], $identifying);
+        $measured = new QueryResult((array) ($data['rows'] ?? []), (array) ($data['totals'] ?? []), $metrics, 0);
+        $remark = EngineReading::remark(static fn (bool $arabic): FigureStates => FigureStates::of($measured, false, $arabic), $this->unavailable($meta));
 
         return new ToolResult(
             data: [
@@ -264,7 +268,9 @@ final class ReportTool implements AiTool, OpensMore
             classification: $identifying === [] ? Classification::INTERNAL : Classification::CONFIDENTIAL,
             entities: $read['entities'],
             sources: $read['sources'],
-            note: $this->unavailable($meta),
+            note: $remark['note'],
+            direction: $remark['direction'],
+            doubted: $remark['doubted'],
         );
     }
 
