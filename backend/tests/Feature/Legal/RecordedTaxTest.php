@@ -273,12 +273,13 @@ final class RecordedTaxTest extends TestCase
         ), 'balance', 'code'));
 
         foreach ($data['journals'] as $journal) {
-            self::assertSame('unavailable', $journal['statement_balance_compared']['state']);
-            self::assertNull($journal['statement_balance_compared']['value']);
             // The word for it is the ledger's. No key says a bank confirmed anything.
             self::assertArrayNotHasKey('statement_balance', $journal);
         }
 
+        // What the bank says stands apart, and here nobody read a statement, which is said.
+        self::assertSame(['unavailable', []], [$data['statements']['state'], $data['statements']['rows']]);
+        self::assertNotSame('', trim((string) $data['statements']['reason']));
         self::assertStringContainsString('not bank statement balances', $data['what_this_is']['en']);
 
         $blind = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], [(int) $this->company->id]);
@@ -286,6 +287,7 @@ final class RecordedTaxTest extends TestCase
 
         self::assertSame(Unavailable::NOT_PERMITTED, $withheld['reason_code']);
         self::assertSame([], $withheld['journals']);
+        self::assertNull($withheld['statements']);
         self::assertNotSame('', $withheld['reason_ar']);
     }
 

@@ -121,6 +121,8 @@ use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFilingSubmission;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
+use App\Models\LegalFormLayoutFile;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGovernanceOutcome;
@@ -161,6 +163,8 @@ use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
+use App\Models\LegalSourceFind;
+use App\Models\LegalSourceSearch;
 use App\Models\LegalSourceText;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
@@ -959,9 +963,9 @@ final class LegalEntityIsolationTest extends TestCase
         CountryPack::class, CountryPackVersion::class, Jurisdiction::class, LegalAuthority::class,
         LegalChangeRecommendation::class, LegalHolidayYear::class, LegalRule::class, LegalRuleMergeReview::class,
         LegalRuleResearchRun::class, LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
-        LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
+        LegalSourceFind::class, LegalSourceSearch::class, LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
         // What an authority asks for and where it takes it. No filing of anybody's is in them.
-        LegalFormDefinition::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,
+        LegalFormDefinition::class, LegalFormLayout::class, LegalFormLayoutFile::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,
     ];
 
     /** What an action that takes the bare number looks up with it. */
@@ -977,7 +981,7 @@ final class LegalEntityIsolationTest extends TestCase
         'finding' => BooksAuditFinding::class, 'sweep' => BooksAuditSweep::class, 'run' => WhatIfScenarioRun::class, 'invoice' => Invoice::class,
         'act' => LegalGovernanceAct::class, 'case' => LegalLifecycleCase::class, 'stage' => LegalLifecycleStage::class,
         'opening' => LegalBankOpening::class, 'succession' => LegalEntitySuccession::class,
-        'part' => LegalTaxonomyFile::class, 'mapping' => LegalTaxonomyMapping::class, 'import' => LegalAccountingImport::class,
+        'part' => LegalTaxonomyFile::class, 'schema' => LegalFormLayoutFile::class, 'mapping' => LegalTaxonomyMapping::class, 'import' => LegalAccountingImport::class,
     ];
 
     /**

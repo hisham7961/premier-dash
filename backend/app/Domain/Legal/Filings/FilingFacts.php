@@ -20,6 +20,9 @@ final class FilingFacts
     /** Those that are a day. The rest is written as words. */
     private const DAYS = ['entity.formation_date', 'period.from', 'period.to'];
 
+    /** Those that are still what they were when their end is missing. The others are numbers, codes and days. */
+    private const NAMES = ['entity.name', 'entity.name_ar'];
+
     /** @return array<string, array{label: string, label_ar: string}> */
     public static function catalogue(): array
     {
@@ -39,6 +42,11 @@ final class FilingFacts
     public static function typeOf(string $name): string
     {
         return in_array($name, self::DAYS, true) ? FormField::DATE : FormField::TEXT;
+    }
+
+    public static function isAName(?string $name): bool
+    {
+        return in_array($name, self::NAMES, true);
     }
 
     public static function has(string $name): bool

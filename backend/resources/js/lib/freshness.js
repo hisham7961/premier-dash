@@ -66,3 +66,48 @@ export const neverSyncedCount = (freshness) => {
 export const staleBannerApplies = (freshness) =>
     staleModels(freshness).length > 0 ||
     (freshness?.state === 'stale' && !isFailing(freshness) && !isNeverSynced(freshness));
+
+/** The accounts the figures came out of, each with an envelope of its own. */
+export const accountsOf = (freshness) => names(freshness, 'accounts');
+
+/**
+ * The banners a response earns, in the order they are read.
+ *
+ * Together the figures are as old as the oldest account and as reliable as the worst, and that
+ * alone would let a reader take the fault of one account for a fault of the other. So each account
+ * speaks for itself, and is named where the figures came out of several.
+ *
+ * An account somebody switched off is not late: nothing is due from it, and its figures stand as
+ * they were last read. `demoMode` is of the whole installation, so it only counts where the
+ * response does not say which account shows demonstration data.
+ *
+ * @param {boolean} demoMode
+ * @returns {Array<{kind: 'demo'|'never_synced'|'failing'|'switched_off'|'stale', account: string|null, envelope: Record<string, unknown>}>}
+ */
+export function bannersOf(freshness, demoMode = false) {
+    const accounts = accountsOf(freshness);
+    const named = (envelope) => (accounts.length > 1 ? String(envelope.name ?? '') : null);
+    const demo = accounts.filter(isDemo);
+    const banners = [];
+
+    if (accounts.length === 0 ? demoMode || isDemo(freshness) : demo.length === accounts.length) {
+        banners.push({ kind: 'demo', account: null, envelope: freshness ?? {} });
+    } else {
+        for (const envelope of demo) banners.push({ kind: 'demo', account: named(envelope), envelope });
+    }
+
+    for (const envelope of accounts.length === 0 ? [freshness] : accounts) {
+        const say = (kind) => banners.push({ kind, account: named(envelope), envelope });
+
+        if (isNeverSynced(envelope)) say('never_synced');
+        if (failingModels(envelope).length > 0) say('failing');
+
+        if (envelope?.read === false) {
+            if (envelope.data_as_of) say('switched_off');
+        } else if (staleBannerApplies(envelope)) {
+            say('stale');
+        }
+    }
+
+    return banners;
+}

@@ -34,6 +34,7 @@ class AiModel extends Model
         'supports_vision',
         'supports_json',
         'supports_transcription',
+        'supports_web_search',
     ];
 
     protected $guarded = ['id'];
@@ -52,6 +53,7 @@ class AiModel extends Model
             'supports_vision' => 'boolean',
             'supports_json' => 'boolean',
             'supports_transcription' => 'boolean',
+            'supports_web_search' => 'boolean',
             'probe_ok' => 'boolean',
             'generation_ok' => 'boolean',
             'is_enabled' => 'boolean',

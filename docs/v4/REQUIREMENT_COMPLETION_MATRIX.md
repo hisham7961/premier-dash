@@ -42,10 +42,10 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | State | Count |
 |---|---:|
 | `planned` | 3 |
-| `partial` | 160 |
-| `implemented` | 293 |
-| `tested` | 213 |
-| `verified` | 256 |
+| `partial` | 153 |
+| `implemented` | 302 |
+| `tested` | 212 |
+| `verified` | 255 |
 | `externally blocked` | 10 |
 | **total** | **935** |
 
@@ -53,13 +53,13 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M1 | — | 25 | 38 | 41 | 31 | — | 135 |
 | M2 | — | 18 | 22 | 27 | 12 | 4 | 83 |
-| M3 | — | 29 | 34 | 25 | 19 | 1 | 108 |
-| M4 | 1 | 23 | 19 | 39 | 34 | — | 116 |
+| M3 | — | 28 | 35 | 25 | 19 | 1 | 108 |
+| M4 | 1 | 20 | 22 | 39 | 34 | — | 116 |
 | M5 | — | 13 | 2 | 13 | 68 | — | 96 |
 | M6 | — | 21 | 8 | 49 | 14 | — | 92 |
 | M7 | — | 10 | 31 | 2 | 35 | 4 | 82 |
-| M8 | — | 3 | 60 | 14 | 17 | — | 94 |
-| M9 | 2 | 12 | 18 | 1 | 26 | — | 59 |
+| M8 | — | 2 | 63 | 13 | 16 | — | 94 |
+| M9 | 2 | 10 | 20 | 1 | 26 | — | 59 |
 | M10 | — | 6 | 61 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**120** now `partial`, **287** now `implemented`, **213** now `tested`, **256** now `verified`, **4** now `externally blocked` — 880 of 935 sub-capabilities.
+**114** now `partial`, **296** now `implemented`, **212** now `tested`, **255** now `verified`, **4** now `externally blocked` — 881 of 935 sub-capabilities.
 
 ## Index
 
@@ -4134,7 +4134,7 @@ The owner wants one integrated tax centre that covers twenty-five named tax doma
 
 *Acceptance.* The pages render from real API data with the six-state block for every non-content state, exactly one legal main-menu entry exists, every existing tax report opens from the centre with its filters intact and its old deep link still working, and the parity matrix lists each tax page on both clients with any administrative exception documented.
 
-*Evidence.* Web, group tax: pages/legal/TaxPositionPage.vue, pages/legal/TaxReconciliationPage.vue, pages/legal/TaxWorkingsPage.vue, pages/legal/TaxWorkingPage.vue, pages/legal/TaxAlternativesPage.vue, pages/legal/OtherTaxesPage.vue, pages/legal/TaxWithholdingPage.vue, pages/legal/ThresholdsPage.vue, pages/legal/TaxLedgerPage.vue, pages/legal/TaxLedgerRegisterPage.vue, pages/legal/TaxRegistrationsPage.vue, pages/legal/TaxStandingPage.vue and pages/legal/TaxMattersPage.vue. The same pages stand on the phone under lib/ui/screens/legal/: tax_position_screen, tax_reconciliation_screen, tax_workings_screen, tax_working_screen, tax_alternatives_screen, other_taxes_screen, tax_withholding_screen, thresholds_screen, tax_ledger_screen, tax_register_screen, tax_registrations_screen, tax_standing_screen and tax_matters_screen. The existing tax reports open from the tax position with the company and the period kept (components/legal/tax/TaxReports.vue, lib/ui/screens/legal/tax_position_pieces.dart). One exception, an administrator's: tax settings are changed on the web, and the phone says so (lib/ui/screens/legal/legal_modules.dart). The web's pages passed their tests when they were built (taxLedgerPages 21, taxRegistrationPages 17, taxFigurePages 25) and have not been run since the last merges.
+*Evidence.* Web, group tax: pages/legal/TaxPositionPage.vue, pages/legal/TaxReconciliationPage.vue, pages/legal/TaxWorkingsPage.vue, pages/legal/TaxWorkingPage.vue, pages/legal/TaxAlternativesPage.vue, pages/legal/OtherTaxesPage.vue, pages/legal/TaxWithholdingPage.vue, pages/legal/ThresholdsPage.vue, pages/legal/TaxLedgerPage.vue, pages/legal/TaxLedgerRegisterPage.vue, pages/legal/TaxRegistrationsPage.vue, pages/legal/TaxStandingPage.vue and pages/legal/TaxMattersPage.vue. The same pages stand on the phone under lib/ui/screens/legal/: tax_position_screen, tax_reconciliation_screen, tax_workings_screen, tax_working_screen, tax_alternatives_screen, other_taxes_screen, tax_withholding_screen, thresholds_screen, tax_ledger_screen, tax_register_screen, tax_registrations_screen, tax_standing_screen and tax_matters_screen. The existing tax reports open from the tax position with the company and the period kept (components/legal/tax/TaxReports.vue, lib/ui/screens/legal/tax_position_pieces.dart). The tax settings are read and changed on both (pages/legal/TaxPage.vue, lib/ui/screens/legal/tax_settings_screen.dart), and none of these pages is on the web alone. The web's pages passed their tests when they were built (taxLedgerPages 21, taxRegistrationPages 17, taxFigurePages 25) and have not been run since the last merges.
 
 *Remaining.* The phone's new pages have never been run: their tests (thirteen of the ledger, five of the cash flow, nine beside them) are written and wait for the full run. No picture of them has been looked at, and nothing has been seen on a real device.
 
@@ -4178,7 +4178,7 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 
 | `partial` | `implemented` | `tested` | `verified` |
 |---|---|---|---|
-| 5 | 2 | 14 | 5 |
+| 2 | 5 | 14 | 5 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -4192,11 +4192,11 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 | `R11.8` | M4 | `tested` ⟵ | Detect differences between the accounts and sales: reconcile revenue recognised in the general ledger against invoiced sales for the same company, currency and period, reporting the difference with both figures rather than asserting which side is right. |
 | `R11.9` | M4 | `tested` ⟵ | Detect unusual accounting entries: manual journal entries in automated journals, entries posted outside business hours or dated before the period they belong to, round-number postings at material amounts, and period totals that the measured series does not explain. |
 | `R11.10` | M4 | `tested` ⟵ | Detect duplicate transactions: the same invoice, bill or payment entered twice — matching counterparty, amount, currency and date within a stated window — reported as candidate duplicates with every leg as evidence, never merged or suppressed. |
-| `R11.11` | M4 | `partial` | Surface owner and partner transfers: movements between the business and its owners, partners or their other entities — drawings, injections, current-account movements and internal transfers — listed with counterparty, direction and amount, masked from readers without the sensitive-parties grant. |
-| `R11.12` | M4 | `partial` ⟵ | Surface loans and dividends: postings against loan and equity accounts — draw-downs, repayments, interest, capital injections and profit distributions — classified from the company's own chart of accounts and listed per period with amounts. |
+| `R11.11` | M4 | `implemented` ⟵ | Surface owner and partner transfers: movements between the business and its owners, partners or their other entities — drawings, injections, current-account movements and internal transfers — listed with counterparty, direction and amount, masked from readers without the sensitive-parties grant. |
+| `R11.12` | M4 | `implemented` ⟵ | Surface loans and dividends: postings against loan and equity accounts — draw-downs, repayments, interest, capital injections and profit distributions — classified from the company's own chart of accounts and listed per period with amounts. |
 | `R11.13` | M4 | `tested` ⟵ | Audit taxes collected and paid: reconcile tax recorded as collected, charged, recoverable and paid in the source against each other and against the company's declared tax settings and registrations, keeping recorded figures separate from any modelled statutory liability. |
 | `R11.14` | M4 | `tested` ⟵ | Flag expenses that may be deductible for tax: expense postings whose classification and evidence make them candidates for deduction, each labelled as a candidate requiring review with the reason and the missing evidence stated — never as a settled deduction. |
-| `R11.15` | M4 | `partial` ⟵ | Audit deferred revenue: revenue recognised against periods it does not belong to, deferral balances that do not unwind, and invoiced amounts for undelivered performance, reported per period with the affected documents. |
+| `R11.15` | M4 | `implemented` ⟵ | Audit deferred revenue: revenue recognised against periods it does not belong to, deferral balances that do not unwind, and invoiced amounts for undelivered performance, reported per period with the affected documents. |
 | `R11.16` | M4 | `tested` ⟵ | Audit subscription revenue: recurring billing against what was actually invoiced and collected — subscriptions billed without an invoice, invoices without a subscription, plan amount versus billed amount, and periods the subscription history does not cover. |
 | `R11.17` | M4 | `tested` ⟵ | Audit cross-border transactions: posted documents whose counterparty, place of supply or currency crosses a border, listed with the jurisdictions involved and the tax treatment recorded, flagged where the recorded treatment and the counterparty's country disagree. |
 | `R11.18` | M4 | `tested` ⟵ | Audit related-party transactions: documents whose counterparty is a related party, listed per company and period with the relationship basis recorded, and cross-entity links shown only where an authorised relationship exists and the viewer reaches both sides. |
@@ -4336,29 +4336,27 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 
 *Notes.* The existing check is about duplicate MASTER DATA, not duplicate transactions — it explicitly says two mirror rows for one Odoo record cannot exist. Its stated discipline is the one to copy: report, never merge, because 'merging two records that only look alike is how a figure silently becomes someone else's'. IntercompanyTransfers.php's matching rule (same amount, same currency, same date, never amount-only, never across connections, MATCH_WINDOW_DAYS = 0) is the precedent for the matching window.
 
-**`R11.11` — M4 · `partial`**
+**`R11.11` — M4 · `implemented`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* A check or scoped view listing owner/partner movements for the period; a Feature test proves a reader without legal.view_sensitive_parties sees the counterparty masked and the reader with it does not, and that BooksAudit reports the check by name in `withheld` for a reader lacking the permission.
 
-*Evidence.* app/Domain/Intelligence/Audit/Checks/OwnerMovements.php lists what moved on the accounts named as the owners', by direction and amount, with the party as an identifier only. Who may not see sensitive parties is told the check exists and nothing of what it found. Accounts are named on the account categories page (app/Domain/Business/AccountRoles.php).
+*Evidence.* app/Domain/Intelligence/Audit/Checks/OwnerMovements.php lists what moved on the accounts named as the owners', by direction and amount, with the party as an identifier only. Who may not see sensitive parties is told the check exists and nothing of what it found. What an account is for is kept in app/Domain/Business/AccountRoles.php. Which accounts are which is said on both clients: on the web in pages/admin/AccountCategoriesPage.vue, on the phone in lib/ui/screens/legal/account_roles_screen.dart, which the checks that wait for it open. It offers an account only the roles its part of the chart allows, suggests nothing from its name, takes a role back, and is offered only to whoever may change it.
 
-*Tests.* `movements_with_owners_are_listed_by_direction_with_the_party_as_an_identifier_only`, `a_reader_who_may_not_see_owners_is_told_the_check_exists_and_nothing_of_what_it_found`, `who_a_finding_is_with_is_told_to_who_may_see_parties`
-
-*Remaining.* [S11.7] Five checks (owner movements, loans and dividends, deferred revenue, stock against the books, fixed assets) answer 'not checked' until somebody says which accounts are which.
+*Tests.* `movements_with_owners_are_listed_by_direction_with_the_party_as_an_identifier_only`, `a_reader_who_may_not_see_owners_is_told_the_check_exists_and_nothing_of_what_it_found`, `who_a_finding_is_with_is_told_to_who_may_see_parties`, `an account is offered the roles its part of the chart allows, and gives one back`, `a reader is offered what they may do and told what their role leaves out`
 
 *Notes.* IntercompanyTransfers detects transfers between two of the OWNER'S OWN COMPANIES, for double-count elimination — not transfers between the business and a natural-person owner or partner, which needs a party classification that does not exist yet (no shareholder/UBO table: grep for dividend|shareholder returns only docblock prose and the permission text). BooksAudit::run() already reports withheld checks by name, which is the mechanism this row's permission test uses.
 
-**`R11.12` — M4 · `partial`**
+**`R11.12` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* A loans-and-distributions check or report that lists postings against accounts classified as loan or equity for the period, returning NOT_CHECKED where no such account is classified rather than reporting zero.
 
-*Evidence.* app/Domain/Intelligence/Audit/Checks/LoansAndDistributions.php lists draw-downs, repayments, interest and distributions on the accounts the company named for them, and totals them month by month. Until an account is named the check waits and says so.
+*Evidence.* app/Domain/Intelligence/Audit/Checks/LoansAndDistributions.php lists draw-downs, repayments, interest and distributions on the accounts the company named for them, and totals them month by month. Until an account is named the check waits and says so. Which accounts are which is said on both clients: on the web in pages/admin/AccountCategoriesPage.vue, on the phone in lib/ui/screens/legal/account_roles_screen.dart, which the checks that wait for it open. It offers an account only the roles its part of the chart allows, suggests nothing from its name, takes a role back, and is offered only to whoever may change it.
 
-*Tests.* `loans_interest_and_dividends_are_listed_and_totalled_month_by_month`, `a_check_that_needs_a_role_is_not_run_and_never_reads_an_account_by_its_name`
-
-*Remaining.* [S11.7] Five checks (owner movements, loans and dividends, deferred revenue, stock against the books, fixed assets) answer 'not checked' until somebody says which accounts are which.
+*Tests.* `loans_interest_and_dividends_are_listed_and_totalled_month_by_month`, `a_check_that_needs_a_role_is_not_run_and_never_reads_an_account_by_its_name`, `an account is offered the roles its part of the chart allows, and gives one back`, `a reader is offered what they may do and told what their role leaves out`
 
 *Notes.* No loan or dividend concept exists in code: grep -rli 'dividend|shareholder' over app/ returns only a docblock sentence in AccountingEntryLine.php:134 and FinanceMetrics.php:351 (both naming the overdraft/injection misclassification as a known hazard) plus the permission description. Odoo's account types (liability_non_current, equity) are in the mirror via account.account, so the classification is reachable, but §35's 'missing is not zero' means an unclassified chart must yield NOT_CHECKED.
 
@@ -4388,17 +4386,15 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 
 *Notes.* grep -rli 'deductib|allowable' over app/ and database/ returns zero — nothing in the repo touches deductibility. Deductibility rules are jurisdiction-specific and dated, so this capability consumes the approved rule versions of M2; with no approved rule version in force the finding must be NOT_CHECKED. §11's prohibition binds hardest here: an unsupported expense is never definitively deductible.
 
-**`R11.15` — M4 · `partial`**
+**`R11.15` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* A deferred-revenue check reporting the deferral balance and its movement per period from the company's own classified deferral accounts, NOT_CHECKED when no deferral account is classified.
 
-*Evidence.* app/Domain/Intelligence/Audit/Checks/DeferredRevenue.php shows for each month what was put aside, what was released and what is left on the accounts named as deferred revenue, and finds an account that released more than it held and one that releases nothing. Without a named account it answers that nothing was checked. app/Domain/Intelligence/Audit/Checks/PeriodCutoff.php finds a document whose accounting date falls in another month than its own, and app/Domain/Intelligence/Audit/Checks/InvoicedNotDelivered.php the goods invoiced and not delivered on each order, valued at the order's own price.
+*Evidence.* app/Domain/Intelligence/Audit/Checks/DeferredRevenue.php shows for each month what was put aside, what was released and what is left on the accounts named as deferred revenue, and finds an account that released more than it held and one that releases nothing. Without a named account it answers that nothing was checked. app/Domain/Intelligence/Audit/Checks/PeriodCutoff.php finds a document whose accounting date falls in another month than its own, and app/Domain/Intelligence/Audit/Checks/InvoicedNotDelivered.php the goods invoiced and not delivered on each order, valued at the order's own price. Which accounts are which is said on both clients: on the web in pages/admin/AccountCategoriesPage.vue, on the phone in lib/ui/screens/legal/account_roles_screen.dart, which the checks that wait for it open. It offers an account only the roles its part of the chart allows, suggests nothing from its name, takes a role back, and is offered only to whoever may change it.
 
-*Tests.* `what_was_put_aside_and_released_is_shown_for_each_month_even_when_nothing_is_wrong`, `an_account_that_released_too_much_and_one_that_releases_nothing_are_two_findings`, `a_sale_booked_in_another_month_is_found_and_a_late_bill_is_not`, `goods_invoiced_and_not_delivered_are_found_and_what_may_be_on_its_way_is_counted`, `where_no_delivery_was_ever_recorded_nothing_is_concluded_from_its_absence`
-
-*Remaining.* [S11.7] Five checks (owner movements, loans and dividends, deferred revenue, stock against the books, fixed assets) answer 'not checked' until somebody says which accounts are which.
+*Tests.* `what_was_put_aside_and_released_is_shown_for_each_month_even_when_nothing_is_wrong`, `an_account_that_released_too_much_and_one_that_releases_nothing_are_two_findings`, `a_sale_booked_in_another_month_is_found_and_a_late_bill_is_not`, `goods_invoiced_and_not_delivered_are_found_and_what_may_be_on_its_way_is_counted`, `where_no_delivery_was_ever_recorded_nothing_is_concluded_from_its_absence`, `an account is offered the roles its part of the chart allows, and gives one back`, `a reader is offered what they may do and told what their role leaves out`
 
 *Notes.* grep -i deferred over app/ hits only QueryEngine.php's $deferredForRates variable (currency-rate deferral, unrelated). RevenueClassification already applies §37's revenue categories to a company's chart of accounts and is the place a deferral category belongs; a discovered row never overwrites a manual one, and guessing a classification from an account name is explicitly forbidden there.
 
@@ -9433,9 +9429,9 @@ milestones.
 
 The owner asks for one smart legal and tax calendar with customizable recurring tasks, plus continuous monitoring on five named cadences (daily: new laws, sales, tax thresholds, critical risks; weekly: transactions, documents, missing invoices; monthly: reconciliations, obligations, financial readiness; quarterly: risks, taxes, international transactions; annual: filings, renewals, annual audit). Alerts must reach in-app, email, WhatsApp and other channels only where real integrations exist, with reminder escalation, reassignment and follow-through until the obligation is closed. Every legal date must respect the company's own local time, official holidays and deadlines that law itself has moved — and the normative section adds that each monitoring job must carry explicit company/connection scope and authorization, be idempotent and budgeted, and record delivery attempts and receipts rather than just queued jobs.
 
-| `partial` | `tested` | `verified` | `externally blocked` |
-|---|---|---|---|
-| 5 | 13 | 7 | 1 |
+| `partial` | `implemented` | `tested` | `verified` | `externally blocked` |
+|---|---|---|---|---|
+| 4 | 1 | 13 | 7 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -9443,7 +9439,7 @@ The owner asks for one smart legal and tax calendar with customizable recurring 
 | `R25.2` | M3 | `verified` ⟵ | Provide a single legal task and approval inbox: one list of legal tasks assigned to the reader and approvals awaiting them, filterable by company/legal entity, due state and status, reachable as exactly one destination inside the Legal & Compliance Center rather than scattered legal links. |
 | `R25.3` | M3 | `verified` ⟵ | Let the owner define recurring legal tasks (cadence, hour, weekday/day-of-month, company or legal entity, assignee, enabled) whose firing is claimed exactly once per slot by one conditional UPDATE before any work is done, with the task owner re-read from the database and re-checked against permission and company scope on every firing. |
 | `R25.4` | M3 | `tested` ⟵ | Add quarterly and annual cadences to the recurring-work cadence vocabulary and slot formatter, so a quarterly task produces one distinct slot per quarter and an annual task one per year. |
-| `R25.5` | M3 | `partial` ⟵ | Ship the owner's five monitoring cadence groups as changeable defaults, not hard-coded code: a monitoring-subject registry naming daily (regulatory changes, sales, tax thresholds, critical risks), weekly (transactions, missing invoices and documents), monthly (reconciliations, obligations, financial readiness), quarterly (risk, tax, international transactions) and annual (filings, renewals, annual audit), each subject's cadence editable without a code change. |
+| `R25.5` | M3 | `implemented` ⟵ | Ship the owner's five monitoring cadence groups as changeable defaults, not hard-coded code: a monitoring-subject registry naming daily (regulatory changes, sales, tax thresholds, critical risks), weekly (transactions, missing invoices and documents), monthly (reconciliations, obligations, financial readiness), quarterly (risk, tax, international transactions) and annual (filings, renewals, annual audit), each subject's cadence editable without a code change. |
 | `R25.6` | M8 | `tested` ⟵ | Run a daily monitoring pass that raises alerts for newly published or amended laws affecting an authorized company, material sales/revenue movement, approach to a tax threshold, and critical risks. |
 | `R25.7` | M8 | `tested` ⟵ | Run a weekly monitoring pass over transactions, missing documents and missing invoices for each authorized company. |
 | `R25.8` | M8 | `tested` ⟵ | Run a monthly monitoring pass over reconciliations, obligation status and financial readiness. |
@@ -9517,17 +9513,15 @@ The owner asks for one smart legal and tax calendar with customizable recurring 
 
 *Notes.* The owner requires five cadences; three exist. backend/app/Domain/Intelligence/CashFlow/Cadence.php does name QUARTERLY/HALF_YEARLY/YEARLY but is a cost-recurrence detector over day-interval bands with no slot or due-date semantics — not reusable here.
 
-**`R25.5` — M3 · `partial`**
+**`R25.5` — M3 · `implemented`**
 
 > Moved from `planned` (M3).
 
 *Acceptance.* A registry test asserts the shipped defaults are exactly the owner's five groups with those subjects; a settings write changes one subject's cadence and the next scheduled pass honours it.
 
-*Evidence.* app/Domain/Legal/Monitoring/Watch/MonitoringSubjects.php ships the owner's five groups as a default, and a setting moves one subject to another rhythm, read again on every pass. It is changed on the page of settings, with a recent sign-in, and on the trail. Seen on the running application.
+*Evidence.* app/Domain/Legal/Monitoring/Watch/MonitoringSubjects.php ships the owner's five groups as a default, and a setting moves one subject to another rhythm, read again on every pass. It is changed with a recent sign-in, and on the trail, on the page of settings of both clients (pages/legal/SettingsPage.vue, lib/ui/screens/legal/center_settings_screen.dart), with how many people a decision needs, whether paid research may run and which parts of the center are on. The page of monitoring leads there whoever may change it. The page of the web was seen on the running application.
 
-*Tests.* `what_ships_is_the_owners_five_groups_and_every_subject_has_one_watcher`, `a_subject_moved_to_another_rhythm_is_looked_at_by_that_one_from_its_next_run`, `how_the_centre_is_run_is_changed_only_by_whoever_may_with_a_recent_sign_in_and_on_record`, `what is changed is counted and saved together, and only what changed is sent`
-
-*Remaining.* [S22.12] How often each subject is watched can be changed only on the web, and so can whether paid research may run, how many people a decision needs and which parts of the center are on.
+*Tests.* `what_ships_is_the_owners_five_groups_and_every_subject_has_one_watcher`, `a_subject_moved_to_another_rhythm_is_looked_at_by_that_one_from_its_next_run`, `how_the_centre_is_run_is_changed_only_by_whoever_may_with_a_recent_sign_in_and_on_record`, `what is changed is counted and saved together, and only what changed is sent`, `the decisions that take two people are sent whole, and those that always do never`, `the way to where the rhythm is changed is offered only to whoever may change it`
 
 *Notes.* Use AppSetting (backend/app/Models/AppSetting.php, key capped at 96 chars) with group 'legal' for operational state, following the notification watermark convention. Do NOT extend notification_rules — that table is a person's interruption preferences, not the organisation's monitoring policy.
 
@@ -10983,20 +10977,20 @@ milestones.
 
 Owner §29 approves exactly three levels of control over operations the platform itself manages: Advisory (the default — detect risk, alert and recommend, never block and never mutate data), Approval (hold a defined Premier-controlled operation until an authorised person approves it) and Enforcement (block a defined Premier-controlled operation, and only under approved legal rules, real permissions and authorised integrations). All three levels must be configurable along seven dimensions — company, country, operation type, violation type, activity, severity and legal rule — with Enforcement off by default and never activated from an unapproved AI interpretation. The section also requires documented override with specific authority and recorded reasons, a full audit trail and an error-correction mechanism, and it forbids stopping sales, writing to Odoo or controlling any external system without a separately approved integration. The normative English counterpart (spec §28) adds evaluation traces, policy dry-run, change approval, rollback, override expiry, deterministic enforcement at the server boundary rather than in UI controls, fail-safe behaviour on unknown applicability, explicit degraded-mode policy, and a preserved emergency manual review path.
 
-| `partial` | `tested` | `verified` |
+| `implemented` | `tested` | `verified` |
 |---|---|---|
-| 2 | 5 | 18 |
+| 4 | 4 | 17 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R29.1` | M1 | `verified` ⟵ | Build one shared approval primitive: an `approvals` table (company_id, kind, subject_type, subject_id, payload jsonb, payload_digest, status proposed\|approved\|rejected\|withdrawn\|expired, requested_by/requested_at, decided_by/decided_at, note) plus a service that puts a proposed Premier-controlled operation in a pending state, lets an authorised person approve or reject it, and then executes or discards it. It must be a shared primitive, not a legal-only workflow engine. |
 | `R29.2` | M1 | `verified` ⟵ | Bind every approval to the exact immutable payload it was taken on: the payload is frozen at propose time, a digest is stored on the row, and execution recomputes the digest and refuses on mismatch, reporting both values; an approval already spent cannot be replayed on a second execution. |
 | `R29.3` | M8 | `verified` ⟵ | Create the guardrail policy record (proposed name `legal_control_modes`) carrying a mode of exactly advisory\|approval\|enforcement and a selector over all seven owner dimensions — legal entity/company, jurisdiction (country/subjurisdiction), operation type, violation type, activity, severity and legal rule version — with a non-null scope column and the appropriate scope trait. |
-| `R29.4` | M8 | `verified` ⟵ | Implement one effective-mode resolver that takes an operation plus its context and returns a readonly EffectiveMode by most-specific-first precedence across the seven dimensions, falling back to Advisory when no policy row matches. Precedence must be deterministic and stated, not emergent from row order. |
-| `R29.5` | M8 | `partial` ⟵ | Advisory mode must detect the risk, raise an alert and a recommendation, and neither block the operation nor modify any data: the evaluation returns allow and writes no change to the subject. |
+| `R29.4` | M8 | `implemented` ⟵ | Implement one effective-mode resolver that takes an operation plus its context and returns a readonly EffectiveMode by most-specific-first precedence across the seven dimensions, falling back to Advisory when no policy row matches. Precedence must be deterministic and stated, not emergent from row order. |
+| `R29.5` | M8 | `implemented` ⟵ | Advisory mode must detect the risk, raise an alert and a recommendation, and neither block the operation nor modify any data: the evaluation returns allow and writes no change to the subject. |
 | `R29.6` | M8 | `verified` ⟵ | Approval mode must hold a covered Premier-controlled operation in a pending state and execute it only after an authorised person approves it; a request submitted while the hold stands has no effect in the world. |
 | `R29.7` | M8 | `verified` ⟵ | Enforcement mode must block the exact covered Premier-controlled operation and refuse it with a bilingual named reason that cites the approved rule version the block rests on; it may only act where the authority and the integration are approved. |
-| `R29.8` | M8 | `tested` ⟵ | Enforcement mode must not operate by default: a fresh installation, a newly onboarded legal entity and a newly created policy all resolve to advisory, and enforcement exists nowhere until a person explicitly activates it. |
+| `R29.8` | M8 | `implemented` ⟵ | Enforcement mode must not operate by default: a fresh installation, a newly onboarded legal entity and a newly created policy all resolve to advisory, and enforcement exists nowhere until a person explicitly activates it. |
 | `R29.9` | M8 | `verified` ⟵ | Activating enforcement must require an approved rule version with recorded official-source evidence; a draft or proposed rule, and any AI interpretation, must be refused as an activation basis with a named reason. |
 | `R29.10` | M8 | `verified` ⟵ | Publish an explicit registry of the Premier-controlled operations a guardrail may advise on, hold or block — each with its scope, the data it touches and whether it has any effect outside this platform — and refuse to attach a policy to anything not in the registry. |
 | `R29.11` | M8 | `verified` ⟵ | Apply enforcement deterministically at the server boundary, against the exact supported operation, rather than only in UI controls: a middleware or gate on the route/service path, with no reliance on the client hiding a button. |
@@ -11013,7 +11007,7 @@ Owner §29 approves exactly three levels of control over operations the platform
 | `R29.22` | M8 | `tested` ⟵ | Never treat lack of evidence as proof of violation: a missing document, figure or filing yields a distinct 'evidence missing' outcome rather than a violation, and no enforcement block may rest on an absence alone. |
 | `R29.23` | M8 | `tested` ⟵ | Declare explicit policy behaviour for degradation — a source or integration outage, a stale rule version past its freshness window, and an unavailable integration — per policy, so the engine never falls to an implicit allow or an implicit block. |
 | `R29.24` | M8 | `verified` ⟵ | Guarantee that no guardrail action stops sales, writes to Odoo or claims control of any external system: the enforcement path touches only Premier-controlled local operations, and an attempt to configure a guardrail over an Odoo or external operation is refused with a reason saying V4 grants no such control. |
-| `R29.25` | M9 | `partial` ⟵ | Build the guardrail surfaces on web and Flutter inside the single Legal & Compliance Center: a settings view showing the resolved mode per dimension with the enforcement activation flow and its refusals, and a queue of held operations, decisions, traces and overrides — in Arabic RTL and English LTR, light and dark. |
+| `R29.25` | M9 | `implemented` ⟵ | Build the guardrail surfaces on web and Flutter inside the single Legal & Compliance Center: a settings view showing the resolved mode per dimension with the enforcement activation flow and its refusals, and a queue of held operations, decisions, traces and overrides — in Arabic RTL and English LTR, light and dark. |
 
 <details>
 <summary>Acceptance and evidence for §29</summary>
@@ -11054,29 +11048,27 @@ Owner §29 approves exactly three levels of control over operations the platform
 
 *Notes.* No configuration surface of this shape exists: `app_settings` is a flat global key/value table with no company_id, and `notification_rules` carries only enabled/channels/thresholds/quiet-hours/cap with no mode or action column (ARCHITECTURE_AND_REUSE.md:3822-3824). Do NOT extend `notification_rules` — it holds a person's interruption preferences, so conflating them would let a user silence an enforcement rule from their own notification settings. Scope traits to reuse: backend/app/Models/Concerns/CompanyScoped.php and LegalEntityScoped.php.
 
-**`R29.4` — M8 · `verified`**
+**`R29.4` — M8 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A unit test asserts the resolved mode for a matrix of overlapping policies including a tie case, and asserts that an operation matched by no policy resolves to advisory.
 
-*Evidence.* app/Domain/Legal/Guardrails/ModeResolver.php compares the seven questions in one stated order and answers with a read-only EffectiveMode that says which policy speaks, why it and not another, and what each of the others was passed over for. Between two equally close the firmer speaks and then the older; with none, the operation is watched. The order of the rows changes nothing. Seen on the running application: six operations over three entities each answered with one mode and the policy that spoke.
+*Evidence.* app/Domain/Legal/Guardrails/ModeResolver.php compares the seven questions in one stated order and answers with a read-only EffectiveMode that says which policy speaks, why it and not another, and what each of the others was passed over for. Between two equally close the firmer speaks and then the older; with none, the platform advises: a confirmed breach is said to whoever acts, and nothing is stopped. The order of the rows changes nothing. Seen on the running application: six operations over three entities each answered with one mode and the policy that spoke.
 
-*Tests.* `with_no_policy_an_operation_is_watched_and_never_stopped`, `the_closer_policy_speaks_whatever_order_the_rows_come_in`, `between_two_equally_close_the_firmer_speaks_and_then_the_older`, `a_severity_means_this_severe_or_worse`, `the_answer_cannot_be_changed_after_it_is_given_and_the_resolver_remembers_nothing`
+*Tests.* `the_closer_policy_speaks_whatever_order_the_rows_come_in`, `between_two_equally_close_the_firmer_speaks_and_then_the_older`, `a_severity_means_this_severe_or_worse`, `the_answer_cannot_be_changed_after_it_is_given_and_the_resolver_remembers_nothing`, `with_no_policy_the_platform_advises_and_never_stops_anything`
 
 *Notes.* Build on the precedence idiom in backend/app/Domain/Notifications/RuleResolver.php (rows preloaded once per pass, resolved in memory) without reusing its table. Do not cache the resolution across a request boundary: a revoked enforcement must take effect on the next call.
 
-**`R29.5` — M8 · `partial`**
+**`R29.5` — M8 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A feature test runs an advisory evaluation over a violating operation and asserts the operation completed, the subject's attributes are unchanged, and a notification candidate was dispatched.
 
-*Evidence.* app/Domain/Legal/Guardrails/GuardrailGate.php lets an operation under advice through, records what was found and tells the people who work on that company through app/Providers/Legal/GuardrailDetector.php. The advice comes in headers beside the answer, so a file is the file that was asked for. What would settle the finding is said beside it, one sentence per kind of finding (`what_to_do` in app/Domain/Legal/Guardrails/GuardrailVocabulary.php), on both clients and in the alert. Seen on the running application: a file about an entity under advice was made (201) with the advice in its headers, and collected.
+*Evidence.* app/Domain/Legal/Guardrails/GuardrailGate.php lets an operation under advice through, records what was found and tells the people who work on that company through app/Providers/Legal/GuardrailDetector.php. The advice comes in headers beside the answer, so a file is the file that was asked for. What would settle the finding is said beside it, one sentence per kind of finding (`what_to_do` in app/Domain/Legal/Guardrails/GuardrailVocabulary.php), on both clients and in the alert. Seen on the running application: a file about an entity under advice was made (201) with the advice in its headers, and collected. Advising is what the platform does before anybody writes a policy (app/Domain/Legal/Guardrails/GuardrailMode.php): over a confirmed breach whoever acts is told what is on record and what to do, and the operation goes ahead unchanged. A breach that rests on a rule speaks only while that rule is approved, in force and still relied on; a suspicion, a gap in the file and a suggestion of a model are written down and announce nothing (app/Domain/Legal/Guardrails/GuardrailEvaluator.php). Those who keep the registers of the entity get one notice for a breach, however many operations go ahead over it, and none where it was put right first. Watching in silence is a policy somebody writes, and the database refuses a hold or a refusal that names no policy.
 
-*Tests.* `advice_lets_the_operation_through_and_changes_nothing`, `advice_arrives_beside_the_file_and_not_in_place_of_it`, `a_policy_that_advises_lets_the_operation_finish_and_tells_the_people_who_should_know`, `an_entity_with_no_company_is_heard_by_whoever_was_let_into_it`, `every_code_has_a_word_in_both_languages_and_every_word_has_a_code`
-
-*Remaining.* [S22.10] As the platform ships, an operation that goes ahead over a confirmed breach is only written down.
+*Tests.* `advice_lets_the_operation_through_and_changes_nothing`, `advice_arrives_beside_the_file_and_not_in_place_of_it`, `a_policy_that_advises_lets_the_operation_finish_and_tells_the_people_who_should_know`, `an_entity_with_no_company_is_heard_by_whoever_was_let_into_it`, `every_code_has_a_word_in_both_languages_and_every_word_has_a_code`, `with_no_policy_the_platform_advises_and_never_stops_anything`, `a_breach_with_no_policy_is_said_and_stops_and_changes_nothing`, `with_no_policy_a_breach_of_no_named_rule_is_said_too`, `with_no_policy_nothing_less_than_a_confirmed_breach_is_said_aloud`, `a_policy_that_only_watches_keeps_the_platform_quiet`, `with_no_policy_the_people_responsible_are_told_once_however_many_operations_go_ahead`, `a_breach_put_right_before_anybody_was_told_is_not_announced`, `a breach over which nobody wrote a policy is advised about, and the page says why`, `where no policy covers anything the page says that the platform only advises`
 
 *Notes.* Raise the alert as a `Candidate` handed to `NotificationDispatcher::dispatch(Candidate, DetectionWindow)` (backend/app/Domain/Notifications/NotificationDispatcher.php:65) rather than a parallel alerting system — it already enforces `NotificationTypes::permissionFor($type)` and `User::canAccessCompany()`, which is the company-isolation requirement for free. New notification types must also be named by a `--type` in routes/console.php or they are registered and never evaluated (a live defect recorded at ARCHITECTURE_AND_REUSE.md on `budget_overspent`).
 
@@ -11106,15 +11098,15 @@ Owner §29 approves exactly three levels of control over operations the platform
 
 *Notes.* The refusal message must be bilingual as every other refusal in this codebase is (the `OutboundDecision` bilingual-reason pattern, ARCHITECTURE_AND_REUSE.md:656). A blocked operation is a legal act and must also satisfy R29.16 (audit) and R29.19 (remediation).
 
-**`R29.8` — M8 · `tested`**
+**`R29.8` — M8 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A test asserts that after migrating and seeding, no policy row anywhere carries mode enforcement, and that a policy created without an explicit mode is advisory.
 
-*Evidence.* No migration, seeder or onboarding step writes a policy, and app/Domain/Legal/Guardrails/ModeResolver.php answers an operation nobody wrote one for with watching. A new policy is a proposal: it speaks only after somebody agreed to it and somebody put it in force.
+*Evidence.* No migration, seeder or onboarding step writes a policy, and app/Domain/Legal/Guardrails/ModeResolver.php answers an operation nobody wrote one for with advice that stops nothing. A new policy is a proposal: it speaks only after somebody agreed to it and somebody put it in force.
 
-*Tests.* `a_new_installation_refuses_nothing`, `a_fresh_platform_says_every_operation_would_go_ahead_and_that_no_policy_covers_it`, `a_policy_is_written_agreed_and_put_in_force_by_three_separate_acts`
+*Tests.* `a_new_installation_refuses_nothing`, `a_fresh_platform_says_every_operation_would_go_ahead_and_that_no_policy_covers_it`, `a_policy_is_written_agreed_and_put_in_force_by_three_separate_acts`, `with_no_policy_the_platform_advises_and_never_stops_anything`
 
 *Notes.* Owner text is categorical: 'Enforcement Mode لا يعمل افتراضياً'. ARCHITECTURE_AND_REUSE.md:3824 records the same constraint on the proposed table. Hold it with a test rather than a column default alone, so a later seeder cannot quietly turn it on.
 
@@ -11310,17 +11302,17 @@ Owner §29 approves exactly three levels of control over operations the platform
 
 *Notes.* So 'no writes to Odoo' is already structurally true platform-wide; what is missing is the guardrail-specific half — the operation registry, the refusal when a policy names a non-Premier operation, and the architecture test over the guardrail namespace. Owner: 'عدم إيقاف المبيعات أو تعديل Odoo أو التحكم في أنظمة خارجية دون صلاحيات وتكاملات واضحة ومعتمدة'. Do not write a second Odoo client to 'check' anything — ARCHITECTURE_AND_REUSE.md:2813 names that as the highest-cost mistake available.
 
-**`R29.25` — M9 · `partial`**
+**`R29.25` — M9 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* Routes exist under the one legal entry on both surfaces, each screen is rendered and photographed in both languages and both themes, the Flutter screens pass test/handset_layout_test.dart at 390x844 and at 1.5x text, and no second compliance or tax workspace appears in either navigation.
 
-*Evidence.* Web: resources/js/pages/legal/GuardrailsPage.vue, GuardrailDecisionPage.vue, GuardrailPolicyPage.vue and GuardrailPolicyForm.vue. Phone: lib/ui/screens/legal/guardrails_screen.dart, guardrail_decision_screen.dart and guardrail_policy_screen.dart. Both open on what waits for a person, say what each operation would meet and why, and let the people who may agree, release, correct or take back do so; policies are written and put in force on the web, and the phone says so. Seen on the running application: every page was looked at in pictures on both clients, in Arabic and English, light and dark.
+*Evidence.* Web: resources/js/pages/legal/GuardrailsPage.vue, GuardrailDecisionPage.vue, GuardrailPolicyPage.vue and GuardrailPolicyForm.vue. Phone: lib/ui/screens/legal/guardrails_screen.dart, guardrail_decision_screen.dart and guardrail_policy_screen.dart. Both open on what waits for a person, say what each operation would meet and why, and let the people who may agree, release, correct or take back do so; both write a policy, try it on past days while it is written, propose it, put it in force with the password, go back to an earlier version and end one for a reason (on the phone lib/ui/screens/legal/guardrail_policy_form.dart, lib/ui/screens/legal/guardrail_trial.dart and guardrail_policy_screen.dart). A refusal cannot be written before its operation and an approved rule in force are named. Seen on the running application, before the phone could write a policy: every page was looked at in pictures on both clients, in Arabic and English, light and dark.
 
-*Tests.* `the page opens on what waits, and says what each operation would meet`, `each operation says what would happen to it now, under which policy, and why`, `a decision says what was tried, why it was stopped and what people did since`, `an operation opens on the policy that speaks, over what, and why no other does`, `in Arabic nothing is left in English, turned round or cut, at large text`
+*Tests.* `the page opens on what waits, and says what each operation would meet`, `each operation says what would happen to it now, under which policy, and why`, `a decision says what was tried, why it was stopped and what people did since`, `an operation opens on the policy that speaks, over what, and why no other does`, `in Arabic nothing is left in English, turned round or cut, at large text`, `a policy refuses nothing before its operation and its rule are named`, `a change starts from what the policy says, and is tried before it is proposed`, `an earlier version is proposed again by its number, and an end for a reason`, `words are put in force by whoever may, once somebody agreed to them`, `a policy says what it does, who wrote it, agreed to it and put it in force`
 
-*Remaining.* [S22.11] On the phone a guardrail policy cannot be written, changed, tried while it is being written, put in force, taken back to an earlier version or ended.
+*Remaining.* Nobody has looked at a picture of the form with which the phone writes a policy.
 
 *Notes.* Nothing exists on either client: `find backend/resources/js -iname '*egal*' -o -iname '*ompliance*'` and the same over mobile/lib both return nothing. Reuse rather than invent: `<StatusChip>` always prints the word so colour is never the only channel, `<SegmentedTabs>` for in-page module tabs, `<UiModal>` for approval dialogs, and one shared `ApprovalDialog.vue` showing the payload digest and going through the existing `403 / error: 'reauth_required'` step-up rather than a second password prompt (ARCHITECTURE_AND_REUSE.md:3088, 3144, 3339-3342). `components/UiIcon.vue`'s PATHS registry has no shield/gavel/approval mark and renders nothing for an undeclared name, so the icons must be added there. Spec §3 and §35 are binding: one legal main entry, these are internal routes.
 
@@ -11438,7 +11430,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A feature test showing the obligation's amount reaching CashFlowStatement outflows through the engine, and the chain's reported liquidity figure being identical to what the existing cash-flow route returns for the same MetricContext, horizon, basis and scenario.
 
-*Evidence.* app/Domain/Ai/Executives/Steps/Liquidity.php asks CashFlowEngine::statement() for each set of books, with the taxes the engine already takes out of the cash. The balance with the assumptions stays a second figure, and nothing is added across books. The test the row asks for is not written yet.
+*Evidence.* app/Domain/Ai/Executives/Steps/Liquidity.php asks CashFlowEngine::statement() for each set of books, with the taxes the engine already takes out of the cash. The balance with the assumptions stays a second figure, and nothing is added across books. The first test holds that the taxes stand in the cash, the second that the review shows the cash of its own page.
+
+*Tests.* `what_was_paid_of_it_has_left_already`, `a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone`, `the_cash_and_the_profit_in_it_are_the_figures_of_their_own_pages`
 
 *Notes.* No legal or tax obligation reaches the engine today. CashFlowEngine is final with six concrete constructor dependencies and a fixed six-schedule assembly inside statement() — there is no contributor interface or event, so a legal-obligation schedule is added as a seventh dependency in place (docs/v4/ARCHITECTURE_AND_REUSE.md:2371-2373). CashFlowTool's docblock already states the rule a model will otherwise break: a model that adds the two chains together has invented a balance.
 
@@ -11460,7 +11454,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A test asserting the chain's profitability figures equal SimulationEngine::baseline() for the same MetricContext, with tests/Architecture/FinancialEngineTest still passing.
 
-*Evidence.* app/Domain/Ai/Executives/Steps/Profitability.php reads SimulationEngine::baseline() for each set of books and works out no profit of its own. The test the row asks for is not written yet.
+*Evidence.* app/Domain/Ai/Executives/Steps/Profitability.php reads SimulationEngine::baseline() for each set of books and works out no profit of its own.
+
+*Tests.* `the_cash_and_the_profit_in_it_are_the_figures_of_their_own_pages`
 
 *Notes.* A tax obligation's profitability effect has no lever today: Lever::TAX is declared in Lever::ALL and explicitly not modelled, with the stated reason that tax is not a line in the profit chain (Lever.php around line 57), and SimulationEngine::scenario() computes no tax or liability term. Extend Lever and scenario() in place rather than adding a LegalSimulator with its own baseline.
 
@@ -11566,9 +11562,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A Vue route inside the Legal & Compliance Center and a Flutter screen both render a real API-backed chain with loading, empty, error, unknown and withheld states, and both appear in the web/mobile parity matrix.
 
-*Evidence.* A review of the executives is a page on both clients, pages/legal/ReviewPage.vue with components/legal/workspace/ReviewStep.vue and ui/screens/legal/executive_review_screen.dart. Each step says who took it, which engine gave each figure and in which version, whether it is on record or worked out, and what still waits for approval. A step the reader may no longer see keeps its place and says so, and so does the conclusion that rests on it: app/Domain/Ai/Executives/ReviewRead.php. One that had no books to read says so and calls nothing a record: app/Domain/Ai/Executives/StepTold.php. Both pages stand in docs/v4/LEGAL_NAVIGATION_AND_PARITY.md.
+*Evidence.* A review of the executives is a page on both clients, pages/legal/ReviewPage.vue with components/legal/workspace/ReviewStep.vue and ui/screens/legal/executive_review_screen.dart. Each step says who took it, which engine gave each figure and in which version, whether it is on record or worked out, and what still waits for approval. A step the reader may no longer see keeps its place and says so, and so does the conclusion that rests on it: app/Domain/Ai/Executives/ReviewRead.php. One that had no books to read says so and calls nothing a record: app/Domain/Ai/Executives/StepTold.php. It says that the cash holds only where the statement of cash answers for every tax of the same books: app/Domain/Ai/Executives/Steps/Liquidity.php. Both pages stand in docs/v4/LEGAL_NAVIGATION_AND_PARITY.md.
 
-*Tests.* `a step says who took it, where each figure was read, which of them was worked out, and what still waits for approval`, `a step that may not be shown keeps its place and says so, and so does the conclusion that rests on it`, `a review under way says so, and names the steps still to come`, `in Arabic a review keeps every amount and its sign in place`, `a step says who took it, where each figure was read, which was worked out and what waits`, `a step that may not be shown keeps its place and says so, and so does the conclusion`, `in Arabic a review is whole at large type, in the `, `every_step_says_who_took_it_which_engine_each_figure_is_from_and_what_is_worked_out`, `what_it_opens_waits_for_a_person_on_the_lists_of_work_and_is_opened_once`, `a_step_a_reader_may_not_see_keeps_its_place_and_what_the_review_came_to_goes_with_it`, `half_of_what_an_amount_of_tax_takes_closes_nothing_to_whoever_asked`, `a_step_with_no_books_to_read_says_so_and_calls_nothing_a_record`
+*Tests.* `a step says who took it, where each figure was read, which of them was worked out, and what still waits for approval`, `a step that may not be shown keeps its place and says so, and so does the conclusion that rests on it`, `a review under way says so, and names the steps still to come`, `in Arabic a review keeps every amount and its sign in place`, `a step says who took it, where each figure was read, which was worked out and what waits`, `a step that may not be shown keeps its place and says so, and so does the conclusion`, `in Arabic a review is whole at large type, in the `, `every_step_says_who_took_it_which_engine_each_figure_is_from_and_what_is_worked_out`, `what_it_opens_waits_for_a_person_on_the_lists_of_work_and_is_opened_once`, `a_step_a_reader_may_not_see_keeps_its_place_and_what_the_review_came_to_goes_with_it`, `half_of_what_an_amount_of_tax_takes_closes_nothing_to_whoever_asked`, `a_step_with_no_books_to_read_says_so_and_calls_nothing_a_record`, `the_cash_and_the_profit_in_it_are_the_figures_of_their_own_pages`, `a_review_says_the_cash_holds_only_where_the_statement_answers_for_every_tax`
 
 *Remaining.* Its tests are written and have not been run, and the pages have not been looked at. The view on a real handset cannot be checked in a container.
 
@@ -13126,7 +13122,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 1 | 11 | 11 | 2 |
+| 1 | 10 | 12 | 2 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -13143,7 +13139,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 | `R35.11` | M3 | `partial` ⟵ | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
 | `R35.12` | M3 | `partial` ⟵ | One unified legal alerts, tasks and approvals centre inside the section: deadline and change alerts, assigned obligation tasks, and pending approvals in a single internal destination rather than three scattered surfaces. |
 | `R35.13` | M9 | `implemented` ⟵ | Exactly one AI Legal Workspace, reachable as an internal route of the centre and not as a second main-menu assistant, and the existing general assistant keeps working and may link into the legal artifacts. |
-| `R35.14` | M9 | `partial` ⟵ | Legal and tax settings for the centre live at `/legal/settings` inside the centre, and no legal route is placed under `/admin`, so the persistent company selector does not vanish on the settings screen. |
+| `R35.14` | M9 | `implemented` ⟵ | Legal and tax settings for the centre live at `/legal/settings` inside the centre, and no legal route is placed under `/admin`, so the persistent company selector does not vanish on the settings screen. |
 | `R35.15` | M3 | `partial` ⟵ | The centre becomes the canonical destination for tax-compliance workflows and reports while every pre-V4 tax deep link keeps working through compatibility redirects — existing tax functionality is migrated, never removed or re-gated. |
 | `R35.16` | M9 | `implemented` ⟵ | Other sections (sales, finance, reporting, dashboards) may show brief legal indicators, authorized summary widgets or alerts that deep-link into the centre, and must not implement any duplicate legal workflow — enforced on the client side as it already is on the API side. |
 | `R35.17` | M3 | `implemented` ⟵ | A direct or saved legal URL revalidates permissions on arrival: the single client guard refuses it and the server refuses the same request independently, so a bookmarked deep link grants nothing. |
@@ -13327,17 +13323,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* The workspace engine is owner §27 / spec §26 and lands in M8; this row is only its placement inside the one centre. The existing general AI centre at backend/resources/js/pages/AssistantPage.vue (`ai.use`) remains available per spec §3.
 
-**`R35.14` — M9 · `partial`**
+**`R35.14` — M9 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* Route `/legal/settings` exists and renders with the scope pill visible; a test asserts no route whose path starts with `/admin` belongs to the legal centre and no legal page is imported from pages/admin/.
 
-*Evidence.* pages/legal/SettingsPage.vue stands at `/legal/settings` in the one frame of the center, so the companies are chosen above it like above any other page. No page of the center is under `/admin`: the tax settings moved to `/legal/tax` and the old address leads there, with the permissions they had.
+*Evidence.* pages/legal/SettingsPage.vue stands at `/legal/settings` in the one frame of the center, so the companies are chosen above it like above any other page. No page of the center is under `/admin`: the tax settings moved to `/legal/tax` and the old address leads there, with the permissions they had. On the phone both stand inside the center as well: its settings in lib/ui/screens/legal/center_settings_screen.dart, and what is said about the tax of each company, which Odoo taxes count and how each is read in lib/ui/screens/legal/tax_settings_screen.dart. A change of tax that waits is shown there with who has to agree, and is agreed to, refused or taken back over the request itself (lib/ui/screens/legal/waiting_changes.dart).
 
-*Tests.* `nothing of the center stands under /admin, where the companies cannot be chosen`, `the companies the center is read for are chosen on its settings page like on any other`, `every redirect lands on a route that exists and declares its own requirement`
-
-*Remaining.* [S31.6] On the phone nobody can read or change the settings of the center (how many people a decision needs, how often each subject is looked at, paid research, which parts are on) or the tax settings (each company's tax registration as declared, which Odoo taxes count and how each is read).
+*Tests.* `nothing of the center stands under /admin, where the companies cannot be chosen`, `the companies the center is read for are chosen on its settings page like on any other`, `every redirect lands on a route that exists and declares its own requirement`, `the registration is asked for by one permission, and how tax is divided by another`, `a change of tax that waits is decided where it stands, over what was read`, `is the web’s, but for the pages that stay at a desk by name`
 
 *Notes.* The trap is real and measured: ScopePill.vue computes `shown` as `auth.companies.length > 1 && !String(route?.path ?? '').startsWith('/admin')`, so legal settings under /admin/legal would silently lose the selector §35 mandates. Pre-V4 tax settings stay where they are at `/admin/tax` (pages/admin/TaxPage.vue, `admin.manage_settings`) — see R35.15.
 
@@ -14022,9 +14016,9 @@ Company-scoped permissions for tax settings and tax information. A hidden contro
 
 *Acceptance.* A change to a sensitive setting takes effect only when somebody else who holds the key approves it.
 
-*Evidence.* tax.approve_settings. Changing a scheme, a period, which taxes count and how, a registration, a tax number, or whether a register is used becomes a request in app/Domain/Approvals/ApprovalGate.php (app/Domain/Approvals/WaitingChange.php, app/Providers/Legal/CompanyTaxChanges.php, app/Domain/Legal/Profile/RegistrationChanges.php, app/Domain/Legal/Capabilities/RegisterSwitches.php). Nothing changes until another holder agrees, the owner and the first set-up included, and an answer is to exactly what was asked. It is read and decided on the page of what it would change (backend/resources/js/components/legal/WaitingChanges.vue, mobile/lib/ui/screens/legal/waiting_changes.dart), which names the permission it waits for. The tax settings have no page on the phone yet.
+*Evidence.* tax.approve_settings. Changing a scheme, a period, which taxes count and how, a registration, a tax number, or whether a register is used becomes a request in app/Domain/Approvals/ApprovalGate.php (app/Domain/Approvals/WaitingChange.php, app/Providers/Legal/CompanyTaxChanges.php, app/Domain/Legal/Profile/RegistrationChanges.php, app/Domain/Legal/Capabilities/RegisterSwitches.php). Nothing changes until another holder agrees, the owner and the first set-up included, and an answer is to exactly what was asked. It is read and decided on the page of what it would change (backend/resources/js/components/legal/WaitingChanges.vue, mobile/lib/ui/screens/legal/waiting_changes.dart), which names the permission it waits for. The tax settings have that page on both clients (pages/legal/TaxPage.vue, lib/ui/screens/legal/tax_settings_screen.dart), and a register that is to be turned off or on is decided in the settings of the center.
 
-*Tests.* `it_takes_effect_when_somebody_else_who_may_approve_it_agrees`, `a_no_leaves_it_as_it_was`, `a_yes_is_to_what_was_asked_and_to_nothing_that_moved_since`, `an_owner_who_asks_does_not_agree_to_it_either`
+*Tests.* `it_takes_effect_when_somebody_else_who_may_approve_it_agrees`, `a_no_leaves_it_as_it_was`, `a_yes_is_to_what_was_asked_and_to_nothing_that_moved_since`, `an_owner_who_asks_does_not_agree_to_it_either`, `a change of tax that waits is decided where it stands, over what was read`
 
 *Remaining.* Its tests are written and have not been run.
 
@@ -14319,11 +14313,11 @@ Turning a company's tax register off removes nothing that was already owed or re
 
 *Acceptance.* The confirmation lists the outstanding balances; nothing is concluded about the law.
 
-*Evidence.* app/Domain/Legal/Capabilities/CapabilitySwitches.php refuses to turn a tax register off without a reason, and to somebody who may not see what is owed; the switch waits for a second person (app/Domain/Legal/Capabilities/RegisterSwitches.php). app/Providers/Legal/WhatStaysOwed.php lists beforehand what stays owed, company by company and without a sum across them, and which estimates could stop: only those of periods still to begin, for a tax whose registration is itself on record as ended, and only where whoever decides asks for it (app/Domain/Legal/Tax/TaxLedgerRest.php). The confirmation is resources/js/components/legal/settings/WhatStaysOwed.vue. It says that a setting here is no evidence about anybody's duties and concludes nothing about the law. Turning a part of the centre off is done on the web; the phone shows that it is off, since when, by whom and why.
+*Evidence.* app/Domain/Legal/Capabilities/CapabilitySwitches.php refuses to turn a tax register off without a reason, and to somebody who may not see what is owed; the switch waits for a second person (app/Domain/Legal/Capabilities/RegisterSwitches.php). app/Providers/Legal/WhatStaysOwed.php lists beforehand what stays owed, company by company and without a sum across them, and which estimates could stop: only those of periods still to begin, for a tax whose registration is itself on record as ended, and only where whoever decides asks for it (app/Domain/Legal/Tax/TaxLedgerRest.php). The confirmation is resources/js/components/legal/settings/WhatStaysOwed.vue. It says that a setting here is no evidence about anybody's duties and concludes nothing about the law. A register is turned off and on from both clients, with the same reason, the same list and the same wait (on the phone lib/ui/screens/legal/center_parts.dart), and its page says that it is off, since when, by whom and why.
 
-*Tests.* `turning_it_off_asks_for_a_reason_and_lists_what_stays_owed`, `only_estimates_of_periods_to_come_stop_and_only_where_a_registration_ended`
+*Tests.* `turning_it_off_asks_for_a_reason_and_lists_what_stays_owed`, `only_estimates_of_periods_to_come_stop_and_only_where_a_registration_ended`, `a tax register is turned off for a reason, over what stays owed, and then waits`
 
-*Remaining.* Its tests are written and have not been run. On the phone a register is not turned off or on: the settings of the centre have no page there yet (gap S31.6, piece `run`).
+*Remaining.* Its tests are written and have not been run.
 
 **`R40.7` — M10 · `implemented`**
 

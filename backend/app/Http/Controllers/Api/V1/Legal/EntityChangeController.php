@@ -29,9 +29,7 @@ class EntityChangeController extends EntityRecordController
             return $this->refused(['unknown:subject']);
         }
 
-        $counts = LegalEntityChange::query()
-            ->where('legal_entity_id', $entity)
-            ->groupBy('subject')->selectRaw('subject, count(*) as changes')->pluck('changes', 'subject');
+        $counts = LegalEntityChange::countsOf($entity);
 
         $changes = LegalEntityChange::query()
             ->where('legal_entity_id', $entity)
@@ -48,7 +46,7 @@ class EntityChangeController extends EntityRecordController
                 'last_page' => $changes->lastPage(),
                 // What there is a change of, so that a reader is offered no part that would be empty.
                 'subjects' => array_values(array_map(
-                    static fn (string $one): array => ['key' => $one, ...Words::name('legal_entities.change_parts.'.$one), 'count' => (int) $counts[$one]],
+                    static fn (string $one): array => ['key' => $one, ...Words::name('legal_entities.change_parts.'.$one), 'count' => $counts[$one]],
                     array_filter(LegalEntityChange::SUBJECTS, static fn (string $one): bool => isset($counts[$one])),
                 )),
             ],

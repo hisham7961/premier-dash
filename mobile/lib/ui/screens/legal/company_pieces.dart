@@ -38,6 +38,14 @@ class CompanyDesk {
         companies: rowsOf(subject.directory['data']),
       );
 
+  /// The one a record of a list was opened at.
+  factory CompanyDesk.at(Desk desk) => CompanyDesk(
+    auth: desk.auth,
+    filters: desk.filters,
+    company: desk.entity,
+    companies: rowsOf(desk.filters.legal.directoryFor(desk.filters.companyIds)?['data']),
+  );
+
   final AuthController auth;
   final FiltersController filters;
 

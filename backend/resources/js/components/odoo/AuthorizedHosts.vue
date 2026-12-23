@@ -14,8 +14,10 @@
  *
  * Two lists, kept apart, because a reader who cannot tell which one a host is on cannot tell
  * whether the button beside it will do anything. The server's own list is drawn as plain text
- * with no controls and says who sets it; the owner's list is a table with a revoke on every live
- * row. Nothing merges them.
+ * with no controls and says who sets it. The table is what is on record: hosts somebody authorised
+ * by name, each with a revoke, and hosts an account was already read from when only the server's
+ * list said yes. Those are read as before, and somebody can authorise them by name, so that they
+ * stay when that list changes.
  */
 import { computed, ref } from 'vue';
 import UiCard from '../UiCard.vue';
@@ -30,7 +32,8 @@ import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
-import { formatDate } from '../../lib/format.js';
+import { asWritten } from '../../lib/bilingual.js';
+import { formatDate, formatList } from '../../lib/format.js';
 
 const { t, locale } = useI18n();
 const ui = useUiStore();
@@ -45,6 +48,7 @@ const busy = ref(false);
 
 const columns = computed(() => [
     { key: 'host', label: t('admin.odoo.hosts.host'), mono: true, primary: true },
+    { key: 'accounts', label: t('admin.odoo.hosts.usedBy') },
     { key: 'note', label: t('admin.odoo.hosts.note'), prose: true },
     { key: 'who', label: t('admin.odoo.hosts.authorizedBy') },
     { key: 'state', label: t('admin.odoo.hosts.state') },
@@ -71,16 +75,44 @@ async function authorize() {
     }
 }
 
-async function revoke(host) {
+const usedBy = (row) => formatList((row.accounts ?? []).map(asWritten), locale.value);
+const fromTheServer = (row) => row.origin === 'server';
+
+/** What it means for the accounts, which nobody should learn from a synchronisation that stopped. */
+function afterRevoking(row) {
+    if (row.on_the_server) return t('admin.odoo.hosts.revokeStillServer', { host: row.host });
+
+    return row.accounts?.length ? t('admin.odoo.hosts.standsStill', { accounts: usedBy(row) }) : '';
+}
+
+async function revoke(row) {
     if (busy.value) return;
-    if (!window.confirm(t('admin.odoo.hosts.revokeConfirm', { host }))) return;
+    if (!window.confirm(`${t('admin.odoo.hosts.revokeConfirm', { host: row.host })} ${afterRevoking(row)}`.trim())) return;
 
     busy.value = true;
 
     try {
-        await admin.revokeOdooHost({ host });
+        const { meta } = await admin.revokeOdooHost({ host: row.host });
         await load();
-        ui.toast(t('admin.odoo.hosts.revoked'), 'success');
+        const still = locale.value === 'ar' ? meta?.note_ar : meta?.note;
+        ui.toast(still ?? t('admin.odoo.hosts.revoked'), still ? 'warning' : 'success');
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+    } finally {
+        busy.value = false;
+    }
+}
+
+/** Somebody answers by name for a host that only the server's list allowed. */
+async function takeOver(row) {
+    if (busy.value || !window.confirm(t('admin.odoo.hosts.takeOverConfirm', { host: row.host }))) return;
+
+    busy.value = true;
+
+    try {
+        await admin.authorizeOdooHost({ host: row.host, note: row.note });
+        await load();
+        ui.toast(t('admin.odoo.hosts.authorized'), 'success');
     } catch (cause) {
         ui.toast(cause.message, 'danger');
     } finally {
@@ -109,6 +141,7 @@ async function revoke(host) {
             </form>
 
             <DataTable v-if="hosts.length" :columns="columns" :rows="hosts" :empty-text="t('table.noResults')">
+                <template #cell-accounts="{ row }">{{ usedBy(row) || '\u2014' }}</template>
                 <template #cell-note="{ row }"><bdi>{{ row.note || '\u2014' }}</bdi></template>
                 <!--
                     The authoriser, always, under a column headed "Authorised by". Drawing the
@@ -117,20 +150,35 @@ async function revoke(host) {
                     who closed it is the one thing it must not do.
                 -->
                 <template #cell-who="{ row }">
-                    <bdi>{{ row.authorized_by ?? '\u2014' }}</bdi>
-                    <span class="when">{{ formatDate(row.authorized_at, locale) }}</span>
+                    <template v-if="fromTheServer(row)">
+                        {{ t('admin.odoo.hosts.byTheServer') }}
+                        <span class="when">{{ t('admin.odoo.hosts.recordedOn', { when: formatDate(row.authorized_at, locale) }) }}</span>
+                    </template>
+                    <template v-else>
+                        <bdi>{{ row.authorized_by ?? '\u2014' }}</bdi>
+                        <span class="when">{{ formatDate(row.authorized_at, locale) }}</span>
+                    </template>
                 </template>
                 <template #cell-state="{ row }">
-                    <div class="state">
+                    <div v-if="fromTheServer(row)" class="state">
                         <StatusChip
-                            :tone="row.live ? 'positive' : 'neutral'"
-                            :label="row.live ? t('admin.odoo.hosts.live') : t('admin.odoo.hosts.revokedLabel')"
+                            :tone="row.on_the_server ? 'info' : 'warning'"
+                            :label="t(`admin.odoo.hosts.${row.on_the_server ? 'liveOnServer' : 'goneFromServer'}`)"
                         />
-                        <UiButton v-if="row.live" variant="ghost" :disabled="busy" @click="revoke(row.host)">
+                        <UiButton variant="ghost" :disabled="busy" @click="takeOver(row)">
+                            {{ t('admin.odoo.hosts.takeOver') }}
+                        </UiButton>
+                    </div>
+                    <div v-else class="state">
+                        <StatusChip
+                            :tone="row.live ? 'positive' : row.on_the_server ? 'info' : 'neutral'"
+                            :label="t(`admin.odoo.hosts.${row.live ? 'live' : row.on_the_server ? 'liveOnServer' : 'revokedLabel'}`)"
+                        />
+                        <UiButton v-if="row.live" variant="ghost" :disabled="busy" @click="revoke(row)">
                             {{ t('admin.odoo.hosts.revoke') }}
                         </UiButton>
                     </div>
-                    <span v-if="!row.live" class="when">
+                    <span v-if="!row.live && !fromTheServer(row)" class="when">
                         {{ t('admin.odoo.hosts.revokedBy', { who: row.revoked_by ?? '\u2014', when: formatDate(row.revoked_at, locale) }) }}
                     </span>
                 </template>

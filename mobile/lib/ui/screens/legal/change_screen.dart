@@ -17,6 +17,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'cost_of_change.dart';
 import 'law_pieces.dart';
 import 'legal_rates.dart';
 import 'paper_pieces.dart';
@@ -343,11 +344,15 @@ class _Change {
 
   // ─── Whom it concerns ───
 
-  /// Only a rate has a cost that can be worked out from sales.
-  Map<String, Json> get _rated => {
-    for (final MapEntry(:key, :value) in rulesTouched(rowsOf(change['recommendations'])).entries)
-      if (value['rate'] != null) key: value,
-  };
+  /// Asked wherever a rule has a rate or would change: that a change has no amount, and why, is an
+  /// answer too.
+  bool get _hasACost => rowsOf(change['recommendations']).any(
+    (row) =>
+        row['rule'] != null &&
+        (mapOf(row['rule'])['rate'] != null ||
+            (const {'amend_rule', 'end_rule'}.contains(mapOf(row['kind'])['code']) &&
+                mapOf(row['state'])['code'] != 'rejected')),
+  );
 
   /// What a company does that the rules quoting this text name.
   String? _activities(List<Json> which) => which.isEmpty
@@ -358,7 +363,7 @@ class _Change {
         });
 
   Widget _concerned(List<Json> rows, List<Json> activities) {
-    final rated = _rated;
+    final rules = rulesTouched(rowsOf(change['recommendations']));
 
     return Panel(
       title: _w('concerned'),
@@ -376,12 +381,12 @@ class _Change {
                 ProseText(saidOf(strings, reason) ?? '', style: _text.bodyMedium),
               if (_activities(rowsOf(row['activities'])) case final said?)
                 ProseText(said, style: _text.bodyMedium),
-              if (rated.isNotEmpty)
+              if (_hasACost)
                 ActRow([
                   RecordAct(_w('cost'), () async {
                     await showSheet<void>(
                       context,
-                      _Cost(desk: desk, change: id, entity: mapOf(row['entity']), rules: rated),
+                      _Cost(desk: desk, change: id, entity: mapOf(row['entity']), rules: rules),
                     );
 
                     return null;
@@ -641,7 +646,7 @@ class _Passage extends StatelessWidget {
   }
 }
 
-/// What a new rate would come to for one entity on its own recorded sales.
+/// What the proposed rules would come to for one entity on what it has on record.
 ///
 /// Asked for one entity at a time and never added up: two entities are two companies' books.
 class _Cost extends StatelessWidget {
@@ -656,7 +661,7 @@ class _Cost extends StatelessWidget {
   final int change;
   final Json entity;
 
-  /// The rules with a rate that the change touches, by version.
+  /// The rules that the change touches, by version.
   final Map<String, Json> rules;
 
   @override
@@ -675,7 +680,6 @@ class _Cost extends StatelessWidget {
           load: () => desk.law.impact(change, entity: idOf(entity['id'])),
           builder: (context, answer) {
             final figure = mapOf(answer['figure']);
-            final period = mapOf(figure['period']);
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -684,31 +688,9 @@ class _Cost extends StatelessWidget {
                 LeadFigure(
                   label: name,
                   metric: Metric.from(figure['total']),
-                  scope: [
-                    if (formatsOf(context).range(period['from'] as String?, period['to'] as String?)
-                        case final days?)
-                      ProseText(strings('legal.change.costOver', {'period': days}), style: small),
-                  ],
+                  scope: [ProseText(costScope(context, figure), style: small)],
                 ),
-                for (final rule in rowsOf(figure['rules']))
-                  FigureStrip(
-                    title: isolated(
-                      titleIn(strings, rules['${rule['rule_version_id']}']) ??
-                          '${rule['rule_key']}',
-                    ),
-                    subtitle: strings('legal.change.rateMove', {
-                      'now': percentOf(rule['rate_now']),
-                      'then': percentOf(rule['rate_proposed']),
-                    }),
-                    figures: [
-                      Figure(strings('legal.change.base'), Metric.from(rule['base'])),
-                      Figure(
-                        strings('legal.change.difference'),
-                        Metric.from(rule['difference']),
-                        signed: true,
-                      ),
-                    ],
-                  ),
+                CostParts(figure, rules: rules),
               ],
             );
           },

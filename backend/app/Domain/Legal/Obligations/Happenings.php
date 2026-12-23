@@ -85,8 +85,12 @@ final class Happenings
             ...(array_intersect(DutyEvent::ABOUT_A_PRODUCT, $asked) === [] ? [] : [...$this->reportsOfHarm($entity), ...$this->recalls($entity)]),
         ];
 
+        // By the day and not by the moment: the day begins earlier east of Greenwich, and what happened
+        // today would otherwise be of tomorrow there.
+        $today = $asOf->toDateString();
+
         return array_values(array_filter($found, static fn (Happening $one): bool => in_array($one->event, $asked, true)
-            && ($one->isAnnounced() || ! $one->on->greaterThan($asOf))));
+            && ($one->isAnnounced() || $one->on->toDateString() <= $today)));
     }
 
     /**

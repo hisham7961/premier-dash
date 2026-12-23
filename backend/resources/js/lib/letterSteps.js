@@ -28,24 +28,30 @@ const stands = (letter) => letter.approval?.status === 'approved' && letter.appr
 /**
  * The one thing to do next, or null where the letter waits for somebody else or for nothing.
  *
+ * Whoever works on letters writes most of them. One about a report of harm is written by whoever may
+ * read about the person, and what became of it is recorded by anybody who works on letters.
+ *
  * @returns {'open'|'prepare'|'write'|'ask'|'decide'|'send'|'revise'|null}
  */
 export function nextStep(letter, { mayFile }) {
+    const mayWrite = mayFile && letter.may_be_written !== false;
+
     if (letter.direction === 'incoming') {
         if (replyTo(letter)) return 'open';
 
-        return mayFile && !letter.answered && !letter.masked && letter.state === 'received' ? 'prepare' : null;
+        return mayWrite && !letter.answered && !letter.masked && letter.state === 'received' ? 'prepare' : null;
     }
 
     if (letter.state === 'internal_draft') {
         if (awaits(letter)) return letter.approval.may_decide ? 'decide' : null;
-        if (!mayFile || letter.masked) return null;
+        if (!mayWrite || letter.masked) return null;
 
         return isWritten(letter) ? 'ask' : 'write';
     }
 
     if (letter.state !== 'approved' || !mayFile) return null;
     if (stands(letter)) return 'send';
+    if (!mayWrite) return null;
 
     // Approved, and either time has run out on it or what it covered has changed since.
     return letter.approval?.has_lapsed && letter.approval.covers_this_letter ? 'ask' : 'revise';

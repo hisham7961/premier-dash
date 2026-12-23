@@ -18,20 +18,25 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show FactRow, RowTile, RowsCard;
+import 'cost_of_change.dart';
 import 'forms_of_company.dart';
 import 'law_pieces.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'searched_list.dart' show bringIntoView;
 import 'source_pieces.dart' show OptionalPart;
 
 class PackScreen extends StatelessWidget {
-  const PackScreen({super.key, required this.desk, required this.id, this.version});
+  const PackScreen({super.key, required this.desk, required this.id, this.version, this.rule});
 
   final Desk desk;
   final int id;
 
   /// The version a link names. Otherwise the one being prepared, or the one in force.
   final int? version;
+
+  /// The rule a link was about: its row is brought into view.
+  final int? rule;
 
   @override
   Widget build(BuildContext context) {
@@ -44,18 +49,25 @@ class PackScreen extends StatelessWidget {
       open: (id) => PackScreen(desk: desk, id: id),
       notFound: (title: strings('legal.law.packNotHere'), body: strings('legal.place.notHereBody')),
       regions: (context, subject, _) => [
-        _Subject(key: ObjectKey(subject), desk: desk, subject: subject, asked: version),
+        _Subject(key: ObjectKey(subject), desk: desk, subject: subject, asked: version, rule: rule),
       ],
     );
   }
 }
 
 class _Subject extends StatefulWidget {
-  const _Subject({super.key, required this.desk, required this.subject, required this.asked});
+  const _Subject({
+    super.key,
+    required this.desk,
+    required this.subject,
+    required this.asked,
+    required this.rule,
+  });
 
   final Desk desk;
   final Json subject;
   final int? asked;
+  final int? rule;
 
   @override
   State<_Subject> createState() => _SubjectState();
@@ -117,6 +129,7 @@ class _SubjectState extends State<_Subject> {
               subject: subject,
               detail: mapOf(answer['data']),
               held: _versions.firstWhere((one) => idOf(one['id']) == open),
+              rule: widget.rule,
             ),
           ),
         ExplainNotes([
@@ -162,6 +175,7 @@ class _Version extends StatelessWidget {
     required this.subject,
     required this.detail,
     required this.held,
+    required this.rule,
   });
 
   final Desk desk;
@@ -170,6 +184,7 @@ class _Version extends StatelessWidget {
 
   /// The version as the subject lists it, with who withdrew it and why.
   final Json held;
+  final int? rule;
 
   @override
   Widget build(BuildContext context) {
@@ -197,7 +212,13 @@ class _Version extends StatelessWidget {
         RowsCard(
           title: strings('legal.place.rules'),
           empty: strings('legal.law.noRulesInIt'),
-          rows: [for (final rule in rules) _rule(context, strings, rule)],
+          rows: [
+            for (final one in rules)
+              if (rule != null && idOf(one['rule_id']) == rule)
+                _InView(child: _rule(context, strings, one))
+              else
+                _rule(context, strings, one),
+          ],
         ),
         if (rowsOf(detail['forms_of_company']) case final forms when forms.isNotEmpty)
           Panel(
@@ -237,6 +258,33 @@ class _Version extends StatelessWidget {
       onTap: () => openRule(context, desk, rule['version_id']),
     );
   }
+}
+
+/// The row a link was about, scrolled to and marked once it is drawn.
+class _InView extends StatefulWidget {
+  const _InView({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_InView> createState() => _InViewState();
+}
+
+class _InViewState extends State<_InView> {
+  final GlobalKey _row = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    bringIntoView(_row);
+  }
+
+  @override
+  Widget build(BuildContext context) => Material(
+    key: _row,
+    color: PremierColors.of(context).brand.withValues(alpha: 0.10),
+    child: widget.child,
+  );
 }
 
 /// What this version says that the one it is held against does not, rule by rule and in words.
@@ -503,8 +551,8 @@ class _EffectState extends State<_Effect> with Acts {
                 when things.isNotEmpty)
               ProseText(strings(words, {'what': formatsOf(context).list(things)}), style: small),
         ],
-        // What the new rate would have come to on this company's own sales, and on nobody else's.
-        if (mapOrNull(one['figure']) case final figure?)
+        // What each tax would have come to on this company's own records, and on nobody else's.
+        if (mapOrNull(one['figure']) case final figure?) ...[
           FigureStrip(
             figures: [
               Figure(
@@ -517,9 +565,12 @@ class _EffectState extends State<_Effect> with Acts {
                       '',
                 }),
                 Metric.from(figure['total']),
+                signed: true,
               ),
             ],
           ),
+          CostParts(figure),
+        ],
       ],
     );
   }

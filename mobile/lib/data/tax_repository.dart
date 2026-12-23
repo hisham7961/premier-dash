@@ -7,6 +7,7 @@ library;
 
 import '../core/api_client.dart';
 import '../models/papers.dart';
+import 'every_company.dart';
 
 /// The figures a finance team keeps beside the books, each counted once somebody approved it.
 enum TaxRegister {
@@ -23,7 +24,10 @@ class TaxRepository {
   const TaxRepository(this._api, this.entity);
 
   final ApiClient _api;
-  final int entity;
+
+  /// Null for every company the reader may open, over which what is owed and where each is registered
+  /// are read, and nothing else.
+  final int? entity;
 
   String _of(String what) => '/legal/entities/$entity/$what';
 
@@ -32,7 +36,7 @@ class TaxRepository {
 
   // ─── What is owed, paid and asked back ───
 
-  Future<Json> settlements(Json about) => _get('tax-settlements', about);
+  Future<Json> settlements(Json about) => listOver(_api, entity, 'tax-settlements', about);
   Future<Json> lateness(Json about) => _get('tax-lateness', about);
 
   Future<Json> pay(Json body) => _post('tax-payments', body);
@@ -74,8 +78,8 @@ class TaxRepository {
 
   // ─── Where it is registered, and where it owes tax ───
 
-  Future<Json> registrations([Map<String, String> view = const {}]) =>
-      _get('tax-registrations', view);
+  Future<Json> registrations([Json view = const {}]) =>
+      listOver(_api, entity, 'tax-registrations', view);
   Future<Json> ask(Json body) => _post('tax-standing', body);
 
   /// [step] is `conclusion-request`, which asks a second person, or `conclusion`, which records the

@@ -89,7 +89,7 @@ final class OwnBooksClose
 
         return [
             'state' => 'unavailable', 'reason_code' => $why->reason, 'reason' => $why->detail, 'reason_ar' => $why->detailAr,
-            'currency' => null, 'journals' => [], 'what_this_is' => null,
+            'currency' => null, 'journals' => [], 'statements' => null, 'what_this_is' => null,
         ];
     }
 
