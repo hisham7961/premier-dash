@@ -1516,10 +1516,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{study}/comparison', [ExpansionStudyController::class, 'comparison'])
                         ->whereNumber('study')->name('comparison');
 
-                    // R19.19's recommendations, which rest on the entity's own recorded facts and
-                    // cite every row they rest on. Its own route for the reason the comparison is:
-                    // the two read entirely different things, and a client wanting one should not
-                    // pay for the other.
+                    // What follows from the study: for the places it compares, and for what the
+                    // company's own file leaves open. Each remark names what it rests on. It reads
+                    // the comparison and more, so a client that wants only the comparison asks for
+                    // that alone.
                     Route::get('{study}/recommendations', [ExpansionStudyController::class, 'recommendations'])
                         ->whereNumber('study')->name('recommendations');
 

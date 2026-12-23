@@ -229,17 +229,25 @@ final class StudyRecommendationTest extends TestCase
         self::assertSame(['AE', 'SA'], $recommendation['declared_markets']);
     }
 
+    /** One market on file says nothing about another: the study names two, and each is asked about on its own. */
     #[Test]
-    public function a_verified_market_fact_settles_the_market_recommendation(): void
+    public function a_verified_market_fact_settles_its_own_market_and_no_other(): void
     {
         $entity = $this->entity();
-        $this->fact($entity, LegalFactKey::MARKET, LegalFactKey::VERIFIED);
+        $emirates = $this->fact($entity, LegalFactKey::MARKET, LegalFactKey::VERIFIED);
+        $this->fact($entity, LegalFactKey::MARKET, LegalFactKey::AI_PROPOSED, ['country' => 'SA']);
         $study = $this->study($entity);
+        $aboutMarkets = fn (): ?array => collect($this->recommendations($study)['recommendations'])
+            ->firstWhere('key', StudyRecommendations::RECORD_THE_DECLARED_MARKETS);
 
-        self::assertNotContains(
-            StudyRecommendations::RECORD_THE_DECLARED_MARKETS,
-            array_column($this->recommendations($study)['recommendations'], 'key'),
-        );
+        $open = $aboutMarkets();
+
+        self::assertSame(['SA'], $open['declared_markets'], 'a market a model proposed is not one on file');
+        self::assertSame([(int) $emirates->id], array_column($open['rests_on'], 'legal_entity_fact_id'));
+
+        $this->fact($entity, LegalFactKey::CUSTOMER_COUNTRY, LegalFactKey::VERIFIED, ['country' => 'SA']);
+
+        self::assertNull($aboutMarkets(), 'every market the study names is on file as checked');
     }
 
     #[Test]
