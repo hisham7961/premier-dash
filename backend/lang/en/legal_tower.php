@@ -74,7 +74,7 @@ return [
         'spent' => 'Spent on',
         'falls_due' => 'Falls due on',
         'found' => 'Found on',
-        'decided' => 'Decided on',
+        'imposed_on' => 'Imposed on',
         'a_projection' => 'These amounts were spent. The projection was worked out from them, and none of them is part of it.',
     ],
 

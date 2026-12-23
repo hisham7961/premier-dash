@@ -524,6 +524,8 @@ export const tax = {
 export const legal = {
     controlTower: (params, signal) => api.get('/legal/control-tower', { params, signal }),
     controlTowerBrief: (params, signal) => api.get('/legal/control-tower/brief', { params, signal }),
+    // The parts of one company's amount of the tower, and what each of them rests on.
+    amountMadeOf: (entity, amount, params, signal) => api.get(`/legal/entities/${entity}/amounts/${amount}`, { params, signal }),
     entities: (params, signal) => api.get('/legal/entities', { params, signal }),
     // §5's one entity, with its facts, registrations, establishments and ownership total.
     entity: (entity, signal) => api.get(`/legal/entities/${entity}`, { signal }),

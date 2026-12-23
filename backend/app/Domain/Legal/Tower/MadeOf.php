@@ -96,17 +96,14 @@ final readonly class MadeOf
                 [$called[$cost->category]['label'], $called[$cost->category]['label_ar']],
                 Metric::ok($cost->money()),
                 on: $cost->{$on}->toDateString(),
+                dated: $state === LegalCostVocabulary::COMMITTED ? 'made_of.falls_due' : 'made_of.spent',
                 said: $cost->description ?? $cost->reference,
                 saidAr: $cost->description_ar ?? $cost->reference,
                 about: ['case' => $cost->legal_case_id, 'risk' => $cost->fine?->legal_risk_id, 'registration' => $cost->legal_entity_registration_id],
                 references: [References::OBLIGATIONS => array_filter([$cost->legal_obligation_id])],
             ))->all();
 
-        return self::answer(
-            $figure, $parts, $all - count($parts), $page, $entity,
-            dated: $state === LegalCostVocabulary::COMMITTED ? 'made_of.falls_due' : 'made_of.spent',
-            note: $amount === 'legal_cost_forecast' ? 'made_of.a_projection' : null,
-        );
+        return self::answer($figure, $parts, $all - count($parts), $page, $entity, $amount === 'legal_cost_forecast' ? 'made_of.a_projection' : null);
     }
 
     /** @return array<string, mixed> */
@@ -205,6 +202,8 @@ final readonly class MadeOf
                 TowerWords::pair($imposed ? 'made_of.imposed' : (count($one['risk_ids']) === 1 ? 'made_of.possible' : 'made_of.one_of_several')),
                 count($one['risk_ids']) === 1 ? RiskMoney::penalty($behind->first()) : self::between($one),
                 on: $one['date'],
+                // A penalty nobody dated counts from the day it was found.
+                dated: $risks[$one['risk_ids'][0]]->penalty_imposed_on === null ? 'made_of.found' : 'made_of.imposed_on',
                 about: ['risk' => $one['risk_ids']],
                 references: [
                     References::JURISDICTIONS => $ids('jurisdiction_id'),
@@ -216,9 +215,7 @@ final readonly class MadeOf
             );
         }, $listed);
 
-        return self::answer(
-            $figure, $parts, count($counted) - count($listed), $page, $entity, dated: $imposed ? 'made_of.decided' : 'made_of.found',
-        );
+        return self::answer($figure, $parts, count($counted) - count($listed), $page, $entity);
     }
 
     /**
@@ -236,6 +233,7 @@ final readonly class MadeOf
 
     /**
      * @param  array{0: string, 1: string}  $named
+     * @param  string|null  $dated  what its day is: a sentence's key
      * @param  array<string, int|list<int>|null>  $about  what it is for, by kind of record
      * @param  array<string, list<int>|array{count: int, ids: list<int>}|null>  $references
      * @param  list<int>  $papers  those of its evidence that are on file
@@ -246,6 +244,7 @@ final readonly class MadeOf
         array $named,
         Metric $amount,
         ?string $on = null,
+        ?string $dated = null,
         ?string $said = null,
         ?string $saidAr = null,
         array $about = [],
@@ -270,6 +269,7 @@ final readonly class MadeOf
             'said' => $said,
             'said_ar' => $saidAr,
             'on' => $on,
+            'dated' => $dated === null ? null : self::inBoth($dated),
             'amount' => $amount,
             'about' => array_filter(array_map(static fn (int|array|null $ids): array => array_map(intval(...), array_filter((array) $ids)), $about)),
             'link' => $link,
@@ -279,22 +279,24 @@ final readonly class MadeOf
 
     /**
      * @param  list<array<string, mixed>>  $parts
-     * @param  string|null  $dated  what the day of each part is: a sentence's key
      * @param  string|null  $note  what has to be said of all of them: a sentence's key
-     * @return array{figure: Metric, note: array{en: string, ar: string}|null, dated: array{en: string, ar: string}|null, parts: list<array<string, mixed>>, more: int, link: string|null}
+     * @return array{figure: Metric, note: array{en: string, ar: string}|null, parts: list<array<string, mixed>>, more: int, link: string|null}
      */
-    private static function answer(Metric $figure, array $parts, int $more, ?string $page, ?LegalEntity $entity, ?string $dated = null, ?string $note = null): array
+    private static function answer(Metric $figure, array $parts, int $more, ?string $page, ?LegalEntity $entity, ?string $note = null): array
     {
-        $said = static fn (?string $key): ?array => $key === null || $parts === [] ? null : array_combine(['en', 'ar'], TowerWords::pair($key));
-
         return [
             'figure' => $figure,
-            'note' => $said($note),
-            'dated' => $said($dated),
+            'note' => $note === null || $parts === [] ? null : self::inBoth($note),
             'parts' => $parts,
             'more' => $more,
             'link' => $entity === null ? null : RecordPage::of($page, (int) $entity->id),
         ];
+    }
+
+    /** @return array{en: string, ar: string} */
+    private static function inBoth(string $key): array
+    {
+        return array_combine(['en', 'ar'], TowerWords::pair($key));
     }
 
     /** @return array<string, mixed> */
