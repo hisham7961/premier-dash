@@ -181,7 +181,7 @@ class _ShellScreenState extends State<ShellScreen> {
   ///
   /// Not asked for an adviser from outside: none of the pages it names is theirs.
   Future<void> _loadTerminology() async {
-    if (widget.auth.user?.fromOutside ?? false) return;
+    if (widget.auth.fromOutside) return;
 
     await widget.auth.loadTerminology(companies: widget.filters.companyIds);
   }
@@ -209,7 +209,7 @@ class _ShellScreenState extends State<ShellScreen> {
   /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
   /// a reader who has learned one client has learned the other, and of that what this reader may open.
   List<(String, List<_Entry>)> _menu() {
-    if (widget.auth.user?.fromOutside ?? false) return [_forAnAdviser()];
+    if (widget.auth.fromOutside) return [_forAnAdviser()];
 
     final groups = <(String, List<_Entry>)>[
       (
@@ -551,7 +551,7 @@ class _ShellScreenState extends State<ShellScreen> {
   /// theirs, or else on the first page that is. Only a reader who may open nothing meets the
   /// dashboard's refusal.
   Widget? _home() {
-    if (widget.auth.user?.fromOutside ?? false) {
+    if (widget.auth.fromOutside) {
       return PortalScreen(auth: widget.auth, filters: widget.filters);
     }
     if (!_allowed('dashboard.view')) {

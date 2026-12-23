@@ -156,7 +156,7 @@ class _Registrations extends StatelessWidget {
               NothingYet(desk.subject.viewed ? strings('legal.view.nothing') : said('listNone')),
             for (final row in rows) _Registration(row),
           ],
-          foot: CompanyFileLink(desk, 'registrations'),
+          foot: desk.auth.fromOutside ? null : CompanyFileLink(desk, 'registrations'),
         ),
         Panel(
           title: said('findings.title'),

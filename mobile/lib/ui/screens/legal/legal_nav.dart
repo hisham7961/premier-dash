@@ -82,7 +82,7 @@ class LegalNav extends StatelessWidget {
     );
 
     // The search looks through everything, so it is not among what an engagement opens.
-    final search = auth.user?.fromOutside ?? false
+    final search = auth.fromOutside
         ? null
         : IconButton(
             onPressed: () => Navigator.of(context).push(

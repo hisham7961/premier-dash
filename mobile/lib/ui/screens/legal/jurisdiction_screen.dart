@@ -47,6 +47,7 @@ class JurisdictionScreen extends StatelessWidget {
 
     return LegalPage(
       module: LegalModule.jurisdictions,
+      area: 'rules',
       title: Strings.of(context)('legal.trail.place'),
       auth: auth,
       filters: filters,
@@ -172,7 +173,7 @@ class _Place extends StatelessWidget {
               PanelRow(children: [ProseText(together(strings, untouched))]),
             ],
           ),
-        _InForce(desk: desk, place: idOf(place['id']), day: day, above: above),
+        RulesInForce(desk: desk, place: idOf(place['id']), day: day, above: above),
         if (parts.isNotEmpty)
           Panel(
             title: strings('legal.place.partsOfIt'),
@@ -211,7 +212,7 @@ class _Place extends StatelessWidget {
             children: [
               for (final (words, module) in [
                 ('legal.place.toSources', LegalModule.sources),
-                ('legal.place.toCalendar', LegalModule.calendar),
+                if (desk.opens('obligations')) ('legal.place.toCalendar', LegalModule.calendar),
               ])
                 LinkLine(strings(words), () {
                   final view = desk.filters.legal;
@@ -260,7 +261,7 @@ class _Place extends StatelessWidget {
         if (sources.isNotEmpty) formatsOf(context).list(sources),
         lastRead(strings, subject),
       ],
-      onTap: () => openSubject(context, desk, subject['pack_id'], version: waiting?['version_id']),
+      onTap: intoSubject(context, desk, subject['pack_id'], version: waiting?['version_id']),
     );
   }
 
@@ -291,13 +292,25 @@ class _Place extends StatelessWidget {
 
 /// The rules that govern the place on a day. Two versions that claim the same day are shown as
 /// that, and neither is called the law.
-class _InForce extends StatelessWidget {
-  const _InForce({required this.desk, required this.place, required this.day, required this.above});
+class RulesInForce extends StatelessWidget {
+  const RulesInForce({
+    super.key,
+    required this.desk,
+    required this.place,
+    this.day,
+    this.above = const [],
+    this.more,
+  });
 
   final Desk desk;
   final int place;
   final String? day;
+
+  /// The places around it, whose law reaches it too.
   final List<Json> above;
+
+  /// The way on from here, where there is one.
+  final Widget? more;
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
@@ -349,6 +362,7 @@ class _InForce extends StatelessWidget {
                 () => openPlace(context, desk, one['id']),
               ),
           ],
+          ?more,
         ],
       );
     },

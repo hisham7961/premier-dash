@@ -127,14 +127,15 @@ enum LegalModule {
     documents || correspondence => 'documents',
     entities || governance => 'corporate',
     risks || cases => 'cases',
-    jurisdictions || rules || sources => 'rules',
+    rules || sources => 'rules',
     _ => null,
   };
 
   /// Whether it opens to somebody who holds what [can] says. [engagedFor] is what an adviser from
-  /// outside is engaged for, and null for whoever works here.
-  bool opensTo(bool Function(String permission) can, List<String>? engagedFor) =>
-      permissions.every(can) && (engagedFor == null || engagedFor.contains(engagedArea));
+  /// outside is engaged for, and null for whoever works here. A page behind it can be read in
+  /// another [area].
+  bool opensTo(bool Function(String permission) can, List<String>? engagedFor, {String? area}) =>
+      permissions.every(can) && (engagedFor == null || engagedFor.contains(area ?? engagedArea));
 
   /// The page's address on the web, which is its name with hyphens. `legal_frame_test.dart` holds
   /// it to the web's own list.

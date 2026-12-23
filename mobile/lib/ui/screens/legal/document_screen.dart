@@ -74,13 +74,13 @@ class _Paper extends PaperPart {
           ),
         ),
       ActRow([
-        if (paper['may_download'] == true)
+        if (paper['may_download'] == true && desk.mayTakeCopies)
           RecordAct(
             w('download'),
             () => shareFile(
               context,
               desk,
-              desk.papers.documentFile(id),
+              desk.fileOf(id),
               '${paper['original_name'] ?? 'document-$id'}',
             ),
           ),
@@ -156,7 +156,7 @@ class _Paper extends PaperPart {
               'reason': named(told['reason']),
             }),
           ],
-          action: told['legal_case_id'] == null
+          action: told['legal_case_id'] == null || !desk.opens('cases')
               ? null
               : LinkText(
                   w('privileged.openCase'),

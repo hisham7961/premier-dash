@@ -67,7 +67,8 @@ class TaxPositionScreen extends StatelessWidget {
           builder: (context, payload) =>
               _Position(desk: desk, data: mapOf(payload['data']), meta: mapOf(payload['meta'])),
         ),
-        if (desk.book case final book?) TaxReports(desk, book),
+        // The platform's own reports are no part of an engagement.
+        if (desk.book case final book? when !auth.fromOutside) TaxReports(desk, book),
         WaysOn([
           for (final (title, page) in [
             (

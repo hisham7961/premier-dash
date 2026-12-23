@@ -144,7 +144,9 @@ class _Standing extends StatelessWidget {
           Panel(
             title: place.name,
             rows: [for (final one in place.answers) row(one)],
-            foot: place.answers.any((one) => one['question'] == 'permanent_establishment')
+            foot:
+                desk.desk.opens('corporate') &&
+                    place.answers.any((one) => one['question'] == 'permanent_establishment')
                 ? LinkText(
                     said('presence'),
                     onTap: () => openAndReturn(

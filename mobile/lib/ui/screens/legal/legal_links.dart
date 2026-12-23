@@ -51,7 +51,10 @@ Future<void> Function()? legalLink(
 
   // What one business opened to an adviser from outside says nothing about what the next one did.
   final reader = entity == null ? auth.user : auth.user?.under(entity);
-  if (reader == null || !module.opensTo(reader.can, reader.engagedFor)) return null;
+  if (reader == null ||
+      !module.opensTo(reader.can, reader.engagedFor, area: _readIn(address.path))) {
+    return null;
+  }
 
   final books = int.tryParse(address.queryParameters['company'] ?? '');
   final place = int.tryParse(address.queryParameters['jurisdiction_id'] ?? '');
@@ -89,6 +92,19 @@ Future<void> Function()? legalLink(
   };
 }
 
+/// The part of the center an adviser from outside reads a page in, where it is not the part of the
+/// list it stands behind. Nothing for a page that no engagement opens.
+String? _readIn(String path) {
+  bool behind(String address) => path.startsWith('$address/');
+
+  return switch (path) {
+    _ when behind('/legal/jurisdictions') || behind('/legal/cross-border/treaties') => 'rules',
+    _ when behind('/legal/rules/packs') || behind('/legal/filings/reports') => '',
+    _ when behind('/legal/entities') && path.endsWith('/access') => '',
+    _ => null,
+  };
+}
+
 /// A page that is an adviser's own: where they start, one of their lists, or one question put to
 /// them. Null for whoever works here, who reads the same things on the engagement.
 Future<void> Function()? _ownPage(
@@ -98,7 +114,7 @@ Future<void> Function()? _ownPage(
   AuthController auth,
   FiltersController filters,
 ) {
-  if (!(auth.user?.fromOutside ?? false)) return null;
+  if (!auth.fromOutside) return null;
 
   return () {
     if (entity != null) workUnder(auth, filters, entity);
