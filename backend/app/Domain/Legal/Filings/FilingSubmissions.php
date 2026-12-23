@@ -140,7 +140,7 @@ final class FilingSubmissions
         }
 
         $submission->forceFill(['receipt_document_id' => $documentId])->save();
-        $this->audit->log(self::RECEIPT_ADDED, $submission, ['document_id' => $documentId], actor: $by, companyId: (int) $filing->company_id);
+        $this->audit->log(self::RECEIPT_ADDED, $submission, ['document_id' => $documentId], actor: $by, companyId: $filing->book()->companyId);
 
         return [];
     }
@@ -198,7 +198,7 @@ final class FilingSubmissions
                 'legal_filing_id' => (int) $filing->id,
                 'outcome' => $input['outcome'],
                 'source' => $input['source'],
-            ], actor: $by, companyId: (int) $filing->company_id);
+            ], actor: $by, companyId: $filing->book()->companyId);
         });
 
         return [];
@@ -266,7 +266,7 @@ final class FilingSubmissions
                 'channel' => $row->channel,
                 'document_id' => (int) $row->artifact_id,
                 'said_nothing_to_show' => (bool) $row->said_nothing_to_show,
-            ], actor: $by, companyId: (int) $filing->company_id);
+            ], actor: $by, companyId: $filing->book()->companyId);
 
             return $row;
         });

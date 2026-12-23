@@ -248,7 +248,8 @@ final readonly class TaxLiabilityEvents
                 'document_id' => $row->document_id === null ? null : (int) $row->document_id,
                 'correspondence_id' => $row->correspondence_id === null ? null : (int) $row->correspondence_id,
             ],
-            companyId: (int) $row->company_id,
+            companyId: $row->book()->companyId,
+            legalEntityId: $row->book()->entityId,
             jurisdictionId: (int) $row->jurisdiction_id,
             subjectType: LegalTaxLiabilityEvent::class,
             subjectId: (int) $row->id,
@@ -377,7 +378,7 @@ final readonly class TaxLiabilityEvents
             'document_id' => $row->document_id === null ? null : (int) $row->document_id,
             'correspondence_id' => $row->correspondence_id === null ? null : (int) $row->correspondence_id,
             'approval_id' => $row->approval_id === null ? null : (int) $row->approval_id,
-        ], actor: $by, companyId: (int) $row->company_id);
+        ], actor: $by, companyId: $row->book()->companyId);
     }
 
     private static function textOrNull(?string $value): ?string
