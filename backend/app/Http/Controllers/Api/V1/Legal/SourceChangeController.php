@@ -19,6 +19,7 @@ use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\SourceRegistry;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Worded;
+use App\Domain\Legal\Work\WorkAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
 use App\Models\Jurisdiction;
@@ -323,6 +324,8 @@ final class SourceChangeController extends Controller
         $mayDecide = $user instanceof User && $user->hasPermission(Permissions::LEGAL_APPROVE_RULES);
 
         return ChangeView::whole($change) + [
+            // Who was given the reading of it, and what giving it to somebody else takes.
+            'work' => $user instanceof User ? WorkAbout::of($change, $user) : [],
             // The passes over this reader's entities that followed, and which records each one moved.
             'looked_at_again' => LegalMonitoringRun::query()
                 ->where('legal_source_change_id', $change->id)

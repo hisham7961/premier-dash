@@ -161,6 +161,7 @@ final class ProblemWords
         'needs_a_second_person' => ['Somebody else has to do this.', 'يجب أن يقوم بذلك شخص آخر.'],
         'tester_cannot_close' => ['Whoever ran the test cannot also close the failure it found.', 'لا يجوز لمن أجرى الاختبار أن يغلق الإخفاق الذي كشفه.'],
         'already_closed' => ['It is already closed.', 'هو مغلق من قبل.'],
+        'a_review_is_open' => ['Somebody was already asked to review it and has not finished. Give that review to somebody else instead.', 'طُلبت مراجعته من شخص آخر ولم ينتهِ منها بعد. أسند تلك المراجعة إلى غيره بدلاً من طلب مراجعة جديدة.'],
         'control_is_retired' => ['This control is no longer used.', 'لم يعد هذا الضابط مستخدماً.'],
         'already_decided' => ['A decision has already been recorded.', 'سُجّل قرار من قبل.'],
         'an_assessment_keeps_its_evidence' => ['An assessment relied on this document, so it stays. Record a new assessment instead.', 'استند تقييم إلى هذا المستند، فيبقى مرفقاً. سجّل تقييماً جديداً بدلاً من ذلك.'],

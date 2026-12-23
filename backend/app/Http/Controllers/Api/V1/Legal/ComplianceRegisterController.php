@@ -18,6 +18,7 @@ use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
 use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\WorkAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Http\Support\SpokenValidator;
@@ -300,6 +301,8 @@ class ComplianceRegisterController extends Controller
                 'requirements' => $about->map(static fn (ComplianceRequirement $row): array => $requirements->line($row))->values()->all(),
                 'notices' => $drafts->map(static fn (ComplianceNotice $notice): array => $notices->payload($notice))->values()->all(),
                 'may' => $this->openMoves($record),
+                // Who was asked to review it, by when, and whether they did.
+                'work' => WorkAbout::of($record, $reader),
             ],
             'meta' => [
                 'legal_entity_id' => (int) $record->legal_entity_id,

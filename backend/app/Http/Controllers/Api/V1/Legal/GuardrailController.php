@@ -15,6 +15,7 @@ use App\Domain\Legal\Guardrails\GuardrailPreview;
 use App\Domain\Legal\Guardrails\GuardrailVocabulary;
 use App\Domain\Legal\Guardrails\PolicyReader;
 use App\Domain\Legal\Guardrails\UnitReader;
+use App\Domain\Legal\Work\WorkAbout;
 use App\Http\Controllers\Controller;
 use App\Http\Guardrails\GuardrailPresenter;
 use App\Models\Approval;
@@ -209,6 +210,8 @@ final class GuardrailController extends Controller
             'data' => $this->present->decision($decision) + [
                 'trace' => $this->present->trace($decision),
                 'approvals' => $approvals->map(static fn (Approval $row): array => GuardrailPresenter::approval($row))->all(),
+                // Who was asked to answer for it, and who puts right what stopped it.
+                'work' => WorkAbout::of($decision, $user),
             ] + self::answerable(
                 $decision,
                 $approvals->firstWhere('status', Approval::PENDING),

@@ -370,6 +370,66 @@ final class LegalInboxTest extends TestCase
         self::assertSame([[], 2], [$this->inbox($manager)['data'], count($this->inbox($me)['data'])]);
     }
 
+    /** Whoever gives work out sees who has what, and what nobody has, and gives it on from there. */
+    #[Test]
+    public function everybodys_work_is_listed_by_person_kind_day_and_state_with_what_nobody_has(): void
+    {
+        $manager = $this->person([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        [$first, $second] = [$this->person(), $this->person()];
+        $duty = $this->owedOn('2027-01-10');
+        $return = (int) $this->given($duty, $first, $manager, 'Prepare the return', '2026-12-18')->id;
+        $receipt = (int) $this->given($duty, $second, $manager, 'Find the receipt', kind: Task::OBLIGATION_EVIDENCE)->id;
+        [$review] = app(LegalEntityContext::class)->runUnscoped(
+            fn (): array => app(TaskBoard::class)->openFor($duty, Task::OBLIGATION_REVIEW, ['title' => 'Look at it again'], $manager),
+        );
+        $list = fn (User $reader, string $query = ''): array => $this->actingAs($reader)->getJson('/api/v1/legal/inbox/everybody'.$query)->assertOk()->json();
+
+        foreach ([
+            '' => [$return, $receipt, $review->id], '?assigned_to='.$first->id => [$return], '?unassigned=1' => [$review->id],
+            '?work='.Task::OBLIGATION_EVIDENCE => [$receipt], '?due=overdue' => [$return], '?state=in_progress' => [],
+            '?company='.$this->company->id => [$return, $receipt, $review->id], '?jurisdiction_id='.$this->place->id => [$return, $receipt, $review->id],
+            '?per_page=1&page=2' => [$receipt],
+        ] as $query => $shown) {
+            $answer = $list($manager, $query);
+            self::assertSame($shown, array_column($answer['data'], 'id'), $query);
+            // How much there is, and how much of it nobody has, stand still while the list is narrowed.
+            self::assertSame([3, 1, 1], [$answer['meta']['counts']['total'], $answer['meta']['counts']['unassigned'], $answer['meta']['counts']['overdue']], $query);
+        }
+
+        self::assertEqualsCanonicalizing([(int) $first->id, (int) $second->id], array_column($answer['meta']['people'], 'id'));
+
+        // Giving it on is offered to whoever may, and it is on the other list from then on.
+        self::assertSame([null, null, null], array_column($list($first)['data'], 'hand_on'));
+        self::assertSame(['id' => $return, 'kind' => Task::OBLIGATION_FILING, 'holder' => (int) $first->id, 'entity' => (int) $this->entity->id, 'company' => null], $list($manager)['data'][0]['hand_on']);
+        $this->postJson("/api/v1/legal/tasks/{$return}/assignment", ['assigned_to' => $second->id])->assertOk();
+        self::assertSame([$return, $receipt], array_column($list($manager, '?assigned_to='.$second->id)['data'], 'id'));
+
+        // Work on the list of somebody who no longer signs in is marked, and what was done says by whom.
+        $second->forceFill(['is_active' => false])->save();
+        self::assertSame([true, true], array_column(array_column($list($manager, '?assigned_to='.$second->id)['data'], 'holder'), 'has_left'));
+        $this->patchJson("/api/v1/legal/tasks/{$review->id}", ['state' => 'done', 'completion_note' => 'Read against the return.'])->assertOk();
+        $done = $list($manager, '?state=done')['data'];
+        self::assertSame([[$review->id], $manager->name, null], [array_column($done, 'id'), $done[0]['finished']['by'], $done[0]['hand_on']]);
+        self::assertSame(2, $list($manager)['meta']['counts']['total']);
+    }
+
+    #[Test]
+    public function everybodys_work_leaves_out_other_companies_and_withholds_what_may_name_somebody(): void
+    {
+        $second = $this->legalEntity($this->other, ['jurisdiction_id' => $this->place->id, 'name' => 'Second Fixture Ltd']);
+        $manager = $this->person([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $named = $this->given($this->owedOn('2027-01-10'), $this->person(), $manager, 'Write to Saffron', kind: Task::NAMES_PARTIES[0]);
+        $this->given($this->duty($second, $this->place, $this->filingRule(), '2027-01-11'), $this->person([], $this->other), $this->userWithEverything(), 'There');
+
+        $rows = $this->actingAs($manager)->getJson('/api/v1/legal/inbox/everybody')->assertOk()->json('data');
+        self::assertSame([[(int) $named->id], [null], [true]], [array_column($rows, 'id'), array_column($rows, 'title'), array_column($rows, 'is_title_withheld')]);
+        self::assertStringNotContainsString('Saffron', (string) json_encode($rows));
+
+        $this->getJson('/api/v1/legal/inbox/everybody?entity='.$second->id)->assertNotFound();
+        $this->getJson('/api/v1/legal/inbox/everybody?company='.$this->other->id)->assertNotFound();
+        $this->actingAs($this->userWith([Permissions::REPORTS_VIEW], [$this->company->id]))->getJson('/api/v1/legal/inbox/everybody')->assertForbidden();
+    }
+
     #[Test]
     public function the_board_leaves_the_same_trail_with_the_company_and_what_it_said_before(): void
     {
