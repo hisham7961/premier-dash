@@ -315,7 +315,7 @@ final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
     private function schedule(User $owner, string $report): ReportSchedule
     {
         return ReportSchedule::query()->create([
-            'user_id' => $owner->id, 'name' => 'Every morning', 'format' => 'csv', 'cadence' => ReportSchedule::DAILY, 'hour' => 0, 'enabled' => true,
+            'user_id' => $owner->id, 'name' => 'Every morning, '.$report, 'format' => 'csv', 'cadence' => ReportSchedule::DAILY, 'hour' => 0, 'enabled' => true,
             'definition' => ['report' => $report, 'range' => 'last_30_days'], 'definition_version' => 1,
         ]);
     }
