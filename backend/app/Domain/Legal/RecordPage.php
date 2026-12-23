@@ -67,6 +67,7 @@ use App\Models\LegalTaxonomy;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
 use App\Models\Product;
+use App\Models\ProductAdverseEvent;
 use App\Models\ProductClaimVerdict;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductRecall;
@@ -110,6 +111,7 @@ final class RecordPage
         LegalRuleVersion::class => '/legal/rules/versions/',
         LegalSource::class => '/legal/sources/',
         LegalSourceChange::class => '/legal/sources/changes/',
+        ProductAdverseEvent::class => '/legal/products/reports/',
         ProductComplianceProfile::class => '/legal/products/files/',
         ProductRecall::class => '/legal/products/recalls/',
         TransferPricingWorkpaper::class => '/legal/cross-border/transfer-pricing/',

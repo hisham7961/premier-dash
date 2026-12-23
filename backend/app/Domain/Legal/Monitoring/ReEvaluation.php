@@ -82,6 +82,22 @@ final readonly class ReEvaluation
     }
 
     /**
+     * A report that a product harmed somebody or a recall was recorded, put right, widened or found not
+     * to be needed. A law may give days from it, so it is not left for the night.
+     *
+     * @param  string  $case  which one, such as `report:12`
+     */
+    public function afterProductCase(LegalEntity $entity, string $case, User $by): int
+    {
+        return $entity->isPlanned() ? 0 : $this->ask(
+            [(int) $entity->id],
+            LegalMonitoringRun::BY_FACT,
+            'product:'.$case.':'.now()->format('YmdHisv'),
+            $by,
+        );
+    }
+
+    /**
      * The days off of a place were recorded or corrected. Only a date whose own rule moves it off one
      * can be another date because of that, so nobody else is asked about.
      */
