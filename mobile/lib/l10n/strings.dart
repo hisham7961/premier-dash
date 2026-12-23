@@ -4545,12 +4545,13 @@ const Map<String, String> _en = {
   'legal.twin.papersOf': '{with} of {all}',
   'legal.twin.proposed': 'Suggested by a model, not yet confirmed',
   'legal.twin.books': 'What its books in Odoo say',
+  'legal.twin.booksOwn': 'What is read from its own books',
   'legal.twin.toConfirm':
       '{n} Odoo companies are waiting to be confirmed, so their figures are not here.',
   'legal.twin.toConfirmOne':
       'One Odoo company is waiting to be confirmed, so its figures are not here.',
   'legal.twin.noBooks':
-      'No confirmed Odoo company holds its books, so there are no figures to read.',
+      'No confirmed Odoo company holds its books and no entries of its own were brought in, so there are no figures to read.',
   'legal.twin.window.fiscal_year': 'this year',
   'legal.twin.window.rolling_12_months': 'last 12 months',
   'legal.twin.tax.collected': 'Tax charged on sales',
@@ -4588,7 +4589,7 @@ const Map<String, String> _en = {
   'legal.twin.own.span': 'Entries from {span}',
   'legal.twin.own.state.withheld':
       'Its figures are withheld. They need the permission to see financial figures.',
-  'legal.twin.own.state.none_this_year': 'The files taken in hold no entry for this year.',
+  'legal.twin.own.state.none_this_year': 'None of its entries is of this year.',
   'legal.twin.own.state.no_year':
       'Nobody has recorded when its year begins, so no year can be added up.',
   'legal.owners.title': 'Who owns it',
@@ -4887,7 +4888,7 @@ const Map<String, String> _en = {
   'legal.form.lookAgain': 'Look again at: {fields}.',
   'legal.governance.licences': 'Licences and certificates',
   'legal.twin.own.body':
-      'From the files taken in under “Bank accounts and books”. Never added to figures from Odoo.',
+      'From the entries brought in under “Bank accounts and books”. Never added to figures from Odoo.',
   'legal.threshold.title': 'Registration limits',
   'legal.threshold.none': 'No registration limit on record',
   'legal.threshold.limit': 'Limit',
@@ -4897,6 +4898,8 @@ const Map<String, String> _en = {
   'legal.threshold.headroom': 'Room left',
   'legal.threshold.passedBy': 'Passed by',
   'legal.threshold.shareUsed': '{share} of the limit',
+  'legal.threshold.shareAtLeast': 'At least {share} of the limit',
+  'legal.threshold.atLeast': 'This much or more, because some of these months have no entry.',
   'legal.threshold.windowLabel': 'Measured over',
   'legal.threshold.rolling': 'the last {n} months',
   'legal.threshold.rollingOne': 'the last month',
@@ -6701,6 +6704,10 @@ const Map<String, String> _en = {
   'metric.reason.taxes_not_sorted':
       'Some taxes have not been placed on a line of the return, so what they are is not known.',
   'metric.reason.books_in_several_accounts': 'These books are kept in more than one Odoo account, and amounts from different accounts are not added together.',
+  'metric.reason.not_said_by_own_entries':
+      'These figures would come out of the entries of the company\'s own books, and an entry does not say this.',
+  'metric.reason.months_without_entries':
+      'The entries of the company\'s own books say nothing of some of these months, so what the whole comes to is not known.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
@@ -16792,11 +16799,13 @@ const Map<String, String> _ar = {
   'legal.twin.papersOf': '{with} من {all}',
   'legal.twin.proposed': 'اقترحه نموذج ولم يُؤكَّد بعد',
   'legal.twin.books': 'ما تقوله دفاترها في أودو',
+  'legal.twin.booksOwn': 'ما يُقرأ من دفاترها الخاصة',
   'legal.twin.toConfirm': '{n} شركة في أودو بانتظار التأكيد، فأرقامها ليست هنا.',
   'legal.twin.toConfirmOne': 'شركة واحدة في أودو بانتظار التأكيد، فأرقامها ليست هنا.',
   'legal.twin.toConfirmTwo': 'شركتان في أودو بانتظار التأكيد، فأرقامهما ليست هنا.',
   'legal.twin.toConfirmFew': '{n} شركات في أودو بانتظار التأكيد، فأرقامها ليست هنا.',
-  'legal.twin.noBooks': 'لا توجد شركة مؤكَّدة في أودو تحفظ دفاترها، فلا أرقام تُقرأ.',
+  'legal.twin.noBooks':
+      'لا توجد شركة مؤكَّدة في أودو تحفظ دفاترها ولم تُضف قيود من دفاترها الخاصة، فلا أرقام تُقرأ.',
   'legal.twin.window.fiscal_year': 'هذه السنة',
   'legal.twin.window.rolling_12_months': 'آخر 12 شهراً',
   'legal.twin.tax.collected': 'الضريبة على المبيعات',
@@ -16834,7 +16843,7 @@ const Map<String, String> _ar = {
   'legal.twin.own.net': 'النتيجة',
   'legal.twin.own.span': 'قيود من {span}',
   'legal.twin.own.state.withheld': 'أرقامها محجوبة، وتتطلب صلاحية الاطلاع على الأرقام المالية.',
-  'legal.twin.own.state.none_this_year': 'لا تحوي الملفات المعتمدة أي قيد لهذه السنة.',
+  'legal.twin.own.state.none_this_year': 'ليس بين قيودها قيد من هذه السنة.',
   'legal.twin.own.state.no_year': 'لم يدوّن أحد متى تبدأ سنتها، فلا يمكن جمع سنة.',
   'legal.owners.title': 'من يملكها',
   'legal.owners.unknown': 'لم يدوّن أحد من يملك هذه الشركة.',
@@ -17125,7 +17134,7 @@ const Map<String, String> _ar = {
   'legal.form.lookAgain': 'راجِع: {fields}.',
   'legal.governance.licences': 'الرخص والشهادات',
   'legal.twin.own.body':
-      'من الملفات المعتمدة في قسم «الحسابات البنكية والدفاتر»، ولا تُجمع إلى أرقام أودو.',
+      'من القيود المضافة في قسم «الحسابات البنكية والدفاتر»، ولا تُجمع إلى أرقام أودو.',
   'legal.threshold.title': 'حدود التسجيل',
   'legal.threshold.none': 'لا حدّ تسجيل مسجَّل',
   'legal.threshold.limit': 'الحدّ',
@@ -17135,6 +17144,8 @@ const Map<String, String> _ar = {
   'legal.threshold.headroom': 'المتبقّي',
   'legal.threshold.passedBy': 'تجاوز بمقدار',
   'legal.threshold.shareUsed': '{share} من الحدّ',
+  'legal.threshold.shareAtLeast': '{share} من الحدّ على الأقل',
+  'legal.threshold.atLeast': 'هذا المبلغ أو أكثر، فبعض هذه الأشهر بلا قيود.',
   'legal.threshold.windowLabel': 'فترة القياس',
   'legal.threshold.rolling': 'آخر {n} شهراً',
   'legal.threshold.rollingOne': 'آخر شهر',
@@ -19038,6 +19049,10 @@ const Map<String, String> _ar = {
   'metric.reason.taxes_not_sorted': 'لم توضع بعض الضرائب في بند من بنود الإقرار، فلا يُعرف ما هي.',
   'metric.reason.books_in_several_accounts':
       'هذه الدفاتر في أكثر من حساب على أودو، ولا تُجمع مبالغ حسابات مختلفة معاً.',
+  'metric.reason.not_said_by_own_entries':
+      'كان هذا الرقم سيُستخرج من قيود دفاتر الشركة نفسها، والقيد لا يذكر هذا.',
+  'metric.reason.months_without_entries':
+      'لا تذكر قيود دفاتر الشركة نفسها شيئاً عن بعض هذه الأشهر، فلا يُعرف كم يبلغ المجموع.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',
   'metric.reason.recurring_amount_not_recorded':
       'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها.',

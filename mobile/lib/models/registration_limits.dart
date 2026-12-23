@@ -93,9 +93,13 @@ class RegistrationLimit {
     return _amount(over ? '$headroom'.substring(1) : headroom);
   }
 
+  /// Some of what is measured is missing: the figure is this much or more, and whether the limit was
+  /// passed may be unknown.
+  bool get atLeast => _row['at_least'] == true && figure.isAvailable;
+
   /// How much of the limit has been used, as a percentage. For a bar and a rounded label; null where
   /// the two were not compared, which is not the same as none of it.
-  double? get share => _compared ? double.tryParse('${_row['share_used']}') : null;
+  double? get share => _compared || atLeast ? double.tryParse('${_row['share_used']}') : null;
 
   /// What the forecast says of it: a month, so many months examined, or a reason. All null while the
   /// forecast is not here.

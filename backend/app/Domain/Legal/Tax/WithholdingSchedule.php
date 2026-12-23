@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
@@ -74,7 +75,7 @@ final readonly class WithholdingSchedule
     {
         $asked = WithholdingRates::over($rules, $entity, $from, $to);
         $home = strtoupper(trim((string) $entity->country_code));
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from) ?? ($home !== '' ? null : Metric::unavailable(
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from, of: $entity, unsaid: OwnBooks::DEALINGS) ?? ($home !== '' ? null : Metric::unavailable(
             Unavailable::DATA_NOT_AVAILABLE,
             'This legal entity records no country, so there is nothing to measure a supplier against.',
             [],
