@@ -321,6 +321,21 @@ final class ReportDefinition implements JsonSerializable
         return array_values(array_filter([$this->permission, $this->alsoRequires]));
     }
 
+    /**
+     * Each permission that opens something of it, for whatever is kept of what somebody read in it.
+     *
+     * @return list<string>
+     */
+    public function opensWith(): array
+    {
+        $behind = [...$this->declaredBehind(), ...array_filter(array_map(static fn (ReportColumn $column): ?string => $column->permission, $this->columns))];
+
+        return array_values(array_unique([
+            ...array_merge(...array_map(Permissions::figuresNeed(...), $behind)),
+            ...MetricRegistry::permissionsBehind($this->metrics),
+        ]));
+    }
+
     /** The first permission this reader lacks for running it, so that whatever is read off it can name what it needs. */
     public function whatIsMissing(User $user): ?string
     {

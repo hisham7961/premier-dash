@@ -51,6 +51,7 @@ use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Officer\ReviewsTogether;
 use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Tax\OutstandingTax;
+use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
 use App\Domain\Legal\Work\WorkFailures;
 use App\Domain\Legal\Workspace\Acts\ProposalDecision;
@@ -196,6 +197,10 @@ class LegalServiceProvider extends ServiceProvider
 
             foreach (FilingApproval::STAGES as $stage) {
                 $rules->register($stage, FilingDecision::class);
+            }
+
+            foreach (TaxDecision::OPERATIONS as $operation) {
+                $rules->register($operation, TaxDecision::class);
             }
 
             foreach (PublishedLibrary::OPERATIONS as $operation) {

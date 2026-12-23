@@ -9,6 +9,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\EngineReading;
 use App\Domain\Ai\Tools\LegalGround;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
@@ -34,7 +35,7 @@ use Illuminate\Support\Collection;
  * handed in, the payments and what is left. They sit in columns of their own. What an approved rule
  * comes to is never written over what the books recorded, and never called a posted amount.
  */
-final class LegalTaxDueTool implements AiTool
+final class LegalTaxDueTool implements AiTool, OpensMore
 {
     /** Three years of monthly returns, which is as far as one page of the tax centre reads. */
     private const MOST_DAYS = 1096;
@@ -83,6 +84,11 @@ final class LegalTaxDueTool implements AiTool
         // The page's own. Which of the two figures the reader may see is settled below, figure by
         // figure, and a reader who may see neither is refused by name.
         return Permissions::LEGAL_VIEW;
+    }
+
+    public function opens(array $arguments): array
+    {
+        return [...TaxDisclosure::RECORDED, ...TaxDisclosure::MODELLED];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

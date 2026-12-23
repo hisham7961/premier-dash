@@ -10,6 +10,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\EngineReading;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -49,7 +50,7 @@ use App\Domain\Intelligence\CashFlow\Stratum;
  * screen shows. Writing a planning assumption is a separate, permissioned, human act
  * (`finance.plan_cash`) and no tool of the assistant's performs it.
  */
-final class CashFlowTool implements AiTool
+final class CashFlowTool implements AiTool, OpensMore
 {
     public function key(): string
     {
@@ -108,6 +109,16 @@ final class CashFlowTool implements AiTool
         // The route's own grant. The four figures inside it that need more — bank balances,
         // receivables, payables, expenses — are withheld by the engine, per reader, with a reason.
         return Permissions::FINANCE_VIEW;
+    }
+
+    /** What waits to be collected and paid, and the taxes among it, each behind a permission of its own. */
+    public function opens(array $arguments): array
+    {
+        return [
+            Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES,
+            Permissions::FINANCE_VIEW_EXPENSES, Permissions::PURCHASES_VIEW, Permissions::FINANCE_VIEW_TAX,
+            Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE,
+        ];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

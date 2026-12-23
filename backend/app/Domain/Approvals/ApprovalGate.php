@@ -40,10 +40,11 @@ use Illuminate\Support\Facades\DB;
  * - **expiry** — §29's "stale approvals". An approval that nobody acted on stops authorising.
  * - **single use** — §29's "approval replay" and "repeated external action attempts". The claim is
  *   a conditional UPDATE, so two concurrent submissions cannot both win it.
- * - **the second person** — dual control, for the two operations where a mistake is not
- *   recoverable by trying again. Everything else accepts one authorised human, because §4 asks for
- *   "an authorized human approval" in the singular and a single-owner business must be able to run
- *   its own compliance.
+ * - **the second person** — dual control, for the operations the catalogue names: where a mistake is
+ *   not recoverable by trying again, and for every figure of tax and every return. Everything else
+ *   accepts one authorised human, because §4 asks for "an authorized human approval" in the
+ *   singular. It is held against whoever asked and, where the module that owns the record says who
+ *   prepared it ({@see NamesWhoPrepared}), against them as well.
  *
  * ## What this class deliberately does not do
  *
@@ -425,6 +426,29 @@ final class ApprovalGate
     }
 
     /**
+     * Whether this person could say yes to this request now, with everything that can be told before
+     * they try: that it waits, their authority, the second person, and who prepared what it is about.
+     *
+     * For a screen that offers the button. The gate asks each of them again when it is pressed, and
+     * names the one that failed.
+     */
+    public function mayAnswer(User $actor, Approval $request): bool
+    {
+        return $request->isPending()
+            && $this->mayDecideThis($actor, $request)
+            && ! (ApprovalOperation::needsASecondPerson($request->operation) && (int) $request->requested_by === (int) $actor->id)
+            && ! $this->prepared($actor, $request);
+    }
+
+    /** Whether the module that owns the record names this person among those who did the work. */
+    public function prepared(User $actor, Approval $request): bool
+    {
+        $rule = $this->rules->for($request->operation);
+
+        return $rule instanceof NamesWhoPrepared && in_array((int) $actor->id, $rule->preparers($request), true);
+    }
+
+    /**
      * Whether this person holds the permission this one request needs: everywhere, for the company it
      * is about, or for every company behind its legal entity. Reading what is asked takes the same.
      */
@@ -481,6 +505,10 @@ final class ApprovalGate
             && ApprovalOperation::needsASecondPerson($row->operation)
             && (int) $row->requested_by === (int) $by->id) {
             $problems[] = 'needs_a_second_person';
+        }
+
+        if ($status === Approval::APPROVED && $this->prepared($by, $row)) {
+            $problems[] = 'you_prepared_it';
         }
 
         if ($status === Approval::APPROVED
