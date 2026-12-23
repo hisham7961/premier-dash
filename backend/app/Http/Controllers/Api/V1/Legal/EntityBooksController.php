@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Legal\Books\EntriesFile;
 use App\Domain\Legal\Books\EntriesImport;
+use App\Domain\Legal\Books\TypedEntries;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\Words;
@@ -41,7 +42,7 @@ final class EntityBooksController extends EntityRecordController
         $records = $this->records($request);
 
         $rows = LegalAccountingImport::query()->with(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument'])
-            ->where('legal_entity_id', $entity)->orderByDesc('id')->limit(100)->get();
+            ->where('legal_entity_id', $entity)->where('kind', LegalAccountingImport::FILE)->orderByDesc('id')->limit(100)->get();
         $needed = EntriesFile::needed();
 
         return response()->json([
@@ -97,7 +98,10 @@ final class EntityBooksController extends EntityRecordController
     {
         [$closed, $problems] = $this->imports->close($entity, $import, $request->input('reason'), $this->actor($request));
 
-        return $closed === null ? $this->refused($problems) : $this->answer($request, $closed, 'legal.books.'.$closed->state);
+        return $closed === null ? $this->refused($problems) : $this->answer(
+            $request, $closed,
+            $closed->kind === LegalAccountingImport::NOTHING_BOOKED ? 'legal.books.nothing_booked_withdrawn' : 'legal.books.'.$closed->state,
+        );
     }
 
     private function answer(Request $request, LegalAccountingImport $import, string $action, int $status = 200): JsonResponse
@@ -139,6 +143,8 @@ final class EntityBooksController extends EntityRecordController
     /** @return array<string, mixed> */
     private function present(LegalAccountingImport $import, EntityRecords $records): array
     {
+        $mayBeAccepted = $import->state === LegalAccountingImport::READ && (int) $import->rows_refused === 0 && (int) $import->rows_new > 0;
+
         return [
             'id' => (int) $import->id,
             'file_name' => $import->file_name,
@@ -148,7 +154,9 @@ final class EntityBooksController extends EntityRecordController
             'covers_to' => $import->covers_to?->toDateString(),
             'state' => $import->state,
             'state_name' => Words::name('legal_books.states.'.$import->state),
-            'may_be_accepted' => $import->state === LegalAccountingImport::READ && (int) $import->rows_refused === 0 && (int) $import->rows_new > 0,
+            'may_be_accepted' => $mayBeAccepted,
+            // What somebody typed for the days this file covers may be in the file as well.
+            'typed_entries' => $mayBeAccepted ? TypedEntries::within((int) $import->legal_entity_id, $import->covers_from, $import->covers_to) : 0,
             'rows' => ['read' => (int) $import->rows_read, 'new' => (int) $import->rows_new, 'repeated' => (int) $import->rows_repeated, 'refused' => (int) $import->rows_refused],
             'source_note' => $import->source_note,
             'document' => $records->paper($import->evidenceDocument),
