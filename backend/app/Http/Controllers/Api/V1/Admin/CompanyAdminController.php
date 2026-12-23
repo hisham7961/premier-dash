@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Business\Profiles\ActivityDetector;
 use App\Domain\Business\Profiles\ActivityRegistry;
@@ -25,6 +26,9 @@ use Illuminate\Validation\Rule;
  * back. The real name stays visible underneath so nobody is ever looking at a figure
  * attributed to a company they cannot identify.
  *
+ * Whoever is not an owner finds here the companies they were given, one that was taken out of
+ * Premier as well, so that they can bring it back. A company nobody was given yet is the owner's.
+ *
  * On selection (V3 §9, §11 step 8): `is_selected` is the owner's answer and `is_active` is
  * Odoo's. They are separate columns because the sync rewrites Odoo's from `res.company.active`
  * on every run, so an owner's choice stored there would be undone silently at whatever hour
@@ -36,9 +40,10 @@ final class CompanyAdminController extends Controller
 {
     public function __construct(private readonly AuditLogger $audit) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         $companies = Company::query()
+            ->when(! $request->user()->is_owner, static fn ($held) => $held->whereKey(CompanyContext::givenTo($request->user())))
             ->with('connection:id,name,provider')
             ->withCount('warehouses')
             ->orderBy('sequence')
@@ -102,8 +107,10 @@ final class CompanyAdminController extends Controller
      * The suggestion carries the counts it was made from, because a suggestion the owner cannot
      * check is one they have to take on trust, and it is their business.
      */
-    public function suggestedProfile(Company $company): JsonResponse
+    public function suggestedProfile(Request $request, Company $company): JsonResponse
     {
+        self::answersOnlyWhoHolds($request, $company);
+
         $suggestion = ActivityDetector::suggest($company);
 
         return response()->json([
@@ -142,6 +149,8 @@ final class CompanyAdminController extends Controller
      */
     public function setProfile(Request $request, Company $company): JsonResponse
     {
+        self::answersOnlyWhoHolds($request, $company);
+
         $data = $request->validate([
             'activities' => ['sometimes', 'array'],
             'activities.*' => ['string', Rule::in(ActivityRegistry::keys())],
@@ -185,8 +194,16 @@ final class CompanyAdminController extends Controller
         ]);
     }
 
+    /** A company that was not given to this person is, to them, one that nobody has. */
+    private static function answersOnlyWhoHolds(Request $request, Company $company): void
+    {
+        abort_if(CompanyContext::heldBy($request->user(), [(int) $company->id]) === [], 404);
+    }
+
     public function update(Request $request, Company $company): JsonResponse
     {
+        self::answersOnlyWhoHolds($request, $company);
+
         $data = $request->validate([
             'display_name_override' => ['sometimes', 'nullable', 'string', 'max:120'],
             'accent_color' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],

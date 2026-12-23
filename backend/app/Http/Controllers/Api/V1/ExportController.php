@@ -377,14 +377,11 @@ final class ExportController extends Controller
         }
 
         $filename = ExportNames::file($export, app()->getLocale()).'.'.self::extensionOf($export);
-        $companies = array_values((array) ($export->filters['companies'] ?? []));
 
         return $this->sendExportedFile($export, $filename, fn () => $this->audit->log(
             'export.downloaded',
             $export,
             context: ['report' => $export->report_key, 'format' => $export->format],
-            // Named on the entry when the file is about one company, so its own trail shows it.
-            companyId: count($companies) === 1 ? (int) $companies[0] : null,
         ));
     }
 

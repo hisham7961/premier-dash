@@ -162,9 +162,19 @@ final class TargetController extends Controller
         return response()->json(['data' => ['id' => $target->id]], 201);
     }
 
+    /**
+     * A target of a company that was not given to this person is, to them, one that nobody has. One of
+     * the whole business they see on their own pages, so there they are told that it is not theirs.
+     */
+    private function answersOnlyWhoMayTouch(SalesTarget $target): void
+    {
+        abort_if($target->company_id !== null && ! $this->companies->isGranted((int) $target->company_id), 404);
+        abort_unless($this->companies->allows((int) $target->company_id), 403);
+    }
+
     public function update(Request $request, SalesTarget $target): JsonResponse
     {
-        abort_unless($this->companies->allows((int) $target->company_id), 403);
+        $this->answersOnlyWhoMayTouch($target);
 
         $this->upperCaseCurrency($request);
 
@@ -191,7 +201,7 @@ final class TargetController extends Controller
 
     public function destroy(SalesTarget $target): JsonResponse
     {
-        abort_unless($this->companies->allows((int) $target->company_id), 403);
+        $this->answersOnlyWhoMayTouch($target);
 
         $this->audit->log('admin.target_deleted', $target, context: [
             'metric' => $target->metric,
