@@ -78,6 +78,8 @@ const me = async (reader) => {
 
 const groupOf = (name) => /^(\w+)\./.exec(name)?.[1] ?? '';
 const frames = new Map();
+/** Whoever may open every record there is. */
+const owners = new Set();
 
 /** What the frame round a page asks for: whatever more than half of the pages of its part of the application do. */
 function frameOf(reader, name) {
@@ -96,11 +98,16 @@ function frameOf(reader, name) {
 async function visit(lane, view, options) {
     const { faults: found, ...result } = await open(lane, view, options);
     const { reader, address, page, name, language, width, themes, found: from = null, state = 'ordinary' } = view;
-    for (const fault of found) faults.push({ ...fault, address, page, name, reader, language, width, state });
-    views.push({ address, page, name, reader, language, width, themes, state, from, opened: result.opened, led: result.led, heading: result.heading, window: result.window, faults: found.length });
+    // An address out of the list of records that no page of this reader's led to: that it is refused
+    // is how it should be. Its page is judged for how it says so, and what it leads to is nobody's.
+    const isRefused = ({ kind, what }) => kind === 'answer' && /^40[34] /.test(what);
+    const isNotTheirs = !owners.has(reader) && from !== null && !/^\/|^the router$|^an address/.test(from) && found.some(isRefused);
+    const mine = isNotTheirs ? found.filter((fault) => !isRefused(fault)) : found;
+    for (const fault of mine) faults.push({ ...fault, address, page, name, reader, language, width, state });
+    views.push({ address, page, name, reader, language, width, themes, state, from, opened: result.opened, led: result.led, heading: result.heading, window: result.window, faults: mine.length, ...(isNotTheirs ? { refused: true } : {}) });
     if (state === 'ordinary' && result.opened) asked.push({ reader, name, paths: result.asked });
 
-    return result;
+    return isNotTheirs ? { ...result, links: [] } : result;
 }
 
 /** Opens what is in the queue, as many at once as there are workers, and with it what is found on the way. */
@@ -121,10 +128,23 @@ async function through(queue, each) {
 
 /* ── The tour ───────────────────────────────────────────────────────────────────────────── */
 
+/**
+ * A link as somebody follows it who is reading one company in the legal center: the browser keeps that
+ * company from page to page, and the record of another is not looked for in it. Here every page is
+ * opened as in a new window, so the address has to say it.
+ */
+function goingOn(link, from) {
+    const [entity] = /(?<=[?&]entity=)\d+/.exec(from) ?? [];
+    if (!entity || !/^\/legal\/.*\/\d+/.test(link) || /^\/legal\/entities\/|[?&]entity=/.test(link)) return link;
+
+    return `${link}${link.includes('?') ? '&' : '?'}entity=${entity}`;
+}
+
 /** The first window of one reader: every address there is, and every one that the opened pages lead to. */
 async function find(reader, wanted = fits) {
     const who = await me(reader);
     if (who === null && reader !== 'guest') stop(`${reader} is not signed in to this database.`);
+    if (who?.is_owner === true) owners.add(reader);
     const route = await first(reader);
     const seen = (one) => ({ ...one, reader, ...WINDOWS[0] });
     const queue = [];
@@ -145,7 +165,7 @@ async function find(reader, wanted = fits) {
         looked.add(view.address);
         const { links } = view.onlyTheWay ? await open(lane, view, { finding: true }) : await visit(lane, view, { finding: true });
         for (const link of links) {
-            const one = route.take(link, view.address);
+            const one = route.take(goingOn(link, view.address), view.address);
             if (one !== null && wanted(one)) queue.push(seen(one));
             if (!view.onlyTheWay) await follow(link, view);
         }
@@ -215,6 +235,7 @@ async function tour() {
     if (flags.again) {
         const last = JSON.parse(readFileSync(join(OUT, 'faults.json'), 'utf8'));
         const due = last.views.filter((view) => view.faults > 0 && fits(view)).map((view) => ({ ...view, found: view.from }));
+        for (const reader of new Set(due.map((view) => view.reader))) if ((await me(reader))?.is_owner === true) owners.add(reader);
         await through(due.filter(({ state }) => state === 'ordinary'), visit);
         await frame(due.filter(({ state }) => state !== 'ordinary'));
         return through(due.filter(({ state }) => state !== 'ordinary'), visit);
