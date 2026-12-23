@@ -369,6 +369,7 @@ return [
         'ask_who_owes_the_tax' => 'Check the taxes on these documents in Odoo, or ask a tax adviser whether the buyer owes any.',
         'complete_the_case' => 'Open the case this duty follows from, and complete it.',
         'say_what_came_before_the_books' => 'Where nothing was sold in the months before its books on Odoo begin, record that on the page of its books. The month they begin in counts up to its first document.',
+        'register_or_have_it_decided' => 'Record the registration that followed it. Where there is none, register, or have somebody who may decide it write down why nothing is owed.',
         'settle_the_proposed_company' => 'Confirm the company proposed for this entity, or refuse it.',
         'look_at_the_reading_of_odoo' => 'Ask whoever looks after the platform to see why the reading of Odoo stopped or left something out.',
         'look_at_its_tax_registrations' => 'Open its tax registrations and see what is missing or does not agree there. Where one is suspended, ask the authority that suspended it what is still asked of it.',

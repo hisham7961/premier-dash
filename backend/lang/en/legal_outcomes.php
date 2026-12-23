@@ -46,6 +46,7 @@ return [
     'says' => [
         'applicability' => 'Applies where its conditions are met',
         'threshold' => ':figure over :period',
+        'threshold_ends_below' => ':figure over :period; falling back under it ends the duty',
         'rate' => ':figure',
         'rate_per' => ':figure for :period',
         'exempt_full' => ':scope, in full',
@@ -54,6 +55,8 @@ return [
         'cost' => 'Wants to see: :evidence',
         'cost_limited' => 'Wants to see: :evidence Limited to: :restriction',
         'day_of_month' => 'day :n of the month',
+        'last_day_of_month' => 'the last day of that month',
+        'last_day_of_a_month' => 'the last day of month :month',
         'day_and_month' => 'day :day of month :month',
         'months' => '{1} one month|[2,*] :count months',
         'days' => '{1} one day|[2,*] :count days',

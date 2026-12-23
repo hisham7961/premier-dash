@@ -12,6 +12,7 @@ use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
 use App\Domain\Legal\Rules\DutyEvent;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\WindowOfBooks;
 use App\Models\Invoice;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -378,8 +379,8 @@ final class Happenings
             ->selectRaw('upper(customer.country_code) as country, min(sale.invoice_date) as first_day,
                 (array_agg(sale.id ORDER BY sale.invoice_date, sale.id))[1] as first_id')
             ->get();
+        $inDoubt = self::firstDayInDoubt($entity, $companies, $asOf);
         $nowhere = $sales->first(static fn (object $row): bool => $row->country === null);
-        $doubt = EntityBooks::readBackTo($companies) !== null ? self::BOOKS_DO_NOT_GO_BACK : null;
         $places = Jurisdiction::query()->where('level', 'country')
             ->whereIn('country_code', $sales->pluck('country')->filter()->all())->pluck('id', 'country_code');
         $home = $entity->country_code === null ? null : strtoupper((string) $entity->country_code);
@@ -392,7 +393,7 @@ final class Happenings
                 DutyEvent::FIRST_SALE_INTO_A_MARKET.':'.$row->country,
                 isset($places[$row->country]) ? (int) $places[$row->country] : null,
                 ['table' => 'invoices', 'id' => (int) $row->first_id],
-                doubt: $doubt ?? ($nowhere !== null && $nowhere->first_day < $row->first_day ? self::A_SALE_WITH_NO_COUNTRY : null),
+                doubt: ($inDoubt !== null && $inDoubt < self::day($row->first_day)->toDateString() ? self::BOOKS_DO_NOT_GO_BACK : null) ?? ($nowhere !== null && $nowhere->first_day < $row->first_day ? self::A_SALE_WITH_NO_COUNTRY : null),
                 country: (string) $row->country,
             ))->values()->all();
     }
@@ -411,7 +412,7 @@ final class Happenings
             return [];
         }
 
-        $doubt = EntityBooks::readBackTo($companies) !== null ? self::BOOKS_DO_NOT_GO_BACK : null;
+        $inDoubt = self::firstDayInDoubt($entity, $companies, $asOf);
 
         return DB::query()
             ->fromSub(RelatedDealings::rows((int) $entity->id, $companies, CarbonImmutable::parse('1900-01-01'), $asOf)
@@ -425,8 +426,24 @@ final class Happenings
             ->map(static fn (object $row): Happening => new Happening(
                 DutyEvent::FIRST_DEALING_WITHIN_THE_GROUP, self::day($row->first_day),
                 DutyEvent::FIRST_DEALING_WITHIN_THE_GROUP.':'.$row->other, null,
-                ['table' => 'related_parties', 'id' => (int) $row->party_id], doubt: $doubt,
+                ['table' => 'related_parties', 'id' => (int) $row->party_id],
+                doubt: $inDoubt !== null && $inDoubt < self::day($row->first_day)->toDateString() ? self::BOOKS_DO_NOT_GO_BACK : null,
             ))->values()->all();
+    }
+
+    /**
+     * The first day on which something like it may have happened without these books showing it, because
+     * they were not read so far back or lack something. Null where they show everything.
+     *
+     * @param  list<int>  $companies
+     */
+    private static function firstDayInDoubt(LegalEntity $entity, array $companies, CarbonImmutable $asOf): ?string
+    {
+        $ever = '1900-01-01';
+
+        return EntityBooks::readBackTo($companies) !== null
+            ? $ever
+            : collect(WindowOfBooks::of($entity)->lacking($ever, $asOf->toDateString()))->min('from');
     }
 
     /**

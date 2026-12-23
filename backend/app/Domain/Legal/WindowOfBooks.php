@@ -95,8 +95,8 @@ final class WindowOfBooks
     /** @var array<string, string|null> the first day of each kind of record */
     private array $firstDays = [];
 
-    /** @var Collection<int, LegalAccountingImport>|null */
-    private ?Collection $words = null;
+    /** @var list<array{0: string, 1: string}>|null the days a person spoke for */
+    private ?array $words = null;
 
     /** @var array{0: string, 1: Collection<int, stdClass>}|null the first day asked about, and the documents without lines since */
     private ?array $without = null;
@@ -317,7 +317,8 @@ final class WindowOfBooks
         }
 
         $this->words ??= LegalAccountingImport::query()->where('legal_entity_id', $this->entity->id)->counts()
-            ->where('kind', LegalAccountingImport::NOTHING_BOOKED)->get(['covers_from', 'covers_to']);
+            ->where('kind', LegalAccountingImport::NOTHING_BOOKED)->get(['covers_from', 'covers_to'])
+            ->map(static fn (LegalAccountingImport $word): array => [$word->covers_from->toDateString(), $word->covers_to->toDateString()])->all();
         $code = match (true) {
             $first === null => self::NOTHING_POSTED,
             $formed === null => self::BEGIN_AND_NO_FORMATION,
@@ -328,7 +329,7 @@ final class WindowOfBooks
         for ($month = CarbonImmutable::parse($from)->startOfMonth(); $month->toDateString() <= $until; $month = $month->addMonthNoOverflow()) {
             [$opens, $closes] = [$month->toDateString(), $month->endOfMonth()->toDateString()];
 
-            if (! $this->words->contains(static fn (LegalAccountingImport $word): bool => $word->covers_from->toDateString() <= $opens && $word->covers_to->toDateString() >= $closes)) {
+            if (! array_any($this->words, static fn (array $word): bool => $word[0] <= $opens && $word[1] >= $closes)) {
                 $lacks[] = new BooksLack($code, max($from, $opens), min($until, $closes), day: $first);
             }
         }

@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\LimitCurrency;
+use App\Domain\Legal\Derived\LimitPassage;
 use App\Domain\Legal\Derived\LimitPassages;
 use App\Domain\Legal\Derived\SoldInto;
 use App\Domain\Legal\EntityClock;
@@ -103,6 +104,9 @@ final class ObligationEngine
 
     /** Kept for one walk, so that all it asks of the books rests on one reading of them, and no longer. */
     private DerivedFigures $figures;
+
+    /** The limit was passed and left again, and no approved rule says that this ends the duty to register. */
+    public const NOTHING_ENDED_IT = 'nothing_says_that_falling_below_ends_it';
 
     private LimitPassages $limits;
 
@@ -601,11 +605,16 @@ final class ObligationEngine
         // A return is dated from its period and a registration from the day its limit was passed. A
         // record-keeping duty runs for a span rather than falling due on a day, and giving it a `due_on`
         // would put a date on screen that no rule ever stated.
-        [$deadline, $passed] = match ($rule->kind) {
+        [$deadline, $passed, $keptOpen] = [...match ($rule->kind) {
             RuleOutcome::FILING_REQUIREMENT => [$this->deadlines->resolve($entity, $jurisdiction, $rule, $outcome, $period, $asOf), []],
-            RuleOutcome::REGISTRATION_THRESHOLD => $this->lastDayToRegister($entity, $jurisdiction, $rule, $outcome, $verdict, $cycles, $asOf),
+            RuleOutcome::REGISTRATION_THRESHOLD => $this->lastDayToRegister($entity, $jurisdiction, $rule, $outcome, $verdict, $cycles, $asOf, $period->start),
             default => [Deadline::none(MissingFacts::RUNS_ON), []],
-        };
+        }, null];
+
+        if ($keptOpen !== null) {
+            $verdict = $verdict->keptOpenBecause($keptOpen);
+            $doubts[] = $keptOpen;
+        }
 
         $behind = [
             // The day the limit was passed, where the documents show one.
@@ -653,12 +662,15 @@ final class ObligationEngine
      * The last day to register, counted from the day the limit was passed, and that day for whoever reads
      * the duty.
      *
-     * Nothing is counted for an entity the rule does not reach, nor for one that is registered. The day is
-     * looked for in the documents only where the answer needs it, so that a night over many entities stays
-     * as quick as it was.
+     * It is the oldest passing that no registration followed, with a later one told beside it. An entity
+     * that is under the limit now, because something was given back or a sale grew older than the window,
+     * was over it then. Where the rule reached it on that day the duty stays open, until a registration, a
+     * person or a rule that says so ends it.
+     *
+     * Nothing is counted for an entity the rule does not reach, nor for one that is registered.
      *
      * @param  array<string, mixed>  $outcome
-     * @return array{0: Deadline, 1: array<string, mixed>}
+     * @return array{0: Deadline, 1: array<string, mixed>, 2?: string} the last is why it is open, where today's conditions say no
      */
     private function lastDayToRegister(
         LegalEntity $entity,
@@ -668,11 +680,8 @@ final class ObligationEngine
         RuleVerdict $verdict,
         FilingCycles $cycles,
         CarbonImmutable $asOf,
+        ?CarbonImmutable $begins,
     ): array {
-        if ($verdict->isNo()) {
-            return [Deadline::none(MissingFacts::NO_LAST_DAY), []];
-        }
-
         $registered = $cycles->registeredFor(TaxType::of($outcome, (string) $rule->key), (int) $jurisdiction->id);
 
         if ($registered->contains(static fn (LegalEntityRegistration $row): bool => $row->coveredOn($asOf->toDateString()))) {
@@ -680,25 +689,60 @@ final class ObligationEngine
         }
 
         $passed = $this->limits->of($entity, $rule, $asOf);
+        $asks = $passed->unanswered($registered, $asOf->toDateString());
 
-        if ($passed->on === null) {
-            return [Deadline::none($passed->whyNoDay()), []];
+        if ($verdict->isNo() && ($asks === null || $asks->endedOn === null || ! $this->reachedOn($asks, $entity, $jurisdiction) || self::isAskedInItsOwnPeriod($asks, $entity, $rule, $begins))) {
+            return [Deadline::none(MissingFacts::NO_LAST_DAY), []];
         }
 
-        $on = $passed->on->toDateString();
-        $since = static fn (LegalEntityRegistration $row): string => max($on, (string) ($row->effective_from ?? $row->registered_on)?->toDateString());
-        $wasInBetween = static fn (LegalEntityRegistration $row): bool => $since($row) <= $asOf->toDateString() && $row->coveredOn($since($row));
+        $day = $asks ?? $passed;
+
+        if ($day->on === null) {
+            return [Deadline::none($day->whyNoDay()), []];
+        }
+
+        $later = $passed->on?->toDateString();
 
         return [
             match (true) {
-                ! $passed->isExact() => Deadline::none($passed->whyNoDay()),
+                ! $day->isExact() => Deadline::none($day->whyNoDay()),
                 // The one who was registered in between did what the limit asked for at the time. That a
                 // registration ended is told where registrations are, and a duty is read by more people.
-                $registered->contains($wasInBetween) => Deadline::none('its_registrations_leave_the_first_day_open'),
-                default => $this->deadlines->ofPassedLimit($entity, $jurisdiction, $rule, (array) $passed->law?->outcome, $passed->on),
+                $asks === null => Deadline::none('its_registrations_leave_the_first_day_open'),
+                default => $this->deadlines->ofPassedLimit($entity, $jurisdiction, $rule, (array) $day->law?->outcome, $day->on),
             },
-            ['event' => ['code' => $passed->isExact() ? Happening::LIMIT_PASSED : Happening::LIMIT_PASSED_BY, 'on' => $on]],
+            ['event' => [
+                'code' => $day->isExact() ? Happening::LIMIT_PASSED : Happening::LIMIT_PASSED_BY, 'on' => $day->on->toDateString(),
+                ...($later === null || $later === $day->on->toDateString() ? [] : ['again_on' => $later]),
+            ]],
+            ...($verdict->isNo() ? [self::NOTHING_ENDED_IT] : []),
         ];
+    }
+
+    /** Whether the period the limit was passed in has a duty of its own that is about it. */
+    private static function isAskedInItsOwnPeriod(LimitPassage $passed, LegalEntity $entity, LegalRule $rule, ?CarbonImmutable $begins): bool
+    {
+        return $begins !== null && $passed->on?->lessThan($begins) === true && LegalObligation::query()
+            ->where('legal_entity_id', $entity->id)->where('legal_rule_id', $rule->id)
+            ->whereDate('period_start', '<=', $passed->on->toDateString())->whereDate('period_end', '>=', $passed->on->toDateString())->exists();
+    }
+
+    /** Whether the limit was about this entity on the day it passed it, by what is on record of that day. */
+    private function reachedOn(LimitPassage $passed, LegalEntity $entity, Jurisdiction $place): bool
+    {
+        if ($passed->on === null || ! $passed->law instanceof LegalRuleVersion) {
+            return false;
+        }
+
+        [$evidence] = FactEvidence::gather(
+            $entity, (array) $passed->law->inputs, $passed->on, derived: $this->figures, place: $place, in: LimitCurrency::of($passed->law, $passed->on),
+        );
+
+        try {
+            return ! $passed->law->evaluate($evidence)->isNo();
+        } catch (Throwable) {
+            return true;
+        }
     }
 
     /**

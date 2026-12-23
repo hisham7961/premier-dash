@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Audit\AuditSubject;
 use App\Domain\Legal\Audit\ComparedLine;
@@ -12,6 +13,7 @@ use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\TaxType;
 use App\Jobs\CarryLegalAudit;
@@ -172,6 +174,27 @@ final class AuditOfEarlierYearsTest extends TestCase
         self::assertSame(ComparedLine::NOT_REACHED, $limit());
         // The books no longer hold the tax up. What is asked next is what the year before came to.
         self::assertSame('taxable_result_not_recorded', $profit()['unavailable_reason']);
+    }
+
+    /** The look back and the walk of the night answer the same question with one function. */
+    #[Test]
+    public function a_limit_passed_twice_in_a_year_is_dated_alike_by_the_look_back_and_by_the_night(): void
+    {
+        $this->formedOn('2024-01-01');
+        $this->lawOnDuties();
+        $this->sold('2025-03-10', '30000.000');
+        $this->with($this->document($this->company, '2025-06-15', '10000.000', '0.000', 'out_refund'), 'ZZ', ['amount_untaxed_signed' => '-10000.000']);
+        $this->sold('2025-11-20', '9000.000');
+
+        $limits = array_values(array_filter($this->audited(AuditSubject::DUTIES, '2025')['opened']['rules'], static fn (array $rule): bool => $rule['kind'] === RuleOutcome::REGISTRATION_THRESHOLD));
+        $night = app(LegalEntityContext::class)->runOnly((int) $this->entity->id, function (): LegalObligation {
+            app(ObligationEngine::class)->evaluateEntity($this->entity->refresh(), CarbonImmutable::parse('2025-12-22'));
+
+            return LegalObligation::query()->where('obligation_key', 'like', '%vat.registration%')->firstOrFail();
+        });
+
+        self::assertSame([['2025-03-10', '2025-04-09', ComparedLine::NOTHING_ON_RECORD]], array_map(static fn (array $duty): array => [$duty['happened_on'], $duty['due_on'], $duty['stands']], $limits[0]['duties']));
+        self::assertSame(['2025-03-10', '2025-04-09'], [$night->applicability_reason['event']['on'], $night->due_on?->toDateString()]);
     }
 
     /** Beside a limit, and beside a registration that ended, stands the day the company registered. */

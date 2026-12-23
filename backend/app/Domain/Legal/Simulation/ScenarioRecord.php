@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\KnownAmount;
 use App\Domain\Legal\Derived\LimitCurrency;
@@ -109,6 +110,13 @@ final class ScenarioRecord
     private static function whole(array $computed): Metric
     {
         $known = $computed['known'] ?? null;
+
+        // An amount that may be more, with nothing to say how much, is not one to suppose something on top of.
+        if (($computed['lacks'] ?? []) !== [] && $computed['metric']->isAvailable()) {
+            return Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE, implode(' ', array_column($computed['lacks'], 'en')), [], implode(' ', array_column($computed['lacks'], 'ar')),
+            );
+        }
 
         if (! $known instanceof KnownAmount || $known->upTo === null) {
             return $computed['metric'];

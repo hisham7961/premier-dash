@@ -33,7 +33,7 @@ final class OutcomeWords
 
         return match ($kind) {
             RuleOutcome::APPLICABILITY => self::both('says.applicability'),
-            RuleOutcome::REGISTRATION_THRESHOLD => $figure === null ? null : self::both('says.threshold', ['figure' => $figure, 'period' => self::over($outcome['measured_over'] ?? null)]),
+            RuleOutcome::REGISTRATION_THRESHOLD => $figure === null ? null : self::both(($outcome['ends_when_below'] ?? null) === true ? 'says.threshold_ends_below' : 'says.threshold', ['figure' => $figure, 'period' => self::over($outcome['measured_over'] ?? null)]),
             RuleOutcome::RATE => match (true) {
                 $figure === null => null,
                 isset($outcome['applies_per']) => self::both('says.rate_per', ['figure' => $figure, 'period' => self::over($outcome['applies_per'])]),
@@ -121,6 +121,12 @@ final class OutcomeWords
         foreach (['offset_months' => 'months', 'offset_days' => 'days'] as $field => $word) {
             if (is_int($outcome[$field] ?? null) && $outcome[$field] !== 0) {
                 $offsets[] = self::counted($word, abs($outcome[$field]));
+            }
+
+            if ($field === 'offset_months' && ($outcome['last_day_of_month'] ?? null) === true) {
+                $offsets[] = is_int($outcome['month_of_year'] ?? null) && $offsets === []
+                    ? self::both('says.last_day_of_a_month', ['month' => (string) $outcome['month_of_year']])
+                    : self::both('says.last_day_of_month');
             }
         }
 

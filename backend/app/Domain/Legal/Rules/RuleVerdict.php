@@ -85,6 +85,15 @@ final readonly class RuleVerdict
     }
 
     /**
+     * A duty that was one before and is a no by the conditions of today, left open because no rule says
+     * that this ends it.
+     */
+    public function keptOpenBecause(string $why): self
+    {
+        return new self(RuleEvaluator::UNKNOWN, $this->trace, $this->missing, [...$this->refused, $why], $this->unused);
+    }
+
+    /**
      * A no to a duty that is not asked for yet or no more, whatever its conditions come to: a return
      * for a time before the registration it begins with. The steps stay as they were walked.
      */

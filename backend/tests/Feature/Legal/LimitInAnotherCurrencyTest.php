@@ -147,7 +147,8 @@ final class LimitInAnotherCurrencyTest extends TestCase
     {
         $this->limits([
             'is.passed' => ['conversion_basis' => 'transaction_date'],
-            'not.passed' => ['conversion_basis' => 'period_end'],
+            'not.passed' => ['conversion_basis' => 'named_day', 'conversion_day' => '2026-06-30'],
+            'was.passed' => ['conversion_basis' => 'period_end'],
             'says.nothing' => [],
         ], [
             ['compare' => ['input' => 'turnover', 'op' => '>=', 'value' => '375000']],
@@ -162,6 +163,8 @@ final class LimitInAnotherCurrencyTest extends TestCase
 
         self::assertSame('yes', $answers['value_added_tax:is.passed']);
         self::assertSame('no', $answers['value_added_tax:not.passed']);
+        // Over it from November on, and under it since the rate of yesterday. No rule says that this ends the duty.
+        self::assertSame('unknown', $answers['value_added_tax:was.passed']);
         self::assertSame('unknown', $answers['value_added_tax:says.nothing']);
     }
 

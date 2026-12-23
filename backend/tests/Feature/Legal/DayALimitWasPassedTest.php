@@ -16,12 +16,14 @@ use App\Domain\Legal\Obligations\Happening;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Status\EvaluationReplay;
 use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\WindowOfBooks;
 use App\Models\LegalAccountingImport;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationEvaluation;
 use App\Models\LegalRuleVersion;
 use App\Models\SyncCheckpoint;
 use App\Models\User;
@@ -350,12 +352,99 @@ final class DayALimitWasPassedTest extends TestCase
         self::assertSame('600.000', $this->row()['figure']['value']);
     }
 
+    // ------------------------------------------------------------------ passed, and left again
+
+    #[Test]
+    public function the_time_to_register_counts_from_the_first_passing_that_no_registration_followed(): void
+    {
+        $this->limitOnTurnover();
+        $this->sold('1200', '2026-03-10');
+        $this->sold('300', '2026-06-15', 'out_refund');
+        $this->sold('200', '2026-11-20');
+        $this->night();
+
+        $duty = $this->duty();
+        self::assertSame(['yes', '2026-04-09'], [$duty->applicability, $duty->due_on?->toDateString()]);
+        self::assertEquals(['code' => Happening::LIMIT_PASSED, 'on' => '2026-03-10', 'again_on' => '2026-11-20'], $duty->applicability_reason['event']);
+        self::assertStringContainsString('20 November 2026', (string) $duty->cameFrom()['en']);
+
+        $passed = $this->row($this->taxClerk())['passed'];
+        self::assertSame(['2026-11-20', '2026-03-10', '2026-06-14'], [$passed['on'], $passed['asks']['on'], $passed['asks']['ended_on']]);
+        self::assertSame('2026-03-10', $this->watched()['passed_on']);
+
+        // A registration on the way answers the first of them, and it ended before the second.
+        $this->registered(['effective_from' => '2026-04-01', 'effective_to' => '2026-10-31', 'status' => 'deregistered']);
+        $this->night();
+        self::assertSame(['2026-12-20', '2026-11-20'], [$this->duty()->due_on?->toDateString(), $this->duty()->applicability_reason['event']['on']]);
+        self::assertNull($this->row($this->taxClerk())['passed']['asks']);
+    }
+
+    #[Test]
+    public function one_who_fell_back_before_registering_keeps_an_open_duty_until_something_answers_it(): void
+    {
+        $limit = $this->limitOnTurnover();
+        $this->sold('1200', '2026-03-10');
+        $this->sold('300', '2026-06-15', 'out_refund');
+        $this->night();
+
+        $duty = $this->duty();
+        self::assertSame(['unknown', '2026-04-09', '2026-03-10'], [$duty->applicability, $duty->due_on?->toDateString(), $duty->applicability_reason['event']['on']]);
+        self::assertSame([ObligationEngine::NOTHING_ENDED_IT], $duty->applicability_reason[LegalObligation::LEFT_OPEN_BY]);
+        self::assertSame([[ObligationEngine::NOTHING_ENDED_IT, MissingFacts::SETTLE_THE_LIMIT]], array_map(
+            static fn (array $one): array => [$one['why']['code'], $one['remediation']['code']], MissingFacts::of($duty),
+        ));
+        self::assertSame(['approaching', '2026-03-10'], [$this->row()['position'], $this->row($this->taxClerk())['passed']['asks']['on']]);
+        self::assertSame('2026-03-10', $this->watched()['passed_on']);
+
+        // The answer that was kept comes out the same when it is worked out again.
+        $kept = LegalObligationEvaluation::query()->withoutGlobalScopes()->where('legal_obligation_id', $duty->id)->latest('id')->firstOrFail();
+        self::assertSame(EvaluationReplay::SAME, $this->inScope(static fn (): string => app(EvaluationReplay::class)->replay($kept)['verdict']));
+
+        // Somebody who reads no registrations is not told that none followed.
+        self::assertNull($this->row()['passed']['asks']);
+
+        $this->registered(['effective_from' => '2026-05-01', 'effective_to' => '2026-08-31', 'status' => 'deregistered']);
+        $this->night();
+        self::assertSame(['no', null], [$this->duty()->applicability, $this->duty()->due_on]);
+    }
+
+    #[Test]
+    public function a_law_that_says_so_ends_the_duty_of_one_who_fell_back(): void
+    {
+        $this->limitOnTurnover(more: ['ends_when_below' => true]);
+        $this->sold('1200', '2026-03-10');
+        $this->sold('300', '2026-06-15', 'out_refund');
+        $this->night();
+        self::assertSame(['no', null], [$this->duty()->applicability, $this->row($this->taxClerk())['passed']['asks']]);
+
+        $this->sold('200', '2026-11-20');
+        $this->night();
+        self::assertSame(['yes', '2026-12-20'], [$this->duty()->applicability, $this->duty()->due_on?->toDateString()]);
+    }
+
+    #[Test]
+    public function a_sale_that_only_grew_older_than_the_window_ends_nothing(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2027-04-20 09:00:00', 'Asia/Kuwait'));
+        $this->limitOnTurnover();
+        $this->sold('1200', '2026-03-10');
+        $this->lastRead(now()->toDateTimeString());
+        $this->night('2027-04-20');
+
+        $duty = $this->duty();
+        self::assertSame(['unknown', '2026-04-09', '2026-03-10'], [$duty->applicability, $duty->due_on?->toDateString(), $duty->applicability_reason['event']['on']]);
+    }
+
     // ------------------------------------------------------------------ helpers
 
-    /** The same limit on all that was sold, which is added up line by line, with the question asked of it. */
-    private function limitOnTurnover(string $window = 'rolling_12_months'): LegalRuleVersion
+    /**
+     * The same limit on all that was sold, which is added up line by line, with the question asked of it.
+     *
+     * @param  array<string, mixed>  $more
+     */
+    private function limitOnTurnover(string $window = 'rolling_12_months', array $more = []): LegalRuleVersion
     {
-        return $this->limit(['dated_by' => 'fixture.last_day', 'measures' => DerivedFigure::TURNOVER, 'measured_over' => $window], asks: [
+        return $this->limit(['dated_by' => 'fixture.last_day', 'measures' => DerivedFigure::TURNOVER, 'measured_over' => $window, 'tax' => TaxType::VAT, ...$more], asks: [
             'expression' => ['compare' => ['input' => 'sales', 'op' => '>', 'value' => '1000']],
             'inputs' => ['sales' => [
                 'type' => RuleInputs::DECIMAL, 'source' => RuleInputs::FROM_DERIVED, 'derived_key' => DerivedFigure::TURNOVER, 'unit' => 'currency:KWD', 'period' => $window,
@@ -419,9 +508,17 @@ final class DayALimitWasPassedTest extends TestCase
         return $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::TAX_VIEW_REGISTRATIONS], [(int) $this->company->id]);
     }
 
-    private function night(): void
+    private function night(string $on = '2026-12-22'): void
     {
-        $this->inScope(fn () => app(ObligationEngine::class)->evaluateEntity($this->entity->refresh(), CarbonImmutable::parse('2026-12-22')));
+        $this->inScope(fn () => app(ObligationEngine::class)->evaluateEntity($this->entity->refresh(), CarbonImmutable::parse($on)));
+    }
+
+    /** @return array<string, mixed> what the watch on limits says of the one that was passed */
+    private function watched(): array
+    {
+        $found = $this->inScope(fn (): array => app(LimitWatcher::class)->look(new Look($this->entity->refresh(), [(int) $this->company->id], '2026-12-22', '2026-12-01', '2026-12-31'))->found());
+
+        return array_values(array_filter($found, static fn (Sighting $one): bool => $one->code === LimitWatcher::PASSED))[0]->about[0];
     }
 
     private function duty(): LegalObligation

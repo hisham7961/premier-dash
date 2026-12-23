@@ -23,8 +23,9 @@ use Carbon\CarbonImmutable;
  * limit where what is certain reaches it and under it where the most it can be does not. Between the two
  * nobody knows, and a day like that just before the first one over the limit leaves the day itself open.
  *
- * An entity can pass a limit, fall back and pass it again. Which of those days an authority would look at
- * is not decided here: the last one is the day, and the others are told beside it.
+ * An entity can pass a limit, fall back and pass it again. `on` is since when it is over the limit now, and
+ * every other time is told beside it. Which of them a duty to register counts from is
+ * {@see LimitPassage::unanswered()}: the oldest that no registration followed.
  */
 final class LimitPassages
 {
@@ -89,6 +90,17 @@ final class LimitPassages
         $stands = $days[$asOf->toDateString()][0];
         $why = $isOver ? self::openAt($last['before'], $first->equalTo($begins)) : (in_array($stands, [self::UNDER, self::NO_LIMIT], true) ? null : $stands);
 
+        $passings = array_map(static fn (array $run): LimitPassage => new LimitPassage(
+            on: CarbonImmutable::parse($run['from']),
+            because: self::openAt($run['before'], $first->equalTo($begins)),
+            law: $days[$run['from']][1],
+            figure: $days[$run['from']][2],
+            isAtLeast: ! $days[$run['from']][3],
+            earlier: [],
+            lookedFrom: $first->toDateString(),
+            endedOn: $run['to'] === $asOf->toDateString() ? null : $run['to'],
+        ), $runs);
+
         return new LimitPassage(
             on: $isOver ? CarbonImmutable::parse($last['from']) : null,
             because: $why,
@@ -102,6 +114,7 @@ final class LimitPassages
             ], $isOver ? array_slice($runs, 0, -1) : $runs)),
             lookedFrom: $first->toDateString(),
             open: array_find(array_column($days, 0), static fn (string $one): bool => ! in_array($one, [self::OVER, self::UNDER, self::NO_LIMIT], true)),
+            passings: $passings,
         );
     }
 

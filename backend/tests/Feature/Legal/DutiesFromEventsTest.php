@@ -18,6 +18,7 @@ use App\Jobs\EvaluateLegalObligations;
 use App\Jobs\RenewLicences;
 use App\Models\Company;
 use App\Models\Jurisdiction;
+use App\Models\LegalAccountingImport;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
@@ -29,6 +30,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
@@ -122,6 +124,13 @@ final class DutiesFromEventsTest extends TestCase
         $event = $duty->applicability_reason['event'];
         $this->assertSame(['2026-11-20', 'KW', $first], [$event['on'], $event['country'], $event['record']['id']]);
         $this->assertSame((int) $this->place->id, (int) $duty->jurisdiction_id, 'the law at home asked, and not the law of '.$abroad->code);
+
+        // The books begin on Odoo with these sales. Until somebody speaks for the months before, there may be an older one.
+        LegalAccountingImport::query()->withoutLegalEntityScope()->delete();
+        $this->walk();
+        $duty->refresh();
+        $this->assertSame(['unknown', Happenings::BOOKS_DO_NOT_GO_BACK], [$duty->applicability, $duty->applicability_reason['event']['doubt']]);
+        NothingSoldBefore::of((int) $this->entity->id);
 
         // An earlier sale to somebody whose country nobody wrote down may have been there.
         $this->sale($this->company, null, '2026-11-02');

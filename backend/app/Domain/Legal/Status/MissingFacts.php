@@ -8,6 +8,7 @@ use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\Obligations\Happenings;
+use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -92,6 +93,9 @@ final class MissingFacts
     /** For the months before its books on Odoo begin: a person knows whether it sold anything in them. */
     public const SAY_WHAT_CAME_BEFORE = 'say_what_came_before_the_books';
 
+    /** For a limit that was passed and left again. */
+    public const SETTLE_THE_LIMIT = 'register_or_have_it_decided';
+
     public const SETTLE_THE_PROPOSED = 'settle_the_proposed_company';
 
     public const LOOK_AT_THE_READING = 'look_at_the_reading_of_odoo';
@@ -105,7 +109,7 @@ final class MissingFacts
         self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
         self::SAY_WHAT_IT_SELLS, self::DESCRIBE_THE_DOCUMENTS, self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS,
         self::ASK_WHO_OWES_THE_TAX, self::COMPLETE_THE_CASE, self::LOOK_AT_ITS_REGISTRATIONS,
-        self::SAY_WHAT_CAME_BEFORE, self::SETTLE_THE_PROPOSED, self::LOOK_AT_THE_READING,
+        self::SAY_WHAT_CAME_BEFORE, self::SETTLE_THE_PROPOSED, self::SETTLE_THE_LIMIT, self::LOOK_AT_THE_READING,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
@@ -210,6 +214,7 @@ final class MissingFacts
     /** Whether something that happened is what the rule means. The words are those told with what happened. */
     private const DOUBTS = [
         Happenings::BOOKS_DO_NOT_GO_BACK => self::ASK_WHO_KEEPS_THEM,
+        ObligationEngine::NOTHING_ENDED_IT => self::SETTLE_THE_LIMIT,
         Happenings::A_SALE_WITH_NO_COUNTRY => self::COMPLETE_IN_ODOO,
         Happenings::A_CASE_WITH_NO_MARKET => self::COMPLETE_THE_CASE,
         Happenings::NOBODY_SAID_HOW_SERIOUS => self::COMPLETE_THE_CASE,
@@ -266,7 +271,7 @@ final class MissingFacts
 
     private const ON_THE_ENTITY = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY, self::LOOK_AT_ITS_REGISTRATIONS,
-        self::SETTLE_THE_PROPOSED,
+        self::SETTLE_THE_PROPOSED, self::SETTLE_THE_LIMIT,
     ];
 
     /**
