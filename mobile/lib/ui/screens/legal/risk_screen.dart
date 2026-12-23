@@ -30,6 +30,7 @@ import 'risk_form.dart';
 import 'risk_rule.dart';
 import 'risk_words.dart';
 import 'tax_pieces.dart' show AmountLine, settled;
+import 'work_pieces.dart';
 
 class RiskScreen extends StatelessWidget {
   const RiskScreen({super.key, required this.desk, required this.id});
@@ -332,13 +333,15 @@ class RiskScreen extends StatelessWidget {
         for (final task in tasks)
           _Task(
             task,
-            act: open && task['is_live'] == true
-                ? RecordAct.asking(
-                    strings('legal.risk.work.change'),
-                    () => moveTaskSheet(strings, desk, risk, task),
-                    quiet: true,
-                  )
-                : null,
+            acts: [
+              if (open && task['is_live'] == true)
+                RecordAct.asking(
+                  strings('legal.risk.work.change'),
+                  () => moveTaskSheet(strings, desk, risk, task),
+                  quiet: true,
+                ),
+              handOn(strings, desk.auth, task['hand_on'], title: task['title'] as String?),
+            ],
           ),
       ],
       foot: open
@@ -459,10 +462,10 @@ class RiskScreen extends StatelessWidget {
 
 /// Something one person has to do about it.
 class _Task extends StatelessWidget {
-  const _Task(this.task, {this.act});
+  const _Task(this.task, {required this.acts});
 
   final Json task;
-  final RecordAct? act;
+  final List<RecordAct?> acts;
 
   @override
   Widget build(BuildContext context) {
@@ -505,7 +508,7 @@ class _Task extends StatelessWidget {
           SaidText((text: strings('legal.risk.work.afterTheLaw'), tone: Urgency.danger)),
         for (final words in [task['detail'], task['blocked_reason']])
           if (words != null) Text(written('$words'), style: theme.textTheme.bodyMedium),
-        if (act != null) ActRow([act]),
+        ActRow(acts, done: (answer) => workDone(context, answer)),
       ],
     );
   }

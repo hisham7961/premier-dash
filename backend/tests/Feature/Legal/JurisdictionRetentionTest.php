@@ -329,6 +329,9 @@ final class JurisdictionRetentionTest extends TestCase
             // name is load-bearing.
             'legal_risks.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
+            // What a model was asked about one country's law, and which of its texts it was shown.
+            'legal_rule_research_runs.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             'legal_sources.authority_id -> legal_authorities' => 'SET NULL',
             'legal_sources.jurisdiction_id -> jurisdictions' => 'SET NULL',
             /*

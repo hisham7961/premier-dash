@@ -23,7 +23,7 @@ final class ClosingDates implements DatedRecords
     public function between(CalendarSpan $span): iterable
     {
         $periods = $span->on(
-            $span->ofItsCompanies(ClosingPeriod::query())
+            $span->ofItsBooks(ClosingPeriod::query())
                 ->when(! $span->withSettled, fn (Builder $q): Builder => $q->unapproved()),
             'period_end',
         )->orderBy('period_end')->orderBy('id')->get();
@@ -37,8 +37,8 @@ final class ClosingDates implements DatedRecords
                 standing: DateStanding::OURS,
                 because: 'the_books_own_calendar',
                 title: ['en' => $period->label, 'ar' => $period->label],
-                legalEntityId: $span->entityId,
-                companyId: (int) $period->company_id,
+                legalEntityId: $span->entityId ?? ($period->book()->isOwn() ? (int) $period->legal_entity_id : null),
+                companyId: $period->book()->companyId,
                 link: RecordPage::about($period),
                 settled: $period->isApproved(),
             );

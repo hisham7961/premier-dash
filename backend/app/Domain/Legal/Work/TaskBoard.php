@@ -23,6 +23,8 @@ use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
+use App\Models\ProductAdverseEvent;
+use App\Models\ProductComplianceProfile;
 use App\Models\ProductRecall;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
@@ -470,6 +472,19 @@ final class TaskBoard
             // No jurisdiction: a recall reaches several markets, and naming one of them here would
             // hide the task from a reader who filters by another.
             return [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
+        }
+
+        if ($subject instanceof ProductAdverseEvent || $subject instanceof ProductComplianceProfile) {
+            // Its page opens for whoever holds that company, and so does the work on it.
+            return [
+                Task::SCOPE_COMPANY,
+                [
+                    'company_id' => (int) $subject->company_id,
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
+                    'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
+                ],
+                [],
+            ];
         }
 
         if ($subject instanceof LegalAuditRemediationRequest) {

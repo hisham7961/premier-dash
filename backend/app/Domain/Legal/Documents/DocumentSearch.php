@@ -110,6 +110,47 @@ final class DocumentSearch
      */
     public function summary(array $companyIds, ?int $entityId = null, ?int $jurisdictionId = null): array
     {
+        return array_map(static fn (Builder $papers): int => $papers->count(), $this->askingForSomething($companyIds, $entityId, $jurisdictionId));
+    }
+
+    /**
+     * The same, entity by entity. No figure is given for several together.
+     *
+     * @param  list<int>  $entityIds
+     * @param  list<int>  $companyIds
+     * @return array<int, array<string, int>> by the number of the entity
+     */
+    public function summaryOfEach(array $entityIds, array $companyIds, ?int $jurisdictionId = null): array
+    {
+        return self::countedForEach($entityIds, $this->askingForSomething($companyIds, null, $jurisdictionId), 'legal_documents.legal_entity_id');
+    }
+
+    /**
+     * What each of several questions counts for each entity. One nothing was found for has a nought.
+     *
+     * @param  list<int>  $entityIds
+     * @param  array<string, Builder<*>>  $asked
+     * @return array<int, array<string, int>>
+     */
+    public static function countedForEach(array $entityIds, array $asked, string $entity): array
+    {
+        $each = array_fill_keys($entityIds, array_fill_keys(array_keys($asked), 0));
+
+        foreach ($asked as $name => $rows) {
+            foreach ($rows->toBase()->select($entity)->selectRaw('count(*) as counted')->whereIn($entity, $entityIds)->groupBy($entity)->pluck('counted', 'legal_entity_id') as $id => $count) {
+                $each[(int) $id][$name] = (int) $count;
+            }
+        }
+
+        return $each;
+    }
+
+    /**
+     * @param  list<int>  $companyIds
+     * @return array<string, Builder<LegalDocument>>
+     */
+    private function askingForSomething(array $companyIds, ?int $entityId, ?int $jurisdictionId): array
+    {
         $papers = fn (): Builder => $this->reached($entityId, $companyIds)->when(
             $jurisdictionId !== null,
             static fn (Builder $query): Builder => $query->whereIn('legal_documents.jurisdiction_id', Jurisdiction::idsWithin((int) $jurisdictionId)),
@@ -117,12 +158,12 @@ final class DocumentSearch
         $current = static fn (): Builder => $papers()->where('legal_documents.state', LegalDocument::ACTIVE);
 
         return [
-            'total' => $papers()->count(),
-            'current' => $current()->count(),
-            'lapsed' => $this->expiry->standing($current()->withAuthoritativeExpiry(), DocumentExpiry::LAPSED)->count(),
-            'lapsing' => $this->expiry->standing($current()->withAuthoritativeExpiry(), DocumentExpiry::LAPSING)->count(),
-            'awaiting_review' => self::awaitingReview($current())->count(),
-            'on_hold' => $papers()->where('legal_documents.legal_hold', true)->count(),
+            'total' => $papers(),
+            'current' => $current(),
+            'lapsed' => $this->expiry->standing($current()->withAuthoritativeExpiry(), DocumentExpiry::LAPSED),
+            'lapsing' => $this->expiry->standing($current()->withAuthoritativeExpiry(), DocumentExpiry::LAPSING),
+            'awaiting_review' => self::awaitingReview($current()),
+            'on_hold' => $papers()->where('legal_documents.legal_hold', true),
         ];
     }
 

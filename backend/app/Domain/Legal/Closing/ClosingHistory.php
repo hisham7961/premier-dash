@@ -76,7 +76,8 @@ final class ClosingHistory
 
         return AuditLog::query()
             ->with('user:id,name,deleted_at')
-            ->where('company_id', $period->company_id)
+            // An entity that comes on to Odoo later has a company from then on, and its trail is filed there.
+            ->where($period->book()->isOwn() ? 'legal_entity_id' : 'company_id', $period->company_id ?? $period->legal_entity_id)
             ->where(static fn (Builder $one) => $one
                 ->where(static fn (Builder $act) => $act
                     ->where('action', 'like', 'legal.closing\_%')
@@ -146,9 +147,9 @@ final class ClosingHistory
         $people = User::query()->withTrashed()
             ->whereKey($entries->where('action', ClosingReviewers::ASSIGNED)->map(static fn (AuditLog $one): ?int => $one->changes['to'] ?? null)->filter()->unique()->all())
             ->pluck('name', 'id');
-        $seesLedger = $reader->hasPermission(Permissions::FINANCE_VIEW);
+        $told = static fn (ClosingException $one): bool => ClosingExceptions::mayRead((string) $one->hold_reason, (string) $one->hold_subject, $reader);
 
-        return static function (AuditLog $entry) use ($asked, $missing, $people, $grants, $requests, $seesLedger): array {
+        return static function (AuditLog $entry) use ($asked, $missing, $people, $grants, $requests, $told): array {
             $said = $entry->changes ?? [];
             $which = (int) $entry->subject_id;
             $exception = $entry->subject_type === ClosingException::class ? $missing->get($which) : null;
@@ -164,13 +165,13 @@ final class ClosingHistory
                 self::WITHDRAWN => [$request === null ? null : ClosingApproval::named(ClosingApproval::subjectOf($request), $request->operation === ClosingApproval::COUNTERSIGN)],
                 self::GIVEN, self::TAKEN_BACK => [self::permission($entry->context['permission'] ?? null), self::pair($grant?->user?->name)],
                 default => [
-                    $exception === null ? null : self::missing($exception, $seesLedger),
+                    $exception === null ? null : self::missing($exception, $told($exception)),
                     self::step($said['item_key'] ?? null),
                 ],
             };
 
             $behind = $requests->get((int) ($said['approval_id'] ?? 0));
-            $kept = $exception !== null && ! $seesLedger && ClosingExceptions::isFromTheLedger((string) $exception->hold_reason);
+            $kept = $exception !== null && ! $told($exception);
 
             return [
                 'about' => array_values(array_map(static fn (array $one): array => ['en' => $one[0], 'ar' => $one[1]], array_filter($parts))),
@@ -194,11 +195,11 @@ final class ClosingHistory
     }
 
     /** @return array{0: string, 1: string} */
-    private static function missing(ClosingException $exception, bool $seesLedger): array
+    private static function missing(ClosingException $exception, bool $told): array
     {
-        return ! $seesLedger && ClosingExceptions::isFromTheLedger((string) $exception->hold_reason)
-            ? ['Something the ledger checks found', 'أمر وجدته فحوص دفتر الأستاذ']
-            : [(string) $exception->missing, (string) $exception->missing_ar];
+        return $told
+            ? [(string) $exception->missing, (string) $exception->missing_ar]
+            : ['Something the ledger checks found', 'أمر وجدته فحوص دفتر الأستاذ'];
     }
 
     /** @return array{0: string, 1: string}|null */

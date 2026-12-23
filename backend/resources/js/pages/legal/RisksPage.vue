@@ -1,7 +1,8 @@
 <script setup>
 /*
  * What has gone wrong or may, for one legal entity: what it could cost, where it is worst, and
- * every risk on the register.
+ * every risk on the register. The register can be read over every company at once; what it could
+ * cost and where it is worst are of one company, and are not added up.
  *
  * What an authority has imposed and what a rule might yet charge are two figures and never one:
  * the first is owed and the second may never be.
@@ -9,6 +10,7 @@
 import { computed, ref } from 'vue';
 import CriticalBreaches from '../../components/legal/risk/CriticalBreaches.vue';
 import DataTable from '../../components/DataTable.vue';
+import EachCompany from '../../components/legal/EachCompany.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import FigureValue from '../../components/FigureValue.vue';
@@ -16,13 +18,13 @@ import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
-import PenaltyAmount from '../../components/legal/risk/PenaltyAmount.vue';
 import PenaltyForecast from '../../components/legal/risk/PenaltyForecast.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RiskForm from '../../components/legal/risk/RiskForm.vue';
 import RiskGrid from '../../components/legal/risk/RiskGrid.vue';
-import RiskMarks from '../../components/legal/risk/RiskMarks.vue';
+import RiskTable from '../../components/legal/risk/RiskTable.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
@@ -30,7 +32,7 @@ import { risks as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
-import { formatDate } from '../../lib/format.js';
+import { EVERY } from '../../lib/everyCompany.js';
 import { choices, counted, foundFrom, inLanguage, LIKELIHOODS, nameIn, SEVERITIES, STANDINGS, titleOf, today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
@@ -48,10 +50,11 @@ const register = useLegalList(
         ...(found ? window(found) : {}),
     }, signal),
     ['found', 'show', 'severity', 'likelihood', 'determination', 'passed'],
-    ['place'],
+    ['place', 'form'],
+    { several: true },
 );
 
-const { filters, view, viewed } = register;
+const { filters, view, viewed, every } = register;
 const found = computed(() => filters.value.found || 'any');
 
 function window(key) {
@@ -60,8 +63,17 @@ function window(key) {
 
 const inWindow = () => ({ ...view.value, from: foundFrom(found.value), to: today() });
 const askedOf = () => JSON.stringify([view.value, found.value]);
-const exposure = useEntityResource((entity, signal) => api.exposure(entity, inWindow(), signal), askedOf);
-const grid = useEntityResource((entity, signal) => api.grid(entity, { ...inWindow(), open: true }, signal), askedOf);
+const exposure = useEntityResource((entity, signal) => api.exposure(entity, inWindow(), signal), askedOf, { alone: true });
+const grid = useEntityResource((entity, signal) => api.grid(entity, { ...inWindow(), open: true }, signal), askedOf, { alone: true });
+/** What is open in each company, whatever the register below is narrowed to. One company has its own figures for it. */
+const open = useEntityResource(async (entity, signal) => (entity === EVERY
+    ? api.list(entity, { ...view.value, open: true, per_page: 1, ...(filters.value.found ? window(found.value) : {}) }, signal)
+    : null), askedOf, { several: true });
+const each = computed(() => [
+    { key: 'open', label: t('legal.risk.openRisks'), opens: {} },
+    { key: 'critical', label: t('legal.risk.criticalTitle'), tone: 'danger' },
+    { key: 'proposals', label: t('legal.risk.proposals') },
+]);
 
 /* ── What it could cost ────────────────────────────────────────────────────────────────── */
 
@@ -116,14 +128,6 @@ const withheld = computed(() => (meta.value === null ? null : [
     meta.value.may_read_parties === false && t('legal.risk.partiesWithheld'),
 ].filter(Boolean).join(' ') || null));
 
-const columns = computed(() => [
-    { key: 'title', label: t('legal.risk.risk'), primary: true, prose: true },
-    { key: 'marks', label: t('legal.risk.marks') },
-    { key: 'penalty', label: t('legal.risk.penalty') },
-    { key: 'deadline', label: t('legal.risk.deadline'), nowrap: true },
-    { key: 'handling', label: t('legal.risk.handling') },
-]);
-
 const menus = computed(() => [
     { key: 'show', label: t('legal.risk.show.label'), options: [{ value: '', label: t('legal.risk.show.open') }, ...choices(['closed', 'all'], t, 'legal.risk.show')] },
     { key: 'severity', label: t('legal.risk.severityLabel'), options: [{ value: '', label: t('legal.risk.anySeverity') }, ...choices(SEVERITIES, t, 'legal.risk.severity')] },
@@ -136,13 +140,6 @@ const NARROWS = ['show', 'severity', 'likelihood', 'determination', 'passed'];
 const BEHIND = ['likelihood', 'passed'];
 const narrowed = computed(() => register.narrowed(NARROWS) > 0);
 const foundMenu = computed(() => choices(['any', 'months12', 'year', 'quarter'], t, 'legal.risk.foundWhen'));
-
-function placeAndDay(risk) {
-    const date = formatDate(risk.detected_on, locale.value);
-    const place = inLanguage(locale.value, risk.jurisdiction, risk.jurisdiction_ar);
-
-    return place ? t('legal.risk.foundIn', { place, date }) : t('legal.risk.foundOn', { date });
-}
 
 const list = ref(null);
 
@@ -164,8 +161,8 @@ function recorded() {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.risk.title')" :subtitle="t('legal.risk.subtitle')" entity :follows="['place']">
-    <template v-if="mayRecord" #actions>
+  <LegalPage :title="t('legal.risk.title')" :subtitle="t('legal.risk.subtitle')" entity several :follows="['place', 'form']">
+    <template v-if="mayRecord && !every" #actions>
       <UiButton variant="primary" @click="recording = true">{{ t('legal.risk.record') }}</UiButton>
     </template>
     <template #choices>
@@ -174,9 +171,13 @@ function recorded() {
       </UiField>
     </template>
 
-    <CriticalBreaches :risks="alwaysShown" :elsewhere="elsewhere" />
+    <CriticalBreaches :risks="alwaysShown" :elsewhere="elsewhere" :several="every" />
 
-    <ResourceState :resource="exposure">
+    <ResourceState v-if="every" :resource="open">
+      <EachCompany :meta="open.data.value?.meta" :address="register.address" :figures="each" />
+      <p class="none">{{ t('legal.risk.oneByOne') }}</p>
+    </ResourceState>
+    <ResourceState v-else :resource="exposure">
       <div class="cost">
         <LeadFigure v-if="mayReadMoney" :label="t('legal.risk.potential')" :metric="money.potential">
           <ul class="scope figures">
@@ -207,7 +208,7 @@ function recorded() {
       </PageSection>
     </ResourceState>
 
-    <PageSection :title="t('legal.risk.heat')">
+    <PageSection v-if="!every" :title="t('legal.risk.heat')">
       <ResourceState :resource="grid">
         <p v-if="cells.cells.length === 0" class="none">{{ t(viewed ? 'legal.view.nothing' : 'legal.risk.noneRecorded') }}</p>
         <RiskGrid v-else :grid="cells" @open="openCell" />
@@ -230,37 +231,16 @@ function recorded() {
       </FilterBar>
       <ResourceState :resource="register.resource">
         <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || viewed || found !== 'any' ? 'legal.risk.noneMatch' : 'legal.risk.noneRecorded')" :retryable="false" />
-        <div v-else class="framed">
-          <DataTable :columns="columns" :rows="rows" :row-to="(row) => ({ name: 'legal.risk', params: { risk: row.id } })">
-            <template #cell-title="{ row }">
-              <router-link :to="{ name: 'legal.risk', params: { risk: row.id } }" class="row__title" @click.stop>{{ nameIn(titleOf(row, locale) ?? t('legal.risk.titleWithheld')) }}</router-link>
-              <span class="row__under">{{ isolateFigures(placeAndDay(row)) }}</span>
-            </template>
-            <template #cell-marks="{ row }"><RiskMarks :risk="row" /></template>
-            <template #cell-penalty="{ row }"><PenaltyAmount :risk="row" /></template>
-            <template #cell-deadline="{ row }">
-              <span v-if="row.statutory_deadline" class="row__cell">
-                <bdi>{{ formatDate(row.statutory_deadline, locale) }}</bdi>
-                <span v-if="row.is_overdue" class="row__late">{{ t('legal.risk.passed') }}</span>
-              </span>
-              <span v-else class="row__quiet">{{ t('legal.risk.noDeadline') }}</span>
-            </template>
-            <template #cell-handling="{ row }">
-              <span class="row__cell">
-                {{ t(`legal.risk.remediation.${row.remediation_state}`) }}
-                <span class="row__under">{{ row.responsible ?? t('legal.risk.unassigned') }}</span>
-              </span>
-            </template>
-          </DataTable>
-        </div>
+        <RiskTable v-else :rows="rows" :every="every" />
+        <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="register.set({ page: $event })" @per-page="register.set({ per_page: $event })" />
       </ResourceState>
     </PageSection>
 
-    <PageSection v-if="mayReadMoney" :title="t('legal.risk.forecast')"><PenaltyForecast /></PageSection>
+    <PageSection v-if="mayReadMoney && !every" :title="t('legal.risk.forecast')"><PenaltyForecast /></PageSection>
 
     <ExplainNotes :notes="[inLanguage(locale, meta?.note, meta?.note_ar), inLanguage(locale, money.caveat, money.caveat_ar), t('legal.risk.independentJudgements')]" />
 
-    <RiskForm v-if="mayRecord" :open="recording" @close="recording = false" @done="recorded" />
+    <RiskForm v-if="mayRecord && !every" :open="recording" @close="recording = false" @done="recorded" />
   </LegalPage>
 </template>
 
@@ -294,16 +274,4 @@ function recorded() {
 .readings a { flex: 1 1 18rem; min-width: 0; color: var(--text); text-decoration-color: var(--border-control); text-underline-offset: 4px; }
 .readings__figure { font-weight: 600; }
 .readings__quiet { color: var(--text-muted); }
-.row__cell { display: inline-block; }
-.row__title { font-weight: 600; color: var(--text); text-decoration: none; }
-.row__title:hover { color: var(--brand-ink); text-decoration: underline; }
-.row__under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.row__late { display: block; font-size: 12.5px; font-weight: 600; color: var(--danger-text); }
-.row__quiet { color: var(--text-muted); }
-@media (max-width: 640px) {
-    .row__cell { text-align: end; }
-}
-@media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-}
 </style>

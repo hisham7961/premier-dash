@@ -796,7 +796,6 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
             self::FILING_APPROVE => [
                 'permission' => Permissions::TAX_APPROVE_RETURNS,
@@ -804,7 +803,6 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
             // Returns are made from both, so nobody takes into use what they wrote or asked for.
             self::FILING_FORM_ADOPT => [

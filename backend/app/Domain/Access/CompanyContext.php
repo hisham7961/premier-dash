@@ -143,40 +143,50 @@ final class CompanyContext
      *    the sync-health screen that says why its first sync has not happened.
      *
      * So the test is the ACCESS grant: the owner administers every connected account, which
-     * is what `is_owner` already means everywhere else, and a member of staff administers the
-     * accounts their `user_company_access` rows reach, before any presentation filter.
+     * is what `is_owner` already means everywhere else, whoever manages the accounts does too, and
+     * any other member of staff administers the accounts their `user_company_access` rows reach,
+     * before any presentation filter.
      *
      * @return list<int>
      */
     public function administeredConnectionIds(): array
     {
-        if ($this->user === null) {
-            return [];
-        }
+        return $this->user === null ? [] : self::accountsKnownTo($this->user);
+    }
 
-        if ($this->user->is_owner) {
-            return OdooConnection::query()->pluck('id')->map(intval(...))->sort()->values()->all();
-        }
-
+    /**
+     * The same for one named person, without touching this request's own scope: the accounts whose
+     * synchronisation they may read, and those an alert may name to them.
+     *
+     * Whoever manages the accounts has every one of them on one page already. Somebody who holds no
+     * company at all reads the account that is read first: the page about the synchronisation has always
+     * answered them, and naming the same account may not be answered otherwise.
+     *
+     * @return list<int>
+     */
+    public static function accountsKnownTo(User $user): array
+    {
         // An adviser reads what an engagement opens and administers nothing.
-        if ($this->user->isFromOutside()) {
+        if ($user->isFromOutside()) {
             return [];
         }
 
-        $granted = $this->user->companyAccess()->pluck('company_id');
-
-        if ($granted->isEmpty()) {
-            return [];
+        if ($user->is_owner || $user->hasPermission(Permissions::ADMIN_MANAGE_ODOO)) {
+            return OdooConnection::query()->orderBy('id')->pluck('id')->map(intval(...))->all();
         }
 
-        return Company::query()
-            ->whereIn('id', $granted)
-            ->distinct()
-            ->pluck('odoo_connection_id')
-            ->map(intval(...))
-            ->sort()
-            ->values()
-            ->all();
+        $granted = $user->companyAccess()->pluck('company_id');
+
+        return $granted->isEmpty()
+            ? array_values(array_filter([OdooConnection::active()?->id]))
+            : Company::query()
+                ->whereIn('id', $granted)
+                ->distinct()
+                ->pluck('odoo_connection_id')
+                ->map(intval(...))
+                ->sort()
+                ->values()
+                ->all();
     }
 
     /**

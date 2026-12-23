@@ -49,6 +49,7 @@ final class PaperFitness
             'paper_retired' => $paper->state === LegalDocument::RETIRED,
             'paper_has_no_file' => $paper->bytesAreGone(),
             'paper_set_aside' => $paper->attachment?->isQuarantined() === true,
+            'paper_awaits_a_scan' => $paper->attachment?->awaitsAScan() === true,
             // Kept for a company that is no longer this entity's, it is no longer the entity's to send.
             'paper_is_anothers' => $paper->attachment !== null
                 && $paper->legalEntity !== null
@@ -84,7 +85,11 @@ final class PaperFitness
         [$bytes, $problem] = $paper->attachment?->toHandOver() ?? [null, 'integrity:no_original'];
 
         if ($bytes === null) {
-            return [$problem === 'quarantined:file' ? 'paper_set_aside' : 'paper_is_not_the_one_kept'];
+            return [match ($problem) {
+                'quarantined:file' => 'paper_set_aside',
+                'waiting:scan' => 'paper_awaits_a_scan',
+                default => 'paper_is_not_the_one_kept',
+            }];
         }
 
         if (in_array($paper->attachment?->extension, self::PICTURES, true)) {

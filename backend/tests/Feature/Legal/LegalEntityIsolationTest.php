@@ -179,6 +179,7 @@ use App\Models\LegalTaxRefundStep;
 use App\Models\Partner;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
+use App\Models\ProductAdverseEventChange;
 use App\Models\ProductClaim;
 use App\Models\ProductClaimVerdict;
 use App\Models\ProductComplianceProfile;
@@ -321,6 +322,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'product safety document' => [ProductSafetyDocument::class, 'legal_entity_id'];
         yield 'product import restriction' => [ProductImportRestriction::class, 'legal_entity_id'];
         yield 'product adverse event' => [ProductAdverseEvent::class, 'legal_entity_id'];
+        yield 'product adverse event corrected' => [ProductAdverseEventChange::class, 'legal_entity_id'];
         yield 'product recall' => [ProductRecall::class, 'legal_entity_id'];
         yield 'product recall market' => [ProductRecallMarket::class, 'legal_entity_id'];
         yield 'product recall batch' => [ProductRecallBatch::class, 'legal_entity_id'];
@@ -1214,7 +1216,7 @@ final class LegalEntityIsolationTest extends TestCase
     ];
 
     /** Numbers that name nothing. */
-    private const HOW_MUCH = ['per_page', 'page', 'limit', 'year', 'horizon', 'horizon_months', 'history_months', 'within_days', 'expiring_within_days'];
+    private const HOW_MUCH = ['per_page', 'page', 'limit', 'year', 'horizon', 'horizon_months', 'history_months', 'within_days', 'expiring_within_days', 'due_within_days', 'days', 'per_group'];
 
     /**
      * An address is not the only place to put somebody else's number. Asked of a page as something
@@ -1284,14 +1286,34 @@ final class LegalEntityIsolationTest extends TestCase
     /** @return list<string> the names a page looks for a number under */
     private function numbersAskedFor(RoutingRoute $route): array
     {
-        $action = new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2));
-        $source = implode('', array_slice((array) file((string) $action->getFileName()), $action->getStartLine() - 1, $action->getEndLine() - $action->getStartLine() + 1));
+        $source = self::writtenIn(new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2)));
         preg_match_all("/'([a-z_]+)'\s*=>\s*\[[^\]]*'(?:integer|exists)/", $source, $checked);
         preg_match_all("/->(?:query|integer|input)\('([a-z_]+)'/", $source, $read);
         $numbers = array_filter([...$checked[1], ...$read[1]], static fn (string $name): bool => in_array($name, [...array_keys(self::NARROWED_BY), ...self::HOW_MUCH], true)
             || str_ends_with($name, '_id') || in_array($name, $checked[1], true));
 
         return array_values(array_unique(array_diff($numbers, self::HOW_MUCH)));
+    }
+
+    /**
+     * What an action does in its own words, with the private methods of its class that it calls: two
+     * addresses that share one list ask for its numbers there.
+     *
+     * @param  list<string>  $read  what has been read already
+     */
+    private static function writtenIn(\ReflectionMethod $action, array &$read = []): string
+    {
+        $read[] = $action->getName();
+        $source = implode('', array_slice((array) file((string) $action->getFileName()), $action->getStartLine() - 1, $action->getEndLine() - $action->getStartLine() + 1));
+        preg_match_all('/(?:\$this->|self::)(\w+)\(/', $source, $called);
+
+        foreach (array_unique($called[1]) as $name) {
+            if (! in_array($name, $read, true) && $action->getDeclaringClass()->hasMethod($name) && $action->getDeclaringClass()->getMethod($name)->isPrivate()) {
+                $source .= self::writtenIn($action->getDeclaringClass()->getMethod($name), $read);
+            }
+        }
+
+        return $source;
     }
 
     /** @return iterable<string, array{0: bool}> */
@@ -1377,15 +1399,21 @@ final class LegalEntityIsolationTest extends TestCase
         self::assertSame(0, $code, $said);
         self::assertStringNotContainsString('Harbour', $said, 'what is printed is numbers, and never what a record says');
 
-        // What gives access, and what could still be used, is not the copy's to give.
+        // What gives access is not the copy's to give, and what could still be used comes back closed.
         $kept = array_diff_key($before, EntityRestore::LEFT_ALONE);
         $after = $this->rowsOf($lost->id);
         $different = array_keys(array_filter($kept, static fn (array $rows, string $table): bool => $rows !== $after[$table], ARRAY_FILTER_USE_BOTH));
-        self::assertSame(['approvals', 'legal_data_room_links', 'legal_guardrail_releases'], $different);
-        self::assertSame([], $after['legal_data_room_links'], 'a link somebody still holds would open a room again');
-        self::assertSame([], array_diff($after['approvals'], $before['approvals']));
-        self::assertSame(0, DB::table('approvals')->where('legal_entity_id', $lost->id)->whereNull('consumed_at')->count());
-        self::assertGreaterThan(0, count($after['approvals']), 'an approval that was used is part of the record it was used for');
+        self::assertSame([], array_diff($different, ['approval_events', 'approvals', 'legal_data_room_links', 'legal_guardrail_releases']));
+
+        foreach (['approvals', 'legal_data_room_links', 'legal_guardrail_releases'] as $closed) {
+            self::assertContains($closed, $different);
+            self::assertCount(count($before[$closed]), $after[$closed], $closed.' are part of the record they were made for');
+        }
+
+        self::assertSame(0, DB::table('approvals')->where('legal_entity_id', $lost->id)->where('status', 'pending')->count());
+        self::assertSame(0, Approval::query()->withoutGlobalScopes()->where('legal_entity_id', $lost->id)->usable()->count());
+        self::assertSame(0, DB::table('legal_data_room_links')->where('legal_entity_id', $lost->id)->whereNull('revoked_at')->count(), 'a link somebody still holds would open a room again');
+        self::assertSame(0, DB::table('legal_guardrail_releases')->where('legal_entity_id', $lost->id)->whereNull('revoked_at')->where('expires_at', '>', now())->count());
         self::assertSame([], $after['legal_entity_companies']);
 
         // What an adviser wrote hangs from an engagement, which comes back with it and is over.
@@ -2735,6 +2763,10 @@ final class LegalEntityIsolationTest extends TestCase
         $event = $write(ProductAdverseEvent::class, $ofTheProduct + [
             'reference' => 'AE-FIXTURE-'.$profile->id, 'reported_on' => '2026-01-01', 'source' => 'consumer',
             'severity' => 'not_known', 'state' => 'recorded',
+        ]);
+        $write(ProductAdverseEventChange::class, $entity + [
+            'product_adverse_event_id' => (int) $event->id, 'changes' => ['severity' => ['from' => 'serious', 'to' => 'not_known']],
+            'reason' => 'A fixture reason', 'recorded_at' => now(),
         ]);
         $recall = $write(ProductRecall::class, $ofTheProduct + [
             'reference' => 'RC-FIXTURE-'.$profile->id, 'kind' => 'recall', 'title' => 'A fixture recall',

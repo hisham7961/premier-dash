@@ -78,6 +78,7 @@ const close = (book) => dialog.ask({
       <OpeningRows v-else-if="rows.length > 0" v-slot="{ row }" :rows="rows">
         <FactList :facts="row.facts" />
         <BookLines :key="row.key" :book="row.key" :start="row.book.state === 'read'" />
+        <p v-if="row.book.may_be_accepted && row.book.typed_entries > 0" class="books__why">{{ tn('legal.books.typedToo', row.book.typed_entries) }}</p>
         <p v-if="row.book.state === 'read' && !row.book.may_be_accepted" class="books__why">{{ t(row.book.rows.refused > 0 ? 'legal.books.notWhole' : 'legal.books.nothingNew') }}</p>
         <div v-if="may.write && ['read', 'accepted'].includes(row.book.state)" class="books__acts">
           <UiButton v-if="row.book.may_be_accepted" size="sm" variant="primary" @click="accept(row.book)">{{ t('legal.books.accept') }}</UiButton>

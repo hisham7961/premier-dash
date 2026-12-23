@@ -36,7 +36,12 @@ test('every page the center lists is a route of the center, and every route of i
 
     assert.deepEqual(LEGAL_MODULES.map((m) => m.to).filter((to) => !routed.includes(to)), []);
     assert.deepEqual(tabbed.filter((to) => !routed.includes(to)), []);
-    assert.deepEqual([...new Set(routed)].filter((path) => !tabbed.includes(path) && !LEGAL_MODULES.some((m) => m.to === path)), []);
+    // What stands behind one line of a page is reached from that page. Its route says which one, and something leads there.
+    const root = new URL('../', import.meta.url);
+    const sources = readdirSync(root, { recursive: true }).filter((file) => /\.(vue|js)$/.test(file) && file !== 'router.js').map((file) => readFileSync(new URL(file, root), 'utf8'));
+    const behindALine = (path) => new RegExp(`path: '${path}'[^\\n]*\\bwithin: '`).test(router) && sources.some((source) => source.includes(`'${path}'`));
+
+    assert.deepEqual([...new Set(routed)].filter((path) => !tabbed.includes(path) && !LEGAL_MODULES.some((m) => m.to === path) && !behindALine(path)), []);
 });
 
 test('an address belongs to its own page, and a record to the list it came from', () => {

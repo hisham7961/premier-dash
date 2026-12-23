@@ -28,6 +28,7 @@ final class HiringScenario implements ScenarioBlocks
     /** How many times a year an amount stated per period is paid. */
     private const TIMES_A_YEAR = [
         'month' => 12, 'quarter' => 4, 'half_year' => 2, 'year' => 1, 'calendar_year' => 1, 'fiscal_year' => 1,
+        'fiscal_quarter' => 4, 'fiscal_half_year' => 2,
     ];
 
     public function __construct(private readonly ScenarioDuties $duties = new ScenarioDuties) {}

@@ -10,49 +10,42 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 
 /**
- * The hosts an owner has authorised from inside the product, for {@see HostGuard} to union with
- * the ones the deployment's environment names.
+ * Which hosts this installation may reach, and who said so.
  *
- * ## Why this reads the database on every guard
+ * Two lists, and {@see HostGuard} asks both: the names somebody authorised on the page, kept in
+ * `odoo_authorized_hosts`, and the names in the server's own settings, `ODOO_ALLOWED_HOSTS`.
  *
- * `HostGuard::fromConfig()` is built per request and the guard is asked before every outbound
- * call, so this is one small indexed read on a path that already does one per call for the
- * per-account approval. It is memoised for the life of the process, which on a web request is
- * the request and in a queue worker is the job: revoking a host takes effect on the next
- * request rather than the next deploy, which is what *"immediate revocation"* has to mean when
- * the alternative was editing a server environment variable and restarting.
+ * ## Why nothing of it is remembered
  *
- * It is **not** put in the Laravel cache. A cached allowlist is an allowlist that outlives its
- * revocation, and the whole point of this table is that closing a destination is immediate.
+ * The guard asks before every request, and the answer may have changed since the last one. A
+ * synchronisation worker runs for weeks. As long as this kept what it had read for the life of the
+ * process, a host somebody withdrew went on being read, and an account whose host had just been
+ * authorised stood still until the workers were started again. It is one small indexed read beside
+ * the one per request that the approval of the account already takes.
  *
  * ## What a database failure means here
  *
- * It means this returns nothing, and the guard falls back to the environment's list alone. That
- * is the safe direction: this table only ever *adds* hosts, so losing it narrows what the server
- * may reach and never widens it. The alternative — letting the exception escape — would turn a
- * database blip into an unexplained failure on every Odoo call, and would not make anything
- * safer. It is logged, because a guard quietly consulting a shorter list than it believes it has
- * is worth knowing about.
+ * It means that the page's list is empty for this one question, and the guard falls back to the
+ * server's list alone. That is the safe direction: the table only ever *adds* hosts, so losing it
+ * narrows what the server may reach and never widens it. It is logged, because a guard quietly
+ * consulting a shorter list than it believes it has is worth knowing about.
  */
 final class AuthorizedHosts
 {
-    /** @var list<string>|null */
-    private static ?array $memo = null;
-
     /**
-     * Every host authorised right now, lowercase, exact — no patterns.
+     * Every host somebody authorised by name and nobody has withdrawn, lowercase, exact, no patterns.
+     *
+     * A host that was carried over from the server's own list is not in it: the server's list still
+     * decides about that one, and taking it out there has to close it.
      *
      * @return list<string>
      */
     public static function all(): array
     {
-        if (self::$memo !== null) {
-            return self::$memo;
-        }
-
         try {
-            return self::$memo = OdooAuthorizedHost::query()
+            return OdooAuthorizedHost::query()
                 ->live()
+                ->where('origin', OdooAuthorizedHost::BY_A_PERSON)
                 ->orderBy('host')
                 ->pluck('host')
                 ->map(static fn (string $host): string => strtolower(trim($host)))
@@ -65,20 +58,82 @@ final class AuthorizedHosts
                 'exception' => Redactor::string($e->getMessage()),
             ]);
 
-            return self::$memo = [];
+            return [];
         }
     }
 
     /**
-     * Forget what was read, so a change made in this process is seen by the next guard it builds.
+     * The names in the server's own settings, as they stand there: exact ones, and `*.suffix` patterns.
      *
-     * Called by whatever writes the table, and by tests. Without it, authorising a host and then
-     * testing the connection in the same request would consult the list as it stood before the
-     * write — which is exactly the sequence the guided setup flow performs.
+     * @return list<string>
      */
-    public static function forget(): void
+    public static function onTheServer(): array
     {
-        self::$memo = null;
+        return array_values(array_filter(array_map(
+            static fn (mixed $host): string => strtolower(trim((string) $host)),
+            (array) config('odoo.allowed_hosts', []),
+        )));
+    }
+
+    /**
+     * Whether one of these names, or one of these patterns, is this host.
+     *
+     * @param  array<int, string>  $list
+     */
+    public static function names(array $list, string $host): bool
+    {
+        foreach ($list as $pattern) {
+            $pattern = strtolower(trim($pattern));
+
+            if ($pattern !== '' && $pattern === $host) {
+                return true;
+            }
+
+            if (str_starts_with($pattern, '*.')) {
+                $suffix = substr($pattern, 1); // ".example.com"
+
+                if (str_ends_with($host, $suffix) && strlen($host) > strlen($suffix)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** Who says that this installation may reach the host: somebody by name, the server's own list, or nobody. */
+    public static function saidBy(string $host): ?string
+    {
+        return match (true) {
+            $host === '' => null,
+            in_array($host, self::all(), true) => OdooAuthorizedHost::BY_A_PERSON,
+            self::names(self::onTheServer(), $host) => OdooAuthorizedHost::BY_THE_SERVER,
+            default => null,
+        };
+    }
+
+    /**
+     * Who says yes to the host of an account, for whoever looks at that account.
+     *
+     * @return array{allowed: bool, by: ?string, authorized_by: ?string, authorized_at: ?string, message: string, message_ar: string}
+     */
+    public static function describe(string $host): array
+    {
+        $by = self::saidBy($host);
+        $row = $by === OdooAuthorizedHost::BY_A_PERSON
+            ? OdooAuthorizedHost::query()->with('authorizer:id,name')->live()->where('host', $host)->first()
+            : null;
+        $name = $row?->authorizer?->name;
+        $sentence = 'odoo.installation_allows.'.($by ?? 'nobody').($by === OdooAuthorizedHost::BY_A_PERSON && $name === null ? '_unnamed' : '');
+
+        return [
+            'allowed' => $by !== null,
+            'by' => $by,
+            'authorized_by' => $name,
+            'authorized_at' => $row?->authorized_at?->toIso8601String(),
+            'message' => (string) trans($sentence, ['name' => $name], 'en'),
+            'message_ar' => (string) trans($sentence, ['name' => $name], 'ar'),
+        ];
     }
 
     /**

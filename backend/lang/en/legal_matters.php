@@ -4,19 +4,6 @@ declare(strict_types=1);
 
 /* What is said of risks and cases: what was corrected on one, and who was put in charge. The Arabic is in the file of the same name. */
 return [
-    'given' => [
-        'risk' => [
-            'title' => 'A risk was given to you',
-            'body' => ':who put you in charge of a risk of :whose. Open it to see what it is about.',
-            'body_plain' => 'You were put in charge of a risk of :whose. Open it to see what it is about.',
-        ],
-        'case' => [
-            'title' => 'A case was given to you',
-            'body' => ':who put you in charge of a case of :whose. Open it to see what it is about.',
-            'body_plain' => 'You were put in charge of a case of :whose. Open it to see what it is about.',
-        ],
-    ],
-
     'field' => [
         'severity' => 'Severity',
         'likelihood' => 'Likelihood',

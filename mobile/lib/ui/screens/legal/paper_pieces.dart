@@ -30,6 +30,10 @@ import 'act_sheet.dart';
 class Desk {
   const Desk({required this.auth, required this.filters, required this.entity});
 
+  /// The one of a list read over every company the reader may open. It asks for the list and for
+  /// nothing of any one company: a record is opened at the desk of its own (`openUnder`).
+  const Desk.ofEvery({required this.auth, required this.filters}) : entity = const {};
+
   /// The one of an entity known only by its number, which is how a request for a decision names it.
   static Future<Desk> ofEntity(AuthController auth, FiltersController filters, int id) async {
     final entities = rowsOf((await LegalRepository(auth.api).entities())['data']);
@@ -44,11 +48,16 @@ class Desk {
   final AuthController auth;
   final FiltersController filters;
 
-  /// The row of `GET /legal/entities` they belong to.
+  /// The row of `GET /legal/entities` they belong to. Nothing where they are of every company.
   final Json entity;
 
+  bool get every => entity.isEmpty;
+
   int get entityId => idOf(entity['id']);
-  PapersRepository get papers => PapersRepository(auth.api, entityId);
+
+  /// Whose list is asked for: null is every company.
+  int? get listed => every ? null : entityId;
+  PapersRepository get papers => PapersRepository(auth.api, listed);
 
   String entityName(Strings strings) => legalEntityName(strings, entity);
 
@@ -326,6 +335,15 @@ class RecordAct {
   final bool quiet;
 }
 
+/// What is said of a change that waits for somebody else, from the answer to it. Null where it has
+/// happened.
+String? waitingFor(Strings strings, Object? answer) {
+  if (answer is! Json) return null;
+  final waits = mapOf(mapOf(answer['meta'])['waits']);
+
+  return inLanguage(strings, waits['text'], waits['text_ar']);
+}
+
 /// The acts that belong together, side by side while there is room, and why one was refused beneath.
 class ActRow extends StatefulWidget {
   const ActRow(this.acts, {super.key, this.fill = false, this.done});
@@ -372,13 +390,7 @@ class _ActRowState extends State<ActRow> with Acts {
     }
 
     if (answer case final answered? when mounted) {
-      // A change that waits for somebody else has not happened, and the answer to it says so.
-      final waits = answered is Json
-          ? mapOf(mapOf(answered['meta'])['waits'])
-          : const <String, dynamic>{};
-      if (inLanguage(Strings.of(context), waits['text'], waits['text_ar']) case final words?) {
-        sayDone(context, words);
-      }
+      if (waitingFor(Strings.of(context), answered) case final words?) sayDone(context, words);
       await _take(answered);
     }
   }
@@ -553,6 +565,21 @@ class PanelRow extends StatelessWidget {
   }
 }
 
+/// Whose a line is, under what it is about: `desk.whose(strings, row)`. A list of one company has none,
+/// because the company stands over all of it.
+class WhoseLine extends StatelessWidget {
+  const WhoseLine(this.company, {super.key});
+
+  final String company;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    company,
+    style: Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: PremierColors.of(context).text, fontWeight: FontWeight.w600),
+  );
+}
+
 /// What a reader looks for once in a while, each part behind a line that says what it comes to, so
 /// that most readers need not open it.
 class FoldedParts extends StatelessWidget {
@@ -719,6 +746,7 @@ class ReadRow extends StatelessWidget {
     this.more = const [],
     this.lines = const [],
     this.acts = const [],
+    this.foot,
   });
 
   final String name;
@@ -733,6 +761,9 @@ class ReadRow extends StatelessWidget {
   final List<Widget> more;
   final List<String> lines;
   final List<RecordAct?> acts;
+
+  /// What can be done about it, on a page that is not one record and takes no [acts].
+  final Widget? foot;
 
   @override
   Widget build(BuildContext context) {
@@ -761,6 +792,7 @@ class ReadRow extends StatelessWidget {
         for (final line in lines) ProseText(line, style: theme.textTheme.bodySmall),
         if (acts.nonNulls.isNotEmpty)
           Padding(padding: const EdgeInsets.only(top: 6), child: ActRow(acts)),
+        if (foot case final foot?) Padding(padding: const EdgeInsets.only(top: 6), child: foot),
       ],
     );
   }

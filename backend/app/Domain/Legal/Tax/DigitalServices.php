@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\DeterminationView;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -52,7 +53,7 @@ final readonly class DigitalServices
      */
     public function of(LegalEntity $entity, array $companies, string $from, string $to, ?string $currency): array
     {
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from, of: $entity, unsaid: OwnBooks::DEALINGS);
 
         if ($refused !== null) {
             return ['base' => $refused, 'estimated' => $refused, 'places' => [], 'waiting_for' => [], 'rules' => [], 'ambiguous' => []];
@@ -239,7 +240,7 @@ final readonly class DigitalServices
                 array_map(static fn (\stdClass $row): array => [
                     'amount' => (string) $row->base, 'code' => (string) $row->code, 'date' => (string) $row->date, 'company_id' => (int) $row->company_id,
                 ], $rows),
-                ['kind' => 'sale_lines', 'count' => (int) array_sum(array_column($rows, 'lines'))],
+                TaxWorking::linesOfSale((int) array_sum(array_column($rows, 'lines')), (int) array_sum(array_column($rows, 'kind_not_said'))),
                 $in, $rate,
             ),
         };

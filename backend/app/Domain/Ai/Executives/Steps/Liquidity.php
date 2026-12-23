@@ -16,18 +16,23 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\CashFlow\CashFlowEngine;
 use App\Domain\Intelligence\CashFlow\CashFlowStatement;
+use App\Domain\Intelligence\CashFlow\DatedPayments;
 use App\Domain\Intelligence\CashFlow\Horizon;
 use App\Domain\Intelligence\CashFlow\Scenario;
 use App\Domain\Intelligence\CashFlow\Stratum;
+use App\Domain\Intelligence\CashFlow\TaxLiability;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Officer\OnBehalfOf;
 use App\Models\LegalExecutiveStep;
+use Brick\Math\BigDecimal;
 
 /**
  * The finance chief: whether there is cash for what falls due, by the statement the cash page shows.
  *
- * The taxes of the entity are in that statement already. It is asked for each set of books by itself,
- * in the money that book is kept in, so nothing here is converted and nothing is added across.
+ * The taxes of the entity are in that statement already, but for those nobody can put an amount or a
+ * day to: with one of those left out it is not said that the cash holds. The statement is asked for each
+ * set of books by itself, in the money that book is kept in, so nothing here is converted and nothing
+ * is added across.
  */
 final readonly class Liquidity implements ExecutiveStep
 {
@@ -83,18 +88,66 @@ final readonly class Liquidity implements ExecutiveStep
                 continue;
             }
 
-            $this->told($told, $statement, $id);
+            $this->told($told, $statement, $id, self::leavesATaxOut($statement) || self::isSilentOnATax($statement, $at, $id));
         }
 
-        if ($at->books->isEmpty()) {
-            $told->doubt('no_books');
-        }
-
-        return $told;
+        return $at->books->isEmpty() ? $told->withoutBooks($at) : $told;
     }
 
-    private function told(StepTold $told, CashFlowStatement $statement, int $book): void
+    /** Whether the statement names a tax and has it in no balance, for want of its amount, its day or word that it was paid. */
+    private static function leavesATaxOut(CashFlowStatement $statement): bool
     {
+        foreach ($statement->inputs['taxes']['items'] ?? [] as $tax) {
+            if (match ($tax['standing']) {
+                TaxLiability::NO_SOURCE, TaxLiability::PAYMENT_NOT_RECORDED => true,
+                TaxLiability::OWED => $tax['placement'] === DatedPayments::UNDATED && $tax['counted'] === null,
+                default => false,
+            }) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the tax adviser, who went before, found a tax of these books that the statement does not
+     * answer for. That is one without a figure, unless the books or another period speak for it, and one
+     * the statement does not name at all, because only a rule charges it and it has no day.
+     */
+    private static function isSilentOnATax(CashFlowStatement $statement, StepAt $at, int $book): bool
+    {
+        $last = $statement->horizon->to()->toDateString();
+        $named = [];
+
+        foreach ($statement->inputs['taxes']['items'] ?? [] as $tax) {
+            $named[implode('|', [$tax['label'], $tax['place'], $tax['period']['from'], $tax['period']['to']])] = $tax['standing'];
+        }
+
+        foreach ($at->before->get('taxes')?->figures ?? [] as $figure) {
+            $with = $figure['with'];
+
+            if ($figure['key'] !== 'tax_owed' || (int) $figure['company_id'] !== $book || ($with['on'] !== null && $with['on'] > $last)) {
+                continue;
+            }
+
+            $owed = $figure['amount']['value'];
+            $standing = $named[implode('|', [$with['tax']['en'], $with['place']['en'], $with['from'], $with['to']])] ?? null;
+
+            if ($owed === null ? ! in_array($standing, TaxLiability::SPOKEN_FOR, true) : $standing === null && BigDecimal::of($owed)->isPositive()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function told(StepTold $told, CashFlowStatement $statement, int $book, bool $lacksATax): void
+    {
+        // It counts in days, weeks or months, and the week or month that today falls in began before it does.
+        $first = $statement->horizon->from->toDateString();
+        $from = static fn (?string $bucket): ?string => $bucket === null ? null : max($bucket, $first);
+
         $told->figure('opening_cash', $statement->opening, LegalExecutiveStep::MEASURED, $book);
 
         // What the taxes take out of it, as the statement counts them: those on a return that was
@@ -107,7 +160,7 @@ final readonly class Liquidity implements ExecutiveStep
             }
         }
 
-        $told->figure('minimum_cash', $statement->minimum, LegalExecutiveStep::ESTIMATED, $book, ['on' => $statement->minimumOn]);
+        $told->figure('minimum_cash', $statement->minimum, LegalExecutiveStep::ESTIMATED, $book, ['days_from' => $from($statement->minimumOn)]);
         $told->figure('closing_cash', $statement->closing, LegalExecutiveStep::ESTIMATED, $book);
 
         if ($statement->hasAssumptions) {
@@ -119,11 +172,15 @@ final readonly class Liquidity implements ExecutiveStep
         }
 
         if ($statement->hasShortfall()) {
-            $told->found('cash_short', ['on' => $statement->firstShortfall()], StepTold::OPEN, null, $book);
+            $told->found('cash_short', ['on' => $from($statement->firstShortfall())], StepTold::OPEN, null, $book);
         } elseif ($statement->shortfallOnlyWithAssumptions()) {
-            $told->found('cash_short_with_assumptions', ['on' => $statement->shortfallsWithAssumptions[0]['bucket'] ?? null], StepTold::OPEN, null, $book);
-        } elseif ($statement->closing->isAvailable()) {
+            $told->found('cash_short_with_assumptions', ['on' => $from($statement->shortfallsWithAssumptions[0]['bucket'] ?? null)], StepTold::OPEN, null, $book);
+        } elseif ($statement->closing->isAvailable() && ! $lacksATax) {
             $told->found('cash_holds', [], StepTold::PLAIN, null, $book);
+        }
+
+        if ($lacksATax) {
+            $told->found('tax_not_in_cash', [], StepTold::UNKNOWN, null, $book)->doubt('tax_not_in_cash');
         }
     }
 }

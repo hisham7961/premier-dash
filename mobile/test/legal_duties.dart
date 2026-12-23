@@ -106,6 +106,7 @@ Map<String, dynamic> statusReport(
   Map<String, int> counts = const {},
   List<Map<String, dynamic>> missing = const [],
   List<Map<String, dynamic>> uncovered = const [],
+  Map<String, dynamic>? earlier,
   int? total,
 }) {
   int of(String status) => rows.where((row) => row['status'] == status).length;
@@ -140,6 +141,7 @@ Map<String, dynamic> statusReport(
       'total': total ?? rows.length,
       'rows': rows,
       'missing': {'items': missing},
+      'earlier': earlier,
       'uncovered': {
         'jurisdictions': uncovered,
         'subjects_uncovered': [for (final place in uncovered) ...place['topics'] as List].length,

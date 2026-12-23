@@ -147,7 +147,7 @@ final readonly class TaxAdjustments
 
             $this->audit->log('legal.tax_adjustment_removed', $row, context: [
                 'legal_entity_id' => (int) $row->legal_entity_id,
-            ], actor: $by, companyId: (int) $row->company_id);
+            ], actor: $by, companyId: $row->book()->companyId);
 
             return true;
         });

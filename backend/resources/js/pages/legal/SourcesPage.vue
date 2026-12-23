@@ -20,6 +20,7 @@ import SourceTable from '../../components/legal/source/SourceTable.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import TextsAskedFor from '../../components/legal/source/TextsAskedFor.vue';
 import UiButton from '../../components/UiButton.vue';
+import UncomparedTexts from '../../components/legal/source/UncomparedTexts.vue';
 import { legalSources as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { counted } from '../../lib/legalDuty.js';
@@ -27,6 +28,7 @@ import { sourceBody, sourceFields } from '../../lib/legalSources.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
+import { useLegalVocabulary } from '../../stores/legalVocabulary.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
@@ -61,8 +63,14 @@ const { filters, set } = useAddressFilters(['changes']);
 /* ── Adding one ────────────────────────────────────────────────────────────────────────── */
 
 const adding = ref(false);
+const lists = useLegalVocabulary();
 const known = computed(() => places.value.map(({ jurisdiction }) => jurisdiction));
-const fields = computed(() => sourceFields(worded.value, known.value, { t, locale: locale.value }));
+const fields = computed(() => sourceFields(worded.value, known.value, lists.read('authorities') ?? [], { t, locale: locale.value }));
+
+function add() {
+    lists.ensure('authorities');
+    adding.value = true;
+}
 
 function changed() {
     list.load();
@@ -73,7 +81,7 @@ function changed() {
 <template>
   <LegalPage :title="t('legal.source.title')" :subtitle="t('legal.source.subtitle')" :follows="['place']">
     <template v-if="mayKeep && known.length > 0" #actions>
-      <UiButton variant="secondary" @click="adding = true">{{ t('legal.source.add') }}</UiButton>
+      <UiButton variant="secondary" @click="add">{{ t('legal.source.add') }}</UiButton>
     </template>
 
     <ResourceState :resource="list" :rows="6">
@@ -87,6 +95,7 @@ function changed() {
       <ChangeFeed :within="view" :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
       <!-- Texts still to be found, and what a new one reaches back to, are the business's own work. -->
       <TextsAskedFor v-if="!auth.isFromOutside" :within="view" :may-bring="mayKeep" @changed="changed" />
+      <UncomparedTexts v-if="!auth.isFromOutside" :within="view" />
       <DisagreeingRules :within="view" />
       <SettledEarlier v-if="!auth.isFromOutside" :within="view" :may-answer="auth.can('legal.approve_actions')" />
     </template>

@@ -158,6 +158,17 @@ final class BooksAudit
     ];
 
     /**
+     * Asked before a close as well, wherever the business keeps what the books are held against here.
+     *
+     * What one of these finds holds a close like any other finding. Where it cannot be made that is
+     * said, and it holds nothing: a period held open until somebody enters bank statements in Odoo
+     * would never close.
+     *
+     * @var list<class-string<LedgerCheck>>
+     */
+    public const FOR_A_CLOSE_WHERE_KEPT = [BankStatementAgreement::class];
+
+    /**
      * The checks that read a second company's books to answer about the first.
      *
      * What one of these says is shown only to somebody who may open both. Every other check gives
@@ -218,9 +229,18 @@ final class BooksAudit
     /** @return list<string> the keys of the checks that read a second company's books */
     public function betweenCompanies(): array
     {
+        return $this->keysOf(self::BETWEEN_COMPANIES);
+    }
+
+    /**
+     * @param  list<class-string<LedgerCheck>>  $classes
+     * @return list<string>
+     */
+    private function keysOf(array $classes): array
+    {
         return array_values(array_map(
             static fn (LedgerCheck $check): string => $check->key(),
-            array_filter($this->checks, static fn (LedgerCheck $check): bool => in_array($check::class, self::BETWEEN_COMPANIES, true)),
+            array_filter($this->checks, static fn (LedgerCheck $check): bool => in_array($check::class, $classes, true)),
         ));
     }
 
@@ -287,24 +307,29 @@ final class BooksAudit
      * asking happened to be allowed to see of it. The caller has authorised the companies already
      * and withholds from its own answer what a reader may not read.
      *
-     * Only the checks that ask whether the books agree with themselves. The rest look for things
-     * worth asking about, and several of them say "not checked" for as long as nobody enters bank
-     * statements in Odoo or a company has not named its accounts: a period held open by one of those
-     * would never close.
+     * The checks that ask whether the books agree with themselves, and those that hold them against
+     * something the business may not keep: `required` on a check that was not made says which of the
+     * two it was. The rest look for things worth asking about, and several of them say "not checked"
+     * for as long as a company has not named its accounts.
      *
      * @return array{clean: bool, checks_run: int, findings: list<array<string, mixed>>, not_checked: list<array<string, mixed>>, withheld: list<string>, companies: list<int>, period: array<string, mixed>, coverage: list<array<string, mixed>>}
      */
     public function runForTheBooks(AuditScope $scope): array
     {
-        return app(CompanyContext::class)->runOver($scope->companyIds, fn (): array => $this->report(
+        $required = $this->keysOf(self::FOR_A_CLOSE);
+        $asked = [...$required, ...$this->keysOf(self::FOR_A_CLOSE_WHERE_KEPT)];
+
+        $report = app(CompanyContext::class)->runOver($scope->companyIds, fn (): array => $this->report(
             $scope,
-            array_values(array_filter(
-                $this->checks,
-                static fn (LedgerCheck $check): bool => in_array($check::class, self::FOR_A_CLOSE, true),
-            )),
+            array_values(array_filter($this->checks, static fn (LedgerCheck $check): bool => in_array($check->key(), $asked, true))),
             static fn (): bool => true,
             Evidence::allShownToNobody(...),
         ));
+
+        return array_replace($report, ['not_checked' => array_map(
+            static fn (array $row): array => [...$row, 'required' => in_array($row['check'], $required, true)],
+            $report['not_checked'],
+        )]);
     }
 
     /**

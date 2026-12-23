@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Odoo\CapabilityLadder;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Support\Redactor;
+use App\Domain\Sync\AccountCheck;
 use App\Domain\Sync\MapperRegistry;
+use App\Domain\Sync\SyncFailure;
 use App\Domain\Sync\SyncLane;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
@@ -192,7 +195,16 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         //
         // The run is failed rather than left queued, and the step and its reason are stored on it,
         // so the Integration Center has something to say besides a count.
-        if (($blocking = OdooSetupGuide::blockingSynchronisation($connection)) !== null) {
+        $blocking = OdooSetupGuide::blockingSynchronisation($connection);
+
+        // An account that was read before the last upgrade goes on being read, and what this release
+        // wants to know of it is asked here, so that nobody has to press anything. Only a refusal
+        // leaves something in the way.
+        if ($blocking === null && app(AccountCheck::class)->askAfterAnUpgrade($connection)) {
+            $blocking = OdooSetupGuide::blockingSynchronisation($connection);
+        }
+
+        if ($blocking !== null) {
             $run?->forceFill([
                 'status' => 'failed',
                 'steps' => [],
@@ -271,9 +283,32 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
     private function stepJobs(OdooConnection $connection, array $keys): array
     {
         return array_map(
-            fn (string $key) => new SyncOdooStep($connection->id, $key, $this->failedOnly ? self::retryMode($connection, $key) : $this->mode, $this->syncRunId, $this->largeRemovalAuthorised, $this->largeRemovalUpTo ?? null),
+            fn (string $key) => new SyncOdooStep($connection->id, $key, $this->modeFor($connection, $key), $this->syncRunId, $this->largeRemovalAuthorised, $this->largeRemovalUpTo ?? null),
             array_values($keys),
         );
+    }
+
+    /**
+     * How one dataset is read in this cycle.
+     *
+     * A dataset nobody has read yet has no "since when", so its first scheduled reading brings
+     * everything. It is called that, and counts as the whole reading it is. Called incremental, it left
+     * an account that only the scheduler reads in its first reading for ever.
+     */
+    private function modeFor(OdooConnection $connection, string $stepKey): string
+    {
+        if ($this->failedOnly) {
+            return self::retryMode($connection, $stepKey);
+        }
+
+        $begun = $this->mode !== 'incremental' || SyncCheckpoint::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->where('step_key', $stepKey)
+            ->whereNull('company_id')
+            ->whereNotNull('cursor_write_date')
+            ->exists();
+
+        return $begun ? $this->mode : 'initial';
     }
 
     private function isDue(OdooConnection $connection, string $stepKey): bool
@@ -305,11 +340,26 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         if ($checkpoint->last_failure_kind === 'deterministic'
             && $checkpoint->consecutive_failures > 0
             && $checkpoint->last_attempt_at !== null
-            && $checkpoint->last_attempt_at->gt(now()->subHours(max(1, (int) config('odoo.capability_ttl_hours', 24))))) {
+            && $checkpoint->last_attempt_at->gt(now()->subHours(max(1, (int) config('odoo.capability_ttl_hours', 24))))
+            && ! self::wasPutRight($connection, $checkpoint)) {
             return false;
         }
 
-        return $checkpoint->isDue();
+        return $checkpoint->isDue() || self::wasPutRight($connection, $checkpoint);
+    }
+
+    /**
+     * Whether what stood in the way was the account's, and the account has passed a test since.
+     *
+     * A key that Odoo refused and somebody replaced is no reason to leave thirty datasets lying for the
+     * rest of the day.
+     */
+    private static function wasPutRight(OdooConnection $connection, SyncCheckpoint $checkpoint): bool
+    {
+        return $checkpoint->consecutive_failures > 0
+            && SyncFailure::isOfTheAccount($checkpoint->last_error_code)
+            && $connection->capabilities_checked_at?->gt($checkpoint->last_attempt_at) === true
+            && CapabilityLadder::storedIsVerified($connection);
     }
 
     /**

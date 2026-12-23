@@ -37,7 +37,8 @@ const rows = computed(() => papers.data.value.data.map((paper) => ({
         t(paper.brought_by_you ? 'legal.portal.papers.brought' : 'legal.portal.papers.given', { date: formatDate(paper.at, locale.value) }),
         kindOf(paper),
         !paper.has_file && t('legal.portal.papers.noFile'),
-        paper.has_file && !paper.may_download && t('legal.portal.papers.noCopies'),
+        paper.has_file && paper.held && t(`legal.portal.papers.shut.${paper.held}`),
+        paper.has_file && !paper.held && !paper.may_download && t('legal.portal.papers.noCopies'),
     ],
 })));
 

@@ -6,6 +6,8 @@ namespace App\Domain\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Derived\DealingFigure;
+use App\Domain\Legal\Derived\StateInTheBooks;
 use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Domain\Legal\Packs\RuleCases;
 use App\Domain\Legal\Rules\RuleExpression;
@@ -292,9 +294,28 @@ final class LegalRuleRegistry
             foreach ($unread as $name) {
                 $problems[] = 'declared_but_never_read:'.$name;
             }
+
+            // Only the database knows which states there are. One it does not have, or a place no
+            // address states, would leave the figure unknown for good.
+            foreach ($declared as $name => $input) {
+                if (isset($input['state']) && StateInTheBooks::of((string) $input['state']) === null) {
+                    $problems[] = 'not_a_state_on_the_register:'.$name;
+                }
+            }
         }
 
         $problems = array_merge($problems, RuleOutcome::problemsWith((string) $rule->kind, $outcome));
+
+        // A limit on what was sold to a country or a state is of the one whose law it is.
+        if (is_array($outcome) && is_string($measured = $outcome['measures'] ?? null)) {
+            $law = RulePlace::of($packVersion->pack()->firstOrFail()->jurisdiction()->firstOrFail());
+
+            array_push($problems, ...match (true) {
+                DealingFigure::namesAState($measured) && $law?->state() === null => ['the_law_is_of_no_state:measures'],
+                DealingFigure::namesACountry($measured) && $law?->country === null => ['the_law_is_of_no_country:measures'],
+                default => [],
+            });
+        }
 
         $cases = $attributes['cases'] ?? $existing?->cases ?? [];
 
@@ -512,7 +533,7 @@ final class LegalRuleRegistry
      *
      * @return array{0: ?LegalRuleVersion, 1: list<string>}
      */
-    public function markVersion(LegalRuleVersion $version, string $status, User $by): array
+    public function markVersion(LegalRuleVersion $version, string $status, User $by, ?string $note = null): array
     {
         $reachable = [
             LegalRuleVersion::RESEARCHED,
@@ -539,6 +560,7 @@ final class LegalRuleRegistry
 
         $version->forceFill([
             'status' => $status,
+            'status_note' => $note,
             'reviewed_by' => in_array($status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)
                 ? $by->id
                 : $version->reviewed_by,

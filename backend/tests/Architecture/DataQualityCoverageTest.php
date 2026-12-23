@@ -107,6 +107,9 @@ final class DataQualityCoverageTest extends TestCase
      *    see it: the row is a line of the document and belongs in its revenue. Only
      *    `is_downpayment` tells it from a carton, and a row mirrored before that field was asked
      *    for carries no answer at all, which is an unknown rather than a clean bill.
+     *  - *down payments on orders counted as units* — the same question about orders. Odoo keeps a down
+     *    payment on the order as a line of its own, and it was counted there after the invoices had been
+     *    put right.
      *  - *legal duties without evidence*, *places without approved legal rules* and *legal records not
      *    ready* came with the Legal and Compliance Center: how much of the evidence, the rules and
      *    the records is there belongs on the one page that says how good the data is.
@@ -116,6 +119,7 @@ final class DataQualityCoverageTest extends TestCase
     private const ADDED_AFTER_V3 = [
         'accounting lines mirrored as invoice lines',
         'down payments counted as units sold',
+        'down payments on orders counted as units',
         'legal duties without evidence',
         'places without approved legal rules',
         'legal records not ready',

@@ -116,6 +116,11 @@ final readonly class TaxBalance
     {
         $owed = $due->money();
 
+        if ($due->reason === Unavailable::NOT_PERMITTED) {
+            // What is left of a figure this reader may not see is one they may not see either, and not one nobody knows.
+            return $due;
+        }
+
         if ($owed === null) {
             return Metric::unavailable(
                 Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,

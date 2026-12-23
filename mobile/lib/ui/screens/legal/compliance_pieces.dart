@@ -21,7 +21,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_form.dart';
 import 'legal_modules.dart';
-import 'paper_pieces.dart' show Desk;
+import 'paper_pieces.dart' show Desk, WhoseLine;
 
 /// Whose file a compliance page reads and what its reader may do there, handed on to every page
 /// opened from it.
@@ -85,7 +85,11 @@ class ComplianceDesk {
       QuestionSheet(
         title: title,
         repository: repository,
-        questions: questions,
+        // What this reader would be refused for answering is not asked of them.
+        questions: [
+          for (final question in questions)
+            if (question.permission == null || can(question.permission!)) question,
+        ],
         held: held,
         save: save,
         note: note,
@@ -213,9 +217,12 @@ Future<PageAct?> _chosenOf(BuildContext context, List<PageAct> acts) async {
 /// What may be done about one thing: the likeliest as a button and the rest behind one word, so
 /// that a page is not a wall of buttons.
 class ActBar extends StatefulWidget {
-  const ActBar(this.desk, {super.key, this.first, this.others = const []});
+  const ActBar(this.desk, {super.key, this.first, this.others = const [], this.firm = true});
 
   final ComplianceDesk desk;
+
+  /// It speaks for the page. One of many like it, a row's own, is quieter.
+  final bool firm;
 
   /// The one the page is waiting for. Null where nothing is.
   final PageAct? first;
@@ -257,15 +264,28 @@ class _ActBarState extends State<ActBar> with Acts {
           runSpacing: 8,
           children: [
             if (widget.first case final one?)
-              FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: padding),
-                onPressed: busy ? null : () => _do(one),
-                child: Text(one.label, textAlign: TextAlign.center),
-              ),
+              if (widget.firm)
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: padding),
+                  onPressed: busy ? null : () => _do(one),
+                  child: Text(one.label, textAlign: TextAlign.center),
+                )
+              else
+                OutlinedButton(
+                  style: outlined,
+                  onPressed: busy ? null : () => _do(one),
+                  child: Text(one.label, textAlign: TextAlign.center),
+                ),
             // One more is as short as the word it would be hidden behind.
-            if (others.length == 1)
+            if (others.length == 1 && widget.firm)
               OutlinedButton(
                 style: outlined,
+                onPressed: busy ? null : () => _do(others.single),
+                child: Text(others.single.label, textAlign: TextAlign.center),
+              )
+            else if (others.length == 1)
+              TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
                 onPressed: busy ? null : () => _do(others.single),
                 child: Text(others.single.label, textAlign: TextAlign.center),
               )
@@ -499,6 +519,7 @@ class RowTile extends StatelessWidget {
   const RowTile({
     super.key,
     required this.title,
+    this.company,
     this.figure,
     this.chips = const [],
     this.lines = const [],
@@ -510,6 +531,9 @@ class RowTile extends StatelessWidget {
   }) : assert(onTap == null || acts.length == 0);
 
   final String title;
+
+  /// Whose it is, in a list of several companies.
+  final String? company;
 
   /// What the row comes to, at the end of its first line.
   final Widget? figure;
@@ -563,6 +587,7 @@ class RowTile extends StatelessWidget {
               spacing: 5,
               children: [
                 if (figure case final figure?) FigureRow(start: name, end: figure) else name,
+                if (company case final whose?) WhoseLine(whose),
                 if (chips.isNotEmpty)
                   Wrap(
                     spacing: 8,

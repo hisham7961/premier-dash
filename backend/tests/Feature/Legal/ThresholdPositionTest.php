@@ -273,9 +273,9 @@ final class ThresholdPositionTest extends TestCase
         // owner to register on the strength of a sum.
         self::assertTrue($row['crossed']);
         self::assertSame(
-            ['amount', 'basis', 'crossed', 'currency', 'decimals', 'figure', 'headroom', 'jurisdiction',
-                'measured_over', 'measures', 'pack_version', 'position', 'reason', 'reason_ar', 'rule_key', 'rule_version_id',
-                'share_used', 'tax', 'title', 'title_ar', 'unit', 'window_from', 'window_to'],
+            ['amount', 'at_least', 'basis', 'because', 'because_ar', 'crossed', 'currency', 'decimals', 'figure', 'headroom', 'jurisdiction',
+                'measured_in', 'measured_over', 'measures', 'measures_name', 'pack_version', 'position', 'reason', 'reason_ar', 'rule_key', 'rule_version_id',
+                'share_used', 'tax', 'title', 'title_ar', 'unit', 'up_to', 'window_from', 'window_to'],
             $this->sortedKeys($row),
         );
     }

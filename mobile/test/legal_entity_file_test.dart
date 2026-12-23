@@ -7,6 +7,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart';
+import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show PressField;
 import 'package:premier_dashboard/ui/screens/legal/add_duty.dart';
 import 'package:premier_dashboard/ui/screens/legal/entity_file_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -128,7 +129,12 @@ final _kinds = catalogueOf([
 ]);
 
 /// What a file was read as. The counts are the server's own, taken from its rows.
-Json _read(String holds, List<Json> rows, {List<Json> problems = const []}) {
+Json _read(
+  String holds,
+  List<Json> rows, {
+  List<Json> problems = const [],
+  List<Json> columns = const [],
+}) {
   int inState(String state) => rows.where((row) => row['state'] == state).length;
 
   return {
@@ -144,10 +150,18 @@ Json _read(String holds, List<Json> rows, {List<Json> problems = const []}) {
       },
       'may_be_taken_in': inState('new') > 0 && inState('refused') == 0,
       'problems': problems,
+      'columns': columns,
       'rows': rows,
     },
   };
 }
+
+/// A column that is asked about, and what somebody said it holds.
+Json _asks(String letter, String heading, [String? readAs]) => {
+  'letter': letter,
+  'heading': heading,
+  'read_as': readAs,
+};
 
 Json _taken(String holds, int added) => {
   'data': {
@@ -200,6 +214,43 @@ final _noSuchKind = _wrong(
   'No kind of record goes by this name.',
   'لا نوع من السجلات بهذا الاسم.',
 );
+
+Json _noSuchHeading(String heading) => _wrong(
+  'no_such_heading',
+  called(heading, heading),
+  'No column goes by this name. Say which one it is, or leave it out.',
+  'لا عمود بهذا الاسم. حدّد أي عمود هو أو استبعده.',
+);
+
+/// A file with two columns nobody here knows, read as far as it was said what they hold.
+Json _readAsTold(Asked asked) {
+  final told = asked.body as Json;
+  final columns = [
+    for (final (letter, heading) in const [('C', 'Licence no.'), ('D', 'Remarks of the clerk')])
+      _asks(letter, heading, told['columns[$letter]'] as String?),
+  ];
+  final unknown = columns.where((column) => column['read_as'] == null);
+
+  return unknown.isEmpty
+      ? _read('facts', [_row(2, 'new', _licence('Trade licence', 'EXAMPLE-1'))], columns: columns)
+      : _read(
+          'facts',
+          const [],
+          columns: columns,
+          problems: [
+            for (final column in unknown)
+              {'line': 1, ..._noSuchHeading(column['heading'] as String)},
+          ],
+        );
+}
+
+/// Opens what the column at this [place] among those asked about can hold.
+Future<void> _choices(LegalScreen page, WidgetTester tester, int place) async {
+  final field = find.byType(PressField).at(place);
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await page.settle();
+}
 
 /// The company's page of files, with every kind of them unless [permissions] say less.
 Future<LegalScreen> _open(
@@ -346,15 +397,7 @@ void main() {
           'facts',
           const [],
           problems: [
-            {
-              'line': 1,
-              ..._wrong(
-                'no_such_heading',
-                called('Licence no.', 'Licence no.'),
-                'No column goes by this name. Rename it, or take the column out.',
-                'لا عمود بهذا الاسم.',
-              ),
-            },
+            {'line': 1, ..._noSuchHeading('Licence no.')},
             {
               'line': 1,
               ..._wrong(
@@ -365,6 +408,7 @@ void main() {
               ),
             },
           ],
+          columns: [_asks('C', 'Licence no.')],
         ),
       },
     );
@@ -442,6 +486,165 @@ void main() {
     await page.tap('Load more');
     expect(page.lines, contains('Licence 31'));
     expect(page.asked.length, before);
+  });
+
+  // ─── Columns nobody here knows ───
+
+  testWidgets('what is said of a column nobody here knows goes with the file each time', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      answers: {'POST $_facts/look': _readAsTold, 'POST $_facts': _taken('facts', 1)},
+    );
+    await _look(page);
+
+    page.inOrder([
+      'The file cannot be read as it is',
+      'Say what each one is, or leave it out.',
+      'Which columns are these?',
+      'Column C: Licence no.',
+      'What it holds',
+      'Column D: Remarks of the clerk',
+      'Row 1',
+      'Licence no.: No column goes by this name.',
+    ]);
+    expect(page.says('A file is taken in whole'), isFalse, reason: 'the file can stay as it is');
+    expect(page.lines, isNot(contains('Read the file again')), reason: 'nothing was said yet');
+
+    await _choices(page, tester, 0);
+    page.inOrder(['Leave it out', 'Kind of record', 'True since', 'Source', 'Name', 'Number']);
+    await page.tap('Number');
+    await page.send('Read the file again');
+    expect(page.sent('$_facts/look'), {'file': 'records.csv', 'columns[C]': 'Number'});
+    // One is still asked about, and what was said of the other stands.
+    expect(page.says('Remarks of the clerk: No column goes by this name.'), isTrue);
+    expect(page.says('Licence no.: No column goes by this name.'), isFalse);
+    expect(page.lines, contains('Number'));
+
+    await _choices(page, tester, 1);
+    await page.tap('Leave it out');
+    await page.send('Read the file again');
+    const said = {'columns[C]': 'Number', 'columns[D]': 'left_out'};
+    expect(page.sent('$_facts/look'), {'file': 'records.csv', ...said});
+    page.inOrder(['1 record will be added', 'Which columns are these?', 'Trade licence']);
+
+    // What is taken in is what was looked at. Something said since is read first.
+    await _choices(page, tester, 0);
+    await page.tap('Size');
+    expect(page.lines, isNot(contains('Take the file in')));
+    expect(page.lines, contains('Read the file again'));
+    await _choices(page, tester, 0);
+    await page.tap('Number');
+    await page.send('Take the file in');
+
+    expect(page.sent(_facts), {'file': 'records.csv', 'file_sha256': _digest, ...said});
+    page.inOrder(['Taken in', '1 record was added']);
+    expect(page.says('Which columns are these?'), isFalse);
+  });
+
+  testWidgets('a second column of one name, and one with no name, are told by their letters', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      answers: {
+        'POST $_facts/look': (Asked asked) => (asked.body as Json).containsKey('columns[D]')
+            // Only once the rows are read does it show that something stands under no name.
+            ? _read(
+                'facts',
+                [
+                  _refused(2, [
+                    _wrong(
+                      'no_heading',
+                      called('E', 'E'),
+                      'There is something in this column and no name above it.',
+                      'في هذا العمود قيمة ولا اسم فوقها.',
+                    ),
+                  ]),
+                ],
+                columns: [_asks('D', 'Name', 'left_out'), _asks('E', '')],
+              )
+            : _read(
+                'facts',
+                const [],
+                problems: [
+                  {
+                    'line': 1,
+                    ..._wrong(
+                      'twice',
+                      called('Name', 'Name'),
+                      'This column is in the file twice. Keep one of them.',
+                      'هذا العمود مكرر في الملف. أبقِ واحدًا منهما.',
+                    ),
+                  },
+                ],
+                columns: [_asks('D', 'Name')],
+              ),
+      },
+    );
+    await _look(page);
+    page.inOrder(['Column D: Name', 'Name: This column is in the file twice.']);
+
+    await _choices(page, tester, 0);
+    await page.tap('Leave it out');
+    await page.send('Read the file again');
+    page.inOrder([
+      '1 row needs another look',
+      'Say what each one is, or leave it out.',
+      'Column D: Name',
+      'Leave it out',
+      'Column E, without a name',
+      'Row 2',
+      'E: There is something in this column',
+    ]);
+  });
+
+  testWidgets('what was said stays while its file does, and is forgotten with it', (tester) async {
+    var isSame = false;
+    final page = await _open(
+      tester,
+      answers: {
+        'POST $_facts/look': _readAsTold,
+        'POST $_facts': (Asked _) => isSame
+            ? _taken('facts', 1)
+            : (
+                422,
+                {
+                  'message': 'Nothing was taken in.',
+                  'message_ar': 'لم يُدخل شيء.',
+                  'problems': ['not_the_file_you_looked_at:file'],
+                  'details': [
+                    {
+                      'code': 'not_the_file_you_looked_at:file',
+                      'en': 'This is not the file that was looked at.',
+                      'ar': 'ليس هذا هو الملف الذي اطّلعت عليه.',
+                    },
+                  ],
+                },
+              ),
+      },
+    );
+    await _look(page);
+    for (final (place, what) in const [(0, 'Number'), (1, 'Leave it out')]) {
+      await _choices(page, tester, place);
+      await page.tap(what);
+    }
+    await page.send('Read the file again');
+    await page.send('Take the file in');
+    expect(page.says('This is not the file that was looked at.'), isTrue);
+
+    // It is looked at once more, with nothing to say again.
+    isSame = true;
+    await page.send('Look at the file');
+    const said = {'columns[C]': 'Number', 'columns[D]': 'left_out'};
+    expect(page.sent('$_facts/look'), {'file': 'records.csv', ...said});
+    expect(page.lines, contains('Take the file in'));
+
+    // Another file can have other columns under those letters.
+    await _look(page);
+    expect(page.sent('$_facts/look'), {'file': 'records.csv'});
+    expect(page.lines, isNot(contains('Number')));
   });
 
   // ─── Evidence, and lists of duties ───
@@ -682,6 +885,42 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(clippedIn(tester, find.byType(Navigator)), isEmpty);
+      });
+
+      testWidgets('what a column holds is asked and chosen uncut at that size (Arabic: $arabic)', (
+        tester,
+      ) async {
+        final page = await _open(
+          tester,
+          answers: const {'POST $_facts/look': _readAsTold},
+          locale: arabic ? 'ar' : 'en',
+          textScale: 1.5,
+        );
+        await _look(page, arabic: arabic);
+        page.inOrder(
+          arabic
+              ? ['ما هذه الأعمدة؟', 'العمود C: Licence no.', 'ما فيه', 'العمود D: ']
+              : [
+                  'Which columns are these?',
+                  'Column C: Licence no.',
+                  'What it holds',
+                  'Column D: ',
+                ],
+        );
+
+        await _choices(page, tester, 1);
+        expect(clippedIn(tester, find.byType(Navigator)), isEmpty);
+        await page.tap(arabic ? 'المصدر' : 'Source');
+        await page.send(arabic ? 'اقرأ الملف من جديد' : 'Read the file again');
+
+        // By the name it has in the language of whoever says it.
+        expect(page.sent('$_facts/look'), {
+          'file': 'records.csv',
+          'columns[D]': arabic ? 'المصدر' : 'Source',
+        });
+        expect(tester.takeException(), isNull);
+        expect(clippedIn(tester, find.byType(Navigator)), isEmpty);
+        expect(page.driftingFigures(), isEmpty);
       });
     }
   });

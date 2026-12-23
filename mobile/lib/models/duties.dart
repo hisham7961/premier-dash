@@ -5,6 +5,7 @@ library;
 
 import '../core/formats.dart';
 import '../l10n/strings.dart';
+import 'json.dart' show mapOf;
 import 'papers.dart';
 
 /// Every status, in the order that asks for attention first.
@@ -28,16 +29,23 @@ String? reasonOf(Strings strings, Json row) =>
     ? null
     : saidOf(strings, row['because']);
 
-/// Whether a day has passed on a duty nobody has shown to be met.
+/// Of a period that was over before anybody looked, with nothing recorded about it since.
+bool isUntold(Json row) =>
+    row['status'] == 'unknown' && mapOf(row['because'])['code'] == 'nothing_is_recorded_about_it';
+
+/// Whether a day has passed on a duty nobody has shown to be met. One that nothing is recorded about
+/// is not said to have been missed.
 bool isLate(Json row, String today) {
   final due = row['due_on'];
 
   return due is String &&
       due.compareTo(today) < 0 &&
+      !isUntold(row) &&
       !const {'compliant', 'not_applicable'}.contains(row['status']);
 }
 
-/// The period a duty is for, as a reader names it: `2026-Q3`, `2026-07`, `2026-H1`, `2026`, `FY2026`.
+/// The period a duty is for, as a reader names it: `2026-Q3`, `2026-07`, `2026-H1`, `2026`, `FY2026`,
+/// a part of the company's own year (`FY2026-Q3`), or days an authority chose (`2026-02-to-2026-04`).
 ///
 /// A key nobody foresaw is printed as it is. Guessing at it would name the wrong period.
 String periodName(Strings strings, Object? key) {
@@ -45,6 +53,8 @@ String periodName(Strings strings, Object? key) {
   final formats = Formats(strings.locale.languageCode);
   final part = RegExp(r'^(\d{4})-(Q[1-4]|H[12]|\d{2})$').firstMatch(text);
   final (year, which) = (part?[1], part?[2] ?? '');
+  final own = RegExp(r'^FY(\d{4})-(?:H([12])|Q([1-4]))$').firstMatch(text);
+  final given = RegExp(r'^(\d{4}-\d{2}(?:-\d{2})?)-to-(\d{4}-\d{2}(?:-\d{2})?)$').firstMatch(text);
 
   return switch (text) {
     'once' => strings('legal.duty.period.once'),
@@ -52,6 +62,13 @@ String periodName(Strings strings, Object? key) {
     _ when RegExp(r'^FY\d{4}$').hasMatch(text) => strings('legal.duty.period.fiscal', {
       'year': text.substring(2),
     }),
+    _ when own?[3] != null => strings('legal.duty.period.fiscalQuarter', {
+      'quarter': own![3],
+      'year': own[1],
+    }),
+    _ when own != null => strings('legal.duty.period.fiscalHalf${own[2]}', {'year': own[1]}),
+    _ when given != null && text.length == 18 => formats.monthRange(given[1]!, given[2]!),
+    _ when given != null && text.length == 24 => formats.range(given[1], given[2]) ?? text,
     _ when RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(text) => formats.date(text),
     _ when which.startsWith('Q') => strings('legal.tax.periodQuarter', {
       'quarter': which.substring(1),

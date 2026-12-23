@@ -15,6 +15,9 @@ return [
     // Days ahead, inside a sentence.
     'when' => '{0} today|{1} tomorrow|[2,*] in :count days',
 
+    // Said each time somebody is asked again about a day that has passed.
+    'still_open' => 'It is still open.',
+
     // The day a deadline is counted from.
     'anchor' => [
         'period_end' => 'The end of the period',
@@ -48,6 +51,7 @@ return [
         'none_known' => '{1} No duty is known to apply. One could not be decided either way.|[2,*] No duty is known to apply. :count could not be decided either way.',
         'undecided' => '{1} One duty could not be decided either way, so it is not counted.|[2,*] :count duties could not be decided either way, so they are not counted.',
         'nobody_stands_behind' => '{1} One duty rests on a rule nobody stands behind, so it cannot count as met.|[2,*] :count duties rest on rules nobody stands behind, so they cannot count as met.',
+        'nothing_recorded' => '{1} Nothing is recorded about one duty of an earlier period, so it is not counted.|[2,*] Nothing is recorded about :count duties of earlier periods, so they are not counted.',
     ],
 
     /*
@@ -104,6 +108,20 @@ return [
         'named' => ':entity: :title. Date: :on.',
         'unnamed' => ':entity, date: :on.',
     ],
+    // Somebody was given something. Read by them, and by those who give work out when they do not answer.
+    'given' => [
+        'duty' => 'A duty to take on',
+        'task' => 'A task to take on',
+        'risk' => 'A risk to take on',
+        'case' => 'A case to take on',
+        'step_in' => 'A request to step in on a duty',
+        'given_by' => 'Given by :by on :on.',
+        'given_on' => 'Given on :on.',
+        'asked_by' => 'Asked for by :by on :on.',
+        'asked_on' => 'Asked for on :on.',
+        'falls_due' => 'Due date: :on.',
+        'aimed_for' => 'Target date: :on.',
+    ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
     'notice_decision' => [
@@ -146,6 +164,7 @@ return [
         'threshold_forecast_to_be_crossed' => 'The duty does not apply today. A forecast says the threshold behind it is about to be crossed.',
         'nothing_shows_it_was_met_yet' => 'The duty applies and nothing accepted shows yet that it was met.',
         'nothing_shows_it_was_met_and_no_date_is_known' => 'The duty applies, nothing accepted shows that it was met, and no due date is known.',
+        'nothing_is_recorded_about_it' => 'Its period was over when it was found by looking back. Nothing is recorded about it, so nobody can say here whether it was done.',
         'an_approved_override' => 'A person replaced the worked-out status, with a reason and an approval.',
         'nobody_has_worked_it_out_yet' => 'Its status has not been worked out from its rule and its evidence yet.',
     ],
@@ -195,13 +214,16 @@ return [
         'nobody_answered_it' => 'The rule asks this about what happened, and nobody has answered yet.',
         'what_was_read_does_not_fit_the_rule' => 'What was read is not in the form the rule expects.',
         'the_stored_rule_could_not_be_evaluated' => 'The approved rule could not be run as it is written.',
-        'no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this entity with a verified link, so its books cannot be read.',
+        'no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company on Odoo is linked to this entity with a verified link and no entries of its own books were brought in, so there are no books to read.',
         'not_every_company_of_this_entity_is_open_to_the_reader' => 'The figure adds up every company of the entity, and you do not hold all of them.',
         'the_books_of_this_entity_are_in_several_odoo_accounts' => 'The entity keeps its books in more than one Odoo account, and amounts from different accounts are not added together.',
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => 'The entity states no currency and its companies use different ones, so their figures cannot be added.',
         'the_figures_could_not_be_stated_in_one_currency' => 'An exchange rate is missing, so the figures cannot be stated in one currency.',
         'part_of_the_window_has_not_been_read' => 'The rule looks back over days Odoo has not been read for yet.',
         'no_document_of_this_side_carries_a_tax' => 'Nothing in the books carries a tax, so how much of it is taxable is not known.',
+        'some_months_have_no_entry_in_its_own_books' => 'The entity is not on Odoo, and the entries of its own books say nothing of some of the months this rule looks back over.',
+        'its_own_entries_are_in_several_currencies' => 'The entries of the entity\'s own books are in more than one currency and it states none of its own, so they cannot be added.',
+        'an_entry_of_its_own_books_does_not_say_this' => 'The entity is not on Odoo, and the entries of its own books do not say what this rule asks.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this entity.',
         'no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this entity.',
         'this_entity_records_no_country' => 'No country is recorded for this entity, so nothing can be told to be abroad.',
@@ -211,7 +233,11 @@ return [
         'the_recorded_holdings_do_not_come_to_a_hundred' => 'The recorded holdings do not come to 100%.',
         'the_reader_may_not_see_this_part_of_the_books' => 'You do not have access to this part of the books.',
         'the_rule_does_not_say_which_country' => 'The rule compares a figure of one country and does not say which.',
+        'the_rule_does_not_say_which_state' => 'The rule compares a figure of one state and does not say which.',
+        'the_state_is_not_on_the_register_of_places' => 'The state this rule names is not among the places on record, so no customer can be found in it.',
         'some_customers_have_no_country_on_record' => 'Some of the customers have no country in Odoo, so part of these sales may have been there.',
+        'some_customers_have_no_state_on_record' => 'Some of the customers in that country have no state in Odoo, so part of these sales may have been there.',
+        'odoo_does_not_say_of_some_customers_whether_they_are_businesses' => 'Of some of the customers Odoo does not say enough to tell a business from an individual, so part of these sales may belong here.',
         'only_payments_recorded_in_odoo_are_counted' => 'Only payments recorded in Odoo are counted, so there may be more. The bank account itself was not examined.',
         'odoo_does_not_say_which_payments_are_transfers' => 'Odoo does not say which of these payments are transfers between the company\'s own accounts, so none of them is counted.',
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
@@ -234,6 +260,7 @@ return [
         'no_registration_in_this_jurisdiction_states_a_date' => 'The rule counts from the registration date, and no registration here states exactly one.',
         'the_entity_has_no_recorded_formation_date' => 'The rule counts from the formation date, and none is recorded for this entity.',
         'nobody_gave_its_date' => 'Nobody gave it a date when it was added.',
+        'nobody_recorded_when_its_periods_begin' => 'The authority gave this registration periods of its own, and nobody has recorded a day one of them begins.',
     ],
 
     // Whose move it is.
@@ -241,7 +268,7 @@ return [
         'record_it' => 'Record it on the entity, with where it came from.',
         'verify_it' => 'Somebody who can vouch for it has to verify the record.',
         'complete_it' => 'Complete the record with the exact detail the rule reads.',
-        'link_a_company' => 'Link the entity to its company and have the link verified.',
+        'link_a_company' => 'Link the entity to its company and have the link verified. For a company that is not on Odoo, bring in the entries of its own books instead.',
         'state_the_currency' => 'State the entity\'s own currency.',
         'add_the_rate' => 'Add the missing exchange rate for the period.',
         'correct_the_rule' => 'The rule has to be corrected and approved again. Nothing recorded on the entity will answer it.',
@@ -253,9 +280,11 @@ return [
         'wait_for_odoo' => 'Nothing to do here. The older documents are still being read from Odoo.',
         'check_the_taxes' => 'Check the taxes on these documents in Odoo, or ask a tax adviser what counts towards the limit.',
         'read_them_apart' => 'Read each company\'s own figure, and ask a tax adviser what they come to together.',
-        'complete_it_in_odoo' => 'Add the missing country to these customers in Odoo.',
+        'complete_it_in_odoo' => 'Complete the address of these customers in Odoo, and whether each of them is a company.',
         'check_the_bank' => 'Check it against the bank\'s own statement.',
         'name_the_party' => 'Name the entity among the related parties, and choose its contact in Odoo.',
+        'bring_in_its_entries' => 'Bring in the entries of those months, or record that nothing was booked in them.',
+        'ask_who_keeps_its_books' => 'Ask whoever keeps the entity\'s books, or a tax adviser, and add the duty by hand where it applies.',
     ],
 
     // How far a source can still be relied on.
@@ -335,6 +364,12 @@ return [
         'same' => 'It says what is on record.',
         'changed' => 'It says something other than what is on record.',
         'not_compared' => 'It was read, and there is no accepted text to compare it with.',
+    ],
+
+    // How it stands with a reading somebody asked for.
+    'reading_asked' => [
+        'under_way' => 'Its reading was asked for. What comes of it shows here as soon as it is done.',
+        'not_taken_up' => 'Its reading was asked for and never happened. The server may not be doing its background work.',
     ],
 
     // How far a text or a rule was checked.
@@ -486,6 +521,7 @@ return [
         'renewals' => 'Renewals',
         'annual_audit' => 'Annual audit',
         'standing_task' => 'Recurring work',
+        'look_back' => 'Duties of earlier periods',
     ],
 
     // What came of one pass over one entity.
@@ -530,6 +566,7 @@ return [
         'a_period_that_ended_is_not_reconciled' => 'Ended periods with bank and cash not reconciled',
         'a_duty_is_open_after_its_period_ended' => 'Duties still open after their period ended',
         'a_duty_cannot_be_judged' => 'Duties whose status is unknown after their period ended',
+        'nothing_is_recorded_about_earlier_duties' => 'Duties of earlier periods that nothing is recorded about',
         'the_close_was_not_opened' => 'Last period never opened for closing',
         'the_close_is_held_back' => 'Periods held back from closing',
         'risks_are_still_open' => 'Risks still open',
@@ -647,6 +684,7 @@ return [
         'its_text_names_no_official_place' => 'Worked out from a rule whose text was compared, without saying with which official text.',
         'nobody_checked_its_text' => 'Worked out from a rule whose text nobody has checked.',
         'nobody_knows_if_it_applies' => 'Nobody knows yet whether this duty applies.',
+        'nothing_is_recorded_about_it' => 'This day was over before anybody looked. Nothing is recorded about the duty.',
         'it_may_move_off_a_day_off' => 'Its rule moves it off a day off, and nobody has recorded the days off there, so it may still move.',
         'nobody_recorded_a_date' => 'Nobody has recorded a date.',
         'no_last_day_is_on_record' => 'No last day is on record, so it could run out without anybody hearing.',
@@ -727,6 +765,8 @@ return [
         'registration_renewal' => 'Renew a registration',
         'risk_corrective_action' => 'Put a risk right',
         'recall_action' => 'Act on a product recall',
+        'report_action' => 'Act on a report of harm',
+        'product_file_action' => 'Act on the papers of a product',
         'correspondence_action' => 'Act on a letter from an authority',
         'audit_remediation' => 'Put right what an audit found',
         'audit_review' => 'Look at what an audit found',
@@ -844,6 +884,7 @@ return [
         'unknown:trust_tier' => 'Choose how much a citation from it weighs.',
         'unknown:jurisdiction' => 'That country or place is not on record.',
         'unknown:authority' => 'That authority is not on record.',
+        'authority_of_another_place' => 'That authority belongs to another country than this source.',
         'unknown:review_state' => 'A source is accepted, refused or no longer used.',
         'unknown:change_kind' => 'Choose one of the kinds of change in the list.',
         'unknown:verification_state' => 'Say who compared it with the official text.',
@@ -891,6 +932,10 @@ return [
         'no_host_to_fetch' => 'This source has no address to read, so it cannot be read automatically.',
         'needs_credentials' => 'This is a government data service. It answers only with credentials, and there are none here, so it cannot be read automatically.',
         'source_not_accepted' => 'Nobody has accepted this source yet, so nothing may be read from it.',
+        'nobody_allowed_its_reading' => 'Nobody has allowed this platform to read this source.',
+        'the_server_may_not_reach_it' => 'Its address is not among those this server may read. Whoever runs the server adds it.',
+        'it_is_being_read' => 'Its reading was asked for already, and it is read when its turn comes.',
+        'it_was_just_read' => 'It was read a moment ago. Ask again in two minutes.',
         'not_a_draft' => 'This version is no longer a draft, so it cannot be changed. Record a new version.',
         'not_awaiting_acceptance' => 'This version is not waiting to be accepted.',
         'another_version_is_already_in_force_from_that_date' => 'Another accepted version starts on the same day. Say which one it replaces.',

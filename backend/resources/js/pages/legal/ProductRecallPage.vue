@@ -1,18 +1,19 @@
 <script setup>
 /*
- * One case of taking a product back: where and which batches, who has what to do, the words drafted
- * for others, and every decision in the order it was made.
+ * One case of taking a product back: where and which batches, the duties it began, the letters to
+ * authorities, who has what to do, the words drafted for others, and every decision in the order it
+ * was made.
  *
  * Nothing here leaves the platform. An approved text is one a person may use.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import ApprovalStep from '../../components/legal/ApprovalStep.vue';
-import DataTable from '../../components/DataTable.vue';
+import CaseFollows from '../../components/legal/products/CaseFollows.vue';
+import CaseWork from '../../components/legal/products/CaseWork.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
 import ProductTabs from '../../components/legal/products/ProductTabs.vue';
@@ -20,13 +21,14 @@ import RecordState from '../../components/legal/RecordState.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
-import { legalWork, productFiles as api } from '../../api/endpoints.js';
+import { productFiles as api } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { useCaseActs } from '../../components/legal/products/useCaseActs.js';
 import { useChoices } from '../../composables/useChoices.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
-import { asWritten, calledApart, inLocale } from '../../lib/bilingual.js';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { languageName } from '../../lib/countries.js';
 import { recallTone } from '../../lib/legalProducts.js';
 import { useI18n } from '../../i18n/index.js';
@@ -46,6 +48,7 @@ const resource = useCompanyResource((signal) => api.recall(id.value, signal), ()
 const recall = computed(() => resource.data.value?.data ?? null);
 const dialog = useDialog(() => resource.load());
 const { opening } = dialog;
+const acts = useCaseActs(dialog);
 
 const mayWrite = computed(() => auth.can('legal.manage_obligations') && !recall.value?.is_settled);
 const mayApprove = computed(() => auth.can('legal.approve_actions') && !recall.value?.is_settled);
@@ -66,13 +69,6 @@ const facts = computed(() => [
 
 /** A batch the books hold nothing of by that name, which in a recall is worth a phone call. */
 const strangers = computed(() => recall.value.batches.filter((row) => !row.in_the_books).map((row) => t('legal.products.recalls.batchNotInBooks', { batch: asWritten(row.batch) })));
-
-const taskColumns = computed(() => [
-    { key: 'title', label: t('legal.products.recalls.task'), primary: true, prose: true },
-    { key: 'responsible', label: t('legal.products.recalls.responsible') },
-    { key: 'target_on', label: t('legal.products.recalls.dueOn'), nowrap: true },
-    { key: 'state', label: t('legal.shared.status') },
-]);
 
 const history = computed(() => [...recall.value.history].reverse());
 const step = ({ action, from_state: from, to_state: to }) => t(`legal.products.recalls.action.${action}`, { from: from ? state(from) : '', to: to ? state(to) : '' });
@@ -102,19 +98,7 @@ const widen = () => dialog.ask(async () => {
     };
 }, 'widen');
 
-const addTask = () => dialog.ask(async () => ({
-    title: t('legal.products.recalls.addTask'),
-    fields: [
-        { key: 'title', type: 'text', label: t('legal.products.recalls.task'), required: true, wide: true },
-        { key: 'detail', type: 'long', label: t('legal.products.recalls.detail') },
-        {
-            key: 'responsible_user_id', type: 'choice', label: t('legal.products.recalls.responsible'), hint: t('legal.products.recalls.responsibleHint'), required: true,
-            options: (await legalWork.holders({ kind: 'recall_action', entity: recall.value.legal_entity_id, company: recall.value.company_id })).data.map((person) => ({ value: person.id, label: calledApart(person) })),
-        },
-        { key: 'target_on', type: 'date', label: t('legal.products.recalls.dueOn') },
-    ],
-    send: (body) => api.addToRecall(id.value, 'tasks', body),
-}), 'task');
+const addTask = () => acts.giveWork({ kind: 'recall_action', record: recall.value, send: (body) => api.addToRecall(id.value, 'tasks', body) });
 
 const addText = () => dialog.ask({
     title: t('legal.products.recalls.addText'),
@@ -142,7 +126,6 @@ const withdrawText = (text) => dialog.ask({
 });
 
 const textTone = { draft: 'neutral', approved: 'positive', withdrawn: 'neutral' };
-const taskTone = { done: 'positive', blocked: 'warning' };
 </script>
 
 <template>
@@ -165,21 +148,8 @@ const taskTone = { done: 'positive', blocked: 'warning' };
         <FactList :facts="facts" />
       </StandingLead>
 
-      <PageSection :title="t('legal.products.recalls.work')" :framed="recall.tasks.length > 0">
-        <template v-if="mayWrite" #actions>
-          <UiButton size="sm" :loading="opening === 'task'" @click="addTask">{{ t('legal.products.recalls.addTask') }}</UiButton>
-        </template>
-        <NothingYet v-if="recall.tasks.length === 0" :text="t('legal.products.recalls.workNone')" />
-        <DataTable v-else :columns="taskColumns" :rows="recall.tasks">
-          <template #cell-title="{ row }">
-            <bdi>{{ row.title }}</bdi>
-            <span v-if="row.detail" class="under"><bdi>{{ row.detail }}</bdi></span>
-          </template>
-          <template #cell-responsible="{ value }"><bdi>{{ value }}</bdi></template>
-          <template #cell-target_on="{ value }">{{ value ? formatDate(value, locale) : t('legal.shared.notRecorded') }}</template>
-          <template #cell-state="{ value }"><StatusChip :tone="taskTone[value] ?? 'info'" :label="t(`legal.products.recalls.taskState.${value}`)" /></template>
-        </DataTable>
-      </PageSection>
+      <CaseFollows :record="recall" :may-write="auth.can('legal.manage_documents')" :prepare="(body) => api.addToRecall(id, 'letters', body)" />
+      <CaseWork :title="t('legal.products.recalls.work')" :tasks="recall.tasks" :may-write="mayWrite" :opening="opening === 'task'" @add="addTask" @changed="resource.load()" />
 
       <PageSection :title="t('legal.products.recalls.texts')" :subtitle="inLocale(recall, 'transmission_note', locale)">
         <template v-if="mayWrite" #actions>

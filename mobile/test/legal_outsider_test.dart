@@ -473,6 +473,8 @@ void main() {
     for (final address in const [
       '/legal/cases/5?entity=1',
       '/legal/documents/5?entity=2',
+      // Reading a paper is not being given its words to make another of.
+      '/legal/documents/5/redacted-copy?entity=1',
       '/legal/advisors/1/engagements/4',
       '/legal/data-room/3?entity=1',
       '/legal/entities/1/access',

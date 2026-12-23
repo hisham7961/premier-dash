@@ -12,7 +12,6 @@ use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\HostApprovals;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProviderFactory;
-use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\OdooAuthorizedHost;
@@ -276,7 +275,6 @@ abstract class TestCase extends BaseTestCase
         $host = HostApprovals::hostOf((string) $connection->base_url);
 
         OdooAuthorizedHost::query()->firstOrCreate(['host' => $host], ['authorized_at' => now()]);
-        AuthorizedHosts::forget();
         $this->approveHost($connection, $host);
 
         $connection->forceFill([

@@ -109,7 +109,8 @@ const rows = computed(() => closing.data.value?.data ?? []);
 | `useCompanyResource(loader, also?)` | An answer about the chosen companies, for a page that is not about one entity: `loader(signal)`. |
 | `useLegalEntity()` | `{ entity, entityId, choose }`, when a page needs the entity itself. `?entity=12` in an address opens a page on that entity (see below). |
 | `useFilingPeriod()` | `{ periods, period, choose }`; a period has `key`, `from` and `to`. |
-| `follows` on `LegalPage`, and `useLegalView(follows)` | The country, the activity and the day the center is narrowed to (see below). |
+| `follows` on `LegalPage`, and `useLegalView(follows)` | The country, the activity, the day and the legal form the center is narrowed to (see below). |
+| `useLegalList(loader, names, follows, more?)` | A list whose filters live in the address. `{ several: true }` lets it be read over every company at once (see below), and `{ under: 'permit' }` keeps its filters apart from those of the other lists on its page. |
 | `ResourceState` | Loading, empty, refused, failed and offline, for one resource. Give each region that loads on its own one of these, so that one failure does not blank the page. |
 
 A filter that belongs to one page stays in that page. A choice that two pages share goes into
@@ -120,7 +121,8 @@ A filter that belongs to one page stays in that page. A choice that two pages sh
 A reader chooses a country (or a part of it), an activity and a day once, and every register keeps
 them. A page names the parts its answer can be narrowed by, `['place', 'activity', 'day']`, in two
 places that must agree: `:follows` on `LegalPage`, which draws the choice in words above the page, and
-the loader, which sends them.
+the loader, which sends them. `form` is the legal form of the companies: it chooses among them, so it
+is offered and sent only where the answer is about more than one.
 
 ```js
 const { view, viewed } = useLegalView(['place', 'day']);
@@ -134,6 +136,24 @@ empty list says `legal.view.nothing`, because "nothing on record" would be about
 A page whose answer cannot be narrowed names nothing, and then says nothing about it either: a page
 that shows a choice it does not send lies about every row in it. `legalView.test.mjs` holds the two
 together, and holds the handset to the same parts.
+
+### Every company at once
+
+The chooser of the legal entity offers "All companies I may open" to whoever may read several together
+(`reports.view_combined`). A page whose list the server answers over all of them says `several` on
+`LegalPage` and `{ several: true }` to `useLegalList`, and its loader is then given `'all'` in place of a
+number; `listOf()` in `api/endpoints.js` turns that into the address over several. Any other page goes
+on showing one company, and the chooser says so by itself.
+
+Nothing is added up across companies, whatever it is counted in. So where `every` is true:
+
+- each row names its company (`withCompany` puts the column in) and opens under it (`underItsCompany`);
+- the figures above the list give way to `EachCompany`, a line a company with its own counts;
+- what is read of one company only, such as an exposure or a form that writes, rests
+  (`useEntityResource(…, { alone: true })`) and a sentence says where it is.
+
+`?entity=all` in the address asks for it and grants nothing: the server checks the permission and the
+companies again.
 
 ### An address that names an entity or a company's books
 

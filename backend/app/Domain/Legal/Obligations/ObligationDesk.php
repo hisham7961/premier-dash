@@ -9,6 +9,7 @@ use App\Domain\Legal\Status\ObligationJudge;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
+use App\Models\LegalObligationEvaluation;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ final readonly class ObligationDesk
         LegalObligation::CLOSED => [],
     ];
 
-    public function __construct(private AuditLogger $audit) {}
+    public function __construct(private AuditLogger $audit, private ObligationJudge $judge) {}
 
     /** @return array{0: ?LegalObligation, 1: list<string>} */
     public function assign(LegalObligation $obligation, User $to, User $by, ?string $note = null): array
@@ -64,6 +65,8 @@ final readonly class ObligationDesk
 
             $obligation->forceFill([
                 'owner_id' => $to->id,
+                'assigned_by' => $by->id,
+                'assigned_at' => CarbonImmutable::now(),
                 'lifecycle_state' => $before['lifecycle_state'] === LegalObligation::DRAFT
                     ? LegalObligation::ASSIGNED
                     : $before['lifecycle_state'],
@@ -71,7 +74,7 @@ final readonly class ObligationDesk
 
             $this->record('legal.obligation_assigned', $obligation, $before, $by, $note);
 
-            return [$obligation, []];
+            return [$this->takenUp($obligation, $by), []];
         });
     }
 
@@ -91,8 +94,19 @@ final readonly class ObligationDesk
             $obligation->forceFill(['lifecycle_state' => $state])->save();
             $this->record('legal.obligation_progressed', $obligation, $before, $by, $note);
 
-            return [$obligation, []];
+            return [$this->takenUp($obligation, $by), []];
         });
+    }
+
+    /**
+     * A duty of an earlier period that nothing was recorded about is somebody's now, so how it stands
+     * follows from its date and its proof like any other's. Of every other nothing changes here.
+     */
+    private function takenUp(LegalObligation $obligation, User $by): LegalObligation
+    {
+        return $obligation->isUntold()
+            ? $this->judge->judge($obligation, LegalObligationEvaluation::TAKEN_UP, $by)
+            : $obligation;
     }
 
     /**

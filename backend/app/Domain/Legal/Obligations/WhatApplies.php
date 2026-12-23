@@ -63,6 +63,7 @@ final readonly class WhatApplies
             ->union(Jurisdiction::query()->whereKey($elsewhere->all())->get()->keyBy('id'))
             ->sortBy(static fn (Jurisdiction $place): string => (string) $place->code);
         $covered = $this->uncovered->subjectsSpokenFor($places->keys()->map(intval(...))->all(), $scope->now->toDateString());
+        $switchedOff = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
 
         $companies = $scope->everyone->only([...$scope->ids(), ...$rows->pluck('legal_entity_id')->unique()->all()]);
         $passes = self::passesOver($companies->modelKeys());
@@ -82,6 +83,7 @@ final readonly class WhatApplies
                     ->map(TowerScope::named(...))->values()->all(),
                 'counts' => self::tally($rows->where('jurisdiction_id', $place->id)),
                 'subjects_spoken_for' => $covered[(int) $place->id] ?? 0,
+                'is_switched_off' => isset($switchedOff[(int) $place->id]),
             ])->values()->all(),
             'companies' => $companies->map(static fn (LegalEntity $entity): array => [
                 'company' => TowerScope::named($entity),
@@ -166,6 +168,8 @@ final readonly class WhatApplies
     {
         return LegalObligation::query()
             ->where('lifecycle_state', '<>', LegalObligation::CLOSED)
+            // This page is about the rules of today. What was looked back at is on the company's own.
+            ->exceptUntold()
             ->when($activity !== null, static fn (Builder $duties): Builder => $duties->whereHas(
                 'contributions', static fn (Builder $lines): Builder => $lines->where('activity_code', $activity),
             ));

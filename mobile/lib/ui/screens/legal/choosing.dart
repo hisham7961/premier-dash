@@ -94,14 +94,18 @@ Future<Choice?> chooseOne(
 }
 
 /// The same words in both languages, the reader's own first. Neither is filled in from the other: a
-/// translation nobody checked is not what somebody wrote.
-List<FormAsk> inBoth(Strings strings, String name, String label, {int lines = 1}) {
-  final both = [
-    FormAsk.words(name, '$label (${strings('legal.frame.inEnglish')})', lines: lines),
-    FormAsk.words('${name}_ar', '$label (${strings('legal.frame.inArabic')})', lines: lines),
-  ];
+/// translation nobody checked is not what somebody wrote. A [hint] is about the two of them.
+List<FormAsk> inBoth(Strings strings, String name, String label, {int lines = 1, String? hint}) {
+  final arabic = strings.isArabic;
+  FormAsk ask(String name, String language, {required bool last}) => FormAsk.words(
+    name,
+    '$label (${strings('legal.frame.$language')})',
+    lines: lines,
+    hint: last ? hint : null,
+  );
+  final both = [ask(name, 'inEnglish', last: arabic), ask('${name}_ar', 'inArabic', last: !arabic)];
 
-  return strings.isArabic ? both.reversed.toList() : both;
+  return arabic ? both.reversed.toList() : both;
 }
 
 /// Yes, no, or not said. Answered with a bool.

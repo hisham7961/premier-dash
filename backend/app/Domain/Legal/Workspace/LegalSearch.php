@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Workspace;
 
 use App\Domain\Access\CompanyContext;
-use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
-use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Documents\Correspondence\CorrespondenceSearch;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Workspace\Search\GroupKinds;
+use App\Domain\Legal\Workspace\Search\LawKinds;
+use App\Domain\Legal\Workspace\Search\OutsideKinds;
+use App\Domain\Legal\Workspace\Search\PartsInSearch;
+use App\Domain\Legal\Workspace\Search\RegisterKinds;
+use App\Domain\Legal\Workspace\Search\SearchHit;
+use App\Domain\Legal\Workspace\Search\WorkKinds;
 use App\Models\Jurisdiction;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
@@ -30,33 +35,62 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The legal records the one search box finds, and for whom.
+ * The legal records the one search box finds, and for whom: every kind that has a page of its own and
+ * something to call it by.
  *
  * Searching a word is reading it. A reader whose screen shows a case without its title could type
  * names until one answered, and a count alone would be the answer. So a kind whose words are kept
  * back is not searched for that reader at all, and where only some of a kind are, those are left out
- * of the hits and of the total.
+ * of the hits and of the total. A kind whose very page is not theirs says so by `opens`, and is not
+ * spoken of.
  *
  * Which legal persons are searched is not said here. Every model carries the scope that decides it.
- * A part of the centre that is turned off is not searched, as it is not in the menu.
  *
- * The shape is the one `App\Domain\Business\GlobalSearch` reads; this module may not name it.
+ * The shape is the one `App\Domain\Business\GlobalSearch` reads; this module may not name it. What was
+ * found in the books joins it in `App\Providers\Legal\FindingsInSearch`, for the same reason.
  */
 final class LegalSearch
 {
+    /** What a duty is called by: the rule it comes from, and the name somebody typed for one that comes from none. */
+    private const DUTY = [
+        '(select r.title from legal_rules r where r.id = legal_obligations.legal_rule_id)',
+        '(select r.title_ar from legal_rules r where r.id = legal_obligations.legal_rule_id)',
+        'manual_title',
+        'manual_title_ar',
+    ];
+
+    /** The same of the duty a filing answers. */
+    private const DUTY_OF_A_FILING = [
+        '(select r.title from legal_rules r join legal_obligations o on o.legal_rule_id = r.id where o.id = legal_filings.legal_obligation_id)',
+        '(select r.title_ar from legal_rules r join legal_obligations o on o.legal_rule_id = r.id where o.id = legal_filings.legal_obligation_id)',
+        '(select o.manual_title from legal_obligations o where o.id = legal_filings.legal_obligation_id)',
+        '(select o.manual_title_ar from legal_obligations o where o.id = legal_filings.legal_obligation_id)',
+    ];
+
     public function __construct(
         private readonly CompanyContext $companies,
-        private readonly LegalEntityContext $entities,
-        private readonly CapabilityStates $parts,
+        private readonly PartsInSearch $parts,
+        private readonly LawKinds $law,
+        private readonly RegisterKinds $registers,
+        private readonly GroupKinds $group,
+        private readonly WorkKinds $work,
+        private readonly OutsideKinds $outside,
         private readonly CorrespondenceSearch $letters = new CorrespondenceSearch,
     ) {}
 
     /**
-     * @return array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}>
+     * @return array<string, array{permission: string, opens?: string, route: string, named?: list<string>, recency: string, order: string, query: callable(string): ?Builder, present: callable(mixed): list<array<string, mixed>>}>
      */
     public function definitions(User $reader): array
     {
-        return array_filter(array_map($this->whereItIsOn(...), $this->kinds($reader)));
+        return array_filter(array_map($this->parts->searched(...), [
+            ...$this->kinds($reader),
+            ...$this->registers->kinds($reader),
+            ...$this->group->kinds($reader),
+            ...$this->work->kinds($reader),
+            ...$this->outside->kinds($reader),
+            ...$this->law->kinds(),
+        ]));
     }
 
     /** @return array<string, array<string, mixed>> each kind of record, with the part of the centre it belongs to where that part can be turned off */
@@ -66,6 +100,7 @@ final class LegalSearch
             'legal_entity' => [
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/entities',
+                'named' => ['name', 'name_ar', 'short_name'],
                 'recency' => 'name',
                 'order' => 'asc',
                 'query' => fn (string $like): Builder => LegalEntity::query()
@@ -89,18 +124,19 @@ final class LegalSearch
             'legal_place' => [
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/jurisdictions',
+                'named' => ['name', 'name_ar'],
                 'recency' => 'name',
                 'order' => 'asc',
                 'query' => fn (string $like): Builder => Jurisdiction::query()
                     ->with('parent:id,name,name_ar')
-                    ->where('is_active', true)
+                    ->inUse()
                     ->where(fn (Builder $q) => $q
                         ->where('name', 'ilike', $like)
                         ->orWhere('name_ar', 'ilike', $like)),
                 'present' => fn ($rows): array => $rows->map(fn (Jurisdiction $place): array => [
                     'id' => (int) $place->id,
-                    'title' => self::inLanguage($place->name, $place->name_ar),
-                    'subtitle' => $place->parent === null ? null : self::inLanguage($place->parent->name, $place->parent->name_ar),
+                    'title' => SearchHit::inLanguage($place->name, $place->name_ar),
+                    'subtitle' => $place->parent === null ? null : SearchHit::inLanguage($place->parent->name, $place->parent->name_ar),
                     'date' => null,
                     'status' => $place->level,
                     'company_id' => null,
@@ -111,20 +147,21 @@ final class LegalSearch
             'legal_obligation' => [
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/calendar',
-                'recency' => 'due_on',
-                'order' => 'desc',
-                // Named by the rule behind it, which is public knowledge.
-                'query' => fn (string $like): Builder => LegalObligation::query()
-                    ->with(['legalEntity:id,name,name_ar,short_name', 'rule:id,title,title_ar'])
-                    ->whereIn('legal_rule_id', $this->rulesCalled($like)),
+                'named' => self::DUTY,
+                // One rule makes a duty for every period, so the one whose day is nearest is meant.
+                'recency' => 'abs(due_on - current_date)',
+                'order' => 'asc',
+                'query' => fn (string $like): Builder => $this->dutiesCalled($like)
+                    ->with(['legalEntity:id,name,name_ar,short_name', 'rule:id,title,title_ar']),
                 'present' => fn ($rows): array => $rows->map(fn (LegalObligation $row): array => $this->hit(
-                    $row, $row->legalEntity, $row->rule?->title, $row->rule?->title_ar, $row->due_on?->toDateString(), $row->compliance_status,
+                    $row, $row->legalEntity, $row->called()['en'], $row->called()['ar'], $row->due_on?->toDateString(), $row->compliance_status,
                 ))->all(),
             ],
             'legal_filing' => [
                 'part' => CapabilityRegister::FILINGS,
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/filings',
+                'named' => self::DUTY_OF_A_FILING,
                 'recency' => 'period_to',
                 'order' => 'desc',
                 // By the duty it answers, the form it is on and the number its authority gave it.
@@ -132,7 +169,7 @@ final class LegalSearch
                     ->with(['legalEntity:id,name,name_ar,short_name', 'obligation.rule:id,title,title_ar'])
                     ->where(fn (Builder $q) => $q
                         ->where('form_code', 'ilike', $like)
-                        ->orWhereIn('legal_obligation_id', LegalObligation::query()->whereIn('legal_rule_id', $this->rulesCalled($like))->select('id'))
+                        ->orWhereIn('legal_obligation_id', $this->dutiesCalled($like)->select('id'))
                         ->orWhereIn('form_definition_id', LegalFormDefinition::query()
                             ->where('title', 'ilike', $like)
                             ->orWhere('title_ar', 'ilike', $like)
@@ -152,6 +189,7 @@ final class LegalSearch
             'legal_document' => [
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/documents',
+                'named' => ['title', 'title_ar'],
                 'recency' => 'id',
                 'order' => 'desc',
                 'query' => fn (string $like): Builder => LegalDocument::query()
@@ -165,6 +203,7 @@ final class LegalSearch
                 'part' => 'governance',
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/governance',
+                'named' => ['title', 'title_ar'],
                 'recency' => 'id',
                 'order' => 'desc',
                 'query' => fn (string $like): Builder => LegalGovernanceAct::query()
@@ -182,6 +221,7 @@ final class LegalSearch
                 'part' => CapabilityRegister::CORRESPONDENCE,
                 'permission' => Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
                 'route' => '/legal/correspondence',
+                'named' => ['subject', 'subject_ar'],
                 'recency' => 'id',
                 'order' => 'desc',
                 // The letters the register itself does not keep back.
@@ -199,6 +239,7 @@ final class LegalSearch
                 'part' => 'cases',
                 'permission' => Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
                 'route' => '/legal/cases',
+                'named' => ['title', 'title_ar'],
                 'recency' => 'id',
                 'order' => 'desc',
                 'query' => fn (string $like): Builder => LegalCase::query()
@@ -216,6 +257,7 @@ final class LegalSearch
                 'part' => 'risks',
                 'permission' => Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
                 'route' => '/legal/risks',
+                'named' => ['title', 'title_ar'],
                 'recency' => 'id',
                 'order' => 'desc',
                 'query' => fn (string $like): Builder => LegalRisk::query()
@@ -231,32 +273,17 @@ final class LegalSearch
     }
 
     /**
-     * A kind of record as it may be searched now, or null where its part of the centre is on for none
-     * of the companies being looked at. Where it is off for some of them, theirs are not found.
+     * The duties this could be the name of: by the rule behind it, which is public knowledge, or by the
+     * name somebody typed for a duty no rule found.
      *
-     * @param  array<string, mixed>  $kind
-     * @return array<string, mixed>|null
+     * @return Builder<LegalObligation>
      */
-    private function whereItIsOn(array $kind): ?array
+    private function dutiesCalled(string $like): Builder
     {
-        $part = $kind['part'] ?? null;
-        unset($kind['part']);
-
-        if ($part === null || ! $this->parts->isDecidedAnywhere($part)) {
-            return $kind;
-        }
-
-        // What was filed is found whether or not anything more is filed here.
-        $awake = $this->parts->readable($part, $this->entities->ids());
-
-        if ($awake === []) {
-            return null;
-        }
-
-        $asked = $kind['query'];
-        $kind['query'] = static fn (string $like): Builder => $asked($like)->whereIn('legal_entity_id', $awake);
-
-        return $kind;
+        return LegalObligation::query()->where(fn (Builder $q): Builder => $q
+            ->where('manual_title', 'ilike', $like)
+            ->orWhere('manual_title_ar', 'ilike', $like)
+            ->orWhereIn('legal_rule_id', $this->rulesCalled($like)));
     }
 
     /** @return Builder<LegalRule> the rules this could be the name of */
@@ -268,30 +295,17 @@ final class LegalSearch
             ->select('id');
     }
 
-    /**
-     * Enough to recognise the record and go to it: its name, whose it is and when.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     private function hit(Model $row, ?LegalEntity $whose, ?string $title, ?string $titleAr, ?string $date, ?string $status): array
     {
-        $entity = (int) $row->getAttribute('legal_entity_id');
-
-        return [
-            'id' => (int) $row->getKey(),
-            'title' => self::inLanguage($title, $titleAr),
-            'subtitle' => $whose?->displayName(app()->getLocale() === 'ar' ? 'ar' : 'en'),
-            'date' => $date,
-            'status' => $status,
-            'company_id' => null,
-            'legal_entity_id' => $entity,
-            'to' => RecordPage::of(RecordPage::about($row), $entity),
-        ];
-    }
-
-    private static function inLanguage(?string $english, ?string $arabic): string
-    {
-        return (string) (app()->getLocale() === 'ar' ? ($arabic ?: $english) : ($english ?: $arabic));
+        return SearchHit::of(
+            $row,
+            SearchHit::inLanguage($title, $titleAr),
+            [$whose?->displayName(app()->getLocale() === 'ar' ? 'ar' : 'en')],
+            $date,
+            $status,
+            (int) $row->getAttribute('legal_entity_id'),
+        );
     }
 
     /**

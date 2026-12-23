@@ -2,6 +2,7 @@
  * What the pages about papers and letters say in words: a name in the reader's language, how long is
  * left, and why something was refused.
  */
+import { decimalsOf, formatDecimal } from './money.js';
 import { formatDate } from './format.js';
 import { isAvailable } from './metric.js';
 
@@ -45,7 +46,10 @@ export function kindText(row, kind, t) {
 export const fileKey = (row) => (row?.bytes_discarded_at ? 'removed' : row?.extraction_state ?? 'none');
 
 /** How a banner announces a file nobody can read, where it is not a warning. One whose time ended is as it should be. */
-export const FILE_NOTE = { quarantined: { tone: 'danger' }, removed: { tone: 'info', icon: 'i' } };
+export const FILE_NOTE = { quarantined: { tone: 'danger' }, waiting: { tone: 'info', icon: 'i' }, removed: { tone: 'info', icon: 'i' } };
+
+/** Shut for everybody: the malware scan found something in it, or has not looked at it yet. */
+export const isShut = (row) => ['quarantined', 'waiting'].includes(row?.scan_state);
 
 /** Days to a day, as a whole number, or null where no day is counted to. */
 export function daysTo(metric) {
@@ -100,6 +104,7 @@ export function periodText(period, { t, tn }) {
 export function valueText(value, { t, tn, locale }) {
     if (!value) return null;
     if (value.date) return formatDate(value.date, locale);
+    if (value.amount) return `${formatDecimal(value.amount, { decimals: decimalsOf(value.amount), locale })} ${value.currency}`;
 
     return value.days ? periodText(value, { t, tn }) : value.number ?? value.name ?? null;
 }

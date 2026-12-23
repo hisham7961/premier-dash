@@ -47,12 +47,13 @@ final class PostedTax
      * @param  list<int>  $companies
      * @param  bool  $onSales  the tax on what was sold, or on what was bought
      * @param  bool  $naming  whether each names the tax lines it adds up
+     * @param  list<int>|null  $documents  the documents whose tax is meant and no other, or null for all of them
      * @return Collection<int, \stdClass> each with `code`, `date`, `company_id`, `tax` and the `base` it was
      *                                    charged on
      */
-    public static function rows(array $companies, string $from, string $to, bool $onSales, bool $naming = false): Collection
+    public static function rows(array $companies, string $from, string $to, bool $onSales, bool $naming = false, ?array $documents = null): Collection
     {
-        return self::lines()->charged($onSales, $companies, $from, $to, $naming);
+        return self::lines()->charged($onSales, $companies, $from, $to, $naming, $documents);
     }
 
     /**
@@ -62,11 +63,12 @@ final class PostedTax
      * may be recovered and what is owed are told apart: added together they would be nought.
      *
      * @param  list<int>  $companies
+     * @param  list<int>|null  $documents
      * @return Collection<int, \stdClass> as {@see self::rows()}, each with its `part`
      */
-    public static function onPurchases(array $companies, string $from, string $to, bool $naming = false): Collection
+    public static function onPurchases(array $companies, string $from, string $to, bool $naming = false, ?array $documents = null): Collection
     {
-        return self::lines()->onPurchases($companies, $from, $to, $naming);
+        return self::lines()->onPurchases($companies, $from, $to, $naming, $documents);
     }
 
     /**
@@ -90,16 +92,17 @@ final class PostedTax
      * The refusal, where a document says it charged tax and none of its tax lines is here.
      *
      * @param  list<int>  $companies
+     * @param  list<int>|null  $documents
      */
-    public static function whyIncomplete(array $companies, string $from, string $to, bool $onSales): ?Metric
+    public static function whyIncomplete(array $companies, string $from, string $to, bool $onSales, ?array $documents = null): ?Metric
     {
-        $documents = self::lines()->missing($onSales, $companies, $from, $to);
+        $missing = self::lines()->missing($onSales, $companies, $from, $to, $documents);
 
-        return $documents === 0 ? null : Metric::unavailable(
+        return $missing === 0 ? null : Metric::unavailable(
             Unavailable::TAX_LINES_NOT_MIRRORED,
-            'Documents of this period that charged tax and whose tax lines are missing: '.$documents.'.',
-            ['documents' => $documents],
-            'مستندات هذه الفترة التي حُمِّلت ضريبة وسطورها الضريبية ناقصة: '.$documents.'.',
+            'Documents of this period that charged tax and whose tax lines are missing: '.$missing.'.',
+            ['documents' => $missing],
+            'مستندات هذه الفترة التي حُمِّلت ضريبة وسطورها الضريبية ناقصة: '.$missing.'.',
         );
     }
 

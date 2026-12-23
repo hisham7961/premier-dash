@@ -92,7 +92,7 @@ final class RateChoiceTest extends TestCase
         }
 
         $sale = [
-            'attributes' => [], 'lines' => 1, 'ids' => [],
+            'attributes' => [], 'lines' => 1, 'kind_not_said' => 0, 'ids' => [],
             'rows' => [['amount' => '1000.000', 'with_tax' => null, 'code' => 'KWD', 'date' => '2026-02-10', 'company_id' => 1]],
         ];
         $in = TaxCurrency::ofTheBooks('KWD', '2026-03-31');

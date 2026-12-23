@@ -3,7 +3,8 @@
 ///
 /// A registration is recorded on the company's own file. Here it is read as the tax pages read it.
 /// The ones in force and the ones that are not stand apart, and what was recorded under either is
-/// kept.
+/// kept. Over every company at once the registrations are read and not compared with Odoo, because
+/// each company is compared with its own books.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -22,10 +23,12 @@ import 'act_sheet.dart';
 import 'company_part_screen.dart';
 import 'company_pieces.dart' show CompanyDesk;
 import 'compliance_pieces.dart' show StateChip;
+import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'searched_list.dart' show PagedList;
 import 'tax_matters_screen.dart';
 import 'tax_pieces.dart';
 import 'tax_standing_screen.dart';
@@ -46,7 +49,8 @@ class TaxRegistrationsScreen extends StatelessWidget {
       auth: auth,
       filters: filters,
       entity: true,
-      follows: const {ViewPart.place, ViewPart.day},
+      several: true,
+      follows: const {ViewPart.place, ViewPart.day, ViewPart.form},
       regions: (context, subject) {
         final desk = TaxDesk(auth, filters, subject);
 
@@ -55,7 +59,8 @@ class TaxRegistrationsScreen extends StatelessWidget {
             rows: 5,
             panel: true,
             load: () => desk.api.registrations(subject.view),
-            builder: (context, answer) => _Registrations(desk, answer),
+            builder: (context, answer) =>
+                subject.every ? _OfEvery(desk, answer) : _Registrations(desk, answer),
           ),
           WaysOn([
             (
@@ -79,8 +84,11 @@ class TaxRegistrationsScreen extends StatelessWidget {
 
 /// A part of the company's own file, where a thing these pages only read is recorded: its
 /// `registrations`, its `tax` treatment, or the books under its `identity`.
-Widget companyFilePart(BuildContext context, TaxDesk desk, String part) => CompanyPartScreen(
-  desk: CompanyDesk.of(desk.auth, desk.filters, desk.subject),
+Widget companyFilePart(BuildContext context, TaxDesk desk, String part) =>
+    _filePart(context, CompanyDesk.of(desk.auth, desk.filters, desk.subject), part);
+
+Widget _filePart(BuildContext context, CompanyDesk desk, String part) => CompanyPartScreen(
+  desk: desk,
   part: part,
   title: Strings.of(context)(switch (part) {
     'tax' => 'legal.taxRegister.matters.us',
@@ -103,6 +111,58 @@ class CompanyFileLink extends StatelessWidget {
     Strings.of(context)('legal.taxRegister.record'),
     onTap: () => openAndReturn(context, companyFilePart(context, desk, part)),
   );
+}
+
+/// Where every company the reader may open is registered: a line each, which opens that company's own
+/// file. One company's answer holds more than the registrations, and none of the rest is here.
+class _OfEvery extends StatelessWidget {
+  const _OfEvery(this.desk, this.answer);
+
+  final TaxDesk desk;
+  final Json answer;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('legal.taxRegister.$key');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        EachCompany(
+          mapOf(answer['meta']),
+          desk: desk.desk,
+          figures: [
+            (label: said('stands.in_force'), count: (counts) => counts['standing'], tone: null),
+            (
+              label: said('uncheckedCount'),
+              count: (counts) => counts['unverified'],
+              tone: Urgency.warning,
+            ),
+            (label: said('list'), count: (counts) => counts['count'], tone: null),
+          ],
+        ),
+        PagedList(
+          title: said('list'),
+          first: answer,
+          page: (page) => desk.api.registrations({...desk.subject.view, 'page': page}),
+          row: (row) => _Registration(
+            row,
+            company: companyOf(strings, row),
+            onTap: () => desk.desk.openUnder(
+              context,
+              row,
+              (desk) => _filePart(context, CompanyDesk.at(desk), 'registrations'),
+              title: said('tabs.registered'),
+            ),
+          ),
+          none: desk.subject.viewed ? strings('legal.view.nothing') : said('listNone'),
+          notes: [said('findings.oneByOne')],
+        ),
+      ],
+    );
+  }
 }
 
 class _Registrations extends StatelessWidget {
@@ -183,7 +243,9 @@ class _Registrations extends StatelessWidget {
           Panel(
             title: said('before.title'),
             note: said('before.note'),
-            rows: [for (final (:company, :one) in before) _Before(company: company, one: one)],
+            rows: [
+              for (final (:company, :one) in before) EarlierRegistration(one, company: company),
+            ],
           ),
         Panel(
           title: said('findings.title'),
@@ -208,6 +270,9 @@ class _Registrations extends StatelessWidget {
                 lines: [
                   said('findings.unsaid', {'company': named(one['company'])}),
                 ],
+                onTap: desk.auth.opens(LegalModule.tax)
+                    ? () => openAndReturn(context, LegalModule.tax.screen(desk.auth, desk.filters))
+                    : null,
               ),
             if (!compared)
               NothingYet(
@@ -226,11 +291,13 @@ class _Registrations extends StatelessWidget {
 
 /// What the tax settings of one company said before. It may be a number that was put right and not a
 /// registration that ended: nobody recorded which, and the note over these says both.
-class _Before extends StatelessWidget {
-  const _Before({required this.company, required this.one});
+class EarlierRegistration extends StatelessWidget {
+  const EarlierRegistration(this.one, {super.key, this.company});
 
-  final Object? company;
   final Json one;
+
+  /// Null on a page that is about that one company.
+  final Object? company;
 
   @override
   Widget build(BuildContext context) {
@@ -239,11 +306,14 @@ class _Before extends StatelessWidget {
     String said(String key, [Json? args]) => strings('legal.taxRegister.$key', args);
     String day(Object? on) => isolated(formats.date('$on'));
     final (from, until) = (one['from'], one['until']);
+    final number = one['number'] == null
+        ? said('noNumber')
+        : said('number', {'number': named(one['number'])});
 
     return RecordRow(
-      title: '$company',
+      title: company == null ? number : '$company',
       lines: [
-        one['number'] == null ? said('noNumber') : said('number', {'number': named(one['number'])}),
+        if (company != null) number,
         if (from != null && until != null)
           said('between', {'from': day(from), 'until': day(until)})
         else if (from != null)
@@ -260,9 +330,13 @@ class _Before extends StatelessWidget {
 
 /// One tax in one place: its number and who gave it, since when, and whether Odoo agrees.
 class _Registration extends StatelessWidget {
-  const _Registration(this.row);
+  const _Registration(this.row, {this.company, this.onTap});
 
   final Json row;
+
+  /// Whose it is, in a list of several companies, each of which opens its own file.
+  final String? company;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -282,6 +356,8 @@ class _Registration extends StatelessWidget {
         inLanguage(strings, row['label'], row['label_ar']),
         nameOf(strings, row['jurisdiction']),
       ]),
+      company: company,
+      onTap: onTap,
       end: StateChip(said('stands.${row['stands']}'), switch (row['stands']) {
         'in_force' => Signal.positive,
         'not_active' => Signal.warning,

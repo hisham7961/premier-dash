@@ -116,9 +116,12 @@ final class TaxPosition
      * @param  ?Company  $book  only this company's books, where the question is about one of them:
      *                          a close is of one book, a filing is of the whole entity
      * @param  bool  $naming  whether each working names the lines it read, for one that is to be kept
+     * @param  ?DocumentsThere  $there  the documents of a place abroad where the entity is registered, and no
+     *                                  other. The entity is then given {@see RegisteredPlace::seen()}, so that
+     *                                  every question is put to the rules of that place
      * @return array<string, mixed>
      */
-    public function for(LegalEntity $entity, string $from, string $to, TaxDisclosure $disclosure, ?Company $book = null, bool $naming = false): array
+    public function for(LegalEntity $entity, string $from, string $to, TaxDisclosure $disclosure, ?Company $book = null, bool $naming = false, ?DocumentsThere $there = null): array
     {
         // One answer to *whose books* and *which currency*, shared with the derived figures:
         // two copies of that would drift and two screens would disagree about one business.
@@ -137,30 +140,35 @@ final class TaxPosition
         // an estimate simply larger than the law asks for, with every rule version cited correctly
         // underneath it.
         [$tax, $rates] = RatesInForce::onValueAdded($this->rules, $entity, $from, $to);
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from, of: $book === null ? $entity : null);
 
         // A tax is worked out in the currency its law names, and what the books recorded of it is
-        // restated in the same one: two figures in two currencies cannot be set against each other.
-        $stated = $currency === null ? null : TaxCurrency::statedBy($rates->governing(), $currency, $to);
+        // restated in the same one: two figures in two currencies cannot be set against each other. A
+        // place abroad whose rules name none is taken in its own, which the books need not be kept in.
+        $stated = $currency === null ? null : TaxCurrency::statedBy($rates->governing(), $there?->place->currency ?? $currency, $to);
         $in = $stated instanceof Metric ? TaxCurrency::ofTheBooks((string) $currency, $to) : $stated;
         $books = $currency;
         $currency = $in?->code;
 
-        [$collected, $base] = $this->posted($companies, $from, $to, true, $in, $refused);
-        [$paid] = $this->posted($companies, $from, $to, false, $in, $refused);
+        [$collected, $base] = $this->posted($companies, $from, $to, true, $in, $refused, $there?->sales);
+        [$paid] = $this->posted($companies, $from, $to, false, $in, $refused, $there?->purchases);
 
         // Somebody who may not be told what these books add up to is not told what was sold in them
         // either, so no sale is read. Any other refusal still lists the kinds of sale it is about.
         $withheld = $refused?->reason === Unavailable::NOT_PERMITTED ? $refused : null;
-        $sales = $this->judged($tax, $rates, $withheld === null ? $companies : [], $in, $entity, $naming);
+        $sales = $this->judged($tax, $rates, $withheld === null ? $companies : [], $in, $entity, $naming, $there?->salesOnly());
         $classified = $this->classified($sales, $refused, $currency);
         $estimated = $stated instanceof Metric
             ? $stated
-            : $this->estimate($entity, $rates, $sales, $classified, $refused, $currency);
+            : $this->estimate($entity, $rates, $sales, $classified, $refused, $currency, $there);
 
         // Against the estimate itself, before it is withheld from anybody: what a reader may see of
         // the credits is settled there, for the figures and the lists together.
-        $credits = $this->credits->against($entity, $tax, $from, $to, $estimated, $currency, $disclosure);
+        // One claimed in a place abroad stands with the tax of that place.
+        $credits = $this->credits->against(
+            $entity, $tax, $from, $to, $estimated, $currency, $disclosure,
+            elsewhere: $there === null ? RegisteredPlaces::idsAbroad($entity, $tax, $from, $to) : null,
+        );
 
         // Withheld at the end rather than skipped at the start, so that a reader holding one half
         // still gets the other's shape: the basis counts, the rules in force and the reasons a
@@ -275,17 +283,18 @@ final class TaxPosition
      * The tax Odoo posted on these documents and the base it charged it on, each in one currency.
      *
      * @param  list<int>  $companies
+     * @param  list<int>|null  $documents
      * @return array{0: Metric, 1: Metric}
      */
-    private function posted(array $companies, string $from, string $to, bool $onSales, ?TaxCurrency $in, ?Metric $refused): array
+    private function posted(array $companies, string $from, string $to, bool $onSales, ?TaxCurrency $in, ?Metric $refused, ?array $documents = null): array
     {
-        $refused ??= PostedTax::whyIncomplete($companies, $from, $to, $onSales);
+        $refused ??= PostedTax::whyIncomplete($companies, $from, $to, $onSales, $documents);
 
         if ($refused !== null || $in === null) {
             return [$refused, $refused];
         }
 
-        $rows = PostedTax::rows($companies, $from, $to, $onSales);
+        $rows = PostedTax::rows($companies, $from, $to, $onSales, documents: $documents);
 
         return [self::total($rows, 'tax', $in), self::total($rows, 'base', $in)];
     }
@@ -309,7 +318,7 @@ final class TaxPosition
 
         // In the currency the books are kept in: what a law asks tax to be worked out in is a matter
         // for the rates, and this reads none.
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from, of: $entity);
         $in = $currency === null ? null : TaxCurrency::ofTheBooks($currency, $to);
 
         [$collected] = $this->posted($companies, $from, $to, true, $in, $refused);
@@ -388,7 +397,7 @@ final class TaxPosition
      *     attributes_read: list<string>, too_many: ?array{0: string, 1: string}, unpriced: ?Metric,
      * }
      */
-    private function judged(string $tax, RatesInForce $rates, array $companies, ?TaxCurrency $in, LegalEntity $entity, bool $naming): array
+    private function judged(string $tax, RatesInForce $rates, array $companies, ?TaxCurrency $in, LegalEntity $entity, bool $naming, ?SoldTo $only): array
     {
         $groups = [];
         $uncounted = [];
@@ -406,7 +415,8 @@ final class TaxPosition
                 $stretch['governing'],
                 $in,
                 RatesInForce::contestedRates($tax, $stretch['ambiguous']),
-                contestedReliefs: RatesInForce::contestedReliefs($stretch['ambiguous']),
+                $only,
+                RatesInForce::contestedReliefs($stretch['ambiguous']),
                 entity: $entity,
                 naming: $naming,
             );
@@ -526,6 +536,7 @@ final class TaxPosition
                 'from' => $group['from'],
                 'to' => $group['to'],
                 'lines' => $group['lines'],
+                'kind_not_said' => $group['kind_not_said'],
                 'base' => $base,
                 'tax' => $group['tax'],
                 'state' => $group['state'],
@@ -609,6 +620,7 @@ final class TaxPosition
         array $classified,
         ?Metric $refused,
         ?string $currency,
+        ?DocumentsThere $there,
     ): Metric {
         $clashes = $rates->ambiguous();
 
@@ -648,6 +660,7 @@ final class TaxPosition
 
         if ($classified['covered_rates'] === [] && $relieved === 0) {
             [$why, $whyAr] = match (true) {
+                $sales['shapes'] === 0 && $there !== null => $there->nothingSold(),
                 $sales['shapes'] === 0 => [
                     'There are no posted sales in this period for a rate to apply to.',
                     'لا توجد مبيعات مرحَّلة في هذه الفترة لتنطبق عليها نسبة.',
@@ -681,20 +694,22 @@ final class TaxPosition
             : ['The rest have no settled rate, or a value that could not be stated in one currency.',
                 'وما تبقّى لم تُحدَّد له نسبة أو تعذّر بيان قيمته بعملة واحدة.'];
 
+        [$open, $openAr] = $there?->whyOpen() ?? ['', ''];
+
         return Metric::estimated(
             Money::of($amount, (string) $currency),
-            $whole
+            trim(($whole
                 ? 'Each of this period\'s sales at the rate the rule approved for it, over all '.$sales['shapes'].' shapes of sale in the period.'
-                : 'Each of this period\'s sales at the rate the rule approved for it, over '.$covered.' of the '.$sales['shapes'].' shapes of sale in the period. '.$left,
+                : 'Each of this period\'s sales at the rate the rule approved for it, over '.$covered.' of the '.$sales['shapes'].' shapes of sale in the period. '.$left).' '.$open),
             [
                 'rates' => $classified['covered_rates'],
                 'shapes_covered' => $covered,
                 'shapes_in_period' => $sales['shapes'],
-                'covers_the_whole_period' => $whole,
+                'covers_the_whole_period' => $whole && $open === '',
             ],
-            $whole
+            trim(($whole
                 ? 'كل مبيعات هذه الفترة بالنسبة التي اعتمدتها القاعدة لها، على جميع أشكال البيع في الفترة وعددها '.$sales['shapes'].'.'
-                : 'كل مبيعات هذه الفترة بالنسبة التي اعتمدتها القاعدة لها، على '.$covered.' من أصل '.$sales['shapes'].' من أشكال البيع في الفترة. '.$leftAr,
+                : 'كل مبيعات هذه الفترة بالنسبة التي اعتمدتها القاعدة لها، على '.$covered.' من أصل '.$sales['shapes'].' من أشكال البيع في الفترة. '.$leftAr).' '.$openAr),
         );
     }
 

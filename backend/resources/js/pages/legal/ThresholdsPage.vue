@@ -20,13 +20,13 @@ import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import { legal as api } from '../../api/endpoints.js';
-import { isolateFigures } from '../../components/figureText.js';
+import { figure, isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { formatBucket, formatDateRange } from '../../lib/format.js';
-import { formatPercent } from '../../lib/money.js';
+import { formatDecimal, formatPercent } from '../../lib/money.js';
 import { windowText } from '../../lib/measuredOver.js';
 import { limitRows, nearestLimit } from '../../lib/thresholds.js';
 
@@ -55,13 +55,21 @@ function whose({ tax, jurisdiction: place }) {
 }
 const reasonFor = (row) => inThisLanguage(row.reason, row.reason_ar);
 /** The server words one refusal for the figure and for the limit; the figure has said it already. */
-const saidByFigure = (row) => figureNotes([{ label: '', metric: row.figure }], { t, locale: locale.value }).length > 0;
+const saidByFigure = (row) => !row.atLeast && figureNotes([{ label: '', metric: row.figure }], { t, locale: locale.value }).length > 0;
 const shareOf = (row) => formatPercent(row.share, { locale: locale.value, decimals: 1 });
+/** Whose books are read: Odoo's, or the entries of a company that is not there. */
+const books = computed(() => inThisLanguage(payload.value?.books?.said, payload.value?.books?.said_ar));
+
+/** The most it can be, in a line of text. A number of sales is in no currency. */
+const mostOf = ({ upTo }) => figure(formatDecimal(upTo.value, { decimals: upTo.decimals, locale: locale.value }), upTo.currency);
+const kindOf = (row) => (row.unit === 'count' ? 'count' : 'money');
+/** Why the figure is not the whole of it, and how much more there may be. */
+const apart = (row) => (row.upTo ? [t('legal.threshold.upTo', { most: mostOf(row) }), inThisLanguage(row.because, row.because_ar)] : [t('legal.threshold.atLeast')]);
+const roomOf = (row) => t(`legal.threshold.${row.over ? 'passedBy' : 'headroom'}${row.atLeast ? 'AtLeast' : ''}`);
 
 /** What is measured and over which window, in the server's own name for the figure. */
 function measured(row) {
-    const figure = meta.value.figures?.[row.measures];
-    const name = figure ? inThisLanguage(figure.label, figure.label_ar) : t('legal.threshold.figure');
+    const name = row.measures_name ? inThisLanguage(row.measures_name.en, row.measures_name.ar) : t('legal.threshold.figure');
 
     return row.measured_over ? t('legal.threshold.over', { figure: name, window: windowText(row.measured_over, { t, tn }) }) : name;
 }
@@ -112,12 +120,13 @@ const method = computed(() => {
       />
 
       <template v-else>
-        <LeadFigure :label="measured(nearest)" :metric="nearest.figure">
+        <LeadFigure :label="measured(nearest)" :metric="nearest.figure" :kind="kindOf(nearest)">
           <template #answer>
             <div v-if="nearest.share !== null" class="used">
               <ProgressBar :percent="nearest.share" :tone="nearest.over ? 'warning' : 'brand'" :label="t('legal.threshold.used')" />
-              <p class="used__share">{{ isolateFigures(t('legal.threshold.shareUsed', { share: shareOf(nearest) })) }}</p>
+              <p class="used__share">{{ isolateFigures(t(nearest.atLeast ? 'legal.threshold.shareAtLeast' : 'legal.threshold.shareUsed', { share: shareOf(nearest) })) }}</p>
             </div>
+            <p v-if="nearest.atLeast" class="outlook">{{ apart(nearest).join(' ') }}</p>
             <p v-if="['error', 'offline'].includes(forecast.state.value)" class="outlook">{{ t('legal.threshold.outlookFailed') }}</p>
             <p v-else-if="outlook(nearest)" class="outlook">
               {{ isolateFigures(outlook(nearest)) }}
@@ -134,7 +143,7 @@ const method = computed(() => {
             <dt>{{ t('legal.threshold.limit') }}</dt>
             <dd><MoneyText :metric="nearest.limit" /></dd>
             <template v-if="nearest.room">
-              <dt>{{ nearest.over ? t('legal.threshold.passedBy') : t('legal.threshold.headroom') }}</dt>
+              <dt>{{ roomOf(nearest) }}</dt>
               <dd><MoneyText :metric="nearest.room" /></dd>
             </template>
             <template v-if="windowOf(nearest)">
@@ -156,10 +165,14 @@ const method = computed(() => {
               <bdi>{{ titleOf(row) }}</bdi>
               <p v-if="whose(row)" class="note">{{ whose(row) }}</p>
               <p class="note">{{ measured(row) }}</p>
+              <p v-if="row.upTo" class="note">{{ inThisLanguage(row.because, row.because_ar) }}</p>
               <p v-if="reasonFor(row)" class="note">{{ reasonFor(row) }}</p>
               <p v-if="outlook(row)" class="note">{{ isolateFigures(outlook(row)) }}</p>
             </template>
-            <template #cell-figure="{ value }"><FigureValue :metric="value" /></template>
+            <template #cell-figure="{ row, value }">
+              <FigureValue :metric="value" :kind="kindOf(row)" />
+              <p v-if="row.atLeast" class="note">{{ row.upTo ? t('legal.threshold.upToMost', { most: mostOf(row) }) : t('legal.threshold.orMore') }}</p>
+            </template>
             <template #cell-limit="{ value }"><FigureValue :metric="value" /></template>
             <template #cell-share="{ row }">{{ row.share === null ? '—' : shareOf(row) }}</template>
             <template #cell-state="{ row }">
@@ -171,7 +184,8 @@ const method = computed(() => {
 
       <ExplainNotes
         :notes="[
-          payload && tn('legal.frame.companiesCounted', payload.companies_counted),
+          books,
+          payload && payload.books?.read_from !== 'own_entries' && tn('legal.frame.companiesCounted', payload.companies_counted),
           payload?.companies_excluded_unverified > 0 && tn('legal.frame.companiesExcluded', payload.companies_excluded_unverified),
           meta.crossing_note,
           ...method,

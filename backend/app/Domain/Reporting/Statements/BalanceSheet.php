@@ -22,7 +22,33 @@ final class BalanceSheet
 {
     public const COLUMNS = ['amount'];
 
+    private const CLAIMS = ['Total liabilities and equity', 'إجمالي الالتزامات وحقوق الملكية'];
+
     public function __construct(private readonly LedgerBalances $ledger) {}
+
+    /**
+     * The lines it can have whatever the company, in the order they are printed and by the key each
+     * is found under. An account is one company's own, so none is among them.
+     *
+     * @return array<string, array{0: string, 1: string}> key => [label, label in Arabic]
+     */
+    public static function lines(): array
+    {
+        $lines = [];
+
+        foreach ([Accounts::ASSETS, Accounts::LIABILITIES, Accounts::EQUITY] as $side) {
+            foreach (Accounts::balanceTypes() as $type => [$of, $label, $labelAr]) {
+                if ($of === $side) {
+                    $lines['type:'.$type] = [$label, $labelAr];
+                }
+            }
+
+            $lines += $side === Accounts::EQUITY ? self::results() : [];
+            $lines['total:'.$side] = self::totalOf($side);
+        }
+
+        return $lines + ['total:liabilities_and_equity' => self::CLAIMS];
+    }
 
     public function for(Company $company, string $from, string $to): Statement
     {
@@ -85,30 +111,18 @@ final class BalanceSheet
             }
 
             if ($side === Accounts::EQUITY) {
-                $lines[] = new StatementLine(
-                    'result_before', StatementLine::ACCOUNT,
-                    'Profit or loss of the periods before, not distributed',
-                    'أرباح أو خسائر الفترات السابقة غير الموزعة',
-                    ['amount' => $before],
-                );
-                $lines[] = new StatementLine(
-                    'result_of_period', StatementLine::ACCOUNT,
-                    'Profit or loss of this period',
-                    'أرباح أو خسائر هذه الفترة',
-                    ['amount' => $during],
-                );
-                $total = $total->plus($before)->plus($during);
+                foreach (['result_before' => $before, 'result_of_period' => $during] as $key => $result) {
+                    $lines[] = new StatementLine($key, StatementLine::ACCOUNT, ...self::results()[$key], amounts: ['amount' => $result]);
+                    $total = $total->plus($result);
+                }
             }
 
             $totals[$side] = $total;
-            $lines[] = new StatementLine('total:'.$side, StatementLine::TOTAL, 'Total '.strtolower($heading), 'إجمالي '.$headingAr, ['amount' => $total]);
+            $lines[] = new StatementLine('total:'.$side, StatementLine::TOTAL, ...self::totalOf($side), amounts: ['amount' => $total]);
         }
 
         $claims = $totals[Accounts::LIABILITIES]->plus($totals[Accounts::EQUITY]);
-        $lines[] = new StatementLine(
-            'total:liabilities_and_equity', StatementLine::TOTAL,
-            'Total liabilities and equity', 'إجمالي الالتزامات وحقوق الملكية', ['amount' => $claims],
-        );
+        $lines[] = new StatementLine('total:liabilities_and_equity', StatementLine::TOTAL, ...self::CLAIMS, amounts: ['amount' => $claims]);
 
         $unplaced = BigDecimal::zero();
 
@@ -148,6 +162,23 @@ final class BalanceSheet
         }
 
         return $books->drawn('balance_sheet', $from, $to, self::COLUMNS, $lines);
+    }
+
+    /** @return array<string, array{0: string, 1: string}> what the income and expense accounts came to, before the span and in it */
+    private static function results(): array
+    {
+        return [
+            'result_before' => ['Profit or loss of the periods before, not distributed', 'أرباح أو خسائر الفترات السابقة غير الموزعة'],
+            'result_of_period' => ['Profit or loss of this period', 'أرباح أو خسائر هذه الفترة'],
+        ];
+    }
+
+    /** @return array{0: string, 1: string} */
+    private static function totalOf(string $side): array
+    {
+        [$heading, $headingAr] = self::sideNames($side);
+
+        return ['Total '.strtolower($heading), 'إجمالي '.$headingAr];
     }
 
     /** @return array{0: string, 1: string} */

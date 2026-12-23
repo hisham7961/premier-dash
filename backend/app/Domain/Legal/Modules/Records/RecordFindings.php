@@ -46,6 +46,8 @@ final class RecordFindings
 
     public const NOT_CONFIRMED = 'not_confirmed';
 
+    public const READ_IN_ITS_PAPER = 'read_in_its_paper';
+
     /** Roles under which a provider handles personal data for the business. */
     private const HANDLES_DATA = ['processor', 'subprocessor', 'joint_controller', 'not_determined'];
 
@@ -80,6 +82,20 @@ final class RecordFindings
         };
 
         return [...$found, ...self::decision($record)];
+    }
+
+    /**
+     * How much was read in the paper an entry rests on that nobody has compared with the entry.
+     *
+     * Beside the others and not among them, because it is asked of the paper and not of the entry.
+     *
+     * @return array{key: string, en: string, ar: string}
+     */
+    public static function readInItsPaper(int $waiting): array
+    {
+        return self::say(self::READ_IN_ITS_PAPER,
+            sprintf('Read in its document and not compared with this entry yet: %d.', $waiting),
+            sprintf('ما قُرئ في مستنده ولم يُقارَن بهذا القيد بعد: %d.', $waiting));
     }
 
     /** @return list<array{key: string, en: string, ar: string}> */

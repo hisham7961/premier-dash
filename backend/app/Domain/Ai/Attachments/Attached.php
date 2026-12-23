@@ -58,7 +58,7 @@ final class Attached
                 $shape === [] ? '' : ', '.implode(', ', $shape),
                 $attachment->hasText()
                     ? ' — call read_attachment with this id to read it.'
-                    : ' — NOTHING COULD BE READ FROM THIS FILE ('.$attachment->state.'). Say so; do not guess at its contents.',
+                    : ' — NOTHING COULD BE READ FROM THIS FILE ('.$attachment->standing().'). Say so; do not guess at its contents.',
             );
         }
 
@@ -107,6 +107,11 @@ final class Attached
         foreach ($attachments as $attachment) {
             if (! $attachment->hasText()) {
                 $notes[] = self::unreadable($attachment);
+            } elseif ($attachment->recognised() !== null) {
+                $notes[] = [
+                    'en' => 'The words of '.$attachment->original_name.' were recognised from a picture, so some of them, and figures in particular, may be wrong.',
+                    'ar' => 'قُرئت كلمات '.$attachment->original_name.' من صورة بالتعرّف على النصوص، فقد يكون في بعضها، وفي الأرقام خاصةً، خطأ.',
+                ];
             }
 
             $flags = array_values(array_filter(
@@ -139,13 +144,31 @@ final class Attached
     {
         $name = $attachment->original_name;
 
-        return match ($attachment->state) {
-            AiAttachment::NO_TEXT_LAYER => [
-                'en' => $name.' is a scan with no machine-readable text. Premier has no text recognition, '
-                    .'so nothing in it was read.',
-                'ar' => $name.' مسح ضوئي لا يحتوي على نصّ قابل للقراءة آلياً. لا يملك بريمير قدرة على '
-                    .'التعرّف على الحروف، فلم يُقرأ منه شيء.',
+        return match ($attachment->standing()) {
+            AiAttachment::WAITING => $attachment->whyUnread() === AiAttachment::READING_QUEUED
+                ? [
+                    'en' => $name.' is still being read, so this answer does not rest on it. Ask again once that is done.',
+                    'ar' => 'ما زال '.$name.' قيد القراءة، فلا يستند هذا الجواب إليه. أعد السؤال عند انتهائها.',
+                ]
+                : [
+                    'en' => $name.' is waiting for the malware scan, so nothing in it was read.',
+                    'ar' => $name.' بانتظار فحص البرمجيات الخبيثة، فلم يُقرأ منه شيء.',
+                ],
+            AiAttachment::QUARANTINED => [
+                'en' => 'A malware scan found something in '.$name.', so nothing in it was read.',
+                'ar' => 'عثر فحص البرمجيات الخبيثة على شيء في '.$name.'، فلم يُقرأ منه شيء.',
             ],
+            AiAttachment::NO_TEXT_LAYER => ($attachment->summary['recognition']['available'] ?? false) === true
+                ? [
+                    'en' => 'The pages of '.$name.' are pictures, and text recognition found no words in them.',
+                    'ar' => 'صفحات '.$name.' صور، ولم يجد التعرّف على النصوص فيها كلمات.',
+                ]
+                : [
+                    'en' => $name.' is a scan with no machine-readable text. There is no text recognition here, '
+                        .'so nothing in it was read.',
+                    'ar' => $name.' مسح ضوئي لا يحتوي على نصّ قابل للقراءة آلياً، ولا توجد هنا خدمة للتعرّف على '
+                        .'النصوص، فلم يُقرأ منه شيء.',
+                ],
             AiAttachment::UNREADABLE_TEXT => [
                 'en' => 'The text in '.$name.' could not be decoded, so nothing in it was read.',
                 'ar' => 'تعذّر فكّ ترميز النصّ في '.$name.'، فلم يُقرأ منه شيء.',

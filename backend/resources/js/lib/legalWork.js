@@ -16,6 +16,22 @@ export const byDue = (items) => DUE_STATES
 /** What each thing a holder may say makes of the work. */
 export const STEP_STATES = { start: 'in_progress', resume: 'in_progress', stop: 'blocked', done: 'done' };
 
+/** In a menu of people: the work nobody has. */
+export const NOBODY = 'nobody';
+
+/** What the list of everybody's work is asked for, from the one choice of a person. */
+export function whoseWork({ person, ...rest }) {
+    if (!person) return rest;
+
+    return person === NOBODY ? { ...rest, unassigned: 1 } : { ...rest, assigned_to: person };
+}
+
+/** The colour each state of a piece of work is said in. */
+export const WORK_TONES = { open: 'neutral', in_progress: 'info', blocked: 'warning', done: 'positive', cancelled: 'neutral' };
+
+/** Of the work about a register entry or a requirement: a review that was asked for and is not finished. */
+export const isOpenReview = ({ what, state }) => what.code === 'compliance_review' && !['done', 'cancelled'].includes(state.code);
+
 /** What usually comes next, first. Work that ends with a decision elsewhere is not finished from a list. */
 export function stepsFor({ kind, state, closes_here: closesHere, may_hand_on: mayHandOn }) {
     if (kind.code !== 'task') return [];
