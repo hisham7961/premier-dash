@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tax\RateBasis;
+use App\Domain\Legal\Tax\TaxType;
+use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
@@ -28,6 +34,8 @@ final class FilingPreparersTest extends TestCase
         parent::setUp();
 
         $this->seedAFilingDesk();
+        // Without a cost of what was sold the profit of the month is not known, and no tax on it is stated.
+        $this->journalEntry($this->company, '2026-11-28', [['5000', '100', '0'], ['1200', '0', '100']]);
         $this->signedPeriod($this->owner, $this->company, 'month', '2026-11-30');
     }
 
@@ -91,6 +99,45 @@ final class FilingPreparersTest extends TestCase
         self::assertSame(LegalFiling::IN_REVIEW, $this->statusOf($id));
         $this->decided($id, 'approval', by: $approves)->assertOk();
         self::assertSame(LegalFiling::APPROVED, $this->statusOf($id));
+    }
+
+    /** An adjustment sets the amount and asks nobody else, so whoever wrote it prepared the return that states it. */
+    #[Test]
+    public function whoever_set_the_amount_of_a_profit_tax_says_no_yes_to_its_return(): void
+    {
+        $this->approvedRule($this->jurisdiction, RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME], key: 'profit.standard', packCode: 'FIX.profit', topic: 'corporate_tax', publish: false);
+        $this->approvedRule($this->jurisdiction, RuleOutcome::RATE, ['rate' => '100', 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME, 'basis' => RateBasis::ADDED_BACK], key: 'profit.fines', packCode: 'FIX.profit', topic: 'corporate_tax');
+        // Formed in the month, so that no loss of an earlier year is asked about.
+        LegalEntity::query()->withoutGlobalScopes()->whereKey($this->entity->id)->update(['formation_date' => '2026-11-01']);
+        [$adjusts, $removes, $elsewhere, $opens] = [$this->somebody(), $this->somebody(), $this->somebody(), $this->somebody()];
+        $adjusted = fn (User $by, string $from): TestResponse => $this->callAs($by, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments', [
+            'company_id' => $this->company->id, 'period_from' => $from, 'period_to' => '2026-11-30', 'direction' => 'added_back',
+            'name' => 'Traffic fines', 'rule_key' => 'profit.fines', 'amount' => '100', 'basis' => 'Example letter of an example department.',
+        ])->assertCreated();
+        $taken = (int) $adjusted($this->owner, '2026-11-01')->json('data.id');
+        $this->callAs($removes, 'DELETE', '/api/v1/legal/tax-adjustments/'.$taken, ['reason' => 'Counted twice by the fixture.'])->assertNoContent();
+        $adjusted($adjusts, '2026-11-01');
+        // For another period, which this return says nothing about.
+        $adjusted($elsewhere, '2026-01-01');
+
+        $form = $this->adoptedForm([[
+            'key' => 'T1', 'label' => 'Tax on profit', 'label_ar' => 'الضريبة على الأرباح', 'type' => 'money',
+            'source' => 'figure', 'from' => 'corporate_tax.'.CorporateTaxComputation::DUE, 'required' => true,
+        ]]);
+        $id = (int) $this->opening(['form_definition_id' => $form], $opens)->assertCreated()->json('data.id');
+        $this->callAs($opens, 'POST', self::FILINGS.'/'.$id.'/documents', ['format' => 'csv'])->assertCreated();
+
+        foreach (['review', 'approval'] as $stage) {
+            $this->callAs($opens, 'POST', self::FILINGS.'/'.$id.'/'.$stage)->assertCreated();
+
+            foreach ([$this->owner, $adjusts, $removes] as $person) {
+                $waiting = $this->filingSeenBy($person, $id)['waiting'];
+                self::assertSame([false, true], [$waiting['may_decide'], $waiting['you_prepared_it']]);
+                $this->decided($id, $stage, by: $person)->assertUnprocessable()->assertJsonPath('problems', ['you_prepared_it']);
+            }
+
+            $this->decided($id, $stage, by: $elsewhere)->assertOk();
+        }
     }
 
     /** What an amendment takes over was approved by somebody else. Who prepared the first may answer for the second. */
