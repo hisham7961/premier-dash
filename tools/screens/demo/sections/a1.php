@@ -72,7 +72,7 @@ return static function (LegalDemoWorld $world): void {
         Permissions::TAX_PREPARE_CALCULATIONS, Permissions::TAX_PREPARE_RETURNS, Permissions::TAX_EXPORT,
         Permissions::LEGAL_PREPARE_CLOSING,
     ]);
-    $reviewer = $world->person('Example outside accountant', 'outside.accountant@example.test', [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::REPORTS_VIEW_COMBINED]);
+    $reviewer = $world->person('Example outside accountant', 'outside.accountant@example.test', [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::REPORTS_VIEW_COMBINED, Permissions::LEGAL_REVIEW_CLOSING]);
 
     $paper = static function (string $name, string $says): UploadedFile {
         $path = tempnam(sys_get_temp_dir(), 'a1');
