@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\User;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Which halves of a tax position a reader may see.
@@ -77,6 +78,23 @@ final readonly class TaxDisclosure
             $recorded === null ? null : self::withheld($recorded, $user),
             $modelled === null ? null : self::withheld($modelled, $user),
         );
+    }
+
+    /**
+     * The same for a page that is nothing but these figures, which is refused to whoever may see none
+     * of them. The one permission both halves take is named where it is what is missing.
+     */
+    public static function demandedOf(User $reader): self
+    {
+        $may = self::visibleTo($reader);
+
+        if (! $may->allowsAnything()) {
+            throw $reader->hasPermission(Permissions::TAX_VIEW_EXPOSURE)
+                ? new AccessDeniedHttpException((string) __('legal.tax_position_needs_a_figure_permission'))
+                : MissingPermission::of(Permissions::TAX_VIEW_EXPOSURE, $reader);
+        }
+
+        return $may;
     }
 
     /**

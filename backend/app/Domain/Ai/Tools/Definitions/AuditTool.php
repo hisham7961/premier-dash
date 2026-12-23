@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -16,6 +17,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
+use App\Domain\Intelligence\Audit\LedgerCheck;
 
 /**
  * "Do the books hold together?" — answered by queries, not by a second opinion.
@@ -37,7 +39,7 @@ use App\Domain\Intelligence\Audit\CheckResult;
  * a reader needs to go and look, and is why this tool's ceiling is internal rather than
  * confidential.
  */
-final class AuditTool implements AiTool
+final class AuditTool implements AiTool, OpensMore
 {
     public function __construct(private readonly BooksAudit $audit) {}
 
@@ -90,6 +92,15 @@ final class AuditTool implements AiTool
         // The audit itself needs no more than the dashboard; each check carries its own
         // requirement and `BooksAudit` enforces those, naming what it withheld.
         return Permissions::DASHBOARD_VIEW;
+    }
+
+    /** Every check reads its own part of the books, and one the reader may not read is named as left out. */
+    public function opens(array $arguments): array
+    {
+        return array_values(array_unique(array_merge(...array_values(array_map(
+            static fn (LedgerCheck $check): array => $check->permission() === null ? [] : Permissions::figuresNeed($check->permission()),
+            $this->audit->checks(),
+        )))));
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

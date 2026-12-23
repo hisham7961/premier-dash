@@ -52,7 +52,9 @@ final readonly class Profitability implements ExecutiveStep
 
     public function opens(): array
     {
-        return [Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_TAX];
+        return [
+            Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE,
+        ];
     }
 
     public function take(StepAt $at): StepTold

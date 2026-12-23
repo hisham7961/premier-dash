@@ -54,7 +54,7 @@ final readonly class Taxes implements ExecutiveStep
 
     public function opens(): array
     {
-        return [Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
+        return [...TaxDisclosure::RECORDED, ...TaxDisclosure::MODELLED];
     }
 
     public function take(StepAt $at): StepTold

@@ -255,6 +255,7 @@ final class FilingDocuments
                 'outcome' => $document->validation['outcome'] ?? null,
             ], actor: $by, companyId: (int) $filing->company_id);
 
+            $filing->forceFill(['prepared_by' => $filing->preparers($by)])->save();
             $this->register->sendBack($filing, $by, 'document_made');
 
             return $document->load(['export', 'taxonomy']);

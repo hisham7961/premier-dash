@@ -22,9 +22,11 @@ use App\Models\AppSetting;
  *   should be, deciding is the authority.
  * - **`second_person`** — whether the requester may also be the decider. Default false, because V4
  *   §4 asks for "an authorized human approval", singular, and a single-owner business must not be
- *   locked out of its own filings. True only where the act changes what the platform itself will
- *   do to a person — enforcement, and cross-connection consolidation — because there a mistake is
- *   not recoverable by filing again.
+ *   locked out of its own records. True where the act changes what the platform itself will do to
+ *   a person — enforcement, and cross-connection consolidation — because there a mistake is not
+ *   recoverable by filing again; and true for every figure of tax, every return and every change to
+ *   how tax is worked out, because the owner decided that whoever prepares one is never the one who
+ *   approves it. The owner is held to that like everybody else.
  * - **`single_use`** — whether the approval is spent when it is acted on. True for everything that
  *   leaves Premier. §29 names "repeated external action attempts" as a scenario to test; a
  *   single-use approval is how that test can pass.
@@ -184,15 +186,9 @@ final class ApprovalOperation
      * the accounts until a revised estimate supersedes it, and an approval that quietly expired
      * would leave a figure nobody had approved.
      *
-     * No second person. Approving one changes a figure this platform reports, which argues for
-     * two — but it is reversible by superseding, nothing leaves the building, and the digest it is
-     * spent on means it cannot be carried silently to a different number. `RULE_MERGE` takes a
-     * second person because getting it wrong removes a filing from every entity in a jurisdiction
-     * at once; this is one estimate for one period, and reversible.
-     *
-     * So `legal.manage_obligations` and `legal.approve_actions` being two grants separates two
-     * people only where a business gives them to two people. Somebody holding both may approve what
-     * they proposed, and nothing in this platform may be written as though they could not.
+     * A second person, always. Preparing a figure of tax and reviewing it are two permissions, and
+     * holding both does not make one person into two: whoever asked for the approval does not give
+     * it, and neither does whoever put the figure forward, whoever asked.
      */
     public const TAX_PROVISION_APPROVE = 'legal.tax_provision.approve';
 
@@ -205,10 +201,8 @@ final class ApprovalOperation
      * interpretation of a law, which is what that flag is for.
      *
      * The eligibility is signed along with the amount. Moving a credit from uncertain to eligible
-     * is therefore not an edit: it is a revision, and costs an approval of its own.
-     *
-     * No second person, for the provision's reason — one credit, superseded as easily as approved,
-     * and nothing has left the building.
+     * is therefore not an edit: it is a revision, and costs an approval of its own, by somebody else
+     * again.
      */
     public const TAX_CREDIT_APPROVE = 'legal.tax_credit.approve';
 
@@ -219,9 +213,8 @@ final class ApprovalOperation
      * it. `qualified_reviewer` is true for that reason and for the provision's, since a taxable
      * result is accounting profit after adjustments somebody had to judge.
      *
-     * It is still reversible, and more completely than most things here. No balance is stored, so
-     * superseding a result corrects every later period at once and leaves no stale total behind,
-     * which is what keeps this at one authorised person and not two.
+     * No balance is stored, so superseding a result corrects every later period at once and leaves
+     * no stale total behind. It takes two people all the same, like every figure of tax.
      */
     public const TAX_PERIOD_RESULT_APPROVE = 'legal.tax_period_result.approve';
 
@@ -230,7 +223,7 @@ final class ApprovalOperation
      *
      * A revision keeps the period of what it revises, so a figure approved against the wrong year
      * could be replaced by nothing. Taking one off changes what the accounts carry exactly as
-     * putting it on did, so it costs what putting it on cost.
+     * putting it on did, so it costs what putting it on cost, the second person included.
      */
     public const TAX_LEDGER_RELEASE = 'legal.tax_ledger.release';
 
@@ -309,6 +302,10 @@ final class ApprovalOperation
      * Both are bound to the bytes of one file. Making the document again, or a figure moving under
      * it, leaves the signature on the file it was given for. Neither sends anything to anybody:
      * that is `FILING_SUBMIT_EXTERNAL`, which is asked for separately and spent once.
+     *
+     * Whoever opened the return, wrote in it or made its document gives none of the three. The
+     * review is given by anybody else who may prepare a return or approve one, and the approval by
+     * whoever may approve one, who can be the person who reviewed it.
      */
     public const FILING_REVIEW = 'legal.filing.review';
 
@@ -365,30 +362,32 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => false,
             ],
+            // Every figure of tax takes two people: preparing one and reviewing it are two permissions,
+            // and nobody reviews what they prepared, whatever they hold.
             self::TAX_PROVISION_APPROVE => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
-                'second_person' => false,
+                'permission' => Permissions::TAX_REVIEW_CALCULATIONS,
+                'second_person' => true,
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
             ],
             self::TAX_CREDIT_APPROVE => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
-                'second_person' => false,
+                'permission' => Permissions::TAX_REVIEW_CALCULATIONS,
+                'second_person' => true,
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
             ],
             self::TAX_PERIOD_RESULT_APPROVE => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
-                'second_person' => false,
+                'permission' => Permissions::TAX_REVIEW_CALCULATIONS,
+                'second_person' => true,
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
             ],
             self::TAX_LEDGER_RELEASE => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
-                'second_person' => false,
+                'permission' => Permissions::TAX_REVIEW_CALCULATIONS,
+                'second_person' => true,
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
@@ -466,8 +465,8 @@ final class ApprovalOperation
                 'qualified_reviewer' => false,
             ],
             self::FILING_SUBMIT_EXTERNAL => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
-                'second_person' => false,
+                'permission' => Permissions::TAX_APPROVE_RETURNS,
+                'second_person' => true,
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24,
                 'qualified_reviewer' => true,
@@ -654,16 +653,16 @@ final class ApprovalOperation
             ],
 
             self::FILING_REVIEW => [
-                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
-                'second_person' => false,
+                'permission' => Permissions::TAX_PREPARE_RETURNS,
+                'second_person' => true,
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
                 'fresh_password' => true,
             ],
             self::FILING_APPROVE => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
-                'second_person' => false,
+                'permission' => Permissions::TAX_APPROVE_RETURNS,
+                'second_person' => true,
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
@@ -755,8 +754,8 @@ final class ApprovalOperation
             ],
 
             self::TRANSFER_PRICING_APPROVE => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
-                'second_person' => false,
+                'permission' => Permissions::TAX_REVIEW_CALCULATIONS,
+                'second_person' => true,
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
@@ -779,8 +778,8 @@ final class ApprovalOperation
                 'qualified_reviewer' => true,
             ],
             self::TAX_STANDING_CONCLUDE => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
-                'second_person' => false,
+                'permission' => Permissions::TAX_REVIEW_CALCULATIONS,
+                'second_person' => true,
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,

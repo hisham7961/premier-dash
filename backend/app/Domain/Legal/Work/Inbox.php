@@ -8,7 +8,6 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
-use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\Documents\CorrespondenceThread;
@@ -194,7 +193,8 @@ final class Inbox
     }
 
     /**
-     * Requests this reader may decide, leaving out their own where a second person is asked for.
+     * Requests this reader may decide, leaving out what they asked for or prepared where that takes
+     * somebody else.
      *
      * @return list<array<string, mixed>>
      */
@@ -203,9 +203,8 @@ final class Inbox
         $items = [];
         $pending = Approval::query()->pending()->with('requester:id,name')->orderBy('id')->get();
         $withheld = $this->letters->withheldAmong($pending);
-        $mine = $pending->filter(fn (Approval $request): bool => $this->gate->mayDecideThis($reader, $request)
-            && ! in_array((int) $request->id, $withheld, true)
-            && ! ((int) $request->requested_by === (int) $reader->id && ApprovalOperation::needsASecondPerson((string) $request->operation)));
+        $mine = $pending->filter(fn (Approval $request): bool => ! in_array((int) $request->id, $withheld, true)
+            && $this->gate->mayAnswer($reader, $request));
         $pages = RequestedRecords::pagesOf($mine);
 
         foreach ($mine as $request) {

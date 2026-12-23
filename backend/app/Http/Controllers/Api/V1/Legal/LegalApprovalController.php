@@ -404,6 +404,8 @@ class LegalApprovalController extends Controller
             'consumed_at' => $row->consumed_at?->toIso8601String(),
             'needs_a_second_person' => $second,
             'needs_a_stated_qualification' => ApprovalOperation::needsAQualifiedReviewer($row->operation),
+            // Said beside the button that is not there: their permission is not what stops them.
+            'you_prepared_it' => $row->status === Approval::PENDING && $user !== null && $this->gate->prepared($user, $row),
             'may_decide' => $this->mayDecideNow($row, $user),
             'is_mine' => $mine,
             // Whatever it is about. The route asks, so there is no weaker way in.
@@ -455,11 +457,9 @@ class LegalApprovalController extends Controller
     /** Whether this reader could answer this one now, with everything the gate asks that can be told beforehand. */
     private function mayDecideNow(Approval $row, ?User $user): bool
     {
-        return $row->status === Approval::PENDING
-            && $user !== null
-            && $this->gate->mayDecideThis($user, $row)
+        return $user !== null
             && ! in_array((int) $row->id, $this->withheld, true)
-            && ! (ApprovalOperation::needsASecondPerson($row->operation) && (int) $row->requested_by === (int) $user->id);
+            && $this->gate->mayAnswer($user, $row);
     }
 
     /**

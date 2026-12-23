@@ -1017,18 +1017,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | engaged for that alone, and the screen discloses what the rest of finance does not:
         | which jurisdictions the business is registered in, which fiscal positions it applies,
         | and where the owner's own record and Odoo's posting disagree.
+        |
+        | The settings are behind `tax.view_registrations` besides, and where they disagree with the
+        | books behind `tax.view_exposure` too, because that names amounts. Changing one takes
+        | `tax.manage_settings`, or `tax.manage_registrations` for the registration in it, which the
+        | controller asks field by field. All of them can be held for one company and not for another.
         */
         Route::prefix('tax')->name('tax.')->group(function (): void {
             Route::get('settings', [TaxController::class, 'settings'])
-                ->middleware(['permission:finance.view', 'permission:finance.view_tax'])->name('settings');
+                ->middleware(['permission:finance.view', 'permission:finance.view_tax', 'permission:tax.view_registrations'])->name('settings');
             Route::get('consistency', [TaxController::class, 'consistency'])
-                ->middleware(['permission:finance.view', 'permission:finance.view_tax'])->name('consistency');
+                ->middleware(['permission:finance.view', 'permission:finance.view_tax', 'permission:tax.view_registrations', 'permission:tax.view_exposure'])->name('consistency');
             Route::put('settings/{company}', [TaxController::class, 'updateSettings'])
                 ->whereNumber('company')
-                ->middleware('permission:admin.manage_settings')->name('settings.update');
+                ->middleware('permission:tax.manage_settings|tax.manage_registrations')->name('settings.update');
             Route::put('taxes/{tax}/category', [TaxController::class, 'assignCategory'])
                 ->whereNumber('tax')
-                ->middleware('permission:admin.manage_settings')->name('category.assign');
+                ->middleware('permission:tax.manage_settings')->name('category.assign');
         });
 
         /*
@@ -2913,9 +2918,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *                                     address for them.
                  *   `legal.view_financial_exposure`   the modelled liability and the gap to the
                  *                                     record, which is what that grant names.
+                 *   `tax.view_exposure`               either of them: both are amounts of tax.
                  *
-                 * Neither figure permission is middleware, because a reader holding one of the two
-                 * gets that half and the other named: a figure that vanishes reads as nought.
+                 * No figure permission is middleware, because a reader holding one half gets it and
+                 * the other named: a figure that vanishes reads as nought.
                  */
                 Route::get('entities/{entity}/tax-position', [LegalTaxPositionController::class, 'show'])
                     ->whereNumber('entity')->name('entities.tax-position');
@@ -2987,19 +2993,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  * One set of routes for the three, written once. They are one lifecycle, and what a
                  * step costs must not depend on which register somebody is standing in.
                  *
-                 *   `legal.view_financial_exposure`  read a register. The same grant `TaxPosition`
-                 *                                    charges for `tax_estimated`, for the same
-                 *                                    disclosure, rather than a new one nobody has
-                 *                                    assigned.
-                 *   `legal.manage_obligations`       propose, ask for the approval, withdraw, and
+                 *   `legal.view_financial_exposure`  read a register, with `tax.view_exposure`. The
+                 *                                    same two `TaxPosition` charges for
+                 *                                    `tax_estimated`, for the same disclosure.
+                 *   `tax.prepare_calculations`       propose, ask for the approval, withdraw, and
                  *                                    propose a revision. None of them changes what
                  *                                    is carried, and none of them answers with a
                  *                                    figure.
-                 *   `legal.approve_actions`          approve and reject. The permission the three
+                 *   `tax.review_calculations`        approve and reject. The permission the three
                  *                                    operations' own catalogue entries name.
                  *
-                 * Two grants, so that a business can give them to two people. Somebody holding both
-                 * may approve what they proposed, and `ApprovalOperation` says why.
+                 * Two people, whatever either of them holds: whoever proposed a figure does not
+                 * approve it, and `ApprovalOperation` says why.
                  *
                  * Approving is deliberately two calls. `ApprovalGate` is the only writer of
                  * `approvals` and the only thing that leaves the audit row; an endpoint that
@@ -3012,22 +3017,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ] as [$register, $entry, $controller]) {
                     Route::get('entities/{entity}/'.$register, [$controller, 'index'])
                         ->whereNumber('entity')
-                        ->middleware('permission:legal.view_financial_exposure')
+                        ->middleware(['permission:legal.view_financial_exposure', 'permission:tax.view_exposure'])
                         ->name('entities.'.$register.'.index');
 
                     Route::post('entities/{entity}/'.$register, [$controller, 'store'])
                         ->whereNumber('entity')
-                        ->middleware('permission:legal.manage_obligations')
+                        ->middleware('permission:tax.prepare_calculations')
                         ->name('entities.'.$register.'.store');
 
                     foreach ([
-                        ['approval', 'requestApproval', 'legal.manage_obligations'],
-                        ['withdraw', 'withdraw', 'legal.manage_obligations'],
-                        ['supersede', 'supersede', 'legal.manage_obligations'],
-                        ['release-approval', 'requestRelease', 'legal.manage_obligations'],
-                        ['approve', 'approve', 'legal.approve_actions'],
-                        ['reject', 'reject', 'legal.approve_actions'],
-                        ['release', 'release', 'legal.approve_actions'],
+                        ['approval', 'requestApproval', 'tax.prepare_calculations'],
+                        ['withdraw', 'withdraw', 'tax.prepare_calculations'],
+                        ['supersede', 'supersede', 'tax.prepare_calculations'],
+                        ['release-approval', 'requestRelease', 'tax.prepare_calculations'],
+                        ['approve', 'approve', 'tax.review_calculations'],
+                        ['reject', 'reject', 'tax.review_calculations'],
+                        ['release', 'release', 'tax.review_calculations'],
                     ] as [$step, $action, $permission]) {
                         Route::post($register.'/{'.$entry.'}/'.$step, [$controller, $action])
                             ->whereNumber($entry)
@@ -3050,27 +3055,28 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::get('entities/{entity}/tax-loss-schedule', [LegalLossScheduleController::class, 'show'])
                     ->whereNumber('entity')
-                    ->middleware('permission:legal.view_financial_exposure')
+                    ->middleware(['permission:legal.view_financial_exposure', 'permission:tax.view_exposure'])
                     ->name('entities.tax-loss-schedule');
 
                 /*
                  * Where an entity is registered for which tax, how far each matter of the tax centre
                  * is covered by an approved rule, and where it stands in each country's tax law.
                  *
-                 *   `legal.view`                read. What Odoo posted beside a registration costs
-                 *                               `finance.view_tax`, and a supplier's name
-                 *                               `legal.view_sensitive_parties`; each is said to be
-                 *                               withheld from a reader without it.
-                 *   `legal.manage_obligations`  put residence, nexus or a treaty claim to the rules.
-                 *   `legal.approve_actions`     record what a qualified person concluded, through the
+                 *   `tax.view_registrations`    read. What Odoo posted beside a registration costs
+                 *                               `finance.view_tax` with `tax.view_exposure`, and a
+                 *                               supplier's name `legal.view_sensitive_parties`; each
+                 *                               is said to be withheld from a reader without it.
+                 *   `tax.prepare_calculations`  put residence, nexus or a treaty claim to the rules.
+                 *   `tax.review_calculations`   record what a qualified person concluded, through the
                  *                               same two steps as an establishment abroad.
                  */
                 Route::prefix('entities/{entity}')->whereNumber(['entity', 'determination'])->group(function (): void {
-                    Route::get('tax-registrations', [LegalTaxRegistrationController::class, 'show'])->name('entities.tax-registrations');
+                    Route::get('tax-registrations', [LegalTaxRegistrationController::class, 'show'])
+                        ->middleware('permission:tax.view_registrations')->name('entities.tax-registrations');
                     Route::post('tax-standing', [LegalTaxRegistrationController::class, 'ask'])
-                        ->middleware('permission:legal.manage_obligations')->name('entities.tax-standing.ask');
+                        ->middleware('permission:tax.prepare_calculations')->name('entities.tax-standing.ask');
 
-                    Route::middleware(['permission:legal.approve_actions', 'reauth'])->group(function (): void {
+                    Route::middleware(['permission:tax.review_calculations', 'reauth'])->group(function (): void {
                         Route::post('tax-standing/{determination}/conclusion-request', [LegalPresenceController::class, 'requestConclusion'])
                             ->name('entities.tax-standing.conclusion.request');
                         Route::post('tax-standing/{determination}/conclusion', [LegalPresenceController::class, 'conclude'])
@@ -3082,8 +3088,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  * How a tax was worked out, line by line, and the workings somebody kept.
                  *
                  * What each costs is what the report of the same name costs, which the controller
-                 * asks the report itself. Keeping one takes an obligation's own grant as well: a
-                 * kept working is what a return is later checked against.
+                 * asks the report itself. Keeping one takes `tax.prepare_calculations` as well: a
+                 * kept working is what a return is later checked against. A file of one takes
+                 * `tax.export`.
                  */
                 Route::get('entities/{entity}/tax-working', [LegalTaxWorkingController::class, 'show'])
                     ->whereNumber('entity')->name('entities.tax-working');
@@ -3091,13 +3098,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('entity')->name('entities.tax-workings.index');
                 Route::post('entities/{entity}/tax-workings', [LegalTaxWorkingController::class, 'store'])
                     ->whereNumber('entity')
-                    ->middleware('permission:legal.manage_obligations')
+                    ->middleware('permission:tax.prepare_calculations')
                     ->name('entities.tax-workings.store');
                 Route::get('tax-workings/{working}', [LegalTaxWorkingController::class, 'opened'])
                     ->whereNumber('working')->name('tax-workings.show');
                 Route::post('tax-workings/{working}/workpaper', [LegalTaxWorkingController::class, 'workpaper'])
                     ->whereNumber('working')
-                    ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,tax_workpaper'])
+                    ->middleware(['permission:reports.export', 'permission:tax.export', 'throttle:exports', 'guardrail:export.produce,tax_workpaper'])
                     ->name('tax-workings.workpaper');
 
                 /*
@@ -3105,27 +3112,27 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  * asked back. A person records all of it after the event: no route here pays, files or
                  * asks for anything.
                  *
-                 *   `legal.view_financial_exposure`  the balances and the register behind them. What is
-                 *                                    due is also withheld from a reader who may not open
-                 *                                    the return it is on.
-                 *   `legal.manage_obligations`       record a payment, take one off, and carry a claim
+                 *   `legal.view_financial_exposure`  the balances and the register behind them, with
+                 *                                    `tax.view_exposure`. What is due is also withheld
+                 *                                    from a reader who may not open the return it is on.
+                 *   `tax.prepare_calculations`       record a payment, take one off, and carry a claim
                  *                                    from one step to the next
                  */
                 Route::get('entities/{entity}/tax-settlements', [LegalTaxSettlementController::class, 'index'])
                     ->whereNumber('entity')
-                    ->middleware('permission:legal.view_financial_exposure')
+                    ->middleware(['permission:legal.view_financial_exposure', 'permission:tax.view_exposure'])
                     ->name('entities.tax-settlements.index');
                 // What approved reliefs and treaties offer in place of the ordinary tax, for review.
                 Route::get('entities/{entity}/tax-alternatives', [LegalTaxAlternativesController::class, 'index'])
                     ->whereNumber('entity')
-                    ->middleware('permission:legal.view_financial_exposure')
+                    ->middleware(['permission:legal.view_financial_exposure', 'permission:tax.view_exposure'])
                     ->name('entities.tax-alternatives');
                 // What a late return or a late payment could cost, from approved penalty rules.
                 Route::get('entities/{entity}/tax-lateness', [LegalTaxLatenessController::class, 'show'])
                     ->whereNumber('entity')
-                    ->middleware('permission:legal.view_financial_exposure')
+                    ->middleware(['permission:legal.view_financial_exposure', 'permission:tax.view_exposure'])
                     ->name('entities.tax-lateness');
-                Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                Route::middleware('permission:tax.prepare_calculations')->group(function (): void {
                     Route::post('entities/{entity}/tax-payments', [LegalTaxSettlementController::class, 'storePayment'])
                         ->whereNumber('entity')->name('entities.tax-payments.store');
                     Route::delete('tax-payments/{payment}', [LegalTaxSettlementController::class, 'withdrawPayment'])
@@ -3145,19 +3152,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                 /*
                  * What stands between the profit in the books and the taxable one. A modelled figure
-                 * to read, and an obligation's own grant to record, as on the registers above.
+                 * to read, and part of a calculation to record, as on the registers above.
                  */
                 Route::get('entities/{entity}/tax-adjustments', [LegalTaxAdjustmentController::class, 'index'])
                     ->whereNumber('entity')
-                    ->middleware('permission:legal.view_financial_exposure')
+                    ->middleware(['permission:legal.view_financial_exposure', 'permission:tax.view_exposure'])
                     ->name('entities.tax-adjustments.index');
                 Route::post('entities/{entity}/tax-adjustments', [LegalTaxAdjustmentController::class, 'store'])
                     ->whereNumber('entity')
-                    ->middleware('permission:legal.manage_obligations')
+                    ->middleware('permission:tax.prepare_calculations')
                     ->name('entities.tax-adjustments.store');
                 Route::delete('tax-adjustments/{adjustment}', [LegalTaxAdjustmentController::class, 'destroy'])
                     ->whereNumber('adjustment')
-                    ->middleware('permission:legal.manage_obligations')
+                    ->middleware('permission:tax.prepare_calculations')
                     ->name('tax-adjustments.destroy');
 
                 /*
@@ -3178,18 +3185,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *   `finance.view_tax`                the recorded tax inside a finding, applied in
                  *                                     the presenter.
                  *   `legal.view_financial_exposure`   the modelled figure beside it, same place.
-                 *   `legal.manage_obligations`        open a sweep, advance one, or record a
-                 *                                     remediation request against a finding.
+                 *   `tax.view_exposure`               either of the two.
+                 *   `tax.prepare_calculations`        open a sweep and advance one: the tax of each
+                 *                                     period is worked out again.
+                 *   `legal.manage_obligations`        record a remediation request against a finding.
                  *
-                 * Neither figure grant is middleware, because a reader holding one of the two is
-                 * owed the finding with its figures NAMED as withheld: a figure that vanishes from
-                 * a payload reads as a figure that is nought, which is §4's mistake about coverage
-                 * and no better about tax.
+                 * No figure grant is middleware, because a reader holding one half is owed the
+                 * finding with its figures NAMED as withheld: a figure that vanishes from a payload
+                 * reads as a figure that is nought, which is §4's mistake about coverage and no
+                 * better about tax.
                  *
-                 * `legal.manage_obligations` IS middleware, because opening a sweep is a write and
-                 * there is nothing partial to serve a reader who may not make one. It is the grant
-                 * that already covers recording what a business owes and the evidence that closes
-                 * it, and an audit run is a record of the same kind — not a second authority.
+                 * What it takes to open a sweep IS middleware, because that is a write and there is
+                 * nothing partial to serve a reader who may not make one.
                  *
                  * Advancing is a POST, not a GET, because it settles periods and advances a stored
                  * cursor. A GET that did that would be advanced by a browser's prefetch.
@@ -3200,7 +3207,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('{run}', [LegalAuditController::class, 'show'])
                             ->whereNumber('run')->name('show');
 
-                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::middleware('permission:tax.prepare_calculations')->group(function (): void {
                             Route::post('/', [LegalAuditController::class, 'store'])->name('store');
                             Route::post('{run}/passes', [LegalAuditController::class, 'advance'])
                                 ->whereNumber('run')->name('advance');
@@ -3468,11 +3475,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *   `legal.view`                   read the register and one filing. What it says is
                  *                                  withheld from whoever may not read the reports
                  *                                  its figures come from.
-                 *   `legal.manage_obligations`     open one, fill it in, make its document, ask for
+                 *   `tax.prepare_returns`          open one, fill it in, make its document, ask for
                  *                                  its two signatures, record that it was handed in
-                 *                                  and what was heard back, and amend it.
-                 *   `legal.approve_actions`        give or refuse the final approval, ask for an act
+                 *                                  and what was heard back, and amend it. The review
+                 *                                  too, by somebody else who can prepare one.
+                 *   `tax.approve_returns`          give or refuse the final approval, ask for an act
                  *                                  of sending, and send.
+                 *   `tax.export`                   take its document away, where tax is in it.
                  *   `legal.manage_jurisdictions`   describe a form or a taxonomy, and record and
                  *                                  confirm an authority's address.
                  *   `legal.approve_rules`          withdraw a form or a taxonomy. Approving one is
@@ -3493,7 +3502,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{filing}/submission', [FilingSubmissionController::class, 'gate'])
                         ->whereNumber('filing')->name('submission.gate');
 
-                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                    Route::middleware('permission:tax.prepare_returns')->group(function (): void {
                         Route::post('/', [FilingController::class, 'store'])->name('store');
                         Route::patch('{filing}', [FilingController::class, 'update'])->whereNumber('filing')->name('update');
                         Route::put('{filing}/answers', [FilingController::class, 'answers'])->whereNumber('filing')->name('answers');
@@ -3517,7 +3526,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('filing')->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::FILING_REVIEW])->name('review.decide');
                     });
 
-                    Route::middleware('permission:legal.approve_actions')->group(function (): void {
+                    Route::middleware('permission:tax.approve_returns')->group(function (): void {
                         Route::post('{filing}/approval/decision', [FilingDecisionController::class, 'decideApproval'])
                             ->whereNumber('filing')->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::FILING_APPROVE])->name('approval.decide');
                         Route::post('{filing}/external-approval', [FilingSubmissionController::class, 'requestSending'])
@@ -3797,8 +3806,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::delete('{arrangement}/entries/{entry}', [LegalArrangementController::class, 'strike'])->name('entries.destroy');
                             Route::post('{arrangement}/evidence', [LegalArrangementController::class, 'attach'])->name('evidence.store');
                             Route::delete('{arrangement}/evidence/{paper}', [LegalArrangementController::class, 'detach'])->name('evidence.destroy');
-                            Route::post('{arrangement}/withholding', [LegalArrangementController::class, 'withholding'])->name('withholding');
                         });
+
+                        // What is to be held back from one payment under it: a tax worked out, not a paper filed.
+                        Route::post('{arrangement}/withholding', [LegalArrangementController::class, 'withholding'])
+                            ->middleware('permission:tax.prepare_calculations')->name('withholding');
                     });
 
                 Route::prefix('entities/{entity}/transfer-pricing')->name('entities.transfer-pricing.')
@@ -3809,14 +3821,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{workpaper}/export', [LegalTransferPricingController::class, 'export'])
                             ->middleware(['permission:reports.export', 'permission:finance.view', 'throttle:exports', 'guardrail:export.produce,transfer_pricing_workpaper'])->name('export');
 
-                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::middleware('permission:tax.prepare_calculations')->group(function (): void {
                             Route::post('/', [LegalTransferPricingController::class, 'store'])->name('store');
                             Route::patch('{workpaper}', [LegalTransferPricingController::class, 'update'])->name('update');
                             Route::post('{workpaper}/approval-request', [LegalTransferPricingController::class, 'requestApproval'])->name('approval.request');
                         });
 
                         Route::post('{workpaper}/approval', [LegalTransferPricingController::class, 'approve'])
-                            ->middleware(['permission:legal.approve_actions', 'reauth'])->name('approve');
+                            ->middleware(['permission:tax.review_calculations', 'reauth'])->name('approve');
                     });
 
                 Route::prefix('treaties')->name('treaties.')->whereNumber(['treaty', 'version'])->group(function (): void {

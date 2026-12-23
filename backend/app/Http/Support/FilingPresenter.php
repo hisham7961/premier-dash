@@ -139,7 +139,8 @@ final class FilingPresenter
                 'digest' => (string) $waiting->payload_digest,
                 'requested_by' => $waiting->requester?->name,
                 'requested_at' => $waiting->requested_at?->toIso8601String(),
-                'may_decide' => $this->gate->mayDecideThis($reader, $waiting),
+                'may_decide' => $this->gate->mayAnswer($reader, $waiting),
+                'you_prepared_it' => $this->gate->prepared($reader, $waiting),
             ],
             'submissions' => LegalFilingSubmission::query()
                 ->where('legal_filing_id', '=', $filing->id)

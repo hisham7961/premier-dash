@@ -100,7 +100,8 @@ final readonly class EstablishmentConclusions
                 'conclusion' => $conclusion,
                 'conclusion_note' => trim($why),
                 'approval_id' => (int) $approval->id,
-                'concluded_by' => (int) $by->id,
+                // Whoever answered for it, which is not always whoever wrote it down here.
+                'concluded_by' => (int) ($approval->decided_by ?? $by->id),
                 'concluded_at' => CarbonImmutable::now(),
             ])->save();
 
