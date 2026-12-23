@@ -147,6 +147,7 @@ return [
         'template_is_for_another_kind' => 'This template is for another kind of contract than the one in the register.',
         'unknown_contract' => 'That contract is not in this company\'s register.',
         'contract_not_live' => 'That contract is no longer in force in the register, so nothing is drafted for it.',
+        'already_being_drafted' => 'A draft of that contract is open already. Go on with it, or put it aside first.',
         'a_template_keeps_its_places' => 'A template keeps its places open. They are filled in a draft.',
         'nothing_changed' => 'Nothing was changed, so there is no new version.',
         'unknown_clause' => 'That clause is no longer in the text.',

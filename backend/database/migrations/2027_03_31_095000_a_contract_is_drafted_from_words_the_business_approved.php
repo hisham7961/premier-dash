@@ -147,6 +147,9 @@ return new class extends Migration
                 FOR EACH ROW EXECUTE FUNCTION legal_contract_text_versions_stay_as_written();
         SQL);
 
+        // Two people who begin at the same moment do not leave a contract with two drafts.
+        DB::statement('CREATE UNIQUE INDEX legal_contract_texts_one_open_draft ON legal_contract_texts (compliance_record_id) WHERE ended_at IS NULL');
+
         foreach (['title', 'title_ar'] as $column) {
             DB::statement(sprintf('CREATE INDEX legal_contract_texts_%1$s_trgm_index ON legal_contract_texts USING gin (%1$s gin_trgm_ops)', $column));
         }

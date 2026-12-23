@@ -68,7 +68,7 @@ final class LegalContractTextController extends Controller
             'data' => array_map(fn (LegalContractText $text): array => $this->view->row($text, $reader), $page->items()),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
-                'total' => $page->total(), 'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'pages' => $page->lastPage(),
+                'total' => $page->total(), 'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(),
                 'open' => $open,
                 'begin' => $this->view->beginnings($entity, $reader),
             ],

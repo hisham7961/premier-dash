@@ -20,6 +20,7 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -99,6 +100,7 @@ final readonly class ContractTexts
             ! $template->isTemplate() || $from === null ? 'template_not_in_use' : null,
             in_array($language, Words::LANGUAGES, true) && in_array($template->language, [$language, Words::BOTH], true) ? null : 'template_not_in_that_language',
             $entry === null ? null : self::whyNotFor($entry, $template),
+            $entry !== null && $this->isBeingDrafted($entry) ? 'already_being_drafted' : null,
             ($lack = $by->firstMissing(self::NEEDED)) === null ? null : 'needs:'.$lack,
         ]));
 
@@ -122,21 +124,26 @@ final readonly class ContractTexts
             'title_ar' => mb_substr((string) ($entry?->label_ar ?? $entry->label ?? $template->title_ar), 0, 255),
         ];
 
-        return self::together(function () use ($template, $entry, $from, $language, $titles, $clauses, $filled, $by): array {
-            $text = LegalContractText::query()->create([
-                'legal_entity_id' => (int) $template->legal_entity_id,
-                'kind' => Words::DRAFT,
-                'contract_type' => $template->contract_type,
-                'language' => $language,
-                ...$titles,
-                'template_version_id' => $from->id,
-                'compliance_record_id' => $entry?->id,
-                'created_by' => $by->id,
-            ]);
-            $this->keep($text, $clauses, $filled, Words::COMPOSED, $by);
+        try {
+            return self::together(function () use ($template, $entry, $from, $language, $titles, $clauses, $filled, $by): array {
+                $text = LegalContractText::query()->create([
+                    'legal_entity_id' => (int) $template->legal_entity_id,
+                    'kind' => Words::DRAFT,
+                    'contract_type' => $template->contract_type,
+                    'language' => $language,
+                    ...$titles,
+                    'template_version_id' => $from->id,
+                    'compliance_record_id' => $entry?->id,
+                    'created_by' => $by->id,
+                ]);
+                $this->keep($text, $clauses, $filled, Words::COMPOSED, $by);
 
-            return [$text->refresh(), []];
-        });
+                return [$text->refresh(), []];
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Somebody else began it while this was being put together.
+            return [null, ['already_being_drafted']];
+        }
     }
 
     /**
@@ -544,6 +551,13 @@ final readonly class ContractTexts
 
             return [$text->refresh(), $problems];
         });
+    }
+
+    /** One contract is written in one place. Whoever wants to start again puts the first draft aside. */
+    private function isBeingDrafted(ComplianceRecord $entry): bool
+    {
+        return LegalContractText::query()->drafts()->open()
+            ->where('legal_entity_id', $entry->legal_entity_id)->where('compliance_record_id', $entry->id)->exists();
     }
 
     private static function whyNotFor(ComplianceRecord $entry, LegalContractText $template): ?string
