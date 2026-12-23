@@ -16157,7 +16157,8 @@ export default {
         unknownTitle: 'Not known yet',
         unknownBody: 'Something needed for an answer is missing. That is not the same as everything being in order.',
         offlineTitle: 'No connection',
-        offlineBody: 'Your browser is offline. Figures shown were loaded earlier.',
+        offlineBody: 'Your browser is offline. Try again once it is connected.',
+        offlineFigures: 'Your browser is offline. Figures shown were loaded earlier.',
         notFound: 'That page does not exist.',
     },
     table: {
