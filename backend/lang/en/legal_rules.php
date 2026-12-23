@@ -662,6 +662,7 @@ return [
         'loss_relief' => 'What becomes of a loss depends on the profits of later years, so no amount is worked out.',
         'across_a_border' => 'How something across a border is treated is settled case by case, so no amount is worked out.',
         'credit_for_tax_abroad' => 'It changes how much of the tax paid in another country comes off, after the tax here is worked out. The tax itself stays as it is.',
+        'credit_or_exemption' => 'One wording leaves the profit out, and the other takes the tax paid abroad off the tax here. What a credit takes off is no part of this working, so the two are not compared.',
         'no_money' => 'This rule sets a duty and not an amount.',
         'no_wording' => 'Nobody has written down the new wording yet, so no amount is worked out.',
         'the_rate_ends' => 'The rate ends, and nothing says what is charged after it.',

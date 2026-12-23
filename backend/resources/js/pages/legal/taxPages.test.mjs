@@ -105,6 +105,46 @@ test('a credit against the tax is taken off beside the estimate, which stays as 
     assert.match(text, /Tax credits\nCredits applied\n30\.000 ?KWD ?Estimate\nAfter credits\n70\.000/);
 });
 
+/* Credits as the server answers them: one of an invented country, with invented amounts. */
+const exampleland = { id: 20, name: 'Exampleland', name_ar: 'بلد المثال' };
+const credit = (id, over = {}) => ({
+    credit_id: id, period: { from: '2026-07-01', to: '2026-09-30' }, amount: estimate('500.000'), eligibility: 'eligible', evidence_kind: null, evidence_is_referenced: true,
+    taxed_in: null, reasons: [], remark: null, remark_ar: null, ...over,
+});
+const heldCredits = (over = {}) => ({
+    counted: [credit(71, { taxed_in: exampleland, remark: 'Only a part of it is counted, up to the limit.', remark_ar: 'لا يُحسب منه إلا ما يبلغ الحد.' })],
+    review_required: [credit(72, { amount: estimate('90.000'), eligibility: 'uncertain', reasons: [{ code: 'eligibility_not_settled', reason: 'Nobody has settled whether it may be taken.', reason_ar: 'لم يُحسم هل يجوز أخذه.' }] })],
+    excluded: [credit(73, { amount: estimate('40.000'), reasons: [{ code: 'another_period', reason: 'It belongs to other days.', reason_ar: 'يخص أياماً أخرى.' }] })],
+    credits_applied: estimate('300.000'), liability_after_credits: estimate('900.000'), credit_unused: estimate('200.000'),
+    limits: [{
+        key: 'credit_limit:YY', country: exampleland, income: money('3000.000'), claimed: money('500.000'), limit: money('300.000'), counted: money('300.000'),
+        how: 'The tax here on what was earned there: 3,000.000 KWD at 10%.', how_ar: 'الضريبة هنا على ما كُسب هناك: 3,000.000 KWD بنسبة 10%.', rule_key: 'corporate_tax.credit', rule_version_id: 91,
+    }],
+    ...over,
+});
+
+test('each credit says whether it counts and why, and a limit how it was worked out', async () => {
+    const text = await taxPosition(position({ credits: heldCredits() }), {}, (page) => {
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/tax-ledger/credits'), 'the register opens');
+    });
+
+    assert.match(text, /Tax paid in Exampleland\n[^\n]+\nOnly a part of it is counted, up to the limit\.\n500\.000 ?KWD[^\n]*\n?\s?Counted/);
+    assert.match(text, /A credit claimed here\n[^\n]+\nNobody has settled whether it may be taken\.\n90\.000 ?KWD[^\n]*\n?\s?Not settled/);
+    assert.match(text, /A credit claimed here\n[^\n]+\nIt belongs to other days\.\n40\.000 ?KWD[^\n]*\n?\s?Set aside/);
+    assert.match(text, /Limit for Exampleland\nClaimed 500\.000 ?KWD, counted 300\.000 ?KWD\.\nThe tax here on what was earned there: 3,000\.000 ?KWD at 10%\.\n300\.000 ?KWD/);
+
+    const together = await taxPosition(position({ credits: heldCredits({ limits: [{ ...heldCredits().limits[0], key: 'credit_limit', country: null }] }) }));
+    assert.match(together, /Limit for all other countries together\nClaimed 500\.000/);
+
+    // The register is another page, and a reader who cannot open it is offered no way there.
+    const reader = await taxPosition(position({ credits: heldCredits() }), { permissions: ['legal.view', 'finance.view', 'finance.view_tax', 'tax.view_exposure'] });
+    assert.ok(!reader.includes('Open the register of credits'));
+});
+
+test('no figure of a credit drifts in Arabic', async () => {
+    await taxPosition(position({ credits: heldCredits() }), { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), []));
+});
+
 test('a rate that changed is dated, and two versions of one rule are named as unsettled', async () => {
     const text = await taxPosition(position({ basis: {
         rates_in_force: [rateRow({ to: '2026-10-31' }), rateRow({ rule_version_id: 4712, rate: '7.5', from: '2026-11-01' })],
@@ -362,6 +402,15 @@ test('credits are drawn only where the register holds one', async () => {
     } }) }));
 
     assert.match(text, /Tax credits\nCredits applied\n30\.000 ?KWD ?Estimate\nAfter credits\n70\.000/);
+});
+
+test('the credits of a tax the page does not lead with are drawn under its own name', async () => {
+    const text = await otherTaxes(others({ corporate_income: row({ base: money('12000.000'), estimated: estimate('1200.000'), rules_in_force: [{ ...withholdingRule, key: 'corporate_tax.standard' }], credits: heldCredits() }) }));
+
+    assert.match(text, /Tax credits, Corporate income tax\nCredits applied\n300\.000 ?KWD ?Estimate\nAfter credits\n900\.000/);
+    assert.match(text, /Tax paid in Exampleland\n/);
+    assert.match(text, /Limit for Exampleland\n/);
+    assert.ok(!text.includes('Tax credits, Withholding tax') && !/Tax credits\nCredits applied/.test(text), 'a tax with none on the register has no such part');
 });
 
 test('withholding is asked for by an explicit period, and the period goes along to the sales tax', async () => {

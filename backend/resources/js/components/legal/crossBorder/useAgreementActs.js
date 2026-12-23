@@ -171,6 +171,8 @@ export function useAgreementActs(dialog, entity) {
             fields: [
                 { key: 'paid_on', type: 'date', label: t('legal.crossBorder.withhold.paidOn'), required: true },
                 { key: 'gross', type: 'percent', label: `${t('legal.crossBorder.withhold.gross')} (${one.currency})`, hint: t('legal.crossBorder.withhold.grossHint') },
+                // Only whoever receives a payment knows what it cost to earn, and only its own country asks.
+                ...(one.we_pay === false ? [{ key: 'costs', type: 'number', label: t('app.inCurrency', { label: t('legal.crossBorder.withhold.costs'), currency: one.currency }), hint: t('legal.crossBorder.withhold.costsHint') }] : []),
             ],
             send: (body) => api.addToAgreement(entity.value, one.id, 'withholding', { ...body, ...within(span) }),
             said: t('legal.crossBorder.answer.asked'),

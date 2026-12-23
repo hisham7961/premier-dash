@@ -157,7 +157,7 @@ final readonly class Determinations
      */
     private static function versionsIn(array $case): array
     {
-        $ids = array_map(intval(...), array_column($case['asked'], 'rule_version_id'));
+        $ids = array_map(intval(...), [...array_column($case['asked'], 'rule_version_id'), ...ReliefAtHome::versionsIn($case)]);
         sort($ids);
 
         return array_values(array_unique($ids));

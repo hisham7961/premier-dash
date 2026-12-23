@@ -334,6 +334,7 @@ return [
         'cost_input_per_million' => 'تكلفة كل مليون وحدة مُدخلة',
         'cost_output_per_million' => 'تكلفة كل مليون وحدة ناتجة',
         'cost_per_web_search' => 'تكلفة كل بحث في الإنترنت',
+        'costs' => 'تكاليف تحقيقه',
         'counterparty' => 'الطرف الآخر',
         'counterparty_legal_entity_id' => 'الكيان القانوني الآخر',
         'country' => 'الدولة',

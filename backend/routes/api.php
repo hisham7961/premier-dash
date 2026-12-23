@@ -3377,6 +3377,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 }
 
                 /*
+                 * Tax that customers in another country held back, as the books show it, waiting to be put on
+                 * the register of credits. Reading it takes the grants for recorded tax; putting a country's
+                 * documents on the register takes the one for preparing besides, and the paper that proves them.
+                 */
+                Route::get('entities/{entity}/tax-withheld-abroad', [LegalTaxCreditController::class, 'withheldAbroad'])
+                    ->whereNumber('entity')->middleware('permission:tax.view_exposure')->name('entities.tax-withheld-abroad.index');
+                Route::post('entities/{entity}/tax-withheld-abroad', [LegalTaxCreditController::class, 'storeWithheldAbroad'])
+                    ->whereNumber('entity')->middleware('permission:tax.prepare_calculations')->name('entities.tax-withheld-abroad.store');
+
+                /*
                  * R10.17's loss schedule: what the recorded results add up to under the approved
                  * relief that governed each period.
                  *

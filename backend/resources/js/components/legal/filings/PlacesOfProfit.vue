@@ -57,10 +57,14 @@ const rows = computed(() => props.places.map((place) => {
         key: place.id,
         place,
         name: nameOf(place),
-        about: place.rule === null ? [place.is_open ? { text: why, tone: 'danger' } : why] : [
-            word('under', { rule: inLocale(place.rule, 'title', locale.value) }),
-            said(place.rule.says, locale.value),
-            place.rule.counts && word('places.counted', { what: said(place.rule.counts, locale.value) }),
+        about: [
+            ...(place.rule === null ? [place.is_open ? { text: why, tone: 'danger' } : why] : [
+                word('under', { rule: inLocale(place.rule, 'title', locale.value) }),
+                said(place.rule.says, locale.value),
+                place.rule.counts && word('places.counted', { what: said(place.rule.counts, locale.value) }),
+            ]),
+            // What the law of the home country makes of a profit that is taxed here too.
+            ...(place.also ?? []).map((one) => (one.is_open ? { text: said(one, locale.value), tone: 'danger' } : said(one, locale.value))),
         ],
         state: place.is_open ? word('places.open') : undefined,
         tone: 'warning',

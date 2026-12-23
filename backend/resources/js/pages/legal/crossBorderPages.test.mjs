@@ -440,6 +440,72 @@ test('tax withheld shows each step to what is paid, with the rate and the articl
     assert.match(text, /credits the tax \(article 23\)/);
 });
 
+/* What the country of the one who receives gives back, by an invented rule and in invented amounts. */
+const atHome = (over = {}) => ({
+    place: { id: 1, code: 'KW', name: 'Kuwait', name_ar: 'الكويت' },
+    rule: { version_id: 91, title: 'Credit for tax paid abroad (example)', title_ar: 'ائتمان عن ضريبة دُفعت في الخارج (مثال)' },
+    says: { en: 'Tax paid abroad comes off, up to the tax here on the same income.', ar: 'تُخصم ضريبة الخارج بقدر الضريبة هنا على الدخل نفسه.' },
+    rate: { version_id: 92, title: 'Tax on profit (example)', title_ar: 'ضريبة الأرباح (مثال)' }, percent: '10', costs: sum('400.000'),
+    tax_here: sum('60.000'), most: sum('100.000'), given_back: sum('100.000'), still_due: sum('0.000'), off_the_rest: sum('40.000'), not_given_back: sum('50.000'),
+    reasons: [], taken_as: { en: 'Taken as part of a profit taxed at one rate.', ar: 'محسوب جزءاً من ربح يخضع لنسبة واحدة.' }, ...over,
+});
+const received = (relief, over = {}) => loan({
+    our_side: 'provider', we_pay: false,
+    withholding: withheld({ gross: sum('1000.000'), withheld: sum('150.000'), net: sum('850.000'), treaty: { ...withheld().treaty, residence_relief: { method: null, article: null, at_home: relief } }, ...over }),
+});
+
+test('a payment received says what comes back at home, by which rule, and what is lost', async () => {
+    const text = await read('/agreements/12', { [LOAN]: { data: received(atHome()), meta: note } });
+
+    inOrder(
+        text, 'What Kuwait gives back', 'Tax on it in Kuwait', '60.000', '10% of what is left after costs of 400.000 KWD', 'The most that can come back', '100.000', 'Comes back', '100.000',
+        'Still due in Kuwait', '0.000', 'Of that, off the tax on the rest of the profit', '40.000', 'Does not come back', '50.000',
+        'By the approved rule Credit for tax paid abroad (example).', 'up to the tax here on the same income', 'Taken as part of a profit taxed at one rate.',
+    );
+
+    const nothingLost = await read('/agreements/12', { [LOAN]: { data: received(atHome({ costs: null, off_the_rest: sum('0.000'), not_given_back: sum('0.000') })), meta: note } });
+    assert.match(nothingLost, /10% of the payment/);
+    assert.ok(!nothingLost.includes('Does not come back') && !nothingLost.includes('off the tax on the rest'), 'a line for nothing is not drawn');
+});
+
+test('what nobody can know is said with its reason and never as an amount', async () => {
+    const none = { rule: null, says: null, rate: null, percent: null, costs: null, tax_here: null, most: null, given_back: null, still_due: null, off_the_rest: null, not_given_back: null, taken_as: null };
+    const text = await read('/agreements/12', { [LOAN]: { data: received(atHome({
+        ...none, reasons: [{ key: 'no_approved_rule_gives_it_back', names: [], text: 'No approved rule of Kuwait gives back tax paid in another country.', text_ar: 'لا قاعدة معتمدة في الكويت تعيد ضريبة دُفعت في بلد آخر.' }],
+    })), meta: note } });
+
+    inOrder(text, 'What Kuwait gives back', 'No approved rule of Kuwait gives back tax paid in another country.');
+    assert.doesNotMatch(text, /Comes back|Still due in Kuwait|By the approved rule/);
+
+    // Without the right to estimates the rule stays and its amounts go.
+    const reader = await read('/agreements/12', { [LOAN]: { data: received(atHome({ ...none, rule: atHome().rule, says: atHome().says }), { figures_withheld: true, gross: null, withheld: null, net: null }), meta: note } });
+    inOrder(reader, 'What Kuwait gives back', 'By the approved rule Credit for tax paid abroad (example).');
+    assert.doesNotMatch(reader, /Comes back|Taken as part of/);
+});
+
+test('what it cost to earn is asked for a payment received, and for no other', async () => {
+    const answers = (data) => ({ [LOAN]: { data, meta: note }, [`POST ${LOAN}/withholding`]: { data, meta: note } });
+
+    await read('/agreements/12', answers(received(atHome())), {}, async (page) => {
+        await page.click('Work it out again');
+        await page.fill('Day it is paid', '2026-11-10');
+        await page.fill('Amount before tax', '1000');
+        await page.fill('What it cost to earn', '400');
+        await press(page, 'Work out the tax');
+
+        const [[address, body]] = written(page);
+        assert.equal(address, `POST ${LOAN}/withholding`);
+        assert.deepEqual([body.paid_on, body.gross, body.costs], ['2026-11-10', '1000', '400']);
+    });
+    for (const we_pay of [true, null]) {
+        await read('/agreements/12', answers(loan({ we_pay, withholding: withheld() })), {}, async (page) => {
+            await page.click('Work it out again');
+            assert.match(page.text(), /Amount before tax/);
+            assert.ok(!page.text().includes('What it cost to earn'));
+        });
+    }
+});
+
 test('without an approved rate no tax is stated, and no treaty on record is not no treaty', async () => {
     const none = { gross: null, withholding: null, relief: null, withheld: null, net: null, domestic_rate: null, applied_rate: null };
     const text = await read('/agreements/12', { [LOAN]: { data: loan({ withholding: withheld({
@@ -693,6 +759,7 @@ const PAGES = [
     ['/related-parties/6', { [`${PARTY}/6/ledgers`]: ledgers(), [PARTY]: register() }],
     ['/agreements', { '/legal/entities/1/arrangements': { data: [loan()], meta: { to_review: 1, kinds: [], names_withheld: false, amounts_withheld: false, ...note } } }],
     ['/agreements/12', { [LOAN]: { data: loan({ withholding: withheld() }), meta: note } }],
+    ['/agreements/12', { [LOAN]: { data: received(atHome({ reasons: [{ key: 'the_costs_of_earning_it_are_not_given', names: [], text: 'Costs of 400.000 KWD are taken off first.', text_ar: 'تُخصم أولاً تكاليف قدرها 400.000 KWD.' }] })), meta: note } }],
     ['/transfer-pricing', { [FILES]: { data: [file()], meta: note } }],
     ['/transfer-pricing/21', { [`${FILES}/21`]: wholeFile() }],
     ['/treaties', looked('in_force', treaty(version(), version({ id: 3, state: 'draft' })))],

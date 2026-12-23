@@ -28,17 +28,20 @@ use Illuminate\Support\Collection;
  * from a version somebody approved, and only once every condition the article sets is met by a
  * record somebody verified. Where one is not, the domestic figure is given and the answer is for a
  * person: a relief nobody proved is a tax the payer still owes.
+ *
+ * Of a payment this business receives, {@see ReliefAtHome} adds what its own country gives back.
  */
 final readonly class Withholding
 {
-    public function __construct(private AskedRules $rules) {}
+    public function __construct(private AskedRules $rules, private ReliefAtHome $atHome = new ReliefAtHome) {}
 
     /** @return array<string, mixed> */
     public function put(Payment $payment, LegalEntity $entity): array
     {
         $payer = $payment->values[RecordAttribute::PAYER_COUNTRY];
         $recipient = $payment->values[RecordAttribute::RECIPIENT_COUNTRY];
-        $where = self::country($payer);
+        $where = self::country($payer)?->id;
+        $home = $payment->isOurs && $payer !== $recipient ? self::country($recipient) : null;
 
         $asked = $where === null
             ? ['asked' => [], 'ambiguous' => [], 'silent' => []]
@@ -71,6 +74,9 @@ final readonly class Withholding
             'jurisdiction_id' => $where,
             'treaty_version_ids' => $treaties->pluck('id')->map(intval(...))->values()->all(),
             ...$asked,
+            // Asked only of a payment this business receives, so a case about any other stands as it was kept.
+            ...($payment->costs === null ? [] : ['costs' => $payment->costs]),
+            ...($home === null ? [] : ['at_home' => $this->atHome->put($entity, $home, $payment->on->toDateString())]),
         ];
     }
 
@@ -126,7 +132,7 @@ final readonly class Withholding
         $version = $treaties->get($case['treaty_version_ids'][0] ?? 0);
 
         if (! $version instanceof TaxTreatyVersion) {
-            return Decision::settled('domestic_rate_applies', $where, [...$before, 'treaty' => 'none_on_record']);
+            return Decision::settled('domestic_rate_applies', $where, [...$before, 'treaty' => 'none_on_record', ...self::relieved($case, $before, $versions, null)]);
         }
 
         [$article, $unproved] = self::articleFor($case, $version, $protected);
@@ -143,22 +149,48 @@ final readonly class Withholding
                 ...$before,
                 'treaty' => $article instanceof TaxTreatyRate ? 'no_lower_rate' : 'no_rate_for_this_payment',
                 'treaty_version_id' => (int) $version->id,
+                ...self::relieved($case, $before, $versions, $version),
             ]);
         }
 
+        $figures = self::figures($gross, $domestic['rate'], (string) $article->rate_percent);
+
         return Decision::settled('treaty_rate_applies', $where, [
             ...$before,
-            ...self::figures($gross, $domestic['rate'], (string) $article->rate_percent),
+            ...$figures,
             'treaty_rate' => (string) $article->rate_percent,
             'treaty_version_id' => (int) $version->id,
             'treaty_rate_id' => (int) $article->id,
             'article' => $article->article,
-            // How the recipient's own country relieves what is still withheld. No amount: that
-            // depends on the tax due there, which nobody here has worked out.
-            'residence_relief' => $version->relief_method === null ? null : [
-                'method' => $version->relief_method, 'article' => $version->relief_article,
-            ],
+            // How the recipient's own country relieves what is still withheld. The amount of it only
+            // where the recipient is this business: another's tax comes out of another's profit.
+            'residence_relief' => self::namedBy($version),
+            ...self::relieved($case, $figures, $versions, $version),
         ]);
+    }
+
+    /**
+     * What the country of the business gives back of the tax held back on what it receives.
+     *
+     * @param  array<string, mixed>  $case
+     * @param  array<string, mixed>  $figures
+     * @param  Collection<int, LegalRuleVersion>  $versions
+     * @return array{residence_relief?: array<string, mixed>}
+     */
+    private static function relieved(array $case, array $figures, Collection $versions, ?TaxTreatyVersion $treaty): array
+    {
+        return ! isset($case['at_home']) ? [] : ['residence_relief' => [
+            ...(($treaty === null ? null : self::namedBy($treaty)) ?? ['method' => null, 'article' => null]),
+            'at_home' => ReliefAtHome::decide(
+                $case, Money::of($case['gross'], $case['currency']), Money::of($figures['withheld'], $case['currency']), $versions, $treaty?->relief_method,
+            ),
+        ]];
+    }
+
+    /** @return array{method: string, article: string|null}|null */
+    private static function namedBy(TaxTreatyVersion $treaty): ?array
+    {
+        return $treaty->relief_method === null ? null : ['method' => $treaty->relief_method, 'article' => $treaty->relief_article];
     }
 
     /**
@@ -312,10 +344,8 @@ final readonly class Withholding
         ];
     }
 
-    private static function country(?string $code): ?int
+    private static function country(?string $code): ?Jurisdiction
     {
-        $id = $code === null ? null : Jurisdiction::query()->where('country_code', $code)->where('level', 'country')->value('id');
-
-        return $id === null ? null : (int) $id;
+        return $code === null ? null : Jurisdiction::query()->where('country_code', $code)->where('level', 'country')->first();
     }
 }

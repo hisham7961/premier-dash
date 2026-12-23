@@ -21,13 +21,13 @@ final readonly class DocumentsOfSuppliers implements SupplierDocuments
     public const HELD_BACK = 'tax_paid';
 
     /** The country of the business, or of the contact where the business records none. */
-    private const COUNTRY = "upper(coalesce(nullif(trim(business.country_code), ''), nullif(trim(contact.country_code), ''), ''))";
+    public const COUNTRY = "upper(coalesce(nullif(trim(business.country_code), ''), nullif(trim(contact.country_code), ''), ''))";
 
     public function of(array $companies, string $from, string $to, ?string $leavingOut = null, ?array $documents = null): Collection
     {
         // Odoo signs a bill negative and a credit note positive in the currency of the books, so what was
         // payable is that column turned round. What was held back is a tax line of the opposite sign.
-        return self::documents($companies, $from, $to, $documents)
+        return self::documents(Invoice::SUPPLIER_TYPES, $companies, $from, $to, $documents)
             ->selectRaw('document.id, document.name, document.move_type, document.invoice_date, document.payment_state, document.company_id, document.amount_tax')
             ->selectRaw('document.company_currency_code as code, -document.amount_untaxed_signed as amount')
             ->selectRaw('coalesce(business.id, contact.id) as supplier_id, coalesce(business.name, contact.name, document.partner_name) as supplier')
@@ -45,14 +45,17 @@ final readonly class DocumentsOfSuppliers implements SupplierDocuments
 
     public function howManyFrom(string $country, array $companies, string $from, string $to, ?array $documents = null): int
     {
-        return self::documents($companies, $from, $to, $documents)->whereRaw(self::COUNTRY.' = ?', [$country])->count();
+        return self::documents(Invoice::SUPPLIER_TYPES, $companies, $from, $to, $documents)->whereRaw(self::COUNTRY.' = ?', [$country])->count();
     }
 
     /**
+     * Posted documents of one side as `document`, each with its `contact` and the `business` that belongs to.
+     *
+     * @param  list<string>  $types
      * @param  list<int>  $companies
      * @param  list<int>|null  $only
      */
-    private static function documents(array $companies, string $from, string $to, ?array $only): Builder
+    public static function documents(array $types, array $companies, string $from, string $to, ?array $only): Builder
     {
         return DB::table('invoices as document')
             ->leftJoin('partners as contact', static fn (JoinClause $join) => $join
@@ -62,7 +65,7 @@ final readonly class DocumentsOfSuppliers implements SupplierDocuments
                 ->on('business.odoo_connection_id', '=', 'document.odoo_connection_id'))
             ->whereIn('document.company_id', $companies)
             ->whereNull('document.removed_at')
-            ->whereIn('document.move_type', Invoice::SUPPLIER_TYPES)
+            ->whereIn('document.move_type', $types)
             ->where('document.state', 'posted')
             ->whereNotNull('document.invoice_date')
             ->whereBetween('document.invoice_date', [$from, $to])

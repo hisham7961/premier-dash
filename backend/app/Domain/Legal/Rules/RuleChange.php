@@ -115,6 +115,7 @@ final readonly class RuleChange
         $outcome = (array) $said?->outcome;
         $isRelief = $this->rule->kind === RuleOutcome::EXEMPTION;
         $isARate = $this->rule->kind === RuleOutcome::RATE;
+        $reliefs = [$this->was?->outcome['relief_method'] ?? null, $this->now?->outcome['relief_method'] ?? null];
 
         return match (true) {
             $this->rule->kind === RuleOutcome::REGISTRATION_THRESHOLD => 'limit',
@@ -125,7 +126,7 @@ final readonly class RuleChange
             ! $isRelief && ! $isARate && ! in_array($this->rule->kind, [RuleOutcome::PROFIT_DIVISION, RuleOutcome::DOUBLE_TAX_RELIEF], true) => 'no_money',
             $this->now === null && ! $this->ends => 'no_wording',
             // A credit comes off after the tax is worked out, and the tax is what is worked out twice.
-            in_array(DoubleTaxRelief::CREDIT, [$this->now?->outcome['relief_method'] ?? null, $this->was?->outcome['relief_method'] ?? null], true) => 'credit_for_tax_abroad',
+            in_array(DoubleTaxRelief::CREDIT, $reliefs, true) => in_array(DoubleTaxRelief::EXEMPTION, $reliefs, true) ? 'credit_or_exemption' : 'credit_for_tax_abroad',
             // What takes the place of a rate that ends is not written anywhere.
             $this->ends && $isARate => 'the_rate_ends',
             $isRelief && TaxRelief::of($this->rule, $said) === null => 'relief_from_a_duty',

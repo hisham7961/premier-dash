@@ -409,6 +409,14 @@ class AgreementActs {
           hint: strings('legal.crossBorder.withhold.grossHint'),
           number: true,
         ),
+        // Only whoever receives a payment knows what it cost to earn, and only its own country asks.
+        if (one['we_pay'] == false)
+          FormAsk.words(
+            'costs',
+            '${strings('legal.crossBorder.withhold.costs')} (${one['currency']})',
+            hint: strings('legal.crossBorder.withhold.costsHint'),
+            number: true,
+          ),
       ],
       send: (body) =>
           _read(api.addToAgreement(idOf(one['id']), 'withholding', {...body, ...period.span})),

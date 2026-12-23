@@ -17,7 +17,8 @@ use Illuminate\Support\Collection;
 interface PostedTaxLines
 {
     /**
-     * The tax on what was sold, or on what was bought.
+     * The tax on what was sold, or on what was bought. What a customer held back from a payment stands on
+     * the same documents and is left out: it is a tax on the seller and none on the sale.
      *
      * @param  list<int>  $companies
      * @param  bool  $naming  whether each row names the tax lines it adds up
