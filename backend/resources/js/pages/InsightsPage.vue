@@ -129,6 +129,9 @@ function shown(figures) {
     );
 }
 
+/** A day is written as every other day of the page is, and whatever else came stands as it came. */
+const written = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value, locale.value) : value);
+
 /** Drill down to exactly the view the figures came from, period and all. */
 function look(where) {
     if (!where?.route) return;
@@ -264,7 +267,7 @@ watch(includeDismissed, load);
                         <dl v-if="shown(item.figures).length" class="figures">
                             <div v-for="[key, value] in shown(item.figures)" :key="key" class="figures__pair">
                                 <dt>{{ t(`insights.figure.${key}`, {}, key) }}</dt>
-                                <dd dir="ltr">{{ value }}</dd>
+                                <dd dir="auto">{{ written(value) }}</dd>
                             </div>
                         </dl>
 
