@@ -4,7 +4,6 @@ What an engineer saw in somebody else's part, and nobody has yet. The lead takes
 
 | # | What | Seen by | State |
 |---|---|---|---|
-| 1 | An entity with one open request cannot be put back from a backup: `EntityRestore` leaves the request out, and a notice, an override or any record whose key refuses then stops the whole restore. Tried with a notice: waiting, refused; decided, put back. | d4 | open |
 | 2 | Whoever may approve a change of tax settings and has no `legal.view` gets no notice that one waits: the type `legal_approval_pending` asks for `legal.view` and leads to `/legal/approvals`. The same for a cash plan and a purchase. | d3 | piece `work` was told by its brief; see at its hand-in |
 | 3 | Overrides of a person are saved as a whole, so an administrator who does not hold a permission an owner gave that person is refused on any save about them. | d3 | open |
 | 4 | Web, steps of forming and closing (`useLifecycleActs.js`, `CaseSection.vue`): a correction opens empty with today as its day, so the earlier day and an extra document are lost unless given again; none is offered once the work is finished; a tax registration that is over is offered. The phone does each of them right and can be copied. | acts | given to `company` |

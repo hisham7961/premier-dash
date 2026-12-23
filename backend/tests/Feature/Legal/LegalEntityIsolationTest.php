@@ -1371,15 +1371,21 @@ final class LegalEntityIsolationTest extends TestCase
         self::assertSame(0, $code, $said);
         self::assertStringNotContainsString('Harbour', $said, 'what is printed is numbers, and never what a record says');
 
-        // What gives access, and what could still be used, is not the copy's to give.
+        // What gives access is not the copy's to give, and what could still be used comes back closed.
         $kept = array_diff_key($before, EntityRestore::LEFT_ALONE);
         $after = $this->rowsOf($lost->id);
         $different = array_keys(array_filter($kept, static fn (array $rows, string $table): bool => $rows !== $after[$table], ARRAY_FILTER_USE_BOTH));
-        self::assertSame(['approvals', 'legal_data_room_links', 'legal_guardrail_releases'], $different);
-        self::assertSame([], $after['legal_data_room_links'], 'a link somebody still holds would open a room again');
-        self::assertSame([], array_diff($after['approvals'], $before['approvals']));
-        self::assertSame(0, DB::table('approvals')->where('legal_entity_id', $lost->id)->whereNull('consumed_at')->count());
-        self::assertGreaterThan(0, count($after['approvals']), 'an approval that was used is part of the record it was used for');
+        self::assertSame([], array_diff($different, ['approval_events', 'approvals', 'legal_data_room_links', 'legal_guardrail_releases']));
+
+        foreach (['approvals', 'legal_data_room_links', 'legal_guardrail_releases'] as $closed) {
+            self::assertContains($closed, $different);
+            self::assertCount(count($before[$closed]), $after[$closed], $closed.' are part of the record they were made for');
+        }
+
+        self::assertSame(0, DB::table('approvals')->where('legal_entity_id', $lost->id)->where('status', 'pending')->count());
+        self::assertSame(0, Approval::query()->withoutGlobalScopes()->where('legal_entity_id', $lost->id)->usable()->count());
+        self::assertSame(0, DB::table('legal_data_room_links')->where('legal_entity_id', $lost->id)->whereNull('revoked_at')->count(), 'a link somebody still holds would open a room again');
+        self::assertSame(0, DB::table('legal_guardrail_releases')->where('legal_entity_id', $lost->id)->whereNull('revoked_at')->where('expires_at', '>', now())->count());
         self::assertSame([], $after['legal_entity_companies']);
 
         // What an adviser wrote hangs from an engagement, which comes back with it and is over.
