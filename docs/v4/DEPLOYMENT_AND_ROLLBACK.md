@@ -382,8 +382,8 @@ php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile
 
 What it reads, and nothing else: from `account.move.line`, the lines that name a product, on customer and
 supplier invoices and credit notes, whose kind is a product or is not said, for the companies that are
-chosen. One page after another, in the order in which they were last changed. It writes nothing to Odoo. Here it writes the kind on
-every line that came back.
+chosen. One page after another, in the order in which they were last changed. It writes nothing to Odoo.
+Here it writes the kind on every line that came back.
 
 *How long:* the number of lines divided by the page size of the account, 200 unless it was changed, plus
 one, is the number of requests. 100,000 lines are 501 requests. The command in step 1 counts them for you
@@ -492,10 +492,10 @@ Go to "The old code" below. Nothing the old release reads was renamed or removed
 be filled, and all 101 plain addresses of the old release answered on the new schema as they did on their
 own. Its synchronisation, its workers and its schedule ran on it.
 
-Three limits. The files above are one. In its legal pages the database refuses what this release asks more for: a risk is not closed
-without an approval, and a rule without a worked example does not come into force. The old release then
-answers with an error. And what it writes into the audit trail carries no mark, so the check names those
-entries when the new release comes back.
+Three limits. The files above are the first. In its legal pages the database refuses what this release
+asks more for: a risk is not closed without an approval, and a rule without a worked example does not come
+into force. The old release then answers with an error. And what it writes into the audit trail carries no
+mark, so the check names those entries when the new release comes back.
 
 ### B. The schema as well
 

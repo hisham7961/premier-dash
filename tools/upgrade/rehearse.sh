@@ -17,7 +17,7 @@
 # your own, restored from a backup under another name. Only the copy is written to. It then needs the
 # APP_KEY that database was written with, in backend/.env.
 #
-# It takes some minutes and needs git, psql and pg_dump. PGHOST, PGPORT, PGUSER and PGPASSWORD name an
+# It takes some minutes and needs git and psql. PGHOST, PGPORT, PGUSER and PGPASSWORD name an
 # account that may create databases: `postgres` at 127.0.0.1 where nothing is said. The one database it
 # makes is called premier_rehearsal and is gone afterwards. KEEP=1 leaves it, and the folder with the logs.
 #
@@ -73,7 +73,7 @@ must() {
 old() { (cd "$WAS" && php artisan "$@"); }
 new() { (cd "$ROOT/backend" && php artisan "$@"); }
 rows() { php "$ROOT/tools/upgrade/rows.php" "$DB" "$WORK/rows.json"; }
-schema() { pg_dump --schema-only --no-owner --no-privileges "$DB" | grep -vE '^(--|\\|SET|SELECT pg_catalog|$)'; }
+schema() { php "$ROOT/tools/upgrade/schema.php" "$DB" "$WORK/schema.json"; }
 
 step "The release at $OLD, set up and filled"
 older_release "$OLD" "$WORK"
@@ -93,7 +93,7 @@ fi
 php "$ROOT/tools/upgrade/fill.php" "$DB"
 rows
 php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
-schema >"$WORK/schema-before.sql"
+schema
 
 step 'premier:upgrade --dry-run, which may change nothing'
 must dry new premier:upgrade --dry-run
@@ -118,9 +118,7 @@ php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
 step 'Back'
 must back new migrate:rollback --batch="$BATCH" --force
 rows
-schema >"$WORK/schema-after.sql"
-echo '   what is not as it was in the schema:'
-diff "$WORK/schema-before.sql" "$WORK/schema-after.sql" | grep '^[<>]' | cut -c1-240 | sed 's/^/     /' || echo '     nothing'
+schema
 
 step 'Forward again'
 must forward new premier:upgrade
