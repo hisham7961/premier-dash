@@ -67,6 +67,11 @@ return static function (array $period): array {
         'legal: returns' => ['GET', "/api/v1/legal/filings?{$all}", 700, ['rows' => 5]],
         'legal: companies side by side' => ['GET', "/api/v1/legal/group-comparison?{$all}&from={$from}&to={$to}", 1500, ['rows' => 4]],
 
+        // What is sold, and what each market asks for it.
+        'legal: products and their markets' => ['GET', "/api/v1/legal/products?{$all}", 700, ['rows' => 25]],
+        'legal: products with a file' => ['GET', "/api/v1/legal/products?{$all}&on_file=1", 700, ['rows' => 10]],
+        'legal: products to see to first' => ['GET', "/api/v1/legal/product-priorities?{$all}", 1500, ['at' => ['data', 1]]],
+
         // What was kept, found again.
         'legal: search' => ['GET', "/api/v1/legal/search?{$all}&q=licence", 500, ['at' => ['data.groups', 2]]],
         'legal: papers' => ['GET', "/api/v1/legal/documents?{$all}", 700, ['rows' => 25]],
@@ -82,6 +87,7 @@ return static function (array $period): array {
             "legal: tax for a year ({$account})" => ['GET', "{$of}/tax-position?companies=all&from={$from}&to={$to}", 1500, ['at' => ['data.classification.shapes', 1]]],
             "legal: tax and books side by side ({$account})" => ['GET', "{$of}/tax-reconciliation?companies=all&from={$from}&to={$to}", 1500, ['at' => ['data.books', 1]]],
             "legal: trade by country ({$account})" => ['GET', "{$of}/dealings?companies=all&from={$from}&to={$to}", 1500, ['at' => ['data.countries', 1]]],
+            "legal: what the audit of the books found ({$account})" => ['GET', "{$of}/books-audit/findings?companies=all", 700, ['rows' => 25]],
             "legal: a company from every side ({$account})" => ['GET', "{$of}/twin?companies=all", 1000, ['at' => ['data.sections', 5]]],
             "legal: a company through time ({$account})" => ['GET', "{$of}/timeline?companies=all", 700, ['at' => ['data.events', 1]]],
         ];
