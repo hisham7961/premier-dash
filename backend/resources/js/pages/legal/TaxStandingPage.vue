@@ -12,6 +12,7 @@ import FactList from '../../components/legal/FactList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageSection from '../../components/PageSection.vue';
 import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -97,7 +98,7 @@ const facts = computed(() => [
       </PageSection>
 
       <PageSection v-if="suppliers.length > 0" :title="t('legal.taxRegister.standing.suppliers')">
-        <template #actions><router-link class="go" :to="{ name: 'legal.withholding' }">{{ t('legal.taxRegister.standing.withholding') }}</router-link></template>
+        <template #actions><OpenableLink class="go" :to="{ name: 'legal.withholding' }">{{ t('legal.taxRegister.standing.withholding') }}</OpenableLink></template>
         <div class="answers">
           <div v-for="answer in suppliers" :key="answer.id">
             <h3 class="supplier"><bdi>{{ named(answer) }}</bdi></h3>

@@ -149,8 +149,8 @@ export function useRecordActs(given = null) {
 
     const isOver = ({ status }) => ['deregistered', 'expired'].includes(status);
     /** One that is on record with an authority keeps that box, so that moving it can say it has none there. */
-    const registrationBoxes = (held = {}) => [
-        { key: 'kind', type: 'choice', label: t('legal.record.registration.kind'), required: true, options: named(catalogue.offered.registration_kinds) },
+    const registrationBoxes = (held = {}, keeps = () => true) => [
+        { key: 'kind', type: 'choice', label: t('legal.record.registration.kind'), required: true, options: named((catalogue.offered.registration_kinds ?? []).filter(({ key }) => keeps(key))) },
         { key: 'number', type: 'text', label: t('legal.record.registration.number') },
         { key: 'status', type: 'choice', label: t('legal.record.registration.status'), required: true, options: named(catalogue.offered.registration_statuses) },
         { key: 'jurisdiction_id', type: 'choice', label: t('legal.record.place.where'), required: true, options: places() },
@@ -163,12 +163,13 @@ export function useRecordActs(given = null) {
         { key: 'notes', type: 'long', label: t('legal.shared.note') },
     ];
 
-    const addRegistration = () => dialog.ask(async () => {
+    /** @param {(kind: string) => boolean} keeps whether a kind is one this reader keeps the record of */
+    const addRegistration = (keeps) => dialog.ask(async () => {
         await ready();
 
         return {
             title: t('legal.record.registration.title'), action: t('legal.record.add'), size: 'lg',
-            fields: [...registrationBoxes(), ...behind(decided('registration'))],
+            fields: [...registrationBoxes({}, keeps), ...behind(decided('registration'))],
             send: (sent) => api.writeRegistration(entityId.value, plainBody(sent)),
         };
     }, 'add-registration');
@@ -202,7 +203,8 @@ export function useRecordActs(given = null) {
         { key: 'jurisdiction_id', type: 'choice', label: t('legal.record.particulars.within'), options: ({ country_code: country = company.country_code }) => places(country) },
         { key: 'entity_form', type: 'text', label: t('legal.record.particulars.entity_form'), ...suggested(forms) },
         { key: 'registration_number', type: 'text', label: t('legal.record.particulars.registration_number') },
-        { key: 'tax_identification_number', type: 'text', label: t('legal.record.particulars.tax_identification_number') },
+        // Another number waits for somebody else, and is written by whoever manages tax registrations.
+        ...(record.may.taxNumber ? [{ key: 'tax_identification_number', type: 'text', label: t('legal.record.particulars.tax_identification_number') }] : []),
         { key: 'formation_date', type: 'date', label: t('legal.record.particulars.formation_date') },
         { key: 'functional_currency', type: 'choice', label: t('legal.record.particulars.functional_currency'), options: currencyOptions(locale.value, known().currencies) },
         { key: 'tax_residency_country', type: 'choice', label: t('legal.record.particulars.tax_residency_country'), options: countryOptions(locale.value) },

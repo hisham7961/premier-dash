@@ -90,7 +90,7 @@ const notes = computed(() => {
 
 // Turned off, the returns on record are read and no new one is begun.
 const rests = useResting('filings');
-const mayOpen = computed(() => !rests.value && auth.can('legal.manage_obligations'));
+const mayOpen = computed(() => !rests.value && auth.can('tax.prepare_returns'));
 const options = shallowRef(null);
 const opening = ref(false);
 const asking = ref(false);

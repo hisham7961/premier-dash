@@ -4,6 +4,7 @@
  * choices make the file, so nobody opens a spreadsheet that says more or less than the page did.
  */
 import { computed, reactive, ref, watch } from 'vue';
+import FileNeeds from '../../../FileNeeds.vue';
 import PageSection from '../../../PageSection.vue';
 import PickSeveral from '../../PickSeveral.vue';
 import ReportTable from '../ReportTable.vue';
@@ -58,6 +59,7 @@ const catalogue = useEntityResource((entity, signal) => Promise.all([
     documents: reports.meta.documents,
     others: (reports.meta.entities ?? []).map((one) => ({ ...one, value: String(one.id) })),
     mayPackage: reports.meta.may_package === true,
+    packageNeeds: reports.meta.package_needs ?? null,
     modules,
     places: places.data.map((one) => ({ value: String(one.id), label: one.name, label_ar: one.name_ar })),
 })), () => props.version);
@@ -191,10 +193,11 @@ const takeAll = () => fetched('zip', 'evidence-package', () => api.evidencePacka
       </ResourceState>
     </PageSection>
 
-    <PageSection v-if="asked.dataset === 'evidence' && known.mayPackage" :title="t('legal.compliance.report.package')" :subtitle="t('legal.compliance.report.packageNote')" class="package">
-      <template #actions>
+    <PageSection v-if="asked.dataset === 'evidence' && (known.mayPackage || known.packageNeeds)" :title="t('legal.compliance.report.package')" :subtitle="t('legal.compliance.report.packageNote')" class="package">
+      <template v-if="known.mayPackage" #actions>
         <UiButton size="sm" :loading="taking === 'zip'" @click="takeAll">{{ t('legal.compliance.report.packageTake') }}</UiButton>
       </template>
+      <FileNeeds :needs="known.packageNeeds" />
     </PageSection>
   </ResourceState>
 </template>

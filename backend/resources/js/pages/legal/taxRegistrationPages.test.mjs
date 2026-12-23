@@ -235,7 +235,9 @@ test('each matter leads to where it is worked on, and to no page the reader may 
 
     const everybody = await links({});
     assert.ok(everybody.includes('/legal/tax-position') && everybody.includes('/legal/other-taxes') && everybody.includes('/legal/tax-ledger/credits'));
-    assert.ok(!(await links({ permissions: ['legal.view'] })).includes('/legal/tax-ledger/credits'));
+
+    const reader = await links({ permissions: ['legal.view', 'tax.view_registrations'] });
+    assert.ok(!reader.includes('/legal/tax-ledger/credits') && !reader.includes('/legal/tax-position'), 'an amount of tax takes another permission');
 });
 
 test('a form is named with the rule that asks for it, and one that cannot be answered says what is missing', async () => {

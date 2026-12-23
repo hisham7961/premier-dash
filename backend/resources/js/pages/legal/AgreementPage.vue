@@ -41,6 +41,8 @@ const route = useRoute();
 const { t, locale } = useI18n();
 const auth = useAuthStore();
 const mayWrite = computed(() => auth.can('legal.manage_obligations'));
+/** What to hold back from a payment is a tax calculation, and kept as one. */
+const mayWorkOut = computed(() => auth.can('tax.prepare_calculations'));
 const word = (key, values) => t(`legal.crossBorder.agreement.${key}`, values);
 
 const id = computed(() => Number(route.params.id));
@@ -176,11 +178,11 @@ const notes = computed(() => [
 
       <PageSection v-if="PAID_UNDER.includes(one.kind)" :title="t('legal.crossBorder.withhold.title')">
         <template #actions>
-          <UiButton v-if="mayWrite && one.withholding" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.workAgain') }}</UiButton>
+          <UiButton v-if="mayWorkOut && one.withholding" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.workAgain') }}</UiButton>
         </template>
         <BoxedRegion v-if="one.withholding"><WithholdingAnswer :answer="one.withholding" /></BoxedRegion>
         <NothingYet v-else :text="t('legal.crossBorder.withhold.never')">
-          <UiButton v-if="mayWrite" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.work') }}</UiButton>
+          <UiButton v-if="mayWorkOut" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.work') }}</UiButton>
         </NothingYet>
       </PageSection>
 

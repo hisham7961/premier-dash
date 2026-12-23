@@ -6,6 +6,7 @@
  * that reads as good news.
  */
 import { countryName } from './countries.js';
+import { saidIn } from './bilingual.js';
 import { formatDate, formatNumber } from './format.js';
 import { monthOptions } from './entityForms.js';
 import { inLanguage, nameIn } from './legalRisk.js';
@@ -208,6 +209,14 @@ const REGISTERED_TONES = { active: 'positive', pending: 'info', suspended: 'warn
 
 export function registrationRow(registration, words) {
     const { t, tn, locale } = words;
+    // One for a tax, and which one is not for this reader. That it is there is said, and why no more is.
+    if (registration.masked) {
+        return {
+            key: `registration-${registration.id}`, id: registration.id, record: registration,
+            name: nameOf(registration.kind_name, locale), about: null, state: t('legal.shared.withheld'), tone: 'neutral',
+            facts: [{ key: 'why', label: t('legal.shared.withheld'), value: saidIn(registration.withheld_because, locale), sentence: true }],
+        };
+    }
     const isUnchecked = registration.verified_at === null && REGISTERED_TONES[registration.status] === 'positive';
 
     return {

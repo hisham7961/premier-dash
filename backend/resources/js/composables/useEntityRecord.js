@@ -34,6 +34,8 @@ export function provideEntityRecord(entityId) {
 
     const may = {
         write: auth.can('legal.manage_entities'),
+        /** The number a tax authority gave it, and its registrations for a tax. */
+        taxNumber: auth.can('tax.manage_registrations'),
         parties: auth.can('legal.view_sensitive_parties'),
         money: auth.can('finance.view'),
         papers: auth.can('legal.manage_documents'),
@@ -63,6 +65,7 @@ export function provideEntityRecord(entityId) {
         data: computed(() => (catalogue.kindsState === 'ready' ? facts.data.value : null)),
         state: computed(() => [facts.state.value, catalogue.kindsState].find((state) => ['error', 'forbidden', 'offline'].includes(state))
             ?? (facts.state.value === 'ready' && catalogue.kindsState === 'ready' ? 'ready' : 'loading')),
+        error: facts.error,
         load: () => Promise.all([catalogue.ensureKinds(), facts.load()]),
     };
 

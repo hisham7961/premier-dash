@@ -14,6 +14,7 @@ import { remainingMs } from '../lib/session.js';
 import { engagementFor } from '../lib/outsider.js';
 import { resetReaderScopedStores } from './readerScoped.js';
 import { useFilterStore } from './filters.js';
+import { useLegalEntityStore } from './legalEntities.js';
 
 /** How old the number beside the legal center may grow before the way to another page asks for it again. */
 const WAITING_KEEPS_MS = 15 * 60_000;
@@ -72,19 +73,30 @@ export const useAuthStore = defineStore('auth', {
         reportingCurrency: (state) => state.user?.preferences?.reporting_currency ?? 'KWD',
         /** How much waits for this reader in the legal center, in every company they may open. */
         legalWaiting: (state) => state.user?.legal_waiting ?? null,
+        /** The companies a permission was given for by name, where it is not held for every one of them. */
+        givenFor: (state) => (permission) => state.user?.company_permissions?.[permission] ?? [],
+        /**
+         * Whether they may, with what is on the page. What was given for named companies counts while
+         * every company chosen is one of them, or every company behind the legal entity on show. The
+         * server asks again about the record itself.
+         */
         can() {
             return (permission) => {
                 if (!this.user) return false;
-                if (this.user.is_owner) return true;
-                return this.permissions.includes(permission);
+                if (this.user.is_owner || this.permissions.includes(permission)) return true;
+
+                const given = this.givenFor(permission);
+                const covers = (companies) => companies.length > 0 && companies.every((id) => given.includes(id));
+
+                return given.length > 0 && (covers(useFilterStore().companies) || covers(useLegalEntityStore().companies));
             };
         },
         canAny() {
-            return (list) => {
-                if (!this.user) return false;
-                if (this.user.is_owner) return true;
-                return list.some((p) => this.permissions.includes(p));
-            };
+            return (list) => list.some((permission) => this.can(permission));
+        },
+        /** Whether they may anywhere at all, which is what opens a page. The page says for which company it stays closed. */
+        canSomewhere() {
+            return (permission) => this.can(permission) || this.givenFor(permission).length > 0;
         },
 
         /** Milliseconds left in this session, or null when the server named no end. */

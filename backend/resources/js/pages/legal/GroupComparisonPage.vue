@@ -20,6 +20,7 @@ import TablePager from '../../components/TablePager.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useCompanyResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { countryName } from '../../lib/countries.js';
@@ -58,7 +59,8 @@ const entities = computed(() => (answer.data.value?.data ?? []).map((entity) => 
 })));
 const meta = computed(() => answer.data.value?.meta ?? {});
 const lines = computed(() => linesWithFigures(entities.value).map((line) => ({ ...line, label: label(line.key) })));
-const toFigure = (line, entity) => (entity.to ? { name: line.opens, query: { entity: entity.id } } : null);
+const openable = useOpenable();
+const toFigure = (line, entity) => (entity.to ? openable({ name: line.opens, query: { entity: entity.id } }) : null);
 
 /* Each reason once, over the lines and the entities it holds for. */
 const missing = computed(() => missingFigures(entities.value, (metric) => unavailableText(metric, t, locale.value)).map((one) => ({

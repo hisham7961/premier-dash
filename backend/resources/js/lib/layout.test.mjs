@@ -179,14 +179,12 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
      * rather than being relaxed, and gains the part §3 actually requires: the old deep link
      * still arrives.
      *
-     * `admin('admin.manage_settings')` rather than the bare key: the API gates the whole
-     * `/admin` prefix on the section permission as well as the specific one, and `admin()` is
-     * what writes the pair. The migrated route keeps exactly that pair — consolidating a menu
-     * must not quietly revoke the screen from a reader who holds it, nor quietly widen it to
-     * one who does not. `LegalBoundaryTest::the_migrated_tax_routes_keep_their_own_gate` holds
-     * the server's half of the same promise.
+     * It asks for what its answer asks for: finance, tax in finance, and the permission to see
+     * tax registrations and settings, which the owner has made one of its own. A reader without
+     * one of the three would open a page that can only refuse. The server's half is held by
+     * `LegalBoundaryTest::the_migrated_tax_routes_keep_their_own_gate`.
      */
-    assert.match(router, /path: '\/legal\/tax'[^}]*TaxPage\.vue'\)[^}]*permission: admin\('admin\.manage_settings'\)/s);
+    assert.match(router, /path: '\/legal\/tax'[^}]*TaxPage\.vue'\)[^}]*permission: \['finance\.view', 'finance\.view_tax', 'tax\.view_registrations'\]/s);
 
     /*
      * §3: "migrate navigation/deep links with compatibility redirects rather than removing
@@ -214,7 +212,7 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
      * match the router's or the center draws a link into `/forbidden`.
      */
     const modules = readFileSync(new URL('../lib/legalModules.js', import.meta.url), 'utf8');
-    assert.match(modules, /to: '\/legal\/tax'[^}]*permission: \['admin\.view', 'admin\.manage_settings'\]/);
+    assert.match(modules, /to: '\/legal\/tax'[^}]*permission: \['finance\.view', 'finance\.view_tax', 'tax\.view_registrations'\]/);
 
     // And the four routes that had no caller now have one.
     const endpoints = readFileSync(new URL('../api/endpoints.js', import.meta.url), 'utf8');

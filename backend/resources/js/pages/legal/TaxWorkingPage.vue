@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import FactList from '../../components/legal/FactList.vue';
+import FileNeeds from '../../components/FileNeeds.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -62,6 +63,7 @@ const makeWorkpaper = () => download(
         <FactList :facts="facts" />
       </LeadFigure>
       <p v-if="kept.may_export" class="note">{{ word('workpaperBody') }}</p>
+      <FileNeeds v-else :needs="kept.export_needs" />
       <WorkingBody :working="kept.working" :company="company" :rules="kept.rules" />
     </ResourceState>
   </LegalPage>

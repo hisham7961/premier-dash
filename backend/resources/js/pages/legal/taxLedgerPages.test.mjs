@@ -200,10 +200,10 @@ test('a refund is followed step by step, and asks for a figure only where one is
     assert.match(text, /Asked for, Nov 10, 2026, reference RF-7/);
 });
 
-test('somebody who may only read is offered nothing to press, and no register they may not open', async () => {
-    const text = await ledger({ payments: [payment()], claims: [claim()] }, { permissions: ['legal.view', 'finance.view', 'finance.view_tax'] });
+test('somebody who may only read is offered nothing to press', async () => {
+    const text = await ledger({ payments: [payment()], claims: [claim()] }, { permissions: ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'] });
 
-    for (const word of ['Record a payment', 'Record a refund request', 'Take it out', 'Record what happened', 'Name its entry in the books', 'Provisions', 'Credits']) {
+    for (const word of ['Record a payment', 'Record a refund request', 'Take it out', 'Record what happened', 'Name its entry in the books']) {
         assert.ok(!text.includes(word), word);
     }
     assert.match(text, /Paid on Nov 04, 2026/);
@@ -351,10 +351,19 @@ test('with no approved result there is no schedule and nothing is asked for', as
     assert.match(text, /There is no approved result to work a schedule out from\./);
 });
 
-test('a register is not opened by somebody who may not read modelled figures', async () => {
-    const page = await openPage('/legal/tax-ledger/provisions', { answers: { '/legal/entities': legalEntities() }, permissions: ['legal.view', 'finance.view', 'finance.view_tax'] });
-    assert.notEqual(page.where().name, 'legal.taxLedger.register');
-    assert.ok(!page.asked.some((request) => request.path.endsWith('/tax-provisions')));
+test('neither the ledger nor a register is opened without both permissions on estimated tax', async () => {
+    const pages = { '/legal/tax-ledger': 'legal.taxLedger', '/legal/tax-ledger/provisions': 'legal.taxLedger.register' };
+
+    for (const missing of ['legal.view_financial_exposure', 'tax.view_exposure']) {
+        const permissions = ['legal.view', 'finance.view', 'finance.view_tax', 'legal.view_financial_exposure', 'tax.view_exposure'].filter((one) => one !== missing);
+
+        for (const [path, name] of Object.entries(pages)) {
+            const page = await openPage(path, { answers: { '/legal/entities': legalEntities() }, permissions });
+            assert.notEqual(page.where().name, name, `${path} without ${missing}`);
+            assert.ok(!page.asked.some((request) => /\/tax-/.test(request.path)));
+            page.close();
+        }
+    }
 });
 
 test('no figure drifts in Arabic on any of the four pages', async () => {

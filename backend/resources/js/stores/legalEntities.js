@@ -9,7 +9,7 @@ import { computed } from 'vue';
 import { defineStore } from 'pinia';
 import { legal as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
-import { entityToShow } from '../lib/legalEntities.js';
+import { companiesBehind, entityToShow } from '../lib/legalEntities.js';
 import { useFilterStore } from './filters.js';
 
 export const useLegalEntityStore = defineStore('legalEntities', () => {
@@ -24,6 +24,9 @@ export const useLegalEntityStore = defineStore('legalEntities', () => {
 
     /** The entity on show, or null while the list is on its way and where there is none. */
     const entity = computed(() => entityToShow(rows.value, filters.entity));
+
+    /** Every company behind it. What somebody may do at one entity takes the permission for all of them. */
+    const companies = computed(() => companiesBehind(entity.value));
 
     const scope = () => [...filters.companies].sort((a, b) => a - b).join(',');
 
@@ -50,5 +53,5 @@ export const useLegalEntityStore = defineStore('legalEntities', () => {
         directory.clear();
     }
 
-    return { rows, entity, state: directory.state, load, ensure, reset };
+    return { rows, entity, companies, state: directory.state, load, ensure, reset };
 });
