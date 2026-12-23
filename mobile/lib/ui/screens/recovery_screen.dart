@@ -13,6 +13,7 @@ import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../../models/recovery.dart';
 import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import 'legal/act_sheet.dart';
 import 'legal/adviser_pieces.dart' show byAndAt, showLinkOnce;
@@ -28,6 +29,7 @@ Future<void> showRecoveryLink(BuildContext context, Json made) async {
   final strings = Strings.of(context);
   final formats = formatsOf(context);
   final row = mapOf(made['data']);
+  final meta = mapOf(made['meta']);
   final until = isolated(formats.dateTime('${mapOf(row['link'])['expires_at']}'));
 
   return showLinkOnce(
@@ -41,9 +43,54 @@ Future<void> showRecoveryLink(BuildContext context, Json made) async {
               'until': until,
             })
           : strings('recovery.link.now', {'until': until}),
-      ?inLanguage(strings, mapOf(made['meta'])['note'], mapOf(made['meta'])['note_ar']),
+      ?inLanguage(strings, meta['note'], meta['note_ar']),
     ],
+    beside: meta['spoken_number'] == null
+        ? null
+        : _ToldByVoice(
+            '${meta['spoken_number']}',
+            note: inLanguage(strings, meta['spoken_note'], meta['spoken_note_ar']) ?? '',
+          ),
   );
+}
+
+/// The number that goes with a link where the person chooses a new password. It is told to them and not
+/// sent, so nothing here copies it.
+class _ToldByVoice extends StatelessWidget {
+  const _ToldByVoice(this.number, {required this.note});
+
+  final String number;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final colors = PremierColors.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.muted.withValues(alpha: 0.48)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          Text(Strings.of(context)('recovery.link.number'), style: text.titleMedium),
+          Text(
+            number,
+            textDirection: TextDirection.ltr,
+            style: text.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          ProseText(note, style: text.bodyMedium),
+        ],
+      ),
+    );
+  }
 }
 
 bool _isYetToCome(Object? moment) => DateTime.tryParse('$moment')?.isAfter(DateTime.now()) ?? false;

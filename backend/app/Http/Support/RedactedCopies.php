@@ -11,7 +11,7 @@ use App\Domain\Ai\Attachments\Recognition\OnRecord;
 use App\Domain\Ai\Attachments\Recognition\RecognisedPage;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Legal\Documents\Reading\DocumentText;
-use App\Domain\Legal\Documents\Reading\Folded;
+use App\Domain\Legal\Documents\Reading\HoweverWritten;
 use App\Domain\Reporting\ReportWriter;
 use App\Models\AiAttachment;
 use App\Models\LegalDocument;
@@ -37,11 +37,6 @@ final class RedactedCopies
     public const KINDS = ['person', 'identity', 'amount', 'commercial', 'advice', 'other'];
 
     public const MOST_PASSAGES = 200;
-
-    private const SHORTEST = 2;
-
-    /** Stands for what was taken out. One length for all, because a length is a hint. */
-    private const MARK = '█████';
 
     public function __construct(
         private readonly Attachments $files,
@@ -119,11 +114,11 @@ final class RedactedCopies
         [$words, $problems] = $this->words($source);
         $reason = trim($reason);
         $titles = self::titles($source, $named);
-        $patterns = array_map(self::pattern(...), array_column($passages, 'text'));
+        $sought = array_column($passages, 'text');
 
         $problems = [...$problems, ...array_keys(array_filter([
-            'nothing_named' => $passages === [],
-            'passage_too_short' => array_filter($passages, static fn (array $one): bool => mb_strlen(self::folded($one['text'])) < self::SHORTEST) !== [],
+            'nothing_named' => $sought === [],
+            'passage_too_short' => array_any($sought, HoweverWritten::isTooShort(...)),
             'why_missing' => $reason === '',
         ]))];
 
@@ -132,23 +127,30 @@ final class RedactedCopies
         }
 
         // The title goes out with the copy, and a reason is read by whoever may read the copy here.
-        if (self::says(implode("\n", [...$titles, $reason]), $patterns)) {
+        if (array_any([...$titles, $reason], static fn (string $line): bool => HoweverWritten::of($line)->says($sought))) {
             return [null, ['passage_in_the_title']];
         }
 
-        [$left, $found] = self::takenOut($words, $patterns);
+        // Too much is put right by reading the copy; too little has left.
+        $read = HoweverWritten::of($words);
+        $places = array_map($read->placesOf(...), $sought);
 
-        if (in_array(0, $found, true)) {
+        if (in_array([], $places, true)) {
             return [null, ['passage_not_found']];
         }
 
-        if (preg_match('/[\p{L}\p{N}]/u', str_replace(self::MARK, '', $left)) !== 1) {
+        $left = $read->without(array_merge(...$places));
+
+        if (preg_match('/[\p{L}\p{N}]/u', str_replace(HoweverWritten::MARK, '', $left)) !== 1) {
             return [null, ['nothing_left']];
         }
 
         $companies = array_values(array_map(intval(...), (array) $source->attachment?->company_ids));
         $pictures = self::pictures($source);
-        $front = self::front($source, $titles, array_sum($found), $pictures->gaveWords());
+        $found = array_sum(array_map(count(...), $places));
+        $front = self::front($source, $titles, $found, $pictures->gaveWords());
+        // Its words are known to the letter here, and a reader would only guess at them.
+        $words = implode("\f", [implode("\n", array_merge(...array_values($front))), $left]);
         $file = $this->files->storeMadeForLegalEntity((int) $source->legal_entity_id, $by, $companies, 'redacted-copy.pdf', ReportWriter::printed(self::page($front, $titles[0], $left)));
 
         // It is checked against what can be read in it, and one the malware scan holds has been read by nothing.
@@ -158,18 +160,15 @@ final class RedactedCopies
             return [null, ['cannot_be_checked']];
         }
 
-        if (self::says(self::body($file), $patterns)) {
+        if (HoweverWritten::of($left)->says($sought) || HoweverWritten::of((string) $file->text)->saysMoreOf($sought, HoweverWritten::of($words))) {
             $file->letGo();
 
             return [null, ['still_there']];
         }
 
-        // Its words are known to the letter here, and a reader would only guess at them.
-        $words = implode("\f", [implode("\n", array_merge(...array_values($front))), $left]);
-
         [$copy, $problems] = DB::transaction(fn (): array => $this->keep($by, $source, $file, $words, $pictures, $titles, [
             'passages' => count($passages),
-            'places' => array_sum($found),
+            'places' => $found,
             'kinds' => array_count_values(array_column($passages, 'kind')),
             'reason' => $reason,
         ]));
@@ -227,61 +226,6 @@ final class RedactedCopies
     }
 
     /**
-     * Every place each passage stands, taken out: whatever the case, the spelling of a letter or the
-     * space between two words, and inside a longer word too. Too much is put right by reading the
-     * copy; too little has left.
-     *
-     * @param  list<string>  $patterns
-     * @return array{0: string, 1: list<int>} what is left, and how often each was found
-     */
-    private static function takenOut(string $words, array $patterns): array
-    {
-        $folded = Folded::of($words);
-        $places = [];
-        $found = [];
-
-        foreach ($patterns as $pattern) {
-            $found[] = (int) preg_match_all($pattern, $folded->text, $matches, PREG_OFFSET_CAPTURE);
-            array_push($places, ...array_map(static fn (array $match): array => [$match[1], $match[1] + strlen($match[0])], $matches[0]));
-        }
-
-        sort($places);
-        $parts = [];
-
-        foreach ($places as [$from, $to]) {
-            $last = count($parts) - 1;
-
-            if ($last >= 0 && $from <= $parts[$last][1]) {
-                $parts[$last][1] = max($parts[$last][1], $to);
-            } else {
-                $parts[] = [$from, $to];
-            }
-        }
-
-        return [$folded->without(array_map(static fn (array $part): array => [$part[0], $part[1] - $part[0]], $parts), self::MARK), $found];
-    }
-
-    /** @param  list<string>  $patterns */
-    private static function says(string $text, array $patterns): bool
-    {
-        $folded = Folded::text($text);
-
-        return array_filter($patterns, static fn (string $pattern): bool => preg_match($pattern, $folded) === 1) !== [];
-    }
-
-    private static function pattern(string $passage): string
-    {
-        $words = preg_split('/\s+/u', self::folded($passage), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-
-        return '/'.implode('\s*', array_map(static fn (string $word): string => preg_quote($word, '/'), $words)).'/iu';
-    }
-
-    private static function folded(string $passage): string
-    {
-        return trim(Folded::text($passage));
-    }
-
-    /**
      * @param  array{title?: string|null, title_ar?: string|null}  $named
      * @return array{0: string, 1: string}
      */
@@ -312,7 +256,7 @@ final class RedactedCopies
         $in = static fn (string $locale, string $called): array => [
             (string) __(RoomView::WORDS.'.redacted.heading', [], $locale),
             $called,
-            __(RoomView::WORDS.'.redacted.said', ['version' => (string) $source->version, 'count' => (string) $places, 'mark' => self::MARK], $locale)
+            __(RoomView::WORDS.'.redacted.said', ['version' => (string) $source->version, 'count' => (string) $places, 'mark' => HoweverWritten::MARK], $locale)
                 .($recognised ? ' '.__(RoomView::WORDS.'.redacted.recognised', ['mark' => RecognisedPage::LEFT_OUT], $locale) : ''),
         ];
 
@@ -344,12 +288,6 @@ final class RedactedCopies
             pre{break-before:page;margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
             </style></head><body>{$front}{$pages}</body></html>
             HTML;
-    }
-
-    /** What can be read in the finished file, without the page that says what it is. */
-    private static function body(AiAttachment $file): string
-    {
-        return (string) (explode("\f", (string) $file->text, 2)[1] ?? $file->text);
     }
 
     /** @return array<string, mixed> */

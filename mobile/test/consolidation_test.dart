@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/compliance.dart' show Signal;
 import 'package:premier_dashboard/models/consolidation.dart';
@@ -183,6 +184,85 @@ final _withheld = _report({
   ],
 });
 
+/// An invoice or a bill of one company, made out to somebody.
+Json _document(int id, String kind, Json company, String partner, [Json over = const {}]) => {
+  'id': id,
+  'company': company,
+  'kind': kind == 'out_invoice'
+      ? _word(kind, 'Invoice', 'فاتورة بيع')
+      : _word(kind, 'Bill', 'فاتورة شراء'),
+  'name': 'DOC/$id',
+  'reference': null,
+  'partner': partner,
+  'on': '2026-02-10',
+  'is_posted': true,
+  'untaxed': money('62.000'),
+  'tax': money('0.000'),
+  'total': money('62.000'),
+  ...over,
+};
+
+const _seen = ['a1a1', 'b2b2'];
+final _notKnown = _word(
+  'contact_not_recognised',
+  'The contact on one of the two is not known as the other company.',
+  'جهة الاتصال في أحد المستندين غير معروفة على أنها الشركة الأخرى.',
+);
+
+/// A pair somebody has to decide on, with what its verifying sends back.
+Json _pairOf(int id, String digest, [Json over = const {}]) => {
+  'id': id,
+  'state': _word('candidate', 'To check', 'بحاجة إلى تحقق'),
+  'basis': _word('same_reference', 'Same reference', 'المرجع نفسه'),
+  'remarks': <Json>[],
+  'counts': false,
+  'digest': digest,
+  'needs_note': false,
+  'sold': _document(id * 10 + 1, 'out_invoice', _amber, 'Basalt Retail'),
+  'bought': _document(id * 10 + 2, 'in_invoice', _basalt, 'Amber Trading'),
+  'difference': money('0.000'),
+  'proposed_by': 'First Person',
+  'decided_by': null,
+  'decided_at': null,
+  'decision_note': null,
+  ...over,
+};
+
+Json _pairs(List<Json> pairs) => {
+  'data': pairs,
+  'meta': {
+    'current_page': 1,
+    'last_page': 1,
+    'per_page': 25,
+    'total': pairs.length,
+    'counts': {'candidate': pairs.length, 'verified': 0, 'refused': 0},
+  },
+};
+
+Json _contacts(List<Json> contacts) => {
+  'data': contacts,
+  'meta': {'open': contacts.where((one) => one['is_open'] == true).length},
+};
+
+/// A contact two companies of the group fit, as it stands in the books of a third.
+final _either = <String, dynamic>{
+  'id': 41,
+  'name': 'Quartz W.L.L.',
+  'in_books_of': [_basalt],
+  'may_be': [_amber],
+  'signs': [_word('near_name', 'Same name with another legal form, or without one', 'الاسم نفسه')],
+  'is_open': true,
+  'settled': null,
+};
+
+/// Opens the menu with this label, for a choice to be pressed in it.
+Future<void> _openMenu(LegalScreen page, String label) async {
+  final menu = find.widgetWithText(InputDecorator, label);
+  await page.tester.ensureVisible(menu);
+  await page.tester.tap(menu);
+  await page.settle();
+}
+
 /// The page at an address, as somebody who may open the group sees it.
 Future<LegalScreen> _open(
   WidgetTester tester,
@@ -305,6 +385,62 @@ void main() {
       };
 
       settled.forEach((code, page) => expect(settledOn({'code': code}), page, reason: code));
+    });
+
+    test('what is settled on the page of pairs leads to the list it is in', () {
+      const lists = {
+        'may_be_inside': 'contacts',
+        'dealings_may_be_inside': 'contacts',
+        'dealings_changed': 'verified',
+        'dealings_left_in': null,
+      };
+
+      lists.forEach((code, list) {
+        expect(settledOn({'code': code}), GroupPart.matches, reason: code);
+        expect(listedUnder({'code': code}), list, reason: code);
+      });
+      expect(settledOn({'code': 'still_inside'}), GroupPart.entries);
+      expect(settledOn({'code': 'rate_missing'}), isNull, reason: 'a rate comes from Odoo');
+    });
+
+    test('two documents go together only where each is with the company of the other', () {
+      Json lone(Json? company, Json? other, [List<Json> mayBe = const []]) => {
+        'company': company,
+        'with': other,
+        'may_be': mayBe,
+      };
+      const third = {'id': 5, 'name': 'Chalk Services'};
+
+      expect(areWithEachOther(lone(_amber, _basalt), lone(_basalt, _amber)), isTrue);
+      expect(areWithEachOther(lone(_amber, _basalt), lone(_basalt, third)), isFalse);
+      expect(areWithEachOther(lone(_amber, null, [_basalt, third]), lone(_basalt, _amber)), isTrue);
+      expect(areWithEachOther(lone(_amber, null, [third]), lone(_basalt, _amber)), isFalse);
+      expect(areWithEachOther(lone(null, null), lone(null, null)), isFalse);
+    });
+
+    test('a rate and a part say of which days they are only where nobody would expect them', () {
+      expect(olderRate({'period': '2026-03-31', 'given_on': '2026-03-31'}), isNull);
+      expect(olderRate({'period': '2026-03-31', 'given_on': '2026-03-02'}), '2026-03-02');
+      expect(olderRate({'period': '2026-01', 'given_on': '2026-01-01'}), isNull);
+      expect(olderRate({'period': '2026-01', 'given_on': '2025-12-15'}), '2025-12-15');
+      expect(olderRate({'period': '2026-01', 'given_on': null}), isNull);
+
+      const period = {'from': '2026-01-01', 'to': '2026-03-31'};
+      ({String? from, String to})? days(String? from, String to) => ownDays({
+        'days': {'from': from, 'to': to},
+      }, period);
+      expect(ownDays({'days': null}, period), isNull);
+      expect(days('2026-01-01', '2026-03-31'), isNull);
+      expect(days(null, '2026-03-31'), isNull);
+      expect(days(null, '2025-12-31'), isNull);
+      expect(days('2026-02-15', '2026-03-31'), (from: '2026-02-15', to: '2026-03-31'));
+      expect(days(null, '2026-02-14'), (from: null, to: '2026-02-14'));
+    });
+
+    test('one of several, where nobody knows which, is joined with or', () {
+      expect(Formats('en').choice(['A', 'B']), 'A or B');
+      expect(Formats('en').choice(['A', 'B', 'C']), 'A, B, or C');
+      expect(Formats('ar').choice(['ألفا', 'بيتا']), 'ألفا أو بيتا');
     });
 
     test('whoever holds a part of the group is offered neither the whole nor what governs it', () {
@@ -608,6 +744,312 @@ void main() {
     });
   });
 
+  group('pairs of documents', () {
+    /// What the page is refused with, and the pair as it is by then.
+    const changed = 'One of the two documents has changed since they were shown to you.';
+
+    testWidgets('verifying sends back what was on the screen, and shows what is there now where '
+        'that has changed', (tester) async {
+      var digest = _seen.first;
+      final page = await _open(
+        tester,
+        '$_page/matches',
+        answers: {
+          _group: {'data': _groupOf()},
+          '$_group/matches': (Asked _) => _pairs([_pairOf(5, digest)]),
+          '$_group/matches/contacts': _contacts([_either]),
+          'POST $_group/matches/5/decision': (Asked _) {
+            digest = _seen.last;
+
+            return (
+              422,
+              {
+                'error': 'refused',
+                'message': 'Refused.',
+                'problems': ['it_changed_since_it_was_shown'],
+                'details': [
+                  _word('it_changed_since_it_was_shown', changed, 'تغيّر أحد المستندين.'),
+                ],
+              },
+            );
+          },
+        },
+      );
+
+      expect(
+        page.says('Contact: Basalt Retail'),
+        isTrue,
+        reason: 'whom the invoice is made out to',
+      );
+      expect(page.says('Contact: Amber Trading'), isTrue);
+
+      await page.tap(en('consolidation.matches.verify'));
+      await page.tap(en('consolidation.matches.verify'));
+
+      expect(
+        [
+          for (final one in page.asked)
+            if (one.method == 'POST') one.body,
+        ],
+        [
+          {'state': 'verified', 'seen_digest': _seen.first},
+          {'state': 'verified', 'seen_digest': _seen.last},
+        ],
+        reason: 'after the refusal the page was read again',
+      );
+      expect(page.says(changed), isTrue);
+    });
+
+    testWidgets('one whose contact is not known for certain takes the reason first', (
+      tester,
+    ) async {
+      final page = await _open(
+        tester,
+        '$_page/matches',
+        answers: {
+          _group: {'data': _groupOf()},
+          '$_group/matches': _pairs([
+            _pairOf(5, _seen.first, {
+              'needs_note': true,
+              'remarks': [_notKnown],
+            }),
+          ]),
+          '$_group/matches/contacts': _contacts(const []),
+          'POST $_group/matches/5/decision': {'data': _pairOf(5, _seen.first)},
+        },
+      );
+
+      final verify = en('consolidation.matches.verify');
+      await page.tap(verify);
+      expect(page.times('${_notKnown['en']}'), 2, reason: 'on the page, and over the question');
+      await page.tap(verify);
+      expect([for (final one in page.asked) one.method], everyElement('GET'));
+
+      await page.enter(en('consolidation.matches.whyInside'), 'It is their branch.');
+      await page.tap(verify);
+      expect(page.asked.singleWhere((one) => one.method == 'POST').body, {
+        'state': 'verified',
+        'seen_digest': _seen.first,
+        'note': 'It is their branch.',
+      });
+    });
+
+    testWidgets('several are verified each with what was shown of it, and one that lost a document '
+        'is not among them', (tester) async {
+      final page = await _open(
+        tester,
+        '$_page/matches',
+        answers: {
+          _group: {'data': _groupOf()},
+          '$_group/matches': _pairs([
+            _pairOf(5, _seen.first),
+            _pairOf(6, _seen.last),
+            _pairOf(7, '', {'digest': null, 'bought': null}),
+          ]),
+          '$_group/matches/contacts': _contacts(const []),
+          'POST $_group/matches/decisions': {
+            'data': {
+              'done': [5, 6],
+              'left': <Json>[],
+            },
+          },
+        },
+      );
+
+      expect(
+        page.lines.where((line) => line == en('consolidation.matches.verify')),
+        hasLength(2),
+        reason: 'what is not there any more cannot be verified',
+      );
+
+      await page.tap(en('consolidation.matches.choose'));
+      await page.tap(en('consolidation.matches.chooseAll'));
+      await page.tap(en('consolidation.matches.verify'));
+
+      expect(page.asked.singleWhere((one) => one.method == 'POST').body, {
+        'ids': [5, 6],
+        'state': 'verified',
+        'seen_digests': {'5': _seen.first, '6': _seen.last},
+      });
+    });
+
+    testWidgets(
+      'a document without a pair is put together only with one of the company it is with',
+      (tester) async {
+        Json lone(Json document, Json? other, [List<Json> mayBe = const []]) => {
+          ...document,
+          'with': other,
+          'may_be': mayBe,
+        };
+        final page = await _open(
+          tester,
+          '$_page/matches?state=alone',
+          answers: {
+            _group: {'data': _groupOf()},
+            '$_group/matches/alone': {
+              'data': [
+                lone(_document(11, 'out_invoice', _amber, 'Basalt'), null, [_basalt]),
+                lone(_document(12, 'in_invoice', _basalt, 'Amber Trading'), _amber),
+                // With somebody else of the group, so it is no answer to the invoice.
+                lone(_document(13, 'in_invoice', _basalt, 'Chalk Services'), {
+                  'id': 5,
+                  'name': 'Chalk Services',
+                }),
+              ],
+              'meta': {'more': false, 'most': 300},
+            },
+          },
+        );
+
+        expect(page.says(en('consolidation.alone.mayBe', {'companies': 'Basalt Retail'})), isTrue);
+        final put = en('consolidation.alone.put');
+        expect(page.lines.where((line) => line == put), hasLength(2));
+      },
+    );
+  });
+
+  for (final (locale, words) in [('en', en), ('ar', ar)]) {
+    testWidgets('a contact that may be a company of the group is settled once, in $locale', (
+      tester,
+    ) async {
+      Json contact = _either;
+      final page = await _open(
+        tester,
+        // The address a reason of a report leads to.
+        '$_page/matches?state=contacts',
+        locale: locale,
+        answers: {
+          _group: {'data': _groupOf()},
+          '$_group/matches/contacts': (Asked _) => _contacts([contact]),
+          'POST $_group/matches/contacts': (Asked _) {
+            contact = {
+              ..._either,
+              'is_open': false,
+              'settled': {
+                'is': null,
+                'note': 'A supplier of the same name.',
+                'by': 'Reader',
+                'at': '2026-04-10T09:00:00+00:00',
+              },
+            };
+
+            return _contacts([contact]);
+          },
+        },
+      );
+
+      String word(String key, [Map<String, Object?>? args]) =>
+          words('consolidation.contacts.$key', args);
+
+      expect(page.says(word('mayBe', {'companies': 'Amber Trading'})), isTrue);
+      expect(page.says(word('inBooks', {'companies': 'Basalt Retail'})), isTrue);
+      expect(page.driftingFigures(), isEmpty);
+
+      await page.tap(word('settle'));
+      await _openMenu(page, word('company'));
+      expect(page.says('Basalt Retail'), isTrue, reason: 'any company of the group can be it');
+      await page.tap(word('none'));
+      await page.enter(word('note'), 'A supplier of the same name.');
+      await page.tap(words('app.save'));
+
+      expect(page.asked.singleWhere((one) => one.method == 'POST').body, {
+        'contact_id': 41,
+        'company_id': null,
+        'note': 'A supplier of the same name.',
+      });
+      expect(page.says(word('isNone')), isTrue);
+      expect(page.says(word('noneOpen')), isTrue);
+    });
+  }
+
+  testWidgets('a part and a rate say of which days they are', (tester) async {
+    final line = {
+      'id': 11,
+      'section': _word('income', 'Income', 'الإيرادات'),
+      'code': '4000',
+      'label': 'Sales',
+      'label_ar': null,
+      'companies': money('300.000'),
+      'eliminations': money('0.000'),
+      'adjustments': money('0.000'),
+      'amount': money('300.000'),
+      'part_count': 2,
+    };
+    Json part(int id, String from, String to) => {
+      'id': id,
+      'side': _word('companies', 'Companies', 'الشركات'),
+      'kind': _word('account', 'An account', 'حساب'),
+      'company': _amber,
+      'account': {'code': '400', 'name': 'Sales $id', 'type': null},
+      'local': money('150.000'),
+      'basis': null,
+      'rate': null,
+      'share': '100',
+      'days': {'from': from, 'to': to},
+      'amount': money('150.000'),
+      'steps': <Json>[],
+      'has_entries': true,
+      'match_id': null,
+      'entry_id': null,
+    };
+    final page = await _open(
+      tester,
+      '$_page/reports/7/lines/11',
+      answers: {
+        _group: {'data': _groupOf()},
+        '$_group/reports/7/lines/11/parts': {
+          'data': [part(1, '2026-01-01', '2026-02-14'), part(2, '2026-01-01', '2026-03-31')],
+          'meta': {
+            'current_page': 1,
+            'last_page': 1,
+            'per_page': 50,
+            'total': 2,
+            'line': line,
+            'report': {
+              'id': 7,
+              'kind': _formal,
+              'period': {'from': '2026-01-01', 'to': '2026-03-31'},
+            },
+          },
+        },
+      },
+    );
+
+    final (first, last) = ('2026-01-01', '2026-02-14');
+    expect(page.times('${Formats('en').date(first)} – ${Formats('en').date(last)}'), 1);
+
+    final basis = await _open(
+      tester,
+      '$_page/reports/7',
+      answers: {
+        _group: {'data': _groupOf()},
+        '$_group/reports/7': {
+          'data': _report({
+            'rates': [
+              {
+                'company': _basalt,
+                'from': 'USD',
+                'to': 'KWD',
+                'basis': _word('closing', 'Rate of the last day', 'سعر اليوم الأخير'),
+                'period': '2026-03-31',
+                'days': 1,
+                'rate': '0.305',
+                'missing_on': null,
+                'given_on': '2026-03-01',
+              },
+            ],
+          }),
+        },
+      },
+    );
+    await _openMenu(basis, en('consolidation.report.view'));
+    await basis.tap(en('consolidation.report.views.basis'));
+    expect(
+      basis.says(en('consolidation.basis.givenOn', {'on': Formats('en').date('2026-03-01')})),
+      isTrue,
+    );
+  });
+
   testWidgets('an address opens the page the web has under it, for whoever may open the group', (
     tester,
   ) async {
@@ -648,6 +1090,10 @@ void main() {
     expect(
       at('$_page/matches?match=5'),
       isA<GroupMatchesScreen>().having((page) => page.match, 'match', 5),
+    );
+    expect(
+      at('$_page/matches?state=contacts'),
+      isA<GroupMatchesScreen>().having((page) => page.list, 'list', 'contacts'),
     );
     expect(at('$_page/entries'), isA<GroupEntriesScreen>());
     for (final kind in GroupPart.governing) {

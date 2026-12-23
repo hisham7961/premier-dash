@@ -11,6 +11,7 @@ use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\IntercompanyRelationship;
 use App\Models\LegalEntityCompany;
+use App\Models\RelatedParty;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -284,6 +285,40 @@ final class IntercompanyLedgersTest extends TestCase
         self::assertSame(['theirs_has_no_books'], $this->ledgers($party)->json('data.not_known.*.key'));
     }
 
+    /** An entry of its own books names nobody, so there is nothing of that side for ours to agree with. */
+    #[Test]
+    public function a_side_that_is_not_on_odoo_neither_agrees_nor_disagrees_and_says_why(): void
+    {
+        $party = $this->nameEachOther();
+        $this->linkTheTwo();
+        $sale = $this->sale('1000');
+        $this->purchase('1000', more: ['ref' => $this->numberOf($sale)]);
+        $both = $this->ledgers($party)->json('data.flows.0');
+        self::assertSame([0, 1, 1], [$both['to_look_at'], $both['agree'], $both['total']]);
+
+        LegalEntityCompany::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->sister->id)->update([
+            'link_state' => 'unlinked', 'unlinked_by' => $this->both->id, 'unlinked_at' => now(), 'reason' => 'It left Odoo.',
+        ]);
+        UserLegalEntityAccess::query()->create(['user_id' => $this->both->id, 'legal_entity_id' => $this->sister->id]);
+        $this->ask($this->both, 'POST', "entities/{$this->sister->id}/books/entries", [
+            'entry_date' => '2026-11-10', 'amount' => '1000', 'currency' => 'KWD', 'source_note' => 'Bill',
+            'debit_name' => 'Purchases', 'debit_type' => 'expense', 'credit_name' => 'Owed to suppliers', 'credit_type' => 'liability',
+        ])->assertCreated();
+
+        $here = $this->ledgers($party);
+        $sold = $here->json('data.flows.0');
+        self::assertSame([['theirs', 'theirs_is_not_on_odoo', true]], self::whatIsMissing($here));
+        self::assertSame([null, 0, 0, 1], [$sold['theirs'], $sold['to_look_at'], $sold['agree'], $sold['total']]);
+
+        // Seen from that side it is its own ledger that cannot be shown, and never shown as nothing.
+        $mirror = RelatedParty::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->sister->id)->value('id');
+        $there = $this->ask($this->both, 'GET', $this->registerOf($this->sister, "{$mirror}/ledgers"));
+        $bought = collect($there->json('data.flows'))->firstWhere('total', 1);
+        self::assertSame([['ours', 'ours_is_not_on_odoo', true]], self::whatIsMissing($there));
+        self::assertSame([null, 0, 'nothing_to_compare'], [$bought['ours'], $bought['agree'], $bought['differences'][0]['difference']['reason']]);
+        self::assertSame(['own_entries', false], [$there->json('meta.books.read_from'), $there->json('meta.books.are_there')]);
+    }
+
     #[Test]
     public function books_last_read_before_the_period_ended_are_said_to_be(): void
     {
@@ -409,6 +444,12 @@ final class IntercompanyLedgersTest extends TestCase
         self::assertSame(['it_was_already_taken_back'], $this->ask($this->both, 'POST', "intercompany-links/{$row->id}/revocation", ['because' => 'Again.'])->assertStatus(422)->json('problems'));
         $this->ask($this->both, 'POST', 'intercompany-links', $body)->assertStatus(202);
         self::assertSame(['requested', 'revoked'], $this->ask($this->both, 'GET', 'intercompany-links')->json('data.*.state'));
+    }
+
+    /** @return list<array{string, string, bool}> */
+    private static function whatIsMissing(TestResponse $answer): array
+    {
+        return array_map(static fn (array $one): array => [$one['side'], $one['key'], $one['is_silent']], $answer->json('data.not_known'));
     }
 
     private function ledgers(int $party, ?User $as = null, string $path = ''): TestResponse

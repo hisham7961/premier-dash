@@ -3,7 +3,8 @@
  * Supplies with a party in another country, and what is still to be said about each.
  *
  * It leads with how many have no direction yet. A foreign address on an invoice is not an export,
- * and most of these have nothing else on record.
+ * and most of these have nothing else on record. A company that is not on Odoo has no documents to
+ * list: the lead says so, nothing stands at nought, and what it supplies is described by hand.
  */
 import { computed } from 'vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
@@ -36,7 +37,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { counted } from '../../lib/legalRisk.js';
 import { formatDate, formatDateRange } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { DIRECTIONS, asFigure, directionTone, missingText, routeText } from '../../lib/crossBorder.js';
+import { DIRECTIONS, asFigure, directionTone, missingText, ofItsBooks, routeText, withoutBooks } from '../../lib/crossBorder.js';
 import { periodText } from '../../lib/records.js';
 
 const { t, tn, locale } = useI18n();
@@ -59,6 +60,15 @@ const rows = computed(() => list.data.value?.data ?? []);
 const classes = computed(() => list.data.value?.classes ?? []);
 const meta = computed(() => list.data.value?.meta ?? null);
 const every = computed(() => DIRECTIONS.reduce((sum, key) => sum + (meta.value?.directions[key] ?? 0), 0));
+const bookless = computed(() => withoutBooks(meta.value));
+/* How many there are of how many, and what is known to be missing from that. */
+const scope = computed(() => {
+    const covered = formatDateRange(meta.value.from, meta.value.to, locale.value);
+
+    return bookless.value
+        ? [covered, t('legal.crossBorder.supply.byHand')]
+        : [tn('legal.crossBorder.supply.outOf', every.value, { period: covered }), ofItsBooks(meta.value, say.value)].filter(Boolean);
+});
 
 const dialog = useDialog(() => list.load());
 const acts = useSupplyActs(dialog, entityId);
@@ -105,14 +115,13 @@ const notes = computed(() => [
     <CrossBorderTabs />
 
     <ResourceState :resource="list" :rows="6">
-      <LeadFigure :label="t('legal.crossBorder.supply.lead')" :metric="counted(meta.directions.undetermined)" kind="count">
-        <p class="scope">{{ isolateFigures(tn('legal.crossBorder.supply.outOf', every, { period: formatDateRange(meta.from, meta.to, locale) })) }}</p>
-        <p v-if="!meta.books_are_whole" class="scope">{{ t('legal.crossBorder.supply.booksPartial') }}</p>
+      <LeadFigure :label="t('legal.crossBorder.supply.lead')" :metric="bookless ?? counted(meta.directions.undetermined)" kind="count">
+        <p v-for="line in scope" :key="line" class="scope">{{ isolateFigures(line) }}</p>
       </LeadFigure>
 
-      <FigureStrip :figures="figures" />
+      <FigureStrip v-if="!bookless" :figures="figures" />
 
-      <PageSection :title="t('legal.crossBorder.supply.list')" :subtitle="t('legal.crossBorder.supply.listNote')">
+      <PageSection v-if="!bookless" :title="t('legal.crossBorder.supply.list')" :subtitle="t('legal.crossBorder.supply.listNote')">
         <FilterBar class="filters">
           <SearchField id="crossings-search" :model-value="query.search" :label="t('app.search')" :placeholder="t('legal.crossBorder.supply.search')" @update:model-value="setFilter('search', $event)" />
           <UiField :label="t('legal.crossBorder.supply.directionLabel')" for-id="crossings-direction">

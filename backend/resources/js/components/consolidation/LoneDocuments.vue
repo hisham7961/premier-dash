@@ -2,7 +2,8 @@
 /*
  * Documents between two companies of the group that stand beside nothing: a sale nobody recorded as
  * bought, or a bill for a sale nobody recorded. Two that belong together are put together by hand,
- * and are still checked like any other pair.
+ * and are still checked like any other pair. Only two that are with each other's company belong
+ * together, and where the contact may be one of several companies the list says which.
  */
 import { computed, ref, watch } from 'vue';
 import AmountCell from './AmountCell.vue';
@@ -12,8 +13,9 @@ import ResourceState from '../ResourceState.vue';
 import UiButton from '../UiButton.vue';
 import { isolateFigures } from '../figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
-import { said } from '../../lib/consolidation.js';
-import { formatDate, formatNumber } from '../../lib/format.js';
+import { areWithEachOther, said } from '../../lib/consolidation.js';
+import { asWritten } from '../../lib/bilingual.js';
+import { formatChoice, formatDate, formatNumber } from '../../lib/format.js';
 import { refusalsOf } from '../../lib/refusals.js';
 import { useAct } from '../../composables/useAct.js';
 import { useGroup } from '../../composables/useGroup.js';
@@ -46,12 +48,13 @@ watch(() => [props.span.from, props.span.to], () => {
 const isRefused = computed(() => listed.error.value?.status === 422);
 
 const pairs = computed(() => may.value.prepare && !group.value.archived_at);
-const rows = computed(() => (listed.data.value?.data ?? []).filter((one) => props.company === '' || [one.company?.id, one.with?.id].map(String).includes(props.company)));
+const rows = computed(() => (listed.data.value?.data ?? []).filter((one) => props.company === '' || [one.company, one.with, ...one.may_be].some((company) => String(company?.id) === props.company)));
 const isSale = ({ kind }) => kind.code.startsWith('out_');
 const chosen = computed(() => rows.value.filter((one) => ticked.value.includes(one.id)));
 const sold = computed(() => chosen.value.filter(isSale));
 const bought = computed(() => chosen.value.filter((one) => !isSale(one)));
-const isPair = computed(() => sold.value.length === 1 && bought.value.length === 1);
+const isOneOfEach = computed(() => sold.value.length === 1 && bought.value.length === 1);
+const isPair = computed(() => isOneOfEach.value && areWithEachOther(sold.value[0], bought.value[0]));
 
 const tick = (one, on) => { ticked.value = on ? [...ticked.value, one.id] : ticked.value.filter((id) => id !== one.id); };
 
@@ -86,7 +89,13 @@ const columns = computed(() => [
             <span v-if="row.reference" class="aside">{{ t('consolidation.matches.reference') }} <bdi>{{ row.reference }}</bdi></span>
           </template>
           <template #cell-company="{ value }"><bdi>{{ value?.name }}</bdi></template>
-          <template #cell-with="{ value }"><bdi>{{ value?.name }}</bdi></template>
+          <template #cell-with="{ row }">
+            <bdi v-if="row.with">{{ row.with.name }}</bdi>
+            <template v-else-if="row.may_be.length > 0">
+              <span class="unsettled">{{ word('mayBe', { companies: formatChoice(row.may_be.map(({ name }) => asWritten(name)), locale) }) }}</span>
+              <span v-if="row.partner" class="aside">{{ t('consolidation.matches.contact') }} <bdi>{{ row.partner }}</bdi></span>
+            </template>
+          </template>
           <template #cell-on="{ value }"><span class="figures">{{ formatDate(value, locale) }}</span></template>
           <template #cell-untaxed="{ value }"><AmountCell :metric="value" /></template>
         </DataTable>
@@ -94,7 +103,7 @@ const columns = computed(() => [
       <p v-if="listed.data.value.meta.more" class="note">{{ isolateFigures(word('more', { n: formatNumber(listed.data.value.meta.most, { locale }) })) }}</p>
       <RefusalNote :reasons="refusals" />
       <div v-if="ticked.length > 0" class="hand" role="status">
-        <p>{{ word(isPair ? 'ready' : 'needsTwo') }}</p>
+        <p>{{ word(isPair ? 'ready' : isOneOfEach ? 'notWithEachOther' : 'needsTwo') }}</p>
         <UiButton size="sm" variant="ghost" :disabled="busy" @click="ticked = []">{{ word('undo') }}</UiButton>
         <UiButton size="sm" variant="primary" :disabled="!isPair" :loading="busy" @click="put">{{ word('put') }}</UiButton>
       </div>
@@ -108,6 +117,7 @@ const columns = computed(() => [
 .open { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
 .open:hover { text-decoration: underline; }
 .aside { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.unsettled { color: var(--warning-text); }
 .note { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .hand {
     position: sticky;

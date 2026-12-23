@@ -1,11 +1,16 @@
 /// What companies of the group sold to each other, both sides together.
 ///
 /// A pair is proposed from what is recorded and says why. It is taken out of a report once somebody
-/// has verified it, and what the two sides do not agree on stays in sight.
+/// has verified it, and what the two sides do not agree on stays in sight. Beside the pairs stand the
+/// documents without one and the contacts nobody has settled.
+///
+/// Verifying sends back what was on the screen. Where that has changed since, nothing is verified and
+/// the page shows what is there now.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api_client.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show countOf;
 import '../../../models/consolidation.dart';
@@ -22,17 +27,24 @@ import '../legal/market_pieces.dart' show openAndReturn;
 import '../legal/paper_pieces.dart' show LinkText, PanelRow, ReachBar, RecordAct, RecordHead;
 import '../legal/searched_list.dart' show NarrowedBy;
 import 'alone_documents.dart';
+import 'group_contacts.dart';
 import 'group_pieces.dart';
 
 const _alone = 'alone';
+const _contacts = 'contacts';
+const _lists = ['candidate', 'verified', 'refused', _alone, _contacts];
 
 class GroupMatchesScreen extends StatefulWidget {
-  const GroupMatchesScreen({super.key, required this.desk, this.match});
+  const GroupMatchesScreen({super.key, required this.desk, this.match, this.list});
 
   final GroupDesk desk;
 
   /// The one pair a report led to. Null for all of them.
   final int? match;
+
+  /// The list it opens with, under the name the web's address has for it. Null for what waits to be
+  /// checked.
+  final String? list;
 
   @override
   State<GroupMatchesScreen> createState() => _GroupMatchesScreenState();
@@ -41,13 +53,16 @@ class GroupMatchesScreen extends StatefulWidget {
 class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
   final _page = GlobalKey<SectionedPageState>();
 
-  String _state = 'candidate';
+  late String _state = _lists.contains(widget.list) ? widget.list! : _lists.first;
 
   /// `company_id`, `from` and `to`, as far as somebody narrowed it.
   Map<String, String> _narrowed = const {};
 
   /// How many there are of each, as the last answer said.
   Json _counts = const {};
+
+  /// How many contacts nobody has settled. Null until that is known.
+  int? _waiting;
 
   /// The pairs on screen, page after page.
   List<Json> _shown = const [];
@@ -62,6 +77,8 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
       Strings.of(context)('consolidation.matches.$key', args);
 
   Future<Json> _ask(int page) async {
+    // Beside the pairs only their number is said, so whether it comes holds nothing up.
+    if (_waiting == null) _askContacts().ignore();
     final (state, narrowed) = (_state, _narrowed);
     final answer = await widget.desk.repository.matches({
       ...narrowed,
@@ -75,6 +92,13 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
         _shown = [if (page > 1) ..._shown, ...rowsOf(answer['data'])];
       });
     }
+
+    return answer;
+  }
+
+  Future<Json> _askContacts() async {
+    final answer = await widget.desk.repository.contacts();
+    if (mounted) setState(() => _waiting = countOf(mapOf(answer['meta'])['open']));
 
     return answer;
   }
@@ -101,22 +125,59 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
 
   // ─── What a person decides ───
 
-  Future<Object?> _decide(int match, String state) async {
+  Future<Object?> _decide(int match, String state, {Object? seen, String? note}) async {
     setState(() => _left = const []);
-    await widget.desk.repository.decideOn(match, state);
+
+    try {
+      await widget.desk.repository.decideOn(match, state, seen: seen, note: note);
+    } on ApiException catch (cause) {
+      // What the server would not take may have changed since it was shown.
+      if (cause.status == 422) await _page.currentState?.refresh();
+      rethrow;
+    }
 
     return _word('is.$state');
   }
 
+  /// Where a contact is not known for certain, whoever verifies the pair says why the two belong
+  /// together.
+  RecordAct _verifying(Json match) {
+    final (id, seen) = (idOf(match['id']), match['digest']);
+    if (match['needs_note'] != true) {
+      return RecordAct(_word('verify'), () => _decide(id, 'verified', seen: seen));
+    }
+
+    final strings = Strings.of(context);
+
+    return RecordAct.asking(
+      _word('verify'),
+      () => FormSheet(
+        title: _word('verifyTitle'),
+        body: [
+          for (final remark in rowsOf(match['remarks']))
+            if (isOpen(remark, match)) said(strings, remark),
+        ].join(' '),
+        action: _word('verify'),
+        asks: (_) => [FormAsk.words('note', _word('whyInside'), lines: 3, required: true)],
+        send: (answers) => _decide(id, 'verified', seen: seen, note: '${answers['note']}'.trim()),
+      ),
+    );
+  }
+
   /// The same said of several. One that cannot be is left as it was, and why is said by the pair it
   /// is about. Answers with how many were done.
-  Future<int> _decideAll(Iterable<int> matches, String state, {String? note}) async {
+  Future<int> _decideAll(Iterable<int> matches, String state, {Json? seen, String? note}) async {
     final strings = Strings.of(context);
     final names = {
       for (final match in _shown)
         if (mapOrNull(match['sold']) case final sold?) match['id']: documentName(strings, sold),
     };
-    final answer = await widget.desk.repository.decideOnAll([...matches], state, note: note);
+    final answer = await widget.desk.repository.decideOnAll(
+      [...matches],
+      state,
+      seen: seen,
+      note: note,
+    );
 
     if (mounted) {
       setState(
@@ -239,7 +300,14 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
           ),
           GroupActs([
             RecordAct(_word('verify'), () async {
-              final done = await _decideAll(chosen, 'verified');
+              final done = await _decideAll(
+                chosen,
+                'verified',
+                seen: {
+                  for (final match in _shown)
+                    if (chosen.contains(idOf(match['id']))) '${match['id']}': match['digest'],
+                },
+              );
 
               return done > 0 ? strings.plural('consolidation.matches.verifiedMany', done) : true;
             }, primary: true),
@@ -276,33 +344,35 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
         label: _word('state'),
         value: _state,
         choices: [
-          for (final state in const ['candidate', 'verified', 'refused', _alone])
+          for (final state in _lists)
             (
               state,
-              _counts[state] == null
-                  ? _word('states.$state')
-                  : _word('counted', {
-                      'what': _word('states.$state'),
-                      'n': isolated(formats.count(countOf(_counts[state]))),
-                    }),
+              switch (state == _contacts ? _waiting : _counts[state]) {
+                final many? => _word('counted', {
+                  'what': _word('states.$state'),
+                  'n': isolated(formats.count(countOf(many))),
+                }),
+                null => _word('states.$state'),
+              },
             ),
         ],
         onChanged: (state) => _show(state ?? _state),
       ),
-      NarrowedBy(
-        said: {
-          for (final MapEntry(key: name, :value) in _narrowed.entries)
-            name: const {'from', 'to'}.contains(name)
-                ? '${_word(name)} ${isolated(formats.date(value))}'
-                : companyChoices(
-                        strings,
-                        desk.companies,
-                      ).where((choice) => choice.$1 == value).firstOrNull?.$2 ??
-                      _word('company'),
-        },
-        onMore: () => _narrowIt(desk),
-        onDrop: (name) => _narrow({..._narrowed, name: ''}),
-      ),
+      if (_state != _contacts)
+        NarrowedBy(
+          said: {
+            for (final MapEntry(key: name, :value) in _narrowed.entries)
+              name: const {'from', 'to'}.contains(name)
+                  ? '${_word(name)} ${isolated(formats.date(value))}'
+                  : companyChoices(
+                          strings,
+                          desk.companies,
+                        ).where((choice) => choice.$1 == value).firstOrNull?.$2 ??
+                        _word('company'),
+          },
+          onMore: () => _narrowIt(desk),
+          onDrop: (name) => _narrow({..._narrowed, name: ''}),
+        ),
       if (_left.isNotEmpty) RefusalNote(_left),
       if (_state == _alone)
         LoneDocuments(
@@ -312,6 +382,8 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
           company: _narrowed['company_id'],
           onPaired: () => _show('candidate'),
         )
+      else if (_state == _contacts)
+        GroupContacts(desk, load: _askContacts)
       else
         AsyncSection<Json>(
           key: ValueKey('$_state $_narrowed'),
@@ -331,7 +403,12 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
 
   /// The way into choosing several, everything on the page at once, and the way out again.
   Widget? _choosing(GroupDesk desk) {
-    if (!desk.prepares || _state != 'candidate' || _shown.length < 2) return null;
+    // One with a document that is not here any more cannot be verified, and is decided on its own.
+    final whole = {
+      for (final match in _shown)
+        if (match['digest'] != null) idOf(match['id']),
+    };
+    if (!desk.prepares || _state != 'candidate' || whole.length < 2) return null;
     final strings = Strings.of(context);
 
     return Wrap(
@@ -344,8 +421,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
           )
         else ...[
           TextButton(
-            onPressed: () =>
-                setState(() => _chosen = {for (final match in _shown) idOf(match['id'])}),
+            onPressed: () => setState(() => _chosen = whole),
             child: Text(_word('chooseAll')),
           ),
           TextButton(
@@ -368,6 +444,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
         controlAffinity: ListTileControlAffinity.leading,
         contentPadding: const EdgeInsetsDirectional.only(start: 4),
         value: chosen.contains(id),
+        enabled: match['digest'] != null,
         checkboxSemanticLabel: _word('chooseOne', {
           'name': sold == null ? '' : documentName(Strings.of(context), sold),
         }),
@@ -390,8 +467,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: GroupActs([
-              if (state != 'verified' || match['counts'] != true)
-                RecordAct(_word('verify'), () => _decide(id, 'verified')),
+              if (match['digest'] != null && match['counts'] != true) _verifying(match),
               if (state == 'candidate')
                 _refusing([id], quiet: true)
               else
@@ -438,8 +514,7 @@ class _Pair extends StatelessWidget {
         for (final remark in rowsOf(match['remarks']))
           ProseText(
             said(strings, remark),
-            // A document that changed after somebody verified the pair no longer is what they saw.
-            style: remark['code'] == 'changed_since'
+            style: isOpen(remark, match)
                 ? small?.copyWith(
                     color: PremierColors.of(context).warning,
                     fontWeight: FontWeight.w600,

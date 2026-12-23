@@ -122,7 +122,7 @@ final class LegalDealingController extends Controller
                 'current_page' => $found['page']->currentPage(), 'last_page' => $found['page']->lastPage(),
                 'from' => $from->toDateString(), 'to' => $to->toDateString(),
                 'entity' => $other === null ? null : ['id' => (int) $other->id, 'name' => $other->name, 'name_ar' => $other->name_ar],
-                'books_are_whole' => $this->books->areWhole($entity),
+                ...$this->books->besideAList($entity, $from->toDateString()),
                 'names_withheld' => ! $request->user()->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
             ],
         ]);

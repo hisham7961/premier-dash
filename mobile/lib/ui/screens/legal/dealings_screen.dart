@@ -451,8 +451,9 @@ class DealingRecordsScreen extends StatelessWidget {
             });
           },
           none: (_) => said('noRecords'),
+          whyNone: (meta) => withoutBooks(meta) == null ? null : ofItsBooks(strings, meta),
           notes: (meta) => [
-            if (meta['books_are_whole'] == false) strings('legal.crossBorder.supply.booksPartial'),
+            if (withoutBooks(meta) == null) ?ofItsBooks(strings, meta),
             if (meta['names_withheld'] == true && other == null)
               strings('legal.shared.namesWithheld'),
           ],

@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Money\Money;
@@ -75,7 +76,7 @@ final readonly class IntercompanyLedgers
             ...self::whatIsNotKnown('theirs', $open['theirs'], $ours, $from, $to),
         ];
         $silent = array_column(array_filter($reasons, static fn (array $one): bool => $one['is_silent']), 'side');
-        $isBlank = in_array('theirs', array_column(array_filter($reasons, static fn (array $one): bool => $one['is_blank']), 'side'), true);
+        $blank = array_column(array_filter($reasons, static fn (array $one): bool => $one['is_blank']), 'side');
         $names = self::names([...$our->all(), ...$their->all()]);
         [$first, $last] = [$from->toDateString(), $to->toDateString()];
         $flows = [];
@@ -96,11 +97,15 @@ final readonly class IntercompanyLedgers
 
             $flows[] = [
                 'flow' => $flow,
-                'ours' => self::totals($rows, 'ours', $first, $last, $names, $open !== null && ! in_array('theirs', $silent, true), $mayReadAmounts),
-                'theirs' => $open === null || $isBlank
+                // Null where there is nothing of a side to add up, which is not the same as nothing recorded.
+                'ours' => in_array('ours', $blank, true)
+                    ? null : self::totals($rows, 'ours', $first, $last, $names, $open !== null && ! in_array('theirs', $silent, true), $mayReadAmounts),
+                'theirs' => $open === null || in_array('theirs', $blank, true)
                     ? null : self::totals($rows, 'theirs', $first, $last, $names, ! in_array('ours', $silent, true), $mayReadAmounts),
                 'differences' => $open === null ? null : self::differences($rows, $first, $last, $silent, $mayReadAmounts),
                 'to_look_at' => count(array_filter($rows, static fn (array $row): bool => $row['why'] !== [])),
+                // An entry that stands alone beside a side nobody can read does not agree with anything.
+                'agree' => count(array_filter($rows, static fn (array $row): bool => $row['why'] === [] && $row['ours'] !== null && $row['theirs'] !== null)),
                 'total' => count($rows),
                 'rows' => array_map(
                     static fn (array $row): array => [...$row,
@@ -121,7 +126,7 @@ final readonly class IntercompanyLedgers
                 'since' => $open === null ? null : $open['relationship']->approved_at?->toIso8601String(),
             ],
             'not_known' => array_map(static fn (array $one): array => [
-                'side' => $one['side'], 'key' => $one['key'],
+                'side' => $one['side'], 'key' => $one['key'], 'is_silent' => $one['is_silent'],
                 'text' => __('legal_cross_border.ledgers.'.$one['key'], ['date' => $one['on']], 'en'),
                 'text_ar' => __('legal_cross_border.ledgers.'.$one['key'], ['date' => $one['on']], 'ar'),
             ], $reasons),
@@ -319,7 +324,7 @@ final readonly class IntercompanyLedgers
         $companies = EntityBooks::verifiedCompanies($whose);
 
         if ($companies === []) {
-            return [['side' => $side, 'key' => $side.'_has_no_books', 'on' => null, 'is_silent' => true, 'is_blank' => true]];
+            return [['side' => $side, 'key' => $side.(OwnBooks::areKept($whose) ? '_is_not_on_odoo' : '_has_no_books'), 'on' => null, 'is_silent' => true, 'is_blank' => true]];
         }
 
         $isNamed = DB::table('related_parties')

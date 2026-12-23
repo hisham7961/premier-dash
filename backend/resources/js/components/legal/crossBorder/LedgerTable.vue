@@ -36,9 +36,9 @@ const several = (side) => new Set(props.flows.flatMap((flow) => flow[side] ?? []
 <template>
   <DataTable :columns="columns" :rows="flows" row-key="flow">
     <template #cell-flow="{ row }">{{ t(`legal.crossBorder.ledger.flow.${row.flow}`) }}</template>
-    <template #cell-ours="{ row }"><LedgerTotals :totals="row.ours" :named="several('ours')" /></template>
-    <template #cell-theirs="{ row }">
-      <LedgerTotals v-if="row.theirs" :totals="row.theirs" :named="several('theirs')" />
+    <!-- A side that cannot be read is not a side with nothing. -->
+    <template v-for="side in ['ours', 'theirs']" :key="side" #[`cell-${side}`]="{ row }">
+      <LedgerTotals v-if="row[side]" :totals="row[side]" :named="several(side)" />
       <span v-else class="under">{{ t('legal.crossBorder.supply.notSaid') }}</span>
     </template>
     <template #cell-difference="{ row }">
