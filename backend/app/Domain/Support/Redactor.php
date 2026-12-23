@@ -19,7 +19,7 @@ final class Redactor
         'authorization', 'api_key', 'apikey', 'api-key', 'x-api-key',
         'password', 'secret', 'token', 'access_token', 'refresh_token',
         'two_factor_secret', 'api_key_encrypted', 'cookie', 'set-cookie',
-        'x-odoo-database', 'session_id',
+        'x-odoo-database', 'session_id', 'spoken_number', 'spoken_hash',
     ];
 
     /**

@@ -70,6 +70,11 @@ export default {
         look: { en: 'Look again now', ar: 'التحقق الآن' },
         notMe: { en: 'I did not ask for this', ar: 'لم أطلب ذلك' },
         password: { en: 'Your password', ar: 'كلمة مرورك' },
+        number: { en: 'The six digits you were told', ar: 'الأرقام الستة التي قيلت لك' },
+        numberHint: {
+            en: 'Whoever gave you the link tells you these face to face or on a call. They do not come with the link.',
+            ar: 'يقولها لك من أعطاك الرابط وجهاً لوجه أو في مكالمة، ولا تأتي مع الرابط.',
+        },
         next: { en: 'Continue', ar: 'متابعة' },
         add: {
             en: 'Add this account to the authenticator app on your new phone, and enter the code it shows.',

@@ -908,6 +908,7 @@ return [
         'source_note' => 'ملاحظة عن المصدر',
         'source_reference' => 'مرجع المصدر',
         'span' => 'المدة',
+        'spoken_number' => 'الأرقام الستة التي قيلت لك',
         'stage' => 'المرحلة',
         'staleness_days' => 'عدد الأيام قبل إعادة التحقق',
         'standard_reference' => 'رقم المواصفة',

@@ -108,7 +108,7 @@ works it out, the others wait for it.
 | The same for an account with wide rights | 120 minutes | `RecoveryTerms::LEAST_WAIT_PRIVILEGED` | The same, after a second person agreed |
 | A recovery link, from when it works | 60 minutes | `RecoveryTerms::LINK_MINUTES` | It no longer works. A new one is made |
 | Links for one recovery | 5 | `RecoveryTerms::LINKS_AT_MOST` | A new recovery has to be opened |
-| Wrong passwords or codes on one link | 5 | `RecoveryTerms::WRONG_AT_MOST` | The link is used up. A new one is made |
+| Wrong passwords, wrong six digits or wrong codes on one link | 5 | `RecoveryTerms::WRONG_AT_MOST` | The link is used up. A new one is made |
 | A recovery nobody finished | 24 hours | `RecoveryTerms::STANDS_HOURS` | It ends within five minutes, and the person can sign in again |
 | Recoveries of one account in 7 days | 3 | `RecoveryTerms::OPENED_PER_PERSON` | Refused with a sentence |
 | Recoveries opened by one administrator in 24 hours | 10 | `RecoveryTerms::OPENED_PER_ADMINISTRATOR` | Refused with a sentence |

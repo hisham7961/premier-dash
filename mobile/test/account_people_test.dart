@@ -1,5 +1,5 @@
 /// Accounts and the people behind them, as the phone shows it: who cannot be the second person and
-/// why, and whose password somebody still signs in with.
+/// why, whose password somebody still signs in with, and what is told by voice beside a link.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +7,7 @@ import 'package:premier_dashboard/models/papers.dart' show Json;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/recovery_screen.dart';
 import 'package:premier_dashboard/ui/screens/users_screen.dart';
+import 'package:premier_dashboard/ui/screens/way_back_screens.dart';
 
 import 'legal_screen.dart';
 
@@ -172,6 +173,139 @@ void main() {
       expect(page.says('they cannot be the second one beside you until they have chosen'), isTrue);
     },
   );
+
+  testWidgets('a link that takes a new password is shown with digits that go by voice', (
+    tester,
+  ) async {
+    final ready = recovery({
+      'state': said('ready', 'Ready for a link', 'جاهزة لإنشاء رابط'),
+      'digest': null,
+      'may': {'make_link': true, 'withdraw': true, 'answer': false, 'agree': false},
+    });
+
+    for (final (locale, make, title, note) in [
+      ('en', 'Make the link', 'Six digits to tell them by voice', 'Tell them these on a call.'),
+      ('ar', 'إنشاء الرابط', 'ستة أرقام تقولها له شفهياً', 'قلها له في مكالمة.'),
+    ]) {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.overview,
+        locale: locale,
+        permissions: const ['admin.view', 'admin.recover_accounts'],
+        page: (auth, filters) {
+          auth.reauthPrompt = ({
+            required twoFactorEnabled,
+            windowMinutes,
+            required confirm,
+          }) async => true;
+
+          return RecoveryScreen(auth: auth, id: 5);
+        },
+        answers: {
+          '/admin/recoveries/5': {'data': ready},
+          'POST /admin/recoveries/5/link': {
+            'data': {
+              ...ready,
+              'link': {'made': 1, 'at_most': 5, 'expires_at': '2026-12-22T12:00:00Z'},
+            },
+            'meta': {
+              'link': 'https://fixtures.test/recover#a-word',
+              'note': 'Give it to them yourself.',
+              'note_ar': 'سلّمه بنفسك.',
+              'spoken_number': '482 715',
+              'spoken_note': 'Tell them these on a call.',
+              'spoken_note_ar': 'قلها له في مكالمة.',
+            },
+          },
+        },
+      );
+
+      await page.tap(make);
+      expect(page.says(title), isTrue, reason: locale);
+      expect(page.says('482 715'), isTrue, reason: locale);
+      expect(page.says(note), isTrue, reason: locale);
+      expect(page.driftingFigures(), isEmpty, reason: locale);
+    }
+  });
+
+  testWidgets('whoever chooses a new password gives the digits they were told with it', (
+    tester,
+  ) async {
+    var times = 0;
+    late final Uri here;
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.overview,
+      page: (auth, filters) {
+        here = Uri.parse(auth.serverBase!);
+
+        return WayBackScreen(auth: auth);
+      },
+      answers: {
+        'POST /auth/recovery/look': {
+          'data': {
+            'name': 'Example colleague',
+            'signs_in_as': 'colleague',
+            'locale': 'en',
+            'password_mode': 'set',
+            'password_policy': {'min_length': 8},
+            'works_now': true,
+            'usable_from': '2026-12-22T09:00:00Z',
+            'expires_at': '2026-12-22T10:00:00Z',
+          },
+        },
+        'POST /auth/recovery/begin': (Asked _) => times++ == 0
+            ? (
+                422,
+                {
+                  'message': 'Nothing was changed.',
+                  'message_ar': 'لم يتغير شيء.',
+                  'problems': ['spoken_number_wrong'],
+                  'details': [
+                    said(
+                      'spoken_number_wrong',
+                      'These six digits do not go with this link.',
+                      'هذه الأرقام الستة لا تخص هذا الرابط.',
+                    ),
+                  ],
+                },
+              )
+            : {
+                'data': {
+                  'session': 'what-goes-on',
+                  'name': 'Example colleague',
+                  'secret': 'JBSWY3DPEHPK3PXP',
+                  'otpauth_uri': 'otpauth://totp/x',
+                  'expires_at': '2026-12-22T09:20:00Z',
+                },
+              },
+      },
+    );
+
+    await page.enter('The link you were given', '${here.origin}/recover#the-word');
+    await page.tap('Continue');
+    expect(page.says('They do not come with the link.'), isTrue);
+
+    // It does not go on without them.
+    await page.enter('New password', 'Quite-Another-Horse-7!');
+    await page.enter('The same password again', 'Quite-Another-Horse-7!');
+    await page.tap('Continue');
+    expect(page.asked.where((one) => one.path == '/auth/recovery/begin'), isEmpty);
+
+    await page.enter('The six digits you were told', '000 000');
+    await page.tap('Continue');
+    expect(page.says('These six digits do not go with this link.'), isTrue);
+
+    await page.enter('The six digits you were told', '482 715');
+    await page.tap('Continue');
+    expect(page.says('Add this account to the authenticator app'), isTrue);
+    expect(page.asked.last.body, {
+      'token': 'the-word',
+      'password': 'Quite-Another-Horse-7!',
+      'password_confirmation': 'Quite-Another-Horse-7!',
+      'spoken_number': '482 715',
+    });
+  });
 
   testWidgets('an account that is brought back comes with a password, which is shown once', (
     tester,

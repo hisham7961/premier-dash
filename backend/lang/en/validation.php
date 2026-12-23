@@ -233,6 +233,7 @@ return [
         'side' => 'side of the agreement',
         'sign' => 'sign of the figure',
         'span' => 'period',
+        'spoken_number' => 'six digits you were told',
         'start' => 'start date',
         'started_on' => 'start date',
         'starts_on' => 'start date',
