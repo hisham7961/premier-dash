@@ -42,6 +42,22 @@ test('what waits is listed by when, the late ones first, and says what is asked,
     assert.ok(text.indexOf('53 days ago') < text.indexOf('In 5 days'));
 });
 
+test('what is overdue is never put behind a press, and the rest of a long list says how many there are', async () => {
+    const late = Array.from({ length: 8 }, (_, at) => toStepIn({ key: `step_in:${at + 100}`, id: at + 100 }));
+    const open = Array.from({ length: 9 }, (_, at) => toDecide({ key: `decision:${at + 200}`, id: at + 200 }));
+    const rows = (page) => page.all('li').filter((row) => /^(step_in|decision):/.test(row.props?.id ?? '')).length;
+
+    await read(inbox([...late, ...open]), {
+        look: async (page) => {
+            assert.equal(rows(page), 14, 'all eight that are late, and six of the nine others');
+            await page.click('Show all 9');
+            assert.equal(rows(page), 17);
+            await page.click('Show fewer');
+            assert.equal(rows(page), 14);
+        },
+    });
+});
+
 test('work the legal officer put there says so and names nobody, until somebody hands it on', async () => {
     const mark = fromTheOfficer({ stands_as: { code: 'open', en: 'Open task', ar: 'مهمة مفتوحة' }, because: { code: 'work', en: 'Work to put on the list', ar: 'أعمال تُضاف إلى القائمة' } });
     const text = await read(inbox([work({ from: null, from_the_officer: mark })]), {

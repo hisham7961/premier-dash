@@ -359,6 +359,7 @@ class _WhoDecides extends StatelessWidget {
       return Panel(
         title: said('title'),
         note: '${said('note')} ${said('owners', {'names': all(mapOf(answer['meta'])['owners'])})}',
+        most: 4,
         rows: [
           for (final permission in rowsOf(answer['data']))
             RecordRow(
