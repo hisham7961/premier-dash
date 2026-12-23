@@ -38,6 +38,8 @@ require $backend.'/vendor/autoload.php';
 
 $app = require $backend.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+// Laravel's own prints what broke and lets the script end with 0, as if nothing had.
+restore_exception_handler();
 
 /** One of each kind of page people have open all day, the widest questions among them. */
 const USUAL = 'dashboard (year),sales (year),finance (year),query: revenue by month,query: product × month,report: invoices,report: financial summary,'
