@@ -51,7 +51,7 @@ a figure that person's own dashboard would refuse to show them.
 | `legal_guardrail` | A guardrail warned about an operation, held it for a person, refused it, or a hold went unanswered past the hours its policy gives. Where nobody wrote a policy: work going ahead over an established breach | `legal.view`, and `legal.manage_obligations` for the last | yes |
 | `legal_deadline_approaching` | A dated matter in the compliance calendar comes up, or has passed | `legal.view` | yes |
 | `legal_obligation_overdue` | An obligation passed its due date with no filing recorded | `legal.view` | yes |
-| `legal_renewal_due` | A licence, a registration or a document is about to lapse | `legal.view` | yes |
+| `legal_renewal_due` | A licence, a registration, a document or an agreement with a related party is about to lapse, or has lapsed | `legal.view` | yes |
 | `legal_regulation_changed` | An official text changed, or a rule that applies to an entity did | `legal.view` | yes |
 | `legal_approval_pending` | A decision waits for somebody who may give it | `legal.view`, and the approval's own | yes |
 | `legal_monitoring` | A scheduled look at an entity found something | `legal.view` | yes |
@@ -164,13 +164,14 @@ is the first one with a suffix, so it cannot be raised twice, and there is no le
 was settled in the meantime is not escalated.
 
 Taking something on is not the end of it. A duty, a risk, a case, a letter, a piece of work, a
-registration, a date of a register and what a closing was to get from a bank or a supplier are asked
-about again for as long as they are open: the morning after their day, once a week for a month, and
-every thirty days from then on (`LeadTime`). The question goes first to whoever has it, by the record or
-because they took the last one on. Where none of them can be told, it goes to everybody who may hear it.
-What a closing needs from outside is told to whoever asked for it. A question asked again is a notice of
-its own, so its silence climbs like that of any other. What ran out more than a year ago and was never
-told of stays in its register: an installation does not begin with its backlog.
+registration, a date of a register, a dividend not on record as paid and what a closing was to get from
+a bank or a supplier are asked about again for as long as they are open: the morning after their day,
+once a week for a month, and every thirty days from then on (`LeadTime`). The question goes first to
+whoever has it, by the record or because they took the last one on. Where none of them can be told, it
+goes to everybody who may hear it. What a closing needs from outside is told to whoever asked for it. A
+question asked again is a notice of its own, so its silence climbs like that of any other. What ran out
+more than a year ago and was never told of stays in its register: an installation does not begin with
+its backlog.
 
 Whoever is given a duty, a task, a risk or a case, or is asked to step in, is told within the hour
 (`legal_work_given`), with the day it is wanted by. Of a risk or a case the notice says only that there

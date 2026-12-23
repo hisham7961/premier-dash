@@ -215,6 +215,15 @@ class _ThatDay extends StatelessWidget {
         : null;
   }
 
+  /// Its standing that day. A company that was not there had none, and the page says so above.
+  String? _standing(Strings strings) => _notThere(strings) != null
+      ? null
+      : strings(
+          _entity['kind'] == 'planned'
+              ? 'legal.entities.kind.planned'
+              : 'legal.governance.entityStatus.${_entity['status']}',
+        );
+
   String? _year(Strings strings) => switch (mapOrNull(_section('tax')['year'])) {
     null => null,
     {'from': final String from, 'to': final String to} => strings('legal.onADay.year', {
@@ -282,6 +291,8 @@ class _ThatDay extends StatelessWidget {
           rows: [
             PanelRow(
               children: [
+                if (_standing(strings) case final standing?)
+                  Fact(strings('legal.governance.standing'), standing),
                 for (final line in particulars(strings, _entity))
                   if (line.value case final value? when value.isNotEmpty)
                     Fact(line.label, isolated(value)),

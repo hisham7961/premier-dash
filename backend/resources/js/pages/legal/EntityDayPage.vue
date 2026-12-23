@@ -118,6 +118,13 @@ const notThere = computed(() => {
     return null;
 });
 
+/** Its standing on that day comes first. A company that was not there had none, and the page says so above. */
+const standing = computed(() => (notThere.value ? null : it.value.kind === 'planned' ? t('legal.entities.kind.planned') : t(`legal.governance.entityStatus.${it.value.status}`)));
+const whoItWas = computed(() => [
+    { key: 'status', label: t('legal.governance.standing'), value: standing.value },
+    ...particularRows(it.value, { t, locale: locale.value }),
+]);
+
 const title = computed(() => (company.value ? nameOf(it.value ?? company.value, locale.value) : t('legal.entities.title')));
 </script>
 
@@ -148,7 +155,7 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
             <p v-if="notThere" class="day__gone">{{ isolateFigures(notThere) }}</p>
 
             <PageSection :title="t('legal.onADay.sections.identity')">
-              <div class="box"><FactList :facts="particularRows(it, { t, locale })" /></div>
+              <div class="box"><FactList :facts="whoItWas" /></div>
               <OpeningRows v-if="partsOf('identity').length > 0" v-slot="{ row }" :rows="partsOf('identity')" class="after"><FactList :facts="row.facts" /></OpeningRows>
             </PageSection>
 
