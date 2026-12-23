@@ -312,6 +312,7 @@ export default {
             refusedUnknown: 'This could not be done. Try again in a moment.',
             inEnglish: 'In English',
             inArabic: 'In Arabic',
+            oneLanguage: 'One language is enough.',
             history: 'History',
             was: '{now} (was {before})',
             takenOut: 'none',

@@ -52,7 +52,7 @@ function tick(field, value, on) {
         class="fields__wide"
         :label="field.label"
         :long="field.type === 'bothLong'"
-        :required="Boolean(field.required)"
+        :required="field.required ?? false"
       />
       <RowsField
         v-else-if="field.type === 'rows'"

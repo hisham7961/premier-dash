@@ -91,7 +91,7 @@ export const authoritiesFor = (place, authorities, locale) => (place ? authoriti
  * @param {Array} authorities every authority on record, from `GET /legal/authorities`
  */
 export const sourceFields = (worded, places, authorities, { t, locale }) => [
-    { key: 'name', type: 'both', label: t('legal.source.itsName'), required: true },
+    { key: 'name', type: 'both', label: t('legal.source.itsName'), required: 'english' },
     { key: 'jurisdiction_id', type: 'choice', label: t('legal.source.place'), required: true, options: places.map((place) => ({ value: String(place.id), label: inLocale(place, 'name', locale) })) },
     { key: 'authority_id', type: 'choice', label: t('legal.source.authority'), hint: t('legal.source.authorityHint'), options: ({ jurisdiction_id: place }) => authoritiesFor(places.find(({ id }) => String(id) === String(place)), authorities, locale) },
     { key: 'kind', type: 'choice', label: t('legal.source.kind'), required: true, options: choicesOf(worded.kinds, locale) },

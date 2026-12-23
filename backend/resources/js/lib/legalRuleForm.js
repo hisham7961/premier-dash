@@ -177,7 +177,7 @@ export function inputFields(offers, { t, locale }) {
     return [
         { key: 'source', type: 'choice', label: t('legal.law.takenFrom'), options: offered(offers.sources, locale), required: true },
         ...Object.keys(KEYS).map(from),
-        { key: 'label', type: 'both', label: t('legal.law.question'), hint: t('legal.law.questionHint'), required: true, when: ({ source }) => source === 'supplied' },
+        { key: 'label', type: 'both', label: t('legal.law.question'), hint: t('legal.law.questionHint'), required: 'english', when: ({ source }) => source === 'supplied' },
         { key: 'type', type: 'choice', label: t('legal.law.kindOfAnswer'), required: true, options: (values) => offered(typesOf(offers, values), locale), when: ({ source }) => ['fact', 'supplied'].includes(source) },
         { key: 'registration', type: 'choice', label: t('legal.law.whichRegistration'), required: true, options: offered(offers.registrations, locale), when: (values) => ofTheCompany('registration', offers, values) },
         { key: 'where', type: 'choice', label: t('legal.law.where'), required: true, options: offered(offers.wheres, locale), when: (values) => ofTheCompany('somewhere', offers, values) },

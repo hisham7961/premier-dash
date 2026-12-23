@@ -42,7 +42,7 @@ export function useDecisionActs(given = null) {
 
     /** @param {(values: object) => boolean} ends whether what is written ends an authority, which has no term */
     const common = (ends) => [
-        { key: 'title', type: 'both', label: t('legal.decision.form.title'), required: true },
+        { key: 'title', type: 'both', label: t('legal.decision.form.title'), required: 'english' },
         { key: 'decided_by_body', type: 'choice', label: t('legal.governance.decidedBy'), required: true, options: choices('governance.body', catalogue.decisionLists.bodies) },
         { key: 'decision_mode', type: 'choice', label: t('legal.decision.form.mode'), required: true, options: choices('decision.mode', catalogue.decisionLists.decision_modes) },
         { key: 'decided_on', type: 'date', label: t('legal.governance.decidedOn'), required: true },

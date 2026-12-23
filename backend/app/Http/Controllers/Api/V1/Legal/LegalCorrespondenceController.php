@@ -162,10 +162,19 @@ final class LegalCorrespondenceController extends Controller
 
         $data = $request->validate([
             'classification' => ['sometimes', 'string', 'in:'.implode(',', CorrespondenceVocabulary::CLASSIFICATIONS)],
-            'subject' => ['sometimes', 'string', 'max:255'],
-            'subject_ar' => ['sometimes', 'string', 'max:255'],
+            'subject' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'subject_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
             ...self::described($entity),
         ]);
+
+        // As when it was recorded: what is left of its two names is what it is called in both languages.
+        $called = [...$correspondence->only(['subject', 'subject_ar']), ...array_intersect_key($data, ['subject' => true, 'subject_ar' => true])];
+
+        foreach (['subject' => 'subject_ar', 'subject_ar' => 'subject'] as $one => $other) {
+            if (array_key_exists($one, $data)) {
+                $data[$one] ??= $called[$other];
+            }
+        }
 
         return $this->view->answer($this->letters->amend($correspondence, $data, $request->user()), $request->user());
     }

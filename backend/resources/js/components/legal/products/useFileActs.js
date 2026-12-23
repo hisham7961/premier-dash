@@ -232,7 +232,7 @@ export function useFileActs(dialog, file) {
         body: said('ruleHint'),
         fields: [
             { key: 'legal_rule_version_id', type: 'choice', label: t('legal.shared.rule'), options: rulesAbout('import', 'limitKind'), required: true, wide: true },
-            { key: 'summary', type: 'both', label: said('limitSays'), required: true },
+            { key: 'summary', type: 'both', label: said('limitSays'), required: 'either' },
             { key: 'quota_quantity', type: 'number', label: said('quota'), when: isQuota },
             { key: 'quota_unit', type: 'text', label: said('quotaUnit'), when: isQuota },
             day('effective_from', t('legal.shared.from'), { start: today(), required: true }),
