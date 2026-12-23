@@ -8,6 +8,10 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
 use App\Domain\Ai\Chat\Conversations;
+use App\Domain\Ai\Tools\Definitions\LegalWorkpaperPackTool;
+use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
+use App\Domain\Ai\Tools\Definitions\ReportCatalogueTool;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Workspace\Memory\CorporateMemory;
@@ -77,6 +81,12 @@ final class NothingKeptOutlivesAccessTest extends TestCase
         'account_recoveries' => false, 'advisor_invitations' => false, 'device_tokens' => false, 'password_reset_tokens' => false,
         'personal_access_tokens' => false, 'users' => false,
     ];
+
+    /**
+     * Lookups that read by who is asking and tell nobody more of the records for it: the names of figures and
+     * of reports, and whether a pack is offered, which is asked for again where it is made.
+     */
+    private const OPENS_NOTHING = [MetricCatalogueTool::class, ReportCatalogueTool::class, LegalWorkpaperPackTool::class];
 
     private Company $company;
 
@@ -210,6 +220,78 @@ final class NothingKeptOutlivesAccessTest extends TestCase
         self::assertStringContainsString('Anything else can be asked', $this->wordsSentToTheModel(), 'nothing was replayed, so nothing was shown to be missing from it');
         self::assertStringNotContainsString(self::WORD, $this->wordsSentToTheModel());
         self::assertStringNotContainsString('five letters', $this->wordsSentToTheModel());
+    }
+
+    /** @return iterable<string, array{string, array<string, mixed>, string}> what was looked up, with what, and a permission that opened more of it */
+    public static function whatOpenedMore(): iterable
+    {
+        yield 'what a penalty could come to' => ['legal_risks', [], Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
+        yield 'which tax a lapsed registration is for' => ['legal_remediation_proposals', [], Permissions::TAX_VIEW_REGISTRATIONS];
+        yield 'the words of a paper' => ['legal_documents', ['document_id' => 0], Permissions::LEGAL_VIEW_SENSITIVE_PARTIES];
+        yield 'what a part of the center asks to have on file' => ['legal_missing_documents', [], Permissions::LEGAL_VIEW_SENSITIVE_PARTIES];
+        yield 'what it costs to be in a place' => ['legal_expansion', ['places' => ['XX']], Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
+    }
+
+    /** The lookup's own permission is one. Each that opened something more of its answer closes it as well. */
+    #[Test]
+    #[DataProvider('whatOpenedMore')]
+    public function an_answer_goes_with_each_permission_that_opened_something_of_it(string $lookup, array $with, string $permission): void
+    {
+        $reader = $this->userWithEverything([$this->books->id]);
+
+        if (isset($with['document_id'])) {
+            $with['document_id'] = (int) $this->paper($this->entity, null)->id;
+        }
+
+        $this->instance(Answers::class, $this->answererWith([$this->modelCalls($lookup, $with), $this->modelSays('That is what is on record.')], app(ToolRegistry::class)));
+        $kept = $this->actingAs($reader)->postJson('/api/v1/ai/conversations/ask', ['question' => 'What is our current legal standing?'])->assertCreated()->json('data.conversation.id');
+        self::assertSame([$lookup], array_column(AiMessage::query()->where('role', AiMessage::ASSISTANT)->sole()->evidence['calls'], 'tool'));
+
+        $lose = static fn (string $one) => $reader->permissionOverrides()->detach(Permission::query()->where('key', $one)->pluck('id')->all());
+        $read = fn (): TestResponse => $this->actingAs($reader->fresh())->getJson('/api/v1/ai/conversations/'.$kept)->assertOk();
+
+        // One that has nothing to do with it takes nothing away.
+        $lose(Permissions::PURCHASES_VIEW);
+        $read()->assertJsonPath('meta.withheld', 0);
+
+        $lose($permission);
+        $read()->assertJsonPath('meta.withheld', 1)->assertJsonPath('data.messages.1.state', AiMessage::WITHHELD);
+    }
+
+    /** Figures of the business close the same way: with what they are of, and with whom they were told apart by. */
+    #[Test]
+    public function a_figure_goes_with_what_it_is_of_and_with_what_it_was_cut_by(): void
+    {
+        $registry = app(ToolRegistry::class);
+        $reader = $this->userWithEverything([$this->books->id]);
+
+        foreach ([
+            'query_metrics' => [['metrics' => ['gross_profit'], 'dimensions' => ['customer']], [Permissions::FINANCE_VIEW_PROFIT, Permissions::SALES_VIEW_CUSTOMERS]],
+            'concentration_analysis' => [[], [Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS]],
+            'run_report' => [['report' => 'sales_by_customer'], [Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS]],
+            'subscription_intelligence' => [['view' => 'cohorts'], [Permissions::SALES_VIEW_CUSTOMERS]],
+            'business_insights' => [[], [Permissions::FINANCE_VIEW_PROFIT, Permissions::SALES_VIEW_CUSTOMERS]],
+            'data_quality' => [[], [Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE]],
+        ] as $lookup => [$with, $needs]) {
+            self::assertSame([], array_values(array_diff($needs, $registry->restedOn($lookup, $with, $reader))), $lookup);
+        }
+    }
+
+    /** One written tomorrow is found here before anybody keeps an answer of it. */
+    #[Test]
+    public function a_lookup_that_reads_by_who_is_asking_names_what_that_opens(): void
+    {
+        $silent = [];
+
+        foreach (glob(app_path('Domain/Ai/Tools/Definitions/*.php')) ?: [] as $file) {
+            $class = 'App\\Domain\\Ai\\Tools\\Definitions\\'.basename($file, '.php');
+
+            if (str_contains((string) file_get_contents($file), '$context->user') && ! is_a($class, OpensMore::class, true)) {
+                $silent[] = $class;
+            }
+        }
+
+        self::assertEqualsCanonicalizing(self::OPENS_NOTHING, $silent, 'name the permission that opens more of its answer, or say here that none does');
     }
 
     #[Test]

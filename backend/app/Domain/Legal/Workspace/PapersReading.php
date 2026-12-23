@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Workspace;
 
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Requirements\InputWords;
 use App\Domain\Legal\Modules\Requirements\RequiredVersusHeld;
@@ -177,6 +178,18 @@ final readonly class PapersReading
             })->values()->all();
     }
 
+    /** @return list<string> what the parts of the center that ask for papers ask of a reader between them */
+    public static function permissions(): array
+    {
+        return array_values(array_unique(array_map(static fn (ComplianceModule $module): string => $module->permission, self::askingForPapers())));
+    }
+
+    /** @return array<array-key, ComplianceModule> */
+    private static function askingForPapers(): array
+    {
+        return array_filter(ComplianceModuleRegistry::every(), static fn (ComplianceModule $module): bool => RequiredVersusHeld::answeringKind($module) !== null);
+    }
+
     /**
      * What an approved rule asks for by name, of the modules this reader may open.
      *
@@ -188,8 +201,8 @@ final readonly class PapersReading
         $notKnown = [];
         $states = RequiredVersusHeld::stateLabels();
 
-        foreach (ComplianceModuleRegistry::every() as $module) {
-            if (RequiredVersusHeld::answeringKind($module) === null || ! $reader->hasPermission($module->permission)) {
+        foreach (self::askingForPapers() as $module) {
+            if (! $reader->hasPermission($module->permission)) {
                 continue;
             }
 

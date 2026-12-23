@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Insights;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Support\Redactor;
@@ -60,6 +61,15 @@ final class InsightEngine
     public function keys(): array
     {
         return array_map(static fn (Detector $d): string => $d->key(), $this->detectors);
+    }
+
+    /** @return list<string> what the checks ask of a reader between them */
+    public function permissions(): array
+    {
+        return array_values(array_unique(array_merge(...array_map(
+            static fn (Detector $one): array => $one->permission() === null ? [] : Permissions::figuresNeed($one->permission()),
+            $this->detectors,
+        ))));
     }
 
     /**
