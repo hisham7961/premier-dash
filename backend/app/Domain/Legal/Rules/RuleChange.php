@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\Simulation\ChargeBasis;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\Jurisdiction;
@@ -121,8 +122,10 @@ final readonly class RuleChange
             $this->rule->kind === RuleOutcome::DEDUCTIBLE_COST => 'deductible_cost',
             $this->rule->kind === RuleOutcome::LOSS_RELIEF => 'loss_relief',
             $this->rule->kind === RuleOutcome::CROSS_BORDER_TREATMENT => 'across_a_border',
-            ! $isRelief && ! $isARate && $this->rule->kind !== RuleOutcome::PROFIT_DIVISION => 'no_money',
+            ! $isRelief && ! $isARate && ! in_array($this->rule->kind, [RuleOutcome::PROFIT_DIVISION, RuleOutcome::DOUBLE_TAX_RELIEF], true) => 'no_money',
             $this->now === null && ! $this->ends => 'no_wording',
+            // A credit comes off after the tax is worked out, and the tax is what is worked out twice.
+            in_array(DoubleTaxRelief::CREDIT, [$this->now?->outcome['relief_method'] ?? null, $this->was?->outcome['relief_method'] ?? null], true) => 'credit_for_tax_abroad',
             // What takes the place of a rate that ends is not written anywhere.
             $this->ends && $isARate => 'the_rate_ends',
             $isRelief && TaxRelief::of($this->rule, $said) === null => 'relief_from_a_duty',

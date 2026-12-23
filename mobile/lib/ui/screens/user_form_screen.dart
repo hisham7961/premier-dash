@@ -37,6 +37,7 @@ import '../../core/api_client.dart';
 import '../../core/formats.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
+import '../../models/papers.dart' show named;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -309,6 +310,10 @@ class _UserFormScreenState extends State<UserFormScreen> {
                       subtitle: Text(strings('users.mustChangeHint')),
                       onChanged: (next) => setState(() => _mustChangePassword = next),
                     ),
+                    Text(
+                      strings('users.notSecondYet'),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                    ),
                   ],
                 ),
               ),
@@ -426,6 +431,14 @@ class _UserFormScreenState extends State<UserFormScreen> {
                     ],
                   ),
                 ),
+              const SizedBox(height: 10),
+            ],
+
+            if (existing?.madeBy != null) ...[
+              Text(
+                strings('users.madeBy', {'name': named(existing!.madeBy)}),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
               const SizedBox(height: 10),
             ],
 
@@ -579,6 +592,11 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
               subtitle: Text(strings('users.mustChangeHint')),
               onChanged: (next) => setState(() => _mustChange = next),
             ),
+            if (widget.user.id != widget.auth.user?.id)
+              Text(
+                strings('users.notSecondYet'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
             const SizedBox(height: 18),
             FilledButton(
               onPressed: _busy ? null : _submit,

@@ -96,6 +96,21 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
         };
     }
 
+    public function whoTookAnother(Approval $request): array
+    {
+        $period = $this->period($request);
+        $first = $request->operation === ClosingApproval::COUNTERSIGN ? ClosingApproval::firstOf($request)?->decided_by : null;
+
+        return [
+            ...($first === null ? [] : [(int) $first]),
+            ...($period === null ? [] : match (ClosingApproval::subjectOf($request)) {
+                ClosingApproval::REVIEW => ClosingDuties::whoApproved($period),
+                ClosingApproval::APPROVE => ClosingDuties::whoReviewed($period),
+                default => [],
+            }),
+        ];
+    }
+
     public function objections(Approval $request, User $by, string $decision): array
     {
         $period = $this->period($request);

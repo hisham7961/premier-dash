@@ -44,6 +44,12 @@ final readonly class EntriesRead
         return $this->without === [];
     }
 
+    /** Whether it ended before there was a company, with nothing booked for one either. */
+    public function isBeforeTheCompany(): bool
+    {
+        return $this->months === 0 && $this->lines === 0;
+    }
+
     /** Whether there is anything to add up: an entry, or somebody's word that there was nothing. */
     public function saysAnything(): bool
     {
@@ -74,11 +80,23 @@ final readonly class EntriesRead
     {
         [$income, $expenses] = [$this->income->money(), $this->expenses->money()];
 
-        return match (true) {
-            ! $this->isWhole() => $this->whyNotWhole(),
+        return $this->whyNoResult() ?? match (true) {
             $income === null => $this->income,
             $expenses === null => $this->expenses,
             default => Metric::ok($income->minus($expenses), $this->meta()),
+        };
+    }
+
+    /**
+     * Why these days have no profit or loss to state, or null where they have one. Days before there was
+     * a company have none, which is not one of nought.
+     */
+    public function whyNoResult(): ?Metric
+    {
+        return match (true) {
+            $this->isBeforeTheCompany() => Metric::missing(Unavailable::MONTHS_WITHOUT_ENTRIES, $this->saidOfThem('en'), $this->saidOfThem('ar'), $this->meta()),
+            ! $this->isWhole() => $this->whyNotWhole(),
+            default => null,
         };
     }
 
@@ -92,7 +110,7 @@ final readonly class EntriesRead
     public function saidOfThem(string $locale): string
     {
         return $this->firstOn === null || $this->lastOn === null
-            ? self::one('nothing_was_booked', $locale, ['period' => PeriodName::between($this->from, $this->to, $locale, true)])
+            ? self::one($this->isBeforeTheCompany() ? 'before_the_company' : 'nothing_was_booked', $locale, ['period' => PeriodName::between($this->from, $this->to, $locale, true)])
             : self::one('from_entries', $locale, ['days' => PeriodName::between($this->firstOn, $this->lastOn, $locale, true)]);
     }
 

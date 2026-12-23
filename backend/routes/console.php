@@ -503,6 +503,17 @@ Schedule::command('premier:licence-renewals')
     ->onOneServer()
     ->description('Put the renewal of every licence that is about to end on the register of duties');
 
+// An engagement ends with its last day and nobody does anything then. It is looked for every hour, so that
+// what was asked under it does not stand open for a day. It is done while the advisers' pages are turned off
+// as well: an engagement ends all the same.
+Schedule::command('premier:settle-adviser-questions')
+    ->hourlyAt(4)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-adviser-questions')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Take back what was asked under an adviser\'s engagement that has ended, or hand it on to the next');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

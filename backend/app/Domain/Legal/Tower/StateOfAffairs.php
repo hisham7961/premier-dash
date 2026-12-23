@@ -45,7 +45,7 @@ final class StateOfAffairs
     ];
 
     /**
-     * @param  array<int, array{expired: int, due: int, not_recorded: int, on_record: int}>  $licences  as {@see LicencesInScope} counted them
+     * @param  array<int, array<string, mixed>>  $licences  as {@see LicencesInScope} counted them
      * @param  array<int, array{open: int, late: int, undated: int}>  $cases  as {@see CasesInScope} counted them
      * @param  array<string, list<int>>  $off  the companies a part is turned off for, by what it is read from here
      * @return array{figure: Metric, companies: array<int, Metric>}
@@ -88,17 +88,31 @@ final class StateOfAffairs
 
         return [
             'figure' => Scorecard::of(Scorecard::added($companies), 'affairs', [
-                'pages' => array_map(static fn (string $page): string => str_replace('/:id', '', $page), self::PAGES),
+                'pages' => array_map(static fn (string $page): string => str_replace('/:id', '', $page), self::pages($licences)),
                 'references' => $duties->referencesOf($duties->isLate(...)),
             ]),
             'companies' => array_combine(array_keys($companies), array_map(
                 static fn (int $id, array $inputs): Metric => Scorecard::of($inputs, 'affairs', [
-                    'pages' => array_map(static fn (string $page): string => (string) RecordPage::of(str_replace(':id', (string) $id, $page), $id), self::PAGES),
+                    'pages' => array_map(static fn (string $page): string => (string) RecordPage::of(str_replace(':id', (string) $id, $page), $id), self::pages([$licences[$id]])),
                 ], worded: false),
                 array_keys($companies),
                 $companies,
             )),
         ];
+    }
+
+    /**
+     * Where each is put right for some companies. Where only what their products are sold under has run
+     * out, that is not on the page of a company.
+     *
+     * @param  array<int, array<string, mixed>>  $licences
+     * @return array<string, string>
+     */
+    private static function pages(array $licences): array
+    {
+        $expired = static fn (string $whose): int => array_sum(array_column(array_column($licences, $whose), 'expired'));
+
+        return $expired('own') === 0 && $expired('of_products') > 0 ? [...self::PAGES, self::LICENCES => '/legal/products'] : self::PAGES;
     }
 
     /** @return array{id: string, weight: int, met: int, of: int, unknown: int} */

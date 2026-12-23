@@ -714,6 +714,9 @@ class _Tour {
     _isAnew = false;
   }
 
+  /// What scrolled away is kept as it was, is on no page now and cannot be measured.
+  static bool _isLaidOut(RenderBox box) => box.attached && box.hasSize && !box.debugNeedsLayout;
+
   static bool _isWaiting(Element element) => switch (element.widget) {
     PanelSkeleton() => true,
     ProgressIndicator(:final value) => value == null,
@@ -783,7 +786,7 @@ class _Tour {
 
     for (final element in _parts) {
       final render = element.renderObject;
-      if (render is! RenderBox || !render.attached || !render.hasSize) continue;
+      if (render is! RenderBox || !_isLaidOut(render)) continue;
 
       if (element.widget is RichText && render is RenderParagraph && !_isIcon(element)) {
         final whole = render.text.toPlainText(includePlaceholders: false);
@@ -994,8 +997,8 @@ class _Tour {
   Iterable<Json> _cutOff(String width) sync* {
     for (final element in _parts) {
       final render = element.renderObject;
-      if (element.widget is! RichText || render is! RenderParagraph || !render.hasSize) continue;
-      if (_isIcon(element) || !render.didExceedMaxLines) continue;
+      if (element.widget is! RichText || _isIcon(element)) continue;
+      if (render is! RenderParagraph || !_isLaidOut(render) || !render.didExceedMaxLines) continue;
       final text = render.text.toPlainText(includePlaceholders: false).trim();
       var isSaid = text.isEmpty;
       element.visitAncestorElements((one) {
