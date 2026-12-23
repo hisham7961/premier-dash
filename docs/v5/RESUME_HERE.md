@@ -1,0 +1,13 @@
+# Go on from here
+
+For whoever takes over this work, on another account or another machine. Read this page, then `IMPLEMENTATION_TRACKER.md` beside it. Nothing that stands is done again.
+
+- **Orders:** `docs/v5/OWNER_DIRECTIVE.md` (the owner's words, 40 sections) and `docs/specifications/MASTER_V5.md`. What outranks everything: no merge into `main`, no deployment, no V6, Odoo is only read, the repository is public.
+- **Branch:** `claude/exciting-turing-klbbly`, from the last commit of V4 (`fb44e9e6`, all jobs green). Never force. Weaknesses that were found are not described in the repository; commit messages say what holds.
+- **Design of V5:** `ARCHITECTURE_AND_REUSE.md`. **Work of each piece:** `handoff/briefs/`. **Rules:** `handoff/RULES.md`. **What is asked, row by row:** `python3 tools/v5/matrix.py --count`, `--list <piece> --open`.
+- **A new machine:** `bash tools/v4/lead/setup.sh` makes the lead's folder `/tmp/premier-v4` with its tools (work trees with their own databases, taking in, checks, shipping). `docs/v4/HANDOFF.md` explains them.
+- **How work comes in:** an engineer builds in `wt/<piece>`, commits there and hands in rows and a short report. The lead joins (`takein.sh`), checks (`joined.sh`, `quick.sh`), records the rows (`matrix.py --record`), and pushes (`ship.sh`). Work that is not joined exists only on the
+  machine where it was made: join often.
+- **The order:** A. repairs, the nine decisions, speed, then the readiness gate in `docs/pre-v5-review/`. B. V5 in four waves (`handoff/briefs/README.md`). C. one final round, documents, the Arabic report.
+
+The state of each part is in the tracker. If the tracker and the code disagree, the code is right: correct the tracker.

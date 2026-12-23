@@ -1,0 +1,40 @@
+# Tracker of the work before V5 and of V5
+
+States: open, running, joined (merged and checked), gate passed. Figures of rows: `python3 tools/v5/matrix.py --count`.
+
+## A. Before V5
+
+| Part | State |
+|---|---|
+| Baseline: V4 on `main` (`fb44e9e6`), all jobs green | checked |
+| Discovery: eight specialists, one round, each finding with a probe; two independent readers | running, six of eight handed in |
+| Lane `money`: planning engines; then decision 4 (expenses the source does not classify) | running |
+| Lane `stock`: quantities in one unit, shelves, lots, brands | running |
+| Lane `tax1`: decision 1 (sales under a registration abroad) | running |
+| Lane `books`: decisions 7 and 8 (books by hand, completeness) | running |
+| Lane `access`: who may open what; then decision 3 (advisers) | running |
+| Lane `work`: two at the same moment, turns, tasks open to other modules | running |
+| Lane `journal`: decision 5 (sensitive journals) | open |
+| Lane `gateway`: one judge of addresses, decision 6 (Odoo on a private network) | open |
+| Lane `aifix`: what leaves for a model, what was spent | open |
+| Lane `menu`: decision 9 (navigation by right, web and phone) | open |
+| Speed of the named slow answers | open, after the corrections |
+| Readiness gate: `docs/pre-v5-review/`, whole pipeline green | open |
+
+Decision 2 (legal research) is built on the shared research service of V5 (pieces `fetch`, `spend`, `lawfind`), as the directive allows.
+
+## B. V5
+
+| Milestone | Pieces | State |
+|---|---|---|
+| M0 baseline | requirements as rows, architecture, briefs | written; reuse sheets follow |
+| M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | open |
+| M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | open |
+| M3 digital presence | `presence` | open |
+| M4 competitors and markets | `rivals`, `markets` | open |
+| M5 expansion and opportunities | `markets`, `chances` | open |
+| M6 autopilot | `guard` | open |
+| M7 strategy and portfolio | `plans`, `group` | open |
+| M8 board and memory | `board` | open |
+| M9 office and one interface | `office`, `cso`, `phone2`, `phone3` | open |
+| M10 final verification | `proof`, `fast5`, lead | open |
