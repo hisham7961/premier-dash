@@ -78,6 +78,7 @@ use App\Domain\Reporting\Definition\RuleReports;
 use App\Jobs\Contracts\LegalWork;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\User;
 use App\Providers\Legal\AdvisorPacks;
 use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
@@ -89,6 +90,7 @@ use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\CompanyTaxChanges;
 use App\Providers\Legal\DemandOfProducts;
 use App\Providers\Legal\DocumentsOfSuppliers;
+use App\Providers\Legal\FindingsInSearch;
 use App\Providers\Legal\LegalCostsInCash;
 use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\LinesOfTrade;
@@ -139,7 +141,10 @@ class LegalServiceProvider extends ServiceProvider
 
         // One search box. The legal records join it here, because neither module may name the other.
         $this->app->bind(GlobalSearch::class, static fn ($app): GlobalSearch => new GlobalSearch([
-            'legal' => $app->make(LegalSearch::class)->definitions(...),
+            'legal' => static fn (User $reader): array => [
+                ...$app->make(LegalSearch::class)->definitions($reader),
+                ...$app->make(FindingsInSearch::class)->definitions($reader),
+            ],
         ]));
 
         // The one set of file readers and the one screen for text that addresses an assistant, both of
