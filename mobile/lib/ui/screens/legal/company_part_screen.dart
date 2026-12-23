@@ -1,5 +1,6 @@
 /// One part of a company's record: what it lacks, what is on record, and what may be written there.
-/// The page that enters a company part by part draws the same records (`entering_screen.dart`).
+/// The page that enters a company part by part draws the same records
+/// (`onboarding_steps_screen.dart`).
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -119,6 +120,7 @@ class PartRecords {
     required this.section,
     required this.read,
     required this.onWritten,
+    this.isEntered = true,
   }) : strings = Strings.of(context),
        forms = RecordForms(desk, read.kinds);
 
@@ -132,6 +134,10 @@ class PartRecords {
 
   /// Asks for everything again, once something was written.
   final Future<void> Function() onWritten;
+
+  /// False while somebody is entering it. How it came in says then whether it is on Odoo, and one that
+  /// is not has no Odoo company to name.
+  final bool isEntered;
   final Strings strings;
   final RecordForms forms;
   final String today = todayHere();
@@ -139,7 +145,7 @@ class PartRecords {
   bool get _mayWrite => desk.mayWrite;
 
   List<Widget> panels() => switch (part) {
-    'identity' => [_particulars(), ..._facts(), _companies()],
+    'identity' => [_particulars(), ..._facts(), if (isEntered || _links.isNotEmpty) _companies()],
     'presence' => [_places(), ..._facts()],
     'registrations' => [_registrations(), ..._facts(), ?_waiting()],
     _ => _facts(),
@@ -270,46 +276,41 @@ class PartRecords {
     );
   }
 
-  Widget _companies() {
-    final links = rowsOf(read.company!['company_links']);
+  List<Json> get _links => rowsOf(read.company!['company_links']);
 
-    return RecordPanel(
-      title: strings('legal.record.companies.title'),
-      rows: [
-        for (final link in links)
-          if (linkIsLive(link)) linkRow(strings, link),
-      ],
-      earlier: [
-        for (final link in links)
-          if (!linkIsLive(link)) linkRow(strings, link),
-      ],
-      empty: strings(
-        desk.isPlanned ? 'legal.record.companies.nonePlanned' : 'legal.record.companies.none',
-      ),
-      onWritten: onWritten,
-      acts: (row) => [
-        if (_mayWrite) ...[
-          if (row.record['link_state'] == 'proposed')
-            RecordAct(
-              strings('legal.record.companies.confirm'),
-              () => forms.confirmLink(context, row.record),
-              primary: true,
-            ),
+  Widget _companies() => RecordPanel(
+    title: strings('legal.record.companies.title'),
+    rows: [
+      for (final link in _links)
+        if (linkIsLive(link)) linkRow(strings, link),
+    ],
+    earlier: [
+      for (final link in _links)
+        if (!linkIsLive(link)) linkRow(strings, link),
+    ],
+    empty: strings(
+      desk.isPlanned ? 'legal.record.companies.nonePlanned' : 'legal.record.companies.none',
+    ),
+    onWritten: onWritten,
+    acts: (row) => [
+      if (_mayWrite) ...[
+        if (row.record['link_state'] == 'proposed')
           RecordAct(
-            strings('legal.record.companies.undo'),
-            () => forms.undoLink(context, row.record),
-            quiet: true,
+            strings('legal.record.companies.confirm'),
+            () => forms.confirmLink(context, row.record),
+            primary: true,
           ),
-        ],
+        RecordAct(
+          strings('legal.record.companies.undo'),
+          () => forms.undoLink(context, row.record),
+          quiet: true,
+        ),
       ],
-      foot: _mayWrite && !desk.isPlanned
-          ? RecordAct(
-              strings('legal.record.companies.linkAction'),
-              () => forms.linkCompany(context),
-            )
-          : null,
-    );
-  }
+    ],
+    foot: _mayWrite && !desk.isPlanned
+        ? RecordAct(strings('legal.record.companies.linkAction'), () => forms.linkCompany(context))
+        : null,
+  );
 
   // ─── Places and registrations ───
 

@@ -418,6 +418,33 @@ Json lifeOf([Json over = const {}]) => {
   'meta': {'plans': const <Json>[], 'note': said('Following the work forms nothing by itself.')},
 };
 
+// ─── Entering one ───
+
+/// What `/legal/onboarding` answers: the companies being entered, those of Odoo that have no record,
+/// and the ways one can come in.
+Json enteringOf({List<Json> unfinished = const [], List<Json> companies = const []}) => {
+  'data': {'unfinished': unfinished, 'companies': companies},
+  'meta': {
+    'ways': [
+      {
+        'key': 'in_odoo',
+        ...called('It runs on Odoo here', 'تعمل على أودو هنا'),
+        ...said('Choose the company in Odoo.', 'اختر الشركة في أودو.'),
+      },
+      {
+        'key': 'without_odoo',
+        ...called('It is not on Odoo', 'ليست على أودو'),
+        ...said('Its books are kept somewhere else.', 'دفاترها محفوظة في مكان آخر.'),
+      },
+      {
+        'key': 'planned',
+        ...called('It does not exist yet', 'لم تتأسس بعد'),
+        ...said('It is being formed.', 'الشركة قيد التأسيس.'),
+      },
+    ],
+  },
+};
+
 // ─── Opening them ───
 
 /// Everything the pages about one company ask for, empty but for what a test says.
@@ -478,6 +505,7 @@ Map<String, Object> recordOf({
       'data': timeline,
       'meta': {'total': 0, 'shown': 0},
     },
+    '/legal/onboarding': enteringOf(),
     '/legal/tasks/people': const {'data': <Json>[]},
     '$at/documents': const {'data': <Json>[]},
     '/legal/jurisdictions': {
