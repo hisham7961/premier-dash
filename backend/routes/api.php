@@ -86,6 +86,7 @@ use App\Http\Controllers\Api\V1\Legal\FilingDocumentController;
 use App\Http\Controllers\Api\V1\Legal\FilingFormController;
 use App\Http\Controllers\Api\V1\Legal\FilingSubmissionController;
 use App\Http\Controllers\Api\V1\Legal\FilingTaxonomyController;
+use App\Http\Controllers\Api\V1\Legal\FormsOfCompanyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailPolicyController;
@@ -1534,6 +1535,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('{entity}/completeness', [EntityProfileController::class, 'completeness'])->name('completeness');
                         Route::get('{entity}/calendar', [EntityProfileController::class, 'calendar'])->name('calendar');
                         Route::get('{entity}/footprint', [EntityProfileController::class, 'footprint'])->name('footprint');
+                        // Its form of company beside what the approved rules of its place ask of one.
+                        Route::get('{entity}/form-of-company', [EntityProfileController::class, 'formOfCompany'])->name('form-of-company');
                     });
 
                     // The register, and the one read that turns a database refusal into a sentence
@@ -2077,6 +2080,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('coverage', [PlaceCoverageController::class, 'index'])->name('coverage.index');
                     Route::get('{jurisdiction}', [JurisdictionController::class, 'show'])
                         ->whereNumber('jurisdiction')->name('show');
+                    Route::get('{jurisdiction}/forms-of-company', FormsOfCompanyController::class)
+                        ->whereNumber('jurisdiction')->name('forms-of-company');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [JurisdictionController::class, 'store'])->name('store');

@@ -50,6 +50,27 @@ final class RuleCitation
     }
 
     /**
+     * The texts a version rests on, each by the version of it that was read.
+     *
+     * The caller loads `sourceVersions.source`.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function texts(LegalRuleVersion $version): array
+    {
+        return $version->sourceVersions->map(static fn (LegalSourceVersion $source): array => [
+            'source_version_id' => (int) $source->id,
+            'name' => (string) $source->source?->name,
+            'name_ar' => (string) ($source->source?->name_ar ?: $source->source?->name),
+            'version' => (string) $source->version_label,
+            'document' => $source->document_identifier,
+            'article' => $source->article_section,
+            'published_on' => $source->published_on?->toDateString(),
+            'read_on' => $source->retrieved_at?->toDateString(),
+        ])->values()->all();
+    }
+
+    /**
      * What each subject a pack may cover is called.
      *
      * @return array<string, array{en: string, ar: string}>
