@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
@@ -522,13 +523,24 @@ class LegalApprovalController extends Controller
     }
 
     /**
-     * What keeps somebody who holds the permission from saying yes to this one, in both languages.
+     * What keeps this reader from saying yes to this one, in both languages: the permission they lack,
+     * by its name, or what stops them although they hold it.
      *
      * @return array{code: string, en: string, ar: string}|null
      */
     private function whyNotTheirs(Approval $row, ?User $user): ?array
     {
-        $why = $user !== null && $row->isPending() && $this->gate->mayDecideThis($user, $row) ? $this->gate->whyNotTheirs($user, $row) : null;
+        if ($user === null || ! $row->isPending()) {
+            return null;
+        }
+
+        $lacks = MissingPermission::field($this->gate->permissionMissingFor($user, $row), $user);
+
+        if ($lacks !== null) {
+            return ['code' => 'needs_a_permission', ...$lacks];
+        }
+
+        $why = $this->gate->mayDecideThis($user, $row) ? $this->gate->whyNotTheirs($user, $row) : null;
 
         return $why === null ? null : (self::inWords($row, [$why])[0] ?? null);
     }

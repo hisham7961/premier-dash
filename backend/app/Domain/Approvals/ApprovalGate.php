@@ -565,6 +565,22 @@ final class ApprovalGate
         };
     }
 
+    /**
+     * The permission this one request asks for and this person lacks, so that they know whom it waits
+     * for. Null where something else keeps them from it.
+     */
+    public function permissionMissingFor(User $actor, Approval $request): ?string
+    {
+        $permission = ApprovalOperation::permissionFor($request->operation);
+
+        if ($permission === null || ApprovalOperation::isForTheOneNamed($request->operation) || $this->mayDecideThis($actor, $request)) {
+            return null;
+        }
+
+        // Held for other companies than the one it is about, it is missing all the same.
+        return $actor->firstMissing([$permission, ...ApprovalOperation::alsoCosts($request->operation)]) ?? $permission;
+    }
+
     /** Whether the module that owns the record names this person among those who did the work. */
     public function prepared(User $actor, Approval $request): bool
     {
