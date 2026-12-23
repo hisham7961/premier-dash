@@ -126,6 +126,29 @@ final readonly class TaxDisclosure
     }
 
     /**
+     * Why the recorded half is kept back, for an answer that has a place for the reason and none for
+     * the figure. Null where nothing is.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    public function whyNotTheRecord(): ?array
+    {
+        return $this->recorded ? null : self::inBoth($this->withheldFromTheRecord());
+    }
+
+    /** @return array{en: string, ar: string}|null the same for what a rule works out */
+    public function whyNotTheEstimate(): ?array
+    {
+        return $this->modelled ? null : self::inBoth($this->withheldFromTheEstimate());
+    }
+
+    /** @return array{en: string, ar: string} */
+    private static function inBoth(Metric $withheld): array
+    {
+        return ['en' => (string) $withheld->detail, 'ar' => (string) $withheld->detailAr];
+    }
+
+    /**
      * A figure this reader may not see, named rather than dropped.
      *
      * §4's rule about coverage applies to money too: a figure absent from a payload reads as a

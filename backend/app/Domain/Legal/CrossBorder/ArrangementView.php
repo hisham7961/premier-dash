@@ -99,7 +99,7 @@ final readonly class ArrangementView
             'payment_kind' => $row->case_put['kind'],
             'currency' => $currency,
             'figures_withheld' => ! $mayRead,
-            'withheld_because' => $mayRead ? null : ['en' => $may->withheldFromTheEstimate()->detail, 'ar' => $may->withheldFromTheEstimate()->detailAr],
+            'withheld_because' => $may->whyNotTheEstimate(),
             'gross' => $mayRead ? Money::of((string) $row->case_put['gross'], $currency)->jsonSerialize() : null,
             'withholding' => $figure('withholding'),
             'relief' => $figure('relief'),
