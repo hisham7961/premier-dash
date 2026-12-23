@@ -11214,7 +11214,7 @@ export default {
             staleAfter: 'A data set counts as behind once {n}× its own interval has passed with no success.',
             notOffered: {
                 title: 'What this account does without',
-                hint: 'No figure waits for these. The audit checks that would read them say they could not be made.',
+                hint: 'Nothing is wrong, and no figure waits for these. Whatever would read them says that it has nothing to read.',
                 not_installed: '{name}: this Odoo database does not have it.',
                 not_permitted: '{name}: the integration user may not read it.',
                 fields_missing: '{name}: Odoo does not offer every field it is copied with.',

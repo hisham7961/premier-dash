@@ -10,6 +10,7 @@ use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\ProviderFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\FakeFieldsGet;
 use Tests\Support\FixedProviderFactory;
 use Tests\TestCase;
@@ -96,6 +97,62 @@ final class ReadOnlyVerificationCommandTest extends TestCase
         $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id])->assertExitCode(1);
     }
 
+    /** Most Odoo databases have no subscriptions, and there is nothing in that to correct. */
+    #[Test]
+    public function a_database_without_the_subscription_models_passes(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->useProvider(new AccessAnsweringProvider(unknown: [
+            'sale.subscription.plan', 'sale.subscription', 'sale.subscription.template', 'contract.contract', 'contract.line',
+        ]));
+
+        $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id])
+            ->expectsOutputToContain('not offered, and not needed')
+            ->expectsOutputToContain('PASSED')
+            ->assertExitCode(0);
+    }
+
+    /** They cannot change anything, and calling them read-only would vouch for an account nobody can read. */
+    #[Test]
+    public function a_user_who_may_read_nothing_is_not_called_read_only(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->useProvider(new AccessAnsweringProvider(unreadable: array_keys(ModelRegistry::all())));
+        $before = $connection->only(['verified_at', 'health_state']);
+
+        $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id, '--mark' => true])
+            ->expectsOutputToContain('may not be read by the integration user')
+            ->doesntExpectOutputToContain('PASSED')
+            ->assertExitCode(1);
+
+        self::assertSame($before, $connection->refresh()->only(['verified_at', 'health_state']));
+    }
+
+    /** A plan that is there and withheld costs the recurring figures, so it is not passed over. */
+    #[Test]
+    #[TestWith([['ir.module.module', 'account.bank.statement', 'sale.subscription'], 0])]
+    #[TestWith([['sale.subscription.plan'], 1])]
+    #[TestWith([['stock.quant'], 1])]
+    public function a_refusal_counts_only_where_something_would_have_been_copied(array $unreadable, int $exit): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->useProvider(new AccessAnsweringProvider(unreadable: $unreadable));
+
+        $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id])->assertExitCode($exit);
+    }
+
+    /** To change what one may not read is stranger than to read it, and no less a right to change it. */
+    #[Test]
+    public function a_right_to_write_is_found_where_nothing_may_be_read(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->useProvider(new AccessAnsweringProvider(write: ['ir.module.module'], unreadable: ['ir.module.module']));
+
+        $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id])
+            ->expectsOutputToContain('can modify Odoo data')
+            ->assertExitCode(1);
+    }
+
     #[Test]
     public function the_command_never_asks_odoo_to_do_anything(): void
     {
@@ -131,10 +188,12 @@ final class AccessAnsweringProvider implements OdooProvider
     /**
      * @param  list<string>  $write  models whose integration user may write
      * @param  list<string>  $unknown  models whose rights Odoo would not say
+     * @param  list<string>  $unreadable  models whose integration user may not read them
      */
     public function __construct(
         private readonly array $write = [],
         private readonly array $unknown = [],
+        private readonly array $unreadable = [],
     ) {}
 
     public function name(): string
@@ -204,7 +263,7 @@ final class AccessAnsweringProvider implements OdooProvider
         }
 
         if ($operation === 'read') {
-            return true;
+            return ! in_array($model, $this->unreadable, true);
         }
 
         return in_array($model, $this->write, true);

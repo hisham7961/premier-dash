@@ -6144,6 +6144,7 @@ const Map<String, String> _en = {
   'odoo.dataset.account.bank.statement': 'Bank statements',
   'odoo.dataset.account.bank.statement.line': 'Bank statement lines',
   'odoo.dataset.ir.attachment': 'Files attached to documents',
+  'odoo.dataset.sale.subscription.plan': 'Subscription plans',
 
   'odoo.holds': 'What this account holds',
   'odoo.holdsMirror': 'Rows mirrored from Odoo',
@@ -16134,6 +16135,7 @@ const Map<String, String> _ar = {
   'odoo.dataset.account.bank.statement': 'كشوف البنك',
   'odoo.dataset.account.bank.statement.line': 'بنود كشوف البنك',
   'odoo.dataset.ir.attachment': 'مرفقات المستندات',
+  'odoo.dataset.sale.subscription.plan': 'خطط الاشتراك',
 
   'odoo.holds': 'ما يحمله هذا الحساب',
   'odoo.holdsMirror': 'صفوف منسوخة من أودو',

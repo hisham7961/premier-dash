@@ -20,7 +20,9 @@ use Illuminate\Support\Facades\Log;
  * An API key inherits whatever its user can do. A key created on an account with write
  * access is a write-capable key, whatever the application does. So this command asks Odoo
  * itself — via check_access_rights, which reports rights and performs no operation — whether
- * the integration user holds write, create or unlink on every model the platform touches.
+ * the integration user holds write, create or unlink on every model the platform touches, and
+ * whether they may read what it needs. A user who may do neither is safe and of no use, and the
+ * check says so rather than calling them read-only.
  *
  * Nothing in this command mutates anything. It never calls a write method, not even to
  * "see if it fails".
@@ -78,12 +80,13 @@ class OdooVerifyReadonly extends Command
         $rows = [];
         $violations = [];
         $unknown = [];
+        $closed = [];
         $open = [];
 
         foreach (array_keys(ModelRegistry::all()) as $model) {
             $read = $provider->checkAccessRights($model, 'read');
 
-            if ($read === null && ModelRegistry::mayBeLeftOut($model)) {
+            if ($read === null && ModelRegistry::mayBeAbsent($model)) {
                 $rows[] = [$model, '—', '—', '—', '—', 'not offered, and not needed'];
 
                 continue;
@@ -113,8 +116,13 @@ class OdooVerifyReadonly extends Command
             } elseif ($unanswered !== []) {
                 $unknown[] = $model;
                 $verdict = 'unknown: '.implode(', ', $unanswered);
-            } else {
+            } elseif ($read) {
                 $verdict = 'read-only';
+            } elseif (! ModelRegistry::isCopied($model) || ModelRegistry::mayBeLeftOut($model)) {
+                $verdict = 'may not be read, and not needed';
+            } else {
+                $closed[] = $model;
+                $verdict = 'MAY NOT BE READ';
             }
 
             $rows[] = [
@@ -159,15 +167,22 @@ class OdooVerifyReadonly extends Command
             return self::FAILURE;
         }
 
-        if ($unknown !== []) {
-            $this->warn(count($unknown).' model(s) could not be verified: '.implode(', ', array_slice($unknown, 0, 8))
-                .(count($unknown) > 8 ? ' …' : ''));
-            $this->line('An unverified model is not a passing model. Resolve these before enabling production sync.');
+        if ($closed !== []) {
+            $this->warn(count($closed).' model(s) may not be read by the integration user: '.$this->shortened($closed));
+            $this->line('Nothing of these can be changed through this key, and nothing of them can be read. '
+                .'Give the user read access to them in Odoo, then run this check again.');
+        }
 
+        if ($unknown !== []) {
+            $this->warn(count($unknown).' model(s) could not be verified: '.$this->shortened($unknown));
+            $this->line('An unverified model is not a passing model. Resolve these before enabling production sync.');
+        }
+
+        if ($closed !== [] || $unknown !== []) {
             return self::FAILURE;
         }
 
-        $this->info('PASSED — the integration user holds read access only on every model the platform uses'
+        $this->info('PASSED — the integration user holds read access only on every model the platform needs'
             .($open === [] ? '.' : ', apart from the files Odoo lets everybody keep.'));
 
         if ($this->option('mark')) {
@@ -186,6 +201,12 @@ class OdooVerifyReadonly extends Command
         ]);
 
         return self::SUCCESS;
+    }
+
+    /** @param  list<string>  $models */
+    private function shortened(array $models): string
+    {
+        return implode(', ', array_slice($models, 0, 8)).(count($models) > 8 ? ' …' : '');
     }
 
     private function mark(?bool $value): string

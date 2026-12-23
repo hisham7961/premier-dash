@@ -833,7 +833,7 @@ final class SyncController extends Controller
     {
         $asked = OdooCapability::query()
             ->where('odoo_connection_id', $connection->id)
-            ->whereIn('model', ModelRegistry::modelsThatMayBeLeftOut())
+            ->whereIn('model', array_filter(array_column(MapperRegistry::steps(), 'model'), ModelRegistry::mayBeAbsent(...)))
             ->get()
             ->keyBy('model');
 
@@ -842,7 +842,7 @@ final class SyncController extends Controller
         foreach (MapperRegistry::steps() as $step) {
             $reason = $asked->get($step['model'])?->obstacle();
 
-            if ($reason !== null) {
+            if (ModelRegistry::doesWithout($step['model'], $reason)) {
                 $out[] = [
                     'step_key' => $step['key'],
                     'model' => $step['model'],
