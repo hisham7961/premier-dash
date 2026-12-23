@@ -375,6 +375,7 @@ return [
     'cost_kind' => [
         'operating' => 'Running the business',
         'administrative' => 'Administration',
+        'legal_and_compliance' => 'Lawyers, courts and official fees',
         'selling_and_marketing' => 'Selling and marketing',
         'payroll' => 'Salaries',
         'hosting_and_software' => 'Hosting and software',

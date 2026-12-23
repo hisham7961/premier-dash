@@ -119,6 +119,17 @@ final class BudgetSubject
         };
     }
 
+    /** The same in Arabic where this platform names the member itself. A brand has the one name its owner gave it. */
+    public function memberLabelAr(): ?string
+    {
+        return match ($this->scope) {
+            BudgetScope::EXPENSE_CATEGORY => ExpenseCategory::catalogue()[$this->memberKey]['label_ar'] ?? null,
+            BudgetScope::REVENUE_CATEGORY => RevenueCategory::catalogue()[$this->memberKey]['label_ar'] ?? null,
+            BudgetScope::BUSINESS_ACTIVITY => ActivityRegistry::get($this->memberKey)?->labelAr,
+            default => null,
+        };
+    }
+
     /**
      * The filter the analytics engine is given for this subject.
      *

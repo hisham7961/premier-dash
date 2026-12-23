@@ -358,6 +358,7 @@ return [
     'cost_kind' => [
         'operating' => 'تشغيل النشاط',
         'administrative' => 'الإدارة',
+        'legal_and_compliance' => 'المحامون والمحاكم والرسوم الرسمية',
         'selling_and_marketing' => 'البيع والتسويق',
         'payroll' => 'الرواتب',
         'hosting_and_software' => 'الاستضافة والبرمجيات',
