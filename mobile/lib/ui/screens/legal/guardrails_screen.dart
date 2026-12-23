@@ -116,10 +116,10 @@ class _Now extends StatelessWidget {
                 }),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-            answers.any((answer) => answer['policy'] != null)
+            answers.any(_speaks)
                 ? _IfTried(words, outcomesOf(operations))
                 : ProseText(
-                    words.sentence(strings, 'everything_starts_watching'),
+                    words.sentence(strings, 'without_a_policy'),
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
           ],
@@ -147,6 +147,10 @@ class _Now extends StatelessWidget {
     );
   }
 
+  /// Whether an answer has a ground worth reading: a policy, or what the platform says of its own
+  /// accord.
+  static bool _speaks(Json answer) => answer['policy'] != null || answer['effect'] != 'proceeded';
+
   /// An operation has a row for each group of companies a policy treats differently.
   Widget _operation(
     BuildContext context,
@@ -167,8 +171,7 @@ class _Now extends StatelessWidget {
         policy == null ? strings('legal.guardrail.noPolicy') : named(policyTitle(strings, policy)),
         if (lately.isNotEmpty) strings('legal.guardrail.lately', {'counts': lately}),
       ],
-      // With no policy there is nothing to explain.
-      onTap: policy == null
+      onTap: !_speaks(answer)
           ? null
           : () => openPage<void>(
               context,
@@ -469,7 +472,7 @@ class _HistoryState extends State<_History> {
         ExplainNotes([
           for (final key in const [
             'reaches_only_this_platform',
-            'everything_starts_watching',
+            'without_a_policy',
             'overrides_end',
           ])
             widget.words.sentence(strings, key),

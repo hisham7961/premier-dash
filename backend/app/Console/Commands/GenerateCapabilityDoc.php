@@ -33,7 +33,7 @@ final class GenerateCapabilityDoc extends Command
         PlaceSupport::SOFTWARE_TESTED => 'A pack of invented rules, marked as invented. It can earn no higher word, however many of its tests pass',
         PlaceSupport::TEXTS_HELD => 'An official text a second person accepted',
         PlaceSupport::RULES_APPROVED => 'A rule from a pack that is not invented, approved and in force today',
-        PlaceSupport::CERTIFIED => 'All three at once: such a rule, a qualified person’s signature that still covers the texts and rules as they are, and a filing the authority accepted, with its own paper on record',
+        PlaceSupport::CERTIFIED => 'All three at once: such a rule, a qualified person’s signature that still covers the texts and rules as they are, and a filing the authority accepted, with its own paper on record. One made on an invented form or in an invented taxonomy does not count',
     ];
 
     protected $signature = 'premier:capabilities-doc {--output=} {--check : Say whether the document is up to date, and write nothing}';

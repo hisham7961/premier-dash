@@ -16,7 +16,6 @@ use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -297,7 +296,7 @@ final class ExportMatchesTheScreenTest extends TestCase
         self::assertArrayNotHasKey('page', $filters);
         self::assertArrayNotHasKey('per_page', $filters);
 
-        $contents = (string) Storage::disk('local')->get((string) $export->file_path);
+        $contents = (string) $export->file()?->contents();
 
         self::assertStringContainsString('Salesperson', $contents);
         self::assertStringNotContainsString('Acme Trading', $contents);

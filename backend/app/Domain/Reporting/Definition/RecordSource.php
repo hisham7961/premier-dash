@@ -59,7 +59,6 @@ final class RecordSource
 {
     public function __construct(
         private readonly CompanyContext $companies,
-        private readonly KpiService $kpis,
         private readonly EngineRows $engines,
         private readonly FinancialStatements $statements,
         private readonly TaxWorkingPaper $workingPaper,
@@ -1290,7 +1289,9 @@ final class RecordSource
             function () use ($filters): array {
                 $range = DateRange::of($filters['from'] ?? now()->startOfMonth(), $filters['to'] ?? now());
                 $context = MetricContext::from($this->companies, $range, $filters['currency'] ?? null);
-                $payload = $this->kpis->finance($context);
+                // Asked for here and not by the constructor: it needs an Odoo account to be connected,
+                // and a register of the legal record does not.
+                $payload = app(KpiService::class)->finance($context);
                 $rows = [];
 
                 foreach (self::flatten($payload['data'] ?? $payload) as $path => $metric) {

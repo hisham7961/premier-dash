@@ -464,9 +464,9 @@ final class GovernanceActController extends Controller
         return response()->json([
             'data' => ['approval_id' => (int) $approval->id, 'status' => $approval->status],
             // Said when it is asked for as well as when it is done: the owner decides whether to ask,
-            // and this is the consequence they are deciding about.
+            // and this is the consequence they are deciding about. Nothing has gone yet, and it says so.
             'meta' => self::noticing($this->registry->isLastProofOfExistence($registration)
-                ? ['this_is_the_last_proof_holding_the_entity_in_existence']
+                ? ['it_would_be_the_last_proof_holding_the_entity_in_existence']
                 : []),
         ], 202);
     }

@@ -65,6 +65,10 @@ final class LegalBoundaryTest extends TestCase
         'api.v1.tax.changes.approve',
         'api.v1.tax.changes.reject',
         'api.v1.tax.changes.withdraw',
+        // How the watching itself runs, beside the queues and the faults on the health page of whoever
+        // looks after the installation. They may hold no permission of the centre, and are then told
+        // how many and never of whom.
+        'api.v1.admin.legal-work',
         // The public privacy page. Legal in the English sense and nothing to do with §3's centre.
         'legal.privacy',
     ];
@@ -251,6 +255,7 @@ Remove it: an exemption nobody can reach excuses nothing and hides the ones '
             // What a source said, what differs, and what somebody proposes to do about it. Which of
             // this owner's entities a change concerns is `legal_change_impacts`, which is scoped.
             'legal_source_texts',
+            'legal_text_comparisons',
             'legal_source_changes',
             'legal_change_recommendations',
             'legal_evidence_requests',

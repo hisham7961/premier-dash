@@ -13,6 +13,7 @@ use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalSourceVersion;
 use Illuminate\Support\Collection;
 
 /**
@@ -213,7 +214,8 @@ final class PlaceCoverage
                     'name' => $source['name'],
                     'name_ar' => $source['name_ar'],
                     'version_label' => $source['version_label'],
-                    'verified_on' => $source['verification_state'] === 'human_verified' ? $source['reviewed_at'] : null,
+                    // A text accepted before comparisons were kept has the day it was accepted.
+                    'verified_on' => $source['verification_state'] === LegalSourceVersion::HUMAN_VERIFIED ? ($source['compared_on'] ?? $source['reviewed_at']) : null,
                     'health' => $source['health'],
                     'is_stale' => $source['is_stale'],
                     'undecided_change_id' => $source['undecided_change_id'],

@@ -72,11 +72,12 @@ final class Refusal
         ], $status);
     }
 
-    public static function notFound(string $catalogue): JsonResponse
+    /** @param  string  $sentence  in the catalogue, where the address has more to say than that it is not there */
+    public static function notFound(string $catalogue, string $sentence = 'not_found'): JsonResponse
     {
         return response()->json([
-            'message' => __($catalogue.'.not_found', locale: 'en'),
-            'message_ar' => __($catalogue.'.not_found', locale: 'ar'),
+            'message' => __("{$catalogue}.{$sentence}", locale: 'en'),
+            'message_ar' => __("{$catalogue}.{$sentence}", locale: 'ar'),
         ], 404);
     }
 

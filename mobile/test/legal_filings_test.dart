@@ -9,8 +9,10 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/filing_adjustments_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/filing_pieces.dart' show versionName;
 import 'package:premier_dashboard/ui/screens/legal/filing_reports_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
@@ -337,6 +339,24 @@ void main() {
       ]);
     });
 
+    test('a version that was made up says so with its name, wherever it is chosen', () {
+      const version = {'title': 'Example return', 'title_ar': 'إقرار مثال', 'version': '2026.1'};
+      String plain(String said) => said.replaceAll(RegExp('[\u2066-\u2069]'), '');
+
+      expect(
+        plain(versionName(const Strings(Locale('en')), {...version, 'test_only': true})),
+        'Example return, version 2026.1, invented for trying the software',
+      );
+      expect(
+        plain(versionName(const Strings(Locale('ar')), {...version, 'test_only': true})),
+        'إقرار مثال، الإصدار 2026.1، مخترع لتجربة البرنامج',
+      );
+      expect(
+        plain(versionName(const Strings(Locale('en')), {...version, 'test_only': false})),
+        'Example return, version 2026.1',
+      );
+    });
+
     testWidgets('every document says what it is and what its checks found', (tester) async {
       final page = await _filing(
         tester,
@@ -649,6 +669,59 @@ void main() {
       expect(recorded['submission_reference'], 'EX-77');
       expect(recorded['receipt_document_id'], 90);
       expect(recorded.containsKey('document_id'), isFalse, reason: 'there is one it can be');
+    });
+
+    testWidgets('whoever has neither a number nor a receipt says so before it is recorded', (
+      tester,
+    ) async {
+      const neither = 'I have neither a number from the authority nor its receipt';
+      final page = await _filing(
+        tester,
+        approvedFiling(),
+        view: 'authority',
+        more: {
+          ...papers(),
+          'POST $filingsPath/1/submissions': (Asked _) => (201, {'data': <String, Object>{}}),
+        },
+      );
+
+      await page.tap('Record that it was handed in');
+      expect(page.says(neither), isTrue);
+      await page.send('Record that it was handed in');
+      expect(_sent(page), isEmpty, reason: 'a day alone shows nothing');
+      expect(page.says('This is needed first.'), isTrue);
+
+      await page.enter('Reference', 'EX-77');
+      expect(page.says(neither), isFalse, reason: 'the number is enough');
+      await page.enter('Reference', '');
+      await page.tap(neither);
+      await page.send('Record that it was handed in');
+
+      final recorded = _sent(page).single.last! as Map;
+      expect(recorded['nothing_to_show'], isTrue);
+      expect(recorded.containsKey('submission_reference'), isFalse);
+    });
+
+    testWidgets('what was recorded on somebody’s word says so, once', (tester) async {
+      final page = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'submitted',
+          readiness: {'state': 'handed_in'},
+          over: {
+            'lines_are': 'as_filed',
+            'submissions': [
+              handedIn({'reference': null, 'nothing_to_show': true}),
+            ],
+          },
+        ),
+        view: 'authority',
+      );
+
+      expect(page.says('they had neither a number nor a receipt'), isTrue);
+      expect(page.says('No receipt is recorded'), isFalse);
+      expect(page.says('No reference is recorded'), isFalse);
     });
 
     testWidgets('a rejection needs the reason, and the paper unless somebody was only told', (

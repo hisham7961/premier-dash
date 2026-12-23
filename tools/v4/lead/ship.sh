@@ -7,6 +7,9 @@ set -euo pipefail
 BRANCH=${BRANCH:-$(git -C /home/user/premier-dash branch --show-current)}
 S=/tmp/premier-v4
 cd "$S/wt/int"
+# A joining that stopped at a conflict is finished by hand first (joined.sh). Nothing half joined goes out.
+if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || git diff --name-only --diff-filter=U | grep -q .; then echo "A joining is not finished:"; git status --short | grep -E '^(UU|AA|DU|UD)' ; exit 4; fi
+if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . ; then echo "These lines are what git leaves at a conflict"; exit 4; fi
 if [ -n "$(git status --short)" ]; then
   git add -A
   git commit -q -m "$1" -m "$(cat "$S/attribution.txt")"

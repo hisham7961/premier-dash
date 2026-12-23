@@ -110,6 +110,7 @@ class FilingFormController extends Controller
             'authority_id' => ['required', 'integer'],
             'code' => ['required', 'string', 'max:64'],
             'version' => ['required', 'string', 'max:32'],
+            'test_only' => ['sometimes', 'boolean'],
             ...self::described('required'),
         ]);
 

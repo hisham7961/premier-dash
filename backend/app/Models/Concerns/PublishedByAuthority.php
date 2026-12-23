@@ -20,7 +20,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * longer changes: whatever the authority changes is another version beside it. A retired one is
  * used for nothing new, and everything made from it still names it.
  *
+ * One can also be made up, to try the software with. It says so for good wherever it is named, and
+ * nothing that is made with it counts as the authority's own.
+ *
  * @property list<int> $writers everybody who wrote in it, by their number
+ * @property bool $test_only whether it was invented for trying the software
  */
 trait PublishedByAuthority
 {
@@ -38,7 +42,7 @@ trait PublishedByAuthority
     /** @return array<string, string> */
     protected function publishedCasts(): array
     {
-        return ['effective_from' => 'date', 'effective_to' => 'date', 'proven_on' => 'date', 'writers' => 'array'];
+        return ['effective_from' => 'date', 'effective_to' => 'date', 'proven_on' => 'date', 'writers' => 'array', 'test_only' => 'boolean'];
     }
 
     /** @return BelongsTo<LegalAuthority, $this> */
@@ -65,6 +69,12 @@ trait PublishedByAuthority
         $query->where('status', '=', self::APPROVED);
     }
 
+    /** The authorities' own, and none that was made up. @param  Builder<static>  $query */
+    public function scopeReal(Builder $query): void
+    {
+        $query->where('test_only', '=', false);
+    }
+
     /** What a decision is still being waited for. The version is a draft until it comes. */
     public function requestWaiting(): ?Approval
     {
@@ -74,6 +84,12 @@ trait PublishedByAuthority
     public function isApproved(): bool
     {
         return $this->status === self::APPROVED;
+    }
+
+    /** Whether it was made up. One that never said so is taken for what it was described as. */
+    public function isInvented(): bool
+    {
+        return $this->test_only === true;
     }
 
     /** Whoever wrote in it does not take it into use. */
@@ -109,6 +125,7 @@ trait PublishedByAuthority
             'published_at' => (string) $this->published_at,
             'effective_from' => $this->effective_from->toDateString(),
             'effective_to' => $this->effective_to?->toDateString(),
+            'test_only' => $this->isInvented(),
             'definition_digest' => $this->definitionDigest(),
         ];
     }
@@ -118,12 +135,17 @@ trait PublishedByAuthority
         return CanonicalJson::digest($this->definition());
     }
 
-    /** @return array{en: string, ar: string} */
+    /** What it is called, on a page and in a file. An invented one says so with its name. @return array{en: string, ar: string} */
     public function named(): array
     {
-        return [
-            'en' => $this->title.', version '.$this->version,
-            'ar' => $this->title_ar.'، الإصدار '.$this->version,
-        ];
+        $named = ['en' => $this->title.', version '.$this->version, 'ar' => $this->title_ar.'، الإصدار '.$this->version];
+
+        if ($this->isInvented()) {
+            foreach ($named as $language => $name) {
+                $named[$language] = (string) __('legal_modules.invented_name', ['name' => $name], $language);
+            }
+        }
+
+        return $named;
     }
 }

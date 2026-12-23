@@ -10,12 +10,14 @@
 import { computed } from 'vue';
 import DataTable from '../DataTable.vue';
 import StatusChip from '../StatusChip.vue';
+import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
+import { saidIn } from '../../lib/bilingual.js';
 import { formatDateRange } from '../../lib/format.js';
 import { decimalsOf, formatPercent } from '../../lib/money.js';
 
 const props = defineProps({
-    /** `{ key | rule_key, title, title_ar, rate, from, to, pack_version, rule_version_id, applies? }` */
+    /** `{ key | rule_key, title, title_ar, rate, from, to, pack_version, rule_version_id, applies?, charged_on? }` */
     rates: { type: Array, required: true },
 });
 
@@ -39,6 +41,7 @@ const percent = (rate) => formatPercent(rate, { locale: locale.value, decimals: 
   <DataTable :columns="columns" :rows="rates" row-key="rule_version_id">
     <template #cell-title="{ row }">
       <bdi>{{ titleOf(row) }}</bdi>
+      <span v-if="row.charged_on" class="part">{{ isolateFigures(t('legal.tax.chargedOnPart', { part: saidIn(row.charged_on, locale) })) }}</span>
       <code class="key">{{ row.rule_key ?? row.key }}</code>
     </template>
     <template #cell-rate="{ value }">{{ percent(value) }}</template>
@@ -50,6 +53,12 @@ const percent = (rate) => formatPercent(rate, { locale: locale.value, decimals: 
 </template>
 
 <style scoped>
+.part {
+    display: block;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
 .key {
     display: block;
     font-family: var(--font-mono);

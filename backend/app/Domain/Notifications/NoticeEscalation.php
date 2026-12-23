@@ -6,6 +6,7 @@ namespace App\Domain\Notifications;
 
 use App\Models\Notification;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Says it again, higher up, when nobody answered.
@@ -20,6 +21,14 @@ final class NoticeEscalation
 {
     /** What a second-level key carries after the event's own. */
     public const SUFFIX = ':unanswered';
+
+    /**
+     * How long a notice that was not raised a level is looked at again, in days.
+     *
+     * Whatever is still open is asked about again within thirty days, under a notice of its own. An
+     * older one was settled or taken over by a later one, and asking after it every hour finds nothing.
+     */
+    private const LOOKED_AT_FOR = 35;
 
     public function __construct(
         private readonly NotificationDispatcher $dispatcher,
@@ -58,17 +67,35 @@ final class NoticeEscalation
     /**
      * One row per event that nobody answered in time and nobody has been told of again.
      *
-     * `DISTINCT ON` the key, because every person told of an event holds a copy of the same row.
+     * `DISTINCT ON` the key, because every person told of an event holds a copy of the same row. Read a
+     * slice at a time and to the end: what no longer stands is not marked, so a list cut short would be
+     * filled by the same settled ones every hour and never reach the notice that does stand.
      *
      * @return iterable<Notification>
      */
     private function unansweredSince(CarbonImmutable $before): iterable
+    {
+        $slice = max(1, (int) config('premier.notifications.detector_row_limit', 200));
+        $after = '';
+
+        do {
+            $notices = $this->unanswered($before)->where('dedupe_key', '>', $after)->limit($slice)->get();
+
+            yield from $notices;
+
+            $after = (string) $notices->last()?->dedupe_key;
+        } while ($notices->count() === $slice);
+    }
+
+    /** @return Builder<Notification> */
+    private function unanswered(CarbonImmutable $before): Builder
     {
         return Notification::query()
             ->selectRaw('distinct on (dedupe_key) notifications.*')
             ->whereIn('type', NotificationTypes::escalating())
             ->where('level', 1)
             ->where('created_at', '<=', $before)
+            ->where('created_at', '>=', $before->subDays(self::LOOKED_AT_FOR))
             ->whereNotExists(static fn ($answered) => $answered
                 ->selectRaw('1')
                 ->from('notifications as same_event')
@@ -79,9 +106,7 @@ final class NoticeEscalation
                 ->from('notifications as second')
                 ->whereRaw("second.dedupe_key = notifications.dedupe_key || '".self::SUFFIX."'"))
             ->orderBy('dedupe_key')
-            ->orderBy('id')
-            ->limit((int) config('premier.notifications.detector_row_limit', 200))
-            ->get();
+            ->orderBy('id');
     }
 
     private function secondLevel(Notification $notice, int $hours): Candidate

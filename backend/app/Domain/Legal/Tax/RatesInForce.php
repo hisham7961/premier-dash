@@ -132,7 +132,9 @@ final readonly class RatesInForce
      * under as well as by its key and id: a figure worked out from a rule can be checked again only if
      * it says which reviewed text was read, and a person looks that up by the first two.
      *
-     * @return list<array{rule_key: string, title: string, title_ar: string, rule_version_id: int, pack_version: string, rate: string, from: string, to: string}>
+     * One on a band of the profit says which, because it is not the rate on the rest.
+     *
+     * @return list<array{rule_key: string, title: string, title_ar: string, rule_version_id: int, pack_version: string, rate: string, from: string, to: string, charged_on?: array{en: string, ar: string}}>
      */
     public function listed(): array
     {
@@ -145,6 +147,8 @@ final readonly class RatesInForce
                 }
 
                 $id = (int) $version->id;
+                $basis = ((array) $version->outcome)['basis'] ?? null;
+                $band = ProfitBand::isNamedIn($basis) ? ProfitBand::read($basis)?->inWords() : null;
 
                 $listed[$id] ??= [
                     'rule_key' => (string) $rule->key,
@@ -155,6 +159,7 @@ final readonly class RatesInForce
                     'rate' => (string) ((array) $version->outcome)['rate'],
                     'from' => $stretch['from'],
                     'to' => $stretch['to'],
+                    ...($band === null ? [] : ['charged_on' => ['en' => $band[0], 'ar' => $band[1]]]),
                 ];
                 $listed[$id]['to'] = $stretch['to'];
             }

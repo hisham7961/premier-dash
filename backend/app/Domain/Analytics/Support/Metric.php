@@ -298,6 +298,55 @@ final class Metric implements JsonSerializable
         );
     }
 
+    /**
+     * The same figure with one more reason to take it for an estimate.
+     *
+     * What it already said stays: two reasons for one estimate are two things a reader needs, not a
+     * choice. A figure with no value has nothing to estimate and only keeps what was counted.
+     *
+     * @param  array<string, mixed>  $meta
+     */
+    public function doubted(string $basis, string $basisAr, array $meta = []): self
+    {
+        if ($this->value === null) {
+            return $this->withMeta($meta);
+        }
+
+        // A basis is a sentence, or a code the clients have a sentence for. A code joins no sentence.
+        $and = static fn (?string $said, string $more): string => match (true) {
+            ! str_contains((string) $said, ' ') => $more === '' ? (string) $said : $more,
+            ! str_contains($more, ' '), str_contains((string) $said, $more) => (string) $said,
+            default => $said.' '.$more,
+        };
+
+        return self::estimated(
+            $this->value,
+            $and($this->basis, $basis),
+            [...$this->meta, ...$meta],
+            $and($this->basisAr ?? $this->basis, $basisAr),
+        );
+    }
+
+    /**
+     * This figure, no surer than the figures it was worked out from.
+     *
+     * An estimate among them makes this one an estimate, for the reasons they gave, each said once.
+     * What was counted about the lines behind them comes along, so that whoever reads this one can
+     * still tell a quantity that may hold costs from an amount that was approximated.
+     */
+    public function asSureAs(self ...$parts): self
+    {
+        $figure = $this;
+
+        foreach ($parts as $part) {
+            if ($part->isEstimated()) {
+                $figure = $figure->doubted((string) $part->basis, (string) ($part->basisAr ?? $part->basis));
+            }
+        }
+
+        return $figure === $this ? $this : $figure->withMeta(CommercialBasis::countedBehind(...$parts));
+    }
+
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {

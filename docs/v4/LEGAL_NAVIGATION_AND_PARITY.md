@@ -57,7 +57,7 @@ name further down.
 | 15 | Industries | Industries | `/legal/industries`, `/legal/industries/coverage` | yes | yes | |
 | 16 | Products | Products & markets | `/legal/products`, `/legal/products/:id`, `/legal/products/files/:file`, `/legal/products/recalls`, `/legal/products/recalls/:recall`, `/legal/products/reports`, `/legal/products/reports/:report`, `/legal/products/parties` | yes | yes | |
 | 17 | Digital and technology | Digital & technology | `/legal/technology`, `/legal/technology/:module`, `/legal/technology/:module/records/:record`, `/legal/technology/:module/requirements/:requirement` | yes | yes | |
-| 18 | Governance and the life of a company | Governance, Entities | `/legal/governance`, `/legal/governance/:act`, `/legal/entities/:entity/:part?` | yes | reads | |
+| 18 | Governance and the life of a company | Governance, Entities | `/legal/governance`, `/legal/governance/:act`, `/legal/entities/:entity/:part?` | yes | yes | |
 | 19 | Expansion | Expansion | `/legal/expansion`, `/legal/expansion/:study` | yes | yes | |
 | 20 | Simulator | Simulator | `/legal/simulator`, `/legal/simulator/:scenario`, `/legal/simulator/compare/:scenarios` | yes | yes | |
 | 21 | Risks and penalties | Risks, Cases | `/legal/risks`, `/legal/risks/:risk`, `/legal/cases`, `/legal/cases/:case` | yes | yes | |
@@ -296,16 +296,6 @@ is the name under which the phone's own list gives the same reason (`legalWebOnl
 | redacting a document | | Marking what is taken out of a document, and making the copy | The words are marked on the page itself, and what is left is read through once more before anybody else gets it | The copy with who made it, from which version and why, and putting it into a room |
 | opening an invitation | `invitation` | Choosing the password of an account nobody has signed in to yet | It is opened once, from a link somebody passed on. A browser asks nobody to install an app before they have an account | Inviting an adviser, the link to pass on, and taking it back |
 | reading a room | `room` | Reading the documents of a room with a link and no account | Whoever reads it has no account here and never will have, and the app begins with signing in | Making a room, releasing it, its links, its log and its end |
-
-## Not on the phone yet
-
-These are neither sources nor credentials, so §35 gives them no exception. They can be read on the phone and
-not done there:
-
-- the steps of forming and of closing a company, saying it was registered, and mergers and takeovers;
-- asking a bank for an account and recording what it answered;
-- moving shares from one owner to another;
-- writing a decision of a company's bodies, having it put on record, and entering what an authority did.
 
 ## What was there before the center
 

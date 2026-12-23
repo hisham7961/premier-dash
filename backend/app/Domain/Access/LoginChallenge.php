@@ -20,7 +20,7 @@ class LoginChallenge
     private const TTL_SECONDS = 300;
 
     /** Each wrong code starts the five minutes again, so this is also how many times it can last them. */
-    private const ATTEMPTS = 5;
+    private const MOST_TRIES = 5;
 
     private const PREFIX = 'login-challenge:';
 
@@ -68,7 +68,7 @@ class LoginChallenge
      */
     public function forgetAllOf(User $user): void
     {
-        Cache::put(self::ENDED.$user->id, microtime(true), self::TTL_SECONDS * self::ATTEMPTS);
+        Cache::put(self::ENDED.$user->id, microtime(true), self::TTL_SECONDS * self::MOST_TRIES);
     }
 
     /**
@@ -86,7 +86,7 @@ class LoginChallenge
 
         $data['attempts'] = (int) $data['attempts'] + 1;
 
-        if ($data['attempts'] >= self::ATTEMPTS) {
+        if ($data['attempts'] >= self::MOST_TRIES) {
             Cache::forget($key);
 
             return $data['attempts'];
