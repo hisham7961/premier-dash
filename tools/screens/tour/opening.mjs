@@ -98,10 +98,10 @@ function failure({ debug } = {}) {
 }
 
 /**
- * @param {object} world `{ base, tokens, router, pages, book, press, pictures, frameOf }`
+ * @param {object} world `{ base, tokens, router, pages, fileOf, book, press, pictures, frameOf }`
  * @returns {function} opens one view and hands back what was found
  */
-export function opener({ base, tokens, router, pages, book, press, pictures, frameOf }) {
+export function opener({ base, tokens, router, pages, fileOf, book, press, pictures, frameOf }) {
     const isApi = (url) => url.startsWith(`${base}/api/`);
     /** Whose menus and bars were pressed already: they are the same round every page. */
     const framed = new Set();
@@ -139,7 +139,7 @@ export function opener({ base, tokens, router, pages, book, press, pictures, fra
             bodies.push(response.json().catch(() => null).then((body) => {
                 if (response.status() < 400) { answers.set(url, body); return; }
                 const why = failure(body ?? {});
-                faults.push({ kind: 'answer', what: `${said}: ${why?.what ?? String(body?.message ?? '').slice(0, 160)}`, file: why?.file ?? of?.file ?? null, at: null, theme: null, ...(during ? { pressed: during } : {}) });
+                faults.push({ kind: 'answer', what: `${said}: ${why?.what ?? String(body?.message ?? '').slice(0, 160)}`, file: why?.file ?? (response.status() >= 500 ? fileOf(new URL(url).pathname) : null) ?? of?.file ?? null, at: null, theme: null, ...(during ? { pressed: during } : {}) });
             }));
         });
         page.on('download', (download) => download.cancel().catch(() => {}));
