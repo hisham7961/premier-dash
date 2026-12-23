@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\AuthorityInView;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
@@ -192,18 +194,59 @@ class User extends Authenticatable
                 return $keys;
             }
 
-            return array_values(array_filter($keys, static function (string $key) use ($keys): bool {
-                $parent = Permissions::refines($key);
+            $held = array_flip($keys);
 
-                return $parent === null || in_array($parent, $keys, true);
-            }));
+            return array_values(array_filter($keys, static fn (string $key): bool => Permissions::opensWith($key, $held)));
         });
     }
 
-    /** Does this reader hold a permission — and, where it refines another, that one as well? */
+    /**
+     * What this person was given for named companies, beside what the role gives for all of them.
+     *
+     * Never part of the list above: whoever reads that asks what is held everywhere.
+     *
+     * @return array<string, list<int>> company ids by permission, and only what opens something now
+     */
+    public function companyPermissions(): array
+    {
+        if ($this->is_owner || $this->isFromOutside()) {
+            return [];
+        }
+
+        return once(fn (): array => CompanyAuthority::standing($this));
+    }
+
+    /**
+     * Everything on record that decides what this person may see, for the key an answer is kept
+     * under: what is stored for every company, and what was given for a named one.
+     *
+     * @return list<string>
+     */
+    public function authorityOnRecord(): array
+    {
+        $keys = $this->permissionKeys();
+
+        foreach ($this->companyPermissions() as $permission => $companyIds) {
+            foreach ($companyIds as $companyId) {
+                $keys[] = $permission.'@'.$companyId;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * Does this reader hold a permission — and, where it refines another, that one as well?
+     *
+     * One given for named companies is held where the request is about those companies and no
+     * others. About somebody who is not the reader of this request, and about one record, ask
+     * {@see CompanyAuthority} with the company or the legal entity.
+     */
     public function hasPermission(string $key): bool
     {
-        return (bool) $this->is_owner || in_array($key, $this->grantedPermissionKeys(), true);
+        return (bool) $this->is_owner
+            || in_array($key, $this->grantedPermissionKeys(), true)
+            || (in_array($key, Permissions::givenByCompany(), true) && app(AuthorityInView::class)->covers($this, $key));
     }
 
     public function hasAnyPermission(string ...$keys): bool

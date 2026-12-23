@@ -8,6 +8,7 @@ use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Platform\ErrorCapture;
 use App\Domain\Support\RefusedInBoth;
 use App\Http\Middleware\ApiContract;
+use App\Http\Middleware\AuthorityStandsUnderTheAddress;
 use App\Http\Middleware\EnforceGuardrail;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsurePermission;
@@ -127,6 +128,13 @@ return Application::configure(basePath: dirname(__DIR__))
             append: RecordsStandUnderTheirAddress::class,
         );
 
+        // Behind that one, so that what the address names is really one thing, and ahead of the
+        // permission on the route, which asks whose companies it is about.
+        $middleware->appendToPriorityList(
+            after: RecordsStandUnderTheirAddress::class,
+            append: AuthorityStandsUnderTheAddress::class,
+        );
+
         // Locale and company scope are resolved for every API request, before any
         // controller runs, so no endpoint can forget to scope itself.
         $middleware->api(append: [
@@ -137,6 +145,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ResolveCompanyContext::class,
             ResolveLegalEntityContext::class,
             RecordsStandUnderTheirAddress::class,
+            AuthorityStandsUnderTheAddress::class,
             RequirePasswordChange::class,
         ]);
 

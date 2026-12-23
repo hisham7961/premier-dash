@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthorityDesk;
 use App\Domain\Access\EffectivePermissions;
 use App\Domain\Access\Escalation;
 use App\Domain\Access\OutsideAccounts;
@@ -20,6 +21,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -94,7 +96,10 @@ final class UserAdminController extends Controller
      */
     private const OWNER_FIELDS_A_NON_OWNER_MAY_CHANGE = [];
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly CompanyAuthorityDesk $desk,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -379,7 +384,7 @@ final class UserAdminController extends Controller
                 ], 403);
             }
 
-            if (($refused = Escalation::beyond($actor, $user->grantedPermissionKeys())) !== null) {
+            if (($refused = Escalation::beyondAccount($actor, $user)) !== null) {
                 return response()->json([
                     'error' => 'permission_not_held',
                     'message' => 'This account holds a permission you do not, so you cannot set its password. Ask the owner.',
@@ -498,7 +503,7 @@ final class UserAdminController extends Controller
         $before = $user->getAttributes();
         $reached = self::reach($user);
 
-        DB::transaction(function () use ($user, $data): void {
+        $ended = DB::transaction(function () use ($user, $data, $request): Collection {
             $user->fill(array_intersect_key($data, array_flip([
                 'name', 'role_id', 'is_active', 'locale', 'timezone', 'reporting_currency',
             ])));
@@ -517,13 +522,13 @@ final class UserAdminController extends Controller
 
             $user->save();
 
-            if (array_key_exists('company_ids', $data)) {
-                $user->companies()->sync($data['company_ids']);
-            }
+            $lost = array_key_exists('company_ids', $data) ? $user->companies()->sync($data['company_ids'])['detached'] : [];
 
             if (array_key_exists('permission_overrides', $data)) {
                 $this->syncOverrides($user, $data['permission_overrides']);
             }
+
+            return $this->desk->endWithTheCompanies($request->user(), $user, array_map(intval(...), $lost));
         });
 
         $this->audit->logChange('admin.user_updated', $user, $before);
@@ -534,6 +539,15 @@ final class UserAdminController extends Controller
             if ($now !== $reached[$act]) {
                 $this->audit->log($act, $user, context: ['before' => $reached[$act], 'after' => $now]);
             }
+        }
+
+        // What they were allowed in those companies went with them, and each company is told so.
+        foreach ($ended as $grant) {
+            $this->audit->log('admin.company_authority_taken_back', $grant, context: [
+                'person_id' => (int) $grant->user_id,
+                'permission' => $grant->permission?->key,
+                'with_the_company' => true,
+            ], companyId: (int) $grant->company_id);
         }
 
         /*
@@ -643,7 +657,7 @@ final class UserAdminController extends Controller
             ], 403);
         }
 
-        if ($actor !== null && ($refused = Escalation::beyond($actor, $user->grantedPermissionKeys())) !== null) {
+        if ($actor !== null && ($refused = Escalation::beyondAccount($actor, $user)) !== null) {
             return response()->json([
                 'error' => 'permission_not_held',
                 'message' => 'This account holds a permission you do not, so you cannot bring it back. Ask the owner.',

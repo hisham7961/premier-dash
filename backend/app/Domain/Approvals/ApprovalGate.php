@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Approvals;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\Approval;
@@ -244,7 +245,7 @@ final class ApprovalGate
 
         $isRequester = (int) $row->requested_by === (int) $by->id;
 
-        if (! $isRequester && ! $this->mayDecide($by, $row->operation)) {
+        if (! $isRequester && ! $this->holdsItsPermission($by, $row)) {
             $this->note($row, ApprovalEvent::REFUSED, $row->status, Approval::WITHDRAWN, null, $by, 'not_permitted');
 
             return [null, ['not_permitted']];
@@ -397,10 +398,11 @@ final class ApprovalGate
     }
 
     /**
-     * May this person decide on this operation?
+     * May this person decide on this operation, for one company at least?
      *
      * The permission the operation names, held by the decider. The owner holds everything, as the
-     * owner does everywhere in this codebase.
+     * owner does everywhere in this codebase. About one request ask {@see self::mayDecideThis()}: a
+     * permission given for one company decides nothing at another.
      */
     public function mayDecide(User $actor, string $operation): bool
     {
@@ -410,22 +412,34 @@ final class ApprovalGate
 
         $permission = ApprovalOperation::permissionFor($operation);
 
-        if ($permission === null) {
-            return false;
-        }
-
-        return in_array($permission, $actor->grantedPermissionKeys(), true);
+        return $permission !== null && CompanyAuthority::holdsSomewhere($actor, $permission);
     }
 
     /**
-     * Whether this person may decide this one request: the operation's permission, or being the
-     * person the request names, which for some operations is the only way. Subject to everything
-     * {@see self::approve()} checks as well.
+     * Whether this person may decide this one request: the operation's permission where the request
+     * is about, or being the person the request names, which for some operations is the only way.
+     * Subject to everything {@see self::approve()} checks as well.
      */
     public function mayDecideThis(User $actor, Approval $request): bool
     {
-        return (! ApprovalOperation::isForTheOneNamed($request->operation) && $this->mayDecide($actor, $request->operation))
+        return (! ApprovalOperation::isForTheOneNamed($request->operation) && $this->holdsItsPermission($actor, $request))
             || $this->rules->for($request->operation)?->entrusts($request, $actor) === true;
+    }
+
+    /**
+     * Whether this person holds the permission this one request needs: everywhere, for the company it
+     * is about, or for every company behind its legal entity. Reading what is asked takes the same.
+     */
+    public function holdsItsPermission(User $actor, Approval $request): bool
+    {
+        $permission = ApprovalOperation::permissionFor($request->operation);
+
+        return $actor->is_owner || ($permission !== null && match (true) {
+            in_array($permission, $actor->grantedPermissionKeys(), true) => true,
+            $request->company_id !== null => CompanyAuthority::holds($actor, $permission, (int) $request->company_id),
+            $request->legal_entity_id !== null => CompanyAuthority::coversEntity($actor, $permission, (int) $request->legal_entity_id),
+            default => false,
+        });
     }
 
     /**
