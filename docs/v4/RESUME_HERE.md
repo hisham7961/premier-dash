@@ -48,7 +48,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | **joined** |
 | `acts` what people do with a company, on the phone | R35.21 | **joined** |
 | `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | **joined** |
-| `pages` corrections on screens that stand | `briefs/wave5.md` | not begun |
+| `pages` long pages, order, words and buttons that do nothing, on screens that stand | `briefs/pages.md` | being built |
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | being built |
 | `w0` nothing of the release before was lost, no page on written-in data | R34.10, R33.28, R34.13 | **joined**; the run of all suites at one commit is the lead's |
 | `mend` defects named in reports that nobody owns | none of its own | **joined** |
