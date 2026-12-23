@@ -120,6 +120,46 @@ mixin Acts<W extends StatefulWidget> on State<W> {
   }
 }
 
+/// A page something is written on. While what was [changed] is not saved, leaving it asks first.
+class AsksBeforeLeaving extends StatelessWidget {
+  const AsksBeforeLeaving({super.key, required this.changed, required this.child});
+
+  final bool changed;
+  final Widget child;
+
+  Future<void> _ask(BuildContext context) async {
+    final strings = Strings.of(context);
+    final leaves = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        content: Text(strings('legal.letter.write.leave')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(strings('app.cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(strings('legal.letter.write.discard')),
+          ),
+        ],
+      ),
+    );
+
+    // Not by the way back, which would ask again.
+    if (leaves == true && context.mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope<Object>(
+    canPop: !changed,
+    onPopInvokedWithResult: (left, _) {
+      if (!left) _ask(context);
+    },
+    child: child,
+  );
+}
+
 /// Words that change how the rest of a page is read, or say why something was not done.
 class NoteBox extends StatelessWidget {
   const NoteBox({super.key, this.tone, this.title, this.lines = const [], this.action});

@@ -120,6 +120,42 @@ class OutcomeChip extends StatelessWidget {
   }
 }
 
+/// What a policy is about: which operations, and what narrows it further.
+class PolicyAbout extends StatelessWidget {
+  const PolicyAbout(this.words, this.about, {super.key});
+
+  final GuardrailWords words;
+  final Json about;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key) => strings('legal.guardrail.$key');
+
+    return Panel(
+      title: t('about'),
+      rows: [
+        PanelRow(
+          children: [
+            Fact(t('whose'), policyIsOf(strings, words, about)),
+            Fact(t('operation'), policyCovers(strings, words, about)),
+            if (mapOrNull(about['rule_version'])?['label'] case final label?)
+              Fact(t('rule'), named(label)),
+            if (words.maybe(strings, 'violation_type', about['violation_type']) case final kind?)
+              Fact(t('breachKind'), kind),
+            if (words.maybe(strings, 'severity_threshold', about['severity']) case final how?)
+              Fact(t('breachSeverity'), how),
+            if (nameOf(strings, about['jurisdiction']) case final place?)
+              Fact(t('place'), named(place)),
+            if (about['activity'] ?? about['activity_code'] case final activity?)
+              Fact(t('activity'), named(activity)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 // ─── How an answer was reached ───
 
 /// Which policy spoke, over which record, what it asked for and what was there, and why no other
