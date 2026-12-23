@@ -149,6 +149,21 @@ final class AdviserDoors
     ];
 
     /**
+     * What the calendar tells an adviser: the kinds of record whose days it may give, under the area
+     * that opens those records.
+     *
+     * It gathers the days of everything there is. One that stands on a record no area opens, such as
+     * a contract, a period being closed or somebody's task, would tell of a part that was left shut.
+     */
+    private const DAYS = [
+        'obligations' => ['duty', 'evidence'],
+        'documents' => ['document', 'letter'],
+        'corporate' => ['registration', 'act'],
+        'cases' => ['case', 'risk'],
+        'rules' => ['rule', 'change'],
+    ];
+
+    /**
      * A record that stands at an address of its own, and the table that says whose it is.
      *
      * Such an address names no entity, so without this an adviser of two would have to say which one
@@ -177,6 +192,15 @@ final class AdviserDoors
     public static function givesACopy(?string $route): bool
     {
         return in_array(self::shorn($route), self::COPIES, true);
+    }
+
+    /**
+     * @param  list<string>  $areas  what an engagement opens
+     * @return list<string> the kinds of day the calendar may give under it
+     */
+    public static function daysUnder(array $areas): array
+    {
+        return array_merge(...array_values(array_intersect_key(self::DAYS, array_flip($areas))));
     }
 
     /** The table that says whose the record in an address is, by the name of its place in it. */

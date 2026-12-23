@@ -9,6 +9,7 @@ import { asWritten } from '../../../lib/bilingual.js';
 import { formatList } from '../../../lib/format.js';
 import { pieceName, said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 defineProps({
     /** Pieces of a `missing` answer. */
@@ -16,13 +17,14 @@ defineProps({
 });
 
 const { t, locale } = useI18n();
+const opens = useOpenable();
 
 const nameOf = (piece) => pieceName(piece, { t, locale: locale.value });
 const waiting = (piece) => formatList([...new Set((piece.obligations ?? []).map((duty) => asWritten(said(duty.title, locale.value))))], locale.value);
 
-/** The page a piece is supplied on. The server names one only where there is one. */
+/** The page a piece is supplied on. The server names one only where there is one, and not everybody can open it. */
 function wayTo({ remediation: { path } }) {
-    return path ? { to: path, label: t(path.startsWith('/legal/entities') ? 'legal.duty.openEntity' : 'legal.duty.openSources') } : null;
+    return opens(path) ? { to: path, label: t(path.startsWith('/legal/entities') ? 'legal.duty.openEntity' : 'legal.duty.openSources') } : null;
 }
 </script>
 

@@ -44,6 +44,26 @@ export function setRequestScope(read) {
     requestScope = typeof read === 'function' ? read : () => [];
 }
 
+/*
+ * The legal entity somebody from outside is reading. They are answered for one at a time, and one
+ * who is engaged for two has to say which wherever an address names none. The auth store sets this.
+ */
+let requestEntity = () => null;
+
+export function setRequestEntity(read) {
+    requestEntity = typeof read === 'function' ? read : () => null;
+}
+
+/** Addresses of the center that say themselves which entity they are about, or list them all. */
+const NAMES_AN_ENTITY = /^\/legal\/(entities|portal)(\/|$)/;
+
+function entityFor(path, params, body) {
+    if (!path.startsWith('/legal/') || NAMES_AN_ENTITY.test(path)) return null;
+    if ([params, body].some((said) => said?.entities !== undefined || said?.legal_entity_id !== undefined)) return null;
+
+    return requestEntity();
+}
+
 /** The query a request goes out with: its own, plus the reader's companies where it is silent. */
 export function scopedParams(path, params, body) {
     // Signing in and the session itself are about the reader, not about any company.
@@ -52,8 +72,10 @@ export function scopedParams(path, params, body) {
     }
 
     const companies = requestScope() ?? [];
+    const entity = entityFor(path, params, body);
+    const narrowed = entity === null ? params : { ...params, entities: entity };
 
-    return companies.length > 0 ? { ...params, companies } : params;
+    return companies.length > 0 ? { ...narrowed, companies } : narrowed;
 }
 
 const TOKEN_KEY = 'premier.token';

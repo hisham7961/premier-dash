@@ -15,6 +15,8 @@ const props = defineProps({
     choices: { type: Object, required: true },
     /** For the adviser: the page each open part is read on, by its key. */
     pages: { type: Object, default: () => ({}) },
+    /** The engagement is over, so it opens nothing any more. */
+    over: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -29,8 +31,8 @@ const parts = computed(() => {
     ];
 });
 const sides = computed(() => [
-    { key: 'open', title: t('legal.adviser.opens'), icon: 'check', parts: parts.value.filter(({ open }) => open) },
-    { key: 'closed', title: t('legal.adviser.staysClosed'), icon: 'close', parts: parts.value.filter(({ open }) => !open) },
+    { key: 'open', title: t(props.over ? 'legal.adviser.opened' : 'legal.adviser.opens'), icon: 'check', parts: parts.value.filter(({ open }) => open) },
+    { key: 'closed', title: t(props.over ? 'legal.adviser.stayedClosed' : 'legal.adviser.staysClosed'), icon: 'close', parts: parts.value.filter(({ open }) => !open) },
 ]);
 </script>
 

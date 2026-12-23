@@ -8,6 +8,7 @@ import { useRoute, useRouter } from 'vue-router';
 import UiIcon from '../UiIcon.vue';
 import { trailOf } from '../../lib/legalTrail.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -20,12 +21,13 @@ const { t } = useI18n();
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
+const opens = useOpenable();
 const here = route.path;
 
 // Following a link changes the address before this page is gone.
 const steps = computed((drawn) => (route.path !== here && drawn
     ? drawn
-    : trailOf(router, route, (permission) => auth.can(permission), props.within?.query)));
+    : trailOf(router, route, (permission) => auth.can(permission), props.within?.query).filter(({ to }) => opens(to) !== null)));
 
 const says = ({ name, isBefore }) => (isBefore ? t('legal.trail.backTo', { place: t(name) }) : props.within?.label ?? t(name));
 </script>

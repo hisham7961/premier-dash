@@ -16,7 +16,7 @@ const meta = computed(() => notes.data.value?.meta ?? null);
 
 <template>
   <PortalFrame :title="t('legal.portal.tabs.notes')" :mine="mine" :resource="notes">
-    <p class="about">{{ t('legal.adviser.notesBody') }}</p>
+    <p class="about">{{ t('legal.portal.notesBody') }}</p>
     <NotesPart
       :notes="notes.data.value.data"
       :may-mark="meta.may_mark"

@@ -15,6 +15,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PackChanges from '../../components/legal/law/PackChanges.vue';
 import PackEffect from '../../components/legal/law/PackEffect.vue';
+import PackInForce from '../../components/legal/law/PackInForce.vue';
 import PackRules from '../../components/legal/law/PackRules.vue';
 import PageSection from '../../components/PageSection.vue';
 import PathSteps from '../../components/legal/law/PathSteps.vue';
@@ -64,11 +65,12 @@ const shown = computed(() => {
 const addressOf = (version) => ({ name: 'legal.pack', params: { pack: id.value }, query: { version: version.id } });
 
 const against = ref('');
-const open = useCompanyResource(
+/** How a version is made is the business's own work. An adviser reads the rules that apply. */
+const open = auth.isFromOutside ? null : useCompanyResource(
     async (signal) => (shown.value ? api.version(id.value, shown.value.id, against.value ? { with: against.value } : {}, signal) : null),
     () => `${shown.value?.id ?? ''}|${against.value}`,
 );
-const detail = computed(() => open.data.value?.data ?? null);
+const detail = computed(() => open?.data.value?.data ?? null);
 /** What it can be held against: any other version of the same pack. */
 const others = computed(() => (pack.value?.versions ?? [])
     .filter(({ id: one }) => one !== shown.value?.id)
@@ -77,7 +79,7 @@ const compared = computed(() => against.value || String(detail.value?.compared_w
 
 function changed() {
     record.load();
-    open.load();
+    open?.load();
 }
 
 /* ── What can be done ──────────────────────────────────────────────────────────────────── */
@@ -161,11 +163,12 @@ function done(answer) {
       </LeadFigure>
 
       <PageSection :title="t('legal.source.versions')" :framed="pack.versions.length > 0">
-        <VersionList v-if="pack.versions.length > 0" :versions="pack.versions" :shown="shown.id" :address-of="addressOf" />
+        <VersionList v-if="pack.versions.length > 0" :versions="pack.versions" :shown="shown.id" :address-of="open && addressOf" />
         <NothingYet v-else :text="t('legal.law.noVersions')" />
       </PageSection>
 
-      <ResourceState v-if="shown" :resource="open" :rows="6">
+      <PackInForce v-if="!open" :pack="Number(id)" />
+      <ResourceState v-else-if="shown" :resource="open" :rows="6">
         <PageSection :title="t('legal.law.pathOf', { name: asWritten(shown.version_label) })">
           <template #actions>
             <UiButton v-if="mayKeep && detail.version.may_still_change" variant="ghost" size="sm" @click="doing = 'correct'">{{ t('legal.source.correct') }}</UiButton>
@@ -184,7 +187,7 @@ function done(answer) {
         <RulePairs :pack="Number(id)" :rules="detail.rules" @changed="changed" />
       </ResourceState>
 
-      <ExplainNotes :title="t('legal.law.howTitle')" :notes="[t('legal.law.howApproved'), t('legal.law.howTried'), t('legal.law.howBack')]" />
+      <ExplainNotes :title="t('legal.law.howTitle')" :notes="(open ? ['howApproved', 'howTried', 'howBack'] : ['howApproved']).map((note) => t(`legal.law.${note}`))" />
     </ResourceState>
 
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="done" />

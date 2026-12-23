@@ -14,10 +14,13 @@ export const LICENCE_TONES = { current: 'neutral', not_begun: 'info', ended: 'wa
 
 const VERDICT_TONES = { reviewed: 'neutral', queried: 'warning', accepted: 'positive' };
 
-/** Where a question to an adviser stands: what they said of it, or that it waits. */
-export const reviewStanding = (review, locale) => ({
-    state: inLocale(review.verdict_label ?? review.state_label, 'name', locale),
-    tone: review.verdict ? VERDICT_TONES[review.verdict] : { open: 'info' }[review.state] ?? 'neutral',
+/**
+ * Where a question to an adviser stands: what they said of it, or that it waits. `yours` is how the
+ * adviser is told that it waits for them, where the business reads that it waits for the adviser.
+ */
+export const reviewStanding = (review, locale, yours = null) => ({
+    state: review.state === 'open' && yours !== null ? yours : inLocale(review.verdict_label ?? review.state_label, 'name', locale),
+    tone: review.verdict ? VERDICT_TONES[review.verdict] : { open: yours === null ? 'info' : 'warning' }[review.state] ?? 'neutral',
 });
 
 /** Pages the records an adviser can be asked about are read on. A report is a file and has none. */
