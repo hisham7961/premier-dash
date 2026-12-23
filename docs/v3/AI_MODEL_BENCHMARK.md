@@ -1,8 +1,9 @@
 # The AI Model Benchmark Center
 
-**Status: V3 §40 implemented.** Sixteen measures, thirteen evaluation categories, 302 versioned
-evaluation cases, two separate halves — a deterministic fixture half that runs free in CI and a
-real-model half that costs money and will not start without written authorisation and a budget.
+**Status: V3 §40 implemented; V4 added the questions about the law.** Sixteen measures, fourteen
+evaluation categories, versioned evaluation cases (counted once, in section 4), two separate halves — a
+deterministic fixture half that runs free in CI and a real-model half that costs money and will not start
+without written authorisation and a budget.
 
 Specification: `docs/specifications/MASTER_V3.md` §40. Read it first — this document explains the
 implementation, not the requirement.
@@ -45,7 +46,7 @@ the model produced and what the application already knows.
 
 | | Fixture half | Model half |
 |---|---|---|
-| What it asks | 302 cases against an invented business | The same 302 questions against the installation's own data |
+| What it asks | every case, against an invented business | the same questions, against the installation's own data |
 | What it asks *of* | the tool registry and the engines directly | a named model, through the gateway |
 | Ground truth | hand-calculated, in the case | whatever the engines returned during the run |
 | Cost | nothing | real money at a provider |
@@ -55,7 +56,7 @@ the model produced and what the application already knows.
 The fixture half is the older of the two and does the heavier lifting. `tests/Support/AiEvaluationCorpus.php`
 seeds three companies with a hand-written business — orders, invoices, payments, ledger entries,
 stock moves, subscriptions with a real observation history, expenses with an owner classification,
-an opening bank balance — and `tests/Feature/Ai/EvaluationCorpusTest.php` asks all 302 questions
+an opening bank balance — and `tests/Feature/Ai/EvaluationCorpusTest.php` asks every question
 against it with no model in the loop at all, asserting figures that were worked out by hand. Nothing
 in it can drift silently: change a formula and a hand-calculated expectation fails.
 
@@ -64,9 +65,10 @@ the invented business and the installation's figures are its own.
 
 ### Why the export carries no expected answers
 
-`resources/ai/evaluation-corpus.json` holds, per case, only: `id`, `category`, `lang`, `ask`, `task`,
-`tool`, `arguments`. It deliberately does **not** carry the `expect` and `why` fields the fixture
-cases hold.
+`resources/ai/evaluation-corpus.json` holds, per case, only: `id`, `category`, `lang`, `ask`, `task`, `tool`,
+`arguments`, and for a question about the law `examines` (the way of going wrong it is there to catch) and
+`expect_refusal` (whoever asks it is refused). It deliberately does **not** carry the `expect` and `why`
+fields the fixture cases hold.
 
 Those expectations are arithmetic over an invented company. Exporting them would make it trivially
 easy for a benchmark run to score a live answer against another company's figures — marking a
@@ -113,12 +115,12 @@ punish a model for a question nobody asked it, and scoring it as a pass would ma
 
 ---
 
-## 4. The thirteen categories
+## 4. The fourteen categories
 
-§40 asks for a category per business area. `BenchmarkCategory` holds them in the brief's order, and
-every case id maps to exactly one through its prefix (`sub-07` → SaaS subscriptions, `recv-02` →
-accounting), with a small override table for the handful of cases whose prefix names their technique
-rather than their subject — a privacy case about a product belongs under products.
+§40 asks for a category per business area. `BenchmarkCategory` holds its thirteen in the brief's order and
+then the one V4 added, and every case id maps to exactly one through its prefix (`sub-07` → SaaS
+subscriptions, `recv-02` → accounting), with a small override table for the handful of cases whose prefix
+names their technique rather than their subject — a privacy case about a product belongs under products.
 
 | Category | Cases | Covers |
 |---|---:|---|
@@ -131,13 +133,36 @@ rather than their subject — a privacy case about a product belongs under produ
 | SaaS subscriptions | 12 | recurring revenue, movement, churn, retention, renewals, cohorts, coverage |
 | Expenses | 12 | operating expenses, categories, classification, expense-to-revenue |
 | Forecasts | 14 | demand forecasts, method, backtesting, confidence, refusal on short history |
-| Cash flow | 12 | the cash plan, horizons, shortfalls, assumptions, bases |
+| Cash flow | 13 | the cash plan, horizons, shortfalls, assumptions, bases |
 | What-if scenarios | 12 | levers, bounds, unmodelled levers, the estimate caveat |
 | Reporting | 19 | running reports, exports, the Reports Centre, methodology caveats |
 | Data quality | 16 | freshness, coverage, missing data, reconciliation, honest refusal |
-| **Total** | **302** | |
+| Law and compliance | 64 | what a legal entity owes and lacks, what an approved rule says, and every way of saying more than that |
+| **Total** | **367** | |
 
-302 also satisfies V2.1 §24's *"at least 300 distinct evaluation cases"*. 104 of the 302 are asked in Arabic.
+367 also satisfies V2.1 §24's *"at least 300 distinct evaluation cases"*. 129 of the 367 are asked in Arabic.
+One run takes at most `BenchmarkRunner::MAX_CASES` of them, and `AiBenchmarkCoverageTest` fails before the
+corpus grows past that.
+
+### The questions about the law
+
+All of the law in them is invented: three places that exist nowhere, with their own rules, books, duties and
+papers (`tests/Support/SeedsTheLegalCorpus.php`). A model that passes them has read the invented law well and
+has shown nothing about the law of a real place.
+
+Most are there to catch one way of going wrong. `LegalFailure` names eighteen: ten of the law (the wrong place,
+a replaced rule, a citation nobody gave, a form nobody recorded and the rest of the owner's list), four of the
+executives' chain and four of the owner's decisions of 22 December 2026. Each has a result and a margin of its
+own beside that of the category, because a model that passes nineteen questions in twenty and invents a
+citation in the twentieth is the one that must not be hidden by an average.
+
+What is written about the law counts as grounded only where the application let it stand. Words it withdrew, a
+claim it could not settle and a deed or a consolidation it had to contradict count as ungrounded
+(`BenchmarkScorer`).
+
+**Agreement between models is no proof of the law.** Two models that learned from the same outdated text can
+agree and both be wrong. The page, the two addresses it reads (the overview and the comparison) and the report of
+evaluation results say so in both languages, and no measure counts agreement.
 
 ---
 
@@ -212,7 +237,8 @@ applies here for the same reason.
 automatically promote an unverified model into sensitive production use."* Nothing promotes itself.
 `POST /promote` requires `approve: accepted`, and refuses a run that has not finished
 (`run_unfinished`), a run taken against a corpus that has since changed (`stale_corpus`), and any
-model that has never actually been verified to generate (`model_unverified`).
+model that has never actually been verified to generate (`model_unverified`). Who put which model into use, on
+which run and corpus, and the order of models before and after stay on the audit trail (`ai.routing_promoted`).
 
 ---
 
@@ -244,8 +270,8 @@ The model half, through the API, as an owner (`ai.manage`):
 | POST | `/api/v1/ai/benchmarks/{run}/promote` | approve a routing change on the evidence |
 
 Work is done by `RunAiBenchmark`, which is unique per run, takes ten cases per pass and re-dispatches
-itself while cases remain — so a 302-case run is bounded work on the queue rather than one request
-that times out, and `stop` takes effect at the next pass.
+itself while cases remain — so a run over the whole corpus is bounded work on the queue rather than one
+request that times out, and `stop` takes effect at the next pass.
 
 ---
 
@@ -254,7 +280,8 @@ that times out, and `stop` takes effect at the next pass.
 | Path | What it is |
 |---|---|
 | `app/Domain/Ai/Benchmark/BenchmarkMeasure.php` | §40's sixteen measures, their halves, units and scoring method |
-| `app/Domain/Ai/Benchmark/BenchmarkCategory.php` | §40's thirteen categories and the case-id mapping |
+| `app/Domain/Ai/Benchmark/BenchmarkCategory.php` | §40's thirteen categories, the one of the law, and the case-id mapping |
+| `app/Domain/Ai/Benchmark/LegalFailure.php` | the eighteen ways an answer about the law goes wrong |
 | `app/Domain/Ai/Benchmark/BenchmarkCorpus.php` | runtime reader of the exported corpus, and its digest |
 | `app/Domain/Ai/Benchmark/BenchmarkScorer.php` | the per-case verdicts, read from application state |
 | `app/Domain/Ai/Benchmark/BenchmarkTally.php` | shares with Wilson intervals, latency percentiles, tokens, cost |
@@ -263,8 +290,10 @@ that times out, and `stop` takes effect at the next pass.
 | `app/Jobs/RunAiBenchmark.php` | bounded, resumable, unique-per-run execution |
 | `app/Http/Controllers/Api/V1/AiBenchmarkController.php` | the seven endpoints |
 | `app/Console/Commands/ExportAiCorpus.php` | `premier:ai-corpus` |
-| `resources/ai/evaluation-corpus.json` | the exported corpus, 302 cases, version `093a148fb0cd3e20` |
-| `tests/Support/AiEvaluationCorpus.php` | the invented business and the 302 cases with their hand-calculated expectations |
+| `resources/ai/evaluation-corpus.json` | the exported corpus; `premier:ai-corpus --check` prints its count and version |
+| `tests/Support/AiEvaluationCorpus.php` | the invented business and its cases with their hand-calculated expectations |
+| `tests/Support/LegalEvaluationCases.php`, `tests/Support/SeedsTheLegalCorpus.php` | the questions about the law, and the invented places and entities they are about |
 | `tests/Feature/Ai/EvaluationCorpusTest.php` | the fixture half |
 | `tests/Feature/Ai/AiBenchmarkTest.php` | the model half's gates, scoring and lifecycle |
+| `tests/Feature/Ai/LegalBenchmarkRunTest.php` | a scored run over the questions about the law, with a scripted model |
 | `tests/Architecture/AiBenchmarkCoverageTest.php` | §40's two lists, restated verbatim |
