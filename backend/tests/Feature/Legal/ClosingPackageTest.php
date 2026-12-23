@@ -93,7 +93,9 @@ final class ClosingPackageTest extends TestCase
 
         self::assertSame($package['content_digest'], $manifest['content_digest']);
         self::assertSame($package['figures_digest'], $manifest['made_from']['figures']);
-        self::assertSame($this->owner->name, $manifest['approval']['decided_by']);
+        // Whoever prepared it is not whose name is on it.
+        self::assertSame($this->closer($id, Permissions::LEGAL_APPROVE_CLOSING)->name, $manifest['approval']['decided_by']);
+        self::assertSame(['number' => 1, 'stands' => true], $manifest['version']);
         self::assertSame(
             ['contents', 'checklist', 'ledger-checks', 'data-asked-for', 'trial-balance', 'balance-sheet', 'profit-and-loss',
                 'cash-flow-statement', 'bank-and-cash', 'tax', 'tax-working-paper', 'rules-in-force', 'how-the-tax-was-worked-out',
@@ -207,11 +209,10 @@ final class ClosingPackageTest extends TestCase
 
     /** It is what was handed over, so it stays as it was. What it can no longer do is speak for the period. */
     #[Test]
-    public function a_package_is_marked_once_the_period_says_something_else(): void
+    public function a_package_is_marked_once_the_books_say_something_else(): void
     {
         $id = $this->november();
         $package = $this->make($id, 'audit_package');
-        $before = Storage::disk('local')->get((string) ReportExport::query()->sole()->file_path);
 
         $this->document($this->company, '2026-11-20', '400.000', '20.000');
         $this->booksRead($this->company, '2026-12-10 05:00:00');
@@ -220,8 +221,19 @@ final class ClosingPackageTest extends TestCase
         self::assertFalse($listed['stands']);
         self::assertSame('The books or the checklist changed after this was made.', $listed['overtaken_because']);
 
+        // The next one is made from the figures as they are now.
+        self::assertNotSame($package['figures_digest'], $this->make($id, 'audit_package')['figures_digest']);
+    }
+
+    #[Test]
+    public function a_package_is_marked_once_its_period_is_opened_again(): void
+    {
+        $id = $this->november();
+        $package = $this->make($id, 'audit_package');
+        $before = Storage::disk('local')->get((string) ReportExport::query()->sole()->file_path);
+
         $this->travel(1)->hours();
-        $this->callAs($this->owner, 'POST', self::URL.$id.'/reopening', ['reason' => 'A late invoice.'])->assertOk();
+        $this->reopenPeriod($this->owner, $id, 'A late invoice.');
 
         $listed = $this->listed($id)['packages'][0];
         self::assertFalse($listed['stands']);
@@ -234,8 +246,19 @@ final class ClosingPackageTest extends TestCase
         $sent = $this->callAs($this->owner, 'GET', (string) $listed['download_url'])->assertOk();
         self::assertSame($before, $sent->streamedContent());
 
-        // The next one is made from the figures as they are now.
+        // And one can still be made of what was signed then. It says that it is that, on every file.
+        $this->document($this->company, '2026-11-20', '400.000', '20.000');
+        $then = $this->callAs($this->owner, 'POST', self::URL.$id.'/packages', ['kind' => 'audit_package', 'version' => 1])->assertCreated()->json('data');
+        self::assertSame($package['figures_digest'], $then['figures_digest']);
+        self::assertSame([1, false], [$then['version'], $then['stands']]);
+
+        foreach ($this->opened($then) as $name => $contents) {
+            self::assertStringContainsString($name === 'manifest.json' ? '"stands": false' : 'This is version 1 of the period as it was approved on', $contents, $name);
+        }
+
         self::assertNotSame($package['figures_digest'], $this->make($id, 'audit_package')['figures_digest']);
+        $this->callAs($this->owner, 'POST', self::URL.$id.'/packages', ['kind' => 'audit_package', 'version' => 2])
+            ->assertStatus(422)->assertJsonPath('problems', ['unknown:version']);
     }
 
     #[Test]

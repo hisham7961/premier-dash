@@ -50,7 +50,7 @@ final class ClosingDocumentTest extends TestCase
         $this->seedPermissions();
         [, $this->company, $this->other] = $this->seedCompanies();
         $this->closer = $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::FINANCE_VIEW],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING, Permissions::FINANCE_VIEW],
             [(int) $this->company->id],
         );
     }
@@ -131,7 +131,7 @@ final class ClosingDocumentTest extends TestCase
         $period = $this->november();
         $id = $this->attach($period, 'a.txt', 'text')->assertCreated()->json('data.id');
         $stranger = $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::FINANCE_VIEW],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING, Permissions::FINANCE_VIEW],
             [(int) $this->other->id],
         );
 
