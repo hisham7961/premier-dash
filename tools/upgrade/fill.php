@@ -8,17 +8,18 @@ declare(strict_types=1);
  *   php tools/upgrade/fill.php DATABASE
  *
  * A migration that runs over empty tables has shown little: what stops one is a record. These obey the
- * database and nothing else. Its types, keys and checks are read from it, a value is tried, and where a
- * check refuses the record another is tried in its place. So they mean nothing, and nobody is meant to
- * look at them. The same database is filled the same way each time.
+ * database and nothing else. Its types, keys and checks are read from it, a record is tried, and where the
+ * database refuses it, what the refusal is about is changed and the rest stays. So they mean nothing, and
+ * nobody is meant to look at them. The same database is filled the same way each time.
  *
  * It ends by naming the tables no record was found for, because those the rehearsal says nothing about.
  */
 require __DIR__.'/connect.php';
 
-/** How many records a table is given, and how often one is tried before the table is left empty. */
+/** How many records a table is given, how often one is tried, and after how many tries from the start again. */
 const WANTED = 2;
-const TRIES = 600;
+const TRIES = 800;
+const FROM_THE_START_AFTER = 80;
 
 /**
  * What a record may be tied to, where the database allows more than the platform does. The question
@@ -35,7 +36,7 @@ $all = static function (string $sql) use ($pdo): array {
 
 // ── What the database asks of a record ───────────────────────────────────────────────────────
 
-$columns = $keys = $checks = [];
+$columns = $keys = $checks = $about = [];
 
 foreach ($all("select table_name, column_name, data_type, is_nullable, column_default, is_identity, is_generated, character_maximum_length as longest
     from information_schema.columns where table_schema = 'public' order by ordinal_position") as $c) {
@@ -44,13 +45,19 @@ foreach ($all("select table_name, column_name, data_type, is_nullable, column_de
 
 $named = static fn (string $of, string $by): string => "(select json_agg(attname order by o) from unnest({$by}) with ordinality k (n, o) join pg_attribute a on a.attrelid = {$of} and a.attnum = k.n)";
 
-foreach ($all("select conrelid::regclass::text as on_table, confrelid::regclass::text as to_table, {$named('conrelid', 'conkey')} as cols, {$named('confrelid', 'confkey')} as their
+foreach ($all("select conrelid::regclass::text as on_table, conname, confrelid::regclass::text as to_table, {$named('conrelid', 'conkey')} as cols, {$named('confrelid', 'confkey')} as their
     from pg_constraint where contype = 'f' and connamespace = 'public'::regnamespace") as $k) {
-    $keys[$k['on_table']][] = ['to' => $k['to_table'], 'cols' => json_decode($k['cols'], true), 'their' => json_decode($k['their'], true)];
+    $keys[$k['on_table']][$k['conname']] = ['to' => $k['to_table'], 'cols' => json_decode($k['cols'], true), 'their' => json_decode($k['their'], true)];
 }
 
 foreach ($all("select conrelid::regclass::text as on_table, conname, pg_get_constraintdef(oid) as said from pg_constraint where contype = 'c' and connamespace = 'public'::regnamespace") as $c) {
     $checks[$c['on_table']][$c['conname']] = $c['said'];
+}
+
+// The columns each check, key and index is about, by the name a refusal gives it.
+foreach ($all("select conrelid::regclass::text as on_table, conname as named, {$named('conrelid', 'conkey')} as cols from pg_constraint where conkey is not null and connamespace = 'public'::regnamespace
+    union all select indrelid::regclass::text, indexrelid::regclass::text, {$named('indrelid', 'indkey::int2[]')} from pg_index where indisunique and indrelid::regclass::text !~ '^pg_'") as $c) {
+    $about[$c['on_table']][$c['named']] = json_decode((string) $c['cols'], true) ?: [];
 }
 
 // ── A value for a column ─────────────────────────────────────────────────────────────────────
@@ -72,6 +79,7 @@ $plain = static function (string $table, string $name, array $c) use (&$number, 
         str_contains($c['data_type'], 'timestamp') => '2026-06-01 09:00:00',
         $c['data_type'] === 'date' => day($number),
         $c['data_type'] === 'daterange' => '['.day($number).','.day($number + 1).')',
+        str_ends_with($c['data_type'], 'multirange') => $c['data_type'] === 'datemultirange' ? '{['.day($number).','.day($number + 1).')}' : "{[{$number},".($number + 1).')}',
         $c['data_type'] === 'time without time zone' => '09:00:00',
         $c['data_type'] === 'smallint' => (string) ($number % 28 + 1),
         in_array($c['data_type'], ['integer', 'bigint'], true) => (string) ($number + 100_000),
@@ -92,10 +100,13 @@ $plain = static function (string $table, string $name, array $c) use (&$number, 
 $guess = static function (string $table, string $name, array $c) use (&$number, $checks): string {
     $number++;
     $words = [];
+    $hex = false;
 
     foreach ($checks[$table] ?? [] as $said) {
-        if (str_contains($said, $name) && preg_match_all("/'([^'{}\\[\\]\\\\^\\$]{1,60})'/", $said, $quoted)) {
+        if (str_contains($said, $name)) {
+            preg_match_all("/'([^'{}\\[\\]\\\\^\\$]{1,60})'/", $said, $quoted);
             array_push($words, ...$quoted[1]);
+            $hex = $hex || str_contains($said, '{64}');
         }
     }
 
@@ -105,16 +116,17 @@ $guess = static function (string $table, string $name, array $c) use (&$number, 
         str_contains($c['data_type'], 'timestamp') => day(mt_rand(0, 700)).' 09:00:00',
         $c['data_type'] === 'date' => day(mt_rand(0, 700)),
         $c['data_type'] === 'daterange' => '['.day($from = mt_rand(0, 2000)).','.day($from + mt_rand(1, 300)).')',
+        str_ends_with($c['data_type'], 'multirange') => '{}',
         $c['data_type'] === 'time without time zone' => '09:00:00',
         in_array($c['data_type'], ['integer', 'bigint', 'smallint'], true) => $some([0, 1, 2, 7, 30, 360, 365, 2026]),
         in_array($c['data_type'], ['numeric', 'double precision', 'real'], true) => $some([0, 1, 0.5, 100]),
         $c['data_type'] === 'boolean' => $some(['true', 'false']),
-        in_array($c['data_type'], ['json', 'jsonb'], true) => $some(['{}', '[]', '[1]', '{"a": 1}', '["a"]']),
+        in_array($c['data_type'], ['json', 'jsonb'], true) => $some(['{}', '[]', '[1]', '{"a": 1}', '["a"]', '["a", "b"]']),
         $c['data_type'] === 'ARRAY' => $some(['{}', '{a}']),
         $c['data_type'] === 'uuid' => sprintf('%08x-0000-4000-8000-%012x', $number, $number),
         $c['data_type'] === 'inet' => '127.0.0.1',
+        ($hex || (int) $c['longest'] === 64) && ($words === [] || mt_rand(0, 1) === 0) => hash('sha256', (string) $number),
         $words !== [] && mt_rand(0, 9) < 8 => $some($words),
-        (int) $c['longest'] === 64 => hash('sha256', (string) $number),
         (int) $c['longest'] === 3 => 'KWD',
         (int) $c['longest'] === 2 => 'KW',
         default => "invented_{$number}",
@@ -144,6 +156,9 @@ $insert = static function (string $table, array $record) use ($pdo): ?string {
         $pdo->prepare($record === []
             ? "insert into \"{$table}\" default values"
             : "insert into \"{$table}\" ({$names}) values (".implode(', ', array_fill(0, count($record), '?')).')')->execute(array_values($record));
+        // What the database looks at only at the end is looked at now.
+        $pdo->exec('set constraints all immediate');
+        $pdo->exec('set constraints all deferred');
         $pdo->exec('release savepoint one');
 
         return null;
@@ -157,14 +172,14 @@ $insert = static function (string $table, array $record) use ($pdo): ?string {
 /** One record another may be tied to: the values of the columns asked for, or null where there is none. */
 $one = static function (string $table, array $of) use ($all): ?array {
     $list = implode(', ', array_map(static fn (string $c): string => "\"{$c}\"", $of));
+    $from = "select {$list} from \"{$table}\" where ".(TIED_TO[$table] ?? 'true');
 
-    return $all("select {$list} from \"{$table}\" where ".(TIED_TO[$table] ?? 'true').' offset '.mt_rand(0, 1).' limit 1')[0]
-        ?? $all("select {$list} from \"{$table}\" where ".(TIED_TO[$table] ?? 'true').' limit 1')[0] ?? null;
+    return $all($from.' offset '.mt_rand(0, 3).' limit 1')[0] ?? $all($from.' limit 1')[0] ?? null;
 };
 
 $refusals = [];
 
-$make = static function (string $table, int $deep = 0) use (&$make, &$refusals, $columns, $keys, $checks, $plain, $guess, $insert, $one, $count): bool {
+$make = static function (string $table, int $deep = 0) use (&$make, &$refusals, $columns, $keys, $about, $plain, $guess, $insert, $one, $count): bool {
     if ($deep > 6) {
         return false;
     }
@@ -172,88 +187,89 @@ $make = static function (string $table, int $deep = 0) use (&$make, &$refusals, 
     $free = array_filter($columns[$table], static fn (array $c, string $name): bool => $c['is_identity'] !== 'YES' && $c['is_generated'] !== 'ALWAYS'
         && ! ($name === 'id' && $c['column_default'] !== null), ARRAY_FILTER_USE_BOTH);
     $must = array_filter($free, static fn (array $c): bool => $c['is_nullable'] === 'NO' && $c['column_default'] === null);
-    $record = [];
+    $tied = [];
 
-    foreach ($must as $name => $c) {
-        $record[$name] = $plain($table, $name, $c);
-    }
-
-    // What it has to be tied to comes first, and is made where there is none.
     foreach ($keys[$table] ?? [] as $key) {
-        if (array_diff($key['cols'], array_keys($must)) !== []) {
-            continue;
-        }
+        $tied += array_fill_keys($key['cols'], $key);
 
-        if ($key['to'] !== $table && $count($key['to']) === 0) {
+        // What it has to be tied to comes first, and is made where there is none.
+        if (array_diff($key['cols'], array_keys($must)) === [] && $key['to'] !== $table && $count($key['to']) === 0) {
             $make($key['to'], $deep + 1);
         }
+    }
 
-        $found = $one($key['to'], $key['their']);
+    $start = static function () use ($table, $must, $keys, $plain, $one): ?array {
+        $record = [];
 
-        if ($found === null) {
-            $refusals[$table] = 'needs a record of '.$key['to'];
+        foreach ($must as $name => $c) {
+            $record[$name] = $plain($table, $name, $c);
+        }
+
+        foreach ($keys[$table] ?? [] as $key) {
+            if (array_diff($key['cols'], array_keys($must)) !== []) {
+                continue;
+            }
+
+            if (($found = $one($key['to'], $key['their'])) === null) {
+                return null;
+            }
+
+            $record = array_combine($key['cols'], array_values($found)) + $record;
+        }
+
+        return $record;
+    };
+
+    $record = [];
+    $why = null;
+
+    for ($n = 0; $n < TRIES; $n++) {
+        if ($n % FROM_THE_START_AFTER === 0 && ($record = $start()) === null) {
+            $refusals[$table] = 'needs a record of another table that has none';
 
             return false;
         }
 
-        $record = array_combine($key['cols'], array_values($found)) + $record;
-    }
+        if (($why = $insert($table, $record)) === null) {
+            unset($refusals[$table]);
 
-    $why = $insert($table, $record);
-
-    // A check that ties columns together: the optional ones it names are given a value, one after the other.
-    for ($n = 0; $why !== null && $n < 14 && preg_match('/violates check constraint "([^"]+)"/', $why, $which); $n++) {
-        preg_match_all('/"?([a-z_]+)"?/', $checks[$table][$which[1]] ?? '', $words);
-        $next = array_values(array_filter(array_unique($words[1]), static fn (string $w): bool => isset($free[$w]) && ! array_key_exists($w, $record)))[0] ?? null;
-
-        if ($next === null) {
-            break;
+            return true;
         }
 
-        $record[$next] = $plain($table, $next, $free[$next]);
-        $why = $insert($table, $record);
-    }
+        // What the refusal is about: the columns of the check, the key or the index it names, or the one column.
+        $named = preg_match('/constraint "([^"]+)"/', $why, $which) === 1 ? $which[1] : '';
+        $these = array_values(array_intersect(
+            preg_match('/null value in column "([^"]+)"/', $why, $empty) === 1 ? [$empty[1]] : ($about[$table][$named] ?? []),
+            array_keys($free),
+        ));
 
-    // Then whatever comes: every column that has to be there, some of the others, and the ties as they are.
-    $tied = [];
-
-    foreach ($keys[$table] ?? [] as $key) {
-        foreach ($key['cols'] as $i => $name) {
-            $tied[$name] = [$key['to'], $key['their'][$i]];
+        // A rule that is a function names nothing, so any column may be meant.
+        if ($these === []) {
+            $these = array_keys($free);
         }
-    }
 
-    for ($n = 0; $why !== null && $n < TRIES; $n++) {
-        $try = [];
+        for ($change = mt_rand(1, 2); $change > 0; $change--) {
+            $name = $these[mt_rand(0, count($these) - 1)];
 
-        foreach ($free as $name => $c) {
-            if (isset($tied[$name])) {
-                $value = $record[$name] ?? (isset($must[$name]) || mt_rand(0, 3) === 0 ? array_values($one($tied[$name][0], [$tied[$name][1]]) ?? [])[0] ?? null : null);
-
-                if ($value !== null) {
-                    $try[$name] = $value;
-                }
-            } elseif (isset($must[$name]) || mt_rand(0, 2) === 0) {
-                $try[$name] = $guess($table, $name, $c);
+            if (! isset($must[$name]) && array_key_exists($name, $record) && mt_rand(0, 2) === 0) {
+                unset($record[$name]);
+            } elseif (isset($tied[$name])) {
+                $found = $one($tied[$name]['to'], $tied[$name]['their']);
+                $record = $found === null ? $record : array_combine($tied[$name]['cols'], array_values($found)) + $record;
+            } else {
+                $record[$name] = mt_rand(0, 3) === 0 ? $plain($table, $name, $free[$name]) : $guess($table, $name, $free[$name]);
             }
         }
-
-        $why = $insert($table, $try);
     }
 
-    if ($why !== null) {
-        $refusals[$table] = substr($why, 0, 170);
+    $refusals[$table] = substr((string) $why, 0, 170);
 
-        return false;
-    }
-
-    unset($refusals[$table]);
-
-    return true;
+    return false;
 };
 
 $tables = tables($pdo);
 $pdo->beginTransaction();
+$pdo->exec('set constraints all deferred');
 
 // Again for those that wanted a record of a table that came after them.
 for ($round = 0; $round < 3; $round++) {
