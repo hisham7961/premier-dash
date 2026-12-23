@@ -479,7 +479,7 @@ final class RuleWords
             'renewable' => self::say('renewable.'.$value),
             'taxable_base' => ['en' => ucfirst(RateTerms::nameOf((string) $value)[0]), 'ar' => RateTerms::nameOf((string) $value)[1]],
             'tax_type' => RuleCitation::taxes()[$value] ?? self::same($value),
-            'derived_key' => self::input((string) $value, ['derived_key' => $value]),
+            'derived_key' => FigureName::ofTheLaw((string) $value) ?? self::same($value),
             'month' => self::month((int) $value),
             'years' => self::counted('years', (int) $value),
             'integer' => match (true) {

@@ -342,6 +342,7 @@ final class DerivedFigures
      *     companies_counted: int,
      *     companies_excluded_unverified: int,
      *     unavailable_reason: ?string,
+     *     because?: ?string,
      * }
      */
     public function seriesFor(
@@ -350,6 +351,8 @@ final class DerivedFigures
         CarbonImmutable $from,
         CarbonImmutable $to,
         ?CarbonImmutable $importedFrom = null,
+        ?string $country = null,
+        ?string $state = null,
     ): array {
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
@@ -370,7 +373,9 @@ final class DerivedFigures
             'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
         ];
 
-        if (! DerivedFigure::exists($figure)) {
+        $isOfSales = DealingFigure::isALimit($figure);
+
+        if (! DerivedFigure::exists($figure) && (! $isOfSales || self::cannotBeAsked($entity, $figure, $country, $state) !== null)) {
             return $empty + ['unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE];
         }
 
@@ -390,9 +395,14 @@ final class DerivedFigures
             return $empty + ['unavailable_reason' => Unavailable::MISSING_EXCHANGE_RATE];
         }
 
-        $declared = DerivedFigure::catalogue()[$figure];
+        $declared = $isOfSales ? null : DerivedFigure::catalogue()[$figure];
+        $byMonth = $isOfSales ? $this->dealings()->byMonth($figure, $entity, $companies, $from, $to, $currency, $country, $state) : [];
 
-        if ($declared['from_tax_rows']) {
+        if ($byMonth instanceof Metric) {
+            return $empty + ['unavailable_reason' => (string) $byMonth->reason];
+        }
+
+        if ($declared['from_tax_rows'] ?? false) {
             $incomplete = PostedTax::whyIncomplete($companies, $from->toDateString(), $to->toDateString(), $declared['customer']);
 
             // The documents missing their tax lines fall in some month, and that month would enter
@@ -402,11 +412,13 @@ final class DerivedFigures
             }
         }
 
-        $rows = $declared['from_tax_rows']
-            ? PostedTax::rows($companies, $from->toDateString(), $to->toDateString(), $declared['customer'])
-            : self::lineRows($companies, $from->toDateString(), $to->toDateString(), $declared['customer']);
+        $rows = match (true) {
+            $declared === null => collect(),
+            $declared['from_tax_rows'] => PostedTax::rows($companies, $from->toDateString(), $to->toDateString(), $declared['customer']),
+            default => self::lineRows($companies, $from->toDateString(), $to->toDateString(), $declared['customer']),
+        };
 
-        if ($declared['from_tax_rows'] && $rows->isEmpty() && self::lineRows($companies, $from->toDateString(), $to->toDateString(), $declared['customer'])->isNotEmpty()) {
+        if (($declared['from_tax_rows'] ?? false) && $rows->isEmpty() && self::lineRows($companies, $from->toDateString(), $to->toDateString(), $declared['customer'])->isNotEmpty()) {
             return $empty + ['unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE];
         }
 
@@ -472,6 +484,19 @@ final class DerivedFigures
             }
 
             $sum = $sums[$bucket] ?? null;
+
+            // What was sold somewhere has a month only where every sale in it can be placed. A line drawn
+            // through the certain part of one would fall where somebody forgot to fill in an address.
+            if (isset($byMonth[$bucket])) {
+                if (! $byMonth[$bucket]->isExact || ! $byMonth[$bucket]->isKnown()) {
+                    return ['months_in_span' => $inSpan, 'unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE, 'because' => $byMonth[$bucket]->because] + $empty;
+                }
+
+                $buckets[$bucket] = (string) $byMonth[$bucket]->amount->decimal();
+                $cursor = $cursor->addMonthNoOverflow();
+
+                continue;
+            }
 
             if ($sum === null) {
                 /*

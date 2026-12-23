@@ -13,6 +13,7 @@ use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
 use App\Domain\Legal\ActivityNames;
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
@@ -261,7 +262,7 @@ final class LegalSimulation
      * count, and a nought there would read as room left below the limit. All of them are counted
      * then, and `untaxed` says so. Where they cannot be added up either, that is the answer.
      *
-     * @return (Closure(LegalEntity, string, string): array{before: Metric, after: Metric, untaxed: bool})|null
+     * @return (Closure(LegalEntity, string, string, array<string, string|null>=): array{before: Metric, after: Metric, untaxed: bool})|null
      */
     private function restated(
         LegalScenarioDefinition $legal,
@@ -274,8 +275,8 @@ final class LegalSimulation
         }
 
         $asOf = $legal->day();
-        $read = static fn (LegalEntity $entity, string $figure, string $window): Metric => $disclosure->measured(
-            static fn (): Metric => $record->figure($entity, $figure, $window, $asOf),
+        $read = static fn (LegalEntity $entity, string $figure, string $window, array $there = []): Metric => $disclosure->measured(
+            static fn (): Metric => $record->figure($entity, $figure, $window, $asOf, ...$there),
         );
 
         /** @var Closure(LegalEntity, string, string): array{0: Metric, 1: bool} $sold */
@@ -291,7 +292,15 @@ final class LegalSimulation
             return ScenarioThresholds::holdsNothing($all) ? [$own, false] : [$all, $all->isAvailable()];
         };
 
-        return function (LegalEntity $entity, string $figure, string $window) use ($legal, $financial, $disclosure, $sold): array {
+        return function (LegalEntity $entity, string $figure, string $window, array $there = []) use ($legal, $financial, $disclosure, $read, $sold): array {
+            if (DealingFigure::exists($figure)) {
+                return ['before' => $read($entity, $figure, $window, $there), 'untaxed' => false, 'after' => SimulatedBasis::unavailable(
+                    Unavailable::DATA_NOT_AVAILABLE,
+                    'This limit is measured on what is sold in one place or on how many sales there are, and this scenario does not say how either would change.',
+                    'يُقاس هذا الحدّ على ما يُباع في مكان واحد أو على عدد المبيعات، ولا يذكر هذا السيناريو كيف يتغير أيٌّ منهما.',
+                )];
+            }
+
             [$before, $untaxed] = $sold($entity, $figure, $window);
 
             if (! in_array($figure, ScenarioRun::SOLD, true)) {

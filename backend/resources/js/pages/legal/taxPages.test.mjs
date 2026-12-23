@@ -354,7 +354,7 @@ test('an amount is written at the scale of its own currency', async () => {
 
 const limit = (over = {}) => ({
     rule_key: 'vat.registration', rule_version_id: 4711, pack_version: '2026.01', title: 'VAT registration', title_ar: 'التسجيل في الضريبة',
-    amount: '20000', currency: 'KWD', decimals: 3, measured_over: 'rolling_12_months', measures: 'taxable_turnover',
+    amount: '20000', currency: 'KWD', decimals: 3, measured_over: 'rolling_12_months', measures: 'taxable_turnover', measures_name: { en: 'Taxable turnover', ar: 'المبيعات الخاضعة للضريبة' },
     window_from: '2025-12-23', window_to: '2026-12-22', figure: money('5000.000'), crossed: false, position: 'below', share_used: '25.0', headroom: '15000.000', reason: null, reason_ar: null,
     tax: { key: 'vat', label: 'Value added tax', label_ar: 'ضريبة القيمة المضافة' }, jurisdiction: { id: 1, name: 'Kuwait', name_ar: 'الكويت' }, ...over,
 });
@@ -362,7 +362,7 @@ const notCompared = { crossed: null, position: 'unknown', share_used: null, head
 
 const limits = (thresholds, over = {}) => ({
     data: { companies_counted: 1, companies_excluded_unverified: 0, thresholds, rules_ambiguous: [], problem: null, problem_ar: null, ...over },
-    meta: { crossing_note: 'Over a limit is not a duty to register.', near_from: '80', near_note: 'A limit is called near once 80% of it is used.', figures: { taxable_turnover: { label: 'Taxable turnover', label_ar: 'المبيعات الخاضعة للضريبة' } } },
+    meta: { crossing_note: 'Over a limit is not a duty to register.', near_from: '80', near_note: 'A limit is called near once 80% of it is used.' },
 });
 
 const projected = (over) => ({ data: { forecasts: [{ rule_version_id: 4711, projection: { available: true, methodology: 'A mean of months.', caveat: 'It knows nothing of a won tender.' }, reason: null, ...over }] }, meta: { estimate_note: 'Not a legal date.' } });

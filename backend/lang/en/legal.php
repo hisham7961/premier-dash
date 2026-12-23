@@ -351,6 +351,8 @@ return [
         .'is no date to project. What the books record, and when it was reached, is on the '
         .'threshold screen.',
     'threshold_known_in_part' => 'What the entries come to is less than the limit, and some of these months have none, so whether it was passed is not known.',
+    'threshold_known_apart_from_some_sales' => 'What is certain is less than the limit. With the sales nobody can place it may be more, so whether it was passed is not known.',
+    'threshold_is_in_another_unit' => 'One of the two is a number of sales and the other an amount, so they are not compared.',
     'threshold_not_comparable_so_no_forecast' => 'This limit could not be compared against the '
         .'books, so nothing can be projected from them either. The reason the comparison was '
         .'refused is given on the threshold screen and applies here unchanged.',
