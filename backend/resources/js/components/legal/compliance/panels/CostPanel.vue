@@ -6,6 +6,7 @@
  * added to nothing.
  */
 import { computed, ref, watch } from 'vue';
+import CostBudget from './CostBudget.vue';
 import DataTable from '../../../DataTable.vue';
 import FigureStrip from '../../../FigureStrip.vue';
 import LeadFigure from '../../../LeadFigure.vue';
@@ -18,6 +19,7 @@ import UiButton from '../../../UiButton.vue';
 import MethodsTried from './MethodsTried.vue';
 import { compliance as api } from '../../../../api/endpoints.js';
 import { useEntityResource } from '../../../../composables/useLegalScope.js';
+import { useAuthStore } from '../../../../stores/auth.js';
 import { useI18n } from '../../../../i18n/index.js';
 import { pagerOf, said, together, wordFor } from '../../../../lib/compliance.js';
 import { costFields, costHeld, costPayload } from '../../../../lib/complianceForms.js';
@@ -30,6 +32,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const auth = useAuthStore();
 
 const page = ref(1);
 const perPage = ref(50);
@@ -59,6 +62,7 @@ const about = (row) => together([
     said(row, locale.value, 'description'),
     row.obligation && said(row.obligation, locale.value, 'title'),
     row.legal_case && (row.legal_case.withheld ? t('legal.compliance.cost.caseWithheld') : said(row.legal_case, locale.value, 'title')),
+    row.fine_of && (row.fine_of.withheld ? t('legal.compliance.cost.fineWithheld') : t('legal.compliance.cost.fineOf', { risk: said(row.fine_of, locale.value, 'title') })),
 ], locale.value);
 
 const write = (row = null) => props.actions.ask({
@@ -89,6 +93,8 @@ const remove = (row) => props.actions.ask({
       <MethodsTried :metric="costs.data.value.data.forecast" />
     </template>
   </ResourceState>
+
+  <CostBudget v-if="auth.can('targets.view') && auth.can('finance.view_expenses')" :entity="entity" :actions="actions" :version="version" />
 
   <PageSection :title="t('legal.compliance.cost.entries')" framed>
     <template v-if="actions.mayWrite.value && entries.state.value === 'ready'" #actions><UiButton size="sm" @click="write()">{{ t('legal.compliance.cost.add') }}</UiButton></template>

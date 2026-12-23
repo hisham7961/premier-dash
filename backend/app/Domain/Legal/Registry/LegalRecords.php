@@ -28,6 +28,7 @@ use App\Models\LegalAuthority;
 use App\Models\LegalBankOpening;
 use App\Models\LegalCase;
 use App\Models\LegalChangeRecommendation;
+use App\Models\LegalContractText;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDocument;
@@ -49,9 +50,11 @@ use App\Models\LegalOfficerRun;
 use App\Models\LegalOutwardAttempt;
 use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRisk;
+use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceSearch;
 use App\Models\LegalStandingTask;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\ProductComplianceProfile;
@@ -95,11 +98,13 @@ final class LegalRecords
             new LegalRecordKind('governance_act', LegalGovernanceAct::class, 'Legal/Governance', 'Decision of the owners', 'قرار الملاك', ['legal.governance_act.', 'legal.governance.']),
 
             // What the law says.
-            new LegalRecordKind('jurisdiction', Jurisdiction::class, 'Legal/Rules', 'Jurisdiction', 'ولاية قضائية', ['legal.jurisdiction.', 'legal.place_researched', 'legal.holidays_recorded', 'legal.weekend_recorded']),
+            new LegalRecordKind('jurisdiction', Jurisdiction::class, 'Legal/Rules', 'Jurisdiction', 'ولاية قضائية', ['legal.jurisdiction.', 'legal.place_researched', 'legal.holidays_recorded', 'legal.weekend_recorded', 'legal.exchange_rates.']),
             new LegalRecordKind('authority', LegalAuthority::class, 'Legal/Rules', 'Authority', 'جهة رسمية', ['legal.authority.']),
             new LegalRecordKind('country_pack', CountryPack::class, 'Legal/Rules', 'Country file', 'ملف الدولة', ['legal.country_pack']),
             new LegalRecordKind('rule_version', LegalRuleVersion::class, 'Legal/Rules', 'Rule', 'قاعدة', ['legal.rule']),
+            new LegalRecordKind('rule_drafts', LegalRuleResearchRun::class, 'Legal/Packs', 'Drafts of rules from official texts', 'مسودات قواعد من نصوص رسمية', ['legal.rule_research.']),
             new LegalRecordKind('source', LegalSource::class, 'Legal/Monitoring', 'Legal source', 'مصدر قانوني', ['legal.source.', 'legal.source_version.', 'legal.source_text.', 'legal.source_check.']),
+            new LegalRecordKind('source_search', LegalSourceSearch::class, 'Legal/Fetch', 'Search for where a law is published', 'بحث عن جهة نشر القانون', ['legal.source_search.', 'legal.source_find.']),
             new LegalRecordKind('source_change', LegalSourceChange::class, 'Legal/Monitoring', 'Change in a published text', 'تغيّر في نص منشور', ['legal.source_change.']),
             new LegalRecordKind('change_recommendation', LegalChangeRecommendation::class, 'Legal/Monitoring', 'What a change may mean', 'ما قد يعنيه التغيّر', ['legal.change_recommendation.']),
             new LegalRecordKind('treaty', TaxTreaty::class, 'Legal/CrossBorder', 'Tax treaty', 'اتفاقية ضريبية', ['legal.treaty']),
@@ -118,10 +123,11 @@ final class LegalRecords
 
             // Papers and letters.
             new LegalRecordKind('document', LegalDocument::class, 'Legal/Documents', 'Document', 'مستند', ['legal.document.']),
+            new LegalRecordKind('contract_text', LegalContractText::class, 'Legal/Documents', 'Draft or template of a contract', 'مسودة عقد أو قالب له', ['legal.contract_text.']),
             new LegalRecordKind('letter', LegalCorrespondence::class, 'Legal/Documents', 'Letter', 'مراسلة', ['legal.correspondence.']),
             new LegalRecordKind('data_room', LegalDataRoom::class, 'Legal/DataRooms', 'Data room', 'غرفة بيانات', ['dataroom.'], Permissions::LEGAL_MANAGE_ADVISORS),
             new LegalRecordKind('filing', LegalFiling::class, 'Legal/Filings', 'Filing', 'إقرار', ['legal.filing_']),
-            new LegalRecordKind('filing_form', LegalFormDefinition::class, 'Legal/Filings', 'Form', 'نموذج', ['legal.filing_reference', 'legal.taxonomy_']),
+            new LegalRecordKind('filing_form', LegalFormDefinition::class, 'Legal/Filings', 'Form', 'نموذج', ['legal.filing_reference', 'legal.taxonomy_', 'legal.filing_layout_']),
             new LegalRecordKind('filing_address', LegalFilingEndpoint::class, 'Legal/Filings', 'Address to file at', 'عنوان التقديم', ['legal.filing_address']),
 
             // What the books say, and what is worked out from them.

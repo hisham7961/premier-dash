@@ -28,8 +28,10 @@ final readonly class RequestInWords
         ApprovalOperation::SOURCE_CHANGE_ACCEPT => AboutTheLaw::class,
         ApprovalOperation::JURISDICTION_CERTIFY => AboutTheLaw::class,
         ApprovalOperation::TREATY_ACTIVATE => AboutTheLaw::class,
+        ApprovalOperation::EXCHANGE_RATES_APPROVE => AboutTheLaw::class,
         ApprovalOperation::FILING_FORM_ADOPT => AboutTheLaw::class,
         ApprovalOperation::TAXONOMY_ADOPT => AboutTheLaw::class,
+        ApprovalOperation::FILING_LAYOUT_ADOPT => AboutTheLaw::class,
 
         ApprovalOperation::OBLIGATION_CLOSE => AboutARecord::class,
         ApprovalOperation::EVIDENCE_ACCEPT => AboutARecord::class,
@@ -41,6 +43,7 @@ final readonly class RequestInWords
         ApprovalOperation::WORKFLOW_STEP_APPROVE => AboutARecord::class,
         ApprovalOperation::PRODUCT_CLAIM_DECIDE => AboutARecord::class,
         ApprovalOperation::RECALL_TEXT_APPROVE => AboutARecord::class,
+        ApprovalOperation::CONTRACT_TEXT_APPROVE => AboutARecord::class,
         ApprovalOperation::GOVERNANCE_ACT_RECORD => AboutARecord::class,
         ApprovalOperation::GOVERNANCE_ACT_WITHDRAW => AboutARecord::class,
         ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST => AboutARecord::class,

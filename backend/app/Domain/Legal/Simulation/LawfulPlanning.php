@@ -327,8 +327,11 @@ final class LawfulPlanning
                 'derived_key' => $spec['derived_key'] ?? null,
                 'country' => $spec['country'] ?? null,
                 'state' => $spec['state'] ?? null,
+                'of' => $spec['of'] ?? null,
+                'category' => $spec['category'] ?? null,
                 'sale_key' => $spec['sale_key'] ?? null,
                 'record_key' => $spec['record_key'] ?? null,
+                'entity_key' => $spec['entity_key'] ?? null,
                 'unit' => $spec['unit'] ?? null,
                 'period' => $spec['period'] ?? null,
 

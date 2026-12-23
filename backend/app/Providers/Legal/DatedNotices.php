@@ -31,7 +31,8 @@ use Carbon\CarbonImmutable;
  * corrected is told of again under its new date and a matter that was settled is not told of at all.
  * A title that can name a person or another company is never repeated here: a notice is kept, and the
  * permission that guards the title is asked on the page it opens. Nor is that of a paper marked
- * privileged, whose day is told only to those who may read it.
+ * privileged, whose day is told only to those who may read it, nor that of one filed under one of
+ * several companies: whoever reaches the entity through another of them is told of the day too.
  */
 final class DatedNotices
 {
@@ -51,11 +52,17 @@ final class DatedNotices
         'case:hearing' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, null],
         'letter:answer_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         'task:aimed_for' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
+        // Of what a bank or a supplier was asked for, to whoever asked. A colleague has it as a task.
+        'closing:needed_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         'registration:runs_out' => [NotificationTypes::LEGAL_RENEWAL_DUE, NotificationTypes::LEGAL_RENEWAL_DUE],
         'document:runs_out' => [NotificationTypes::LEGAL_RENEWAL_DUE, NotificationTypes::LEGAL_RENEWAL_DUE],
         'evidence:runs_out' => [NotificationTypes::LEGAL_RENEWAL_DUE, NotificationTypes::LEGAL_RENEWAL_DUE],
         'act:ends' => [NotificationTypes::LEGAL_RENEWAL_DUE, null],
         'change:takes_effect' => [NotificationTypes::LEGAL_REGULATION_CHANGED, null],
+        'agreement:ends' => [NotificationTypes::LEGAL_RENEWAL_DUE, NotificationTypes::LEGAL_RENEWAL_DUE],
+        // What was paid under it is on no record, so nobody is told that it was not.
+        'agreement:payable' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, null],
+        'dividend:pay_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
     ];
 
     /**
@@ -64,7 +71,9 @@ final class DatedNotices
      *
      * @var list<string> by kind and moment
      */
-    private const FOLLOWED = ['duty:falls_due', 'risk:act_by', 'case:act_by', 'letter:answer_by', 'task:aimed_for', 'registration:runs_out'];
+    private const FOLLOWED = [
+        'duty:falls_due', 'risk:act_by', 'case:act_by', 'letter:answer_by', 'task:aimed_for', 'closing:needed_by', 'registration:runs_out', 'dividend:pay_by',
+    ];
 
     /** How far back a passed day is still told of, to somebody who was never told. */
     private const LATE_FOR = 365;
@@ -158,18 +167,20 @@ final class DatedNotices
             return null;
         }
 
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $isForAll = $entry->filedUnder === [] || (count($companies) === 1 && array_diff($entry->filedUnder, $companies) === []);
         $matter = 'legal_date:'.$entry->key().':'.$entry->on;
         $afterwards = $matter.':'.LeadTime::PASSED;
 
         return new Candidate(
             type: $type,
-            companyId: $entry->companyId ?? (EntityBooks::verifiedCompanies($entity)[0] ?? null),
+            companyId: $entry->companyId ?? $companies[0] ?? null,
             dedupeKey: $matter.':'.$step,
             severity: self::severityOf($left, $isWork),
             title: self::title($entry, $left, 'en'),
             titleAr: self::title($entry, $left, 'ar'),
-            body: self::body($entity, $entry, 'en', $again),
-            bodyAr: self::body($entity, $entry, 'ar', $again),
+            body: self::body($entity, $entry, 'en', $again, $isForAll),
+            bodyAr: self::body($entity, $entry, 'ar', $again, $isForAll),
             data: array_filter([
                 'kind' => $entry->kind,
                 'record_id' => $entry->id,
@@ -225,10 +236,10 @@ final class DatedNotices
         );
     }
 
-    private static function body(LegalEntity $entity, CalendarEntry $entry, string $locale, bool $again): string
+    private static function body(LegalEntity $entity, CalendarEntry $entry, string $locale, bool $again, bool $isForAll): string
     {
         $title = match (true) {
-            $entry->namesSomebody || $entry->needs !== null => null,
+            $entry->namesSomebody || $entry->needs !== null || ! $isForAll => null,
             // One notice goes to everybody. Which tax it is for is read on the entity's own file by whoever may.
             $entry->namesATax => (string) __('legal_entities.a_tax_registration', [], $locale),
             default => $entry->title[$locale] ?? $entry->title['en'] ?? null,

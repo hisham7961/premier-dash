@@ -98,6 +98,7 @@ final class JurisdictionRetention
         'legal_tax_adjustments',
         'legal_tax_credits',
         'legal_tax_period_results',
+        'legal_tax_place_figures',
         'legal_tax_provisions',
 
         // §21's register. Counted among the records because a risk is a statement about somebody's
@@ -197,9 +198,13 @@ final class JurisdictionRetention
      */
     public const KNOWLEDGE_TABLES = [
         'country_packs', 'legal_sources', 'legal_holiday_years', 'legal_holidays', 'tax_treaty_parties',
-        'legal_form_definitions', 'legal_taxonomies',
+        'legal_form_definitions', 'legal_form_layouts', 'legal_taxonomies',
+        // Its own exchange rates: a rate published by nobody could not be checked by anybody.
+        'legal_exchange_rate_lists', 'legal_exchange_rates',
         // What a model was asked about its law, over which texts, and what came of it.
         'legal_rule_research_runs',
+        // And where it was looked for on the web.
+        'legal_source_searches',
     ];
 
     /**
@@ -251,10 +256,11 @@ final class JurisdictionRetention
         'legal_tax_refund_claims' => ['tax_refund_claims', 'tax refund claims'],
         'legal_tax_liability_events' => ['tax_liability_events', 'assessments and other changes to a tax'],
 
-        // A filing names who it was handed to, and a form and a taxonomy who published them. The
+        // A filing names who it was handed to, and a form, a layout and a taxonomy who published them. The
         // address of its system goes with an authority, and is counted so that the refusal says so.
         'legal_filings' => ['filings', 'filings'],
         'legal_form_definitions' => ['forms', 'filing forms'],
+        'legal_form_layouts' => ['layouts', 'layouts of a form’s file'],
         'legal_taxonomies' => ['taxonomies', 'taxonomies'],
         'legal_filing_endpoints' => ['connections', 'connections'],
 
@@ -353,7 +359,7 @@ final class JurisdictionRetention
 
         throw new RuntimeException(sprintf(
             'Refusing to delete jurisdiction %d (%s): %d child jurisdictions, %d authorities, '
-            .'%d business records, %d packs, legal sources and holiday lists and %d approvals reference it. '
+            .'%d business records, %d packs, legal sources, holiday lists and exchange rates and %d approvals reference it. '
             .'Reassign or remove them first; deleting this row would detach every one of them silently.',
             $jurisdiction->id,
             (string) $jurisdiction->code,

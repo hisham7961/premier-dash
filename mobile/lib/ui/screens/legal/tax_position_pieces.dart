@@ -12,14 +12,13 @@ import '../../../models/cross_border.dart' show Span;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../models/records.dart' show Company;
 import '../../../models/reports.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart' show formatsOf, openPage;
 import 'compliance_pieces.dart' show StateChip;
-import 'filing_pieces.dart' show BookChoice, openReport;
+import 'filing_pieces.dart' show Book, BookChoice, openReport;
 import 'legal_modules.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
@@ -184,7 +183,7 @@ class TaxesAbroad extends StatelessWidget {
     int number(String key) => (documents[key] as num?)?.toInt() ?? 0;
 
     return [
-      if (severalBooks) Fact(strings('legal.filing.books'), named(mapOf(row['company'])['name'])),
+      if (severalBooks) Fact(strings('legal.filing.books'), named(nameOf(strings, row['company']))),
       if (!whole)
         Fact(
           strings('legal.tax.abroad.registered'),
@@ -221,12 +220,12 @@ class TaxesAbroad extends StatelessWidget {
 }
 
 /// The tax reports, each opened over these books and this period. They are run in the report centre
-/// and nowhere else: this is the way to them.
+/// and nowhere else: this is the way to them. All of them read the tax lines of Odoo.
 class TaxReports extends StatelessWidget {
-  TaxReports(this.desk, this.book) : super(key: ValueKey(book.id));
+  TaxReports(this.desk, this.book) : super(key: ValueKey(book.key));
 
   final TaxDesk desk;
-  final Company book;
+  final Book book;
 
   Future<List<ReportInfo>> _offered() async {
     final (:categories, ranges: _) = await ReportsRepository(desk.auth.api).catalogue({
@@ -264,7 +263,7 @@ class TaxReports extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        BookChoice(desk.desk),
+        BookChoice(desk.desk, onOdoo: true),
         Panel(
           title: strings('legal.tax.reports.title'),
           note: strings('legal.tax.reports.body'),

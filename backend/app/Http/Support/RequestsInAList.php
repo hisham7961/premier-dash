@@ -16,6 +16,7 @@ use App\Models\ComplianceNotice;
 use App\Models\ConsolidationGroup;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
+use App\Models\LegalExchangeRateList;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
@@ -46,6 +47,7 @@ final readonly class RequestsInAList
         LegalRuleMergeReview::class => ['country_pack', 'country_pack_id'],
         LegalSourceVersion::class => ['source', 'legal_source_id'],
         TaxTreatyVersion::class => ['treaty', 'tax_treaty_id'],
+        LegalExchangeRateList::class => ['jurisdiction', 'jurisdiction_id'],
         LegalObligationEvidence::class => ['duty', 'legal_obligation_id'],
         LegalObligationOverride::class => ['duty', 'legal_obligation_id'],
         LegalRiskFine::class => ['risk', 'legal_risk_id'],
@@ -77,6 +79,7 @@ final readonly class RequestsInAList
         ApprovalOperation::PAYMENT_AUTHORISE => [['amount', 'money', 'amount', 'currency'], ['to', 'typed', 'pay_to'], ['due', 'day', 'due_on']],
         ApprovalOperation::PROCEDURE_PERFORM => [['what', 'typed', 'what'], ['with', 'typed', 'with_whom'], ['due', 'day', 'due_on']],
         ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => [['to', 'typed', 'recipient'], ['until', 'day', 'until']],
+        ApprovalOperation::CONTRACT_TEXT_APPROVE => [['what', 'code', 'kind', 'legal_contracts.kinds'], ['version', 'typed', 'version']],
 
         ApprovalOperation::RULE_ACTIVATE => self::A_VERSION,
         ApprovalOperation::COUNTRY_PACK_PUBLISH => self::A_VERSION,
@@ -85,6 +88,7 @@ final readonly class RequestsInAList
         ApprovalOperation::SOURCE_CHANGE_ACCEPT => [['from', 'day', 'takes_effect_on']],
         ApprovalOperation::FILING_FORM_ADOPT => self::A_FORM,
         ApprovalOperation::TAXONOMY_ADOPT => self::A_FORM,
+        ApprovalOperation::FILING_LAYOUT_ADOPT => self::A_FORM,
 
         ApprovalOperation::TAX_PROVISION_APPROVE => [['amount', 'money', 'amount', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],
         ApprovalOperation::TAX_CREDIT_APPROVE => [['amount', 'money', 'amount', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],

@@ -393,9 +393,8 @@ final class UpcomingRenewals implements Detector
     {
         return [
             'en' => 'Subscriptions in Odoo\'s running stage whose next invoice date falls between '
-                .'today and '.self::DAYS.' days from now, read from the mirrored `next_invoice_date` '
-                .'rather than computed '
-                .'from a start date and a cycle length, because Odoo moves that field itself for '
+                .'today and '.self::DAYS.' days from now, read from the date Odoo keeps rather than '
+                .'computed from a start date and a cycle length, because Odoo moves that field itself for '
                 .'pauses, postponements and plan changes. Each monthly amount is converted at the '
                 .'date it bills, through its own company\'s base currency. A renewal is reported on '
                 .'its own card where it is at least '.self::MATERIAL_SHARE.'% of everything billing '

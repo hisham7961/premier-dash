@@ -3,7 +3,8 @@
  * What stands between the profit in the books and the profit that is taxed, for one period of one
  * set of books: what is put back, what is left out, and what nobody has settled yet.
  *
- * An adjustment counts for its own period only, so the page says where there are others.
+ * An adjustment counts for its own period only, so the page says where there are others. Where more
+ * than one place taxes the profit, each has its own part of it, and that is settled here too.
  */
 import { computed } from 'vue';
 import BookPicker from '../../components/legal/filings/BookPicker.vue';
@@ -14,6 +15,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import PlacesOfProfit from '../../components/legal/filings/PlacesOfProfit.vue';
 import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
@@ -98,12 +100,19 @@ const parts = computed(() => DIRECTIONS.map((direction) => {
     };
 }));
 
+/** Where the profit is taxed in more than one place. A business in one place has none of it. */
+const places = computed(() => found.value.places ?? []);
+const madeFor = computed(() => ({ company_id: book.value.id, period_from: period.value.from, period_to: period.value.to }));
+
 /* ── What it comes to ──────────────────────────────────────────────────────────────────── */
 
 const standing = computed(() => {
     const all = parts.value.flatMap(({ rows }) => rows);
     const open = all.filter(({ settled }) => !settled).length;
 
+    if (open === 0 && places.value.some((place) => place.is_open)) {
+        return { word: t('legal.filing.adjustments.places.unsettled'), why: t('legal.filing.adjustments.places.unsettledWhy'), tone: 'warning' };
+    }
     if (all.length === 0) return { word: t('legal.filing.adjustments.none'), why: t('legal.filing.adjustments.noneWhy'), tone: 'neutral' };
     if (open === 0) return { word: t('legal.filing.adjustments.settled'), why: t('legal.filing.adjustments.settledWhy'), tone: 'positive' };
 
@@ -136,16 +145,14 @@ function record(direction, rule = null) {
                 key: 'rule', type: 'choice', label: t('legal.filing.adjustments.rule'), placeholder: t('legal.filing.adjustments.ruleUnknown'),
                 options: rules.map((one, index) => ({ value: String(index), label: called(one) })), start: rule === null ? undefined : String(rules.indexOf(rule)),
             }]),
-            { key: 'amount', type: 'number', label: t('app.inCurrency', { label: t('legal.filing.adjustments.amount'), currency: book.value.currency }), hint: t('legal.filing.adjustments.amountHint') },
+            { key: 'amount', type: 'number', label: book.value.currency ? t('app.inCurrency', { label: t('legal.filing.adjustments.amount'), currency: book.value.currency }) : t('legal.filing.adjustments.amount'), hint: t('legal.filing.adjustments.amountHint') },
             { key: 'basis', type: 'long', label: t('legal.filing.adjustments.basis'), hint: t('legal.filing.adjustments.basisHint'), required: true },
         ],
         said: t('legal.filing.adjustments.recorded'),
         send: ({ rule: at, ...body }) => api.record(entityId.value, {
             ...body,
             direction,
-            company_id: book.value.id,
-            period_from: period.value.from,
-            period_to: period.value.to,
+            ...madeFor.value,
             ...(at === undefined ? {} : { rule_key: rules[at].key, ...(rules[at].jurisdiction_id ? { jurisdiction_id: rules[at].jurisdiction_id } : {}) }),
         }),
     });
@@ -197,6 +204,17 @@ const takeOut = (row) => dialog.ask({
             <UiButton v-if="mayRecord" size="sm" @click="record(direction)">{{ t(`legal.filing.adjustments.${direction}.record`) }}</UiButton>
           </NothingYet>
         </PageSection>
+
+        <PlacesOfProfit
+          v-if="places.length > 0"
+          :entity-id="entityId"
+          :places="places"
+          :measures="found.measures ?? []"
+          :of="madeFor"
+          :currency="book.currency"
+          :may-record="mayRecord"
+          @changed="list.load()"
+        />
 
         <p v-if="auth.can('reports.view')" class="note">
           {{ t('legal.filing.adjustments.workedOut') }}

@@ -59,12 +59,12 @@ const rows = computed(() => years.value.map((year) => ({
     gaps: year.compared?.gaps ?? 0,
 })));
 
-const address = (key) => ({ query: { ...route.query, period: key }, hash: '#year' });
+const address = (key) => ({ query: { ...route.query, year: key }, hash: '#year' });
 
 /* ── One year ──────────────────────────────────────────────────────────────────────────── */
 
 /** The year the address names. Without one, the latest with something to look at, once every year is through. */
-const chosen = computed(() => props.run.periods.find(({ key }) => key === route.query.period)
+const chosen = computed(() => props.run.periods.find(({ key }) => key === route.query.year)
     ?? (props.run.state === 'open' ? null : years.value.find(wantsALook) ?? years.value[0] ?? null));
 
 const reading = followed(

@@ -89,6 +89,7 @@ final class RegisteredAmendments
             evidenceDocumentId: $proof->evidence_document_id === null ? null : (int) $proof->evidence_document_id,
             causedByActId: (int) $act->id,
             dateField: $dateField,
+            paperIsOnRecord: true,
         );
         $entityId = (int) $act->legal_entity_id;
         $address = $changes[LegalFactKey::REGISTERED_ADDRESS] ?? null;

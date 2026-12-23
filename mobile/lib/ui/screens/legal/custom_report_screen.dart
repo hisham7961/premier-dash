@@ -77,8 +77,31 @@ class CustomReportScreen extends StatelessWidget {
                 NothingYet(inLanguage(strings, problem['message'], problem['message_ar']) ?? ''),
             ],
           ),
-        if (report['mine'] == true) ActRow([_change(context, report), _remove(context, report)]),
+        if (report['mine'] == true || _hasSchema(report))
+          ActRow([
+            if (_hasSchema(report)) _schema(context, report),
+            if (report['mine'] == true) ...[_change(context, report), _remove(context, report)],
+          ]),
       ],
+    );
+  }
+
+  static bool _hasSchema(Json report) =>
+      report['may_be_run'] == true && isForAProgram(report['format']);
+
+  /// What the file looks like, for whoever writes the program that reads it.
+  RecordAct _schema(BuildContext context, Json report) {
+    final format = '${report['format']}';
+
+    return RecordAct(
+      Strings.of(context)('legal.filing.reports.schema'),
+      () => shareFile(
+        context,
+        desk,
+        '/legal/custom-reports/$id/schema/$format',
+        '${report['name']}.${format == 'xml' ? 'xsd' : 'schema.json'}',
+      ),
+      quiet: true,
     );
   }
 
@@ -152,6 +175,8 @@ class _About extends StatelessWidget {
           named(report['author']),
           note: said(report['shared'] == true ? 'shared' : 'onlyYou'),
         ),
+        if (isForAProgram(report['format']))
+          Fact(said('form.format'), formatName(report['format']), note: said('schemaFor')),
       ],
     );
   }
@@ -191,6 +216,8 @@ class _Rows extends StatelessWidget {
     final rows = listOf(mapOf(answer['data'])['rows']);
     final behind = listOf(mapOf(answer['data'])['figures']);
     final total = (meta['total'] as num?)?.toInt() ?? rows.length;
+    // No row because nobody could say is not no row because nothing was recorded.
+    final unanswered = mapOf(meta['unanswered']);
     String said(String key, [Json? args]) => strings('legal.filing.reports.$key', args);
 
     /// A cell is what the file says, and the figure behind it says whether it was measured.
@@ -228,7 +255,8 @@ class _Rows extends StatelessWidget {
           for (final sentence in listOf(meta['notes'])) '$sentence',
         ].join(' '),
         rows: [
-          if (rows.isEmpty) NothingYet(said('noRows')),
+          if (rows.isEmpty)
+            NothingYet(inLanguage(strings, unanswered['en'], unanswered['ar']) ?? said('noRows')),
           for (var row = 0; row < rows.length && row < shown; row++)
             PanelRow(
               children: [
@@ -385,11 +413,19 @@ FormSheet _customReportSheet(
         FormAsk.day('start', said('from'), required: true),
         FormAsk.day('end', said('to'), required: true),
       ],
-      FormAsk.choice('format', said('format'), const [
-        ('pdf', 'PDF', null),
-        ('xlsx', 'Excel', null),
-        ('csv', 'CSV', null),
-      ], required: true),
+      FormAsk.choice(
+        'format',
+        said('format'),
+        const [
+          ('pdf', 'PDF', null),
+          ('xlsx', 'Excel', null),
+          ('csv', 'CSV', null),
+          ('xml', 'XML', null),
+          ('json', 'JSON', null),
+        ],
+        required: true,
+        hint: isForAProgram(answers['format']) ? said('forAProgram') : null,
+      ),
       FormAsk.yes('shared', said('shared')),
     ],
     send: (answers) {

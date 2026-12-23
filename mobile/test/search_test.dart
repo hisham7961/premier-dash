@@ -1,10 +1,11 @@
 /// The global search box, as the phone reads it and as the phone draws it.
 ///
-/// Four things are worth a test here and nothing else really is: that the answer's shape is
+/// Five things are worth a test here and nothing else really is: that the answer's shape is
 /// read correctly (including `skipped`, which is a list of objects and not of strings), that
 /// a term still being typed does not become a request, that a kind the reader may not open
-/// is named rather than hidden, and that a failed search says it failed instead of showing
-/// an empty list — which would read as "there is nothing by that name".
+/// is named rather than hidden, that a failed search says it failed instead of showing
+/// an empty list — which would read as "there is nothing by that name" — and that a page is found
+/// by its name in either language by whoever may open it, and by nobody else.
 library;
 
 import 'dart:convert';
@@ -51,9 +52,12 @@ class _FakeStore extends SecureStore {
 
 /// Counts what it was asked for, so a test can assert that nothing was asked for at all.
 class _CountingClient extends http.BaseClient {
-  _CountingClient({this.fail = false});
+  _CountingClient({this.fail = false, this.permissions});
 
   final bool fail;
+
+  /// What the reader may do, where a test is about that. Otherwise what the recording says.
+  final List<String>? permissions;
   final List<String> searched = [];
 
   @override
@@ -66,7 +70,12 @@ class _CountingClient extends http.BaseClient {
       return _json(_searchFixture, 200, request);
     }
 
-    if (path == '/auth/me') return _json(_fixture('me'), 200, request);
+    if (path == '/auth/me') {
+      final me = _fixture('me');
+      if (permissions != null) (me['user'] as Map)['permissions'] = permissions;
+
+      return _json(me, 200, request);
+    }
 
     return _json({'data': <dynamic>[], 'meta': <String, dynamic>{}}, 200, request);
   }
@@ -161,12 +170,12 @@ void main() {
       }
     }
 
-    Future<void> start({bool fail = false}) async {
+    Future<void> start({bool fail = false, List<String>? permissions}) async {
       SharedPreferences.setMockInitialValues({
         'premier.server_base': 'https://fixtures.test/api/v1',
         'premier.locale': 'en',
       });
-      client = _CountingClient(fail: fail);
+      client = _CountingClient(fail: fail, permissions: permissions);
       auth = AuthController(store: _FakeStore(), httpClient: client);
       filters = FiltersController();
       await auth.bootstrap(biometricRequired: false);
@@ -253,6 +262,29 @@ void main() {
       // longer looking at.
       expect(find.text('SO/2026/0418'), findsNothing);
       expect(find.textContaining('two characters'), findsOneWidget);
+    });
+
+    testWidgets('a page is found by either of its names, by whoever may open it', (tester) async {
+      const taxSettings = ['finance.view', 'finance.view_tax', 'tax.view_registrations'];
+      await start(permissions: taxSettings);
+      await open(tester);
+
+      for (final name in ['tax settings', 'اعدادات الضرائب']) {
+        await tester.enterText(find.byType(TextField), name);
+        await settle(tester);
+        expect(find.text('Tax settings'), findsOneWidget, reason: name);
+      }
+
+      // The rest of the center is not theirs, so its pages have no names for them.
+      await tester.enterText(find.byType(TextField), 'control tower');
+      await settle(tester);
+      expect(find.text('Control tower'), findsNothing);
+
+      await start(permissions: ['legal.view']);
+      await open(tester);
+      await tester.enterText(find.byType(TextField), 'tax settings');
+      await settle(tester);
+      expect(find.text('Tax settings'), findsNothing);
     });
 
     testWidgets('Arabic names the same kinds in Arabic', (tester) async {

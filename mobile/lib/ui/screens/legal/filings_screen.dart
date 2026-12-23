@@ -1,5 +1,5 @@
-/// What one entity files with each authority: the next one to hand in, then every filing with where
-/// it stands and what was heard back.
+/// What one entity files with each authority, or every one the reader may open: the next one to hand
+/// in, then every filing with where it stands and what was heard back.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +17,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show DateDue, StateChip;
+import 'each_company.dart';
 import 'filing_acts.dart';
 import 'filing_adjustments_screen.dart';
 import 'filing_reports_screen.dart';
@@ -27,6 +28,7 @@ import 'legal_page.dart';
 import 'market_pieces.dart' show RecordRow, Rights, WaysOn;
 import 'paper_pieces.dart';
 import 'register_at_rest.dart' show StillTakes;
+import 'report_line.dart';
 import 'searched_list.dart' show FoundList, PagedRows;
 import 'signing_pieces.dart' show daysAway;
 
@@ -54,7 +56,8 @@ class _FilingsScreenState extends State<FilingsScreen> {
       auth: auth,
       filters: widget.filters,
       entity: true,
-      follows: const {ViewPart.place},
+      several: true,
+      follows: const {ViewPart.place, ViewPart.form},
       stillTakes: StillTakes.filed,
       floatingAction: auth.may('tax.prepare_returns')
           ? FloatingActionButton.extended(
@@ -64,11 +67,11 @@ class _FilingsScreenState extends State<FilingsScreen> {
             )
           : null,
       regions: (context, subject) {
-        final desk = Desk(auth: auth, filters: widget.filters, entity: subject.entity);
+        final desk = deskOf(subject, auth, widget.filters);
 
         return [
           AsyncSection<Json>(
-            load: () => desk.filings.list(desk.entityId, subject.view),
+            load: () => desk.filings.list(desk.listed, subject.view),
             panel: true,
             rows: 5,
             builder: (context, answer) =>
@@ -119,8 +122,13 @@ class _Register extends StatefulWidget {
 class _RegisterState extends State<_Register> with Acts {
   String _stage = '';
 
-  Future<void> _read(Object? id) async {
-    await openPage<void>(context, FilingScreen(desk: widget.desk, id: idOf(id)));
+  Future<void> _read(Json filing) async {
+    await widget.desk.openUnder(
+      context,
+      filing,
+      (desk) => FilingScreen(desk: desk, id: idOf(filing['id'])),
+      title: Strings.of(context)('legal.filing.title'),
+    );
     if (mounted) await SectionedPage.refresh(context);
   }
 
@@ -136,10 +144,10 @@ class _RegisterState extends State<_Register> with Acts {
     });
     if (!mounted) return;
     if (!asked) return sayDone(context, refusals.first);
-    if (made case {'id': final Object id}) await _read(id);
+    if (made case {'id': final Object id}) await _read({'id': id});
   }
 
-  Future<Json> _ask(int page) => widget.desk.filings.list(widget.desk.entityId, {
+  Future<Json> _ask(int page) => widget.desk.filings.list(widget.desk.listed, {
     ...widget.view,
     if (_stage.isNotEmpty) 'status': _stage,
     'page': page,
@@ -152,19 +160,39 @@ class _RegisterState extends State<_Register> with Acts {
     final disclaimer = mapOf(meta['disclaimer']);
     String said(String key, [Json? args]) => strings('legal.filing.$key', args);
 
-    // Filings are kept with the books: some of this entity's may be there and not be this reader's.
-    final closed = (meta['books_closed'] as num? ?? 0) > 0;
+    // What is left out of the answer, for the one company or for each of them. Filings are kept with
+    // the books: some of an entity's may be there and not be this reader's.
+    final every = widget.desk.every;
+    final answers = every
+        ? [for (final company in rowsOf(meta['companies'])) mapOf(company['counts'])]
+        : [meta];
+    final closed = answers.any((one) => (one['books_closed'] as num? ?? 0) > 0);
+    final others = [for (final one in answers) ...listOf(one['books_not_shown'])];
+    final each = EachCompany(
+      meta,
+      desk: widget.desk,
+      figures: [
+        (label: said('toHandIn'), count: (counts) => counts['to_hand_in'], tone: null),
+        (label: said('onRecord'), count: (counts) => counts['total'], tone: null),
+      ],
+    );
 
     if (listOf(widget.first['data']).isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          title: said('title'),
-          body: widget.view.isEmpty || closed
-              ? said(closed ? 'notOpen' : 'none')
-              : strings('legal.view.nothing'),
-        ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (every) each,
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 28),
+            child: StateBlock(
+              state: LoadState.empty,
+              title: said('title'),
+              body: widget.view.isEmpty || closed
+                  ? said(closed ? 'notOpen' : 'none')
+                  : strings('legal.view.nothing'),
+            ),
+          ),
+        ],
       );
     }
 
@@ -173,6 +201,7 @@ class _RegisterState extends State<_Register> with Acts {
       spacing: 14,
       children: [
         _lead(context, strings, mapOrNull(meta['next'])),
+        if (every) each,
         ChoiceMenu<String>(
           value: _stage,
           label: said('stage'),
@@ -205,7 +234,7 @@ class _RegisterState extends State<_Register> with Acts {
             },
           ),
         ),
-        if (listOf(meta['books_not_shown']) case final others when others.isNotEmpty)
+        if (others.isNotEmpty)
           ProseText(
             said('notShown', {
               'names': formatsOf(context).list([for (final name in others) isolated('$name')]),
@@ -213,6 +242,14 @@ class _RegisterState extends State<_Register> with Acts {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         if (closed) ProseText(said('notOpen'), style: Theme.of(context).textTheme.bodySmall),
+        ?reportLine(
+          context,
+          'legal_filings',
+          auth: widget.desk.auth,
+          filters: widget.desk.filters,
+          of: widget.desk.entity,
+          every: every,
+        ),
         ProseText(
           inLanguage(strings, disclaimer['en'], disclaimer['ar']) ?? '',
           style: Theme.of(context).textTheme.bodySmall,
@@ -241,9 +278,11 @@ class _RegisterState extends State<_Register> with Acts {
           Text(said('noDate'), style: Theme.of(context).textTheme.bodySmall)
         else
           SaidText(daysAway(strings, due)),
-        LinkText(due == null ? said('see') : name, onTap: () => _read(next['id'])),
+        LinkText(due == null ? said('see') : name, onTap: () => _read(next)),
       ],
       scope: [
+        if (widget.desk.whose(strings, next) case final whose?)
+          Fact(strings('legal.frame.company'), whose),
         Fact(
           said('period'),
           isolated(inLanguage(strings, next['period'], next['period_ar']) ?? ''),
@@ -271,19 +310,21 @@ class _RegisterState extends State<_Register> with Acts {
         inLanguage(strings, row['status_label'], row['status_label_ar']) ?? '',
         statusSignal(row['status']),
       ),
+      company: widget.desk.whose(strings, row),
       lines: [
         together(strings, [
           isolated(inLanguage(strings, row['period'], row['period_ar']) ?? ''),
           if (version > 1) strings('legal.filing.versionOf', {'n': isolated('$version')}),
         ]),
         isolated(inLanguage(strings, row['authority'], row['authority_ar']) ?? ''),
-        if (several) isolated('${row['company']}'),
+        if (several && !widget.desk.every)
+          isolated(inLanguage(strings, row['company'], row['company_ar']) ?? ''),
         if (due == null) strings('legal.filing.${version > 1 ? 'amendmentUndated' : 'noDate'}'),
       ],
       children: [
         if (due != null) DateDue(due, what: strings('legal.filing.dueOn'), settled: !open),
       ],
-      onTap: () => _read(row['id']),
+      onTap: () => _read(row),
     );
   }
 }

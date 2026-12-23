@@ -91,6 +91,10 @@ class RegistrationLimit {
 
   Metric get limit => _amount(_row['amount']);
 
+  /// How books in another currency were brought into the limit's own: `{en, ar, rates}`. What is said
+  /// of the months to come takes in what is said of those behind. Empty where nothing was.
+  Map<String, dynamic> get converted => mapOf(_projected?['converted'] ?? _row['converted']);
+
   /// How many times something was sold, and not what it came to.
   bool get isANumber => _row['unit'] == 'count';
 

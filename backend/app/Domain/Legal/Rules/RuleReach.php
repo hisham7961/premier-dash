@@ -137,6 +137,15 @@ final class RuleReach
         return RecordAttribute::subjectAskedOf(self::inputs($version));
     }
 
+    /** @return list<string> the inputs that such a row answers */
+    public static function readFromARecord(LegalRuleVersion $version): array
+    {
+        return array_map(strval(...), array_keys(array_filter(
+            self::inputs($version),
+            static fn (mixed $input): bool => is_array($input) && ($input['source'] ?? null) === RuleInputs::FROM_RECORD,
+        )));
+    }
+
     /** @return array{0: list<string>, 1: list<string>} asked for, and left out */
     private static function named(LegalRuleVersion $version): array
     {

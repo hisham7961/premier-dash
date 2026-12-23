@@ -109,7 +109,7 @@ one that says it does not know. So:
 
 | Piece | What it is |
 |---|---|
-| `ExpenseCategory` | The twelve categories, bilingual label and description each, and which carries a permission |
+| `ExpenseCategory` | The thirteen categories, bilingual label and description each, and which carries a permission |
 | `expense_account_categories` | One row per (company, account): the category, whether it was discovered or assigned, by whom, and an optional note |
 | `ExpenseClassification::discover()` | Classifies only what Odoo identifies for itself — cost of revenue and depreciation. Idempotent, and never overwrites a manual row |
 | `ExpenseClassification::assign()` | An administrator's own decision, against an account of their own company |

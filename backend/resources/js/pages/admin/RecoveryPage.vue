@@ -50,12 +50,12 @@ const said = (one) => word(one, locale.value);
 /* ── Where it stands ────────────────────────────────────────────────────────────────────── */
 
 const next = computed(() => {
-    const { state, may, link, no_link_because: held, usable_from: from } = recovery.value;
+    const { state, may, link, no_link_because: held, no_agreement_because: notTheirs, usable_from: from } = recovery.value;
     const say = (key, more = {}) => t(`recovery.one.next.${key}`, { name: name.value, ...more });
     const until = at(link.expires_at);
 
     switch (state.code) {
-        case 'waiting': return [say('waiting'), may.answer ? say('answer') : null];
+        case 'waiting': return [say('waiting'), may.agree ? say('answer') : null, notTheirs ? said(notTheirs) : null];
         case 'ready': return [may.make_link ? say(link.made > 0 ? 'again' : 'make') : said(held)];
         case 'issued': return [new Date(from) > new Date() ? say('later', { from: at(from), until }) : say('now', { until })];
         case 'begun': return [say('begun')];
@@ -161,7 +161,7 @@ async function end() {
             {{ t(recovery.link.made > 0 ? 'recovery.one.makeAnother' : 'recovery.one.make') }}
           </UiButton>
           <template v-if="recovery.may.answer">
-            <UiButton variant="primary" :loading="busy && doing === 'agree'" @click="agree">{{ t('recovery.one.agree') }}</UiButton>
+            <UiButton v-if="recovery.may.agree" variant="primary" :loading="busy && doing === 'agree'" @click="agree">{{ t('recovery.one.agree') }}</UiButton>
             <UiButton @click="askToEnd('decline')">{{ t('recovery.one.decline') }}</UiButton>
           </template>
           <UiButton v-if="recovery.may.withdraw" variant="ghost" @click="askToEnd('withdraw')">{{ t('recovery.one.withdraw') }}</UiButton>

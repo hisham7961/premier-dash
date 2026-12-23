@@ -33,6 +33,7 @@ import '../models/planning.dart';
 import '../models/records.dart';
 import '../models/stock_items.dart';
 import '../models/json.dart';
+import 'every_company.dart';
 import 'legal_choices.dart';
 
 class AuthRepository {
@@ -876,8 +877,8 @@ class TargetsRepository {
 
   /// The budgets this reader may see, with their periods and the years behind them.
   ///
-  /// Read-only on the handset, as it is on the web: a budget is typed once, deliberately, and
-  /// nothing about reading one against the ledger needs a form.
+  /// They are read here and set nowhere here, as on the web. The one for legal and compliance costs is
+  /// set on the page of those costs ([ComplianceRepository.setBudget]).
   Future<BudgetBook> budgets(Map<String, dynamic> query) async =>
       BudgetBook.from(await _api.get('/budgets', query: query));
 
@@ -1447,19 +1448,35 @@ class LegalRepository {
     query: {...view, if (companies.isNotEmpty) 'companies': (companies.toList()..sort())},
   );
 
+  /// The parts of one company's [amount] of the tower, and what each of them rests on.
+  Future<Map<String, dynamic>> amountMadeOf(
+    int entity,
+    String amount, {
+    Map<String, String> view = const {},
+  }) => _api.get('/legal/entities/$entity/amounts/$amount', query: view);
+
   /// The same standing in a few lines, for the legal panel of a dashboard.
   Future<Map<String, dynamic>> controlTowerBrief({required List<int> companies}) =>
       _api.get('/legal/control-tower/brief', query: {'companies': companies});
 
   /// The legal entities of the companies chosen at the top, or the one with this number, which the
-  /// server answers for whichever companies are chosen.
-  Future<Map<String, dynamic>> entities({int? only}) => _api.get(
+  /// server answers for whichever companies are chosen, or [every] one the reader may open.
+  ///
+  /// [search] is looked for in both names and in the registration number. [view] is the country and
+  /// the legal form a list of them is narrowed to.
+  Future<Map<String, dynamic>> entities({
+    int? only,
+    bool every = false,
+    String search = '',
+    Map<String, String> view = const {},
+  }) => _api.get(
     '/legal/entities',
-    query: only == null
-        ? null
-        : {
-            'entities': [only],
-          },
+    query: {
+      if (only != null) 'entities': [only],
+      if (every) ...everyCompany,
+      if (search.isNotEmpty) 'search': search,
+      ...view,
+    },
   );
 
   /// The parts of the center and what each needs from outside before it can be relied on.
@@ -1569,14 +1586,18 @@ class ComplianceRepository {
   ComplianceRepository(this._api, this.entityId);
 
   final ApiClient _api;
-  final int entityId;
 
-  String get _entity => '/legal/entities/$entityId';
+  /// Null for the lists that are read over every company the reader may open: what is on a register,
+  /// and what is asked. Everything else is of one.
+  final int? entityId;
 
-  /// The areas of one workspace, `controls` or `technology`, and whether each of them applies.
+  String get _entity => '/legal/entities/${entityId!}';
+
+  /// The areas of one workspace, `controls` or `technology`, and whether each of them applies. Over
+  /// every company they are only named: whether one applies is a question about one company.
   Future<Map<String, dynamic>> areas(String workspace) => _api.get(
     '/legal/compliance-modules',
-    query: {'legal_entity_id': entityId, 'workspace': workspace},
+    query: {'legal_entity_id': ?entityId, 'workspace': workspace},
   );
 
   Future<Map<String, dynamic>> area(String key) => _api.get('$_entity/compliance-modules/$key');
@@ -1592,23 +1613,36 @@ class ComplianceRepository {
     }.values.toList();
   }
 
-  /// Every date somebody has to meet within [withinDays], and those already missed.
-  Future<Map<String, dynamic>> due({String? workspace, String? area, int withinDays = 90}) =>
-      _api.get(
-        '$_entity/compliance-due-items',
-        query: {'within_days': withinDays, 'workspace': ?workspace, 'module': ?area},
-      );
+  /// Every date somebody has to meet within [withinDays], and those already missed. [view] is the
+  /// country and the activity a page is narrowed to.
+  Future<Map<String, dynamic>> due({
+    String? workspace,
+    String? area,
+    int withinDays = 90,
+    Map<String, String> view = const {},
+  }) => _api.get(
+    '$_entity/compliance-due-items',
+    query: {'within_days': withinDays, 'workspace': ?workspace, 'module': ?area, ...view},
+  );
 
   // ─── What is asked ───
 
+  /// What is asked. Of one company it is answered whole, and of every one [most] at a time.
   Future<Map<String, dynamic>> requirements({
     String? workspace,
     String? area,
     bool withEnded = false,
-  }) => _api.get(
-    '$_entity/compliance-requirements',
-    query: {'workspace': ?workspace, 'module': ?area, if (withEnded) 'include_retired': 1},
-  );
+    String? status,
+    int? most,
+    Map<String, String> view = const {},
+  }) => listOver(_api, entityId, 'compliance-requirements', {
+    'workspace': ?workspace,
+    'module': ?area,
+    if (withEnded) 'include_retired': 1,
+    'status': ?status,
+    'per_page': ?most,
+    ...view,
+  });
 
   Future<Map<String, dynamic>> requirement(int id) =>
       _api.get('$_entity/compliance-requirements/$id');
@@ -1636,20 +1670,34 @@ class ComplianceRepository {
 
   // ─── The registers ───
 
+  /// The entries of one register. [status] is the state of an entry, and [chosen] what each of the
+  /// register's own closed lists was answered with, by the key of its field.
   Future<Map<String, dynamic>> records(
     String kind, {
     String search = '',
     bool withEnded = false,
+    String? status,
+    Map<String, String> chosen = const {},
     int most = 25,
-  }) => _api.get(
-    '$_entity/compliance-records',
-    query: {
-      'kind': kind,
-      if (search.isNotEmpty) 'search': search,
-      if (withEnded) 'include_ended': 1,
-      'per_page': most,
-    },
-  );
+    Map<String, String> view = const {},
+  }) => listOver(_api, entityId, 'compliance-records', {
+    'kind': kind,
+    if (search.isNotEmpty) 'search': search,
+    if (withEnded) 'include_ended': 1,
+    'status': ?status,
+    for (final MapEntry(key: field, :value) in chosen.entries) 'filter[$field]': value,
+    'per_page': most,
+    ...view,
+  });
+
+  /// Whatever is on the registers of one area, for a form that chooses an entry.
+  Future<Map<String, dynamic>> entriesOf(String? area) =>
+      listOver(_api, entityId, 'compliance-records', {'module': ?area, 'per_page': 200});
+
+  /// What an area is, its registers as they are declared, and how much each company has on them, for
+  /// a page of every company.
+  Future<Map<String, dynamic>> held(String area, [Map<String, String> view = const {}]) =>
+      listOver(_api, entityId, 'compliance-records', {'module': area, 'per_page': 1, ...view});
 
   Future<Map<String, dynamic>> record(int id) => _api.get('$_entity/compliance-records/$id');
 
@@ -1740,6 +1788,13 @@ class ComplianceRepository {
 
   Future<Map<String, dynamic>> decideMatch(int id, Map<String, dynamic> decision) =>
       _api.patch('$_entity/sanctions-matches/$id', body: decision);
+
+  /// Records the risk of a party somebody confirmed to be on a list, where none is open.
+  Future<Map<String, dynamic>> riskOfMatch(int id, Map<String, dynamic> how) =>
+      _api.post('$_entity/sanctions-matches/$id/risk', body: how);
+
+  Future<Map<String, dynamic>> liftMatch(int id, Map<String, dynamic> why) =>
+      _api.post('$_entity/sanctions-matches/$id/lifting', body: why);
 
   // ─── Controls ───
 
@@ -1845,6 +1900,37 @@ class ComplianceRepository {
       _api.patch('$_entity/legal-cost-entries/$id', body: cost);
 
   Future<Map<String, dynamic>> removeCost(int id) => _api.delete('$_entity/legal-cost-entries/$id');
+
+  /// What legal costs were meant to come to in a year, each set of books with what was spent of it.
+  Future<Map<String, dynamic>> costBudget([int? year]) =>
+      _api.get('$_entity/cost-budget', query: {'year': ?year});
+
+  /// A budget belongs to one set of books, so each of these names whose it is. [at] is its number, or
+  /// `plans/` and the number of a plan.
+  Future<Map<String, dynamic>> setBudget(int company, Map<String, dynamic> budget) => _api.post(
+    '/budgets',
+    body: {
+      ...budget,
+      'company_id': company,
+      'companies': [company],
+    },
+  );
+
+  Future<Map<String, dynamic>> changeBudget(String at, int company, Map<String, dynamic> budget) =>
+      _api.patch(
+        '/budgets/$at',
+        body: {
+          ...budget,
+          'companies': [company],
+        },
+      );
+
+  Future<Map<String, dynamic>> removeBudget(String at, int company) => _api.delete(
+    '/budgets/$at',
+    body: {
+      'companies': [company],
+    },
+  );
 
   // ─── What a form chooses from ───
 
@@ -1970,6 +2056,10 @@ class UserAdminRepository {
   /// making an administrator re-authenticate to look it up would push them towards guessing.
   Future<Map<String, dynamic>> effectivePermissions(int userId) =>
       _api.get('/admin/users/$userId/permissions');
+
+  /// Who holds each permission that only an owner gives, which is who may say yes where two people
+  /// are asked for.
+  Future<Map<String, dynamic>> whoDecides() => _api.get('/admin/users/who-decides');
 
   /// What one person was given for named companies only, and what this reader may still give them.
   Future<Map<String, dynamic>> companyPermissions(int userId) =>

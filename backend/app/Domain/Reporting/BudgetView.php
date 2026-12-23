@@ -113,7 +113,7 @@ final class BudgetView
                     'company' => (string) ($subject['company'] ?? $subject['company_id']),
                     'measure' => (string) ($arabic ? $subject['measure_label_ar'] : $subject['measure_label']),
                     'scope' => (string) $subject['scope'],
-                    'member' => $subject['member_label'] ?? (string) $subject['member_key'],
+                    'member' => ($arabic ? $subject['member_label_ar'] ?? null : null) ?? $subject['member_label'] ?? (string) $subject['member_key'],
                     'period' => PeriodName::between((string) $period['period']['start'], (string) $period['period']['end'], $arabic ? 'ar' : 'en'),
                     'currency' => (string) $subject['currency'],
 

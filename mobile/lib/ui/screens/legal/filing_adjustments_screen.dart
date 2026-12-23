@@ -1,7 +1,8 @@
 /// What is put back into the profit of a period or left out of it before the tax on it is worked
 /// out, and what nobody has settled yet.
 ///
-/// An adjustment counts for its own period only, so the page says where there are others.
+/// An adjustment counts for its own period only, so the page says where there are others. Where more
+/// than one place taxes the profit, each has its own part of it, and that is settled here too.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,6 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../models/records.dart' show Company;
 import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -25,6 +25,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show NothingYet, RecordRow, Rights, StandingLead, quantityOf;
 import 'paper_pieces.dart';
+import 'places_of_profit.dart';
 import 'register_at_rest.dart' show restsFor;
 
 const _directions = ['added_back', 'left_out'];
@@ -61,7 +62,7 @@ class FilingAdjustmentsScreen extends StatelessWidget {
       return [
         BookChoice(desk),
         AsyncSection<Json>(
-          key: ValueKey(book.id),
+          key: ValueKey(book.key),
           panel: true,
           rows: 5,
           load: () => desk.filings.adjustments(desk.entityId, {
@@ -86,7 +87,7 @@ class _Adjustments extends StatelessWidget {
 
   final Json found;
   final Desk desk;
-  final Company book;
+  final Book book;
   final FilingPeriod period;
 
   List<Json> _rules(String direction) => rowsOf(mapOf(found['rules'])[direction]);
@@ -127,7 +128,15 @@ class _Adjustments extends StatelessWidget {
     final open = all.where((one) => !_settled(one)).length;
     String said(String key) => strings('legal.filing.adjustments.$key');
 
+    // Where the profit is taxed in more than one place. A business in one place has none of it.
+    final places = rowsOf(found['places']);
+
     final (standing, why, signal) = switch (all) {
+      _ when open == 0 && places.any((place) => place['is_open'] == true) => (
+        said('places.unsettled'),
+        said('places.unsettledWhy'),
+        Signal.warning,
+      ),
       [] => (said('none'), said('noneWhy'), Signal.none),
       _ when open == 0 => (said('settled'), said('settledWhy'), Signal.positive),
       _ => (
@@ -158,7 +167,7 @@ class _Adjustments extends StatelessWidget {
                     '',
               ),
             ),
-            Fact(strings('legal.filing.books'), isolated(book.displayName)),
+            Fact(strings('legal.filing.books'), isolated(book.called(strings))),
             ..._elsewhere(context, strings),
           ],
         ),
@@ -176,6 +185,15 @@ class _Adjustments extends StatelessWidget {
             foot: mayRecord
                 ? ActRow([_record(strings, direction)], done: (_) => SectionedPage.refresh(context))
                 : null,
+          ),
+        if (places.isNotEmpty)
+          PlacesOfProfit(
+            places,
+            measures: rowsOf(found['measures']),
+            desk: desk,
+            of: {'company_id': book.id, 'period_from': period.from, 'period_to': period.to},
+            currency: book.currency ?? '',
+            mayRecord: mayRecord,
           ),
         if (desk.auth.may('reports.view')) ...[
           ProseText(said('workedOut'), style: small),
@@ -327,7 +345,10 @@ class _Adjustments extends StatelessWidget {
             ], hint: said('ruleUnknown')),
           FormAsk.words(
             'amount',
-            '${said('amount')} (${isolated(book.currency ?? '')})',
+            switch (book.currency) {
+              final currency? => '${said('amount')} (${isolated(currency)})',
+              null => said('amount'),
+            },
             hint: said('amountHint'),
             number: true,
           ),

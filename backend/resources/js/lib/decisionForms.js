@@ -51,6 +51,9 @@ function boxFor(field, { t, locale, places, currencies, holders, paper }) {
     }
 }
 
+/** Whether a later answer of an authority took the place of this one. One that was taken back since gives the place back. */
+export const isReplaced = (proof, proofs) => proofs.some((later) => later.supersedes_registration_id === proof.id && !later.withdrawn_at);
+
 /** The boxes for the details of one kind of decision, with those that may stand beside any. */
 export const detailBoxes = (kind, lists, known) => [...kind.fields, ...(lists.on_any ?? [])].map((field) => boxFor(field, known)).filter(Boolean);
 

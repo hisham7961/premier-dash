@@ -49,10 +49,11 @@ use Tests\TestCase;
  * check", which was the sentence a reader trusted to mean the conditions were behaviourally
  * covered — and `DataQualityCoverageTest`, the only exhaustive test over the registry, never calls
  * `run()`: it holds each check's shape, its place in §30's list and its finding contract. So an
- * inverted predicate in one of the other eleven would pass every test in the repository.
+ * inverted predicate in one that no test runs would pass every test in the repository.
  *
- * `DataQualityCoverageTest::every_condition_is_either_exercised_or_listed_as_unexercised()` holds
- * the split and names the eleven. Writing a seeded case plus its control for each of them is
+ * The checks of the synchronisation's steps are in `StepsInWordsTest`, and
+ * `DataQualityCoverageTest::every_condition_is_either_exercised_or_listed_as_unexercised()` names
+ * those nobody has run yet. Writing a seeded case plus its control for each of them is
  * outstanding work; what is no longer outstanding is knowing which they are. A control is the half
  * that matters — a seeded condition alone is satisfied by a check that reports a finding for
  * everything, which is the same failure as a check that reports one for nothing.
@@ -240,6 +241,24 @@ final class DataQualityCenterTest extends TestCase
             ->assertOk();
 
         self::assertSame(1, $response->json('data.methodology.checks_run'));
+    }
+
+    #[Test]
+    public function the_endpoint_narrows_to_one_account_and_tells_of_no_other(): void
+    {
+        [, , , $beta] = $this->seedTwoConnections();
+        $user = $this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH], [$this->first->id]);
+        $of = fn (int $account) => $this->actingAs($user)->getJson('/api/v1/admin/data-quality?connection_id='.$account);
+
+        self::assertSame(
+            [['id' => $this->connection->id, 'name' => 'Test']],
+            $of($this->connection->id)->assertOk()->json('data.scope.connections'),
+        );
+        self::assertSame(
+            $of(999999)->assertUnprocessable()->json(),
+            $of($beta->id)->assertUnprocessable()->json(),
+            'the answer tells whether there is an account with that number',
+        );
     }
 
     #[Test]

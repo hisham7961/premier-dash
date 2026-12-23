@@ -273,8 +273,9 @@ final class EvidencePackages
                         'by' => $line->actor_label,
                         'document' => $words->showsWordsOf($document) ? ($arabic ? $document->title_ar ?? $document->title : $document->title) : DocumentDisclosure::MASK,
                         'version' => (int) $document->version,
-                        // As it was written down that day, to be held against the one that was relied on.
-                        'sha256' => $line->context['sha256'] ?? null,
+                        // As it was written down that day, to be held against the one that was relied on. Told
+                        // with the paper only: whoever has a file in hand could tell by it that this is the one.
+                        'sha256' => $words->reaches($document) ? $line->context['sha256'] ?? null : null,
                     ];
                 })->all(),
             $arabic,
@@ -288,6 +289,7 @@ final class EvidencePackages
         return LegalDocument::query()
             ->where('legal_entity_id', $entity->id)
             ->whereIn('id', ComplianceEvidence::query()->where('legal_entity_id', $entity->id)->select('legal_document_id'))
+            ->with(LegalDocument::FILED_UNDER)
             ->get()->keyBy(static fn (LegalDocument $document): int => (int) $document->id)->toBase();
     }
 

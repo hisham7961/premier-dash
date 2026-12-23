@@ -199,7 +199,7 @@ test('recording a risk sends what was typed, as a plain figure, and nothing that
         await page.click('Record a risk');
         await page.fill('Title (In English)', 'Paid late');
         await page.fill('Title (In Arabic)', 'سداد متأخر');
-        await page.fill('Is the penalty known?', 'actual');
+        await page.fill('Is the penalty known?', 'confirmed');
         await page.fill('Penalty', '١٬٢٥٠٫٥');
         await page.click('Record it');
         // Said by the form itself, before anything is sent.
@@ -219,7 +219,7 @@ test('recording a risk sends what was typed, as a plain figure, and nothing that
         assert.deepEqual(body, {
             title: 'Paid late', title_ar: 'سداد متأخر', description: 'The October tax was paid after the last day.', severity: 'high', likelihood: 'likely',
             provenance: 'observed', detected_on: body.detected_on,
-            penalty_basis: 'actual', penalty_amount: '1250.5', penalty_currency: 'KWD',
+            penalty_basis: 'confirmed', penalty_amount: '1250.5', penalty_currency: 'KWD',
         });
         assert.ok(!page.text().includes('Record it'), 'the form is still open');
     });
@@ -232,10 +232,14 @@ const closure = (over = {}) => ({
     asked_by: null, asked_at: null, decided_by: null, decided_at: null, decision_note: null, expires_at: null, you_asked: false, may_decide: false, ...over,
 });
 
+const fine = (over = {}) => ({
+    standing: null, waiting: null, earlier: [], left: null, payments: [], withheld: false, may: { record: true, pay: false, loosen: false, put_on_its_tax: false }, ...over,
+});
+
 const one = (over = {}) => ({
     data: {
-        ...risk(), applicability: { rule: null, answer: null, on: null, on_because: null, checked_at: null, trace: null, missing: [], asks: [], may_change: false }, citations: [], remediation_plan: null, closure_note: null, required_closure_documents: ['filing_receipt'],
-        evidence: [{ id: 3, kind: 'calculation', reference: 'WORKING-3', description: 'Line by line.', masked: false, provenance: 'observed', recorded_at: '2026-12-20T09:00:00Z' }],
+        ...risk(), obligation: null, fine: fine(), tied_papers: [], applicability: { rule: null, answer: null, on: null, on_because: null, checked_at: null, trace: null, missing: [], asks: [], may_change: false }, citations: [], remediation_plan: null, closure_note: null, required_closure_documents: ['filing_receipt'],
+        evidence: [{ id: 3, kind: 'calculation', reference: 'WORKING-3', description: 'Line by line.', masked: false, provenance: 'observed', recorded_at: '2026-12-20T09:00:00Z', recorded_by: 'Owner', document: null, content_digest: null, affects: [] }],
         corrective_actions: [], cases: [], closure: closure(), may_move_to: ['in_hand', 'awaiting_review', 'accepted', 'withdrawn'], may_promote_to: ['determined'], ...over,
     },
     meta: { may_read_financial_exposure: true, may_read_parties: true },
@@ -326,7 +330,8 @@ test('an agreement the evidence has moved past closes nothing, and says so', asy
 });
 
 test('a reader who may not write is offered no act, and a withheld amount is not a missing one', async () => {
-    const text = await read('/legal/risks/2', onePage({ penalty: null, exposure_withheld: true, title: null, title_ar: null, description: null, description_ar: null, masked: true }), { permissions: ['legal.view'] });
+    const mayNothing = { record: false, pay: false, loosen: false, put_on_its_tax: false };
+    const text = await read('/legal/risks/2', onePage({ penalty: null, exposure_withheld: true, fine: fine({ withheld: true, may: mayNothing }), title: null, title_ar: null, description: null, description_ar: null, masked: true }), { permissions: ['legal.view'] });
 
     assert.match(text, /Penalty\nWithheld\nPenalty amounts are withheld\./);
     for (const act of ['Add evidence', 'Give somebody a task', 'Ask to close it', 'Work it out from a rule', 'Record an authority']) assert.ok(!text.includes(act), act);

@@ -2,6 +2,9 @@
 ///
 /// What is confirmed wrong stands above every figure and every filter. The share under it counts only
 /// the duties accepted evidence shows were met, out of all those that apply.
+///
+/// Over every company the reader may open, the duties are one list and each company keeps its own
+/// share. What nobody has recorded and what no rule covers are read of one company at a time.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -23,9 +26,11 @@ import 'act_sheet.dart';
 import 'add_duty.dart';
 import 'duty_pieces.dart';
 import 'duty_screen.dart';
+import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
+import 'report_line.dart';
 import 'searched_list.dart';
 
 class StatusScreen extends StatefulWidget {
@@ -51,23 +56,35 @@ class _StatusScreenState extends State<StatusScreen> {
     auth: widget.auth,
     filters: widget.filters,
     entity: true,
-    follows: const {ViewPart.place, ViewPart.activity},
+    several: true,
+    follows: const {ViewPart.place, ViewPart.activity, ViewPart.form},
     floatingAction: addDutyButton(context, widget.auth, () => _report.currentState?.add()),
-    regions: (context, subject) => [
-      AsyncSection<Json>(
-        rows: 5,
-        panel: true,
-        load: () => DutiesRepository(widget.auth.api).report(subject.entityId, subject.view),
-        builder: (context, answer) => _Report(
-          key: _report,
-          desk: Desk(auth: widget.auth, filters: widget.filters, entity: subject.entity),
-          view: subject.view,
-          answer: answer,
-          only: widget.only,
+    regions: (context, subject) {
+      final desk = deskOf(subject, widget.auth, widget.filters);
+
+      return [
+        AsyncSection<Json>(
+          rows: 5,
+          panel: true,
+          load: () => _dutiesOf(desk, subject.view),
+          builder: (context, answer) => _Report(
+            key: _report,
+            desk: desk,
+            view: subject.view,
+            answer: answer,
+            only: widget.only,
+          ),
         ),
-      ),
-    ],
+      ];
+    },
   );
+}
+
+/// What one company owes, or every one of them, narrowed to [filters].
+Future<Json> _dutiesOf(Desk desk, Json filters) {
+  final duties = DutiesRepository(desk.auth.api);
+
+  return desk.every ? duties.ofEvery(filters) : duties.report(desk.entityId, filters);
 }
 
 class _Report extends StatefulWidget {
@@ -97,7 +114,9 @@ class _ReportState extends State<_Report> {
 
   Desk get _desk => widget.desk;
   Json get _data => mapOf(widget.answer['data']);
-  DutiesRepository get _duties => DutiesRepository(_desk.auth.api);
+
+  /// What is said of the duties beside the list of them. Of several companies it comes with the list.
+  Json get _about => _desk.every ? mapOf(widget.answer['meta']) : _data;
   int get _soon => (mapOf(widget.answer['meta'])['due_soon_days'] as num?)?.toInt() ?? 30;
 
   String _due(Strings strings, String day) => switch (day) {
@@ -108,8 +127,13 @@ class _ReportState extends State<_Report> {
 
   Future<void> add() => addDuty(context, _desk);
 
-  Future<void> _open(int id) async {
-    await openPage<void>(context, DutyScreen(desk: _desk, id: id));
+  Future<void> _open(Json duty) async {
+    await _desk.openUnder(
+      context,
+      duty,
+      (desk) => DutyScreen(desk: desk, id: idOf(duty['id'])),
+      title: Strings.of(context)('legal.duty.title'),
+    );
     if (mounted) await SectionedPage.refresh(context);
   }
 
@@ -142,7 +166,7 @@ class _ReportState extends State<_Report> {
             for (final status in dutyStatuses) (status, strings('legal.status.$status'), null),
           ]),
           FormAsk.choice('topic', strings('legal.duty.subject'), [
-            for (final topic in listOf(_data['topics']))
+            for (final topic in listOf(_about['topics']))
               ('$topic', strings('legal.topic.$topic'), null),
           ]),
           FormAsk.choice('due', strings('legal.duty.due'), [
@@ -158,12 +182,89 @@ class _ReportState extends State<_Report> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _desk.every ? _ofEvery(context) : _ofOne(context);
+
+  /// Over every company: what is confirmed wrong, what each of them has, and one list of all duties.
+  Widget _ofEvery(BuildContext context) {
+    final strings = Strings.of(context);
+    final companies = [...rowsOf(_about['companies'])]
+      ..sort(
+        (a, b) => _worst(
+          (name) => _count(mapOf(a['counts']), name),
+          (name) => _count(mapOf(b['counts']), name),
+        ),
+      );
+    final score = mapOf(mapOf(companies.firstOrNull)['counts'])['score'];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        ConfirmedFindings(
+          mapOf(_about['confirmed_critical']),
+          link: linkerOf(context, _desk),
+          named: true,
+        ),
+        EachCompany(
+          {..._about, 'companies': companies},
+          desk: _desk,
+          figures: [
+            for (final (name, words, tone) in const [
+              ('confirmed', 'legal.duty.breaches', Urgency.danger),
+              ('at_risk', 'legal.status.at_risk', null),
+              ('unknown', 'legal.status.unknown', null),
+            ])
+              (label: strings(words), count: (counts) => _count(counts, name), tone: tone),
+          ],
+          // Nothing was worked out for it, and noughts would say that it owes nothing.
+          instead: (counts) =>
+              _count(counts, 'total') == 0 ? strings('legal.duty.nothingYet') : null,
+          under: (counts) => _Share(counts['score']),
+        ),
+        if (companies.any((company) => _count(mapOf(company['counts']), 'total') > 0)) ...[
+          _duties_(strings),
+          ?_report(context),
+        ] else
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 28),
+            child: StateBlock(
+              state: LoadState.empty,
+              body: strings(
+                widget.view.isEmpty ? 'legal.duty.nothingYetEvery' : 'legal.view.nothing',
+              ),
+            ),
+          ),
+        ProseText(strings('legal.duty.oneByOne'), style: Theme.of(context).textTheme.bodySmall),
+        _explained(strings, Metric.from(score)),
+      ],
+    );
+  }
+
+  Widget? _report(BuildContext context) => reportLine(
+    context,
+    'legal_duties',
+    auth: _desk.auth,
+    filters: _desk.filters,
+    of: _desk.entity,
+    every: _desk.every,
+  );
+
+  /// How the share was measured, what this page is not, and what is asked in what order.
+  Widget _explained(Strings strings, Metric score) {
+    final meta = mapOf(widget.answer['meta']);
+
+    return ExplainNotes([
+      saidOf(strings, mapOf(mapOf(score.meta['method'])['how_this_was_measured'])),
+      saidOf(strings, meta['boundary']),
+      for (final step in listOf(meta['steps'])) saidOf(strings, step),
+    ]);
+  }
+
+  Widget _ofOne(BuildContext context) {
     final strings = Strings.of(context);
     final counts = mapOf(_data['counts']);
     final missing = rowsOf(mapOf(_data['missing'])['items']);
     final uncovered = mapOf(_data['uncovered']);
-    final meta = mapOf(widget.answer['meta']);
     final score = Metric.from(_data['score']);
     final link = linkerOf(context, _desk);
 
@@ -201,6 +302,7 @@ class _ReportState extends State<_Report> {
             ],
           ),
           _duties_(strings),
+          ?_report(context),
         ],
         if (mapOrNull(_data['earlier']) case final earlier?)
           _Earlier(earlier, onShow: () => _show({'due': 'nothing_recorded'})),
@@ -213,12 +315,8 @@ class _ReportState extends State<_Report> {
           ),
         if (rowsOf(uncovered['jurisdictions']) case final places when places.isNotEmpty)
           UncoveredSubjects(places, note: saidOf(strings, uncovered['note'])),
-        if (!_desk.fromOutside) _Everyone(desk: _desk),
-        ExplainNotes([
-          saidOf(strings, mapOf(mapOf(score.meta['method'])['how_this_was_measured'])),
-          saidOf(strings, meta['boundary']),
-          for (final step in listOf(meta['steps'])) saidOf(strings, step),
-        ]),
+        if (!_desk.fromOutside) _Everyone(desk: _desk, view: widget.view),
+        _explained(strings, score),
       ],
     );
   }
@@ -272,27 +370,57 @@ class _ReportState extends State<_Report> {
         child: AsyncSection<Json>(
           key: ValueKey('$_filters'),
           initial: _filters.isEmpty ? widget.answer : null,
-          load: () => _duties.report(_desk.entityId, {...widget.view, ..._filters}),
-          builder: (context, answer) => _rows(context, strings, mapOf(answer['data'])),
+          load: () => _dutiesOf(_desk, {...widget.view, ..._filters}),
+          builder: (context, answer) => _desk.every
+              ? _pages(strings, answer)
+              : _rows(context, strings, mapOf(answer['data'])),
         ),
       ),
     ],
   );
 
+  /// What earlier periods asked for is left out of the list until somebody asks for it: [others].
+  Widget _noneMatch(Strings strings, {required bool others}) => StateBlock(
+    state: LoadState.empty,
+    body: strings(others ? 'legal.duty.earlier.nothingElse' : 'legal.duty.noneMatch'),
+  );
+
+  /// The duties of several companies, each judged by the day it is where its company is.
+  Widget _pages(Strings strings, Json answer) {
+    final companies = rowsOf(mapOf(answer['meta'])['companies']);
+    final days = {
+      for (final company in companies)
+        company['legal_entity_id']: mapOf(company['counts'])['today'],
+    };
+
+    return PagedRows(
+      first: answer,
+      page: (page) => _dutiesOf(_desk, {...widget.view, ..._filters, 'page': page}),
+      row: (row) => _DutyRow(
+        row,
+        company: _desk.whose(strings, row),
+        today: '${days[row['legal_entity_id']]}',
+        onTap: () => _open(row),
+      ),
+      empty: _noneMatch(
+        strings,
+        others:
+            _filters.isEmpty &&
+            companies.any((company) => _count(mapOf(company['counts']), 'nothing_recorded') > 0),
+      ),
+    );
+  }
+
   Widget _rows(BuildContext context, Strings strings, Json data) {
     final rows = rowsOf(data['rows']);
     final total = (data['total'] as num?)?.toInt() ?? rows.length;
     if (rows.isEmpty) {
-      // What earlier periods asked for is left out of the list until somebody asks for it.
       final others =
           _filters.isEmpty && (mapOf(data['counts'])['nothing_recorded'] as num? ?? 0) > 0;
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          body: strings(others ? 'legal.duty.earlier.nothingElse' : 'legal.duty.noneMatch'),
-        ),
+        child: _noneMatch(strings, others: others),
       );
     }
 
@@ -301,7 +429,7 @@ class _ReportState extends State<_Report> {
       children: [
         for (final row in rows) ...[
           const Divider(),
-          _DutyRow(row, today: '${data['today']}', onTap: () => _open(idOf(row['id']))),
+          _DutyRow(row, today: '${data['today']}', onTap: () => _open(row)),
         ],
         if (total > rows.length) ...[
           const Divider(),
@@ -380,9 +508,12 @@ class _Earlier extends StatelessWidget {
 
 /// One duty of the list: what it is, how it stands and why, by when, and what it rests on.
 class _DutyRow extends StatelessWidget {
-  const _DutyRow(this.row, {required this.today, required this.onTap});
+  const _DutyRow(this.row, {required this.today, required this.onTap, this.company});
 
   final Json row;
+
+  /// Whose it is, in a list of several companies.
+  final String? company;
   final String today;
   final VoidCallback onTap;
 
@@ -399,6 +530,7 @@ class _DutyRow extends StatelessWidget {
       onTap: onTap,
       children: [
         Text(isolated(saidOf(strings, row['title']) ?? ''), style: theme.textTheme.titleMedium),
+        if (company case final whose?) WhoseLine(whose),
         ProseText(
           placeAndPeriod(strings, nameOf(strings, row['jurisdiction']), row['period_key']),
           style: small,
@@ -456,32 +588,61 @@ class _DutyRow extends StatelessWidget {
   }
 }
 
+/// How many duties a company has of one status, how many are confirmed breaches, or how many in all.
+int _count(Json company, String name) =>
+    ((name == 'confirmed' ? company[name] : mapOf(company['counts'])[name]) as num?)?.toInt() ?? 0;
+
+/// What is confirmed wrong first, then what is at risk, then what nobody knows.
+int _worst(int Function(String name) one, int Function(String name) other) {
+  for (final name in const ['confirmed', 'at_risk', 'unknown']) {
+    final by = other(name).compareTo(one(name));
+    if (by != 0) return by;
+  }
+
+  return 0;
+}
+
+/// The share of one company's duties shown to be met. It is that company's own.
+class _Share extends StatelessWidget {
+  const _Share(this.score);
+
+  final Object? score;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 6,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        Strings.of(context)('legal.duty.share'),
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: PremierColors.of(context).muted),
+      ),
+      MetricText(Metric.from(score), kind: MetricKind.percent, strong: true),
+    ],
+  );
+}
+
 /// Every entity in reach, what is confirmed wrong first. Not drawn where there is only one.
 class _Everyone extends StatelessWidget {
-  const _Everyone({required this.desk});
+  const _Everyone({required this.desk, required this.view});
 
   final Desk desk;
+
+  /// What the page is narrowed to, and so what is counted for each of them.
+  final Map<String, String> view;
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
     rows: 2,
-    load: () => DutiesRepository(desk.auth.api).entities(),
+    load: () => DutiesRepository(desk.auth.api).entities(view),
     builder: (context, answer) {
       final strings = Strings.of(context);
       final theme = Theme.of(context);
       final colors = PremierColors.of(context);
 
-      int count(Json row, String key) =>
-          (key == 'confirmed' ? row[key] : mapOf(row['counts'])[key]) as int? ?? 0;
       final rows = rowsOf(mapOf(answer['data'])['entities'])
-        ..sort((a, b) {
-          for (final key in const ['confirmed', 'at_risk', 'unknown']) {
-            final by = count(b, key).compareTo(count(a, key));
-            if (by != 0) return by;
-          }
-
-          return 0;
-        });
+        ..sort((a, b) => _worst((name) => _count(a, name), (name) => _count(b, name)));
       if (rows.length < 2) return const SizedBox.shrink();
 
       return Panel(
@@ -497,7 +658,7 @@ class _Everyone extends StatelessWidget {
                 if (row['planned'] == true)
                   Text(strings('legal.duty.planned'), style: theme.textTheme.bodySmall),
                 // Nothing was worked out for it, and a row of zeros would say that it owes nothing.
-                if (count(row, 'total') == 0)
+                if (_count(row, 'total') == 0)
                   Text(
                     strings('legal.duty.nothingYet'),
                     style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
@@ -514,22 +675,12 @@ class _Everyone extends StatelessWidget {
                       ])
                         Counted(
                           strings(label),
-                          formatsOf(context).count(count(row, key)),
-                          tone: key == 'confirmed' && count(row, key) > 0 ? Urgency.danger : null,
+                          formatsOf(context).count(_count(row, key)),
+                          tone: key == 'confirmed' && _count(row, key) > 0 ? Urgency.danger : null,
                         ),
                     ],
                   ),
-                  Wrap(
-                    spacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        strings('legal.duty.share'),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
-                      ),
-                      MetricText(Metric.from(row['score']), kind: MetricKind.percent, strong: true),
-                    ],
-                  ),
+                  _Share(row['score']),
                 ],
               ],
             ),

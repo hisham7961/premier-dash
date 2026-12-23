@@ -1,4 +1,305 @@
-# V4 — architecture and reuse inventory
+# V4: what is shared, and where it is
+
+The legal centre stands on the rest of Premier Dash and adds what was not there. This page says what
+there is to build on, how it is called and who calls it, so that nobody writes it a second time.
+
+It has two parts.
+
+- **This one** is true of the code today. `backend/tests/Architecture/ReuseInventoryTest.php` looks up
+  every file and every call it names, and whether each file named as using something does use it.
+- **[The inventory of the start](#the-inventory-of-the-start)** was made before the first line of the
+  centre was written. It goes deeper into each service and says why it is built as it is. Its line numbers
+  and its counts are those of that day. What it calls a gap was one then, and
+  [what became of each](#what-was-missing-at-the-start) stands here.
+
+A document that points to a line of this file means the inventory of the start, which was the whole file
+then. Add 301 to such a number to find the line today.
+
+## What there is
+
+Paths begin at the root of the repository. The names in the third column are the calls to begin with, not
+all there are. The last column names a file of the centre that shows how it is used, or one of the shared
+files the centre comes through.
+
+### Companies, legal entities and who may see them
+
+| What it is | Where | Calls | Used by |
+|---|---|---|---|
+| **Multi-Company Management.** Which companies a request may see and which of them it is about | `backend/app/Domain/Access/CompanyContext.php` | `grantedIds`, `ids`, `runOver` | `backend/app/Domain/Legal/CrossBorder/ReadableBooks.php`<br>`backend/app/Domain/Approvals/ApprovalGate.php` |
+| **Multi-Company Management.** The same for legal entities, with or without an Odoo company | `backend/app/Domain/Access/LegalEntityContext.php` | `grantedIds`, `isGranted` | `backend/app/Domain/Legal/Modules/Workflows/ComplianceWorkflows.php` |
+| **Multi-Company Management.** A company's records are narrowed in the model itself. Where nothing was granted, nothing is found | `backend/app/Models/Concerns/CompanyScoped.php` | `scopeWithoutCompanyScope` | `backend/app/Models/ClosingPackage.php`<br>`backend/app/Models/LegalFilingArtifact.php` |
+| **Multi-Company Management.** Which company somebody works in, kept from one visit to the next | `backend/app/Domain/Access/ScopeSelection.php` | `resolve`, `remember` | `backend/app/Domain/Legal/Officer/OnBehalfOf.php` |
+| **Permissions & Security.** The one list of permissions, and which of them opens a figure or a file | `backend/app/Domain/Access/Permissions.php` | `catalogue`, `figuresNeed`, `filesNeed` | `backend/app/Domain/Approvals/ApprovalOperation.php`<br>`backend/app/Domain/Legal/Officer/Steps/TheBooks.php` |
+| **Permissions & Security.** A right that holds in one company and not in the next | `backend/app/Domain/Access/CompanyAuthority.php` | `holds`, `holdsForEntity`, `companyIdsHolding` | `backend/app/Domain/Approvals/ApprovalGate.php`<br>`backend/app/Domain/Legal/Closing/ClosingAuthority.php` |
+| **Permissions & Security.** The password again, before an act that matters | `backend/app/Http/Middleware/EnsureRecentAuthentication.php` | `handle` | `backend/bootstrap/app.php` |
+| **Audit Logs.** Who did what to which record. Secrets are taken out before it is written | `backend/app/Domain/Access/AuditLogger.php` | `log` | `backend/app/Domain/Legal/Officer/OfficerMandates.php`<br>`backend/app/Domain/Legal/Outward/OutwardDoor.php` |
+
+### Odoo
+
+| What it is | Where | Calls | Used by |
+|---|---|---|---|
+| **Multi-Account Odoo Integration.** What is read, model by model, and which columns | `backend/app/Domain/Odoo/ModelRegistry.php` | `all`, `syncOrder` | `backend/app/Console/Commands/GenerateCapabilityDoc.php` |
+| **Multi-Account Odoo Integration.** The only way to ask an Odoo. It can ask and nothing else | `backend/app/Domain/Odoo/Contracts/OdooProvider.php` | `searchRead`, `readGroup`, `version` | nothing in the centre |
+| **Multi-Account Odoo Integration.** Which version and edition an account runs, where it is hosted, and whether that was ever tried | `backend/app/Domain/Odoo/ServerIdentity.php` | `of`, `support` | `backend/app/Console/Commands/GenerateCapabilityDoc.php` |
+| **Multi-Account Odoo Integration.** The server addresses the owner allowed, an own domain among them | `backend/app/Domain/Odoo/HostApprovals.php` | `isApproved`, `approve` | nothing in the centre |
+| **Multi-Account Odoo Integration.** Whose books an entity has, and why two sets of them are not added | `backend/app/Domain/Legal/EntityBooks.php` | `verifiedCompanies`, `whyNothingCanBeAdded` | `backend/app/Domain/Legal/Derived/DerivedFigures.php` |
+
+### Books and papers that do not come from Odoo
+
+| What it is | Where | Calls | Used by |
+|---|---|---|---|
+| **Manual entry.** An entry typed for an entity without Odoo. A second entry undoes it | `backend/app/Domain/Legal/Books/TypedEntries.php` | `book`, `reverse` | `backend/app/Http/Controllers/Api/V1/Legal/EntityEntriesController.php` |
+| **Excel and CSV.** Entries out of a file, looked at before they count | `backend/app/Domain/Legal/Books/EntriesImport.php` | `read`, `accept`, `close` | `backend/app/Http/Controllers/Api/V1/Legal/EntityBooksController.php` |
+| **Excel and CSV.** The records of a company out of a file, shown before they are taken | `backend/app/Domain/Legal/Intake/RecordsImport.php` | `preview`, `take` | `backend/app/Http/Controllers/Api/V1/Legal/EntityIntakeController.php` |
+| **Documents.** One way in for every file. Its size and kind are checked, it is scanned, sealed and read | `backend/app/Domain/Ai/Attachments/Attachments.php` | `storeForLegalEntity`, `storeForLegalSource`, `extract` | `backend/app/Http/Controllers/Api/V1/Legal/LegalDocumentController.php`<br>`backend/app/Http/Controllers/Api/V1/Legal/SourceTextController.php` |
+
+### Figures
+
+| What it is | Where | Calls | Used by |
+|---|---|---|---|
+| **Financial Intelligence.** A profit and loss account, a balance sheet or a cash statement | `backend/app/Domain/Reporting/Statements/FinancialStatements.php` | `of` | `backend/app/Providers/Legal/BooksFilingFigures.php`<br>`backend/app/Providers/Legal/BooksSnapshot.php` |
+| **Financial Intelligence.** What was posted, account by account | `backend/app/Domain/Reporting/Statements/LedgerBalances.php` | `accounts`, `movements` | `backend/app/Domain/Consolidation/CompanyAccounts.php`<br>`backend/app/Domain/Consolidation/Working/Reconciliation.php` |
+| **Financial Intelligence.** The tax the books posted. It is never worked out from a rate | `backend/app/Domain/Reporting/Statements/RecordedTax.php` | `of` | `backend/app/Providers/Legal/BooksSnapshot.php`<br>`backend/app/Providers/Legal/TaxMeasures.php` |
+| **Financial Intelligence.** Where the tax settings and the books disagree | `backend/app/Domain/Tax/TaxConsistency.php` | `findings`, `registrationFindings` | `backend/app/Http/Controllers/Api/V1/Legal/LegalTaxRegistrationController.php`<br>`backend/app/Providers/Legal/TaxMissingData.php` |
+| **Business Intelligence.** Every metric with its definition, its version and the permission it takes | `backend/app/Domain/Intelligence/MetricRegistry.php` | `get`, `permitted`, `version` | `backend/app/Providers/Legal/BooksOfDealings.php`<br>`backend/app/Providers/Legal/BooksSnapshot.php` |
+| **Business Intelligence.** A question over the mirrored records | `backend/app/Domain/Intelligence/QueryEngine.php` | `run` | `backend/app/Http/Support/ObservedFootprint.php`<br>`backend/app/Providers/Legal/BooksOfDealings.php` |
+| **Business Intelligence.** A figure that says whether it was measured, estimated or cannot be had, and why | `backend/app/Domain/Analytics/Support/Metric.php` | `ok`, `estimated`, `unavailable` | `backend/app/Domain/Legal/EntityBooks.php`<br>`backend/app/Domain/Legal/Derived/DerivedFigures.php` |
+| **Data Quality Center.** The checks of the books, each with its method and how sure it is | `backend/app/Domain/Intelligence/Audit/BooksAudit.php` | `run`, `examine`, `readableBy` | `backend/app/Http/Controllers/Api/V1/Legal/BooksAuditController.php`<br>`backend/app/Providers/Legal/BooksLedgerReview.php` |
+| **Data Quality Center.** What is wrong with the data itself | `backend/app/Domain/Quality/QualityCenter.php` | `report` | `backend/app/Domain/Ai/Executives/Steps/Evidence.php` |
+| **Data Quality Center.** What the legal records lack, said on the same page | `backend/app/Domain/Quality/LegalReadiness.php` | `lacking` | `backend/app/Providers/Legal/WhatRecordsLack.php` |
+| **Money.** An amount is a decimal with its currency. Two currencies are not added | `backend/app/Domain/Money/Money.php` | `of`, `plus`, `rounded` | `backend/app/Domain/Legal/Risk/PenaltySchedule.php` |
+| **Money.** A rate that is not there is said to be missing | `backend/app/Domain/Money/CurrencyConverter.php` | `convert`, `rateOn` | `backend/app/Domain/Legal/Derived/DerivedFigures.php`<br>`backend/app/Domain/Consolidation/Working/Rates.php` |
+| **Results that are kept.** A figure as it was worked out, with the versions it rests on | `backend/app/Domain/Support/CalculationArtifacts.php` | `keep`, `holding` | `backend/app/Providers/Legal/BooksSnapshot.php`<br>`backend/app/Providers/Legal/TaxWorkingRecords.php` |
+
+### Looking ahead
+
+| What it is | Where | Calls | Used by |
+|---|---|---|---|
+| **ABC Analysis.** Which few products or customers carry the most | `backend/app/Domain/Intelligence/Abc/AbcEngine.php` | `run` | `backend/app/Providers/Legal/DemandOfProducts.php` |
+| **Demand Forecasting.** A series carried on, with the method and the error it was chosen by | `backend/app/Domain/Intelligence/Forecast/ForecastEngine.php` | `project` | `backend/app/Http/Controllers/Api/V1/Legal/LegalThresholdController.php`<br>`backend/app/Http/Controllers/Api/V1/Legal/LegalRiskController.php` |
+| **Smart Reorder.** What to buy and how much | `backend/app/Domain/Intelligence/Reorder/ReorderEngine.php` | `recommend` | `backend/app/Providers/Legal/DemandOfProducts.php` |
+| **Cash Flow Forecast.** What comes in and goes out, and what is only supposed | `backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php` | `statement` | `backend/app/Domain/Ai/Executives/Steps/Liquidity.php`<br>`backend/app/Domain/Legal/Risk/PenaltyExposure.php` |
+| **Cash Flow Forecast.** Where tax that falls due comes into it | `backend/app/Domain/Intelligence/CashFlow/TaxLiabilitySource.php` | `fallingDue` | `backend/app/Providers/Legal/TaxDueInCash.php` |
+| **Cash Flow Forecast.** Where legal costs that were agreed come into it | `backend/app/Domain/Intelligence/CashFlow/LegalPaymentSource.php` | `agreed` | `backend/app/Providers/Legal/LegalCostsInCash.php` |
+| **What-if Analysis.** The business as it is, and as it would be under what somebody supposes | `backend/app/Domain/Intelligence/WhatIf/SimulationEngine.php` | `run`, `under` | `backend/app/Http/Support/LegalSimulation.php` |
+
+### Work, notices and reports
+
+| What it is | Where | Calls | Used by |
+|---|---|---|---|
+| **Dashboard Builder.** What can be put on a dashboard. The state of the legal centre is one of them | `backend/app/Domain/Dashboards/WidgetKind.php` | `catalogue`, `permissionFor` | `backend/app/Domain/Dashboards/DashboardRenderer.php` |
+| **Workflow Builder.** Steps somebody defines, each with the paper and the second person it wants | `backend/app/Domain/Legal/Modules/Workflows/ComplianceWorkflows.php` | none to begin with | `backend/app/Http/Controllers/Api/V1/Legal/ComplianceWorkflowController.php` |
+| **Workflow Builder.** The one list of work, whoever opened it | `backend/app/Domain/Legal/Work/TaskBoard.php` | `openFor`, `assign`, `move` | `backend/app/Domain/Legal/Officer/OfficerProposals.php`<br>`backend/app/Domain/Legal/Outward/OutwardDoor.php` |
+| **Workflow Builder.** The one gate for every yes. The centre built it and the rest of the platform uses it | `backend/app/Domain/Approvals/ApprovalGate.php` | `request`, `approve`, `consume` | `backend/app/Providers/Intelligence/PlannedCashDecisions.php`<br>`backend/app/Providers/Access/RecoveryApproval.php` |
+| **Notifications.** Every kind of notice, who gets it and when it is said again | `backend/app/Domain/Notifications/NotificationTypes.php` | `catalogue`, `permissionFor` | `backend/app/Providers/Legal/CentreNotices.php` |
+| **Notifications.** Sends a notice once, on the channels its reader chose | `backend/app/Domain/Notifications/NotificationDispatcher.php` | `dispatch` | `backend/app/Providers/Legal/ProductCaseNotices.php` |
+| **Reporting Engine.** Every report with its columns, its formats and what it takes to read it | `backend/app/Domain/Reporting/Definition/ReportCatalogue.php` | `get`, `permitted` | `backend/app/Http/Guardrails/GuardedExport.php`<br>`backend/app/Http/Controllers/Api/V1/Legal/LegalTaxWorkingController.php` |
+| **Reporting Engine.** Makes a file, records it, and ends its link | `backend/app/Domain/Reporting/ReportRunner.php` | `run`, `queue`, `runPackage` | `backend/app/Http/Controllers/Api/V1/Legal/ComplianceReportController.php`<br>`backend/app/Http/Controllers/Api/V1/Legal/CustomReportController.php` |
+| **Reporting Engine.** Writes the file, in each of its formats | `backend/app/Domain/Reporting/ReportWriter.php` | `write`, `safeCell` | `backend/app/Http/Controllers/Api/V1/Legal/FilingDocumentController.php` |
+| **Search.** One box for every record, each kind behind its own permission | `backend/app/Domain/Business/GlobalSearch.php` | `run`, `within` | `backend/app/Domain/Legal/Workspace/LegalSearch.php`<br>`backend/app/Providers/LegalServiceProvider.php` |
+| **Days.** Today, and where a day begins, where the business is | `backend/app/Domain/Analytics/Support/BusinessTime.php` | `today`, `window` | `backend/app/Jobs/WatchLegalEntity.php` |
+| **Days.** Every day, week, month, quarter or year | `backend/app/Domain/Analytics/Support/Recurrence.php` | `slot` | `backend/app/Domain/Legal/Officer/OfficerMandates.php` |
+
+### The assistant
+
+| What it is | Where | Calls | Used by |
+|---|---|---|---|
+| **AI Model Benchmark.** The questions a model is measured with, those about the law among them | `backend/app/Domain/Ai/Benchmark/BenchmarkCorpus.php` | `cases`, `casesByFailure`, `version` | `backend/app/Domain/Ai/Benchmark/BenchmarkRunner.php` |
+| **AI Model Benchmark.** What a legal question is there to catch | `backend/app/Domain/Ai/Benchmark/LegalFailure.php` | none to begin with | `backend/app/Domain/Ai/Benchmark/BenchmarkTally.php` |
+| **The assistant.** Every specialist, declared in one list | `backend/app/Domain/Ai/Agents/AgentRegistry.php` | `get`, `forTask` | `backend/app/Domain/Ai/Executives/ExecutiveReview.php` |
+| **The assistant.** Every lookup. Its permission is asked for again each time | `backend/app/Domain/Ai/Tools/ToolRegistry.php` | `invoke`, `permissionOf` | `backend/app/Domain/Ai/Answer/Answerer.php` |
+| **The assistant.** What may leave for a provider, decided before anything is sent | `backend/app/Domain/Ai/Privacy/OutboundPolicy.php` | `decide`, `protectedMode` | `backend/app/Domain/Ai/Routing/Router.php` |
+| **The assistant.** Money is set aside before a model is asked | `backend/app/Domain/Ai/Budget/BudgetKeeper.php` | `reserve`, `settle` | `backend/app/Domain/Ai/Research/RuleDrafter.php`<br>`backend/app/Domain/Ai/Research/ChangeExplainer.php` |
+
+### The web
+
+| What it is | Where | Calls | Used by |
+|---|---|---|---|
+| **The web.** What is chosen for every page: companies, days, currency, and for the centre country, activity and day | `backend/resources/js/stores/filters.js` | `useFilterStore`, `legalQuery` | `backend/resources/js/composables/useLegalScope.js` |
+| **The web.** Who is signed in and what they may do | `backend/resources/js/stores/auth.js` | `useAuthStore` | `backend/resources/js/components/legal/LegalTrail.vue` |
+| **The web.** Asking the server, and the answer that comes too late | `backend/resources/js/composables/useResource.js` | `useResource` | `backend/resources/js/composables/useEntityRecord.js` |
+| **The web.** Loading, nothing, an error, not allowed, nobody can tell | `backend/resources/js/components/ResourceState.vue` | none to begin with | `backend/resources/js/components/legal/ApprovalDialog.vue` |
+| **The web.** Words in both languages, and numbers, dates and amounts as each language writes them | `backend/resources/js/i18n/index.js` | `useI18n` | `backend/resources/js/composables/useDialog.js` |
+| **The web.** One form in a dialog, with what the server refused beside the field | `backend/resources/js/composables/useDialog.js` | `useDialog` | `backend/resources/js/components/legal/LegalDialog.vue` |
+
+### The phone
+
+| What it is | Where | Calls | Used by |
+|---|---|---|---|
+| **The phone.** The one way to the server, with the password question where an act asks for it | `mobile/lib/core/api_client.dart` | `ApiClient` | `mobile/lib/data/audit_repository.dart` |
+| **The phone.** Who is signed in, and what is chosen for every page | `mobile/lib/state/app_state.dart` | `AuthController`, `FiltersController` | `mobile/lib/ui/screens/legal/legal_page.dart` |
+| **The phone.** Loading, nothing, an error, not allowed, nobody can tell. An answer that comes too late is dropped | `mobile/lib/ui/widgets/states.dart` | `LoadState` | `mobile/lib/ui/screens/legal/legal_page.dart` |
+| **The phone.** Words in both languages | `mobile/lib/l10n/strings.dart` | none to begin with | `mobile/lib/ui/screens/legal/legal_page.dart` |
+
+Nothing in the centre asks an Odoo. It reads what was mirrored, and
+`backend/tests/Architecture/LegalCodeNeverReachesOdooTest.php` finds the line that would do otherwise.
+
+## What is easily written twice
+
+Each of these was close at hand for somebody in a hurry. A test finds each of them.
+
+| What | What there is instead | Found by |
+|---|---|---|
+| A second converter, trail, approval gate or writer of files, or another way to ask a model | The rows above | `backend/tests/Architecture/SharedServicesAreNotCopiedTest.php` |
+| A second way in for files, or a second list of what may be uploaded | `Attachments` | `backend/tests/Architecture/OneDocumentPipelineTest.php` |
+| A file handed out past the check of who may have it | `ReportRunner`, and `LegalDocumentDelivery` for papers | `backend/tests/Architecture/FilesLeaveByOneDoorTest.php` |
+| A sum over invoices or entries inside the centre | `MetricRegistry`, and `DerivedFigures` for one entity | `backend/tests/Architecture/LegalFiguresComeFromTheRegistryTest.php` |
+| A fourth kind of check beside those of the data, the books and the business | `BooksAudit` for the books | `backend/tests/Architecture/OneAuditEngineTest.php` |
+| A second assistant, or a specialist for each corner of the law | `AgentRegistry` | `backend/tests/Architecture/OneAssistantTest.php` |
+| Files, exports, a clock, rules or approvals of its own for one area of compliance | What all areas share | `backend/tests/Architecture/ComplianceModuleReuseTest.php` |
+| A notice the centre writes itself | `NotificationTypes` and a detector | `backend/tests/Architecture/LegalMonitoringBoundaryTest.php` |
+| A question put to Odoo from the centre | What was mirrored | `backend/tests/Architecture/LegalCodeNeverReachesOdooTest.php` |
+| The rule of a country written into the code | Approved rules | `backend/tests/Architecture/NoHardcodedCountryRuleTest.php` |
+| A second list of the countries of the world | One list on each client | `backend/tests/Architecture/OneRegisterOfPlacesTest.php` |
+| A module that uses another without saying so | The map of modules | `backend/tests/Architecture/ModuleBoundaryTest.php` |
+
+## What was missing at the start
+
+The inventory of the start ends each of its nine areas with what was not there. This is what became of it,
+in the same order. **Not there** is still missing today, and **In part** says which half is.
+
+### Documents, files and exports, then and now
+
+| Missing then | Now | Where |
+|---|---|---|
+| Reading a scan or a photograph | An engine that recognises Arabic and English on the server itself, in the one way in for files. What it reads is a proposal with the certainty of its page, and a page it could not read is named | `backend/app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php`<br>`backend/app/Domain/Ai/Attachments/Readers/ImageReader.php` |
+| A scan for malware, and a place apart for what it finds | A scanner that is part of the installation and off as shipped. Every file says whether it was scanned, and one that was stopped opens for nobody until a person decides | `backend/app/Domain/Ai/Attachments/Scanning/ClamAvScanner.php`<br>`backend/app/Domain/Ai/Attachments/Scanning/SetAside.php` |
+| Versions of a paper, the first of them unchanged | Each version is a file of its own with its fingerprint, and none is written over | `backend/app/Domain/Legal/Documents/DocumentRegister.php` |
+| A legal hold, and how long a paper is kept | Both stand on the paper. A hold keeps it whatever its day says | `backend/app/Domain/Legal/Documents/DocumentRegister.php`<br>`backend/app/Console/Commands/PruneLegalDocuments.php` |
+| Files sealed on the disk | The files that arrive and those that are made here, under a key that can be changed | `backend/app/Domain/Support/SealedFile.php`<br>`backend/app/Domain/Platform/EncryptedAtRest.php` |
+| Links to a data room that end and can be taken back | A link names whom it is for and ends on its day. It can be taken back, and it is found by its secret alone | `backend/app/Domain/Legal/DataRooms/RoomLinks.php`<br>`backend/app/Domain/Legal/DataRooms/RoomTerms.php` |
+| A paper that belongs to a legal entity and not to a conversation | The register of papers, over the same way in | `backend/app/Models/LegalDocument.php` |
+| Who took which file | A line in the trail for each | `backend/app/Http/Support/LegalDocumentDelivery.php` |
+| What kind of paper it is and what was read in it, with the place | What was read is a proposal with its passage until a person confirms it | `backend/app/Domain/Legal/Documents/DocumentReadings.php`<br>`backend/app/Domain/Legal/Documents/Reading/DocumentClassifier.php` |
+| Searching the words of papers | By name, kind and words. A paper whose words the reader may not see is left out and counted | `backend/app/Domain/Legal/Documents/DocumentSearch.php` |
+| Files other than CSV, Excel and PDF | XML, JSON, a package of several files, XBRL and inline XBRL | `backend/app/Domain/Reporting/ReportWriter.php` |
+| Anything that cannot be changed afterwards | Versions of papers, kept figures and the trail | `backend/app/Domain/Support/CalculationArtifacts.php`<br>`backend/app/Domain/Access/AuditSeal.php` |
+
+### The assistant, then and now
+
+| Missing then | Now | Where |
+|---|---|---|
+| A specialist for the law, with lookups | One specialist and its lookups, listed in `docs/v4/AI_CLCO_AND_APPROVALS.md` | `backend/app/Domain/Ai/Agents/AgentRegistry.php` |
+| A tool that acts | **Not there**, on purpose. The assistant reads. What has to be done is proposed by the legal officer and decided by a person | `backend/tests/Architecture/AiToolsAreReadOnlyTest.php`<br>`backend/app/Domain/Legal/Officer/OfficerProposals.php` |
+| Which specialist gave an answer | Kept with the answer, with the reason | `backend/app/Domain/Ai/Chat/Conversations.php` |
+| A spending limit for one company or for legal work | **Not there.** There is one limit for everybody together and one for each person | `backend/app/Domain/Ai/Budget/BudgetKeeper.php` |
+| That an answer has the shape its specialist declares | **Not there.** Nothing compares the two. What is checked in an answer are its figures and what it says about the law | `backend/app/Domain/Ai/Answer/FigureCheck.php`<br>`backend/app/Domain/Ai/Answer/LegalClaims.php` |
+| A store of texts a model looks things up in | **Not there**, on purpose: no copy of the business's own texts is made for a model. The law is looked up in the rules and the accepted texts, and what was decided before in the records themselves | `backend/app/Domain/Legal/Workspace/LawReading.php`<br>`backend/app/Domain/Legal/Workspace/Memory/CorporateMemory.php` |
+| A line in the trail when the assistant is asked, and when a test changes which model answers | **In part.** Both are written down where the question read legal records or the model was changed. Any other question is kept with its conversation only | `backend/app/Domain/Ai/Chat/Conversations.php`<br>`backend/app/Http/Controllers/Api/V1/AiBenchmarkController.php` |
+| Asking about a legal record, with its name kept back | An entity and an agreement can be asked about | `backend/app/Domain/Ai/Chat/AskedAbout.php`<br>`backend/app/Domain/Ai/Privacy/Minimiser.php` |
+| An answer that appears while it is written | **Not there.** An answer comes whole. The review by the executives comes a step at a time | `backend/app/Domain/Ai/Executives/ExecutiveReview.php` |
+
+### Money and tax, then and now
+
+| Missing then | Now | Where |
+|---|---|---|
+| Tax worked out from a rule | From approved rules only, beside the tax that was posted and never over it | `backend/app/Domain/Legal/Tax/TaxComputation.php`<br>`backend/app/Domain/Legal/Tax/CorporateTaxComputation.php` |
+| Rates, limits and rules with the days they hold | Versions of a rule, each with its days and its source | `backend/app/Models/LegalRuleVersion.php`<br>`backend/app/Domain/Legal/Rules/RuleEvaluator.php` |
+| Countries, their authorities, and where a company is registered | Registers that people fill in | `backend/app/Domain/Legal/JurisdictionRegistry.php`<br>`backend/app/Domain/Legal/Tax/TaxRegistrations.php` |
+| The currency a tax is paid in and how it is converted | Read out of the rule | `backend/app/Domain/Legal/Tax/TaxCurrency.php` |
+| An amount that is a range | **In part.** A penalty has a lower and an upper end where its rule leaves something open. `Money` itself is one amount | `backend/app/Domain/Legal/Risk/PenaltySchedule.php` |
+| Penalties and interest | Out of approved rules: once, or for each day or period, up to the limit of the rule | `backend/app/Domain/Legal/Risk/PenaltySchedule.php`<br>`backend/app/Domain/Legal/Tax/LatenessCharge.php` |
+| A place for legal work among the modules | Three: the legal centre, approvals and consolidation | `backend/tests/Architecture/ModuleBoundaryTest.php` |
+| Odoo's smallest step of a currency in a sum | **Not there.** It is read from Odoo and no sum uses it. Everything is rounded to the decimal places of the currency | `backend/app/Domain/Money/CurrencyPrecision.php` |
+| A sum that is told which account its rate comes from | **In part.** It is told the company, and finds the account through it. It cannot be told the account alone | `backend/app/Domain/Money/MoneySum.php` |
+| Writing an amount whose currency nobody recorded | It is written without a currency | `backend/app/Domain/Support/Figures.php` |
+
+### Companies, permissions and isolation, then and now
+
+| Missing then | Now | Where |
+|---|---|---|
+| The Odoo accounts of any list of companies, answered in one place | **In part.** The centre has one place for it. Outside it several classes still answer for themselves | `backend/app/Domain/Legal/EntityBooks.php`<br>`backend/app/Domain/Budgeting/BudgetScope.php`<br>`backend/app/Domain/Business/Subscriptions/SubscriptionSources.php` |
+| A guard over taking a scope off | Every place that does it is named with its reason | `backend/tests/Architecture/LegalEntityScopeOptOutTest.php`<br>`backend/tests/Architecture/EloquentScopeUnwrapTest.php` |
+| A guard that a record several companies share names its account | Asked of every table | `backend/tests/Architecture/EveryTableIsIsolatedTest.php` |
+| Permissions for legal work | A group of their own, and a right can hold for one company | `backend/app/Domain/Access/Permissions.php`<br>`backend/app/Domain/Access/CompanyAuthority.php` |
+| A place to keep a paper of one company | The register of papers | `backend/app/Domain/Legal/Documents/DocumentRegister.php` |
+| "Mine, or shared with others", said once | **Not there.** Three records say it, each for itself | `backend/app/Models/SavedAnalysis.php`<br>`backend/app/Models/Dashboard.php`<br>`backend/app/Models/WhatIfScenario.php` |
+| Records that end | Papers after the day somebody gave them, files that were made, and notices | `backend/app/Console/Commands/PruneLegalDocuments.php`<br>`backend/app/Console/Commands/PruneExports.php` |
+| A second boundary inside the database | **Not there.** PostgreSQL's row security is not used. The boundary is in the models, and every table has to say whose its rows are | `backend/tests/Architecture/EveryTableIsIsolatedTest.php` |
+
+### Figures, forecasts and checks, then and now
+
+| Missing then | Now | Where |
+|---|---|---|
+| A country on every figure | **In part.** What an entity's books add up to is asked for by country and state. A metric of the rest of the platform has no country | `backend/app/Domain/Legal/Derived/DerivedFigures.php` |
+| A figure as it stood on an earlier day | **In part.** A judgement is worked out again from what was read at the time. A metric reads the records of today | `backend/app/Domain/Legal/Status/EvaluationReplay.php` |
+| Versions of a calculation | Kept under the question it answered | `backend/app/Domain/Support/CalculationArtifacts.php` |
+| A score that shows its weights and what it leaves out | One, for compliance | `backend/app/Domain/Legal/Status/ComplianceScore.php` |
+| Figures of a company without Odoo | **In part.** The legal centre reads them behind the same door as the mirrored ones. The metrics and their questions read the mirror only | `backend/app/Domain/Legal/Derived/OwnBooks.php`<br>`backend/app/Domain/Intelligence/QueryEngine.php` |
+| A place for tax and legal costs in the cash forecast | One for each | `backend/app/Domain/Intelligence/CashFlow/TaxLiabilitySource.php`<br>`backend/app/Domain/Intelligence/CashFlow/LegalPaymentSource.php` |
+| Supposing another tax, another legal form or another place | The legal half of a scenario | `backend/app/Domain/Legal/Simulation/LegalScenarioLibrary.php` |
+| Checks of legal evidence | On the page of data quality with the rest | `backend/app/Domain/Quality/Checks/LegalRecords.php` |
+| From a figure to the legal record behind it | The same register of targets as for an invoice | `backend/app/Domain/Navigation/DrilldownRegistry.php` |
+| The legal module on the map of modules | It is on it | `backend/tests/Architecture/ModuleBoundaryTest.php` |
+| Review and approval of more than one figure | The one gate | `backend/app/Domain/Approvals/ApprovalGate.php` |
+
+### Odoo, then and now
+
+| Missing then | Now | Where |
+|---|---|---|
+| The files that hang on an Odoo document | **In part.** That there is one, and since when. The file itself is not fetched | `backend/app/Domain/Sync/Mappers/DocumentPaperMapper.php` |
+| Odoo's own history of who changed what | **Not there.** It is not read | `backend/app/Domain/Odoo/ModelRegistry.php` |
+| The users of an Odoo | **Not there.** An order names its salesperson and nothing more is read about them | `backend/app/Domain/Odoo/ModelRegistry.php` |
+| Which reading wrote a mirrored record | **Not there.** A record has the time it was read, and every reading has the time it ran | `backend/app/Domain/Sync/SyncRunner.php` |
+| A trail that shows whether somebody changed it | **In part.** The trail is sealed and checked by the clock. Mirrored records have no seal | `backend/app/Domain/Access/AuditSeal.php`<br>`backend/app/Domain/Access/AuditTrail.php` |
+| Keeping records for years | **In part.** Papers have it. They belong to the legal entity and stay when an Odoo account is removed. Mirrored records have no day until which they are kept, but an account that holds any cannot be removed in one step | `backend/app/Console/Commands/PruneLegalDocuments.php`<br>`backend/app/Domain/Odoo/ConnectionRetention.php` |
+| Nine kinds of record that cannot say they were removed in Odoo | **Not there.** Companies, currencies and their rates, accounts, journals, product categories, costs by company, warehouses and locations stay as they were last read | `backend/app/Models/Concerns/MirrorsOdoo.php` |
+| A true word about `product.template`, which the documents called mirrored | `docs/ODOO_INTEGRATION.md` says now that it has no step of its own | `backend/app/Domain/Odoo/ModelRegistry.php` |
+| Which Odoo the platform really ran against | As before: version 19.0 over JSON-2 and no other. Each account says whether its version was ever tried | `backend/app/Domain/Odoo/ServerIdentity.php` |
+| Asking by the clock whether the key may still only read | **Not there.** It is asked when somebody checks an account, and by hand with `odoo:verify-readonly` | `backend/app/Domain/Odoo/ReadOnlyRights.php`<br>`backend/app/Domain/Sync/AccountCheck.php` |
+
+### The web, then and now
+
+| Missing then | Now | Where |
+|---|---|---|
+| One entry with pages of its own beneath | One, and the list of its pages is kept in one place | `backend/resources/js/router.js`<br>`backend/resources/js/lib/legalModules.js` |
+| Old addresses that still lead somewhere | The old page of tax settings leads to its new place | `backend/resources/js/router.js` |
+| Country, activity and day, kept from page to page | In the one store of what was chosen | `backend/resources/js/stores/filters.js` |
+| Lists that follow a change of company | The lists of the centre are built on one that does | `backend/resources/js/composables/useLegalList.js` |
+| One component for a list of facts | It is there | `backend/resources/js/components/legal/FactList.vue` |
+| The way back from a record | In the address, so it survives a reload | `backend/resources/js/components/legal/LegalTrail.vue`<br>`backend/resources/js/lib/legalTrail.js` |
+| One place to read and decide a request | The same dialog wherever a request can be decided | `backend/resources/js/components/legal/ApprovalDialog.vue` |
+| How much waits, in the menu | One number beside the entry | `backend/resources/js/components/SideNav.vue` |
+| "Nobody can tell" as a state of its own | It is neither empty nor an error | `backend/resources/js/components/StateBlock.vue` |
+| Words for a centre of this size | Still one dictionary for each language, and a test holds the two together | `backend/resources/js/i18n/en.js`<br>`backend/resources/js/i18n/i18n.test.mjs` |
+| A dialog that keeps the keyboard inside | Tab stays in it, Escape closes the one on top, and the keyboard goes back to where it was | `backend/resources/js/lib/openDialogs.js`<br>`backend/resources/js/components/UiModal.vue` |
+| A title for each page in the tab of the browser, and an answer when a page cannot be loaded | **Not there.** Every page carries the name of the application | `backend/resources/js/router.js` |
+| A mark for the legal centre | A balance | `backend/resources/js/components/UiIcon.vue` |
+
+### Approvals, notices and work in the background, then and now
+
+| Missing then | Now | Where |
+|---|---|---|
+| An approval bound to exactly what was asked | By the fingerprint of the content | `backend/app/Domain/Approvals/ApprovalGate.php`<br>`backend/app/Domain/Approvals/ApprovalDigest.php` |
+| Two people | Declared for each kind of act, and the owner can ask for it elsewhere | `backend/app/Domain/Approvals/ApprovalOperation.php` |
+| Reminders that climb, and work that is handed on | Once, to the people who can act. Work of any kind is on one list | `backend/app/Domain/Notifications/NoticeEscalation.php`<br>`backend/app/Domain/Legal/Work/TaskBoard.php` |
+| E-mail and WhatsApp | **In part.** E-mail goes out once a mail service is connected. WhatsApp is named and cannot be switched on, because nothing here sends through it | `backend/app/Domain/Notifications/Channels/EmailChannel.php`<br>`backend/app/Domain/Notifications/Channels/WhatsAppChannel.php` |
+| Advise, ask or stop, by company, place and kind of act | The closest policy speaks | `backend/app/Domain/Legal/Guardrails/ModeResolver.php` |
+| Holidays, and days that move because of them | Lists of holidays with their source | `backend/app/Domain/Legal/Calendar/WorkingDays.php`<br>`backend/app/Domain/Legal/Obligations/DeadlineResolver.php` |
+| A notice that was declared and that nothing ever asks for | Found by a test | `backend/tests/Architecture/NotificationScheduleTest.php` |
+| A duty with a day, a person and an end | Duties, and tasks beside them | `backend/app/Models/LegalObligation.php`<br>`backend/app/Domain/Legal/Work/TaskBoard.php` |
+| Every quarter and every year | One reading of them for reports, the officer and the watch over entities | `backend/app/Domain/Analytics/Support/Recurrence.php` |
+| Work in the background that gave up | It is counted and somebody is told | `backend/app/Domain/Legal/Work/WorkFailures.php` |
+| The trail of one company | It is read under the grants of the records it is about | `backend/app/Http/Controllers/Api/V1/Admin/AuditLogController.php` |
+
+### The phone, then and now
+
+| Missing then | Now | Where |
+|---|---|---|
+| Legal work on the phone at all | Every page of the centre, in the same groups as on the web | `mobile/lib/ui/screens/legal/legal_modules.dart` |
+| One entry with pages beneath it | One entry, with a navigation of its own inside | `mobile/lib/ui/screens/legal/legal_nav.dart` |
+| Asking for the permission again when a page is opened directly | The phone has no addresses. What a notice leads to asks the server like any other page | `mobile/lib/ui/screens/legal/legal_page.dart` |
+| Country, activity and day | Kept with the rest of what was chosen | `mobile/lib/state/legal_scope.dart` |
+| Approvals | Read in full and decided there too | `mobile/lib/ui/screens/legal/approval_sheet.dart` |
+| The trail | **In part.** A record shows its own history. The trail of the whole platform is on the web only | `mobile/lib/ui/screens/legal/record_trail.dart` |
+| An answer that comes after the company was changed | It is dropped | `mobile/lib/ui/widgets/states.dart` |
+| Papers | Taken in, read and passed on | `mobile/lib/ui/screens/legal/documents_screen.dart`<br>`mobile/lib/data/file_source.dart` |
+| A way to the page of users | Under the settings | `mobile/lib/ui/screens/settings_screen.dart` |
+| A true list of what stands on which client | `docs/v4/LEGAL_NAVIGATION_AND_PARITY.md`, held by a test | `backend/resources/js/pages/legal/parityDocument.test.mjs` |
+
+---
+
+# The inventory of the start
 
 Required by `MASTER_V4.md` §34, produced at milestone **M0**.
 
@@ -1967,7 +2268,7 @@ reaches it decides, and `REQUIREMENT_COMPLETION_MATRIX.md` records what was actu
 
 ## BI, metrics, dimensions, cash flow, what-if, budgets, data quality
 
-### Metric registry — the single declaration of every figure the platform can produce (93 metrics, verified by `grep -cP "^\s+id: '" MetricRegistry.php`)
+### Metric registry — the single declaration of every figure the platform can produce (how many there are: `grep -cP "^\s+id: '" MetricRegistry.php`)
 
 **Where** — backend/app/Domain/Intelligence/MetricRegistry.php (2296 lines), backend/app/Domain/Intelligence/MetricDefinition.php
 

@@ -20,13 +20,21 @@ final class StandInConnector implements FilingConnector
     /** Whether the authority's system answers. */
     public static bool $answers = true;
 
+    /** @var array{reference: ?string, acknowledgement: array<string, mixed>}|null what it answers a document with, where that is what a test is about */
+    public static ?array $acknowledgement = null;
+
     /** @var array{outcome: string, on: string, reason: ?string, answer: array<string, mixed>}|null */
     public static ?array $decision = null;
+
+    /** @var list<array{0: string, 1: string}> through which connection it was asked about what, by the number it gave */
+    public static array $asked = [];
 
     public static function reset(): void
     {
         self::$received = [];
+        self::$asked = [];
         self::$answers = true;
+        self::$acknowledgement = null;
         self::$decision = null;
     }
 
@@ -38,11 +46,17 @@ final class StandInConnector implements FilingConnector
 
         self::$received[] = $envelope;
 
-        return ['reference' => 'STANDIN-'.count(self::$received), 'acknowledgement' => ['received' => true, 'status' => 'accepted for processing']];
+        return self::$acknowledgement ?? ['reference' => 'STANDIN-'.count(self::$received), 'acknowledgement' => ['received' => true, 'status' => 'accepted for processing']];
     }
 
     public function outcomeOf(LegalFilingEndpoint $endpoint, string $reference): ?array
     {
+        self::$asked[] = [(string) $endpoint->connector, $reference];
+
+        if (! self::$answers) {
+            throw new RuntimeException('No answer about '.$reference.'.');
+        }
+
         return self::$decision;
     }
 }

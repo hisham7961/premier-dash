@@ -125,19 +125,35 @@ class ReadInItsPaper extends StatelessWidget {
         if (one['state'] != 'waits') one,
     ];
     final count = formatsOf(context).count;
+    final hidden = countOf(read['amounts_withheld']);
 
     return RowsCard(
       title: _w(strings, 'title'),
-      note: waiting.isEmpty ? null : _w(strings, 'subtitle'),
+      note: waiting.isEmpty
+          ? null
+          : [
+              _w(strings, 'subtitle'),
+              if (read['from_a_picture'] == true) _w(strings, 'recognised'),
+            ].join(' '),
       empty: read['read'] != true
           ? _w(strings, 'notRead')
           : read['withheld'] == true
           ? _w(strings, 'withheld', {'n': count(countOf(read['waiting']))})
+          : hidden > 0
+          ? null
           : all.isEmpty
           ? _w(strings, 'nothing')
           : _w(strings, 'allDone'),
       rows: [for (final one in waiting) _row(context, one)],
       foot: [
+        if (hidden > 0)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
+            child: ProseText(
+              _w(strings, 'amountsWithheld', {'n': count(hidden)}),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
         if (settled.isNotEmpty)
           FoldedPart(
             title: _w(strings, 'settled', {'n': count(settled.length)}),

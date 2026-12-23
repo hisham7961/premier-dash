@@ -21,6 +21,13 @@ final class AuditWatcher implements Watcher
 
     public function look(Look $at): Sightings
     {
+        $why = $at->whyNoDocuments();
+
+        if ($why !== null) {
+            // The years are audited over the tax on what was invoiced, which entries do not carry.
+            return (new Sightings)->couldNotLook($why);
+        }
+
         $covering = LegalAuditRun::query()
             ->where('legal_entity_id', $at->entityId())
             // The one over the books of the year. Another subject over the same days does not stand for it.
@@ -29,7 +36,7 @@ final class AuditWatcher implements Watcher
             ->whereDate('scope_to', '>=', $at->to);
 
         if ($at->companyIds === [] || $covering->clone()->where('state', LegalAuditRun::COMPLETE)->exists()) {
-            // With no books there is nothing to audit, which the record of the look says by itself.
+            // A company that was left out is named with its reason, and nothing of it can be audited.
             return new Sightings;
         }
 

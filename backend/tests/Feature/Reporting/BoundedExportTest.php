@@ -122,6 +122,17 @@ final class BoundedExportTest extends TestCase
         self::assertStringContainsString('Queued Product', (string) $export->file()?->contents());
     }
 
+    /** Nothing was sold that month. That is an answer, so it is a file, with its headings and no row. */
+    #[Test]
+    public function a_report_of_a_month_in_which_nothing_happened_is_a_file_all_the_same(): void
+    {
+        $id = $this->actingAs($this->exporter())->postJson('/api/v1/exports', [
+            'report' => 'sales_by_product', 'format' => 'csv', 'from' => '2020-01-01', 'to' => '2020-01-31',
+        ])->assertCreated()->assertJsonPath('data.row_count', 0)->json('data.id');
+
+        self::assertStringContainsString('Revenue (orders)', (string) ReportExport::query()->findOrFail($id)->file()?->contents());
+    }
+
     #[Test]
     public function a_report_cancelled_before_a_worker_sees_it_is_never_built(): void
     {
@@ -215,6 +226,36 @@ final class BoundedExportTest extends TestCase
         self::assertSame(ReportExport::FAILED, $fresh?->status);
         self::assertNotNull($fresh?->error);
         self::assertNotNull($fresh?->completed_at);
+    }
+
+    /**
+     * The place the files are kept in was asked for before anything was watched over, so where it could not
+     * be reached the report stood there being written until somebody gave up on it.
+     */
+    #[Test]
+    public function a_report_with_nowhere_to_be_kept_says_that_it_failed(): void
+    {
+        config(['premier.exports.disk' => 'a_disk_that_is_not_there']);
+        Queue::fake();
+
+        $id = $this->actingAs($this->exporter())->postJson('/api/v1/exports', [
+            'report' => 'sales_by_product', 'format' => 'csv',
+            'from' => '2026-06-01', 'to' => '2026-06-30', 'mode' => 'async',
+        ])->assertStatus(202)->json('data.id');
+
+        try {
+            $this->runJobFor($id);
+            self::fail('A worker that is not told of it does not try again.');
+        } catch (\InvalidArgumentException) {
+            // The queue hears of it, and tries once more.
+        }
+
+        $export = ReportExport::query()->findOrFail($id);
+
+        self::assertSame(ReportExport::FAILED, $export->status);
+        self::assertNotNull($export->error);
+        self::assertNotNull($export->completed_at);
+        self::assertNull($export->file_path);
     }
 
     // ------------------------------------------------- what happens between two rows

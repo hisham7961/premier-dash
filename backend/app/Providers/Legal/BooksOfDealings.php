@@ -19,6 +19,7 @@ use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DealingLine;
 use App\Domain\Legal\Derived\DealingsInTheBooks;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\ExchangeRates;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Models\Invoice;
@@ -65,10 +66,14 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
 
     public function __construct(private QueryEngine $engine, private RecordSets $books) {}
 
-    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader, ?string $by = null, ?string $every = null): array|Metric
+    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader, ?string $by = null, ?string $every = null, ?ExchangeRates $at = null): array|Metric
     {
         if ($reader !== null && MetricRegistry::readableBy($reader, [self::SOLD]) === []) {
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
+        }
+
+        if ($at !== null) {
+            return $this->salesAt($at, $companies, $from, $to, $currency, $by, $every);
         }
 
         $result = $this->books->ask(
@@ -113,7 +118,53 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
         return array_values($lines);
     }
 
-    public function payments(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): array
+    /**
+     * The same rows, with each day brought in at a rate the engine does not know: the one an authority
+     * published for it. The engine adds each day up in the currency its books are kept in, so nothing is
+     * counted here on other terms than everywhere else.
+     *
+     * @param  list<int>  $companies
+     * @return list<array<string, mixed>>|Metric
+     */
+    private function salesAt(ExchangeRates $at, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $by, ?string $every): array|Metric
+    {
+        $lines = [];
+
+        foreach (DB::table('companies')->whereIn('id', $companies)->orderBy('id')->get(['id', 'currency_code'])->groupBy('currency_code') as $own => $some) {
+            $days = $this->sales($some->pluck('id')->map(intval(...))->all(), $from, $to, (string) $own, null, $by, self::EVERY_DAY);
+
+            if ($days instanceof Metric) {
+                return $days;
+            }
+
+            foreach ($days as $day) {
+                $about = [
+                    ...array_intersect_key($day, ['country' => true, 'state' => true, 'customer' => true]),
+                    ...($every === null ? [] : ['on' => substr($day['on'], 0, self::GRAINS[$every][1])]),
+                ];
+                $key = implode('|', $about);
+                $lines[$key] ??= [
+                    ...$about, 'invoices' => 0, 'credit_notes' => 0, 'invoiced' => new MoneySum($currency, $at), 'credited' => new MoneySum($currency, $at),
+                ];
+
+                // A day with none of them needs no rate, and is no reason to say that one is missing.
+                foreach (array_filter(['invoiced' => $day['invoices'], 'credited' => $day['credit_notes']]) as $which => $documents) {
+                    if (! $day[$which]->isAvailable()) {
+                        return $day[$which];
+                    }
+
+                    $lines[$key][$which === 'invoiced' ? 'invoices' : 'credit_notes'] += $documents;
+                    $lines[$key][$which]->add((string) $day[$which]->decimal(), (string) $own, CarbonImmutable::parse($day['on']));
+                }
+            }
+        }
+
+        return array_map(static fn (array $line): array => [
+            ...$line, 'invoiced' => Metric::summed($line['invoiced']), 'credited' => Metric::summed($line['credited']),
+        ], array_values($lines));
+    }
+
+    public function payments(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?ExchangeRates $at = null): array
     {
         $groups = self::settled($companies, $from, $to)
             ->where('moved.is_internal_transfer', false)
@@ -132,7 +183,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
                 'country' => $group->country === null ? null : (string) $group->country,
                 'in_cash' => (bool) $group->in_cash,
                 'payments' => 0,
-                'total' => self::sum($currency),
+                'total' => self::sum($currency, $at),
                 'largest' => Metric::ok(Money::zero($currency)),
             ];
             $day = CarbonImmutable::parse((string) $group->on_day);
@@ -140,7 +191,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
             $rows[$key]['total']->add((string) $group->total, (string) $group->currency_code, $day, (int) $group->company_id);
 
             // One day, one currency and one company share a rate, so the largest before it is the largest after.
-            $one = Metric::summed(self::sum($currency)->add((string) $group->largest, (string) $group->currency_code, $day, (int) $group->company_id));
+            $one = Metric::summed(self::sum($currency, $at)->add((string) $group->largest, (string) $group->currency_code, $day, (int) $group->company_id));
             $rows[$key]['largest'] = self::larger($rows[$key]['largest'], $one);
         }
 
@@ -153,7 +204,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
         ];
     }
 
-    public function ownEntities(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): array
+    public function ownEntities(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?ExchangeRates $at = null): array
     {
         $groups = $this->withOwn($entity, $companies, $from, $to)
             ->selectRaw('party.counterparty_legal_entity_id as entity_id, dealing.flow as side, dealing.company_id, dealing.currency_code, dealing.on_day')
@@ -165,7 +216,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
 
         foreach ($groups as $group) {
             $key = $group->entity_id.'|'.$group->side;
-            $rows[$key] ??= ['entity_id' => (int) $group->entity_id, 'side' => (string) $group->side, 'documents' => 0, 'amount' => self::sum($currency)];
+            $rows[$key] ??= ['entity_id' => (int) $group->entity_id, 'side' => (string) $group->side, 'documents' => 0, 'amount' => self::sum($currency, $at)];
             $rows[$key]['documents'] += (int) $group->documents;
             $rows[$key]['amount']->add((string) $group->amount, (string) $group->currency_code, CarbonImmutable::parse((string) $group->on_day), (int) $group->company_id);
         }
@@ -300,9 +351,9 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
             : $query->whereRaw('('.$column.') = ?', [strtoupper($country)]);
     }
 
-    private static function sum(string $currency): MoneySum
+    private static function sum(string $currency, ?ExchangeRates $at): MoneySum
     {
-        return new MoneySum($currency, CurrencyConverter::make());
+        return new MoneySum($currency, $at ?? CurrencyConverter::make());
     }
 
     private static function plus(Metric $one, Metric $other): Metric

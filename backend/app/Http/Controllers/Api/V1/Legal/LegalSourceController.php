@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Fetch\ReadOnRequest;
+use App\Domain\Legal\Fetch\Search\SourceFinds;
 use App\Domain\Legal\Monitoring\SourceHealth;
 use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Domain\Legal\Monitoring\UncomparedTexts;
@@ -19,6 +20,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
+use App\Models\LegalSourceFind;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -123,6 +125,7 @@ class LegalSourceController extends Controller
                 'authority:id,jurisdiction_id,name,name_ar',
                 'versions' => fn ($q) => $q->orderByRaw('effective_from DESC NULLS LAST')->orderByDesc('id'),
                 'versions.lastComparison.comparer:id,name',
+                'versions.text:id,picture_pages',
             ])
             ->whereKey($source)
             ->first();
@@ -181,7 +184,7 @@ class LegalSourceController extends Controller
         return response()->json(['data' => $this->present($named)]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, SourceFinds $finds): JsonResponse
     {
         $data = $request->validate([
             'country_code' => ['required', 'string', 'size:2'],
@@ -197,12 +200,20 @@ class LegalSourceController extends Controller
             'text_is_permitted' => ['nullable', 'boolean'],
             'terms_note' => ['nullable', 'string', 'max:4000'],
             'staleness_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            // What a search brought up, where the source is made of it. It is as unreviewed as any other.
+            'found' => ['nullable', 'integer'],
         ]);
 
-        [$source, $problems] = $this->registry->register($data, $request->user());
+        [$source, $problems] = $finds->takeUp(
+            $request->integer('found') ?: null,
+            LegalSourceFind::SOURCE,
+            $request->integer('jurisdiction_id') ?: null,
+            $request->user(),
+            fn (): array => $this->registry->register($data, $request->user()),
+        );
 
         if ($source === null) {
-            return $this->saysNo('legal.source_rejected', $problems, in_array('unknown:jurisdiction', $problems, true) || in_array('unknown:authority', $problems, true)
+            return $this->saysNo('legal.source_rejected', $problems, array_intersect(['unknown:jurisdiction', 'unknown:authority', SourceFinds::UNKNOWN], $problems) !== []
                 ? 404
                 : 422);
         }
@@ -213,6 +224,7 @@ class LegalSourceController extends Controller
             'trust_tier' => $source->trust_tier,
             // The host, not the URL: a path can carry a query string, and §8 asks for redacted logs.
             'fetch_host' => $source->fetch_host,
+            ...($source->legal_source_find_id === null ? [] : ['found_by_search' => (int) $source->legal_source_find_id]),
         ], $request->user());
 
         return response()->json(['data' => $this->present($source->fresh())], 201);
@@ -766,7 +778,7 @@ class LegalSourceController extends Controller
     /** @return array<string, mixed> */
     private function presentVersion(LegalSourceVersion $version, ?bool $isVerified = null): array
     {
-        $version->loadMissing('lastComparison.comparer:id,name');
+        $version->loadMissing(['lastComparison.comparer:id,name', 'text:id,picture_pages']);
         $isVerified ??= LegalSourceVersion::query()->whereKey($version->id)->verified()->exists();
 
         return [
@@ -807,6 +819,8 @@ class LegalSourceController extends Controller
             // Whether the words were read, uploaded or typed, and which kept copy they are.
             'text_came_from' => $version->text_came_from,
             'legal_source_text_id' => $version->legal_source_text_id === null ? null : (int) $version->legal_source_text_id,
+            // Pages of that copy that are pictures. What stands on them is not in `original_text`.
+            'picture_pages' => $version->text?->picture_pages,
             'approval_id' => $version->approval_id === null ? null : (int) $version->approval_id,
             'is_frozen' => $version->isFrozen(),
             'is_citable' => $version->isCitable(),

@@ -18,4 +18,13 @@ interface KeepsStepsApart
 {
     /** The sentence that says which other step was theirs, by its key, or null where none was. */
     public function tookAnother(Approval $request, User $by): ?string;
+
+    /**
+     * Everybody who took one of those other steps.
+     *
+     * Somebody who can sign in as the person answering is kept out by their own step as well.
+     *
+     * @return list<int> their user ids
+     */
+    public function whoTookAnother(Approval $request): array;
 }

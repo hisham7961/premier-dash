@@ -1,4 +1,5 @@
-/// The papers and the letters of one legal entity, as the server keeps them.
+/// The papers and the letters of one legal entity, and the contracts it is writing, as the server
+/// keeps them.
 ///
 /// An act answers with the whole record as it now stands, so a page puts the answer on screen and
 /// asks for nothing twice.
@@ -7,13 +8,17 @@ library;
 import '../core/api_client.dart';
 import '../models/json.dart';
 import '../models/papers.dart';
+import 'every_company.dart';
 import 'file_source.dart';
 
 class PapersRepository {
   const PapersRepository(this._api, this.entityId);
 
   final ApiClient _api;
-  final int entityId;
+
+  /// Null for every company the reader may open. Only the two lists are read over all of them: a paper
+  /// or a letter is at the address of its own.
+  final int? entityId;
 
   String get _documents => '/legal/entities/$entityId/documents';
   String get _letters => '/legal/entities/$entityId/correspondence';
@@ -36,7 +41,7 @@ class PapersRepository {
   // ─── Papers ───
 
   Future<Json> documents(Map<String, String> filters, {int page = 1, int perPage = 25}) =>
-      _api.get(_documents, query: {...filters, 'page': page, 'per_page': perPage});
+      listOver(_api, entityId, 'documents', {...filters, 'page': page, 'per_page': perPage});
 
   Future<Json> document(int id) => _record(_api.get('$_documents/$id'));
 
@@ -85,7 +90,7 @@ class PapersRepository {
   // ─── Letters ───
 
   Future<Json> letters(Map<String, String> filters, {int page = 1, int perPage = 25}) =>
-      _api.get(_letters, query: {...filters, 'page': page, 'per_page': perPage});
+      listOver(_api, entityId, 'correspondence', {...filters, 'page': page, 'per_page': perPage});
 
   Future<Json> letter(int id) => _record(_api.get('$_letters/$id'));
 
@@ -120,6 +125,35 @@ class PapersRepository {
   }
 
   String letterFile(int id, int document) => '$_letters/$id/evidence/$document/download';
+
+  // ─── Contracts being written ───
+
+  String get _contracts => '/legal/entities/$entityId/contract-texts';
+
+  /// The kinds, the languages, the usual headings, and the places that fill themselves.
+  Future<Json> contractWords() async => mapOf((await _once('/legal/contract-words'))['data']);
+
+  Future<Json> contractTexts(Map<String, String> filters, {int page = 1, int perPage = 25}) =>
+      _api.get(_contracts, query: {...filters, 'page': page, 'per_page': perPage});
+
+  Future<Json> contractText(int id) => _record(_api.get('$_contracts/$id'));
+
+  /// The clauses of one saved version, as they were.
+  Future<Json> contractVersion(int id, int version) =>
+      _record(_api.get('$_contracts/$id/versions/$version'));
+
+  Future<Json> beginContract(Json body) => _written(_api.post(_contracts, body: body));
+
+  Future<Json> onContract(int id, String act, [Json body = const {}]) =>
+      _written(_api.post('$_contracts/$id/$act', body: body));
+
+  /// The text as it then stands, and what did not come off beside it: its words are saved and its
+  /// paper was not made, say.
+  Future<Json> _written(Future<Json> answer) async {
+    final read = await answer;
+
+    return {...mapOf(read['data']), 'beside': mapOf(read['meta'])['beside']};
+  }
 
   // ─── Lists to choose from ───
 

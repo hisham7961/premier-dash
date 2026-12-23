@@ -10,7 +10,9 @@ use App\Domain\Ai\Executives\ExecutiveReview;
 use App\Domain\Ai\Executives\ReviewsInMemory;
 use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Ai\Research\ChangeExplainer;
+use App\Domain\Ai\Research\ClauseWriter;
 use App\Domain\Ai\Research\RuleDrafter;
+use App\Domain\Ai\Research\SourceFinder;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\ProvenanceLine;
@@ -24,6 +26,7 @@ use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Advisers\AdviceSubject;
 use App\Domain\Legal\Advisers\EngagementDecision;
+use App\Domain\Legal\Advisers\OpensReports;
 use App\Domain\Legal\Advisers\SignOffDecision;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Capabilities\RegisterSwitches;
@@ -35,7 +38,12 @@ use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Legal\DataRooms\RoomReleaseDecision;
 use App\Domain\Legal\Derived\DealingsInTheBooks;
+use App\Domain\Legal\Derived\TradeInTheBooks;
+use App\Domain\Legal\Documents\Contracts\ContractDecision;
+use App\Domain\Legal\Documents\Contracts\KeepsDraftPapers;
+use App\Domain\Legal\Documents\Contracts\WordsAClause;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Fetch\Search\FindsOfficialPages;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Filings\FilingConnectors;
@@ -47,7 +55,9 @@ use App\Domain\Legal\Filings\TaxonomyValidator;
 use App\Domain\Legal\Guardrails\FindingReader;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\ReadsFindings;
+use App\Domain\Legal\Industries\UsualSubjects;
 use App\Domain\Legal\JurisdictionRetention;
+use App\Domain\Legal\Modules\Sanctions\SanctionsNews;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
@@ -56,10 +66,12 @@ use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
 use App\Domain\Legal\Products\ProductCaseNews;
 use App\Domain\Legal\Products\ProductsInDemand;
+use App\Domain\Legal\Products\ProductTrade;
 use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Domain\Legal\Risk\RiskFineDecision;
 use App\Domain\Legal\Tax\OutstandingTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
+use App\Domain\Legal\Tax\ProfitTaxOfBooks;
 use App\Domain\Legal\Tax\SupplierDocuments;
 use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
@@ -72,35 +84,45 @@ use App\Domain\Legal\Workspace\Memory\DecisionsInMemory;
 use App\Domain\Legal\Workspace\Memory\FilingsInMemory;
 use App\Domain\Legal\Workspace\Memory\LettersInMemory;
 use App\Domain\Legal\Workspace\Memory\PapersInMemory;
+use App\Domain\Legal\Workspace\Search\AreasByName;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Quality\LegalReadiness;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
+use App\Http\Support\AskableRecords;
 use App\Jobs\Contracts\LegalWork;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\User;
 use App\Providers\Legal\AdvisorPacks;
 use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksOfDealings;
+use App\Providers\Legal\BooksOfTrade;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\CompanyTaxChanges;
+use App\Providers\Legal\ContractPapers;
 use App\Providers\Legal\DemandOfProducts;
 use App\Providers\Legal\DocumentsOfSuppliers;
+use App\Providers\Legal\FindingsInSearch;
 use App\Providers\Legal\LegalCostsInCash;
 use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\LinesOfTrade;
 use App\Providers\Legal\ProductCaseNotices;
 use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
+use App\Providers\Legal\RuleWorkings;
+use App\Providers\Legal\SanctionsNotices;
+use App\Providers\Legal\SubjectsOfActivities;
 use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
 use App\Providers\Legal\TaxLinesOfTheBooks;
+use App\Providers\Legal\TradeInProducts;
 use App\Providers\Legal\WhatIsThere;
 use App\Providers\Legal\WhatRecordsLack;
 use Illuminate\Contracts\Foundation\Application;
@@ -128,6 +150,9 @@ class LegalServiceProvider extends ServiceProvider
         // every guardrail says what it does then, and a test has to be able to make it happen.
         $this->app->bind(ReadsFindings::class, FindingReader::class);
 
+        // What a file holds, and so whether an engagement opens it, is known where reports are read.
+        $this->app->bind(OpensReports::class, AskableRecords::class);
+
         // The legal module may not know how accounts arrive, so it is handed the question already
         // joined to the answer the freshness line on every screen gives.
         $this->app->bind(IntegrationSignal::class, static fn ($app): IntegrationSignal => new IntegrationSignal(
@@ -142,7 +167,12 @@ class LegalServiceProvider extends ServiceProvider
 
         // One search box. The legal records join it here, because neither module may name the other.
         $this->app->bind(GlobalSearch::class, static fn ($app): GlobalSearch => new GlobalSearch([
-            'legal' => $app->make(LegalSearch::class)->definitions(...),
+            'legal' => static fn (User $reader): array => [
+                ...$app->make(LegalSearch::class)->definitions($reader),
+                ...$app->make(FindingsInSearch::class)->definitions($reader),
+            ],
+        ], [
+            'legal' => static fn (User $reader, string $words): array => $app->make(AreasByName::class)->called($reader, $words),
         ]));
 
         // The one set of file readers and the one screen for text that addresses an assistant, both of
@@ -173,6 +203,8 @@ class LegalServiceProvider extends ServiceProvider
         // What takes something off a tax liability may not take off more than is owed, and what is owed
         // is worked out where the returns, the payments and the books are read together.
         $this->app->bind(OutstandingTax::class, TaxBalances::class);
+        // What a tax on profit comes to rests on the profit, which the finance module states.
+        $this->app->bind(ProfitTaxOfBooks::class, RuleWorkings::class);
 
         // The data quality page asks what the legal records lack, and may not read them itself.
         $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
@@ -228,6 +260,7 @@ class LegalServiceProvider extends ServiceProvider
             $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
             $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
             $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
+            $rules->register(ApprovalOperation::CONTRACT_TEXT_APPROVE, ContractDecision::class);
             $rules->register(ApprovalOperation::TAX_LIABILITY_RESOLVE, TaxLiabilityDecision::class);
             $rules->register(ApprovalOperation::RISK_FINE_LOWER, RiskFineDecision::class);
             $rules->register(ApprovalOperation::TAX_SETTINGS_CHANGE, CompanyTaxChanges::class);
@@ -246,15 +279,24 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
         $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
         $this->app->bind(DraftsFromLaw::class, RuleDrafter::class);
+        // A clause a model words, and the paper of a draft, which takes what prints a page.
+        $this->app->bind(WordsAClause::class, ClauseWriter::class);
+        $this->app->bind(KeepsDraftPapers::class, ContractPapers::class);
+        $this->app->bind(FindsOfficialPages::class, SourceFinder::class);
+        // Which subjects of law are worth looking up for a line of work: the profiles of the business say it.
+        $this->app->bind(UsualSubjects::class, SubjectsOfActivities::class);
         // What the mirrored books come to. Every amount is the analytics engine's own figure of them.
         $this->app->bind(DealingsInTheBooks::class, BooksOfDealings::class);
         $this->app->bind(PostedTaxLines::class, TaxLinesOfTheBooks::class);
         $this->app->bind(TradeLines::class, LinesOfTrade::class);
+        $this->app->bind(TradeInTheBooks::class, BooksOfTrade::class);
         $this->app->bind(SupplierDocuments::class, DocumentsOfSuppliers::class);
         $this->app->bind(ProductsInDemand::class, DemandOfProducts::class);
+        $this->app->bind(ProductTrade::class, TradeInProducts::class);
 
         // Serious harm and a recall are told at once, and what follows from them is worked out again.
         $this->app->bind(ProductCaseNews::class, ProductCaseNotices::class);
+        $this->app->bind(SanctionsNews::class, SanctionsNotices::class);
 
         // What the centre has to tell anybody, for the one place that tells people.
         $this->app->bind(LegalNotices::class, CentreNotices::class);

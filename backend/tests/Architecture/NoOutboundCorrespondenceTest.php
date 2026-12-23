@@ -46,6 +46,12 @@ final class NoOutboundCorrespondenceTest extends TestCase
         'app/Http/Controllers/Api/V1/Legal/LegalCorrespondenceController.php',
         'app/Http/Controllers/Api/V1/Legal/LegalCorrespondenceWorkController.php',
         'app/Http/Controllers/Api/V1/Legal/LegalReplyController.php',
+        'app/Http/Controllers/Api/V1/Legal/LegalProductCaseLetterController.php',
+        'app/Domain/Legal/Products/ProductCaseLetters.php',
+        // A contract is written here and taken outside by a person.
+        'app/Http/Controllers/Api/V1/Legal/LegalContractTextController.php',
+        'app/Http/Support/ContractTextView.php',
+        'app/Providers/Legal/ContractPapers.php',
         'app/Http/Controllers/Api/V1/Legal/LegalDocumentController.php',
         'app/Http/Controllers/Api/V1/Legal/LegalDocumentLinkController.php',
         'app/Http/Controllers/Api/V1/Legal/LegalDocumentReadingController.php',

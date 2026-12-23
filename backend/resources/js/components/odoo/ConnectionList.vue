@@ -23,7 +23,7 @@ import UiButton from '../UiButton.vue';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
 import { isolateFigures } from '../figureText.js';
-import { keyTone } from './connections.js';
+import { HEALTH_TONES, keyTone } from './connections.js';
 
 defineProps({
     accounts: { type: Array, default: () => [] },
@@ -34,8 +34,6 @@ defineProps({
 const emit = defineEmits(['select', 'add']);
 
 const { t, tn, locale } = useI18n();
-
-const HEALTH_TONES = { healthy: 'positive', degraded: 'warning', failing: 'danger', unknown: 'neutral' };
 
 /* The account's own key, in the account's own row: with several accounts there is no such
    thing as "the key", and a single date at the top of the screen would be a date about one

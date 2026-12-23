@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\FiscalAnchor;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Exchange\PublishedRates;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleName;
@@ -22,6 +24,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalTaxAdjustment;
 use App\Models\LegalTaxPeriodResult;
+use App\Models\LegalTaxPlaceFigure;
 use Carbon\CarbonImmutable;
 
 /**
@@ -41,6 +44,9 @@ final class CorporateTaxComputation
 
     public const ACCOUNTING_PROFIT = 'accounting_profit';
 
+    /** The part of the profit one place taxes, where an approved rule divides it. */
+    public const TAXED_HERE = 'profit_taxed_here';
+
     public const BEFORE_LOSSES = 'profit_before_losses';
 
     public const LOSSES = 'losses';
@@ -54,7 +60,7 @@ final class CorporateTaxComputation
     public const DUE = 'corporate_tax_due';
 
     /** The figures of it that something else may name. */
-    public const FIGURES = [self::ACCOUNTING_PROFIT, self::TAXABLE_PROFIT, self::CHARGE, self::DUE];
+    public const FIGURES = [self::ACCOUNTING_PROFIT, self::TAXED_HERE, self::TAXABLE_PROFIT, self::CHARGE, self::DUE];
 
     public function __construct(
         private readonly TaxAdjustments $adjustments,
@@ -62,15 +68,17 @@ final class CorporateTaxComputation
         private readonly RatesForEntity $rates = new RatesForEntity,
         private readonly LossSchedule $losses = new LossSchedule,
         private readonly CreditLines $credits = new CreditLines,
+        private readonly DivisionInForce $divisions = new DivisionInForce,
     ) {}
 
     /**
-     * @param  Metric  $profit  the period's net profit, as the finance figures state it
+     * @param  Company|LegalEntity  $book  a company on Odoo, or the entity itself where its books are its own
+     * @param  Metric  $profit  the period's net profit, as the finance figures or its own entries state it
      * @param  SupposedRelief|null  $supposing  a relief to be taken another way, to see what it is worth
      */
-    public function of(Company $book, LegalEntity $entity, string $from, string $to, Metric $profit, ?SupposedRelief $supposing = null): TaxComputation
+    public function of(Company|LegalEntity $book, LegalEntity $entity, string $from, string $to, Metric $profit, ?SupposedRelief $supposing = null): TaxComputation
     {
-        $currency = strtoupper((string) $book->currency_code);
+        $currency = (string) EntityBooks::currencyOf($book);
 
         if ($entity->jurisdiction_id === null) {
             return TaxComputation::refused(
@@ -94,7 +102,7 @@ final class CorporateTaxComputation
 
         foreach ($places->taxing as $at => $place) {
             $inPlace = $this->inPlace(
-                $book, $entity, (int) $place->id, $from, $to, $currency, $places->shareOf($profit, $place),
+                $book, $entity, $place, $from, $to, $currency, $profit, $places,
                 $at === 0 ? array_values(array_diff($places->ids(), [(int) $place->id])) : null, $supposing,
             );
             $name = [(string) $place->name, (string) ($place->name_ar ?? $place->name)];
@@ -121,26 +129,41 @@ final class CorporateTaxComputation
     }
 
     /**
+     * What becomes of the tax paid in other countries against one place's tax, read back off a working.
+     *
+     * The tax page lists the credits themselves beside the figures of the report, and both have to say the
+     * same of each.
+     */
+    public function abroad(TaxComputation $worked, ProfitTaxPlaces $places, Jurisdiction $place, LegalEntity $entity, Company|LegalEntity $book): CreditsAbroad
+    {
+        $charge = (string) self::keyIn($places, $place, self::CHARGE);
+
+        return ReliefAbroad::of(
+            $entity, $place, Book::of($book), $worked->from, $worked->to, $this->divisions->for($entity, $place, $worked->from, $worked->to), $places,
+        )->against($worked->figure($charge), $worked->base($charge), $worked->figure((string) self::keyIn($places, $place, self::TAXABLE_PROFIT)));
+    }
+
+    /**
      * One place's tax on the profit, by its own rules from the first line to the last.
      *
      * What somebody recorded for a place that taxes no profit still has to be shown, so the first
      * place lists it: `$elsewhere` names the places that list their own. The others pass null and list
      * nothing but what is theirs.
      *
+     * @param  Metric  $profit  the whole of it, before anything says how much of it is taxed here
      * @param  list<int>|null  $elsewhere
      * @return list<TaxComputationLine>
      */
-    private function inPlace(Company $book, LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $profit, ?array $elsewhere, ?SupposedRelief $supposing): array
+    private function inPlace(Company|LegalEntity $book, LegalEntity $entity, Jurisdiction $place, string $from, string $to, string $currency, Metric $profit, ProfitTaxPlaces $places, ?array $elsewhere, ?SupposedRelief $supposing): array
     {
-        $accounting = new TaxComputationLine(
-            self::ACCOUNTING_PROFIT, TaxComputationLine::LINE, 'Net profit in the books', 'صافي الربح في الدفاتر', $profit,
-            how: 'As the profit and loss for the same period states it.', howAr: 'كما يرد في قائمة الدخل للفترة نفسها.',
-        );
-
-        $adjusting = $this->adjusting($entity, $book, $jurisdiction, $from, $to, $elsewhere);
-        $before = TaxComputation::total(
-            [$accounting, ...$adjusting], $currency,
-            'The profit in the books with each adjustment above.', 'الربح في الدفاتر بعد كل تعديل أعلاه.',
+        $jurisdiction = (int) $place->id;
+        $recorded = PlaceFigures::standing($entity, Book::of($book), $from, $to);
+        $division = $this->divisions->for($entity, $place, $from, $to);
+        $relief = ReliefAbroad::of($entity, $place, Book::of($book), $from, $to, $division, $places, $recorded);
+        [$opening, $counted, $before] = $this->beforeLosses(
+            $division, $places->shareOf($profit, $place), $profit, $place, $currency,
+            $recorded->where('jurisdiction_id', $jurisdiction)->keyBy('measure')->all(),
+            [...$relief->lines(), ...$this->adjusting($entity, $book, $jurisdiction, $from, $to, $elsewhere)],
         );
 
         $setOff = $this->setOff($entity, $jurisdiction, $from, $to, $before);
@@ -150,18 +173,17 @@ final class CorporateTaxComputation
         );
 
         [$bands, $charge] = $this->charge($entity, $jurisdiction, $from, $to, $currency, $taxable, $supposing);
-        [$credits, $counted] = $this->credits->against(
+        [$credits, $claimed] = $this->credits->against(
             $entity, TaxType::CORPORATE_INCOME, $from, $to, $charge->amount?->money()?->currency ?? $currency, $charge->amount ?? $taxable,
-            $jurisdiction, $elsewhere,
+            $jurisdiction, $elsewhere, $relief->against($charge->amount ?? $taxable, $charge->base ?? $taxable, $taxable),
         );
 
         return [
             TaxComputationLine::heading('profit', 'From the profit in the books to the taxable profit', 'من الربح في الدفاتر إلى الربح الخاضع للضريبة'),
-            $accounting,
-            ...$adjusting,
+            ...$opening,
             new TaxComputationLine(
                 self::BEFORE_LOSSES, TaxComputationLine::TOTAL, 'Profit before losses', 'الربح قبل الخسائر', $before,
-                madeOf: TaxComputation::adding([$accounting, ...$adjusting]),
+                madeOf: TaxComputation::adding($counted),
             ),
             $setOff,
             new TaxComputationLine(
@@ -173,18 +195,84 @@ final class CorporateTaxComputation
             ...$bands,
             $charge,
             ...$credits,
-            new TaxComputationLine(self::CREDITS, TaxComputationLine::TOTAL, 'Credits counted', 'الائتمانات المحتسبة', $counted, how: $counted->basis, howAr: $counted->basisAr),
-            $this->due($entity, $charge->amount ?? $taxable, $counted),
+            new TaxComputationLine(self::CREDITS, TaxComputationLine::TOTAL, 'Credits counted', 'الائتمانات المحتسبة', $claimed, how: $claimed->basis, howAr: $claimed->basisAr),
+            $this->due($entity, $charge->amount ?? $taxable, $claimed),
         ];
+    }
+
+    /**
+     * From the profit in the books to what this place taxes of it before losses.
+     *
+     * The adjustments stand where the law makes them: on the part of the profit that is taxed here, or
+     * on the whole of it before it is divided. Where no approved rule divides the profit, the first
+     * line is what {@see ProfitTaxPlaces::shareOf()} says of it, which is the whole or why nobody knows.
+     *
+     * @param  ProfitDivision|Metric|null  $rule  what divides it, a doubt about that, or null where no rule does
+     * @param  Metric  $undivided  what stands in the first line without a rule
+     * @param  array<string, LegalTaxPlaceFigure>  $recorded
+     * @param  list<TaxComputationLine>  $adjusting
+     * @return array{0: list<TaxComputationLine>, 1: list<TaxComputationLine>, 2: Metric} every line, those that count, and what they come to
+     */
+    private function beforeLosses(ProfitDivision|Metric|null $rule, Metric $undivided, Metric $whole, Jurisdiction $place, string $currency, array $recorded, array $adjusting): array
+    {
+        $named = [(string) $place->name, (string) ($place->name_ar ?? $place->name)];
+        $isDivided = $rule instanceof ProfitDivision && $rule->divides();
+        $isAdjustedFirst = $isDivided && $rule->moment === ProfitDivision::AFTER_ADJUSTMENTS;
+        $said = ['As the profit and loss for the same period states it.', 'كما يرد في قائمة الدخل للفترة نفسها.'];
+
+        if ($rule instanceof ProfitDivision && ! $isDivided) {
+            [, $why, $whyAr] = $rule->partOf($whole, [], ...$named);
+            $said = [$said[0].' '.$why, $said[1].' '.$whyAr];
+        }
+
+        $accounting = new TaxComputationLine(
+            self::ACCOUNTING_PROFIT, $isDivided && ! $isAdjustedFirst ? TaxComputationLine::MEMO : TaxComputationLine::LINE, 'Net profit in the books', 'صافي الربح في الدفاتر',
+            match (true) {
+                $rule instanceof Metric => $rule,
+                $rule === null => $undivided,
+                default => $whole,
+            },
+            null, null, $isDivided ? null : ($rule->rule['key'] ?? null), $isDivided ? null : ($rule->rule['version_id'] ?? null), ...$said,
+        );
+        $adjusted = static fn (TaxComputationLine ...$lines): Metric => TaxComputation::total(
+            $lines, $currency, 'The profit in the books with each adjustment above.', 'الربح في الدفاتر بعد كل تعديل أعلاه.',
+        );
+
+        if (! $isDivided) {
+            return [[$accounting, ...$adjusting], [$accounting, ...$adjusting], $adjusted($accounting, ...$adjusting)];
+        }
+
+        $divided = $isAdjustedFirst ? $adjusted($accounting, ...$adjusting) : $whole;
+        [$part, $how, $howAr] = $rule->partOf($divided, $recorded, ...$named);
+        $here = new TaxComputationLine(
+            self::TAXED_HERE, TaxComputationLine::LINE, 'Part of the profit taxed here', 'ما يخضع للضريبة هنا من الربح', $part, $divided,
+            null, $rule->rule['key'], $rule->rule['version_id'], $how, $howAr,
+        );
+
+        if ($isAdjustedFirst) {
+            return [[
+                $accounting, ...$adjusting,
+                new TaxComputationLine(
+                    'profit_adjusted', TaxComputationLine::TOTAL, 'Profit with the adjustments, before it is divided', 'الربح بعد التعديلات وقبل تقسيمه', $divided,
+                    madeOf: TaxComputation::adding([$accounting, ...$adjusting]),
+                ),
+                $here,
+            ], [$here], TaxComputation::total([$here], $currency, 'The part of the adjusted profit that is taxed here.', 'ما يخضع للضريبة هنا من الربح المعدَّل.')];
+        }
+
+        return [[$accounting, $here, ...$adjusting], [$here, ...$adjusting], TaxComputation::total(
+            [$here, ...$adjusting], $currency,
+            'The part of the profit that is taxed here with each adjustment above.', 'ما يخضع للضريبة هنا من الربح بعد كل تعديل أعلاه.',
+        )];
     }
 
     /**
      * @param  list<int>|null  $elsewhere
      * @return list<TaxComputationLine>
      */
-    private function adjusting(LegalEntity $entity, Company $book, int $jurisdiction, string $from, string $to, ?array $elsewhere): array
+    private function adjusting(LegalEntity $entity, Company|LegalEntity $book, int $jurisdiction, string $from, string $to, ?array $elsewhere): array
     {
-        $recorded = $this->adjustments->standing($entity, (int) $book->id, $from, $to)->filter(
+        $recorded = $this->adjustments->standing($entity, Book::of($book), $from, $to)->filter(
             static fn (LegalTaxAdjustment $row): bool => (int) $row->jurisdiction_id === $jurisdiction
                 || ($elsewhere !== null && ! in_array((int) $row->jurisdiction_id, $elsewhere, true)),
         );
@@ -247,7 +335,7 @@ final class CorporateTaxComputation
         }
 
         $working = TaxWorking::of(
-            [['amount' => $about->toDecimalString(), 'code' => $about->currency, 'date' => $row->period_to->toDateString(), 'company_id' => (int) $row->company_id]],
+            [['amount' => $about->toDecimalString(), 'code' => $about->currency, 'date' => $row->period_to->toDateString(), 'company_id' => $row->book()->companyId]],
             ['kind' => 'tax_adjustments', 'count' => 1, 'ids' => [(int) $row->id]],
             TaxCurrency::ofTheBooks($about->currency, $row->period_to->toDateString()),
             $rule['terms'], (string) $rule['rate'],
@@ -447,6 +535,12 @@ final class CorporateTaxComputation
                 'The approved rule works this tax out in '.$in->code.' at the exchange rate of the day of each entry, and the profit here is one figure in '.$currency.'.', [],
                 'تُحتسب هذه الضريبة وفق القاعدة المعتمدة بعملة '.$in->code.' بسعر صرف يوم كل قيد، والربح هنا رقم واحد بعملة '.$currency.'.',
             ),
+            // One rate for the whole year is what an authority publishes for a profit. Of a day's rates, none is it.
+            $in->conversion === RateTerms::PUBLISHED && ! PublishedRates::of($in->publishedIn)->holdsOver($currency, $in->code, $from, $to) => Metric::unavailable(
+                Unavailable::MISSING_EXCHANGE_RATE,
+                'The approved rule takes the exchange rate the authority publishes. The profit is one figure for the whole period, and no published rate between '.$currency.' and '.$in->code.' that holds for all of it is recorded here.', [],
+                'تعتمد القاعدة المعتمدة سعر الصرف الذي تنشره الجهة الضريبية. والربح رقم واحد للفترة كلها، ولا يوجد سعر منشور بين '.$currency.' و'.$in->code.' يسري عليها كلها مسجَّلٌ هنا.',
+            ),
             default => $in,
         };
     }
@@ -530,9 +624,9 @@ final class CorporateTaxComputation
      *
      * @return list<TaxComputationLine>
      */
-    private static function aboutThePeriod(Company $book, string $from, string $to): array
+    private static function aboutThePeriod(Company|LegalEntity $book, string $from, string $to): array
     {
-        $anchor = FiscalAnchor::for($book, CarbonImmutable::parse($to));
+        $anchor = FiscalAnchor::of(Book::of($book), CarbonImmutable::parse($to));
 
         if ($anchor === null) {
             return [new TaxComputationLine(

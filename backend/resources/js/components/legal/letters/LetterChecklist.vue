@@ -76,7 +76,7 @@ async function save() {
 const adding = ref(false);
 const passages = computed(() => (props.letter.paper?.demands ?? []).filter((demand) => demand.quote).map((demand) => ({ value: demand.id, label: demand.quote })));
 const fields = computed(() => [
-    { key: 'title', type: 'both', label: t('legal.letter.checklist.item'), required: true },
+    { key: 'title', type: 'both', label: t('legal.letter.checklist.item'), required: 'either' },
     ...(passages.value.length > 0 ? [{ key: 'finding_id', type: 'choice', label: t('legal.letter.checklist.passage'), placeholder: t('legal.letter.checklist.noPassage'), options: passages.value, wide: true }] : []),
     { key: 'is_required', type: 'yes_no', label: t('legal.letter.checklist.required'), start: 'yes' },
 ]);

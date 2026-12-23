@@ -96,6 +96,21 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
         };
     }
 
+    public function whoTookAnother(Approval $request): array
+    {
+        $period = $this->period($request);
+        $first = $request->operation === ClosingApproval::COUNTERSIGN ? ClosingApproval::firstOf($request)?->decided_by : null;
+
+        return [
+            ...($first === null ? [] : [(int) $first]),
+            ...($period === null ? [] : match (ClosingApproval::subjectOf($request)) {
+                ClosingApproval::REVIEW => ClosingDuties::whoApproved($period),
+                ClosingApproval::APPROVE => ClosingDuties::whoReviewed($period),
+                default => [],
+            }),
+        ];
+    }
+
     public function objections(Approval $request, User $by, string $decision): array
     {
         $period = $this->period($request);
@@ -277,7 +292,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
             return ['exception_over'];
         }
 
-        if (! ClosingExceptions::mayRead((string) $exception->hold_reason, $by)) {
+        if (! ClosingExceptions::mayRead((string) $exception->hold_reason, (string) $exception->hold_subject, $by)) {
             return ['cannot_read_what_is_missing'];
         }
 

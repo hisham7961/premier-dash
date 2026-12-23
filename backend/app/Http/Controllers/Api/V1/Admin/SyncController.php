@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\AccountInWords;
 use App\Domain\Analytics\Support\FirstReading;
 use App\Domain\Notifications\WaitingAlerts;
 use App\Domain\Odoo\CapabilityDiscovery;
@@ -94,6 +95,7 @@ final class SyncController extends Controller
 
             return [
                 'step_key' => $checkpoint->step_key,
+                'name' => AccountInWords::dataset($checkpoint->step_key),
                 'model' => $checkpoint->model,
                 'interval_seconds' => $interval,
                 // Where that number came from, because three things can set it and an owner
@@ -974,6 +976,7 @@ final class SyncController extends Controller
             'scope' => $run->scope,
             'status' => $run->status,
             'current_step' => $run->current_step,
+            'current_step_name' => $run->current_step === null ? null : AccountInWords::dataset($run->current_step),
             'steps_total' => $run->steps_total,
             'steps_done' => $run->steps_done,
             'steps_failed' => $run->steps_failed,

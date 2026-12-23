@@ -20,8 +20,9 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_form.dart';
+import 'each_company.dart';
 import 'legal_modules.dart';
-import 'paper_pieces.dart' show Desk;
+import 'paper_pieces.dart' show Desk, WhoseLine;
 
 /// Whose file a compliance page reads and what its reader may do there, handed on to every page
 /// opened from it.
@@ -33,28 +34,37 @@ class ComplianceDesk {
     required this.entity,
   });
 
+  /// The one of a page read over every company the reader may open: what is on their registers, and
+  /// what is asked of them. Nothing is written there, and an entry is opened at the desk of its own.
+  const ComplianceDesk.ofEvery({required this.auth, required this.filters, required this.workspace})
+    : entity = const {};
+
   final AuthController auth;
   final FiltersController filters;
 
   /// `controls` or `technology`: the page of the center this one belongs to.
   final LegalModule workspace;
 
-  /// The row of `GET /legal/entities` it is about.
+  /// The row of `GET /legal/entities` it is about. Nothing where it is about every company.
   final Json entity;
+
+  bool get every => entity.isEmpty;
 
   int get entityId => idOf(entity['id']);
 
   /// What the pages of the center outside the compliance ones are opened with.
-  Desk get center => Desk(auth: auth, filters: filters, entity: entity);
+  Desk get center => every
+      ? Desk.ofEvery(auth: auth, filters: filters)
+      : Desk(auth: auth, filters: filters, entity: entity);
 
-  ComplianceRepository get repository => ComplianceRepository(auth.api, entityId);
+  ComplianceRepository get repository => ComplianceRepository(auth.api, every ? null : entityId);
 
   /// A company that does not exist yet owes nothing: what "applies" to it is what would.
   bool get planned => entity['kind'] == 'planned';
 
   bool can(String permission) => auth.user?.can(permission) ?? false;
 
-  bool get mayWrite => can('legal.manage_obligations');
+  bool get mayWrite => !every && can('legal.manage_obligations');
 
   String entityName(Strings strings) => legalEntityName(strings, entity);
 
@@ -62,6 +72,26 @@ class ComplianceDesk {
   /// the other may be what it lists.
   Future<void> open(BuildContext context, Widget page) async {
     await openPage<void>(context, page);
+    if (context.mounted) await SectionedPage.refresh(context);
+  }
+
+  /// The same for what a [row] of a list is about. Over every company it is read under the row's own.
+  Future<void> openUnder(
+    BuildContext context,
+    Json row,
+    Widget Function(ComplianceDesk desk) page, {
+    required String title,
+  }) async {
+    if (!every) return open(context, page(this));
+
+    await center.openUnder(
+      context,
+      row,
+      (found) => page(
+        ComplianceDesk(auth: auth, filters: filters, workspace: workspace, entity: found.entity),
+      ),
+      title: title,
+    );
     if (context.mounted) await SectionedPage.refresh(context);
   }
 
@@ -519,6 +549,7 @@ class RowTile extends StatelessWidget {
   const RowTile({
     super.key,
     required this.title,
+    this.company,
     this.figure,
     this.chips = const [],
     this.lines = const [],
@@ -530,6 +561,9 @@ class RowTile extends StatelessWidget {
   }) : assert(onTap == null || acts.length == 0);
 
   final String title;
+
+  /// Whose it is, in a list of several companies.
+  final String? company;
 
   /// What the row comes to, at the end of its first line.
   final Widget? figure;
@@ -583,6 +617,7 @@ class RowTile extends StatelessWidget {
               spacing: 5,
               children: [
                 if (figure case final figure?) FigureRow(start: name, end: figure) else name,
+                if (company case final whose?) WhoseLine(whose),
                 if (chips.isNotEmpty)
                   Wrap(
                     spacing: 8,

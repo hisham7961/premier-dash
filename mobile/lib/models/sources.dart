@@ -77,6 +77,14 @@ String howChecked(Strings strings, Json text) => switch (mapOrNull(text['compari
   _ => saidOf(strings, mapOf(text['worded'])['verification_state']) ?? '',
 };
 
+/// Which pages of a text are pictures, as nothing on them is among its words. Null where none is.
+String? picturesIn(Strings strings, Json text) => switch (listOf(text['picture_pages'])) {
+  [] => null,
+  final pages => strings.plural('legal.source.picturePages', pages.length, {
+    'pages': named(pages.join(strings.isArabic ? ' و' : ', ')),
+  }),
+};
+
 /// A part of what stands beside the words of a text, under its own name.
 typedef TextPart = ({String title, String? note, String words});
 
@@ -190,6 +198,15 @@ List<Json> authoritiesFor(Json? place, List<Json> authorities) => [
           when of['level'] == 'economic_bloc' || of['country_code'] == place['country_code'])
         one,
 ];
+
+/// A name to begin with for what a search brought up: the one a model gave it, or the title of the
+/// page in whichever of the two languages it is written.
+Json heldFromFind(Json find) => switch (find) {
+  {'name': null, 'name_ar': null, 'title': final String title} => {
+    RegExp('[\u0600-\u06ff]').hasMatch(title) ? 'name_ar' : 'name': title,
+  },
+  _ => {'name': find['name'], 'name_ar': find['name_ar']},
+};
 
 /// What the form about a source sends: a place brings its country with it.
 Json sourceBody(Json answers, List<Json> places) {

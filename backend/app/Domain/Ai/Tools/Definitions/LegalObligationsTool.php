@@ -15,6 +15,7 @@ use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Legal\Workspace\ObligationReading;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
@@ -124,8 +125,8 @@ final class LegalObligationsTool implements AiTool
             lawAsOf: $reading['as_of'],
             dataAsOf: $reading['as_of'],
             assumptions: [[
-                'en' => 'Overdue and upcoming are measured from '.$reading['as_of'].' over '.$horizon.' days. A duty already accepted or closed is not listed.',
-                'ar' => 'يُقاس المتأخر والقادم ابتداءً من '.$reading['as_of'].' على مدى '.$horizon.' يوماً. ولا يُدرج التزام قُبل أو أُغلق.',
+                'en' => 'Overdue and upcoming are measured from '.PeriodName::day($reading['as_of'], 'en').' over '.$horizon.' days. A duty already accepted or closed is not listed.',
+                'ar' => 'يُقاس المتأخر والقادم ابتداءً من '.PeriodName::day($reading['as_of'], 'ar').' على مدى '.$horizon.' يوماً. ولا يُدرج التزام قُبل أو أُغلق.',
             ]],
             missing: LegalGround::joined(
                 $reading['undecided'] === [] ? null : [

@@ -7,12 +7,15 @@ library;
 
 import '../core/api_client.dart';
 import '../models/papers.dart';
+import 'every_company.dart';
 
 class CrossBorderRepository {
   const CrossBorderRepository(this._api, this.entity);
 
   final ApiClient _api;
-  final int entity;
+
+  /// Null for every company the reader may open, over which only what was agreed is read.
+  final int? entity;
 
   String _of(String what) => '/legal/entities/$entity/$what';
 
@@ -42,6 +45,7 @@ class CrossBorderRepository {
 
   Future<Json> dealings(Json query) => _get('dealings', query);
   Future<Json> dealingRecords(Json query) => _get('dealings/records', query);
+  Future<Json> traded(Json query) => _get('dealings/traded', query);
 
   // ─── Who is there ───
 
@@ -89,7 +93,7 @@ class CrossBorderRepository {
 
   // ─── What was agreed ───
 
-  Future<Json> agreements() => _get('arrangements');
+  Future<Json> agreements([Json query = const {}]) => listOver(_api, entity, 'arrangements', query);
   Future<Json> agreement(int id, Json span) => _get('arrangements/$id', span);
   Future<Json> recordAgreement(Json body) => _post('arrangements', body);
   Future<Json> changeAgreement(int id, Json body) =>

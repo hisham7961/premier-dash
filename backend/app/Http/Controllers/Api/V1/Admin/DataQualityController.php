@@ -32,7 +32,8 @@ final class DataQualityController extends Controller
     public function index(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'connection_id' => ['sometimes', 'integer', 'exists:odoo_connections,id'],
+            // One of theirs. Whether there is an account with another number is not said.
+            'connection_id' => ['sometimes', 'integer', Rule::in($this->companies->administeredConnectionIds())],
             'checks' => ['sometimes', 'array'],
             'checks.*' => [Rule::in(QualityRegistry::keys())],
         ]);
@@ -44,7 +45,7 @@ final class DataQualityController extends Controller
         // direct `resolve()` intersects with the user's grants but never asks ScopeSelection
         // whether this reader may combine companies at all, so a second spelling of the scope
         // would be a way around §8's permission for anyone holding `admin.view_sync_health`.
-        $scope = QualityScope::of($user, $this->companies->ids(), $data['connection_id'] ?? null);
+        $scope = QualityScope::of($user, $this->companies->ids(), isset($data['connection_id']) ? (int) $data['connection_id'] : null);
         $report = QualityCenter::make()->report($scope, $data['checks'] ?? null);
 
         return response()->json([

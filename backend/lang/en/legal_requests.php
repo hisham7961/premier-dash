@@ -38,6 +38,8 @@ return [
         'treaty' => 'Treaty',
         'relief' => 'Relief',
         'rates' => 'Rates',
+        'exchange_rates' => 'Exchange rates',
+        'where_in_it' => 'Where in the text',
         'duty' => 'Obligation',
         'evidence' => 'Evidence',
         'shows' => 'It would show',
@@ -91,6 +93,10 @@ return [
         'recall' => 'Recall',
         'audience' => 'Written for',
         'words' => 'The words',
+        'text' => 'Text',
+        'contract' => 'Kind of contract',
+        'clauses' => 'Clauses',
+        'first_worded_by_a_model' => 'Clauses first worded by a model',
         'standing' => 'Where the close stands',
         'left_undone' => 'Items still blocking it',
         'missing_data' => 'Missing data nobody has settled',
@@ -128,6 +134,8 @@ return [
         'copies' => 'Copies',
         'form' => 'Form',
         'taxonomy' => 'Reporting taxonomy',
+        'layout' => 'Layout of the file',
+        'without_a_place' => 'Fields of the form it has no place for',
         'published_at' => 'Where it is published',
         'made_for' => 'What it is for',
         'filing' => 'Return',
@@ -271,6 +279,11 @@ return [
     'word' => [
         'made_for' => [
             'trying' => 'It is invented, for trying the software. It never counts as law, or as an authority’s own.',
+        ],
+        'laid_out_as' => [
+            'xml' => 'An XML file',
+            'fixed' => 'A text file in which everything has its position and its width',
+            'sheet' => 'A sheet with columns',
         ],
         'registration_state' => [
             'registered' => 'Registered',

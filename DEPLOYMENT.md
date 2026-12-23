@@ -24,6 +24,9 @@ host**, which is what to reach for if the owner's provider does not offer Docker
 | Chromium | any current | **Required for PDF export, and for nothing else.** `ReportWriter` prints a report by asking a headless browser for a PDF. With no browser on the machine the five export surfaces answer 503 `pdf_unavailable` and offer CSV and XLSX instead — truthfully, permanently, and with nothing to tell the owner what to install. The Docker image installs it (`infrastructure/Dockerfile`, runtime stage); a host install has to. |
 | An Arabic-capable font | any | Required *with* Chromium, not after it. The browser draws with the machine's fontconfig fonts, and a server with none renders an Arabic report as a page of empty boxes — which is worse than no PDF, because it looks like a file. |
 
+| Tesseract with Arabic and English, and poppler | 5, and any current | They read the words on photographs and scanned pages, here on the server. The Docker image installs them; a host install has to. |
+| ClamAV | 1.4 or later | Only where uploaded files are to be scanned for malware, which is off as delivered. It takes 3 to 4 GB of memory beside everything else, so the small server above is not enough for it: docs/RUNBOOK.md §10. |
+
 PHP extensions: `pdo_pgsql`, `mbstring`, `intl`, `zip`, `redis`, `opcache`, `pcntl`, `bcmath`.
 
 ### Without Chromium
@@ -36,6 +39,13 @@ report asked for in PDF is refused the same way, every time it runs.
 
 `CHROMIUM_BINARY` in the environment names the executable when it is somewhere other than
 `/usr/bin/chromium`, `/usr/bin/chromium-browser`, `/opt/pw-browsers/chromium` or `$PATH`.
+
+### Without Tesseract and poppler
+
+A photograph or a scanned page is kept, and wherever it is shown it says that nobody has read it. Nothing
+else changes. `php artisan premier:read-scans --check` says whether the programs and both languages are
+there. Once they are, the same command without `--check` has everything read that was kept meanwhile.
+docs/RUNBOOK.md §11 says how well they read, what it takes and how to switch it off.
 
 ---
 
@@ -99,6 +109,11 @@ cd premier/backend
 sudo apt-get install -y --no-install-recommends \
   chromium fonts-noto-core fonts-noto-ui-core
 chromium --version
+
+# What reads photographs and scans, in Arabic and in English; see §1. The first brings English with it.
+sudo apt-get install -y --no-install-recommends \
+  tesseract-ocr tesseract-ocr-ara poppler-utils
+tesseract --list-langs                  # ara, eng and osd have to be among them
 
 composer install --no-dev --optimize-autoloader
 cp .env.example .env && chmod 600 .env && $EDITOR .env

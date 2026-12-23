@@ -45,8 +45,8 @@ either language.
 
 - `subject.entityId`, `subject.entity`, `subject.period` (`from`, `to`, `label`) are what the reader
   chose. The choice is kept while they move between pages and is dropped when they sign out.
-- `subject.view` is the country, the activity and the day the center is narrowed to, as the
-  parameters of a request, and `subject.viewed` says whether anything is. A page names the parts its
+- `subject.view` is the country, the activity, the day and the legal form the center is narrowed to, as the
+  parameters of a request (a legal form chooses among companies, so a page of one is offered none), and `subject.viewed` says whether anything is. A page names the parts its
   answer can be narrowed by, `follows: const {ViewPart.place, ViewPart.day}`, and the frame draws the
   choice in words above the page (`ViewPicker`). Spread `...subject.view` into **every** request behind
   the page, the first page of a list and the narrowed one alike, and while `viewed` is true an empty
@@ -57,11 +57,50 @@ either language.
   figures never stand under another's name, not even while the next answer is on its way.
 - `AsyncSection` draws its own waiting, refusal and stale states. What else its question depends on
   goes into its `key`: `AsyncSection(key: ValueKey(status), …)`.
+- **A list that can be read over every company the reader may open says so with `several: true`.** The
+  frame then offers "All companies I may open" to whoever may read several at once, and every other
+  page goes on showing one company and says which. See "A list of several companies" below.
+- **A company that is not on Odoo keeps books of its own**, and a page over a company's books reads them
+  as well: `isNotOnOdoo(entity)` says so, `ownBooks` stands for them where a company's number would, and
+  a question about them names no `company_id`. What an entry cannot say arrives as a missing figure with
+  its reason, so the page draws nothing of its own in its place.
 - After a write, `SectionedPage.refresh(context)` asks every region again and keeps what is on
   screen until the answers are in.
 - A record opened from a list is a screen of its own, pushed with `MaterialPageRoute`. It is not a
   row in `LegalModule`.
 - A question with a few answers is `ChoiceMenu` in place or `showChoiceSheet` from the bottom edge.
+
+## A list of several companies
+
+One company is what a page opens on. Where `subject.every` is true the reader asked for all of them, and
+`subject.entity` must not be read: there is none.
+
+```dart
+regions: (context, subject) {
+  final desk = deskOf(subject, auth, filters);     // of the chosen company, or of every one
+
+  return [
+    AsyncSection<Json>(
+      load: () => listOver(auth.api, desk.listed, 'cases', subject.view),
+      builder: (context, answer) => desk.every ? _ofEvery(answer) : _ofOne(answer),
+    ),
+  ];
+}
+```
+
+- `listOver` (`data/every_company.dart`) asks for a list at the company's own address, or at the one whose
+  lines name their company. What the reader may open is decided by the server at every request, whatever
+  the app believes.
+- `EachCompany` (`each_company.dart`) says what each company has, a line a company. **Nothing is added up
+  over companies**: a figure, an amount or a share that is of one company is left out of the page of all of
+  them, and a sentence says it is read one company at a time.
+- A line names its company (`desk.whose(strings, row)`) and opens under it: `desk.openUnder(context, row, …)`.
+  While the record is read the center is of that company, and the list behind it is of all of them as before
+  (`LegalScope.reading`).
+- `namesNone(context, meta)` says how much a country or an activity left out only because nobody wrote one on
+  it. Put it under the list.
+- `PagedList` is a list with nothing to search it by; `SearchedList` and `PagedRows` are the others
+  (`searched_list.dart`).
 
 ## Drawing what it says
 
@@ -77,6 +116,7 @@ says why (`widgets/figures.dart`):
 | The approved rates that governed a period | `RatesInForce` (`legal_rates.dart`) |
 | Two versions of one rule that claim the same dates | `ContestedRules` |
 | A titled part of the page with anything else in it | `SectionCard` |
+| The way from a register to its own report | `reportLine` (`report_line.dart`) |
 
 - **A figure arrives as a `Metric`** and is handed on as one. A page never prints its `value`, and so
   never prints an estimate as a record or a missing figure as a nought.

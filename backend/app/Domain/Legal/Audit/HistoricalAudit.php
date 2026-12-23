@@ -173,7 +173,7 @@ final class HistoricalAudit
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
         $formation = $this->formationDate($entity);
-        $earliest = $this->earliestMirroredDocument($companies);
+        $earliest = $this->earliestMirroredDocument($companies) ?? ($companies === [] ? OwnBooks::firstDay($entity) : null);
 
         $end = CarbonImmutable::parse($to)->startOfDay();
 

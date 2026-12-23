@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Access;
 
+use App\Domain\Support\WhoseBooks;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * One of the two and never both. A missing company is never written as the number nought here: that is
  * a company nobody holds, and a query for it finds nothing without saying so.
  */
-final readonly class Book
+final readonly class Book implements WhoseBooks
 {
     private function __construct(public ?int $companyId, public ?int $entityId) {}
 
@@ -28,6 +29,16 @@ final readonly class Book
     public static function ofEntity(LegalEntity|int $entity): self
     {
         return new self(null, $entity instanceof LegalEntity ? (int) $entity->id : $entity);
+    }
+
+    /** Those of whoever is named. A number on its own is a company's, as it always was. */
+    public static function of(self|Company|LegalEntity|int $whose): self
+    {
+        return match (true) {
+            $whose instanceof self => $whose,
+            $whose instanceof LegalEntity => self::ofEntity($whose),
+            default => self::ofCompany($whose),
+        };
     }
 
     /** The books a row is of: its company's where it names one, else those of its entity. */
@@ -82,6 +93,18 @@ final readonly class Book
         return $this->companyId !== null
             ? $query->where($query->qualifyColumn('company_id'), '=', $this->companyId)
             : $query->whereNull($query->qualifyColumn('company_id'))->where($query->qualifyColumn('legal_entity_id'), '=', $this->entityId);
+    }
+
+    /** @return list<int> the company they are of, or none: never a company of no number */
+    public function companyIds(): array
+    {
+        return $this->companyId === null ? [] : [$this->companyId];
+    }
+
+    /** @return list<int> the entity they are of, where they are its own */
+    public function entityIds(): array
+    {
+        return $this->entityId === null ? [] : [$this->entityId];
     }
 
     /** Whether the reader of this request holds them. */

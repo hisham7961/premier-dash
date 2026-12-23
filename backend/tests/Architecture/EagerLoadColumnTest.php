@@ -175,16 +175,29 @@ final class EagerLoadColumnTest extends TestCase
         return $table;
     }
 
-    /** The model a statement begins with, where the call at the end of it belongs to that same query. */
+    /** The model a statement begins with, where the call at the end of it belongs to that same query or record. */
     private static function beginsWith(string $before): ?string
     {
+        // A record handed to the method is of the kind its signature says, and so is one read again first.
+        if (preg_match('/(?|\$(\w+)|\(\$(\w+)->fresh\(\) \?\? \$\1\))$/', $before, $loaded) === 1) {
+            $signature = (string) strstr((string) substr($before, (int) strrpos($before, ' function ')), '{', true);
+
+            return preg_match('/\b([A-Z]\w+) \$'.$loaded[1].'\b/', $signature, $found) === 1 ? self::model($found[1]) : null;
+        }
+
         $statement = (string) substr($before, (int) strrpos($before, ';'));
 
         if (preg_match('/\b([A-Z]\w+)::query\(\)(.*)$/s', $statement, $found) !== 1 || substr_count($found[2], '(') !== substr_count($found[2], ')')) {
             return null;
         }
 
-        $model = 'App\\Models\\'.$found[1];
+        return self::model($found[1]);
+    }
+
+    /** @return class-string<Model>|null */
+    private static function model(string $name): ?string
+    {
+        $model = 'App\\Models\\'.$name;
 
         return is_subclass_of($model, Model::class) ? $model : null;
     }

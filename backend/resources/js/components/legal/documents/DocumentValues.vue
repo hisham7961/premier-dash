@@ -22,6 +22,7 @@ import { isolateFigures } from '../../figureText.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useI18n } from '../../../i18n/index.js';
 import { named, valueText } from '../../../lib/legalWords.js';
+import { saidIn } from '../../../lib/bilingual.js';
 
 const props = defineProps({ document: { type: Object, required: true } });
 const emit = defineEmits(['changed']);
@@ -80,7 +81,7 @@ function open(dialog, row) {
 </script>
 
 <template>
-  <PageSection v-if="values.length > 0" :title="t('legal.document.values.title')" :subtitle="subtitle">
+  <PageSection v-if="values.length > 0" :title="t('legal.document.values.title')" :subtitle="isolateFigures(subtitle)">
     <ReadList>
       <ReadRow v-for="row in values" :key="row.id" :name="t(`legal.document.valueKind.${row.kind}`)" :passage="row">
         <template #marks>
@@ -88,7 +89,7 @@ function open(dialog, row) {
         </template>
         <template #value>
           <bdi v-if="text(row)">{{ isolateFigures(text(row)) }}</bdi>
-          <template v-else>{{ t('legal.document.values.withheld') }}</template>
+          <template v-else>{{ saidIn(row.withheld_because, locale) ?? t('legal.document.values.withheld') }}</template>
         </template>
         <p v-if="apart(row)" class="line">{{ isolateFigures(apart(row)) }}</p>
         <p v-if="row.rejection_reason && !row.quote_withheld" class="line"><bdi>{{ row.rejection_reason }}</bdi></p>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\ValueType;
 use App\Domain\Legal\Rules\PackVersions;
@@ -17,6 +18,7 @@ use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\PeriodName;
 use App\Models\CalculationArtifact;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -66,14 +68,15 @@ final class TaxWorkpapers
         $arabic = $locale === 'ar';
         $working = $kept->answer();
         $again = TaxComputation::again($working);
-        $company = Company::query()->findOrFail($kept->company_id);
+        /** @var Company|LegalEntity $books */
+        $books = $kept->book()->isOwn() ? $entity : Company::query()->findOrFail($kept->company_id);
         $report = ReportCatalogue::get((string) $working['kind']);
         $rules = PackVersions::behind(array_merge(...array_values(array_column($kept->rule_pack_versions, 'rule_version_ids'))));
         $place = $working['place'][$arabic ? 'name_ar' : 'name'] ?? null;
         $filters = [
             'from' => $working['from'],
             'to' => $working['to'],
-            'companies' => [(int) $company->id],
+            'companies' => $kept->book()->companyIds(),
             'legal_entity_id' => (int) $entity->id,
             'tax_working_id' => (int) $kept->id,
             // Whoever loses the report loses the file as well.
@@ -96,7 +99,7 @@ final class TaxWorkpapers
             static fn (): array => [
                 'title' => ($arabic ? 'ورقة عمل ضريبية: ' : 'Tax workpaper: ').($arabic ? $report->labelAr : $report->label)
                     .($place === null ? '' : ($arabic ? '، ' : ', ').$place)
-                    .($arabic ? '، ' : ', ').$company->displayName().($arabic ? '، ' : ', ')
+                    .($arabic ? '، ' : ', ').$books->displayName($locale).($arabic ? '، ' : ', ')
                     .ReportMeta::period($working['from'], $working['to'], $locale),
                 'class' => ArtifactClass::WORKPAPER,
                 'notes' => self::statedOnEveryFile($kept, $working, $again, $arabic),
@@ -105,7 +108,7 @@ final class TaxWorkpapers
                     'kind' => ReportPackages::TAX_WORKPAPER,
                     'tax' => ['report' => $report->id, 'label' => $report->label, 'label_ar' => $report->labelAr],
                     'legal_entity' => ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar],
-                    'company' => ['id' => (int) $company->id, 'name' => $company->displayName()],
+                    'company' => ['id' => $kept->book()->companyId, 'name' => $books->displayName()],
                     'period' => ['from' => $working['from'], 'to' => $working['to']],
                     'currency' => $working['currency'],
                     'made_from' => [
@@ -205,6 +208,7 @@ final class TaxWorkpapers
                 'label' => ['Figure', 'الرقم', 'text'],
                 'read' => ['Read from', 'مصدره', 'text'],
                 'records' => ['Records', 'عدد السجلات', ValueType::COUNT],
+                'kind_not_said' => ['Of them of no known kind', 'منها ما لم يُعرف نوعه', ValueType::COUNT],
                 'amount' => ['Amount read', 'المبلغ المقروء', ValueType::MONEY],
                 'currency' => ['Currency', 'العملة', 'text'],
                 'day' => ['Rate of the day', 'سعر يوم', 'date'],
@@ -214,7 +218,7 @@ final class TaxWorkpapers
             ]), self::steps($working['lines'], $arabic), [$say(
                 'Amounts are added up before they are rounded, and each figure is rounded once at the end.',
                 'تُجمع المبالغ قبل تقريبها، ويُقرَّب كل رقم مرة واحدة في النهاية.',
-            )]),
+            ), ...array_column(CommercialBasis::remarks(...self::linesOfSale($working['lines'])), $arabic ? 'ar' : 'en')]),
             new BundledTable('rules', $say('The rules, and where each comes from', 'القواعد ومصدر كل منها'), $columns([
                 'pack' => ['Rule pack', 'حزمة القواعد', 'text'],
                 'version' => ['Version', 'الإصدار', 'text'],
@@ -232,8 +236,28 @@ final class TaxWorkpapers
                 'kind' => ['Kind', 'النوع', 'text'],
                 'model' => ['Odoo model', 'نموذج أودو', 'text'],
                 'id' => ['Record', 'السجل', ValueType::COUNT],
-            ]), self::records($working['lines'], (int) $kept->company_id, $arabic), appendix: true),
+                'now' => ['What Odoo says of it now', 'ما يقوله أودو عنه الآن', 'text'],
+            ]), self::records($working['lines'], (int) $kept->company_id, $arabic), [$say(
+                'A line of sale is listed because it was counted as one when the figures were worked out. What Odoo says of it is as it stands while this file is written.',
+                'يُدرج سطر البيع لأنه عُدّ بيعاً حين احتُسبت الأرقام. وما يقوله أودو عنه هو كما هو عند كتابة هذا الملف.',
+            )], appendix: true),
         ];
+    }
+
+    /**
+     * How many lines of sale the figures were worked out from, and of how many of them Odoo had not said
+     * what kind of line they are.
+     *
+     * @return array{0: int, 1: int}
+     */
+    private static function linesOfSale(array $lines): array
+    {
+        $read = array_filter(
+            array_map(static fn (array $line): array => $line['working']['records'] ?? [], $lines),
+            static fn (array $records): bool => ($records['kind'] ?? null) === 'sale_lines',
+        );
+
+        return [(int) array_sum(array_column($read, 'count')), (int) array_sum(array_column($read, 'kind_not_said'))];
     }
 
     /** @return list<array<string, string|int|null>> */
@@ -296,6 +320,7 @@ final class TaxWorkpapers
                     'label' => $line[$arabic ? 'label_ar' : 'label'],
                     'read' => self::RECORDS[$steps['records']['kind']][$arabic ? 3 : 2] ?? $steps['records']['kind'],
                     'records' => $steps['records']['count'],
+                    'kind_not_said' => $steps['records']['kind_not_said'] ?? ($steps['records']['kind'] === 'sale_lines' ? 0 : null),
                     'amount' => self::written($amount['amount'], $amount['currency']),
                     'currency' => $amount['currency'],
                     'day' => $amount['day'],
@@ -317,18 +342,26 @@ final class TaxWorkpapers
         return (string) $exact->toScale(max($exact->getScale(), CurrencyPrecision::for($currency)));
     }
 
-    /** @param  list<array{does: string, currency: string, per: string, rate: string, published_on: string}>  $legs */
+    /** @param  list<array{does: string, currency: string, per: string, rate: string, published_on: string, units?: string, list_id?: int}>  $legs */
     private static function legs(array $legs, bool $arabic): ?string
     {
         return $legs === [] ? null : implode($arabic ? '، ثم ' : ', then ', array_map(
-            static fn (array $leg): string => match (true) {
-                $leg['does'] === 'divides' && $arabic => 'مقسوماً على '.$leg['rate'],
-                $leg['does'] === 'divides' => 'divided by '.$leg['rate'],
-                $arabic => 'مضروباً في '.$leg['rate'],
-                default => 'multiplied by '.$leg['rate'],
-            }.($arabic
-                ? ' ('.$leg['currency'].' لكل '.$leg['per'].'، نُشر '.$leg['published_on'].')'
-                : ' ('.$leg['currency'].' for one '.$leg['per'].', published '.$leg['published_on'].')'),
+            static function (array $leg) use ($arabic): string {
+                $units = (string) ($leg['units'] ?? '1');
+                $divides = $leg['does'] === 'divides';
+                $each = $units === '1' ? '' : match (true) {
+                    $divides && $arabic => ' ومضروباً في '.$units,
+                    $divides => ' and multiplied by '.$units,
+                    $arabic => ' ومقسوماً على '.$units,
+                    default => ' and divided by '.$units,
+                };
+                $published = isset($leg['list_id']);
+                $on = PeriodName::day((string) $leg['published_on'], $arabic ? 'ar' : 'en');
+
+                return ($arabic ? ($divides ? 'مقسوماً على ' : 'مضروباً في ') : ($divides ? 'divided by ' : 'multiplied by ')).$leg['rate'].$each.($arabic
+                    ? ' ('.$leg['currency'].' لكل '.($units === '1' ? '' : $units.' ').$leg['per'].($published ? '، نشرته الجهة الرسمية ليوم ' : '، نُشر في ').$on.')'
+                    : ' ('.$leg['currency'].' for '.($units === '1' ? 'one' : $units).' '.$leg['per'].($published ? ', published by the authority for ' : ', published on ').$on.')');
+            },
             $legs,
         ));
     }
@@ -376,21 +409,45 @@ final class TaxWorkpapers
                 continue;
             }
 
+            $ofSale = $records['kind'] === 'sale_lines';
+
             foreach (array_chunk($records['ids'] ?? [], 1000) as $ids) {
-                $numbers = $model === null
-                    ? array_combine($ids, $ids)
-                    : DB::table($table)->where('company_id', $company)->whereIn('id', $ids)->pluck('odoo_id', 'id')->all();
+                $held = $model === null ? collect() : DB::table($table)->where('company_id', $company)->whereIn('id', $ids)
+                    ->get(['id', 'odoo_id', ...($ofSale ? ['display_type', 'removed_at'] : [])])->keyBy('id');
 
                 foreach ($ids as $id) {
+                    $number = $model === null ? $id : $held->get($id)?->odoo_id;
+
                     yield [
                         'key' => $line['key'],
                         'kind' => $arabic ? $labelAr : $label,
                         'model' => $model,
-                        'id' => isset($numbers[$id]) ? (int) $numbers[$id] : null,
+                        'id' => $number === null ? null : (int) $number,
+                        'now' => $ofSale ? self::saidNow($held->get($id), $arabic) : null,
                     ];
                 }
             }
         }
+    }
+
+    /**
+     * What Odoo says of one line of sale by now.
+     *
+     * The cost of a sale is never among the lines Odoo is asked for. So one that was copied before the
+     * question was put is taken out of the books here like a line that was deleted, and which of the two
+     * it was is not on record.
+     */
+    private static function saidNow(?\stdClass $line, bool $arabic): string
+    {
+        [$en, $ar] = match (true) {
+            $line !== null && $line->removed_at === null && $line->display_type === 'product' => ['A line of the document', 'سطر من المستند'],
+            $line !== null && $line->removed_at === null && $line->display_type === null => [
+                'It has not said what kind of line this is, and it may be the cost of a sale', 'لم يقل ما نوع هذا السطر، وقد يكون تكلفة بيع',
+            ],
+            default => ['Not a line of the document: it was the cost of a sale, or it was deleted', 'ليس من سطور المستند: إما أنه كان تكلفة بيع أو أنه حُذف'],
+        };
+
+        return $arabic ? $ar : $en;
     }
 
     private static function yes(bool $value, bool $arabic): string

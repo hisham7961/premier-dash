@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Access\Permissions;
 use App\Domain\Legal\Calendar\DayOff;
+use App\Domain\Legal\Documents\DocumentLinks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
 use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\DueDatesAhead;
+use App\Domain\Legal\Obligations\DutyTransactions;
 use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationRegistry;
@@ -24,6 +25,7 @@ use App\Domain\Legal\Status\StatusView;
 use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
+use App\Http\Support\EvidenceTargets;
 use App\Http\Support\OfficerTrace;
 use App\Models\Jurisdiction;
 use App\Models\LegalObligation;
@@ -76,6 +78,8 @@ class LegalObligationController extends Controller
         private readonly EntityClock $clock,
         private readonly AuditLogger $audit,
         private readonly DueDatesAhead $ahead,
+        private readonly DocumentLinks $papers,
+        private readonly EvidenceTargets $targets,
     ) {}
 
     /**
@@ -124,6 +128,11 @@ class LegalObligationController extends Controller
             if ($request->filled($parameter)) {
                 $query->where($parameter, (string) $request->input($parameter));
             }
+        }
+
+        // One duty chosen by its name, in a form that asks which duty a record belongs to.
+        if ($request->filled('q')) {
+            $query->calledWith((string) $request->string('q')->trim());
         }
 
         if ($request->filled('due_before')) {
@@ -194,6 +203,7 @@ class LegalObligationController extends Controller
                 'dueDocument:id,legal_entity_id',
                 ...StatusView::LOADS,
                 ...StatusView::EVIDENCE_LOADS,
+                ...EvidenceTargets::LOADS,
                 'overrides' => fn ($q) => $q->with(['requester:id,name', 'decider:id,name'])->orderByDesc('id'),
                 'escalations' => fn ($q) => $q->with(['raiser:id,name', 'recipient:id,name', 'answerer:id,name'])->orderByDesc('id'),
                 // §15's R15.10: every rule that asked for this filing, with its own version and the
@@ -244,7 +254,7 @@ class LegalObligationController extends Controller
                 'given_by' => $row->assigner?->name,
                 'given_at' => $row->assigned_at?->toIso8601String(),
                 'missing' => MissingFacts::of($row),
-                'evidence' => StatusView::evidence($row, $this->clock->dayFor($row)),
+                'evidence' => StatusView::evidence($row, $this->clock->dayFor($row), fn (LegalObligationEvidence $piece): array => $this->targets->of($piece, $row, $request->user())),
                 'overrides' => $row->overrides->map(StatusView::override(...))->all(),
                 'escalations' => $row->escalations
                     ->map(static fn (LegalObligationEscalation $asked): array => [
@@ -412,10 +422,13 @@ class LegalObligationController extends Controller
      * the same request as the evidence that justifies it is what keeps the two from drifting — a
      * separate status endpoint would let one be set and the other forgotten, and the trigger would
      * then refuse the write with a 500 rather than a reason.
+     *
+     * A paper on file is named by the paper and a payment by the payment, each looked up as something
+     * this person could open. Their number then stands where nobody typed a reference.
      */
     public function recordEvidence(Request $request, int $obligation): JsonResponse
     {
-        $row = LegalObligation::query()->whereKey($obligation)->first();
+        $row = LegalObligation::query()->with('legalEntity')->whereKey($obligation)->first();
 
         if (! $row instanceof LegalObligation) {
             return response()->json(['message' => __('legal.obligation_not_found')], 404);
@@ -423,7 +436,7 @@ class LegalObligationController extends Controller
 
         $validated = $request->validate([
             'kind' => ['required', 'string', 'in:'.implode(',', LegalObligationEvidence::KINDS)],
-            'reference' => ['required', 'string', 'max:255'],
+            'reference' => ['nullable', 'required_without_all:legal_document_id,transaction', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
             'legal_source_version_id' => ['nullable', 'integer'],
             'occurred_on' => ['nullable', 'date_format:Y-m-d'],
@@ -431,11 +444,14 @@ class LegalObligationController extends Controller
             'provenance' => ['sometimes', 'string', Rule::in(LegalObligationEvidence::PROVENANCES)],
             'shows' => ['sometimes', 'string', Rule::in(LegalObligationEvidence::SHOWS)],
             'legal_document_id' => ['nullable', 'integer'],
+            'transaction' => ['nullable', 'array:what,id'],
+            'transaction.what' => ['required_with:transaction', 'string', Rule::in(DutyTransactions::WHAT)],
+            'transaction.id' => ['required_with:transaction', 'integer'],
             'replaces_id' => ['nullable', 'integer'],
             'mark_compliant' => ['sometimes', 'boolean'],
         ]);
 
-        [$evidence, $problems] = $this->registry->recordEvidence($row, $validated, $request->user());
+        [$evidence, $problems] = $this->put($row, $validated, $request->user());
 
         if ($problems !== [] || ! $evidence instanceof LegalObligationEvidence) {
             return response()->json([
@@ -460,6 +476,9 @@ class LegalObligationController extends Controller
             [
                 'evidence_id' => (int) $evidence->id,
                 'kind' => $evidence->kind,
+                'legal_document_id' => $evidence->legal_document_id,
+                'payment_id' => $evidence->payment_id,
+                'invoice_id' => $evidence->invoice_id,
                 'marked_compliant' => $marked,
                 'legal_entity_id' => (int) $row->legal_entity_id,
             ],
@@ -488,6 +507,51 @@ class LegalObligationController extends Controller
             'data' => $this->present($row->fresh() ?? $row),
             'evidence_id' => (int) $evidence->id,
         ], 201);
+    }
+
+    /** The payments, bills and invoices that can be named as evidence of this duty, found by typing. */
+    public function transactions(Request $request, int $obligation): JsonResponse
+    {
+        $row = LegalObligation::query()->with('legalEntity')->whereKey($obligation)->first();
+
+        if (! $row instanceof LegalObligation) {
+            return response()->json(['message' => __('legal.obligation_not_found')], 404);
+        }
+
+        $asked = $request->validate(['q' => ['nullable', 'string', 'max:100']]);
+
+        return response()->json($this->targets->offered($row, $request->user(), trim((string) ($asked['q'] ?? ''))));
+    }
+
+    /**
+     * Put a piece forward with the paper and the entry it names, once both are known to be there and
+     * to be this person's to open.
+     *
+     * @param  array<string, mixed>  $said
+     * @return array{0: LegalObligationEvidence|null, 1: list<string>}
+     */
+    private function put(LegalObligation $duty, array $said, User $by): array
+    {
+        $paper = isset($said['legal_document_id']) ? $this->targets->paper($duty, (int) $said['legal_document_id']) : null;
+        $entry = isset($said['transaction']) ? $this->targets->entry($duty, $said['transaction'], $by) : null;
+
+        $problems = [
+            ...(isset($said['legal_document_id']) && $paper === null ? ['document_not_found'] : []),
+            ...(isset($said['transaction']) && $entry === null ? ['transaction_not_found'] : []),
+        ];
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        if ($entry !== null) {
+            $said['reference'] ??= DutyTransactions::numbered($entry);
+            $said['occurred_on'] ??= DutyTransactions::dated($entry);
+        }
+
+        return $paper === null
+            ? $this->registry->recordEvidence($duty, $said, $by, $entry)
+            : $this->papers->putForward($paper, $duty, $said, $by, $entry);
     }
 
     /**
@@ -638,7 +702,7 @@ class LegalObligationController extends Controller
      */
     private function assignees(LegalObligation $obligation, User $reader): array
     {
-        $named = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        $kept = Task::kindsWithheldFrom($reader);
 
         return Task::query()
             ->forSubject($obligation)
@@ -650,7 +714,7 @@ class LegalObligationController extends Controller
                 'task_id' => (int) $task->id,
                 'kind' => (string) $task->kind,
                 // Withheld here as on the board, where the work may say who somebody is.
-                'title' => ! $named && in_array((string) $task->kind, Task::NAMES_PARTIES, true) ? null : (string) $task->title,
+                'title' => in_array((string) $task->kind, $kept, true) ? null : (string) $task->title,
                 'state' => (string) $task->state,
                 'target_on' => $task->target_on?->toDateString(),
                 'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,

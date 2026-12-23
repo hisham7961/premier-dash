@@ -25,6 +25,7 @@ class Question {
     this.completes = false,
     this.options = const [],
     this.recordKind,
+    this.area,
     this.when,
     this.lines = 3,
     this.permission,
@@ -46,7 +47,8 @@ class Question {
 
   /// The server's word for what it holds: text, note, number, date, moment, yes_no, choice,
   /// choices, words, amount, url, place, places, jurisdiction, jurisdictions, record, records,
-  /// person, document, documents, control, duty, risk, area, steps.
+  /// person, document, documents, control, duty, risk, area, steps. Of this client's own: entry,
+  /// requirement, workflow.
   final String type;
   final String label;
   final String? help;
@@ -60,6 +62,9 @@ class Question {
 
   /// Which register it chooses from.
   final String? recordKind;
+
+  /// The area whose entries or requirements it chooses from.
+  final String? area;
 
   /// Leaves the question out until another answer asks for it.
   final bool Function(Answers answers)? when;
@@ -87,6 +92,9 @@ const _byId = {
   'duty',
   'risk',
   'record',
+  'entry',
+  'requirement',
+  'workflow',
   'records',
   'jurisdictions',
   'documents',
@@ -665,6 +673,7 @@ List<Question> workflowStepQuestions(Strings strings) {
   return [
     Question('title', 'text', word('stepInEnglish'), required: true),
     Question('title_ar', 'text', word('stepInArabic')),
+    Question('owner_user_id', 'person', word('stepOwner'), help: word('stepOwnerEmpty')),
     Question('due_offset_days', 'number', word('dueAfter')),
     Question('evidence_wanted', 'text', word('evidenceWanted')),
     Question('needs_approval', 'yes_no', word('needsApproval')),
@@ -680,7 +689,11 @@ List<Json> workflowHeld(Json workflow) => starting({
   'owner_user_id': mapOf(workflow['owner'])['id'],
   'steps': [
     for (final step in rowsOf(workflow['steps']))
-      {...step, 'title_ar': step['title_ar'] == step['title'] ? null : step['title_ar']},
+      {
+        ...step,
+        'title_ar': step['title_ar'] == step['title'] ? null : step['title_ar'],
+        'owner_user_id': mapOf(step['owner'])['id'],
+      },
   ],
 });
 
@@ -695,19 +708,56 @@ Json workflowPayload(Json sent) => {
         'due_offset_days': step['due_offset_days'],
         'evidence_wanted': step['evidence_wanted'],
         'needs_approval': step['needs_approval'] == true,
+        // Nobody named: the step is done by whoever is responsible for the whole workflow.
+        'owner_user_id': ?step['owner_user_id'],
       },
   ],
 };
 
-/// What this time through is for, and the day its steps are counted from.
-List<Question> startQuestions(Strings strings) => [
-  Question('legal_obligation_id', 'duty', strings('legal.compliance.workflow.duty')),
+/// What a run of steps can be about, one thing at most.
+const _subjects = ['legal_obligation_id', 'compliance_record_id', 'compliance_requirement_id'];
+
+Question _countedFrom(Strings strings) => Question(
+  'started_on',
+  'date',
+  strings('legal.compliance.workflow.countedFrom'),
+  help: strings('legal.compliance.workflow.fromToday'),
+);
+
+/// What this time through is for, and the day its steps are counted from. Once one thing is chosen
+/// the other two are not asked for.
+///
+/// [area] is the one the workflow belongs to: its entries and its requirements are offered.
+List<Question> startQuestions(Strings strings, String? area) {
+  String word(String key) => strings('legal.compliance.workflow.$key');
+  Question about(String key, String type, {String? help}) => Question(
+    key,
+    type,
+    word(type),
+    help: help,
+    area: area,
+    when: (answers) =>
+        _subjects.every((other) => other == key || '${answers[other] ?? ''}'.isEmpty),
+  );
+
+  return [
+    about('legal_obligation_id', 'duty'),
+    about('compliance_record_id', 'entry', help: word('entryHelp')),
+    about('compliance_requirement_id', 'requirement'),
+    _countedFrom(strings),
+  ];
+}
+
+/// Which steps are begun about the entry or the requirement that is on the page.
+List<Question> beginQuestions(Strings strings) => [
   Question(
-    'started_on',
-    'date',
-    strings('legal.compliance.workflow.countedFrom'),
-    help: strings('legal.compliance.workflow.fromToday'),
+    'workflow',
+    'workflow',
+    strings('legal.compliance.workflow.which'),
+    help: strings('legal.compliance.workflow.whichHelp'),
+    required: true,
   ),
+  _countedFrom(strings),
 ];
 
 List<Question> stepQuestions(Strings strings) => [
@@ -736,7 +786,29 @@ List<Question> screeningQuestions(Strings strings, Json words) => [
   Question('subject_label', 'text', strings('legal.compliance.screening.name'), required: true),
 ];
 
-List<Question> matchQuestions(Strings strings, Json words) => [
+/// How bad a confirmed party is and how likely, which a person says and nobody works out.
+List<Question> riskQuestions(Strings strings, Json words, {bool Function(Answers answers)? when}) =>
+    [
+      for (final (key, codes) in [
+        ('severity', words['severities']),
+        ('likelihood', words['likelihoods']),
+      ])
+        Question(
+          key,
+          'choice',
+          strings('legal.officer.suggestions.$key'),
+          help: when == null ? null : strings('legal.compliance.screening.forTheRisk'),
+          required: true,
+          when: when,
+          options: [
+            for (final code in listOf(codes))
+              {'value': '$code', 'label': strings('legal.risk.$key.$code')},
+          ],
+        ),
+    ];
+
+/// [opensRisk]: whoever decides may record risks, and none is open about this party yet.
+List<Question> matchQuestions(Strings strings, Json words, {bool opensRisk = false}) => [
   Question(
     'adjudication',
     'choice',
@@ -747,7 +819,13 @@ List<Question> matchQuestions(Strings strings, Json words) => [
         if (one['value'] != 'pending') one,
     ],
   ),
+  if (opensRisk)
+    ...riskQuestions(strings, words, when: (answers) => answers['adjudication'] == 'confirmed'),
   Question('reason', 'note', strings('legal.compliance.screening.reason'), required: true),
+];
+
+List<Question> liftQuestions(Strings strings) => [
+  Question('reason', 'note', strings('legal.compliance.screening.liftWhy'), required: true),
 ];
 
 // ─── What legal work costs ───
@@ -788,4 +866,37 @@ Json costPayload(Json sent) => {
     if (key != 'amount') key: value,
   'amount': mapOf(sent['amount'])['amount'],
   'currency': mapOf(sent['amount'])['currency'],
+};
+
+// ─── The budget for them ───
+
+/// A share of it that leaves time to act, where nobody chose one.
+const _warnedAt = 80;
+
+Question budgetAmount(Strings strings, String called) =>
+    Question('amount', 'amount', strings('legal.compliance.cost.budget.$called'), required: true);
+
+/// [cadence] is `monthly` where the amount is for each month and not for the year.
+List<Question> budgetQuestions(Strings strings, {String? cadence}) {
+  String word(String key) => strings('legal.compliance.cost.budget.$key');
+
+  return [
+    budgetAmount(strings, cadence == 'monthly' ? 'amountMonthly' : 'amount'),
+    Question('alert_at_percent', 'number', word('alert'), help: word('alertHint'), required: true),
+    Question('note', 'note', word('note'), lines: 2),
+  ];
+}
+
+/// [set] is what is written down already.
+List<Json> budgetHeld(Json? set, Object? currency) => starting({
+  'amount': {'amount': set?['amount'] ?? '', 'currency': set?['currency'] ?? currency},
+  'alert_at_percent': set?['alert_at_percent'] ?? _warnedAt,
+  'note': set?['note'],
+});
+
+Json budgetPayload(Json sent) => {
+  for (final MapEntry(:key, :value) in sent.entries)
+    if (key != 'amount') key: value,
+  'amount': mapOf(sent['amount'])['amount'],
+  'currency_code': mapOf(sent['amount'])['currency'],
 };

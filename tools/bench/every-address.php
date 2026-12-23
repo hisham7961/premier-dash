@@ -46,8 +46,10 @@ require $backend.'/vendor/autoload.php';
 
 $app = require $backend.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+// Laravel's own prints what broke and lets the script end with 0, as if nothing had.
+restore_exception_handler();
 
-$options = ['database' => 'premier_bench', 'path' => '', 'user' => 1, 'over' => 60, 'kb' => 500];
+$options = ['database' => 'premier_bench', 'path' => '', 'user' => 0, 'over' => 60, 'kb' => 500];
 
 foreach (array_slice($argv, 1) as $argument) {
     if (! preg_match('/^--([a-z]+)=(.+)$/', $argument, $matches) || ! array_key_exists($matches[1], $options)) {
@@ -60,6 +62,8 @@ foreach (array_slice($argv, 1) as $argument) {
 
 config(['database.connections.pgsql.database' => $options['database']]);
 DB::purge('pgsql');
+
+require __DIR__.'/quiet.php';
 
 foreach (['api', 'analytics', 'search', 'exports', 'ai', 'sync'] as $limiter) {
     RateLimiter::for($limiter, static fn (): Limit => Limit::none());
@@ -191,7 +195,8 @@ $fillings = static function (Address $route) use ($candidates, $above, $looked, 
                 default => $candidates($table),
             };
 
-            foreach ($rows as $row) {
+            // A business that has only just been brought to this release may have no legal entity yet.
+            foreach (array_filter($rows) as $row) {
                 $grown[] = [...$set, $name => [$table, $row, $row->{$column}]];
             }
         }
@@ -212,7 +217,7 @@ $until = new DateTimeImmutable((string) ($one('select max(invoice_date) as x fro
 $place = (int) $one("select jurisdiction_id as x from legal_entities where id = {$entity}");
 $asked = [
     'from' => $first, 'to' => $last, 'period_from' => $first, 'period_to' => $last, 'start' => $first, 'end' => $last,
-    'year' => $until->format('Y'), 'date' => $last, 'on' => $last, 'as_of' => $last, 'q' => 'licence', 'search' => 'customer',
+    'year' => $until->format('Y'), 'month' => $until->format('Y-m'), 'date' => $last, 'on' => $last, 'as_of' => $last, 'q' => 'licence', 'search' => 'customer',
     'jurisdiction_id' => $place, 'jurisdiction_ids' => [$place], 'country' => 'KW', 'company_id' => $company, 'entity' => $entity,
     'ids' => array_column(DB::select("select id from what_if_scenarios where legal_entity_id = {$entity} order by id limit 2"), 'id'),
     'tax_type' => TaxType::CORPORATE_INCOME, 'askable|kind' => array_key_first(AdviceSubject::AREA), 'link-targets|kind' => array_key_first(LegalDocumentLink::KINDS),
@@ -222,7 +227,9 @@ $asked = [
 // Several companies by number, where every one of them is not taken for an answer.
 $several = implode(',', array_column(DB::select("select distinct legal_entity_id as id from legal_entity_companies where link_state = 'verified' order by 1 limit 4"), 'id'));
 
-$user = User::query()->findOrFail($options['user']);
+$user = $options['user'] > 0
+    ? User::query()->findOrFail($options['user'])
+    : User::query()->where('is_owner', true)->where('is_active', true)->orderBy('id')->firstOrFail();
 // The pages an outside adviser has are nobody else's, so they are asked as one who was let in.
 $adviser = User::query()->find($one("select user_id as x from user_legal_entity_access where kind = 'advisor' and revoked_at is null and expires_at > now() order by (legal_entity_id = {$entity}) desc, id desc limit 1"));
 $tokens = [];
@@ -252,6 +259,17 @@ $ask = static function (string $uri, array $query, string $token) use ($app, $ke
         'status' => $response->getStatusCode(), 'body' => (string) $response->getContent(), 'ms' => $took,
         'queries' => count($log), 'most' => (int) (reset($most) ?: 0), 'which' => (string) (array_key_first($most) ?? ''),
     ];
+};
+
+/** @return list<string> what an answer says is missing, by the names of the fields */
+$wants = static function (string $body): array {
+    $told = json_decode($body, true);
+    $missing = array_filter($told['problems'] ?? [], static fn (mixed $one): bool => is_string($one) && str_starts_with($one, 'missing:'));
+
+    return array_values(array_unique([
+        ...array_map(static fn (string|int $field): string => explode('.', (string) $field)[0], array_keys($told['errors'] ?? [])),
+        ...array_map(static fn (string $one): string => substr($one, strlen('missing:')), $missing),
+    ]));
 };
 
 $broken = 0;
@@ -290,13 +308,19 @@ foreach (Route::getRoutes()->getRoutes() as $route) {
         $answer = $ask($address, $query, $as);
 
         // An address that says what it needs is asked again with it.
-        if ($answer['status'] === 422 && is_array($errors = json_decode($answer['body'], true)['errors'] ?? null)) {
-            foreach (array_unique(array_map(static fn (string $field): string => explode('.', $field)[0], array_keys($errors))) as $field) {
+        if ($answer['status'] === 422) {
+            foreach ($wants($answer['body']) as $field) {
                 $here = array_values(array_filter(array_keys($asked), static fn (string $of): bool => str_ends_with($of, '|'.$field) && str_contains($uri, explode('|', $of)[0])))[0] ?? $field;
                 $query = isset($asked[$here]) ? [$field => $asked[$here]] + $query : $query;
             }
 
             $answer = $ask($address, $query, $as);
+        }
+
+        // Without a company the books asked for are the entity's own, and one that is on Odoo has none.
+        if ($answer['status'] === 404 && str_contains($uri, '{entity}') && ! $outside && $company > 0) {
+            $named = $ask($address, ['company_id' => $company] + $query, $as);
+            $answer = $named['status'] === 404 ? $answer : $named;
         }
 
         if (in_array($answer['status'], [404, 422], true) && ($query['entities'] ?? null) === 'all') {

@@ -16,9 +16,11 @@ use App\Models\User;
  * owner withheld — no attack required, just the screens working as written.
  *
  * So: a permission may only be granted by somebody who holds it, and nobody edits the
- * authority of their own account. The owner is outside this, because the owner's authority
- * is the thing everything else is measured against; `is_owner` short-circuits every
- * permission check in the codebase, and this is no different.
+ * authority of their own account. The permissions that decide are granted by an owner alone,
+ * whether whoever asks holds them or not ({@see Permissions::givenByAnOwnerOnly()}), so that the
+ * two people an act waits for are never both of one person's choosing. The owner is outside
+ * this, because the owner's authority is the thing everything else is measured against;
+ * `is_owner` short-circuits every permission check in the codebase, and this is no different.
  */
 final class Escalation
 {
@@ -33,15 +35,27 @@ final class Escalation
             return null;
         }
 
-        $held = $actor->grantedPermissionKeys();
+        $gives = self::mayGive($actor);
 
         foreach ($wanted as $key) {
-            if (! in_array($key, $held, true)) {
+            if (! in_array($key, $gives, true)) {
                 return $key;
             }
         }
 
         return null;
+    }
+
+    /**
+     * Every permission this person may hand to somebody else, for a page that offers them.
+     *
+     * @return list<string>
+     */
+    public static function mayGive(User $actor): array
+    {
+        return $actor->is_owner
+            ? array_keys(Permissions::catalogue())
+            : array_values(array_diff($actor->grantedPermissionKeys(), Permissions::givenByAnOwnerOnly()));
     }
 
     /**
@@ -54,8 +68,10 @@ final class Escalation
      */
     public static function beyondFor(User $actor, string $permission, array $companyIds): ?int
     {
+        $forAnOwner = ! $actor->is_owner && in_array($permission, Permissions::givenByAnOwnerOnly(), true);
+
         foreach ($companyIds as $companyId) {
-            if (! CompanyAuthority::holds($actor, $permission, $companyId)) {
+            if ($forAnOwner || ! CompanyAuthority::holds($actor, $permission, $companyId)) {
                 return $companyId;
             }
         }
@@ -64,23 +80,41 @@ final class Escalation
     }
 
     /**
-     * The first permission of somebody's account that `$actor` does not hold as far as they do, or
-     * null. Whoever takes an account over has everything it may do, for one company as well.
+     * The first permission on somebody's account that keeps it out of `$actor`'s hands, or null: one
+     * that only an owner gives, or one they do not hold as far as the account does. Whoever takes an
+     * account over has everything written on it, for one company as well.
      */
     public static function beyondAccount(User $actor, User $subject): ?string
     {
-        // An adviser's account opens each of their engagements, and not only what all of them have in common.
-        $opens = $subject->isFromOutside()
-            ? app(EngagementInForce::class)->everythingOf($subject)['keys']
-            : $subject->grantedPermissionKeys();
-
-        if (($refused = self::beyond($actor, $opens)) !== null) {
-            return $refused;
+        if ($actor->is_owner) {
+            return null;
         }
 
-        foreach ($subject->companyPermissions() as $permission => $companyIds) {
-            if (self::beyondFor($actor, $permission, $companyIds) !== null) {
-                return $permission;
+        return array_values(array_intersect(WrittenAuthority::keysOf($subject), Permissions::givenByAnOwnerOnly()))[0]
+            ?? self::lackedOf($actor, $subject);
+    }
+
+    /**
+     * The first permission on somebody's account that `$actor` does not hold themselves, for every
+     * company it was given for, or null.
+     */
+    public static function lackedOf(User $actor, User $subject): ?string
+    {
+        if ($actor->is_owner) {
+            return null;
+        }
+
+        $lacked = array_diff(WrittenAuthority::everywhereOf($subject), $actor->grantedPermissionKeys());
+
+        if ($lacked !== []) {
+            return array_values($lacked)[0];
+        }
+
+        foreach (WrittenAuthority::byCompanyOf($subject) as $permission => $companyIds) {
+            foreach ($companyIds as $companyId) {
+                if (! CompanyAuthority::holds($actor, $permission, $companyId)) {
+                    return $permission;
+                }
             }
         }
 

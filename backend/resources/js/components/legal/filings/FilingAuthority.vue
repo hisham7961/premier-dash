@@ -16,8 +16,8 @@ import { filings as api } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatName, nextOf, standingOf, STATUS_TONES } from '../../../lib/filings.js';
-import { formatDate } from '../../../lib/format.js';
+import { documentName, nextOf, standingOf, STATUS_TONES } from '../../../lib/filings.js';
+import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -34,21 +34,56 @@ const router = useRouter();
 
 const said = (row, key) => inLocale(row, key, locale.value);
 const day = (value) => formatDate(value, locale.value);
+const moment = (value) => formatDateTime(value, locale.value);
 const filed = computed(() => props.one.readiness.state === 'handed_in');
 const prepares = computed(() => auth.can('tax.prepare_returns'));
 const document = (id) => props.one.documents.find((row) => row.id === id);
 
 /* ── Handed in, and answered ───────────────────────────────────────────────────────────── */
 
+/** Nobody recorded what this platform heard by itself. */
+const heardFrom = (row) => {
+    if (row.outcome_source !== 'authority_evidence') return 'legal.filing.authorityPart.asTold';
+
+    return row.outcome_recorded_by ? 'legal.filing.authorityPart.fromSystem' : 'legal.filing.authorityPart.fromSystemItself';
+};
+
 function answer(row) {
-    if (!row.outcome) return [t('legal.filing.authorityPart.noAnswer')];
+    if (!row.outcome) return [t(row.asking?.heard ? 'legal.filing.authorityPart.noDecision' : 'legal.filing.authorityPart.noAnswer'), ...asked(row.asking)];
 
     return [
         t(`legal.filing.authorityPart.answered.${row.outcome}`, { date: day(row.outcome_on) }),
         row.outcome_source === 'authority_evidence' && row.outcome_paper
             ? t('legal.filing.authorityPart.fromPaper', { paper: asWritten(said(row.outcome_paper, 'title') ?? t('legal.filing.paper.withheld')) })
-            : t(row.outcome_source === 'authority_evidence' ? 'legal.filing.authorityPart.fromSystem' : 'legal.filing.authorityPart.asTold', { name: asWritten(row.outcome_recorded_by), date: day(row.outcome_recorded_at) }),
+            : t(heardFrom(row), { name: asWritten(row.outcome_recorded_by), date: day(row.outcome_recorded_at) }),
     ];
+}
+
+/**
+ * What came of asking the authority's own system, for one that was sent from here. An answer nobody
+ * could take for a decision is shown as it came, for whoever reads it to say what it means.
+ */
+function asked(asking) {
+    if (!asking) return [];
+    const { asked_at: last, asked_by: by, ask_again_at: next, heard } = asking;
+
+    return [
+        last && t(by ? 'legal.filing.authorityPart.asking.by' : 'legal.filing.authorityPart.asking.byItself', { when: moment(last), name: asWritten(by), came: said(asking, 'came_to_label') }),
+        heard && t(heard.said ? 'legal.filing.authorityPart.asking.heard' : 'legal.filing.authorityPart.asking.heardNothing', { when: moment(heard.at), said: asWritten(heard.said) }),
+        heard?.dated && t('legal.filing.authorityPart.asking.dated', { date: asWritten(heard.dated) }),
+        heard?.reason && t('legal.filing.authorityPart.asking.because', { reason: asWritten(heard.reason) }),
+        ...(heard?.not_recorded_because ?? []).map((why) => ({ text: said(why, 'message'), tone: 'danger' })),
+        next && t(last ? 'legal.filing.authorityPart.asking.again' : 'legal.filing.authorityPart.asking.first', { when: moment(next) }),
+    ];
+}
+
+/** How it stands with the authority: what it decided, that it said something to be read, or nothing. */
+function standing(row) {
+    if (row.outcome) return { state: t(`legal.filing.authorityPart.outcome.${row.outcome}`), tone: STATUS_TONES[row.outcome] };
+
+    return row.asking?.heard
+        ? { state: t('legal.filing.authorityPart.outcome.unread'), tone: 'warning' }
+        : { state: t('legal.filing.authorityPart.outcome.waiting'), tone: 'neutral' };
 }
 
 const handedIn = computed(() => props.one.submissions.map((row) => {
@@ -60,7 +95,7 @@ const handedIn = computed(() => props.one.submissions.map((row) => {
         name: t('legal.filing.authorityPart.handedIn', { date: day(row.submitted_on) }),
         about: [
             t(row.channel === 'connector' ? 'legal.filing.authorityPart.sentBy' : 'legal.filing.authorityPart.by', { name: asWritten(row.submitted_by) }),
-            made && t('legal.filing.authorityPart.what', { format: formatName(made.format), language: t(`legal.filing.documents.in.${made.language}`) }),
+            made && t('legal.filing.authorityPart.what', { document: documentName(made, { t, locale: locale.value }) }),
             row.nothing_to_show && t('legal.filing.authorityPart.hadNeither'),
             row.reference ? t('legal.filing.authorityPart.under', { reference: asWritten(row.reference) }) : !row.nothing_to_show && t('legal.filing.authorityPart.noReference'),
             row.receipt ? t('legal.filing.authorityPart.receipt', { paper: asWritten(said(row.receipt, 'title') ?? t('legal.filing.paper.withheld')) }) : !row.nothing_to_show && t('legal.filing.authorityPart.noReceipt'),
@@ -68,10 +103,19 @@ const handedIn = computed(() => props.one.submissions.map((row) => {
             ...answer(row),
         ],
         quote: row.outcome_reason,
-        state: row.outcome ? t(`legal.filing.authorityPart.outcome.${row.outcome}`) : t('legal.filing.authorityPart.outcome.waiting'),
-        tone: STATUS_TONES[row.outcome] ?? 'neutral',
+        ...standing(row),
     };
 }));
+
+const { busy: isAsking, refusals: notHeard, run: ask } = useAct();
+/** Why asking came to nothing, where the filing does not say it itself. */
+const alsoRefused = (row) => notHeard.value.filter((reason) => !row.asking?.heard?.not_recorded_because.some((why) => said(why, 'message') === reason));
+
+/** That it was asked is written on the filing whatever came of it, so it is read again either way. */
+async function askAbout(row) {
+    await ask(() => api.check(row.id));
+    emit('changed');
+}
 
 /** What stands where the submissions would be. An approval can fall before anybody hands it in. */
 const nothingYet = computed(() => `legal.filing.authorityPart.${{ approved: 'notYet', invalidated: 'fallen' }[standingOf(props.one)] ?? 'none'}`);
@@ -122,7 +166,9 @@ const amend = () => ({
     <template v-if="one.may.record_submission && nextOf(one) !== 'handIn'" #actions><UiButton variant="secondary" size="sm" @click="emit('paper', 'handIn')">{{ t('legal.filing.authorityPart.handIn') }}</UiButton></template>
     <NothingYet v-if="handedIn.length === 0" :text="t(nothingYet)" />
     <RowList v-else :rows="handedIn">
+      <template #within="{ row: { row } }"><RefusalNote v-if="!row.outcome" class="refused" :reasons="alsoRefused(row)" /></template>
       <template #acts="{ row: { row } }">
+        <UiButton v-if="row.asking?.may_ask" variant="secondary" size="sm" :loading="isAsking" @click="askAbout(row)">{{ t('legal.filing.authorityPart.asking.ask') }}</UiButton>
         <UiButton v-if="prepares && !row.receipt" variant="secondary" size="sm" @click="emit('paper', 'receipt', row)">{{ t('legal.filing.authorityPart.addReceipt') }}</UiButton>
         <UiButton v-if="one.may.record_outcome && !row.outcome && nextOf(one) !== 'outcome'" variant="secondary" size="sm" @click="emit('paper', 'outcome', row)">{{ t('legal.filing.authorityPart.outcome.record') }}</UiButton>
       </template>
@@ -150,6 +196,7 @@ const amend = () => ({
 </template>
 
 <style scoped>
+.refused { max-width: 46rem; margin-block-start: 8px; }
 .sending { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .sending__say { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
 .sending__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }

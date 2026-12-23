@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\ExchangeRates;
 use App\Domain\Money\MoneySum;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
@@ -51,12 +52,18 @@ final class OwnBooks
 
     public const PURCHASES = 'purchases';
 
+    /** What was sold or bought: goods, a service, a subscription. */
+    public const TRADED = 'traded';
+
     public const TAXABLE = 'taxable';
 
     public const JOURNALS = 'journals';
 
     /** What an expense was for: a cost of what was sold, or of running the company. */
     public const COSTS = 'costs';
+
+    /** Which kind of asset, debt, income or expense an account is, beyond that it is one. */
+    public const KINDS = 'kinds';
 
     /** Whether anything counts: an entry, or somebody's word that a month had none. */
     public static function areKept(LegalEntity $entity): bool
@@ -82,14 +89,18 @@ final class OwnBooks
         return $found->count() === 1 ? strtoupper((string) $found->first()) : null;
     }
 
-    /** What they say of the days between two, or null where nobody ever brought any in. */
-    public static function over(LegalEntity $entity, string $from, string $to): ?EntriesRead
+    /**
+     * What they say of the days between two, or null where nobody ever brought any in.
+     *
+     * @param  LimitCurrency|null  $in  a limit whose currency each amount is brought into at the rate of its own day
+     */
+    public static function over(LegalEntity $entity, string $from, string $to, ?LimitCurrency $in = null): ?EntriesRead
     {
         if (! self::areKept($entity)) {
             return null;
         }
 
-        $currency = self::currencyOf($entity);
+        [$currency, $rates] = self::addedIn($entity, $in);
         $rows = self::dayByDay($entity, $from, $to);
         [$months, $without, $quiet] = self::monthsOf($entity, $from, $to);
         $days = $rows->pluck('entry_date');
@@ -98,8 +109,8 @@ final class OwnBooks
             from: $from,
             to: $to,
             currency: $currency,
-            income: self::added($rows, 'income', $currency),
-            expenses: self::added($rows, 'expenses', $currency),
+            income: self::added($rows, 'income', $currency, $rates),
+            expenses: self::added($rows, 'expenses', $currency, $rates),
             lines: (int) $rows->sum('lines'),
             firstOn: $days->isEmpty() ? null : (string) $days->min(),
             lastOn: $days->isEmpty() ? null : (string) $days->max(),
@@ -115,11 +126,12 @@ final class OwnBooks
      * Only the last unbroken run of months: what came before a month nobody said anything about cannot
      * be read on from.
      *
+     * @param  LimitCurrency|null  $in  as {@see self::over()} takes it
      * @return array{buckets: array<string, string>, currency: ?string, months: int, quiet: int, complete: bool}
      */
-    public static function incomeByMonth(LegalEntity $entity, string $from, string $to): array
+    public static function incomeByMonth(LegalEntity $entity, string $from, string $to, ?LimitCurrency $in = null): array
     {
-        $currency = self::currencyOf($entity);
+        [$currency, $rates] = self::addedIn($entity, $in);
         [$months, $without, $quiet] = self::monthsOf($entity, $from, $to);
         $run = [];
 
@@ -136,7 +148,7 @@ final class OwnBooks
         $buckets = [];
 
         foreach ($run as $month) {
-            $money = self::added($byMonth->get($month, collect()), 'income', $currency)->money();
+            $money = self::added($byMonth->get($month, collect()), 'income', $currency, $rates)->money();
 
             if ($money === null) {
                 return ['buckets' => [], 'currency' => $currency, 'months' => count($months), 'quiet' => 0, 'complete' => false];
@@ -154,17 +166,18 @@ final class OwnBooks
     /**
      * The same day by day, and the months nobody said anything about.
      *
+     * @param  LimitCurrency|null  $in  as {@see self::over()} takes it
      * @return array{currency: ?string, income: array<string, Metric>, without: list<string>}
      */
-    public static function incomeByDay(LegalEntity $entity, string $from, string $to): array
+    public static function incomeByDay(LegalEntity $entity, string $from, string $to, ?LimitCurrency $in = null): array
     {
-        $currency = self::currencyOf($entity);
+        [$currency, $rates] = self::addedIn($entity, $in);
 
         return [
             'currency' => $currency,
             'income' => self::dayByDay($entity, $from, $to)
                 ->groupBy(static fn (object $row): string => substr((string) $row->entry_date, 0, 10))
-                ->map(static fn (Collection $rows): Metric => self::added($rows, 'income', $currency))->all(),
+                ->map(static fn (Collection $rows): Metric => self::added($rows, 'income', $currency, $rates))->all(),
             'without' => self::monthsOf($entity, $from, $to)[1],
         ];
     }
@@ -342,7 +355,7 @@ final class OwnBooks
     /**
      * The answer to a question no entry can answer.
      *
-     * @param  string  $what  one of the six above
+     * @param  string  $what  one of the eight above
      */
     public static function doNotSay(string $what): Metric
     {
@@ -444,12 +457,18 @@ final class OwnBooks
             ->get();
     }
 
+    /** @return array{0: ?string, 1: ?ExchangeRates} what they are added up in, and at whose rates where not at those of the books */
+    private static function addedIn(LegalEntity $entity, ?LimitCurrency $in): array
+    {
+        return $in?->isOfEachDay() ? [$in->code, $in->publishedEachDay()] : [self::currencyOf($entity), null];
+    }
+
     /**
      * One side of them in one currency, each amount at the rate of its own day.
      *
      * @param  Collection<int, \stdClass>  $rows
      */
-    private static function added(Collection $rows, string $side, ?string $currency): Metric
+    private static function added(Collection $rows, string $side, ?string $currency, ?ExchangeRates $rates = null): Metric
     {
         if ($currency === null) {
             return Metric::missing(
@@ -459,7 +478,7 @@ final class OwnBooks
             );
         }
 
-        $sum = new MoneySum($currency, CurrencyConverter::make());
+        $sum = new MoneySum($currency, $rates ?? CurrencyConverter::make());
 
         foreach ($rows as $row) {
             if (! BigDecimal::of((string) $row->{$side})->isZero()) {

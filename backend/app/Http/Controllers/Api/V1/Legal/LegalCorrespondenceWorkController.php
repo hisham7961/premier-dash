@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\Documents\Correspondence\Checklist;
+use App\Domain\Legal\Documents\CorrespondenceThread;
+use App\Domain\Legal\Products\WordsAboutAPerson;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
@@ -35,7 +37,7 @@ final class LegalCorrespondenceWorkController extends Controller
     /** List something the authority asked to be sent. */
     public function addItem(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -57,7 +59,7 @@ final class LegalCorrespondenceWorkController extends Controller
         LegalCorrespondence $correspondence,
         LegalCorrespondenceRequirement $requirement,
     ): JsonResponse {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
         abort_unless((int) $requirement->legal_correspondence_id === (int) $correspondence->id, 404);
 
         $data = $request->validate([
@@ -83,7 +85,7 @@ final class LegalCorrespondenceWorkController extends Controller
         LegalCorrespondence $correspondence,
         LegalCorrespondenceRequirement $requirement,
     ): JsonResponse {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
         abort_unless((int) $requirement->legal_correspondence_id === (int) $correspondence->id, 404);
 
         [$gone, $problems] = $this->checklist->remove($requirement, $request->user());
@@ -92,7 +94,7 @@ final class LegalCorrespondenceWorkController extends Controller
     }
 
     /** Give somebody something to do about this letter. */
-    public function openTask(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
+    public function openTask(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence, WordsAboutAPerson $words): JsonResponse
     {
         $this->view->admit($entity, $correspondence);
 
@@ -102,6 +104,10 @@ final class LegalCorrespondenceWorkController extends Controller
             'target_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'assign_to' => ['sometimes', 'nullable', 'integer'],
         ]);
+
+        if ($words->repeatInLetter($correspondence, [$data['title'], $data['detail'] ?? null], $request->user())) {
+            return $this->view::refused([CorrespondenceThread::ABOUT_A_PERSON]);
+        }
 
         $to = isset($data['assign_to']) ? User::query()->find((int) $data['assign_to']) : null;
 

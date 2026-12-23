@@ -508,6 +508,22 @@ test('several limits are one figure and a table of the rest', async () => {
     assert.match(text, /Voluntary registration\nNear the limit\nKuwait\nLimit\n/, 'a rule that names no tax names its place alone');
 });
 
+test('books in another currency say at which exchange rate they were compared', async () => {
+    const at = (en, over = {}) => ({ conversion: 'authority_named_day', day: '2026-11-20', en, ar: 'بسعر الجهة.', rates: null, ...over });
+    const published = { does: 'divides', currency: 'KWD', per: 'AED', units: '100', rate: '8.7', published_on: '2026-11-01', list_id: 7, source_id: 21 };
+    const text = await thresholds(limits([
+        limit({ converted: at('The total is brought in at the rate the authority publishes for 20 November 2026.', { rates: [published] }) }),
+        limit({ rule_version_id: 2, title: 'Another registration', share_used: '3.0', converted: at('Each amount is brought in at the rate of its own day.') }),
+    ]));
+
+    assert.match(text, /for 20 November 2026\. That rate is 8\.7 KWD for 100 AED, published by the authority from Nov 1, 2026\./);
+    assert.match(text.slice(text.indexOf('Other limits')), /Each amount is brought in at the rate of its own day\./);
+    assert.ok(!(await thresholds(limits([limit()]))).includes('That rate is'));
+
+    // The months to come have no rate of their own yet, and the page says which was taken.
+    const forward = projected({ crossing: { crosses: false, months_examined: 12 }, converted: at('The total is brought in. For the months to come, the rate of 22 December 2026 is taken.') });
+    assert.match(await thresholds(limits([limit({ converted: at('The total is brought in.') })]), forward), /For the months to come, the rate of 22 December 2026 is taken\./);
+});
 test('a limit that was passed says on which day, what it came to then and by when to register', async () => {
     const day = { on: '2026-06-20', is_exact: true, because: null, because_ar: null, figure: money('20100.000'), at_least: false, limit: null, earlier: [], looked_from: '2024-12-22' };
     const duty = { id: 11, link: '/legal/status/11?entity=1', applicability: 'applicable', due_on: '2026-07-20', no_date: null, is_done: false };

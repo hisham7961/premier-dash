@@ -6,15 +6,18 @@ namespace App\Domain\Legal\Calendar;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Calendar\Dates\ActDates;
+use App\Domain\Legal\Calendar\Dates\AgreementDates;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\Calendar\Dates\CaseDates;
 use App\Domain\Legal\Calendar\Dates\ChangeDates;
 use App\Domain\Legal\Calendar\Dates\ClosingDates;
+use App\Domain\Legal\Calendar\Dates\DividendDates;
 use App\Domain\Legal\Calendar\Dates\DocumentDates;
 use App\Domain\Legal\Calendar\Dates\DutyDates;
 use App\Domain\Legal\Calendar\Dates\EvidenceDates;
 use App\Domain\Legal\Calendar\Dates\LetterDates;
 use App\Domain\Legal\Calendar\Dates\ModuleDates;
+use App\Domain\Legal\Calendar\Dates\ProductDates;
 use App\Domain\Legal\Calendar\Dates\RegistrationDates;
 use App\Domain\Legal\Calendar\Dates\RiskDates;
 use App\Domain\Legal\Calendar\Dates\RuleDates;
@@ -36,11 +39,12 @@ final class LegalCalendar
         // In the order a day is read: what the law asks first, then the papers, then our own plans.
         $this->records = [
             new DutyDates, new RiskDates, new CaseDates, new LetterDates,
-            new RegistrationDates, new ModuleDates(ModuleDates::REGISTER), new ModuleDates(ModuleDates::REQUIREMENT),
+            new RegistrationDates, new ProductDates, new ModuleDates(ModuleDates::REGISTER), new ModuleDates(ModuleDates::REQUIREMENT),
             new DocumentDates, new EvidenceDates, new ActDates,
             new RuleDates($entities), new ChangeDates($entities),
             new ClosingDates, new ModuleDates(ModuleDates::CONTROL), new ModuleDates(ModuleDates::WORKFLOW),
             new TaskDates, new ApprovalDates,
+            new AgreementDates, new DividendDates,
         ];
     }
 

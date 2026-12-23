@@ -15,6 +15,7 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../state/legal_scope.dart' show readsOwnEntries;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -25,6 +26,7 @@ import 'company_books.dart' show BookedLine, BooksPanel;
 import 'company_pieces.dart';
 import 'company_words.dart';
 import 'form_asks.dart' show amountAsk, amountOf;
+import 'own_books.dart' show StatementsPanel;
 import 'paper_pieces.dart';
 
 const _marks = <String, Mark>{'booked': Mark.good, 'running': Mark.info, 'unknown': Mark.warning};
@@ -578,10 +580,14 @@ class _Quiet extends StatelessWidget {
   }
 }
 
-/// Its months and its files, for whoever may see what a company's books say.
+/// Its months, what its entries come to and its files, for whoever may see what a company's books say. No
+/// engagement opens the first two to somebody from outside.
 List<Widget> booksOf(CompanyDesk desk, {required Future<void> Function() onWritten}) => [
   if (BooksPanel.isFor(desk.auth)) ...[
-    MonthsPanel(desk, onWritten: onWritten),
+    if (!desk.auth.fromOutside) ...[
+      MonthsPanel(desk, onWritten: onWritten),
+      if (readsOwnEntries(desk.company)) StatementsPanel(desk),
+    ],
     BooksPanel(desk, onWritten: onWritten),
   ],
 ];

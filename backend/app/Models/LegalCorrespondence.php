@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Models\Concerns\CanBeNamedAsProof;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * One exchange with an authority — V4 §23.
@@ -35,6 +38,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 class LegalCorrespondence extends Model
 {
+    use CanBeNamedAsProof;
     use LegalEntityScoped;
 
     /** The day a letter is to be answered by, in the place the letter names. */
@@ -95,6 +99,44 @@ class LegalCorrespondence extends Model
     public function replies(): HasMany
     {
         return $this->hasMany(self::class, 'replies_to_id');
+    }
+
+    /** The report of harm it is about, where it is about one. */
+    public function adverseEvent(): BelongsTo
+    {
+        return $this->belongsTo(ProductAdverseEvent::class, 'product_adverse_event_id');
+    }
+
+    /** The recall it is about, where it is about one. */
+    public function recall(): BelongsTo
+    {
+        return $this->belongsTo(ProductRecall::class, 'product_recall_id');
+    }
+
+    public function isAboutACase(): bool
+    {
+        return $this->product_adverse_event_id !== null || $this->product_recall_id !== null;
+    }
+
+    /** @param  Builder<self>  $query */
+    public function scopeAbout(Builder $query, ProductAdverseEvent|ProductRecall $case): Builder
+    {
+        return $query->where('legal_entity_id', $case->legal_entity_id)
+            ->where($case instanceof ProductRecall ? 'product_recall_id' : 'product_adverse_event_id', $case->getKey());
+    }
+
+    /**
+     * The report of harm behind it: the one it is about, or the one its recall began with. What that
+     * report keeps about a person is never said in the letter, whoever is asking.
+     */
+    public function reportBehind(): ?ProductAdverseEvent
+    {
+        $id = $this->product_adverse_event_id ?? ($this->product_recall_id === null ? null : ProductRecall::query()
+            ->withoutCompanyScope()->where('legal_entity_id', $this->legal_entity_id)
+            ->whereKey($this->product_recall_id)->value('product_adverse_event_id'));
+
+        return $id === null ? null : ProductAdverseEvent::query()
+            ->withoutCompanyScope()->where('legal_entity_id', $this->legal_entity_id)->find($id);
     }
 
     /** Every move it has made, oldest first: R23.14's history. */
@@ -228,6 +270,45 @@ class LegalCorrespondence extends Model
     {
         return $query->withExists(['replies as answered' => static fn (Builder $replies): Builder => $replies
             ->whereHas('events', static fn (Builder $events): Builder => $events->where('to_state', CorrespondenceVocabulary::SENT))]);
+    }
+
+    /**
+     * Whether whoever may open these companies still has this letter: the company it came to, and every one
+     * its paper arrived under ({@see LegalDocument::stillReachedBy()}). For whoever was given the entity as a
+     * whole its own companies keep nothing back.
+     *
+     * @param  list<int>  $companies
+     */
+    public function stillReachedBy(array $companies): bool
+    {
+        return ($this->company_id === null
+                || in_array((int) $this->company_id, $companies, true)
+                || in_array((int) $this->company_id, app(LegalEntityContext::class)->givenWhole()[(int) $this->legal_entity_id] ?? [], true))
+            && $this->loadMissing('document')->document?->stillReachedBy($companies) !== false;
+    }
+
+    /**
+     * The same, asked of the database.
+     *
+     * @param  list<int>  $companies
+     */
+    public function scopeStillReachedWith(Builder $query, array $companies): Builder
+    {
+        $given = array_keys(app(LegalEntityContext::class)->givenWhole());
+
+        return $query
+            ->where(static fn (Builder $either): Builder => $either
+                ->whereNull('legal_correspondence.company_id')
+                ->orWhereIn('legal_correspondence.company_id', $companies)
+                ->orWhereExists(static fn (QueryBuilder $own): QueryBuilder => $own
+                    ->from('legal_entity_companies as own')
+                    ->whereColumn('own.legal_entity_id', 'legal_correspondence.legal_entity_id')
+                    ->whereColumn('own.company_id', 'legal_correspondence.company_id')
+                    ->where('own.link_state', 'verified')
+                    ->whereIn('own.legal_entity_id', $given)))
+            ->whereDoesntHave('document', static fn (Builder $paper): Builder => $paper
+                ->whereNotNull('ai_attachment_id')
+                ->whereDoesntHave('attachment', static fn (Builder $file): Builder => $file->stillReadableWith($companies)));
     }
 
     /** Something was sent in answer. A reply that is only written or approved has not answered anybody. */

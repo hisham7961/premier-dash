@@ -740,8 +740,33 @@ class RecordForms {
     final fields = rowsOf(kind['fields']);
     final saysWhether = fields.any((field) => field['key'] == 'is_entity');
 
-    return [for (final field in fields) ?boxFor(strings, field, offered, saysWhether: saysWhether)];
+    return [
+      for (final field in fields)
+        ?switch ((kind['key'], '${field['key']}')) {
+          // What there is none of in one country is said of a country, and may be said of a part of it.
+          ('has_none', final key && 'country') => Box.choice(
+            key,
+            nameOf(strings, field) ?? key,
+            required: true,
+            when: _inOneCountry,
+            choices: countryChoices(strings),
+          ),
+          ('has_none', final key && 'jurisdiction_code') => Box.choice(
+            key,
+            nameOf(strings, field) ?? key,
+            follows: 'country',
+            when: (answers) => _inOneCountry(answers) && answers['country'] != null,
+            find: (_, answers) async => placeChoices(strings, byCode: true, [
+              for (final place in offered.places)
+                if (place['country_code'] == (answers['country'] as Choice?)?.key) place,
+            ]),
+          ),
+          _ => boxFor(strings, field, offered, saysWhether: saysWhether),
+        },
+    ];
   }
+
+  static final _inOneCountry = answered('where', const {'in_one_country'});
 
   /// One field the server describes, as the box that asks for it, or nothing where no form can.
   Box? boxFor(Strings strings, Json field, Offered offered, {bool saysWhether = false}) {

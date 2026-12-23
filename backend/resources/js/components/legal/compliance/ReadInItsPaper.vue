@@ -35,6 +35,10 @@ const { busy, mayWrite } = props.actions;
 
 const paper = computed(() => props.record.from_its_paper);
 const waiting = computed(() => paper.value.readings.filter((one) => one.state === 'waits'));
+const subtitle = computed(() => (waiting.value.length === 0 ? null : [
+    t('legal.compliance.paperRead.subtitle'),
+    paper.value.from_a_picture && t('legal.compliance.paperRead.recognised'),
+].filter(Boolean).join(' ')));
 const settled = computed(() => paper.value.readings.filter((one) => one.state !== 'waits'));
 const TONES = { same: 'positive', recorded: 'positive', changed: 'neutral', left: 'neutral' };
 
@@ -90,13 +94,13 @@ const leave = (one) => props.actions.act(`${named(one)}-left`, () => answer(one,
 </script>
 
 <template>
-  <PageSection :title="t('legal.compliance.paperRead.title')" :subtitle="waiting.length > 0 ? t('legal.compliance.paperRead.subtitle') : null">
+  <PageSection :title="t('legal.compliance.paperRead.title')" :subtitle="subtitle">
     <p v-if="!paper.read" class="quiet">{{ t('legal.compliance.paperRead.notRead') }}</p>
     <p v-else-if="paper.withheld" class="quiet">{{ t('legal.compliance.paperRead.withheld', { n: formatNumber(paper.waiting, { locale }) }) }}</p>
-    <p v-else-if="paper.readings.length === 0" class="quiet">{{ t('legal.compliance.paperRead.nothing') }}</p>
+    <p v-else-if="paper.readings.length === 0 && !paper.amounts_withheld" class="quiet">{{ t('legal.compliance.paperRead.nothing') }}</p>
     <template v-else>
-      <p v-if="waiting.length === 0" class="quiet">{{ t('legal.compliance.paperRead.allDone') }}</p>
-      <ReadList v-else>
+      <p v-if="waiting.length === 0 && !paper.amounts_withheld" class="quiet">{{ t('legal.compliance.paperRead.allDone') }}</p>
+      <ReadList v-else-if="waiting.length > 0">
         <ReadRow v-for="one in waiting" :key="named(one)" :name="said(one, locale)" :passage="one">
           <template v-if="one.value !== null" #value>
             <MoneyText v-if="fieldOf(one)?.type === 'amount'" :value="one.value.amount" :currency="one.value.currency" />
@@ -111,6 +115,8 @@ const leave = (one) => props.actions.act(`${named(one)}-left`, () => answer(one,
           </template>
         </ReadRow>
       </ReadList>
+
+      <p v-if="paper.amounts_withheld" class="quiet">{{ t('legal.compliance.paperRead.amountsWithheld', { n: formatNumber(paper.amounts_withheld, { locale }) }) }}</p>
 
       <FoldedPart v-if="settled.length > 0" class="settled" :label="t('legal.compliance.paperRead.settled', { n: formatNumber(settled.length, { locale }) })">
         <ReadList>

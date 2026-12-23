@@ -90,7 +90,19 @@ final class LegalFactKey
     public const SHARE_CAPITAL = 'share_capital';
 
     /**
-     * What a document says about itself: a number printed on it, a date, a name, a length of time.
+     * Something the company does not have: a registration of one kind, a branch, a warehouse.
+     *
+     * A register that holds none says nothing about whether there is one. Somebody has to say it,
+     * from a day and on their word, before a rule may take it for a no.
+     */
+    public const HAS_NONE = 'has_none';
+
+    /** Where {@see self::HAS_NONE} holds, when it is for one country and not for all of them. */
+    public const IN_ONE_COUNTRY = 'in_one_country';
+
+    /**
+     * What a document says about itself: a number printed on it, a date, a name, a length of time, an
+     * amount of money.
      *
      * Rows of the same table and not of this catalogue. They are statements about a piece of paper
      * and not about the company, so they are never offered on the entity's own form, `problemsWith()`
@@ -105,9 +117,11 @@ final class LegalFactKey
 
     public const DOCUMENT_PERIOD = 'document_period';
 
+    public const DOCUMENT_AMOUNT = 'document_amount';
+
     /** @var list<string> */
     public const READ_FROM_DOCUMENTS = [
-        self::DOCUMENT_IDENTIFIER, self::DOCUMENT_DATE, self::DOCUMENT_PARTY, self::DOCUMENT_PERIOD,
+        self::DOCUMENT_IDENTIFIER, self::DOCUMENT_DATE, self::DOCUMENT_PARTY, self::DOCUMENT_PERIOD, self::DOCUMENT_AMOUNT,
     ];
 
     /** Provenances, in the order §5 lists them. See the migration for why they stay apart. */
@@ -214,6 +228,7 @@ final class LegalFactKey
             // Sensitive: a related party is as often a person as a company, and this holds their
             // name and the number of their identity document.
             self::RELATED_PARTY => [true, ['name'], ['relationship', 'country', 'identifier']],
+            self::HAS_NONE => [false, ['what', 'where'], ['country', 'jurisdiction_code']],
 
             // Sensitive: the issued capital of a privately held company, beside the ownership
             // register it is divided by, is the company's valuation arithmetic. Both halves are
@@ -307,6 +322,7 @@ final class LegalFactKey
             self::DOCUMENT_DATE => ['kind', 'date'],
             self::DOCUMENT_PARTY => ['role', 'name'],
             self::DOCUMENT_PERIOD => ['kind', 'days', 'day_type', 'runs_from'],
+            self::DOCUMENT_AMOUNT => ['kind', 'amount', 'currency'],
             default => null,
         };
     }
@@ -380,6 +396,20 @@ final class LegalFactKey
         // Whether each value is one its field can hold. The sum across shareholders is a separate
         // question, asked where every holding is known.
         array_push($problems, ...FactField::problemsWith($key, $value));
+
+        if ($key === self::HAS_NONE && ($value['where'] ?? null) !== null) {
+            $isInOne = $value['where'] === self::IN_ONE_COUNTRY;
+            $names = array_filter(array_intersect_key($value, ['country' => true, 'jurisdiction_code' => true]), static fn (mixed $given): bool => $given !== null && $given !== '');
+
+            if ($isInOne && ! isset($names['country'])) {
+                $problems[] = 'missing:country';
+            }
+
+            if (! $isInOne && $names !== []) {
+                // "Nowhere" with a country beside it says two things, and only one of them can be meant.
+                $problems[] = 'a_place_is_for_one_country:'.array_key_first($names);
+            }
+        }
 
         return array_values(array_unique($problems));
     }

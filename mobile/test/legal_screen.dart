@@ -187,10 +187,12 @@ var _fontsAreLoaded = false;
 ///
 /// [answers] maps a path, or a method and a path, to what the server sends: a payload, a status, a
 /// status and the payload it arrived with, or a function of the request that returns any of them.
+/// [otherwise] is the answer to everything they leave out, for a test of what no answer tells.
 Future<LegalScreen> openLegalScreen(
   WidgetTester tester,
   LegalModule module, {
   required Map<String, Object> answers,
+  Object? otherwise,
   Widget Function(AuthController auth, FiltersController filters)? page,
   String locale = 'en',
   List<String> permissions = const ['legal.view'],
@@ -224,7 +226,7 @@ Future<LegalScreen> openLegalScreen(
     // Where the app reports a failure, so that a failing test says one thing and not two.
     'POST /client-errors': <String, dynamic>{},
     ...answers,
-  });
+  }, otherwise);
   final auth = AuthController(store: _Store(), httpClient: server);
   final filters = FiltersController();
   auth.companiesOnShow = () => filters.companiesOnShow;
@@ -350,10 +352,21 @@ class LegalScreen {
   }
 
   /// Presses what sends a file. It is read from the disk, which the test's own clock never reaches.
+  ///
+  /// How long that takes is up to the machine, so this waits for what is asked of the server and
+  /// then for it to fall quiet. Where nothing is asked it gives up after three seconds.
   Future<void> send(String label) async {
+    final before = asked.length;
     await tester.runAsync(() async {
       await tap(label);
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+
+      var seen = before;
+      var quiet = 0;
+      for (var i = 0; i < 75 && (seen == before || quiet < 5); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        quiet = asked.length == seen ? quiet + 1 : 0;
+        seen = asked.length;
+      }
     });
     await settle();
   }
@@ -368,9 +381,10 @@ class LegalScreen {
 }
 
 class _Server extends http.BaseClient {
-  _Server(this._answers);
+  _Server(this._answers, this._otherwise);
 
   final Map<String, Object> _answers;
+  final Object? _otherwise;
   final asked = <Asked>[];
   final unanswered = <String>{};
 
@@ -394,7 +408,9 @@ class _Server extends http.BaseClient {
     asked.add(question);
 
     final known =
-        _answers['${request.method} $path'] ?? (request.method == 'GET' ? _answers[path] : null);
+        _answers['${request.method} $path'] ??
+        (request.method == 'GET' ? _answers[path] : null) ??
+        _otherwise;
     final answer = known is Function
         ? await (known as FutureOr<Object> Function(Asked))(question)
         : known;

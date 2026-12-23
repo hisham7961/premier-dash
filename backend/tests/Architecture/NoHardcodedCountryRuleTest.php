@@ -61,6 +61,10 @@ final class NoHardcodedCountryRuleTest extends TestCase
             [self::NAMED, self::COMPARED, self::NUMBERED, self::TAXED],
             'Invented companies with invented customers and taxes, in the shape Odoo would send them. No figure of a real company passes through it.',
         ],
+        'app/Domain/Legal/Filings/LayoutPlace.php' => [
+            [self::NAMED],
+            'The letters a date is laid out with, `MM` for the month among them, which is a country\'s code as well. No country is meant.',
+        ],
         'app/Domain/Legal/Packs/FirstPlaces.php' => [
             [self::NAMED],
             'What the first places are called and where each lies, and nothing of their law.',
@@ -89,6 +93,7 @@ final class NoHardcodedCountryRuleTest extends TestCase
      * @var array<string, array{0: string, 1: string}>
      */
     private const NOT_A_PLACE_HERE = [
+        'app/Domain/Ai/Research/RulesInBrief.php' => ['TO', 'the upper end of a part of the profit'],
         'app/Console/Commands/OdooSyncStatus.php' => ['NO', 'the word no'],
         'app/Console/Commands/OdooTestConnection.php' => ['NO', 'the word no'],
         'app/Domain/Ai/Attachments/Readers/PdfReader.php' => ['BT', 'what opens a piece of text inside a PDF'],

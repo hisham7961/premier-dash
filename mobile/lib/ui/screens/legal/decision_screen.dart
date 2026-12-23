@@ -16,6 +16,7 @@ import 'company_forms.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
 import 'decision_acts.dart';
+import 'decision_dividend.dart';
 import 'decision_forms.dart';
 import 'market_pieces.dart' show ApprovalStep;
 import 'paper_pieces.dart';
@@ -165,6 +166,10 @@ class DecisionScreen extends StatelessWidget {
           for (final request in requests)
             if (request['does'] == 'withdraw') _Request(forms, act, request, written: written),
           _What(act, holders),
+          if (mapOrNull(act['dividend']) case final dividend?) ...[
+            DividendOwners(desk, dividend),
+            DividendPayments(forms, act, onWritten: written),
+          ],
           if (mapOrNull(act['meeting']) case final meeting?) _Meeting(meeting),
           if (act['record_state'] != 'drafted') _Answers(forms, act, written: written),
           for (final request in requests)
@@ -381,7 +386,7 @@ class _Request extends StatelessWidget {
                   label: strings('legal.decision.proof.outcome'),
                   value: strings('legal.decision.outcome.${says['outcome']}'),
                 ),
-                ..._saidByProof(strings, says),
+                ..._saidByProof(strings, act, says),
               ])
                 if (line.value case final value?) Fact(line.label, isolated(value)),
             if (request['reason'] case final String reason)
@@ -403,8 +408,14 @@ class _Request extends StatelessWidget {
   }
 }
 
-/// What an authority did, as it was entered or as somebody asked for it to be.
-List<RecordLine> _saidByProof(Strings strings, Json proof) => [
+/// Whether a later answer took the place of this [proof] of [act]. One that was taken back since
+/// gives the place back.
+bool isReplaced(Json act, Json proof) => rowsOf(act['registrations']).any(
+  (later) => later['supersedes_registration_id'] == proof['id'] && later['withdrawn_at'] == null,
+);
+
+/// What an authority did about [act], as it was entered or as somebody asked for it to be.
+List<RecordLine> _saidByProof(Strings strings, Json act, Json proof) => [
   (label: strings('legal.decision.proof.party'), value: proof['external_party'] as String?),
   (label: strings('legal.decision.proof.filed'), value: dayIn(strings, proof['filed_on'])),
   (
@@ -421,6 +432,12 @@ List<RecordLine> _saidByProof(Strings strings, Json proof) => [
         ? null
         : strings('legal.decision.instrument.${proof['instrument_kind']}'),
   ),
+  for (final before in rowsOf(act['registrations']))
+    if (before['id'] == proof['supersedes_registration_id'])
+      (
+        label: strings('legal.decision.proof.replaces'),
+        value: before['authority_reference'] as String?,
+      ),
   (
     label: strings('legal.decision.proof.requirement'),
     value: proof['requirement'] == null
@@ -604,10 +621,15 @@ class _Answers extends StatelessWidget {
     'filed': Mark.info,
   };
 
-  static RecordRow _row(Strings strings, Json proof) {
+  static RecordRow _row(Strings strings, Json act, Json proof) {
     final registered = proof['outcome'] == 'registered';
-    final over = proof['withdrawn_at'] != null;
     final party = proof['external_party'] as String?;
+    // Why an answer no longer speaks for the authority.
+    final over = proof['withdrawn_at'] != null
+        ? strings('legal.decision.proof.taken')
+        : isReplaced(act, proof)
+        ? strings('legal.governance.state.superseded')
+        : null;
 
     return RecordRow(
       record: proof,
@@ -619,14 +641,12 @@ class _Answers extends StatelessWidget {
         if (!registered) party,
         dayIn(strings, proof['registered_on'] ?? proof['filed_on']),
       ]),
-      standing: over
-          ? (label: strings('legal.decision.proof.taken'), mark: Mark.none)
-          : (
-              label: strings('legal.decision.outcome.${proof['outcome']}'),
-              mark: _marks[proof['outcome']] ?? Mark.none,
-            ),
+      standing: (
+        label: over ?? strings('legal.decision.outcome.${proof['outcome']}'),
+        mark: over == null ? _marks[proof['outcome']] ?? Mark.none : Mark.none,
+      ),
       lines: [
-        ..._saidByProof(strings, proof),
+        ..._saidByProof(strings, act, proof),
         (
           label: strings('legal.record.paper'),
           value: paperName(strings, mapOrNull(proof['evidence'])),
@@ -653,11 +673,11 @@ class _Answers extends StatelessWidget {
       note: strings('legal.decision.proof.sectionBody'),
       rows: [
         for (final proof in proofs)
-          if (proof['withdrawn_at'] == null) _row(strings, proof),
+          if (proof['withdrawn_at'] == null) _row(strings, act, proof),
       ],
       earlier: [
         for (final proof in proofs)
-          if (proof['withdrawn_at'] != null) _row(strings, proof),
+          if (proof['withdrawn_at'] != null) _row(strings, act, proof),
       ],
       empty: strings('legal.governance.noAuthorityRecord'),
       onWritten: written,

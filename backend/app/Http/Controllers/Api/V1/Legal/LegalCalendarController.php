@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Engagement;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
@@ -14,7 +15,6 @@ use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Worded;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Controller;
-use App\Http\Support\AdviserDoors;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -78,6 +78,7 @@ final class LegalCalendarController extends Controller
             $request->user()->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
             isset($asked['jurisdiction_id']) ? (int) $asked['jurisdiction_id'] : null,
             RegistrationDisclosure::visibleTo($request->user()),
+            $request->user()->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS),
         );
 
         if ($theirs !== null) {
@@ -95,7 +96,7 @@ final class LegalCalendarController extends Controller
     private function openTo(User $reader, EngagementInForce $engagements): ?array
     {
         return $reader->isFromOutside()
-            ? AdviserDoors::daysUnder($engagements->current($reader)?->areas ?? [])
+            ? Engagement::daysUnder($engagements->current($reader)?->areas ?? [])
             : null;
     }
 }

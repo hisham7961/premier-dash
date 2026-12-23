@@ -9,6 +9,7 @@ use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordPosition;
 use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
+use App\Domain\Legal\Modules\Sanctions\ListedParties;
 use App\Models\ComplianceControlException;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
@@ -28,14 +29,14 @@ final class ModuleStanding
 
     /**
      * @param  list<string>  $modules
-     * @return array<string, array{requirements: array<string, int>, entries: array{live: int, expired: int, expiring: int, not_counted: int, ended: int}, waiting: array{names: int, faults: int}}>
+     * @return array<string, array{requirements: array<string, int>, entries: array{live: int, expired: int, expiring: int, not_counted: int, ended: int}, waiting: array{names: int, listed: int, faults: int}}>
      */
     public static function of(LegalEntity $entity, array $modules): array
     {
         $standing = array_fill_keys($modules, [
             'requirements' => array_fill_keys(RequirementVocabulary::STATUSES, 0),
             'entries' => self::NONE,
-            'waiting' => ['names' => 0, 'faults' => 0],
+            'waiting' => ['names' => 0, 'listed' => 0, 'faults' => 0],
         ]);
 
         $requirements = ComplianceRequirement::query()
@@ -60,6 +61,8 @@ final class ModuleStanding
         if (isset($standing['sanctions_screening'])) {
             $standing['sanctions_screening']['waiting']['names'] = SanctionsPotentialMatch::query()
                 ->where('legal_entity_id', $entity->id)->pending()->count();
+            // Parties and not decisions: one party can stand on several lists.
+            $standing['sanctions_screening']['waiting']['listed'] = (new ListedParties)->countIn((int) $entity->id);
         }
 
         if (isset($standing['internal_controls'])) {

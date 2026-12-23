@@ -116,6 +116,13 @@ String paperName(Strings strings, Json row) {
   };
 }
 
+/// What ended, or ends soon enough for somebody to be asked for the next one, by the number of its
+/// row. Three months is also how far ahead the list of what runs out looks.
+Map<int, Json> endingSoon(Json file, String what) => {
+  for (final row in rowsOf(file['expiry']))
+    if (row['what'] == what && ((row['days'] as num?) ?? 0) <= 90) idOf(row['id']): row,
+};
+
 /// `70.000000` as it was meant: `70`.
 String? plainDecimal(Object? value) => value == null
     ? null
@@ -132,6 +139,9 @@ const _asked = [
   'met',
   'does_not_apply',
 ];
+
+/// Whether something a market asks still wants somebody.
+bool isOpen(Json ask) => !const ['met', 'does_not_apply'].contains(ask['state']);
 
 /// What a market asks, the open ones first.
 List<Json> asksInOrder(Object? rows) {
@@ -168,6 +178,26 @@ String? asksAbout(Strings strings, Json ask) {
   return '$words: $most';
 }
 
+/// What more there is to say of a question left open than that nobody has answered it.
+Set<String> whyOpen(Strings strings, Json ask) => {
+  if (ask['state'] == 'unknown')
+    for (final gap in rowsOf(ask['gaps']))
+      if (gap['reason'] != 'nobody_recorded_it') ?inLanguage(strings, gap['text'], gap['text_ar']),
+};
+
+/// The schemes the approved rules of a market name in which the product has no class today.
+List<String> schemesWithoutAClass(Json file) {
+  final held = {
+    for (final row in rowsOf(file['classifications']))
+      if (row['standing'] == 'now') '${row['scheme']}'.toLowerCase(),
+  };
+
+  return [
+    for (final scheme in listOf(file['schemes_asked_for']))
+      if (!held.contains('$scheme'.toLowerCase())) '$scheme',
+  ];
+}
+
 /// The safety documents, those a market asks for first, and of those the ones to see to.
 List<Json> safetyInOrder(Object? rows) {
   const rank = {'stale': 0, 'held': 1, 'absent': 2};
@@ -192,6 +222,11 @@ List<({bool isRecall, Json row, String on})> happenedTo(Json product) => [
 /// What a market file lacks, in the words the file itself has for it, and how much it wants
 /// attention.
 (String, Signal) lackState(Strings strings, Json lack) => switch ((lack['status'], lack['state'])) {
+  // Sold there with no file at all, so there is none to say how it stands.
+  _ when lack.containsKey('file_id') && lack['file_id'] == null => (
+    strings('legal.products.trade.soldNoFile'),
+    Signal.danger,
+  ),
   (final String status, _) => (strings('legal.products.state.$status'), standingSignal(status)),
   (_, final String state) => (
     strings('legal.products.file.states.$state'),

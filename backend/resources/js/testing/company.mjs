@@ -185,6 +185,7 @@ export function recordOf({ company = {}, facts = [], ...over } = {}) {
         '/legal/tasks/people': { data: [{ id: 5, name: 'Test clerk' }] },
         [`${at}/successions`]: { data: [], meta: { structures: [] } },
         [`${at}/timeline`]: { data: { events: [], undated: [] }, meta: { total: 0, shown: 0 } },
+        [`${at}/changes`]: { data: [], meta: { total: 0, current_page: 1, per_page: 25, last_page: 1, subjects: [] } },
         [`${at}/twin`]: twin(),
         [`${at}/books`]: { data: [], meta: { source: null, columns: [], account_types: [], note: null } },
         [`${at}/footprint`]: { data: { from: '2025-12-23', to: '2026-12-22', books: { linked: 0, to_confirm: 0, out_of_reach: 0 }, sides: [] } },

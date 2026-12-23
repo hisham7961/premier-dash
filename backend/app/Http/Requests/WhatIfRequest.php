@@ -60,15 +60,12 @@ class WhatIfRequest extends AnalyticsRequest
                 if (! Lever::modelled($lever)) {
                     $validator->errors()->add(
                         'assumptions.'.$index.'.lever',
-                        Lever::catalogue()[$lever]['reason'] ?? 'This assumption is not modelled.',
+                        Lever::catalogue()[$lever][app()->isLocale('ar') ? 'reason_ar' : 'reason'] ?? (string) __('requests.assumption_not_modelled'),
                     );
                 }
 
                 if (in_array($lever, $seen, true)) {
-                    $validator->errors()->add(
-                        'assumptions.'.$index.'.lever',
-                        'This assumption was supplied more than once. Send each lever at most once.',
-                    );
+                    $validator->errors()->add('assumptions.'.$index.'.lever', (string) __('requests.assumption_twice'));
                 }
 
                 $seen[] = $lever;
@@ -77,14 +74,14 @@ class WhatIfRequest extends AnalyticsRequest
             $needsVolume = array_intersect($seen, SimulationEngine::REQUIRES_VOLUME);
 
             if ($needsVolume !== [] && ! in_array(Lever::SALES_VOLUME, $seen, true)) {
-                $validator->errors()->add('assumptions', implode(' ', [
-                    'A change to '.implode(' or ', array_map(
-                        static fn (string $lever): string => strtolower(Lever::catalogue()[$lever]['en']),
-                        $needsVolume,
-                    )).' needs a sales volume assumption beside it:',
-                    'this module will not suppose that customers buy the same amount at a different',
-                    'price unless somebody says so. Send sales_volume with a change_percent of 0 if',
-                    'that is what you mean.',
+                $named = array_map(static fn (string $lever): string => app()->isLocale('ar')
+                    ? '«'.Lever::catalogue()[$lever]['ar'].'»'
+                    : strtolower(Lever::catalogue()[$lever]['en']), $needsVolume);
+
+                $validator->errors()->add('assumptions', (string) __('requests.assumption_needs_volume', [
+                    'levers' => array_reduce($named, static fn (?string $said, string $one): string => $said === null
+                        ? $one
+                        : (string) __('requests.one_or_the_other', ['one' => $said, 'other' => $one])),
                 ]));
             }
         });

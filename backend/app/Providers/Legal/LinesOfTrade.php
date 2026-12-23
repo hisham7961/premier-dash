@@ -13,6 +13,7 @@ use App\Domain\Legal\Tax\TradeLines;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\LegalEntity;
+use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
@@ -32,6 +33,9 @@ final readonly class LinesOfTrade implements TradeLines
 
     /** Under the names they are registered by, for a working that is to say what it started from. */
     public const FIGURES = [self::BASE, self::WITH_TAX];
+
+    /** How many lines there are, and of how many of them Odoo has not said here what kind of line they are. */
+    private const COUNTED = 'count(*) as lines, count(*) filter (where f.display_type is null) as kind_not_said';
 
     /** What answers each thing a rule may ask of a sale. */
     private const READ_FROM = [
@@ -59,8 +63,7 @@ final readonly class LinesOfTrade implements TradeLines
             ->leftJoin('fiscal_positions as fiscal', static fn (JoinClause $join) => $join
                 ->on('fiscal.odoo_id', '=', 'h.fiscal_position_odoo_id')->on('fiscal.odoo_connection_id', '=', 'h.odoo_connection_id'))
             ->leftJoin('products as product', self::product(...))
-            ->leftJoin('product_categories as category', static fn (JoinClause $join) => $join
-                ->on('category.odoo_id', '=', 'product.category_odoo_id')->on('category.odoo_connection_id', '=', 'product.odoo_connection_id'))
+            ->leftJoin('product_categories as category', self::category(...))
             ->leftJoin('companies as seller', 'seller.id', '=', 'f.company_id');
 
         if ($only?->documents !== null) {
@@ -85,7 +88,7 @@ final readonly class LinesOfTrade implements TradeLines
         }
 
         return self::added($sales
-            ->selectRaw(RecordSets::sum(self::WITH_TAX).' as with_tax, count(*) as lines')
+            ->selectRaw(RecordSets::sum(self::WITH_TAX).' as with_tax, '.self::COUNTED)
             ->selectRaw('count(*) filter (where f.price_total = 0 and f.price_subtotal <> 0) as without_a_total')
             ->when($naming, static fn (Builder $lines): Builder => $lines->selectRaw('json_agg(f.id order by f.id) as ids')));
     }
@@ -123,14 +126,8 @@ final readonly class LinesOfTrade implements TradeLines
         return $this->sales($companies, $from, $to)
             ->leftJoin('partners as customer', self::customer(...))
             ->leftJoin('products as product', self::product(...))
-            ->leftJoin('cross_border_facts as said', static fn (JoinClause $join) => $join
-                ->on('said.invoice_id', '=', 'h.id')->where('said.legal_entity_id', $entity->id)
-                ->whereNull('said.superseded_by_id')->where('said.provenance', '<>', LegalFactKey::AI_PROPOSED))
-            ->leftJoin('supply_classifications as class', static fn (JoinClause $join) => $join
-                ->on('class.product_id', '=', 'product.id')->where('class.legal_entity_id', $entity->id)
-                ->whereNull('class.superseded_by_id')->where('class.provenance', '<>', LegalFactKey::AI_PROPOSED)
-                ->on('class.effective_from', '<=', 'h.invoice_date')
-                ->where(static fn ($until) => $until->whereNull('class.effective_to')->orWhereColumn('class.effective_to', '>=', 'h.invoice_date')))
+            ->leftJoin('cross_border_facts as said', self::said($entity))
+            ->leftJoin('supply_classifications as class', self::classified($entity))
             ->leftJoin('cross_border_determinations as answer', static fn (JoinClause $join) => $join
                 ->on('answer.subject_id', '=', 'h.id')->where('answer.legal_entity_id', $entity->id)
                 ->where('answer.subject_type', CrossBorderVocabulary::ABOUT_AN_INVOICE)
@@ -143,7 +140,7 @@ final readonly class LinesOfTrade implements TradeLines
             ->orderBy('f.invoice_date')->orderBy('h.id')
             ->selectRaw("h.id as document, f.company_id, f.invoice_date as date, f.currency_code as code, {$kind} as kind,
                 upper(coalesce(said.customer_country, customer.country_code, '')) as country, answer.status, answer.jurisdiction_id, answer.id as answer_id")
-            ->selectRaw(RecordSets::sum(self::BASE).' as base, count(*) as lines')
+            ->selectRaw(RecordSets::sum(self::BASE).' as base, '.self::COUNTED)
             ->get();
     }
 
@@ -158,7 +155,7 @@ final readonly class LinesOfTrade implements TradeLines
      *
      * @param  list<int>  $companies
      */
-    private static function purchases(array $companies, string $from, string $to): Builder
+    public static function purchases(array $companies, string $from, string $to): Builder
     {
         return InvoiceItem::commercialLineCondition(
             DB::table('invoice_items as f')->join('invoices as h', 'h.id', '=', 'f.invoice_id'), 'f.display_type',
@@ -185,9 +182,47 @@ final readonly class LinesOfTrade implements TradeLines
         $join->on('customer.odoo_id', '=', 'h.partner_odoo_id')->on('customer.odoo_connection_id', '=', 'h.odoo_connection_id');
     }
 
-    private static function product(JoinClause $join): void
+    /** What lines are worth, as SQL over `f`: before tax, with a credit note taking away what it credits. */
+    public static function value(): string
+    {
+        return RecordSets::sum(self::BASE);
+    }
+
+    public static function product(JoinClause $join): void
     {
         $join->on('product.odoo_id', '=', 'f.product_odoo_id')->on('product.odoo_connection_id', '=', 'f.odoo_connection_id');
+    }
+
+    /** The category a joined product is filed under. */
+    public static function category(JoinClause $join): void
+    {
+        $join->on('category.odoo_id', '=', 'product.category_odoo_id')->on('category.odoo_connection_id', '=', 'product.odoo_connection_id');
+    }
+
+    /**
+     * What somebody recorded for this entity of the document a line stands on, as `said`.
+     *
+     * @return Closure(JoinClause): mixed
+     */
+    public static function said(LegalEntity $entity): Closure
+    {
+        return static fn (JoinClause $join) => $join
+            ->on('said.invoice_id', '=', 'h.id')->where('said.legal_entity_id', $entity->id)
+            ->whereNull('said.superseded_by_id')->where('said.provenance', '<>', LegalFactKey::AI_PROPOSED);
+    }
+
+    /**
+     * What somebody said a joined product is when it is supplied, as it stood on the day of the document, as `class`.
+     *
+     * @return Closure(JoinClause): mixed
+     */
+    public static function classified(LegalEntity $entity): Closure
+    {
+        return static fn (JoinClause $join) => $join
+            ->on('class.product_id', '=', 'product.id')->where('class.legal_entity_id', $entity->id)
+            ->whereNull('class.superseded_by_id')->where('class.provenance', '<>', LegalFactKey::AI_PROPOSED)
+            ->on('class.effective_from', '<=', 'h.invoice_date')
+            ->where(static fn ($until) => $until->whereNull('class.effective_to')->orWhereColumn('class.effective_to', '>=', 'h.invoice_date'));
     }
 
     private static function partOf(SoldTo $place): string

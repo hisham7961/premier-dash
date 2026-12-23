@@ -99,7 +99,7 @@ export function useRecordActs(given = null) {
         { key: 'kind', type: 'choice', label: t('legal.record.place.kind'), required: true, options: named(catalogue.offered.establishment_kinds) },
         { key: 'jurisdiction_id', type: 'choice', label: t('legal.record.place.where'), hint: t('legal.record.place.whereHint'), options: places() },
         { key: 'country_code', type: 'choice', label: t('legal.record.place.country'), options: countryOptions(locale.value), when: (values) => !values.jurisdiction_id },
-        { key: 'name', type: 'both', label: t('legal.record.place.name'), required: true },
+        { key: 'name', type: 'both', label: t('legal.record.place.name'), required: 'english' },
         { key: 'address', type: 'long', label: t('legal.record.place.address') },
         { key: 'licence_number', type: 'text', label: t('legal.record.place.licence') },
         ...(warehouses.length > 0 ? [{ key: 'warehouse_id', type: 'choice', label: t('legal.record.place.warehouse'), options: named(warehouses, 'id') }] : []),

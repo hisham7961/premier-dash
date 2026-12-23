@@ -31,6 +31,8 @@ final readonly class Statement
         public ?string $reason = null,
         /** What the writer called the date, so a problem with it is shown beside the field they filled in. */
         public string $dateField = 'effective_from',
+        /** The paper is the one a decision or a proof already on record names, and nobody names it now. */
+        public bool $paperIsOnRecord = false,
     ) {}
 
     /**
@@ -61,7 +63,7 @@ final readonly class Statement
      * What is wrong with it, for this entity, or an empty list.
      *
      * The paper and the act are looked up under the reader's own scope and the entity named, so one
-     * belonging to another company reads as no such record.
+     * belonging to another company reads as no such record. So does a paper they could not open.
      *
      * @param  list<string>  $actKinds  the kinds of decision that can lead to this change, or none
      * @return list<string>
@@ -79,6 +81,7 @@ final readonly class Statement
         }
 
         if ($this->evidenceDocumentId !== null && ! LegalDocument::query()
+            ->openToWhoeverAsks($this->paperIsOnRecord ? [$this->evidenceDocumentId] : [])
             ->where('legal_entity_id', $entityId)->whereKey($this->evidenceDocumentId)->exists()) {
             $problems[] = 'unknown:evidence_document_id';
         }

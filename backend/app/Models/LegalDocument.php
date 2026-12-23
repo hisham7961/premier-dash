@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentPrivilege;
+use App\Models\Concerns\CanBeNamedAsProof;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Scopes\PrivilegeScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,6 +45,7 @@ use RuntimeException;
  */
 class LegalDocument extends Model
 {
+    use CanBeNamedAsProof;
     use LegalEntityScoped;
 
     /** Current. The version a filing made today would cite. */
@@ -54,8 +57,14 @@ class LegalDocument extends Model
     /** Withdrawn from use without being replaced. */
     public const RETIRED = 'retired';
 
+    /**
+     * The words of a contract nobody has signed, made here from its draft. It is not a paper in use, so
+     * nothing that asks for a contract on file finds it.
+     */
+    public const DRAFT = 'draft';
+
     /** @var list<string> */
-    public const STATES = [self::ACTIVE, self::SUPERSEDED, self::RETIRED];
+    public const STATES = [self::ACTIVE, self::DRAFT, self::SUPERSEDED, self::RETIRED];
 
     /**
      * What a withheld row reports as its state. Not a stored value, and the CHECK refuses it.
@@ -85,6 +94,9 @@ class LegalDocument extends Model
      * @var list<string>
      */
     public const AUTHORITATIVE = [self::OBSERVED, self::ASSERTED, self::VERIFIED];
+
+    /** Its file, for a list that needs no more of it than the companies it arrived under. */
+    public const FILED_UNDER = 'attachment:id,company_ids,legal_entity_id';
 
     protected $table = 'legal_documents';
 
@@ -210,6 +222,12 @@ class LegalDocument extends Model
         return $this->hasMany(LegalDocumentExtraction::class, 'legal_document_id')->orderByDesc('version');
     }
 
+    /** The version of a drafted contract this is the paper of. */
+    public function draftedAs(): HasOne
+    {
+        return $this->hasOne(LegalContractTextVersion::class, 'legal_document_id');
+    }
+
     /** The reading everything shown about it rests on. */
     public function latestExtraction(): HasOne
     {
@@ -275,6 +293,40 @@ class LegalDocument extends Model
     }
 
     /**
+     * Whether whoever may open these companies still has this paper. Its file arrived under particular
+     * ones, and who loses one of them has lost the paper, whatever they still hold of the entity
+     * ({@see AiAttachment::stillReadableBy()}). One that has no file goes by its entity alone.
+     *
+     * @param  list<int>  $companies
+     */
+    public function stillReachedBy(array $companies): bool
+    {
+        if ($this->ai_attachment_id === null) {
+            return true;
+        }
+
+        // Asked for by itself where nobody brought it along, and not kept: whoever reads the paper
+        // next may want more of its file than this needs.
+        $file = $this->relationLoaded('attachment')
+            ? $this->attachment
+            : AiAttachment::query()->whereKey($this->ai_attachment_id)->first(['id', 'company_ids', 'legal_entity_id']);
+
+        return $file === null || $file->stillReadableBy($companies);
+    }
+
+    /**
+     * The same, asked of the database.
+     *
+     * @param  list<int>  $companies
+     */
+    public function scopeStillReachedWith(Builder $query, array $companies): Builder
+    {
+        return $query->where(static fn (Builder $either): Builder => $either
+            ->whereNull($query->qualifyColumn('ai_attachment_id'))
+            ->orWhereHas('attachment', static fn (Builder $file): Builder => $file->stillReadableWith($companies)));
+    }
+
+    /**
      * Whether its words may name a counterparty, an owner or an account. See `DocumentDisclosure`.
      *
      * The kinds that do, and every document whose kind nobody has settled. One filed as unclassified
@@ -286,6 +338,16 @@ class LegalDocument extends Model
         return DocumentCategory::namesAParty((string) $this->classification)
             || (string) $this->classification === DocumentCategory::UNCLASSIFIED
             || $this->classifiedByMachine();
+    }
+
+    /** Whether it is about a tax: a certificate of one, or the paper of a letter that assesses one. */
+    public function isAboutTax(): bool
+    {
+        return (string) $this->classification === DocumentCategory::TAX_CERTIFICATE
+            || once(fn (): bool => LegalCorrespondence::query()
+                ->where('legal_document_id', $this->id)
+                ->where('classification', CorrespondenceVocabulary::TAX_ASSESSMENT)
+                ->exists());
     }
 
     /** A classifier chose the kind and no person has confirmed it. */
@@ -308,7 +370,13 @@ class LegalDocument extends Model
      */
     public function mayLeaveWithALetter(): bool
     {
-        return ! $this->bytesAreGone() && $this->state !== self::RETIRED && $this->privileged_at === null;
+        return ! $this->bytesAreGone() && $this->state !== self::RETIRED && $this->privileged_at === null && ! $this->isADraft();
+    }
+
+    /** Whether it is the paper of a draft, the newest or one a later version took the place of. */
+    public function isADraft(): bool
+    {
+        return $this->state === self::DRAFT || $this->draftedAs()->exists();
     }
 
     /** The bytes are gone — retention took them — but the account of them is still here. */

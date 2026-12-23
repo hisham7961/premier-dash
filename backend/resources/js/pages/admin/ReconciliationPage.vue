@@ -12,10 +12,15 @@
  * - **"Nothing compared" is not "agreement".** A connection with no run says so in those words,
  *   because an empty table with a green summary would be a lie by layout.
  *
+ * It is always one Odoo account that is compared, with its own server. So the page opens on the account
+ * of the company its reader was looking at, names it, and asks for that account's companies: several
+ * together only where the reader may see several together.
+ *
  * Running one does spend the owner's Odoo capacity, which is why it is a button with a
  * confirmation and a budget stated in the confirmation, and not something a page load does.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
@@ -26,22 +31,95 @@ import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiCard from '../../components/UiCard.vue';
+import UiSelect from '../../components/UiSelect.vue';
+import { parseConnectionId } from '../../components/odoo/connections.js';
 import { reconciliation } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { useFilterStore } from '../../stores/filters.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDate, formatDateTime, formatNumber } from '../../lib/format.js';
-import { saidIn } from '../../lib/bilingual.js';
+import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/format.js';
+import { asWritten, saidIn } from '../../lib/bilingual.js';
 import { saveResponse } from '../../lib/download.js';
 
 const { t, locale } = useI18n();
 const auth = useAuthStore();
+const filters = useFilterStore();
 const ui = useUiStore();
+const route = useRoute();
+const router = useRouter();
 
-const latest = useResource((signal) => reconciliation.latest({}, signal), { immediate: true });
+const accountOf = (companyId) => auth.companies.find((company) => company.id === companyId)?.odoo_connection?.id ?? null;
+
+/** The account compared here. Null leaves the choice to the server, which names the one it took. */
+const accountId = ref(parseConnectionId(route.query.connection) ?? accountOf(filters.companies[0]));
+/** The one company shown to a reader who may not see several together. */
+const companyId = ref(null);
+
+const latest = useResource((signal) => reconciliation.latest(asked(), signal));
 
 const data = computed(() => latest.data.value?.data ?? null);
+const account = computed(() => data.value?.account ?? null);
+const accountOptions = computed(() => (data.value?.accounts ?? []).map((one) => ({
+    value: String(one.id),
+    label: one.is_active ? one.name : t('admin.sync.accountOff', { name: one.name }),
+})));
+
+/* The companies of an account this reader may see, as the server names them or, before it has
+   answered, as the session knows them. */
+function companiesOf(id) {
+    return data.value?.accounts?.find((one) => one.id === id)?.companies
+        ?? auth.companies.filter((company) => company.odoo_connection?.id === id);
+}
+
+function shownOf(id) {
+    const own = companiesOf(id);
+    if (auth.can('reports.view_combined')) return own;
+
+    const one = own.find((company) => company.id === companyId.value)
+        ?? own.find((company) => filters.companies.includes(company.id))
+        ?? own[0];
+
+    return one ? [one] : [];
+}
+
+/** What every request of this page names: the account, and which of its companies. */
+function asked() {
+    if (accountId.value === null) return {};
+    const companies = shownOf(accountId.value).map((company) => company.id);
+
+    return { connection_id: accountId.value, ...(companies.length ? { companies } : {}) };
+}
+
+const own = computed(() => companiesOf(account.value?.id));
+const shown = computed(() => shownOf(account.value?.id));
+const companyOptions = computed(() => (shown.value.length < own.value.length
+    ? own.value.map((company) => ({ value: String(company.id), label: company.name }))
+    : []));
+
+function chooseAccount(value) {
+    const id = parseConnectionId(value);
+    if (id === null || id === (accountId.value ?? account.value?.id)) return;
+
+    accountId.value = id;
+    companyId.value = null;
+    refusal.value = null;
+    openMeasure.value = null;
+    router.replace({ query: { ...route.query, connection: String(id) } });
+    latest.load();
+}
+
+function chooseCompany(value) {
+    accountId.value = account.value?.id ?? accountId.value;
+    companyId.value = parseConnectionId(value);
+    openMeasure.value = null;
+    latest.load();
+}
+
+watch(() => route.query.connection, chooseAccount);
+latest.load();
+
 const meta = computed(() => latest.data.value?.meta ?? null);
 const run = computed(() => data.value?.run ?? null);
 const rows = computed(() => data.value?.rows ?? []);
@@ -105,8 +183,13 @@ const quantity = (value) => {
  */
 const said = (row) => (locale.value === 'ar' ? row.note_said?.ar : row.note_said?.en) ?? row.note;
 
+/* Its own column where the rows are of more than one, and each company adds up on its own. */
+const several = computed(() => new Set(rows.value.map((row) => row.company_id)).size > 1);
+const companyColumn = computed(() => (several.value ? [{ key: 'company_name', label: t('reconciliation.column.company') }] : []));
+
 const columns = computed(() => [
     { key: 'measure', label: t('reconciliation.column.measure') },
+    ...companyColumn.value,
     { key: 'period', label: t('reconciliation.column.period') },
     { key: 'odoo_value', label: t('reconciliation.column.odoo'), numeric: true },
     { key: 'mirror_value', label: t('reconciliation.column.mirror'), numeric: true },
@@ -121,19 +204,22 @@ const differing = computed(() => rows.value.filter((row) => row.status === 'diff
  * a couple of them agree. Printing every one gave a table twenty-six thousand pixels tall whose
  * entire content was the word "agrees", with the two rows that mattered somewhere inside it.
  *
- * So the roll-up is the page and the rows are the drilldown. One line per measure: how many
- * periods were compared, how many agreed, how many did not, and the largest difference among
- * them. Opening a measure lists its periods — and a measure with a difference opens itself,
- * because that is the one a reader came for.
+ * So the roll-up is the page and the rows are the drilldown. One line per measure and company: how
+ * many periods were compared, how many agreed, how many did not, and the largest difference among
+ * them. Two companies are two lines, because the larger of two differences in two currencies is no
+ * figure at all. Opening a line lists its periods, and one with a difference opens itself, because
+ * that is the one a reader came for.
  */
 const byMeasure = computed(() => {
     const groups = new Map();
 
     for (const row of rows.value) {
-        if (!groups.has(row.measure)) {
-            groups.set(row.measure, {
-                id: row.measure,
+        const key = `${row.measure}:${row.company_id}`;
+        if (!groups.has(key)) {
+            groups.set(key, {
+                id: key,
                 measure: row.measure,
+                company_name: row.company_name ?? null,
                 compared: 0,
                 agrees: 0,
                 differs: 0,
@@ -146,7 +232,7 @@ const byMeasure = computed(() => {
             });
         }
 
-        const group = groups.get(row.measure);
+        const group = groups.get(key);
         group.compared += 1;
         group.rows.push(row);
 
@@ -168,6 +254,7 @@ const byMeasure = computed(() => {
 
 const measureColumns = computed(() => [
     { key: 'measure', label: t('reconciliation.column.measure') },
+    ...companyColumn.value,
     { key: 'compared', label: t('reconciliation.column.compared'), numeric: true },
     { key: 'agrees', label: t('reconciliation.status.agrees'), numeric: true },
     { key: 'differs', label: t('reconciliation.status.differs'), numeric: true },
@@ -192,6 +279,14 @@ const openRows = computed(() => {
     }));
 });
 
+/** A comparison with nothing in it for this reader: whose companies they are, or how far it came. */
+const emptyBecause = computed(() => {
+    if (!own.value.length) return t('reconciliation.emptyNoCompany');
+    if (run.value?.state === 'running') return t('reconciliation.emptySoFar');
+
+    return t('reconciliation.emptyBody', { companies: formatList(shown.value.map((company) => asWritten(company.name)), locale.value) });
+});
+
 const donePercent = computed(() => {
     const total = Number(run.value?.units_total ?? 0);
     if (!total) return 0;
@@ -199,19 +294,23 @@ const donePercent = computed(() => {
     return Math.round((Number(run.value?.units_done ?? 0) / total) * 100);
 });
 
+/** Why the last one asked for did not begin, in the server's words, until another is asked for. */
+const refusal = ref(null);
+
 async function start() {
-    if (!window.confirm(t('reconciliation.runConfirm'))) return;
+    const name = asWritten(account.value?.name);
+    if (!window.confirm(t('reconciliation.runConfirm', { name }))) return;
 
     starting.value = true;
+    refusal.value = null;
     try {
-        await reconciliation.run({});
+        await reconciliation.run({ connection_id: account.value?.id });
         ui.toast(t('reconciliation.queued'), 'success');
         await latest.load();
     } catch (cause) {
-        // 409 is the useful refusal: a run or a sync already holds this connection.
-        // The 409s are the useful refusals and the server words them well, so its own message
-        // is what the reader sees rather than a generic one of ours.
-        ui.toast(cause.message, 'danger');
+        // Another one is running, the account is being read, or its setup is not done.
+        if ([409, 422].includes(cause?.status)) refusal.value = cause.message;
+        else ui.toast(cause.message, 'danger');
     } finally {
         starting.value = false;
     }
@@ -225,7 +324,7 @@ async function exportCsv() {
         // The response is a CSV stream, so it is fetched raw and saved: putting it through the
         // JSON client would fail on the first byte.
         await saveResponse(
-            await reconciliation.exportCsv({ run_id: run.value?.id }),
+            await reconciliation.exportCsv({ ...asked(), connection_id: account.value?.id, run_id: run.value?.id }),
             `reconciliation-${run.value?.id ?? 'latest'}.csv`,
         );
     } catch (cause) {
@@ -257,6 +356,27 @@ onBeforeUnmount(() => {
     <PageBody>
         <PageHeader :title="t('reconciliation.title')" :subtitle="t('reconciliation.subtitle')">
             <template #actions>
+                <template v-if="accountOptions.length > 1">
+                    <label class="sr-only" for="compared-account">{{ t('admin.sync.account') }}</label>
+                    <UiSelect
+                        id="compared-account"
+                        class="choice"
+                        :model-value="String(account?.id ?? '')"
+                        :options="accountOptions"
+                        :disabled="starting"
+                        @update:model-value="chooseAccount"
+                    />
+                </template>
+                <template v-if="companyOptions.length">
+                    <label class="sr-only" for="compared-company">{{ t('reconciliation.column.company') }}</label>
+                    <UiSelect
+                        id="compared-company"
+                        class="choice"
+                        :model-value="String(shown[0]?.id ?? '')"
+                        :options="companyOptions"
+                        @update:model-value="chooseCompany"
+                    />
+                </template>
                 <UiButton v-if="rows.length" variant="ghost" :loading="exporting" @click="exportCsv">{{ t('reconciliation.export') }}</UiButton>
                 <UiButton v-if="canRun" variant="primary" :loading="starting" @click="start">
                     {{ t('reconciliation.run') }}
@@ -267,9 +387,12 @@ onBeforeUnmount(() => {
         <StateBlock v-if="latest.state.value !== 'ready'" :state="latest.state.value" :rows="5" @retry="latest.load()" />
 
         <template v-else>
+            <AlertBanner v-if="refusal" class="refusal" tone="warning" icon="!" :title="t('reconciliation.notStarted')" :body="refusal" />
+
             <!-- Nothing has been compared. Said in words, with the distinction spelled out,
                  because the alternative reading is the dangerous one. -->
             <UiCard v-if="!run" padded class="never">
+                <p class="whose"><bdi>{{ account?.name }}</bdi></p>
                 <h2 class="never__title">{{ t('reconciliation.neverTitle') }}</h2>
                 <p class="never__body">{{ (locale === 'ar' ? meta?.note_ar : meta?.note) ?? meta?.note }}</p>
                 <p v-if="!canRun" class="never__body never__body--muted">{{ t('reconciliation.needsPermission') }}</p>
@@ -277,7 +400,14 @@ onBeforeUnmount(() => {
 
             <template v-else>
                 <UiCard padded raised class="head">
+                    <!-- Whose books: a second account looks exactly like the first without this line. -->
+                    <p class="whose">
+                        <bdi>{{ account?.name }}</bdi>
+                        <span v-if="shown.length" class="whose__companies">{{ formatList(shown.map((company) => asWritten(company.name)), locale) }}</span>
+                    </p>
                     <div class="head__top">
+                        <StatusChip v-if="account?.is_demo" tone="warning" :label="t('admin.odoo.providerMock')" />
+                        <StatusChip v-if="account?.is_active === false" tone="neutral" :label="t('admin.odoo.accountDisabled')" />
                         <StatusChip :tone="RUN_TONE[run.state] ?? 'neutral'" :label="t(`reconciliation.state.${run.state}`, {}, run.state)" />
                         <span class="head__window">
                             {{ formatDate(run.from, locale) }} – {{ formatDate(run.to, locale) }}
@@ -335,7 +465,8 @@ onBeforeUnmount(() => {
                     v-if="!rows.length"
                     state="empty"
                     :title="t('reconciliation.emptyTitle')"
-                    :body="t('reconciliation.emptyBody')"
+                    :body="emptyBecause"
+                    :retryable="false"
                 />
 
                 <template v-else>
@@ -378,9 +509,10 @@ onBeforeUnmount(() => {
                         </DataTable>
                     </UiCard>
 
-                    <UiCard v-if="openMeasure" padded class="table-card">
+                    <UiCard v-if="openGroup" padded class="table-card">
                         <h2 class="periods__head" dir="auto">
-                            {{ measureName(openMeasure) }}
+                            {{ measureName(openGroup.measure) }}
+                            <bdi v-if="several">{{ openGroup.company_name }}</bdi>
                             <span class="periods__count">{{ t('reconciliation.periods', { n: openRows.length }) }}</span>
                         </h2>
                         <p v-if="openGroup.withheld" class="periods__why">{{ t('reconciliation.withheld', { why: saidIn(openGroup.withheld, locale) }) }}</p>
@@ -443,7 +575,7 @@ onBeforeUnmount(() => {
 
                 <UiCard padded class="footnotes">
                     <p>{{ (locale === 'ar' ? meta?.note_ar : meta?.note) ?? meta?.note }}</p>
-                    <p v-if="said(run)" class="footnotes__note">{{ said(run) }}</p>
+                    <p v-if="run.note" class="footnotes__note">{{ (locale === 'ar' ? run.note_ar : run.note) ?? run.note }}</p>
                 </UiCard>
             </template>
         </template>
@@ -455,6 +587,11 @@ onBeforeUnmount(() => {
 .never__title { margin: 0; font-size: 1.0625rem; font-weight: 600; }
 .never__body { margin-block: 0.5rem 0; color: var(--text-muted); }
 .never__body--muted { font-size: 0.875rem; color: var(--text-subtle); }
+
+.choice { width: auto; min-width: 180px; }
+.refusal { margin-block-start: 1rem; }
+.whose { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin: 0 0 0.5rem; font-weight: 600; }
+.whose__companies { color: var(--text-muted); font-weight: 400; }
 
 .head { margin-block: 1rem; }
 .head__top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }

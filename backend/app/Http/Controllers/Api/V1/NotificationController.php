@@ -66,7 +66,7 @@ final class NotificationController extends Controller
             ->paginate(perPage: $request->integer('per_page', 30));
 
         return response()->json([
-            'data' => NoticeRows::of(collect($notifications->items()), $allowed),
+            'data' => NoticeRows::of(collect($notifications->items()), $allowed, $request->user()),
             'meta' => [
                 'total' => $notifications->total(),
                 // The same scope as the list. A badge counting rows the list will not show
@@ -97,7 +97,7 @@ final class NotificationController extends Controller
         if (($data['all'] ?? false) !== true) {
             if (($data['ids'] ?? []) === []) {
                 return response()->json([
-                    'errors' => ['ids' => ['Give the notifications to mark, or set "all" to true.']],
+                    'errors' => ['ids' => [__('requests.notices_to_mark')]],
                 ], 422);
             }
 

@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Obligations;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Derived\LimitPassages;
 use App\Domain\Legal\Derived\SoldInto;
 use App\Domain\Legal\EntityClock;
@@ -584,7 +585,7 @@ final class ObligationEngine
         }
 
         $declared = is_array($version->inputs) ? $version->inputs : [];
-        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, derived: $this->figures, place: $jurisdiction);
+        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, derived: $this->figures, place: $jurisdiction, in: LimitCurrency::of($version, $asOf));
 
         $verdict = $ofRecords['verdict'] ?? $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
 
@@ -778,12 +779,14 @@ final class ObligationEngine
         $isCycle = $rule->kind === RuleOutcome::RENEWAL_CYCLE;
         $asked = [];
 
+        $day = $asOf->toDateString();
+
         foreach ($happened as $one) {
             if (! $this->happenings->isWithin($one, $jurisdiction, $entity, $onlyDealsThere, ($today->outcome['abroad_too'] ?? false) === true)) {
                 continue;
             }
 
-            $isComing = $one->isAnnounced() && ! $one->on->lessThan($asOf);
+            $isComing = $one->isAnnounced() && $one->on->toDateString() >= $day;
             $on = $isComing ? $asOf : $one->on;
             $settled = $isComing ? ['governing' => [[$rule, $today]], 'ambiguous' => []] : (new RulesInForce)->ofRule($rule, $on->toDateString());
             $version = $settled['governing'][0][1] ?? null;
@@ -796,7 +799,7 @@ final class ObligationEngine
             }
 
             if (! $version instanceof LegalRuleVersion || ! ($isCycle || self::isAbout($outcome, $one))
-                || ($isComing && $one->on->subDays($outcome['notice_days'] ?? LicenceRenewals::AHEAD_DAYS)->greaterThan($asOf))) {
+                || ($isComing && $one->on->subDays($outcome['notice_days'] ?? LicenceRenewals::AHEAD_DAYS)->toDateString() > $day)) {
                 continue;
             }
 
@@ -811,7 +814,7 @@ final class ObligationEngine
             }
 
             $declared = is_array($version->inputs) ? $version->inputs : [];
-            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, derived: $this->figures, place: $jurisdiction);
+            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, derived: $this->figures, place: $jurisdiction, in: LimitCurrency::of($version, $on));
             $verdict = $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
             $verdict = $one->doubt === null ? $verdict : $verdict->leftOpenBecause($one->doubt);
 

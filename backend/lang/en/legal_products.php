@@ -24,6 +24,7 @@ return [
         'the_company_is_not_linked_to_this_entity_by_a_verified_link' => 'That company is not linked to this legal entity, or the link has not been verified yet.',
         'the_product_is_not_in_this_company_s_books' => 'That product is not in this company\'s books.',
         'the_market_is_not_on_record' => 'That country is not on record. Add it under countries first.',
+        'another_company_keeps_this_file' => 'This product already has a file for that country in that role, kept by another company of the same legal entity. Open it from that company, or ask somebody who can.',
         'the_role_is_not_one_of_ours' => 'Choose a role from the list.',
         'the_document_is_not_in_this_entity_s_file' => 'That document does not belong to this legal entity.',
         'the_authority_is_not_on_record' => 'That authority is not on record. Add it under the country first.',
@@ -34,6 +35,11 @@ return [
         'a_finding_that_nothing_is_required_needs_a_note' => 'Say where you read that no registration is needed. The next person has nothing else to check it against.',
         'a_classification_is_a_scheme_and_a_code_together' => 'Give the classification scheme and the code together.',
         'a_classification_needs_the_accepted_text_it_was_read_in' => 'Choose the accepted source the classification was read in. A classification from memory cannot be saved.',
+        'the_product_already_has_that_class' => 'The product already has that class for those days, read in the same text.',
+        'say_from_when_the_new_class_holds' => 'The product already has a class in that scheme. Say from when the new one holds, or put the other one right.',
+        'another_class_of_that_scheme_holds_on_those_days' => 'The product has another class in that scheme for some of those days. A scheme has one class on any day, so end the other one or put it right first.',
+        'that_class_no_longer_counts' => 'That class was put right or taken back already.',
+        'that_class_has_already_ended' => 'That class already has a last day.',
 
         // Registrations, licences and certificates
         'the_kind_of_paper_is_not_one_of_ours' => 'Choose the kind of document from the list.',
@@ -109,6 +115,7 @@ return [
         'somebody_still_has_work_to_do_on_it' => 'Somebody still has an open task on this case. Finish or cancel it first.',
         'the_recall_is_settled' => 'This case is settled. Open a new one if it has come back.',
         'this_person_cannot_open_the_case' => 'This person cannot open the case. Choose somebody who has this company and the legal center.',
+        'this_person_cannot_open_the_file' => 'This person cannot open the file of this product. Choose somebody who has this company and the legal center.',
         'say_which_markets_or_batches' => 'Name the countries or batches to add.',
         'say_who_the_text_is_for' => 'Say who the text is for.',
         'the_text_is_empty' => 'Write the text.',
@@ -183,6 +190,7 @@ return [
     // What follows from a case, where there is no duty to show
     'follows' => [
         'it_is_still_being_worked_out' => 'What follows from this is still being worked out. Look again in a few minutes.',
+        'a_case_found_not_needed_begins_nothing' => 'This case was found not to be needed, so no duty begins with it.',
         'the_rules_that_speak_of_it_do_not_reach_it' => 'The approved rules that speak of such a case do not reach this one. The list of duties says why.',
         'no_approved_rule_names_an_authority_or_a_day' => 'No approved rule names an authority or a number of days for this. That does not mean nobody has to be told. Have it checked for the countries concerned.',
     ],
@@ -222,7 +230,44 @@ return [
     'first' => [
         'sales_withheld' => 'What sells most is not shown to you here.',
         'purchases_withheld' => 'What is running low and what should be ordered is not shown to you here.',
+        'sales_never_read' => 'Sales orders have not been read from Odoo yet, so what sells is not known.',
+        'stock_never_read' => 'Stock has not been read from Odoo yet, so what is running low is not known.',
         'not_ranked' => 'The products could not be put in order of what they sell.',
         'low_too_many' => 'More than :count products are at or below their stock threshold, too many to look at here. What has to be ordered is not taken into account.',
+    ],
+
+    // What each paper, role and limit of a product is called away from its file
+    'paper' => [
+        'market_registration' => 'Market registration',
+        'health_licence' => 'Health licence',
+        'conformity_certificate' => 'Certificate of conformity',
+        'safety_assessment' => 'Safety assessment',
+        'safety_data_sheet' => 'Safety data sheet',
+        'stability_report' => 'Stability report',
+        'challenge_test' => 'Preservation test',
+        'clinical_evidence' => 'Clinical evidence',
+        'hazard_and_warning_data' => 'Hazards and warnings',
+        'product_information_file' => 'Product information file',
+        'manufacturer' => 'Manufacturer',
+        'importer' => 'Importer',
+        'distributor' => 'Distributor',
+        'authorised_representative' => 'Authorised representative',
+        'classification' => 'Classification',
+        'prohibited' => 'Import prohibited',
+        'restricted' => 'Import restricted',
+        'quota' => 'Import quota',
+        'pre_import_approval' => 'Approval before import',
+        // Of a site where products are made
+        'good_manufacturing_practice' => 'Good manufacturing practice',
+        'quality_management' => 'Quality management',
+        'factory_licence' => 'Factory licence',
+        'halal_site' => 'Halal production',
+        'other' => 'Certificate of a production site',
+    ],
+
+    // What is sold and held of a product, beside its files
+    'trade' => [
+        'sales_withheld' => 'How much is sold in each country is not shown to you here, nor whether it is sold where nothing is on file.',
+        'stock_withheld' => 'What is in stock is not shown to you here.',
     ],
 ];

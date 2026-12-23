@@ -11,6 +11,9 @@
  * follow in a strip. Returns are a sentence, not three tiles of zeros: a product with no
  * returns should say so in six words and take six words of space.
  *
+ * A figure that is an estimate carries that word wherever it stands, the sentence included, and
+ * what it rests on is said beneath. One that is not there says why, and is never printed as nought.
+ *
  * Every figure comes from the Business Intelligence engine with one filter — this product —
  * so the revenue here and the same question in the Data Explorer are the same number. The
  * labels come with the figures, from the metric registry, so adding a metric to the page is
@@ -25,22 +28,24 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import UiCard from '../components/UiCard.vue';
 import MoneyText from '../components/MoneyText.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
+import EstimateMark from '../components/EstimateMark.vue';
+import RowNotes from '../components/RowNotes.vue';
 import BarList from '../components/BarList.vue';
 import TrendChart from '../components/TrendChart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import ProductMarketsCard from '../components/legal/products/ProductMarketsCard.vue';
-import { moneyDecimals } from '../lib/money.js';
+import { figure, isolate } from '../components/figureText.js';
+import { decimalSign, formatDecimal, formatPercent, moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
-import { formatBucket, formatList, formatNumber, formatDate } from '../lib/format.js';
-import { formatPercent } from '../lib/money.js';
-import { changeChannel, isAvailable } from '../lib/metric.js';
+import { formatBucket, formatList, formatNumber, formatDate, quantityDecimals } from '../lib/format.js';
+import { changeChannel, isAvailable, isEstimate } from '../lib/metric.js';
 
 const route = useRoute();
 const auth = useAuthStore();
@@ -170,6 +175,12 @@ function change(id) {
     };
 }
 
+/** A quantity with the decimals it has: two and a half kilograms are neither two nor three. */
+const quantity = (value) => formatNumber(value, { locale: locale.value, decimals: quantityDecimals(value) });
+
+/** For the notes beneath a group of figures. One the reader may not see was not sent, and is not missing. */
+const noted = (ids) => ids.filter((id) => defs.value[id]).map((id) => ({ label: label(id), of: () => period.value?.[id] ?? null }));
+
 /** The reading of a metric as a line of text, with its unit where it has one. */
 function reading(id) {
     const metric = period.value?.[id];
@@ -186,7 +197,7 @@ function reading(id) {
     const convertedFrom = metric.meta?.converted_from ?? [];
 
     return {
-        text: formatNumber(metric.value, { locale: locale.value, decimals: 0 }),
+        text: quantity(metric.value),
         // Odoo records a unit of measure per line. Where a product has been sold in more
         // than one, §9 forbids presenting the sum as a meaningful piece count, so the units
         // are named instead of a single one being assumed.
@@ -206,12 +217,13 @@ const qualifiers = computed(() =>
     QUALIFIERS.filter((id) => defs.value[id]).map((id) => ({
         id,
         label: label(id),
+        metric: period.value?.[id] ?? null,
         reading: reading(id),
         change: change(id),
     })),
 );
 
-/** What is left of the revenue once cost and discount are taken off it. */
+/** What is left of the revenue once cost and discount are taken off it. One that is not there is not drawn, and why is said beneath. */
 const EARNS = ['gross_profit', 'margin_percent', 'average_selling_price', 'discount_amount'];
 const earns = computed(() =>
     EARNS.filter((id) => defs.value[id] && isAvailable(period.value?.[id])).map((id) => ({
@@ -241,22 +253,50 @@ const costCoverage = computed(() => {
     });
 });
 
-/** Returns as one sentence, because for most products the sentence is "none". */
+/** A figure inside a sentence: its digits and unit kept together, and the word where it is an estimate. */
+function told(metric, printed) {
+    if (!isAvailable(metric)) return null;
+
+    return isEstimate(metric) ? `${printed(metric)} (${t('metric.estimate')})` : printed(metric);
+}
+
+const goodsReturned = (metric) => {
+    const units = metric.meta?.units ?? [];
+    const digits = quantity(metric.value);
+
+    return isolate(units.length === 1 ? `${digits} ${units[0]}` : digits);
+};
+const moneyReturned = (metric) => figure(
+    formatDecimal(metric.value, { decimals: moneyDecimals(metric.decimals), locale: locale.value }),
+    metric.currency ?? currency.value,
+);
+
+const RETURNS = ['returned_qty', 'returned_value', 'return_rate'];
+
+/*
+ * Returns as one sentence, because for most products the sentence is "none".
+ *
+ * None is said only where both figures are there, neither is an estimate and both are nought. A figure
+ * that is not there is left out of the sentence, and why is said beneath it.
+ */
 const returns = computed(() => {
-    const qty = period.value?.returned_qty;
-    const value = period.value?.returned_value;
-    const rate = period.value?.return_rate;
-    if (!isAvailable(qty) && !isAvailable(value)) return null;
+    const [goods, money, rate] = RETURNS.map((id) => period.value?.[id] ?? null);
+    const none = [goods, money].every((metric) => metric?.state === 'ok' && decimalSign(metric.value) === 0);
+    if (none) return { sentence: t('products.noReturns'), notes: [] };
 
-    if (Number(qty?.value ?? 0) === 0 && Number(value?.value ?? 0) === 0) {
-        return t('products.noReturns');
-    }
+    const qty = told(goods, goodsReturned);
+    const value = told(money, moneyReturned);
+    const share = told(rate, (metric) => isolate(formatPercent(metric.value, { locale: locale.value })));
 
-    return t('products.returnedLine', {
-        qty: formatNumber(qty?.value, { locale: locale.value, decimals: 0 }),
-        value: `${formatNumber(value?.value, { locale: locale.value })} ${value?.currency ?? currency.value ?? ''}`.trim(),
-        rate: isAvailable(rate) ? formatPercent(rate.value, { locale: locale.value }) : '—',
-    });
+    return {
+        sentence: [
+            qty && value && t('products.returnedLine', { qty, value }),
+            qty && !value && t('products.returnedQuantity', { qty }),
+            !qty && value && t('products.returnedValue', { value }),
+            value && share && t('products.returnedShare', { rate: share }),
+        ].filter(Boolean).join(' '),
+        notes: noted(RETURNS),
+    };
 });
 
 /** Revenue by bucket, in the shape TrendChart reads. */
@@ -290,12 +330,29 @@ const buyers = computed(() =>
     (performance.value?.customers?.rows ?? []).map((row) => ({
         label: row.labels?.customer ?? '—',
         value: row.metrics?.revenue?.value ?? null,
-        count: row.metrics?.qty_delivered?.value ?? null,
+        revenue: row.metrics?.revenue ?? null,
+        count: row.metrics?.qty_delivered ?? null,
         id: row.keys?.customer ?? null,
     })),
 );
 
+/** For the notes beneath the buyers: what each took, and what it came to. */
+const bought = computed(() => [
+    { label: label('qty_delivered'), of: (row) => row.count },
+    { label: label('revenue'), of: (row) => row.revenue },
+]);
+
 const warehouses = computed(() => performance.value?.warehouses ?? null);
+
+/** The two readings of the stock, in the order they are drawn. */
+const held = computed(() => ['available_quantity', 'stock_quantity'].map((id) => ({
+    id,
+    label: t(id === 'stock_quantity' ? 'products.onHand' : 'stock.available'),
+    total: warehouses.value?.totals?.[id] ?? null,
+    of: (row) => row.metrics?.[id] ?? null,
+})));
+
+const warehouseName = (row) => row.labels?.warehouse ?? '—';
 
 const comparisonDates = computed(() => {
     const range = performance.value?.comparison?.range;
@@ -364,8 +421,10 @@ watch(() => route.params.id, () => load());
                         <div v-for="fact in qualifiers" :key="fact.id" class="fact">
                             <dt class="fact__label">{{ fact.label }}</dt>
                             <dd class="fact__value">
-                                <span class="num">{{ fact.reading?.text ?? '—' }}</span>
+                                <span v-if="fact.reading" class="num">{{ fact.reading.text }}</span>
+                                <span v-else class="fact__none">{{ t('metric.unavailable') }}</span>
                                 <span v-if="fact.reading?.unit" class="fact__unit">{{ fact.reading.unit }}</span>
+                                <EstimateMark :metric="fact.metric" />
                                 <ChangeBadge
                                     v-if="fact.change"
                                     :percent="fact.change.percent"
@@ -387,6 +446,8 @@ watch(() => route.params.id, () => load());
                             </dd>
                         </div>
                     </dl>
+
+                    <RowNotes class="lede__why" :figures="noted(['revenue', ...QUALIFIERS])" missing />
                 </section>
 
                 <!-- What is left of it. One bounded region, hairline-separated: these four
@@ -398,7 +459,10 @@ watch(() => route.params.id, () => load());
                             <p class="strip__label">{{ item.label }}</p>
                             <p class="strip__value">
                                 <MoneyText v-if="item.money" :metric="item.metric" />
-                                <span v-else class="num">{{ item.reading?.text ?? '—' }}</span>
+                                <template v-else>
+                                    <span class="num">{{ item.reading?.text ?? '—' }}</span>
+                                    {{ ' ' }}<EstimateMark :metric="item.metric" />
+                                </template>
                             </p>
                             <ChangeBadge
                                 v-if="item.change"
@@ -410,7 +474,8 @@ watch(() => route.params.id, () => load());
                         </div>
                     </div>
                     <p v-if="costCoverage" class="strip__note">{{ costCoverage }}</p>
-                    <p v-if="returns" class="strip__note">{{ returns }}</p>
+                    <p v-if="returns.sentence" class="strip__note">{{ returns.sentence }}</p>
+                    <RowNotes class="strip__why" :figures="[...noted(EARNS), ...returns.notes]" missing />
                 </section>
             </template>
 
@@ -450,6 +515,7 @@ watch(() => route.params.id, () => load());
                     count-label="products.unitsSold"
                     :empty-text="t('products.noBuyers')"
                 />
+                <RowNotes class="card__why" :figures="bought" :rows="buyers" :name-of="(row) => row.label" missing />
             </UiCard>
 
             <UiCard v-if="warehouses?.available && warehouses.rows.length" :title="t('products.byWarehouse')">
@@ -457,33 +523,31 @@ watch(() => route.params.id, () => load());
                     <thead>
                         <tr>
                             <th scope="col">{{ t('stock.warehouse') }}</th>
-                            <th scope="col" class="stock__figure">{{ t('stock.available') }}</th>
-                            <th scope="col" class="stock__figure">{{ t('products.onHand') }}</th>
+                            <th v-for="one in held" :key="one.id" scope="col" class="stock__figure">{{ one.label }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr v-for="row in warehouses.rows" :key="row.keys.warehouse">
-                            <th scope="row"><bdi>{{ row.labels.warehouse ?? '—' }}</bdi></th>
-                            <td class="stock__figure num stock__muted">
-                                {{ formatNumber(row.metrics.available_quantity?.value ?? 0, { locale, decimals: 0 }) }}
-                            </td>
-                            <td class="stock__figure num">
-                                {{ formatNumber(row.metrics.stock_quantity?.value ?? 0, { locale, decimals: 0 }) }}
+                            <th scope="row"><bdi>{{ warehouseName(row) }}</bdi></th>
+                            <td v-for="one in held" :key="one.id" class="stock__figure" :class="{ stock__muted: one.id !== 'stock_quantity' }">
+                                <template v-if="!isAvailable(one.of(row))">{{ t('metric.unavailable') }}</template>
+                                <span v-else class="num">{{ quantity(one.of(row).value) }}</span>
+                                {{ ' ' }}<EstimateMark :metric="one.of(row)" />
                             </td>
                         </tr>
                     </tbody>
                     <tfoot v-if="warehouses.totals">
                         <tr>
                             <th scope="row">{{ t('stock.allWarehouses') }}</th>
-                            <td class="stock__figure num stock__muted">
-                                {{ formatNumber(warehouses.totals.available_quantity?.value ?? 0, { locale, decimals: 0 }) }}
-                            </td>
-                            <td class="stock__figure num">
-                                {{ formatNumber(warehouses.totals.stock_quantity?.value ?? 0, { locale, decimals: 0 }) }}
+                            <td v-for="one in held" :key="one.id" class="stock__figure" :class="{ stock__muted: one.id !== 'stock_quantity' }">
+                                <template v-if="!isAvailable(one.total)">{{ t('metric.unavailable') }}</template>
+                                <span v-else class="num">{{ quantity(one.total.value) }}</span>
+                                {{ ' ' }}<EstimateMark :metric="one.total" />
                             </td>
                         </tr>
                     </tfoot>
                 </table>
+                <RowNotes class="card__why" :figures="held" :rows="warehouses.rows" :name-of="warehouseName" missing />
 
                 <template #footer>
                     <p class="note">
@@ -516,7 +580,7 @@ watch(() => route.params.id, () => load());
                     </div>
                     <div v-if="onHand !== null">
                         <dt>{{ t('products.onHand') }}</dt>
-                        <dd class="num">{{ formatNumber(onHand, { locale, decimals: 0 }) }} {{ product.unit ?? '' }}</dd>
+                        <dd class="num">{{ quantity(onHand) }} {{ product.unit ?? '' }}</dd>
                     </div>
                     <div v-if="product.synced_at">
                         <dt>{{ t('freshness.lastUpdated') }}</dt>
@@ -548,6 +612,8 @@ watch(() => route.params.id, () => load());
         padding: 24px 28px;
     }
 }
+/* Beneath both halves, over the whole width. */
+.lede__why { grid-column: 1 / -1; }
 .lede__caption {
     margin: 0 0 4px;
     color: var(--text-muted);
@@ -606,6 +672,7 @@ watch(() => route.params.id, () => load());
     font-variant-numeric: tabular-nums;
 }
 .fact__unit { font-size: 12.5px; font-weight: 500; color: var(--text-muted); }
+.fact__none { font-size: 14px; font-weight: 500; color: var(--text-muted); }
 .fact__note { margin: 2px 0 0; font-size: 12px; color: var(--text-subtle); }
 
 /* The margin figures. One region, one heading, hairline between the columns. */
@@ -634,6 +701,8 @@ watch(() => route.params.id, () => load());
 }
 .strip__note { margin: 14px 0 0; font-size: 12.5px; color: var(--text-muted); }
 .strip__note + .strip__note { margin-top: 4px; }
+.strip__why,
+.card__why { margin-top: 12px; }
 
 .facts {
     display: grid;

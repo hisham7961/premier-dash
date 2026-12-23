@@ -340,7 +340,7 @@ final class CorrespondenceReadingTest extends TestCase
 
         self::assertNull($letter['stated_amount']);
         self::assertTrue($letter['stated_amount_withheld']);
-        self::assertStringNotContainsString('1250', (string) json_encode($letter));
+        self::assertFigureNowhere('1250', $letter);
         self::assertTrue($letter['severity_inputs']['amount_stated'], 'that there is one is not the figure');
 
         $seen = $this->letter($letter['id'], $this->person([
@@ -364,7 +364,7 @@ final class CorrespondenceReadingTest extends TestCase
         $withheld = $seenWith();
         self::assertNull($withheld['stated_amount']);
         self::assertStringContainsString('View amounts of tax', $withheld['stated_amount_withheld_because']['en']);
-        self::assertStringNotContainsString('1250', (string) json_encode($withheld));
+        self::assertFigureNowhere('1250', $withheld);
 
         self::assertSame('1250.500', $seenWith(Permissions::TAX_VIEW_EXPOSURE)['stated_amount']['amount']);
     }

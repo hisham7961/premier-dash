@@ -10,6 +10,8 @@ const THEME_KEY = 'premier.theme';
 export const useUiStore = defineStore('ui', {
     state: () => ({
         theme: localStorage.getItem(THEME_KEY) ?? 'system',
+        /** Whether the device is dark: held here, so that whatever follows it is drawn again when it changes. */
+        deviceIsDark: window.matchMedia('(prefers-color-scheme: dark)').matches,
         navOpen: false,
         toasts: [],
         online: navigator.onLine,
@@ -31,7 +33,7 @@ export const useUiStore = defineStore('ui', {
         locale: () => locale.value,
         resolvedTheme: (state) => {
             if (state.theme !== 'system') return state.theme;
-            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            return state.deviceIsDark ? 'dark' : 'light';
         },
     },
 
@@ -92,7 +94,8 @@ export const useUiStore = defineStore('ui', {
             window.addEventListener('offline', () => {
                 this.online = false;
             });
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ({ matches }) => {
+                this.deviceIsDark = matches;
                 if (this.theme === 'system') this.applyTheme();
             });
         },

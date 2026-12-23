@@ -26,6 +26,7 @@ import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_nav.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_page.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_pages.dart';
 import 'package:premier_dashboard/ui/widgets/states.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -300,6 +301,28 @@ void main() {
       }
     });
 
+    test('finds the web’s pages behind another by their names, but for the ones that stay at a desk', () {
+      final web = RegExp(r"^    '(/legal/[^']+)': \[", multiLine: true)
+          .allMatches(File('../backend/resources/js/lib/legalModules.js').readAsStringSync())
+          .map((page) => page.group(1)!)
+          .toSet();
+      final here = legalPagesWithin.keys.toSet();
+
+      expect(web, isNotEmpty, reason: 'the web’s list was not read');
+      expect(here.difference(web), isEmpty);
+      // What a form, a taxonomy and a connection are is set up at a desk; their work is done here.
+      expect(web.difference(here), {
+        '/legal/filings/forms',
+        '/legal/filings/taxonomies',
+        '/legal/filings/connections',
+      });
+      for (final key in legalPagesWithin.values.expand((keys) => keys)) {
+        for (final language in ['ar', 'en']) {
+          expect(Strings(Locale(language))(key), isNot(key), reason: '$language: $key');
+        }
+      }
+    });
+
     test('names every page and every group in both languages', () {
       for (final strings in const [Strings(Locale('en')), Strings(Locale('ar'))]) {
         for (final key in [
@@ -317,6 +340,24 @@ void main() {
       final all = legalNavigation((_) => true);
       expect({for (final pages in all.values) ...pages}, LegalModule.values.toSet());
       expect(all.keys.toSet(), {for (final module in LegalModule.values) module.group});
+    });
+
+    test('the one entry of the main menu leads to the first page its reader may open', () {
+      LegalModule? way(List<String> held) => wayIntoTheCenter(held.contains);
+      const settings = ['finance.view', 'finance.view_tax', 'tax.view_registrations'];
+
+      expect(wayIntoTheCenter((_) => true), LegalModule.overview);
+      expect(way(['legal.view']), LegalModule.overview);
+      // The tax settings were read before the center, and are read without the rest of it.
+      expect(way(settings), LegalModule.tax);
+      expect(way(['admin.view', 'admin.manage_settings', ...settings]), LegalModule.tax);
+      expect(
+        way(['admin.view', 'admin.manage_settings', 'finance.view']),
+        isNull,
+        reason: 'it would lead to a page that refuses',
+      );
+      expect(way(const []), isNull);
+      expect(wayIntoTheCenter(settings.contains, off: ['tax']), isNull);
     });
 
     test('offers an adviser from outside the parts they are engaged for and no other', () {

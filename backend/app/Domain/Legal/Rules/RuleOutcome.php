@@ -7,8 +7,11 @@ namespace App\Domain\Legal\Rules;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductRequirement;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
+use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
@@ -116,13 +119,28 @@ final class RuleOutcome
     /** How often a licence is renewed, and how long before or after its last day. */
     public const RENEWAL_CYCLE = 'renewal_cycle';
 
+    /**
+     * How much of a profit a place taxes, where the business is in more than one.
+     *
+     * Two states that each tax a profit divide it by a law, and laws differ. Without an approved
+     * rule of this kind no part of a profit is given to either of them.
+     */
+    public const PROFIT_DIVISION = 'profit_division';
+
+    /**
+     * What a place does about a profit that another country has taxed as well: it leaves the profit out,
+     * or it takes the tax paid there off its own. A treaty names the way, and a law says how it is
+     * worked out. Without an approved rule of this kind nothing here works it out.
+     */
+    public const DOUBLE_TAX_RELIEF = 'double_tax_relief';
+
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
         self::DEDUCTIBLE_COST,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
         self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT, self::LOSS_RELIEF, self::MEETING_QUORUM,
-        self::ENTITY_FORM, self::EVENT_DUTY, self::RENEWAL_CYCLE,
+        self::ENTITY_FORM, self::EVENT_DUTY, self::RENEWAL_CYCLE, self::PROFIT_DIVISION, self::DOUBLE_TAX_RELIEF,
     ];
 
     /**
@@ -172,7 +190,7 @@ final class RuleOutcome
      * @var list<string>
      */
     public const COSTS = [
-        'operating', 'administrative', 'selling_and_marketing', 'payroll', 'hosting_and_software',
+        'operating', 'administrative', 'legal_and_compliance', 'selling_and_marketing', 'payroll', 'hosting_and_software',
         'rent', 'logistics', 'utilities', 'financial', 'direct_costs', 'depreciation', 'other',
     ];
 
@@ -261,7 +279,11 @@ final class RuleOutcome
      * `price_treatment`, `taxable_base` and `conversion_basis` (one of `RateTerms`'),
      * `relief_treatment` (one of `TaxRelief`'s), `body` (who met, as a recorded decision names them),
      * `form_code` (what a register calls a form of company), `duty_event` (one of `DutyEvent`'s),
-     * `renewable` (one of `DutyEvent::RENEWABLE`).
+     * `renewable` (one of `DutyEvent::RENEWABLE`), `division` and `division_moment` (one of
+     * `ProfitDivision`'s), `relief_method`, `credit_limit`, `income_counted` and `limited_for` (one of
+     * `DoubleTaxRelief`'s), `rate_share` and `penalty_share` (what a percentage is taken of, in the words
+     * of `ShareOf`; others are well formed, and `LegalRuleRegistry` refuses them where a percentage is
+     * newly written).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -302,6 +324,11 @@ final class RuleOutcome
             // whose threshold means taxable supplies while the platform measured total turnover
             // would register a business that does not have to be registered.
             'measures' => ['derived_key', false],
+            // At which exchange rate a figure of books kept in another currency is brought into the
+            // limit's own, and for which day where the law names one. Left out, the two are not
+            // compared: a limit is passed at one day's rate and not at another's.
+            'conversion_basis' => ['limit_conversion', false],
+            'conversion_day' => ['date', false],
             // Which tax it is a limit of, so that a business near two of them is told which is which.
             // Read off the rule's own name where it is left out.
             'tax' => ['tax_type', false],
@@ -338,7 +365,7 @@ final class RuleOutcome
         self::RATE => [
             'rate' => ['decimal', true],
             'unit' => ['unit', true],
-            'basis' => ['text', false],
+            'basis' => ['rate_share', false],
             'applies_per' => ['period', false],
             // Which tax this rate is for, as `TaxType` names them. Optional, because rules
             // already in force were written before this field existed and must not become
@@ -391,7 +418,7 @@ final class RuleOutcome
             'unit' => ['unit', false],
             'per' => ['period', false],
             'cap' => ['decimal', false],
-            'basis' => ['text', false],
+            'basis' => ['penalty_share', false],
             // What a part of a period costs, for a charge counted in months or longer: all of one,
             // nothing, or by the day over the number of days stated beside it. Without this the
             // law's answer is not on record, and an estimate is the range between the first two.
@@ -511,6 +538,39 @@ final class RuleOutcome
             'on_a_day_off' => ['day_off', false],
             'channel' => ['text', false],
         ],
+
+        self::PROFIT_DIVISION => [
+            'tax' => ['tax_type', true],
+            'divided_by' => ['division', true],
+            // Whole numbers beside each other and not percentages: a law that counts three things
+            // alike gives each a third, and no decimal is a third.
+            'sales_parts' => ['integer', false],
+            'wages_parts' => ['integer', false],
+            'property_parts' => ['integer', false],
+            'people_parts' => ['integer', false],
+            'divided_when' => ['division_moment', false],
+            // Which sales, wages or property the text means, for whoever records the figures.
+            'what_counts' => ['text', false],
+            'what_counts_ar' => ['text', false],
+            // Whether it is about the taxes of the parts of the place, as a law of a country is that
+            // divides a profit between its states. Left out, it is about the tax of the place itself.
+            'for_its_parts' => ['boolean', false],
+        ],
+
+        self::DOUBLE_TAX_RELIEF => [
+            'tax' => ['tax_type', true],
+            'relief_method' => ['relief_method', true],
+            // Of a profit earned in the other country, how much of it stays out of the profit taxed here.
+            'left_out_percent' => ['decimal', false],
+            // Whether a loss made there stays out as well. Laws differ, so a rule that does not say it
+            // settles nothing for a year with one.
+            'losses_too' => ['boolean', false],
+            'credit_limit' => ['credit_limit', false],
+            'income_counted' => ['income_counted', false],
+            'limited_for' => ['limited_for', false],
+            // Whether it also applies where a treaty names the other way. Left out, the two are not settled.
+            'over_a_treaty' => ['boolean', false],
+        ],
     ];
 
     /** What a register calls a form of company: `llc`, `free_zone_company`. */
@@ -574,7 +634,7 @@ final class RuleOutcome
             'decimal' => RuleInputs::problemsWithValue(RuleInputs::DECIMAL, $value, $field),
             'integer' => is_int($value) && $value >= 0 ? [] : $wrong,
             'cost_kind' => is_string($value) && in_array($value, self::COSTS, true) ? [] : $wrong,
-            'text' => is_string($value) && $value !== '' && mb_strlen($value) <= 120 ? [] : $wrong,
+            'text', 'rate_share', 'penalty_share' => is_string($value) && $value !== '' && mb_strlen($value) <= 120 ? [] : $wrong,
             'unit' => is_string($value) && RuleInputs::problemsWithUnit($value) === [] ? [] : $wrong,
             'period' => self::isPeriod($value) ? [] : $wrong,
             'anchor' => is_string($value) && in_array($value, self::ANCHORS, true) ? [] : $wrong,
@@ -608,10 +668,18 @@ final class RuleOutcome
             'price_treatment' => in_array($value, RateTerms::PRICE_TREATMENTS, true) ? [] : $wrong,
             'taxable_base' => is_string($value) && array_key_exists($value, RateTerms::BASES) ? [] : $wrong,
             'conversion_basis' => in_array($value, RateTerms::CONVERSIONS, true) ? [] : $wrong,
+            'limit_conversion' => in_array($value, LimitCurrency::CONVERSIONS, true) ? [] : $wrong,
+            'date' => RuleInputs::problemsWithValue(RuleInputs::DATE, $value, $field),
             'relief_treatment' => in_array($value, TaxRelief::TREATMENTS, true) ? [] : $wrong,
             'form_code' => is_string($value) && preg_match(self::FORM_CODE, $value) === 1 ? [] : $wrong,
             'duty_event' => in_array($value, DutyEvent::ALL, true) ? [] : $wrong,
             'renewable' => in_array($value, DutyEvent::RENEWABLE, true) ? [] : $wrong,
+            'division' => in_array($value, ProfitDivision::WAYS, true) ? [] : $wrong,
+            'division_moment' => in_array($value, ProfitDivision::MOMENTS, true) ? [] : $wrong,
+            'relief_method' => in_array($value, DoubleTaxRelief::METHODS, true) ? [] : $wrong,
+            'credit_limit' => in_array($value, DoubleTaxRelief::LIMITS, true) ? [] : $wrong,
+            'income_counted' => in_array($value, DoubleTaxRelief::INCOMES, true) ? [] : $wrong,
+            'limited_for' => in_array($value, DoubleTaxRelief::REACHES, true) ? [] : $wrong,
             default => ['unknown_field_type:'.$field],
         };
     }
@@ -639,6 +707,19 @@ final class RuleOutcome
             // Two hundred sales and two hundred dollars are different limits, and no figure could be
             // held against one written in the other's unit.
             $problems[] = 'the_unit_is_not_what_is_measured:registration_threshold';
+        }
+
+        if ($kind === self::REGISTRATION_THRESHOLD) {
+            $namesADay = in_array($outcome['conversion_basis'] ?? null, LimitCurrency::OF_A_NAMED_DAY, true);
+
+            // Either without the other is half an exchange rate.
+            if ($has('conversion_day') !== $namesADay) {
+                $problems[] = ($namesADay ? 'a_named_day_needs_its_date' : 'a_date_is_for_a_named_day').':registration_threshold';
+            }
+
+            if ($has('conversion_basis') && ($outcome['unit'] ?? null) === 'count') {
+                $problems[] = 'a_number_has_no_exchange_rate:registration_threshold';
+            }
         }
 
         if ($kind === self::PENALTY && ! $has('amount') && ! $has('rate')) {
@@ -728,6 +809,14 @@ final class RuleOutcome
 
         if ($kind === self::EVENT_DUTY && $has('authority') !== $has('authority_ar')) {
             $problems[] = 'needs_both_languages:authority';
+        }
+
+        if ($kind === self::PROFIT_DIVISION) {
+            $problems = array_merge($problems, ProfitDivision::problemsWith($outcome));
+        }
+
+        if ($kind === self::DOUBLE_TAX_RELIEF) {
+            $problems = array_merge($problems, DoubleTaxRelief::problemsWith($outcome));
         }
 
         if ($kind === self::RENEWAL_CYCLE) {

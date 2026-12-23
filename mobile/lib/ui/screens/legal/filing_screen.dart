@@ -137,6 +137,7 @@ class _Standing extends StatelessWidget {
       notes: [
         if (waiting?['you_prepared_it'] == true) strings('legal.approval.youPreparedIt'),
         if (back != null) said('why.sentBack', {...by(back), 'reason': written('${back['note']}')}),
+        if (answerToRead(last) != null) said('why.toRead'),
         if (filed && readiness['figures_moved'] == true) said('why.movedSince'),
         if (filed && holding.contains('closes')) said('why.booksOpenAgain'),
         if (one['supersedes_id'] != null)
@@ -164,7 +165,7 @@ class _Standing extends StatelessWidget {
           null => said('noForm'),
         }, quiet: one['form'] == null && one['form_code'] == null),
         if (last?['reference'] case final reference?) Fact(said('reference'), named(reference)),
-        Fact(said('books'), isolated('${one['company']}')),
+        Fact(said('books'), isolated(inLanguage(strings, one['company'], one['company_ar']) ?? '')),
         Fact(
           said('opened'),
           one['opened_by'] == null
@@ -190,7 +191,12 @@ class _Parts extends StatefulWidget {
 }
 
 class _PartsState extends State<_Parts> {
-  late String _view = _views.contains(widget.start) ? widget.start! : _views.first;
+  /// The part its address names, else the one with an answer somebody has to read.
+  late String _view = _views.contains(widget.start)
+      ? widget.start!
+      : rowsOf(widget.one['submissions']).any((row) => answerToRead(row) != null)
+      ? 'authority'
+      : _views.first;
 
   @override
   Widget build(BuildContext context) {
@@ -506,12 +512,16 @@ class _Documents extends StatelessWidget {
                 ? Urgency.danger
                 : null,
           )),
+          // Whether a file in the authority's own layout was held against the authority's schema.
+          if (inLanguage(strings, validation['schema_label'], validation['schema_label_ar'])
+              case final held?)
+            ProseText(held, style: Theme.of(context).textTheme.bodySmall),
           for (final finding in rowsOf(validation['findings']))
             ProseText(
               inLanguage(strings, finding['message'], finding['message_ar']) ?? '',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-          // The lines a document in a taxonomy does not report, each with why.
+          // The lines a document in a taxonomy or a layout does not report, each with why.
           if (rowsOf(validation['left_out']) case final leftOut when leftOut.isNotEmpty)
             FoldedPart(
               title: strings.plural('legal.filing.documents.leftOut', leftOut.length),
@@ -613,23 +623,70 @@ class _Authority extends StatelessWidget {
     final handed = rowsOf(one['submissions']);
     String said(String key, [Json? args]) => strings('legal.filing.authorityPart.$key', args);
     String day(Object? on) => isolated(formats.date('${on ?? ''}'));
+    String moment(Object? at) => isolated(formats.dateTime('${at ?? ''}'));
     String paper(Object? row) => named(
       inLanguage(strings, mapOf(row)['title'], mapOf(row)['title_ar']) ??
           strings('legal.filing.paper.withheld'),
     );
 
+    /// What came of asking the authority's own system, for one that was sent from here. An answer
+    /// nobody could take for a decision is shown as it came.
+    List<String> asked(Json asking) {
+      final heard = mapOrNull(asking['heard']);
+
+      return [
+        if (asking['asked_at'] case final last?)
+          said(asking['asked_by'] == null ? 'asking.byItself' : 'asking.by', {
+            'when': moment(last),
+            'name': named(asking['asked_by']),
+            'came': inLanguage(strings, asking['came_to_label'], asking['came_to_label_ar']) ?? '',
+          }),
+        if (heard != null) ...[
+          said(heard['said'] == null ? 'asking.heardNothing' : 'asking.heard', {
+            'when': moment(heard['at']),
+            'said': written('${heard['said'] ?? ''}'),
+          }),
+          if (heard['dated'] case final date?) said('asking.dated', {'date': written('$date')}),
+          if (heard['reason'] case final why?) said('asking.because', {'reason': written('$why')}),
+          for (final why in rowsOf(heard['not_recorded_because']))
+            inLanguage(strings, why['message'], why['message_ar']) ?? '',
+        ],
+        if (asking['ask_again_at'] case final next?)
+          said(asking['asked_at'] == null ? 'asking.first' : 'asking.again', {
+            'when': moment(next),
+          }),
+      ];
+    }
+
     List<String> answer(Json row) => row['outcome'] == null
-        ? [said('noAnswer')]
+        ? [
+            said(answerToRead(row) == null ? 'noAnswer' : 'noDecision'),
+            ...asked(mapOf(row['asking'])),
+          ]
         : [
             said('answered.${row['outcome']}', {'date': day(row['outcome_on'])}),
             if (row['outcome_source'] == 'authority_evidence' && row['outcome_paper'] != null)
               said('fromPaper', {'paper': paper(row['outcome_paper'])})
             else
-              said(row['outcome_source'] == 'authority_evidence' ? 'fromSystem' : 'asTold', {
-                'name': named(row['outcome_recorded_by']),
-                'date': day(row['outcome_recorded_at']),
-              }),
+              said(
+                row['outcome_source'] != 'authority_evidence'
+                    ? 'asTold'
+                    // Nobody recorded what this platform heard by itself.
+                    : row['outcome_recorded_by'] == null
+                    ? 'fromSystemItself'
+                    : 'fromSystem',
+                {
+                  'name': named(row['outcome_recorded_by']),
+                  'date': day(row['outcome_recorded_at']),
+                },
+              ),
           ];
+
+    StateChip standing(Json row) => switch (row['outcome']) {
+      final outcome? => StateChip(said('outcome.$outcome'), statusSignal(outcome)),
+      _ when answerToRead(row) != null => StateChip(said('outcome.unread'), Signal.warning),
+      _ => StateChip(said('outcome.waiting'), Signal.none),
+    };
 
     Widget submission(Json row) {
       final made = rowsOf(one['documents'])
@@ -638,19 +695,12 @@ class _Authority extends StatelessWidget {
 
       return RecordRow(
         title: said('handedIn', {'date': day(row['submitted_on'])}),
-        end: StateChip(
-          said('outcome.${row['outcome'] ?? 'waiting'}'),
-          row['outcome'] == null ? Signal.none : statusSignal(row['outcome']),
-        ),
+        end: standing(row),
         lines: [
           said(row['channel'] == 'connector' ? 'sentBy' : 'by', {
             'name': named(row['submitted_by']),
           }),
-          if (made != null)
-            said('what', {
-              'format': isolated(formatName(made['format'])),
-              'language': strings('legal.filing.documents.in.${made['language']}'),
-            }),
+          if (made != null) said('what', {'document': documentName(strings, made)}),
           if (row['nothing_to_show'] == true) said('hadNeither'),
           if (row['reference'] case final reference?)
             said('under', {'reference': named(reference)})
@@ -666,6 +716,7 @@ class _Authority extends StatelessWidget {
         children: [
           if (row['outcome_reason'] case final reason?) QuoteText('$reason'),
           if ([
+                if (mapOf(row['asking'])['may_ask'] == true) acts.askAbout(row),
                 if (acts.desk.auth.may('tax.prepare_returns') && row['receipt'] == null)
                   acts.addReceipt(row),
                 if (may['record_outcome'] == true &&

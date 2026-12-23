@@ -4,13 +4,15 @@
  *
  * Whom they can ask is read as the form opens. It is whoever engaged them or asked them for something.
  */
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
+import { inOneLine } from '../../../lib/legalDuty.js';
 import { myEngagement as api } from '../../../api/endpoints.js';
 import { recordName } from '../../../lib/advice.js';
 
 /** @returns the description `useDialog().ask` takes, to be fetched */
 export const raising = ({ t, locale, entity, about = null }) => async () => {
-    const { data: { contacts }, meta } = await api.start(entity);
+    // The closings of the books, where the engagement opens those: one can be made to wait for the answer.
+    const { data: { contacts, closings = [] }, meta } = await api.start(entity);
 
     return {
         title: t('legal.portal.ask.title'),
@@ -23,6 +25,7 @@ export const raising = ({ t, locale, entity, about = null }) => async () => {
             { key: 'title', type: 'text', label: t('legal.portal.ask.what'), hint: t('legal.portal.ask.whatHint'), required: true, wide: true },
             { key: 'detail', type: 'long', label: t('legal.portal.ask.detail') },
             ...(contacts.length > 0 ? [{ key: 'asked_of', type: 'choice', label: t('legal.portal.ask.of'), hint: t('legal.portal.ask.ofHint'), options: contacts.map(({ id, name }) => ({ value: id, label: name })) }] : []),
+            ...(closings.length > 0 ? [{ key: 'closing_period_id', type: 'choice', label: t('legal.portal.ask.closing'), hint: t('legal.portal.ask.closingHint'), options: closings.map(({ id, name, books }) => ({ value: id, label: inOneLine([saidIn(name, locale), saidIn(books, locale)], locale) })) }] : []),
         ],
         send: (body) => api.raise(entity, { ...body, ...(about ? { subject_kind: about.kind, subject_id: about.id } : {}) }),
     };

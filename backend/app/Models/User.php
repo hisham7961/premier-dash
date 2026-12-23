@@ -54,6 +54,33 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * A new password, and who knows it. Nothing is saved here.
+     *
+     * Every password of an account is written by this and by nothing else, because whether somebody can
+     * be the second of two people rests on who typed the password they sign in with. `$knownTo` is
+     * nobody where it was made up and told to no one, and then it counts as never chosen.
+     */
+    public function givePassword(string $hashed, ?self $knownTo, bool $mustChange = false): static
+    {
+        return $this->forceFill([
+            'password' => $hashed,
+            'password_set_by' => $knownTo?->getKey(),
+            'password_changed_at' => $knownTo === null ? null : now(),
+            'must_change_password' => $mustChange,
+        ]);
+    }
+
+    public function madeBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'created_by')->withTrashed();
+    }
+
+    public function passwordSetBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'password_set_by')->withTrashed();
+    }
+
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
@@ -272,6 +299,12 @@ class User extends Authenticatable
         }
 
         return $lacks;
+    }
+
+    /** What this person lacks to read amounts of tax that are on record, or null. */
+    public function missingForRecordedTax(): ?string
+    {
+        return $this->missingForFiguresOf(Permissions::FINANCE_VIEW_TAX);
     }
 
     /**

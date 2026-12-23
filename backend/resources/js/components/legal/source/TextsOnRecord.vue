@@ -19,7 +19,7 @@ import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
 import { sureness } from '../../../lib/legalLaw.js';
-import { besideTheWords, choicesOf, comparisonFields, daysCovered, howChecked, TEXT_TONES, textFields } from '../../../lib/legalSources.js';
+import { besideTheWords, choicesOf, comparisonFields, daysCovered, howChecked, picturesIn, TEXT_TONES, textFields } from '../../../lib/legalSources.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -30,7 +30,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['changed']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 
 const columns = computed(() => [
@@ -40,7 +40,7 @@ const columns = computed(() => [
     { key: 'acts', label: '', align: 'end' },
 ]);
 
-const words = computed(() => ({ t, locale: locale.value }));
+const words = computed(() => ({ t, tn, locale: locale.value }));
 const mayKeep = computed(() => auth.can('legal.manage_jurisdictions'));
 
 const WAITING = ['draft', 'pending_review'];
@@ -64,7 +64,10 @@ const open = (version) => {
     reading.value = {
         title: version.version_label,
         words: version.original_text,
-        note: version.confidence ? t('legal.source.readBySoSure', { sure: sureness(version.confidence, locale.value) }) : null,
+        note: [
+            version.confidence && t('legal.source.readBySoSure', { sure: sureness(version.confidence, locale.value) }),
+            picturesIn(version, words.value),
+        ].filter(Boolean).join(' '),
         parts: besideTheWords(version, words.value),
     };
 };
@@ -140,6 +143,7 @@ const form = computed(() => {
         <span class="under">{{ isolateFigures(inOneLine([row.article_section && asWritten(row.article_section), howChecked(row, words)], locale)) }}</span>
         <span v-if="row.comparison?.note" class="under"><bdi>{{ row.comparison.note }}</bdi></span>
         <a v-if="opensAt(row)" class="under" :href="opensAt(row)" target="_blank" rel="noopener noreferrer" dir="ltr">{{ opensAt(row) }}</a>
+        <span v-if="picturesIn(row, words)" class="under">{{ isolateFigures(picturesIn(row, words)) }}</span>
         <span v-if="!row.original_text && row.evidence_reference" class="under"><bdi>{{ row.evidence_reference }}</bdi></span>
       </template>
       <template #cell-applies="{ row }">

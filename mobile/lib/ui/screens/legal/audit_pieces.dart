@@ -28,6 +28,7 @@ import 'act_sheet.dart';
 import 'document_screen.dart';
 import 'finish_work.dart';
 import 'paper_pieces.dart' show ActRow, Desk, LinkText;
+import 'product_markets_screen.dart';
 import 'work_pieces.dart';
 
 export 'act_sheet.dart' show ActSheet, Acts, DayField, RefusalNote, formatsOf;
@@ -850,14 +851,26 @@ class RunProgress extends StatelessWidget {
 /// Asks the region around it again every few seconds, for as long as something it reports is still
 /// going. What is on screen stays there meanwhile.
 class Following extends StatefulWidget {
-  const Following({super.key, required this.going, required this.child, this.again = askAgain});
+  const Following({
+    super.key,
+    required this.going,
+    required this.child,
+    this.again = askAgain,
+    this.pause = every,
+  });
 
   static const every = Duration(seconds: 4);
+
+  /// For a file that waits its turn to be read or for the malware scan.
+  static const whileAFileWaits = Duration(seconds: 15);
 
   final bool going;
 
   /// Asks for it once more. The page of one record is asked in a way of its own.
   final Future<void> Function(BuildContext context) again;
+
+  /// Between two answers.
+  final Duration pause;
   final Widget child;
 
   @override
@@ -890,7 +903,7 @@ class _FollowingState extends State<Following> {
       _timer?.cancel();
       _timer = null;
     } else {
-      _timer ??= Timer(Following.every, _again);
+      _timer ??= Timer(widget.pause, _again);
     }
   }
 
@@ -916,13 +929,15 @@ class _FollowingState extends State<Following> {
 class RecordLink extends StatelessWidget {
   const RecordLink({
     super.key,
-    required this.books,
+    required this.auth,
+    required this.filters,
     required this.reference,
     required this.link,
     required this.companyId,
   });
 
-  final AuditBooks books;
+  final AuthController auth;
+  final FiltersController filters;
   final String reference;
 
   /// `{type, id}`, or nothing where there is no page of it.
@@ -931,7 +946,6 @@ class RecordLink extends StatelessWidget {
 
   Widget? _page() {
     final id = countOf(link?['id']);
-    final AuditBooks(:auth, :filters) = books;
 
     return switch (link?['type']) {
       'invoice' => RecordDetailScreen.invoice(
@@ -948,12 +962,13 @@ class RecordLink extends StatelessWidget {
         title: reference,
         filters: filters,
       ),
+      'product' => ProductMarketsScreen(auth: auth, filters: filters, id: id),
       _ => null,
     };
   }
 
   void _open(BuildContext context, Widget page) {
-    if (!books.filters.companyIds.contains(companyId)) books.filters.setCompanies({companyId});
+    if (!filters.companyIds.contains(companyId)) filters.setCompanies({companyId});
     openPage<void>(context, page);
   }
 

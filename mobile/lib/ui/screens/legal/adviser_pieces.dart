@@ -24,9 +24,8 @@ import 'form_asks.dart' show today;
 import 'paper_pieces.dart';
 import 'searched_list.dart';
 
-EngagementsRepository engagementsOf(Desk desk) =>
-    EngagementsRepository(desk.auth.api, desk.entityId);
-RoomsRepository roomsOf(Desk desk) => RoomsRepository(desk.auth.api, desk.entityId);
+EngagementsRepository engagementsOf(Desk desk) => EngagementsRepository(desk.auth.api, desk.listed);
+RoomsRepository roomsOf(Desk desk) => RoomsRepository(desk.auth.api, desk.listed);
 PortalRepository portalOf(Desk desk) => PortalRepository(desk.auth.api, desk.entityId);
 
 // ─── Words the server sends ───
@@ -76,7 +75,7 @@ StateChip reviewState(Strings strings, Json review, {bool own = false}) {
     return StateChip(verdict, verdictSignals['${review['verdict']}'] ?? Signal.none);
   }
 
-  return own && review['state'] == 'open'
+  return own && review['may_answer'] == true
       ? StateChip(strings('legal.portal.reviews.yours'), Signal.warning)
       : stateOf(strings, review, const {'open': Signal.info});
 }

@@ -1,11 +1,10 @@
 /// The figures of one period as its books hold them: what the checks made of them, the bank and
-/// cash accounts, and the tax with the paper behind it.
+/// cash accounts with the bank's own statement beside them, and the tax with the paper behind it.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
@@ -16,10 +15,9 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
 import 'closing_finding_screen.dart';
-import 'compliance_pieces.dart' show StateChip;
 import 'filing_pieces.dart' show openReport;
 import 'legal_modules.dart';
-import 'market_pieces.dart' show NothingYet, RecordRow, Rights;
+import 'market_pieces.dart' show NothingYet, Rights;
 import 'paper_pieces.dart';
 
 class ClosingFigures extends StatelessWidget {
@@ -42,7 +40,14 @@ class ClosingFigures extends StatelessWidget {
         AsyncSection<Json>(
           title: strings('legal.closing.bank.title'),
           load: () => desk.closing.bankAndCash(_id),
-          builder: (context, answer) => _BankAndCash(answer),
+          builder: (context, answer) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              _BankAndCash(answer),
+              if (mapOrNull(answer['statements']) case final statements?) _Statements(statements),
+            ],
+          ),
         ),
         AsyncSection<Json>(
           title: strings('legal.closing.tax.title'),
@@ -59,9 +64,7 @@ class ClosingFigures extends StatelessWidget {
   }
 }
 
-/// What each check made of the period's books: what it could not look at, then what it found and
-/// who has answered for it. The ones that found nothing are one row, opened by whoever wants their
-/// names.
+/// What each check made of the period's books.
 class _Checks extends StatelessWidget {
   const _Checks({required this.desk, required this.one});
 
@@ -74,14 +77,6 @@ class _Checks extends StatelessWidget {
     final formats = formatsOf(context);
     final ledger = mapOf(mapOf(one['readiness'])['reconciliation']);
     final findings = rowsOf(ledger['findings']);
-    final found = [
-      for (final row in findings)
-        if (row['status'] != 'clean') row,
-    ];
-    final clean = [
-      for (final row in findings)
-        if (row['status'] == 'clean') row,
-    ];
     final notMade = rowsOf(ledger['not_checked']);
     final gaps = rowsOf(ledger['gaps']);
     final withheld = [
@@ -102,33 +97,14 @@ class _Checks extends StatelessWidget {
           NothingYet(said('withheld', {'names': formats.list(withheld)}))
         else if (findings.isEmpty && notMade.isEmpty && gaps.isEmpty)
           NothingYet(words(ledger, 'reason') ?? ''),
-        // One that could not be made has not found nothing: it never joins the clean ones.
-        for (final row in notMade)
-          RecordRow(
-            title: words(row, 'label') ?? '',
-            end: StateChip(
-              said(row['nothing_to_check'] == true ? 'nothing' : 'notChecked'),
-              row['nothing_to_check'] == true ? Signal.none : Signal.warning,
-            ),
-            lines: [words(row, 'reason')],
-          ),
-        for (final finding in found)
-          RecordRow(
-            title: words(finding, 'label') ?? '',
-            end: findingChip(strings, finding),
-            lines: [findingWorth(strings, finding), findingAnswer(strings, formats, finding)],
-            onTap: () => _open(
-              context,
+        ...checkRows(
+          context,
+          findings: findings,
+          notMade: notMade,
+          pageOf: (finding) =>
               ClosingFindingScreen(desk: desk, period: idOf(one['id']), check: '${finding['key']}'),
-            ),
-          ),
-        if (clean.isNotEmpty)
-          RecordRow(
-            title: said(found.isEmpty && notMade.isEmpty ? 'every' : 'others'),
-            end: StateChip(said('clean'), Signal.positive),
-            lines: [strings.plural('legal.closing.checks.counted', clean.length)],
-            onTap: () => _open(context, ClosingCleanChecksScreen(checks: clean)),
-          ),
+          open: (page) => _open(context, page),
+        ),
       ],
     );
   }
@@ -161,8 +137,8 @@ List<Widget> _whyMissing(BuildContext context, List<(String, Metric)> figures) =
     ProseText(note.text, style: Theme.of(context).textTheme.bodySmall),
 ];
 
-/// What the books say of each bank and cash account. No statement of a bank was compared with it,
-/// and the panel says so.
+/// What the books say of each bank and cash account. What the bank's own statement says stands in a
+/// panel of its own.
 class _BankAndCash extends StatelessWidget {
   const _BankAndCash(this.answer);
 
@@ -228,6 +204,67 @@ class _BankAndCash extends StatelessWidget {
   }
 }
 
+/// What the bank's own statement says each account held at the end of each month, beside what the
+/// books say. An account without a statement says so.
+class _Statements extends StatelessWidget {
+  const _Statements(this.answer);
+
+  final Json answer;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final rows = rowsOf(answer['rows']);
+
+    return Panel(
+      title: strings('legal.closing.statements.title'),
+      rows: [
+        if (answer['state'] != 'ok')
+          NothingYet(
+            inLanguage(strings, answer['reason'], answer['reason_ar']) ??
+                strings('metric.unavailable'),
+          )
+        else if (rows.isEmpty)
+          NothingYet(strings('legal.closing.bank.none')),
+        for (final row in rows) _account(context, strings, row),
+      ],
+    );
+  }
+
+  Widget _account(BuildContext context, Strings strings, Json row) {
+    final theme = Theme.of(context);
+    final (bank, books) = (Metric.from(row['bank']), Metric.from(row['books']));
+    // The same difference stands at every later month end, so what is new in this month is said apart.
+    final arose =
+        mapOrNull(row['arose']) != null &&
+        mapOf(row['arose'])['value'] != mapOf(row['difference'])['value'];
+    String said(String key) => strings('legal.closing.statements.$key');
+
+    return PanelRow(
+      children: [
+        Text(
+          isolated(
+            inLanguage(strings, row['name'], row['name_ar']) ?? '${row['code'] ?? said('unnamed')}',
+          ),
+          style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+        ),
+        FigureRow(
+          start: Text(said('day'), style: theme.textTheme.bodySmall),
+          end: Text(
+            isolated(formatsOf(context).date('${row['on_date']}')),
+            style: theme.textTheme.bodyMedium,
+          ),
+        ),
+        if (bank.isAvailable) _FigureUnder(said('bank'), bank),
+        if (books.isAvailable) _FigureUnder(said('books'), books),
+        if (bank.isAvailable) _FigureUnder(said('difference'), Metric.from(row['difference'])),
+        if (arose) _FigureUnder(said('arose'), Metric.from(row['arose'])),
+        ..._whyMissing(context, [(said('bank'), bank), (said('books'), books)]),
+      ],
+    );
+  }
+}
+
 /// The tax the books recorded, and how far that is from what approved rules give.
 class _Tax extends StatelessWidget {
   const _Tax(this.answer, {required this.desk});
@@ -237,11 +274,12 @@ class _Tax extends StatelessWidget {
 
   static const _recorded = ['charged', 'collected', 'recoverable', 'paid', 'outstanding'];
 
-  /// Every figure withheld from this reader for one reason: the reason says it once.
+  /// Every figure missing for one reason, which is the reader's role or books that say nothing of tax:
+  /// it is said once.
   static String? _shut(Strings strings, List<Figure> figures) {
     final reasons = {
       for (final Figure(:metric) in figures)
-        metric.reason == 'not_permitted'
+        const ['not_permitted', 'not_said_by_own_entries'].contains(metric.reason)
             ? metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'))
             : null,
     };

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Kpi\WhatWasRead;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\DimensionDefinition;
 use App\Domain\Intelligence\DimensionRegistry;
+use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Reporting\FigureStates;
@@ -384,28 +387,56 @@ final class EngineReading
      * reader hears of them is the model's choice, so they are the tool's own remark too: it is drawn on
      * the answer whatever the model writes.
      *
+     * The engine counts what is in the mirror, and a mirror nobody has filled counts to nought. No figure
+     * carries that, so it is asked here of the figures the reader named.
+     *
      * @param  callable(bool): FigureStates  $states  in Arabic, or in English
+     * @param  list<string>  $metrics
      * @param  array{en: string, ar: string}|null  $note  what the tool has to say besides
      * @return array{note: array{en: string, ar: string}|null, direction: string|null, doubted: list<string>}
      */
-    public static function remark(callable $states, ?array $note = null): array
+    public static function remark(callable $states, array $metrics, ?array $note = null): array
     {
         $en = $states(false);
+        $unread = self::notRead($metrics);
+        $says = array_values(array_filter([$note, $unread]));
 
-        if ($en->notes() === []) {
-            return ['note' => $note, 'direction' => null, 'doubted' => []];
+        if ($en->notes() !== []) {
+            $says[] = ['en' => implode(' ', $en->notes()), 'ar' => implode(' ', $states(true)->notes())];
         }
 
-        return [
-            'note' => [
-                'en' => implode(' ', array_filter([$note['en'] ?? null, ...$en->notes()])),
-                'ar' => implode(' ', array_filter([$note['ar'] ?? null, ...$states(true)->notes()])),
-            ],
-            'direction' => 'In the same sentence as such a figure, say that it is an estimate and why. Never state it, '
+        $directions = array_filter([
+            $unread === null ? null : 'Say so in the same sentence as these figures, and never state a nought among them '
+                .'as something that was measured.',
+            $en->notes() === [] ? null : 'In the same sentence as such a figure, say that it is an estimate and why. Never state it, '
                 .'or a change worked out from it, as something that was measured. Where a figure is missing, say so '
                 .'and why, and put no other number in its place.',
-            'doubted' => $en->doubted(),
+        ]);
+
+        return [
+            'note' => $says === [] ? null : [
+                'en' => implode(' ', array_column($says, 'en')),
+                'ar' => implode(' ', array_column($says, 'ar')),
+            ],
+            'direction' => $directions === [] ? null : implode(' ', $directions),
+            'doubted' => $unread === null ? $en->doubted() : $metrics,
         ];
+    }
+
+    /**
+     * What Odoo has not handed over of the records behind these figures, or null where all of it is here.
+     *
+     * @param  list<string>  $metrics
+     * @return array{en: string, ar: string}|null
+     */
+    private static function notRead(array $metrics): ?array
+    {
+        $datasets = array_map(
+            static fn (string $id): array => FactSource::syncSteps(MetricRegistry::get($id)->source),
+            array_values(array_filter($metrics, MetricRegistry::has(...))),
+        );
+
+        return app(WhatWasRead::class)->remark(app(CompanyContext::class)->ids(), array_values(array_unique(array_merge([], ...$datasets))));
     }
 
     /**

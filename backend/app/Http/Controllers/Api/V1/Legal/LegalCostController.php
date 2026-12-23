@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Intelligence\Forecast\LegalCostOutlook;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
@@ -16,6 +17,7 @@ use App\Domain\Legal\Modules\WrittenAmount;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Http\Support\LegalCostBudget;
 use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -61,12 +63,14 @@ class LegalCostController extends Controller
         // Scoped read: an entity outside this reader's scope is not found rather than refused.
         $entity = LegalEntity::query()->whereKey($legalEntity)->firstOrFail();
 
-        $currency = EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $currency = EntityBooks::currencyFor($entity, $companies);
 
         if ($currency === null) {
-            // No verified company means no books, and no books means no currency to report in.
             // Reported as its own answer rather than defaulted to the group's currency: a figure
             // in a currency nobody's books are kept in is a figure about nothing.
+            $why = EntityBooks::whyNoCurrency($entity, $companies);
+
             return response()->json([
                 'data' => [
                     'legal_entity_id' => (int) $entity->id,
@@ -76,8 +80,8 @@ class LegalCostController extends Controller
                     'forecast' => null,
                 ],
                 'meta' => [
-                    'reason' => __('legal.costs_need_verified_books'),
-                    'reason_ar' => __('legal.costs_need_verified_books', [], 'ar'),
+                    'reason' => $why['en'],
+                    'reason_ar' => $why['ar'],
                 ],
             ]);
         }
@@ -111,6 +115,18 @@ class LegalCostController extends Controller
                 'horizon_months' => $horizon,
                 'separation_note' => __('legal.costs_are_never_one_number'),
             ],
+        ]);
+    }
+
+    /** What the year was meant to cost, what the books say it cost so far, and what is still to be paid. */
+    public function budget(Request $request, LegalEntity $entity, LegalCostBudget $budget): JsonResponse
+    {
+        $thisYear = BusinessTime::today()->year;
+        $asked = $request->validate(['year' => ['sometimes', 'integer', 'min:2000', 'max:2100']]);
+
+        return response()->json([
+            'data' => $budget->of($entity, (int) ($asked['year'] ?? $thisYear), $this->reader($request)),
+            'meta' => ['years' => [$thisYear - 1, $thisYear, $thisYear + 1]],
         ]);
     }
 

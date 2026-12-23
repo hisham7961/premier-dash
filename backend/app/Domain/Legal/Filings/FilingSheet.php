@@ -33,7 +33,13 @@ final class FilingSheet
             ? 'الإصدار '.$filing->version.' من هذا الإقرار، ويحل محلّ الإصدار الذي قبله. السبب: '.$filing->amendment_reason
             : 'Version '.$filing->version.' of this filing. It replaces the version before it, because: '.$filing->amendment_reason];
 
-        return [...$sheet, 'notes' => [FilingReadiness::disclaimer()[$arabic ? 'ar' : 'en'], ...$versions, ...$sheet['notes']]];
+        // A form has a column to say it in. A statement has none, so it is said above its lines.
+        $typed = $content->draft === null ? [] : array_filter($content->lines, static fn (FilingLine $line): bool => $line->mayBeTyped && $line->isFilled());
+        $byHand = $typed === [] ? [] : [(string) __('legal_books.returns.typed_lines', [
+            'lines' => implode($arabic ? '، ' : ', ', array_map(static fn (FilingLine $line): string => $arabic ? $line->labelAr : $line->label, $typed)),
+        ], $locale)];
+
+        return [...$sheet, 'notes' => [FilingReadiness::disclaimer()[$arabic ? 'ar' : 'en'], ...$versions, ...$byHand, ...$sheet['notes']]];
     }
 
     /**
@@ -85,9 +91,10 @@ final class FilingSheet
                 (string) ($line->isFilled() ? ($arabic ? $line->basisAr : $line->basis) : ($arabic ? $line->whyAr : $line->why)),
             ], $content->lines),
             'notes' => [
+                // Where it is published: an address as a rule, and at times a day.
                 $arabic
-                    ? 'النموذج: '.$form->named()['ar'].'، كما وُصف هنا من '.$form->published_at
-                    : 'Form: '.$form->named()['en'].', as described here from '.$form->published_at,
+                    ? 'النموذج: '.$form->named()['ar'].'، كما وُصف هنا من '.PeriodName::dayOrWords((string) $form->published_at, 'ar')
+                    : 'Form: '.$form->named()['en'].', as described here from '.PeriodName::dayOrWords((string) $form->published_at, 'en'),
                 ...($content->in(FilingLine::UNMAPPED) === [] ? [] : [$arabic
                     ? 'خانات لا مصدر لها هنا: '.count($content->in(FilingLine::UNMAPPED)).'. وكل منها مبيَّن في مكانه.'
                     : 'Fields with no source here: '.count($content->in(FilingLine::UNMAPPED)).'. Each one says so in its place.']),

@@ -1,5 +1,6 @@
 /// What has gone wrong at one legal entity or may: what it could cost, where it is worst, and every
-/// risk on the register.
+/// risk on the register. The register can be read over every company at once; what it could cost and
+/// where it is worst are of one company, and are not added up.
 ///
 /// What an authority has imposed and what a rule might yet charge are two figures and never one:
 /// the first is owed and the second may never be.
@@ -20,12 +21,14 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'each_company.dart';
 import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
 import 'risk_acts.dart';
 import 'risk_forecast.dart';
+import 'risk_form.dart';
 import 'risk_grid.dart';
 import 'risk_screen.dart';
 import 'risk_words.dart';
@@ -58,7 +61,8 @@ class _RisksScreenState extends State<RisksScreen> {
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
-      follows: const {ViewPart.place},
+      several: true,
+      follows: const {ViewPart.place, ViewPart.form},
       floatingAction: can('legal.manage_obligations')
           ? FloatingActionButton.extended(
               onPressed: () => _register.currentState?.record(),
@@ -67,13 +71,13 @@ class _RisksScreenState extends State<RisksScreen> {
             )
           : null,
       regions: (context, subject) {
-        final desk = Desk(auth: widget.auth, filters: widget.filters, entity: subject.entity);
+        final desk = deskOf(subject, widget.auth, widget.filters);
 
         return [
-          AsyncSection<(Json, _Cost)>(
+          AsyncSection<(Json, _Cost?)>(
             load: () => bothOf(
               risksOf(desk).list({...subject.view, ..._asked(const {}, _any)}),
-              _costOf(desk, _any, subject.view),
+              desk.every ? Future.value() : _costOf(desk, _any, subject.view),
             ),
             panel: true,
             rows: 4,
@@ -86,7 +90,7 @@ class _RisksScreenState extends State<RisksScreen> {
               only: widget.only,
             ),
           ),
-          if (can('legal.view_financial_exposure')) RiskForecast(risksOf(desk)),
+          if (can('legal.view_financial_exposure') && !desk.every) RiskForecast(risksOf(desk)),
         ];
       },
     );
@@ -127,9 +131,10 @@ class _Register extends StatefulWidget {
   final Map<String, String> view;
   final Map<String, String> only;
 
-  /// The open risks found at any time, and what they come to.
+  /// The open risks found at any time, and what they come to. Null where they are of several
+  /// companies, whose amounts are not added up.
   final Json first;
-  final _Cost cost;
+  final _Cost? cost;
 
   @override
   State<_Register> createState() => _RegisterState();
@@ -143,10 +148,18 @@ class _RegisterState extends State<_Register> with Acts {
 
   RisksRepository get _risks => risksOf(widget.desk);
 
-  Future<void> _open(Object? id) async {
-    await openPage<void>(context, RiskScreen(desk: widget.desk, id: idOf(id)));
+  Future<void> _open(Json risk) async {
+    await widget.desk.openUnder(
+      context,
+      risk,
+      (desk) => RiskScreen(desk: desk, id: idOf(risk['id'])),
+      title: Strings.of(context)('legal.risk.title'),
+    );
     if (mounted) await SectionedPage.refresh(context);
   }
+
+  Future<Json> _ask(int page) =>
+      _risks.list({...widget.view, ..._asked(_filters, _found), if (page > 1) 'page': '$page'});
 
   /// The people and the places on the form are asked for when somebody opens it.
   Future<void> record() async {
@@ -162,15 +175,9 @@ class _RegisterState extends State<_Register> with Acts {
 
     final risk = await showSheet<Json>(
       context,
-      recordRiskSheet(
-        Strings.of(context),
-        widget.desk,
-        places: places,
-        people: people,
-        currency: widget.desk.filters.currency ?? '',
-      ),
+      RiskForm(context, widget.desk, places: places, people: people).toRecord(),
     );
-    if (risk != null && mounted) await _open(risk['id']);
+    if (risk != null && mounted) await _open(risk);
   }
 
   void _narrow(Map<String, String> filters) => setState(
@@ -257,6 +264,7 @@ class _RegisterState extends State<_Register> with Acts {
             case (final here, final elsewhere) when here.isNotEmpty || elsewhere.isNotEmpty)
           _Critical(
             here,
+            desk: widget.desk,
             elsewhere: elsewhere,
             onOpen: _open,
             onEntity: widget.desk.filters.legal.chooseEntity,
@@ -275,15 +283,29 @@ class _RegisterState extends State<_Register> with Acts {
           ),
         ),
         // Both are in hand already for the question the page opens on.
-        if (_found == _any)
-          _cost(widget.cost)
-        else
-          AsyncSection<_Cost>(
-            key: ValueKey(_found),
-            load: () => _costOf(widget.desk, _found, widget.view),
-            panel: true,
-            builder: (context, read) => _cost(read),
-          ),
+        if (widget.cost case final cost?)
+          if (_found == _any)
+            _cost(cost)
+          else
+            AsyncSection<_Cost>(
+              key: ValueKey(_found),
+              load: () => _costOf(widget.desk, _found, widget.view),
+              panel: true,
+              builder: (context, read) => _cost(read),
+            )
+        else ...[
+          if (_found == _any)
+            _each(widget.first)
+          else
+            AsyncSection<Json>(
+              key: ValueKey(_found),
+              load: () =>
+                  _risks.list({...widget.view, ..._asked(const {}, _found), 'per_page': '1'}),
+              panel: true,
+              builder: (context, read) => _each(read),
+            ),
+          ProseText(strings('legal.risk.oneByOne'), style: Theme.of(context).textTheme.bodySmall),
+        ],
         FoundList(
           key: _list,
           title: strings('legal.risk.register'),
@@ -301,21 +323,42 @@ class _RegisterState extends State<_Register> with Acts {
                 ),
               ),
               if (_found == _any && _filters.isEmpty)
-                _Rows(widget.first, narrowed: widget.view.isNotEmpty, onOpen: _open)
+                _rows(widget.first, narrowed: widget.view.isNotEmpty)
               else
                 AsyncSection<Json>(
                   key: ValueKey('$_found $_filters'),
-                  load: () => _risks.list({...widget.view, ..._asked(_filters, _found)}),
-                  builder: (context, read) => _Rows(read, narrowed: true, onOpen: _open),
+                  load: () => _ask(1),
+                  builder: (context, read) => _rows(read, narrowed: true),
                 ),
             ],
           ),
         ),
         ExplainNotes([
           inLanguage(strings, meta['note'], meta['note_ar']),
-          inLanguage(strings, widget.cost.$1['caveat'], widget.cost.$1['caveat_ar']),
+          inLanguage(strings, widget.cost?.$1['caveat'], widget.cost?.$1['caveat_ar']),
           strings('legal.risk.independentJudgements'),
         ]),
+      ],
+    );
+  }
+
+  Widget _rows(Json answer, {required bool narrowed}) =>
+      _Rows(answer, desk: widget.desk, narrowed: narrowed, page: _ask, onOpen: _open);
+
+  /// What is open at each company, whatever the register below is narrowed to.
+  Widget _each(Json read) {
+    final strings = Strings.of(context);
+
+    return EachCompany(
+      mapOf(read['meta']),
+      desk: widget.desk,
+      figures: [
+        for (final (name, count, tone) in const [
+          ('openRisks', 'open', null),
+          ('criticalTitle', 'critical', Urgency.danger),
+          ('proposals', 'proposals', null),
+        ])
+          (label: strings('legal.risk.$name'), count: (counts) => counts[count], tone: tone),
       ],
     );
   }
@@ -336,16 +379,18 @@ class _RegisterState extends State<_Register> with Acts {
 class _Critical extends StatelessWidget {
   const _Critical(
     this.risks, {
+    required this.desk,
     required this.elsewhere,
     required this.onOpen,
     required this.onEntity,
   });
 
   final List<Json> risks;
+  final Desk desk;
 
   /// `[{legal_entity_id, legal_entity, legal_entity_ar, count}]`: the reader's other entities.
   final List<Json> elsewhere;
-  final ValueChanged<Object?> onOpen;
+  final ValueChanged<Json> onOpen;
   final ValueChanged<int> onEntity;
 
   @override
@@ -383,9 +428,10 @@ class _Critical extends StatelessWidget {
           for (final risk in risks) ...[
             const Divider(),
             PanelRow(
-              onTap: () => onOpen(risk['id']),
+              onTap: () => onOpen(risk),
               children: [
                 _RiskName(risk),
+                if (desk.whose(strings, risk) case final whose?) WhoseLine(whose),
                 if (risk['statutory_deadline'] == null)
                   Text(
                     strings('legal.risk.determinationNote.${risk['determination']}'),
@@ -441,7 +487,7 @@ class _WhatItCosts extends StatelessWidget {
   /// `GET /legal/entities/{entity}/penalty-exposure` and its grid of the same days.
   final Json money;
   final Json grid;
-  final ValueChanged<Object?> onOpen;
+  final ValueChanged<Json> onOpen;
   final VoidCallback onLate;
   final ValueChanged<Json> onCell;
 
@@ -531,7 +577,7 @@ class _WhatItCosts extends StatelessWidget {
             rows: [
               for (final reading in rowsOf(group['alternatives']))
                 PanelRow(
-                  onTap: () => onOpen(reading['risk_id']),
+                  onTap: () => onOpen({'id': reading['risk_id']}),
                   children: [
                     _RiskName(reading),
                     MetricText(Metric.from(reading['penalty']), strong: true),
@@ -582,13 +628,22 @@ class _RiskName extends StatelessWidget {
   }, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600));
 }
 
-/// The risks a question found, the gravest first. The first few, and all of them on request.
+/// The risks a question found, the gravest first. The first few, and all of them on request; those of
+/// several companies come a page at a time.
 class _Rows extends StatefulWidget {
-  const _Rows(this.answer, {required this.narrowed, required this.onOpen});
+  const _Rows(
+    this.answer, {
+    required this.desk,
+    required this.narrowed,
+    required this.page,
+    required this.onOpen,
+  });
 
   final Json answer;
+  final Desk desk;
   final bool narrowed;
-  final ValueChanged<Object?> onOpen;
+  final Future<Json> Function(int page) page;
+  final ValueChanged<Json> onOpen;
 
   @override
   State<_Rows> createState() => _RowsState();
@@ -622,29 +677,14 @@ class _RowsState extends State<_Rows> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Text(strings('legal.risk.partiesWithheld'), style: theme.textTheme.bodySmall),
           ),
-        for (final risk in _all ? rows : rows.take(_few)) ...[
-          const Divider(),
-          PanelRow(
-            onTap: () => widget.onOpen(risk['id']),
-            children: [
-              _RiskName(risk),
-              RiskMarks(risk),
-              Text(whereAndWhen(strings, risk), style: theme.textTheme.bodySmall),
-              if (risk['exposure_withheld'] != true) PenaltyAmount(risk, labelled: true),
-              if (risk['statutory_deadline'] != null) LegalDeadline(risk),
-              Text(
-                together(strings, [
-                  strings('legal.risk.remediation.${risk['remediation_state']}'),
-                  risk['responsible'] == null
-                      ? strings('legal.risk.nobodyHasIt')
-                      : named(risk['responsible']),
-                ]),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-          ),
-        ],
-        if (!_all && rows.length > _few) ...[
+        if (widget.desk.every)
+          PagedRows(first: widget.answer, page: widget.page, row: (risk) => _row(context, risk))
+        else
+          for (final risk in _all ? rows : rows.take(_few)) ...[
+            const Divider(),
+            _row(context, risk),
+          ],
+        if (!widget.desk.every && !_all && rows.length > _few) ...[
           const Divider(),
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -654,6 +694,32 @@ class _RowsState extends State<_Rows> {
             ),
           ),
         ],
+      ],
+    );
+  }
+
+  Widget _row(BuildContext context, Json risk) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+
+    return PanelRow(
+      onTap: () => widget.onOpen(risk),
+      children: [
+        _RiskName(risk),
+        if (widget.desk.whose(strings, risk) case final whose?) WhoseLine(whose),
+        RiskMarks(risk),
+        Text(whereAndWhen(strings, risk), style: small),
+        if (risk['exposure_withheld'] != true) PenaltyAmount(risk, labelled: true),
+        if (risk['statutory_deadline'] != null) LegalDeadline(risk),
+        Text(
+          together(strings, [
+            strings('legal.risk.remediation.${risk['remediation_state']}'),
+            risk['responsible'] == null
+                ? strings('legal.risk.nobodyHasIt')
+                : named(risk['responsible']),
+          ]),
+          style: small,
+        ),
       ],
     );
   }

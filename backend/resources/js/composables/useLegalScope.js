@@ -114,24 +114,26 @@ export function useLegalView(follows, several = () => true) {
 }
 
 /**
- * A link can name the place and the activity it is about: `?jurisdiction_id=12&activity_code=trading`,
- * from a figure counted by them. They become the center's, and leave the address, where they would
- * outlast the next choice.
+ * A link can name what it is about: the place and the activity, `?jurisdiction_id=12&activity_code=trading`
+ * from a figure counted by them, and the filing period, `?period=2026-Q4` from an amount of that quarter.
+ * Each becomes the center's own choice, and leaves the address, where it would outlast the next one.
  */
 export function useNamedView() {
     const filters = useFilterStore();
     const route = useRoute();
     const router = useRouter();
 
-    watch(() => [route.query.jurisdiction_id, route.query.activity_code], ([place, activity]) => {
-        const named = {
+    watch(() => [route.query.jurisdiction_id, route.query.activity_code, route.query.period], ([place, activity, period]) => {
+        const view = {
             ...(/^[1-9]\d*$/.test(place ?? '') ? { jurisdiction: Number(place) } : {}),
             ...(/^[a-z0-9]/i.test(activity ?? '') ? { activity } : {}),
         };
-        if (Object.keys(named).length === 0) return;
+        const isPeriod = /^\d{4}(-Q[1-4])?$/.test(period ?? '');
+        if (Object.keys(view).length === 0 && !isPeriod) return;
 
-        filters.setLegalView(named);
-        const { jurisdiction_id: _place, activity_code: _activity, ...query } = route.query;
+        filters.setLegalView(view);
+        if (isPeriod) filters.setFilingPeriod(period);
+        const { jurisdiction_id: _place, activity_code: _activity, period: _period, ...query } = route.query;
         router.replace({ query, hash: route.hash });
     }, { immediate: true, flush: 'sync' });
 }

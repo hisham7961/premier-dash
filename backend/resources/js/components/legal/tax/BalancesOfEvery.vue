@@ -21,6 +21,7 @@ import { KIND_TONES } from './balanceRemarks.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { companyOf, withCompany } from '../../../lib/everyCompany.js';
 import { formatDate, formatList } from '../../../lib/format.js';
+import { bookKey } from '../../../lib/legalEntities.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { decimalSign } from '../../../lib/money.js';
 import { useFilterStore } from '../../../stores/filters.js';
@@ -58,6 +59,17 @@ const each = computed(() => [
     { key: 'not_known', label: t('legal.taxLedger.each.notKnown') },
 ]);
 
+/** The day it is read on, where one was chosen. A company whose day it still is there is read as it stands now. */
+const readOn = computed(() => {
+    const day = props.list.view.value.as_of;
+
+    if (!day || !meta.value) return null;
+
+    return meta.value.companies.some(({ counts }) => counts.as_of !== null)
+        ? t('legal.taxLedger.asOf.title', { on: formatDate(day, locale.value) })
+        : t('legal.taxLedger.asOf.notYet');
+});
+
 /** The companies some of whose answer is missing, or whose register was put to rest. */
 const named = (which) => (meta.value?.companies ?? []).filter(({ counts }) => which(counts)).map((company) => asWritten(companyOf(company, locale.value)));
 const notes = computed(() => [
@@ -69,16 +81,17 @@ const notes = computed(() => [
 
 <template>
   <ResourceState :resource="list.resource" :rows="6">
+    <p v-if="readOn" class="read-on" role="status">{{ readOn }}</p>
     <EachCompany :meta="meta" :address="list.address" :figures="each" />
     <PageSection :title="t('legal.taxLedger.balances.title')" :subtitle="t('legal.taxLedger.each.note')" framed>
       <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows">
         <template #cell-company="{ row }">
           <bdi>{{ companyOf(row, locale) }}</bdi>
-          <span v-if="row.company.name !== row.legal_entity" class="under"><bdi>{{ row.company.name }}</bdi></span>
+          <span v-if="row.company.id !== null && row.company.name !== row.legal_entity" class="under"><bdi>{{ row.company.name }}</bdi></span>
         </template>
         <template #cell-name="{ row }">
           <span class="tax">
-            <router-link :to="only(row)" class="tax__name" @click="filters.setBooksCompany(row.company.id)">{{ row.name }}</router-link>
+            <router-link :to="only(row)" class="tax__name" @click="filters.setBooksCompany(bookKey(row.company.id))">{{ row.name }}</router-link>
             <StatusChip v-if="row.kind" :tone="KIND_TONES[row.kind.key]" :label="inLocale(row.kind, 'label', locale)" />
           </span>
         </template>
@@ -101,6 +114,7 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
+.read-on { max-width: 62ch; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .tax { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .tax__name { font-weight: 600; color: var(--text); text-decoration: none; }
 .tax__name:hover { color: var(--brand-ink); text-decoration: underline; }

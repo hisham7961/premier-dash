@@ -273,7 +273,7 @@ final class ThresholdPositionTest extends TestCase
         // owner to register on the strength of a sum.
         self::assertTrue($row['crossed']);
         self::assertSame(
-            ['amount', 'at_least', 'basis', 'because', 'because_ar', 'crossed', 'currency', 'decimals', 'figure', 'headroom', 'jurisdiction',
+            ['amount', 'at_least', 'basis', 'because', 'because_ar', 'converted', 'crossed', 'currency', 'decimals', 'figure', 'headroom', 'jurisdiction',
                 'known_from', 'measured_in', 'measured_over', 'measures', 'measures_name', 'pack_version', 'passed', 'position', 'reason', 'reason_ar',
                 // What is on record of the tax, never that it has to be: null here.
                 'registered', 'rule_id', 'rule_key', 'rule_version_id', 'share_used', 'tax', 'title', 'title_ar', 'unit', 'up_to', 'window_from', 'window_to'],
@@ -349,11 +349,16 @@ final class ThresholdPositionTest extends TestCase
 
         // The conversion needs a rate, chosen for a date and a source neither the rule nor the
         // figure names. A limit crossed on an unstated rate is a conclusion this platform would
-        // have invented — so both units are named and nothing is compared.
+        // have invented — so both currencies are named and nothing is compared.
         self::assertNull($row['crossed']);
-        self::assertStringContainsString('currency:AED', (string) $row['reason']);
-        self::assertStringContainsString('currency:KWD', (string) $row['reason']);
-        self::assertNotSame('', trim((string) $row['reason_ar']));
+        self::assertNull($row['converted']);
+        self::assertStringContainsString('This limit is in AED and the books are in KWD', (string) $row['reason']);
+        self::assertStringContainsString('AED', (string) $row['reason_ar']);
+        self::assertStringContainsString('KWD', (string) $row['reason_ar']);
+
+        // And what would have to be written for them to be, in words and not in the platform's own codes.
+        self::assertStringContainsString('at which day\'s exchange rate', (string) $row['reason']);
+        self::assertStringNotContainsString('currency:', $row['reason'].$row['reason_ar']);
     }
 
     #[Test]

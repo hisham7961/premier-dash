@@ -36,8 +36,12 @@ final readonly class PenaltySchedule
      */
     public const METHOD = '1';
 
-    /** What a penalty is commonly a percentage of. A rule may name another, and it is shown as written. */
-    private const BASES = [
+    /**
+     * What a penalty is commonly a percentage of. A rule may name another, and it is shown as written.
+     *
+     * @var array<string, array{en: string, ar: string}>
+     */
+    public const BASES = [
         'unpaid_tax' => ['en' => 'the tax not paid', 'ar' => 'الضريبة غير المسددة'],
         'tax_due' => ['en' => 'the tax due', 'ar' => 'الضريبة المستحقة'],
         'tax_understated' => ['en' => 'the tax understated', 'ar' => 'الضريبة المصرَّح بأقل منها'],

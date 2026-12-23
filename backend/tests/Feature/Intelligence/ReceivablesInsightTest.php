@@ -161,6 +161,35 @@ final class ReceivablesInsightTest extends TestCase
     }
 
     #[Test]
+    public function a_balance_that_misses_the_books_of_an_account_says_so_in_the_finding(): void
+    {
+        $this->steadyBusiness();
+        $this->invoice(6100, '2026-06-25', '40.000', '40.000');
+        $this->entry(6100, '2026-06-25', [
+            [1, 'income', '0', '40.000', null],
+            [2, 'asset_receivable', '40.000', '0', '2026-07-25'],
+        ]);
+
+        // A company of another Odoo account, whose books nobody has read.
+        $unread = $this->seedTwoConnections()[4]->id;
+        $user = $this->userWith([
+            Permissions::FINANCE_VIEW_RECEIVABLES,
+            Permissions::FINANCE_VIEW,
+            Permissions::DASHBOARD_VIEW,
+        ], [$this->companyId, $unread]);
+        $found = (new Receivables(app(Reading::class), app(FinanceMetrics::class)))->detect(MetricContext::from(
+            app(CompanyContext::class)->resolve($user, [$this->companyId, $unread]),
+            DateRange::of('2026-06-01', '2026-06-30'),
+            'KWD',
+        ), $user);
+
+        self::assertIsArray($found);
+        self::assertStringContainsString('never been read', implode(' ', array_column($found[0]->limitations, 'en')));
+        self::assertStringContainsString('لم تُقرأ منه قط', implode(' ', array_column($found[0]->limitations, 'ar')));
+        self::assertStringNotContainsString('never been read', implode(' ', array_column($this->detect('2026-06-01', '2026-06-30')[0]->limitations, 'en')));
+    }
+
+    #[Test]
     public function the_method_sentence_names_the_two_dates_the_balance_was_read_at(): void
     {
         $this->steadyBusiness();

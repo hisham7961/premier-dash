@@ -37,7 +37,7 @@ interface PostedTaxLines
     public function onPurchases(array $companies, string $from, string $to, bool $naming = false, ?array $documents = null): Collection;
 
     /**
-     * The tax suppliers charged, apart by whether it is at one of some rates.
+     * The tax suppliers charged at none of some rates, each tax of each document by itself.
      *
      * Judged for each tax of each document as a whole, because one tax may be posted in parts that only
      * together are what was charged. What was held back from a supplier, and what the buyer owes itself
@@ -46,10 +46,10 @@ interface PostedTaxLines
      *
      * @param  list<int>  $companies
      * @param  list<string>  $rates  percentages
-     * @return Collection<int, \stdClass> each with `code`, `date`, `company_id`, `is_at_one`, the `tax` and the
-     *                                    `base` it was charged on, how many `documents` and their `ids`
+     * @return Collection<int, \stdClass> each with its `invoice_id`, `code`, `date`, `company_id`, the `tax` and
+     *                                    the `base` it was charged on
      */
-    public function chargedAtRates(array $companies, string $from, string $to, array $rates): Collection;
+    public function chargedAtNoneOf(array $companies, string $from, string $to, array $rates): Collection;
 
     /**
      * How many documents say they charged tax and have none of their tax lines here.

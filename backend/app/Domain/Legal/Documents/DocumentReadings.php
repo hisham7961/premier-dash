@@ -6,12 +6,14 @@ namespace App\Domain\Legal\Documents;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Documents\Reading\AmountsInText;
 use App\Domain\Legal\Documents\Reading\ClauseReader;
 use App\Domain\Legal\Documents\Reading\DocumentClassifier;
 use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\StatedAmount;
 use App\Models\ComplianceRecord;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceRequirement;
@@ -73,15 +75,18 @@ final class DocumentReadings
      * there is one. The bytes are named by hash: a reading of anything but the file on record is
      * refused, because it would be filed as what this document says.
      *
+     * @param  bool  $afterFiling  it was on file already, and nobody could be told then what it reads like
      * @return array{0: LegalDocumentExtraction|null, 1: list<string>}
      */
-    public function record(LegalDocument $document, DocumentText $text, ?User $by): array
+    public function record(LegalDocument $document, DocumentText $text, ?User $by, bool $afterFiling = false): array
     {
         if (! hash_equals((string) $document->attachment?->sha256, $text->sourceSha256)) {
             return [null, ['integrity:other_bytes']];
         }
 
-        $extraction = DB::transaction(function () use ($document, $text, $by): LegalDocumentExtraction {
+        $before = (string) $document->classification;
+
+        $extraction = DB::transaction(function () use ($document, $text, $by, $afterFiling): LegalDocumentExtraction {
             // One reading at a time per document, so two cannot both be version 2.
             LegalDocument::query()->whereKey($document->id)->lockForUpdate()->first();
 
@@ -107,6 +112,7 @@ final class DocumentReadings
                 'text_sha256' => $words === null ? null : hash('sha256', $words),
                 'source_sha256' => $text->sourceSha256,
                 'flags' => $text->flags,
+                'recognition' => $text->recognition,
                 'suggested_classification' => $suggestion['classification'],
                 'classifier' => $suggestion['method'],
                 'classifier_version' => $suggestion['version'],
@@ -115,15 +121,21 @@ final class DocumentReadings
                 'read_at' => CarbonImmutable::now(),
             ]);
 
+            if ($afterFiling && $words !== null) {
+                $this->suggestTheKind($document, $extraction);
+            }
+
             $this->propose($document, $extraction);
 
             return $extraction;
         });
 
+        $after = (string) $document->classification;
+
         $this->audit->log(
             'legal.document.read',
             $document,
-            [],
+            $before === $after ? [] : ['classification' => ['from' => $before, 'to' => $after]],
             [
                 'legal_entity_id' => (int) $document->legal_entity_id,
                 'extraction_version' => (int) $extraction->version,
@@ -137,6 +149,31 @@ final class DocumentReadings
         );
 
         return [$extraction, []];
+    }
+
+    /**
+     * Say what kind of paper it reads like, as is done on filing where the words are there by then.
+     *
+     * One that waited for the malware scan or for something that can read a picture was filed unread. Only
+     * the first reading with words does this, and only where nobody has said what it is.
+     */
+    private function suggestTheKind(LegalDocument $document, LegalDocumentExtraction $first): void
+    {
+        $kind = (string) $first->suggested_classification;
+
+        if ((string) $document->classification !== DocumentCategory::UNCLASSIFIED || $document->classification_method !== null
+            || ($document->expires_on !== null && ! DocumentCategory::expires($kind))
+            || LegalDocumentExtraction::query()->where('legal_document_id', $document->id)
+                ->where('version', '<', $first->version)->where('state', DocumentText::EXTRACTED)->exists()) {
+            return;
+        }
+
+        $document->forceFill([
+            'classification' => $kind,
+            'classification_method' => $first->classifier,
+            'classification_version' => $first->classifier_version,
+            'classification_confidence' => $first->classifier_confidence,
+        ])->save();
     }
 
     /**
@@ -166,7 +203,7 @@ final class DocumentReadings
         $problems = $this->problemsDeciding($proposal, $shown);
 
         $read = (array) $proposal->value;
-        $value = $corrected === null ? $read : [...$read, ...$corrected];
+        $value = $corrected === null ? $read : self::asKept((string) $proposal->fact_key, [...$read, ...$corrected]);
         array_push($problems, ...self::problemsWithValue((string) $proposal->fact_key, $value));
 
         if ($corrected !== null && ($value['kind'] ?? null) !== ($read['kind'] ?? null)) {
@@ -401,17 +438,59 @@ final class DocumentReadings
             $problems[] = 'out_of_range:days';
         }
 
+        if (isset($value['amount']) && StatedAmount::of((string) $value['amount'])?->isPositive() !== true) {
+            $problems[] = 'out_of_range:amount';
+        }
+
+        if (isset($value['currency']) && preg_match('/^[A-Z]{3}$/', (string) $value['currency']) !== 1) {
+            $problems[] = 'unknown:currency';
+        }
+
         return $problems;
+    }
+
+    /**
+     * An amount is written one way however it was typed, so that the same amount is the same value.
+     *
+     * @param  array<string, mixed>  $value
+     * @return array<string, mixed>
+     */
+    private static function asKept(string $key, array $value): array
+    {
+        $amount = $key === LegalFactKey::DOCUMENT_AMOUNT ? StatedAmount::of($value['amount'] ?? null) : null;
+
+        return $amount === null ? $value : [
+            ...$value,
+            'amount' => AmountsInText::plain($amount),
+            'currency' => mb_strtoupper((string) ($value['currency'] ?? '')),
+        ];
     }
 
     private function propose(LegalDocument $document, LegalDocumentExtraction $extraction): void
     {
+        // Nobody has agreed to the words of a draft, so there is no date and no duty to take from them.
+        if ($document->isADraft()) {
+            return;
+        }
+
         $text = $extraction->asText();
         $category = (string) $document->classification;
 
-        $this->proposeValues($document, $extraction, $this->values->read($text, $category));
+        $this->proposeValues($document, $extraction, $this->values->read($text, $category, self::homeCurrencyOf($document)));
         $this->proposeClauses($document, $extraction, $text, $category);
         $this->proposeExpiry($document);
+    }
+
+    /** What "dinar" or "$" on this paper most likely is: the money of its place, or else the company's own. */
+    private static function homeCurrencyOf(LegalDocument $document): ?string
+    {
+        foreach ($document->jurisdiction?->lineage() ?? [] as $place) {
+            if (trim((string) $place->currency_code) !== '') {
+                return (string) $place->currency_code;
+            }
+        }
+
+        return $document->legalEntity?->functional_currency;
     }
 
     /** @param  list<ProposedValue>  $read */

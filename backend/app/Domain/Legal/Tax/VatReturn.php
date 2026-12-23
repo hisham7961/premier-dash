@@ -11,7 +11,6 @@ use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
-use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Domain\Support\PeriodName;
@@ -19,6 +18,7 @@ use App\Models\Company;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * What a value added tax return for one set of books would say, worked out from approved rules.
@@ -369,7 +369,7 @@ final class VatReturn
             'purchases:'.$first.':'.PostedTax::REVERSE_CHARGE_DUE, TaxComputationLine::LINE,
             'Owed on purchases under reverse charge'.$during, 'المستحق على المشتريات بالتكليف العكسي'.$duringAr,
             $owed === null ? $posted : Metric::estimated(
-                $owed, 'As the books recorded it on '.$count.' tax line(s) of supplier documents.', [],
+                $owed, 'As the books recorded it on '.$count.' tax '.Str::plural('line', $count).' of supplier documents.', [],
                 'كما سجّلته الدفاتر في سطور ضريبية من مستندات الموردين، وعددها '.$count.'.',
             ),
             $base,
@@ -414,7 +414,7 @@ final class VatReturn
             return $refused;
         }
 
-        $sum = new MoneySum($in->code, CurrencyConverter::make());
+        $sum = new MoneySum($in->code, $in->rates());
 
         foreach ($rows as $row) {
             $sum->add((string) $row->{$side}, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);

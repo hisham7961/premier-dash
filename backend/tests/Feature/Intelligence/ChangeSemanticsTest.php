@@ -118,6 +118,13 @@ final class ChangeSemanticsTest extends TestCase
         self::assertTrue($delta->percent->isAvailable());
         self::assertSame('50.00', (string) $delta->percent->decimal());
         self::assertFalse($delta->points->isAvailable());
+
+        // It is missing because the figure is no percentage, and must not be said to be one.
+        $payload = $delta->points->jsonSerialize();
+
+        self::assertSame(Unavailable::MEASURED_IN_POINTS, $payload['reason']);
+        self::assertSame('This figure is not a percentage, so its change is not measured in percentage points.', $payload['detail']);
+        self::assertSame('هذا الرقم ليس نسبة مئوية، فلا يُقاس تغيّره بالنقاط المئوية.', $payload['detail_ar']);
     }
 
     /** A count metric too, so the change is confined to the one value type it is about. */

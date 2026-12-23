@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\WrittenAmount;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Models\AiAttachment;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
@@ -17,6 +22,7 @@ use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Which parts of a legal document a reader may see — V4 §22, R22.15 and the privacy-by-default rule.
@@ -32,7 +38,9 @@ use App\Models\User;
  * | Part | Grant |
  * |---|---|
  * | the title and the reference number, on the kinds that name a party | `legal.view_sensitive_parties` |
+ * | the title and the reference number, on any paper | every company its file arrived under |
  * | a name read off any document, and every quoted passage | `legal.view_sensitive_parties` |
+ * | an amount read off a document, and its passage | `legal.view_financial_exposure`, and for a paper about a tax `tax.view_exposure` |
  * | the original file | `legal.manage_documents` and `legal.view_sensitive_parties` |
  * | the extracted text, ever, to anybody, through this payload | nothing — it is never here |
  *
@@ -85,6 +93,10 @@ final readonly class DocumentDisclosure
         public bool $files = false,
         /** What a paper filed with a tax registration may say of that registration. */
         private ?RegistrationDisclosure $taxes = null,
+        /** The permission a reader lacks for an amount of money, and for one of tax. Null where they may see it. */
+        private ?string $lackedForAmounts = Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+        private ?string $lackedForTax = Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+        private ?User $reader = null,
     ) {}
 
     /** Whether a registration a paper is filed with may be named here by its kind and its number. */
@@ -107,13 +119,55 @@ final readonly class DocumentDisclosure
             // take a copy.
             files: $parties && $user->hasPermission($user->isFromOutside() ? Permissions::REPORTS_EXPORT : Permissions::LEGAL_MANAGE_DOCUMENTS),
             taxes: RegistrationDisclosure::visibleTo($user),
+            lackedForAmounts: $user->firstMissing([Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE]),
+            lackedForTax: $user->firstMissing(TaxDisclosure::MODELLED),
+            reader: $user,
         );
     }
 
-    /** Does this reader see the words on this particular document? */
+    /**
+     * Does this reader see the words on this particular document?
+     *
+     * Two questions, wherever a paper is named: whether its kind names somebody they may not be told
+     * of, and whether they still reach every company its file arrived under. The filing cabinet has
+     * always asked both. A page that asked only the first told somebody the title of a paper that the
+     * cabinet had just refused them.
+     */
     public function showsWordsOf(LegalDocument $document): bool
     {
-        return $this->parties || ! $document->namesAParty();
+        return ($this->parties || ! $document->namesAParty()) && $this->reaches($document);
+    }
+
+    /**
+     * Whether they still reach every company its file arrived under: what they were given, and not what
+     * a page is narrowed to. Where nobody in particular asks there is nobody to have lost one.
+     */
+    public function reaches(LegalDocument $document): bool
+    {
+        return $this->reader === null || $document->ai_attachment_id === null || $document->stillReachedBy($this->companies());
+    }
+
+    /** The same of a letter, which has a company of its own besides those its paper arrived under. */
+    public function reachesLetter(LegalCorrespondence $letter): bool
+    {
+        return $this->reader === null || $letter->stillReachedBy($this->companies());
+    }
+
+    /**
+     * Those of some papers they still reach, for a search that is not to look into the others.
+     *
+     * @param  Builder<LegalDocument>  $papers
+     * @return Builder<LegalDocument>
+     */
+    public function onlyReached(Builder $papers): Builder
+    {
+        return $this->reader === null ? $papers : $papers->stillReachedWith($this->companies());
+    }
+
+    /** @return list<int> read once for everything one answer shows */
+    private function companies(): array
+    {
+        return once(fn (): array => CompanyContext::openTo($this->reader));
     }
 
     /**
@@ -184,6 +238,7 @@ final readonly class DocumentDisclosure
             'bytes' => $attachment === null ? null : (int) $attachment->bytes,
             // How reading it ended, which a paper keeps while its file is held for the scan.
             'extraction_state' => $attachment?->state,
+            'read_from_a_picture' => $attachment?->readFromAPicture() === true,
             'scan_state' => $attachment?->awaitsAScan() === true ? AiAttachment::WAITING : $attachment?->scan_state,
             // How the file is stored, where there is one. A file that was removed is not stored at all.
             'encrypted_at_rest' => $document->bytesAreGone() ? null : $attachment?->encryption !== null,
@@ -199,22 +254,26 @@ final readonly class DocumentDisclosure
      * The hash is what a confirmation names. It goes only to a reader who can see the value: a
      * digest of somebody's name is a way of checking a guess at it.
      *
+     * An amount costs what the same amount costs where it is recorded on a letter, or recording it
+     * there would hide what this page had just shown. Its passage says it too, and goes with it.
+     *
      * @return array<string, mixed>
      */
     public function value(LegalEntityFact $fact, LegalDocument $document): array
     {
         $held = (array) $fact->value;
-        $masked = ! $this->parties
-            && ($fact->fact_key === LegalFactKey::DOCUMENT_PARTY || ! $this->showsWordsOf($document));
+        $lacks = $this->lackedFor($fact, $document);
+        $masked = $this->withholds($fact, $document);
 
         return [
             'id' => (int) $fact->id,
             'key' => (string) $fact->fact_key,
             // What sort of number, date or person this is. Never masked: it is this platform's word.
             'kind' => (string) ($held['kind'] ?? $held['role'] ?? ''),
-            'value' => $masked ? null : array_diff_key($held, ['kind' => true, 'role' => true]),
+            'value' => $masked ? null : self::shown($held),
             'value_sha256' => $masked ? null : ProposedValue::identityOf((string) $fact->fact_key, $held),
             'masked' => $masked,
+            'withheld_because' => MissingPermission::field($lacks, $this->reader),
             'state' => match (true) {
                 $fact->rejected_at !== null => 'rejected',
                 $fact->isProposal() => 'proposed',
@@ -223,11 +282,44 @@ final readonly class DocumentDisclosure
             'confidence' => $fact->confidence === null ? null : (string) $fact->confidence,
             'extraction_version' => $fact->extraction?->version === null ? null : (int) $fact->extraction->version,
             ...$this->passage($fact->quote, $fact->cited_page, $fact->cited_line, $fact->cited_section),
+            ...($lacks === null ? [] : ['quote' => null, 'quote_withheld' => $fact->quote !== null]),
             'decided_by' => ($fact->rejectedBy ?? $fact->verifiedBy)?->name,
             'decided_at' => ($fact->rejected_at ?? $fact->verified_at)?->toIso8601String(),
             // Why it was turned down, for the next person to read it. It often says whose name it is.
             'rejection_reason' => $this->parties || $fact->rejection_reason === null ? $fact->rejection_reason : self::MASK,
         ];
+    }
+
+    /** Whether this reader may not see a value, and so may not settle it either. */
+    public function withholds(LegalEntityFact $fact, LegalDocument $document): bool
+    {
+        return $this->lackedFor($fact, $document) !== null
+            || (! $this->parties && ($fact->fact_key === LegalFactKey::DOCUMENT_PARTY || ! $this->showsWordsOf($document)));
+    }
+
+    /** The permission this reader lacks for an amount of money read in a paper. Null for every other value. */
+    private function lackedFor(LegalEntityFact $fact, LegalDocument $document): ?string
+    {
+        return match (true) {
+            $fact->fact_key !== LegalFactKey::DOCUMENT_AMOUNT => null,
+            $this->lackedForAmounts === $this->lackedForTax || ! $document->isAboutTax() => $this->lackedForAmounts,
+            default => $this->lackedForTax,
+        };
+    }
+
+    /**
+     * The value without the word for what it is, and an amount with the places its currency carries.
+     *
+     * @param  array<string, mixed>  $held
+     * @return array<string, mixed>
+     */
+    private static function shown(array $held): array
+    {
+        $shown = array_diff_key($held, ['kind' => true, 'role' => true]);
+
+        return isset($shown['amount'], $shown['currency'])
+            ? [...$shown, 'amount' => WrittenAmount::of((string) $shown['amount'], (string) $shown['currency'])]
+            : $shown;
     }
 
     /**
@@ -270,6 +362,7 @@ final readonly class DocumentDisclosure
             'reader_version' => $extraction->reader_version,
             'recogniser' => $extraction->recogniser,
             'recogniser_version' => $extraction->recogniser_version,
+            'recognition' => $extraction->recognition,
             'pages' => $extraction->pages,
             'characters' => (int) $extraction->characters,
             'truncated' => (bool) $extraction->truncated,

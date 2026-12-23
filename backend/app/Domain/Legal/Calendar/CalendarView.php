@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Calendar;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityBooks;
@@ -25,11 +26,12 @@ final class CalendarView
     public const LIMIT = 500;
 
     /** The days that leave something undone once they are gone. */
-    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'pay_by', 'answer_by', 'runs_out', 'aimed_for', 'review_by', 'test_by', 'put_right_by'];
+    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'pay_by', 'answer_by', 'runs_out', 'aimed_for', 'needed_by', 'review_by', 'test_by', 'put_right_by'];
 
     /** The records that have such a day. */
     private const LEAVE_SOMETHING_UNDONE = [
-        'duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'task', 'register', 'requirement', 'control', 'workflow',
+        'duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'closing', 'task', 'register', 'requirement', 'control', 'workflow',
+        'dividend', 'product',
     ];
 
     /** Before any record there is, so that nothing unmet falls off the end of the list by itself. */
@@ -38,8 +40,14 @@ final class CalendarView
     /** @var array<int, LegalEntity> */
     private array $named = [];
 
+    /** @var list<int> the companies the reader holds, whichever the page is narrowed to */
+    private array $held = [];
+
     /** @var array<int, ?Jurisdiction> */
     private array $places = [];
+
+    /** @var array<string, string> the day it is, by the clock a line names and the place it stands under */
+    private array $todays = [];
 
     /** @var list<int>|null the places asked about, or null for every one of them */
     private ?array $within = null;
@@ -49,6 +57,7 @@ final class CalendarView
     public function __construct(
         private readonly LegalCalendar $calendar,
         private readonly LegalEntityContext $entities,
+        private readonly CompanyContext $companies,
         private readonly WorkingDays $days = new WorkingDays,
         private readonly EntityClock $clock = new EntityClock,
     ) {}
@@ -68,8 +77,10 @@ final class CalendarView
         bool $mayNamePeople,
         ?int $jurisdictionId = null,
         ?RegistrationDisclosure $taxes = null,
+        bool $mayReadOfHarm = false,
     ): array {
         $this->taxes = $taxes ?? RegistrationDisclosure::visibleTo(null);
+        $this->todays = [];
         $this->within = $jurisdictionId === null ? null : Jurisdiction::idsWithin($jurisdictionId);
         $this->named = LegalEntity::query()
             ->whereKey($entity === null ? $this->entities->ids() : [$entity->id])
@@ -99,9 +110,10 @@ final class CalendarView
         ));
 
         $words = [...$missed, ...$within, ...$undated];
+        $this->held = $this->companies->grantedIds();
         $companies = $this->companyNames($words);
         $people = $this->peopleNames($words);
-        $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $mayNamePeople);
+        $present = fn (CalendarEntry $entry): array => $this->present($entry, $companies, $people, $entry->tellsOfHarm ? $mayReadOfHarm : $mayNamePeople);
 
         return [
             'data' => [
@@ -142,7 +154,10 @@ final class CalendarView
     {
         $entity = $entry->legalEntityId === null ? null : ($this->named[$entry->legalEntityId] ?? null);
         $place = $this->placeOf($entry);
-        $withheld = $entry->namesSomebody && ! $mayNamePeople;
+        // The day of a paper is the entity's own. Its name is for whoever holds every company it came under,
+        // and its page is closed to the others.
+        $isClosed = array_diff($entry->filedUnder, $this->held, $this->entities->givenWhole()[(int) $entry->legalEntityId] ?? []) !== [];
+        $withheld = $isClosed || ($entry->namesSomebody && ! $mayNamePeople);
         $isSomeTax = $entry->namesATax && ! $this->taxes->opensAt((int) $entry->legalEntityId);
         $day = $entry->on === null || $place === null ? null : $this->days->dayIn($place, $entry->on);
 
@@ -179,7 +194,7 @@ final class CalendarView
             // What its own rule makes of a day off: moved it, may still move it, or says nothing.
             'day_off' => DayOff::worded($entry->dayOff),
             'moved_from' => $entry->movedFrom,
-            'link' => $entry->link,
+            'link' => $isClosed ? null : $entry->link,
             'holder' => $entry->holderId === null || ! isset($people[$entry->holderId])
                 ? null
                 : ['id' => $entry->holderId, 'name' => $people[$entry->holderId]],
@@ -197,7 +212,10 @@ final class CalendarView
 
     private function todayFor(CalendarEntry $entry): string
     {
-        return $this->clock->todayWhere($entry->zone, $this->placeOf($entry))->toDateString();
+        $place = $this->placeOf($entry);
+
+        // Asked two or three times of every line, and a year of a whole business has thousands.
+        return $this->todays[$entry->zone.' '.$place?->id] ??= $this->clock->todayWhere($entry->zone, $place)->toDateString();
     }
 
     private function placeOf(CalendarEntry $entry): ?Jurisdiction
@@ -227,6 +245,8 @@ final class CalendarView
     }
 
     /**
+     * Only of companies this reader may be told of.
+     *
      * @param  list<CalendarEntry>  $entries
      * @return array<int, string>
      */
@@ -234,7 +254,7 @@ final class CalendarView
     {
         $ids = array_values(array_unique(array_filter(array_map(static fn (CalendarEntry $e): ?int => $e->companyId, $entries))));
 
-        return $ids === [] ? [] : Company::query()->whereKey($ids)->pluck('name', 'id')->all();
+        return $ids === [] ? [] : $this->companies->nameable($ids)->map(static fn (Company $company): string => (string) $company->name)->all();
     }
 
     /**

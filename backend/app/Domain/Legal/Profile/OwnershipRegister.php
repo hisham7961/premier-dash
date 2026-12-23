@@ -123,6 +123,27 @@ final class OwnershipRegister
     }
 
     /**
+     * The days after one and up to another on which a holding began or had just ended.
+     *
+     * Between two of them the owners are the same, so a reader who has to know whether they changed in
+     * a stretch asks the register on these days and on no other.
+     *
+     * @return list<string> in order
+     */
+    public static function daysItMoved(int $entityId, string $after, string $until): array
+    {
+        return self::holdings($entityId)
+            ->whereNull('withdrawn_at')
+            ->get(['effective_from', 'effective_to'])
+            ->flatMap(static fn (LegalEntityFact $row): array => [
+                $row->effective_from->toDateString(),
+                $row->effective_to?->addDay()->toDateString(),
+            ])
+            ->filter(static fn (?string $day): bool => $day !== null && $day > $after && $day <= $until)
+            ->unique()->sort()->values()->all();
+    }
+
+    /**
      * What the recorded holdings come to for the people behind the companies in them.
      *
      * Follows a holder that is itself an entity here, under the reader's own scope: a company out of

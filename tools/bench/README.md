@@ -1,24 +1,53 @@
 # Performance checks
 
 How the API's response times were measured, and how to measure them again. The numbers these
-scripts produced are in [`docs/v2/PERFORMANCE.md`](../../docs/v2/PERFORMANCE.md) for V2 and
-[`docs/v3/PERFORMANCE_RESULTS.md`](../../docs/v3/PERFORMANCE_RESULTS.md) for V3; this file is
+scripts produced are in [`docs/v2/PERFORMANCE.md`](../../docs/v2/PERFORMANCE.md) for V2,
+[`docs/v3/PERFORMANCE_RESULTS.md`](../../docs/v3/PERFORMANCE_RESULTS.md) for V3 and
+[`docs/v4/PERFORMANCE_RESULTS.md`](../../docs/v4/PERFORMANCE_RESULTS.md) for V4; this file is
 only about the method.
 
+One command makes everything the V4 page shows, from an empty database to its tables, and drops the
+databases it made:
+
+```bash
+bash tools/bench/all.sh                                   # small: a quarter of an hour
+BEFORE=d61d8c7 PUBLISH=1 bash tools/bench/all.sh large    # the size V3 was measured at: some hours
+```
+
+`BEFORE` asks the release at that commit the same questions on the same data, and `PUBLISH=1` writes
+the tables into the document. Most of the hours go into loading. `KEEP=1` leaves the database of a run
+where it is, and `LOADED=premier_bench_all` measures it again without loading. Its other switches stand at
+the top of the script.
+
 The scripts are separate on purpose. One builds a dataset big enough for the question to mean
-anything, one copies it into a second Odoo connection, and one measures. Pointing the last at a
-database the others did not build — a real mirror, a staging copy — is a supported and better
-measurement, because the shape of real trading is not something a generator knows.
+anything, one copies it into a second Odoo connection, one puts a legal centre's records over both, and
+the others measure. Pointing those at a database the first three did not build — a restored copy of the
+business's own, never the one people work on — is a supported and better measurement, because the shape
+of real trading is not something a generator knows.
 
 ```bash
 createdb premier_bench
 cd backend && DB_DATABASE=premier_bench php artisan migrate --force && cd ..
 
-php tools/bench/dataset.php --database=premier_bench --fresh
-php tools/bench/second-connection.php --database=premier_bench --fresh
-php tools/bench/api.php --database=premier_bench --runs=15 --json=warm.json
-php tools/bench/api.php --database=premier_bench --runs=5 --cold --json=cold.json
+php tools/bench/dataset.php --database=premier_bench                          # --scale=1 for the published size
+php tools/bench/second-connection.php --database=premier_bench
+php tools/bench/legal-records.php --database=premier_bench --world=pd_demo    # --groups=4 --depth=20 --package=25
+
+php tools/bench/every-address.php --database=premier_bench
+php tools/bench/api.php --database=premier_bench --part=legal --json=legal.json
+php tools/bench/api.php --database=premier_bench --part=business --json=business.json
+php tools/bench/beside-evaluation.php --database=premier_bench --json=beside.json
 ```
+
+Without a size each works on a small dataset and is over in about a minute. That shows that the script
+works and catches a page that asks once for every line it draws; it says nothing about the size a
+business has. Set `CACHE_STORE=array` where the Redis of the installation holds something of value, and
+always for `--cold`, which empties the store it is given.
+
+A restored copy has the people of the business, their telephones and its keys in it. While one of the
+scripts that ask the platform runs, no mail and no notice is sent, no request reaches another machine and
+no job waits where the workers of the installation would take it: `quiet.php`, and `beside-evaluation.php`
+for the workers it starts.
 
 V3 §48 asks for the benchmark to be run "with multiple Odoo connections and companies" against
 "synthetic datasets containing overlapping Odoo IDs between connections". That is what
@@ -28,8 +57,8 @@ IDs for different records.
 
 ## `dataset.php` — the fixture
 
-Fills the mirror tables directly with bulk `INSERT … SELECT FROM generate_series`. Three million
-rows in about a minute and a half, deterministically: the same options produce the same database,
+Fills the mirror tables directly with bulk `INSERT … SELECT FROM generate_series`. At `--scale=1` three
+million rows in about a minute and a half, deterministically: the same options produce the same database,
 so a measurement can be repeated and compared.
 
 It is **not** `premier:generate-demo`, and does not replace it.
@@ -81,6 +110,7 @@ to measure the shape of a query, never to demonstrate that history is obtainable
 |---|---|---|
 | `--database` | `premier_bench` | Must contain `bench` or `perf`, or `--force` |
 | `--fresh` | off | Accepted and not needed: a load wants a new database, because an audit trail cannot be emptied |
+| `--scale` | 0.05 | How much of the volumes below. 1 is what V2 and V3 published at; a volume given by name stands as it was given |
 | `--orders` | 60000 | Per company |
 | `--invoices` | 75000 | Per company |
 | `--payments` | 90000 | Per company |
@@ -136,7 +166,7 @@ exactly the state the two counterparty-profile cases were in for a cycle.
 
 ### Every case states its scope
 
-`ResolveCompanyContext` treats a read naming companies as a choice and stores it, so the harness
+`ResolveCompanyContext` treated a read naming companies as a choice and stored it, so the harness
 used to measure its own residue: the four `scope:` cases rewrote `user_preferences` mid-run, and
 every silent case after them was answered at whatever they had left behind — a different scope
 depending on the order the cases ran in, and a different one again on the next pass. The table in
@@ -162,9 +192,10 @@ bash tools/bench/scope-selfcheck.sh storage/bench
 | Option | Default | |
 |---|---|---|
 | `--database` | `premier_bench` | |
-| `--runs` | 25 | Timed runs per case, minimum 3 |
+| `--part` | `all` | `business` asks what V2 and V3 asked, `legal` the legal centre |
+| `--runs` | 3 | Timed runs per case, and the fewest it takes. The published passes used 15 |
 | `--cold` | off | Flush the whole cache before **every** run |
-| `--user` | 1 | Whose permissions the requests carry |
+| `--user` | the first owner who can sign in | Whose permissions the requests carry |
 | `--filter` | — | Substrings of case names, comma-separated; a case matching any is kept |
 | `--reverse` | off | Run the kept cases back to front |
 | `--json` | — | Write the results as JSON as well |
@@ -174,7 +205,7 @@ stopped last year is still measured over months that have something in them. The
 is clamped to five years, because `AnalyticsRequest` refuses a longer range with a 422 and a
 benchmark case that measures a validation failure measures nothing.
 
-### Reading `p50` and `p95`
+### Reading `p50`, `p95` and `work`
 
 `p95` is the nearest-rank 95th percentile, which at any `--runs` below 20 is simply the slowest
 run observed. Read it as the worst case seen, not as a tail estimate: at 15 runs it is one sample,
@@ -183,6 +214,39 @@ passes** — it is the figure that moves when the code moves. **Compare `p95` ag
 a target the slowest run clears is a target the endpoint clears. A pass with more `--runs` has
 more chances to catch an outlier, so two passes with different run counts are comparable on `p50`
 and not on `p95`.
+
+`work` is how long the processors were busy with the middle request: this script and the process of the
+database that answers it, together. A request that waits behind somebody else's work takes longer and
+works no longer. **So compare `work` between two releases on a machine that others use**, where the times
+say as much about them. It does not say how long the disk was waited for, a query that the database divides
+among several processes is counted in part, and there is none where the database runs on another machine.
+
+---
+
+## The legal centre
+
+`legal-records.php` puts a legal centre's records over the mirror. It takes the invented world
+`tools/screens/demo/legal.php` writes, which is right in every detail and small, and repeats what belongs
+to a company: `--groups` times as companies of their own, the first group over the first Odoo account and
+the second over the second, `--depth` times inside each, and `--package` times deeper in the one company
+whose package of evidence is timed. How to fill a world stands at the top of that script; `all.sh` does it.
+
+`legal-cases.php` holds the cases and a budget for each, which `api.php --part=legal` asks like any other:
+the control tower, the registers, the calendar, products and their markets, search, what is found of law,
+rules and papers on a question, the tax pages and the audit of the books of each account, the files and a
+large package of evidence. A case that makes a file is timed to the answer, and what it wrote is taken
+back.
+
+`every-address.php` asks every address of the centre once, with a record found for each number in it, and
+names those that break, that ask the database more often than `--over`, or that answer with more than
+`--kb`. What it names as not asked had no record to be asked about.
+
+`beside-evaluation.php` asks the business pages alone, beside `premier:evaluate-obligations` over every
+company with as many workers as production has, and alone again. A page is called slowed only where that
+is more than its two passes alone differ by.
+
+`publish.py` turns what these left into the tables of the document. What the figures mean is written
+around them by a person.
 
 ---
 

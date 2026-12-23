@@ -5,6 +5,7 @@ library;
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api_client.dart';
 import '../../../core/formats.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
@@ -28,12 +29,17 @@ import 'what_it_needs.dart';
 /// What a page is about: the legal entity and the filing period its reader chose, and what its
 /// registers are narrowed to.
 class LegalSubject {
-  const LegalSubject._(this._entity, this._period, this.directory, this.view);
+  const LegalSubject._(this._entity, this._period, this.directory, this.view, {this.every = false});
 
   final Map<String, dynamic>? _entity;
   final FilingPeriod? _period;
 
-  /// The chosen row of `GET /legal/entities`. For a page built with `entity: true`.
+  /// Every company the reader may open is being read, and no one of them is chosen. Only on a page
+  /// built with `several: true`, whose list then names the company of each line and opens it there.
+  final bool every;
+
+  /// The chosen row of `GET /legal/entities`. For a page built with `entity: true`, unless it is of
+  /// [every] company.
   Map<String, dynamic> get entity => _entity!;
   int get entityId => (entity['id'] as num).toInt();
 
@@ -43,8 +49,8 @@ class LegalSubject {
   /// The whole answer the entity was chosen from, for the page that counts them.
   final Map<String, dynamic> directory;
 
-  /// The country, the activity and the day chosen, as the parameters of a request: those the page
-  /// said it `follows`. Every request behind the page's figures and lists carries them.
+  /// The country, the activity, the day and the legal form chosen, as the parameters of a request:
+  /// those the page said it `follows`. Every request behind the page's figures and lists carries them.
   final Map<String, String> view;
 
   /// Something is left out by it, so an empty list is not one that has nothing on record.
@@ -60,6 +66,7 @@ class LegalPage extends StatefulWidget {
     required this.filters,
     required this.regions,
     this.entity = false,
+    this.several = false,
     this.period = false,
     this.follows = const {},
     this.area,
@@ -81,6 +88,10 @@ class LegalPage extends StatefulWidget {
 
   /// The page answers for one legal entity, and shows its regions only once there is one.
   final bool entity;
+
+  /// Its list can be read over every company the reader may open. Any other page goes on showing one
+  /// company, and the frame says so.
+  final bool several;
 
   /// The page answers for one filing period.
   final bool period;
@@ -116,13 +127,21 @@ class _LegalPageState extends State<LegalPage> {
 
   late Set<int> _companies = {...widget.filters.companyIds};
 
+  /// Where this page stands, and whether every company was asked for there. A record opened out of its
+  /// list is read under one company, and what is chosen there is not chosen here.
+  late final int _depth;
+  late bool _every;
+
   LegalScope get _scope => widget.filters.legal;
 
   @override
   void initState() {
     super.initState();
+    _depth = _scope.depth;
+    _every = _scope.every;
     widget.filters.addListener(_onFilters);
     _scope.addListener(_onChoice);
+    _offerOne();
   }
 
   @override
@@ -132,13 +151,18 @@ class _LegalPageState extends State<LegalPage> {
     super.dispose();
   }
 
-  void _onChoice() => setState(() {});
+  void _onChoice() {
+    if (_scope.depth != _depth) return;
+    setState(() => _every = _scope.every);
+    _offerOne();
+  }
 
   /// Which companies are read decides what this page may show. The dates and the currency of the
   /// reporting screens do not.
   void _onFilters() {
     if (setEquals(_companies, widget.filters.companyIds)) return;
     setState(() => _companies = {...widget.filters.companyIds});
+    _offerOne();
   }
 
   String get _companiesKey => (_companies.toList()..sort()).join(',');
@@ -174,9 +198,23 @@ class _LegalPageState extends State<LegalPage> {
   /// The one thing they can do about it is to ask whoever engaged them.
   bool get _notPart => _fromOutside && !_permitted;
 
+  /// Several companies at once are a permission of their own, and somebody from outside reads for one
+  /// business at a time. Neither is asked for here, and the server refuses it whatever is asked.
+  bool get _mayReadSeveral =>
+      !_fromOutside && (widget.auth.user?.can('reports.view_combined') ?? false);
+
+  /// The page is being read over every company, and not over the chosen one.
+  bool get _ofEvery => widget.several && _every && _mayReadSeveral;
+
   /// What the page can be narrowed by. The choices are asked for with every business in view, so
-  /// an adviser reads the whole of what the page has on the one of theirs.
-  Set<ViewPart> get _follows => _fromOutside ? const {} : widget.follows;
+  /// an adviser reads the whole of what the page has on the one of theirs. A legal form chooses among
+  /// companies, so there is none to choose where one is read.
+  Set<ViewPart> get _follows => _fromOutside
+      ? const {}
+      : {
+          for (final part in widget.follows)
+            if (part != ViewPart.form || !widget.entity || _ofEvery) part,
+        };
 
   /// Turned off for everything this reader can open. An alert or a link still reaches the page.
   bool get _isOff => widget.auth.user?.partsOff.contains(widget.module.name) ?? false;
@@ -193,8 +231,26 @@ class _LegalPageState extends State<LegalPage> {
     return answer;
   }
 
+  Set<int>? _askedFor;
+
+  /// The companies to choose one of again, on a page that is of all of them and waits for none. Where
+  /// they cannot be read, the page is not held up by it.
+  Future<void> _offerOne() async {
+    if (!_ofEvery || !_isOpen || _scope.directoryFor(_companies) != null) return;
+    if (setEquals(_askedFor, _companies)) return;
+    _askedFor = {..._companies};
+    try {
+      await _directory();
+      if (mounted) setState(() {});
+    } on ApiException {
+      _askedFor = null;
+    }
+  }
+
   /// This register is turned off for the entity being read: it is read, and nothing new is begun.
+  /// Nothing is begun over every company either, because what is written belongs to one.
   bool get _rests {
+    if (_ofEvery) return true;
     if (!widget.entity) return false;
     final entity = _scope.entityIn([
       for (final row in listOf(_scope.directoryFor(_companies)?['data'])) mapOf(row),
@@ -230,6 +286,15 @@ class _LegalPageState extends State<LegalPage> {
                     : _missing(Strings.of(context)),
               ),
             )
+          else if (_ofEvery)
+            // Not of the companies chosen at the top, so it stands while they change: a record opened
+            // out of it can bring another one into view.
+            _regions(
+              context,
+              null,
+              _scope.directoryFor(_companies) ?? const {},
+              entities: _entitiesIn(_scope.directoryFor(_companies)),
+            )
           else if (widget.entity)
             AsyncSection<Map<String, dynamic>>(
               key: ValueKey(_companiesKey),
@@ -246,15 +311,17 @@ class _LegalPageState extends State<LegalPage> {
     ),
   );
 
+  List<Map<String, dynamic>> _entitiesIn(Map<String, dynamic>? directory) => [
+    for (final row in listOf(directory?['data']).whereType<Map<dynamic, dynamic>>())
+      // An adviser turns to another business that engaged them on their own page, not here: what
+      // the one opened to them is not open in the next.
+      if (!_fromOutside || idOf(row['id']) == widget.auth.user?.engagedBy)
+        row.cast<String, dynamic>(),
+  ];
+
   Widget _forEntity(BuildContext context, Map<String, dynamic> directory) {
     final strings = Strings.of(context);
-    final rows = [
-      for (final row in listOf(directory['data']).whereType<Map<dynamic, dynamic>>())
-        // An adviser turns to another business that engaged them on their own page, not here: what
-        // the one opened to them is not open in the next.
-        if (!_fromOutside || idOf(row['id']) == widget.auth.user?.engagedBy)
-          row.cast<String, dynamic>(),
-    ];
+    final rows = _entitiesIn(directory);
     final entity = _scope.entityIn(rows);
 
     if (entity == null) {
@@ -286,10 +353,16 @@ class _LegalPageState extends State<LegalPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (entity != null || period != null || _follows.isNotEmpty) ...[
+        if (entity != null || _ofEvery || period != null || _follows.isNotEmpty) ...[
           _Choices(
             entity: entity,
             entities: entities,
+            several: (
+              every: _ofEvery,
+              here: widget.several,
+              offered: _mayReadSeveral && (_every || _scope.mayOpen(_companies) > 1),
+              asked: _every,
+            ),
             period: period,
             periods: _periods,
             scope: _scope,
@@ -302,7 +375,9 @@ class _LegalPageState extends State<LegalPage> {
         // Named by what the page is about, so that nothing below outlives it: one company's figures
         // never stand under another's name, even while the next ones are on their way.
         Column(
-          key: ValueKey('$_companiesKey/${entity?['id']}/${period?.key}/$view'),
+          key: ValueKey(
+            '${_ofEvery ? 'all' : '$_companiesKey/${entity?['id']}'}/${period?.key}/$view',
+          ),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 14,
           children: isOff
@@ -320,7 +395,10 @@ class _LegalPageState extends State<LegalPage> {
                       entity: (entity['id'] as num).toInt(),
                       takes: widget.stillTakes,
                     ),
-                  ...widget.regions(context, LegalSubject._(entity, period, directory, view)),
+                  ...widget.regions(
+                    context,
+                    LegalSubject._(entity, period, directory, view, every: _ofEvery),
+                  ),
                 ],
         ),
         if (!isOff && !_fromOutside && !needNothing.contains(widget.module)) ...[
@@ -332,11 +410,19 @@ class _LegalPageState extends State<LegalPage> {
   }
 }
 
+/// Whether all of the companies are being read, whether they can be here, whether there is more than one
+/// for this reader to choose, and whether they were asked for.
+typedef _Several = ({bool every, bool here, bool offered, bool asked});
+
+/// Stands for all of them in the list of companies, where every other choice is a number of its own.
+const _everyCompany = 0;
+
 /// The choices the center remembers from page to page, and whose books stand behind them.
 class _Choices extends StatelessWidget {
   const _Choices({
     required this.entity,
     required this.entities,
+    required this.several,
     required this.period,
     required this.periods,
     required this.scope,
@@ -345,6 +431,7 @@ class _Choices extends StatelessWidget {
 
   final Map<String, dynamic>? entity;
   final List<Map<String, dynamic>> entities;
+  final _Several several;
   final FilingPeriod? period;
   final List<FilingPeriod> periods;
   final LegalScope scope;
@@ -359,7 +446,11 @@ class _Choices extends StatelessWidget {
 
     final names = booksOf(entity);
     if (names.isEmpty) {
-      return strings(booksAreKept(entity) ? 'legal.frame.closedBooks' : 'legal.frame.noBooks');
+      return strings(switch (entity) {
+        _ when booksAreKept(entity) => 'legal.frame.closedBooks',
+        _ when readsOwnEntries(entity) => 'legal.frame.ownBooks',
+        _ => 'legal.frame.noBooks',
+      });
     }
 
     return strings('legal.frame.books', {
@@ -368,17 +459,37 @@ class _Choices extends StatelessWidget {
     });
   }
 
+  /// Every company is the first choice where the page can be read over all of them. Where it cannot,
+  /// the list says so in its place.
   Future<void> _chooseEntity(BuildContext context, Strings strings) async {
     final chosen = await showChoiceSheet<int>(
       context,
       title: strings('legal.frame.entity'),
-      value: (entity!['id'] as num).toInt(),
+      note: several.offered && !several.here ? strings('legal.frame.everyCompanyNotHere') : null,
+      value: several.every ? _everyCompany : (entity!['id'] as num).toInt(),
       choices: [
+        if (several.offered && several.here)
+          (_everyCompany, strings('legal.frame.everyCompany'), null),
         for (final row in entities)
           ((row['id'] as num).toInt(), legalEntityName(strings, row), _books(strings, row)),
       ],
     );
-    if (chosen != null) scope.chooseEntity(chosen);
+    if (chosen == null) return;
+    chosen == _everyCompany ? scope.chooseEvery() : scope.chooseEntity(chosen);
+  }
+
+  /// What stands behind what is shown: that nothing is added up over several companies, or whose books
+  /// the one is read from. Whoever asked for all of them and reads one is told that first.
+  String _behind(Strings strings) {
+    if (several.every) return strings('legal.frame.everyCompanyNote');
+
+    return [
+      if (several.asked)
+        strings(several.here ? 'legal.frame.everyCompanyNotYours' : 'legal.frame.oneAtATime', {
+          'company': isolated(legalEntityName(strings, entity!)),
+        }),
+      _books(strings, entity!),
+    ].join(' ');
   }
 
   Future<void> _choosePeriod(BuildContext context, Strings strings) async {
@@ -398,11 +509,15 @@ class _Choices extends StatelessWidget {
     final stacked = MediaQuery.textScalerOf(context).scale(10) > 13;
 
     final cells = [
-      if (entity != null)
+      if (entity != null || several.every)
         ChoiceCell(
           label: strings('legal.frame.entity'),
-          value: isolated(legalEntityName(strings, entity!)),
-          onTap: entities.length < 2 ? null : () => _chooseEntity(context, strings),
+          value: several.every
+              ? strings('legal.frame.everyCompany')
+              : isolated(legalEntityName(strings, entity!)),
+          onTap: entities.length > (several.every ? 0 : 1) || (several.offered && !several.every)
+              ? () => _chooseEntity(context, strings)
+              : null,
         ),
       if (period != null)
         ChoiceCell(
@@ -430,12 +545,12 @@ class _Choices extends StatelessWidget {
                 ],
               ),
             ),
-          if (entity != null) ...[
+          if (entity != null || several.every) ...[
             const Divider(),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 9, 14, 10),
               child: Text(
-                _books(strings, entity!),
+                _behind(strings),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
               ),
             ),

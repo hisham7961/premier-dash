@@ -41,6 +41,10 @@ return [
         'no_authority_has_registered_it' => 'لم تسجل أي جهة هذا القرار بعد، فيبقى ما كان على ما كان.',
         'not_what_was_decided' => 'القرار الذي اخترته ينص على غير هذا.',
 
+        'it_is_on_record' => 'يوجد في سجلها واحد في ذلك اليوم. صحّح ذلك أولًا، أو اختر يومًا آخر.',
+        'a_place_is_for_one_country' => 'لا تذكر دولة أو مكانًا إلا إذا كان القول عن دولة واحدة.',
+        'takes_the_right_to_manage_tax_registrations' => 'لا يذكر أنها بلا تسجيل ضريبي إلا من يدير التسجيلات الضريبية.',
+
         'already_replaced' => 'حلّ محل هذا ما هو أحدث منه.',
         'already_withdrawn' => 'سبق سحب هذا.',
         'already_verified' => 'سبق التحقق من هذا.',
@@ -146,6 +150,7 @@ return [
         'fiscal_period' => 'السنة المالية',
         'bank_account' => 'الحسابات البنكية',
         'accounting_source' => 'مكان حفظ حساباتها',
+        'has_none' => 'ما ليس لديها',
     ],
 
     'gaps' => [
@@ -191,7 +196,7 @@ return [
         'name' => 'الاسم',
         'name_ar' => 'الاسم بالعربية',
         'kind' => 'مخطَّط لها أو مسجَّلة',
-        'status' => 'الحالة',
+        'status' => 'وضع الشركة',
         'country_code' => 'الدولة',
         'jurisdiction_id' => 'مكان التسجيل',
         'entity_form' => 'الشكل القانوني',
@@ -202,6 +207,77 @@ return [
         'formation_date' => 'تاريخ التأسيس',
         'dissolution_date' => 'تاريخ الحل',
     ],
+
+    /** ما تسمّى به خانة في موقع أو تسجيل أو خطوة أو طلب لدى بنك حين تتغيّر. */
+    'record_fields' => [
+        'establishment' => [
+            'kind' => 'نوع الموقع',
+            'name' => 'الاسم',
+            'name_ar' => 'الاسم بالعربية',
+            'jurisdiction_id' => 'الإمارة أو المنطقة الحرة أو السجل',
+            'country_code' => 'الدولة',
+            'licence_number' => 'رقم الرخصة',
+            'address' => 'العنوان',
+            'warehouse_id' => 'المستودع في Odoo',
+            'opened_on' => 'تاريخ الافتتاح',
+            'closed_on' => 'تاريخ الإغلاق',
+        ],
+        'registration' => [
+            'kind' => 'الغرض منه',
+            'number' => 'الرقم',
+            'status' => 'الحالة',
+            'jurisdiction_id' => 'المكان',
+            'authority_id' => 'الجهة',
+            'registered_on' => 'تاريخ التسجيل',
+            'effective_from' => 'يسري من',
+            'effective_to' => 'آخر يوم له',
+            'filing_frequency' => 'دورية تقديم الإقرار',
+            'filing_period_days' => 'أيام فترة الإقرار',
+            'filing_periods_from' => 'أول يوم في إحدى فتراته',
+            'group_registration' => 'تسجيل ضمن مجموعة',
+            'fiscal_position_id' => 'الوضع الضريبي في Odoo',
+            'notes' => 'ملاحظة',
+        ],
+        'lifecycle_stage' => ['outcome' => 'كيف انتهت الخطوة', 'settled_on' => 'تاريخ انتهائها'],
+        'bank_opening' => ['status' => 'وضع الطلب'],
+    ],
+
+    'entity_kinds' => ['planned' => 'مخطَّط لها', 'registered' => 'مسجَّلة'],
+
+    /** ما يدور حوله التغيير، حين لا يكون للسجل نفسه اسم. */
+    'change_subjects' => [
+        'identity' => 'الشركة نفسها',
+        'ownership' => 'انتقال حصص إلى مالك آخر',
+        'link' => 'الشركة المقابلة لها في Odoo',
+        'bank_opening' => 'طلب لدى بنك',
+    ],
+
+    /** أقسام السجل التي يمكن حصر التغييرات فيها. */
+    'change_parts' => [
+        'identity' => 'الشركة نفسها',
+        'fact' => 'المعلومات عنها',
+        'establishment' => 'المواقع',
+        'registration' => 'التسجيلات',
+        'ownership' => 'انتقال الحصص',
+        'capital' => 'رأس المال',
+        'link' => 'الشركات في Odoo',
+        'lifecycle_stage' => 'التأسيس والتصفية',
+        'bank_opening' => 'الطلبات لدى البنوك',
+    ],
+
+    'change_actions' => [
+        'recorded' => 'دُوِّن',
+        'replaced' => 'استُبدل',
+        'corrected' => 'صُحِّح',
+        'ended' => 'انتهى',
+        'withdrawn' => 'سُحب',
+        'verified' => 'روجع',
+        'changed' => 'تغيَّر',
+    ],
+
+    'last_day' => 'آخر يوم',
+
+    'not_shown' => 'لا يُعرض لك',
 
     // What a field is called in one kind of record, where its own word would say something else.
     'fields_of' => [
@@ -263,6 +339,8 @@ return [
         'nominal_value' => 'القيمة الاسمية للسهم',
         'address' => 'العنوان',
         'address_ar' => 'العنوان بالعربية',
+        'what' => 'ما لا يوجد منه شيء',
+        'where' => 'أين',
     ],
 
     'choices' => [
@@ -291,6 +369,27 @@ return [
         'in_progress' => 'جارٍ',
         'renewed' => 'جُدِّد',
         'not_renewing' => 'لن يُجدَّد',
+
+        'vat' => 'تسجيل في ضريبة القيمة المضافة',
+        'gst' => 'تسجيل في ضريبة السلع والخدمات',
+        'sales_tax' => 'تسجيل في ضريبة المبيعات',
+        'corporate_tax' => 'تسجيل في ضريبة الشركات',
+        'income_tax' => 'تسجيل في ضريبة الدخل',
+        'withholding' => 'تسجيل في ضريبة الاستقطاع',
+        'excise' => 'تسجيل في الضريبة الانتقائية',
+        'customs' => 'تسجيل لدى الجمارك',
+        'digital_services' => 'تسجيل في ضريبة الخدمات الرقمية',
+        'payroll' => 'تسجيل صاحب عمل للرواتب',
+        'social_insurance' => 'تسجيل صاحب عمل في التأمينات الاجتماعية',
+        'commercial_licence' => 'قيد في السجل التجاري',
+        'chamber_of_commerce' => 'عضوية في غرفة تجارة',
+        'economic_substance' => 'تسجيل في الوجود الاقتصادي الفعلي',
+        'branch' => 'فرع',
+        'warehouse' => 'مستودع',
+        'place_of_business' => 'موقع تعمل منه، أيًّا كان نوعه',
+        'in_one_country' => 'في دولة واحدة، أو في مكان منها',
+        'abroad' => 'خارج دولة تأسيسها',
+        'anywhere' => 'في أي مكان',
     ],
 
     'place_kinds' => [

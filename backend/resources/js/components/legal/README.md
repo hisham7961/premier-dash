@@ -43,6 +43,10 @@ with the permission its words cost and the part of the center it belongs to, a t
 column searched, and a name under `search.groups` on both clients. A kind its reader may not open is not
 searched, and the box says so.
 
+A page is found there by its name in either language, before any record. A page of the menu or of the
+center's navigation is found without more. One that only tabs lead to joins `PAGES_WITHIN` in
+`lib/legalModules.js`, with the keys it is called by, and `legalPagesWithin` on the phone.
+
 ### The way back
 
 `LegalPage` draws it above the title of every record, and no page draws its own: the list, then the
@@ -108,9 +112,11 @@ const rows = computed(() => closing.data.value?.data ?? []);
 | `useEntityResource(loader, also?)` | An answer about the chosen entity. `loader(entityId, signal)` runs again when the entity changes or when `also()` returns something else, and the previous entity's answer is cleared at once. |
 | `useCompanyResource(loader, also?)` | An answer about the chosen companies, for a page that is not about one entity: `loader(signal)`. |
 | `useLegalEntity()` | `{ entity, entityId, choose }`, when a page needs the entity itself. `?entity=12` in an address opens a page on that entity (see below). |
+| `useEntityBooks()` | `{ books, book, choose, closed }`: the books behind the chosen entity, read one set at a time. A company that is not on Odoo keeps its own. Their `id` is null, and a question about them names no `company_id`. `{ onOdoo: true }` leaves them out, for what only Odoo can answer. |
 | `useFilingPeriod()` | `{ periods, period, choose }`; a period has `key`, `from` and `to`. |
 | `follows` on `LegalPage`, and `useLegalView(follows)` | The country, the activity, the day and the legal form the center is narrowed to (see below). |
 | `useLegalList(loader, names, follows, more?)` | A list whose filters live in the address. `{ several: true }` lets it be read over every company at once (see below), and `{ under: 'permit' }` keeps its filters apart from those of the other lists on its page. |
+| `useUnsaved(isUnsaved)` | For a page somebody writes on: following a link and closing the window ask first while `isUnsaved()` says there is something to lose. What comes back asks the same for a button that leaves the form. |
 | `ResourceState` | Loading, empty, refused, failed and offline, for one resource. Give each region that loads on its own one of these, so that one failure does not blank the page. |
 
 A filter that belongs to one page stays in that page. A choice that two pages share goes into
@@ -178,6 +184,7 @@ page is about. `TaxPositionPage.vue` and `ThresholdsPage.vue` use every piece be
 | `FigureValue` | One figure in a table cell or a sentence, with its currency, its estimate mark or "Not available". |
 | `ExplainNotes` | How the figures are worked out, closed until asked: the notes a payload sends with every answer. A reason a figure is missing today does not go here. |
 | `RatesTable`, `ContestedRules` | The approved rates in force over a period, and the rules that two versions both claim. |
+| `ReportLink` | The way from a register to its own report in the report centre: `report` (what that centre calls it) and `of`, which is `company` or `every` where the register is somebody's. It brings whoever is read here into view there, and is not drawn for a reader who may not open that centre. |
 
 A metric the server sent goes to these pieces whole. Do not read its `value`, choose its decimals or
 write "Not available" in a page.

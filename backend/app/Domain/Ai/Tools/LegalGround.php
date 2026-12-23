@@ -12,6 +12,7 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Models\Company;
+use App\Models\LegalContractText;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -40,6 +41,7 @@ final class LegalGround
         'legal_entity' => LegalEntity::class,
         'legal_obligation' => LegalObligation::class,
         'legal_document' => LegalDocument::class,
+        'legal_contract_text' => LegalContractText::class,
         'legal_filing' => LegalFiling::class,
         'legal_risk' => LegalRisk::class,
         'legal_rule_version' => LegalRuleVersion::class,
@@ -414,10 +416,10 @@ final class LegalGround
             ->get(['odoo_connection_id', 'step_key', 'last_success_at']);
 
         // A step that never ran has no row, and one account's reading says nothing of another's.
-        $expected = count($accounts) * count($steps);
-        $ran = $read->unique(static fn (SyncCheckpoint $step): string => $step->odoo_connection_id.' '.$step->step_key)->count();
+        $ran = $read->groupBy('odoo_connection_id')->map->pluck('step_key');
+        $missed = array_any($accounts, static fn (?int $account): bool => array_diff($steps, $ran->get($account)?->all() ?? []) !== []);
 
-        return $expected === 0 || $ran < $expected || $read->contains('last_success_at', null)
+        return $missed || $read->isEmpty() || $read->contains('last_success_at', null)
             ? null
             : CarbonImmutable::parse($read->min('last_success_at'))->toIso8601String();
     }

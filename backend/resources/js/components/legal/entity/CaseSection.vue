@@ -9,9 +9,10 @@ import OpeningRows from '../OpeningRows.vue';
 import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDate, formatList } from '../../../lib/format.js';
-import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
 import { isolateFigures } from '../../figureText.js';
-import { nameOf, textOf } from '../../../lib/entityWords.js';
+import { nameIn } from '../../../lib/legalRisk.js';
+import { nameOf, paperName, registrationName, textOf } from '../../../lib/entityWords.js';
+import { titleOfAct } from '../../../lib/decisionWords.js';
 import { useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useLifecycleActs } from '../../../composables/useLifecycleActs.js';
@@ -22,13 +23,15 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
-const { may } = useEntityRecord();
+const { may, words } = useEntityRecord();
 const { dialog, giveUp, assign, settle } = useLifecycleActs();
 
 const TONES = { done: 'positive', not_needed: 'neutral', refused: 'danger', blocked: 'danger', in_progress: 'info', awaiting_proof: 'warning', waiting: 'neutral' };
 const date = (value) => (value ? formatDate(value, locale.value) : null);
 const sep = computed(() => (locale.value === 'ar' ? '، ' : ', '));
 const isOpen = computed(() => props.one.state === 'open');
+/** What was said of a finished step can be put right after the work is over as well, unless it was given up. */
+const mayAct = (stage) => may.write && (stage.is_settled ? props.one.state !== 'given_up' : isOpen.value);
 
 const about = (stage) => {
     if (stage.is_settled) return t('legal.lifecycle.endedOn', { on: date(stage.settled_on) });
@@ -36,8 +39,6 @@ const about = (stage) => {
 
     return [stage.task.owner ? nameIn(stage.task.owner) : t('legal.lifecycle.nobody'), t(stage.task.is_late ? 'legal.lifecycle.wasDue' : 'legal.lifecycle.dueOn', { on: date(stage.task.due_on) })].join(sep.value);
 };
-const paperOf = (paper) => (paper ? (paper.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale.value, paper.title, paper.title_ar)) : null);
-const decisionOf = (act) => (act ? (act.masked ? t('legal.decision.titleWithheld') : inLanguage(locale.value, act.title, act.title_ar)) : null);
 
 /** Late is what matters about a step that is late, unless something holds it up. */
 const isLate = (stage) => Boolean(stage.task?.is_late) && !stage.is_settled && stage.status !== 'blocked';
@@ -50,9 +51,9 @@ const rows = computed(() => props.one.stages.map((stage) => ({
         { key: 'needs', label: t('legal.lifecycle.shownBy'), value: textOf(stage.needs, locale.value), sentence: true },
         { key: 'waits', label: t('legal.lifecycle.waitsFor'), value: stage.waits_for.length > 0 ? formatList(stage.waits_for.map((before) => nameOf(before, locale.value)), locale.value) : null, sentence: true },
         { key: 'blocked', label: t('legal.lifecycle.stoppedBy'), value: stage.is_settled ? null : stage.task?.blocked_reason },
-        { key: 'paper', label: t('legal.record.paper'), value: paperOf(stage.evidence) },
-        { key: 'decision', label: t('legal.record.decision'), value: decisionOf(stage.decision) },
-        { key: 'registration', label: t('legal.record.registration.title'), value: stage.registration ? [nameOf(stage.registration.kind_name, locale.value), nameIn(stage.registration.number)].filter(Boolean).join(' ') : null },
+        { key: 'paper', label: t('legal.record.paper'), value: paperName(stage.evidence, words.value) },
+        { key: 'decision', label: t('legal.record.decision'), value: stage.decision ? titleOfAct(stage.decision, words.value) : null },
+        { key: 'registration', label: t('legal.record.registration.title'), value: stage.registration ? registrationName(stage.registration, words.value) : null },
         { key: 'bank', label: t('legal.lifecycle.bankRequest'), value: stage.bank_opening ? (stage.bank_opening.masked ? t('legal.bank.nameWithheld') : stage.bank_opening.bank_name) : null },
         { key: 'by', label: t('legal.lifecycle.saidBy'), value: stage.settled_by },
         { key: 'note', label: t('legal.shared.note'), value: stage.note },
@@ -71,10 +72,12 @@ const says = computed(() => [
     <p v-if="one.note || one.closing_note" class="case__note"><bdi>{{ one.closing_note ?? one.note }}</bdi></p>
     <OpeningRows v-slot="{ row }" :rows="rows">
       <FactList :facts="row.facts" />
-      <div v-if="may.write && isOpen" class="case__acts">
-        <UiButton v-if="!row.stage.is_settled" size="sm" variant="primary" :loading="dialog.opening.value === `settle-${row.key}`" @click="settle(row.stage)">{{ t('legal.lifecycle.settle') }}</UiButton>
-        <UiButton v-if="!row.stage.is_settled" size="sm" :loading="dialog.opening.value === `assign-${row.key}`" @click="assign(row.stage)">{{ t(row.stage.task ? 'legal.lifecycle.reassign' : 'legal.lifecycle.assign') }}</UiButton>
+      <div v-if="mayAct(row.stage)" class="case__acts">
         <UiButton v-if="row.stage.is_settled" size="sm" variant="ghost" :loading="dialog.opening.value === `settle-${row.key}`" @click="settle(row.stage)">{{ t('legal.lifecycle.correct') }}</UiButton>
+        <template v-else>
+          <UiButton size="sm" variant="primary" :loading="dialog.opening.value === `settle-${row.key}`" @click="settle(row.stage)">{{ t('legal.lifecycle.settle') }}</UiButton>
+          <UiButton size="sm" :loading="dialog.opening.value === `assign-${row.key}`" @click="assign(row.stage)">{{ t(row.stage.task ? 'legal.lifecycle.reassign' : 'legal.lifecycle.assign') }}</UiButton>
+        </template>
       </div>
     </OpeningRows>
     <UiButton v-if="may.write && isOpen" class="case__stop" size="sm" variant="ghost" @click="giveUp(one)">{{ t('legal.lifecycle.giveUp') }}</UiButton>

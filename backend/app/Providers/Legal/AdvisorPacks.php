@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
@@ -72,7 +71,6 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
     public function __construct(
         private ReadableBooks $books,
         private TaxesOwed $taxes,
-        private CompanyContext $companies,
     ) {}
 
     /** The permission somebody lacks for one, or null where they may have it. */
@@ -216,7 +214,8 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             'state' => ['State', 'الحالة', 'text'],
         ], $this->books->opened($books, static fn (): Collection => LegalFiling::query()
             ->where('legal_entity_id', $entity->id)
-            ->whereIn('company_id', $books)
+            // One of no company is of the entity's own books.
+            ->where(static fn ($whose) => $whose->whereIn('company_id', $books)->orWhereNull('company_id'))
             ->where('period_from', '<=', $to)->where('period_to', '>=', $from)
             ->with(['jurisdiction', 'obligation.rule'])
             ->orderBy('period_from')->orderBy('id')
@@ -260,7 +259,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             $told = $row['outstanding']->jsonSerialize();
 
             return [
-                'book' => $row['book'],
+                'book' => $arabic ? $row['book_ar'] : $row['book'],
                 'tax' => $arabic ? $row['label_ar'] : $row['label'],
                 'from' => $row['from'],
                 'to' => $row['to'],
@@ -290,7 +289,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             ->orderBy('classification')->orderBy('id')
             ->get();
         // A paper that arrived under a company this reader does not reach is not theirs to hand on.
-        $reached = $filed->filter(fn (LegalDocument $document): bool => $document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds()));
+        $reached = $filed->filter($words->reaches(...));
         $given = $reached->whereNull('privileged_at');
         $left = $filed->count() - $given->count();
 

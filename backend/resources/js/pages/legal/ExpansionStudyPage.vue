@@ -1,7 +1,7 @@
 <script setup>
 /*
- * One study: how much can be compared, the places side by side, what their rules leave unsaid, and
- * how the question changed.
+ * One study: how much can be compared, the places side by side, what to find out or do next about
+ * each, what their rules leave unsaid, and how the question changed.
  *
  * Nothing on this page says which place is better. A place with nothing on file is named as that and
  * is neither.
@@ -15,6 +15,7 @@ import FindingForm from '../../components/legal/expansion/FindingForm.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
+import NextSteps from '../../components/legal/expansion/NextSteps.vue';
 import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -23,6 +24,7 @@ import StudyForm from '../../components/legal/expansion/StudyForm.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
+import WhatFollows from '../../components/legal/expansion/WhatFollows.vue';
 import { expansion as api } from '../../api/endpoints.js';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -42,15 +44,18 @@ const id = useRecordId('study');
 const record = useCompanyResource((signal) => api.one(id.value, signal), () => id.value);
 /** A company opened next year is taxed by next year's rules. What people looked up keeps the day it was looked up on. */
 const rulesOn = ref('');
-const matrix = useCompanyResource((signal) => api.comparison(id.value, rulesOn.value, signal), () => `${id.value}/${rulesOn.value}`);
+const asked = () => `${id.value}/${rulesOn.value}`;
+const matrix = useCompanyResource((signal) => api.comparison(id.value, rulesOn.value, signal), asked);
+const advice = useCompanyResource((signal) => api.suggestions(id.value, rulesOn.value, signal), asked);
 
 /** A year is typed one figure at a time, and 0002 is nobody's day. */
 function readOn(day) {
     if (day === '' || day >= '1900') rulesOn.value = day;
 }
-const advice = useCompanyResource((signal) => api.suggestions(id.value, signal), () => id.value);
 
 const one = computed(() => record.data.value?.data ?? null);
+/** What the company's own file leaves open. It comes with what follows for the places, which says so where neither came. */
+const file = computed(() => advice.data.value?.data ?? null);
 const words = (row, key) => inLanguage(locale.value, row?.[key], row?.[`${key}_ar`]);
 const names = (list) => formatList(list.map(nameIn), locale.value);
 const title = computed(() => words(one.value, 'title') ?? t('legal.expansion.study'));
@@ -110,7 +115,8 @@ const notes = computed(() => {
 /* ── What can be done ──────────────────────────────────────────────────────────────────── */
 
 const doing = ref(null);
-const correcting = ref(null);
+/** What the form is opened on: an answer on file with its place, or a place alone. */
+const writing = ref({});
 const latest = computed(() => one.value?.versions.at(-1));
 const isLatest = computed(() => latest.value?.is_this === true);
 const mayAsk = computed(() => auth.can('legal.manage_entities'));
@@ -119,10 +125,12 @@ const seesCosts = computed(() => auth.can('legal.view_financial_exposure'));
 /** An amount this reader cannot see is not theirs to write over. */
 const writable = (row) => mayRecord.value && row.group !== 'tax' && (row.shape !== 'money' || seesCosts.value);
 
-function write(what = null) {
-    correcting.value = what;
+function write(what = {}) {
+    writing.value = what;
     doing.value = 'record';
 }
+/** What was found changes the answers, and with them what follows from the answers. */
+const readAgain = () => [matrix, advice].forEach((resource) => resource.load());
 const revised = (study) => router.push({ name: 'legal.expansionStudy', params: { study: study.id } });
 
 const changedIn = (version) => (version.changed.length === 0
@@ -170,18 +178,25 @@ const changedIn = (version) => (version.changed.length === 0
         <li v-for="problem in one.details" :key="problem.code">{{ inLanguage(locale, problem.en, problem.ar) }}</li>
       </ul>
 
+      <PageSection v-if="one.runnable" :title="t('legal.expansion.next.title')" :subtitle="words(advice.data.value?.meta, 'places_note')">
+        <ResourceState :resource="advice" :rows="6">
+          <WhatFollows
+            :about="file.about_the_places"
+            :company="one.legal_entity_id"
+            :writable="mayRecord ? compared.map((place) => place.id) : []"
+            @record="(place) => write({ place: compared.find((row) => row.id === place) })"
+          />
+        </ResourceState>
+      </PageSection>
+
       <PageSection v-if="compared.length > 0" :title="t('legal.expansion.whatRulesSay')" :subtitle="isolateFigures(t('legal.expansion.whatRulesSayNote', { date: formatDate(comparison.rules_as_of, locale) }))">
         <RulesOnFile :places="compared" />
       </PageSection>
 
-      <PageSection v-if="!one.is_about_a_prospect" :title="t('legal.expansion.fromTheFile')" :subtitle="t('legal.expansion.fromTheFileNote')">
-        <ResourceState :resource="advice" :rows="3">
-          <ul v-if="advice.data.value.data.recommendations.length > 0" class="advice">
-            <li v-for="point in advice.data.value.data.recommendations" :key="point.key">{{ isolateFigures(words(point, 'statement')) }}</li>
-          </ul>
-          <p v-else class="quiet">{{ words(advice.data.value.data, 'reason') }}</p>
-          <router-link :to="{ name: 'legal.entities', query: { entity: one.legal_entity_id } }" class="file">{{ t('legal.expansion.openTheFile') }}</router-link>
-        </ResourceState>
+      <PageSection v-if="!one.is_about_a_prospect && file" :title="t('legal.expansion.fromTheFile')" :subtitle="t('legal.expansion.fromTheFileNote')">
+        <NextSteps v-if="file.recommendations.length > 0" :remarks="file.recommendations" :company="one.legal_entity_id" />
+        <p v-else class="quiet">{{ words(file, 'reason') }}</p>
+        <router-link :to="{ name: 'legal.entities', query: { entity: one.legal_entity_id } }" class="file">{{ t('legal.expansion.openTheFile') }}</router-link>
       </PageSection>
 
       <PageSection :title="t('legal.expansion.versions')">
@@ -203,10 +218,11 @@ const changedIn = (version) => (version.changed.length === 0
         :open="doing === 'record'"
         :places="compared"
         :currency="one.reporting_currency"
-        :correcting="correcting"
+        :correcting="writing.cell ? writing : null"
+        :place="writing.place?.id"
         :sees-costs="seesCosts"
         @close="doing = null"
-        @done="matrix.load()"
+        @done="readAgain"
       />
     </RecordState>
   </LegalPage>
@@ -225,8 +241,6 @@ const changedIn = (version) => (version.changed.length === 0
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
 }
-.advice { margin: 0; padding-inline-start: 20px; max-width: 52rem; font-size: 14px; line-height: 1.8; color: var(--text); list-style: disc; }
-.advice li + li { margin-block-start: 8px; }
 .file { display: inline-block; margin-block-start: 10px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .versions { margin: 0; padding: 4px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .versions li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding-block: 10px; border-block-end: 1px solid var(--border); }

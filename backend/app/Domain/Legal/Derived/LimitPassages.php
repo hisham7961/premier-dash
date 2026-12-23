@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Obligations\EarlierPeriods;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -176,19 +178,21 @@ final class LimitPassages
     }
 
     /**
-     * @param  array{0: BigDecimal, 1: FigureByDay, 2: array<string, string|null>}  $measured
+     * @param  array{0: BigDecimal, 1: FigureByDay, 2: array<string, string|null>, 3: LimitCurrency|null}  $measured
      * @return array{0: string, 1: LegalRuleVersion|null, 2: BigDecimal|null, 3: bool}
      */
     private static function standing(array $measured, string $day, ?LegalRuleVersion $law): array
     {
-        [$limit, $figure, $starts] = $measured;
+        [$limit, $figure, $starts, $in] = $measured;
         $start = $starts[$day] ?? null;
 
         if ($start === null) {
             return [self::NO_WINDOW, $law, null, false];
         }
 
-        [$least, $most, $because] = $figure->between($start, $day);
+        [$least, $most, $because] = $in === null
+            ? $figure->between($start, $day)
+            : self::atOneRate($figure->between($start, $day), substr($figure->unit, 9), $in->endingOn(CarbonImmutable::parse($day)));
 
         return [match (true) {
             $least !== null && $least->isGreaterThanOrEqualTo($limit) => self::OVER,
@@ -198,9 +202,29 @@ final class LimitPassages
     }
 
     /**
-     * What one version is held against over some days: its amount, the figure and where each window begins.
+     * What some days came to in the currency of the limit, where the law takes one rate for all of it.
      *
-     * @return array{0: BigDecimal, 1: FigureByDay, 2: array<string, string|null>}|string why nothing can be compared
+     * @param  array{0: BigDecimal|null, 1: BigDecimal|null, 2: string|null}  $came  as {@see FigureByDay::between()} says it
+     * @param  string  $from  the currency of the books
+     * @return array{0: BigDecimal|null, 1: BigDecimal|null, 2: string|null}
+     */
+    private static function atOneRate(array $came, string $from, LimitCurrency $in): array
+    {
+        [$least, $most, $because] = $came;
+        $brought = static fn (?BigDecimal $much): ?BigDecimal => $much === null || $in->day === null
+            ? null : $in->broughtIn(Metric::ok(Money::of($much, $from)), $in->day)->money()?->amount;
+        $certain = $brought($least);
+
+        return $least !== null && $certain === null
+            ? [null, null, FigureByDay::NO_RATE]
+            : [$certain, $brought($most), $because];
+    }
+
+    /**
+     * What one version is held against over some days: its amount, the figure, where each window begins, and
+     * how a window is brought into the currency of the limit where one rate does it.
+     *
+     * @return array{0: BigDecimal, 1: FigureByDay, 2: array<string, string|null>, 3: LimitCurrency|null}|string why nothing can be compared
      */
     private function measured(LegalEntity $entity, LegalRuleVersion $law, CarbonImmutable $from, CarbonImmutable $to): array|string
     {
@@ -219,14 +243,17 @@ final class LimitPassages
             return self::NO_WINDOW;
         }
 
-        $asked = [$figure, min($placed), $to->toDateString(), $there['country'], $there['state']];
+        $in = LimitCurrency::of($law, $to);
+        $eachDay = $in?->isOfEachDay() ? $in : null;
+        $asked = [$figure, min($placed), $to->toDateString(), $there['country'], $there['state'], $eachDay?->key()];
         $read = $this->read[$entity->id.'|'.implode('|', $asked)]
-            ??= $this->figures->dayByDay($entity, $figure, CarbonImmutable::parse($asked[1]), $to, ...$there);
+            ??= $this->figures->dayByDay($entity, $figure, CarbonImmutable::parse($asked[1]), $to, ...$there, in: $eachDay);
+        $isInItsUnit = ! is_string($read) && $read->unit === (string) $says['unit'];
 
         return match (true) {
             is_string($read) => $read,
-            $read->unit !== (string) $says['unit'] => self::IN_ANOTHER_UNIT,
-            default => [BigDecimal::of((string) $says['amount']), $read, $starts],
+            ! $isInItsUnit && ($in === null || $eachDay !== null || ! str_starts_with($read->unit, 'currency:')) => self::IN_ANOTHER_UNIT,
+            default => [BigDecimal::of((string) $says['amount']), $read, $starts, $isInItsUnit ? null : $in],
         };
     }
 

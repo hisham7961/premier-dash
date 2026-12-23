@@ -8,6 +8,9 @@ How to read the third column:
 
 - A name with dots is a setting. The name in capitals beside it is its variable in `.env`. After a change
   the configuration is cached again and the workers start again, as at the end of [`UPGRADE.md`](UPGRADE.md).
+  With Docker the variable goes into `.env.prod`, and `compose up -d` starts the containers again with it.
+  Leave out what you do not change: a name with nothing behind it does not stand for the number here, and
+  for most settings it means 0.
   A setting without a variable is changed in its file under `backend/config/`.
 - A name with `::` is fixed in the program. Changing it is a change of the program.
 - "limiter" is a count per minute or hour, kept in Redis. All of them answer 429 with the seconds to
@@ -111,7 +114,7 @@ works it out, the others wait for it.
 
 ## 5. Work behind the screens
 
-Eight lanes, read by five groups of workers. A job on a lane whose workers are busy waits. It is not
+Nine lanes, read by six groups of workers. A job on a lane whose workers are busy waits. It is not
 lost and not skipped, and no other lane waits for it. The numbers are those of `production` in
 `backend/config/horizon.php`.
 
@@ -123,11 +126,13 @@ lost and not skipped, and no other lane waits for it. The numbers are those of `
 | `sync-4` | The fourth Odoo account | 4 | 1,860 seconds | 512 MB | 300 seconds |
 | `notifications` | Notices to devices and by mail | 4 | 120 seconds | 192 MB | 60 seconds |
 | `exports` | Files somebody asked for | 2 | 600 seconds | 768 MB | 180 seconds |
-| `legal` | Duties, official pages, documents, checks of the books, the legal officer | 2 | 960 seconds | 512 MB | 900 seconds |
+| `legal` | Duties, official pages, checks of the books, the legal officer | 2 | 960 seconds | 512 MB | 900 seconds |
+| `reading` | Files read in the background: photographs, scans, and what the malware scan let through | 1 | 960 seconds | 512 MB | 900 seconds |
 | `default` | Everything else | 3 | 120 seconds | 192 MB | 60 seconds |
 
 The four lanes of the Odoo accounts share four workers. A job may name a longer time of its own: an
-export stops itself after its budget of section 2 and is given two minutes more to say so.
+export stops itself after its budget of section 2 and is given two minutes more to say so. The worker
+of `reading` starts programs that recognise text, and those take up to 2 GB beside its own memory.
 
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
@@ -195,6 +200,11 @@ They grow. The first two are the ones to watch in a backup.
 | How long it is left alone | 60 seconds | `premier.ai.breaker.cooldown_seconds`, `AI_BREAKER_COOLDOWN_SECONDS` | One question is let through as a trial |
 | Size of an attached file | 10 MB | `premier.ai.attachments.max_bytes`, `AI_ATTACHMENT_MAX_BYTES` | Refused with a sentence. The same number holds for a legal document |
 | Waiting for the malware scan of an upload, where one is connected | 30 seconds | `premier.ai.attachments.clamav.seconds`, `CLAMAV_SECONDS` | The file is held and opens for nobody. The scanner is asked again within five minutes, with more time |
+| The time the scanner is given then | 150 seconds | `ClamAvScanner::PATIENCE` | The file goes on being held and the scanner is asked again |
+| Pages read of one scan or photograph | 50 | `premier.ai.attachments.recognition.max_pages`, `TEXT_RECOGNITION_MAX_PAGES` | The rest is not read, and the file is marked as read in part |
+| Time for reading one such page | 60 seconds | `premier.ai.attachments.recognition.page_seconds`, `TEXT_RECOGNITION_PAGE_SECONDS` | Nothing of that page is taken, and the file names it |
+| Time for reading one such file | 600 seconds | `premier.ai.attachments.recognition.seconds`, `TEXT_RECOGNITION_SECONDS` | The pages read by then are kept, and the file is marked as read in part. No more than 840 seconds count |
+| Dots of one picture that is not drawn anew first | 64,000,000 | `TesseractRecognition::MOST_DOTS` | It is not read, and the file asks for a smaller copy |
 | Files in one conversation | 20 | `premier.ai.attachments.max_per_conversation`, `AI_ATTACHMENT_MAX_PER_CONVERSATION` | Refused with a sentence |
 | Files with one question | 4 | `premier.ai.attachments.max_per_question`, `AI_ATTACHMENT_MAX_PER_QUESTION` | Refused with a sentence |
 | Text kept of one file | 200,000 characters | `premier.ai.attachments.max_text_characters`, `AI_ATTACHMENT_MAX_TEXT_CHARACTERS` | The rest is not read, and the file is marked as read in part |
@@ -223,10 +233,14 @@ question that does not fit is refused.
 | Entries of the calendar, in each of its three lists | 500 | `CalendarView::LIMIT` | The numbers above count all of them |
 | Longest period of the calendar | 366 days | `LegalCalendarController::LONGEST_DAYS` | Refused with 422 |
 | Pieces of work in the inbox | 500 | `Inbox::LIMIT` | The 500 with the nearest dates are listed; the numbers above count all |
+| Finished work on the list of everybody's work | 500 | `Inbox::LIMIT` | The latest 500 of what was asked for are listed, and the page says that only those were looked through. What is still to do is listed whole |
+| Finished work on the page of what it was about | 10 | `WorkAbout::FINISHED` | The latest 10 are shown. What is still to do is all there, and what is older is on the list of everybody's work |
 | Records behind one number of the control tower | 50 | `References::CAP` | The number is exact, the first 50 are linked |
 | Entities compared side by side | 10 | `LegalGroupComparisonController::MOST_AT_ONCE` | The next page has the rest |
 | Plans compared side by side for what they would bring in law | 5 | `ScenariosSideBySide::LIMIT` | Refused with 422 |
 | Different kinds of sale in one tax period | 2,000 | `RateDecision::MAX_SIGNATURES` | No tax is worked out for the period, and the reason is given |
+| Longest period of three tax pages: tax withheld, tax beside the books, tax in other countries | 1,096 days | `LegalWithholdingController::LONGEST`, `LegalTaxReconciliationController::LONGEST`, `LegalTaxesAbroadController::LONGEST` | Refused with 422 |
+| Documents put to the rules to find the country they belong to, in one answer about one registration | 5,000 | `PlacedDocuments::MOST_ASKED` | No rule is asked, those documents stay without a country, and the answer names the reason |
 | Periods in one comparison of past filings | 480 | `HistoricalAudit::MAX_PERIODS` | Refused with a sentence that names the number asked for |
 | Periods worked out in one pass of it | 12 | `HistoricalAudit::BUDGET` | The next pass goes on |
 | How deep a condition of a rule may be nested | 12 | `RuleExpression::MAX_DEPTH` | The rule cannot be saved |
@@ -240,7 +254,12 @@ question that does not fit is refused.
 | Redirections it follows | 3 | `premier.legal.fetch.max_redirects`, `LEGAL_FETCH_MAX_REDIRECTS` | The same |
 | Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
 | How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
+| Shortest pause before this platform asks an authority's system about a filing again | 1 hour | `FilingSubmissions::ASKED_AGAIN_AFTER` | Each pause is as long as the filing has waited so far, and never shorter than this |
+| Longest such pause | 24 hours | `FilingSubmissions::ASKED_AGAIN_WITHIN` | The pauses grow no further. It is asked once in this time until there is a decision |
 | Between two readings of one source when somebody asks for it | 2 minutes | `ReadOnRequest::MINUTES_BETWEEN` | Refused with a sentence |
+| Readings of official texts the legal officer begins in one run, and searches for where a law is published | 2 of each | `LawCoverage::BEGUN_AT_ONCE` | The rest is left for its next run, which says how many |
+| Pages kept from one search for where a law is published | 20 | `KeptPages::AT_MOST` | The rest is counted and not kept |
+| Searches of the web a spending limit has to cover before one question is asked | 5 | `SourceFinder::SEARCHES` | The question is not asked. What the provider charges is what counts afterwards |
 | Rows in one file of records | 500 | `RecordsFile::MOST_ROWS` | The whole file is refused and nothing is written |
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |
@@ -248,6 +267,7 @@ question that does not fit is refused.
 | A workbook once it is unpacked | 100 MB | `TableFile::MOST_UNPACKED` | Refused with a sentence |
 | Rows in one sanctions list | 100,000 | `SanctionsLists::MOST_ROWS` | The whole list is refused |
 | The files of one filing taxonomy, together | 24 MB | `TaxonomyLibrary::MOST_BYTES` | The file that crosses it is refused |
+| The schemas of one layout an authority asks for, together | 8 MB | `LayoutLibrary::MOST_BYTES` | The same |
 | Documents of one period compared between two companies | 2,000 | `IntercompanyLedgers::MOST_ROWS` | No comparison is given; a shorter period is asked for |
 | Pairs of documents settled at once | 200 | `MatchDesk::MOST_AT_ONCE` | Refused with 422 |
 | Documents without a counterpart shown at once | 300 | `LeftAlone::MOST` | A shorter period shows the rest |
@@ -273,7 +293,7 @@ Notices have ceilings that keep one bad night from becoming a thousand messages:
 |---|---|---|---|
 | Records one kind of notice looks at in one run | 200 | `premier.notifications.detector_row_limit`, `PREMIER_DETECTOR_ROW_LIMIT` | The rest is not told, now or later. The run and the log say that there was more |
 | How old something may be to be told | 48 hours | `premier.notifications.max_event_age_hours` | No notice. It is still on its page |
-| Before a notice nobody took on is sent again | 48 hours | `premier.notifications.escalate_after_hours`, `NOTIFICATIONS_ESCALATE_AFTER_HOURS` | It is sent once more, to the people who can act on it, and never a third time |
+| Before a notice nobody took on is sent again | 48 hours | `premier.notifications.escalate_after_hours`, `NOTIFICATIONS_ESCALATE_AFTER_HOURS` | It is sent once more, to the people who can act on it, and never a third time. What is still open after its day is asked about again under a notice of its own: once a week for a month, then every 30 days |
 
 ## 10. The server in front
 

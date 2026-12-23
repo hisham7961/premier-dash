@@ -13,10 +13,13 @@ use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Tax\FinesOnTaxes;
 use App\Domain\Legal\Tax\TaxSettlementWords;
 use App\Http\Controllers\Controller;
+use App\Http\Support\NamedAsProof;
 use App\Http\Support\RiskFineView;
+use App\Http\Support\Words;
 use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
+use App\Models\LegalRiskFine;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,6 +37,7 @@ final class LegalRiskFineController extends Controller
         private readonly RiskFines $fines,
         private readonly FinePayments $payments,
         private readonly RiskFineView $view,
+        private readonly NamedAsProof $proof,
     ) {}
 
     /** What there is to choose from: books, taxes and places, penalties and payments no risk names yet. */
@@ -52,7 +56,7 @@ final class LegalRiskFineController extends Controller
 
         // A penalty that is on a tax already has its amount and its day.
         $needed = ['required_without:legal_tax_liability_event_id', 'nullable'];
-        $figures = LegalTaxSettlementController::liabilityRules();
+        $figures = LegalTaxSettlementController::liabilityRules($entity);
         $said = $request->validate([
             'amount' => [...$needed, ...array_diff($figures['amount'], ['required'])],
             'currency' => [...$needed, ...array_filter($figures['currency'], static fn (mixed $rule): bool => $rule !== 'required')],
@@ -64,7 +68,7 @@ final class LegalRiskFineController extends Controller
             'correspondence_id' => ['nullable', 'integer'],
             'paper' => ['nullable', 'string', 'max:255'],
             'legal_case_id' => ['nullable', 'integer'],
-            ...self::taxRules(),
+            ...self::taxRules($entity),
         ]);
         [$tax, $penalty] = self::owedOn($said);
 
@@ -72,9 +76,18 @@ final class LegalRiskFineController extends Controller
             return self::refused(['not_the_tax_registers']);
         }
 
+        $kept = [
+            ...($this->proof->opensPaper($said['document_id'] ?? null) ? [] : ['unknown:document_id']),
+            ...($this->proof->opensLetter($said['correspondence_id'] ?? null) ? [] : ['unknown:correspondence_id']),
+        ];
+
+        if ($kept !== []) {
+            return self::refused($kept);
+        }
+
         [$fine, $problems] = $this->decisions->decide($risk, $said, $tax, $penalty, $this->user($request));
 
-        return $fine === null ? self::refused($problems) : $this->told($request, $risk);
+        return $fine === null ? self::refused($problems) : $this->told($request, $risk, waits: $fine->state === LegalRiskFine::WAITING);
     }
 
     /** Record what was paid of it, or say of a penalty among the legal costs that it paid this one. */
@@ -107,7 +120,7 @@ final class LegalRiskFineController extends Controller
     public function putOnItsTax(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
     {
         $this->belongsTo($risk, $entity);
-        $rules = self::taxRules();
+        $rules = self::taxRules($entity);
         $rules['tax'] = ['required_without:legal_tax_liability_event_id', ...$rules['tax']];
         [$tax, $penalty] = self::owedOn($request->validate($rules));
 
@@ -121,11 +134,11 @@ final class LegalRiskFineController extends Controller
     }
 
     /** @return array<string, list<mixed>> the tax a fine is on, or the penalty it already is there */
-    private static function taxRules(): array
+    private static function taxRules(LegalEntity $entity): array
     {
         $rules = ['legal_tax_liability_event_id' => ['nullable', 'integer'], 'tax' => ['nullable', 'array']];
 
-        foreach (array_diff_key(LegalTaxSettlementController::liabilityRules(), ['amount' => 0, 'currency' => 0]) as $field => $asked) {
+        foreach (array_diff_key(LegalTaxSettlementController::liabilityRules($entity), ['amount' => 0, 'currency' => 0]) as $field => $asked) {
             $rules['tax.'.$field] = array_map(static fn (mixed $rule): mixed => match ($rule) {
                 'required' => 'required_with:tax',
                 'after_or_equal:period_from' => 'after_or_equal:tax.period_from',
@@ -152,11 +165,15 @@ final class LegalRiskFineController extends Controller
         return $this->user($request)->hasPermission(Permissions::TAX_PREPARE_CALCULATIONS);
     }
 
-    private function told(Request $request, LegalRisk $risk, int $status = 201): JsonResponse
+    /** The fine as it is now. What waits for somebody else has changed nothing yet, and the answer says so. */
+    private function told(Request $request, LegalRisk $risk, int $status = 201, bool $waits = false): JsonResponse
     {
         $reader = $this->user($request);
 
-        return response()->json(['data' => $this->view->of($risk->refresh(), RiskDisclosure::visibleTo($reader), $reader)], $status);
+        return response()->json([
+            'data' => $this->view->of($risk->refresh(), RiskDisclosure::visibleTo($reader), $reader),
+            ...($waits ? ['meta' => ['waits' => Words::text('legal_matters.fine_waits')]] : []),
+        ], $status);
     }
 
     private function belongsTo(LegalRisk $risk, LegalEntity $entity): void

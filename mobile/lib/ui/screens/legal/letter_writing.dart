@@ -121,7 +121,9 @@ class _WritingScreenState extends State<WritingScreen> with Acts {
       valueListenable: _changed,
       builder: (context, changed, page) => AsksBeforeLeaving(changed: changed, child: page!),
       child: Scaffold(
-        appBar: AppBar(title: ScreenTitle(w('title'))),
+        appBar: AppBar(
+          title: ScreenTitle(w(widget.open.letter['replies_to_id'] == null ? 'titleOwn' : 'title')),
+        ),
         bottomNavigationBar: ReachBar(
           child: ValueListenableBuilder(
             valueListenable: _changed,
@@ -297,7 +299,7 @@ class _SourceSheetState extends State<SourceSheet> {
   List<String> _passages = const [];
 
   Json? get _source => switch (_kind) {
-    'letter' => {'kind': 'letter'},
+    'letter' || 'case' => {'kind': _kind},
     'rule' when _rule != null => {
       'kind': 'rule',
       'rule_version_id': _rule!['rule_version_id'],
@@ -362,7 +364,12 @@ class _SourceSheetState extends State<SourceSheet> {
                 value: _kind,
                 label: w('sourceKind'),
                 choices: [
-                  for (final kind in ['document', if (offered['letter'] == true) 'letter', 'rule'])
+                  for (final kind in [
+                    'document',
+                    if (offered['letter'] == true) 'letter',
+                    if (offered['case'] == true) 'case',
+                    'rule',
+                  ])
                     (kind, strings('legal.letter.reply.source.$kind')),
                 ],
                 onChanged: (kind) {

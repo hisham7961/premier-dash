@@ -43,8 +43,8 @@ class ProductFilesRepository {
   Future<Json> update(int file, Json body) =>
       _record(_api.patch('/legal/product-files/$file', body: body));
 
-  /// [what] is `documents`, `parties`, `site-certificates`, `labels`, `safety-documents` or
-  /// `import-restrictions`.
+  /// [what] is `classifications`, `documents`, `parties`, `site-certificates`, `labels`,
+  /// `safety-documents` or `import-restrictions`.
   Future<Json> add(int file, String what, Json body) =>
       _record(_api.post('/legal/product-files/$file/$what', body: body));
 
@@ -86,6 +86,10 @@ class ProductFilesRepository {
   Future<Json> moveReport(int id, Json body) =>
       _record(_api.patch('/legal/product-adverse-events/$id', body: body));
 
+  /// [what] is `corrections`, `tasks` or `letters`, which answers with the letter.
+  Future<Json> addToReport(int id, String what, Json body) =>
+      _record(_api.post('/legal/product-adverse-events/$id/$what', body: body));
+
   Future<Json> recalls(Json query) => _api.get('/legal/product-recalls', query: query);
   Future<Json> recall(int id) => _record(_api.get('/legal/product-recalls/$id'));
   Future<Json> openRecall(Json body) => _record(_api.post('/legal/product-recalls', body: body));
@@ -93,7 +97,7 @@ class ProductFilesRepository {
   Future<Json> changeRecall(int id, Json body) =>
       _record(_api.patch('/legal/product-recalls/$id', body: body));
 
-  /// [what] is `tasks` or `texts`.
+  /// [what] is `tasks`, `texts` or `letters`, which answers with the letter.
   Future<Json> addToRecall(int id, String what, Json body) =>
       _record(_api.post('/legal/product-recalls/$id/$what', body: body));
 

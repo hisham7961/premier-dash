@@ -52,6 +52,11 @@ export const howChecked = (text, { t, locale }) => (text.comparison && (text.is_
     ? howCompared(text.comparison, { t, locale })
     : said(text.worded.verification_state, locale));
 
+/** Which pages of a text are pictures, as nothing on them is among its words. Null where none is. */
+export const picturesIn = ({ picture_pages: pages }, { tn, locale }) => (pages?.length > 0
+    ? tn('legal.source.picturePages', pages.length, { pages: formatList(pages, locale) })
+    : null);
+
 /** The place a source speaks for, or its country where nobody named a place. */
 export const placeName = (source, locale) => inLocale(source.jurisdiction, 'name', locale) ?? nameOfCode('region', source.country_code, locale);
 
@@ -91,7 +96,7 @@ export const authoritiesFor = (place, authorities, locale) => (place ? authoriti
  * @param {Array} authorities every authority on record, from `GET /legal/authorities`
  */
 export const sourceFields = (worded, places, authorities, { t, locale }) => [
-    { key: 'name', type: 'both', label: t('legal.source.itsName'), required: true },
+    { key: 'name', type: 'both', label: t('legal.source.itsName'), required: 'english' },
     { key: 'jurisdiction_id', type: 'choice', label: t('legal.source.place'), required: true, options: places.map((place) => ({ value: String(place.id), label: inLocale(place, 'name', locale) })) },
     { key: 'authority_id', type: 'choice', label: t('legal.source.authority'), hint: t('legal.source.authorityHint'), options: ({ jurisdiction_id: place }) => authoritiesFor(places.find(({ id }) => String(id) === String(place)), authorities, locale) },
     { key: 'kind', type: 'choice', label: t('legal.source.kind'), required: true, options: choicesOf(worded.kinds, locale) },
@@ -113,6 +118,16 @@ export function sourceBody(body, places) {
         ...(place && { jurisdiction_id: place.id, country_code: place.country_code }),
         ...(body.authority_id && { authority_id: Number(body.authority_id) }),
     };
+}
+
+/**
+ * A name to begin with for what a search brought up: the one a model gave it, or the title of the page
+ * in whichever of the two languages it is written.
+ */
+export function heldFromFind({ name, name_ar: arabic, title }) {
+    if (name || arabic || !title) return { name, name_ar: arabic };
+
+    return /\p{Script=Arabic}/u.test(title) ? { name_ar: title } : { name: title };
 }
 
 /** A translation is a copy in other words, so it is asked for only where a copy may be kept. */

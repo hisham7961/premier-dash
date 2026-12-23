@@ -14,6 +14,7 @@ import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import LimitsLeftOut from '../../components/legal/tax/LimitsLeftOut.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -30,6 +31,7 @@ import { figureNotes } from '../../lib/figureNotes.js';
 import { formatBucket, formatDate, formatDateRange, formatList } from '../../lib/format.js';
 import { formatDecimal, formatPercent } from '../../lib/money.js';
 import { windowText } from '../../lib/measuredOver.js';
+import { broughtIn } from '../../lib/publishedRates.js';
 import { limitDays, limitRows, nearestLimit } from '../../lib/thresholds.js';
 
 const { t, tn, locale } = useI18n();
@@ -58,7 +60,9 @@ function whose({ tax, jurisdiction: place }) {
 }
 /** Why a limit of another place than the company's own is listed. */
 const whyHere = ({ known_from: from }) => (from && from.code !== 'the_entity_answers_to_it' ? inThisLanguage(from.en, from.ar) : null);
-const leftOut = computed(() => (payload.value?.left_out ?? []).map((row) => ({ ...row, why: inThisLanguage(row.because.en, row.because.ar) })));
+const leftOut = computed(() => (payload.value?.left_out ?? []).map((row) => ({
+    rule_version_id: row.rule_version_id, title: titleOf(row), of: whose(row), why: inThisLanguage(row.because.en, row.because.ar),
+})));
 /** That a limit may be missing, which a list without the sentence would hide. */
 const mayMiss = computed(() => [payload.value?.may_miss].filter(Boolean).map(({ en, ar }) => inThisLanguage(en, ar)));
 
@@ -116,17 +120,18 @@ function outlook(row) {
     return (projection?.available === false || crossing === null) && why !== reasonFor(row) ? why : null;
 }
 
+/**
+ * At which day's exchange rate books in another currency were brought into the limit's own. What is
+ * said of the months to come takes in what is said of those behind.
+ */
+const converted = (row) => broughtIn(row.projected?.converted ?? row.converted, { t, locale: locale.value });
+
 const columns = computed(() => [
     { key: 'title', label: t('legal.threshold.limitName'), primary: true, prose: true },
     { key: 'figure', label: t('legal.threshold.figure'), numeric: true },
     { key: 'limit', label: t('legal.threshold.limit'), numeric: true },
     { key: 'share', label: t('legal.threshold.used'), numeric: true },
     { key: 'state', label: t('legal.threshold.stateLabel') },
-]);
-
-const leftOutColumns = computed(() => [
-    { key: 'title', label: t('legal.threshold.limitName'), primary: true, prose: true },
-    { key: 'why', label: t('legal.threshold.why'), prose: true },
 ]);
 
 const method = computed(() => {
@@ -193,6 +198,7 @@ const method = computed(() => {
             <dt>{{ t('legal.tax.packVersion') }}</dt>
             <dd><bdi>{{ nearest.pack_version }}</bdi></dd>
           </dl>
+          <p v-if="converted(nearest).length > 0" class="limit__line">{{ isolateFigures(converted(nearest).join(' ')) }}</p>
           <p v-if="nearest.crossed" class="limit__line">{{ meta.crossing_note }}</p>
           <p v-else-if="nearest.state === 'near'" class="limit__line">{{ isolateFigures(meta.near_note) }}</p>
           <p v-else-if="reasonFor(nearest) && !saidByFigure(nearest)" class="limit__line">{{ reasonFor(nearest) }}</p>
@@ -210,6 +216,7 @@ const method = computed(() => {
               <p class="note">{{ measured(row) }}</p>
               <p v-if="row.upTo" class="note">{{ inThisLanguage(row.because, row.because_ar) }}</p>
               <p v-if="reasonFor(row)" class="note">{{ reasonFor(row) }}</p>
+              <p v-if="converted(row).length > 0" class="note">{{ isolateFigures(converted(row).join(' ')) }}</p>
               <p v-if="outlook(row)" class="note">{{ isolateFigures(outlook(row)) }}</p>
             </template>
             <template #cell-figure="{ row, value }">
@@ -229,14 +236,7 @@ const method = computed(() => {
 
       <ListNotes :notes="mayMiss" />
 
-      <PageSection v-if="leftOut.length > 0" :title="t('legal.threshold.leftOut')" framed>
-        <DataTable :columns="leftOutColumns" :rows="leftOut" row-key="rule_version_id">
-          <template #cell-title="{ row }">
-            <bdi>{{ titleOf(row) }}</bdi>
-            <p v-if="whose(row)" class="note">{{ whose(row) }}</p>
-          </template>
-        </DataTable>
-      </PageSection>
+      <LimitsLeftOut :rows="leftOut" />
 
       <ExplainNotes
         :notes="[

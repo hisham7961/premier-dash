@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\MissingPermission;
-use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Advisers\AdviceSubject;
@@ -102,7 +101,7 @@ class LegalApprovalController extends Controller
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */
     private const NAMES_THE_OTHER_SIDE = [
         ApprovalOperation::CORRESPONDENCE_SEND, ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, ApprovalOperation::PAYMENT_AUTHORISE,
-        ApprovalOperation::CONTRACT_SIGN, ApprovalOperation::PROCEDURE_PERFORM,
+        ApprovalOperation::CONTRACT_SIGN, ApprovalOperation::PROCEDURE_PERFORM, ApprovalOperation::CONTRACT_TEXT_APPROVE,
     ];
 
     /** How many requests are read at once. More than this and a count is said to be at least that. */
@@ -266,9 +265,9 @@ class LegalApprovalController extends Controller
     {
         $payload = $approval->payload;
 
-        // What the ledger checks found is for whoever may see financial figures, here as on the close.
-        if (is_array($payload) && ClosingApproval::subjectOf($approval) === ClosingApproval::EXCEPTION && ! $reader->hasPermission(Permissions::FINANCE_VIEW)) {
-            return ClosingExceptions::withheld($payload);
+        // What the ledger checks found is for whoever may see the figures it is about, here as on the close.
+        if (is_array($payload) && ClosingApproval::subjectOf($approval) === ClosingApproval::EXCEPTION) {
+            return ClosingExceptions::shownTo($reader, $payload);
         }
 
         [$list, $number] = self::PAPERS[(string) $approval->operation] ?? [null, null];
@@ -281,7 +280,7 @@ class LegalApprovalController extends Controller
 
         $lines = $list === null ? [$payload] : (array) ($payload[$list] ?? []);
         $named = array_filter(array_column($lines, $number));
-        $told = $named === [] ? collect() : LegalDocument::query()->whereKey($named)->get()->keyBy('id');
+        $told = $named === [] ? collect() : LegalDocument::query()->whereKey($named)->with(LegalDocument::FILED_UNDER)->get()->keyBy('id');
         $isTold = static fn (array $line): bool => ($line[$number] ?? null) === null || $told->has((int) $line[$number]);
         $shown = DocumentDisclosure::visibleTo($reader);
         // The title of a contract names the other side, to whoever may be told of that.
@@ -385,6 +384,7 @@ class LegalApprovalController extends Controller
             in_array($operation, ClosingApproval::DECISIONS, true) => ClosingProblems::explain($problems),
             $operation === ApprovalOperation::ADVISER_ENGAGE, in_array($operation, AdviceSubject::SIGNED, true) => Refusal::sentences($problems, 'legal_advisers'),
             $operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => Refusal::sentences($problems, RoomView::WORDS),
+            $operation === ApprovalOperation::CONTRACT_TEXT_APPROVE => Refusal::sentences($problems, 'legal_contracts'),
             $operation === ApprovalOperation::TAX_LIABILITY_RESOLVE => TaxSettlementWords::explain($problems),
             $operation === ApprovalOperation::RISK_FINE_LOWER => RiskProblems::explain($problems),
             isset(self::ASKED_ELSEWHERE[$operation]) => Refusal::sentences($problems, self::ASKED_ELSEWHERE[$operation]),

@@ -9,6 +9,10 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Business\ExpenseCategory;
+use App\Domain\Business\ExpenseClassification;
+use App\Domain\Business\RevenueCategory;
+use App\Domain\Business\RevenueClassification;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
@@ -120,6 +124,18 @@ final class BudgetProgress
         return ['groups' => $groups, 'warnings' => $warnings];
     }
 
+    /** What happened in a year so far, read as a budget would be, for a subject that has none yet. */
+    public function toDate(BudgetSubject $subject, int $year, MetricContext $context, User $user): Metric
+    {
+        $start = CarbonImmutable::create($year, 1, 1, 0, 0, 0, BusinessTime::zone());
+        $today = BusinessTime::today();
+
+        return $this->refusal($subject, $context, $user)
+            ?? ($today->lessThan($start) ? self::notBegun() : null)
+            ?? $this->withoutAccounts($subject)
+            ?? $this->actualBetween($subject, $start, $today->min($start->endOfYear()->startOfDay()), $context, $user);
+    }
+
     /**
      * Budgets that can be answered with one query, keyed by what makes them one subject.
      *
@@ -182,6 +198,7 @@ final class BudgetProgress
             'scope' => (string) $first->scope,
             'member_key' => (string) $first->member_key,
             'member_label' => $first->member_label,
+            'member_label_ar' => $subject->memberLabelAr() ?? $first->member_label,
             'period_type' => (string) $first->period_type,
             'fiscal_year' => (int) $first->period_start->year,
             'direction' => BudgetMeasure::direction($measure),
@@ -203,12 +220,13 @@ final class BudgetProgress
             ];
         }
 
-        $actuals = $this->actuals($subject, $budgets, $context, $user);
+        $unknown = $this->withoutAccounts($subject);
+        $actuals = $unknown === null ? $this->actuals($subject, $budgets, $context, $user) : [];
 
         $periods = array_map(
             fn (Budget $budget): array => $this->period(
                 $budget,
-                $actuals[$this->bucketKeyFor($budget)] ?? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
+                $actuals[$this->bucketKeyFor($budget)] ?? $unknown ?? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
                 $context,
             ),
             $budgets,
@@ -217,8 +235,40 @@ final class BudgetProgress
         return [
             'subject' => $identity,
             'periods' => $periods,
-            'year' => $this->year($subject, $budgets, $context, $user),
+            'year' => $this->year($subject, $budgets, $context, $user, $unknown),
         ];
+    }
+
+    /**
+     * Why nothing can be said of a kind of expense or of revenue, or null where it can.
+     *
+     * The books know a kind only by the accounts an owner gave it. Until one is given, no line is of
+     * that kind, and a nought beside the plan would read as money saved, or as nothing sold.
+     */
+    private function withoutAccounts(BudgetSubject $subject): ?Metric
+    {
+        [$company, $kind] = [$subject->companyId, $subject->memberKey];
+
+        return match (true) {
+            $subject->scope === BudgetScope::EXPENSE_CATEGORY
+                && ExpenseCategory::isGivenByHand($kind) && ! ExpenseClassification::hasAccounts($company, $kind) => Metric::missing(
+                    Unavailable::ACCOUNTS_NOT_CLASSIFIED,
+                    'No account of the books was given to '.mb_strtolower(ExpenseCategory::catalogue()[$kind]['label']).' yet, so what was spent is not known.',
+                    'لم يُحدَّد بعد أي حساب في الدفاتر لبند '.ExpenseCategory::catalogue()[$kind]['label_ar'].'، فما أُنفق عليه غير معروف.',
+                ),
+            $subject->scope === BudgetScope::REVENUE_CATEGORY
+                && RevenueCategory::isGivenByHand($kind) && ! RevenueClassification::hasAccounts($company, $kind) => Metric::missing(
+                    Unavailable::ACCOUNTS_NOT_CLASSIFIED,
+                    'No account of the books was given to '.mb_strtolower(RevenueCategory::catalogue()[$kind]['label']).' yet, so what was earned is not known.',
+                    'لم يُحدَّد بعد أي حساب في الدفاتر لبند '.RevenueCategory::catalogue()[$kind]['label_ar'].'، فما تحقق منه غير معروف.',
+                ),
+            default => null,
+        };
+    }
+
+    private static function notBegun(): Metric
+    {
+        return Metric::unavailable(Unavailable::NO_ACTIVITY, 'This year has not begun.', detailAr: 'لم تبدأ هذه السنة بعد.');
     }
 
     /**
@@ -543,9 +593,10 @@ final class BudgetProgress
      * read, because the current month is only part read.
      *
      * @param  list<Budget>  $budgets
+     * @param  Metric|null  $unknown  why what was spent cannot be read, where it cannot
      * @return array<string, mixed>
      */
-    private function year(BudgetSubject $subject, array $budgets, MetricContext $context, User $user): array
+    private function year(BudgetSubject $subject, array $budgets, MetricContext $context, User $user, ?Metric $unknown): array
     {
         $fiscalYear = (int) $budgets[0]->period_start->year;
         $direction = BudgetMeasure::direction($subject->measure);
@@ -582,7 +633,7 @@ final class BudgetProgress
         ];
 
         if ($elapsedDays === 0) {
-            $notYet = Metric::unavailable(Unavailable::NO_ACTIVITY, 'This year has not begun.', detailAr: 'لم تبدأ هذه السنة بعد.');
+            $notYet = self::notBegun();
 
             return [
                 ...$shape,
@@ -595,7 +646,7 @@ final class BudgetProgress
             ];
         }
 
-        $actual = $this->actualBetween($subject, $yearStart, $asOf, $context, $user);
+        $actual = $unknown ?? $this->actualBetween($subject, $yearStart, $asOf, $context, $user);
 
         if (! $plan->isAvailable() || ! $actual->isAvailable()) {
             $because = $this->because($plan, $actual);

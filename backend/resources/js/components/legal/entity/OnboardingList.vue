@@ -26,7 +26,7 @@ const rows = computed(() => ((props.answer ?? own.data.value)?.data.unfinished ?
         t('legal.onboarding.gone', { n: formatNumber(one.gone_through, { locale: locale.value }), all: formatNumber(one.parts, { locale: locale.value }) }),
         one.next ? t('legal.onboarding.next', { part: nameOf(one.next, locale.value) }) : t('legal.onboarding.onlyFinish'),
     ].join(' '),
-    last: t('legal.onboarding.last', { who: nameIn(one.started_by), on: formatDate(one.last_at, locale.value) }),
+    last: one.started_by ? t('legal.onboarding.last', { who: nameIn(one.started_by), on: formatDate(one.last_at, locale.value) }) : null,
 })));
 </script>
 
@@ -37,7 +37,7 @@ const rows = computed(() => ((props.answer ?? own.data.value)?.data.unfinished ?
         <span class="begun__what">
           <bdi class="begun__name">{{ row.name }}</bdi>
           <span class="begun__about">{{ isolateFigures(row.about) }}</span>
-          <span class="begun__about">{{ isolateFigures(row.last) }}</span>
+          <span v-if="row.last" class="begun__about">{{ isolateFigures(row.last) }}</span>
         </span>
         <router-link class="begun__go" :to="{ name: 'legal.onboarding.steps', params: { entity: row.id } }" :aria-label="t('legal.onboarding.continueWith', { name: row.name })">{{ t('legal.onboarding.continue') }}</router-link>
       </li>

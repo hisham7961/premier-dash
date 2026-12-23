@@ -3,8 +3,9 @@
 import { computed } from 'vue';
 import RowList from '../RowList.vue';
 import WorkOn from '../work/WorkOn.vue';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
+import { inOneLine } from '../../../lib/legalDuty.js';
 import { isolateFigures } from '../../figureText.js';
 import { recordLine, recordName, REQUEST_TONES } from '../../../lib/advice.js';
 import { titleOf } from '../../../lib/legalWords.js';
@@ -29,6 +30,11 @@ const asked = ({ asked_by: who, asked_of: of, asked_at: at }) => {
 
     return t(of ? 'legal.adviser.askedOf' : 'legal.adviser.askedBy', said);
 };
+
+/** The closing of the books that waits for it, by name to whoever may open those. */
+const closing = ({ closing: one }) => (one
+    ? t('legal.adviser.forClosing', { what: inOneLine([saidIn(one.name, locale.value), asWritten(saidIn(one.books, locale.value))], locale.value) })
+    : t('legal.adviser.forAClosing'));
 
 const paperPage = ({ id }) => (props.own
     ? { name: 'legal.portal.papers', query: { entity: props.entity } }
@@ -56,6 +62,10 @@ const rows = computed(() => props.requests.map((request) => ({
 <template>
   <RowList :rows="rows">
     <template #within="{ row: { of: request } }">
+      <p v-if="request.is_for_a_closing" class="closing">
+        <router-link v-if="request.closing?.link" :to="request.closing.link">{{ isolateFigures(closing(request)) }}</router-link>
+        <template v-else>{{ isolateFigures(closing(request)) }}</template>
+      </p>
       <div v-if="request.answered_at" class="reply">
         <p class="reply__who">{{ isolateFigures(t('legal.adviser.answeredBy', { who: asWritten(request.answered_by), date: day(request.answered_at) })) }}</p>
         <p v-if="request.answer" class="reply__text"><bdi>{{ request.answer }}</bdi></p>
@@ -63,6 +73,7 @@ const rows = computed(() => props.requests.map((request) => ({
           <router-link :to="paperPage(request.document)"><bdi>{{ titleOf(request.document, locale) ?? t('legal.document.nameWithheld') }}</bdi></router-link>
         </p>
       </div>
+      <p v-else-if="request.taken_back_because" class="ended">{{ inLocale(request.taken_back_because, 'text', locale) }}</p>
       <WorkOn v-if="request.work" :work="[request.work]" bare @changed="$emit('changed')" />
     </template>
     <template v-if="$slots.acts" #acts="{ row }"><slot name="acts" :request="row.of" /></template>
@@ -70,6 +81,8 @@ const rows = computed(() => props.requests.map((request) => ({
 </template>
 
 <style scoped>
+.closing, .ended { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.closing a { font-weight: 600; color: var(--brand-ink); }
 .reply { margin-block-start: 8px; }
 .reply p { max-width: 46rem; margin: 0; font-size: 13.5px; line-height: 1.7; }
 .reply__who { color: var(--text-muted); }

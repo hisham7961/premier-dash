@@ -66,28 +66,25 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
      * A tax that is split between two accounts is posted as two lines that name the same base, so a base
      * that is the same on every line of one tax is counted once. Either reading of it may fit a rate.
      */
-    public function chargedAtRates(array $companies, string $from, string $to, array $rates): Collection
+    public function chargedAtNoneOf(array $companies, string $from, string $to, array $rates): Collection
     {
         [$tax, $base] = array_map(RecordSets::sum(...), self::BOUGHT);
         $charged = $this->apart($companies, $from, $to, null)
             ->whereIn('f.part', [PostedTax::RECOVERABLE, PostedTax::NOT_RECOVERABLE, PostedTax::REVERSE_CHARGE, PostedTax::UNDECLARED])
-            ->selectRaw("f.invoice_id, f.code, f.invoice_date, f.company_id, {$tax} as tax, {$base} as added")
-            ->selectRaw("case when min(abs(f.base_amount_company)) = max(abs(f.base_amount_company)) then {$base} / count(*) else {$base} end as base")
+            ->selectRaw("f.invoice_id, f.code, f.invoice_date as date, f.company_id, {$tax} as tax, {$base} as added")
+            ->selectRaw("case when count(distinct abs(f.base_amount_company)) = 1 then {$base} / count(*) else {$base} end as base")
             ->groupByRaw('f.invoice_id, coalesce(f.tax_odoo_id, -f.id), f.code, f.invoice_date, f.company_id')
             ->havingRaw("{$tax} <> 0");
 
         [$unit, $units] = self::smallestUnit($companies);
         $fits = static fn (string $on): string => "abs(abs(one.tax) - abs({$on}) * asked.rate / 100) <= greatest({$unit}, abs({$on}) * ".self::ROUNDED.')';
-        $judged = DB::query()->fromSub($charged, 'one')
-            ->selectRaw('one.*, exists (select 1 from unnest(?::numeric[]) as asked(rate) where '.$fits('one.base').' or '.$fits('one.added').') as is_at_one', [
-                '{'.implode(',', $rates).'}', ...$units, ...$units,
-            ]);
 
-        return DB::query()->fromSub($judged, 'one')
-            ->selectRaw('one.code, one.invoice_date as date, one.company_id, one.is_at_one, sum(one.tax) as tax, sum(one.base) as base')
-            ->selectRaw('count(distinct one.invoice_id) as documents, json_agg(distinct one.invoice_id) as ids')
-            ->groupBy('one.code', 'one.invoice_date', 'one.company_id', 'one.is_at_one')
-            ->orderBy('one.invoice_date')
+        return DB::query()->fromSub($charged, 'one')
+            ->select(['one.invoice_id', 'one.code', 'one.date', 'one.company_id', 'one.tax', 'one.base'])
+            ->whereRaw('not exists (select 1 from unnest(?::numeric[]) as asked(rate) where '.$fits('one.base').' or '.$fits('one.added').')', [
+                '{'.implode(',', $rates).'}', ...$units, ...$units,
+            ])
+            ->orderBy('one.date')->orderBy('one.invoice_id')
             ->get();
     }
 

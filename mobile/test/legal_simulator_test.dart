@@ -338,6 +338,7 @@ void main() {
     expect(asked['jurisdiction_ids'], [emirates, kuwait]);
     // What nobody said about Kuwait is not a nought.
     expect(asked['sales_by_jurisdiction'], {'$emirates': '420000'});
+    expect(asked.containsKey('costs_by_jurisdiction'), isFalse);
     expect(asked['currency'], 'AED');
     expect(asked.containsKey('product_kind'), isFalse);
   });
@@ -514,6 +515,137 @@ void main() {
       page.reads(['Employer contribution', '85,560.00 AED', 'The employer, 11.5% of pay']),
       isTrue,
     );
+  });
+
+  testWidgets(
+    'what an activity does to profit names each cost, the rules of the tax and later years',
+    (tester) async {
+      final page = await _one(
+        tester,
+        over: activityWith({
+          'period': {'from': '2025-12-20', 'to': '2026-12-19'},
+          'parts': [
+            effectOn(
+              [
+                [kwd('100000.000'), kwd('120000.000'), kwd('20000.000')],
+                [kwd('15000.000'), kwd('24700.000'), kwd('9700.000')],
+                [kwd('462.500'), kwd('1359.750'), kwd('897.250')],
+                [kwd('14537.500'), kwd('23340.250'), kwd('8802.750')],
+              ],
+              {
+                'made_of': [
+                  madeOf(
+                    'added_sales',
+                    'Sales',
+                    'المبيعات',
+                    kwd('20000.000'),
+                    'yearly',
+                    adds: true,
+                  ),
+                  madeOf('running_costs', 'Running it', 'تشغيله', kwd('10000.000'), 'yearly'),
+                  madeOf(
+                    'licence_fee',
+                    'Cost of the licence',
+                    'تكلفة الرخصة',
+                    kwd('300.000'),
+                    'one_off',
+                  ),
+                ],
+                'rules': [
+                  {
+                    'jurisdiction_id': kuwait,
+                    'rule_version_id': 42,
+                    'label': 'Tax on profit',
+                    'label_ar': 'الضريبة على الأرباح',
+                    'base': '14700.000000',
+                    'base_currency': 'KWD',
+                    'rate_percent': '9.250',
+                  },
+                ],
+                'later': {'profit': kwd('10000.000'), 'left': kwd('9075.000')},
+              },
+            ),
+          ],
+        }),
+      );
+
+      expect(
+        page.reads([
+          'What it does to First Trading Company W.L.L.',
+          'Change',
+          'Sales',
+          '+20,000.000 KWD',
+          'Every year, as supposed here',
+          'Today',
+          '100,000.000 KWD',
+          'In this scenario',
+          '120,000.000 KWD',
+          'Running it',
+          '+10,000.000 KWD',
+          'Every year, as supposed here',
+          'Cost of the licence',
+          '+300.000 KWD',
+          'Once, as supposed here',
+          'Profit before tax',
+          '+9,700.000 KWD',
+          'Today',
+          '15,000.000 KWD',
+          'In this scenario',
+          '24,700.000 KWD',
+          'Tax on the profit',
+          '+897.250 KWD',
+          '9.25% of 14,700.000 KWD: Tax on profit',
+          'Today',
+          '462.500 KWD',
+          'In this scenario',
+          '1,359.750 KWD',
+          'Left after tax',
+          '+8,802.750 KWD',
+          'Today',
+          '14,537.500 KWD',
+          'In this scenario',
+          '23,340.250 KWD',
+          'In each year after the first, the change is 10,000.000 KWD in profit before tax and '
+              '9,075.000 KWD in what is left.',
+          'The figures for today are those in the books for 20 Dec 2025 – 19 Dec 2026.',
+        ]),
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets('what nobody stated is listed beside the way back to it, for whoever may take it', (
+    tester,
+  ) async {
+    const why = 'What the licence costs is not stated.';
+    final missing = unavailable('data_not_available', why, 'تكلفة الرخصة غير مذكورة.');
+    final asked = activityWith({
+      'parts': [
+        effectOn([
+          for (var line = 0; line < 4; line++) [null, null, missing],
+        ]),
+      ],
+      'unknown': [
+        {'key': 'licence_fee', 'en': why, 'ar': 'تكلفة الرخصة غير مذكورة.', 'field': 'licence_fee'},
+      ],
+    });
+    final page = await _one(tester, over: asked);
+    expect(
+      page.reads([
+        'What is not known yet',
+        'With these stated, the page can say in full',
+        why,
+        'Change the question',
+      ]),
+      isTrue,
+    );
+    expect(page.times(why), 1);
+    // A table of nothing but missing figures is not drawn.
+    expect(page.says('What it does to First Trading'), isFalse);
+
+    final reader = await _one(tester, over: asked, permissions: const ['legal.view']);
+    expect(reader.says(why), isTrue);
+    expect(reader.says('Change the question'), isFalse);
   });
 
   testWidgets('duties that apply come first, then those that wait, and a silence is not one', (

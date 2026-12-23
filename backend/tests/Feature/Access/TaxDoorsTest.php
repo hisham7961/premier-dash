@@ -90,11 +90,11 @@ final class TaxDoorsTest extends TestCase
         P::TAX_PREPARE_CALCULATIONS => [
             'legal.entities.arrangements.withholding', 'legal.entities.audit-runs.advance', 'legal.entities.audit-runs.store', 'legal.entities.tax-adjustments.store',
             'legal.entities.tax-book-entries.store', 'legal.entities.tax-credits.store', 'legal.entities.tax-liability-events.store', 'legal.entities.tax-payments.store',
-            'legal.entities.tax-period-results.store', 'legal.entities.tax-provisions.store', 'legal.entities.tax-refund-claims.store', 'legal.entities.tax-standing.ask',
+            'legal.entities.tax-period-results.store', 'legal.entities.tax-place-figures.store', 'legal.entities.tax-provisions.store', 'legal.entities.tax-refund-claims.store', 'legal.entities.tax-standing.ask',
             'legal.entities.tax-workings.store', 'legal.entities.transfer-pricing.approval.request', 'legal.entities.transfer-pricing.store', 'legal.entities.transfer-pricing.update',
             'legal.tax-adjustments.destroy', 'legal.tax-book-entries.destroy', 'legal.tax-credits.approval', 'legal.tax-credits.release-approval', 'legal.tax-credits.supersede',
             'legal.tax-credits.withdraw', 'legal.tax-liability-events.destroy', 'legal.tax-payments.destroy', 'legal.tax-payments.document', 'legal.tax-period-results.approval',
-            'legal.tax-period-results.release-approval', 'legal.tax-period-results.supersede', 'legal.tax-period-results.withdraw', 'legal.tax-provisions.approval',
+            'legal.tax-period-results.release-approval', 'legal.tax-period-results.supersede', 'legal.tax-period-results.withdraw', 'legal.tax-place-figures.destroy', 'legal.tax-provisions.approval',
             'legal.tax-provisions.release-approval', 'legal.tax-provisions.supersede', 'legal.tax-provisions.withdraw', 'legal.tax-refund-claims.steps.store',
         ],
         P::TAX_REVIEW_CALCULATIONS => [
@@ -118,6 +118,7 @@ final class TaxDoorsTest extends TestCase
         'legal.filings.index' => 'names each return by its form, its days and where it stands',
         'legal.filings.submission.gate' => 'says whether anything can be sent at all',
         'legal.filing-forms.' => 'the form of an authority, which is the same for everybody',
+        'legal.filing-layouts.' => 'how an authority wants a form\'s file laid out, which is the same for everybody',
         'legal.taxonomies.' => 'the taxonomy of an authority, which is the same for everybody',
         'legal.filing-connections.' => 'where an authority would be reached',
     ];
@@ -392,6 +393,8 @@ final class TaxDoorsTest extends TestCase
             'Domain/Legal/CrossBorder/ArrangementView.php' => 'the share of a cost that falls to a related company',
             'Domain/Legal/Simulation/SimulationDisclosure.php' => 'a penalty. What it says of tax is asked for beside it',
             'Http/Controllers/Api/V1/Legal/LegalControlTowerController.php' => 'legal costs. What it says of tax is asked for in the tower',
+            'Http/Support/LegalCostBudget.php' => 'legal costs and fines that are still to be paid',
+            'Http/Support/Requests/Said.php' => 'a fine an authority decided',
             'Providers/Legal/LegalCostsInCash.php' => 'legal costs',
         ];
         $found = [];

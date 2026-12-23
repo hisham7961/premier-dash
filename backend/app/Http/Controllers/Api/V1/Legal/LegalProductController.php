@@ -15,6 +15,7 @@ use App\Domain\Legal\Products\ProductFiles;
 use App\Domain\Legal\Products\ProductFileView;
 use App\Domain\Legal\Products\ProductMarketMatrix;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
+use App\Domain\Legal\Products\SoldAgainstFiles;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\Refusal;
@@ -72,7 +73,7 @@ final class LegalProductController extends Controller
     }
 
     /** One page of products against the markets worth a column. */
-    public function index(Request $request, ProductMarketMatrix $matrix): JsonResponse
+    public function index(Request $request, ProductMarketMatrix $matrix, SoldAgainstFiles $trade): JsonResponse
     {
         $data = $request->validate([
             ...ListQuery::rules(self::SORTABLE),
@@ -91,16 +92,22 @@ final class LegalProductController extends Controller
         $query = $matrix->products($request->string('search')->trim()->value(), $request->boolean('on_file'), $within);
         $page = ListQuery::apply($query, $request, self::SORTABLE, 'name', 'asc');
         $products = collect($page->items());
-        $squares = $matrix->squares($products, $markets, isset($data['as_of']) ? $asOf : null);
+        $asked = isset($data['as_of']) ? $asOf : null;
+        $squares = $matrix->squares($products, $markets, $asked);
+        ['sales' => $sales, 'lines' => $sold] = $trade->of($products, $asked);
 
         return response()->json([
             'data' => $products->map(static fn (Product $product): array => [
                 ...self::product($product),
                 'markets' => $squares[(int) $product->id] ?? [],
+                // Every country, whether or not it has a column. Null where it may not be said.
+                'sold_without' => $sales['withheld'] !== null ? null
+                    : array_values(array_filter($sold[(int) $product->id] ?? [], static fn (array $line): bool => $line['flag'] !== null)),
             ])->all(),
             'meta' => [
                 ...ListQuery::meta($page, $request, self::SORTABLE, 'name', 'asc'),
                 'as_of' => $asOf->toDateString(),
+                'sales' => $sales,
                 'markets' => $markets->map(static fn ($market): array => [
                     'id' => (int) $market->id,
                     'code' => $market->code,
@@ -176,7 +183,7 @@ final class LegalProductController extends Controller
     }
 
     /** One product: its files, what it is made of, what is claimed for it, and what went wrong. */
-    public function show(Request $request, Product $product, ProductFileView $view): JsonResponse
+    public function show(Request $request, Product $product, ProductFileView $view, SoldAgainstFiles $trade): JsonResponse
     {
         $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
         $reader = $request->user();
@@ -192,6 +199,8 @@ final class LegalProductController extends Controller
             ->orderBy('jurisdiction_id')
             ->orderBy('role')
             ->get();
+
+        ['files' => $besideFiles] = $traded = $trade->beside($product, $files, isset($data['as_of']) ? self::asOf($data) : null);
 
         $formulations = ProductFormulation::query()
             ->where('product_id', $product->id)
@@ -214,7 +223,11 @@ final class LegalProductController extends Controller
                 // How the books group it. It says nothing about how a regulator classifies it, and
                 // each file carries that beside its own source.
                 'category' => $category?->complete_name ?? $category?->name,
-                'files' => $files->map(fn (ProductComplianceProfile $file): array => $view->brief($file, self::asOf($data, $file->legalEntity), $reader))->all(),
+                'files' => $files->map(fn (ProductComplianceProfile $file): array => [
+                    ...$view->brief($file, self::asOf($data, $file->legalEntity), $reader),
+                    'trade' => $besideFiles[(int) $file->id],
+                ])->all(),
+                'trade' => ['sales' => $traded['sales'], 'stock' => $traded['stock'], 'countries' => $traded['countries']],
                 'formulations' => $formulations->map(static fn (ProductFormulation $row): array => [
                     ...ProductFileView::formulation($row),
                     'legal_entity_id' => (int) $row->legal_entity_id,

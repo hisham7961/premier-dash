@@ -206,6 +206,9 @@ final class HttpCompanyScopeTest extends TestCase
             'Providers/Legal/RecordSets.php',
             // The same for one filing, over the one company and the one entity it is of.
             'Jobs/RecheckFiling.php',
+            // Asks an authority about one filing, in the one company and the one entity it is of, and writes
+            // down what it hears. It reads no figure and answers nobody.
+            'Jobs/AskAboutFiling.php',
             // Writes notices. Each names what it costs to be told, which the dispatcher asks of every
             // recipient and the notification centre asks again of whoever opens it.
             'Providers/Legal/CentreNotices.php',
@@ -215,6 +218,9 @@ final class HttpCompanyScopeTest extends TestCase
             // Works out one report of a group over the companies that report is of. It is kept, and shown
             // only to whoever holds every one of them and every permission its figures cost.
             'Jobs/RunConsolidation.php',
+            // Asks whether a return for an earlier period was filed, over the companies of the one entity
+            // it looks back at. It answers yes or no and hands back no figure.
+            'Domain/Legal/Obligations/EarlierPeriods.php',
             // Counts for the log what waits, one entity after another, and adds the counts. No line of it
             // says whose anything is.
             'Console/Commands/WatchLegalWork.php',

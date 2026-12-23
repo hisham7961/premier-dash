@@ -101,6 +101,23 @@ final class EngagementInForce
     }
 
     /**
+     * The parts of the legal centre open to this person now, by legal entity.
+     *
+     * @return array<int, list<string>>
+     */
+    public function areasOf(User $user): array
+    {
+        $open = [];
+
+        foreach ($this->actedUnder($user) as $row) {
+            $entity = (int) $row->legal_entity_id;
+            $open[$entity] = array_values(array_unique([...$open[$entity] ?? [], ...$row->areas ?? []]));
+        }
+
+        return $open;
+    }
+
+    /**
      * What this person may do now.
      *
      * Only what the engagement names. What is ticked on the role or on the account itself is not

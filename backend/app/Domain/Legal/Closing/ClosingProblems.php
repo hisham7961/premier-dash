@@ -37,20 +37,36 @@ final class ClosingProblems
         'you_reviewed_it' => ['You reviewed this period, so somebody else has to do this.', 'أنت من راجع هذه الفترة، فيقوم بهذا شخص غيرك.'],
         'you_approved_it' => ['You approved this period, so somebody else has to do this.', 'أنت من اعتمد هذه الفترة، فيقوم بهذا شخص غيرك.'],
         'you_signed_first' => ['You gave the first of the two signatures. The second is somebody else\'s.', 'أنت صاحب التوقيع الأول، والتوقيع الثاني لشخص غيرك.'],
+        // Said of a colleague somebody is about to ask for something.
+        'they_are_to_review_it' => ['That person is named as the reviewer of this period, and whoever answers has worked on it. Ask somebody else.', 'هذا الشخص هو المراجع المعيّن لهذه الفترة، ومن يردّ يكون قد عمل عليها. اطلبها من شخص غيره.'],
+        'they_reviewed_it' => ['That person reviewed this period, and whoever answers has worked on it. Ask somebody else.', 'راجع هذا الشخص هذه الفترة، ومن يردّ يكون قد عمل عليها. اطلبها من شخص غيره.'],
+        'they_approved_it' => ['That person approved this period, and whoever answers has worked on it. Ask somebody else.', 'اعتمد هذا الشخص هذه الفترة، ومن يردّ يكون قد عمل عليها. اطلبها من شخص غيره.'],
+        'the_person_has_no_active_account' => ['That person has no account that is switched on.', 'لا يملك هذا الشخص حساباً مفعّلاً.'],
+        'the_person_is_from_outside' => ['That person is an adviser from outside. They are asked for a review and nothing else.', 'هذا الشخص مستشار من خارج العمل، ويُطلب منه الرأي والمراجعة لا غير.'],
+        'the_person_may_not_read_legal_work' => ['That person\'s role does not open the legal centre, so they would never see this.', 'لا يفتح دور هذا الشخص المركز القانوني، فلن يرى هذا الطلب.'],
+        'the_person_does_not_reach_this_entity' => ['That person cannot open this legal entity, so they would never see this.', 'لا يستطيع هذا الشخص فتح هذا الكيان القانوني، فلن يرى هذا الطلب.'],
+        'the_person_does_not_reach_this_company' => ['That person cannot open this company, so they would never see this.', 'لا يستطيع هذا الشخص فتح هذه الشركة، فلن يرى هذا الطلب.'],
         'reviewer_prepared_it' => ['That person worked on this period, so somebody else has to review it.', 'عمل هذا الشخص على هذه الفترة، فيراجعها شخص غيره.'],
         'reviewer_approved_it' => ['That person approved this period, so somebody else has to review it.', 'اعتمد هذا الشخص هذه الفترة، فيراجعها شخص غيره.'],
 
         // The checklist, and what the accountant still needs.
         'unknown:item_key' => ['That item is not on this period\'s checklist.', 'هذا البند ليس في قائمة هذه الفترة.'],
         'unknown:completion' => ['This item was not marked as done.', 'لم يُسجَّل إنجاز هذا البند.'],
+        'held_by_a_check' => ['A check of the books found something about this and nobody has answered for it. It is listed with the figures of the period. Explain it there, or ask for it to be accepted, and then mark the step as done.', 'وجد فحص الدفاتر أمراً يخص هذه الخطوة ولم يفسّره أحد بعد، وهو مذكور مع أرقام الفترة. فسّره هناك أو اطلب قبوله، ثم سجّل إتمام الخطوة.'],
         'missing:subject' => ['Say what is missing.', 'اذكر ما ينقص.'],
         'missing:subject_ar' => ['Say what is missing in Arabic as well.', 'اذكر ما ينقص بالعربية أيضاً.'],
         'missing:affects' => ['Say what it affects.', 'اذكر ما يتأثر به.'],
         'missing:affects_ar' => ['Say what it affects in Arabic as well.', 'اذكر ما يتأثر به بالعربية أيضاً.'],
         'invalid:due_on' => ['That is not a date.', 'هذا ليس تاريخاً.'],
+        'asked_of_two' => ['Choose a colleague or write who else has it. One question is asked of one of them.', 'اختر زميلاً أو اكتب الجهة التي لديها المعلومة، فالسؤال الواحد يُوجَّه إلى أحدهما.'],
         'unknown:status' => ['Choose how it was settled.', 'اختر كيف حُسم هذا الأمر.'],
         'not_open' => ['This was already settled.', 'حُسم هذا الأمر من قبل.'],
         'missing:answer' => ['Write down the answer that was given.', 'اكتب الجواب الذي ورد.'],
+
+        // What an adviser from outside asked for, and which closing waits for it.
+        'request_not_open' => ['The adviser has an answer to this, or no longer needs it, so no closing waits for it.', 'وصل المستشار الرد على هذا أو لم يعد يحتاج إليه، فلا ينتظره إقفال.'],
+        'request_of_another_closing' => ['Another closing waits for this already.', 'ينتظر هذا إقفالٌ آخر.'],
+        'named_by_the_adviser' => ['The adviser said themselves that they need this for this closing. Answer it, or ask for the closing to go on without it.', 'المستشار نفسه هو من ذكر أنه يحتاج إلى هذا لهذا الإقفال. ردّ عليه، أو اطلب إتمام الإقفال من دونه.'],
 
         // Findings, and their explanations.
         'unknown:finding' => ['There is no such finding on this period.', 'لا توجد ملاحظة كهذه في هذه الفترة.'],
@@ -76,7 +92,7 @@ final class ClosingProblems
         // What is accepted as missing.
         'hold_gone' => ['This no longer holds the close, or it changed after you read it. Read the period again.', 'لم يعد هذا يعطّل الإقفال، أو تغيّر بعد أن قرأته. اقرأ الفترة من جديد.'],
         'cannot_be_accepted' => ['Nobody can accept this. A period that is not over, or books that were never read, leave nothing to sign.', 'لا يملك أحد قبول هذا، ففترة لم تنتهِ أو دفاتر لم تُقرأ لا تترك ما يُوقَّع عليه.'],
-        'cannot_read_what_is_missing' => ['What is missing here is a finding of the ledger checks, and reading it takes permission to see financial figures.', 'النقص هنا مما وجدته فحوص دفتر الأستاذ، والاطلاع عليه يحتاج صلاحية رؤية الأرقام المالية.'],
+        'cannot_read_what_is_missing' => ['What is missing here is a finding of the ledger checks, and reading it takes permission to see the figures it is about.', 'النقص هنا مما وجدته فحوص دفتر الأستاذ، والاطلاع عليه يحتاج صلاحية رؤية الأرقام التي يتعلق بها.'],
         'accepted_already' => ['This was accepted already.', 'سبق قبول هذا.'],
         'exception_over' => ['Nobody asks for this exception any more.', 'لم يعد هذا الاستثناء مطلوباً.'],
         'missing:because' => ['Say why the period is closed without it.', 'اذكر سبب إقفال الفترة من دونه.'],

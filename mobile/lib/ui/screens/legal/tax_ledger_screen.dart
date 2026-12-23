@@ -1,5 +1,6 @@
 /// What a company owes each tax authority for one filing period, what was paid or given back, and
-/// what being late could cost.
+/// what being late could cost. Over every company at once it is what each of them owes, a line a tax
+/// (`balances_of_every.dart`).
 ///
 /// Two authorities are never owed one sum, so nothing here is added up. A payment nobody recorded is
 /// not a payment of nought, and says so. A liability goes when it is paid, or by what is recorded here
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/tax_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/cross_border.dart' show Span;
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/metric.dart';
@@ -20,6 +22,7 @@ import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'balances_of_every.dart';
 import 'common_asks.dart' show today;
 import 'compliance_pieces.dart' show StateChip;
 import 'document_screen.dart';
@@ -55,9 +58,10 @@ class TaxLedgerScreen extends StatelessWidget {
       auth: auth,
       filters: filters,
       entity: true,
+      several: true,
       period: true,
       now: now,
-      follows: const {ViewPart.day},
+      follows: const {ViewPart.day, ViewPart.form},
       stillTakes: StillTakes.liability,
       regions: (context, subject) {
         final desk = TaxDesk(auth, filters, subject);
@@ -66,13 +70,34 @@ class TaxLedgerScreen extends StatelessWidget {
         final chosen = subject.view[ViewPart.day.parameter];
         final asOf = chosen != null && chosen.compareTo(today) < 0 ? chosen : null;
 
+        if (subject.every) {
+          Future<Json> page(int page) =>
+              desk.api.settlements({...subject.period.span, ...subject.view, 'page': page});
+
+          return [
+            AsyncSection<Json>(
+              rows: 5,
+              panel: true,
+              load: () => page(1),
+              builder: (context, answer) => BalancesOfEvery(
+                answer,
+                desk: desk,
+                chosen: chosen,
+                page: page,
+                kindOf: _kindOf,
+                ledger: () => TaxLedgerScreen(auth: auth, filters: filters, now: now),
+              ),
+            ),
+          ];
+        }
+
         return [
           ...ofTheBooks(
             context,
             desk,
             (book) => [
               AsyncSection<Json>(
-                key: ValueKey(book.id),
+                key: ValueKey(book.key),
                 rows: 5,
                 panel: true,
                 load: () => desk.api.settlements({...desk.about, 'as_of': ?asOf}),
@@ -366,7 +391,11 @@ class _Balance extends StatelessWidget {
         if (may)
           ActRow([
             acts.pay(one.row),
-            entry == null ? acts.nameEntry(one.row) : acts.forgetEntry(entry),
+            // Only a company's ledger in Odoo has an entry a tax can be tied to.
+            if (entry != null)
+              acts.forgetEntry(entry)
+            else if (!desk.book!.isOwn)
+              acts.nameEntry(one.row),
             acts.change(one.row),
           ], done: (done) => settled(context, done)),
       ],

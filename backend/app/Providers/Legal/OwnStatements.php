@@ -68,8 +68,8 @@ final class OwnStatements
 
         return match (true) {
             $statement->withheldBecause !== null => Metric::missing($statement->withheldBecause['reason'], $statement->withheldBecause['en'], $statement->withheldBecause['ar']),
-            // A line these statements do not have is one that splits the expenses by what they were for.
-            $held === null => OwnBooks::doNotSay(OwnBooks::COSTS),
+            // A line these statements do not have splits the expenses by what they were for, or tells one kind of account from another.
+            $held === null => OwnBooks::doNotSay(in_array($line, ['cost_of_sales', 'gross_profit'], true) ? OwnBooks::COSTS : OwnBooks::KINDS),
             default => Metric::ok(Money::of((string) $held->amount('amount'), (string) $statement->currency)),
         };
     }
@@ -91,7 +91,7 @@ final class OwnStatements
         }
 
         if ($kind === FinancialStatements::PROFIT_AND_LOSS) {
-            return $read->isWhole() ? null : $read->whyNotWhole();
+            return $read->whyNoResult();
         }
 
         if ($first === null || $first > $to) {
@@ -195,8 +195,7 @@ final class OwnStatements
     {
         $before = ProfitAndLoss::comparable(DateRange::of($from, $to));
         $prior = OwnBooks::over($entity, $before->startDate(), $before->endDate());
-        // Months before there was a company have nothing in them to compare with, not nought.
-        $isKnown = $prior !== null && $prior->months > 0 && $prior->isWhole() && OwnBooks::areAllIn($entity, $currency, $before->endDate());
+        $isKnown = $prior !== null && $prior->whyNoResult() === null && OwnBooks::areAllIn($entity, $currency, $before->endDate());
 
         $now = self::results(OwnBooks::balances($entity, $from, $to));
         $then = $isKnown ? self::results(OwnBooks::balances($entity, $before->startDate(), $before->endDate())) : [];

@@ -46,10 +46,34 @@ String together(Strings strings, List<Object?> parts) => [
     if (kept(part).isNotEmpty) kept(part),
 ].join(strings.isArabic ? '، ' : ', ');
 
+/// A sanctions list by who publishes it and the date it bears, which says how far to trust it.
+String listCalled(Strings strings, Formats formats, Object? list) => switch (mapOf(list)) {
+  {'published_on': final String on} && final one => together(strings, [
+    said(strings, one, 'publisher'),
+    formats.date(on),
+  ]),
+  final one when one.isNotEmpty => together(strings, [
+    said(strings, one, 'publisher'),
+    strings('legal.compliance.screening.undatedList'),
+  ]),
+  _ => '',
+};
+
+/// As whom a list names a party somebody confirmed, and who confirmed it when.
+String listedAs(Strings strings, Formats formats, Json mark) =>
+    strings('legal.compliance.listed.as', {
+      'name': kept(mark['name_on_list']),
+      'reference': kept(mark['reference']),
+      'list': listCalled(strings, formats, mark),
+      'who': kept(mark['confirmed_by']),
+      'when': formats.date('${mark['confirmed_at']}'),
+    });
+
 /// A duty by its name and its period, because the same one falls due every quarter.
 String forPeriod(Strings strings, Formats formats, String title, Json row) => together(strings, [
   title,
-  formats.range(row['period_start'] as String?, row['period_end'] as String?),
+  formats.range(row['period_start'] as String?, row['period_end'] as String?) ??
+      (row['due_on'] == null ? null : formats.date('${row['due_on']}')),
 ]);
 
 /// The words for one value of a closed list the server sent.
@@ -119,6 +143,7 @@ List<(Signal, String, int)> attentionOf(Json area) {
   return [
     (Signal.danger, 'expired', countOf(entries['expired'])),
     (Signal.danger, 'notMet', countOf(requirements['not_met'])),
+    (Signal.danger, 'listed', countOf(waiting['listed'])),
     (Signal.danger, 'faults', countOf(waiting['faults'])),
     (Signal.warning, 'names', countOf(waiting['names'])),
     (Signal.warning, 'notCounted', countOf(entries['not_counted'])),
@@ -341,6 +366,20 @@ String entryName(Strings strings, Json kind, Json record) {
       : '';
 
   return summary.isEmpty ? kept(said(strings, record)) : summary;
+}
+
+/// An entry among others to choose from: its title, its own number, the day of something that
+/// happened, and what kind it is where the title does not say so.
+String entryChoice(Strings strings, Formats formats, Json record) {
+  final (name, kind) = (said(strings, record), said(strings, record, 'kind_label'));
+  final day = record['occurred_at'] ?? record['known_at'];
+  final words = together(strings, [
+    name,
+    record['reference'],
+    if (day != null) formats.date('$day'),
+  ]);
+
+  return name == kind ? words : '$words ($kind)';
 }
 
 /// An entry's own number for itself, after what its register calls it: `Permit number TL-7`.

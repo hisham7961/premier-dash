@@ -65,8 +65,11 @@ final class ReportDefinition implements JsonSerializable
     /** Any table can be saved as these, a view somebody built on screen included. */
     public const TABLE_FORMATS = ['csv', 'xlsx', 'pdf'];
 
-    /** And these, for a report whose columns are declared, which is what the file is checked against. */
-    public const DATA_FORMATS = [...self::TABLE_FORMATS, 'xml', 'json'];
+    /** Read by a program. The columns are declared, and the file is checked against them. */
+    public const PROGRAM_FORMATS = ['xml', 'json'];
+
+    /** What a report whose columns are declared can be saved as. */
+    public const DATA_FORMATS = [...self::TABLE_FORMATS, ...self::PROGRAM_FORMATS];
 
     /** And these only for a filing, because they need every figure to have a name in a taxonomy. */
     public const TAXONOMY_FORMATS = ['xbrl', 'ixbrl'];

@@ -612,12 +612,12 @@ final class WithholdingScheduleTest extends TestCase
             $noTax['lines'][0]['base']['value'], $noTax['lines'][0]['tax']['value'], $noTax['lines'][0]['working'], $noTax['balances'],
         ]);
         self::assertSame([Unavailable::NOT_PERMITTED, Unavailable::NOT_PERMITTED], [$noTax['lines'][0]['tax']['reason'], $noTax['figures']['to_withhold']['reason']]);
-        self::assertStringNotContainsString('150', (string) json_encode($noTax['lines']));
+        self::assertFigureNowhere('150', $noTax['lines']);
 
         $noDocuments = $this->schedule(as: $this->someoneWith([Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]));
         self::assertNull($noDocuments['lines']);
         self::assertSame(['150.000', Unavailable::NOT_PERMITTED], [$noDocuments['figures']['to_withhold']['value'], $noDocuments['figures']['base']['reason']]);
-        self::assertStringNotContainsString('1000', (string) json_encode($noDocuments));
+        self::assertFigureNowhere('1000', $noDocuments);
 
         $this->ask($this->reader, 'GET', $this->path())->assertForbidden();
     }

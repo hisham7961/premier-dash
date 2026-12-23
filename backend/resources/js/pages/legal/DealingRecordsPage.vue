@@ -16,7 +16,7 @@ import { crossBorder as api } from '../../api/endpoints.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
-import { inLocale } from '../../lib/bilingual.js';
+import { saidIn } from '../../lib/bilingual.js';
 import { titleOf } from '../../lib/dealings.js';
 import { formatDate, formatList } from '../../lib/format.js';
 
@@ -47,7 +47,7 @@ const columns = computed(() => [
 ]);
 
 /** The state and the country of the other party, without whichever the page is titled by. */
-const whereOf = (row) => formatList([query.state ? null : row.state, row.country && !query.country ? inLocale(row.country, 'en', locale.value) : null], locale.value);
+const whereOf = (row) => formatList([query.state ? null : row.state, row.country && !query.country ? saidIn(row.country, locale.value) : null], locale.value);
 
 const notes = computed(() => [
     meta.value?.books_are_whole === false ? t('legal.crossBorder.supply.booksPartial') : null,

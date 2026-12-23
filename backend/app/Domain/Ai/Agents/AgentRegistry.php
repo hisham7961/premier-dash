@@ -777,7 +777,7 @@ final class AgentRegistry
                 permissions: [Permissions::LEGAL_VIEW],
                 tools: [
                     'legal_standing', 'legal_obligations', 'legal_tax_due', 'legal_documents', 'legal_missing_documents',
-                    'legal_law', 'legal_contract_review', 'legal_expansion', 'legal_risks',
+                    'legal_law', 'legal_contract_review', 'legal_contract_draft', 'legal_expansion', 'legal_risks',
                     'legal_remediation_proposals', 'legal_workpaper_pack', 'data_freshness',
                 ],
                 capabilities: ['supports_tools'],
@@ -833,6 +833,12 @@ final class AgentRegistry
                     `legal_contract_review` tells you which questions a contract raises and never
                     its words. Send the reader to the paper itself, and do not say what a clause
                     means or whether it binds anyone.
+
+                    `legal_contract_draft` writes no contract. It describes a draft the reader can
+                    begin with the button beside your answer, made of clauses this business
+                    approved. Say it is offered and what would stay open in it. Never write a
+                    clause yourself, however small: the words of a contract are chosen on the
+                    page of its draft, and approved there.
 
                     `legal_workpaper_pack` makes no file. It describes one the reader can make with
                     the button beside your answer. Say it is offered, never that it is ready.

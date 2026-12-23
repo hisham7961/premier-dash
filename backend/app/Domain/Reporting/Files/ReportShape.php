@@ -33,7 +33,7 @@ final class ReportShape
 
     private const XSD = 'http://www.w3.org/2001/XMLSchema';
 
-    /** @param list<array{id: string, type: string, optional: bool}> $columns */
+    /** @param list<array{id: string, type: string, optional: bool, one_of?: list<string>, name?: ?string}> $columns */
     private function __construct(public readonly string $id, private readonly array $columns) {}
 
     public static function of(ReportDefinition $report): self
@@ -45,11 +45,22 @@ final class ReportShape
         ], $report->columns));
     }
 
-    /** @param array<string, string> $columns column id to its type, for a table no report declares */
-    public static function declared(string $id, array $columns): self
+    /**
+     * For a table no report declares.
+     *
+     * @param  array<string, string|list<string>>  $columns  column id to its type, or to the words it is one of
+     * @param  array<string, string>  $names  what a column is called, for whoever reads the shape
+     */
+    public static function declared(string $id, array $columns, array $names = []): self
     {
         return new self($id, array_map(
-            static fn (string $column, string $type): array => ['id' => $column, 'type' => $type, 'optional' => false],
+            static fn (string $column, string|array $type): array => [
+                'id' => $column,
+                'type' => is_array($type) ? 'text' : $type,
+                'optional' => false,
+                'one_of' => is_array($type) ? $type : [],
+                'name' => $names[$column] ?? null,
+            ],
             array_keys($columns),
             array_values($columns),
         ));
@@ -90,12 +101,14 @@ final class ReportShape
         $required = [];
 
         foreach ($this->columns as $column) {
-            $properties[$column['id']] = ['type' => ['string', 'null']] + match (self::kind($column['type'])) {
+            $name = $column['name'] ?? null;
+            $words = $column['one_of'] ?? [];
+            $properties[$column['id']] = ($name === null ? [] : ['title' => $name]) + ($words !== [] ? ['enum' => $words] : ['type' => ['string', 'null']] + match (self::kind($column['type'])) {
                 'decimal' => ['pattern' => self::DECIMAL],
                 'integer' => ['pattern' => '^-?\d+$'],
                 'date' => ['pattern' => self::DATE],
                 default => [],
-            };
+            });
 
             if (! $column['optional']) {
                 $required[] = $column['id'];
@@ -122,6 +135,14 @@ final class ReportShape
             return $node;
         };
 
+        $oneOf = static function (\DOMNode $parent, array $words) use ($element): void {
+            $restriction = $element($element($parent, 'simpleType'), 'restriction', ['base' => 'xs:string']);
+
+            foreach ($words as $word) {
+                $element($restriction, 'enumeration', ['value' => $word]);
+            }
+        };
+
         $schema = $element($document, 'schema', [
             'targetNamespace' => $this->namespace(),
             'elementFormDefault' => 'qualified',
@@ -136,22 +157,26 @@ final class ReportShape
         $row = $element($element($element($rows, 'element', ['name' => 'row', 'minOccurs' => '0', 'maxOccurs' => 'unbounded']), 'complexType'), 'sequence');
 
         foreach ($this->columns as $column) {
-            $element($row, 'element', [
+            $words = $column['one_of'] ?? [];
+            $field = $element($row, 'element', [
                 'name' => $column['id'],
-                'type' => 'xs:'.self::kind($column['type']),
-                'nillable' => 'true',
+                ...($words === [] ? ['type' => 'xs:'.self::kind($column['type']), 'nillable' => 'true'] : []),
                 'minOccurs' => $column['optional'] ? '0' : '1',
             ]);
+
+            if (($column['name'] ?? null) !== null) {
+                $element($element($field, 'annotation'), 'documentation')->textContent = $column['name'];
+            }
+
+            if ($words !== []) {
+                $oneOf($field, $words);
+            }
         }
 
         $element($body, 'element', ['name' => 'row_count', 'type' => 'xs:nonNegativeInteger']);
 
         foreach (['class' => ArtifactClass::ALL, 'language' => ['en', 'ar']] as $name => $values) {
-            $restriction = $element($element($element($report, 'attribute', ['name' => $name, 'use' => 'required']), 'simpleType'), 'restriction', ['base' => 'xs:string']);
-
-            foreach ($values as $value) {
-                $element($restriction, 'enumeration', ['value' => $value]);
-            }
+            $oneOf($element($report, 'attribute', ['name' => $name, 'use' => 'required']), $values);
         }
 
         return (string) $document->saveXML();

@@ -44,8 +44,8 @@ const foundIn = (row) => t('legal.document.matched', {
     places: formatList(row.matched_in.map((place) => t(`legal.document.matchedIn.${place}`)), locale.value),
 });
 const ending = (row) => endsIn(row.expiry, { t, tn });
-/** An audit report has no end date to be missing, so its row does not say that it lacks one. */
-const mayEnd = (row) => row.expiry?.expires_on || (words.read('documents')?.expirable_categories ?? []).includes(row.classification);
+/** An audit report has no end date to be missing, nor has a contract nobody signed, so their rows do not say that they lack one. */
+const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (words.read('documents')?.expirable_categories ?? []).includes(row.classification));
 </script>
 
 <template>

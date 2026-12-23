@@ -55,7 +55,7 @@ final class AccountRoleController extends Controller
                     ->values()->all(),
                 'named' => count(array_filter(array_column($accounts, 'role'))),
                 'note' => 'Kept in Premier and never written to Odoo. An account with no role here is left out of the checks that need one.',
-                'note_ar' => 'يُحفَظ في بريميير ولا يُكتَب في أودو إطلاقاً. والحساب الذي لا دور له هنا لا يدخل في الفحوص التي تحتاج إلى دور.',
+                'note_ar' => 'يُحفَظ في بريمير ولا يُكتَب في أودو إطلاقاً. والحساب الذي لا دور له هنا لا يدخل في الفحوص التي تحتاج إلى دور.',
             ],
         ]);
     }

@@ -69,7 +69,9 @@ final readonly class RegisterRows implements LegalReports
             return $this->rules($scope);
         }
 
-        return array_merge(...array_map(function (LegalEntity $entity) use ($report, $scope): array {
+        $licences = $report === self::LICENCES ? $this->licences->everyOne($scope) : [];
+
+        return array_merge(...array_map(function (LegalEntity $entity) use ($report, $scope, $licences): array {
             $part = self::KEPT_BY[$report] ?? null;
 
             $isOff = $part !== null && ! $this->states->isOn($part, (int) $entity->id);
@@ -80,7 +82,7 @@ final readonly class RegisterRows implements LegalReports
 
             $rows = match ($report) {
                 self::DUTIES => $this->duties($entity),
-                self::LICENCES => self::of($this->licences->everyOne($scope), $entity, self::licence(...)),
+                self::LICENCES => self::of($licences, $entity, self::licence(...)),
                 self::CASES => self::of($this->cases->everyOpen($scope), $entity, self::matter(...)),
                 self::FILINGS => $this->filings($entity),
             };
@@ -192,7 +194,7 @@ final readonly class RegisterRows implements LegalReports
 
                 return [
                     ...self::whose($entity),
-                    'books' => $filing->company?->displayName(),
+                    ...self::both('books', ['en' => $filing->whose()->displayName(), 'ar' => $filing->whose()->displayName('ar')]),
                     ...self::both('place', self::placeNamed(TowerScope::placed($filing->jurisdiction))),
                     ...self::both('authority', ['en' => $filing->authority?->name, 'ar' => $filing->authority?->name_ar]),
                     ...self::both('filing', $filing->obligation?->called() ?? self::say('filing')),

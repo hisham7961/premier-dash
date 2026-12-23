@@ -15,6 +15,7 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../widgets/primitives.dart';
+import 'account_sync_screen.dart';
 import 'analytics_screens.dart';
 import 'assistant_screen.dart';
 import 'cash_flow_screen.dart';
@@ -24,10 +25,12 @@ import 'dashboard_screen.dart';
 import 'dashboards_screen.dart';
 import 'data_quality_screen.dart';
 import 'legal/control_tower_screen.dart';
+import 'legal/legal_modules.dart';
 import 'legal/portal_screen.dart';
 import 'definitions_screen.dart';
 import 'explorer_screen.dart';
 import 'insights_screen.dart';
+import 'named_pages.dart';
 import 'outlook_screen.dart';
 import 'exports_screen.dart';
 import 'list_screens.dart';
@@ -37,6 +40,7 @@ import 'brands_screen.dart';
 import 'budgets_screen.dart';
 import 'decisions_screen.dart';
 import 'what_if_screen.dart';
+import 'comparison_screen.dart';
 import 'concentration_screen.dart';
 import 'reorder_screen.dart';
 import 'reports_screen.dart';
@@ -56,6 +60,11 @@ class ShellScreen extends StatefulWidget {
   final AuthController auth;
   final FiltersController filters;
   final SettingsController settings;
+
+  /// The tabs and the menu around [context], for the search to find by their names. Nothing outside
+  /// the shell.
+  static List<NamedPage> pagesAt(BuildContext context) =>
+      context.findAncestorStateOfType<_ShellScreenState>()?._named() ?? const [];
 
   @override
   State<ShellScreen> createState() => _ShellScreenState();
@@ -230,6 +239,15 @@ class _ShellScreenState extends State<ShellScreen> {
     };
   }
 
+  /// The first page of the legal center that is this reader's, which is where its one entry leads.
+  LegalModule? get _center {
+    final user = widget.auth.user;
+
+    return user == null || user.fromOutside
+        ? null
+        : wayIntoTheCenter(user.canSomewhere, off: user.partsOff);
+  }
+
   /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
   /// a reader who has learned one client has learned the other, and of that what this reader may open.
   List<(String, List<_Entry>)> _menu() {
@@ -298,10 +316,10 @@ class _ShellScreenState extends State<ShellScreen> {
           ),
         ],
       ),
+      // One entry for the whole Legal & Compliance Center, directly under the overview, as on the web.
+      // Its other pages are reached from inside it, by the navigation `LegalNav` draws at the top of
+      // each. [_leadsTo] says where the entry leads for this reader.
       (
-        // One entry for the whole Legal & Compliance Center, directly under the overview, as on the
-        // web. Its other pages are reached from inside it, by the navigation `LegalNav` draws at the
-        // top of each.
         'nav.groupCompliance',
         [
           (
@@ -436,7 +454,7 @@ class _ShellScreenState extends State<ShellScreen> {
             Icons.search_rounded,
             'nav.search',
             null,
-            () => SearchScreen(auth: widget.auth, filters: widget.filters),
+            () => SearchScreen(auth: widget.auth, filters: widget.filters, pages: _named()),
           ),
           (
             Icons.summarize_outlined,
@@ -474,6 +492,20 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.dataQuality',
             'admin.view_sync_health',
             () => DataQualityScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          // How the reading of each Odoo account goes, and whether what is kept here says the same
+          // as that Odoo.
+          (
+            Icons.sync_rounded,
+            'nav.synchronisation',
+            'admin.view_sync_health',
+            () => AccountSyncScreen(auth: widget.auth),
+          ),
+          (
+            Icons.compare_arrows_rounded,
+            'reconciliation.title',
+            'admin.view_sync_health',
+            () => ComparisonScreen(auth: widget.auth),
           ),
           // Beside Data Quality, because it answers the question one layer further back: not
           // "what in the mirror is wrong" but "which Odoo account is this mirror of, and is
@@ -522,15 +554,24 @@ class _ShellScreenState extends State<ShellScreen> {
     // left with nothing in it takes its heading with it — the web navigation does the same.
     return [
       for (final (heading, entries) in groups)
-        if (entries.any((entry) => _allowed(entry.$3)))
-          (
-            heading,
-            [
-              for (final entry in entries)
-                if (_allowed(entry.$3)) entry,
-            ],
-          ),
+        if ([for (final entry in entries) ?_leadsTo(entry)] case final own when own.isNotEmpty)
+          (heading, own),
     ];
+  }
+
+  /// An entry as it is for this reader, or null where it is not theirs.
+  ///
+  /// The legal center is one entry for whoever may open any page of it. It leads to the first of those
+  /// that is theirs, which for whoever may read the center is its overview, as the row says.
+  _Entry? _leadsTo(_Entry entry) {
+    final (icon, key, permission, _) = entry;
+    if (key != 'nav.legal') return _allowed(permission) ? entry : null;
+
+    return switch (_center) {
+      null => null,
+      LegalModule.overview => entry,
+      final center => (icon, key, null, () => center.screen(widget.auth, widget.filters)),
+    };
   }
 
   /// All there is beside an adviser's own page. Whatever else this app has would refuse them.
@@ -586,14 +627,15 @@ class _ShellScreenState extends State<ShellScreen> {
       return PortalScreen(auth: widget.auth, filters: widget.filters);
     }
     if (!_allowed('dashboard.view')) {
-      if (_allowed('legal.view')) {
-        return ControlTowerScreen(auth: widget.auth, filters: widget.filters);
+      if (_center == LegalModule.overview) {
+        return LegalModule.overview.screen(widget.auth, widget.filters);
       }
       if (const ['sales.view', 'finance.view', 'inventory.view'].any(_allowed)) return null;
 
       for (final (_, entries) in _menu()) {
-        for (final (_, _, permission, page) in entries) {
-          if (permission != null) return page();
+        for (final (_, key, permission, page) in entries) {
+          // What everybody may open is nowhere to start.
+          if (permission != null || key == 'nav.legal') return page();
         }
       }
     }
@@ -665,16 +707,48 @@ class _ShellScreenState extends State<ShellScreen> {
     );
   }
 
+  /// The tabs and the menu by their names, in the words of this business where it has its own. The
+  /// search does not find itself.
+  List<NamedPage> _named() {
+    final strings = Strings.of(context);
+    NamedPage called(String key, String group, void Function(BuildContext context) open) {
+      final own = _destination(strings, key);
+
+      return NamedPage.called(
+        strings,
+        [key],
+        within: [group],
+        title: own == strings(key) ? null : own,
+        open: open,
+      );
+    }
+
+    return [
+      for (final (name, _, _, _) in _tabs())
+        called(name, 'nav.groupAnalytics', (_) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          setState(() => _tab = name);
+        }),
+      for (final (group, entries) in _menu())
+        for (final (_, key, _, page) in entries)
+          if (key != 'nav.search')
+            called(
+              key,
+              group,
+              (context) =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page())),
+            ),
+    ];
+  }
+
   /// The permission that reaches the administration section at all, whatever is inside it.
   static const String _adminSection = 'admin.view';
 
   /// How much larger than normal the reader has asked their text to be.
   static double _textScale(BuildContext context) => MediaQuery.textScalerOf(context).scale(12) / 12;
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
+  /// The tabs: the name of each, its page and its two icons.
+  List<(String, Widget, Widget, Widget)> _tabs() {
     // A tab the role cannot open is absent, as a row of the menu is.
     final tabs = <(String, Widget, Widget, Widget)>[
       if (_home() case final Widget home)
@@ -708,6 +782,14 @@ class _ShellScreenState extends State<ShellScreen> {
           const Icon(Icons.inventory_rounded),
         ),
     ];
+
+    return tabs;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final tabs = _tabs();
     final index = max(0, tabs.indexWhere((tab) => tab.$1 == _tab));
 
     return Scaffold(

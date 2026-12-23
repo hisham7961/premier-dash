@@ -28,6 +28,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\LegalDocumentView;
 use App\Http\Support\ListAcross;
 use App\Http\Support\SpokenValidator;
+use App\Http\Support\WorkflowRunView;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
@@ -247,10 +248,11 @@ class ComplianceRegisterController extends Controller
 
         // A paper that may name somebody is shown by its number to whoever may not read the name.
         $mention = $this->papers->mentions([$document], $reader)[0] ?? null;
-        $people = RecordDisclosure::visibleTo($reader)->people;
+        $may = RecordDisclosure::visibleTo($reader);
+        $people = $may->people;
         $first = [
             'legal_document_id' => (int) $document->id,
-            'fields' => $people ? $this->readings->toBeginWith($document, $kind, $people) : [],
+            'fields' => $people ? $this->readings->toBeginWith($document, $kind, $may) : [],
         ];
 
         return response()->json(['data' => [
@@ -434,10 +436,12 @@ class ComplianceRegisterController extends Controller
                 'under_it' => $children->map(static fn (ComplianceRecord $child): array => $records->line($child))->values()->all(),
                 'requirements' => $about->map(static fn (ComplianceRequirement $row): array => $requirements->line($row))->values()->all(),
                 'notices' => $drafts->map(static fn (ComplianceNotice $notice): array => $notices->payload($notice))->values()->all(),
-                'from_its_paper' => $this->fromItsPaper($record, $records->people),
+                'from_its_paper' => $this->fromItsPaper($record, $records),
                 'may' => $this->openMoves($record),
                 // Who was asked to review it, by when, and whether they did.
                 'work' => WorkAbout::of($record, $reader),
+                // The steps begun about it: how far they got and whose turn it is.
+                'runs' => WorkflowRunView::about($record),
             ],
             'meta' => [
                 'legal_entity_id' => (int) $record->legal_entity_id,
@@ -455,11 +459,12 @@ class ComplianceRegisterController extends Controller
      * What was read in the paper this entry rests on, beside what the entry says.
      *
      * The words of a paper, and what was read out of them, are for whoever may read the names in
-     * them. Anybody else is told how much waits, and not what.
+     * them, and an amount for whoever may see the money as well. Anybody else is told how much waits,
+     * and not what.
      *
      * @return array<string, mixed>|null
      */
-    private function fromItsPaper(ComplianceRecord $record, bool $people): ?array
+    private function fromItsPaper(ComplianceRecord $record, RecordDisclosure $may): ?array
     {
         $kind = $record->definition();
 
@@ -469,12 +474,15 @@ class ComplianceRegisterController extends Controller
         }
 
         $readings = $this->readings->of($record);
+        $shown = array_filter($readings, static fn (PaperReading $one): bool => $may->people && (! $one->money || $may->moneyInPapers));
 
         return [
             'read' => $this->readings->wereRead($record),
-            'withheld' => ! $people,
+            'from_a_picture' => $record->document->attachment?->readFromAPicture() === true,
+            'withheld' => ! $may->people,
+            'amounts_withheld' => $may->people ? count($readings) - count($shown) : 0,
             'waiting' => PaperReadings::waiting($readings),
-            'readings' => $people ? array_map(static fn (PaperReading $one): array => $one->toArray($kind), $readings) : [],
+            'readings' => array_values(array_map(static fn (PaperReading $one): array => $one->toArray($kind), $shown)),
         ];
     }
 

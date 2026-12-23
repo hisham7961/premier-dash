@@ -7,9 +7,10 @@ import '../../../core/formats.dart';
 import '../../../core/money.dart' show Decimal;
 import '../../../l10n/strings.dart';
 import '../../../models/filings.dart';
+import '../../../models/json.dart' show mapOrNull;
 import '../../../models/papers.dart';
 import '../../../models/records.dart' show Company;
-import '../../../state/legal_scope.dart' show booksAreKept;
+import '../../../state/legal_scope.dart' show booksAreKept, isNotOnOdoo, ownBooks;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../reports_screen.dart';
@@ -29,11 +30,19 @@ String versionName(Strings strings, Json row) {
       : name;
 }
 
-/// "PDF, in Arabic": what a document is told from the others by.
-String documentName(Strings strings, Json document) => strings('legal.filing.documents.called', {
-  'format': isolated(formatName(document['format'])),
-  'language': strings('legal.filing.documents.in.${document['language']}'),
-});
+/// "PDF, in Arabic", or the authority's own layout where it is in one: what a document is told from
+/// the others by.
+String documentName(Strings strings, Json document) {
+  final format = isolated(formatName(document['format']));
+  final layout = inLanguage(strings, document['layout'], document['layout_ar']);
+
+  return layout == null
+      ? strings('legal.filing.documents.called', {
+          'format': format,
+          'language': strings('legal.filing.documents.in.${document['language']}'),
+        })
+      : strings('legal.filing.documents.laidOut', {'format': format, 'layout': isolated(layout)});
+}
 
 /// A figure with every decimal the server sent: a filing is copied from here digit by digit.
 String exactly(Formats formats, Object? raw) {
@@ -81,19 +90,50 @@ String reportDays(Strings strings, Formats formats, Json report) => report['rang
     ? formats.range('${report['start']}', '${report['end']}') ?? ''
     : strings('range.${report['range']}');
 
-/// The companies whose books an entity answers for, among those this reader has.
-List<Company> booksOfEntity(Desk desk) => [
+/// One set of books an entity answers for: those of a company on Odoo, or the ones the entity keeps by
+/// itself. The second are no company's, so they have no number, and a question asked without a
+/// company's number is about them.
+class Book {
+  const Book.of(Company this._company) : _entity = const {};
+  const Book.own(this._entity) : _company = null;
+
+  final Company? _company;
+  final Json _entity;
+
+  int? get id => _company?.id;
+  bool get isOwn => _company == null;
+
+  /// What it is chosen by among the others.
+  int get key => id ?? ownBooks;
+
+  /// Null where nobody recorded in which one the books are kept.
+  String? get currency => _company?.currency ?? _entity['functional_currency'] as String?;
+
+  /// The company's name. Books of its own beside those of a company that came later say that they are
+  /// from before.
+  String called(Strings strings) =>
+      _company?.displayName ??
+      (isNotOnOdoo(_entity)
+          ? legalEntityName(strings, _entity)
+          : strings('legal.frame.ownBooksBefore'));
+}
+
+/// The books an entity answers for, among those this reader has. Its own stand beside a company's for
+/// as long as something is recorded over them, and are left out of what only Odoo can answer.
+List<Book> booksOfEntity(Desk desk, {bool onOdoo = false}) => [
   for (final link in rowsOf(desk.entity['company_links']))
     if (link['link_state'] == 'verified')
-      ...desk.companies.where((company) => company.id == link['company_id']),
+      for (final company in desk.companies)
+        if (company.id == link['company_id']) Book.of(company),
+  if (!onOdoo && mapOrNull(desk.entity['own_books']) != null) Book.own(desk.entity),
 ];
 
 /// The books a page reads: the ones chosen last, or the first of the entity's.
-Company? bookInUse(Desk desk) {
-  final books = booksOfEntity(desk);
-  final chosen = desk.filters.legal.booksCompanyIn(desk.entity);
+Book? bookInUse(Desk desk, {bool onOdoo = false}) {
+  final books = booksOfEntity(desk, onOdoo: onOdoo);
 
-  return books.where((company) => company.id == chosen).firstOrNull ?? books.firstOrNull;
+  return books.where((book) => book.key == desk.filters.legal.books).firstOrNull ??
+      books.firstOrNull;
 }
 
 /// Why there is no book to read. [none] is the page's own sentence, for an entity nobody keeps books
@@ -101,34 +141,39 @@ Company? bookInUse(Desk desk) {
 String withoutBooks(Strings strings, Desk desk, String none) =>
     strings(booksAreKept(desk.entity) ? 'legal.frame.closedBooks' : none);
 
-/// Asks whose books to read, where the entity answers for several companies.
+/// Asks which books to read, where the entity answers for several.
 class BookChoice extends StatelessWidget {
-  const BookChoice(this.desk, {super.key});
+  const BookChoice(this.desk, {super.key, this.onOdoo = false});
 
   final Desk desk;
+  final bool onOdoo;
 
   @override
   Widget build(BuildContext context) {
-    final books = booksOfEntity(desk);
+    final strings = Strings.of(context);
+    final books = booksOfEntity(desk, onOdoo: onOdoo);
     if (books.length < 2) return const SizedBox.shrink();
 
     return ChoiceMenu<int>(
-      value: bookInUse(desk)!.id,
-      label: Strings.of(context)('legal.filing.books'),
-      choices: [for (final company in books) (company.id, company.displayName)],
-      onChanged: (id) {
-        if (id != null) desk.filters.legal.chooseBooks(id);
+      value: bookInUse(desk, onOdoo: onOdoo)!.key,
+      label: strings('legal.filing.books'),
+      choices: [for (final book in books) (book.key, book.called(strings))],
+      onChanged: (key) => switch (key) {
+        null => null,
+        ownBooks => desk.filters.legal.chooseOwnBooks(desk.entityId),
+        final company => desk.filters.legal.chooseBooks(company),
       },
     );
   }
 }
 
-/// Opens a report of the centre on one company's books and these days, which are chosen there first.
+/// Opens a report of the centre on one set of books and these days, which are chosen there first. The
+/// own books of an entity are in it whichever companies are chosen, so those stay as they are.
 Future<void> openReport(
   BuildContext context,
   Desk desk,
   String report, {
-  required int company,
+  required int? company,
   required String from,
   required String to,
 }) {
@@ -137,7 +182,7 @@ Future<void> openReport(
       preset: 'custom',
       customStart: DateTime.parse(from),
       customEnd: DateTime.parse(to),
-      companies: {company},
+      companies: company == null ? desk.filters.companyIds : {company},
       tax: desk.filters.tax,
       currency: desk.filters.currency,
     );

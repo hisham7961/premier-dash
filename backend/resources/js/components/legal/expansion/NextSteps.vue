@@ -1,0 +1,45 @@
+<script setup>
+/*
+ * Remarks one under the other in the order they matter, each with what it rests on beside it, so that
+ * a reader can check it before doing it.
+ */
+import RestsOn from './RestsOn.vue';
+import { isolateFigures } from '../../figureText.js';
+import { inLanguage } from '../../../lib/legalRisk.js';
+import { useI18n } from '../../../i18n/index.js';
+
+defineProps({
+    /** `{ key, statement, statement_ar, rests_on }`. */
+    remarks: { type: Array, required: true },
+    company: { type: Number, default: null },
+});
+
+const { locale } = useI18n();
+</script>
+
+<template>
+  <ol class="steps">
+    <li v-for="remark in remarks" :key="remark.key">
+      <p class="steps__says">{{ isolateFigures(inLanguage(locale, remark.statement, remark.statement_ar)) }}</p>
+      <RestsOn v-if="remark.rests_on.length > 0" :on="remark.rests_on" :company="company" />
+    </li>
+  </ol>
+</template>
+
+<style scoped>
+.steps {
+    container-type: inline-size;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+.steps > li { display: grid; gap: 8px 28px; padding: 13px 16px; }
+.steps > li + li { border-block-start: 1px solid var(--border); }
+.steps__says { margin: 0; max-width: 40rem; font-size: 14px; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; }
+@container (min-width: 46rem) {
+    .steps > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+</style>

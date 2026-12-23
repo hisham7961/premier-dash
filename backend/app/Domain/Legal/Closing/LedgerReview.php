@@ -17,7 +17,8 @@ use App\Models\ClosingPeriod;
  *
  * - **Not checked is never clean.** A check that could not look goes in `not_checked` with its
  *   reason. `findings` carries every check that ran, clean ones included, and each row says which
- *   it was in `status`.
+ *   it was in `status`. A row of `not_checked` with `required` false is one a close is asked against
+ *   where the business keeps what it needs: it is said, and it holds nothing.
  * - **The answer does not depend on who is asking.** An approval is bound to it, so it has to be
  *   the same for everybody. What one reader may be shown is decided by {@see ClosingReadiness}.
  */
