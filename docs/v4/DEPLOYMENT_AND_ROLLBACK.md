@@ -651,7 +651,7 @@ waits in the two is done by nobody there. After A it is done when this release c
 ## 8. What was tried, and what could not be
 
 On 23 December 2026, PostgreSQL 16.16, Redis 7, PHP 8.3.6, on one development machine that others used at
-the same time. Invented records throughout. The new release was the branch at `906a9d86` in the lines with
+the same time. Invented records throughout. The new release was the branch at `43096c21` in the lines with
 a star and at `60612108` in the others, unless a line names another commit.
 
 | Rehearsal | What came of it |
@@ -659,16 +659,16 @@ a star and at `60612108` in the others, unless a line names another commit.
 | `main` at `d61d8c7` set up, filled by its own demo year and with invented records in 127 of its 128 tables: 44,000 records | the starting point |
 | Its own `scripts/backup.sh` | Three files, no stored files. That is why section 1 uses the new ones |
 | The new `backup.sh` and `restore.sh` from a second checkout | 1.8 seconds, five files. Drill 3.8 seconds: 129 tables and 32 stored files verified |
-| \* `premier:upgrade --dry-run` | 0.4 to 0.8 seconds. Every record the same afterwards |
-| \* `premier:upgrade` | Answered 0 after 4 to 8 seconds. 191 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, and the description of one permission. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, the address of the Odoo account among those authorised, and a request for approval for each of the two planned amounts of cash that waited |
+| \* `premier:upgrade --dry-run` | 0.3 to 0.8 seconds. Every record the same afterwards |
+| \* `premier:upgrade` | Answered 0 after 4 to 8 seconds. 205 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, the description of one permission, and the day on which Odoo was last asked for eight kinds of record, which it is asked for again at the next synchronisation. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, the address of the Odoo account among those authorised, and a request for approval for each of the two planned amounts of cash that waited |
 | \* `premier:upgrade` again | 0.4 to 0.8 seconds, nothing to do |
 | The same as a database user that owns the database and is no superuser | Answered 0. It installs both extensions itself. Going back answered 0 as well. At `ba6e1881` |
 | The new workers, schedule, health and audit check | As section 4 says |
-| \* The old release on the new schema, with records in 335 of its 338 tables | 101 of 101 addresses answered as on its own. Synchronisation of 63 seconds without an error, at an earlier state of the branch |
+| \* The old release on the new schema, with records in 338 of its 341 tables | 101 of 101 addresses answered as on its own. Synchronisation of 63 seconds without an error, at an earlier state of the branch |
 | `migrate:rollback` with the old code in place | Answered 0, said "Migration not found" 174 times and did nothing |
 | \* `migrate:rollback --batch=2` with those records in place | Answered 0 after 2 to 9 seconds. Every record of `main` as before. The schema was the old one but for what [UPGRADE.md](../UPGRADE.md) §6 names |
 | \* Forward again over what had stayed | Answered 0 after 4 to 13 seconds |
-| Back and forward over four more databases, each filled with other invented records | Answered 0 each time, at `38e95933`. Before that two migrations stopped half way. They were mended |
+| \* Back and forward over five more databases, each filled with other invented records | Answered 0 each time. Before that three migrations stopped half way. They were mended |
 | A backup of the new release with its own scripts, and the drill | 3 seconds. Drill 7 to 12 seconds: 332 tables and 32 stored files verified |
 | The backup of before over the live database, with the old release after it | 7 seconds. All 129 tables and 44,459 rows the same as before the upgrade |
 | Section 1.5 from its first line to its last, with a backup of `main` | Restored in 4 seconds. The rehearsal ended with 0 after a minute and a half |
