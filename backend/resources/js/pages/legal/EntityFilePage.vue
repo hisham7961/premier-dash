@@ -3,13 +3,15 @@
  * A company's records, a list of its duties, or the evidence that they were met, brought in from a file.
  *
  * The file is looked at first and nothing of it is kept: each row is shown as the record it would
- * become, beside everything that is wrong with it. It is taken in whole or not at all.
+ * become, beside everything that is wrong with it. Where a column goes by a name nobody here knows,
+ * whoever has the file says what it is. It is taken in whole or not at all.
  */
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import CompanyHere from '../../components/legal/entity/CompanyHere.vue';
 import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FormFields from '../../components/legal/FormFields.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ModuleTabs from '../../components/legal/ModuleTabs.vue';
@@ -21,6 +23,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import { entityRecord as api } from '../../api/endpoints.js';
+import { asWritten } from '../../lib/bilingual.js';
 import { factRow, nameOf, textOf } from '../../lib/entityWords.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { periodName } from '../../lib/legalDuty.js';
@@ -37,6 +40,10 @@ const HELD = { facts: 'legal.manage_entities', evidence: 'legal.manage_obligatio
 /** How many records are drawn. The counts are of all of them, and so is every problem. */
 const SHOWN = 100;
 const TONES = { new: 'positive', already_here: 'neutral' };
+/** What is said of a column that has nothing to do with the records. */
+const LEFT_OUT = 'left_out';
+/** What is wrong with a column, and is put right by saying what it is. */
+const OF_A_COLUMN = ['no_such_heading', 'no_heading', 'twice'];
 
 const { t, tn, locale } = useI18n();
 const route = useRoute();
@@ -68,6 +75,7 @@ function putAway() {
     looked.value = null;
     taken.value = null;
     forget();
+    forgetReading();
 }
 watch([entityId, holds], putAway);
 
@@ -76,23 +84,53 @@ const fields = computed(() => [{
     hint: t('legal.fromFile.fileHint', { n: formatNumber(asks.value?.most_rows ?? 0, { locale: locale.value }) }),
 }]);
 
+/** What was said of the columns, as the server reads it: by the letter above each. */
+const byLetter = (columns) => Object.fromEntries(Object.entries(columns).map(([letter, is]) => [`columns[${letter}]`, is]));
+
+async function read(file, columns) {
+    const { data } = await api.lookAtFile(entityId.value, holds.value, { file, ...byLetter(columns) });
+    looked.value = { ...data, file };
+    said.value = readAs(data);
+}
 async function look({ file }) {
     putAway();
-    const { data } = await api.lookAtFile(entityId.value, holds.value, { file });
-    looked.value = { ...data, file };
+    await read(file, {});
 }
 
 const take = () => run(async () => {
     const { file, file_sha256: digest } = looked.value;
-    const { data } = await api.takeFile(entityId.value, holds.value, { file, file_sha256: digest });
+    const { data } = await api.takeFile(entityId.value, holds.value, { file, file_sha256: digest, ...byLetter(readAs(looked.value)) });
     looked.value = null;
     taken.value = data;
     changed();
 });
 
+/* ── Columns their heading does not tell ──────────────────────────────────────────────── */
+
+const said = ref({});
+const { busy: reading, refusals: whyNotRead, run: runReading, forget: forgetReading } = useAct();
+/** What each was read as, nothing where nobody has said it. */
+const readAs = ({ columns }) => Object.fromEntries(columns.map(({ letter, read_as: is }) => [letter, is ?? '']));
+/** What was said since is not what was looked at, so the file is read again before it is taken in. */
+const isSaidAnew = computed(() => Object.entries(readAs(looked.value)).some(([letter, is]) => said.value[letter] !== is));
+const readAgain = () => runReading(() => read(looked.value.file, said.value));
+
+/** A column every file has, or what some kind of record says. It goes by its name, which several kinds can share. */
+const choices = computed(() => {
+    const { columns: known = [], kinds: some = [] } = asks.value ?? {};
+    const names = [...known, ...some.flatMap((kind) => [...kind.needs, ...kind.may_have])].map((one) => nameOf(one, locale.value));
+
+    return [{ value: LEFT_OUT, label: t('legal.fromFile.columns.leaveOut') }, ...[...new Set(names)].map((name) => ({ value: name, label: name }))];
+});
+const columnFields = computed(() => looked.value.columns.map(({ letter, heading }) => ({
+    key: letter, type: 'choice', options: choices.value,
+    label: heading ? t('legal.fromFile.columns.one', { letter, heading: asWritten(heading) }) : t('legal.fromFile.columns.unnamed', { letter }),
+})));
+
 /* ── What the file says ───────────────────────────────────────────────────────────────── */
 
 const isNotRead = computed(() => looked.value.problems.length > 0);
+const isAsking = computed(() => [looked.value, ...looked.value.rows].some(({ problems }) => problems.some(({ code }) => OF_A_COLUMN.includes(code))));
 const lead = computed(() => {
     const { counts } = looked.value;
     if (isNotRead.value) return t('legal.fromFile.notRead');
@@ -225,8 +263,8 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
       <template v-if="looked">
         <LeadFigure :label="t('legal.fromFile.found')" :statement="lead">
           <template #answer>
-            <p v-if="wrong.length > 0" class="file__body">{{ t('legal.fromFile.whole') }}</p>
-            <template v-else-if="looked.may_be_taken_in">
+            <p v-if="isAsking || wrong.length > 0" class="file__body">{{ t(isAsking ? 'legal.fromFile.columns.body' : 'legal.fromFile.whole') }}</p>
+            <template v-else-if="looked.may_be_taken_in && !isSaidAnew">
               <p class="file__body">{{ t(`legal.fromFile.takeBody.${holds}`) }}</p>
               <RefusalNote :reasons="refusals" />
               <UiButton class="file__take" variant="primary" :loading="busy" @click="take">{{ t('legal.fromFile.take') }}</UiButton>
@@ -234,6 +272,14 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
           </template>
           <FactList :facts="counted" />
         </LeadFigure>
+
+        <PageSection v-if="looked.columns.length > 0" :title="t('legal.fromFile.columns.title')">
+          <form class="file__columns" @submit.prevent="readAgain">
+            <FormFields v-model="said" :fields="columnFields" />
+            <RefusalNote :reasons="whyNotRead" />
+            <UiButton type="submit" :variant="isSaidAnew ? 'primary' : 'secondary'" :loading="reading">{{ t('legal.fromFile.columns.again') }}</UiButton>
+          </form>
+        </PageSection>
 
         <PageSection v-if="wrong.length > 0" :title="t('legal.fromFile.wrong')">
           <DataTable :columns="wrongColumns" :rows="wrong">
@@ -288,6 +334,8 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
 <style scoped>
 .file__body { margin: 8px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .file__take { margin-block-start: 14px; }
+.file__columns { display: grid; gap: 16px; justify-items: start; max-width: 46rem; }
+.file__columns > :first-child { inline-size: 100%; }
 .file__links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; font-size: 14px; font-weight: 600; }
 .file__links a { color: var(--brand-ink); }
 .file__more { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }

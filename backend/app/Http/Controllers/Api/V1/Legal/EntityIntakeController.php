@@ -40,6 +40,9 @@ use Throwable;
  *
  * The file is looked at first: every row, everything wrong with each, and nothing written. Taking it
  * in asks for the same file again and for its digest, so what is kept is what was looked at.
+ *
+ * Where a heading is not one known here, whoever sends the file may say what its column is. The file
+ * itself is filed as it came, so what was said of it stands in the audit trail.
  */
 final class EntityIntakeController extends EntityRecordController
 {
@@ -184,6 +187,8 @@ final class EntityIntakeController extends EntityRecordController
             'file_sha256' => self::digestOf($request),
             ...self::counted($rows),
             'problems' => array_map(static fn (array $problem): array => ['line' => $problem['line'], ...self::said($problem['problem'], $holds, null)], $found['problems']),
+            // Those no heading settles, with what was said of each. Only whoever has the file knows.
+            'columns' => $found['columns'],
             'rows' => array_map(static fn (array $row): array => [
                 'line' => $row['line'],
                 'state' => $row['state'],
@@ -241,7 +246,7 @@ final class EntityIntakeController extends EntityRecordController
     /**
      * The rows of the file that was sent, or why it is none.
      *
-     * @return array{0: array{rows: list<array<string, mixed>>, problems: list<array{line: ?int, problem: string}>}, 1: list<string>}
+     * @return array{0: array{rows: list<array<string, mixed>>, problems: list<array{line: ?int, problem: string}>, columns: list<array{letter: string, heading: string, read_as: ?string}>}, 1: list<string>}
      */
     private static function read(Request $request, string $holds): array
     {
@@ -255,8 +260,25 @@ final class EntityIntakeController extends EntityRecordController
         };
 
         return $problem !== null
-            ? [['rows' => [], 'problems' => []], [$problem]]
-            : [RecordsFile::read((string) $file->getRealPath(), strtolower($file->getClientOriginalExtension()), $holds), []];
+            ? [['rows' => [], 'problems' => [], 'columns' => []], [$problem]]
+            : [RecordsFile::read((string) $file->getRealPath(), strtolower($file->getClientOriginalExtension()), $holds, self::told($request)), []];
+    }
+
+    /**
+     * What somebody said of the columns whose heading is not known here: by the letter of each, the
+     * heading it should have had, or that it is left out.
+     *
+     * @return array<string, string>
+     */
+    private static function told(Request $request): array
+    {
+        $told = $request->input('columns');
+
+        return array_filter(
+            is_array($told) ? $told : [],
+            static fn (mixed $said, int|string $letter): bool => is_string($said) && preg_match('/^[A-Z]{1,3}$/D', (string) $letter) === 1,
+            ARRAY_FILTER_USE_BOTH,
+        );
     }
 
     private static function digestOf(Request $request): string
@@ -313,6 +335,8 @@ final class EntityIntakeController extends EntityRecordController
             'legal_entity_id' => (int) $company->id, 'holds' => $holds, 'document_id' => $paper?->id, 'file_sha256' => $digest,
             'rows_new' => $counts['counts']['new'], 'rows_already_here' => $counts['counts']['already_here'],
             'kinds' => $holds === RecordsFile::FACTS ? array_count_values(array_map(static fn (array $row): string => (string) $row['said']['key'], $new)) : null,
+            // The names are ours: a file is taken in only once every column was told by one of them.
+            'columns' => self::told($request) ?: null,
         ], $this->actor($request));
 
         // Evidence is worked out where it is accepted. A duty a rule describes is put to that rule now.
