@@ -49,6 +49,9 @@ class DutyEvidence extends DutyPart {
         if (itself) ?_entry(entry) ?? _paper(paper),
         quiet(together(strings, [w('evidenceKind.${piece['kind']}'), if (on != null) dayOf(on)])),
         if (!itself || entry != null) ?_paper(paper),
+        // Whoever decides on it is told that nobody signed it, or that it is not the one in use.
+        if (paper?['state'] case final state? when state != 'active')
+          SaidText((text: strings('legal.document.state.$state'), tone: Urgency.warning)),
         if (!itself) ?_entry(entry),
         ..._aboutEntry(entry),
         if (piece['description'] case final String says)

@@ -265,6 +265,29 @@ return [
         'other' => 'Certificate of a production site',
     ],
 
+    // What a label can be asked to carry
+    'element' => [
+        'product_name' => 'Product name',
+        'manufacturer' => 'Manufacturer',
+        'importer' => 'Importer',
+        'authorised_representative' => 'Authorised representative',
+        'country_of_origin' => 'Country of origin',
+        'ingredients' => 'Ingredients',
+        'net_quantity' => 'Net quantity',
+        'batch_number' => 'Batch number',
+        'production_date' => 'Production date',
+        'expiry_date' => 'Expiry date',
+        'directions_for_use' => 'Directions for use',
+        'warnings' => 'Warnings',
+        'storage_conditions' => 'Storage conditions',
+        'registration_number' => 'Registration number',
+        'conformity_mark' => 'Conformity mark',
+        'nutrition_facts' => 'Nutrition facts',
+        'allergens' => 'Allergens',
+        'age_limit' => 'Age limit',
+        'contact_details' => 'Contact details',
+    ],
+
     // What is sold and held of a product, beside its files
     'trade' => [
         'sales_withheld' => 'How much is sold in each country is not shown to you here, nor whether it is sold where nothing is on file.',

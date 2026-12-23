@@ -56,6 +56,17 @@ final readonly class Consolidator
         }
 
         [$from, $to] = [$run->period_from->toDateString(), $run->period_to->toDateString()];
+        $groupId = (int) $run->consolidation_group_id;
+        $entered = $run->isFormal() ? GroupEntries::counting($this->governing->entries($groupId, $to), $from, (string) $policy->currency_code) : collect();
+        $apart = GroupEntries::inAnotherCurrency($entered, (string) $policy->currency_code);
+
+        // Asked before the report was put in the queue as well. One may have been approved since.
+        if ($apart !== []) {
+            $this->withhold($run, $apart);
+
+            return;
+        }
+
         $members = $this->governing->structureOf($run->consolidation_structure_id)?->members
             ->keyBy(static fn (ConsolidationMember $one): int => (int) $one->company_id) ?? collect();
         $rates = new Rates(CurrencyConverter::make(), $policy, self::companies($run, $policy), $to);
@@ -100,12 +111,11 @@ final readonly class Consolidator
             return;
         }
 
-        $groupId = (int) $run->consolidation_group_id;
         $inTheLines = array_map(static fn (Worked $one): Taken => $one->taken, array_filter($worked, static fn (Worked $one): bool => $one->taken->isInTheLines()));
         $this->partners->forget();
         $dealings = $this->dealings->among($groupId, $inTheLines, $from, $to);
         $out = $this->eliminations->into($sheet, $dealings, $inTheLines, $rates, $placing, $to);
-        [$entries, $waits, $wrong] = $run->isFormal() ? GroupEntries::inForce(Prerequisites::entries($groupId, $to), array_keys($worked)) : [[], [], []];
+        [$entries, $waits, $wrong] = GroupEntries::inForce($entered, array_keys($worked));
 
         if ($run->isFormal()) {
             $this->entries->into($sheet, $entries, $placing, $from);
@@ -114,10 +124,16 @@ final readonly class Consolidator
 
         $turned = GroupEntries::turned($entries);
         $standing = array_values(array_filter($entries, static fn (ConsolidationAdjustment $one): bool => ! in_array((int) $one->id, $turned, true)));
-        $inside = (new StillInside($inTheLines, $rates, $placing))->entered($standing, $from)->named($dealings->inside(), $out, $to);
+        $still = (new StillInside($inTheLines, $rates, $placing))->entered($standing, $from);
+        $inside = $still->named($dealings->inside(), $out, $to);
+        $influenced = array_map(static fn (Worked $one): Taken => $one->taken, array_diff_key($worked, $inTheLines));
+        [$earned, $paidOut] = $this->dealings->fromInfluenced($groupId, $inTheLines, $influenced, $to);
+        [$twice, $mayBe] = $still->earnedTwice($earned, $paidOut, $to);
 
-        foreach ($wrong as $company => $reasons) {
-            $inside[$company] = [...$inside[$company] ?? [], ...$reasons];
+        foreach ([$twice, $wrong, GroupEntries::onNoAccount($standing, $placing, (int) $run->group->company_id)] as $found) {
+            foreach ($found as $company => $reasons) {
+                $inside[$company] = [...$inside[$company] ?? [], ...$reasons];
+            }
         }
 
         $isShared = array_filter($worked, static fn (Worked $one): bool => $one->taken->hasOutsideOwners()) !== [];
@@ -128,7 +144,8 @@ final readonly class Consolidator
             ...array_map(static fn (int $number): array => Reason::of('entry_says_not_whose', ['number' => $number]), $isShared ? GroupEntries::ofNobody($standing) : []),
             ...array_map(static fn (array $one): array => Reason::of('taken_out_on_a_word', $one), $dealings->onAWord($sheet->matches())),
             ...array_map(static fn (array $one): array => Reason::of('paid_and_not_matched', $one), $out->notMatched),
-            ...count($inTheLines) < 2 ? [] : self::unseen($this->partners->silent($groupId, array_keys($inTheLines))),
+            ...$mayBe,
+            ...count($worked) < 2 ? [] : self::unseen(array_values(array_intersect($this->partners->silent($groupId, array_keys($worked)), array_keys($inTheLines)))),
             ...$sheet->has('own:goods_bought_inside') ? [Reason::of('stock_may_hold_a_profit')] : [],
         ];
 

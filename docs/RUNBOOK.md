@@ -496,12 +496,18 @@ with nothing else, whoever it belongs to. What to do depends on whose it is.
 
 **A colleague.** Nothing is done on the server. The owner, or somebody who was given the right to
 recover accounts, makes sure who is asking and opens a recovery under Administration, on the web or on
-the phone. SECURITY.md §5 says what it takes.
+the phone. SECURITY.md §5 says what it takes. Where the person is to choose a new password, the page
+shows six digits beside the link, once. Send the link one way and say the digits another: call the
+person on the number already on record, or tell them face to face. Without them the link opens nothing.
+Where neither a push nor a mail reached the person, the page says so, and somebody calls them there as
+well: it may not have been them who asked.
 
 **The owner.** The same, by two other people: nobody recovers their own account, and the owner's takes
-a second person. Each of the two needs the right to recover accounts and two-factor authentication of
-their own. **Arrange that while nothing is wrong.** The page of the recoveries says how many people
-have both.
+a second person, who agrees within 24 hours. Each of the two needs the right to recover accounts and
+two-factor authentication of their own. They also have to be two people: neither made the other's
+account nor gave the other the password they sign in with. **Arrange that while nothing is wrong.** The
+page of the recoveries warns the owner as long as no two others could do it together, and
+Administration, Users says who made an account and from whom its password is.
 
 **The owner, where nobody could.** The platform has no way for this, and no hidden one either.
 `premier:reset-password` sets a password and leaves the second factor as it is. What is left is what

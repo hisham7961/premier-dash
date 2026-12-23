@@ -97,7 +97,9 @@ final class FilingPreparersTest extends TestCase
     #[Test]
     public function an_amendment_has_preparers_of_its_own(): void
     {
-        $first = $this->approvedFiling();
+        $first = $this->reviewedFiling();
+        $this->asked($first, 'approval')->assertCreated();
+        $this->decided($first, 'approval')->assertOk();
         $this->handedIn($first)->assertSuccessful();
         $amends = $this->somebody();
         $second = (int) $this->callAs($amends, 'POST', self::FILINGS.'/'.$first.'/amendments', ['reason' => 'An invoice was posted late.'])->assertCreated()->json('data.id');

@@ -8,6 +8,7 @@ use App\Domain\Consolidation\AccountClass;
 use App\Domain\Consolidation\Papers\ChartDesk;
 use App\Domain\Reporting\Statements\AccountBalance;
 use App\Models\ConsolidationAccount;
+use App\Models\ConsolidationAdjustmentLine;
 use App\Models\ConsolidationChart;
 
 /**
@@ -67,12 +68,12 @@ final class Placing
         };
     }
 
-    /** A line of an entry of the group, which names one of the group's accounts by its code. */
-    public function ofCode(string $code, string $class): Place
+    /** A line of an entry of the group stands on the account it was approved for, and on no other that has its code by now. */
+    public function ofLine(ConsolidationAdjustmentLine $line): Place
     {
-        $account = $this->byCode[$code] ?? null;
+        $account = $this->byCode[(string) $line->account_code] ?? null;
 
-        return $account !== null && AccountClass::fits($class, (string) $account->class) ? self::onAccount($account) : self::notPlaced($class);
+        return $line->isOn($account) ? self::onAccount($account) : self::notPlaced((string) $line->account_class);
     }
 
     /** A line of the report's own, that no company has an account for. */

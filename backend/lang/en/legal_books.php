@@ -13,6 +13,7 @@ return [
         'odoo_and_not_own' => 'Every figure about this company is read from Odoo. The entries of its own books are left out, so that nothing is counted twice.',
         'own_entries' => 'This company is not on Odoo. Its figures are read from the entries of its own books, as far as an entry says anything.',
         'neither' => 'There are no books to read: no company on Odoo is linked to this legal entity with a verified link, and no entries of its own books were brought in.',
+        'out_of_view' => 'The company whose books these figures come from is not open to you or was taken out of view, so nothing is read from it.',
         'nothing_to_compare' => 'No company on Odoo is confirmed as this entity\'s, so there is nothing there to set beside what is on record here.',
     ],
 

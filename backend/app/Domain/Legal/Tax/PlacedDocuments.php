@@ -30,7 +30,8 @@ use Illuminate\Support\Facades\DB;
  * the document, the place somebody recorded for it, and a fiscal position of the books that carries a tax
  * number of that country, which is how the business itself files it. A document none of them speaks of is
  * put to the approved rules where its other party is in that country, or in no country on record. What
- * they leave open is counted as open and given to neither place.
+ * they leave open is counted as open and is in no figure of the place. The figures of the entity's own country
+ * go on taking in every document of its books, the ones placed here among them.
  *
  * A tax on sales is charged where the customer is, so for that one the address in the books is a record of
  * the place, as it is at home.

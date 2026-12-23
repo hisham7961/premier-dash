@@ -1,7 +1,7 @@
 <script setup>
 /*
  * The posted entries behind one part of a line, as Odoo has them: in the currency of the company they
- * are in, up to the last day of the report.
+ * are in, and of the days that part is of.
  */
 import { computed, watch } from 'vue';
 import DataTable from '../../components/DataTable.vue';

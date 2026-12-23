@@ -27,9 +27,11 @@ function pageOf(reason) {
         return auth.can('legal.view') ? { to: { name: 'legal.entities' }, label: t('consolidation.toEntities') } : null;
     }
 
-    const page = settledOn(reason);
+    const { page, list } = settledOn(reason) ?? {};
 
-    return page && opens(page) ? { to: `/finance/consolidation/${group.value.id}/${page}`, label: t(`consolidation.tabs.${page}`) } : null;
+    return page && opens(page)
+        ? { to: { path: `/finance/consolidation/${group.value.id}/${page}`, query: list ? { state: list } : {} }, label: t(`consolidation.tabs.${page}`) }
+        : null;
 }
 
 /** Two companies can lack the same thing, and it is said once. */

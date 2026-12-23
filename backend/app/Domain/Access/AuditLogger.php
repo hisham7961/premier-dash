@@ -83,6 +83,7 @@ class AuditLogger
         'admin.role_permissions_narrowed',
         'admin.role_deleted',
         'odoo.key_installed',
+        'odoo.key_end_changed',
         'odoo.connection_tested',
         'odoo.provider_switched',
         'export.downloaded',

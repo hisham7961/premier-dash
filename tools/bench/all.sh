@@ -14,6 +14,9 @@
 #   LOADED=premier_bench_all             measure what this database holds, such as one KEEP=1 left, and leave it
 #                                        there. Loading is what takes the hours of the large run
 #   RUNS=3                               how many requests a case
+#   PATIENCE=120                         after how many seconds a statement is ended and the page that asked it
+#                                        named as failed. The release before has pages that find no end at the
+#                                        size V3 was measured at
 #
 # It makes `premier_bench_all` and `pd_bench_world` and drops them at the end. Nothing else on the server is
 # touched, no cache is emptied, nothing is sent and no Odoo is asked: every record is invented. The account
@@ -21,7 +24,8 @@
 # nothing is said.
 #
 # Leave the machine alone while it runs. A figure taken beside other work says how busy the machine was.
-# It ends with 1 where a case failed or answered with less than there is; a case over its budget is a
+# It ends with 1 where a case failed or answered with less than there is, and where a page was slowed by the
+# evaluation beside it, which on a busy machine is as often the other work. A case over its budget is a
 # finding, not a failure, and is named in the tables.
 set -euo pipefail
 
@@ -75,7 +79,10 @@ fresh() {
 }
 
 mkdir -p "$OUT"
-rm -f "$OUT"/{legal,business,beside,before}.json
+rm -f "$OUT"/{legal,business,kept,beside,before,kept-before}.json
+# These keep their answer for some minutes. What the reader waits for who comes when it has run out is asked
+# with nothing kept, three times: what is thrown away is a cache in the memory of the script and no other.
+KEPT='dashboard (,=sales (year),=finance (year),=inventory,=report: financial summary,=insights,=data quality'
 
 if [ -n "${LOADED:-}" ]; then
     DB="$LOADED"
@@ -103,6 +110,7 @@ measure 'Every address of the legal centre, once' php "$ROOT/tools/bench/every-a
 cp "$WORK/step.log" "$OUT/every-address.txt"
 measure 'The legal centre' php "$ROOT/tools/bench/api.php" --database="$DB" --part=legal --runs="$RUNS" --json="$OUT/legal.json"
 measure 'The business pages' php "$ROOT/tools/bench/api.php" --database="$DB" --part=business --runs="$RUNS" --json="$OUT/business.json"
+measure 'Those that keep their answer, with nothing kept' php "$ROOT/tools/bench/api.php" --database="$DB" --part=business --cold --filter="$KEPT" --json="$OUT/kept.json"
 
 if [ -n "${BEFORE:-}" ]; then
     mkdir "$WORK/before"
@@ -111,6 +119,7 @@ if [ -n "${BEFORE:-}" ]; then
     cp "$ROOT"/tools/bench/{api,quiet}.php "$WORK/before/tools/bench/"
     # It may name a case of its own as empty, and that says nothing about this release.
     step "The business pages of the release at $BEFORE" php "$WORK/before/tools/bench/api.php" --database="$DB" --part=business --runs="$RUNS" --json="$OUT/before.json" || true
+    step 'The same with nothing kept' php "$WORK/before/tools/bench/api.php" --database="$DB" --part=business --cold --filter="$KEPT" --json="$OUT/kept-before.json" || true
 fi
 
 measure 'The business pages beside a full evaluation' php "$ROOT/tools/bench/beside-evaluation.php" --database="$DB" --runs="$RUNS" --json="$OUT/beside.json"

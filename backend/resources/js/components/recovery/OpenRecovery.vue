@@ -7,6 +7,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import ActForm from '../legal/ActForm.vue';
+import AskedOfYou from './AskedOfYou.vue';
 import RefusalNote from '../legal/RefusalNote.vue';
 import { ApiError } from '../../api/client.js';
 import { recoveries as api } from '../../api/endpoints.js';
@@ -108,24 +109,6 @@ function send(body) {
     @close="emit('close')"
   >
     <RefusalNote :reasons="stands" />
-    <div v-if="because.length > 0" class="second" role="status">
-      <p class="second__title">{{ t('recovery.form.second') }}</p>
-      <ul><li v-for="reason in because" :key="reason">{{ reason }}</li></ul>
-    </div>
+    <AskedOfYou v-if="because.length > 0" :title="t('recovery.form.second')" :lines="because" />
   </ActForm>
 </template>
-
-<style scoped>
-.second {
-    padding: 10px 14px;
-    font-size: 13.5px;
-    line-height: 1.7;
-    color: var(--text);
-    background: var(--warning-tint);
-    border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
-    border-radius: var(--radius-md);
-}
-.second p, .second ul { margin: 0; }
-.second ul { padding-inline-start: 18px; color: var(--text-muted); }
-.second__title { font-weight: 600; }
-</style>

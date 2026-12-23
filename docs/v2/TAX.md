@@ -59,7 +59,7 @@ their Odoo id and scoped by company.
 | `tax_groups` | `account.tax.group` | The grouping a return is usually filed on |
 | `taxes` | `account.tax` | Each tax: its amount, its amount type, whether it is price-inclusive, its group, whether it is active |
 | `fiscal_positions` | `account.fiscal.position` | The position applied to a document, and any foreign registration it carries |
-| `invoice_taxes` | `account.move.line` (tax lines) | **One row per tax per posted document**: the base, the tax amount, the sign, the move type and state |
+| `invoice_taxes` | `account.move.line` (tax lines) | **One row per posted tax line**: the base, the tax amount, which part of the tax it is, the sign, the move type and state |
 
 `invoice_taxes` is the accounting record itself and is the only source any tax figure is
 computed from. It carries:
@@ -67,11 +67,19 @@ computed from. It carries:
 - **`base` and `tax_amount` in the company's own currency**, because that is the currency Odoo
   records a taxable base in. A report that converts them says so — see *Recording currency is not
   presentation currency* below.
+- **`tax_part_odoo_id`** — which part of its tax a line is. A tax that is shared out between
+  accounts, and one that the buyer owes and recovers, is posted in several parts, and Odoo writes the
+  whole base on each. The tax adds up over them and the base does not, so `TaxBase` takes it from one
+  part and every figure counts it once. A line that does not say which part it is counts for itself.
 - **`sign`** — `-1` on a credit note. Every figure multiplies by it, so a period's tax is the
   net of charges and reversals rather than their gross.
 - **`move_state`** — only `posted` documents are ever read. A draft is not a tax event.
 - **`move_type`** — `out_invoice`/`out_refund`/`out_receipt` is tax collected; `in_invoice`/
   `in_refund`/`in_receipt` is tax paid.
+
+Up to Odoo 18 a base is written the way its document reads, and from Odoo 19 on it is signed as the
+line that carries it. `InvoiceTaxMapper` tells them apart by a field of a posted line that only the
+older releases have, and stores both the same way round.
 
 ### Recording currency is not presentation currency
 

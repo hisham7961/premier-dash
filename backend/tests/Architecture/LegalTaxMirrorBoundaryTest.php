@@ -82,6 +82,7 @@ final class LegalTaxMirrorBoundaryTest extends TestCase
 
         yield 'a read' => ["DB::table('invoice_taxes as t')->whereNull('t.removed_at')->sum('t.tax_amount');", false];
         yield 'a model read' => ['$tax = Tax::query()->find(1); return $tax->amount;', false];
+        yield 'a row whose number is a key' => ['function f(Invoice $one): array { return [$one->odoo_id => $one->country_code]; }', false];
         yield 'a write to a table of its own' => ["LegalTaxRemittance::query()->create(['amount' => '1']);", false];
         yield 'a comment about one' => ["// update taxes set amount = 5\n\$x = 1;", false];
     }
@@ -139,7 +140,7 @@ final class LegalTaxMirrorBoundaryTest extends TestCase
         foreach (explode(';', $code) as $statement) {
             $names = preg_match('/[\'"](?:'.$tables.')(?:\s+as\s+\w+)?[\'"]|(?<![\w\\\\])(?:'.$models.')::/', $statement) === 1;
             $raw = preg_match('/\b(?:insert\s+into|update|delete\s+from|truncate(?:\s+table)?|merge\s+into|alter\s+table)\s+(?:only\s+)?"?(?:'.$tables.')\b/i', $statement) === 1;
-            $row = $rows !== [] && preg_match('/\$(?:'.implode('|', array_map('preg_quote', $rows)).')(?:->\w+\s*=(?!=)|(?:->\w+\([^;]*\))*->(?:'.self::WRITES.')\s*\()/', $statement) === 1;
+            $row = $rows !== [] && preg_match('/\$(?:'.implode('|', array_map('preg_quote', $rows)).')(?:->\w+\s*=(?![=>])|(?:->\w+\([^;]*\))*->(?:'.self::WRITES.')\s*\()/', $statement) === 1;
 
             if ($raw || $row || ($names && preg_match('/'.$writes.'/', $statement) === 1)) {
                 $found[] = trim((string) preg_replace('/\s+/', ' ', mb_substr(trim($statement), 0, 160)));

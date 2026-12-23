@@ -257,12 +257,13 @@ explicit about which versions it has been tested against, so that is what
 public const VERIFIED = ['json2' => ['19.0']];
 ```
 
-One series, and the reason is concrete. JSON-2 is the only transport this codebase has, and
-Odoo introduced the `/json/2/<model>/<method>` endpoint in 19. On 18 or earlier it does not
-exist, so pointing a connection at an Odoo 16 server and switching to live 404s on every
-single read — after a connection test that looked fine, with the owner left to guess. A series
-goes into `VERIFIED` when a test in this repository exercises it, not when it is believed to
-work; adding one without that test is the claim §10 forbids.
+One series over one protocol, and the reason is concrete. JSON-2, the `/json/2/<model>/<method>`
+address, came with Odoo 19, so an account set to it answers 404 to every read on an Odoo 16. The two
+older protocols are written for those releases, and they and the names each release uses are tried here
+with invented answers only. A series goes into `VERIFIED` when a test in this repository reads it end to
+end, not when it is believed to work; adding one without that test is the claim §10 forbids. What each
+release from 14.0 to 20.1 speaks and calls things by, and how far each was tried, is in
+[ODOO_COMPATIBILITY_MATRIX.md](ODOO_COMPATIBILITY_MATRIX.md).
 
 `support()` has four answers, and the third is the one that matters:
 
@@ -270,14 +271,14 @@ work; adding one without that test is the claim §10 forbids.
 |---|---|
 | `verified` | a test here exercises this transport against this series |
 | `unverified` | the server answered, and nothing here has been tested against it |
-| `unknown` | the probe could not read a version — **not** the same as unverified |
+| `unknown` | nothing said a version — **not** the same as unverified |
 | `demo` | the demo fixtures, which are not a server |
 
-`unknown` is kept apart from `unverified` deliberately. The version probe reads
-`ir.module.module`, which Odoo's own ACLs restrict to the system group, so a correctly minimal
-read-only integration user is *refused* — that is the expected state for a properly configured
-installation, not a fault. Folding it into `unverified` would stop every correctly configured
-connection from ever going live.
+`unknown` is kept apart from `unverified` deliberately. Every Odoo tells its version to whoever asks,
+without a sign-in, and is asked there first. An installation may close those addresses, and what is
+left then is `ir.module.module`, which Odoo's own ACLs restrict to the system group, so a correctly
+minimal read-only integration user is *refused*. Folding that into `unverified` would stop a correctly
+configured connection from ever going live.
 
 Switching a connection to the live provider on an `unverified` series is **stated before it
 happens**: a 422 naming the series, in English and Arabic, with the acknowledgement field to
@@ -291,19 +292,19 @@ connection is on. Asked of the current transport while a connection is still on 
 fixtures, the answer is always `demo` and the gate never fires — which is how the test caught
 it.
 
-### Declared, not detected
+### Declared, and what the server says itself
 
 `hosting_type` and `edition` are **declared by the owner**, and the response labels them so:
 
 ```json
-"server": { "hosting_type": "self_hosted", "edition": "community", "declared": ["hosting_type", "edition"] }
+"server": { "hosting_type": "self_hosted", "edition": "community", "edition_said": null, "declared": ["hosting_type", "edition"] }
 ```
 
-Odoo does not reliably tell a read-only integration user either one — the model that would
-answer the edition question is the same `ir.module.module` the version probe is refused on. So
-they are labels for the owner's benefit, and nothing in the platform relies on them. What it
-relies on is the capability probe, which asks the server itself, model by model. That is §10's
-own instruction: "Do not assume an edition or hosting choice determines actual installed
+No Odoo says how it is hosted. An Enterprise server ends its version in an "e", and `edition_said` is
+then `enterprise`, beside what was declared; that a version ends otherwise says nothing, so the field is
+null and never `community`. Both are labels for the owner's benefit, and nothing in the platform relies
+on them. What it relies on is the capability probe, which asks the server itself, model by model. That is
+§10's own instruction: "Do not assume an edition or hosting choice determines actual installed
 modules."
 
 `ServerIdentity::suggestHosting()` reads `.odoo.sh` and `.odoo.com` out of a base URL as a
@@ -324,7 +325,7 @@ stands:
 | base URL | ✅ | `base_url`, re-checked by `HostGuard` on add and on change |
 | optional database name | ✅ | `database_name`, sent as `X-Odoo-Database` only when set |
 | encrypted credentials | ✅ | `api_key_encrypted`, never serialised; `api_key_last_four` only |
-| credential expiry information | ✅ | `api_key_created_at`, `api_key_expires_at`, `api_key_reminder_sent_at`, `odoo:key-reminders` |
+| credential expiry information | ✅ | `api_key_created_at`, `api_key_expires_at`, `api_key_without_end`, `api_key_reminder_sent_at`, `odoo:key-reminders` |
 | capabilities | ✅ | `odoo_capabilities`, unique per `(connection, model)` |
 | health status | ✅ | `health_state`, `last_health_check_at`, `consecutive_failures`, `circuit_state`, `circuit_opened_at`, `last_error` |
 | error history | ✅ | `sync_errors`, per connection, with an acknowledge endpoint |
@@ -332,13 +333,13 @@ stands:
 | synchronization schedules | ✅ | per-step checkpoints per connection; `min_sync_interval_seconds` on the account as a floor; `sync_checkpoints.interval_seconds` per step, which finally has a writer (§13 below) |
 | historical coverage | ◐ | `initial_sync_completed_at` and per-step checkpoints; no per-company coverage window |
 | data quality status | ◐ | `sync_completeness_checks` per connection and company; not summarised per connection |
-| detected version | ✅ | `server_series`, `server_major`, `server_detected_at`, recorded by the connection test; `ServerIdentity::support()` says whether anything here has been tested against it |
-| API transport | ◐ | `provider` is `mock` or `json2` only, and `ServerIdentity::VERIFIED` is keyed by it. No XML-RPC or JSON-RPC adapter (§10). |
+| detected version | ✅ | `server_series`, `server_major`, `server_detected_at`, recorded by the connection test, beside `configured_series`, which is what the owner typed; `ServerIdentity::support()` says whether anything here has been tested against it |
+| API transport | ✅ | `protocol`: JSON-2, JSON-RPC or XML-RPC, or the newest the server answers. `provider` says only whether an account is live (`json2`) or the demo (`mock`). `ServerIdentity::VERIFIED` is keyed by the protocol (§10) |
 | selected companies | ◐ | `companies.is_selected` — the owner chooses which companies Premier shows, and nothing in the sync path writes that column (§12 below). What is *read from Odoo* is still every company the account has; the choice applies after the read, not to it. |
 | source identity | ✅ | `source_identity`, a name for the source itself, so two connections pointing at one database can record that they are the same source |
 | hosting type | ◐ | `hosting_type`, **declared** by the owner and labelled as declared; `suggestHosting()` prefills from the hostname where it can |
-| edition | ◐ | `edition`, **declared**; Odoo will not tell a minimal read-only user, and §10 says not to rely on it anyway |
-| authentication configuration | ❌ | API key only; no choice of scheme |
+| edition | ◐ | `edition`, **declared**; an Enterprise server says so itself (`edition_said`), and §10 says not to rely on it anyway |
+| authentication configuration | ✅ | an API key on every protocol; the two older ones also take `auth_login` and `database_name`, which Odoo checks together with the key |
 | company mappings | ❌ | no mapping layer between two accounts' companies |
 
 Operations §9 asks for: **adding** ✅, **editing** ✅, **testing** ✅, **disabling** ✅,
@@ -430,7 +431,7 @@ them to wonder why one account is always behind.
 ### A schedule column nothing could write
 
 `sync_checkpoints.interval_seconds` has existed since the first migration, labelled "adaptive
-override". `SyncCheckpoint::intervalSeconds()` reads it, `odoo:sync-status` prints it, and
+override". `SyncCheckpoint::intervalSeconds()` reads it, `odoo:status` prints it, and
 **nothing in the codebase has ever written it**. Per-connection scheduling, in the sense §14
 asks for, did not exist; the only way to have any was to edit the database by hand.
 
@@ -494,10 +495,11 @@ after it was saved is still refused, plus the cloud-metadata and private-range b
 approval was the clause with nothing behind it.
 
 What was missing is a record that **a person approved this host for this account**. The
-allowlist is one environment variable, `ODOO_ALLOWED_HOSTS`, shared by every connection on the
-platform. To add a second account on its own domain the owner edits that variable — and the
-moment they do, the new host is reachable by every connection, including one whose API key
-belongs to a different company. Nothing recorded who widened it, when, or for which account.
+allowlist is shared by every connection on the platform: `ODOO_ALLOWED_HOSTS` on the server, and
+the hosts an owner authorises on the Odoo accounts page, each with the ports it may be reached on
+besides those of `ODOO_ALLOWED_PORTS`. A host added for a second account is reachable by every
+connection from that moment, including one whose API key belongs to a different company. Nothing
+recorded for which account it was meant.
 
 `odoo_host_approvals` is that record: one row per host per account, with who approved it, when,
 and why in the owner's own words. `HostApprovals::assertApproved()` runs in `OdooClient`
@@ -554,18 +556,14 @@ Stated plainly so the tracker does not have to claim otherwise.
 
 Against Milestone 2 as §51 defines it — "connection manager, version-aware adapters,
 authentication compatibility, company selection, capability discovery, multi-connection
-synchronization, custom domain security" — the connection manager, company selection,
-capability discovery, multi-connection synchronisation and custom domain security are built and
-tested here. Version *awareness* is built and the adapters are not, for the reason below.
-Authentication compatibility is API key only because that is what the transport accepts.
+synchronization, custom domain security" — all of them are built. Milestone 2 left the adapters
+open; they came with V4.
 
-- **§10 version-aware adapters** — the *awareness* is built (§10 above): the series is
-  detected, recorded, and compared against a registry of what has actually been tested, and
-  going live on anything else is stated in both languages first. The **adapters** are not:
-  one transport exists, JSON-2 for Odoo 19. There is no XML-RPC or JSON-RPC transport for 14
-  to 18, and writing one here would mean shipping a transport no test in this repository can
-  exercise — which is itself the claim §10 forbids. `ProviderFactory::for()` is the seam where
-  that choice belongs, and it is why the factory is a class rather than a closure.
+- **§10 version-aware adapters** — built since: JSON-2, JSON-RPC and XML-RPC
+  (`app/Domain/Odoo/Wire`), chosen by the account's `protocol` or by what its server answers, and the
+  names each release uses (`ReleaseNames`). What is still missing is a server: no Odoo before 19 and none
+  after it was ever asked from here, so going live on one is stated in both languages first and stays
+  unverified (§10 above).
 - **§11 setup wizard** — not built as a *flow*. Twelve of its thirteen steps now exist as
   endpoints, and step 8 (choosing which companies Premier shows) exists as of §12 above, though
   after the first sync rather than before it, so the reads themselves are not narrowed. Step 10,
@@ -573,8 +571,7 @@ Authentication compatibility is API key only because that is what the transport 
   What is missing is the guided sequence itself: the owner does the steps in the right order
   because the Integration Center's `next_steps` tells them to, not because a wizard holds them
   to it.
-- **§9's two remaining fields.** *Authentication configuration* is API key only, which is what
-  JSON-2 accepts; there is no choice of scheme to offer and none is offered. *Company mappings* —
+- **§9's remaining field.** *Company mappings* —
   a declared "these two companies in two Odoo databases are one real business" — does not exist.
   Its absence is the safe state rather than a gap to work around: §13 and §58 both forbid
   merging records on overlapping Odoo ids, and with no mapping layer nothing merges. Combining
@@ -623,7 +620,7 @@ Authentication compatibility is API key only because that is what the transport 
 | a disabled account does not colour the badge | same file |
 | each account is described in its own right | same file |
 | the report names each account and the folded answer | same file, through `odoo:data-source` |
-| the series is read from every shape Odoo reports it in | `ServerIdentityTest`, nine cases including two that must stay null |
+| the series is read from every shape Odoo reports it in | `ServerIdentityTest`, thirteen cases of which six must stay null |
 | a refused version probe reads as unknown, not unverified | same file |
 | a probe that answered nothing overwrites nothing | same file, with a 403 on `ir.module.module` |
 | going live on an unverified series is stated first, in both languages | same file |

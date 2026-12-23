@@ -110,6 +110,38 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
         $this->assertSame([DerivedFigure::TURNOVER => 'own_entries'], array_filter($readFrom));
     }
 
+    /** No document, no party and no country is in an entry. A list of them is not known, and never empty. */
+    #[Test]
+    public function lists_of_documents_say_that_there_are_none_to_read_and_a_pricing_file_needs_an_agreement(): void
+    {
+        $clerk = $this->granted([
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
+            Permissions::TAX_PREPARE_CALCULATIONS, Permissions::FINANCE_VIEW,
+        ], $this->entity);
+        $this->sold('2026-06-02', '400');
+
+        foreach (['crossings', 'related-parties', 'related-parties/transactions', 'dealings/records'] as $list) {
+            $meta = $this->actingAs($clerk)->getJson($this->entityUrl($this->entity, $list, 'from=2026-06-01&to='.self::TODAY.'&of=sales'))->assertOk()->json('meta');
+            $this->assertSame([false, OwnBooks::OWN_ENTRIES, false], [$meta['books_are_whole'], $meta['books']['read_from'], $meta['books']['are_there']], $list);
+            $this->assertStringContainsString('not on Odoo', $meta['books']['said']);
+            $this->assertNotSame('', (string) $meta['books']['said_ar']);
+        }
+
+        $party = $this->actingAs($clerk)->postJson($this->entityUrl($this->entity, 'related-parties'), [
+            'name' => 'Synthetic Related', 'basis' => 'common_ownership', 'effective_from' => '2026-01-10',
+        ])->assertCreated()->json('data.id');
+        $days = ['period_from' => '2026-01-10', 'period_to' => self::TODAY];
+        $this->actingAs($clerk)->postJson($this->entityUrl($this->entity, 'transfer-pricing'), $days + ['related_party_id' => $party, 'category' => 'goods'])
+            ->assertStatus(422)->assertJsonPath('problems', ['it_is_not_on_odoo_so_choose_an_agreement']);
+
+        $loan = $this->actingAs($clerk)->postJson($this->entityUrl($this->entity, 'arrangements'), [
+            'kind' => 'loan', 'related_party_id' => $party, 'our_side' => 'provider', 'title' => 'A synthetic loan', 'currency_code' => 'AED',
+            'effective_from' => '2026-02-01', 'principal' => '1000', 'annual_rate_percent' => '5', 'day_count' => 'actual_365', 'drawn_on' => '2026-02-01',
+        ])->assertCreated()->json('data.id');
+        $this->actingAs($clerk)->postJson($this->entityUrl($this->entity, 'transfer-pricing'), $days + ['intercompany_arrangement_id' => $loan])
+            ->assertCreated()->assertJsonPath('data.transactions.0.what', 'entry');
+    }
+
     /** One entity, two sets of books over the same days. Together they would count its sales twice. */
     #[Test]
     public function an_entity_on_odoo_is_read_from_odoo_alone_and_says_so(): void

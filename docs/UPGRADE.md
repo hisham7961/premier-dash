@@ -163,6 +163,16 @@ then the old containers may already have been replaced. That is why section 2 ru
   with every kind of record, the platform asks by itself with the next readings, with the workers running.
   It stops only if Odoo refuses it. `premier:upgrade` names each account that stands still and the step
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
+- **An Odoo other than 19.** Each release is asked for what it has under the names it uses itself, from this
+  release of the platform on. What an older Odoo has under another name is read again by itself with the next
+  readings, and what it does not say at all is unknown and no longer nought. Its page under Administration,
+  Odoo accounts lists what that is, once the account was tested: the test asks the server which Odoo it is.
+  An account whose protocol was left open takes the newest one its server speaks, in that same test.
+- **Keys without an end date.** Odoo 17 and older give a key none. Until now such a key needed an invented
+  day, on which its account stopped being read. "Correct the end date" on the page of the account puts that
+  right, without the key.
+- **Another port than 443.** It can be allowed together with one host on the same page. Whatever
+  `ODOO_ALLOWED_PORTS` names stays open for every host.
 - **Invoice lines that were copied before quantities were corrected.** They have to be read from Odoo
   once more, account by account, and `php artisan odoo:invoice-lines --all` says for each account with
   which command. Until then every quantity counted from them is not available or an estimate, and says so
@@ -211,6 +221,15 @@ then the old containers may already have been replaced. That is why section 2 ru
   decide them before and still alone. Deciding asks for the password again. Where two people should
   decide, that is chosen under Legal, Settings, and from then on each decision waits for somebody else.
   A plan that waited before the upgrade goes on waiting, now also in the list of approvals.
+- **Who reads a change on the audit trail.** A change of a budget, a plan, a target, a limit for stock or a
+  rule for notices is filed under the company it belongs to from this release on, and is read there by whoever
+  was given that company. What is on the trail already is not changed, and such a change names no company.
+- **Groups of companies.** The release before has none. An installation that ran an earlier state of this one
+  may hold some, and there four things wait for a person. A pair of documents that was verified is verified
+  once more, because a pair keeps whom each of the two is with. An entry of the group that waits for approval
+  is taken back and put up again, because what is approved now says what its accounts are called. A company
+  that joined inside a period needs an exchange rate of that day on record, and every day of a period needs an
+  approved structure. Until then a report says which of these it lacks, and it is not called complete.
 - **Stored files.** Reports, returns, packages and exports, and the files attached to a question to the
   assistant, lay on the disk as they are. From this release on every stored file is encrypted. What is
   older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`
@@ -273,8 +292,9 @@ What to compare with Odoo afterwards stands in
   on a real Odoo.
 - **A company that is archived.** Odoo is not asked for its lines, so a pass takes them for gone. Step 1
   names such a company and how many lines it has.
-- **An Odoo before version 16** does not say what kind of line each one is. Step 1 says so, the quantities
-  stay unavailable, and the amounts are right all the same.
+- **An Odoo before version 16** says in a field of its own which lines are the cost. It is asked for that one
+  from this release on, so its lines are read again like those of any other. Where an Odoo does not say it,
+  step 1 says so, the quantities stay unavailable, and the amounts are right all the same.
 - **Down payments.** The same reading asks whether a line is a down payment, which is no goods. Until Odoo
   has answered, the quantities count every line and are estimates. An Odoo without the sales application
   has no such field: there step 1 says that nothing is left to do, and they stay estimates.
@@ -284,6 +304,19 @@ What to compare with Odoo afterwards stands in
 - **What was made before.** An answer of the assistant that names a quantity from invoices says by itself
   that quantities have been corrected since. A file that was made before the lines were read again keeps
   the quantities of its day. Make it again.
+
+### Tax lines that are read again by themselves
+
+Odoo posts a tax that is shared out between accounts, and one that the buyer owes and recovers, in several
+parts, and writes on each of them the whole amount it was charged on. Earlier releases added that amount up
+over the parts, so it could be counted more than once. And up to Odoo 18 it is written another way round
+than from Odoo 19 on, so what sales were taxed on could come out below nought. The tax itself was right.
+
+The migration `2027_04_08_092000` has the tax lines of an account read again from the beginning, once,
+where a document has more than one line of a tax or where the account is on Odoo 18 or older. The next
+synchronisation does it, and nobody has to start it. Administration, Synchronisation shows when it has
+ended. Until then the amounts a tax was charged on are what they were before. A working paper or a return
+that was made earlier keeps those of its day: make it again where they matter.
 
 ### Who may do what with tax
 
@@ -338,6 +371,35 @@ role had it and on the person where the person differs from the role.
 - **Advisers from outside** keep what their engagement opens. An engagement that names the tax pages or the
   corporate file opens registrations, one that opens the accounts opens amounts of tax, and one that allows
   copies allows files with tax in them where either of the two is open.
+
+### Who decides, and who counts as a second person
+
+Nobody loses a permission by this. What changes is who may give some of them, and whose yes counts beside
+what somebody asks for.
+
+| What | Who does it from this release on |
+|---|---|
+| Giving a permission that decides: `legal.approve_actions`, `legal.approve_rules`, `legal.review_closing`, `legal.approve_closing`, `tax.review_calculations`, `tax.approve_returns`, `tax.approve_settings`, `finance.approve_consolidation` and `admin.recover_accounts`, be it by name, with a role, with a new account or for one company | An owner. Another administrator does not hand on the ones they hold |
+| Setting the password of an adviser from outside, or of somebody who reaches a company, a legal entity or a permission the administrator does not, and bringing such an account back once it was closed | An owner |
+| Changing the name, the sign-in name, the password or the role of somebody whose account is being recovered | Nobody, until the recovery is over |
+| Opening the page of the queues, `/horizon` | Whoever holds `admin.manage_settings`. `admin.view_sync_health` still opens the page that says how old the figures are |
+
+- **Before the first approval that takes two people.** Somebody who signs in with a password another person
+  gave them is no second person beside that one until they have chosen their own, under My account. An
+  owner who gave out the passwords therefore asks whoever is to approve beside them to do that first.
+  Administration, Users says beside each name from whom the password is. Where an administrator who is no
+  owner made somebody's account, the two of them do not count as two people whatever the password, and
+  somebody else approves.
+- **Who approves today.** Administration, Permissions shows who holds each of the nine, and how they came
+  by it. Look through it once.
+- **What is filled in.** The migration `2027_04_13_090000` reads from the audit trail who made each account
+  and who set its password last. Where the trail does not say, both stay empty and nobody is refused
+  anything for it.
+- **Codes of the second factor.** A wrong one counts as a wrong password does, and the account is locked
+  after as many of either. Each is good once: where two acts one after the other ask for a code, the second
+  takes the next one. New recovery codes take the password and a code.
+- **A second factor.** Each person switches it on for themselves, on the web under My account or on the
+  phone under Settings. Nobody recovers somebody else's account without one.
 
 ## 6. Going back
 
@@ -414,7 +476,13 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_03_091000` | A file a scanner found something in and whoever brought it had let go of. Its record is deleted, because the older release knows no file that belongs to nobody. What a person decided about any such file is deleted too | Nothing. The file stays on the disk with nothing naming it, and the audit trail says who decided what, and when |
 | `2027_04_03_092000` | Nothing: what each reading of a scanned legal paper noted about its pages is deleted. The words stay, and the file itself goes on saying which of its pages came from a picture and how sure each was | Nothing. Whoever wants it in the paper's list of readings has the paper read again after coming forward |
 | `2027_04_03_093000` | Nothing: which pages of an official text are pictures is deleted, so nothing says any longer that they are missing from its words | Bring the file again after coming forward |
+| `2027_04_14_090000` | Nothing: what somebody said about a contact that may be a company of the group is deleted | Say it again after coming forward |
+| `2027_04_14_091000` | Nothing: reports of a group no longer say which days a part of them counts, or of which day a rate is | Ask for the report again after coming forward |
 | `2027_04_07_090000` | Nothing: an address the settings of the server allow is no longer named on the page. The settings go on allowing it | Nothing |
+| `2027_04_12_090000` | What an older Odoo does not say reads as something again: an unknown quantity and an unknown discount as nought, an unknown kind of account as current assets. A group of taxes that belongs to no company is deleted | Nothing. The older release stored them so |
+| `2027_04_12_093000` | Nothing: that a key has no end date is deleted. The key goes on working | Nothing. The page says that no end is recorded |
+| `2027_04_12_094000` | Nothing: a port that was allowed on the page together with its host is deleted, and an account that answers there is no longer read | Name the port in `ODOO_ALLOWED_PORTS` before going back |
+| `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
 | `2027_03_20_090000` | Nothing: an entry somebody typed into a company's own books, and somebody's word that nothing was booked in a month, are deleted, because the older release knows only entries that came in a file. Those stay | Restore the backup to have them |

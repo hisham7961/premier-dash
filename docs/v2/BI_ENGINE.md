@@ -70,8 +70,8 @@ the reason stated — never a total that silently omits part of the business.
 ## Units of measure
 
 A quantity is only a quantity once you know what it counts. Odoo records the unit on the
-document **line**, not only on the product — `sale.order.line.product_uom_id`, renamed from
-`product_uom` in 18.0 — so the same product can be sold in Units on one line and in Dozens on
+document **line**, not only on the product — `sale.order.line.product_uom_id`, which was
+`product_uom` up to 18.0 — so the same product can be sold in Units on one line and in Dozens on
 the next, and a catalogue selling powders by the kilogram alongside dressings by the piece has
 no combined piece count at all.
 

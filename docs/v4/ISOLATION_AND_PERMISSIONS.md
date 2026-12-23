@@ -269,10 +269,15 @@ the centre is invisible.**
 
 ### Escalation still applies
 
-`Escalation::beyond()` is unchanged and covers these keys automatically: a permission may only be
-granted by somebody who holds it, and nobody edits the authority of their own account. An office
-manager who may add a colleague cannot hand that colleague `legal.view_financial_exposure` unless
-they hold it themselves.
+`Escalation::beyond()` covers these keys automatically: a permission may only be granted by somebody
+who holds it, and nobody edits the authority of their own account. An office manager who may add a
+colleague cannot hand that colleague `legal.view_financial_exposure` unless they hold it themselves.
+
+Two of the eleven decide in the name of the business, `legal.approve_rules` and `legal.approve_actions`.
+They are given by an owner only, by name, with a role, with a new account or for one company, and it
+makes no difference who holds them. `Permissions::givenByAnOwnerOnly()` is the list, with the seven that
+came later beside them. What an account or a role has already stays when somebody else saves another
+change of it, because only what is newly given is asked about.
 
 ---
 
@@ -367,10 +372,15 @@ act, the second lets a decider approve a description of something they never saw
 On dual control and the owner: `Escalation` exempts the owner from the escalation rule, because the
 owner's authority is what everything else is measured against. Dual control is not about authority.
 It is about a second pair of eyes on an act that cannot be undone, and one person is one person
-whoever they are. Two operations require it today — enforcement activation and cross-connection
-consolidation — and for a single-owner business both are therefore unavailable until a second person
-holds the permission. That is the correct answer, not a gap: it is better for the system to say "this
-needs a second approver" than to let one person authorise their own enforcement rule.
+whoever they are. Which operations require it stands in
+[AI_CLCO_AND_APPROVALS.md](AI_CLCO_AND_APPROVALS.md), and for a single-owner business they are
+unavailable until a second person holds the permission. That is the correct answer, not a gap: it is
+better for the system to say "this needs a second approver" than to let one person authorise their own
+enforcement rule.
+
+Two accounts are not two people where one of them made the other, or set the password it is signed in to
+with. `TwoPeople` answers that in the one gate and in the recovery of an account, `users.created_by` and
+`users.password_set_by` keep it, and `TwoPeopleTest` proves it. Of an owner only the password counts.
 
 ---
 

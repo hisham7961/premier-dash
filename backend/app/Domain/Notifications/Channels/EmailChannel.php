@@ -50,18 +50,22 @@ final class EmailChannel implements Channel
         ];
     }
 
+    public function hasAnAddressFor(Notification $notification, User $recipient): bool
+    {
+        return (string) $recipient->email !== '';
+    }
+
     public function send(Notification $notification, User $recipient): array
     {
         if (! $this->isConfigured()) {
             return [DeliveryAttempt::notConfigured()];
         }
 
-        $address = (string) ($recipient->email ?? '');
-
-        if ($address === '') {
+        if (! $this->hasAnAddressFor($notification, $recipient)) {
             return [DeliveryAttempt::noAddress()];
         }
 
+        $address = (string) $recipient->email;
         // The sentence of the type, as a push carries it. A mailbox is read on a lock screen, is
         // forwarded, and is searched by people who hold none of this platform's permissions.
         $text = NotificationTypes::pushTextFor((string) $notification->type, $this->localeFor($recipient));

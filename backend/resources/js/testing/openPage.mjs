@@ -239,19 +239,22 @@ export const NOT_YET = Symbol('not yet');
 
 /**
  * @param {string} path the address, with its query
- * @param {{answers?: object, otherwise?: Function, locale?: 'ar'|'en', permissions?: string[], companies?: object[], selected?: number[]}} options
+ * @param {{answers?: object, otherwise?: Function, locale?: 'ar'|'en', permissions?: string[], companies?: object[], selected?: number[], outside?: object}} options
  *     `otherwise` is the answer to whatever `answers` does not name.
  *     `permissions` makes the reader somebody who holds only those; without it they are the owner.
- *     `selected` says which of the companies are chosen at the top; without it all of them are
+ *     `selected` says which of the companies are chosen at the top; without it all of them are.
+ *     `outside` is the component of a page for somebody with a link and no session, which stands in no
+ *     router. What follows the `#` of the path is what opens it
  */
-export async function openPage(path, { answers = {}, otherwise, locale = 'en', permissions, companies, selected } = {}) {
+export async function openPage(path, { answers = {}, otherwise, locale = 'en', permissions, companies, selected, outside } = {}) {
     const asked = [];
     const unanswered = [];
     let waiting = 0;
 
     globalThis.sessionStorage.clear();
     globalThis.localStorage.clear();
-    globalThis.sessionStorage.setItem('premier.token', 'a-token');
+    globalThis.location.hash = outside && path.includes('#') ? path.slice(path.indexOf('#')) : '';
+    if (!outside) globalThis.sessionStorage.setItem('premier.token', 'a-token');
     globalThis.localStorage.setItem('premier.locale', locale);
 
     const known = {
@@ -301,7 +304,7 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
     const root = new Piece('#root');
     body = root;
     const router = createRouter({ history: createMemoryHistory(), routes });
-    const app = createRenderer(surface).createApp({ render: () => h(resolveComponent('router-view')) });
+    const app = createRenderer(surface).createApp({ render: () => h(outside ?? resolveComponent('router-view')) });
     // Named wherever a store is read from outside the page: a page closed long ago can still have a
     // timer, and whatever ran last is the one a store without a name belongs to.
     const pinia = createPinia();
@@ -324,8 +327,12 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         if (faults.length > 0) throw faults[0];
     }
 
-    await router.push(path);
-    app.use(router);
+    if (outside) {
+        (await import('../outside/language.js')).choose(locale);
+    } else {
+        await router.push(path);
+        app.use(router);
+    }
     app.mount(root);
     await settle();
 

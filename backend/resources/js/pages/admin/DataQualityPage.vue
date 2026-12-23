@@ -110,7 +110,7 @@ function evidence(row) {
         else if (typeof value === 'object') said = tn('quality.examples', 1, { n: 1 });
         else if (ISO_DATE.test(String(value))) said = formatDate(String(value), locale.value);
         else if (ISO_MOMENT.test(String(value))) said = formatDateTime(String(value), locale.value);
-        else said = String(value);
+        else said = t(`quality.evidenceValue.${value}`, {}, String(value));
 
         return { key, value: said, known: !Array.isArray(value) && typeof value !== 'object' };
     });

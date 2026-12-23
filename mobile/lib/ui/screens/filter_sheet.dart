@@ -227,6 +227,7 @@ class _PeriodButton extends StatelessWidget {
       builder: (context, _) {
         final period = Text(
           strings('range.${filters.preset}'),
+          textWidthBasis: TextWidthBasis.longestLine,
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.15),
         );
 
@@ -245,7 +246,14 @@ class _PeriodButton extends StatelessWidget {
           onPressed: () => showFilterSheet(context, filters),
           icon: const Icon(Icons.tune_rounded, size: 18),
           label: account == null
-              ? period
+              // A long one goes on two lines, so that the title beside it can still be read.
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 108),
+                    child: period,
+                  ),
+                )
               : ConstrainedBox(
                   // An account name can be long and the period is the button's first duty, so
                   // the name is what gives way.

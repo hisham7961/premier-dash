@@ -47,19 +47,18 @@ final class PushChannel implements Channel
         ];
     }
 
+    public function hasAnAddressFor(Notification $notification, User $recipient): bool
+    {
+        return self::devicesOf($notification, $recipient)->exists();
+    }
+
     public function send(Notification $notification, User $recipient): array
     {
         if (! $this->isConfigured()) {
             return [DeliveryAttempt::notConfigured()];
         }
 
-        $signedOutBy = self::recoveryIn($notification);
-
-        $devices = DeviceToken::query()
-            ->where('user_id', $recipient->id)
-            ->where(static fn (Builder $q): Builder => $q->whereNull('revoked_at')
-                ->when($signedOutBy !== null, static fn (Builder $q): Builder => $q->orWhere('account_recovery_id', $signedOutBy)))
-            ->get();
+        $devices = self::devicesOf($notification, $recipient)->get();
 
         if ($devices->isEmpty()) {
             return [DeliveryAttempt::noAddress()];
@@ -95,6 +94,17 @@ final class PushChannel implements Channel
         }
 
         return $attempts;
+    }
+
+    /** @return Builder<DeviceToken> */
+    private static function devicesOf(Notification $notification, User $recipient): Builder
+    {
+        $signedOutBy = self::recoveryIn($notification);
+
+        return DeviceToken::query()
+            ->where('user_id', $recipient->id)
+            ->where(static fn (Builder $q): Builder => $q->whereNull('revoked_at')
+                ->when($signedOutBy !== null, static fn (Builder $q): Builder => $q->orWhere('account_recovery_id', $signedOutBy)));
     }
 
     /**

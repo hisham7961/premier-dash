@@ -114,23 +114,26 @@ repository holds none.
 mirrored row, with replies in the shape that series gives them. No test here ever contacts a server.
 One real server has been read, by the owner’s own installation: Odoo 19.0, Enterprise, on Odoo Online, over JSON-2.
 
-| Protocol | In Odoo since | Tried end to end | Offered and not tried |
+| Protocol | In Odoo since | Tried end to end | Offered, and not tried end to end |
 |---|---|---|---|
 | JSON-2 | 18.4 | 19.0 | 20.0, 20.1 |
 | JSON-RPC | 8.0 | none: its requests and replies were tried with invented answers | 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 20.1 |
 | XML-RPC | 8.0 | none: its requests and replies were tried with invented answers | 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 20.1 |
 
+How the rest was tried, what each release calls its models and fields, and what it does not have, is in
+[v3/ODOO_COMPATIBILITY_MATRIX.md](v3/ODOO_COMPATIBILITY_MATRIX.md) §1 and §3.
+
 | | |
 |---|---|
 | Edition | Enterprise (read), Community (not tried) |
 | Where it runs | Odoo Online (read), Odoo.sh (not tried), a server of one’s own (not tried), somewhere else (not tried) |
-| An address of the owner’s own | Allowed once somebody has approved the host. Not tried with a server |
+| An address of the owner’s own | Allowed once somebody has authorised the host, with its port where that is not 443, and approved it for the account. Not tried with a server |
 | What is read | 36 kinds of record, by name: 1 probe, 8 core, 6 master, 11 transaction, 6 inventory, 4 discovery. No other can be asked for |
 | What is written | Nothing. Only methods that read are on the list of those that may be called |
 
-Edition and hosting are what the owner says they are: Odoo does not tell a key that only reads. A
-series or a protocol that was not tried is let through after a warning, and the account’s page goes on
-saying that it was not tried.
+Where it runs is what the owner says, and so is the edition. An Enterprise server says so itself, and the
+account’s page shows that beside it. A series or a protocol that was not tried end to end is let through
+after a warning, and the page goes on saying that nothing here claims it works.
 
 ## 5. How each thing comes in, and what of it depends on Odoo
 
