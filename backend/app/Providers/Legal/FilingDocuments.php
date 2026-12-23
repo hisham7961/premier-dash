@@ -304,8 +304,8 @@ final class FilingDocuments
     private static function laidOutAs(LegalFormLayout $layout, bool $arabic): string
     {
         return $arabic
-            ? 'تنسيق الملف: '.$layout->named()['ar'].'، كما وُصف هنا من '.PeriodName::day((string) $layout->published_at, 'ar')
-            : 'Layout of the file: '.$layout->named()['en'].', as described here from '.PeriodName::day((string) $layout->published_at, 'en');
+            ? 'تنسيق الملف: '.$layout->named()['ar'].'، كما وُصف هنا من '.PeriodName::dayOrWords((string) $layout->published_at, 'ar')
+            : 'Layout of the file: '.$layout->named()['en'].', as described here from '.PeriodName::dayOrWords((string) $layout->published_at, 'en');
     }
 
     /**

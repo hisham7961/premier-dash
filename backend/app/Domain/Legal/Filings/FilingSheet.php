@@ -93,8 +93,8 @@ final class FilingSheet
             ], $content->lines),
             'notes' => [
                 $arabic
-                    ? 'النموذج: '.$form->named()['ar'].'، كما وُصف هنا من '.PeriodName::day((string) $form->published_at, 'ar')
-                    : 'Form: '.$form->named()['en'].', as described here from '.PeriodName::day((string) $form->published_at, 'en'),
+                    ? 'النموذج: '.$form->named()['ar'].'، كما وُصف هنا من '.PeriodName::dayOrWords((string) $form->published_at, 'ar')
+                    : 'Form: '.$form->named()['en'].', as described here from '.PeriodName::dayOrWords((string) $form->published_at, 'en'),
                 ...($content->in(FilingLine::UNMAPPED) === [] ? [] : [$arabic
                     ? 'خانات لا مصدر لها هنا: '.count($content->in(FilingLine::UNMAPPED)).'. وكل منها مبيَّن في مكانه.'
                     : 'Fields with no source here: '.count($content->in(FilingLine::UNMAPPED)).'. Each one says so in its place.']),
