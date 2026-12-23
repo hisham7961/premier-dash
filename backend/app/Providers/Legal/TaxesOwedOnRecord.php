@@ -36,8 +36,14 @@ final readonly class TaxesOwedOnRecord implements TaxesOwed
                     'due_on' => $row['due_on'],
                     'duty_id' => $row['duty']['id'] ?? null,
                     'filing_id' => $row['filing']['id'] ?? null,
+                    'kind' => $row['kind']['key'],
+                    'kind_label' => $row['kind']['label'],
+                    'kind_label_ar' => $row['kind']['label_ar'],
                     'basis' => $row['basis'],
                     'due' => $row['due'],
+                    // A penalty that was added, and what a reversal, a cancellation or another settlement took off.
+                    'charged' => $row['charged'],
+                    'removed' => $row['removed'],
                     'paid' => $row['paid'],
                     'outstanding' => $row['outstanding'],
                 ];

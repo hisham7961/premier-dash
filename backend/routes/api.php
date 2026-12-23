@@ -142,6 +142,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxAlternativesController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxBookEntryController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLatenessController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxLiabilityController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
@@ -2267,6 +2268,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                     // Turning a part of the centre off or on, for everybody, a place or one company.
                     Route::middleware('reauth')->put('modules/{module}', [LegalModuleController::class, 'update'])->name('modules.update');
+                    // What stays owed where a tax register is turned off, read before that is decided.
+                    Route::middleware(['permission:legal.view_financial_exposure', 'permission:tax.view_exposure'])
+                        ->get('modules/{module}/stays', [LegalModuleController::class, 'stays'])->name('modules.stays');
                 });
 
                 /*
@@ -3148,6 +3152,24 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('entities.tax-refund-claims.store');
                     Route::post('tax-refund-claims/{claim}/steps', [LegalTaxSettlementController::class, 'storeStep'])
                         ->whereNumber('claim')->name('tax-refund-claims.steps.store');
+                });
+
+                /*
+                 * What changed a liability without being a payment: assessed, a penalty, reversed,
+                 * cancelled or settled another way. No other address takes one off. And whether the
+                 * registers it is on are turned on, since when and why.
+                 *
+                 *   `legal.view`                the state of the registers
+                 *   `tax.prepare_calculations`  record one or take it back. All but a penalty waits
+                 *                               for `tax.review_calculations` from somebody else.
+                 */
+                Route::get('entities/{entity}/tax-registers', [LegalTaxLiabilityController::class, 'registers'])
+                    ->whereNumber('entity')->name('entities.tax-registers');
+                Route::middleware('permission:tax.prepare_calculations')->group(function (): void {
+                    Route::post('entities/{entity}/tax-liability-events', [LegalTaxLiabilityController::class, 'store'])
+                        ->whereNumber('entity')->name('entities.tax-liability-events.store');
+                    Route::delete('tax-liability-events/{event}', [LegalTaxLiabilityController::class, 'withdraw'])
+                        ->whereNumber('event')->name('tax-liability-events.destroy');
                 });
 
                 /*

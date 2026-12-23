@@ -296,6 +296,15 @@ final class ApprovalOperation
     public const RISK_CLOSE = 'legal.risk.close';
 
     /**
+     * What is owed on a tax changes by something other than a payment: the authority set it, or it was
+     * reversed, cancelled or settled another way. Also taking back a penalty or an assessment that is
+     * on record, which lowers what is owed just as much.
+     *
+     * There is no other way for a recorded liability to leave the statements.
+     */
+    public const TAX_LIABILITY_RESOLVE = 'legal.tax_liability.resolve';
+
+    /**
      * A filing's two stages, which are two for the reason a close has two: having read a document
      * and answering for it are different claims.
      *
@@ -361,6 +370,15 @@ final class ApprovalOperation
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => false,
+            ],
+            // A second person for the same reason, and spent once: what it takes off a statement is one
+            // liability at one amount, and saying yes to that says nothing about the next.
+            self::TAX_LIABILITY_RESOLVE => [
+                'permission' => Permissions::TAX_REVIEW_CALCULATIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
             ],
             // Every figure of tax takes two people: preparing one and reviewing it are two permissions,
             // and nobody reviews what they prepared, whatever they hold.

@@ -131,6 +131,7 @@ return [
         'not_shown_to_be_true' => 'Statements with nothing behind them',
         'attached' => 'Papers with it',
         'paper' => 'Paper',
+        'letter' => 'Letter',
         'goes_to' => 'Goes to',
         'privilege' => 'Privilege',
         'pay_to' => 'Paid to',
@@ -178,6 +179,8 @@ return [
         'per_cent' => ':figure per cent',
         'in_a_place' => ':place, :amount',
         'signs_one_version' => 'The version that was reviewed, and no other.',
+        'liability_event_counted' => 'It would count in what is owed.',
+        'liability_event_taken_back' => 'It is on record and would stop counting in what is owed.',
     ],
 
     'word' => [

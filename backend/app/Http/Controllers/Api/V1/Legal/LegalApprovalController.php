@@ -13,6 +13,7 @@ use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Filings\FilingWords;
+use App\Domain\Legal\Tax\TaxSettlementWords;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Http\Controllers\Controller;
@@ -78,6 +79,7 @@ class LegalApprovalController extends Controller
         ApprovalOperation::CONTRACT_SIGN => [null, 'document_id'],
         ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => [null, 'document_id'],
         ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST => [null, 'evidence_document_id'],
+        ApprovalOperation::TAX_LIABILITY_RESOLVE => [null, 'document_id'],
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */
@@ -336,6 +338,7 @@ class LegalApprovalController extends Controller
             in_array($operation, ClosingApproval::STAGES, true) => ClosingProblems::explain($problems),
             $operation === ApprovalOperation::ADVISER_ENGAGE, in_array($operation, AdviceSubject::SIGNED, true) => Refusal::sentences($problems, 'legal_advisers'),
             $operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => Refusal::sentences($problems, RoomView::WORDS),
+            $operation === ApprovalOperation::TAX_LIABILITY_RESOLVE => TaxSettlementWords::explain($problems),
             default => FilingWords::explain($problems),
         };
     }

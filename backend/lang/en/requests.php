@@ -25,6 +25,7 @@ return [
     'plan_currency' => 'Name the currency this amount is written in.',
     'currency_code' => 'A currency is a three-letter code.',
     'plan_day_to_come' => 'A plan is about a day that has not happened yet.',
+    'plan_tax' => 'Choose a tax of this company from the statement. Only a payment can pay one.',
     'cash_flow_horizon' => 'A cash flow statement runs at most :days days forward.',
     'no_such_check' => 'That is not a check this platform runs, so there is no finding to decide about.',
     'company_outside_the_answer' => 'That company is not in the scope this answer was computed for.',

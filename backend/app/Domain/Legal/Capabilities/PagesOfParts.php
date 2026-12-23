@@ -9,8 +9,9 @@ use Illuminate\Support\Str;
 /**
  * Whether the page a row leads to is there for whom the row is about.
  *
- * A part of the centre that is turned off has no page, so nothing on a list may lead to one. The
- * clients name a page after its part: `/legal/tax-ledger/credits` is one of `taxLedger`.
+ * A part of the centre that is turned off has no page, so nothing on a list may lead to one. A
+ * register whose records stay open keeps its pages. The clients name a page after its part:
+ * `/legal/tax-ledger/credits` is one of `taxLedger`.
  */
 final readonly class PagesOfParts
 {
@@ -21,7 +22,7 @@ final readonly class PagesOfParts
     {
         $part = self::partOf($address);
 
-        return $part === null || match (true) {
+        return $part === null || $this->states->staysOpen($part->key) || match (true) {
             $legalEntityId !== null => $this->states->isOn($part->key, $legalEntityId),
             $companyId !== null => $this->states->awakeCompanies($part->key, [$companyId]) !== [],
             default => $this->states->isOnEverywhere($part->key),
