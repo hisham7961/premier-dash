@@ -1,13 +1,26 @@
 # Performance results
 
 How fast this release answers. The legal centre is held against a budget of its own for each case. The
-business pages are held against the budgets they have had since V2, and against `main` on the same data and
-the same machine, so that a page this release made slower is seen by name.
+business pages are held against the budgets they have had since V2, and against the release before (V3, at
+`d61d8c7`) on the same data and the same machine, so that a page this release made slower is seen by name.
 
-**This is the small run.** Its dataset holds a twentieth of the trade V3 was measured at. It finds the page
-that asks too much and shows what this release changed. It does not show how fast the platform is on a
-business of the published size: that run is one command (section 9), takes some hours on a machine nobody
-else uses, and has not been made. Until it is, V3's results at the full size stand as they are (section 8).
+**This is the full run**: the size V3 was measured at, 300,000 invoices with 1.5 million lines and 1.58
+million ledger lines in two Odoo accounts, with 28 companies of the legal centre beside them, on a machine
+that did nothing else. In short:
+
+- **No page that was inside its budget in the release before is over it now.** Four that were over it are
+  inside.
+- Seven requests found no end in the release before at this size: the dashboard for a month, for a year, for
+  all time, for both accounts and for every company, finance, and the financial summary. All seven answer
+  now.
+- 28 of the 91 business cases are over their budget. The release before is over it in the same 28.
+- 10 of the 38 cases of the legal centre are over theirs: those that stand over every company at once, add
+  up a year of the books, or write whole registers into a file.
+- While every company is worked out again, 2 of 17 pages have a slowest request that is a quarter slower.
+  Neither leaves its budget because of it.
+
+A twentieth of that trade leaves 2 cases of the legal centre and 3 business pages over their budget
+(section 8). Which of the two is nearer to a business, only its own data says, and section 9 has the way.
 
 Every table below was written by [`tools/bench/publish.py`](../../tools/bench/publish.py) from what
 [`tools/bench/all.sh`](../../tools/bench/all.sh) measured. The method is in
@@ -28,11 +41,11 @@ disappears.
 | | |
 |---|---|
 | Measured on | 2026-12-23 |
-| This release at | `697750dc`, `ca4666b3` |
+| This release at | `40431ae2` |
 | The machine | 4 processors, 16 GB of memory, PostgreSQL 16.16 with 128MB of shared buffers, PHP 8.3.6 |
-| How busy it was | 18 to 25 processes at a time wanted a processor. Others used the machine, and every request took longer than it would have alone |
-| What the database held | 2 Odoo accounts, 4 companies in Odoo, 15,000 invoices, 75,000 invoice lines, 12,000 orders, 79,100 ledger lines, 32 legal entities, 560 duties, 372 papers, 1,494 entries in the registers, 273 pieces of evidence |
-| Requests for each case | 5 for the legal centre, 5 for the business pages, 5 for the release before, 3 for the pages with nothing kept, 5 for each pass beside the evaluation |
+| How busy it was | 1 to 2 processes at a time wanted a processor |
+| What the database held | 2 Odoo accounts, 4 companies in Odoo, 300,000 invoices, 1,500,000 invoice lines, 240,000 orders, 1,582,096 ledger lines, 32 legal entities, 2,400 duties, 3,040 papers, 24,160 entries in the registers, 4,480 pieces of evidence |
+| Requests for each case | 15 for the legal centre, 15 for the business pages, 15 for the release before, 3 for the pages with nothing kept, 15 for each pass beside the evaluation |
 <!-- /measured -->
 
 One request goes before the counted ones. What some business pages keep for a few minutes therefore comes
@@ -43,76 +56,91 @@ answer from one request to the next, so its figures are what every reader waits 
 ## 2. Over their budget, each by name
 
 <!-- measured: over -->
-**The legal centre: 5 of 38 cases.**
+**The legal centre: 10 of 38 cases.**
 
 | Case | Budget, ms | p50 | p95 | Times its budget | Work |
 |---|---:|---:|---:|---:|---:|
-| legal: morning summary | 2,000 | 4,103 | 4,802 | 2.4 | 2,597 |
-| legal: control tower | 2,000 | 4,050 | 4,234 | 2.1 | 2,609 |
-| legal: package of evidence | 10,000 | 14,964 | 15,904 | 1.6 | 2,734 |
-| legal: products to see to first | 1,500 | 2,130 | 2,217 | 1.5 | 1,246 |
-| legal: calendar | 1,000 | 1,229 | 1,309 | 1.3 | 767 |
+| legal: calendar | 1,000 | 4,470 | 4,685 | 4.7 | 4,369 |
+| legal: control tower | 2,000 | 7,872 | 8,293 | 4.1 | 7,254 |
+| legal: morning summary | 2,000 | 7,607 | 7,863 | 3.9 | 7,015 |
+| legal: what waits for a decision | 1,000 | 3,399 | 3,528 | 3.5 | 3,264 |
+| legal: products to see to first | 1,500 | 4,928 | 5,022 | 3.3 | 4,822 |
+| legal: registers as a file (xlsx) | 5,000 | 13,758 | 14,185 | 2.8 | 13,273 |
+| legal: package of evidence | 10,000 | 25,484 | 26,308 | 2.6 | 17,901 |
+| legal: registers as a file (csv) | 5,000 | 11,420 | 11,900 | 2.4 | 11,068 |
+| legal: tax and books side by side (first account) | 1,500 | 2,447 | 2,542 | 1.7 | 2,285 |
+| legal: tax and books side by side (second account) | 1,500 | 2,415 | 2,536 | 1.7 | 2,282 |
 
-For 2 of these the work alone takes longer than the budget, so a machine nobody else uses would not bring them inside it: legal: control tower, legal: morning summary.
+For 10 of these the work alone takes longer than the budget, so a machine nobody else uses would not bring them inside it: legal: control tower, legal: morning summary, legal: calendar, legal: what waits for a decision, legal: products to see to first, legal: tax and books side by side (first account), legal: tax and books side by side (second account), legal: registers as a file (csv), legal: registers as a file (xlsx), legal: package of evidence.
 
-**The business pages: 19 of 91 cases.**
+**The business pages: 28 of 91 cases.**
 
 | Case | Budget, ms | p50 | p95 | Times its budget | Work |
 |---|---:|---:|---:|---:|---:|
-| customers (by balance) | 500 | 1,527 | 2,212 | 4.4 | 707 |
-| customers (page 40) | 500 | 1,437 | 1,816 | 3.6 | 612 |
-| cash flow (180 days) | 1,500 | 2,648 | 4,557 | 3.0 | 1,438 |
-| customers (page 1) | 500 | 1,327 | 1,469 | 2.9 | 594 |
-| cash flow (30 days) | 1,500 | 3,651 | 4,264 | 2.8 | 1,428 |
-| panel: product ranking | 1,000 | 2,106 | 2,755 | 2.8 | 998 |
-| abc: revenue by product | 1,000 | 1,952 | 2,482 | 2.5 | 801 |
-| abc: margin by product | 1,000 | 2,198 | 2,459 | 2.5 | 1,066 |
-| dashboard builder (render) | 1,500 | 2,806 | 3,119 | 2.1 | 1,125 |
-| cash flow (90 days) | 1,500 | 2,668 | 2,934 | 2.0 | 1,376 |
-| report: sales by product | 1,500 | 2,389 | 2,467 | 1.6 | 1,066 |
-| customer segments | 1,000 | 1,315 | 1,447 | 1.4 | 512 |
-| query: revenue by product | 1,000 | 1,178 | 1,422 | 1.4 | 624 |
-| customer search: "marina" | 500 | 580 | 697 | 1.4 | 259 |
-| query: all history by month | 1,000 | 1,120 | 1,327 | 1.3 | 463 |
-| panel: customer ranking | 1,000 | 1,094 | 1,123 | 1.1 | 376 |
-| global search: "SKU-000" | 500 | 470 | 541 | 1.1 | 250 |
-| query: YoY by month | 1,000 | 836 | 1,050 | 1.1 | 396 |
-| customer search: "crescent hosp" | 500 | 503 | 517 | 1.0 | 217 |
+| customers (by balance) | 500 | 3,561 | 3,649 | 7.3 | 3,264 |
+| panel: product ranking | 1,000 | 4,895 | 5,038 | 5.0 | 4,749 |
+| customers (page 40) | 500 | 2,241 | 2,259 | 4.5 | 2,218 |
+| customers (page 1) | 500 | 2,172 | 2,232 | 4.5 | 2,129 |
+| cash flow (180 days) | 1,500 | 5,974 | 6,394 | 4.3 | 5,764 |
+| cash flow (90 days) | 1,500 | 5,960 | 6,107 | 4.1 | 5,658 |
+| cash flow (30 days) | 1,500 | 5,490 | 5,618 | 3.7 | 5,240 |
+| report: sales by product | 1,500 | 5,297 | 5,378 | 3.6 | 5,150 |
+| query: revenue by product | 1,000 | 3,402 | 3,504 | 3.5 | 3,277 |
+| customer segments | 1,000 | 2,909 | 2,990 | 3.0 | 2,852 |
+| query: all history by month | 1,000 | 2,930 | 2,979 | 3.0 | 2,860 |
+| abc: margin by product | 1,000 | 2,779 | 2,938 | 2.9 | 2,650 |
+| abc: revenue by product | 1,000 | 2,764 | 2,929 | 2.9 | 2,714 |
+| dashboard builder (render) | 1,500 | 4,096 | 4,160 | 2.8 | 3,827 |
+| panel: customer ranking | 1,000 | 2,217 | 2,307 | 2.3 | 2,065 |
+| customer search: "crescent hosp" | 500 | 1,073 | 1,098 | 2.2 | 1,029 |
+| query: revenue by customer | 1,000 | 2,004 | 2,131 | 2.1 | 1,895 |
+| query: margin by brand | 1,000 | 1,998 | 2,091 | 2.1 | 1,920 |
+| customer search: "marina" | 500 | 988 | 1,034 | 2.1 | 962 |
+| report: sales by customer | 1,500 | 2,745 | 2,968 | 2.0 | 2,571 |
+| report: sales by customer p20 | 1,500 | 2,624 | 2,737 | 1.8 | 2,450 |
+| abc: revenue by customer | 1,000 | 1,604 | 1,714 | 1.7 | 1,514 |
+| query: YoY by month | 1,000 | 1,342 | 1,404 | 1.4 | 1,274 |
+| statistics (catalogue) | 1,000 | 1,312 | 1,340 | 1.3 | 1,240 |
+| scope: every company (query) | 1,000 | 1,255 | 1,290 | 1.3 | 1,226 |
+| query: revenue by month | 1,000 | 1,209 | 1,251 | 1.3 | 1,087 |
+| panel: revenue over time | 1,000 | 1,142 | 1,234 | 1.2 | 1,054 |
+| report: sales over time | 1,500 | 1,548 | 1,604 | 1.1 | 1,476 |
 
-For 4 of these the work alone takes longer than the budget, so a machine nobody else uses would not bring them inside it: customers (page 1), customers (page 40), customers (by balance), abc: margin by product.
+For 27 of these the work alone takes longer than the budget, so a machine nobody else uses would not bring them inside it: query: revenue by month, query: revenue by customer, query: revenue by product, query: margin by brand, query: YoY by month, query: all history by month, report: sales by customer, report: sales by customer p20, report: sales by product, customers (page 1), customers (page 40), customers (by balance), customer search: "marina", customer search: "crescent hosp", statistics (catalogue), panel: revenue over time, panel: customer ranking, panel: product ranking, abc: revenue by product, abc: revenue by customer, abc: margin by product, cash flow (30 days), cash flow (90 days), cash flow (180 days), customer segments, dashboard builder (render), scope: every company (query).
 <!-- /measured -->
 
-What each of them does, so that nobody has to guess. First the legal centre:
+What each of them does, so that nobody has to guess. First the legal centre. No single statement is slow in
+the first three: most of the time goes into putting the answer together.
 
-- **Control tower and morning summary.** They stand over every company at once and work out its duties,
-  taxes, limits, papers and money for the moment they are asked, one company after another. That is some
-  fifty statements for each of the 28 companies, none of them slow here, and as much time again to put the
-  answer together. To be inside the budget with this many companies, what was worked out for a company has to
-  be kept and thrown away when one of its records changes. That has not been built. It is no small change: a
-  figure that is kept too long is a wrong one.
-- **Package of evidence.** The browser that prints the 104 pages of its paper needs three quarters of the
-  time. Its work is counted in part: by hand it was 6 to 7 seconds, of which 1.4 stand in the table.
+- **Control tower and morning summary.** They stand over all 28 companies at once and work out the duties,
+  taxes, limits, papers and money of each for the moment they are asked, some eighty statements for a
+  company. A third of the time goes into what waits for a decision, a quarter into the taxes and a fifth
+  into whether the books are ready for an audit. To be inside the budget with this many companies, what was
+  worked out for a company has to be kept and thrown away when one of its records changes. That has not been
+  built. It is no small change: a figure that is kept too long is a wrong one.
+- **What waits for a decision.** Of each request it shows, the gate is asked on its own whether this reader
+  may see its record and who may decide it.
+- **Calendar.** It reads every entry of the registers with a day up to the end of what is shown, once for the
+  days in view and once for those that were missed before. One company has 21,500 entries here.
 - **Products to see to first.** Every product of both accounts is ranked by a year of its sales before the
   first page of the list can be shown.
-- **Calendar.** It gathers what falls into the months shown from every kind of record that has a day, for
-  every company.
+- **Tax and books side by side.** A year of the company's invoices and of its ledger is added up and one is
+  held against the other.
+- **Registers as a file.** 22,360 entries, half a millisecond for each as CSV and a little more as a
+  workbook. Some 8,000 entries fit into the budget.
+- **Package of evidence.** It writes 40,000 rows into its files, and a browser prints its paper. What the
+  browser works is counted in part.
 
-The business pages, and each of these is over its budget in `main` too, on the same data, but for the two
-named last:
+The business pages, and each of these is over its budget in the release before too, on the same data:
 
-- **Customers and the search among them, six cases with the segments.** The balance of every customer is
-  worked out before one page can be sorted by it. V3 said the same (its §7.3).
-- **Everything by product, all history by month, this year beside the last and the panels of the dashboard
-  builder, eight cases.** Money is converted at the rate of each document's own day before it is added up. V3
-  said the same (its §7.1 and §7.2).
+- **Customers, the search among them and the segments, six cases.** The balance of every customer is worked
+  out before one page can be sorted by it. V3 said the same (its §7.3).
+- **Sales added up by product, customer, brand or month, nineteen cases** with the panels, the ABC lists, the
+  statistics and the question over every company. Money is converted at the rate of each document's own day
+  before it is added up. V3 said the same (its §7.1 and §7.2).
 - **Cash flow, three periods.** The query over receivables and payables is the one V3 named. Since this
   release the taxes, fees and penalties of the legal centre stand in it with their days, worked out for each
-  company and period: 392 statements where there were 41.
-- **The global search for part of an article number.** It looks through every kind of record of the legal
-  centre as well, 83 statements where there were 19. Its work is half its budget, so a machine nobody else
-  uses should bring it inside.
-- **Ranking of customers.** It was as near its budget in `main` (959 of 1,000 ms) and works as long as it did
-  there. What moved it over is the other work on the machine.
+  company and period: 357 statements where there were 41, and 5 to 11 percent more work.
 
 None of these was taken out of the list, given a larger budget or measured on less than the others.
 
@@ -121,142 +149,142 @@ None of these was taken out of the list, given a larger budget or measured on le
 <!-- measured: legal -->
 | Case | Budget, ms | p50 | p95 | Work | Statements |
 |---|---:|---:|---:|---:|---:|
-| control tower | 2,000 | 4,050 | 4,234 **over** | 2,609 | 1,553 |
-| morning summary | 2,000 | 4,103 | 4,802 **over** | 2,597 | 1,403 |
-| standing of every company | 1,000 | 137 | 176 | 98.4 | 124 |
-| duties | 700 | 88.4 | 113 | 48.2 | 14 |
-| duties (page 11) | 700 | 73.6 | 97.4 | 47.3 | 13 |
-| which duties apply | 1,000 | 233 | 255 | 120 | 60 |
-| calendar | 1,000 | 1,229 | 1,309 **over** | 767 | 344 |
-| what waits for a decision | 1,000 | 845 | 849 | 514 | 209 |
-| tasks | 700 | 37.6 | 48.9 | 24.6 | 14 |
-| letters | 700 | 103 | 116 | 62.2 | 27 |
-| returns | 700 | 65.7 | 94.1 | 54.6 | 92 |
-| companies side by side | 1,500 | 89.6 | 95.9 | 65.9 | 58 |
-| products and their markets | 700 | 55.1 | 80.0 | 37.2 | 37 |
-| products with a file | 700 | 98.3 | 109 | 60.4 | 53 |
-| products to see to first | 1,500 | 2,130 | 2,217 **over** | 1,246 | 133 |
-| search | 500 | 217 | 230 | 105 | 81 |
-| papers | 700 | 102 | 118 | 58.0 | 37 |
-| papers with a word | 700 | 111 | 120 | 58.3 | 35 |
-| law, rules and papers on a question | 500 | 59.0 | 76.3 | 25.9 | 27 |
-| evidence across companies | 1,500 | 176 | 212 | 106 | 29 |
-| tax for a year (first account) | 1,500 | 280 | 313 | 169 | 64 |
-| tax and books side by side (first account) | 1,500 | 755 | 834 | 465 | 195 |
-| trade by country (first account) | 1,500 | 122 | 124 | 83.8 | 29 |
-| what the audit of the books found (first account) | 700 | 30.2 | 32.8 | 23.7 | 21 |
-| a company from every side (first account) | 1,000 | 209 | 230 | 163 | 103 |
-| a company through time (first account) | 700 | 18.4 | 21.9 | 13.6 | 19 |
-| tax for a year (second account) | 1,500 | 260 | 268 | 190 | 64 |
-| tax and books side by side (second account) | 1,500 | 592 | 658 | 459 | 196 |
-| trade by country (second account) | 1,500 | 159 | 172 | 122 | 35 |
-| what the audit of the books found (second account) | 700 | 27.8 | 35.8 | 23.2 | 21 |
-| a company from every side (second account) | 1,000 | 226 | 250 | 180 | 103 |
-| a company through time (second account) | 700 | 21.3 | 27.2 | 14.6 | 19 |
-| one duty and its evidence | 1,000 | 52.2 | 62.3 | 35.4 | 45 |
-| one paper and its history | 1,000 | 32.9 | 41.1 | 22.3 | 28 |
-| an old answer worked out again | 1,000 | 15.9 | 17.7 | 10.0 | 12 |
-| registers as a file (csv) | 5,000 | 1,220 | 1,277 | 739 | 114 |
-| registers as a file (xlsx) | 5,000 | 1,928 | 2,018 | 934 | 115 |
-| package of evidence | 10,000 | 14,964 | 15,904 **over** | 2,734 | 109 |
+| control tower | 2,000 | 7,872 | 8,293 **over** | 7,254 | 2,207 |
+| morning summary | 2,000 | 7,607 | 7,863 **over** | 7,015 | 2,056 |
+| standing of every company | 1,000 | 108 | 115 | 97.1 | 124 |
+| duties | 700 | 50.0 | 53.8 | 46.9 | 13 |
+| duties (page 48) | 700 | 57.8 | 62.8 | 54.2 | 13 |
+| which duties apply | 1,000 | 171 | 181 | 155 | 59 |
+| calendar | 1,000 | 4,470 | 4,685 **over** | 4,369 | 350 |
+| what waits for a decision | 1,000 | 3,399 | 3,528 **over** | 3,264 | 873 |
+| tasks | 700 | 49.4 | 54.6 | 41.1 | 16 |
+| letters | 700 | 85.7 | 100 | 80.6 | 27 |
+| returns | 700 | 60.8 | 67.1 | 56.8 | 94 |
+| companies side by side | 1,500 | 72.4 | 91.7 | 65.0 | 58 |
+| products and their markets | 700 | 49.0 | 64.8 | 42.6 | 37 |
+| products with a file | 700 | 92.6 | 107 | 83.0 | 52 |
+| products to see to first | 1,500 | 4,928 | 5,022 **over** | 4,822 | 143 |
+| search | 500 | 154 | 173 | 144 | 82 |
+| papers | 700 | 67.6 | 70.7 | 61.7 | 33 |
+| papers with a word | 700 | 108 | 116 | 103 | 33 |
+| law, rules and papers on a question | 500 | 31.8 | 33.6 | 29.3 | 27 |
+| evidence across companies | 1,500 | 643 | 653 | 610 | 30 |
+| tax for a year (first account) | 1,500 | 801 | 820 | 718 | 70 |
+| tax and books side by side (first account) | 1,500 | 2,447 | 2,542 **over** | 2,285 | 200 |
+| trade by country (first account) | 1,500 | 546 | 574 | 526 | 32 |
+| what the audit of the books found (first account) | 700 | 23.8 | 25.6 | 22.1 | 21 |
+| a company from every side (first account) | 1,000 | 592 | 612 | 552 | 113 |
+| a company through time (first account) | 700 | 14.2 | 15.8 | 12.9 | 19 |
+| tax for a year (second account) | 1,500 | 921 | 944 | 856 | 70 |
+| tax and books side by side (second account) | 1,500 | 2,415 | 2,536 **over** | 2,282 | 200 |
+| trade by country (second account) | 1,500 | 629 | 638 | 599 | 38 |
+| what the audit of the books found (second account) | 700 | 24.5 | 26.4 | 23.0 | 21 |
+| a company from every side (second account) | 1,000 | 593 | 643 | 551 | 113 |
+| a company through time (second account) | 700 | 14.3 | 16.1 | 12.8 | 19 |
+| one duty and its evidence | 1,000 | 51.6 | 54.5 | 47.2 | 67 |
+| one paper and its history | 1,000 | 24.2 | 27.4 | 20.3 | 28 |
+| an old answer worked out again | 1,000 | 9.6 | 10.5 | 8.7 | 12 |
+| registers as a file (csv) | 5,000 | 11,420 | 11,900 **over** | 11,068 | 201 |
+| registers as a file (xlsx) | 5,000 | 13,758 | 14,185 **over** | 13,273 | 201 |
+| package of evidence | 10,000 | 25,484 | 26,308 **over** | 17,901 | 263 |
 <!-- /measured -->
 
-## 4. The business pages, beside `main` on the same data
+## 4. The business pages, beside the release before on the same data
 
 <!-- measured: business -->
 | Case | Budget, ms | p50 before | now | p95 before | now | Work before | now | Statements before | now |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| dashboard (month) | 500 | 20.9 | 12.4 | 27.4 | 13.1 | 8.2 | 6.9 | 9 | 8 |
-| dashboard (year) | 500 | 26.2 | 13.1 | 28.4 | 22.8 | 11.6 | 7.7 | 9 | 8 |
-| dashboard (all) | 500 | 15.1 | 6.8 | 22.9 | 18.2 | 8.6 | 6.7 | 9 | 8 |
-| sales (year) | 500 | 16.3 | 13.6 | 39.4 | 19.5 | 8.4 | 7.7 | 9 | 8 |
-| finance (year) | 500 | 22.5 | 12.1 | 40.8 | 14.5 | 8.2 | 7.4 | 9 | 8 |
-| inventory | 500 | 26.9 | 21.3 | 30.7 | 29.8 | 11.5 | 8.1 | 9 | 8 |
-| query: revenue by month | 1,000 | 746 | 626 | 1,013 **over** | 693 | 235 | 248 | 16 | 18 |
-| query: revenue by customer | 1,000 | 724 | 726 | 1,020 **over** | 831 | 302 | 320 | 15 | 16 |
-| query: revenue by product | 1,000 | 1,988 | 1,178 | 2,417 **over** | 1,422 **over** | 697 | 624 | 15 | 16 |
-| query: margin by brand | 1,000 | 1,159 | 691 | 1,177 **over** | 760 | 364 | 335 | 15 | 17 |
-| query: product × month | 1,000 | 358 | 188 | 382 | 209 | 123 | 114 | 12 | 13 |
-| query: YoY by month | 1,000 | 1,036 | 836 | 1,618 **over** | 1,050 **over** | 413 | 396 | 19 | 20 |
-| query: all history by month | 1,000 | 963 | 1,120 | 1,025 **over** | 1,327 **over** | 460 | 463 | 16 | 17 |
-| report: sales over time | 1,500 | 684 | 495 | 1,119 | 659 | 260 | 268 | 18 | 18 |
-| report: sales by customer | 1,500 | 1,679 | 820 | 1,904 **over** | 894 | 623 | 424 | 17 | 16 |
-| report: sales by customer p20 | 1,500 | 1,187 | 983 | 1,735 **over** | 1,067 | 449 | 419 | 17 | 16 |
-| report: sales by product | 1,500 | 3,152 | 2,389 | 4,051 **over** | 2,467 **over** | 1,164 | 1,066 | 17 | 17 |
-| report: invoices | 1,500 | 44.3 | 56.9 | 58.9 | 80.1 | 23.3 | 20.6 | 11 | 9 |
-| report: receivables ageing | 1,500 | 171 | 296 | 184 | 310 | 89.5 | 142 | 11 | 9 |
-| report: financial summary | 1,500 | 18.8 | 26.1 | 22.0 | 33.2 | 9.6 | 10.2 | 9 | 8 |
-| report: tax summary | 1,500 | 759 | 485 | 950 | 631 | 284 | 257 | 17 | 16 |
-| report: tax by rate | 1,500 | 573 | 571 | 864 | 924 | 217 | 259 | 17 | 16 |
-| report: inventory balances | 1,500 | 74.7 | 79.6 | 92.3 | 89.5 | 28.8 | 28.1 | 12 | 10 |
-| customers (page 1) | 500 | 1,705 | 1,327 | 1,901 **over** | 1,469 **over** | 631 | 594 | 17 | 18 |
-| customers (page 40) | 500 | 2,351 | 1,437 | 2,576 **over** | 1,816 **over** | 651 | 612 | 17 | 19 |
-| customers (by balance) | 500 | 1,921 | 1,527 | 2,743 **over** | 2,212 **over** | 713 | 707 | 17 | 19 |
-| customer search: "marina" | 500 | 638 | 580 | 969 **over** | 697 **over** | 294 | 259 | 18 | 19 |
-| customer search: "crescent hosp" | 500 | 783 | 503 | 872 **over** | 517 **over** | 361 | 217 | 18 | 18 |
-| customer search: no match | 500 | 19.0 | 22.4 | 23.3 | 33.4 | 12.3 | 9.8 | 8 | 9 |
-| global search: "marina" | 500 | 110 | 241 | 119 | 319 | 63.9 | 118 | 19 | 77 |
-| global search: "SKU-000" | 500 | 116 | 470 | 146 | 541 **over** | 58.3 | 250 | 19 | 83 |
-| orders | 700 | 52.7 | 61.2 | 55.3 | 70.4 | 27.1 | 19.8 | 8 | 9 |
-| orders (page 100) | 700 | 60.2 | 58.2 | 78.6 | 65.7 | 30.3 | 23.1 | 8 | 9 |
-| invoices | 700 | 60.9 | 69.8 | 73.6 | 95.5 | 37.0 | 26.4 | 8 | 9 |
-| invoices (overdue) | 700 | 87.0 | 63.9 | 102 | 74.7 | 41.8 | 28.8 | 8 | 9 |
-| payments | 700 | 105 | 76.0 | 117 | 79.9 | 42.5 | 29.2 | 9 | 10 |
-| products | 700 | 49.1 | 44.4 | 56.5 | 46.7 | 27.9 | 19.2 | 13 | 14 |
-| stock balances | 700 | 62.2 | 79.3 | 96.3 | 94.5 | 37.6 | 26.3 | 9 | 10 |
-| stock by item | 700 | 91.1 | 98.4 | 175 | 118 | 58.0 | 39.2 | 11 | 12 |
-| statistics (catalogue) | 1,000 | 604 | 421 | 879 | 554 | 210 | 164 | 21 | 23 |
-| panel: revenue over time | 1,000 | 585 | 644 | 727 | 730 | 238 | 246 | 16 | 17 |
-| panel: customer ranking | 1,000 | 701 | 1,094 | 959 | 1,123 **over** | 381 | 376 | 15 | 16 |
-| panel: product ranking | 1,000 | 2,575 | 2,106 | 3,162 **over** | 2,755 **over** | 1,064 | 998 | 15 | 17 |
-| panel: outstanding position | 1,000 | 355 | 221 | 393 | 247 | 150 | 110 | 10 | 11 |
-| panel: collection trend | 1,000 | 211 | 205 | 260 | 232 | 95.3 | 92.9 | 15 | 16 |
-| insights | 1,000 | 27.8 | 23.1 | 37.4 | 37.3 | 15.9 | 12.3 | 11 | 12 |
-| forecast (revenue) | 1,000 | 744 | 507 | 901 | 531 | 246 | 231 | 12 | 13 |
-| abc: revenue by product | 1,000 | 3,043 | 1,952 | 3,523 **over** | 2,482 **over** | 1,208 | 801 | 13 | 15 |
-| abc: revenue by customer | 1,000 | 1,264 | 809 | 1,391 **over** | 909 | 334 | 343 | 13 | 14 |
-| abc: margin by product | 1,000 | 2,186 | 2,198 | 2,500 **over** | 2,459 **over** | 799 | 1,066 | 15 | 17 |
-| reorder | 1,500 | 246 | 296 | 331 | 360 | 116 | 121 | 24 | 30 |
-| reorder (by supplier) | 1,500 | 378 | 258 | 427 | 295 | 114 | 121 | 24 | 30 |
-| reorder (actionable only) | 1,500 | 321 | 282 | 380 | 344 | 98.7 | 95.9 | 24 | 30 |
-| reorder decisions | 700 | 21.7 | 26.2 | 33.2 | 34.5 | 10.7 | 12.1 | 7 | 8 |
-| cash flow (30 days) | 1,500 | 7,013 | 3,651 | 8,359 **over** | 4,264 **over** | 2,042 | 1,428 | 41 | 385 |
-| cash flow (90 days) | 1,500 | 5,314 | 2,668 | 6,138 **over** | 2,934 **over** | 2,097 | 1,376 | 41 | 392 |
-| cash flow (180 days) | 1,500 | 4,251 | 2,648 | 6,146 **over** | 4,557 **over** | 1,703 | 1,438 | 41 | 392 |
-| cash flow assumptions | 700 | 18.2 | 26.3 | 19.6 | 30.8 | 6.6 | 12.5 | 7 | 12 |
-| what-if (one lever) | 1,500 | 1,117 | 161 | 1,163 | 288 | 461 | 128 | 25 | 33 |
-| what-if (three levers) | 1,500 | 1,041 | 344 | 1,463 | 428 | 462 | 137 | 25 | 33 |
-| what-if levers | 500 | 24.2 | 15.3 | 28.3 | 19.8 | 9.3 | 8.3 | 6 | 7 |
-| subscriptions: movement | 1,500 | 1,541 | 250 | 2,032 **over** | 337 | 573 | 96.3 | 17 | 17 |
-| subscriptions: series | 1,500 | 1,030 | 245 | 1,321 | 264 | 366 | 61.9 | 16 | 16 |
-| subscriptions: cohorts | 1,500 | 155 | 123 | 183 | 181 | 66.6 | 39.6 | 17 | 18 |
-| subscriptions: renewals | 1,000 | 3,440 | 281 | 3,509 **over** | 289 | 989 | 137 | 24 | 24 |
-| subscriptions: coverage | 500 | 24.1 | 22.6 | 28.2 | 23.7 | 9.6 | 10.8 | 13 | 14 |
-| ledger: entry lines | 1,500 | 311 | 81.4 | 313 | 83.8 | 85.6 | 36.2 | 10 | 11 |
-| ledger: entry lines p40 | 1,500 | 236 | 74.5 | 277 | 81.7 | 89.7 | 37.4 | 10 | 11 |
-| data quality | 2,000 | 32.1 | 21.8 | 36.4 | 25.3 | 13.6 | 12.4 | 9 | 12 |
-| dashboard builder (catalogue) | 500 | 13.1 | 16.8 | 25.9 | 17.2 | 6.0 | 6.7 | 6 | 7 |
-| dashboard builder (list) | 500 | 23.4 | 21.4 | 32.6 | 28.2 | 8.9 | 9.3 | 11 | 12 |
-| ai: capabilities | 500 | 24.3 | 21.4 | 27.9 | 28.7 | 7.8 | 10.3 | 7 | 8 |
-| ai: status | 500 | 22.9 | 16.7 | 39.4 | 19.9 | 9.9 | 9.2 | 11 | 12 |
-| purchase orders | 700 | 34.9 | 26.6 | 40.8 | 49.2 | 13.8 | 13.9 | 8 | 9 |
-| purchase orders (p40) | 700 | 33.5 | 28.0 | 38.9 | 29.9 | 14.0 | 13.9 | 8 | 9 |
-| suppliers | 700 | 626 | 363 | 708 **over** | 412 | 226 | 146 | 15 | 15 |
-| customer segments | 1,000 | 1,696 | 1,315 | 2,133 **over** | 1,447 **over** | 576 | 512 | 13 | 15 |
-| customer payment behaviour | 1,000 | 226 | 205 | 314 | 216 | 86.5 | 82.2 | 9 | 10 |
-| customer profile | 1,000 | 638 | 287 | 838 | 356 | 274 | 120 | 37 | 37 |
-| invoice drilldown | 700 | 65.8 | 62.7 | 71.6 | 90.9 | 23.1 | 27.8 | 24 | 25 |
-| order drilldown | 700 | 32.4 | 41.7 | 45.3 | 55.9 | 12.7 | 16.7 | 16 | 17 |
-| product profile | 1,000 | 77.9 | 106 | 91.0 | 157 | 45.1 | 47.1 | 42 | 43 |
-| supplier profile | 1,000 | 467 | 176 | 665 | 208 | 199 | 60.0 | 37 | 38 |
-| purchase order drilldown | 700 | 23.9 | 31.7 | 31.5 | 38.7 | 12.9 | 15.7 | 16 | 17 |
-| dashboard builder (render) | 1,500 | 3,460 | 2,806 | 3,814 **over** | 3,119 **over** | 1,138 | 1,125 | 40 | 42 |
-| scope: one company | 500 | 32.9 | 23.8 | 35.0 | 29.0 | 10.9 | 8.5 | 9 | 8 |
-| scope: other connection | 500 | 23.2 | 31.4 | 23.6 | 68.5 | 10.1 | 11.5 | 9 | 8 |
-| scope: both connections | 500 | 22.8 | 22.7 | 34.5 | 26.2 | 8.6 | 8.8 | 9 | 8 |
-| scope: every company | 500 | 19.8 | 23.0 | 26.4 | 28.1 | 8.7 | 8.1 | 9 | 8 |
-| scope: every company (query) | 1,000 | 595 | 580 | 711 | 625 | 254 | 258 | 13 | 14 |
-| scope: every company (ledger) | 1,500 | 166 | 96.3 | 189 | 105 | 81.1 | 37.3 | 10 | 11 |
+| dashboard (month) | 500 | no answer | 6.7 | no answer | 9.8 |  | 6.0 |  | 8 |
+| dashboard (year) | 500 | no answer | 7.2 | no answer | 8.8 |  | 6.3 |  | 8 |
+| dashboard (all) | 500 | no answer | 6.6 | no answer | 9.6 |  | 5.6 |  | 8 |
+| sales (year) | 500 | 7.2 | 7.2 | 10.5 | 9.8 | 6.7 | 6.1 | 9 | 8 |
+| finance (year) | 500 | no answer | 6.4 | no answer | 9.4 |  | 5.7 |  | 8 |
+| inventory | 500 | 9.7 | 7.1 | 13.0 | 9.4 | 7.4 | 5.6 | 9 | 8 |
+| query: revenue by month | 1,000 | 1,213 | 1,209 | 1,227 **over** | 1,251 **over** | 1,120 | 1,087 | 16 | 17 |
+| query: revenue by customer | 1,000 | 1,990 | 2,004 | 2,075 **over** | 2,131 **over** | 1,910 | 1,895 | 15 | 17 |
+| query: revenue by product | 1,000 | 3,296 | 3,402 | 3,392 **over** | 3,504 **over** | 3,216 | 3,277 | 15 | 17 |
+| query: margin by brand | 1,000 | 1,995 | 1,998 | 2,026 **over** | 2,091 **over** | 1,892 | 1,920 | 15 | 16 |
+| query: product × month | 1,000 | 769 | 800 | 812 | 826 | 755 | 776 | 13 | 14 |
+| query: YoY by month | 1,000 | 1,297 | 1,342 | 1,372 **over** | 1,404 **over** | 1,197 | 1,274 | 19 | 21 |
+| query: all history by month | 1,000 | 2,890 | 2,930 | 2,990 **over** | 2,979 **over** | 2,818 | 2,860 | 16 | 18 |
+| report: sales over time | 1,500 | 1,489 | 1,548 | 1,515 **over** | 1,604 **over** | 1,409 | 1,476 | 18 | 17 |
+| report: sales by customer | 1,500 | 2,705 | 2,745 | 2,792 **over** | 2,968 **over** | 2,542 | 2,571 | 17 | 17 |
+| report: sales by customer p20 | 1,500 | 2,625 | 2,624 | 2,690 **over** | 2,737 **over** | 2,504 | 2,450 | 17 | 17 |
+| report: sales by product | 1,500 | 5,306 | 5,297 | 5,382 **over** | 5,378 **over** | 5,149 | 5,150 | 17 | 18 |
+| report: invoices | 1,500 | 73.7 | 73.0 | 76.7 | 77.2 | 66.5 | 66.5 | 11 | 9 |
+| report: receivables ageing | 1,500 | 1,288 | 1,267 | 1,309 | 1,290 | 1,272 | 1,225 | 12 | 10 |
+| report: financial summary | 1,500 | no answer | 8.6 | no answer | 10.8 |  | 7.7 |  | 8 |
+| report: tax summary | 1,500 | 560 | 1,114 | 586 | 1,134 | 521 | 1,067 | 17 | 16 |
+| report: tax by rate | 1,500 | 654 | 1,158 | 751 | 1,205 | 614 | 1,109 | 17 | 17 |
+| report: inventory balances | 1,500 | 94.8 | 99.2 | 105 | 109 | 87.6 | 90.8 | 12 | 10 |
+| customers (page 1) | 500 | 2,272 | 2,172 | 2,333 **over** | 2,232 **over** | 2,230 | 2,129 | 17 | 19 |
+| customers (page 40) | 500 | 2,235 | 2,241 | 2,352 **over** | 2,259 **over** | 2,185 | 2,218 | 17 | 19 |
+| customers (by balance) | 500 | 3,576 | 3,561 | 3,633 **over** | 3,649 **over** | 3,496 | 3,264 | 17 | 19 |
+| customer search: "marina" | 500 | 1,081 | 988 | 1,116 **over** | 1,034 **over** | 1,050 | 962 | 18 | 19 |
+| customer search: "crescent hosp" | 500 | 1,136 | 1,073 | 1,156 **over** | 1,098 **over** | 1,104 | 1,029 | 18 | 19 |
+| customer search: no match | 500 | 9.2 | 9.3 | 10.4 | 10.3 | 8.2 | 7.8 | 8 | 9 |
+| global search: "marina" | 500 | 238 | 391 | 243 | 411 | 229 | 370 | 19 | 74 |
+| global search: "SKU-000" | 500 | 35.1 | 224 | 37.1 | 232 | 32.0 | 209 | 19 | 80 |
+| orders | 700 | 68.2 | 63.4 | 70.0 | 65.7 | 60.8 | 57.4 | 8 | 9 |
+| orders (page 100) | 700 | 71.0 | 67.4 | 75.2 | 69.4 | 63.5 | 59.2 | 8 | 9 |
+| invoices | 700 | 86.9 | 87.1 | 90.9 | 88.7 | 78.4 | 80.1 | 8 | 9 |
+| invoices (overdue) | 700 | 97.5 | 98.9 | 100 | 103 | 89.8 | 89.7 | 8 | 9 |
+| payments | 700 | 118 | 115 | 123 | 119 | 108 | 105 | 9 | 10 |
+| products | 700 | 15.2 | 17.0 | 16.2 | 19.0 | 13.5 | 15.2 | 13 | 14 |
+| stock balances | 700 | 78.9 | 78.1 | 83.3 | 84.5 | 71.2 | 70.7 | 9 | 10 |
+| stock by item | 700 | 245 | 228 | 267 | 244 | 237 | 213 | 11 | 12 |
+| statistics (catalogue) | 1,000 | 1,405 | 1,312 | 1,424 **over** | 1,340 **over** | 1,328 | 1,240 | 21 | 23 |
+| panel: revenue over time | 1,000 | 1,196 | 1,142 | 1,219 **over** | 1,234 **over** | 1,138 | 1,054 | 16 | 17 |
+| panel: customer ranking | 1,000 | 2,288 | 2,217 | 2,382 **over** | 2,307 **over** | 2,194 | 2,065 | 15 | 17 |
+| panel: product ranking | 1,000 | 5,076 | 4,895 | 5,295 **over** | 5,038 **over** | 4,962 | 4,749 | 15 | 18 |
+| panel: outstanding position | 1,000 | 190 | 182 | 197 | 195 | 184 | 180 | 10 | 11 |
+| panel: collection trend | 1,000 | 297 | 290 | 308 | 310 | 288 | 281 | 15 | 16 |
+| insights | 1,000 | 9.8 | 9.7 | 13.5 | 12.8 | 8.7 | 8.9 | 11 | 12 |
+| forecast (revenue) | 1,000 | 981 | 881 | 1,026 **over** | 918 | 940 | 849 | 12 | 13 |
+| abc: revenue by product | 1,000 | 2,933 | 2,764 | 3,007 **over** | 2,929 **over** | 2,861 | 2,714 | 13 | 15 |
+| abc: revenue by customer | 1,000 | 1,729 | 1,604 | 1,752 **over** | 1,714 **over** | 1,654 | 1,514 | 13 | 15 |
+| abc: margin by product | 1,000 | 2,968 | 2,779 | 3,027 **over** | 2,938 **over** | 2,866 | 2,650 | 15 | 17 |
+| reorder | 1,500 | 554 | 537 | 570 | 550 | 546 | 518 | 25 | 31 |
+| reorder (by supplier) | 1,500 | 547 | 533 | 564 | 556 | 525 | 499 | 25 | 31 |
+| reorder (actionable only) | 1,500 | 512 | 484 | 530 | 510 | 498 | 464 | 25 | 30 |
+| reorder decisions | 700 | 6.9 | 7.1 | 8.5 | 7.4 | 6.5 | 6.5 | 7 | 8 |
+| cash flow (30 days) | 1,500 | 5,186 | 5,490 | 5,295 **over** | 5,618 **over** | 5,014 | 5,240 | 41 | 357 |
+| cash flow (90 days) | 1,500 | 5,353 | 5,960 | 5,469 **over** | 6,107 **over** | 5,135 | 5,658 | 41 | 361 |
+| cash flow (180 days) | 1,500 | 5,310 | 5,974 | 5,486 **over** | 6,394 **over** | 5,184 | 5,764 | 41 | 361 |
+| cash flow assumptions | 700 | 7.4 | 10.5 | 9.4 | 12.7 | 6.3 | 9.7 | 7 | 11 |
+| what-if (one lever) | 1,500 | 832 | 505 | 858 | 530 | 822 | 492 | 25 | 33 |
+| what-if (three levers) | 1,500 | 859 | 492 | 953 | 527 | 813 | 484 | 25 | 34 |
+| what-if levers | 500 | 7.4 | 7.1 | 10.0 | 7.7 | 6.4 | 6.6 | 6 | 7 |
+| subscriptions: movement | 1,500 | 1,560 | 1,186 | 1,679 **over** | 1,237 | 1,514 | 1,144 | 17 | 18 |
+| subscriptions: series | 1,500 | 872 | 588 | 920 | 613 | 869 | 581 | 16 | 17 |
+| subscriptions: cohorts | 1,500 | 461 | 464 | 492 | 496 | 446 | 449 | 17 | 18 |
+| subscriptions: renewals | 1,000 | 1,727 | 961 | 1,796 **over** | 992 | 1,667 | 933 | 24 | 25 |
+| subscriptions: coverage | 500 | 9.8 | 11.2 | 12.9 | 13.8 | 8.9 | 9.0 | 13 | 14 |
+| ledger: entry lines | 1,500 | 1,301 | 394 | 1,320 | 401 | 1,276 | 386 | 11 | 12 |
+| ledger: entry lines p40 | 1,500 | 1,316 | 400 | 1,369 | 404 | 1,288 | 386 | 11 | 11 |
+| data quality | 2,000 | 8.2 | 12.9 | 9.2 | 17.3 | 7.6 | 11.9 | 9 | 16 |
+| dashboard builder (catalogue) | 500 | 5.9 | 6.5 | 6.7 | 7.1 | 5.4 | 6.0 | 6 | 7 |
+| dashboard builder (list) | 500 | 8.6 | 8.9 | 9.7 | 10.9 | 7.9 | 8.2 | 11 | 11 |
+| ai: capabilities | 500 | 7.3 | 10.1 | 7.7 | 11.9 | 6.7 | 9.3 | 7 | 8 |
+| ai: status | 500 | 9.2 | 9.8 | 9.9 | 10.8 | 7.9 | 9.1 | 11 | 12 |
+| purchase orders | 700 | 48.7 | 47.3 | 51.5 | 49.4 | 43.4 | 43.1 | 8 | 9 |
+| purchase orders (p40) | 700 | 51.1 | 49.8 | 54.3 | 52.8 | 45.6 | 45.9 | 8 | 9 |
+| suppliers | 700 | 373 | 342 | 450 | 350 | 361 | 336 | 14 | 15 |
+| customer segments | 1,000 | 3,040 | 2,909 | 3,144 **over** | 2,990 **over** | 3,024 | 2,852 | 13 | 15 |
+| customer payment behaviour | 1,000 | 592 | 535 | 622 | 552 | 573 | 511 | 10 | 11 |
+| customer profile | 1,000 | 913 | 616 | 1,004 **over** | 673 | 812 | 564 | 42 | 42 |
+| invoice drilldown | 700 | 54.0 | 47.0 | 60.4 | 57.0 | 45.7 | 40.4 | 24 | 24 |
+| order drilldown | 700 | 14.7 | 12.0 | 17.1 | 13.6 | 12.5 | 10.7 | 16 | 16 |
+| product profile | 1,000 | 89.7 | 66.5 | 107 | 70.8 | 72.1 | 61.2 | 51 | 50 |
+| supplier profile | 1,000 | 206 | 52.7 | 287 | 55.5 | 186 | 45.8 | 37 | 37 |
+| purchase order drilldown | 700 | 13.7 | 11.9 | 16.5 | 13.1 | 11.9 | 10.6 | 16 | 16 |
+| dashboard builder (render) | 1,500 | 4,416 | 4,096 | 4,548 **over** | 4,160 **over** | 4,169 | 3,827 | 40 | 43 |
+| scope: one company | 500 | 9.6 | 8.6 | 13.7 | 12.9 | 8.4 | 7.5 | 9 | 8 |
+| scope: other connection | 500 | 9.5 | 8.5 | 16.4 | 12.9 | 8.3 | 7.5 | 9 | 8 |
+| scope: both connections | 500 | no answer | 8.3 | no answer | 12.9 |  | 7.2 |  | 8 |
+| scope: every company | 500 | no answer | 8.7 | no answer | 12.4 |  | 8.0 |  | 8 |
+| scope: every company (query) | 1,000 | 1,300 | 1,255 | 1,350 **over** | 1,290 **over** | 1,271 | 1,226 | 13 | 14 |
+| scope: every company (ledger) | 1,500 | 1,280 | 381 | 1,318 | 394 | 1,249 | 374 | 11 | 11 |
 <!-- /measured -->
 
 ### The pages that keep their answer, with nothing kept
@@ -267,66 +295,70 @@ three requests, and before each everything kept is thrown away. No budget was ev
 <!-- measured: kept -->
 | Case | p50 before | now | p95 before | now | Work before | now | Statements before | now |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| dashboard (month) | 4,164 | 881 | 4,371 | 891 | 1,961 | 400 | 61 | 94 |
-| dashboard (year) | 5,980 | 2,574 | 6,013 | 2,658 | 2,950 | 1,033 | 61 | 94 |
-| dashboard (all) | 10,120 | 6,031 | 10,385 | 6,273 | 5,138 | 2,414 | 61 | 94 |
-| sales (year) | 7,567 | 7,188 | 7,762 | 7,794 | 3,805 | 2,997 | 39 | 61 |
-| finance (year) | 6,247 | 2,602 | 6,500 | 2,809 | 2,527 | 1,089 | 46 | 69 |
-| inventory | 1,110 | 545 | 1,141 | 568 | 388 | 189 | 31 | 45 |
-| report: financial summary | 6,809 | 2,109 | 7,210 | 2,688 | 2,494 | 947 | 46 | 69 |
-| insights | 15,604 | 11,504 | 18,137 | 11,725 | 6,626 | 5,974 | 241 | 1,379 |
-| data quality | 3,493 | 3,922 | 3,729 | 4,857 | 1,315 | 1,952 | 126 | 920 |
+| dashboard (month) | no answer | 1,394 | no answer | 1,405 |  | 1,368 |  | 94 |
+| dashboard (year) | no answer | 3,404 | no answer | 3,423 |  | 3,308 |  | 94 |
+| dashboard (all) | no answer | 6,080 | no answer | 6,117 |  | 5,934 |  | 94 |
+| sales (year) | 28,083 | 19,815 | 28,157 | 20,814 | 27,617 | 19,239 | 39 | 61 |
+| finance (year) | no answer | 5,151 | no answer | 5,171 |  | 5,044 |  | 69 |
+| inventory | 760 | 555 | 782 | 557 | 757 | 539 | 31 | 44 |
+| report: financial summary | no answer | 4,970 | no answer | 5,052 |  | 4,880 |  | 69 |
+| insights | 146,240 | 32,226 | 146,437 | 34,477 | 144,999 | 29,530 | 235 | 585 |
+| data quality | 11,511 | 16,147 | 11,656 | 16,269 | 10,642 | 15,047 | 126 | 1,250 |
 <!-- /measured -->
 
-The dashboards, finance and the financial summary do less than half the work they did in `main`, because
-money that moved between two companies is found another way (section 7). Insights and data quality ask six and
-seven times as many statements: since this release they look through the legal centre as well, once for each
-of its companies. Insights do less work than before all the same. Data quality does half as much again, and
-is the one page of these a reader waits longer for.
+The dashboards, finance and the financial summary found no end in the release before at this size: a
+statement was ended after two minutes, each time. They answer in 1.4 to 6.1 seconds now, because money that
+moved between two companies is found another way (section 7).
 
-## 5. What moved against `main`
+**Three of these pages are slow for whoever comes when nothing is kept.** Sales of a year take 20 seconds
+(28 before) and the insights 32 (146 before). Data quality takes 16 where it took 12, and it is the one page
+of these a reader waits longer for: since this release it looks through the legal centre as well, once for
+each of its companies, with ten times as many statements. The insights do the same and are faster all the
+same.
+
+## 5. What moved against the release before
 
 <!-- measured: moved -->
-91 cases were measured on both. The middle one takes 0.81 times as long as it did, and 0.92 times the work.
+84 cases were measured on both. The middle one takes 0.97 times as long as it did, and 0.96 times the work.
 
-- Inside its budget before and over it now: global search: "SKU-000" (146 ms, then 541); panel: customer ranking (959 ms, then 1,123).
-- Over its budget before and inside it now: query: revenue by month (1,013 ms, then 693); query: revenue by customer (1,020 ms, then 831); query: margin by brand (1,177 ms, then 760); report: sales by customer (1,904 ms, then 894); report: sales by customer p20 (1,735 ms, then 1,067); abc: revenue by customer (1,391 ms, then 909); subscriptions: movement (2,032 ms, then 337); subscriptions: renewals (3,509 ms, then 289); suppliers (708 ms, then 412).
-- Over a third more work, and over 50 ms of it: report: receivables ageing (89.5 ms, then 142); global search: "marina" (63.9 ms, then 118); global search: "SKU-000" (58.3 ms, then 250); abc: margin by product (799 ms, then 1,066).
-- Over a quarter less work, and over 50 ms of it: report: sales by customer (623 ms, then 424); customer search: "crescent hosp" (361 ms, then 217); abc: revenue by product (1,208 ms, then 801); cash flow (30 days) (2,042 ms, then 1,428); cash flow (90 days) (2,097 ms, then 1,376); what-if (one lever) (461 ms, then 128); what-if (three levers) (462 ms, then 137); subscriptions: movement (573 ms, then 96.3); subscriptions: series (366 ms, then 61.9); subscriptions: renewals (989 ms, then 137); ledger: entry lines p40 (89.7 ms, then 37.4); suppliers (226 ms, then 146); customer profile (274 ms, then 120); supplier profile (199 ms, then 60.0).
+- No answer from the release before, because a statement of it found no end: dashboard (month); dashboard (year); dashboard (all); finance (year); report: financial summary; scope: both connections; scope: every company.
+- Inside its budget before and over it now: none.
+- Over its budget before and inside it now: forecast (revenue) (1,026 ms, then 918); subscriptions: movement (1,679 ms, then 1,237); subscriptions: renewals (1,796 ms, then 992); customer profile (1,004 ms, then 673).
+- Over a third more work, and over 50 ms of it: report: tax summary (521 ms, then 1,067); report: tax by rate (614 ms, then 1,109); global search: "marina" (229 ms, then 370); global search: "SKU-000" (32.0 ms, then 209).
+- Over a quarter less work, and over 50 ms of it: what-if (one lever) (822 ms, then 492); what-if (three levers) (813 ms, then 484); subscriptions: series (869 ms, then 581); subscriptions: renewals (1,667 ms, then 933); ledger: entry lines (1,276 ms, then 386); ledger: entry lines p40 (1,288 ms, then 386); customer profile (812 ms, then 564); supplier profile (186 ms, then 45.8); scope: every company (ledger) (1,249 ms, then 374).
 <!-- /measured -->
 
-What of this is the release and what is the machine was asked once more, both releases in turn and three
-times over. The ranking of customers, the margin by product and the receivables ageing do the same work in
-both (1.03, 1.02 and 0.98 times). **The two global searches do more, and that is this release:** they look
-through the legal centre as well. The cash flow asks for more too. On this set it does less work than in
-`main` all the same, at V3's size a quarter more (section 8).
+**What asks for more, and why.** Of a tax that is booked in several parts the base is counted once since this
+release. To know that, the two tax reports ask of every line whether it is the first of its parts, which is
+twice the work and stays inside their budget. The two global searches look through the legal centre as well
+and stay inside theirs. The cash flow stands in section 2.
 
 ## 6. The business pages while every company is worked out again
 
 <!-- measured: beside -->
-28 evaluations of 28 legal entities came to their end while the pages were asked, 0 failed, by 2 workers at the priority production gives them. They were at work for 100% of that time.
+476 evaluations of 28 legal entities came to their end while the pages were asked, 0 failed, by 2 workers at the priority production gives them. They were at work for 100% of that time.
 
 | Case | Budget, ms | p50 alone | p50 beside | p95 alone | p95 beside | |
 |---|---:|---:|---:|---:|---:|---|
-| dashboard (year) | 500 | 19.3 | 42.1 | 30.1 | 61.3 |  |
-| sales (year) | 500 | 18.4 | 35.3 | 21.3 | 61.8 |  |
-| finance (year) | 500 | 25.3 | 43.1 | 34.8 | 52.1 |  |
-| query: revenue by month | 1,000 | 589 | 822 | 751 | 1,312 | over its target only beside the evaluation |
-| query: product × month | 1,000 | 306 | 452 | 336 | 499 | 48% slower |
-| report: invoices | 1,500 | 78.7 | 72.1 | 83.1 | 80.5 |  |
-| report: financial summary | 1,500 | 38.7 | 33.7 | 39.9 | 45.5 |  |
-| customers (page 1) | 500 | 1,456 | 1,272 | 1,660 | 2,072 |  |
-| global search: "marina" | 500 | 347 | 283 | 367 | 316 |  |
-| orders (page 100) | 700 | 42.3 | 51.9 | 44.8 | 80.3 |  |
-| invoices (overdue) | 700 | 60.5 | 84.8 | 72.0 | 118 |  |
-| cash flow (30 days) | 1,500 | 3,208 | 4,187 | 4,360 | 4,420 |  |
-| ledger: entry lines | 1,500 | 82.1 | 80.6 | 90.7 | 83.3 |  |
-| ledger: entry lines p40 | 1,500 | 76.9 | 85.8 | 94.2 | 119 |  |
-| scope: every company | 500 | 18.9 | 12.9 | 23.7 | 16.2 |  |
-| scope: every company (query) | 1,000 | 620 | 659 | 828 | 688 | its two passes alone differ |
-| scope: every company (ledger) | 1,500 | 88.3 | 75.1 | 95.6 | 77.2 |  |
+| dashboard (year) | 500 | 7.5 | 7.6 | 9.7 | 16.2 |  |
+| sales (year) | 500 | 7.6 | 6.9 | 10.4 | 10.7 |  |
+| finance (year) | 500 | 7.9 | 7.4 | 9.7 | 11.2 |  |
+| query: revenue by month | 1,000 | 1,218 | 1,245 | 1,260 | 1,632 | 30% slower |
+| query: product × month | 1,000 | 760 | 750 | 797 | 888 |  |
+| report: invoices | 1,500 | 76.4 | 77.6 | 82.4 | 88.5 |  |
+| report: financial summary | 1,500 | 9.4 | 9.0 | 10.8 | 10.3 |  |
+| customers (page 1) | 500 | 2,177 | 2,272 | 2,237 | 2,440 |  |
+| global search: "marina" | 500 | 404 | 424 | 431 | 482 |  |
+| orders (page 100) | 700 | 72.1 | 84.0 | 75.1 | 100 |  |
+| invoices (overdue) | 700 | 97.7 | 109 | 107 | 140 |  |
+| cash flow (30 days) | 1,500 | 6,295 | 7,224 | 6,470 | 7,564 |  |
+| ledger: entry lines | 1,500 | 402 | 390 | 415 | 408 |  |
+| ledger: entry lines p40 | 1,500 | 395 | 394 | 423 | 505 |  |
+| scope: every company | 500 | 7.6 | 6.9 | 9.7 | 8.9 |  |
+| scope: every company (query) | 1,000 | 1,281 | 1,248 | 1,310 | 1,460 |  |
+| scope: every company (ledger) | 1,500 | 384 | 386 | 395 | 497 | 26% slower |
 
-2 of 17 cases were slowed: query: revenue by month, query: product × month.
+2 of 17 cases were slowed: query: revenue by month, scope: every company (ledger).
 <!-- /measured -->
 
 This is the question whether somebody looking at sales notices that the law of every company is being
@@ -335,10 +367,11 @@ slowest request took over a quarter and over 50 ms more than in the slower of it
 where it met its budget alone and no longer does. Where the two passes alone differ by as much, the line
 says so and compares nothing.
 
-**What this table cannot say:** the workers had no free processor here, because others used all four. What
-they took they took from the pages. On a machine that has one to spare the two named above may not be
-slowed at all, and only the large run on a machine of its own answers that. Both had room: `product × month`
-stayed at half its budget, and the revenue by month, inside its budget alone, went over it by a third.
+**Both that are named are slowed in their slowest request only.** The one in the middle takes as long as it
+does alone (1,218 and 1,245 ms, 384 and 386 ms). The ledger of every company stays at a third of its budget,
+and the revenue by month is over its own without the evaluation too. The cash flow, over its budget either
+way, takes a sixth longer in every request. That is less than what counts as slowed here, and it is said
+because it is steady.
 
 ## 7. What was made faster on the way to these figures
 
@@ -361,117 +394,39 @@ that was done for every address there is: they differ in ages, in the number of 
 having been read, and in nothing else. The figures are those of the day of each change. What the others built
 since asks for more, and what stands in section 3 is what counts.
 
-## 8. V3 at its full size
+## 8. Beside what V3 measured, and on a twentieth of the trade
 
-V3 was measured on two Odoo accounts, four companies and 7.87 million rows. **29 of its 90 cases were over
-their budget there**, and [`docs/v3/PERFORMANCE_RESULTS.md`](../v3/PERFORMANCE_RESULTS.md) §7 names each
-with its reason. The small run above does not take that back. On a twentieth of the trade most of those
-cases are inside their budget, and that is what less trade does, not this release.
+V3 was measured at this size as well, and [`docs/v3/PERFORMANCE_RESULTS.md`](../v3/PERFORMANCE_RESULTS.md) §7
+names 29 of its 90 cases as over their budget. Here it is 28 of 91:
 
-A database of that size was made here: 300,000 invoices with 1.5 million lines, 1.58 million ledger lines
-and 28 legal entities. It was asked while others used the same machine, with 18 to 33 processes at its four
-processors and three requests a case. **That is a look and no measurement.** The times are those of a busy
-machine and are left out. The work is compared, and it stands here because of what it showed.
+- **Twenty-four are among V3's twenty-nine.**
+- **Four are not:** the two searches among the customers, the ABC list of customers and sales over time. V3 was
+  measured on another machine. On this one the release before is over its budget in all four too, at 1,116,
+  1,156, 1,752 and 1,515 ms.
+- **Five of V3's are inside their budget now:** the customer profile (673 of 1,000 ms), revenue of products by
+  month (826 of 1,000), the ageing of receivables (1,290 of 1,500), the ledger of every company (394 of
+  1,500) and the renewals of subscriptions (992 of 1,000).
 
-**Nothing broke.** All 417 addresses the platform had on that day answered.
+Every address of the platform that only reads was asked once at this size, 433 of them, and none broke.
 
-**The business pages, at `906a9d86`: the work alone of 30 of 91 cases is over the budget.** Twenty-five of
-them are among the twenty-nine of V3:
+**On a twentieth of the trade** the same was measured on the same day, at the same commit and on the same
+machine, with five requests a case: 15,000 invoices with 75,000 lines, 79,100 ledger lines, and the same 28
+companies with 360 duties and 1,689 entries in their registers.
 
-| Case | Budget, ms | Work | Of V3's 29 |
-|---|---:|---:|---|
-| customers (by balance) | 500 | 3,805 | yes |
-| panel: product ranking | 1,000 | 5,720 | yes |
-| cash flow (90 days) | 1,500 | 7,567 | yes |
-| cash flow (30 days) | 1,500 | 7,441 | yes |
-| cash flow (180 days) | 1,500 | 7,336 | yes |
-| customers (page 40) | 500 | 2,438 | yes |
-| customers (page 1) | 500 | 2,409 | yes |
-| query: revenue by product | 1,000 | 3,967 | yes |
-| report: sales by product | 1,500 | 5,663 | yes |
-| dashboard builder (render) | 1,500 | 5,431 | yes |
-| query: all history by month | 1,000 | 3,546 | yes |
-| abc: revenue by product | 1,000 | 3,438 | yes |
-| customer segments | 1,000 | 3,224 | yes |
-| abc: margin by product | 1,000 | 3,173 | yes |
-| panel: customer ranking | 1,000 | 2,689 | yes |
-| customer search: "crescent hosp" | 500 | 1,244 | no |
-| customer search: "marina" | 500 | 1,229 | no |
-| query: revenue by customer | 1,000 | 2,389 | yes |
-| abc: revenue by customer | 1,000 | 2,240 | no |
-| query: margin by brand | 1,000 | 2,165 | yes |
-| report: sales by customer | 1,500 | 3,072 | yes |
-| report: sales by customer p20 | 1,500 | 3,054 | yes |
-| query: YoY by month | 1,000 | 1,983 | yes |
-| scope: every company (query) | 1,000 | 1,801 | yes |
-| panel: revenue over time | 1,000 | 1,587 | yes |
-| query: revenue by month | 1,000 | 1,537 | yes |
-| statistics (catalogue) | 1,000 | 1,456 | yes |
-| report: sales over time | 1,500 | 1,848 | no |
-| forecast (revenue) | 1,000 | 1,082 | no |
-| subscriptions: renewals | 1,000 | 1,044 | yes |
+| | Over the budget | Which |
+|---|---:|---|
+| The legal centre | 2 of 38 | control tower (2,762 of 2,000 ms) and morning summary (2,532 of 2,000) |
+| The business pages | 3 of 91 | customers by balance (619 of 500 ms), page 1 (537) and page 40 (528). The release before is over it in all three |
+| Slowed beside the evaluation | 0 of 17 | 56 evaluations of 28 companies, none failed |
 
-Of the four others of V3 the work is inside the budget: `query: product × month` 862 of 1,000,
-`report: receivables ageing` 1,258 of 1,500, `customer profile` 691 of 1,000, `scope: every company (ledger)`
-440 of 1,500. Whether a reader waits longer than that, only a quiet machine says: by the clock 43 of the 91
-were over here.
-
-**Is it this release or the machine?** The five new ones, the case V3 watched and seven others were asked of
-both releases in turn, twice, this one at `697750dc`:
-
-| Case | Budget, ms | Work in `main` | now | Statements in `main` | now |
-|---|---:|---:|---:|---:|---:|
-| customer search: "marina" | 500 | 1,320 | 1,291 | 18 | 21 |
-| customer search: "crescent hosp" | 500 | 1,669 | 1,330 | 18 | 19 |
-| abc: revenue by customer | 1,000 | 2,523 | 2,169 | 13 | 16 |
-| report: sales over time | 1,500 | 2,226 | 2,023 | 18 | 19 |
-| forecast (revenue) | 1,000 | 1,291 | 1,138 | 12 | 13 |
-| query: product × month | 1,000 | 1,062 | 893 | 13 | 16 |
-| query: revenue by product | 1,000 | 4,315 | 4,375 | 15 | 18 |
-| customers (page 1) | 500 | 2,842 | 2,581 | 17 | 20 |
-| customers (by balance) | 500 | 4,290 | 4,292 | 17 | 20 |
-| panel: product ranking | 1,000 | 6,477 | 6,411 | 15 | 20 |
-| customer segments | 1,000 | 3,802 | 3,706 | 13 | 16 |
-| subscriptions: renewals | 1,000 | 1,939 | 1,088 | 24 | 25 |
-| **cash flow (30 days)** | 1,500 | 6,656 | **8,329** | 41 | 416 |
-
-- The five new ones work no longer than in `main`. V3 had them inside their budget on another machine.
-- **The cash flow works a quarter longer than in `main`.** It is the one page of these that this release made
-  slower, and the reason stands in section 2.
-- `query: product × month` is the case V3 watched, at 1,021 ms against 1,000. It has not become slower. It is
-  asked of one Odoo account: over both it has 23,348 groups, more than the 20,000 one answer holds, and both
-  releases refuse that in a sentence.
-- The dashboards and the insights over both accounts found no end in `main` at this size: a statement had run
-  for thirteen minutes when it was ended by hand. Here the dashboard needed about nine seconds, once, and
-  then answers from what it kept.
-
-**The legal centre, at `ca4666b3`: 11 of the 35 cases asked are over their budget, five of them by the work
-alone.**
-
-| Case | Budget, ms | p50 | p95 | Work |
-|---|---:|---:|---:|---:|
-| control tower | 2,000 | 14,020 | 17,659 | 6,069 |
-| morning summary | 2,000 | 11,455 | 12,240 | 5,529 |
-| products to see to first | 1,500 | 7,314 | 7,383 | 4,352 |
-| tax and books side by side (first account) | 1,500 | 4,823 | 5,080 | 2,751 |
-| tax and books side by side (second account) | 1,500 | 4,990 | 5,483 | 2,693 |
-| tax for a year (first account) | 1,500 | 1,864 | 1,868 | 906 |
-| tax for a year (second account) | 1,500 | 2,122 | 2,172 | 853 |
-| calendar | 1,000 | 1,269 | 1,320 | 746 |
-| a company from every side (first account) | 1,000 | 1,387 | 1,494 | 569 |
-| a company from every side (second account) | 1,000 | 1,064 | 1,083 | 534 |
-| package of evidence | 10,000 | 14,151 | 14,619 | 2,734 |
-
-The first five add up a year of invoices for every company that trades, and all but the third its ledger as
-well. That is why they work two to six times as long as on the small set. Three cases (the products with a
-file, and what the audit of the books found in either account) were not asked at this size: this database was
-filled before the loader wrote them.
+The business case in the middle takes 1.00 times as long there as in the release before, and 0.97 times at the
+full size.
 
 ## 9. How to measure it again
 
 ```bash
 bash tools/bench/all.sh                                   # small, a quarter of an hour, twice that on a busy machine
-BEFORE=d61d8c7 PUBLISH=1 bash tools/bench/all.sh large    # the size of V3, some hours, writes the tables above
+BEFORE=d61d8c7 PUBLISH=1 bash tools/bench/all.sh large    # the size of V3, two and a half hours, writes the tables above
 ```
 
 It needs PostgreSQL 15 or later with an account that may create databases, PHP with what the platform
@@ -479,6 +434,10 @@ needs, git, python3, and about 10 GB of disk for the large run. It makes its own
 asks no Odoo, empties no cache and touches no other database. Leave the machine alone while it runs. It
 ends with 1 where a case failed or came back with less than there is. A case over its budget does not make
 it fail: it is named in section 2, and reading that is the work.
+
+The last two steps of the run above, the pages beside the evaluation and the release before with nothing
+kept, were started one by one with the commands of that script, since a task on that machine is ended after
+two hours. What failed in it is the release before, in the cases section 5 names.
 
 On your own data, from a backup under a name with `bench` in it, and never on the database people work on:
 
@@ -496,7 +455,7 @@ BACKUP_IDENTITY=premier-backup.key bash scripts/restore.sh <archive> premier_ben
 dropdb premier_bench_own
 ```
 
-Tried with a backup of `main` with invented records. A page of something the business does not have is
+Tried with a backup of the release before with invented records. A page of something the business does not have is
 named as empty, and the script then ends with 2. The scripts ask as the first owner who can sign in. The
 token and the files they need for it they take back, and what the evaluation wrote goes with the copy.
 

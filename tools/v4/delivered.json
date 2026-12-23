@@ -9831,12 +9831,12 @@
  },
  "R33.16": {
   "state": "tested",
-  "evidence": "backend/config/horizon.php `supervisor-legal` on the queue `legal`, with its own wait; every legal job goes there. No legal job is one connection's work, since all of them read the mirror, so none takes a lane of the reads from Odoo. docs/RUNBOOK.md names the queue where the others stand. Passed in the full round of 2026-12-23 at `9f99827e`.",
   "tests": [
    "every_job_is_dispatched_to_a_queue_a_worker_reads"
   ],
-  "remaining": "The script that times the business pages with and without a full legal evaluation is written by the engineer of operations in tools/bench and is not in the branch yet, so the comparison has not been run and nothing is known of its outcome.",
-  "landed": "M10"
+  "landed": "M10",
+  "evidence": "backend/config/horizon.php `supervisor-legal` on the queue `legal`, with its own wait; every legal job goes there. No legal job is one connection's work, since all of them read the mirror, so none takes a lane of the reads from Odoo. docs/RUNBOOK.md names the queue where the others stand. tools/bench/beside-evaluation.php asks business pages alone and beside a full evaluation, and tools/bench/all.sh runs it. At the size of V3 (docs/v4/PERFORMANCE_RESULTS.md, section 6), beside 476 evaluations of 28 companies by two workers, none of which failed, 15 of 17 pages were not slowed; at a twentieth of that trade none was. Passed in the full round of 2026-12-23 at `40431ae2`.",
+  "remaining": "In two of the 17 pages the slowest request took 30 and 26 percent longer at the size of V3 (revenue by month, the ledger of every company), while the one in the middle took as long as alone. Neither leaves its budget because of the evaluation. That is named and stands."
  },
  "R33.17": {
   "state": "tested",
@@ -10052,15 +10052,15 @@
  },
  "R33.30": {
   "state": "tested",
-  "evidence": "tools/bench/legal-cases.php holds 38 cases of the legal centre, each with a budget of its own: lists, one record with everything about it, books and taxes of a year, products and their markets, findings of the audit, the control tower, finding a passage in the papers, files, and a whole package of evidence. tools/bench/api.php asks them over companies of two Odoo accounts, which tools/bench/dataset.php, tools/bench/second-connection.php and tools/bench/legal-records.php make, and tools/bench/every-address.php asks each address once. tools/bench/all.sh does all of it from an empty database and tools/bench/publish.py writes the tables. docs/v4/PERFORMANCE_RESULTS.md has the 38 new cases and 91 of the business pages with their budgets, 91 of the latter also asked of main at d61d8c7 on the same data and machine, and 9 that keep their answer once more with nothing kept. It names every case over its budget: 5 of the legal centre at ca4666b3 and 19 of the business pages at 697750dc, and says for which of them the work alone takes longer than the budget (2 and 4). No average is taken over several cases. Passed in the full round of 2026-12-23 at `9f99827e`.",
   "tests": [
    "the_day_a_second_currency_appears_ends_the_statements_and_not_the_ones_before_it",
    "a_request_that_reads_is_told_one_answer_and_the_next_request_asks_again",
    "nothing_is_kept_where_nobody_began_or_where_the_work_broke_off",
    "what_was_read_for_one_view_is_never_told_in_another"
   ],
-  "remaining": "It is the small run: a twentieth of the trade V3 was measured at, 5 requests a case, on a machine that others used at the same time. The run at V3's size is one command (docs/v4/PERFORMANCE_RESULTS.md, section 9), takes some hours alone on the machine and has not been made. A database of that size was looked at on the busy machine, some cases of both releases in turn: `query: product × month` works no longer than in main, 30 business pages are over their budget by the work alone (25 of them among V3's 29, the other five no slower than in main), 11 of 35 cases of the legal centre are over, and the cash flow works a quarter longer than in main. Section 8 names each and says that this is a look and no measurement. The cases over their budget are named and stand. The tests named hold what was made faster on the way.",
-  "landed": "M10"
+  "landed": "M10",
+  "evidence": "tools/bench/legal-cases.php holds 38 cases of the legal centre, each with a budget of its own: lists, one record with everything about it, books and taxes of a year, products and their markets, findings of the audit, the control tower, finding a passage in the papers, files, and a whole package of evidence. tools/bench/api.php asks them over companies of two Odoo accounts, which tools/bench/dataset.php, tools/bench/second-connection.php and tools/bench/legal-records.php make, and tools/bench/every-address.php asks each address once. tools/bench/all.sh does all of it from an empty database and tools/bench/publish.py writes the tables. docs/v4/PERFORMANCE_RESULTS.md has the 38 new cases and 91 of the business pages with their budgets, the latter also asked of the release before at d61d8c7 on the same data and machine, and 9 that keep their answer once more with nothing kept. It was measured at the size of V3 on 2026-12-23 at `40431ae2`, 15 requests a case, with nothing else on the machine. Every case over its budget is named with what it does: 10 of the legal centre, and 28 of the business pages, in all of which the release before is over it too. No page went over a budget it had met before, four came inside theirs, and seven requests that found no end in the release before answer. No average is taken over several cases. Passed in the full round of 2026-12-23 at `40431ae2`.",
+  "remaining": "The cases over their budget are named in section 2 of docs/v4/PERFORMANCE_RESULTS.md and stand. At a twentieth of the trade 2 of the legal centre and 3 of the business pages are over it. The tests named hold what was made faster on the way."
  },
  "R33.31": {
   "state": "tested",
@@ -10232,15 +10232,14 @@
  },
  "R34.14": {
   "state": "tested",
-  "evidence": "The harness asks the legal centre over companies of two Odoo accounts (tools/bench/api.php --part=legal, tools/bench/legal-cases.php). It ends with 2 where a case has nothing to show or answers with less than there is, with 1 where one fails or a statement finds no end, and a script that breaks no longer ends with 0. Its results name the commit, whether anything was changed since, the machine, how busy it was and what the database held; docs/v4/PERFORMANCE_RESULTS.md was written from them, the legal centre at ca4666b3 and the business pages at 697750dc. Its section 8 leaves V3's 29 of 90 cases over their target as they stand and says that the smaller dataset does not take them back. tools/bench/every-address.php --of=platform asks every page of the platform once and ends with 1 where one breaks, and backend/tests/Architecture/EveryNameHasAValueTest.php names what a join of two branches leaves without a value. Which tests came with which milestone stands in tools/v4/delivered.json: of the 798 rows recorded for M1 to M10 all but 23 name theirs. Passed in the full round of 2026-12-23 at `9f99827e`.",
   "tests": [
    "every_name_a_function_reads_was_given_a_value",
    "the_check_sees_what_a_request_would_break_on",
    "a_request_that_changes_something_asks_every_time",
    "the_direction_of_every_combination_is_the_same_in_the_list_and_on_the_page"
   ],
-  "remaining": "The run at the size of V3 is open, with the command for it in docs/v4/PERFORMANCE_RESULTS.md, section 9.",
-  "landed": "M10"
+  "landed": "M10",
+  "evidence": "The harness asks the legal centre over companies of two Odoo accounts (tools/bench/api.php --part=legal, tools/bench/legal-cases.php). It ends with 2 where a case has nothing to show or answers with less than there is, with 1 where one fails or a statement finds no end, and a script that breaks no longer ends with 0. Its results name the commit, whether anything was changed since, the machine, how busy it was and what the database held; docs/v4/PERFORMANCE_RESULTS.md was written from them, all at `40431ae2`, at the size V3 was measured at. Its section 8 sets the 28 of 91 cases over their budget beside V3's 29 of 90 and names what is different. tools/bench/every-address.php --of=platform asks every page of the platform once and ends with 1 where one breaks (at that size 433 answered and none broke), and backend/tests/Architecture/EveryNameHasAValueTest.php names what a join of two branches leaves without a value. Which tests came with which milestone stands in tools/v4/delivered.json: of the 798 rows recorded for M1 to M10 all but 23 name theirs. Passed in the full round of 2026-12-23 at `40431ae2`."
  },
  "R34.15": {
   "state": "tested",

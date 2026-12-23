@@ -80,22 +80,22 @@ anything the owner adds is served as a layer over them.
 
 ## OPS7 — the clients hear what the dashboard changes · **done** · `054337a`
 
-## OPS8 — performance · **done at the small size**
+## OPS8 — performance · **done**
 
 - `tools/bench/all.sh` measures the business pages, the legal center and business pages beside a full legal
   evaluation. `tools/bench/publish.py` writes [PERFORMANCE_RESULTS.md](PERFORMANCE_RESULTS.md) from it, with the
   machine, the commit and the budgets.
 - What each thing is limited to is in [LIMITS.md](../LIMITS.md).
-- **Not run:** the same at the size V3 was measured at, which takes a machine nobody else uses. V3's results stand
-  until then. A number of one machine is never set beside a number of another as a change over time.
+- Measured at the size of V3 on 23 December 2026, with nothing else on the machine: no page went over a budget it
+  had met in the release before. What is over its budget is named there, each with what it does. A number of one
+  machine is never set beside a number of another as a change over time.
 
 ---
 
 ## What only the owner can bring
 
 1. The word to deploy. Nothing was deployed from here.
-2. The machine for the run at full size.
-3. The accounts of Google and Apple, and a phone, for signing in with them.
+2. The accounts of Google and Apple, and a phone, for signing in with them.
 
 What the owner decided is in [OWNER_DECISIONS.md](OWNER_DECISIONS.md). What waits for the owner is in section 3 of
 [DISAGREEMENTS.md](DISAGREEMENTS.md).

@@ -39,6 +39,9 @@ git fetch origin
 git worktree add ../premier-next <tag>
 ```
 
+`<tag>` is the tag of the release or, where none was made, the commit of `main` that is deployed. It is
+the same one everywhere below. No tag was made for V4: the owner's report names the commit.
+
 ### 1.2 The settings
 
 ```bash
