@@ -3,200 +3,673 @@
         {
             "id": "company",
             "label": "Company",
-            "label_ar": "الشركة",
+            "label_ar": "\u0627\u0644\u0634\u0631\u0643\u0629",
             "group": "business",
             "multi_select": true,
             "sources": [
                 "sales_lines",
                 "sales_orders",
+                "subscriptions",
                 "invoice_lines",
                 "invoices",
                 "payments",
-                "inventory"
+                "tax_lines",
+                "inventory",
+                "purchase_lines",
+                "purchase_orders",
+                "deliveries",
+                "receipts",
+                "returned_goods",
+                "operating_expense_lines",
+                "income_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "connection",
+            "label": "Odoo connection",
+            "label_ar": "\u0627\u062a\u0635\u0627\u0644 \u0623\u0648\u062f\u0648",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders",
+                "subscriptions",
+                "invoice_lines",
+                "invoices",
+                "payments",
+                "tax_lines",
+                "inventory",
+                "purchase_lines",
+                "purchase_orders",
+                "deliveries",
+                "receipts",
+                "returned_goods",
+                "operating_expense_lines",
+                "income_lines"
             ],
             "available": true
         },
         {
             "id": "product",
             "label": "Product",
-            "label_ar": "المنتج",
+            "label_ar": "\u0627\u0644\u0645\u0646\u062a\u062c",
             "group": "catalogue",
             "multi_select": true,
             "sources": [
                 "sales_lines",
                 "invoice_lines",
-                "inventory"
+                "inventory",
+                "purchase_lines",
+                "returned_goods"
             ],
             "available": true
         },
         {
             "id": "brand",
             "label": "Brand",
-            "label_ar": "العلامة التجارية",
+            "label_ar": "\u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u062c\u0627\u0631\u064a\u0629",
             "group": "catalogue",
             "multi_select": true,
             "sources": [
                 "sales_lines",
                 "invoice_lines",
-                "inventory"
+                "inventory",
+                "purchase_lines",
+                "returned_goods"
             ],
             "available": true
         },
         {
             "id": "category",
             "label": "Product category",
-            "label_ar": "فئة المنتج",
+            "label_ar": "\u0641\u0626\u0629 \u0627\u0644\u0645\u0646\u062a\u062c",
             "group": "catalogue",
             "multi_select": true,
             "sources": [
                 "sales_lines",
-                "inventory"
+                "inventory",
+                "purchase_lines",
+                "returned_goods"
             ],
             "available": true
         },
         {
+            "id": "product_type",
+            "label": "Kind of product",
+            "label_ar": "\u0646\u0648\u0639 \u0627\u0644\u0635\u0646\u0641",
+            "group": "catalogue",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "invoice_lines",
+                "purchase_lines",
+                "inventory"
+            ],
+            "available": true,
+            "value_labels": {
+                "service": {
+                    "en": "Service",
+                    "ar": "\u062e\u062f\u0645\u0629"
+                },
+                "consu": {
+                    "en": "Goods",
+                    "ar": "\u0633\u0644\u0639\u0629"
+                },
+                "product": {
+                    "en": "Goods (stock tracked)",
+                    "ar": "\u0633\u0644\u0639\u0629 (\u0645\u062a\u062a\u0628\u064e\u0651\u0639\u0629 \u0628\u0627\u0644\u0645\u062e\u0632\u0648\u0646)"
+                },
+                "combo": {
+                    "en": "Combination",
+                    "ar": "\u0628\u0627\u0642\u0629"
+                },
+                "unknown": {
+                    "en": "Kind not recorded",
+                    "ar": "\u0627\u0644\u0646\u0648\u0639 \u063a\u064a\u0631 \u0645\u0633\u062c\u064e\u0651\u0644"
+                }
+            }
+        },
+        {
             "id": "customer",
             "label": "Customer",
-            "label_ar": "العميل",
+            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644",
             "group": "business",
             "multi_select": true,
             "sources": [
                 "sales_lines",
                 "sales_orders",
+                "subscriptions",
                 "invoice_lines",
                 "invoices",
-                "payments"
+                "payments",
+                "deliveries",
+                "returned_goods"
             ],
             "available": true
         },
         {
             "id": "salesperson",
             "label": "Salesperson",
-            "label_ar": "مندوب المبيعات",
+            "label_ar": "\u0645\u0646\u062f\u0648\u0628 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a",
             "group": "business",
             "multi_select": true,
             "sources": [
                 "sales_lines",
-                "sales_orders"
+                "sales_orders",
+                "subscriptions"
             ],
             "available": true
         },
         {
             "id": "sales_team",
             "label": "Sales team",
-            "label_ar": "فريق المبيعات",
+            "label_ar": "\u0641\u0631\u064a\u0642 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a",
             "group": "business",
             "multi_select": true,
             "sources": [
                 "sales_lines",
-                "sales_orders"
+                "sales_orders",
+                "subscriptions"
             ],
             "available": true
         },
         {
             "id": "country",
             "label": "Customer country",
-            "label_ar": "دولة العميل",
+            "label_ar": "\u062f\u0648\u0644\u0629 \u0627\u0644\u0639\u0645\u064a\u0644",
             "group": "geography",
             "multi_select": true,
             "sources": [
                 "sales_lines",
                 "sales_orders",
-                "invoices"
+                "subscriptions",
+                "invoices",
+                "invoice_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "supplier_country",
+            "label": "Supplier country",
+            "label_ar": "\u062f\u0648\u0644\u0629 \u0627\u0644\u0645\u0648\u0631\u0651\u062f",
+            "group": "geography",
+            "multi_select": true,
+            "sources": [
+                "purchase_lines",
+                "purchase_orders",
+                "receipts"
             ],
             "available": true
         },
         {
             "id": "city",
             "label": "Customer city",
-            "label_ar": "مدينة العميل",
+            "label_ar": "\u0645\u062f\u064a\u0646\u0629 \u0627\u0644\u0639\u0645\u064a\u0644",
             "group": "geography",
             "multi_select": true,
             "sources": [
                 "sales_lines",
-                "sales_orders"
+                "sales_orders",
+                "subscriptions"
             ],
             "available": true
         },
         {
+            "id": "customer_state",
+            "label": "Customer state",
+            "label_ar": "\u0648\u0644\u0627\u064a\u0629 \u0627\u0644\u0639\u0645\u064a\u0644 \u0623\u0648 \u0645\u062d\u0627\u0641\u0638\u062a\u0647",
+            "group": "geography",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders",
+                "subscriptions",
+                "invoices"
+            ],
+            "available": true
+        },
+        {
+            "id": "customer_kind",
+            "label": "Business or individual",
+            "label_ar": "\u0645\u0646\u0634\u0623\u0629 \u0623\u0648 \u0641\u0631\u062f",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders",
+                "subscriptions",
+                "invoices"
+            ],
+            "available": true,
+            "value_labels": {
+                "business": {
+                    "en": "Business",
+                    "ar": "\u0645\u0646\u0634\u0623\u0629"
+                },
+                "individual": {
+                    "en": "Individual",
+                    "ar": "\u0641\u0631\u062f"
+                },
+                "not_known": {
+                    "en": "Not known",
+                    "ar": "\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641"
+                }
+            }
+        },
+        {
             "id": "currency",
             "label": "Transaction currency",
-            "label_ar": "عملة المعاملة",
+            "label_ar": "\u0639\u0645\u0644\u0629 \u0627\u0644\u0645\u0639\u0627\u0645\u0644\u0629",
             "group": "finance",
             "multi_select": true,
             "sources": [
                 "sales_lines",
                 "sales_orders",
+                "subscriptions",
                 "invoice_lines",
                 "invoices",
-                "payments"
+                "payments",
+                "purchase_lines",
+                "purchase_orders"
+            ],
+            "available": true
+        },
+        {
+            "id": "expense_category",
+            "label": "Expense category",
+            "label_ar": "\u062a\u0635\u0646\u064a\u0641 \u0627\u0644\u0645\u0635\u0631\u0648\u0641",
+            "group": "finance",
+            "multi_select": true,
+            "sources": [
+                "operating_expense_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "revenue_category",
+            "label": "Revenue category",
+            "label_ar": "\u062a\u0635\u0646\u064a\u0641 \u0627\u0644\u0625\u064a\u0631\u0627\u062f",
+            "group": "finance",
+            "multi_select": true,
+            "sources": [
+                "income_lines"
             ],
             "available": true
         },
         {
             "id": "invoice_status",
             "label": "Invoicing status",
-            "label_ar": "حالة الفوترة",
+            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u0641\u0648\u062a\u0631\u0629",
             "group": "status",
             "multi_select": true,
             "sources": [
                 "sales_lines",
                 "sales_orders"
             ],
-            "available": true
+            "available": true,
+            "value_labels": {
+                "upselling": {
+                    "en": "Upselling opportunity",
+                    "ar": "\u0641\u0631\u0635\u0629 \u0628\u064a\u0639 \u0625\u0636\u0627\u0641\u064a"
+                },
+                "invoiced": {
+                    "en": "Fully invoiced",
+                    "ar": "\u0645\u0641\u0648\u062a\u0631 \u0628\u0627\u0644\u0643\u0627\u0645\u0644"
+                },
+                "to invoice": {
+                    "en": "To invoice",
+                    "ar": "\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0641\u0648\u062a\u0631\u0629"
+                },
+                "no": {
+                    "en": "Nothing to invoice",
+                    "ar": "\u0644\u0627 \u0634\u064a\u0621 \u0644\u0644\u0641\u0648\u062a\u0631\u0629"
+                }
+            }
         },
         {
             "id": "delivery_status",
             "label": "Delivery status",
-            "label_ar": "حالة التسليم",
+            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u062a\u0633\u0644\u064a\u0645",
             "group": "status",
             "multi_select": true,
             "sources": [
                 "sales_lines",
                 "sales_orders"
             ],
-            "available": true
+            "available": true,
+            "value_labels": {
+                "pending": {
+                    "en": "Not delivered",
+                    "ar": "\u0644\u0645 \u064a\u064f\u0633\u0644\u064e\u0651\u0645"
+                },
+                "started": {
+                    "en": "Started",
+                    "ar": "\u0628\u062f\u0623 \u0627\u0644\u062a\u0633\u0644\u064a\u0645"
+                },
+                "partial": {
+                    "en": "Partially delivered",
+                    "ar": "\u0633\u064f\u0644\u0650\u0651\u0645 \u062c\u0632\u0626\u064a\u0627\u064b"
+                },
+                "full": {
+                    "en": "Fully delivered",
+                    "ar": "\u0633\u064f\u0644\u0650\u0651\u0645 \u0628\u0627\u0644\u0643\u0627\u0645\u0644"
+                }
+            }
         },
         {
             "id": "order_status",
             "label": "Order status",
-            "label_ar": "حالة الطلب",
+            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u0637\u0644\u0628",
             "group": "status",
             "multi_select": true,
             "sources": [
                 "sales_lines",
                 "sales_orders"
             ],
+            "available": true,
+            "value_labels": {
+                "draft": {
+                    "en": "Quotation",
+                    "ar": "\u0639\u0631\u0636 \u0633\u0639\u0631"
+                },
+                "sent": {
+                    "en": "Quotation sent",
+                    "ar": "\u0639\u0631\u0636 \u0633\u0639\u0631 \u0645\u064f\u0631\u0633\u0644"
+                },
+                "sale": {
+                    "en": "Confirmed",
+                    "ar": "\u0645\u0624\u0643\u062f"
+                },
+                "done": {
+                    "en": "Locked",
+                    "ar": "\u0645\u0642\u0641\u0644"
+                },
+                "cancel": {
+                    "en": "Cancelled",
+                    "ar": "\u0645\u0644\u063a\u0649"
+                }
+            }
+        },
+        {
+            "id": "transfer_status",
+            "label": "Transfer status",
+            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u062a\u062d\u0648\u064a\u0644",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "deliveries",
+                "receipts"
+            ],
+            "available": true,
+            "value_labels": {
+                "draft": {
+                    "en": "Draft",
+                    "ar": "\u0645\u0633\u0648\u062f\u0629"
+                },
+                "waiting": {
+                    "en": "Waiting another operation",
+                    "ar": "\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0639\u0645\u0644\u064a\u0629 \u0623\u062e\u0631\u0649"
+                },
+                "confirmed": {
+                    "en": "Waiting for stock",
+                    "ar": "\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u062a\u0648\u0641\u0631 \u0627\u0644\u0645\u062e\u0632\u0648\u0646"
+                },
+                "assigned": {
+                    "en": "Ready",
+                    "ar": "\u062c\u0627\u0647\u0632"
+                },
+                "done": {
+                    "en": "Done",
+                    "ar": "\u0645\u0646\u062a\u0647\u064d"
+                }
+            }
+        },
+        {
+            "id": "subscription_plan",
+            "label": "Subscription plan",
+            "label_ar": "\u062e\u0637\u0629 \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "subscriptions"
+            ],
             "available": true
+        },
+        {
+            "id": "billing_cycle",
+            "label": "Billing cycle",
+            "label_ar": "\u062f\u0648\u0631\u0629 \u0627\u0644\u0641\u0648\u062a\u0631\u0629",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "subscriptions"
+            ],
+            "available": true,
+            "value_labels": {
+                "day": {
+                    "en": "Daily",
+                    "ar": "\u064a\u0648\u0645\u064a"
+                },
+                "2_day": {
+                    "en": "Every 2 days",
+                    "ar": "\u0643\u0644 \u064a\u0648\u0645\u064a\u0646"
+                },
+                "3_day": {
+                    "en": "Every 3 days",
+                    "ar": "\u0643\u0644 3 \u0623\u064a\u0627\u0645"
+                },
+                "4_day": {
+                    "en": "Every 4 days",
+                    "ar": "\u0643\u0644 4 \u0623\u064a\u0627\u0645"
+                },
+                "6_day": {
+                    "en": "Every 6 days",
+                    "ar": "\u0643\u0644 6 \u0623\u064a\u0627\u0645"
+                },
+                "12_day": {
+                    "en": "Every 12 days",
+                    "ar": "\u0643\u0644 12 \u064a\u0648\u0645"
+                },
+                "week": {
+                    "en": "Weekly",
+                    "ar": "\u0623\u0633\u0628\u0648\u0639\u064a"
+                },
+                "2_week": {
+                    "en": "Every 2 weeks",
+                    "ar": "\u0643\u0644 \u0623\u0633\u0628\u0648\u0639\u064a\u0646"
+                },
+                "3_week": {
+                    "en": "Every 3 weeks",
+                    "ar": "\u0643\u0644 3 \u0623\u0633\u0627\u0628\u064a\u0639"
+                },
+                "4_week": {
+                    "en": "Every 4 weeks",
+                    "ar": "\u0643\u0644 4 \u0623\u0633\u0627\u0628\u064a\u0639"
+                },
+                "6_week": {
+                    "en": "Every 6 weeks",
+                    "ar": "\u0643\u0644 6 \u0623\u0633\u0627\u0628\u064a\u0639"
+                },
+                "12_week": {
+                    "en": "Every 12 weeks",
+                    "ar": "\u0643\u0644 12 \u0623\u0633\u0628\u0648\u0639"
+                },
+                "month": {
+                    "en": "Monthly",
+                    "ar": "\u0634\u0647\u0631\u064a"
+                },
+                "2_month": {
+                    "en": "Every 2 months",
+                    "ar": "\u0643\u0644 \u0634\u0647\u0631\u064a\u0646"
+                },
+                "3_month": {
+                    "en": "Every 3 months",
+                    "ar": "\u0643\u0644 3 \u0623\u0634\u0647\u0631"
+                },
+                "4_month": {
+                    "en": "Every 4 months",
+                    "ar": "\u0643\u0644 4 \u0623\u0634\u0647\u0631"
+                },
+                "6_month": {
+                    "en": "Every 6 months",
+                    "ar": "\u0643\u0644 6 \u0623\u0634\u0647\u0631"
+                },
+                "12_month": {
+                    "en": "Every 12 months",
+                    "ar": "\u0643\u0644 12 \u0634\u0647\u0631"
+                },
+                "year": {
+                    "en": "Yearly",
+                    "ar": "\u0633\u0646\u0648\u064a"
+                },
+                "2_year": {
+                    "en": "Every 2 years",
+                    "ar": "\u0643\u0644 \u0633\u0646\u062a\u064a\u0646"
+                },
+                "3_year": {
+                    "en": "Every 3 years",
+                    "ar": "\u0643\u0644 3 \u0633\u0646\u0648\u0627\u062a"
+                },
+                "4_year": {
+                    "en": "Every 4 years",
+                    "ar": "\u0643\u0644 4 \u0633\u0646\u0648\u0627\u062a"
+                },
+                "6_year": {
+                    "en": "Every 6 years",
+                    "ar": "\u0643\u0644 6 \u0633\u0646\u0648\u0627\u062a"
+                },
+                "12_year": {
+                    "en": "Every 12 years",
+                    "ar": "\u0643\u0644 12 \u0633\u0646\u0629"
+                }
+            }
+        },
+        {
+            "id": "subscription_state",
+            "label": "Subscription stage",
+            "label_ar": "\u0645\u0631\u062d\u0644\u0629 \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "subscriptions"
+            ],
+            "available": true,
+            "value_labels": {
+                "1_draft": {
+                    "en": "Quotation",
+                    "ar": "\u0639\u0631\u0636 \u0633\u0639\u0631"
+                },
+                "2_renewal": {
+                    "en": "Renewal quotation",
+                    "ar": "\u0639\u0631\u0636 \u062a\u062c\u062f\u064a\u062f"
+                },
+                "3_progress": {
+                    "en": "Running",
+                    "ar": "\u062c\u0627\u0631\u064d"
+                },
+                "4_paused": {
+                    "en": "Paused",
+                    "ar": "\u0645\u0648\u0642\u0648\u0641 \u0645\u0624\u0642\u062a\u0627\u064b"
+                },
+                "5_renewed": {
+                    "en": "Renewed into a successor",
+                    "ar": "\u062c\u064f\u062f\u0650\u0651\u062f \u0625\u0644\u0649 \u0627\u0634\u062a\u0631\u0627\u0643 \u0644\u0627\u062d\u0642"
+                },
+                "6_churn": {
+                    "en": "Ended",
+                    "ar": "\u0645\u0646\u062a\u0647\u064d"
+                },
+                "7_upsell": {
+                    "en": "Upsell",
+                    "ar": "\u0628\u064a\u0639 \u0625\u0636\u0627\u0641\u064a"
+                }
+            }
         },
         {
             "id": "payment_status",
             "label": "Payment status",
-            "label_ar": "حالة السداد",
+            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u0633\u062f\u0627\u062f",
             "group": "status",
             "multi_select": true,
             "sources": [
                 "invoices",
                 "invoice_lines"
             ],
-            "available": true
+            "available": true,
+            "value_labels": {
+                "not_paid": {
+                    "en": "Not paid",
+                    "ar": "\u063a\u064a\u0631 \u0645\u062f\u0641\u0648\u0639\u0629"
+                },
+                "in_payment": {
+                    "en": "In payment",
+                    "ar": "\u0642\u064a\u062f \u0627\u0644\u0633\u062f\u0627\u062f"
+                },
+                "partial": {
+                    "en": "Partially paid",
+                    "ar": "\u0645\u062f\u0641\u0648\u0639\u0629 \u062c\u0632\u0626\u064a\u0627\u064b"
+                },
+                "paid": {
+                    "en": "Paid",
+                    "ar": "\u0645\u062f\u0641\u0648\u0639\u0629"
+                },
+                "reversed": {
+                    "en": "Reversed",
+                    "ar": "\u0645\u0639\u0643\u0648\u0633\u0629"
+                },
+                "invoicing_legacy": {
+                    "en": "Legacy invoicing",
+                    "ar": "\u0641\u0648\u062a\u0631\u0629 \u0642\u062f\u064a\u0645\u0629"
+                },
+                "blocked": {
+                    "en": "Blocked",
+                    "ar": "\u0645\u062d\u062c\u0648\u0628\u0629"
+                }
+            }
         },
         {
             "id": "document_type",
             "label": "Document type",
-            "label_ar": "نوع المستند",
+            "label_ar": "\u0646\u0648\u0639 \u0627\u0644\u0645\u0633\u062a\u0646\u062f",
             "group": "status",
             "multi_select": true,
             "sources": [
                 "invoices",
                 "invoice_lines"
             ],
-            "available": true
+            "available": true,
+            "value_labels": {
+                "out_invoice": {
+                    "en": "Invoice",
+                    "ar": "\u0641\u0627\u062a\u0648\u0631\u0629"
+                },
+                "out_refund": {
+                    "en": "Credit note",
+                    "ar": "\u0625\u0634\u0639\u0627\u0631 \u062f\u0627\u0626\u0646"
+                },
+                "out_receipt": {
+                    "en": "Receipt",
+                    "ar": "\u0625\u064a\u0635\u0627\u0644"
+                },
+                "in_invoice": {
+                    "en": "Supplier bill",
+                    "ar": "\u0641\u0627\u062a\u0648\u0631\u0629 \u0645\u0648\u0631\u0651\u062f"
+                },
+                "in_refund": {
+                    "en": "Supplier credit note",
+                    "ar": "\u0625\u0634\u0639\u0627\u0631 \u062f\u0627\u0626\u0646 \u0645\u0646 \u0645\u0648\u0631\u0651\u062f"
+                },
+                "in_receipt": {
+                    "en": "Purchase receipt",
+                    "ar": "\u0625\u064a\u0635\u0627\u0644 \u0634\u0631\u0627\u0621"
+                }
+            }
         },
         {
             "id": "warehouse",
             "label": "Warehouse",
-            "label_ar": "المستودع",
+            "label_ar": "\u0627\u0644\u0645\u0633\u062a\u0648\u062f\u0639",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -207,7 +680,7 @@
         {
             "id": "stock_location",
             "label": "Stock location",
-            "label_ar": "موقع التخزين",
+            "label_ar": "\u0645\u0648\u0642\u0639 \u0627\u0644\u062a\u062e\u0632\u064a\u0646",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -216,29 +689,266 @@
             "available": true
         },
         {
+            "id": "expiry_window",
+            "label": "Time to expiry",
+            "label_ar": "\u0627\u0644\u0645\u062f\u0629 \u062d\u062a\u0649 \u0627\u0646\u062a\u0647\u0627\u0621 \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629",
+            "group": "operations",
+            "multi_select": true,
+            "sources": [
+                "inventory"
+            ],
+            "available": true,
+            "value_labels": {
+                "expired": {
+                    "en": "Already expired",
+                    "ar": "\u0645\u0646\u062a\u0647\u064a\u0629 \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629"
+                },
+                "within_30": {
+                    "en": "Within 30 days",
+                    "ar": "\u062e\u0644\u0627\u0644 30 \u064a\u0648\u0645\u0627\u064b"
+                },
+                "within_90": {
+                    "en": "Within 90 days",
+                    "ar": "\u062e\u0644\u0627\u0644 90 \u064a\u0648\u0645\u0627\u064b"
+                },
+                "within_180": {
+                    "en": "Within 180 days",
+                    "ar": "\u062e\u0644\u0627\u0644 180 \u064a\u0648\u0645\u0627\u064b"
+                },
+                "later": {
+                    "en": "More than 180 days",
+                    "ar": "\u0623\u0643\u062b\u0631 \u0645\u0646 180 \u064a\u0648\u0645\u0627\u064b"
+                },
+                "no_expiry": {
+                    "en": "Lot carries no expiry date",
+                    "ar": "\u0627\u0644\u062f\u0641\u0639\u0629 \u0628\u0644\u0627 \u062a\u0627\u0631\u064a\u062e \u0627\u0646\u062a\u0647\u0627\u0621"
+                },
+                "not_tracked": {
+                    "en": "Not tracked by lot",
+                    "ar": "\u063a\u064a\u0631 \u0645\u062a\u062a\u0628\u064e\u0651\u0639\u0629 \u0628\u0627\u0644\u062f\u0641\u0639\u0627\u062a"
+                }
+            }
+        },
+        {
+            "id": "tax",
+            "label": "Tax",
+            "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629",
+            "group": "tax",
+            "multi_select": true,
+            "sources": [
+                "tax_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "tax_group",
+            "label": "Tax group",
+            "label_ar": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0627\u0644\u0636\u0631\u064a\u0628\u0629",
+            "group": "tax",
+            "multi_select": true,
+            "sources": [
+                "tax_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "tax_category",
+            "label": "Reporting category",
+            "label_ar": "\u0627\u0644\u0641\u0626\u0629 \u0627\u0644\u062a\u0642\u0631\u064a\u0631\u064a\u0629",
+            "group": "tax",
+            "multi_select": true,
+            "sources": [
+                "tax_lines"
+            ],
+            "available": true,
+            "value_labels": {
+                "standard": {
+                    "en": "Standard rate",
+                    "ar": "\u0627\u0644\u0646\u0633\u0628\u0629 \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629"
+                },
+                "reduced": {
+                    "en": "Reduced rate",
+                    "ar": "\u0646\u0633\u0628\u0629 \u0645\u062e\u0641\u0651\u0636\u0629"
+                },
+                "zero_rated": {
+                    "en": "Zero-rated",
+                    "ar": "\u062e\u0627\u0636\u0639 \u0628\u0646\u0633\u0628\u0629 \u0635\u0641\u0631"
+                },
+                "exempt": {
+                    "en": "Exempt",
+                    "ar": "\u0645\u0639\u0641\u0649"
+                },
+                "out_of_scope": {
+                    "en": "Out of scope",
+                    "ar": "\u062e\u0627\u0631\u062c \u0627\u0644\u0646\u0637\u0627\u0642"
+                },
+                "no_tax": {
+                    "en": "No tax",
+                    "ar": "\u0628\u0644\u0627 \u0636\u0631\u064a\u0628\u0629"
+                },
+                "recoverable": {
+                    "en": "Recoverable input tax",
+                    "ar": "\u0636\u0631\u064a\u0628\u0629 \u0645\u062f\u062e\u0644\u0627\u062a \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f"
+                },
+                "non_recoverable": {
+                    "en": "Non-recoverable input tax",
+                    "ar": "\u0636\u0631\u064a\u0628\u0629 \u0645\u062f\u062e\u0644\u0627\u062a \u063a\u064a\u0631 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f"
+                },
+                "reverse_charge": {
+                    "en": "Reverse charge",
+                    "ar": "\u0627\u0644\u062a\u0643\u0644\u064a\u0641 \u0627\u0644\u0639\u0643\u0633\u064a"
+                },
+                "withholding": {
+                    "en": "Withholding",
+                    "ar": "\u0627\u0633\u062a\u0642\u0637\u0627\u0639"
+                },
+                "unknown": {
+                    "en": "Not categorised",
+                    "ar": "\u063a\u064a\u0631 \u0645\u0635\u0646\u0651\u0641"
+                }
+            }
+        },
+        {
+            "id": "tax_classification",
+            "label": "What Odoo recorded",
+            "label_ar": "\u0645\u0627 \u0633\u062c\u064e\u0651\u0644\u0647 \u0623\u0648\u062f\u0648",
+            "group": "tax",
+            "multi_select": true,
+            "sources": [
+                "tax_lines"
+            ],
+            "available": true,
+            "value_labels": {
+                "rated": {
+                    "en": "Rated",
+                    "ar": "\u062e\u0627\u0636\u0639 \u0644\u0646\u0633\u0628\u0629"
+                },
+                "zero_or_exempt": {
+                    "en": "Zero-rated or exempt",
+                    "ar": "\u0635\u0641\u0631\u064a \u0623\u0648 \u0645\u0639\u0641\u0649"
+                },
+                "fixed": {
+                    "en": "Fixed amount",
+                    "ar": "\u0645\u0628\u0644\u063a \u062b\u0627\u0628\u062a"
+                },
+                "group": {
+                    "en": "Group of taxes",
+                    "ar": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0636\u0631\u0627\u0626\u0628"
+                },
+                "unknown": {
+                    "en": "Unknown",
+                    "ar": "\u063a\u064a\u0631 \u0645\u062d\u062f\u062f"
+                }
+            }
+        },
+        {
+            "id": "tax_direction",
+            "label": "Collected or paid",
+            "label_ar": "\u0645\u062d\u0635\u064e\u0651\u0644\u0629 \u0623\u0645 \u0645\u062f\u0641\u0648\u0639\u0629",
+            "group": "tax",
+            "multi_select": true,
+            "sources": [
+                "tax_lines"
+            ],
+            "available": true,
+            "value_labels": {
+                "collected": {
+                    "en": "Collected from customers",
+                    "ar": "\u0645\u062d\u0635\u064e\u0651\u0644\u0629 \u0645\u0646 \u0627\u0644\u0639\u0645\u0644\u0627\u0621"
+                },
+                "paid": {
+                    "en": "Paid to suppliers",
+                    "ar": "\u0645\u062f\u0641\u0648\u0639\u0629 \u0644\u0644\u0645\u0648\u0631\u062f\u064a\u0646"
+                }
+            }
+        },
+        {
+            "id": "counterparty",
+            "label": "Customer or supplier",
+            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644 \u0623\u0648 \u0627\u0644\u0645\u0648\u0631\u0651\u062f",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "tax_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "supplier",
+            "label": "Supplier",
+            "label_ar": "\u0627\u0644\u0645\u0648\u0631\u0651\u062f",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "purchase_lines",
+                "purchase_orders",
+                "receipts"
+            ],
+            "available": true
+        },
+        {
+            "id": "payment_journal",
+            "label": "Received through",
+            "label_ar": "\u0648\u0631\u062f\u062a \u0639\u0628\u0631",
+            "group": "finance",
+            "multi_select": true,
+            "sources": [
+                "payments"
+            ],
+            "available": true
+        },
+        {
+            "id": "account",
+            "label": "Account",
+            "label_ar": "\u0627\u0644\u062d\u0633\u0627\u0628",
+            "group": "finance",
+            "multi_select": true,
+            "sources": [
+                "operating_expense_lines",
+                "income_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "fiscal_position",
+            "label": "Fiscal position",
+            "label_ar": "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0636\u0631\u064a\u0628\u064a",
+            "group": "tax",
+            "multi_select": true,
+            "sources": [
+                "tax_lines",
+                "invoice_lines"
+            ],
+            "available": true
+        },
+        {
             "id": "sales_channel",
             "label": "Sales channel",
-            "label_ar": "قناة البيع",
+            "label_ar": "\u0642\u0646\u0627\u0629 \u0627\u0644\u0628\u064a\u0639",
             "group": "business",
             "multi_select": true,
             "sources": [],
             "available": false,
             "unavailable_reason": "No sales channel field is imported from Odoo. Sales team is the closest dimension this mirror supports.",
-            "unavailable_reason_ar": "لا يوجد حقل لقناة البيع مستورد من أودو. وأقرب بُعد تدعمه النسخة المحلية هو فريق المبيعات."
+            "unavailable_reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u062d\u0642\u0644 \u0644\u0642\u0646\u0627\u0629 \u0627\u0644\u0628\u064a\u0639 \u0645\u0633\u062a\u0648\u0631\u062f \u0645\u0646 \u0623\u0648\u062f\u0648. \u0648\u0623\u0642\u0631\u0628 \u0628\u064f\u0639\u062f \u062a\u062f\u0639\u0645\u0647 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0645\u062d\u0644\u064a\u0629 \u0647\u0648 \u0641\u0631\u064a\u0642 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a."
         }
     ],
     "meta": {
         "by_source": {
             "sales_lines": [
                 "company",
+                "connection",
                 "product",
                 "brand",
                 "category",
+                "product_type",
                 "customer",
                 "salesperson",
                 "sales_team",
                 "country",
                 "city",
+                "customer_state",
+                "customer_kind",
                 "currency",
                 "invoice_status",
                 "delivery_status",
@@ -246,11 +956,14 @@
             ],
             "sales_orders": [
                 "company",
+                "connection",
                 "customer",
                 "salesperson",
                 "sales_team",
                 "country",
                 "city",
+                "customer_state",
+                "customer_kind",
                 "currency",
                 "invoice_status",
                 "delivery_status",
@@ -258,119 +971,208 @@
             ],
             "invoice_lines": [
                 "company",
+                "connection",
                 "product",
                 "brand",
+                "product_type",
                 "customer",
+                "country",
                 "currency",
                 "payment_status",
-                "document_type"
+                "document_type",
+                "fiscal_position"
             ],
             "invoices": [
                 "company",
+                "connection",
                 "customer",
                 "country",
+                "customer_state",
+                "customer_kind",
                 "currency",
                 "payment_status",
                 "document_type"
             ],
             "payments": [
                 "company",
+                "connection",
                 "customer",
-                "currency"
+                "currency",
+                "payment_journal"
+            ],
+            "tax_lines": [
+                "company",
+                "connection",
+                "tax",
+                "tax_group",
+                "tax_category",
+                "tax_classification",
+                "tax_direction",
+                "counterparty",
+                "fiscal_position"
             ],
             "inventory": [
                 "company",
+                "connection",
                 "product",
                 "brand",
                 "category",
+                "product_type",
                 "warehouse",
-                "stock_location"
+                "stock_location",
+                "expiry_window"
+            ],
+            "subscriptions": [
+                "company",
+                "connection",
+                "customer",
+                "salesperson",
+                "sales_team",
+                "country",
+                "city",
+                "customer_state",
+                "customer_kind",
+                "currency",
+                "subscription_plan",
+                "billing_cycle",
+                "subscription_state"
+            ],
+            "purchase_lines": [
+                "company",
+                "connection",
+                "product",
+                "brand",
+                "category",
+                "product_type",
+                "supplier_country",
+                "currency",
+                "supplier"
+            ],
+            "purchase_orders": [
+                "company",
+                "connection",
+                "supplier_country",
+                "currency",
+                "supplier"
+            ],
+            "deliveries": [
+                "company",
+                "connection",
+                "customer",
+                "transfer_status"
+            ],
+            "receipts": [
+                "company",
+                "connection",
+                "supplier_country",
+                "transfer_status",
+                "supplier"
+            ],
+            "returned_goods": [
+                "company",
+                "connection",
+                "product",
+                "brand",
+                "category",
+                "customer"
+            ],
+            "operating_expense_lines": [
+                "company",
+                "connection",
+                "expense_category",
+                "account"
+            ],
+            "income_lines": [
+                "company",
+                "connection",
+                "revenue_category",
+                "account"
             ]
         },
         "grains": [
             {
                 "id": "hour",
                 "en": "Hourly",
-                "ar": "كل ساعة"
+                "ar": "\u0643\u0644 \u0633\u0627\u0639\u0629"
             },
             {
                 "id": "day",
                 "en": "Daily",
-                "ar": "يومي"
+                "ar": "\u064a\u0648\u0645\u064a"
             },
             {
                 "id": "week",
                 "en": "Weekly",
-                "ar": "أسبوعي"
+                "ar": "\u0623\u0633\u0628\u0648\u0639\u064a"
             },
             {
                 "id": "month",
                 "en": "Monthly",
-                "ar": "شهري"
+                "ar": "\u0634\u0647\u0631\u064a"
             },
             {
                 "id": "quarter",
                 "en": "Quarterly",
-                "ar": "ربع سنوي"
+                "ar": "\u0631\u0628\u0639 \u0633\u0646\u0648\u064a"
             },
             {
                 "id": "year",
                 "en": "Yearly",
-                "ar": "سنوي"
+                "ar": "\u0633\u0646\u0648\u064a"
             }
         ],
         "tax_presentations": [
             {
                 "id": "excluding",
                 "en": "Excluding tax",
-                "ar": "بدون الضريبة"
+                "ar": "\u0628\u062f\u0648\u0646 \u0627\u0644\u0636\u0631\u064a\u0628\u0629"
             },
             {
                 "id": "including",
                 "en": "Including tax",
-                "ar": "شاملاً الضريبة"
+                "ar": "\u0634\u0627\u0645\u0644\u0627\u064b \u0627\u0644\u0636\u0631\u064a\u0628\u0629"
             },
             {
                 "id": "tax_only",
                 "en": "Tax only",
-                "ar": "الضريبة فقط"
+                "ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0641\u0642\u0637"
             },
             {
                 "id": "breakdown",
                 "en": "Full breakdown",
-                "ar": "تفصيل كامل"
+                "ar": "\u062a\u0641\u0635\u064a\u0644 \u0643\u0627\u0645\u0644"
             }
         ],
         "comparisons": [
             {
                 "id": "none",
                 "en": "No comparison",
-                "ar": "بدون مقارنة"
+                "ar": "\u0628\u062f\u0648\u0646 \u0645\u0642\u0627\u0631\u0646\u0629"
             },
             {
                 "id": "previous_period",
                 "en": "Previous period",
-                "ar": "الفترة السابقة"
+                "ar": "\u0627\u0644\u0641\u062a\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629"
             },
             {
                 "id": "same_period_last_year",
                 "en": "Same period last year",
-                "ar": "الفترة نفسها من العام الماضي"
+                "ar": "\u0627\u0644\u0641\u062a\u0631\u0629 \u0646\u0641\u0633\u0647\u0627 \u0645\u0646 \u0627\u0644\u0639\u0627\u0645 \u0627\u0644\u0645\u0627\u0636\u064a"
             },
             {
                 "id": "month_over_month",
                 "en": "Month over month",
-                "ar": "مقارنة شهرية"
+                "ar": "\u0645\u0642\u0627\u0631\u0646\u0629 \u0634\u0647\u0631\u064a\u0629"
             },
             {
                 "id": "quarter_over_quarter",
                 "en": "Quarter over quarter",
-                "ar": "مقارنة ربع سنوية"
+                "ar": "\u0645\u0642\u0627\u0631\u0646\u0629 \u0631\u0628\u0639 \u0633\u0646\u0648\u064a\u0629"
             },
             {
                 "id": "custom",
                 "en": "Custom period",
-                "ar": "فترة مخصصة"
+                "ar": "\u0641\u062a\u0631\u0629 \u0645\u062e\u0635\u0635\u0629"
             }
         ],
         "ranges": [
