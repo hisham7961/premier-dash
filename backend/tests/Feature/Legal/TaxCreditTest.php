@@ -416,7 +416,7 @@ final class TaxCreditTest extends TestCase
 
         // Somebody who reaches both companies, because an entity is only served to a reader who does.
         $block = $this->position(reader: $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE],
             Company::query()->withoutGlobalScopes()->pluck('id')->map(intval(...))->all(),
         ))['credits'];
 
@@ -461,7 +461,7 @@ final class TaxCreditTest extends TestCase
         $this->credit('123', ['eligibility' => LegalTaxCredit::INELIGIBLE]);
 
         $reader = $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX],
+            [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE],
             [(int) $this->company->id],
         );
 
@@ -580,7 +580,7 @@ final class TaxCreditTest extends TestCase
         $this->credit('121', ['tax_type' => TaxType::CORPORATE_INCOME]);
 
         $taxes = $this->otherTaxes($this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX],
+            [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE],
             [(int) $this->company->id],
         ));
 

@@ -27,6 +27,28 @@
                 "note": "Registered from the start of 2024. Figures are presented net of tax.",
                 "configured": true
             },
+            "registration_kind": {
+                "key": "active_registration",
+                "label": "Active registration",
+                "label_ar": "تسجيل سارٍ",
+                "note": "The registration is in force on this day.",
+                "note_ar": "التسجيل سارٍ في هذا اليوم."
+            },
+            "on_record": {
+                "in_the_books": false,
+                "returns": 0,
+                "payments": 0,
+                "claims": 0,
+                "other_events": 0,
+                "text": "No tax is on record for this company.",
+                "text_ar": "لا توجد ضريبة مسجَّلة لهذه الشركة."
+            },
+            "earlier_registrations": [],
+            "may": {
+                "registrations": true,
+                "settings": true
+            },
+            "waiting": [],
             "taxes": [
                 {
                     "id": 1,
@@ -101,6 +123,22 @@
                 "note": null,
                 "configured": true
             },
+            "registration_kind": null,
+            "on_record": {
+                "in_the_books": true,
+                "returns": 0,
+                "payments": 0,
+                "claims": 0,
+                "other_events": 0,
+                "text": "What is on record about this company’s tax stays in the statements and in the cash forecast, whatever is chosen here. It leaves only when it is paid, or when a document records that it was reversed, cancelled or settled another way.",
+                "text_ar": "كل ما هو مسجَّل عن ضريبة هذه الشركة يبقى في القوائم وفي توقّع النقدية مهما اخترت هنا. ولا يخرج إلا إذا سُدِّد، أو أثبت مستند أنه عُكس أو أُلغي أو سُوّي بطريقة أخرى."
+            },
+            "earlier_registrations": [],
+            "may": {
+                "registrations": true,
+                "settings": true
+            },
+            "waiting": [],
             "taxes": [
                 {
                     "id": 3,
@@ -129,6 +167,9 @@
         }
     ],
     "meta": {
+        "withheld": [],
+        "withheld_because": null,
+        "waits": null,
         "states": [
             "registered",
             "not_registered",

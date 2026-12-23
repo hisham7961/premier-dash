@@ -265,6 +265,7 @@ final class ClosingPackageTest extends TestCase
             Permissions::FINANCE_VIEW_TAX, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
             Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_RECEIVABLES,
             Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_EXPORT,
         ];
         $accountant = $this->userWith($grants, $here);
         $address = '/api/v1/legal/closing/packages/'.$package['id'].'/download';
@@ -276,7 +277,10 @@ final class ClosingPackageTest extends TestCase
         self::assertSame($package['sha256'], ReportExport::query()->findOrFail($taken->context['report_export_id'])->content_sha256);
 
         // One grant short of the figures in it, whichever one it is.
-        foreach ([Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::FINANCE_VIEW_TAX] as $missing) {
+        foreach ([
+            Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_EXPORT,
+        ] as $missing) {
             $reader = $this->userWith(array_values(array_diff($grants, [$missing])), $here);
 
             $this->callAs($reader, 'GET', $address)->assertForbidden();

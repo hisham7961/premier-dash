@@ -852,11 +852,14 @@ class RunProgress extends StatelessWidget {
 /// Asks the region around it again every few seconds, for as long as something it reports is still
 /// going. What is on screen stays there meanwhile.
 class Following extends StatefulWidget {
-  const Following({super.key, required this.going, required this.child});
+  const Following({super.key, required this.going, required this.child, this.again = askAgain});
 
   static const every = Duration(seconds: 4);
 
   final bool going;
+
+  /// Asks for it once more. The page of one record is asked in a way of its own.
+  final Future<void> Function(BuildContext context) again;
   final Widget child;
 
   @override
@@ -894,7 +897,7 @@ class _FollowingState extends State<Following> {
   }
 
   Future<void> _again() async {
-    await askAgain(context);
+    await widget.again(context);
     if (!mounted) return;
 
     _timer = null;

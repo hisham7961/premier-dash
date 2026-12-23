@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\TargetsOdooConnections;
+use App\Domain\Sync\AccountCheck;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -18,14 +20,24 @@ use Illuminate\Support\Facades\Log;
  */
 class OdooInstallKey extends Command
 {
+    use TargetsOdooConnections;
+
     protected $signature = 'odoo:install-key
+                            {--connection= : The Odoo account the key belongs to (id or name)}
                             {--expires= : The key\'s expiry date (YYYY-MM-DD). Odoo 19 keys last at most three months.}
                             {--activate-json2 : Also switch this connection from the mock provider to the live JSON-2 API}';
 
     protected $description = 'Install an Odoo API key (entered at a hidden prompt, never on the command line)';
 
-    public function handle(OdooConnection $connection): int
+    public function handle(): int
     {
+        /** @var OdooConnection|null $connection */
+        $connection = $this->selectedConnections()?->first();
+
+        if ($connection === null) {
+            return self::FAILURE;
+        }
+
         $this->line("Connection: {$connection->name} — {$connection->base_url}");
         $this->line('Database:   '.($connection->database_name ?: '(not set)'));
         $this->newLine();
@@ -68,6 +80,8 @@ class OdooInstallKey extends Command
         }
 
         $connection->setApiKey($plain, $expires);
+        // It may belong to another user of Odoo, who may see and do other things.
+        AccountCheck::forget($connection);
 
         if ($this->option('activate-json2')) {
             $connection->provider = 'json2';
@@ -91,11 +105,8 @@ class OdooInstallKey extends Command
         $this->line('Expires: '.($connection->api_key_expires_at?->toDateString() ?? 'not recorded'));
         $this->line("Provider: {$connection->provider}");
         $this->newLine();
-        $this->line('This connection is now marked UNVERIFIED. Next steps, in order:');
-        $this->line('  1. php artisan odoo:test-connection');
-        $this->line('  2. php artisan odoo:verify-readonly --mark');
-        $this->line('  3. php artisan odoo:discover');
-        $this->line('  4. php artisan odoo:sync --mode=initial');
+        $this->line('Nothing has been asked with this key yet. Next: php artisan odoo:test-connection --connection='.$connection->id);
+        $this->line('Then: php artisan odoo:status --connection='.$connection->id.' says what is left before the first synchronisation.');
 
         return self::SUCCESS;
     }

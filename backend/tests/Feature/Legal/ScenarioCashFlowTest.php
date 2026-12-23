@@ -237,6 +237,7 @@ final class ScenarioCashFlowTest extends TestCase
             Permissions::LEGAL_VIEW,
             Permissions::LEGAL_MANAGE_ENTITIES,
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE,
             Permissions::REPORTS_VIEW_COMBINED,
         ], $without)), $companies ?? [$this->companyId]);
     }

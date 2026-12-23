@@ -371,6 +371,9 @@ final class ExportTest extends TestCase
                 // so the list grows with the catalogue; `NarrowedGrantTest` is what holds the
                 // separate question of whether splitting the key removed a family from a role.
                 Permissions::FINANCE_VIEW_TAX,
+                Permissions::TAX_VIEW_EXPOSURE,
+                Permissions::TAX_VIEW_REGISTRATIONS,
+                Permissions::TAX_EXPORT,
                 Permissions::SALES_VIEW_SUBSCRIPTIONS,
                 // A grouping is authorised as well as a figure since `AnalyticsQuery` began
                 // checking `DimensionPermissions`, and several declared reports are rankings

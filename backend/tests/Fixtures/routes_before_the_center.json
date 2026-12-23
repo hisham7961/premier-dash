@@ -137,8 +137,8 @@
     "GET v1/suppliers": ["auth:sanctum","permission:purchases.view"],
     "GET v1/suppliers/{supplier}": ["auth:sanctum","permission:purchases.view"],
     "GET v1/targets": ["auth:sanctum","permission:targets.view"],
-    "GET v1/tax/consistency": ["auth:sanctum","permission:finance.view","permission:finance.view_tax"],
-    "GET v1/tax/settings": ["auth:sanctum","permission:finance.view","permission:finance.view_tax"],
+    "GET v1/tax/consistency": ["auth:sanctum","permission:finance.view","permission:finance.view_tax","permission:tax.view_exposure","permission:tax.view_registrations"],
+    "GET v1/tax/settings": ["auth:sanctum","permission:finance.view","permission:finance.view_tax","permission:tax.view_registrations"],
     "PATCH v1/admin/brands/{brand}": ["auth:sanctum","permission:admin.view","permission:products.manage_brands"],
     "PATCH v1/admin/companies/{company}": ["auth:sanctum","permission:admin.manage_companies","permission:admin.view"],
     "PATCH v1/admin/expense-categories/{account}": ["auth:sanctum","permission:admin.manage_settings","permission:admin.view"],
@@ -245,6 +245,6 @@
     "PUT v1/reports/saved/{savedReport}": ["auth:sanctum","permission:reports.view"],
     "PUT v1/reports/schedules/{reportSchedule}": ["auth:sanctum","permission:reports.export","permission:reports.view"],
     "PUT v1/saved-analyses/{savedAnalysis}": ["auth:sanctum","permission:dashboard.view"],
-    "PUT v1/tax/settings/{company}": ["auth:sanctum","permission:admin.manage_settings"],
-    "PUT v1/tax/taxes/{tax}/category": ["auth:sanctum","permission:admin.manage_settings"]
+    "PUT v1/tax/settings/{company}": ["auth:sanctum","permission:tax.manage_settings|tax.manage_registrations"],
+    "PUT v1/tax/taxes/{tax}/category": ["auth:sanctum","permission:tax.manage_settings"]
 }

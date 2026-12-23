@@ -268,7 +268,7 @@ final class CapabilityRegister
 
             new Capability('crossBorder', true,
                 addresses: ['group-comparison', 'intercompany-links', 'treaties'],
-                ofAnEntity: ['arrangements', 'crossings', 'presences', 'related-parties', 'transfer-pricing'],
+                ofAnEntity: ['arrangements', 'crossings', 'dealings', 'presences', 'related-parties', 'transfer-pricing'],
                 waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES, Prerequisite::QUALIFIED_REVIEW],
             ),
             new Capability('expansion', true,

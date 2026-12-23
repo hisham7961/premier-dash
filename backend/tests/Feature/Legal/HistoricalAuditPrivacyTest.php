@@ -132,7 +132,7 @@ final class HistoricalAuditPrivacyTest extends TestCase
     {
         return $this->userWith([
             Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
-            Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX,
+            Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_PREPARE_CALCULATIONS,
         ], [(int) $this->company->id]);
     }
 

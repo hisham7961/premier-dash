@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Benchmark;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Intelligence\MetricRegistry;
@@ -64,6 +65,7 @@ final class BenchmarkRunner
         // For pricing a turn the gateway did not price: the same arithmetic the chat budget
         // uses, so a benchmark's figures and the ledger's cannot disagree about a rate.
         private readonly BudgetKeeper $budgets,
+        private readonly LegalEntityContext $entities,
     ) {}
 
     /**
@@ -199,6 +201,9 @@ final class BenchmarkRunner
 
         $permitted = array_keys(MetricRegistry::permitted($reader));
         $context = $this->companies->resolve($reader, $run->company_ids ?: null);
+        // The legal lookups have a scope of their own, which a request resolves and a job does not. It is
+        // the entities of these companies, or none: never whatever else this reader could open.
+        $this->entities->resolve($reader, $this->entities->entityIdsForCompanies($context->ids()) ?: [-1]);
         $answerer = $this->answerer->pinnedTo($model);
         $ran = 0;
 

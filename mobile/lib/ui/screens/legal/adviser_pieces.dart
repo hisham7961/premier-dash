@@ -66,6 +66,17 @@ const linkSignals = {'standing': Signal.positive};
 StateChip stateOf(Strings strings, Json row, Map<String, Signal> signals) =>
     StateChip(nameOf(strings, row['state_label']) ?? '', signals['${row['state']}'] ?? Signal.none);
 
+/// Where a room stands. One that nobody has agreed to yet, and somebody was asked about, waits: that
+/// says more than that it is being put together.
+StateChip roomState(Strings strings, Json room, {required bool waits}) =>
+    waits && room['released_at'] == null
+    ? StateChip(strings('legal.adviser.waitsForApproval'), Signal.warning)
+    : stateOf(strings, room, roomSignals);
+
+/// The clock a room closes by, as people call it: "Kuwait Time" and not "Asia/Kuwait".
+String clockOf(Strings strings, Json from) =>
+    isolated(nameOf(strings, from['zone_label']) ?? '${from['zone'] ?? ''}');
+
 /// "From 1 March 2027 until 31 March 2027".
 String daysOf(BuildContext context, Json row) {
   final formats = formatsOf(context);

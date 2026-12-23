@@ -107,7 +107,16 @@ final readonly class RegisterRows implements LegalReports
             'rules' => $restsOnRules ? PackVersions::named(PackVersions::behind(array_keys($this->restOn($this->scope())))) : null,
             'legal_entity_ids' => $everyone->keys()->map(intval(...))->values()->all(),
             'relies_on' => $papers ? [Permissions::LEGAL_VIEW_PRIVILEGED] : [],
+            'tax_numbers_of' => $report === self::LICENCES ? $this->taxNumbersOf() : [],
         ];
+    }
+
+    /** @return list<int> the legal entities a tax registration of which is in the file as it is */
+    private function taxNumbersOf(): array
+    {
+        $open = array_filter($this->licences->everyOne($this->scope()), static fn (array $row): bool => ($row['is_tax'] ?? false) && $row['withheld_because'] === null);
+
+        return array_values(array_unique(array_map(static fn (array $row): int => (int) $row['company']['id'], $open)));
     }
 
     private function scope(): TowerScope
@@ -149,6 +158,7 @@ final readonly class RegisterRows implements LegalReports
             'ends' => $licence['expires_on'],
             ...self::both('state', self::say('licence.'.$licence['state'], ['days' => LicenceRenewals::AHEAD_DAYS])),
             ...self::both('paper', $paper['state'] === References::WITHHELD ? ['en' => $paper['note'], 'ar' => $paper['note_ar']] : self::say('paper.'.$paper['state'])),
+            ...self::both('note', $licence['withheld_because'] ?? ['en' => null, 'ar' => null]),
             'source' => ['type' => 'page', 'page' => $paper['link'] ?? $licence['link']],
         ];
     }

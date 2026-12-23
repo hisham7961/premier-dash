@@ -13,12 +13,9 @@ use App\Domain\Money\MoneySum;
 use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\CountryPack;
-use App\Models\Invoice;
-use App\Models\InvoiceItem;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 
 /**
  * Sales tax for one set of books, by the place that charges it.
@@ -42,9 +39,9 @@ final class SalesTaxByPlace
 
     /** Which part of an address names a place of each level. Anything else is the whole country. */
     private const READ_FROM = [
-        'state' => 'state_name', 'province' => 'state_name', 'emirate' => 'state_name',
-        'governorate' => 'state_name', 'region' => 'state_name',
-        'municipality' => 'city', 'local' => 'city', 'free_zone' => 'city',
+        'state' => SoldTo::STATE, 'province' => SoldTo::STATE, 'emirate' => SoldTo::STATE,
+        'governorate' => SoldTo::STATE, 'region' => SoldTo::STATE,
+        'municipality' => SoldTo::CITY, 'local' => SoldTo::CITY, 'free_zone' => SoldTo::CITY,
     ];
 
     public function __construct(
@@ -189,7 +186,7 @@ final class SalesTaxByPlace
             $decision = $this->decision->over(
                 [(int) $book->id], $stretch['from'], $stretch['to'], $stretch['governing'], $in,
                 RatesInForce::contestedRates(TaxType::SALES, $stretch['ambiguous']),
-                fn (Builder $sales): Builder => $this->madeTo($sales, $place, $country),
+                $this->madeTo($place, $country),
                 RatesInForce::contestedReliefs($stretch['ambiguous']),
                 $entity,
                 $naming,
@@ -223,32 +220,26 @@ final class SalesTaxByPlace
         $names = [];
 
         foreach ($places as $charging) {
-            $column = self::READ_FROM[(string) $charging['place']->level] ?? null;
+            $part = self::READ_FROM[(string) $charging['place']->level] ?? null;
 
-            if ($column !== null) {
-                $names[$column] = [...($names[$column] ?? []), ...self::namesOf($charging['place'])];
+            if ($part !== null) {
+                $names[$part] = [...($names[$part] ?? []), ...self::namesOf($charging['place'])];
             }
         }
 
+        $trade = app(TradeLines::class);
         $lines = [];
 
-        foreach ($names as $column => $known) {
-            $what = $column === 'city' ? ['town', 'مدينة'] : ['state', 'ولاية أو محافظة'];
+        foreach ($names as $part => $known) {
+            $what = $part === SoldTo::CITY ? ['town', 'مدينة'] : ['state', 'ولاية أو محافظة'];
 
-            foreach ($this->sales($book, $from, $to)
-                ->whereRaw('upper(pa.country_code) = ?', [$country])
-                ->whereRaw("(coalesce(trim(pa.{$column}), '') = '' or lower(trim(pa.{$column})) not in (".implode(',', array_fill(0, count($known), '?')).'))', $known)
-                ->groupByRaw("coalesce(trim(pa.{$column}), '')")
-                ->selectRaw("coalesce(trim(pa.{$column}), '') as named")
-                ->orderBy('named')->get() as $row) {
-                $named = (string) $row->named;
-                $base = $this->base($this->sales($book, $from, $to)
-                    ->whereRaw('upper(pa.country_code) = ?', [$country])
-                    ->whereRaw("coalesce(trim(pa.{$column}), '') = ?", [$named]), $in);
+            foreach ($trade->outside(new SoldTo($country, $part, $known), [(int) $book->id], $from, $to)->groupBy('named') as $named => $sales) {
+                $named = (string) $named;
+                $base = self::base($sales, $in);
 
                 $lines[] = $named === ''
                     ? new TaxComputationLine(
-                        'unplaced:'.$column, TaxComputationLine::LINE,
+                        'unplaced:'.$part, TaxComputationLine::LINE,
                         'Customers with no '.$what[0].' recorded', 'عملاء لم تُسجَّل لهم '.$what[1],
                         Metric::unavailable(
                             Unavailable::DATA_NOT_AVAILABLE,
@@ -257,7 +248,7 @@ final class SalesTaxByPlace
                         ), $base,
                     )
                     : new TaxComputationLine(
-                        'uncovered:'.$column.':'.$named, TaxComputationLine::LINE, 'Sales', 'المبيعات',
+                        'uncovered:'.$part.':'.$named, TaxComputationLine::LINE, 'Sales', 'المبيعات',
                         Metric::unavailable(
                             Unavailable::NO_RATE_RULE_IN_FORCE,
                             'No approved rule says whether '.$named.' charges a sales tax.', [],
@@ -267,41 +258,30 @@ final class SalesTaxByPlace
             }
         }
 
-        foreach ([
-            ['no_country', "coalesce(trim(pa.country_code), '') = ''", [], 'Customers with no country recorded', 'عملاء لم تُسجَّل لهم دولة'],
-            ['abroad', "coalesce(trim(pa.country_code), '') <> '' and upper(pa.country_code) <> ?", [$country], 'Customers in other countries', 'عملاء في دول أخرى'],
-        ] as [$key, $where, $with, $label, $labelAr]) {
-            $sales = fn (): Builder => $this->sales($book, $from, $to)->whereRaw('('.$where.')', $with);
+        [$inOthers, $inNone] = $trade->abroad($country, [(int) $book->id], $from, $to)->partition('has_a_country', true);
 
-            if (! $sales()->exists()) {
-                continue;
-            }
+        if ($inNone->isNotEmpty()) {
+            $lines[] = new TaxComputationLine('no_country', TaxComputationLine::LINE, 'Customers with no country recorded', 'عملاء لم تُسجَّل لهم دولة', Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'Which place charges these sales depends on where the customer is, and Odoo holds no country for them.', [],
+                'يتوقف المكان الذي يفرض الضريبة على هذه المبيعات على مكان العميل، ولا يحمل أودو لهم دولة.',
+            ), self::base($inNone, $in));
+        }
 
-            $lines[] = $key === 'abroad'
-                ? new TaxComputationLine($key, TaxComputationLine::MEMO, $label, $labelAr, null, $this->base($sales(), $in),
-                    how: 'Made outside this country, so none of its places charges them.', howAr: 'أُبرمت خارج هذه الدولة، فلا يفرض عليها أيٌّ من أماكنها ضريبة.')
-                : new TaxComputationLine($key, TaxComputationLine::LINE, $label, $labelAr, Metric::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
-                    'Which place charges these sales depends on where the customer is, and Odoo holds no country for them.', [],
-                    'يتوقف المكان الذي يفرض الضريبة على هذه المبيعات على مكان العميل، ولا يحمل أودو لهم دولة.',
-                ), $this->base($sales(), $in));
+        if ($inOthers->isNotEmpty()) {
+            $lines[] = new TaxComputationLine('abroad', TaxComputationLine::MEMO, 'Customers in other countries', 'عملاء في دول أخرى', null, self::base($inOthers, $in),
+                how: 'Made outside this country, so none of its places charges them.', howAr: 'أُبرمت خارج هذه الدولة، فلا يفرض عليها أيٌّ من أماكنها ضريبة.');
         }
 
         return $lines;
     }
 
-    /** Only the sales one place charges, by the address on the customer. `pa` is that customer. */
-    public function madeTo(Builder $sales, Jurisdiction $place, string $country): Builder
+    /** Whose sales one place charges, by the address on the customer. */
+    public function madeTo(Jurisdiction $place, string $country): SoldTo
     {
-        $column = self::READ_FROM[(string) $place->level] ?? null;
-        $sales->whereRaw('upper(pa.country_code) = ?', [$country]);
+        $part = self::READ_FROM[(string) $place->level] ?? null;
 
-        if ($column !== null) {
-            $names = self::namesOf($place);
-            $sales->whereRaw("lower(trim(pa.{$column})) in (".implode(',', array_fill(0, count($names), '?')).')', $names);
-        }
-
-        return $sales;
+        return new SoldTo($country, $part, $part === null ? [] : self::namesOf($place));
     }
 
     /**
@@ -317,32 +297,15 @@ final class SalesTaxByPlace
         ])));
     }
 
-    /** Posted sales lines of the period with the customer beside them. */
-    private function sales(Company $book, string $from, string $to): Builder
+    /** @param  Collection<int, \stdClass>  $sales */
+    private static function base(Collection $sales, TaxCurrency $in): Metric
     {
-        return InvoiceItem::commercialLineCondition(DB::table('invoice_items as li')
-            ->leftJoin('invoices as inv', static fn ($join) => $join
-                ->on('inv.odoo_id', '=', 'li.move_odoo_id')->on('inv.odoo_connection_id', '=', 'li.odoo_connection_id'))
-            ->leftJoin('partners as pa', static fn ($join) => $join
-                ->on('pa.odoo_id', '=', 'inv.partner_odoo_id')->on('pa.odoo_connection_id', '=', 'inv.odoo_connection_id'))
-            ->where('li.company_id', $book->id)
-            ->whereNull('li.removed_at')
-            ->whereIn('li.move_type', Invoice::CUSTOMER_TYPES)
-            ->where('li.move_state', 'posted')
-            ->whereNotNull('li.invoice_date')
-            ->whereBetween('li.invoice_date', [$from, $to]), 'li.display_type');
-    }
-
-    private function base(Builder $sales, TaxCurrency $in): Metric
-    {
-        $rows = $sales->groupBy('li.currency_code', 'li.invoice_date', 'li.company_id')
-            ->selectRaw('li.currency_code as code, li.invoice_date as day, li.company_id, sum(li.price_subtotal * li.sign) as amount')->get();
         $sum = new MoneySum($in->code, CurrencyConverter::make());
 
-        foreach ($rows as $row) {
-            $sum->add((string) $row->amount, (string) $row->code, $in->dayFor((string) $row->day), (int) $row->company_id);
+        foreach ($sales as $row) {
+            $sum->add((string) $row->base, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);
         }
 
-        return $in->refusal($rows->pluck('code')->all()) ?? Metric::summed($sum);
+        return $in->refusal($sales->pluck('code')->all()) ?? Metric::summed($sum);
     }
 }

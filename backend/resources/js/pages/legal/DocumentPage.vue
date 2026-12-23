@@ -154,7 +154,7 @@ function replaced(document) {
 .column { display: grid; align-content: start; gap: 28px; min-width: 0; }
 /* A narrow column: the button stays at the end of its heading, level with it, and its words end
    where the column does. */
-.column :deep(.section__names) { flex-basis: 9rem; }
+.column :deep(.section__names) { flex-basis: 7rem; }
 .column :deep(.section__head) { align-items: center; }
 .column :deep(.section__head > .btn) { margin-block: -4px; margin-inline-end: -11px; }
 @media (min-width: 1100px) {

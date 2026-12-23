@@ -18,6 +18,7 @@ use App\Domain\Legal\Tax\ProfitTaxPlaces;
 use App\Domain\Legal\Tax\RatesInForce;
 use App\Domain\Legal\Tax\ReliefOnSales;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
+use App\Domain\Legal\Tax\SoldTo;
 use App\Domain\Legal\Tax\SupposedRelief;
 use App\Domain\Legal\Tax\TaxCurrency;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -35,7 +36,6 @@ use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use App\Models\TaxTreatyVersion;
 use App\Models\User;
-use Illuminate\Database\Query\Builder;
 
 /**
  * What approved rules and treaties offer in place of the ordinary tax, beside what is on record.
@@ -122,7 +122,7 @@ final readonly class TaxAlternatives
         foreach ($this->byPlace->placesCharging($home, $from, $to) as $place) {
             $found = [...$found, ...$this->onSalesIn(
                 $place, TaxType::SALES, RatesInForce::in($this->rules, (int) $place->id, TaxType::SALES, $from, $to), $entity, $book, $from, $to, $reader,
-                fn (Builder $sales): Builder => $this->byPlace->madeTo($sales, $place, strtoupper((string) $home->country_code)),
+                $this->byPlace->madeTo($place, strtoupper((string) $home->country_code)),
             )];
         }
 
@@ -135,7 +135,7 @@ final readonly class TaxAlternatives
      *
      * @return list<array<string, mixed>>
      */
-    private function onSalesIn(Jurisdiction $place, string $tax, RatesInForce $rates, LegalEntity $entity, Company $book, string $from, string $to, User $reader, ?\Closure $only = null): array
+    private function onSalesIn(Jurisdiction $place, string $tax, RatesInForce $rates, LegalEntity $entity, Company $book, string $from, string $to, User $reader, ?SoldTo $only = null): array
     {
         $companies = [(int) $book->id];
         $in = TaxCurrency::statedBy($rates->governing(), strtoupper((string) $book->currency_code), $to);

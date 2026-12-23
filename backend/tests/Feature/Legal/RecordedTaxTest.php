@@ -294,7 +294,7 @@ final class RecordedTaxTest extends TestCase
     {
         $period = $this->november();
         $stranger = $this->userWith([
-            Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::FINANCE_VIEW_BANK_BALANCES,
+            Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::FINANCE_VIEW_BANK_BALANCES,
         ], [(int) $this->other->id]);
 
         $this->actingAs($stranger)->getJson('/api/v1/legal/closing/periods/'.$period.'/tax')->assertNotFound();

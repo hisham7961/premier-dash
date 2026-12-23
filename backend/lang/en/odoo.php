@@ -37,6 +37,13 @@ return [
     'protocol_pairing_impossible' => 'That Odoo version does not have that endpoint, so every call would answer 404. Choose a protocol the version has, or correct the version.',
     'protocol_needs_more' => 'That protocol needs more than a key. JSON-RPC and XML-RPC authenticate with the database name, a login and the key together, so all three have to be set before the account can speak either.',
 
+    // What the connection test says beside its answer.
+    'test' => [
+        'answered_by_the_demo' => 'No API key is installed for this account, so the demo data answered. Your Odoo server was not contacted.',
+        'reading' => 'Odoo answered. Its companies and what this account\'s user may do are being read now, which takes a minute or two.',
+        'unfinished' => 'What should have been read after the last test has not arrived. Check that the background work of this platform is running, then test the connection again.',
+    ],
+
     'setup' => [
         'state' => [
             'done' => 'Done',
@@ -71,7 +78,10 @@ return [
             'this_installation_needs_no_database_name' => 'No database name is needed. Most Odoo installations serve one database and do not ask for it.',
             'no_successful_live_call_has_been_made' => 'No live call has succeeded yet, so the server’s version is unknown.',
             'what_this_server_exposes_has_not_been_detected' => 'What this server offers, model by model, has not been read yet.',
-            'read_only_access_has_not_been_confirmed_against_this_server' => 'Read-only access has not been confirmed against this server. This platform never writes to Odoo; what is checked here is that it can read what it needs.',
+            'read_only_access_has_not_been_confirmed_against_this_server' => 'Odoo has not said yet what this account\'s user may do. Test the connection: the answer is read right after it.',
+            'the_odoo_user_may_change_records' => 'The Odoo user of this account may change records. This platform changes nothing in Odoo, but anybody who had the key could. Take the rights to write, create and delete away from that user in Odoo, then test the connection again.',
+            'the_odoo_user_may_not_read_what_is_needed' => 'The Odoo user of this account may not read some of what a synchronisation needs. Give that user the right to read it in Odoo, then test the connection again.',
+            'odoo_did_not_say_what_this_user_may_do' => 'For some kinds of record, Odoo did not say what this account\'s user may do. Test the connection again. If it stays so, somebody who manages this Odoo has to look at that user\'s rights.',
             'no_company_has_been_read_from_this_account' => 'No company has been read from this account yet.',
             'no_company_from_this_account_has_been_selected' => 'The companies are known and none has been selected. Nothing is kept until one is.',
             'this_account_is_still_reading_the_demo_dataset' => 'This account is still reading the demo dataset. Nothing you see from it is your own data.',
@@ -136,7 +146,7 @@ return [
         ],
         'auth' => [
             'title' => 'Odoo did not accept the API key',
-            'fix' => 'Install a current API key for this account. Odoo 19 issues keys for at most three months, and a key that has been revoked, has expired or belongs to another database is refused in exactly this way.',
+            'fix' => 'Install a current API key for this account. Odoo 19 issues keys for at most three months, and a key that has been revoked, has expired or belongs to another database is refused in exactly this way. Over the two older protocols the login is checked together with the key, so check the login of this account as well.',
         ],
         'database_unknown' => [
             'title' => 'Odoo does not know the database name sent with the request',
@@ -194,6 +204,14 @@ return [
             'title' => 'Odoo answered in the other protocol',
             'fix' => 'Check the server address for this account: it should be the database\'s own address, with no path and no gateway in front rewriting it. This platform posts to /json/2/, whose reply is the result itself, and what came back was a JSON-RPC envelope — the shape of the older /jsonrpc endpoint. Nothing was read, and an empty page was not invented in its place.',
         ],
+        'not_a_jsonrpc_reply' => [
+            'title' => 'What answered does not speak JSON-RPC',
+            'fix' => 'Check the server address of this account, then the protocol. The address should be the one your Odoo answers at, without a path. If it is right, choose another protocol for this account. Nothing was read.',
+        ],
+        'not_an_xmlrpc_reply' => [
+            'title' => 'What answered does not speak XML-RPC',
+            'fix' => 'Check the server address of this account, then the protocol. The address should be the one your Odoo answers at, without a path. If it is right, choose another protocol for this account. Nothing was read.',
+        ],
         'not_a_field_map' => [
             'title' => 'Odoo answered, with something that is not a field map',
             'fix' => 'Report it with the message and the stage beside this. The server replied to a request for a model\'s fields with a shape this platform does not recognise, and nothing about the model is assumed from it — an empty field map would say Odoo had answered and said nothing, which is a different and untrue thing.',
@@ -207,8 +225,8 @@ return [
             'fix' => 'Report it with the message and the stage beside this. What the model holds is not known, and it is not nothing — an empty page in its place would be a page of records this platform invented.',
         ],
         'endpoint_missing' => [
-            'title' => 'This Odoo does not offer the external API for that request',
-            'fix' => 'Check that the External API is enabled for this database and that its version is one this platform reads. A module that is not installed disables its feature here rather than being reported as an error.',
+            'title' => 'Nothing at this address knew the request',
+            'fix' => 'Check three settings of this account, in this order. The server address. The database name, because an Odoo that has no database of that name can answer in just this way. The version, because Odoo before 19 has no JSON-2 and is read over one of the two older protocols. An app that is not installed is no reason for this: it is left out and not reported as an error.',
         ],
         'invalid_field' => [
             'title' => 'Odoo does not have a field this platform asked for',
@@ -230,6 +248,26 @@ return [
             'title' => 'Odoo answered with an error of its own',
             'fix' => 'Look at the sanitised message beside this, and at your Odoo\'s own log for the same moment. The request reached Odoo and Odoo decided against it, so the answer is at that end.',
         ],
+        'odoo_error' => [
+            'title' => 'Odoo refused the request with an error of its own',
+            'fix' => 'Look at the message beside this, and at the log of your Odoo for the same moment. The request reached Odoo and Odoo decided against it. The next synchronisation asks again.',
+        ],
+        'capability_empty' => [
+            'title' => 'Odoo described no field of this kind of record',
+            'fix' => 'Test the connection again. If it stays so, look in Odoo at what this account\'s user may see: a user who is shown no field at all has no access to that kind of record.',
+        ],
+        'missing_required_fields' => [
+            'title' => 'This Odoo lacks fields this platform cannot do without',
+            'fix' => 'Test the connection again, which reads the fields anew. If they are still missing, this version of Odoo or its installed apps do not have them, and this kind of record is not copied from this account. The message beside this names them.',
+        ],
+        'invalid_domain_field' => [
+            'title' => 'This Odoo lacks a field this platform filters by',
+            'fix' => 'Test the connection again, which reads the fields anew. If the field is still missing, report it with the message beside this: this version of Odoo keeps the information elsewhere.',
+        ],
+        'invalid_order_field' => [
+            'title' => 'This Odoo lacks a field this platform sorts by',
+            'fix' => 'Test the connection again, which reads the fields anew. If the field is still missing, report it with the message beside this: this version of Odoo keeps the information elsewhere.',
+        ],
         'mapping' => [
             'title' => 'A record Odoo returned could not be stored',
             'fix' => 'Nothing on the server. A record came across in a shape this platform did not expect; it is recorded with the record\'s id and nothing else in the dataset is affected. Report it — the other records of that dataset are already stored.',
@@ -237,6 +275,10 @@ return [
         'internal_error' => [
             'title' => 'This platform failed while reading, not Odoo',
             'fix' => 'Report it with the message and the stage beside this. The request did not fail at Odoo\'s end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.',
+        ],
+        'unencodable_argument' => [
+            'title' => 'This platform could not put the request into words Odoo reads',
+            'fix' => 'Report it with the message beside this. The request was stopped here and nothing was sent, so there is nothing to change on the server or in this account.',
         ],
         'mirror_write_failed' => [
             'title' => 'A record could not be stored here',

@@ -129,6 +129,7 @@ Recomputed as `revenue` ÷ `customer_count`.
 | Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
 | --- | --- | --- | --- | --- | --- | --- |
 | `invoiced_revenue` — Invoiced revenue | الإيراد المفوتر | money | `additive` | invoice_date | `net` | `finance.view` |
+| `invoiced_revenue_incl_tax` — Invoiced revenue including tax | الإيراد المفوتر شاملاً الضريبة | money | `additive` | invoice_date | `gross` | `finance.view` |
 | `returned_value` — Credit-noted value | قيمة إشعارات الدائن | money | `additive` | invoice_date | `net` | `finance.view` |
 | `invoiced_revenue_gross_of_returns` — Invoiced revenue before returns | الإيراد المفوتر قبل المرتجعات | money | `additive` | invoice_date | `net` | `finance.view` |
 | `return_rate` — Credit-note rate | نسبة إشعارات الدائن | percent | `ratio` | invoice_date | `net` | `finance.view` |
@@ -149,6 +150,8 @@ Recomputed as `revenue` ÷ `customer_count`.
 | `expense_entry_count` — Expense postings | قيود المصروفات | count | `additive` | accounting_date | `none` | `finance.view_expenses` |
 
 **`invoiced_revenue`** · Net invoiced value on posted customer documents, with credit notes subtracted once through Odoo's own sign.
+
+**`invoiced_revenue_incl_tax`** · What the lines of posted customer documents charged with the tax Odoo put on each, with credit notes subtracted once through Odoo's own sign.
 
 **`returned_value`** · Net value on posted credit notes alone — what was refunded, which is not always goods coming back and not always all of them.
 
@@ -550,4 +553,4 @@ filter that silently returns nothing.
 
 ---
 
-93 metrics across 11 groups, 38 dimensions, 15 record sets, 4 aggregation classes.
+94 metrics across 11 groups, 38 dimensions, 15 record sets, 4 aggregation classes.
