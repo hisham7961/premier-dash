@@ -65,6 +65,8 @@ require $backend.'/vendor/autoload.php';
 
 $app = require $backend.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+// Laravel's own prints what broke and lets the script end with 0, as if nothing had.
+restore_exception_handler();
 
 if (app()->isProduction() || ! str_starts_with(DB::connection()->getDatabaseName(), 'pd_')) {
     fwrite(STDERR, "Refused: this writes invented law, and only into a database whose name starts with pd_.\n");

@@ -87,6 +87,8 @@ require $backend.'/vendor/autoload.php';
 
 $app = require $backend.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+// Laravel's own prints what broke and lets the script end with 0, as if nothing had.
+restore_exception_handler();
 
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -103,7 +105,8 @@ $options = [
     'database' => 'premier_bench',
     // The fewest it takes, so that a pass over a small database is over in about a minute. A published one asks for 15.
     'runs' => 3,
-    'user' => 1,
+    // 0 is the first owner who can sign in.
+    'user' => 0,
     // `business` is what V2 and V3 measured, `legal` what `legal-cases.php` asks, `all` both.
     'part' => 'all',
     'filter' => '',
@@ -155,6 +158,8 @@ if (! in_array($options['part'], ['all', 'business', 'legal'], true)) {
 config(['database.connections.pgsql.database' => $options['database']]);
 DB::purge('pgsql');
 
+require __DIR__.'/quiet.php';
+
 // A case that makes a file writes it here and nowhere else, and nothing of it is left behind.
 $files = sys_get_temp_dir().'/premier-bench-'.bin2hex(random_bytes(4));
 mkdir($files, 0700);
@@ -168,7 +173,9 @@ foreach (['api', 'analytics', 'search', 'exports', 'ai', 'sync'] as $limiter) {
     RateLimiter::for($limiter, static fn (): Limit => Limit::none());
 }
 
-$user = User::query()->findOrFail((int) $options['user']);
+$user = $options['user'] > 0
+    ? User::query()->findOrFail($options['user'])
+    : User::query()->where('is_owner', true)->where('is_active', true)->orderBy('id')->firstOrFail();
 $token = $user->createToken('benchmark-'.bin2hex(random_bytes(4)))->plainTextToken;
 $kernel = $app->make(HttpKernel::class);
 
@@ -684,9 +691,9 @@ $countAt = static function (array $payload, string $path): int {
  * cases leave one behind. Clearing it between cases is what makes the order of the case list
  * irrelevant, which is the difference between a measurement and a reading of the last pass.
  */
-$forgetStoredScope = static function () use ($options): void {
+$forgetStoredScope = static function () use ($user): void {
     DB::table('user_preferences')
-        ->where('user_id', (int) $options['user'])
+        ->where('user_id', $user->id)
         ->where('key', App\Domain\Access\ScopeSelection::PREFERENCE_KEY)
         ->delete();
 };
