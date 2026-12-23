@@ -369,6 +369,10 @@ class User extends Authenticatable
     {
         $this->increment('failed_login_count');
 
+        // As it is stored by now: attempts that arrive together each read the count from before the others.
+        $this->forceFill(['failed_login_count' => (int) self::query()->withTrashed()->whereKey($this->getKey())->value('failed_login_count')])
+            ->syncOriginalAttribute('failed_login_count');
+
         $max = (int) config('premier.login.max_attempts', 5);
 
         if ($this->failed_login_count >= $max) {

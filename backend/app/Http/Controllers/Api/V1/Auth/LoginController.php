@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CredentialCheck;
 use App\Domain\Access\LoginChallenge;
 use App\Domain\Access\Reauthentication;
 use App\Domain\Access\Recovery\Recoveries;
@@ -52,6 +53,7 @@ class LoginController extends Controller
         private readonly LoginChallenge $challenge,
         private readonly AuditLogger $audit,
         private readonly Recoveries $recoveries,
+        private readonly CredentialCheck $credentials,
     ) {}
 
     public function __invoke(Request $request): JsonResponse
@@ -140,17 +142,7 @@ class LoginController extends Controller
             return $this->isBeingRecovered($user);
         }
 
-        if ($user->isLocked()) {
-            $this->audit->log('auth.locked_out', $user, actor: $user, context: [
-                'locked_until' => $user->locked_until?->toIso8601String(),
-            ]);
-
-            return response()->json([
-                'message' => __('auth.throttle', ['seconds' => (int) CarbonImmutable::now()->diffInSeconds($user->locked_until, true)]),
-                'error' => 'account_locked',
-                'locked_until' => $user->locked_until?->toIso8601String(),
-            ], 423);
-        }
+        $this->credentials->assertNotLocked($user, 'sign_in');
 
         if ($user->hasTwoFactorEnabled()) {
             $issued = $this->challenge->issue($user, $data['device_name'], $request->ip());

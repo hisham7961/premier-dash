@@ -21,7 +21,6 @@ return [
     'confirm_first' => 'Confirm with your password and a code from your authenticator app.',
     'set_up_yours_first' => 'Set up two-factor authentication on your own account first. Letting somebody back in takes a code from your authenticator app.',
     'no_recovery_code_here' => 'A recovery code is not enough for this. Enter a code from your authenticator app.',
-    'code_used_before' => 'That code was used a moment ago. Wait for the next one.',
     'link_cannot_be_used' => 'This link cannot be used. It has run out, was used already or was taken back. Ask whoever gave it to you for another.',
     'link_said_once' => 'The link is shown this once. Give it to the person you checked, yourself. It does not sign anybody in: they set up a new authenticator with it, and then sign in as usual.',
     'finished' => 'Your account is open again. Sign in with your password and a code from your new authenticator.',

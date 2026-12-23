@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Access\Recovery;
 
 use App\Domain\Access\LinkSecret;
+use App\Domain\Access\SecondFactorCheck;
 use App\Domain\Access\TimingDigest;
 use App\Domain\Access\TwoFactor;
 use App\Models\AccountRecovery;
@@ -28,10 +29,14 @@ final class RecoveryUse
     /** How many recovery codes there are to compare, and so what a wrong one costs. */
     private const CODES = 8;
 
+    /** What a code given at the stop was for, on the trail. */
+    private const STOPPING = 'recovery_stop';
+
     public function __construct(
         private readonly RecoveryDoor $door,
         private readonly SecondPerson $second,
         private readonly TwoFactor $twoFactor,
+        private readonly SecondFactorCheck $codes,
         private readonly RecoveryNews $news,
         private readonly RecoveryTrail $trail,
     ) {}
@@ -161,18 +166,21 @@ final class RecoveryUse
     /**
      * "I did not ask for this", from the person themselves.
      *
-     * An account that is locked can still say it: whoever wanted to keep them from it would only have to
-     * type a wrong password five times. What is wrong is never said, and every wrong answer costs the
-     * same time, so nothing can be tried out here that the sign-in page would have stopped.
+     * An account that is locked can still say it while it is being recovered: whoever wanted to keep them
+     * from it would only have to type a wrong password five times. While it is not, there is nothing to
+     * stop, and one that is locked is answered here as the sign-in page answers it. What is wrong is never
+     * said, every wrong answer counts and costs the same time, and a code that was right is used up, so
+     * nothing can be tried out here for another door.
      *
      * @return array{holder: User|null, proven: bool, stopped: AccountRecovery|null}
      */
     public function contest(string $identifier, string $password, ?string $code, ?string $recoveryCode): array
     {
         $holder = User::findBySignInIdentifier($identifier);
-        $asked = $holder !== null && $holder->is_active && $holder->hasTwoFactorEnabled();
+        $asked = $holder !== null && $holder->is_active && $holder->hasTwoFactorEnabled()
+            && ($holder->recovering_since !== null || ! $holder->isLocked());
         $knows = Hash::check($password, $holder?->password ?? TimingDigest::get());
-        $proven = $asked && $knows && $this->proves($holder, $code, $recoveryCode);
+        $proven = $asked && $knows && $this->codes->whyNot($holder, $code, $recoveryCode, self::STOPPING) === null;
 
         if (! $proven) {
             if (filled($recoveryCode)) {
@@ -206,13 +214,6 @@ final class RecoveryUse
 
             return ['holder' => $holder, 'proven' => true, 'stopped' => $recovery];
         });
-    }
-
-    private function proves(User $holder, ?string $code, ?string $recoveryCode): bool
-    {
-        return filled($recoveryCode)
-            ? $this->twoFactor->consumeRecoveryCode($holder, (string) $recoveryCode)
-            : filled($code) && $this->twoFactor->verify((string) $holder->two_factor_secret, (string) $code);
     }
 
     /** One more wrong password or code. The last one there is uses the link or the session up. */
