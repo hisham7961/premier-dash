@@ -34,7 +34,7 @@ class ProductMetrics
      * Top sellers by revenue or by quantity.
      *
      * @param  'value'|'quantity'  $by
-     * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: string, state: string}>
+     * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: string, quantity_state: string, state: string}>
      */
     public function topProducts(MetricContext $context, string $by = 'value', int $limit = 10): array
     {
@@ -52,7 +52,7 @@ class ProductMetrics
                 sales_order_items.company_id as agg_company,
                 SUM(sales_order_items.price_subtotal) as agg_amount,
                 {$this->unitsOrdered()} as dim_qty,
-                COUNT(*) as agg_count")
+                COUNT(*) as agg_count, {$this->mayBeNoGoods('products')}")
             ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
             ->get()
             ->groupBy('dim_key');
@@ -67,7 +67,7 @@ class ProductMetrics
      * owner assigned (or that the SKU-prefix rules proposed). Products with no brand are
      * grouped under "Unassigned" rather than dropped, so the figures still add up.
      *
-     * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: string, state: string}>
+     * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: string, quantity_state: string, state: string}>
      */
     public function topBrands(MetricContext $context, string $by = 'value', int $limit = 10): array
     {
@@ -77,6 +77,7 @@ class ProductMetrics
 
         $groups = $this->baseQuery($context)
             ->leftJoin('product_brands', 'product_brands.id', '=', 'sales_order_items.product_brand_id')
+            ->leftJoin('products', 'products.id', '=', 'sales_order_items.product_id')
             ->selectRaw("COALESCE(sales_order_items.product_brand_id::text, 'unassigned') as dim_key,
                 MAX(COALESCE(product_brands.name, 'Unassigned')) as dim_name,
                 NULL::text as dim_sku,
@@ -85,7 +86,7 @@ class ProductMetrics
                 sales_order_items.company_id as agg_company,
                 SUM(sales_order_items.price_subtotal) as agg_amount,
                 {$this->unitsOrdered()} as dim_qty,
-                COUNT(*) as agg_count")
+                COUNT(*) as agg_count, {$this->mayBeNoGoods('products')}")
             ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
             ->get()
             ->groupBy('dim_key');
@@ -109,13 +110,9 @@ class ProductMetrics
         }
 
         $goods = SalesOrderItem::physicalQuantityPredicate('sales_order_items');
-        $selects = [$this->unitsOrdered().' as raw_qty'];
+        $selects = [$this->unitsOrdered().' as raw_qty', $this->mayBeNoGoods('dim_product')];
 
         foreach (UnitBasis::columns('sales_order_items.product_uom_qty', $goods) as $name => $expression) {
-            $selects[] = "{$expression} as {$name}";
-        }
-
-        foreach (OrderLineBasis::columns('sales_order_items') as $name => $expression) {
             $selects[] = "{$expression} as {$name}";
         }
 
@@ -137,9 +134,21 @@ class ProductMetrics
         return 'coalesce(SUM(sales_order_items.product_uom_qty) FILTER (WHERE '.SalesOrderItem::physicalQuantityPredicate('sales_order_items').'), 0)';
     }
 
+    /** How many of these lines Odoo has not said it of, for {@see OrderLineBasis::decide()}. */
+    private function mayBeNoGoods(string $products): string
+    {
+        $columns = OrderLineBasis::columns('sales_order_items', $products);
+
+        return implode(', ', array_map(
+            static fn (string $name, string $expression): string => "{$expression} as {$name}",
+            array_keys($columns),
+            $columns,
+        ));
+    }
+
     /**
      * @param  Collection<array-key, Collection<int, object>>  $groups
-     * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: string, state: string}>
+     * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: string, quantity_state: string, state: string}>
      */
     private function rank($groups, MetricContext $context, string $by, int $limit, string $kind): array
     {
@@ -153,12 +162,18 @@ class ProductMetrics
                 $quantity = $quantity->plus(BigDecimal::of((string) $row->dim_qty));
             }
 
+            $units = OrderLineBasis::decide(Metric::ok($quantity), [
+                OrderLineBasis::UNANSWERED => $rows->sum(OrderLineBasis::UNANSWERED),
+                OrderLineBasis::COUNTED => $rows->sum(OrderLineBasis::COUNTED),
+            ]);
+
             $result[] = [
                 'key' => (string) $key,
                 'name' => (string) ($rows->first()->dim_name ?? '—'),
                 'sku' => $rows->first()->dim_sku ?? null,
                 'value' => $metric->decimal(),
                 'quantity' => (string) $quantity,
+                'quantity_state' => $units->state,
                 'state' => $metric->state,
                 'kind' => $kind,
             ];
