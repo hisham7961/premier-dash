@@ -5,6 +5,9 @@
 /// follow. Returns are a sentence, because for most products the sentence is "none" and
 /// three tiles reading zero are three tiles wasted.
 ///
+/// A figure that is an estimate carries that word wherever it stands, the sentence included, and
+/// what it rests on is said beneath. One that is not there says why, and is never printed as nought.
+///
 /// Labels come from the server's metric registry, so this file holds no second catalogue of
 /// what a metric is called; adding one to the page is a server change.
 library;
@@ -17,6 +20,7 @@ import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
 import 'figure_text.dart';
+import 'figures.dart' show RowNotes;
 import 'metrics.dart';
 import 'primitives.dart';
 import 'states.dart';
@@ -214,6 +218,41 @@ List<Widget> productPerformance(
   ];
 }
 
+/// A figure with the word beside it where it is an estimate. A figure in a column of the screen's far
+/// side keeps the word on that side.
+class _Marked extends StatelessWidget {
+  const _Marked(this.metric, this.figure, {this.alignment = WrapAlignment.start});
+
+  final Metric metric;
+  final Widget figure;
+  final WrapAlignment alignment;
+
+  @override
+  Widget build(BuildContext context) => metric.isEstimate
+      ? Wrap(
+          spacing: 6,
+          runSpacing: 3,
+          alignment: alignment,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [figure, StatusChip(Strings.of(context)('metric.estimate'))],
+        )
+      : figure;
+}
+
+/// The figures of [ids] that this reader was sent, for the notes beneath them. One that was not sent
+/// is not missing: the reader's role does not include it.
+List<(String, Metric)> _noted(BuildContext context, Performance performance, List<String> ids) => [
+  for (final id in ids)
+    if (performance.note(id) case final note?)
+      (note.name(Strings.of(context).isArabic), performance.figure(id)),
+];
+
+/// One figure of a row, or null where it was not sent at all.
+Metric? _sent(Map<String, dynamic> row, String id) => switch (row['metrics']) {
+  final Map<dynamic, dynamic> metrics when metrics.containsKey(id) => Metric.from(metrics[id]),
+  _ => null,
+};
+
 /// Revenue, alone, and the three facts that qualify it.
 class _Headline extends StatelessWidget {
   const _Headline({required this.performance});
@@ -247,17 +286,11 @@ class _Headline extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: MoneyText(
-              revenue.decimal,
-              currency: revenue.currency,
-              decimals: revenue.displayDecimals ?? 3,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+          MetricText(
+            revenue,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(height: 6),
@@ -295,6 +328,7 @@ class _Headline extends StatelessWidget {
             const SizedBox(height: 12),
             _Facts(performance: performance, ids: facts),
           ],
+          RowNotes.single(_noted(context, performance, ['revenue', ...facts])),
         ],
       ),
     );
@@ -333,7 +367,6 @@ class _Facts extends StatelessWidget {
     final colors = PremierColors.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
 
     Widget cell(Widget child, {double top = 0}) => Padding(
       padding: EdgeInsetsDirectional.only(top: top, end: 10),
@@ -375,16 +408,14 @@ class _Facts extends StatelessWidget {
           ),
         ),
         TableRow(
-          children: row(top: 3, (id) {
-            final metric = performance.figure(id);
-            return Text(
-              metric.isAvailable ? formats.count(metric.count ?? 0) : strings('metric.unavailable'),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            );
-          }),
+          children: row(
+            top: 3,
+            (id) => MetricText(
+              performance.figure(id),
+              kind: MetricKind.count,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
         ),
         if (hasUnits)
           TableRow(
@@ -446,7 +477,6 @@ class _Earnings extends StatelessWidget {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
     final colors = PremierColors.of(context);
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     final shown = _ids
@@ -484,13 +514,16 @@ class _Earnings extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 12),
             ),
           ],
-          if (_returns(strings, formats, arabic) case final String line) ...[
+          if (_returns(strings, formats) case final line when line.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               line,
               style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 12),
             ),
           ],
+          RowNotes.single(
+            _noted(context, performance, [...shown, if (!_nothingReturned) ..._returned]),
+          ),
         ],
       ),
     );
@@ -511,30 +544,57 @@ class _Earnings extends StatelessWidget {
     });
   }
 
-  String? _returns(Strings strings, Formats formats, bool arabic) {
-    final quantity = performance.figure('returned_qty');
-    final value = performance.figure('returned_value');
-    final rate = performance.figure('return_rate');
+  static const _returned = ['returned_qty', 'returned_value', 'return_rate'];
 
-    if (!quantity.isAvailable && !value.isAvailable) return null;
+  /// Said only where both figures are there, neither is an estimate and both are nought.
+  bool get _nothingReturned => ['returned_qty', 'returned_value'].every((id) {
+    final metric = performance.figure(id);
+    return metric.state == MetricState.ok && (metric.decimal?.isZero ?? false);
+  });
 
-    final returned = quantity.count ?? 0;
-    final amount = value.decimal;
+  /// What was returned, in one sentence. A figure that is not there is left out of it, and why is
+  /// said beneath. Empty where there is none to state.
+  String _returns(Strings strings, Formats formats) {
+    if (_nothingReturned) return strings('products.noReturns');
 
-    if (returned == 0 && (amount == null || amount.isZero)) return strings('products.noReturns');
+    /// A figure inside the sentence: its digits and its unit in one run, and the word where it is an
+    /// estimate.
+    String? told(String id, String Function(Metric metric) printed) {
+      final metric = performance.figure(id);
+      if (!metric.isAvailable) return null;
 
-    // Both figures go into an Arabic sentence, so each is isolated where it is built: a
-    // bare one loses its currency code or its per-cent sign to the far end of the digits.
-    return strings('products.returnedLine', {
-      'qty': formats.count(returned),
-      'value': figureRun(
-        formats.money(amount, decimals: value.displayDecimals ?? 3),
-        currency: value.currency,
-      ),
-      'rate': rate.isAvailable
-          ? figureRun(formats.decimal(rate.decimal, places: 2), percent: true)
-          : '—',
+      return metric.isEstimate
+          ? '${printed(metric)} (${strings('metric.estimate')})'
+          : printed(metric);
+    }
+
+    final goods = told('returned_qty', (metric) {
+      final units = (metric.meta['units'] as List?) ?? const [];
+      final digits = quantityText(metric, formats);
+
+      return isolateFigure(units.length == 1 ? '$digits ${units.single}' : digits);
     });
+    final value = told(
+      'returned_value',
+      (metric) => figureRun(
+        formats.money(metric.decimal, decimals: metric.displayDecimals ?? 3),
+        currency: metric.currency,
+      ),
+    );
+    final share = told(
+      'return_rate',
+      (metric) => figureRun(formats.decimal(metric.decimal, places: 2), percent: true),
+    );
+
+    return [
+      if (goods != null && value != null)
+        strings('products.returnedLine', {'qty': goods, 'value': value})
+      else if (goods != null)
+        strings('products.returnedQuantity', {'qty': goods})
+      else if (value != null)
+        strings('products.returnedValue', {'value': value}),
+      if (value != null && share != null) strings('products.returnedShare', {'rate': share}),
+    ].join(' ');
   }
 }
 
@@ -565,28 +625,31 @@ class _Earning extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 3),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: note?.isPercent == true
-              ? MoneyText(
-                  metric.decimal,
-                  decimals: 2,
-                  percent: true,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+        _Marked(
+          metric,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: note?.isPercent == true
+                ? MoneyText(
+                    metric.decimal,
+                    decimals: 2,
+                    percent: true,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  )
+                : MoneyText(
+                    metric.decimal,
+                    currency: metric.currency,
+                    decimals: metric.displayDecimals ?? 3,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                )
-              : MoneyText(
-                  metric.decimal,
-                  currency: metric.currency,
-                  decimals: metric.displayDecimals ?? 3,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
+          ),
         ),
         if (movement != null) ...[
           const SizedBox(height: 3),
@@ -673,13 +736,18 @@ class _Buyers extends StatelessWidget {
   final int? decimals;
 
   /// How many went to this buyer, as a counted noun — Arabic names one, two, a few and
-  /// many differently, so the whole phrase comes from the dictionary.
-  String? _sold(Strings strings, Formats formats, Object? metric) {
-    final quantity = Metric.from(metric);
-    if (!quantity.isAvailable) return null;
-    final count = quantity.count ?? 0;
-    return strings.plural('products.unitsSold', count, {'n': formats.count(count)});
+  /// many differently, so the whole phrase comes from the dictionary. A fraction takes the general form.
+  String? _sold(Strings strings, Formats formats, Metric? quantity) {
+    if (quantity == null || !quantity.isAvailable) return null;
+    final sold = switch (quantity.count) {
+      final count? => strings.plural('products.unitsSold', count),
+      null => strings('products.unitsSold', {'n': isolateFigure(quantityText(quantity, formats))}),
+    };
+
+    return quantity.isEstimate ? '$sold (${strings('metric.estimate')})' : sold;
   }
+
+  static String _name(Map<String, dynamic> row) => '${(row['labels'] as Map?)?['customer'] ?? '—'}';
 
   @override
   Widget build(BuildContext context) {
@@ -695,18 +763,36 @@ class _Buyers extends StatelessWidget {
       subtitle: currency == null
           ? all
           : strings('app.inCurrency', {'label': all, 'currency': currency}),
-      child: BarList(
-        rows: [
-          for (final row in performance.customers)
-            {
-              'label': isolated('${(row['labels'] as Map?)?['customer'] ?? '—'}'),
-              'value': Metric.from((row['metrics'] as Map?)?['revenue']).raw,
-              'sold': _sold(strings, formats, (row['metrics'] as Map?)?['qty_delivered']),
-            },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BarList(
+            rows: [
+              for (final row in performance.customers)
+                {
+                  'label': isolated(_name(row)),
+                  'value': _sent(row, 'revenue')?.raw,
+                  'sold': _sold(strings, formats, _sent(row, 'qty_delivered')),
+                },
+            ],
+            currency: currency,
+            decimals: moneyDecimals([decimals]),
+            secondaryKey: 'sold',
+          ),
+          RowNotes(
+            figures: [
+              for (final id in const ['qty_delivered', 'revenue'])
+                (
+                  label: performance.note(id)?.name(strings.isArabic) ?? id,
+                  total: null,
+                  of: (Map<String, dynamic> row) => _sent(row, id),
+                ),
+            ],
+            rows: performance.customers,
+            nameOf: _name,
+            missing: true,
+          ),
         ],
-        currency: currency,
-        decimals: moneyDecimals([decimals]),
-        secondaryKey: 'sold',
       ),
     );
   }
@@ -718,6 +804,9 @@ class _Stock extends StatelessWidget {
 
   final Performance performance;
 
+  /// Of a column of figures: room for "Not available" and for the mark of an estimate.
+  static const double _width = 86;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -726,7 +815,23 @@ class _Stock extends StatelessWidget {
     final formats = Formats(Localizations.localeOf(context).languageCode);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
 
-    Widget row(String name, Object? free, Object? held, {bool total = false}) => Padding(
+    String nameOf(Map<String, dynamic> row) => '${(row['labels'] as Map?)?['warehouse'] ?? '—'}';
+
+    /// One reading of the stock, or the words for a reading there is not. Never nought in its place.
+    Widget reading(Metric metric, TextStyle? style) => _Marked(
+      metric,
+      Text(
+        metric.isAvailable ? quantityText(metric, formats) : strings('metric.unavailable'),
+        textAlign: TextAlign.end,
+        style: style?.copyWith(
+          fontSize: metric.isAvailable ? null : 12,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+      alignment: WrapAlignment.end,
+    );
+
+    Widget row(String name, Metric? free, Metric? held, {bool total = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         children: [
@@ -741,22 +846,17 @@ class _Stock extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Text(
-            formats.count(Metric.from(free).count ?? 0),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.muted,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _width),
+            child: reading(free ?? Metric.missing, theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
           ),
           SizedBox(
-            width: 78,
-            child: Text(
-              formats.count(Metric.from(held).count ?? 0),
-              textAlign: TextAlign.end,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
+            width: _width,
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: reading(
+                held ?? Metric.missing,
+                theme.textTheme.bodyMedium?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -782,7 +882,7 @@ class _Stock extends StatelessWidget {
                 style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11),
               ),
               SizedBox(
-                width: 78,
+                width: _width,
                 child: Text(
                   strings('products.onHand'),
                   textAlign: TextAlign.end,
@@ -794,19 +894,37 @@ class _Stock extends StatelessWidget {
           const Divider(height: 9),
           for (final warehouse in performance.warehouses) ...[
             row(
-              '${(warehouse['labels'] as Map?)?['warehouse'] ?? '—'}',
-              (warehouse['metrics'] as Map?)?['available_quantity'],
-              (warehouse['metrics'] as Map?)?['stock_quantity'],
+              nameOf(warehouse),
+              _sent(warehouse, 'available_quantity'),
+              _sent(warehouse, 'stock_quantity'),
             ),
             const Divider(height: 1),
           ],
           if (performance.warehouseTotals.isNotEmpty)
             row(
               strings('stock.allWarehouses'),
-              performance.warehouseTotals['available_quantity'],
-              performance.warehouseTotals['stock_quantity'],
+              Metric.from(performance.warehouseTotals['available_quantity']),
+              Metric.from(performance.warehouseTotals['stock_quantity']),
               total: true,
             ),
+          RowNotes(
+            figures: [
+              for (final (id, label) in [
+                ('available_quantity', strings('stock.available')),
+                ('stock_quantity', strings('products.onHand')),
+              ])
+                (
+                  label: label,
+                  total: performance.warehouseTotals.containsKey(id)
+                      ? Metric.from(performance.warehouseTotals[id])
+                      : null,
+                  of: (Map<String, dynamic> row) => _sent(row, id),
+                ),
+            ],
+            rows: performance.warehouses,
+            nameOf: nameOf,
+            missing: true,
+          ),
           if ((arabic ? performance.stockNoteAr : performance.stockNote) case final note?) ...[
             const SizedBox(height: 8),
             Text(

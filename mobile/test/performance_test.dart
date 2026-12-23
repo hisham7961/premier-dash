@@ -54,7 +54,7 @@ class _FakeStore extends SecureStore {
 /// The recorded product answer, optionally with the sales figures taken away — which is
 /// how the test asks what a reader whose role excludes them is shown.
 class _ProductClient extends http.BaseClient {
-  _ProductClient({this.forbidden = false, this.unitBasis});
+  _ProductClient({this.forbidden = false, this.unitBasis, this.figures = const {}});
 
   final bool forbidden;
 
@@ -63,6 +63,10 @@ class _ProductClient extends http.BaseClient {
   /// decision itself is the server's — `UnitBasis` — and five cases of it are held in
   /// `QueryEngineTest`; what is tested here is that the phone prints the verdict it was sent.
   final Map<String, dynamic>? unitBasis;
+
+  /// Figures of the period that take the place of the recorded ones, for a state the fixture does
+  /// not hold.
+  final Map<String, dynamic> figures;
   final List<Uri> asked = [];
 
   @override
@@ -82,7 +86,7 @@ class _ProductClient extends http.BaseClient {
         ? {'data': <dynamic>[], 'meta': <String, dynamic>{}}
         : _fixture(name);
 
-    if (name == 'product' && unitBasis != null) {
+    if (name == 'product' && (unitBasis != null || figures.isNotEmpty)) {
       final data = (body['data'] as Map).cast<String, dynamic>();
       final performance = (data['performance'] as Map).cast<String, dynamic>();
       final period = (performance['period'] as Map).cast<String, dynamic>();
@@ -96,7 +100,8 @@ class _ProductClient extends http.BaseClient {
             ...performance,
             'period': {
               ...period,
-              'qty_delivered': {...delivered, 'meta': unitBasis},
+              if (unitBasis != null) 'qty_delivered': {...delivered, 'meta': unitBasis},
+              ...figures,
             },
           },
         },
@@ -192,13 +197,17 @@ void main() {
     late AuthController auth;
     late FiltersController filters;
 
-    Future<void> start({bool forbidden = false, Map<String, dynamic>? unitBasis}) async {
+    Future<void> start({
+      bool forbidden = false,
+      Map<String, dynamic>? unitBasis,
+      Map<String, dynamic> figures = const {},
+    }) async {
       SharedPreferences.setMockInitialValues({
         'premier.server_base': 'https://fixtures.test/api/v1',
         'premier.locale': 'en',
       });
 
-      client = _ProductClient(forbidden: forbidden, unitBasis: unitBasis);
+      client = _ProductClient(forbidden: forbidden, unitBasis: unitBasis, figures: figures);
       auth = AuthController(store: _FakeStore(), httpClient: client);
       filters = FiltersController();
       await auth.bootstrap(biometricRequired: false);
@@ -267,6 +276,49 @@ void main() {
 
       expect(find.textContaining('Cost is recorded on every order line'), findsOneWidget);
       expect(find.text('Nothing was returned in this period.'), findsOneWidget);
+    });
+
+    const worth = {'state': 'ok', 'value': '410.500', 'currency': 'KWD', 'decimals': 3};
+
+    testWidgets('a returned quantity that is withheld is never said to be nought', (tester) async {
+      await start(
+        figures: const {
+          'returned_qty': {
+            'state': 'unavailable',
+            'reason': 'lines_not_classified',
+            'detail': 'Odoo has not said which of these lines are a sale and which its cost.',
+          },
+          'returned_value': worth,
+        },
+      );
+      await open(tester);
+
+      expect(find.textContaining('0 returned'), findsNothing);
+      expect(find.textContaining('Returned goods are worth'), findsOneWidget);
+      expect(find.textContaining('Odoo has not said which of these lines'), findsOneWidget);
+    });
+
+    testWidgets('a returned quantity keeps its fraction and says that it is an estimate', (
+      tester,
+    ) async {
+      await start(
+        figures: const {
+          'returned_qty': {
+            'state': 'estimated',
+            'value': '2.500000',
+            'basis': 'Odoo has not said of 1 of the 4 invoice lines whether it is a cost.',
+            'meta': {
+              'units': ['kg'],
+            },
+          },
+          'returned_value': worth,
+        },
+      );
+      await open(tester);
+
+      expect(find.textContaining('2.5 kg'), findsOneWidget);
+      expect(find.textContaining('(Estimate) returned, worth'), findsOneWidget);
+      expect(find.textContaining('whether it is a cost'), findsOneWidget);
     });
 
     testWidgets('names the buyers and how many units each took', (tester) async {
