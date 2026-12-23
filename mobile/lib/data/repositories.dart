@@ -1453,14 +1453,23 @@ class LegalRepository {
       _api.get('/legal/control-tower/brief', query: {'companies': companies});
 
   /// The legal entities of the companies chosen at the top, or the one with this number, which the
-  /// server answers for whichever companies are chosen.
-  Future<Map<String, dynamic>> entities({int? only}) => _api.get(
+  /// server answers for whichever companies are chosen, or [every] one the reader may open.
+  ///
+  /// [search] is looked for in both names and in the registration number. [view] is the country and
+  /// the legal form a list of them is narrowed to.
+  Future<Map<String, dynamic>> entities({
+    int? only,
+    bool every = false,
+    String search = '',
+    Map<String, String> view = const {},
+  }) => _api.get(
     '/legal/entities',
-    query: only == null
-        ? null
-        : {
-            'entities': [only],
-          },
+    query: {
+      if (only != null) 'entities': [only],
+      if (every) ...everyCompany,
+      if (search.isNotEmpty) 'search': search,
+      ...view,
+    },
   );
 
   /// The parts of the center and what each needs from outside before it can be relied on.
