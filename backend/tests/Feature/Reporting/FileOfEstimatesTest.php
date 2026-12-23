@@ -53,7 +53,6 @@ final class FileOfEstimatesTest extends TestCase
             $this->document($this->second, '2026-11-'.$day, '40.000');
         }
 
-        DB::table('invoice_items')->update(['is_downpayment' => false]);
         $this->forgetTheKindOf(1);
 
         Storage::fake((string) config('premier.exports.disk'));
