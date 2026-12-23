@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Closing\ChecklistRegistry;
+use App\Domain\Legal\Closing\ClosingScope;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -13,11 +15,15 @@ use App\Models\User;
 /**
  * A period taken from opened to signed through the wire, for tests about what comes after.
  *
- * One person does all of it, which a business with one owner has to be able to do.
+ * Whoever opens it does the work and asks for each signature. Somebody else reviews it and somebody
+ * else again approves it, two of them where it is a year: nobody can do all of it, the owner included.
  */
 trait ClosesBooks
 {
     use SignsInAfresh;
+
+    /** @var array<string, User> who reviews and who approves, by their part and the company */
+    private array $closers = [];
 
     private function openedPeriod(User $by, Company $company, string $scope, string $asOf): int
     {
@@ -48,16 +54,41 @@ trait ClosesBooks
 
     private function signPeriod(User $by, int $id): void
     {
-        foreach (['review', 'approval'] as $stage) {
-            $address = '/api/v1/legal/closing/periods/'.$id.'/'.$stage;
+        $this->callAs($by, 'POST', '/api/v1/legal/closing/periods/'.$id.'/review')->assertCreated();
+        $this->agreesTo($id, $this->closer($id, Permissions::LEGAL_REVIEW_CLOSING));
 
-            $this->callAs($by, 'POST', $address)->assertCreated();
-            $this->callAs($by, 'POST', $address.'/decision', [
-                'decision' => 'approve',
-                'seen_digest' => $this->approvalWaitingOn($id)->payload_digest,
-                'qualification' => 'Chartered accountant',
-            ])->assertOk();
+        $this->callAs($by, 'POST', '/api/v1/legal/closing/periods/'.$id.'/approval')->assertCreated();
+        $this->agreesTo($id, $this->closer($id, Permissions::LEGAL_APPROVE_CLOSING));
+
+        if (ClosingPeriod::query()->withoutGlobalScopes()->findOrFail($id)->scope === ClosingScope::YEAR) {
+            $this->agreesTo($id, $this->closer($id, Permissions::LEGAL_APPROVE_CLOSING, second: true));
         }
+    }
+
+    /** Asked for with a reason, and agreed to by two approvers. */
+    private function reopenPeriod(User $by, int $id, string $reason): void
+    {
+        $this->callAs($by, 'POST', '/api/v1/legal/closing/periods/'.$id.'/reopening', ['reason' => $reason])->assertCreated();
+        $this->agreesTo($id, $this->closer($id, Permissions::LEGAL_APPROVE_CLOSING));
+        $this->agreesTo($id, $this->closer($id, Permissions::LEGAL_APPROVE_CLOSING, second: true));
+    }
+
+    /** Says yes to whatever waits on the period, having seen exactly that. */
+    private function agreesTo(int $period, User $by): void
+    {
+        $waiting = $this->approvalWaitingOn($period);
+
+        $this->callAs($by, 'POST', '/api/v1/legal/approvals/'.$waiting->id.'/approval', [
+            'seen_digest' => $waiting->payload_digest, 'qualification' => 'Chartered accountant',
+        ])->assertOk();
+    }
+
+    /** Somebody who holds this one part of a close, for the company of the period, and did none of the work. */
+    private function closer(int $period, string $permission, bool $second = false): User
+    {
+        $company = (int) ClosingPeriod::query()->withoutGlobalScopes()->findOrFail($period)->company_id;
+
+        return $this->closers[$permission.($second ? ' second ' : ' ').$company] ??= $this->userWith([Permissions::LEGAL_VIEW, $permission], [$company]);
     }
 
     private function approvalWaitingOn(int $period): Approval
