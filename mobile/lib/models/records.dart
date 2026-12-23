@@ -667,6 +667,8 @@ class SessionUser {
     required this.username,
     this.signInIdentifier,
     required this.permissions,
+    this.givenFor = const {},
+    this.onShow,
     required this.companies,
     this.selectedCompanyIds = const [],
     required this.mustChangePassword,
@@ -709,7 +711,15 @@ class SessionUser {
 
   String get signInName => signInIdentifier ?? email ?? username ?? '';
 
+  /// What they may do in every company they reach.
   final Set<String> permissions;
+
+  /// What was given to them for named companies and not for every one: the companies, by permission.
+  final Map<String, Set<int>> givenFor;
+
+  /// The companies on the screen at the moment it is asked, once for each way they are on it: those
+  /// chosen, and those behind the legal entity being read.
+  final List<Set<int>> Function()? onShow;
 
   /// The companies this reader may choose between.
   final List<Company> companies;
@@ -805,13 +815,29 @@ class SessionUser {
     );
   }
 
-  bool can(String permission) => permissions.contains(permission) || permissions.contains('*');
+  /// Whether they may, with what is on the screen. What was given for named companies counts while
+  /// every company chosen is one of them, or every company behind the legal entity being read. The
+  /// server asks again about the record itself.
+  bool can(String permission) {
+    if (permissions.contains(permission) || permissions.contains('*')) return true;
+    final given = givenFor[permission] ?? const <int>{};
+
+    return given.isNotEmpty &&
+        (onShow?.call() ?? const []).any(
+          (companies) => companies.isNotEmpty && given.containsAll(companies),
+        );
+  }
+
+  /// Whether they may anywhere at all, which is what opens a page. The page says for which company
+  /// it stays closed.
+  bool canSomewhere(String permission) =>
+      can(permission) || (givenFor[permission]?.isNotEmpty ?? false);
 
   /// `/auth/me` answers `{user, server_time, demo_mode}`, and `/auth/login` answers
   /// `{token, user, ...}`. Both wrap the person under `user`; reading only `data` or the
   /// body root found no `id` at all and threw before the first screen could draw, so the
   /// app could not get past sign-in against a real server.
-  factory SessionUser.from(Map<String, dynamic> body) {
+  factory SessionUser.from(Map<String, dynamic> body, {List<Set<int>> Function()? onShow}) {
     final user = mapOrNull(body['user']) ?? mapOrNull(body['data']) ?? body;
     final security = mapOf(user['security']);
     return SessionUser(
@@ -827,6 +853,11 @@ class SessionUser {
       username: user['username'] as String?,
       signInIdentifier: user['sign_in_identifier'] as String?,
       permissions: ((user['permissions'] as List?) ?? const []).map((p) => '$p').toSet(),
+      givenFor: {
+        for (final MapEntry(:key, :value) in mapOf(user['company_permissions']).entries)
+          key: {for (final id in listOf(value)) idOf(id)},
+      },
+      onShow: onShow,
       companies: ((user['companies'] as List?) ?? const [])
           .whereType<Map>()
           .map((c) => Company.from(c.cast<String, dynamic>()))

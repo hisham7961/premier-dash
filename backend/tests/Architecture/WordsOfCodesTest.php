@@ -7,6 +7,9 @@ namespace Tests\Architecture;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Cases\CaseVocabulary;
+use App\Domain\Legal\Closing\ClosingDuties;
+use App\Domain\Legal\Closing\ClosingOffers;
+use App\Domain\Legal\Closing\ClosingPeople;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\CrossBorder\Arrangements;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
@@ -239,9 +242,14 @@ final class WordsOfCodesTest extends TestCase
             'legal.closing.missing.state' => ClosingBlocker::STATUSES,
             'legal.closing.packages.inLanguage' => ['ar', 'en'],
             'legal.closing.packages.make' => ClosingPackages::KINDS,
+            'legal.closing.parts' => ClosingDuties::ALL,
+            'legal.closing.parts.done' => ClosingDuties::ALL,
+            'legal.closing.parts.state' => ClosingPeople::STATES,
             'legal.closing.signing.by' => Approval::DECIDED,
             'legal.closing.signing.status' => Approval::STATUSES,
             'legal.closing.state' => ClosingReadiness::STATES,
+            'legal.closing.turn' => ClosingPeople::NEXT,
+            'legal.closing.waits' => ClosingOffers::STAGES,
             'legal.filing.authorityPart.answered' => LegalFilingSubmission::OUTCOMES,
             'legal.filing.authorityPart.outcome' => LegalFilingSubmission::OUTCOMES,
             'legal.filing.documents.in' => ['ar', 'en'],

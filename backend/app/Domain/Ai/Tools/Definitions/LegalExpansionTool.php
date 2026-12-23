@@ -9,6 +9,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\LegalGround;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -31,7 +32,7 @@ use App\Models\Jurisdiction;
  * A study is named by its number and its places. Its title is what a person typed and may name
  * somebody, so it does not travel.
  */
-final class LegalExpansionTool implements AiTool
+final class LegalExpansionTool implements AiTool, OpensMore
 {
     /** Places in one answer. A comparison of more is a table, and there is a page for it. */
     private const MOST_PLACES = 4;
@@ -84,6 +85,12 @@ final class LegalExpansionTool implements AiTool
     public function permission(): ?string
     {
         return Permissions::LEGAL_VIEW;
+    }
+
+    public function opens(array $arguments): array
+    {
+        // What it costs to be in a place. A list of the places and the studies has no amount in it.
+        return empty($arguments['places']) && empty($arguments['study']) ? [] : [Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

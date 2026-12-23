@@ -19,16 +19,20 @@ class OdooException extends RuntimeException
     }
 
     /**
-     * The name the advice for this refusal is kept under.
-     *
-     * Usually the code. Three times what was read off the answer is closer than the kind of exception,
-     * and leads to another setting: which companies the user may see, an address where no Odoo is, and
-     * something standing in front of it.
+     * What is closer than the code where it was read, because it leads to another setting: which
+     * companies the user may see, an address where no Odoo is or something stands in front of it, a
+     * host this account was not approved for, a name that leads nowhere, and one that leads into a
+     * private network.
      */
+    private const CLOSER = [
+        'company_scope', 'endpoint_missing', 'server_unavailable', 'host_not_approved', 'dns_failure', 'address_not_public',
+    ];
+
+    /** The name the advice for this refusal is kept under. Usually the code. */
     public function kind(): string
     {
         $read = $this->context['category'] ?? null;
 
-        return in_array($read, ['company_scope', 'endpoint_missing', 'server_unavailable'], true) ? $read : $this->errorCode;
+        return in_array($read, self::CLOSER, true) ? $read : $this->errorCode;
     }
 }

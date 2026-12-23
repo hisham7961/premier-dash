@@ -52,6 +52,8 @@ final class ClosingSignOffTest extends TestCase
 
     private User $approver;
 
+    private User $second;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -66,14 +68,17 @@ final class ClosingSignOffTest extends TestCase
         $this->document($this->company, '2026-11-05', '1000.000', '50.000');
 
         $here = [(int) $this->company->id];
+        // Prepares the period. They may review one as well, and never this one.
         $this->closer = $this->userWith([
-            Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::FINANCE_VIEW,
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING, Permissions::LEGAL_REVIEW_CLOSING, Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYABLES,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
         ], $here);
         // Reads the figures and nothing more. Being named is what lets them record the review.
         $this->reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], $here);
         $this->approver = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_CLOSING], $here);
+        // Opening a period again takes two of them.
+        $this->second = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_CLOSING], $here);
     }
 
     // ── The two signatures ────────────────────────────────────────────────────────────
@@ -131,14 +136,15 @@ final class ClosingSignOffTest extends TestCase
         $id = $this->readyNovember();
         $this->nameTheReviewer($id);
 
-        self::assertSame(['work', 'request_review'], $this->offeredTo($this->closer, $id));
+        self::assertSame(['work', 'request_review', 'ask_exception'], $this->offeredTo($this->closer, $id));
         self::assertCount(count(ChecklistRegistry::forScope(ClosingScope::MONTH)), $this->callAs($this->closer, 'GET', self::URL.$id)->json('data.may.steps'));
 
         // What is not offered is refused, whoever tries it.
         $this->callAs($this->closer, 'POST', self::URL.$id.'/approval')->assertUnprocessable();
 
         foreach ([$this->reviewer, $this->approver, $reader] as $person) {
-            self::assertSame([], $this->offeredTo($person, $id));
+            // An approver may ask that something be accepted as missing. The others may only look.
+            self::assertSame($person === $this->approver ? ['ask_exception'] : [], $this->offeredTo($person, $id));
 
             foreach (['review', 'approval', 'reopening'] as $act) {
                 $answer = $this->callAs($person, 'POST', self::URL.$id.'/'.$act, ['reason' => 'Trying']);
@@ -147,17 +153,19 @@ final class ClosingSignOffTest extends TestCase
         }
 
         $this->callAs($this->closer, 'POST', self::URL.$id.'/review')->assertCreated();
-        self::assertSame(['work', 'decide_review'], $this->offeredTo($this->closer, $id));
+        // The review is not the closer's to give, though they hold the permission: they prepared it.
+        self::assertSame(['work', 'ask_exception'], $this->offeredTo($this->closer, $id));
+        self::assertSame('you_prepared_it', $this->callAs($this->closer, 'GET', self::URL.$id)->json('data.waiting.why_not.code'));
         self::assertSame(['decide_review'], $this->offeredTo($this->reviewer, $id));
-        self::assertSame([], $this->offeredTo($this->approver, $id));
+        self::assertSame(['ask_exception'], $this->offeredTo($this->approver, $id));
         self::assertSame($this->waiting($id)->payload_digest, $this->callAs($this->reviewer, 'GET', self::URL.$id)->json('data.waiting.digest'));
 
         $this->decide($this->reviewer, $id, 'review')->assertOk();
-        self::assertSame(['work', 'request_approval'], $this->offeredTo($this->closer, $id));
+        self::assertSame(['work', 'request_approval', 'ask_exception'], $this->offeredTo($this->closer, $id));
 
         $this->callAs($this->closer, 'POST', self::URL.$id.'/approval')->assertCreated();
-        self::assertSame(['work'], $this->offeredTo($this->closer, $id));
-        self::assertSame(['decide_approval'], $this->offeredTo($this->approver, $id));
+        self::assertSame(['work', 'ask_exception'], $this->offeredTo($this->closer, $id));
+        self::assertSame(['ask_exception', 'decide_approval'], $this->offeredTo($this->approver, $id));
         self::assertSame([], $this->offeredTo($reader, $id));
         self::assertFalse($this->callAs($this->approver, 'GET', self::URL.$id)->json('data.waiting.overtaken'));
 
@@ -170,13 +178,25 @@ final class ClosingSignOffTest extends TestCase
     public function a_signed_period_offers_only_its_reopening(): void
     {
         $id = $this->signedNovember();
-        self::assertSame([], $this->offeredTo($this->closer, $id));
+
+        // Whoever finds the mistake asks, and that is often whoever prepared the books.
+        self::assertSame(['reopen'], $this->offeredTo($this->closer, $id));
         self::assertSame([], $this->callAs($this->closer, 'GET', self::URL.$id)->json('data.may.steps'));
         self::assertSame(['reopen'], $this->offeredTo($this->approver, $id));
 
-        $this->callAs($this->approver, 'POST', self::URL.$id.'/reopening', ['reason' => 'A late invoice'], freshPassword: true)->assertOk();
-        self::assertSame(['work', 'request_review'], $this->offeredTo($this->closer, $id));
+        // Asking opens nothing. Two approvers do, one after the other.
+        $this->callAs($this->approver, 'POST', self::URL.$id.'/reopening', ['reason' => 'A late invoice'], freshPassword: true)->assertCreated();
+        self::assertSame([], $this->offeredTo($this->closer, $id));
+        self::assertSame(['decide_reopening'], $this->offeredTo($this->approver, $id));
+
+        $this->agree($this->approver, $id)->assertOk();
+        self::assertSame(ClosingLifecycle::APPROVED, $this->period($id)->status);
         self::assertSame([], $this->offeredTo($this->approver, $id));
+        self::assertSame(['decide_second_reopening'], $this->offeredTo($this->second, $id));
+
+        $this->agree($this->second, $id)->assertOk();
+        self::assertSame(['work', 'request_review', 'ask_exception'], $this->offeredTo($this->closer, $id));
+        self::assertSame(['ask_exception'], $this->offeredTo($this->approver, $id));
     }
 
     #[Test]
@@ -195,7 +215,7 @@ final class ClosingSignOffTest extends TestCase
         $this->decide($this->reviewer, $id, 'review')->assertForbidden();
 
         // Not named, and trusted with every review.
-        $anyReview = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->company->id]);
+        $anyReview = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_REVIEW_CLOSING], [(int) $this->company->id]);
         $this->decide($anyReview, $id, 'review')->assertOk();
     }
 
@@ -247,7 +267,7 @@ final class ClosingSignOffTest extends TestCase
         $id = $this->reviewedNovember();
         $this->callAs($this->closer, 'POST', self::URL.$id.'/approval')->assertCreated();
         $legal = $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS, Permissions::LEGAL_MANAGE_OBLIGATIONS],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::LEGAL_REVIEW_CLOSING],
             [(int) $this->company->id],
         );
         $this->decide($legal, $id, 'approval')->assertForbidden();
@@ -277,9 +297,10 @@ final class ClosingSignOffTest extends TestCase
     public function a_decision_on_something_else_than_what_is_waiting_is_a_conflict(): void
     {
         $id = $this->readyNovember();
+        $this->nameTheReviewer($id);
         $this->callAs($this->closer, 'POST', self::URL.$id.'/review')->assertCreated();
 
-        $this->callAs($this->closer, 'POST', self::URL.$id.'/review/decision', [
+        $this->callAs($this->reviewer, 'POST', self::URL.$id.'/review/decision', [
             'decision' => 'approve', 'seen_digest' => str_repeat('0', 64), 'qualification' => 'Accountant',
         ])->assertStatus(409)->assertJsonPath('problems', ['digest_mismatch']);
 
@@ -431,7 +452,7 @@ final class ClosingSignOffTest extends TestCase
         $this->journalEntry($this->company, '2026-11-25', [['1010', '40', '0'], ['4900', '0', '30']], 'bank');
         $id = $this->readyNovember();
         $seen = $this->finding($id, 'entries_balance')['finding_digest'];
-        $blind = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->company->id]);
+        $blind = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING], [(int) $this->company->id]);
 
         $this->callAs($blind, 'PUT', self::URL.$id.'/findings/entries_balance/explanation', [
             'finding_digest' => $seen, 'explanation' => 'It is fine.',
@@ -483,8 +504,15 @@ final class ClosingSignOffTest extends TestCase
         $this->callAs($this->closer, 'POST', self::URL.$id.'/review')
             ->assertStatus(422)->assertJsonPath('problems', ['period_is_approved']);
 
-        $this->callAs($this->approver, 'POST', self::URL.$id.'/reopening', ['reason' => 'A late supplier bill.'])->assertOk();
+        $this->callAs($this->closer, 'POST', self::URL.$id.'/reopening', ['reason' => 'A late supplier bill.'])->assertCreated();
+        $this->agree($this->approver, $id)->assertOk();
+        self::assertSame(ClosingLifecycle::APPROVED, $this->period($id)->status, 'one approver alone opened it again');
+        // The same person is not the second of them.
+        $this->agree($this->approver, $id)->assertUnprocessable()->assertJsonPath('problems', ['needs_a_second_person', 'you_signed_first']);
+
+        $this->agree($this->second, $id)->assertOk();
         self::assertSame(ClosingLifecycle::REOPENED, $this->period($id)->status);
+        self::assertSame([(int) $this->closer->id, 'A late supplier bill.'], [(int) $this->period($id)->reopened_by, $this->period($id)->reopen_reason]);
     }
 
     // ── The record of it ──────────────────────────────────────────────────────────────
@@ -493,7 +521,9 @@ final class ClosingSignOffTest extends TestCase
     public function every_act_leaves_one_audit_entry_naming_the_company(): void
     {
         $id = $this->signedNovember();
-        $this->callAs($this->approver, 'POST', self::URL.$id.'/reopening', ['reason' => 'A late supplier bill.'])->assertOk();
+        $this->callAs($this->closer, 'POST', self::URL.$id.'/reopening', ['reason' => 'A late supplier bill.'])->assertCreated();
+        $this->agree($this->approver, $id)->assertOk();
+        $this->agree($this->second, $id)->assertOk();
         $raised = $this->callAs($this->closer, 'POST', self::URL.$id.'/missing-data', [
             'subject' => 'A bill', 'subject_ar' => 'فاتورة', 'affects' => 'Rent', 'affects_ar' => 'الإيجار',
         ])->assertCreated()->json('data.missing_data.0.id');
@@ -503,11 +533,14 @@ final class ClosingSignOffTest extends TestCase
 
         self::assertSame([
             'legal.closing_approved' => 1,
+            // The first of the two who let it be opened again. Nothing changed by it.
+            'legal.closing_first_signature' => 1,
             'legal.closing_item_completed' => $items,
             'legal.closing_missing_data_answered' => 1,
             'legal.closing_missing_data_raised' => 1,
             'legal.closing_period_opened' => 1,
             'legal.closing_period_reopened' => 1,
+            'legal.closing_reopening_asked' => 1,
             'legal.closing_review_recorded' => 1,
             'legal.closing_reviewer_assigned' => 1,
             'legal.closing_stage_requested' => 2,
@@ -569,6 +602,16 @@ final class ClosingSignOffTest extends TestCase
             'qualification' => 'Chartered accountant',
             'note' => $note,
         ]));
+    }
+
+    /** The same yes on the page where everything that waits is decided, for what has no address of its own. */
+    private function agree(User $by, int $id): TestResponse
+    {
+        $waiting = $this->waiting($id);
+
+        return $this->callAs($by, 'POST', '/api/v1/legal/approvals/'.$waiting->id.'/approval', [
+            'seen_digest' => $waiting->payload_digest, 'qualification' => 'Chartered accountant',
+        ]);
     }
 
     private function waiting(int $id): Approval

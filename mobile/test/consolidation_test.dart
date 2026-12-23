@@ -354,7 +354,7 @@ void main() {
           {
             'company': _amber,
             'other': _basalt,
-            'verdict': _word('apart', 'Two companies', 'شركتان'),
+            'verdict': _word('different', 'Two companies', 'شركتان'),
             'counts': null,
             'basis': null,
           },
@@ -378,7 +378,7 @@ void main() {
           },
         ],
         'rulings': [
-          {'company_id': 1, 'other_company_id': 2, 'verdict': 'apart'},
+          {'company_id': 1, 'other_company_id': 2, 'verdict': 'different'},
         ],
       });
       expect(structureToBeginWith(null, _amber), {
@@ -534,6 +534,27 @@ void main() {
       for (final line in page.lines)
         if (RegExp(r'^[-+−]?0(\.0+)?( KWD)?$').hasMatch(line)) line,
     ], isEmpty);
+  });
+
+  testWidgets('a report of a group that was put away is read, and not worked out again', (
+    tester,
+  ) async {
+    for (final (putAway, offered) in [(null, true), ('2026-05-01T09:00:00+00:00', false)]) {
+      final page = await _open(
+        tester,
+        '$_page/reports/7',
+        answers: {
+          _group: {
+            'data': _groupOf({'archived_at': putAway}),
+          },
+          '$_group/reports/7': {'data': _report()},
+        },
+      );
+
+      expect(page.says('812.500 KWD'), isTrue);
+      expect(page.lines.contains(en('consolidation.report.again')), offered);
+      expect(page.lines.contains(en('consolidation.putAway')), !offered);
+    }
   });
 
   group('without a permission an amount takes', () {

@@ -334,6 +334,7 @@ final class ReportDefinition implements JsonSerializable
         return array_values(array_unique([
             ...array_merge(...array_map(Permissions::figuresNeed(...), $behind)),
             ...MetricRegistry::permissionsBehind($this->metrics),
+            ...DimensionPermissions::behind($this->dimensions),
         ]));
     }
 

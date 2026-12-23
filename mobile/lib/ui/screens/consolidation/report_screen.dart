@@ -281,7 +281,7 @@ class _Acts extends StatelessWidget {
               },
             ),
           ),
-        if (report['is_over'] == true)
+        if (report['is_over'] == true && AskForReport.isOffered(desk))
           RecordAct(
             word('again'),
             () => desk.repository.askFor({

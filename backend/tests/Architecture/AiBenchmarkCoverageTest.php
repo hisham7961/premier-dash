@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Ai\Agents\AgentProfile;
 use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Ai\Benchmark\BenchmarkCategory;
 use App\Domain\Ai\Benchmark\BenchmarkCorpus;
@@ -172,6 +173,12 @@ final class AiBenchmarkCoverageTest extends TestCase
         self::assertContains('legal_risks', $this->withoutALegalCase($without('tool', 'legal_risks')));
         self::assertContains('legal_contract', $this->withoutALegalCase($without('task', 'legal_contract')));
         self::assertContains(LegalFailure::OUTDATED_LAW, $this->withoutALegalCase($without('examines', LegalFailure::OUTDATED_LAW)));
+
+        // A second specialist that looks the law up owes its cases as well, whatever it is called.
+        self::assertSame(['a_task_nobody_asked_about'], $this->withoutALegalCase($exported, [
+            ['tools' => ['legal_law'], 'tasks' => ['legal_law', 'a_task_nobody_asked_about']],
+            ['tools' => ['cash_flow'], 'tasks' => ['a_task_that_is_not_about_the_law']],
+        ]));
     }
 
     #[Test]
@@ -251,19 +258,22 @@ final class AiBenchmarkCoverageTest extends TestCase
     }
 
     /**
-     * What is declared about the law and no case is about: a lookup, a task of the legal specialist, a
-     * way of going wrong.
+     * What is declared about the law and no case is about: a lookup, a task of a specialist that looks
+     * the law up, a way of going wrong.
      *
      * @param  list<array<string, mixed>>  $cases
+     * @param  list<array{tools: list<string>, tasks: list<string>}>  $more  specialists declared besides the registry's
      * @return list<string>
      */
-    private function withoutALegalCase(array $cases): array
+    private function withoutALegalCase(array $cases, array $more = []): array
     {
-        $lookups = array_filter(app(ToolRegistry::class)->keys(), static fn (string $key): bool => str_starts_with($key, 'legal_'));
+        $ofTheLaw = static fn (string $key): bool => str_starts_with($key, 'legal_');
+        $declared = [...array_map(static fn (AgentProfile $agent): array => $agent->toArray(), array_values(AgentRegistry::all())), ...$more];
+        $specialists = array_filter($declared, static fn (array $agent): bool => array_filter($agent['tools'], $ofTheLaw) !== []);
 
         return [
-            ...array_diff($lookups, array_column($cases, 'tool')),
-            ...array_diff(AgentRegistry::get(AgentRegistry::LEGAL)->tasks, array_column($cases, 'task')),
+            ...array_diff(array_filter(app(ToolRegistry::class)->keys(), $ofTheLaw), array_column($cases, 'tool')),
+            ...array_diff(array_merge(...array_column($specialists, 'tasks')), array_column($cases, 'task')),
             ...array_diff(LegalFailure::ALL, array_column($cases, 'examines')),
         ];
     }

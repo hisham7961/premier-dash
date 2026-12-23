@@ -212,7 +212,7 @@ class AsyncViewState<T> extends State<AsyncView<T>> with _Asks<T, AsyncView<T>> 
         padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 60),
-          StateBlock(state: result.state, body: result.error?.saidAtTheDoor, onRetry: refresh),
+          StateBlock(state: result.state, body: result.error?.whyClosed, onRetry: refresh),
         ],
       ),
     );
@@ -359,7 +359,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>> with _Asks<T, AsyncSec
         children: [
           if (widget.title case final name?)
             Text(name, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-          StateBlock(state: result.state, body: result.error?.saidAtTheDoor, onRetry: refresh),
+          StateBlock(state: result.state, body: result.error?.whyClosed, onRetry: refresh),
         ],
       ),
     );

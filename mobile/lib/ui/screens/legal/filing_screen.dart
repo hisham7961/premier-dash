@@ -19,7 +19,7 @@ import 'compliance_pieces.dart' show StateChip;
 import 'duty_pieces.dart' show linkerOf;
 import 'filing_acts.dart';
 import 'filing_pieces.dart';
-import 'market_pieces.dart' show NothingYet, RecordRow, StandingLead;
+import 'market_pieces.dart' show NothingYet, RecordRow, Rights, StandingLead;
 import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart';
@@ -131,6 +131,7 @@ class _Standing extends StatelessWidget {
         _ => null,
       },
       notes: [
+        if (waiting?['you_prepared_it'] == true) strings('legal.approval.youPreparedIt'),
         if (back != null) said('why.sentBack', {...by(back), 'reason': written('${back['note']}')}),
         if (filed && readiness['figures_moved'] == true) said('why.movedSince'),
         if (filed && holding.contains('closes')) said('why.booksOpenAgain'),
@@ -505,7 +506,10 @@ class _Documents extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           if (document['withheld'] == true)
-            ProseText(said('withheld'), style: Theme.of(context).textTheme.bodySmall)
+            ProseText(
+              [said('withheld'), ?wordsIn(strings, document['withheld_because'])].join('. '),
+              style: Theme.of(context).textTheme.bodySmall,
+            )
           else if (document['download_url'] == null)
             ProseText(said('gone'), style: Theme.of(context).textTheme.bodySmall)
           else if (acts.desk.mayTakeCopies)
@@ -531,9 +535,15 @@ class _Documents extends StatelessWidget {
         if (documents.isEmpty) NothingYet(said('none')),
         for (final document in documents) row(document),
       ],
-      foot: mapOf(one['may'])['make_document'] == true && nextOf(one) != FilingStep.make
-          ? ActRow([acts.makeDocument()])
-          : null,
+      foot: switch (wordsIn(strings, one['document_needs'])) {
+        final why? => ProseText(
+          said('needs', {'why': why}),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        _ when mapOf(one['may'])['make_document'] == true && nextOf(one) != FilingStep.make =>
+          ActRow([acts.makeDocument()]),
+        _ => null,
+      },
     );
   }
 }
@@ -631,7 +641,8 @@ class _Authority extends StatelessWidget {
         children: [
           if (row['outcome_reason'] case final reason?) QuoteText('$reason'),
           if ([
-                if (acts.desk.mayOblige && row['receipt'] == null) acts.addReceipt(row),
+                if (acts.desk.auth.may('tax.prepare_returns') && row['receipt'] == null)
+                  acts.addReceipt(row),
                 if (may['record_outcome'] == true &&
                     row['outcome'] == null &&
                     nextOf(one) != FilingStep.outcome)
@@ -681,10 +692,14 @@ class _Sending extends StatelessWidget {
       load: () => acts.desk.filings.sending(idOf(one['id'])),
       builder: (context, gate) {
         final missing = rowsOf(gate['missing']);
-        final may = acts.desk.auth.user?.can('legal.approve_actions') ?? false;
+        final approves = acts.desk.auth.may('tax.approve_returns');
         // Everything but the approval that sending needs of its own is in place.
         final askable =
-            missing.isNotEmpty && missing.every((row) => row['code'] == 'sending_not_approved');
+            approves &&
+            missing.isNotEmpty &&
+            missing.every((row) => row['code'] == 'sending_not_approved');
+        // It leaves this platform, which takes the permission for that as well as the one for returns.
+        final sendable = approves && missing.isEmpty && acts.desk.auth.may('legal.approve_actions');
 
         return Panel(
           title: said('title'),
@@ -700,7 +715,7 @@ class _Sending extends StatelessWidget {
                 ],
               ),
           ],
-          foot: may && (askable || missing.isEmpty)
+          foot: askable || sendable
               ? ActRow([if (askable) acts.askToSend else acts.sendFromHere])
               : null,
         );
