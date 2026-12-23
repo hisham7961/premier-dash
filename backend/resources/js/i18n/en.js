@@ -7958,6 +7958,7 @@ export default {
             aimed: 'Some words in this text are aimed at an assistant. Nothing acted on them. Read the text with that in mind.',
             aimedShort: 'Holds words aimed at an assistant',
             cut: 'Only the first part of it was read.',
+            picturePages: { one: 'Page {pages} is a picture. What stands on it is not in this text.', other: 'Pages {pages} are pictures. What stands on them is not in this text.' },
             noWords: 'No words are kept for this copy.',
             looks: 'Every reading',
             looksNone: 'It has never been read.',

@@ -11,15 +11,16 @@ namespace App\Domain\Ai\Attachments\Recognition;
  * figures become dates, amounts and numbers of licences. So a figure is given only where the engine was
  * sure of it, and everywhere else `[?]` says that one stands on the page.
  *
- * Figures in Arabic-Indic digits are never given. On every page this was tried on nearly all of them
- * were read wrong, whatever the certainty, while the same page in Western digits was read right.
+ * Figures in Arabic-Indic digits are never given. What Tesseract knows of Arabic holds two of these ten
+ * signs, so it takes the others for something else, however sure it is, while the same page in Western
+ * digits is read right.
  */
 final readonly class TesseractPage
 {
     /** In a hundred. Of 87 figures read right on the pages drawn for the trial 6 fell below this. */
     private const SURE = 70;
 
-    /** The same on a page that also has Arabic-Indic digits, which are at times taken for Western ones. */
+    /** The same on a page that also has Arabic-Indic digits, and there only away from Arabic words. */
     private const SURE_AMONG_BOTH = 90;
 
     /**
@@ -51,9 +52,7 @@ final readonly class TesseractPage
             return new RecognisedPage('', $sure);
         }
 
-        $needed = array_filter($words, static fn (array $word): bool => preg_match(self::ARABIC_INDIC, $word['text']) === 1) === []
-            ? self::SURE
-            : self::SURE_AMONG_BOTH;
+        $bothKinds = array_filter($words, static fn (array $word): bool => preg_match(self::ARABIC_INDIC, $word['text']) === 1) !== [];
         $said = [];
         $leftOut = 0;
 
@@ -61,7 +60,7 @@ final readonly class TesseractPage
             $parts = [];
 
             foreach (self::together($line) as $group) {
-                $uncertain = array_filter($group, static fn (array $word): bool => self::isUncertain($word, $needed)) !== [];
+                $uncertain = self::isUncertain($group, $line, $bothKinds);
                 $parts[] = $uncertain ? RecognisedPage::LEFT_OUT : implode(' ', array_column($group, 'text'));
                 $leftOut += $uncertain ? 1 : 0;
             }
@@ -69,7 +68,7 @@ final readonly class TesseractPage
             $said[] = implode(' ', $parts);
         }
 
-        return new RecognisedPage(implode("\n", $said), $sure, $leftOut);
+        return new RecognisedPage(implode("\n", $said), $sure, $leftOut, arabicDigits: $bothKinds);
     }
 
     /**
@@ -142,10 +141,44 @@ final readonly class TesseractPage
         return preg_match('/\p{N}/u', $word['text']) === 1 || preg_match(self::SEPARATOR, $word['text']) === 1;
     }
 
-    /** @param  array{text: string, sure: float, ...}  $word */
-    private static function isUncertain(array $word, int $needed): bool
+    /**
+     * @param  non-empty-list<array{text: string, sure: float, from: int, to: int, ...}>  $group
+     * @param  non-empty-list<array{text: string, from: int, to: int, ...}>  $line  the line it stands on
+     * @param  bool  $bothKinds  whether the page has Arabic-Indic digits
+     */
+    private static function isUncertain(array $group, array $line, bool $bothKinds): bool
     {
-        return preg_match('/\p{N}/u', $word['text']) === 1
-            && ($word['sure'] < $needed || preg_match(self::ARABIC_INDIC, $word['text']) === 1);
+        $needed = $bothKinds ? self::SURE_AMONG_BOTH : self::SURE;
+        $figures = array_filter($group, static fn (array $word): bool => preg_match('/\p{N}/u', $word['text']) === 1);
+
+        foreach ($figures as $word) {
+            if ($word['sure'] < $needed || preg_match(self::ARABIC_INDIC, $word['text']) === 1) {
+                return true;
+            }
+        }
+
+        // Nobody writes both kinds beside Arabic words, so what looks like a 7 there is one of the others.
+        return $bothKinds && $figures !== [] && self::isBesideArabic($group, $line);
+    }
+
+    /**
+     * Whether the nearest word on the line is an Arabic one. A line may run through two columns, one in
+     * each language.
+     *
+     * @param  non-empty-list<array{text: string, from: int, to: int, ...}>  $group
+     * @param  non-empty-list<array{text: string, from: int, to: int, ...}>  $line
+     */
+    private static function isBesideArabic(array $group, array $line): bool
+    {
+        [$from, $to] = [min(array_column($group, 'from')), max(array_column($group, 'to'))];
+        $apart = [];
+
+        foreach ($line as $at => $word) {
+            if (preg_match('/^\P{N}*\p{L}\P{N}*$/u', $word['text']) === 1) {
+                $apart[$at] = max($from, $word['from']) - min($to, $word['to']);
+            }
+        }
+
+        return $apart !== [] && preg_match('/\p{Arabic}/u', $line[array_search(min($apart), $apart, true)]['text']) === 1;
     }
 }

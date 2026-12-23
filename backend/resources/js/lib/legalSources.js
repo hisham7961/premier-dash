@@ -52,6 +52,11 @@ export const howChecked = (text, { t, locale }) => (text.comparison && (text.is_
     ? howCompared(text.comparison, { t, locale })
     : said(text.worded.verification_state, locale));
 
+/** Which pages of a text are pictures, as nothing on them is among its words. Null where none is. */
+export const picturesIn = ({ picture_pages: pages }, { tn, locale }) => (pages?.length > 0
+    ? tn('legal.source.picturePages', pages.length, { pages: formatList(pages, locale) })
+    : null);
+
 /** The place a source speaks for, or its country where nobody named a place. */
 export const placeName = (source, locale) => inLocale(source.jurisdiction, 'name', locale) ?? nameOfCode('region', source.country_code, locale);
 

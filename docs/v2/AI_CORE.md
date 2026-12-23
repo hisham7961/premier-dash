@@ -940,8 +940,8 @@ reader may already read.
   the browser or handset voice, so the range of accents and the Arabic pronunciation
   are whatever that device ships. Premier neither improves nor measures them.
 - **No recognition of handwriting, of a third language or of HEIC photographs.** Printed Arabic
-  and English are read from photographs and scans; Arabic digits written ٠ to ٩ mostly are not, and
-  then `[?]` stands for them. `docs/RUNBOOK.md` §11 has what was measured.
+  and English are read from photographs and scans; figures written ٠ to ٩ are not: `[?]`
+  stands for them, or no mark at all, and the file says so. `docs/RUNBOOK.md` §11 has what was measured.
 - **A register's rows are never sent to a model.** A report of individual documents returns its
   shape and its totals; the rows are read in the Reports Centre. See §6b.
 - **No real model has ever answered.** Every test runs against `MockChat` or a faked HTTP
