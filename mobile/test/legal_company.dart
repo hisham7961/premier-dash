@@ -5,6 +5,7 @@ library;
 import 'package:flutter/widgets.dart' show Brightness, Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show DatePickerDialog, TextField;
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'legal_screen.dart';
@@ -15,6 +16,28 @@ typedef Json = Map<String, dynamic>;
 const mask = '\u2022\u2022\u2022';
 
 const writer = ['legal.view', 'legal.manage_entities'];
+
+/// Whoever may besides read the names of the people and the banks behind a company, and say what an
+/// authority did.
+const trusted = [...writer, 'legal.view_sensitive_parties', 'legal.approve_actions'];
+
+/// An answer that says no more than that it was done.
+const taken = {'data': <String, dynamic>{}};
+
+/// Today, as a form that opens with it sends it.
+String get today => Formats.apiDate(DateTime.now());
+
+/// A refusal as the server words it: the reason, and the field it is about.
+(int, Object) refusal(String key, String text, [String? arabic]) => (
+  422,
+  {
+    'message': 'This was not taken.',
+    'message_ar': 'لم يُقبل هذا.',
+    'details': [
+      {'code': key, 'en': text, 'ar': arabic ?? '$text (بالعربية)'},
+    ],
+  },
+);
 
 Json called(String english, [String? arabic]) => {'name': english, 'name_ar': arabic};
 
@@ -195,6 +218,7 @@ Json catalogueOf([List<Json> kinds = const []]) => {
       'establishment': ['expansion'],
       'registration': <String>[],
       'particulars': ['amendment'],
+      'transfer': ['share_transfer', 'reorganisation'],
     },
   },
 };
@@ -320,8 +344,11 @@ Json actOf([Json over = const {}]) => {
   'minute_reference': 'EXAMPLE-MIN-3',
   'asked': null,
   'settled_reason': null,
+  'default_requirement': 'unknown',
+  'particulars': const <String, dynamic>{},
   'documents': const <Json>[],
   'registrations': const <Json>[],
+  'requests': const <Json>[],
   'details': const <Json>[],
   'meeting': null,
   'supersedes': null,
@@ -330,6 +357,110 @@ Json actOf([Json over = const {}]) => {
   'authorised_by': null,
   'carried_out_by': const <Json>[],
   'outcome': null,
+  ...over,
+};
+
+/// One that nobody has put on record yet. [asked] is what a second person was asked about it.
+Json draftOf([Json? asked, Json over = const {}]) => actOf({
+  'record_state': 'drafted',
+  'stage': {'key': 'draft', ...called('Draft', 'مسودة')},
+  'effect': {'state': 'draft', ...said('A draft. It decides nothing.', 'مسودة لا تقرر شيئاً.')},
+  'asked': asked,
+  ...over,
+});
+
+/// What was asked of a second person about a decision on record, and is not done yet.
+Json requestOf(String does, [Json over = const {}]) => {
+  'does': does,
+  'approval_id': 31,
+  'status': 'approved',
+  'registration_id': null,
+  'reason': null,
+  'says': null,
+  ...over,
+};
+
+/// What `/legal/governance-act-kinds` answers, with a few of the kinds there are.
+Json decisionKindsOf() {
+  Json kind(String key, List<Json> fields, {String registered = 'required'}) => {
+    'key': key,
+    'sensitive': true,
+    'may_cause': const <String>[],
+    'default_requirement': registered,
+    'fields': fields,
+  };
+  Json needed(String key, String name, [String type = 'long_text']) =>
+      fieldOf(key, name, type, {'required': true});
+
+  return {
+    'data': [
+      kind('incorporation', [
+        needed('jurisdiction', 'Place'),
+        needed('entity_form', 'Legal form'),
+        fieldOf('capital', 'Capital', 'amount'),
+      ]),
+      kind('share_transfer', [
+        needed('shares_transferred', 'Shares transferred', 'whole'),
+        fieldOf('class', 'Class of shares', 'long_text'),
+      ]),
+      kind('reorganisation', [
+        needed('what_changed', 'What changed'),
+        fieldOf('conditions', 'Conditions to be met first', 'lines'),
+      ]),
+      kind('constitutional_amendment', [
+        needed('what_changed', 'What changed'),
+        fieldOf('changes', 'What it changes on the company\u2019s record', 'changes', {
+          'choices': [
+            {'key': 'name', ...called('Name')},
+          ],
+        }),
+      ]),
+      kind('shareholder_meeting', registered: 'not_required', [
+        needed('business', 'What was decided'),
+        fieldOf('agenda', 'Agenda', 'lines'),
+        fieldOf('attendance', 'Who was there', 'attendance'),
+      ]),
+      kind('signatory_authority', registered: 'unknown', [
+        needed('scope', 'What it covers'),
+        needed('signatory', 'Who may sign', 'text'),
+      ]),
+      kind('authority_revocation', registered: 'unknown', [
+        needed('what_was_revoked', 'What was revoked'),
+      ]),
+      kind('resolution_other', registered: 'unknown', [
+        needed('business', 'What was decided'),
+        fieldOf('reason', 'Reason', 'long_text'),
+      ]),
+    ],
+    'meta': {
+      'bodies': const ['board', 'shareholders_extraordinary'],
+      'decision_modes': const ['meeting', 'written_resolution'],
+      'instruments': const ['certificate', 'registry_extract'],
+      'requirements': const ['required', 'not_required', 'unknown'],
+      'outcomes': const ['filed', 'registered', 'refused', 'withdrawn'],
+      'on_any': [fieldOf('document_ids', 'Documents behind it', 'documents')],
+    },
+  };
+}
+
+/// Somebody who may sign for the company, or act on its behalf, by a decision on record.
+Json authorityOf([Json over = const {}]) => {
+  'act_id': 71,
+  'kind': 'signatory_authority',
+  'holder': 'Example Director',
+  'role': 'Managing director',
+  'scope': 'All contracts',
+  'signs': 'jointly',
+  'signs_name': called('Together with somebody else'),
+  'jointly_with': 'Example Chair',
+  'limit': const {'amount': '5000', 'currency': 'KWD'},
+  'from': '2024-01-15',
+  'to': null,
+  'delegator': null,
+  'state': 'in_force',
+  'state_name': called('In force'),
+  'ended_because': null,
+  'masked': false,
   ...over,
 };
 
@@ -354,7 +485,29 @@ Json standingOf({List<String> problems = const [], Json moves = const {}}) => {
   'lifecycle': moves,
 };
 
-Json lifeOf([Json over = const {}]) => {
+/// What a bank was asked for, as the life of a company holds it.
+Json bankRequestOf([Json over = const {}]) => {
+  'id': 21,
+  'masked': false,
+  'bank_name': 'Example Bank',
+  'purpose': 'Paying suppliers',
+  'currency': 'KWD',
+  'jurisdiction_id': 2,
+  'jurisdiction': _kuwait,
+  'status': 'requested',
+  'status_name': called('Asked for', 'مطلوب'),
+  'requested_on': '2026-11-02',
+  'review_started_on': null,
+  'decided_on': null,
+  'decision_reason': null,
+  'checklist': const <Json>[],
+  'still_to_send': 0,
+  'decision': null,
+  ...over,
+};
+
+/// [plans] is the work that could be opened, with the steps each can take.
+Json lifeOf([Json over = const {}, List<Json> plans = const []]) => {
   'data': {
     'kind': 'registered',
     'status': 'active',
@@ -364,7 +517,7 @@ Json lifeOf([Json over = const {}]) => {
     'bank_openings': const <Json>[],
     ...over,
   },
-  'meta': {'plans': const <Json>[], 'note': said('Following the work forms nothing by itself.')},
+  'meta': {'plans': plans, 'note': said('Following the work forms nothing by itself.')},
 };
 
 // ─── Opening them ───
@@ -384,6 +537,7 @@ Map<String, Object> recordOf({
   Json? standing,
   List<Json> acts = const [],
   Json life = const {},
+  List<Json> plans = const [],
   List<Json> successions = const [],
   Json formAsks = const {'asks': <Json>[], 'offered': <Json>[], 'unsettled': <Json>[]},
   Json timeline = const {'events': <Json>[], 'undated': <Json>[]},
@@ -412,8 +566,17 @@ Map<String, Object> recordOf({
     '$at/governance-standing': {'data': standing ?? standingOf()},
     '$at/governance-acts': {'data': acts},
     for (final act in acts) '$at/governance-acts/${act['id']}': {'data': act},
-    '$at/lifecycle': lifeOf(life),
-    '$at/successions': {'data': successions},
+    '/legal/governance-act-kinds': decisionKindsOf(),
+    '$at/lifecycle': lifeOf({'kind': company['kind'] ?? 'registered', ...life}, plans),
+    '$at/successions': {
+      'data': successions,
+      'meta': {
+        'structures': [
+          {'key': 'share_purchase', ...called('Purchase of shares', 'شراء أسهم')},
+          {'key': 'merger_by_absorption', ...called('Merger by absorption', 'اندماج بالضم')},
+        ],
+      },
+    },
     '$at/timeline': {
       'data': timeline,
       'meta': {'total': 0, 'shown': 0},
@@ -476,6 +639,12 @@ extension ReadingARecord on LegalScreen {
       from = at;
     }
   }
+
+  /// Everything that was written, as the method and the path it went to.
+  List<String> get written => [
+    for (final one in asked)
+      if (one.method != 'GET') '${one.method} ${one.path}',
+  ];
 
   /// What was sent to this path, the last time.
   Object? sent(String path) =>
