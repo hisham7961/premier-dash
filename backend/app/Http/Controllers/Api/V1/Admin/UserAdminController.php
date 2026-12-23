@@ -910,6 +910,8 @@ final class UserAdminController extends Controller
             // out which of the two columns is the one to show them.
             'sign_in_identifier' => $user->signInIdentifier(),
             'is_owner' => $user->is_owner,
+            // What an adviser may do is in their engagements, so nothing is decided on these pages.
+            'from_outside' => $user->isFromOutside(),
             'is_active' => $user->is_active,
             'is_deactivated' => $user->trashed(),
             'must_change_password' => $user->must_change_password,

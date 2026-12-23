@@ -121,7 +121,8 @@ const note = computed(() =>
 );
 
 const isOwner = computed(() => person.value?.is_owner === true);
-const readOnly = computed(() => isOwner.value || !auth.can('admin.manage_users'));
+const isOutside = computed(() => person.value?.from_outside === true);
+const readOnly = computed(() => isOwner.value || isOutside.value || !auth.can('admin.manage_users'));
 
 /* A row somebody has touched in this sitting, and all of them. */
 const changed = (row) => chosenState(row) !== stateOf(row);
@@ -322,6 +323,13 @@ async function save() {
                 tone="info"
                 :title="t('permissions.ownerTitle')"
                 :body="t('permissions.ownerBody')"
+            />
+
+            <AlertBanner
+                v-if="isOutside"
+                tone="info"
+                :title="t('permissions.outsideTitle')"
+                :body="t('permissions.outsideBody')"
             />
 
             <AlertBanner

@@ -7,10 +7,10 @@
  * caught only by photographing the owner's matrix, which reported nought of thirty-eight.
  *
  * The server sends, for every permission: `from_role`, `override` ('granted' | 'revoked' | null),
- * `effective`, `source` ('owner' | 'role' | 'override' | 'companies' | 'none'), and `refines`, the
- * permissions of which one has to be held for this one to open anything. What follows answers what
- * the state WOULD be with the administrator's unsaved edits applied — which is not the same
- * question, and is the one the screen is asking.
+ * `effective`, `source` ('owner' | 'engagement' | 'role' | 'override' | 'companies' | 'none'), and
+ * `refines`, the permissions of which one has to be held for this one to open anything. What
+ * follows answers what the state WOULD be with the administrator's unsaved edits applied — which is
+ * not the same question, and is the one the screen is asking.
  */
 
 export const INHERIT = 'inherit';
@@ -25,15 +25,19 @@ export function stateOf(row) {
     return INHERIT;
 }
 
+/** Held by who somebody is, which nothing decided about a role or an account changes. */
+const isGivenElsewhere = (row) => row.source === 'owner' || row.source === 'engagement';
+
 /**
  * Would this person hold the permission, if the pending edits were saved?
  *
  * The owner is answered first and from the account, never from a role: `is_owner` short-circuits
  * `User::permissionKeys()` on the server, and a matrix that read the role instead told the
- * truth about nothing — the owner has no role, so every row came back "not allowed".
+ * truth about nothing — the owner has no role, so every row came back "not allowed". What an adviser
+ * from outside may do is in their engagements, and is answered the same way.
  */
 export function wouldHold(row, state = stateOf(row)) {
-    if (row.source === 'owner') return true;
+    if (isGivenElsewhere(row)) return true;
     if (state === GRANT) return true;
     if (state === DENY) return false;
 
@@ -48,7 +52,7 @@ export function wouldHold(row, state = stateOf(row)) {
  * @param stateFor a function from row to its pending state
  */
 export function wouldOpen(row, rows, stateFor = stateOf) {
-    if (row.source === 'owner') return true;
+    if (isGivenElsewhere(row)) return true;
     if (!wouldHold(row, stateFor(row))) return false;
 
     const refines = row.refines ?? [];
@@ -58,7 +62,7 @@ export function wouldOpen(row, rows, stateFor = stateOf) {
 
 /** Does a pending state disagree with the role? The owner never does: there is no role to differ from. */
 export function conflicts(row, state = stateOf(row)) {
-    if (row.source === 'owner' || state === INHERIT) return false;
+    if (isGivenElsewhere(row) || state === INHERIT) return false;
 
     return (state === GRANT) !== Boolean(row.from_role);
 }
