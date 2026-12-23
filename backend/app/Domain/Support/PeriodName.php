@@ -46,6 +46,12 @@ final class PeriodName
             .$say($to, $full);
     }
 
+    /** The month a day lies in. */
+    public static function month(string $day, string $locale): string
+    {
+        return CarbonImmutable::parse($day)->locale($locale)->isoFormat('MMMM YYYY');
+    }
+
     /** One day, inside a sentence. */
     public static function day(string $day, string $locale): string
     {

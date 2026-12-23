@@ -268,7 +268,7 @@ final class ThresholdCrossing
             'still_rising_at_horizon' => $rising,
             'unavailable_reason' => null,
             'reason' => sprintf(
-                'The limit is not reached within the %d month(s) projected. That is not a '
+                'The limit is not reached within the months projected (%d). That is not a '
                 .'statement about any month after them.%s',
                 $examined,
                 $rising === false
@@ -277,7 +277,7 @@ final class ThresholdCrossing
                     : '',
             ),
             'reason_ar' => sprintf(
-                'لم يُبلَغ الحدّ خلال %d شهرًا مُسقَطًا. وهذا ليس حكمًا على أي شهر بعدها.%s',
+                'لم يُبلَغ الحدّ خلال الأشهر المُسقَطة، وعددها %d. وهذا ليس حكمًا على أي شهر بعدها.%s',
                 $examined,
                 $rising === false
                     ? ' وعند المعدّلات المُسقَطة لم يعد إجمالي النافذة يرتفع بنهاية هذا الأفق، '
