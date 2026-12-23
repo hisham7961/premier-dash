@@ -310,7 +310,7 @@ final class LegalRuleRegistry
 
                 // A form is known by the code another rule of the same country gave it. One that no
                 // rule describes would match no company, and the rule would be a no for all of them.
-                if (($input['entity_key'] ?? null) === EntityAttribute::LEGAL_FORM && self::namesAFormNobodyDescribed($expression, (string) $name, $law?->country)) {
+                if (($input['entity_key'] ?? null) === EntityAttribute::LEGAL_FORM && self::namesAFormNobodyDescribed($expression, (string) $name, $law?->country, $packVersion->pack->isSynthetic())) {
                     $newer[] = 'not_a_form_on_file:'.$name;
                 }
             }
@@ -473,10 +473,16 @@ final class LegalRuleRegistry
         return $free;
     }
 
-    /** Whether a rule of this country compares the legal form with a code that no rule of it describes. */
-    private static function namesAFormNobodyDescribed(mixed $expression, string $input, ?string $country): bool
+    /**
+     * Whether a rule of this country compares the legal form with a code that no rule of it describes.
+     * What an invented rule describes counts only for another invented one.
+     */
+    private static function namesAFormNobodyDescribed(mixed $expression, string $input, ?string $country, bool $isInvented): bool
     {
-        $described = array_column(array_filter(FormsOfCompany::onFile(), static fn (array $form): bool => $form['country'] === $country), 'code');
+        $described = array_column(array_filter(
+            FormsOfCompany::onFile(),
+            static fn (array $form): bool => $form['country'] === $country && ($isInvented || ! $form['is_invented']),
+        ), 'code');
 
         return array_diff(RuleExpression::literalsFor($expression, [$input]), $described) !== [];
     }

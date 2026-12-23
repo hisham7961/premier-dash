@@ -49,11 +49,11 @@ const source = useCompanyResource(async (signal) => {
 
 const sheet = computed(() => source.data.value?.sheet ?? null);
 const into = computed(() => source.data.value?.into);
-/** What the grammar offers, with the forms of company of this law's own country and of no other. */
+/** What the grammar offers, with the forms of company of this law's own country and of no other. One that only an invented rule describes is offered to another invented one. */
 const offers = computed(() => {
     const all = source.data.value?.offers;
 
-    return all && { ...all, forms: all.forms.filter(({ country }) => country === into.value.country_code) };
+    return all && { ...all, forms: all.forms.filter(({ country, is_invented: isInvented }) => country === into.value.country_code && (into.value.is_invented || !isInvented)) };
 });
 
 /* ── What the boxes hold ───────────────────────────────────────────────────────────────── */

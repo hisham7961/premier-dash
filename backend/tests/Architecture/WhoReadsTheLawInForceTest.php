@@ -23,6 +23,7 @@ final class WhoReadsTheLawInForceTest extends TestCase
      * @var array<string, string>
      */
     private const LEFT_OUT_ELSEWHERE = [
+        'Domain/Legal/Packs/FormsOfCompany.php' => 'Says of each form whether only an invented rule describes it, and the check of a rule lets no other rule than an invented one name it.',
         'Http/Controllers/Api/V1/Legal/GuardrailPolicyController.php' => 'Shows whoever writes a policy each rule with why nothing may be refused over it, and an invented one says so.',
         'Providers/Legal/WhatIsThere.php' => 'The packs in force among the real ones, which the same question names a line before.',
     ];

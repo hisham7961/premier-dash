@@ -173,10 +173,19 @@ then the old containers may already have been replaced. That is why section 2 ru
   recorded comes on its list as "nothing is recorded", which says neither that it was done nor that it was
   missed. The people of a company are told once, not once for each duty. It begins with the first
   evaluation after the upgrade.
-- **Texts nobody has compared.** A rule that is in force stays in force. Where nobody has said that a text
-  it rests on is the same as the official original, that text is listed on the page of the sources, and
-  comparing it becomes somebody's task the next morning at 04:20. A new rule comes into force only once its
-  texts have been compared.
+- **Rules that were in force before.** From this release on a rule goes in force only on texts that
+  somebody compared with the official original. A rule that is in force already stays in force and goes on
+  deciding. Each text it rests on that nobody compared is listed under Legal, Official sources, and the
+  night opens the work of comparing it. `php artisan premier:follow-uncompared-texts --dry-run` says how
+  many there are.
+- **Places marked as not in use.** Until now that only left a place out of some lists. From this release
+  on it brings no new duty to any company, and neither does a place inside it. Its pages, the coverage and
+  the companies registered there say so. Look through Legal, Countries & places before the first
+  evaluation is relied on, and switch on again what is in use.
+- **Looking for where a law is published.** It takes a model whose provider searches the web. Whoever
+  administers the assistant marks it under Administration, AI Core, with what one search costs. Until then
+  the page of a place says that this is missing. Pages that are found are proposals: a person makes a
+  source of one, and its host is allowed in `LEGAL_FETCH_ALLOWED_HOSTS` before it is read.
 - **Bank statements and attached files.** Two checks of the financial audit read them from Odoo, which
   no earlier release did. Whoever administers Odoo decides whether the user that reads may read them;
   [ODOO_INTEGRATION.md](ODOO_INTEGRATION.md) §4 says what is copied and what never is. Without that right
@@ -360,6 +369,9 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_03_15_090000` | Nothing of what the demo data had answered under the name of a server | Nothing. The account is tested once more |
 | `2027_03_03_090000` | The requests about planned cash that were answered, and those about what to buy. The plan or the decision no longer says which of them stands behind it | Nothing. What was decided stands. Coming forward again, a plan that still waits is asked about anew |
 | `2027_03_10_092000` | Nothing: an approval about a group of companies is deleted, because the older release has no groups | Restore the backup to have it |
+| `2027_03_24_090000` | A text that was compared since goes on reading as compared. With what, on which day and by whom is deleted | Restore the backup to have it, or compare the text again after coming forward |
+| `2027_03_24_100000` | A place that was switched off stays marked as not in use, without who did it and why. The older release works out duties there as before | Nothing |
+| `2027_03_24_150000` | Nothing: what was looked for and found is deleted. A source that was made of a page found stays, and no longer says so | Restore the backup to have both |
 | `2027_03_14_091000` | A duty that came from a file, which now reads as entered by hand and has lost the title it was given | Restore the backup to have both |
 | `2027_03_12_090000` | Nothing: what was given to somebody for named companies only is deleted | Give it again after coming forward. The audit trail says who was given what |
 | `2027_01_03_090000`, `2027_02_18_090000` | Protected values are gone from stored traces of rules | Nothing, on purpose. The next evaluation writes a new trace from the facts on record |

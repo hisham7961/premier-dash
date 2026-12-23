@@ -20417,7 +20417,7 @@
         "/api/v1/legal/closing/missing-data/{blocker}": {
             "post": {
                 "operationId": "legalClosingMissingDataSettle",
-                "summary": "Record that the missing data arrived, or that the entry should not have been raised. Marking an entry answered requires an answer — clearing a blocking entry in silence is exactly the move that turns a blocked close green — and the answer, its author and its instant are kept. Costs legal.prepare_closing.",
+                "summary": "Record that the missing data arrived, or that the entry should not have been raised. Marking an entry answered requires an answer — clearing a blocking entry in silence is exactly the move that turns a blocked close green — and the answer, its author and its instant are kept. The task of whoever was asked ends with it. Open to the colleague who was asked, for the answer alone, and to whoever holds legal.prepare_closing for the books, for both; anybody else is answered 403. Whoever answers has worked on the period and can then neither review nor approve it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20459,10 +20459,9 @@
                     }
                 },
                 "x-required-permissions": [
-                    "legal.view",
-                    "legal.prepare_closing"
+                    "legal.view"
                 ],
-                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -21442,7 +21441,7 @@
         "/api/v1/legal/closing/periods/{period}/missing-data": {
             "post": {
                 "operationId": "legalClosingMissingDataStore",
-                "summary": "Raise an entry in the register of what the accountant does not have: what is missing, what it affects, who it was asked of and when it is due, in both languages. Entries are blocking unless deliberately marked otherwise, because the safe reading of a missing figure is the one that stops the close. The register holds no amount column at all, which is how a missing figure is kept from ever being rendered as nought: there is nothing to render. Costs legal.prepare_closing.",
+                "summary": "Raise an entry in the register of what the accountant does not have: what is missing, what it affects, who it was asked of and when it is due, in both languages. asked_of is a colleague, by number: they get it as a task with that day, are told, and may answer it without any other permission of the close. requested_from is a bank or anybody else without an account here, in words. One question is asked of one of the two. A colleague who cannot open these books, or who is to review the period or reviewed or approved it, is refused with the reason. Entries are blocking unless deliberately marked otherwise, because the safe reading of a missing figure is the one that stops the close. The register holds no amount column at all, which is how a missing figure is kept from ever being rendered as nought: there is nothing to render. Costs legal.prepare_closing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21499,6 +21498,65 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}/missing-data/people": {
+            "get": {
+                "operationId": "legalClosingMissingDataPeople",
+                "summary": "The colleagues something can be asked of for this period: an account that is switched on, able to open the legal centre and these books, and with no part in the review or the approval of the period. Costs legal.prepare_closing.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.prepare_closing"
+                ],
+                "description": "Requires: legal.view, legal.prepare_closing. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/closing/periods/{period}/packages": {
@@ -22670,7 +22728,7 @@
             },
             "post": {
                 "operationId": "legalCustomReportsStore",
-                "summary": "Keep a report under a name: figures (ids from the metrics list, 1 to 12), grouping (ids from the dimensions list, at most 3), grain, range (a preset, or custom with start and end), format (csv, xlsx or pdf) and shared. Saving again under your own name replaces it. Read by the same rules that run one, so what cannot be answered is refused with 422 and the problems. It holds no company and no figure. reports.view.",
+                "summary": "Keep a report under a name: figures (ids from the metrics list, 1 to 12), grouping (ids from the dimensions list, at most 3), grain, range (a preset, or custom with start and end), format (pdf, xlsx, csv, xml or json) and shared. Saving again under your own name replaces it. Read by the same rules that run one, so what cannot be answered is refused with 422 and the problems. It holds no company and no figure. reports.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22822,7 +22880,7 @@
         "/api/v1/legal/custom-reports/{report}/export": {
             "post": {
                 "operationId": "legalCustomReportsExport",
-                "summary": "Write the whole report in the kind of file it was set up for. The file is an ordinary export with the same link, expiry and audit entry, and says on it that it is a draft and not a filing. A report that cannot be run answers 422 unrunnable with its problems. reports.export.",
+                "summary": "Write the whole report in the kind of file it was set up for. As XML or JSON it is checked against the shape published for it, and one that departs from it is not kept. The file is an ordinary export with the same link, expiry and audit entry, and says on it that it is a draft and not a filing. A report that cannot be run answers 422 unrunnable with its problems. reports.export.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22892,7 +22950,7 @@
         "/api/v1/legal/custom-reports/{report}/run": {
             "get": {
                 "operationId": "legalCustomReportsRun",
-                "summary": "The first 200 rows of what the file would hold, for the companies and figures of whoever asks: columns (key, label, type) and rows as text in the request's language, where an estimate carries the word. data.figures holds the same cells as metrics, each with its state and its reason in both languages, and null where a cell is no figure; meta.notes says above the rows which figures are estimates or have no total, and why. A report that cannot be run answers with no column and no row, and meta.report.problems says why.",
+                "summary": "The first 200 rows of what the file would hold, for the companies and figures of whoever asks: columns (key, label, type) and rows as text in the request's language, where an estimate carries the word. data.figures holds the same cells as metrics, each with its state and its reason in both languages, and null where a cell is no figure; meta.notes says above the rows which figures are estimates or have no total, and why. meta.unanswered says in both languages why there is no row where that is not because nothing was recorded, such as an exchange rate nobody gave, and is null everywhere else. A report that cannot be run answers with no column and no row, and meta.report.problems says why.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22946,6 +23004,73 @@
                 ],
                 "description": "Requires: legal.view, reports.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
+            }
+        },
+        "/api/v1/legal/custom-reports/{report}/schema/{format}": {
+            "get": {
+                "operationId": "legalCustomReportsShape",
+                "summary": "What the report looks like as XML or JSON: an XML schema or a JSON schema, for the program that will read the file, with each field called by its name in the request's language. The file is checked against it before it counts as made. A row holds the first day of its period, what it is split by, the currency of the amounts, and for each figure its digits, its `_state` (measured, estimated or unavailable) and a `_note` that says what an estimate rests on or why there is no figure. The fields follow from what the report asks and not from what was found, and the name of the shape changes with them. A report that cannot be run answers 422 unrunnable with its problems. 404 for one the caller may not open. reports.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "report",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "reports.view"
+                ],
+                "description": "Requires: legal.view, reports.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/data-rooms": {
@@ -26099,6 +26224,65 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/books/checks": {
+            "get": {
+                "operationId": "legalEntitiesBooksChecks",
+                "summary": "The checks of the own entries of a company that is not on Odoo over the days `from` to `to`, at most three years, or over its financial year so far. They are made when they are asked for and kept nowhere. Each of `findings` says how it was checked, how many were looked at, what it found and the entries behind it. `not_checked` names what entries cannot be asked, `months_missing` the months nobody recorded anything for, and `clean` is true only where every check found nothing and no month is missing.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "finance.view"
+                ],
+                "description": "Requires: legal.view, finance.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/books/entries": {
             "get": {
                 "operationId": "legalEntitiesBooksEntriesIndex",
@@ -26410,6 +26594,73 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/books/statements/{statement}": {
+            "get": {
+                "operationId": "legalEntitiesBooksStatementsShow",
+                "summary": "One statement out of the own entries of a company that is not on Odoo: profit_and_loss, balance_sheet or trial_balance, over the days `from` to `to`, at most three years, or over its financial year so far. `columns` and `rows` are those of the same statement in the reports, and it needs the same permissions. `why_not` says why there is none: a month nobody recorded anything for, entries in more than one currency, a company whose books are read from Odoo, or a permission the reader lacks. There is no cash flow statement among them, because an entry does not say which account is a bank.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "statement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "finance.view"
+                ],
+                "description": "Requires: legal.view, finance.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/entities/{entity}/books/{import}": {
@@ -44395,7 +44646,7 @@
         "/api/v1/legal/entities/{entity}/sanctions-matches/{match}": {
             "patch": {
                 "operationId": "legalEntitiesSanctionsMatchesDecide",
-                "summary": "Record whether a likeness is the same party, by a named person, with a reason. Costs `legal.approve_actions` and a fresh password.",
+                "summary": "Record whether a likeness is the same party, by a named person, with a reason. Costs `legal.approve_actions` and a fresh password. Where it is the same party and none of its risks is open, `severity` and `likelihood` are asked of whoever may record risks, and one is opened for a person to confirm. The people who answer for the duties of the entity are told that there is one, without who it is. Nothing is stopped.",
                 "tags": [
                     "Analytics"
                 ],
@@ -44464,10 +44715,153 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/sanctions-matches/{match}/lifting": {
+            "post": {
+                "operationId": "legalEntitiesSanctionsMatchesLift",
+                "summary": "Take the mark off a party that was confirmed to be on a list, with a reason. The decision that put it there and its risk stay as they are. Costs `legal.approve_actions` and a fresh password.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "match",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_sensitive_parties",
+                    "legal.approve_actions"
+                ],
+                "description": "Requires: legal.view, legal.view_sensitive_parties, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/sanctions-matches/{match}/risk": {
+            "post": {
+                "operationId": "legalEntitiesSanctionsMatchesRisk",
+                "summary": "Open a risk about a party that was confirmed to be on a list, where the confirmation opened none. Where a risk of the same party is open, the confirmation is added to it as evidence.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "match",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_sensitive_parties",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.view_sensitive_parties, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/entities/{entity}/sanctions-runs": {
             "get": {
                 "operationId": "legalEntitiesSanctionsRunsIndex",
-                "summary": "Every comparison of a name with a list, the likenesses found and what a person decided about each. No answer says that a name is clear.",
+                "summary": "The comparisons of a name with a list, the likenesses found, and under `meta.decisions` what a person decided about each name and each entry of a list, with who, when and why, whatever its age. A party confirmed to be the listed one is `marked` until somebody takes the mark off. No answer says that a name is clear.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47542,7 +47936,7 @@
         "/api/v1/legal/expansion-studies/{study}/comparison": {
             "get": {
                 "operationId": "legalExpansionStudiesComparison",
-                "summary": "The comparison matrix: sixteen dimensions against two or more jurisdictions, with every cell an honest envelope — a figure with the day it was read, a figure estimated with its basis stated, a band where the schedule gives one, or a refusal with its reason. An unresearched cell says nobody has looked rather than coming back blank, because a blank reads as nothing to pay, as no restriction, or as compliant. A jurisdiction whose coverage is not verified, reviewed or active contributes nothing and says so, so an empty column for that reason is distinguishable from an empty column because the place asks for nothing. Money is normalised into the study's reporting currency and a missing rate refuses the cell rather than dropping it, since a comparison missing one jurisdiction's formation cost reads as a jurisdiction that charges nothing. Cost totals are built from their items and dated by the OLDEST of them, because a reader takes one figure's date to be one date. The four eligibility dimensions are answered against the study's own profile beside the general position, with the basis each used. Taxes and reliefs are read from the approved rule versions in force on `rules_as_of` and from nowhere else: `rules.groups` lists each tax as stated, silent or not settled, with the rule version, its sources and the questions it turns on, and every place carries the subjects its packs speak on and the ones they do not. Nothing is ranked, scored or recommended, and every response carries the notice that none of it is legal or tax advice. `as_of` reads the approved rules of another day than today, and `rules_as_of` says which day they were read for; what people looked up keeps its own days. The dissolution cell carries its `steps` in order, each with its own cost and day, and `takes`, how long the whole of it lasts, which is stated and never added up from the steps; a step nobody has priced refuses the total. Every entry of `risks` is marked `potential` and names where it was read, and what it could cost is what the approved rule it names charges on `rules_as_of`, withheld from a reader who may not see exposure.",
+                "summary": "The comparison matrix: sixteen dimensions against two or more jurisdictions, with every cell an honest envelope — a figure with the day it was read, a figure estimated with its basis stated, a band where the schedule gives one, or a refusal with its reason. An unresearched cell says nobody has looked rather than coming back blank, because a blank reads as nothing to pay, as no restriction, or as compliant. A jurisdiction whose coverage is not verified, reviewed or active contributes nothing and says so, so an empty column for that reason is distinguishable from an empty column because the place asks for nothing. Money is normalised into the study's reporting currency and a missing rate refuses the cell rather than dropping it, since a comparison missing one jurisdiction's formation cost reads as a jurisdiction that charges nothing. Cost totals are built from their items and dated by the OLDEST of them, because a reader takes one figure's date to be one date. The four eligibility dimensions are answered against the study's own profile beside the general position, with the basis each used. Taxes and reliefs are read from the approved rule versions in force on `rules_as_of` and from nowhere else: `rules.groups` lists each tax as stated, silent or not settled, with the rule version, its sources and the questions it turns on, and every place carries the subjects its packs speak on and the ones they do not. Nothing is ranked, scored or recommended, and every response carries the notice that none of it is legal or tax advice. `as_of` reads the approved rules of another day than today, and `rules_as_of` says which day they were read for; what people looked up keeps its own days. The dissolution cell carries its `steps` in order, each with its own cost and day, and `takes`, how long the whole of it lasts, which is stated and never added up from the steps; a step nobody has priced refuses the total. Every entry of `risks` is marked `potential` and names where it was read, and what it could cost is what the approved rule it names charges on `rules_as_of`, withheld from a reader who may not see exposure. `source` is the official text on file a finding was read from, with its version, its day, where it opens and whether somebody accepted it (`is_accepted`, `standing`); it is null where whoever wrote the finding named none.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47600,7 +47994,7 @@
         "/api/v1/legal/expansion-studies/{study}/recommendations": {
             "get": {
                 "operationId": "legalExpansionStudiesRecommendations",
-                "summary": "§19's recommendations for one study (R19.19), derived from that entity's own recorded facts and citing every row they rest on: each citation names the fact key, the legal_entity_facts id and the provenance, and never the value, because a citation is checkable without it and some fact kinds are sensitive. Facts whose provenance is ai_proposed are excluded from the derivation and listed separately as awaiting review. Every recommendation is an observation about the record — an activity or market claimed and not verified to §15's standard, target markets the study declares with no market or customer-country fact on file, a declared headcount beside a recorded employee count — and none states what any law requires. A study about a company that does not exist yet, or an entity with no fact recorded to the standard a conclusion may be drawn from, says so rather than returning an empty list of recommendations as though none were needed.",
+                "summary": "What to find out or do next after a study: `about_the_places` for the places it compares, and `recommendations` for what the company's own file leaves open. `about_the_places.places` lists the places in the order the study names them, each with its remarks; `together` holds the remarks about several places at once. They are drawn from the comparison this reader is given, so an amount the reader may not see is not hinted at, and they are given for a company nobody has formed as well. Every remark has a `key`, the subjects of the comparison it is about, a sentence in both languages and `rests_on`: what the study asks (`asked`), what somebody found with the day and the place it was read and the official text behind it, accepted or not (`finding`), an approved rule with its version and texts (`rule`), what is on file of the place itself (`place`), and a checked fact of the company's file (`fact`), named by its key, id and provenance and never by its value. What a model proposed is never reasoned from and is named as waiting to be checked. No remark says that a place is allowed, safe or better than another, and a place with no remark has not been approved of. `recommendations` rests on the company's own recorded facts alone: an activity claimed and not checked, a market the study names that is not on file, a number of employees that differs from the one on file, proposals nobody has reviewed. A study about a company nobody has formed, or one with no checked fact, says so there. `as_of` reads the approved rules of another day than today, as the comparison does.",
                 "tags": [
                     "Analytics"
                 ],
@@ -52306,6 +52700,406 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/exchange-rates": {
+            "get": {
+                "operationId": "legalJurisdictionsExchangeRatesIndex",
+                "summary": "The exchange rates the authority of a place publishes, list by list, newest first: each rate the way it was printed with the days it holds for, the text it was read from, whether that text is accepted and compared, and who recorded, decided and took back what. They are apart from the rates that come from Odoo, and a rule that asks for them is worked out with nothing else.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalJurisdictionsExchangeRatesStore",
+                "summary": "Copy a list of published rates from an official text. Nothing is worked out from it before somebody approved it. Refused with the currencies and the day where a list has two rates for one day.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/exchange-rates/{list}": {
+            "put": {
+                "operationId": "legalJurisdictionsExchangeRatesUpdate",
+                "summary": "Correct a list nobody decided on yet, all of its rates at once. One that was decided on is taken back and recorded again.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "list",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/exchange-rates/{list}/approve": {
+            "post": {
+                "operationId": "legalJurisdictionsExchangeRatesApprove",
+                "summary": "Put a list in use. Its text has to be accepted and compared with the original, and no other list in use may have a rate for the same pair and day. Where a second person is needed the request waits for them.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "list",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_rules"
+                ],
+                "description": "Requires: legal.view, legal.approve_rules. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/exchange-rates/{list}/refuse": {
+            "post": {
+                "operationId": "legalJurisdictionsExchangeRatesRefuse",
+                "summary": "Say no to a list, with the reason. It stays on record and no figure rests on it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "list",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_rules"
+                ],
+                "description": "Requires: legal.view, legal.approve_rules. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/exchange-rates/{list}/withdraw": {
+            "post": {
+                "operationId": "legalJurisdictionsExchangeRatesWithdraw",
+                "summary": "Take a list out of use because it was wrong, with the reason. What was worked out from it keeps naming it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "list",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_rules"
+                ],
+                "description": "Requires: legal.view, legal.approve_rules. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/jurisdictions/{jurisdiction}/forms-of-company": {
             "get": {
                 "operationId": "legalJurisdictionsFormsOfCompany",
@@ -52495,7 +53289,7 @@
         "/api/v1/legal/jurisdictions/{jurisdiction}/research/{subject}": {
             "put": {
                 "operationId": "legalJurisdictionsResearchRecord",
-                "summary": "Record what somebody found out about a place on one subject of the expansion advisor: a cost, a limit, a requirement. It needs the day it was read and where, and is refused without either. A place has one answer to each subject, so a later finding replaces the earlier one, whose text stays in the audit log; one read on an earlier day than the one on file is refused. Taxes and reliefs are not written here: they are read from the approved rules of the place. The way out of a place may be written step by step, with the days a step takes and what it costs where that is known, and `days_low` and `days_high` say how long the whole takes. Each entry of `risks` needs a subject, a severity, both languages and where it was read; an amount beside one is refused, and `legal_rule_id` names an approved penalty rule of the place instead. Costs `legal.manage_jurisdictions`.",
+                "summary": "Record what somebody found out about a place on one subject of the expansion advisor: a cost, a limit, a requirement. It needs the day it was read and where, and is refused without either. A place has one answer to each subject, so a later finding replaces the earlier one, whose text stays in the audit log; one read on an earlier day than the one on file is refused. Taxes and reliefs are not written here: they are read from the approved rules of the place. The way out of a place may be written step by step, with the days a step takes and what it costs where that is known, and `days_low` and `days_high` say how long the whole takes. Each entry of `risks` needs a subject, a severity, both languages and where it was read; an amount beside one is refused, and `legal_rule_id` names an approved penalty rule of the place instead. `assumptions` lists what the finding takes for granted, each as `en` and `ar`, and `legal_source_version_id` names the official text on file it was read from; the finding is replaced whole, so one sent without them has none afterwards. Costs `legal.manage_jurisdictions`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -52987,6 +53781,9 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"

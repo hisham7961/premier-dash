@@ -55,7 +55,8 @@ final class RuleGrammar
             'registrations' => RuleWords::offered('registered_for', LegalRegistrationKind::KNOWN),
             'wheres' => RuleWords::offered('entity_where_asked', EntityAttribute::WHERES),
             'forms' => array_map(static fn (array $form): array => [
-                'code' => $form['code'], 'en' => $form['name'], 'ar' => $form['name_ar'], 'country' => $form['country'],
+                'code' => $form['code'], 'en' => $form['name'], 'ar' => $form['name_ar'],
+                'country' => $form['country'], 'is_invented' => $form['is_invented'],
             ], FormsOfCompany::onFile()),
             'records' => [
                 RuleInputs::FROM_FACT => self::facts(),
