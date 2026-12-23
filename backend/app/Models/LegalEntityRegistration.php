@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
@@ -23,9 +24,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * obligations hanging off them differ. A single `tax_number` column on the entity would collapse
  * them and quietly answer the wrong question for every entity registered more than once.
  *
- * `filing_period_days` is days rather than a named period so a jurisdiction with a 61-day cycle is
- * expressible, and is null where the cycle is event-driven or simply not researched. §9 requires
- * those to be distinguishable from annual: "no implicit conversion of unknown to not applicable."
+ * How often the authority asks for a return is a `filing_frequency`, one of the lengths authorities
+ * give, or a number of days in `filing_period_days` where it is none of them, so a cycle of 61 days can
+ * be written down. Both are empty where nobody has read it anywhere, which is not a yearly return.
+ * `filing_periods_from` is a day one of its periods begins. The periods of its returns are read from
+ * these by {@see FilingCycles}.
  */
 class LegalEntityRegistration extends Model
 {
@@ -56,6 +59,7 @@ class LegalEntityRegistration extends Model
             'effective_from' => 'date',
             'effective_to' => 'date',
             'filing_period_days' => 'integer',
+            'filing_periods_from' => 'date',
             'group_registration' => 'boolean',
             'verified_at' => 'datetime',
         ];

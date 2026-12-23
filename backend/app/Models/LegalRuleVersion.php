@@ -77,6 +77,9 @@ class LegalRuleVersion extends Model
     /** The statuses an answer may be drawn from. A superseded version answers a past question. */
     public const READABLE = [self::ACTIVE, self::SUPERSEDED];
 
+    /** The words for a rule nobody could write: its law could not be had, or cannot be held here. */
+    public const WITHOUT_LAW = [self::UNAVAILABLE, self::UNSUPPORTED];
+
     /** Written by a person who takes responsibility for it. */
     public const HUMAN = 'human';
 

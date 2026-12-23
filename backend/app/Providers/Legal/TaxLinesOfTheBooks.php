@@ -30,9 +30,9 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
 
     public function __construct(private RecordSets $books) {}
 
-    public function charged(bool $onSales, array $companies, string $from, string $to, bool $naming = false): Collection
+    public function charged(bool $onSales, array $companies, string $from, string $to, bool $naming = false, ?array $documents = null): Collection
     {
-        return $this->lines($onSales, $companies, $from, $to)
+        return $this->lines($onSales, $companies, $from, $to, $documents)
             ->selectRaw(self::CODE.' as code, f.invoice_date as date, f.company_id, '.self::added($onSales ? self::SOLD : self::BOUGHT, $naming))
             ->groupByRaw(self::CODE.', f.invoice_date, f.company_id')
             ->orderBy('f.invoice_date')
@@ -45,11 +45,11 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
      * are nought and both are lost, so the two are told apart by that sign: where the tax is declared a
      * reverse charge, and where one document carries it with both signs.
      */
-    public function onPurchases(array $companies, string $from, string $to, bool $naming = false): Collection
+    public function onPurchases(array $companies, string $from, string $to, bool $naming = false, ?array $documents = null): Collection
     {
         $oneTax = '(partition by f.invoice_id, coalesce(f.tax_odoo_id, -f.id))';
 
-        $lines = $this->lines(false, $companies, $from, $to)
+        $lines = $this->lines(false, $companies, $from, $to, $documents)
             ->leftJoin('tax_category_assignments as declared', 'declared.tax_id', '=', 'f.tax_id')
             ->selectRaw('f.id, f.company_id, f.invoice_date, f.move_type, f.sign, f.tax_amount_company, f.base_amount_company')
             ->selectRaw(self::CODE.' as code, declared.category, f.tax_amount_company < 0 as is_the_opposite_sign')
@@ -70,10 +70,11 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
             ->get();
     }
 
-    public function missing(bool $onSales, array $companies, string $from, string $to): int
+    public function missing(bool $onSales, array $companies, string $from, string $to, ?array $documents = null): int
     {
         return DB::table('invoices as document')
             ->whereIn('document.company_id', $companies)
+            ->when($documents !== null, static fn (Builder $those): Builder => $those->whereIntegerInRaw('document.id', $documents))
             ->whereNull('document.removed_at')
             ->where('document.state', 'posted')
             ->whereIn('document.move_type', self::types($onSales))
@@ -86,10 +87,15 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
             ->count();
     }
 
-    /** @param  list<int>  $companies */
-    private function lines(bool $onSales, array $companies, string $from, string $to): Builder
+    /**
+     * @param  list<int>  $companies
+     * @param  list<int>|null  $documents
+     */
+    private function lines(bool $onSales, array $companies, string $from, string $to, ?array $documents): Builder
     {
-        return $this->books->rows(FactSource::TAX_LINES, $companies, $from, $to)->whereIn('f.move_type', self::types($onSales));
+        return $this->books->rows(FactSource::TAX_LINES, $companies, $from, $to)
+            ->whereIn('f.move_type', self::types($onSales))
+            ->when($documents !== null, static fn (Builder $those): Builder => $those->whereIntegerInRaw('f.invoice_id', $documents));
     }
 
     /** @return list<string> */

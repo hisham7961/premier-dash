@@ -67,21 +67,39 @@ final readonly class WorkWanted
         $owner = $duty->owner;
         $holder = $owner !== null && WorkHolder::problems($owner, (int) $entity->id) === [] ? $owner : $by;
         $locale = OfficerProposals::localeOf($holder);
-        $place = $duty->jurisdiction;
-        $topic = (string) $duty->topic;
-        $words = $kind === Task::OBLIGATION_FILING ? 'due' : 'undecided';
 
         return $this->board->openFor($duty, $kind, [
-            'title' => (string) __('legal_acts.work.'.$words.'.title', [
-                'what' => (RuleCitation::topics()[$topic] ?? [$locale => $topic])[$locale],
-                'period' => (string) $duty->period_key,
-                'place' => $place === null ? OfficerWords::plain('nowhere_stated', $locale) : (string) ($locale === 'ar' ? ($place->name_ar ?: $place->name) : $place->name),
-            ], $locale),
-            'detail' => (string) __('legal_acts.work.'.$words.'.detail', [], $locale),
+            'title' => self::called($duty, $kind)[$locale],
+            'detail' => (string) __('legal_acts.work.'.self::words($kind).'.detail', [], $locale),
             'target_on' => $duty->due_on?->toDateString(),
             'origin' => $origin,
             'legal_officer_run_id' => $officerRunId,
         ], $by, WorkHolder::problems($holder, (int) $entity->id) === [] ? $holder : null);
+    }
+
+    /**
+     * What the work of a duty is called. It is kept in the language of whoever it is given to, and other
+     * people read of it too.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public static function called(LegalObligation $duty, string $kind): array
+    {
+        $topic = (string) $duty->topic;
+        $what = RuleCitation::topics()[$topic] ?? ['en' => $topic, 'ar' => $topic];
+        $place = $duty->jurisdiction;
+        $say = static fn (string $locale, ?string $where): string => (string) __('legal_acts.work.'.self::words($kind).'.title', [
+            'what' => $what[$locale],
+            'period' => (string) $duty->period_key,
+            'place' => $place === null ? OfficerWords::plain('nowhere_stated', $locale) : (string) $where,
+        ], $locale);
+
+        return ['en' => $say('en', $place?->name), 'ar' => $say('ar', $place?->name_ar ?: $place?->name)];
+    }
+
+    private static function words(string $kind): string
+    {
+        return $kind === Task::OBLIGATION_FILING ? 'due' : 'undecided';
     }
 
     /** @return Collection<int, LegalObligation> */

@@ -16,6 +16,7 @@ export const documentWords = (over = {}) => ({
             unclassified: both('Unclassified', 'غير مصنَّف'),
         },
         expirable_categories: ['commercial_licence'],
+        may_end_categories: ['commercial_licence', 'contract', 'unclassified'],
         sensitive_categories: ['contract'],
         states: ['active', 'superseded', 'retired'],
         expiry_positions: ['lapsed', 'lapsing', 'current', 'unknown'],

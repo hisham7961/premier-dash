@@ -47,7 +47,7 @@ final class RiskClosure
     public function request(LegalRisk $risk, string $to, ?string $note, User $by): array
     {
         $note = blank($note) ? null : trim((string) $note);
-        $problems = $this->register->problemsWithClosing($risk, $to, $note);
+        $problems = $this->mayNotCloseIt($risk, $by) ?: $this->register->problemsWithClosing($risk, $to, $note);
 
         if ($problems !== []) {
             return [null, $problems];
@@ -114,7 +114,9 @@ final class RiskClosure
             ]];
         }
 
-        $problems = $risk->isClosed() ? ['the_risk_is_closed'] : $this->register->problemsWithClosing($risk, $to, $note);
+        $problems = $risk->isClosed()
+            ? ['the_risk_is_closed']
+            : ($this->mayNotCloseIt($risk, $by) ?: $this->register->problemsWithClosing($risk, $to, $note));
 
         if ($problems !== []) {
             return [null, $problems, null];
@@ -133,6 +135,12 @@ final class RiskClosure
                 ? [null, $problems, null]
                 : [$this->register->closeOn($risk, $spent, $to, $note, $by), [], null];
         });
+    }
+
+    /** @return list<string> */
+    private function mayNotCloseIt(LegalRisk $risk, User $by): array
+    {
+        return $this->register->whoLowered($risk) === (int) $by->id ? ['whoever_lowered_it_does_not_close_it'] : [];
     }
 
     /**
@@ -175,6 +183,7 @@ final class RiskClosure
             // Both halves of it, so that a page can say "somebody else has to answer this" to the
             // one who asked and "you may not answer this" to the one without the permission.
             'you_asked' => $approval !== null && (int) $approval->requested_by === (int) $reader->id,
+            'you_lowered_it' => $this->register->whoLowered($risk) === (int) $reader->id,
             'may_decide' => $approval !== null
                 && $approval->isPending()
                 && (int) $approval->requested_by !== (int) $reader->id

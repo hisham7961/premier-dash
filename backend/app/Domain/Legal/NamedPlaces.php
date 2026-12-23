@@ -26,9 +26,10 @@ final class NamedPlaces
     {
         $all = self::registry();
         $covered = self::among($all, $ids);
+        $asked = $ids ?? $all->keys()->diff(Jurisdiction::idsSwitchedOff())->all();
 
         return $all
-            ->filter(static fn (Jurisdiction $place): bool => $ids === null ? (bool) $place->is_active : in_array((int) $place->id, $ids, true))
+            ->filter(static fn (Jurisdiction $place): bool => in_array((int) $place->id, $asked, true))
             ->map(static fn (Jurisdiction $place): array => [
                 'id' => (int) $place->id,
                 'name' => (string) $place->name,
@@ -77,6 +78,6 @@ final class NamedPlaces
     /** @return Collection<int, Jurisdiction> the registry is a list of places, and a short one */
     private static function registry(): Collection
     {
-        return Jurisdiction::query()->orderBy('id')->get(['id', 'parent_id', 'name', 'name_ar', 'is_active'])->keyBy('id')->toBase();
+        return Jurisdiction::query()->orderBy('id')->get(['id', 'parent_id', 'name', 'name_ar'])->keyBy('id')->toBase();
     }
 }

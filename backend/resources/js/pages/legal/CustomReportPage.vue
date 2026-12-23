@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import CustomReportForm from '../../components/legal/filings/CustomReportForm.vue';
 import DataTable from '../../components/DataTable.vue';
+import EstimateMark from '../../components/EstimateMark.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FileNeeds from '../../components/FileNeeds.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
@@ -28,6 +29,7 @@ import { isFigure, madeOf } from '../../lib/customReports.js';
 import { tokenOf } from '../../lib/download.js';
 import { formatName } from '../../lib/filings.js';
 import { formatBucket, formatDateRange, formatList, formatNumber } from '../../lib/format.js';
+import { isAvailable } from '../../lib/metric.js';
 import { decimalsOf, formatDecimal, formatPercent } from '../../lib/money.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
@@ -62,7 +64,12 @@ const columns = computed(() => ran.data.value.data.columns.map((column, index) =
     nowrap: column.type === 'date',
     primary: index === 0,
 })));
-const rows = computed(() => ran.data.value.data.rows.map((cells, index) => ({ id: index, ...cells })));
+// A cell is what the file says, and the figure behind it says whether it was measured.
+const rows = computed(() => ran.data.value.data.rows.map((cells, index) => {
+    const figures = ran.data.value.data.figures?.[index] ?? [];
+
+    return { id: index, figures, ...cells.map((cell, at) => (isAvailable(figures[at]) ? String(figures[at].value) : cell)) };
+}));
 
 const printed = {
     money: (value) => formatDecimal(value, { decimals: decimalsOf(value), locale: locale.value }),
@@ -73,6 +80,7 @@ const printed = {
 printed.decimal = printed.quantity;
 
 const notes = computed(() => [
+    ...(meta.value.notes ?? []),
     meta.value.total > rows.value.length && t('legal.filing.reports.firstRows', { shown: formatNumber(rows.value.length, { locale: locale.value }), all: formatNumber(meta.value.total, { locale: locale.value }) }),
     t('legal.filing.reports.draft'),
 ].filter(Boolean));
@@ -118,10 +126,10 @@ const take = () => download(async () => exportsApi.download(tokenOf((await api.e
 
         <PageSection :title="t('legal.filing.reports.rows')" framed>
           <DataTable :columns="columns" :rows="rows" :empty-text="t('legal.filing.reports.noRows')">
-            <template v-for="column in columns" :key="column.key" #[`cell-${column.key}`]="{ value }">
+            <template v-for="column in columns" :key="column.key" #[`cell-${column.key}`]="{ row, value }">
               <template v-if="value === null || value === ''">—</template>
               <template v-else-if="column.type === 'date'">{{ formatBucket(value, one.grain, locale, { long: true }) }}</template>
-              <template v-else-if="column.numeric && isFigure(value)">{{ printed[column.type](value) }}</template>
+              <span v-else-if="column.numeric && isFigure(value)" class="known">{{ printed[column.type](value) }} <EstimateMark :metric="row.figures[column.key]" /></span>
               <span v-else-if="column.numeric" class="why"><bdi>{{ value }}</bdi></span>
               <bdi v-else>{{ value }}</bdi>
             </template>
@@ -138,5 +146,6 @@ const take = () => download(async () => exportsApi.download(tokenOf((await api.e
 
 <style scoped>
 .take { margin-block-start: 14px; }
+.known { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 5px; }
 .why { display: inline-block; max-width: 22ch; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); white-space: normal; }
 </style>

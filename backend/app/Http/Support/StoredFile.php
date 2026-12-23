@@ -17,8 +17,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 final class StoredFile
 {
-    /** Not findings about the file. It was set aside, or its time was up. */
-    private const EXPECTED = ['quarantined:file', 'integrity:bytes_discarded'];
+    /** Not findings about the file. It was set aside, its scan has not come yet, or its time was up. */
+    private const EXPECTED = ['quarantined:file', 'waiting:scan', 'integrity:bytes_discarded'];
 
     public static function stream(AiAttachment $file, string $bytes): StreamedResponse
     {
@@ -42,6 +42,7 @@ final class StoredFile
     {
         $why = match ($problem) {
             'quarantined:file' => AttachmentRefused::quarantined()->said,
+            'waiting:scan' => AttachmentRefused::awaitsItsScan()->said,
             'integrity:bytes_discarded' => [
                 'en' => 'The file was removed when the period it had to be kept for ended. What was recorded about it stays.',
                 'ar' => 'أُزيل الملف بانتهاء المدة المقرَّرة لحفظه، وبقي ما سُجِّل عنه.',

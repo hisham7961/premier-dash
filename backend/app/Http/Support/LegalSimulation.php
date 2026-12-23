@@ -6,22 +6,29 @@ namespace App\Http\Support;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\FactSource;
+use App\Domain\Intelligence\HistoricalCoverage;
 use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\LawOfAPlace;
+use App\Domain\Legal\Simulation\BooksInHand;
 use App\Domain\Legal\Simulation\GoverningRules;
 use App\Domain\Legal\Simulation\LawfulPlanning;
 use App\Domain\Legal\Simulation\LegalScenarioDefinition;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Domain\Legal\Simulation\ProfitTax;
 use App\Domain\Legal\Simulation\RuleSource;
+use App\Domain\Legal\Simulation\ScenarioEffect;
 use App\Domain\Legal\Simulation\ScenarioOutcome;
 use App\Domain\Legal\Simulation\ScenarioOutflows;
 use App\Domain\Legal\Simulation\ScenarioRecord;
@@ -30,10 +37,14 @@ use App\Domain\Legal\Simulation\ScenarioSensitivity;
 use App\Domain\Legal\Simulation\ScenarioThresholds;
 use App\Domain\Legal\Simulation\SimulatedBasis;
 use App\Domain\Legal\Simulation\SimulationDisclosure;
+use App\Domain\Legal\Simulation\StatedRate;
+use App\Domain\Legal\Simulation\SupposedAmount;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Closure;
 
 /**
@@ -50,6 +61,9 @@ use Closure;
  * the law recognises. A scenario about no entity is answered from the companies the reader is
  * looking at, and says which period its figures cover. Either way they are one Odoo account's books:
  * what two of them come to together is not worked out, here or anywhere else.
+ *
+ * What a scenario does to the companies in view together stands beside what it does to its own, for a
+ * reader who may see companies as one figure, and nowhere in place of it.
  */
 final class LegalSimulation
 {
@@ -62,6 +76,7 @@ final class LegalSimulation
         private readonly LawfulPlanning $planning = new LawfulPlanning,
         private readonly ScenarioSensitivity $sensitivity = new ScenarioSensitivity,
         private readonly ProfitTax $profitTax = new ProfitTax,
+        private readonly ScenarioEffect $effects = new ScenarioEffect,
         private readonly LawOfAPlace $rules = new LawOfAPlace,
         private readonly ActivityNames $activities = new ActivityNames,
     ) {}
@@ -103,7 +118,7 @@ final class LegalSimulation
         return [
             'answer' => [
                 ...$outcome,
-                'assumptions' => [...self::supposedOfTheBooks($legal, $financial), ...$outcome['assumptions']],
+                'assumptions' => [...self::supposedOfTheBooks($legal, $financial, self::setting($legal, $financial, $context, $record)), ...$outcome['assumptions']],
                 'optimization' => $planning,
                 'financial' => $figures,
                 'sensitivity' => $sensitivity,
@@ -120,11 +135,12 @@ final class LegalSimulation
      *
      * Whoever may read the question may read these. What they come to is another matter.
      *
+     * @param  array{companies: list<int>, currency: string, from: string, to: string}  $setting
      * @return list<array{input: string, label: string, label_ar: string, kind: string, value: mixed, says: null, says_ar: null}>
      */
-    private static function supposedOfTheBooks(LegalScenarioDefinition $legal, ScenarioDefinition $financial): array
+    private static function supposedOfTheBooks(LegalScenarioDefinition $legal, ScenarioDefinition $financial, array $setting): array
     {
-        if (! in_array($legal->type, [LegalScenarioType::SALES_GROWTH, LegalScenarioType::RELOCATION], true)) {
+        if (! self::startsFromTheBooks($legal)) {
             return [];
         }
 
@@ -133,16 +149,56 @@ final class LegalSimulation
         ];
         $changes = $legal->type === LegalScenarioType::SALES_GROWTH ? $financial->assumptions : [];
         $levers = Lever::catalogue();
-        $over = $financial->dateRange();
 
         return [
             ...array_map(static fn (Assumption $one): array => $line(
                 $one->lever, $levers[$one->lever]['en'], $levers[$one->lever]['ar'], 'change', $one->changePercent,
             ), array_values($changes)),
-            $line('period', 'From the figures of', 'من أرقام المدة', 'period', [
-                'from' => $over->start->toDateString(), 'to' => $over->end->toDateString(),
-            ]),
+            $line('period', 'From the figures of', 'من أرقام المدة', 'period', ['from' => $setting['from'], 'to' => $setting['to']]),
         ];
+    }
+
+    /** More sales, and sales moved from one company to another. Every other kind supposes its own figures. */
+    private static function startsFromTheBooks(LegalScenarioDefinition $legal): bool
+    {
+        return in_array($legal->type, [LegalScenarioType::SALES_GROWTH, LegalScenarioType::RELOCATION], true);
+    }
+
+    /**
+     * What a scenario is set against: the companies in view, what they are shown in together, and the
+     * days their figures cover.
+     *
+     * Kept with the run. "Last month" is another month when the run is worked out again, and its
+     * reader may be looking at other companies by then.
+     *
+     * @return array{companies: list<int>, currency: string, from: string, to: string}
+     */
+    private static function setting(LegalScenarioDefinition $legal, ScenarioDefinition $financial, MetricContext $context, ScenarioRecord $record): array
+    {
+        /** @var array{companies: list<int>, currency: string, from: string, to: string} */
+        return $record->remember('setting', static function () use ($legal, $financial, $context): array {
+            $companies = $context->companyIds;
+            sort($companies);
+            $over = self::startsFromTheBooks($legal) ? $financial->dateRange() : self::yearBefore($legal->day());
+
+            return [
+                'companies' => $companies,
+                'currency' => $context->reportingCurrency,
+                'from' => $over->startDate(),
+                'to' => $over->endDate(),
+            ];
+        });
+    }
+
+    /**
+     * The last whole year before a day, because a year is what a profit is taxed on. A day that has
+     * not come yet has no figures behind it, so the year then ends yesterday.
+     */
+    private static function yearBefore(CarbonImmutable $day): DateRange
+    {
+        $first = CarbonImmutable::parse(min($day->toDateString(), BusinessTime::today()->toDateString()))->subYearNoOverflow();
+
+        return DateRange::of($first, $first->addYearNoOverflow()->subDay());
     }
 
     /**
@@ -157,21 +213,53 @@ final class LegalSimulation
         RuleSource $rules,
         ScenarioRecord $record,
     ): array {
-        $run = new ScenarioRun($legal, $disclosure, $rules, $entity, $record, $this->restated($legal, $financial, $disclosure, $record), $this->activities);
+        $setting = self::setting($legal, $financial, $context, $record);
+        $context = $context->withRange(DateRange::of($setting['from'], $setting['to']));
+        $run = new ScenarioRun($legal, $disclosure, $rules, $entity, $record, $this->restated($legal, $financial, $disclosure, $setting, $record), $this->activities);
 
-        return match ($legal->type) {
-            LegalScenarioType::SALES_GROWTH => $this->growth($run, $financial, $context),
-            LegalScenarioType::RELOCATION => [$this->outcomes->for($legal, run: $run), $this->moved($run, $financial, $context)],
+        [$outcome, $figures] = match ($legal->type) {
+            LegalScenarioType::SALES_GROWTH => $this->growth($run, $financial, $context, $setting),
+            LegalScenarioType::RELOCATION => [$this->outcomes->for($legal, run: $run), $this->moved($run, $financial, $context, $setting)],
             default => [$this->outcomes->for($legal, run: $run), null],
         };
+
+        $effect = $this->effects->of($run, $outcome, $figures, $this->booksInHand($run, $context, $setting));
+
+        return [$this->outcomes->withEffect($run, $outcome, $effect), $figures];
+    }
+
+    /**
+     * The books, as ways to ask for them: a scenario that states nothing to set against them opens
+     * none.
+     *
+     * @param  array{companies: list<int>, currency: string, from: string, to: string}  $setting
+     */
+    private function booksInHand(ScenarioRun $run, MetricContext $context, array $setting): BooksInHand
+    {
+        // Whatever a finance simulation costs to be shown, this costs as well.
+        $behind = fn (Closure $figures): array|Metric => $run->disclosure->figures && $run->disclosure->simulations
+            ? $figures()
+            : $run->disclosure->simulated(static fn (): Metric => self::outOfReach());
+
+        return new BooksInHand(
+            $context->range->start,
+            $context->range->end,
+            $setting['companies'],
+            $setting['currency'],
+            $context->can(Permissions::REPORTS_VIEW_COMBINED),
+            fn (LegalEntity $entity): array|Metric => $behind(fn (): array|Metric => $this->baseline($run, $entity, null, $context, $setting)),
+            fn (): array|Metric => $behind(fn (): array|Metric => $this->baseline($run, null, $setting['currency'], $context, $setting)),
+            $run->definition->type === LegalScenarioType::RELOCATION ? $this->betweenTheTwo($run->definition, $setting, $run->record) : null,
+        );
     }
 
     /**
      * More sales, a different price: the engine's figures, the tax on them, and the limits they reach.
      *
+     * @param  array{companies: list<int>, currency: string, from: string, to: string}  $setting
      * @return array{0: array<string, mixed>, 1: array<string, mixed>}
      */
-    private function growth(ScenarioRun $run, ScenarioDefinition $financial, MetricContext $context): array
+    private function growth(ScenarioRun $run, ScenarioDefinition $financial, MetricContext $context, array $setting): array
     {
         $why = $this->cannotSimulate($run, $financial);
 
@@ -179,8 +267,7 @@ final class LegalSimulation
             return $this->withoutFigures($run, $why);
         }
 
-        $context = $context->withRange($financial->dateRange());
-        $baseline = $this->baseline($run, $run->entity, $financial, $context);
+        $baseline = $this->baseline($run, $run->entity, $financial->currency, $context, $setting);
 
         if ($baseline instanceof Metric) {
             return $this->withoutFigures($run, $baseline);
@@ -197,10 +284,10 @@ final class LegalSimulation
                 $money?->toDecimalString(),
                 $money?->currency,
                 $run,
-                ['from' => $context->range->start->toDateString(), 'to' => $context->range->end->toDateString()],
+                ['from' => $setting['from'], 'to' => $setting['to']],
                 $simulation['statutory_tax'],
             ),
-            [...$simulation, 'period' => ['from' => $context->range->start->toDateString(), 'to' => $context->range->end->toDateString()]],
+            [...$simulation, 'period' => ['from' => $setting['from'], 'to' => $setting['to']]],
         ];
     }
 
@@ -218,9 +305,10 @@ final class LegalSimulation
     /**
      * Sales moved between two companies: the six figures of each, before and after.
      *
+     * @param  array{companies: list<int>, currency: string, from: string, to: string}  $setting
      * @return array<string, mixed>
      */
-    private function moved(ScenarioRun $run, ScenarioDefinition $financial, MetricContext $context): array
+    private function moved(ScenarioRun $run, ScenarioDefinition $financial, MetricContext $context, array $setting): array
     {
         $why = $this->cannotSimulate($run, $financial);
 
@@ -228,12 +316,11 @@ final class LegalSimulation
             return ['revenue' => $why];
         }
 
-        $context = $context->withRange($financial->dateRange());
         $sides = [];
 
         foreach (['from', 'to'] as $side) {
             $entity = $this->party($run->definition, $side);
-            $figures = $entity === null ? self::outOfReach() : $this->baseline($run, $entity, $financial, $context);
+            $figures = $entity === null ? self::outOfReach() : $this->baseline($run, $entity, $financial->currency, $context, $setting);
 
             if ($figures instanceof Metric) {
                 return ['revenue' => $figures, 'side' => $side];
@@ -248,9 +335,72 @@ final class LegalSimulation
                 $sides['to'],
                 (string) $run->definition->decimal('moved_share_percent'),
                 $this->areAddable($run->definition),
+                $this->inTheOthersMoney($run->definition, $setting, $run->record),
             ),
-            'period' => ['from' => $context->range->start->toDateString(), 'to' => $context->range->end->toDateString()],
+            'period' => ['from' => $setting['from'], 'to' => $setting['to']],
         ];
+    }
+
+    /**
+     * The rate between the two companies of a move, where they keep their books in different
+     * currencies and one is stated.
+     *
+     * @param  array{companies: list<int>, currency: string, from: string, to: string}  $setting
+     */
+    private function betweenTheTwo(LegalScenarioDefinition $legal, array $setting, ScenarioRecord $record): ?StatedRate
+    {
+        $currencies = [];
+
+        foreach (['from', 'to'] as $side) {
+            $entity = $this->party($legal, $side);
+            $currencies[] = $entity === null ? null : EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
+        }
+
+        [$from, $to] = $currencies;
+
+        return $from === null || $to === null || $from === $to ? null : $this->rateFor($legal, $from, $to, $setting, $record);
+    }
+
+    /**
+     * What the author typed for it, or else what is kept in Odoo for the last day of the figures.
+     *
+     * @param  array{companies: list<int>, currency: string, from: string, to: string}  $setting
+     */
+    private function rateFor(LegalScenarioDefinition $legal, string $from, string $to, array $setting, ScenarioRecord $record): ?StatedRate
+    {
+        $typed = $legal->decimal('rate_between_the_two');
+
+        if ($typed !== null) {
+            return StatedRate::typed($from, $to, $typed);
+        }
+
+        $companies = [];
+
+        foreach (['from', 'to'] as $side) {
+            $entity = $this->party($legal, $side);
+            $companies = [...$companies, ...($entity === null ? [] : EntityBooks::verifiedCompanies($entity))];
+        }
+
+        sort($companies);
+
+        return StatedRate::onFile($record, $from, $to, CarbonImmutable::parse($setting['to']), array_values(array_unique($companies)));
+    }
+
+    /**
+     * What leaves one company, in the money of the other. As it was where no rate is stated, which
+     * the engine then says.
+     *
+     * @param  array{companies: list<int>, currency: string, from: string, to: string}  $setting
+     * @return Closure(Metric, string): Metric
+     */
+    private function inTheOthersMoney(LegalScenarioDefinition $legal, array $setting, ScenarioRecord $record): Closure
+    {
+        return function (Metric $amount, string $to) use ($legal, $setting, $record): Metric {
+            $from = $amount->money()?->currency;
+            $rate = $from === null || $from === $to ? null : $this->rateFor($legal, $from, $to, $setting, $record);
+
+            return $rate === null ? $amount : $rate->convert(SupposedAmount::read($amount))->metric();
+        };
     }
 
     /**
@@ -260,15 +410,17 @@ final class LegalSimulation
      * count, and a nought there would read as room left below the limit. All of them are counted
      * then, and `untaxed` says so. Where they cannot be added up either, that is the answer.
      *
+     * @param  array{companies: list<int>, currency: string, from: string, to: string}  $setting
      * @return (Closure(LegalEntity, string, string): array{before: Metric, after: Metric, untaxed: bool})|null
      */
     private function restated(
         LegalScenarioDefinition $legal,
         ScenarioDefinition $financial,
         SimulationDisclosure $disclosure,
+        array $setting,
         ScenarioRecord $record,
     ): ?Closure {
-        if (! in_array($legal->type, [LegalScenarioType::SALES_GROWTH, LegalScenarioType::RELOCATION], true)) {
+        if (! self::startsFromTheBooks($legal)) {
             return null;
         }
 
@@ -290,7 +442,7 @@ final class LegalSimulation
             return ScenarioThresholds::holdsNothing($all) ? [$own, false] : [$all, $all->isAvailable()];
         };
 
-        return function (LegalEntity $entity, string $figure, string $window) use ($legal, $financial, $disclosure, $sold): array {
+        return function (LegalEntity $entity, string $figure, string $window) use ($legal, $financial, $disclosure, $setting, $record, $sold): array {
             [$before, $untaxed] = $sold($entity, $figure, $window);
 
             if (! in_array($figure, ScenarioRun::SOLD, true)) {
@@ -320,7 +472,12 @@ final class LegalSimulation
 
             return $simulated(fn (): Metric => $from === null
                 ? $moving
-                : $this->engine->joined($before, $this->engine->partOf($moving, $share), $this->areAddable($legal)), $untaxed || $movesUntaxed);
+                : $this->engine->joined(
+                    $before,
+                    $this->engine->partOf($moving, $share),
+                    $this->areAddable($legal),
+                    $this->inTheOthersMoney($legal, $setting, $record),
+                ), $untaxed || $movesUntaxed);
         };
     }
 
@@ -358,26 +515,30 @@ final class LegalSimulation
     /**
      * The six figures of an entity, or of the companies in view, or why they cannot be used.
      *
+     * @param  string|null  $currency  what to state them in, where it is not the books' own
+     * @param  array{companies: list<int>, currency: string, from: string, to: string}  $setting
      * @return array<string, Metric>|Metric
      */
-    private function baseline(ScenarioRun $run, ?LegalEntity $entity, ScenarioDefinition $financial, MetricContext $context): array|Metric
+    private function baseline(ScenarioRun $run, ?LegalEntity $entity, ?string $currency, MetricContext $context, array $setting): array|Metric
     {
-        $companies = $context->companyIds;
-        $currency = $financial->currency ?? $context->reportingCurrency;
+        $companies = $setting['companies'];
 
         if ($entity !== null) {
             $companies = EntityBooks::verifiedCompanies($entity);
-            $currency = $financial->currency ?? EntityBooks::currencyFor($entity, $companies) ?? $context->reportingCurrency;
+            $currency ??= EntityBooks::currencyFor($entity, $companies);
 
-            if ($companies === [] || array_diff($companies, $context->companyIds) !== []) {
+            if ($companies === []) {
+                // A scenario moves customers, stock and cash, and an entry of its own books names none of them.
+                $why = EntityBooks::whyNotOnOdoo($entity, OwnBooks::DEALINGS);
+
+                return SimulatedBasis::unavailable((string) $why->reason, (string) $why->detail, (string) $why->detailAr);
+            }
+
+            if (array_diff($companies, $setting['companies']) !== []) {
                 return SimulatedBasis::unavailable(
                     Unavailable::NO_COMPANY_IN_SCOPE,
-                    $companies === []
-                        ? 'No company is linked to this legal entity with a verified link, so it has no books here.'
-                        : 'Some of this entity\'s companies are not among the ones you are viewing, and part of its figures would not be its figures.',
-                    $companies === []
-                        ? 'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق، فلا دفاتر له هنا.'
-                        : 'بعض شركات هذا الكيان ليست ضمن ما تعرضه الآن، وجزء من أرقامه ليس أرقامه.',
+                    'Some of this entity\'s companies are not among the ones you are viewing, and part of its figures would not be its figures.',
+                    'بعض شركات هذا الكيان ليست ضمن ما تعرضه الآن، وجزء من أرقامه ليس أرقامه.',
                 );
             }
         }
@@ -388,19 +549,47 @@ final class LegalSimulation
             return $apart;
         }
 
+        $currency ??= $setting['currency'];
         $context = $context->withCompanies($companies)->withCurrency($currency);
         sort($companies);
 
         /** @var array<string, array<string, mixed>> $kept */
         $kept = $run->record->remember(
-            implode('|', ['baseline', implode(',', $companies), $context->range->start->toDateString(), $context->range->end->toDateString(), $currency]),
-            fn (): array => array_map(ScenarioRecord::fromMetric(...), $this->engine->baseline($context)),
+            implode('|', ['baseline', implode(',', $companies), $setting['from'], $setting['to'], $currency]),
+            fn (): array => array_map(
+                ScenarioRecord::fromMetric(...),
+                self::notReadBackTo($context) ?? $this->engine->baseline($context),
+            ),
         );
 
         // In the finance screen's own order, which a stored run does not keep.
         return array_combine(self::FIGURES, array_map(
             static fn (string $figure): Metric => ScenarioRecord::toMetric($kept[$figure]),
             self::FIGURES,
+        ));
+    }
+
+    /**
+     * Why these days have no figures, where the ledger has not been read back to the first of them. A
+     * year with a month missing is a lower profit, and nothing in it would say so.
+     *
+     * @return array<string, Metric>|null
+     */
+    private static function notReadBackTo(MetricContext $context): ?array
+    {
+        $heldFrom = HistoricalCoverage::importedFrom([FactSource::INCOME_LINES], $context);
+
+        if ($heldFrom === null || ! $context->range->start->lessThan($heldFrom)) {
+            return null;
+        }
+
+        $day = $heldFrom->toDateString();
+
+        return array_fill_keys(self::FIGURES, SimulatedBasis::unavailable(
+            Unavailable::BEFORE_COVERAGE,
+            'The ledger has only been read back to '.PeriodName::day($day, 'en').', so part of these days is missing.',
+            'لم يُقرأ دفتر الأستاذ إلا رجوعاً إلى '.PeriodName::day($day, 'ar').'، فجزء من هذه الأيام ناقص.',
+            ['held_from' => $day],
         ));
     }
 

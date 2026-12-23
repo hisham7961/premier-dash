@@ -32,7 +32,7 @@ import { legalPacks as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
 import { inOneLine, said } from '../../lib/legalDuty.js';
-import { versionFields, versionLine } from '../../lib/legalLaw.js';
+import { markForm, versionFields, versionLine } from '../../lib/legalLaw.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -106,7 +106,7 @@ async function act(step) {
 
     const done = await run(() => ({
         tried_out: () => api.tryOut(of, version),
-        reviewed: () => api.mark(of, version, 'reviewed'),
+        reviewed: () => api.mark(of, version, { status: 'reviewed' }),
         asked: () => api.askToPublish(of, version),
         put_out: () => api.publish(of, version, detail.value.path.approval.id),
     }[step]()));
@@ -127,6 +127,7 @@ const form = computed(() => {
         begin: () => ({ title: t('legal.law.newVersion'), action: t('legal.law.newVersion'), size: 'lg', fields, send: (body) => api.begin(id.value, body) }),
         next: () => ({ title: t('legal.law.newFrom', { name: asWritten(version.version_label) }), action: t('legal.law.newVersion'), body: t('legal.law.newFromBody'), size: 'lg', fields, held: { summary: version.summary, summary_ar: version.summary_ar }, send: (body) => api.next(id.value, version.id, body) }),
         correct: () => ({ title: t('legal.source.correctOf', { name: asWritten(version.version_label) }), action: t('app.save'), size: 'lg', fields, held: version, send: (body) => api.correctVersion(id.value, version.id, body) }),
+        mark: () => ({ ...markForm(version, detail.value.marks, words.value), send: (body) => api.mark(id.value, version.id, body) }),
         withdraw: () => ({
             title: t('legal.law.withdrawOf', { name: asWritten(version.version_label) }),
             action: t('legal.law.withdraw'),
@@ -172,11 +173,15 @@ function done(answer) {
       <ResourceState v-else-if="shown" :resource="open" :rows="6">
         <PageSection :title="t('legal.law.pathOf', { name: asWritten(shown.version_label) })">
           <template #actions>
-            <UiButton v-if="mayKeep && detail.version.may_still_change" variant="ghost" size="sm" @click="doing = 'correct'">{{ t('legal.source.correct') }}</UiButton>
+            <template v-if="mayKeep && detail.version.may_still_change">
+              <UiButton variant="ghost" size="sm" @click="doing = 'correct'">{{ t('legal.source.correct') }}</UiButton>
+              <UiButton variant="ghost" size="sm" @click="doing = 'mark'">{{ t('legal.law.mark') }}</UiButton>
+            </template>
             <UiButton variant="ghost" size="sm" :loading="fetching !== null" @click="save">{{ t('legal.law.saveFile') }}</UiButton>
             <UiButton v-if="mayDecide && shown.is_active" variant="danger" size="sm" @click="doing = 'withdraw'">{{ t('legal.law.withdraw') }}</UiButton>
           </template>
           <p v-if="inLocale(detail.version, 'summary', locale)" class="summary">{{ inLocale(detail.version, 'summary', locale) }}</p>
+          <p v-if="detail.version.status_note" class="summary">{{ said(detail.version.worded, locale) }}. <bdi>{{ detail.version.status_note }}</bdi></p>
           <p v-if="shown.withdrawn_at" class="withdrawn">{{ t('legal.law.withdrawnOn', { date: formatDate(shown.withdrawn_at, locale) }) }} <bdi>{{ shown.withdrawal_reason }}</bdi></p>
           <PathSteps v-if="detail.path" :path="detail.path" :acts="acts" :busy="busy" :refusals="refusals" @act="act" />
         </PageSection>

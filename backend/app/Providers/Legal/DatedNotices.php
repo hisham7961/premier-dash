@@ -12,6 +12,7 @@ use App\Domain\Legal\Calendar\LeadTime;
 use App\Domain\Legal\Calendar\LegalCalendar;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Modules\Due\DueNotices;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\NotificationTypes;
@@ -22,6 +23,9 @@ use Carbon\CarbonImmutable;
 
 /**
  * What somebody is told about a day on the calendar, ahead of it and once it has passed.
+ *
+ * What is still open after its day is asked about again until it is closed, at the pace `LeadTime` keeps:
+ * the morning after of everybody who may see it, and from then on first of whoever has it.
  *
  * The dates are read from the calendar, which reads them from their records, so a day that was
  * corrected is told of again under its new date and a matter that was settled is not told of at all.
@@ -41,6 +45,7 @@ final class DatedNotices
     public const TOLD = [
         'duty:falls_due' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_OBLIGATION_OVERDUE],
         'risk:act_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
+        'risk:pay_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         'case:act_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         // A hearing that is over is not something anybody failed to do.
         'case:hearing' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, null],
@@ -53,13 +58,25 @@ final class DatedNotices
         'change:takes_effect' => [NotificationTypes::LEGAL_REGULATION_CHANGED, null],
     ];
 
+    /**
+     * What is asked about for as long as it is open. A paper that ran out is said once, and so is what
+     * proved a duty: it is the duty that is open then.
+     *
+     * @var list<string> by kind and moment
+     */
+    private const FOLLOWED = ['duty:falls_due', 'risk:act_by', 'case:act_by', 'letter:answer_by', 'task:aimed_for', 'registration:runs_out'];
+
     /** How far back a passed day is still told of, to somebody who was never told. */
     private const LATE_FOR = 365;
 
     /** @var array<int, ?Jurisdiction> */
     private array $places = [];
 
-    public function __construct(private readonly LegalCalendar $calendar, private readonly EntityClock $clock) {}
+    public function __construct(
+        private readonly LegalCalendar $calendar,
+        private readonly EntityClock $clock,
+        private readonly DueNotices $registers,
+    ) {}
 
     /** @return list<Candidate> */
     public function of(LegalEntity $entity, string $type): array
@@ -72,11 +89,17 @@ final class DatedNotices
 
         $today = $this->clock->today($entity);
         // A day wider at each end: it can already be tomorrow, or still be yesterday, where a date falls.
-        $span = CalendarSpan::forEntity($entity, $today->subDays(self::LATE_FOR + 1), $today->addDays(LeadTime::STEPS[0] + 1))->withPrivileged();
+        $since = static fn (CarbonImmutable $from): CalendarSpan => CalendarSpan::forEntity($entity, $from, $today->addDays(LeadTime::STEPS[0] + 1))->withPrivileged();
+        $followed = array_map(static fn (string $day): string => explode(':', $day, 2)[0], self::FOLLOWED);
+        $elsewhere = in_array('document', $kinds, true) ? $this->registers->papersSpokenFor($entity) : [];
 
         return array_values(array_filter(array_map(
-            fn (CalendarEntry $entry): ?Candidate => $this->about($entity, $entry, $type),
-            $this->calendar->between($span, $kinds),
+            fn (CalendarEntry $entry): ?Candidate => self::isToldBy($elsewhere, $entry) ? null : $this->about($entity, $entry, $type),
+            [
+                // However long ago its day was: what is open is there, and what was closed is not.
+                ...$this->calendar->between($since($today->setDate(1900, 1, 1)), array_values(array_intersect($kinds, $followed))),
+                ...$this->calendar->between($since($today->subDays(self::LATE_FOR + 1)), array_values(array_diff($kinds, $followed))),
+            ],
         )));
     }
 
@@ -96,11 +119,22 @@ final class DatedNotices
             if ($entry->key() === $key) {
                 $left = $this->daysLeft($entity, $entry);
 
-                return ! $entry->handedIn && $left <= LeadTime::PRESSING && LeadTime::stepOf($left) === $data['step'];
+                return ! $entry->handedIn && $left <= LeadTime::PRESSING && self::stepOf($entry, $left) === $data['step']
+                    && ! self::isToldBy($entry->kind === 'document' ? $this->registers->papersSpokenFor($entity) : [], $entry);
             }
         }
 
         return false;
+    }
+
+    /**
+     * The end of a paper that an entry of a register rests on is told by the register.
+     *
+     * @param  array<string, true>  $papers  as {@see DueNotices::papersSpokenFor()} gives them
+     */
+    private static function isToldBy(array $papers, CalendarEntry $entry): bool
+    {
+        return $entry->kind === 'document' && isset($papers[$entry->id.' '.$entry->on]);
     }
 
     private function about(LegalEntity $entity, CalendarEntry $entry, string $type): ?Candidate
@@ -113,8 +147,9 @@ final class DatedNotices
         }
 
         $left = $this->daysLeft($entity, $entry);
-        $step = LeadTime::stepOf($left);
-        $passed = $step === LeadTime::PASSED;
+        $step = self::stepOf($entry, $left);
+        $passed = $left < 0;
+        $again = $passed && $step !== LeadTime::PASSED;
         $isWork = $entry->standing === DateStanding::OURS;
 
         if ($step === null || $told[$passed ? 1 : 0] !== $type || ($isWork && $entry->holderId === null)) {
@@ -122,6 +157,7 @@ final class DatedNotices
         }
 
         $matter = 'legal_date:'.$entry->key().':'.$entry->on;
+        $afterwards = $matter.':'.LeadTime::PASSED;
 
         return new Candidate(
             type: $type,
@@ -130,8 +166,8 @@ final class DatedNotices
             severity: self::severityOf($left, $isWork),
             title: self::title($entry, $left, 'en'),
             titleAr: self::title($entry, $left, 'ar'),
-            body: self::body($entity, $entry, 'en'),
-            bodyAr: self::body($entity, $entry, 'ar'),
+            body: self::body($entity, $entry, 'en', $again),
+            bodyAr: self::body($entity, $entry, 'ar', $again),
             data: array_filter([
                 'kind' => $entry->kind,
                 'record_id' => $entry->id,
@@ -139,6 +175,7 @@ final class DatedNotices
                 'on' => $entry->on,
                 'step' => $step,
                 'days_remaining' => $left,
+                'asked_again' => $again ? true : null,
                 'legal_entity_id' => (int) $entity->id,
                 'legal_risk_id' => $entry->kind === 'risk' ? $entry->id : null,
             ], static fn (mixed $value): bool => $value !== null),
@@ -153,8 +190,19 @@ final class DatedNotices
             legalEntityId: (int) $entity->id,
             alsoRequires: $entry->needs === null ? [] : [$entry->needs],
             // Taking it on ahead of the day answers the reminders and not the day itself passing unmet.
-            matter: $passed ? $matter.':'.LeadTime::PASSED : $matter,
+            matter: $passed ? $afterwards : $matter,
+            askedBefore: $again ? [$matter, $afterwards] : [],
+            firstTo: $again && $entry->holderId !== null ? [$entry->holderId] : [],
+            followsUp: $left < -self::LATE_FOR,
         );
+    }
+
+    /** What nobody has to do anything about any more is not asked about a second time. */
+    private static function stepOf(CalendarEntry $entry, int $daysLeft): ?string
+    {
+        return $daysLeft < 0 && ! in_array($entry->kind.':'.$entry->moment, self::FOLLOWED, true)
+            ? LeadTime::PASSED
+            : LeadTime::stepOf($daysLeft);
     }
 
     private static function severityOf(int $daysLeft, bool $isWork): string
@@ -175,7 +223,7 @@ final class DatedNotices
         );
     }
 
-    private static function body(LegalEntity $entity, CalendarEntry $entry, string $locale): string
+    private static function body(LegalEntity $entity, CalendarEntry $entry, string $locale, bool $again): string
     {
         $title = match (true) {
             $entry->namesSomebody || $entry->needs !== null => null,
@@ -187,7 +235,7 @@ final class DatedNotices
             'entity' => self::isolated($entity->displayName($locale)),
             'title' => self::isolated($title),
             'on' => PeriodName::day((string) $entry->on, $locale),
-        ], $locale);
+        ], $locale).($again ? ' '.__('monitoring.still_open', [], $locale) : '');
 
         // A day that is not certain is not passed on as one that is.
         return $entry->standing === DateStanding::UNCERTAIN && $entry->because !== null

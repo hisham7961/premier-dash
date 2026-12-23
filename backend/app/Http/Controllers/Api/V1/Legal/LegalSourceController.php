@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Fetch\ReadOnRequest;
 use App\Domain\Legal\Monitoring\SourceHealth;
 use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Domain\Legal\Monitoring\UncomparedTexts;
@@ -117,6 +118,7 @@ class LegalSourceController extends Controller
             ->withCount(['versions', 'changes as undecided_changes_count' => fn ($q) => $q->where('state', LegalSourceChange::OPEN)])
             ->with([
                 'reader:id,name',
+                'readingAsker:id,name',
                 'jurisdiction:id,code,level,name,name_ar,country_code',
                 'authority:id,jurisdiction_id,name,name_ar',
                 'versions' => fn ($q) => $q->orderByRaw('effective_from DESC NULLS LAST')->orderByDesc('id'),
@@ -134,6 +136,8 @@ class LegalSourceController extends Controller
 
         return response()->json([
             'data' => $this->present($row) + [
+                // Whether somebody may ask for it to be read now, and what came of it if somebody did.
+                'reading' => ReadOnRequest::standing($row),
                 'versions' => $row->versions
                     ->map(fn (LegalSourceVersion $v): array => $this->presentVersion($v, $verified->has($v->id)) + [
                         // Asked for and not yet decided, or decided and not yet used.

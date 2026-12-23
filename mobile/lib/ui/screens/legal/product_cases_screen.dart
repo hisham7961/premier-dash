@@ -24,6 +24,7 @@ import 'compliance_pieces.dart' show StateChip;
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'searched_list.dart' show bothOf;
+import 'work_pieces.dart';
 
 const _sources = ['consumer', 'healthcare_professional', 'distributor', 'authority', 'other'];
 const _severities = ['not_known', 'not_serious', 'serious', 'life_threatening', 'fatal'];
@@ -318,7 +319,7 @@ class ProductRecallScreen extends StatelessWidget {
           ],
         ),
         _Case(recall, auth: auth, filters: filters, mayWrite: mayWrite(recall), asking: asking),
-        _Work(recall, api: api, asking: asking, mayWrite: mayWrite(recall)),
+        _Work(recall, auth: auth, api: api, asking: asking, mayWrite: mayWrite(recall)),
         _Texts(
           recall,
           auth: auth,
@@ -427,9 +428,16 @@ class _Case extends StatelessWidget {
 
 /// Who has what to do about it.
 class _Work extends StatelessWidget {
-  const _Work(this.recall, {required this.api, required this.asking, required this.mayWrite});
+  const _Work(
+    this.recall, {
+    required this.auth,
+    required this.api,
+    required this.asking,
+    required this.mayWrite,
+  });
 
   final Json recall;
+  final AuthController auth;
   final ProductFilesRepository api;
   final Asking asking;
   final bool mayWrite;
@@ -484,9 +492,16 @@ class _Work extends StatelessWidget {
             lines: [
               if (task['detail'] != null) named(task['detail']),
               inTurn([
-                named(task['responsible']),
+                task['responsible'] == null
+                    ? strings('legal.duty.work.unheld')
+                    : named(task['responsible']),
                 if (task['target_on'] case final String on) '${said('dueOn')} ${formats.date(on)}',
               ]),
+            ],
+            children: [
+              ActRow([
+                handOn(strings, auth, task['hand_on'], title: task['title'] as String?),
+              ], done: (answer) => workDone(context, answer)),
             ],
           ),
       ],

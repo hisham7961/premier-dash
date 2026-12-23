@@ -9,6 +9,8 @@ use App\Domain\Legal\Rules\DutyEvent;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
+use App\Models\ProductAdverseEvent;
+use App\Models\ProductRecall;
 use Carbon\CarbonImmutable;
 
 /** One thing that happened to a company, or is about to, and the record that says so. */
@@ -72,6 +74,8 @@ final readonly class Happening
             'legal_governance_acts' => RecordPage::PAGES[LegalGovernanceAct::class].$kept['record']['id'],
             'related_parties' => '/legal/cross-border/related-parties/'.$kept['record']['id'],
             'invoices' => '/legal/cross-border/documents/'.$kept['record']['id'],
+            'product_adverse_events' => RecordPage::PAGES[ProductAdverseEvent::class].$kept['record']['id'],
+            'product_recalls' => RecordPage::PAGES[ProductRecall::class].$kept['record']['id'],
             default => null,
         };
 

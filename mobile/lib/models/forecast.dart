@@ -15,13 +15,19 @@ library;
 import 'json.dart';
 
 class ForecastHistoryPoint {
-  const ForecastHistoryPoint({required this.bucket, required this.value});
+  const ForecastHistoryPoint({required this.bucket, required this.value, this.isEstimate = false});
 
   final String bucket;
   final String value;
 
-  factory ForecastHistoryPoint.from(Map<String, dynamic> map) =>
-      ForecastHistoryPoint(bucket: '${map['bucket']}', value: '${map['value']}');
+  /// Whether nobody measured this one: a quantity of which some lines may be the cost of a sale.
+  final bool isEstimate;
+
+  factory ForecastHistoryPoint.from(Map<String, dynamic> map) => ForecastHistoryPoint(
+    bucket: '${map['bucket']}',
+    value: '${map['value']}',
+    isEstimate: map['state'] == 'estimated',
+  );
 }
 
 class ForecastPoint {
@@ -323,8 +329,10 @@ class Forecast {
     this.horizon = 0,
     this.observations = 0,
     this.bucketsNotMeasured = 0,
+    this.bucketsEstimated = 0,
     this.bucketsIncomplete = 0,
     this.bucketsDropped = 0,
+    this.notes = const [],
     this.noBaseline = const {},
     this.currency,
     this.currencyDecimals = 2,
@@ -344,6 +352,12 @@ class Forecast {
 
   /// Buckets in the window the engine could not measure at all.
   final int bucketsNotMeasured;
+
+  /// Buckets of the history whose figure is an estimate. They are among [observations].
+  final int bucketsEstimated;
+
+  /// What the history has to say of itself, in the server's own sentences, keyed by language.
+  final List<Map<String, String>> notes;
 
   /// Trailing buckets still filling up, which the server left out of both history and fit.
   final int bucketsIncomplete;
@@ -388,7 +402,12 @@ class Forecast {
       horizon: (meta['horizon'] as num?)?.toInt() ?? 0,
       observations: (meta['observations'] as num?)?.toInt() ?? 0,
       bucketsNotMeasured: (meta['buckets_not_measured'] as num?)?.toInt() ?? 0,
+      bucketsEstimated: (meta['buckets_estimated'] as num?)?.toInt() ?? 0,
       bucketsIncomplete: (meta['buckets_incomplete'] as num?)?.toInt() ?? 0,
+      notes: ((meta['notes'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((note) => note.map((key, value) => MapEntry('$key', '$value')))
+          .toList(),
       bucketsDropped: (meta['buckets_dropped'] as num?)?.toInt() ?? 0,
       noBaseline:
           (mapOf(meta['anomalies_unavailable'])['said'] as Map?)?.map(

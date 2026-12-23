@@ -27,6 +27,9 @@ final class UncoveredRegister
     /** Approved rules exist and do not reach every day of the year asked about. */
     public const PART_OF_THE_YEAR = 'part_of_the_year';
 
+    /** The place is switched off, so whatever is approved for it is put to nobody. */
+    public const SWITCHED_OFF = 'place_switched_off';
+
     /**
      * @param  list<int>|null  $within  the places asked about, or null for every one of the entity's
      * @return array{
@@ -45,6 +48,7 @@ final class UncoveredRegister
             EntityJurisdictions::on($entity, $today),
             static fn (Jurisdiction $place): bool => $within === null || in_array((int) $place->id, $within, true),
         ));
+        $switchedOff = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
         $windows = $this->windows(array_map(static fn (Jurisdiction $place): int => (int) $place->id, $places));
 
         $jurisdictions = [];
@@ -52,9 +56,10 @@ final class UncoveredRegister
 
         foreach ($places as $place) {
             $uncovered = [];
+            $isOff = isset($switchedOff[(int) $place->id]);
 
             foreach (CountryPack::TOPICS as $topic) {
-                $gaps = self::gaps($windows[(int) $place->id][$topic] ?? [], $from, $to);
+                $gaps = self::gaps($isOff ? [] : $windows[(int) $place->id][$topic] ?? [], $from, $to);
 
                 if ($gaps === []) {
                     continue;
@@ -62,7 +67,11 @@ final class UncoveredRegister
 
                 $uncovered[] = [
                     'topic' => $topic,
-                    'why' => isset($windows[(int) $place->id][$topic]) ? self::PART_OF_THE_YEAR : self::NEVER,
+                    'why' => match (true) {
+                        ! isset($windows[(int) $place->id][$topic]) => self::NEVER,
+                        $isOff => self::SWITCHED_OFF,
+                        default => self::PART_OF_THE_YEAR,
+                    },
                     'periods' => $gaps,
                 ];
             }
@@ -75,6 +84,7 @@ final class UncoveredRegister
                 'name' => $place->displayName('en'),
                 'name_ar' => $place->displayName('ar'),
                 'coverage_status' => (string) $place->coverage_status,
+                'is_switched_off' => $isOff,
                 'topics_covered' => count(CountryPack::TOPICS) - count($uncovered),
                 'topics' => $uncovered,
             ];
@@ -96,11 +106,12 @@ final class UncoveredRegister
      * How many subjects an approved pack speaks for in each of some places on a day.
      *
      * @param  list<int>  $placeIds
-     * @return array<int, int> every place asked about, one nobody has rules for with a nought
+     * @return array<int, int> every place asked about, one nobody has rules for with a nought, and so
+     *                         one that is switched off
      */
     public function subjectsSpokenFor(array $placeIds, string $day): array
     {
-        $windows = $this->windows($placeIds);
+        $windows = $this->windows(array_values(array_diff($placeIds, Jurisdiction::idsSwitchedOff())));
         $counts = [];
 
         foreach ($placeIds as $id) {

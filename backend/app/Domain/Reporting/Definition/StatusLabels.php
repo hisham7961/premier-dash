@@ -315,6 +315,7 @@ final class StatusLabels
 
             self::FORECAST_BASIS => [
                 'measured' => ['en' => 'Measured', 'ar' => 'مقاس'],
+                'estimated' => ['en' => 'Estimate', 'ar' => 'تقدير'],
                 'projected' => ['en' => 'Projected', 'ar' => 'متوقَّع'],
             ],
 

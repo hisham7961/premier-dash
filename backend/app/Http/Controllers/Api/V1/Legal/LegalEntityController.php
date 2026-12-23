@@ -16,6 +16,7 @@ use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Obligations\FilingCycle;
 use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Profile\IdentityConflicts;
 use App\Domain\Legal\Profile\IdentityRegister;
@@ -105,6 +106,10 @@ class LegalEntityController extends Controller
             $query->whereIn('jurisdiction_id', Jurisdiction::idsWithin($request->integer('jurisdiction_id')));
         }
 
+        if ($request->string('legal_form')->trim()->isNotEmpty()) {
+            $query->ofForm($request->string('legal_form')->value());
+        }
+
         if ($request->string('search')->trim()->isNotEmpty()) {
             $term = '%'.$request->string('search')->trim()->value().'%';
             $query->where(fn ($inner) => $inner->where('name', 'ilike', $term)
@@ -141,6 +146,8 @@ class LegalEntityController extends Controller
                     'entity_ids' => $this->entities->ids(),
                     'is_combined' => $this->entities->isCombined(),
                     'connection_ids' => $this->entities->connectionIds(),
+                    // Whatever is looked at now: how many a list of all their companies would be of.
+                    'may_open' => count($this->entities->grantedIds()),
                 ],
             ],
         ]);
@@ -422,6 +429,9 @@ class LegalEntityController extends Controller
                 'registration_statuses' => array_map(static fn (string $status): array => [
                     'key' => $status, ...Words::name('legal_entities.registration_statuses.'.$status),
                 ], LegalEntityRegistration::STATUSES),
+                'filing_frequencies' => array_map(static fn (string $every): array => [
+                    'key' => $every, ...Words::name('legal_entities.filing_frequencies.'.$every),
+                ], array_keys(FilingCycle::MONTHS)),
                 // Which decisions a form may offer as what a change came of. A fact's are with its kind.
                 'decided_by' => [
                     'establishment' => PlaceRegister::DECISIONS,

@@ -26,6 +26,10 @@ class SourcesRepository {
   Future<Json> askedFor([Map<String, String> view = const {}]) =>
       _api.get('$_sources/requests', query: view);
 
+  /// Texts behind rules in force that nobody has compared with the original, each with those rules.
+  Future<Json> uncompared([Map<String, String> view = const {}]) =>
+      _api.get('$_sources/uncompared', query: view);
+
   Future<Json> source(int id) => _api.get('$_sources/$id');
 
   Future<Json> looks(int id) => _api.get('$_sources/$id/checks');
@@ -50,6 +54,9 @@ class SourcesRepository {
   Future<void> allowReading(int id, {required bool allowed}) =>
       _api.put('$_sources/$id/fetch-permission', body: {'fetch_allowed': allowed});
 
+  /// Asks for it to be read now and not at its hour.
+  Future<void> readNow(int id) => _api.post('$_sources/$id/readings');
+
   /// Brings a text, as a file or as its words. The answer names the change it opened, if it differs
   /// from the text on record.
   Future<Json> bring(int id, {ChosenFile? file, String? words}) async {
@@ -67,6 +74,10 @@ class SourcesRepository {
   /// [act] is accept, reject or withdraw.
   Future<void> decideText(int id, int version, String act, Json body) =>
       _api.post('$_sources/$id/versions/$version/$act', body: body);
+
+  /// How a text came out beside the original.
+  Future<void> compare(int id, int version, Json body) =>
+      _api.post('$_sources/$id/versions/$version/comparisons', body: body);
 
   Future<void> askToSign(int place, Json body) =>
       _api.post('$_sources/coverage/$place/certification', body: body);

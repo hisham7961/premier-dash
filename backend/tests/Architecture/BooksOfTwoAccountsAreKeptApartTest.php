@@ -21,8 +21,10 @@ final class BooksOfTwoAccountsAreKeptApartTest extends TestCase
     private const NEED_NOT_ASK = [
         'Domain/Ai/Tools/Definitions/LegalTaxDueTool.php' => 'It counts filings. Its amounts are the tax position\'s own.',
         'Domain/Legal/CrossBorder/IntercompanyLedgers.php' => 'It totals each account by itself and sets no two against each other.',
+        'Domain/Legal/Derived/OwnBooks.php' => 'It adds the entries of one entity that has no books on Odoo at all.',
         'Domain/Legal/Modules/Cost/LegalCostLedger.php' => 'Its amounts are those people typed on the register of legal costs.',
         'Domain/Legal/Risk/PenaltyExposure.php' => 'Its amounts are those of the risk register.',
+        'Domain/Legal/Simulation/ScenarioEffect.php' => 'It is handed what the companies in view come to by `LegalSimulation::baseline()`, which has asked.',
         'Domain/Legal/Tax/TaxProvisions.php' => 'Its amounts are those of the register of tax provisions.',
         'Domain/Legal/Tax/VatReturn.php' => self::ONE_BOOK,
         'Domain/Legal/Tower/TaxInScope.php' => 'It adds the taxes of one entity, and each of them has asked.',

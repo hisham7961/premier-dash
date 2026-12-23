@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * The file and its life are the export's. This row says what the file was made from, what was found
  * when it was checked, and the hash an approval is bound to.
  *
- * @property array{outcome: string, validator: string, validator_version: string, findings: list<array<string, mixed>>, invented?: bool} $validation
+ * @property array{outcome: string, validator: string, validator_version: string, findings: list<array<string, mixed>>, invented?: bool, left_out?: list<array{key: string, label: string, label_ar: string, why: string, why_ar: string}>} $validation
  * @property array<string, mixed> $made_from
  */
 class LegalFilingArtifact extends Model

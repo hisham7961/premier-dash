@@ -515,11 +515,7 @@ final class QueryEngine
             $zeroes = (int) ($record->{'zeroes_'.$id} ?? 0);
 
             return $definition->nullableMeasure && $factRows > 0 && $zeroes === 0
-                ? Metric::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
-                    "None of the {$factRows} record".($factRows === 1 ? '' : 's')." in scope carries a figure for '{$definition->label}'.",
-                    ['records' => $factRows],
-                )
+                ? self::notRecorded($definition, $factRows)
                 : Metric::ok(Money::zero($context->reportingCurrency), ['records' => $factRows]);
         }
 
@@ -649,18 +645,17 @@ final class QueryEngine
         if ($uncurrenced > 0) {
             return Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,
-                "{$uncurrenced} subtotal".($uncurrenced === 1 ? '' : 's').' in scope carry no currency code, so there is no rate to convert them at.',
+                $uncurrenced === 1
+                    ? 'One subtotal in scope carries no currency code, so there is no rate to convert it at.'
+                    : $uncurrenced.' subtotals in scope carry no currency code, so there is no rate to convert them at.',
                 ['records' => $factRows, 'uncurrenced_groups' => $uncurrenced],
+                'في النطاق مجاميع فرعية بلا رمز عملة، وعددها '.$uncurrenced.'، فلا سعر صرف تُحوَّل به.',
             );
         }
 
         if ($rows === []) {
             return $definition->nullableMeasure && $factRows > 0 && ! $zeroOnly
-                ? Metric::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
-                    "None of the {$factRows} record".($factRows === 1 ? '' : 's')." in scope carries a figure for '{$definition->label}'.",
-                    ['records' => $factRows],
-                )
+                ? self::notRecorded($definition, $factRows)
                 : Metric::ok(Money::zero($reportingCurrency), ['records' => $factRows]);
         }
 
@@ -859,12 +854,19 @@ final class QueryEngine
         $records = (int) ($record->agg_count ?? 0);
 
         return $definition->nullableMeasure && $records > 0
-            ? Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
-                "None of the {$records} record".($records === 1 ? '' : 's')." in scope carries a figure for '{$definition->label}'.",
-                ['records' => $records],
-            )
+            ? self::notRecorded($definition, $records)
             : Metric::ok(Money::zero($context->reportingCurrency), ['records' => $records]);
+    }
+
+    /** Rows were counted and not one of them carries the figure: nobody recorded it, which is no nought. */
+    private static function notRecorded(MetricDefinition $definition, int $rows): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::DATA_NOT_AVAILABLE,
+            "None of the {$rows} record".($rows === 1 ? '' : 's')." in scope carries a figure for '{$definition->label}'.",
+            ['records' => $rows],
+            'لا يذكر أي من السجلات الداخلة في النطاق، وعددها '.$rows.'، رقماً لـ«'.$definition->labelAr.'».',
+        );
     }
 
     private function scalarMetric(MetricDefinition $definition, object $record): Metric
@@ -1065,7 +1067,11 @@ final class QueryEngine
         }
 
         if ($bottom->isZero()) {
-            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'The denominator of this ratio is zero in this group.');
+            return Metric::unavailable(
+                Unavailable::NO_ACTIVITY,
+                'The denominator of this ratio is zero in this group.',
+                detailAr: 'مقام هذه النسبة صفر في هذه المجموعة.',
+            );
         }
 
         /*
@@ -1082,6 +1088,7 @@ final class QueryEngine
             return Metric::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'The denominator of this ratio is negative in this group, so the percentage would not mean what it appears to mean.',
+                detailAr: 'مقام هذه النسبة سالب في هذه المجموعة، فلو حُسبت لدلّت على غير ما يبدو منها.',
             );
         }
 

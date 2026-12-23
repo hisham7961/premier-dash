@@ -275,6 +275,11 @@ class _Body extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(strings.plural('outlook.gaps', forecast.bucketsNotMeasured), style: small),
               ],
+              // Which of these periods nobody measured, and why. Their points are hollow.
+              for (final note in forecast.notes) ...[
+                const SizedBox(height: 10),
+                ProseText(note[arabic ? 'ar' : 'en'] ?? '', style: small),
+              ],
               if (forecast.bucketsIncomplete > 0) ...[
                 const SizedBox(height: 10),
                 Text(
@@ -321,7 +326,15 @@ class _Body extends StatelessWidget {
                   label: strings('outlook.method'),
                   value: projection.methodName(arabic) ?? '—',
                 ),
-                _Fact(label: strings('outlook.measuredBuckets'), value: '${forecast.observations}'),
+                _Fact(
+                  label: strings('outlook.measuredBuckets'),
+                  value: '${forecast.observations - forecast.bucketsEstimated}',
+                ),
+                if (forecast.bucketsEstimated > 0)
+                  _Fact(
+                    label: strings('outlook.estimatedBuckets'),
+                    value: '${forecast.bucketsEstimated}',
+                  ),
                 _Fact(
                   label: strings('outlook.mae'),
                   value: _printed(context, projection.accuracy?.mae),

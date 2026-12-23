@@ -125,6 +125,19 @@ final class StepTold
         return $this;
     }
 
+    /**
+     * There were no books to read, said in the step itself.
+     *
+     * Books that are there and that whoever this runs for does not hold are another matter than none at
+     * all: the second says something of the entity, and the first does not.
+     */
+    public function withoutBooks(StepAt $at): self
+    {
+        return $at->booksNotTheirs > 0
+            ? $this->found('books_not_theirs', ['count' => $at->booksNotTheirs], self::UNKNOWN)->doubt('books_not_read')
+            : $this->found('no_books', [], self::UNKNOWN)->doubt('no_books');
+    }
+
     /** @param  array<string, mixed>  $with */
     public function doubt(string $code, array $with = []): self
     {
@@ -160,8 +173,8 @@ final class StepTold
         )));
 
         return match (true) {
-            // It read records and gave no figure: what it says is what they say.
-            $this->figures === [] => LegalExecutiveStep::MEASURED,
+            // It gave no figure: what it says is what the records say, unless all it says is that nobody knows.
+            $this->figures === [] => array_unique(array_column($this->findings, 'tone')) === [self::UNKNOWN] ? LegalExecutiveStep::UNKNOWN : LegalExecutiveStep::MEASURED,
             $known === [] => LegalExecutiveStep::UNKNOWN,
             count($known) > 1 => LegalExecutiveStep::MIXED,
             default => $known[0],

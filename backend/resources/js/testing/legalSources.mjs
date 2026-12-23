@@ -32,11 +32,12 @@ export const source = ({ kind = 'tax_authority', trust_tier = 'official', review
     id: 21, country_code: 'KW', kind, name: 'Example Revenue Office: sales tax law', name_ar: 'مكتب الإيرادات التجريبي: قانون ضريبة المبيعات',
     url: 'https://tax.example.gov/kw/sales-tax', fetch_host: 'tax.example.gov', fetch_allowed: true, document_identifier: null,
     access: worded('network', 'It is read at its own address.', 'يُقرأ في عنوانه.'),
-    original_language: 'en', trust_tier, text_is_permitted: true, terms_note: null,
+    original_language: 'en', trust_tier, is_authoritative: trust_tier === 'official', text_is_permitted: true, terms_note: null,
     monitoring_state: 'healthy', staleness_days: 30, last_checked_at: '2026-12-22T08:00:00+00:00', last_succeeded_at: '2026-12-22T08:00:00+00:00',
     consecutive_failures: 0, last_failure_reason: null, is_stale: health === 'overdue',
     worded: { kind: words(KINDS, kind), trust_tier: words(TIERS, trust_tier), review_state: words(REVIEWS, review_state), health: words(HEALTH, health) },
     health: worded(health, `Sentence about ${health}.`), undecided_changes: 0, reader: null,
+    reading: { why_not: null, is_under_way: false, asked: null },
     review_state, review_note: null, reviewed_at: null, is_citable: review_state === 'accepted', versions_count: 1,
     jurisdiction: place({ level: 'country' }), authority: null,
     ...over,
@@ -52,6 +53,8 @@ export const sourceList = (...rows) => ({
 export const lawText = ({ status = 'accepted', verification_state = 'human_verified', ...over } = {}) => ({
     id: 31, version_label: 'Example law 7 of 2025', article_section: null, original_text: 'Article 2. The rate of the tax is 5 percent.',
     evidence_reference: null, interpretation: null, published_on: null, effective_from: '2026-01-01', effective_to: null,
+    translation: null, translation_language: null, applicability_note: null, exceptions_note: null, confidence: null,
+    comparison: null, is_verified: verification_state === 'human_verified',
     status, verification_state, is_frozen: status === 'accepted', is_citable: status === 'accepted', source_note: null,
     worded: { status: words(TEXTS, status), verification_state: words(CHECKED, verification_state), text_came_from: null },
     request: null,
@@ -89,7 +92,7 @@ export const placeOnRecord = ({ state = 'uncertified', sources = {}, texts = {},
     support: { level: { code: 'rules_approved', en: 'Rules approved', ar: 'القواعد معتمدة', means: { en: 'Rules are in force.', ar: 'القواعد سارية.' } }, rule_versions: [1, 2], accepted_filings: 0, signed: false },
     sources: { total: 2, accepted: 2, stale: 0, not_watched: 0, ...sources },
     texts: { unverified: 1, machine_checked: 0, human_verified: 1, disputed: 0, unknown: 0, ...texts },
-    changes_waiting: 0, texts_asked_for: 0,
+    changes_waiting: 0, texts_asked_for: 0, rules_on_uncompared_texts: 0,
     ...over,
 });
 
@@ -97,7 +100,7 @@ export const placeOnRecord = ({ state = 'uncertified', sources = {}, texts = {},
 
 /** One changed text as a list names it. */
 export const change = ({ state = 'open', kind = 'unclassified', ...over } = {}) => ({
-    id: 5, source: { id: 21, name: 'Example Revenue Office: sales tax law', name_ar: 'مكتب الإيرادات التجريبي: قانون ضريبة المبيعات', country_code: 'KW', trust_tier: 'official', jurisdiction: place() },
+    id: 5, source: { id: 21, name: 'Example Revenue Office: sales tax law', name_ar: 'مكتب الإيرادات التجريبي: قانون ضريبة المبيعات', country_code: 'KW', trust_tier: 'official', is_authoritative: true, jurisdiction: place() },
     detected_at: '2026-12-22T08:00:00+00:00', found_by: worded('monitoring', 'The scheduled reading found it.', 'وجدته القراءة المجدولة.'),
     before_version: { id: 31, version_label: 'Example law 7 of 2025', effective_from: '2026-01-01' },
     size: { changed: 1, added: 1, removed: 0 }, kind: words(MEANS, kind), takes_effect_on: null,

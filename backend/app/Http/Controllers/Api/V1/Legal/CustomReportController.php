@@ -107,21 +107,12 @@ class CustomReportController extends Controller
 
         if (! $presented['may_be_run']) {
             return response()->json([
-                'data' => ['columns' => [], 'rows' => []],
+                'data' => ['columns' => [], 'rows' => [], 'figures' => []],
                 'meta' => ['report' => $presented],
             ]);
         }
 
-        $built = $this->build($asked, $user, app()->getLocale());
-        $rows = [];
-
-        foreach ($built['rows'] as $row) {
-            $rows[] = $row;
-
-            if (count($rows) === self::ROWS_ON_SCREEN) {
-                break;
-            }
-        }
+        $built = $this->view->firstRows($asked->question($user), $this->context($asked), app()->getLocale(), self::ROWS_ON_SCREEN);
 
         $report->forceFill(['last_run_at' => now()])->saveQuietly();
 
@@ -131,11 +122,14 @@ class CustomReportController extends Controller
                     static fn (string $key, string $label, string $type): array => ['key' => $key, 'label' => $label, 'type' => $type],
                     $built['columns'], $built['headers'], $built['types'],
                 ),
-                'rows' => $rows,
+                'rows' => $built['rows'],
+                // The figures of those rows, a cell to a cell, with what makes one an estimate.
+                'figures' => $built['figures'],
             ],
             'meta' => [
                 'report' => $presented,
                 'total' => $built['total_groups'],
+                'notes' => $built['notes'],
                 'period' => ['from' => $asked->dateRange()->start->toDateString(), 'to' => $asked->dateRange()->end->toDateString()],
                 'currency' => $this->context($asked)->reportingCurrency,
                 'artifact_class' => ArtifactClass::DRAFT,
@@ -179,7 +173,7 @@ class CustomReportController extends Controller
             $filters,
             ReportMeta::build($filters, app()->getLocale()),
             fn (string $locale): array => [
-                ...$this->build($asked, $user, $locale),
+                ...$this->view->build($asked->question($user), $this->context($asked), $user, $locale, wholeSet: true),
                 'title' => (string) $report->name,
                 'class' => ArtifactClass::DRAFT,
             ],
@@ -194,12 +188,6 @@ class CustomReportController extends Controller
                 ? url('/api/v1/exports/download/'.$export->download_token)
                 : null,
         ]], 201);
-    }
-
-    /** @return array<string, mixed> */
-    private function build(CustomReport $asked, User $user, string $locale): array
-    {
-        return $this->view->build($asked->question($user), $this->context($asked), $user, $locale, wholeSet: true);
     }
 
     private function context(CustomReport $asked): MetricContext

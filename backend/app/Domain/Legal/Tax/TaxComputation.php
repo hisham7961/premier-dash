@@ -24,6 +24,7 @@ final readonly class TaxComputation
      * @param  list<TaxComputationLine>  $lines
      * @param  array{key: string, reason: string, en: string, ar: string}|null  $refused
      * @param  array{en: string, ar: string}|null  $notApplicable  this tax is not one the entity is under
+     * @param  array<string, mixed>|null  $place  the place abroad it was worked out for, or null for the entity's own
      */
     public function __construct(
         public string $kind,
@@ -33,7 +34,13 @@ final readonly class TaxComputation
         public array $lines = [],
         public ?array $refused = null,
         public ?array $notApplicable = null,
+        public ?array $place = null,
     ) {}
+
+    public function in(RegisteredPlace $place): self
+    {
+        return new self($this->kind, $this->from, $this->to, $this->currency, $this->lines, $this->refused, $this->notApplicable, $place->told());
+    }
 
     /** @param  string  $reason  what is missing, from the one list of what can be */
     public static function refused(string $kind, string $from, string $to, ?string $currency, string $key, string $en, string $ar, string $reason = Unavailable::NO_RATE_RULE_IN_FORCE): self
@@ -113,6 +120,7 @@ final readonly class TaxComputation
             'currency' => $this->currency,
             'refused' => $this->refused,
             'not_applicable' => $this->notApplicable,
+            'place' => $this->place,
             'lines' => array_map(static fn (TaxComputationLine $line): array => $line->kept(), $this->lines),
         ];
     }

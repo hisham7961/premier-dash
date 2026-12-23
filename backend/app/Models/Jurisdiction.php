@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,12 +54,29 @@ class Jurisdiction extends Model
             'fiscal_year_start_month' => 'integer',
             'fiscal_year_start_day' => 'integer',
             'weekend_days' => 'array',
+            'switched_off_at' => 'immutable_datetime',
         ];
     }
 
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function switchedOffBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'switched_off_by')->withTrashed();
+    }
+
+    /**
+     * Places that are in use: not switched off themselves, and not inside one that is.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeInUse(Builder $query): void
+    {
+        $query->whereNotIn('id', self::idsSwitchedOff());
     }
 
     public function children(): HasMany
@@ -112,11 +130,11 @@ class Jurisdiction extends Model
      *
      * @return list<int>
      */
-    public static function idsWithin(int $place): array
+    public static function idsWithin(int ...$places): array
     {
         $inside = self::query()->whereNotNull('parent_id')->get(['id', 'parent_id'])->groupBy('parent_id');
-        $found = [$place => true];
-        $next = [$place];
+        $found = array_fill_keys($places, true);
+        $next = $places;
 
         while ($next !== []) {
             foreach ($inside->get(array_shift($next)) ?? [] as $child) {
@@ -128,6 +146,31 @@ class Jurisdiction extends Model
         }
 
         return array_keys($found);
+    }
+
+    /**
+     * Every place somebody switched off, with all that lies inside it. Whoever switches off a country
+     * means its emirates and their free zones as well.
+     *
+     * @return list<int>
+     */
+    public static function idsSwitchedOff(): array
+    {
+        $off = self::query()->where('is_active', false)->pluck('id')->map(intval(...))->all();
+
+        return $off === [] ? [] : self::idsWithin(...$off);
+    }
+
+    /** The place whose switch keeps this one off: itself, or the nearest it lies in. Null where it is in use. */
+    public function switchedOffWith(): ?self
+    {
+        foreach ($this->lineage() as $place) {
+            if ($place->is_active === false) {
+                return $place;
+            }
+        }
+
+        return null;
     }
 
     /** The display name for the current locale, falling back to the English one. */

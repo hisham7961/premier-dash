@@ -9,6 +9,7 @@ use App\Domain\Access\MissingPermission;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\InReadersCurrency;
+use App\Domain\Legal\Tax\RegisteredPlace;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Support\ArtifactClass;
@@ -29,6 +30,9 @@ use Illuminate\Validation\Rule;
  *
  * A working says what the report of the same name says and costs the same grants. What it adds is
  * the steps, and a kept one is done again from its own steps each time it is opened.
+ *
+ * Without a place it is the working of the entity's own country. With one it is that of a registration
+ * abroad, and a place where none is on record is not found.
  */
 class LegalTaxWorkingController extends Controller
 {
@@ -43,8 +47,8 @@ class LegalTaxWorkingController extends Controller
     /** The working as it comes out today. */
     public function show(Request $request, LegalEntity $entity): JsonResponse
     {
-        [$kind, $book, $from, $to] = $this->asked($request, $entity);
-        $worked = $this->workings->of($kind, $book, $from, $to);
+        [$kind, $book, $from, $to, $place] = $this->asked($request, $entity);
+        $worked = $place === null ? $this->workings->of($kind, $book, $from, $to) : $this->workings->in($place, $kind, $book, $from, $to);
         $figures = [];
 
         foreach ($worked->lines as $line) {
@@ -55,6 +59,8 @@ class LegalTaxWorkingController extends Controller
             ...TaxComputation::shown($worked->kept()),
             ...self::named($kind),
             'company' => ['id' => (int) $book->id, 'name' => $book->displayName()],
+            // Where else the entity is registered for this tax in these days: each has a working of its own.
+            'places' => array_map(static fn (RegisteredPlace $one): array => $one->told(), RuleWorkings::placesAbroad($kind, $entity, $from, $to)),
             'rules' => PackVersions::behind($worked->ruleVersionIds()),
             'in_your_currency' => $this->readers->of($figures, $request->user()->effectiveReportingCurrency(), $to, $book),
         ]]);
@@ -73,12 +79,13 @@ class LegalTaxWorkingController extends Controller
 
     public function store(Request $request, LegalEntity $entity, AuditLogger $audit): JsonResponse
     {
-        [$kind, $book, $from, $to] = $this->asked($request, $entity);
-        $kept = $this->records->keep($kind, $entity, $book, $from, $to, $request->user());
+        [$kind, $book, $from, $to, $place] = $this->asked($request, $entity);
+        $kept = $this->records->keep($kind, $entity, $book, $from, $to, $request->user(), $place);
 
         // Which working, of which days. What it came to is in the working, for whoever may read that.
         $audit->log('legal.tax_working_kept', $kept, [], [
-            'legal_entity_id' => (int) $entity->id, 'kind' => $kind, 'from' => $from, 'to' => $to, 'payload_digest' => $kept->payload_digest,
+            'legal_entity_id' => (int) $entity->id, 'kind' => $kind, 'from' => $from, 'to' => $to,
+            ...($place === null ? [] : ['place' => $place->names()[0]]), 'payload_digest' => $kept->payload_digest,
         ], $request->user(), (int) $book->id);
 
         return response()->json(['data' => self::entry($kept)], 201);
@@ -136,7 +143,7 @@ class LegalTaxWorkingController extends Controller
         ]], 201);
     }
 
-    /** @return array{0: string, 1: Company, 2: string, 3: string} */
+    /** @return array{0: string, 1: Company, 2: string, 3: string, 4: RegisteredPlace|null} */
     private function asked(Request $request, LegalEntity $entity): array
     {
         $asked = $request->validate([
@@ -144,13 +151,20 @@ class LegalTaxWorkingController extends Controller
             'company_id' => ['required', 'integer'],
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'place' => ['sometimes', 'integer'],
         ]);
 
         $this->mustRead($request->user(), $asked['kind']);
         $book = $this->books->one($entity, (int) $asked['company_id']);
         abort_unless($book instanceof Company, 404);
 
-        return [$asked['kind'], $book, $asked['from'], $asked['to']];
+        $place = isset($asked['place']) ? array_values(array_filter(
+            RuleWorkings::placesAbroad($asked['kind'], $entity, $asked['from'], $asked['to']),
+            static fn (RegisteredPlace $one): bool => $one->id() === (int) $asked['place'],
+        ))[0] ?? null : null;
+        abort_if(isset($asked['place']) && $place === null, 404);
+
+        return [$asked['kind'], $book, $asked['from'], $asked['to'], $place];
     }
 
     /** A working and the report of the same name are one thing to a reader. */
@@ -176,6 +190,8 @@ class LegalTaxWorkingController extends Controller
             'company_id' => (int) $row->company_id,
             'from' => $row->inputs['from'],
             'to' => $row->inputs['to'],
+            // The place abroad it is about, or null for the entity's own country.
+            'place' => $row->inputs['place'] ?? null,
             'kept_at' => $row->created_at->toIso8601String(),
             'kept_by' => $row->creator?->signInLabel(),
             'books_read_at' => $row->as_of?->toIso8601String(),

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Ai;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
 use App\Domain\Ai\Chat\Conversations;
+use App\Domain\Ai\Chat\ReadScope;
 use App\Domain\Ai\Tools\Definitions\LegalWorkpaperPackTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\ReportCatalogueTool;
@@ -274,6 +276,24 @@ final class NothingKeptOutlivesAccessTest extends TestCase
             'data_quality' => [[], [Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE]],
         ] as $lookup => [$with, $needs]) {
             self::assertSame([], array_values(array_diff($needs, $registry->restedOn($lookup, $with, $reader))), $lookup);
+        }
+    }
+
+    /** An amount of tax takes two permissions. Whoever holds one of them was shown none, and is not shut out of the rest. */
+    #[Test]
+    public function an_answer_stays_open_to_whoever_got_it_with_half_of_what_an_amount_of_tax_takes(): void
+    {
+        $registry = app(ToolRegistry::class);
+
+        foreach ([Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE] as $lacks) {
+            $reader = $this->userWith(array_values(array_diff(array_keys(Permissions::catalogue()), [$lacks])), [$this->books->id]);
+            $this->actingAs($reader);
+            $scope = ReadScope::heldBy($reader, app(CompanyContext::class));
+
+            foreach (['cash_flow_plan', 'financial_audit', 'data_quality', 'legal_tax_due'] as $lookup) {
+                self::assertNotSame([], $kept = $registry->restedOn($lookup, [], $reader), $lookup);
+                self::assertNull($scope->refuses([], [], [], $kept), $lookup.' without '.$lacks);
+            }
         }
     }
 

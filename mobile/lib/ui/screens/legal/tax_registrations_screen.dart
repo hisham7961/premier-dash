@@ -183,7 +183,9 @@ class _Registrations extends StatelessWidget {
           Panel(
             title: said('before.title'),
             note: said('before.note'),
-            rows: [for (final (:company, :one) in before) _Before(company: company, one: one)],
+            rows: [
+              for (final (:company, :one) in before) EarlierRegistration(one, company: company),
+            ],
           ),
         Panel(
           title: said('findings.title'),
@@ -208,6 +210,9 @@ class _Registrations extends StatelessWidget {
                 lines: [
                   said('findings.unsaid', {'company': named(one['company'])}),
                 ],
+                onTap: desk.auth.opens(LegalModule.tax)
+                    ? () => openAndReturn(context, LegalModule.tax.screen(desk.auth, desk.filters))
+                    : null,
               ),
             if (!compared)
               NothingYet(
@@ -226,11 +231,13 @@ class _Registrations extends StatelessWidget {
 
 /// What the tax settings of one company said before. It may be a number that was put right and not a
 /// registration that ended: nobody recorded which, and the note over these says both.
-class _Before extends StatelessWidget {
-  const _Before({required this.company, required this.one});
+class EarlierRegistration extends StatelessWidget {
+  const EarlierRegistration(this.one, {super.key, this.company});
 
-  final Object? company;
   final Json one;
+
+  /// Null on a page that is about that one company.
+  final Object? company;
 
   @override
   Widget build(BuildContext context) {
@@ -239,11 +246,14 @@ class _Before extends StatelessWidget {
     String said(String key, [Json? args]) => strings('legal.taxRegister.$key', args);
     String day(Object? on) => isolated(formats.date('$on'));
     final (from, until) = (one['from'], one['until']);
+    final number = one['number'] == null
+        ? said('noNumber')
+        : said('number', {'number': named(one['number'])});
 
     return RecordRow(
-      title: '$company',
+      title: company == null ? number : '$company',
       lines: [
-        one['number'] == null ? said('noNumber') : said('number', {'number': named(one['number'])}),
+        if (company != null) number,
         if (from != null && until != null)
           said('between', {'from': day(from), 'until': day(until)})
         else if (from != null)

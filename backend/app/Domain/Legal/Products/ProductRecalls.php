@@ -38,6 +38,8 @@ final readonly class ProductRecalls
         private AuditLogger $audit,
         private ApprovalGate $approvals,
         private TaskBoard $tasks,
+        private WordsAboutAPerson $words,
+        private ProductCaseNews $news,
     ) {}
 
     /**
@@ -63,10 +65,16 @@ final readonly class ProductRecalls
         }
 
         $eventId = $values['product_adverse_event_id'] ?? null;
+        $report = $eventId === null ? null : ProductAdverseEvent::query()->whereKey((int) $eventId)
+            ->where('product_id', $product->id)->where('legal_entity_id', $entity->id)->first();
 
-        if ($eventId !== null && ! ProductAdverseEvent::query()->whereKey((int) $eventId)
-            ->where('product_id', $product->id)->where('legal_entity_id', $entity->id)->exists()) {
+        if ($eventId !== null && $report === null) {
             $problems[] = 'the_report_is_about_another_product';
+        }
+
+        // The case is read by many who may not read the report it began with.
+        if ($problems === [] && $report !== null && $this->words->repeat($report, [$values['title'], $values['reason'], ...$batches], $report, $by)) {
+            $problems[] = 'these_words_say_something_about_the_person';
         }
 
         if ($problems !== []) {
@@ -102,6 +110,8 @@ final readonly class ProductRecalls
             'batches' => count($batches),
         ], actor: $by, companyId: $companyId);
 
+        $this->news->ofARecall($recall, $by);
+
         return [$recall, []];
     }
 
@@ -120,6 +130,10 @@ final readonly class ProductRecalls
             return [null, ['say_why']];
         }
 
+        if ($this->tellsOfThePerson($recall, [$note], $by)) {
+            return [null, ['these_words_say_something_about_the_person']];
+        }
+
         $settles = in_array($to, [ProductSafetyVocabulary::RECALL_CLOSED, ProductSafetyVocabulary::RECALL_NOT_NEEDED], true);
 
         if ($settles && Task::query()->forSubject($recall)->whereIn('state', Task::LIVE)->exists()) {
@@ -136,6 +150,11 @@ final readonly class ProductRecalls
         });
 
         $this->audit->log('legal.product_recall_moved', $recall, context: ['state' => $to], actor: $by, companyId: (int) $recall->company_id);
+
+        if ($to === ProductSafetyVocabulary::RECALL_NOT_NEEDED) {
+            // Nothing was taken back, so nothing follows from it either.
+            $this->news->ofARecall($recall, $by);
+        }
 
         return [$recall, []];
     }
@@ -169,6 +188,10 @@ final readonly class ProductRecalls
             return [null, ['say_why']];
         }
 
+        if ($this->tellsOfThePerson($recall, [$note, ...$batches], $by)) {
+            return [null, ['these_words_say_something_about_the_person']];
+        }
+
         DB::transaction(function () use ($recall, $markets, $batches, $note, $by): void {
             $this->reach($recall, $markets, $batches);
             $this->note($recall, 'extended', null, null, trim($note), $by);
@@ -177,6 +200,10 @@ final readonly class ProductRecalls
         $this->audit->log('legal.product_recall_extended', $recall, context: [
             'markets' => $markets, 'batches' => count($batches),
         ], actor: $by, companyId: (int) $recall->company_id);
+
+        if ($markets !== []) {
+            $this->news->ofARecall($recall, $by);
+        }
 
         return [$recall, []];
     }
@@ -196,6 +223,10 @@ final readonly class ProductRecalls
         // Somebody who cannot open the case would be given a task they never see.
         if (WorkHolder::problems($to, (int) $recall->legal_entity_id, (int) $recall->company_id) !== []) {
             return [null, ['this_person_cannot_open_the_case']];
+        }
+
+        if ($this->tellsOfThePerson($recall, [$values['title'], $values['detail'] ?? null], $by)) {
+            return [null, ['these_words_say_something_about_the_person']];
         }
 
         return $this->tasks->openFor($recall, Task::RECALL_ACTION, $values, $by, $to);
@@ -224,6 +255,10 @@ final readonly class ProductRecalls
 
         if (trim($body) === '') {
             $problems[] = 'the_text_is_empty';
+        }
+
+        if ($problems === [] && $this->tellsOfThePerson($recall, [$body], $by)) {
+            $problems[] = 'these_words_say_something_about_the_person';
         }
 
         if ($problems !== []) {
@@ -267,6 +302,11 @@ final readonly class ProductRecalls
     {
         if ($text->state !== ProductSafetyVocabulary::TEXT_DRAFT) {
             return [null, ['this_text_is_no_longer_a_draft']];
+        }
+
+        // Asked again: more can have been written about the person since the words were drafted.
+        if ($text->recall !== null && $this->tellsOfThePerson($text->recall, [$text->body], $by)) {
+            return [null, ['these_words_say_something_about_the_person']];
         }
 
         return $this->approvals->request(
@@ -324,6 +364,20 @@ final readonly class ProductRecalls
         $this->audit->log('legal.product_recall_text_withdrawn', $text, actor: $by);
 
         return [$text, []];
+    }
+
+    /**
+     * Whether words for this case repeat what the report it began with keeps about a person. A case
+     * that began with no report has nobody to protect here.
+     *
+     * @param  list<string|null>  $texts
+     */
+    private function tellsOfThePerson(ProductRecall $recall, array $texts, User $by): bool
+    {
+        $report = $recall->product_adverse_event_id === null ? null : ProductAdverseEvent::query()->withoutCompanyScope()
+            ->where('legal_entity_id', $recall->legal_entity_id)->find($recall->product_adverse_event_id);
+
+        return $report instanceof ProductAdverseEvent && $this->words->repeat($report, $texts, $recall, $by);
     }
 
     /**
