@@ -14,12 +14,14 @@ use App\Domain\Legal\Closing\ClosingPeople;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\ClosingVersions;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\CompanyGrantView;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\User;
 use App\Models\UserCompanyPermission;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -78,11 +80,7 @@ class ClosingRecordController extends Controller
                         return ['id' => (int) $company->id, 'name' => $company->displayName(), 'holders' => $holders, 'approvers' => count($holders['approve'])];
                     })->values()->all(),
                 'delegations' => $authority->delegations()->map(static fn (UserCompanyPermission $grant): array => self::delegation($grant, $reader))->values()->all(),
-                'may_give' => array_map(static fn (array $one): array => [
-                    'id' => (int) $one['person']->id,
-                    'name' => $one['person']->name,
-                    'for' => $one['for'],
-                ], $authority->mayGive($reader)),
+                'may_give' => self::offers($authority->mayGive($reader)),
             ],
             'meta' => [
                 'parts' => array_map(
@@ -117,6 +115,19 @@ class ClosingRecordController extends Controller
             'part' => array_search($row['permission']['key'], ClosingPeople::PERMISSION, true),
             'person' => ['id' => (int) $grant->user_id, 'name' => $holder?->name],
         ];
+    }
+
+    /**
+     * @param  list<array{person: User, for: array<string, list<int>>}>  $offers
+     * @return list<array{id: int, name: string, sign_in: string|null, for: array<string, list<int>>}>
+     */
+    private static function offers(array $offers): array
+    {
+        return array_map(
+            static fn (array $person, array $offer): array => [...$person, 'for' => $offer['for']],
+            WorkHolder::listed(new Collection(array_column($offers, 'person'))),
+            $offers,
+        );
     }
 
     /**

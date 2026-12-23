@@ -2,6 +2,7 @@
  * How a closing period is put into words and colours. A colour only ever repeats the word beside it.
  */
 import { figure } from '../components/figureText.js';
+import { asWritten } from './bilingual.js';
 import { formatList, formatNumber } from './format.js';
 
 export const STAGE_TONES = { open: 'neutral', in_progress: 'info', in_review: 'brand', approved: 'positive', reopened: 'warning' };
@@ -10,11 +11,39 @@ export const STANDING_TONES = {
     blocked: 'warning', ready_for_review: 'neutral', review_recorded: 'neutral', approval_recorded: 'positive', approval_invalidated: 'danger',
 };
 
-/** The signature a later change undid: the final approval where one was given, else the review. */
+/** The signature a later change undid: the final approval where one was given, else the review. One taken back undid itself. */
 export function undoneBy({ approval }) {
-    const given = approval.chain.filter(({ status }) => status === 'approved');
+    const given = approval.chain.filter(({ status, taken_back: takenBack }) => status === 'approved' && !takenBack);
 
     return given.find(({ operation }) => operation.endsWith('approve')) ?? given[0] ?? null;
+}
+
+/** A review and an approval cover the figures of the period. Agreeing to open it again covers none. */
+export const coversTheFigures = ({ about }) => !about.endsWith('reopen');
+
+/** The last signature somebody took back, for as long as nobody was asked again after it. */
+export function takenBackLast({ approval }) {
+    const at = approval.chain.findIndex((row) => row.taken_back && coversTheFigures(row));
+    const since = approval.chain.slice(0, Math.max(at, 0)).filter(({ status }) => status !== 'superseded');
+
+    // The other of two names stands beside it and says nothing new.
+    return at >= 0 && since.every(({ beside }) => beside === approval.chain[at].id) ? approval.chain[at] : null;
+}
+
+/** A review and a first approval are decided on the period. The rest are decided where every request is. */
+export const isDecidedOnThePeriod = (stage) => ['review', 'approval'].includes(stage);
+
+/** A person to choose, told apart by what they sign in with where two have the same name. */
+export const personOption = ({ id, name, sign_in: signIn }) => ({ value: id, label: signIn && signIn !== name ? `${name} (${signIn})` : name });
+
+/** Names a line can hold, and how many there are besides. */
+const NAMED = 3;
+export function someOf(names, { t, locale }) {
+    const shown = names.slice(0, NAMED).map(asWritten);
+
+    return names.length > NAMED
+        ? t('legal.closing.turn.andMore', { names: formatList(shown, locale), n: formatNumber(names.length - NAMED, { locale }) })
+        : formatList(shown, locale);
 }
 
 /** The name of where it stands. A change can undo a review before anybody approves the close. */

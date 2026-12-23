@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
-import { historyOf, REQUEST_TONES, wordsOf } from '../../../lib/legalRequests.js';
+import { historyOf, REQUEST_TONES, standingOf, wordsOf } from '../../../lib/legalRequests.js';
 import { isolateFigures } from '../../figureText.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -28,8 +28,10 @@ const line = (row) => {
         id: row.id,
         whose: said(row.whose, locale.value) ?? (row.scope_kind === 'global' ? t('legal.approval.everybody') : null),
         history: historyOf(row, { t, locale: locale.value }),
-        note: row.decision_note,
-        state: row.status === 'pending' ? null : { tone: REQUEST_TONES[row.status], label: t(`legal.approval.state.${row.status}`) },
+        note: row.taken_back?.reason ?? row.decision_note,
+        state: row.status === 'pending' ? null : { tone: REQUEST_TONES[standingOf(row)], label: t(`legal.approval.state.${standingOf(row)}`) },
+        // What the act itself says of this reader. The two general reasons stand above the part.
+        why: row.status === 'pending' ? row.why_not_yours?.[locale.value] : null,
         opens: act,
         opensWhat: t('legal.inbox.stepOn', { step: act, what: [words.act, words.lead].filter(Boolean).join(', ') }),
         isForYou: row.may_decide,
@@ -54,6 +56,7 @@ const parts = computed(() => props.groups.map((group) => ({ ...group, rows: grou
           <div class="ask__facts">
             <p v-if="row.facts">{{ isolateFigures(row.facts) }}</p>
             <p v-if="row.note" class="ask__note"><bdi>{{ row.note }}</bdi></p>
+            <p v-if="row.why" class="ask__quiet">{{ row.why }}</p>
           </div>
           <div>
             <p v-if="row.whose"><bdi>{{ row.whose }}</bdi></p>
