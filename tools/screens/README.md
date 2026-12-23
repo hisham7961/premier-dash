@@ -31,6 +31,49 @@ Pictures land in `tools/screens/shots/`, which is not committed. `SHOT_DIR` move
 `SHOT_BASE` points at a different server, and `PLAYWRIGHT_PATH` names a Playwright that
 `import` cannot find on its own.
 
+## Every page, opened by a machine
+
+`tour.mjs` opens every page of the application over a demonstration world, with the real API behind
+it, and writes down what a machine can fault. Whether a page is good still takes a person: this
+finds what nobody should have to look for.
+
+```bash
+cd backend && npm run build && cd ..
+export DB_DATABASE=pd_demo SHOT_TOKENS=/somewhere/tokens.json SHOT_DIR=/somewhere/tour
+
+node tools/screens/tour.mjs --serve=8099                                  # the owner, in every language, theme and width
+node tools/screens/tour.mjs --serve=8099 --as=all --press                 # everybody, and what a press opens
+node tools/screens/tour.mjs --serve=8099 --states=loading,error,forbidden,offline
+node tools/screens/tour.mjs --serve=8099 --only='^/legal/tax' --corners=ar-light-phone
+node tools/screens/tour.mjs --serve=8099 --again                          # only what had a fault the last time
+```
+
+The head of `demo/legal.php` says how the world and its file of tokens are made, and the head of
+`tour.mjs` says what every option does. `SHOT_DIR/faults.md` is for whoever mends the pages: each
+fault once, under the file it is thought to be in, with where it was seen. `SHOT_DIR/faults.json`
+has every opening and every fault for a machine. It ends with 0 where nothing was found, with 1
+where something was, and with 2 where the tour could not be made or was stopped.
+
+**Nothing is listed by hand.** The pages come from the client's router and the server's own list of
+routes, and the records from what the world holds and from the links of the pages themselves, so a
+new page is opened by the next tour. A page that nothing leads to is a fault of its own, "a page that
+was not opened": what is missing is a record for it, in a file of `demo/sections/`.
+
+| It looks for | How it tells |
+| --- | --- |
+| a page that broke, an answer of 4xx or 5xx, a page that goes on waiting | the console, every request, and the page's own signs of waiting |
+| a word that is in no dictionary, a code, `undefined`, a time as a machine writes it, a sentence with an empty place | the text a person reads, wherever it stands |
+| words in the other language | both dictionaries, the server's sentences and the answers the page was drawn from. What a person typed in one language is no fault |
+| text too faint to read | WCAG AA, on the ground that is painted behind it, in each theme |
+| a page wider than its window, words cut off or written over others | where each line of text stands |
+| a part without a name, what no key opens, a form that leaves the keyboard behind it, a target too small for a finger | what the browser tells a program that reads aloud, the listeners of the page, and the Tab and Escape keys |
+| a page that says there is nothing where its answer did not come | `--states`: each page once more with its own answers held back |
+| a link to nowhere, or to a page that is closed to whoever reads it | the router and its guard |
+
+Of a form only the opening is tried. Nothing is written: with `--press` no request but a reading one
+leaves the browser. One language and width of the whole application take about ten minutes with four
+pages open at once, and a page is loaded once for both themes.
+
 ## The fixtures
 
 Captured from this application's own API running against the generated demo dataset
