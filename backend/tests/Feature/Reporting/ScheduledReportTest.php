@@ -135,7 +135,7 @@ final class ScheduledReportTest extends TestCase
         $this->artisan('premier:deliver-scheduled-reports')->assertSuccessful();
 
         $export = ReportExport::query()->findOrFail($schedule->refresh()->last_export_id);
-        $file = (string) Storage::disk('local')->get((string) $export->file_path);
+        $file = (string) $export->file()?->contents();
 
         $this->assertStringContainsString('Made on a schedule: Daily sales', $file);
         $this->assertStringContainsString("Period: {$export->filters['from']} to {$export->filters['to']}", $file);

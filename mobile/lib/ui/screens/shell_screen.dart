@@ -24,7 +24,7 @@ import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'dashboards_screen.dart';
 import 'data_quality_screen.dart';
-import 'legal/control_tower_screen.dart';
+import 'legal/legal_modules.dart';
 import 'legal/portal_screen.dart';
 import 'definitions_screen.dart';
 import 'explorer_screen.dart';
@@ -238,6 +238,15 @@ class _ShellScreenState extends State<ShellScreen> {
     };
   }
 
+  /// The first page of the legal center that is this reader's, which is where its one entry leads.
+  LegalModule? get _center {
+    final user = widget.auth.user;
+
+    return user == null || user.fromOutside
+        ? null
+        : wayIntoTheCenter(user.canSomewhere, off: user.partsOff);
+  }
+
   /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
   /// a reader who has learned one client has learned the other, and of that what this reader may open.
   List<(String, List<_Entry>)> _menu() {
@@ -306,20 +315,21 @@ class _ShellScreenState extends State<ShellScreen> {
           ),
         ],
       ),
-      (
-        // One entry for the whole Legal & Compliance Center, directly under the overview, as on the
-        // web. Its other pages are reached from inside it, by the navigation `LegalNav` draws at the
-        // top of each.
-        'nav.groupCompliance',
-        [
-          (
-            Icons.balance_rounded,
-            'nav.legal',
-            'legal.view',
-            () => ControlTowerScreen(auth: widget.auth, filters: widget.filters),
-          ),
-        ],
-      ),
+      // One entry for the whole Legal & Compliance Center, directly under the overview, as on the web.
+      // Its other pages are reached from inside it, by the navigation `LegalNav` draws at the top of
+      // each. What opens it was asked in [_center], so the row names no permission of its own.
+      if (_center case final center?)
+        (
+          'nav.groupCompliance',
+          [
+            (
+              Icons.balance_rounded,
+              'nav.legal',
+              null,
+              () => center.screen(widget.auth, widget.filters),
+            ),
+          ],
+        ),
       (
         // The screens that answer "what should I do" rather than "what happened". Kept apart
         // from the overview, as the web keeps them, because an owner reaches for them at a
@@ -608,14 +618,15 @@ class _ShellScreenState extends State<ShellScreen> {
       return PortalScreen(auth: widget.auth, filters: widget.filters);
     }
     if (!_allowed('dashboard.view')) {
-      if (_allowed('legal.view')) {
-        return ControlTowerScreen(auth: widget.auth, filters: widget.filters);
+      if (_center == LegalModule.overview) {
+        return LegalModule.overview.screen(widget.auth, widget.filters);
       }
       if (const ['sales.view', 'finance.view', 'inventory.view'].any(_allowed)) return null;
 
       for (final (_, entries) in _menu()) {
-        for (final (_, _, permission, page) in entries) {
-          if (permission != null) return page();
+        for (final (_, key, permission, page) in entries) {
+          // What everybody may open is nowhere to start.
+          if (permission != null || key == 'nav.legal') return page();
         }
       }
     }

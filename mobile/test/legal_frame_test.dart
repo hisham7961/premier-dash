@@ -342,6 +342,24 @@ void main() {
       expect(all.keys.toSet(), {for (final module in LegalModule.values) module.group});
     });
 
+    test('the one entry of the main menu leads to the first page its reader may open', () {
+      LegalModule? way(List<String> held) => wayIntoTheCenter(held.contains);
+      const settings = ['finance.view', 'finance.view_tax', 'tax.view_registrations'];
+
+      expect(wayIntoTheCenter((_) => true), LegalModule.overview);
+      expect(way(['legal.view']), LegalModule.overview);
+      // The tax settings were read before the center, and are read without the rest of it.
+      expect(way(settings), LegalModule.tax);
+      expect(way(['admin.view', 'admin.manage_settings', ...settings]), LegalModule.tax);
+      expect(
+        way(['admin.view', 'admin.manage_settings', 'finance.view']),
+        isNull,
+        reason: 'it would lead to a page that refuses',
+      );
+      expect(way(const []), isNull);
+      expect(wayIntoTheCenter(settings.contains, off: ['tax']), isNull);
+    });
+
     test('offers an adviser from outside the parts they are engaged for and no other', () {
       Set<LegalModule> offered(List<String> areas) => {
         for (final pages in legalNavigation((_) => true, engagedFor: areas).values) ...pages,

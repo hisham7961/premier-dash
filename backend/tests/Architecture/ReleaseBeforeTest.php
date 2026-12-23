@@ -64,8 +64,9 @@ final class ReleaseBeforeTest extends TestCase
             'before_every_address: App\Http\Middleware\KeepAdvisersToTheirEngagement as well',
             'before_every_address: App\Http\Middleware\RecordsStandUnderTheirAddress as well',
         ],
-        'These turn nobody away: one says how old the figures are, and one keeps a page from asking twice.' => [
+        'These turn nobody away: one says how old the figures are, one keeps a page from asking twice, and one says which two texts differ where an approval was given for another.' => [
             'before_every_address: App\Http\Middleware\AskOnceWhileReading as well',
+            'before_every_address: App\Http\Middleware\SayBothDigests as well',
             'before_every_address: App\Http\Middleware\StampPlatformState as well',
         ],
     ];

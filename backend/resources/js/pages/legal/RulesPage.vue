@@ -12,6 +12,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import ReportLink from '../../components/legal/ReportLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -112,6 +113,7 @@ const bringing = ref(false);
     </PageSection>
 
     <p v-if="!auth.isFromOutside" class="onward"><router-link :to="{ name: 'legal.jurisdictions' }">{{ t('legal.law.toPlaces') }}</router-link></p>
+    <ReportLink report="legal_rules" />
     <ExplainNotes :title="t('legal.law.howTitle')" :notes="[t('legal.law.howShips'), t('legal.law.howApproved'), t('legal.law.howModel')]" />
     <BringPack :open="bringing" @close="bringing = false" />
   </LegalPage>

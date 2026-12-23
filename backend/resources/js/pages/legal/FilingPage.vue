@@ -81,6 +81,7 @@ const FORMS = {
         paper: { label: t('legal.filing.paper.receipt'), needed: () => true },
         send: (body, receipt) => api.receipt(row.id, receipt),
     }),
+    // What the authority's system answered may have been no decision to this platform. Whoever read it says what it means.
     outcome: (row = one.value.submissions.find(({ outcome }) => !outcome)) => ({
         title: t('legal.filing.authorityPart.outcome.record'),
         action: t('legal.filing.authorityPart.outcome.record'),
@@ -90,10 +91,10 @@ const FORMS = {
             { key: 'outcome', type: 'choice', label: t('legal.filing.authorityPart.outcome.label'), required: true, options: ['accepted', 'rejected'].map((value) => ({ value, label: t(`legal.filing.authorityPart.outcome.${value}`) })) },
             { key: 'outcome_on', type: 'date', label: t('legal.filing.authorityPart.outcome.on'), required: true, start: today() },
             { key: 'outcome_reason', type: 'long', label: t('legal.filing.authorityPart.outcome.reason'), required: true, when: (values) => values.outcome === 'rejected' },
-            { key: 'source', type: 'choice', label: t('legal.filing.authorityPart.outcome.source'), required: true, wide: true, start: 'authority_evidence', options: ['authority_evidence', 'manual_entry'].map((value) => ({ value, label: t(`legal.filing.authorityPart.outcome.from.${value}`) })) },
+            { key: 'source', type: 'choice', label: t('legal.filing.authorityPart.outcome.source'), required: true, wide: true, start: row.asking?.heard ? 'its_system' : 'authority_evidence', options: [...(row.asking?.heard ? ['its_system'] : []), 'authority_evidence', 'manual_entry'].map((value) => ({ value, label: t(`legal.filing.authorityPart.outcome.from.${value}`) })) },
         ],
         paper: { label: t('legal.filing.paper.answer'), asked: ({ source }) => source === 'authority_evidence', needed: ({ source }) => source === 'authority_evidence' },
-        send: (body, evidence) => api.outcome(row.id, { ...body, ...(evidence ? { document_id: evidence } : {}) }),
+        send: ({ source, ...body }, evidence) => api.outcome(row.id, { ...body, source: source === 'its_system' ? 'authority_evidence' : source, ...(evidence ? { document_id: evidence } : {}) }),
     }),
 };
 

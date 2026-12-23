@@ -362,7 +362,7 @@ void main() {
               adviceFor(23, {
                 'title': 'Letter of the bank',
                 'state': 'answered',
-                'state_said': {'en': 'Answered', 'ar': 'تم الرد'},
+                'state_said': {'en': 'Answered', 'ar': 'رُدَّ عليه'},
                 'answered_by': 'Example manager',
                 'answered_at': '2026-12-14T06:00:00Z',
               }),
@@ -382,7 +382,7 @@ void main() {
       expect(page.reads(['Lease of the warehouse']), isTrue);
       expect(page.says('Asked by Lantern Adviser on 11 Dec 2026'), isTrue, reason: '${page.lines}');
       expect(page.says('A request of Birch Adviser'), isTrue);
-      expect(page.says('What it says is shown to whoever may see'), isTrue);
+      expect(page.says('You may not read what was asked for.'), isTrue);
       expect(page.says('Answered by Example manager on 14 Dec 2026'), isTrue);
       expect(page.times('Holds the close'), 2, reason: 'one that was answered holds nothing');
       expect(

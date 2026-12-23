@@ -476,7 +476,7 @@ return [
     'text_state' => [
         'read' => 'The words were read and are kept.',
         'not_kept' => 'The words were read. The source does not allow a copy, so only their fingerprint is kept.',
-        'no_text_layer' => 'The file is a picture of a page, so there are no words to read in it.',
+        'no_text_layer' => 'The file is a picture of a page. No law is read from a picture, because one digit read wrong would change what it says.',
         'unreadable_text' => 'The file holds text that cannot be made out.',
         'empty' => 'The file holds no words.',
         'unsupported' => 'There is no reader here for this kind of file.',
@@ -500,7 +500,7 @@ return [
         'too_large' => 'The page is larger than this platform reads.',
         'not_a_document' => 'What came back is not a document.',
         'did_not_complete' => 'The reading did not finish.',
-        'no_text_layer' => 'What came back is a picture of a page, with no words to read.',
+        'no_text_layer' => 'What came back is a picture of a page. No law is read from a picture, because one digit read wrong would change what it says.',
         'unreadable_text' => 'What came back holds text that cannot be made out.',
         'empty' => 'What came back holds no words.',
         'unsupported' => 'There is no reader here for what came back.',
