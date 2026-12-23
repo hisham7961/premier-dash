@@ -27,7 +27,7 @@ trait AsksAScenario
         return Jurisdiction::query()->create([
             'code' => $code,
             'level' => 'country',
-            'country_code' => $code,
+            'country_code' => mb_substr($code, 0, 2),
             'name' => $name,
             'name_ar' => $name,
             'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
