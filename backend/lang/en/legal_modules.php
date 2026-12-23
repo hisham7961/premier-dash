@@ -184,10 +184,15 @@ return [
             'who' => 'Whoever administers the assistant, with a provider that searches the web for its model and what each search costs.',
             'until_then' => 'Nobody looks for where a law is published. Sources and authorities are the ones somebody adds by hand.',
         ],
+        'books' => [
+            'name' => 'Books that can be read',
+            'who' => 'Whoever administers Odoo, with a key that only reads. Where a company is not on Odoo, whoever keeps its books, who types its entries or brings them in from a file.',
+            'until_then' => 'There is no figure from the books, which is not the same as nought.',
+        ],
         'odoo_account' => [
             'name' => 'An Odoo account that has been read once in full',
             'who' => 'Whoever administers Odoo, with a key that only reads.',
-            'until_then' => 'There is no figure from the books, which is not the same as nought.',
+            'until_then' => 'There is no figure out of Odoo, which is not the same as nought. The entries of a company that is not on Odoo count without it. They say less: not the tax on a line, not who the customer is, and not what the bank shows.',
         ],
         'mail_service' => [
             'name' => 'A mail service',
