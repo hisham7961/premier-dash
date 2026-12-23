@@ -100,7 +100,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('purchases.title')),
+        title: ScreenTitle(strings('purchases.title')),
         actions: [
           IconButton(
             tooltip: strings('suppliers.awaitingReceipt'),
@@ -131,6 +131,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: strings('purchases.searchPlaceholder'),
+                  hintMaxLines: 2,
                   prefixIcon: const Icon(Icons.search_rounded),
                   isDense: true,
                 ),

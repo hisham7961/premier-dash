@@ -36,6 +36,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/app.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
@@ -142,6 +143,9 @@ class _Tour {
   late final FiltersController _filters;
   late final SettingsController _settings;
 
+  /// Whoever was signed in when the walk began, and nobody for a guest.
+  late final int? _who;
+
   /// What went wrong since it was last read, by the framework's own account and by what nobody caught.
   final _wrong = <Json>[];
 
@@ -224,8 +228,10 @@ class _Tour {
     _auth = AuthController(store: LiveStore(liveTokens()[_reader] as String?), httpClient: _client);
     _filters = FiltersController();
     _settings = SettingsController();
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
     await _settings.load();
     await _auth.bootstrap(biometricRequired: false);
+    _who = _auth.user?.id;
     _auth
       ..setApiLocale(_language)
       ..companiesInScope = (() => _filters.companyIds)
@@ -338,7 +344,10 @@ class _Tour {
 
   Future<void> _visit(_Stop stop) async {
     await _home();
-    if (!await stop.open()) return;
+    if (!await stop.open()) {
+      if (stop.address case final address?) return _say('none $address');
+      throw StateError('it stood in the menu at the start, and does not now');
+    }
 
     final called = (name: stop.name, address: stop.address, pressed: const <String>[], by: null);
     final page = await _look(called);
@@ -430,7 +439,11 @@ class _Tour {
 
   /// The start, as somebody finds it who has just opened the app.
   Future<void> _home() async {
-    if (_auth.stage != AuthStage.ready) await _auth.bootstrap(biometricRequired: false);
+    // Signing out is one of the things that can be pressed. Nobody else would find the pages after it.
+    if (_auth.stage != AuthStage.ready || _auth.user?.id != _who) {
+      await _auth.bootstrap(biometricRequired: false);
+      if (_auth.user?.id != _who) throw StateError('whoever reads is no longer signed in');
+    }
     await _back(1);
     await _dress(height: _high, scale: 1);
     _filters.reset();
@@ -626,9 +639,11 @@ class _Tour {
     // The theme it was opened in comes first and the next page is opened in the last, so that a page
     // is not drawn once more only to be as it was. A form or a menu keeps some of the colours of the
     // moment it was opened in, and nobody changes the theme before one: it is judged in that alone.
+    // So is the word at the foot of the page that something was done or was not.
     final texts = <Json>[];
     final isPage = _layers.open.last is PageRoute<dynamic>;
-    for (final theme in [_theme, if (isPage) ..._themes.where((one) => one != _theme)]) {
+    final opened = _theme;
+    for (final theme in [opened, if (isPage) ..._themes.where((one) => one != opened)]) {
       await _dress(theme: theme);
       final picture = await _picture();
       final isFirst = texts.isEmpty;
@@ -637,6 +652,7 @@ class _Tour {
         // What the framework draws and does not say is what cannot be chosen, as a day out of reach.
         if (state != 'ordinary' ||
             _isOff(element) ||
+            theme != opened && element.findAncestorWidgetOfExactType<SnackBar>() != null ||
             said['file'] == null && said['drawn'] == true) {
           continue;
         }
@@ -830,7 +846,7 @@ class _Tour {
             element: element,
             box: here,
             ink: colour.withValues(alpha: colour.a * seen),
-            size: render.textScaler.scale(style.fontSize ?? 14),
+            size: _drawnAt(render, render.textScaler.scale(style.fontSize ?? 14)),
             bold: (style.fontWeight ?? FontWeight.w400).value >= 700,
             said: said,
           );
@@ -853,6 +869,10 @@ class _Tour {
       }
     }
   }
+
+  /// The size a text comes out at: what stands in too little room can be drawn smaller than it is set.
+  static double _drawnAt(RenderObject render, double size) =>
+      size * render.getTransformTo(null).getMaxScaleOnAxis();
 
   /// How much of a part shines through what is laid over all of it: nothing where it is faded out.
   static double _seen(RenderObject render) {
@@ -998,8 +1018,20 @@ class _Tour {
     for (final element in _parts) {
       final render = element.renderObject;
       if (element.widget is! RichText || _isIcon(element)) continue;
-      if (render is! RenderParagraph || !_isLaidOut(render) || !render.didExceedMaxLines) continue;
+      if (render is! RenderParagraph || !_isLaidOut(render)) continue;
       final text = render.text.toPlainText(includePlaceholders: false).trim();
+      final high = _drawnAt(render, render.textScaler.scale(render.text.style?.fontSize ?? 14));
+      // No standard names a size. Under this one an Arabic letter loses its dots.
+      if (high < 9 && RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(text)) {
+        yield {
+          'kind': 'cut',
+          'what':
+              '${high.toStringAsFixed(1)} points high, too small to read: "${_short(text, 50)}"',
+          'width': width,
+          ..._place(element),
+        };
+      }
+      if (!render.didExceedMaxLines) continue;
       var isSaid = text.isEmpty;
       element.visitAncestorElements((one) {
         final whole = switch (one.widget) {

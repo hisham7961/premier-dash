@@ -461,7 +461,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('explorer.title')),
+        title: ScreenTitle(strings('explorer.title')),
         actions: [
           IconButton(
             tooltip: strings('explorer.savedTitle'),

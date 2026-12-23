@@ -556,7 +556,6 @@ class _CopyLine extends StatelessWidget {
                   child: Text(
                     address,
                     textDirection: TextDirection.ltr,
-                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: Theme.of(context).colorScheme.primary),
                   ),
@@ -595,7 +594,7 @@ class _Line extends StatelessWidget {
               value,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
               textAlign: TextAlign.end,
-              maxLines: 2,
+              maxLines: 4,
               overflow: TextOverflow.ellipsis,
             ),
           ),

@@ -52,7 +52,7 @@ async function signOut() {
 
         <StatusChip v-if="auth.demoMode" tone="warning" :label="t('freshness.demo')" dot />
 
-        <router-link v-if="auth.can('ai.use')" to="/assistant" class="top__assistant">
+        <router-link v-if="auth.can('ai.use')" to="/assistant" class="top__assistant" :aria-label="t('nav.assistant')">
             <UiIcon name="assistant" :size="16" />
             <span class="top__assistant-label">{{ t('nav.assistant') }}</span>
         </router-link>

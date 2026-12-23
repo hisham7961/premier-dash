@@ -689,20 +689,23 @@ class _Labelled extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: PremierColors.of(context).muted,
+    // One thing to a screen reader: a field above which its name stands has none of its own.
+    child: MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: PremierColors.of(context).muted,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        child,
-      ],
+          const SizedBox(height: 4),
+          child,
+        ],
+      ),
     ),
   );
 }
