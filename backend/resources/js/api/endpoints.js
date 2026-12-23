@@ -1677,6 +1677,8 @@ export const taxRegister = {
 /** How a tax figure was reached, what stands beside it, and what the law would allow instead. */
 export const taxFigures = {
     reconciliation: (entity, params, signal) => api.get(under(entity, 'tax-reconciliation'), { params, signal }),
+    /** The other places where the entity is registered for a tax, each by its own rules and in its currency. */
+    abroad: (entity, params, signal) => api.get(under(entity, 'taxes-abroad'), { params, signal }),
     working: (entity, params, signal) => api.get(under(entity, 'tax-working'), { params, signal }),
     kept: (entity, params, signal) => api.get(under(entity, 'tax-workings'), { params, signal }),
     keep: (entity, body) => api.post(under(entity, 'tax-workings'), body),

@@ -3155,9 +3155,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('entities/{entity}/tax-position', [LegalTaxPositionController::class, 'show'])
                     ->whereNumber('entity')->name('entities.tax-position');
 
-                // The other places where it is registered for a tax, each by its own rules and in its currency.
+                // The other places where it is registered for a tax, each by its own rules and in its
+                // currency. Both halves of it take this one, and each is judged by its own besides.
                 Route::get('entities/{entity}/taxes-abroad', LegalTaxesAbroadController::class)
-                    ->whereNumber('entity')->name('entities.taxes-abroad');
+                    ->whereNumber('entity')->middleware('permission:tax.view_exposure')->name('entities.taxes-abroad');
 
                 // The same two halves for each set of books: every recorded measure beside what is worked out.
                 Route::get('entities/{entity}/tax-reconciliation', LegalTaxReconciliationController::class)
