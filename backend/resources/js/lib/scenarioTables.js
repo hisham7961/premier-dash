@@ -169,7 +169,7 @@ function saidOf(part, unknown, reader) {
 
     return [
         reasonsOf(part, reader).some((reason) => unknown.includes(reason)) && t('legal.scenario.effect.waits'),
-        !figuresOf(part).some((metric) => metric.state === 'unavailable' && unavailableText(metric, t, locale) === why) && why,
+        !unknown.includes(why) && !figuresOf(part).some((metric) => metric.state === 'unavailable' && unavailableText(metric, t, locale) === why) && why,
         ...part.notes.map((note) => inLanguage(locale, note.en, note.ar)),
         laterYears(part, reader),
         ...part.rates.map((rate) => rateUsed(rate, reader)),

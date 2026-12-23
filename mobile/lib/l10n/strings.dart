@@ -12304,6 +12304,7 @@ const Map<String, String> _en = {
   'legal.scenario.table.limitIs.unknown': 'Not known',
   'legal.scenario.table.rates': 'Rates that would apply',
   'legal.scenario.table.chargedOn': 'Charged on',
+  'legal.scenario.table.comesTo': 'Comes to',
   'legal.scenario.table.ratesNote':
       'How much they come to depends on profits and sales this scenario does not state.',
   'legal.scenario.table.notStated': 'The rule does not say',
@@ -12348,6 +12349,46 @@ const Map<String, String> _en = {
   'legal.scenario.costs': 'What it would cost, and when',
   'legal.scenario.readIn': 'Read on {date} in {where}',
   'legal.scenario.costsUnread': 'Nobody has looked up what these cost: {costs}.',
+  'legal.scenario.costsUnsaid': 'What these cost is not known: {costs}.',
+  'legal.scenario.costOf.author': 'As supposed here',
+  'legal.scenario.costOf.rule': 'From an approved rule: {rule}',
+  'legal.scenario.costOf.found': 'What was looked up: {amount}, read on {date}',
+  'legal.scenario.effect.of.company': 'What it does to {company}',
+  'legal.scenario.effect.of.planned': 'What the new company would earn',
+  'legal.scenario.effect.of.unnamed': 'What it brings and costs',
+  'legal.scenario.effect.of.group': 'What it does to the companies together',
+  'legal.scenario.effect.in': '{what}, {place}',
+  'legal.scenario.effect.paid.one_off': 'Once, {stated}',
+  'legal.scenario.effect.paid.yearly': 'Every year, {stated}',
+  'legal.scenario.effect.statedBy.author': 'as supposed here',
+  'legal.scenario.effect.statedBy.research': 'as looked up',
+  'legal.scenario.effect.statedBy.rule': 'by an approved rule',
+  'legal.scenario.effect.rulesOf': 'By the rules of {place}',
+  'legal.scenario.effect.taxed': '{rate}: {rule}',
+  'legal.scenario.effect.taxedOn': '{rate} of {amount}: {rule}',
+  'legal.scenario.effect.rate.typed': '{one} is taken as {other}, as supposed here.',
+  'legal.scenario.effect.rate.on_file':
+      '{one} is taken as {other}, the rate kept in Odoo for {date}.',
+  'legal.scenario.effect.later.year':
+      'In each year after the first: {profit} of profit before tax, and {left} after it.',
+  'legal.scenario.effect.later.yearProfit':
+      'In each year after the first: {profit} of profit before tax.',
+  'legal.scenario.effect.later.change':
+      'In each year after the first, the change is {profit} in profit before tax and {left} in '
+      'what is left.',
+  'legal.scenario.effect.later.changeProfit':
+      'In each year after the first, the change is {profit} in profit before tax.',
+  'legal.scenario.effect.later.same':
+      'In each year after the first, profit and what is left are what they would have been '
+      'without it.',
+  'legal.scenario.effect.waits':
+      'Where no figure is given, part of it is not known. What is missing is listed below.',
+  'legal.scenario.effect.booksOf': 'The figures for today are those in the books for {period}.',
+  'legal.scenario.effect.withheld': '{what}: {why}',
+  'legal.scenario.effect.unknown': 'What is not known yet',
+  'legal.scenario.effect.unknownNote':
+      'With these stated, the page can say in full what it does to sales, to profit and to '
+      'what is left after tax.',
   'legal.scenario.onCashFlow': 'See these payments on the cash flow',
   'legal.scenario.risks': 'If these duties were missed',
   'legal.scenario.risksNote':
@@ -12367,10 +12408,25 @@ const Map<String, String> _en = {
   'legal.scenario.different.charge.hiring': 'Paid on top by the employer',
   'legal.scenario.different.charge.dividends': 'Withheld',
   'legal.scenario.different.charge.import': 'Charged at the border',
+  'legal.scenario.different.charge.change': 'Change in tax',
+  'legal.scenario.different.charge.together': 'Change in tax, both companies',
+  'legal.scenario.different.charge.customers': 'Tax charged to customers',
   'legal.scenario.different.steadyBetween':
       '{what}: anywhere from {low} to {high}, nothing on this page changes.',
   'legal.scenario.different.withheld':
       'What a change in this would do to the amounts is withheld, as the amounts are: {what}.',
+  'legal.scenario.different.profit.change': 'Change in profit',
+  'legal.scenario.different.profit.planned': 'Profit before tax',
+  'legal.scenario.different.profit.together': 'Change in profit, both companies',
+  'legal.scenario.different.left.change': 'Change in what is left',
+  'legal.scenario.different.left.planned': 'Left after tax',
+  'legal.scenario.different.left.together': 'Change in what is left, both companies',
+  'legal.scenario.different.unsaid':
+      'What a change in this would do to what is left is not known while something above is '
+      'missing: {what}.',
+  'legal.scenario.different.several':
+      'What a change in this would do to the profit is not shown while several places are '
+      'compared: {what}.',
   'legal.scenario.reliefs.title': 'What might reduce it',
   'legal.scenario.reliefs.full': 'Takes it off entirely.',
   'legal.scenario.reliefs.reduced': 'Brings the rate to {rate}.',
@@ -12410,6 +12466,9 @@ const Map<String, String> _en = {
       'Worked out again from what was kept then, it comes to the same answer.',
   'legal.scenario.runs.different':
       'Worked out again from what was kept then, it no longer comes to the same answer.',
+  'legal.scenario.runs.earlierForm':
+      'Worked out again from what was kept then. That was before an answer said what happens '
+      'to profit and to what is left, so the two cannot be compared word for word.',
   'legal.scenario.runs.now': 'Show what it says now',
   'legal.scenario.runs.earlier': '{n} earlier times',
   'legal.scenario.runs.earlierOne': 'One earlier time',
@@ -25561,6 +25620,7 @@ const Map<String, String> _ar = {
   'legal.scenario.table.limitIs.unknown': 'غير معروف',
   'legal.scenario.table.rates': 'النسب التي تنطبق',
   'legal.scenario.table.chargedOn': 'تُحتسب على',
+  'legal.scenario.table.comesTo': 'تبلغ',
   'legal.scenario.table.ratesNote': 'يتوقّف مقدارها على أرباح ومبيعات لا يذكرها هذا السيناريو.',
   'legal.scenario.table.notStated': 'لا تذكره القاعدة',
   'legal.scenario.table.exempt': 'معفى',
@@ -25612,6 +25672,43 @@ const Map<String, String> _ar = {
   'legal.scenario.costs': 'كم يكلّف ومتى',
   'legal.scenario.readIn': 'قُرئ بتاريخ {date} في {where}',
   'legal.scenario.costsUnread': 'لم يبحث أحد كم يكلّف: {costs}.',
+  'legal.scenario.costsUnsaid': 'لا يُعرف كم يكلّف: {costs}.',
+  'legal.scenario.costOf.author': 'كما افتُرض هنا',
+  'legal.scenario.costOf.rule': 'من قاعدة معتمدة: {rule}',
+  'legal.scenario.costOf.found': 'ما بُحث: {amount}، قُرئ بتاريخ {date}',
+  'legal.scenario.effect.of.company': 'أثره على {company}',
+  'legal.scenario.effect.of.planned': 'ما تكسبه الشركة الجديدة',
+  'legal.scenario.effect.of.unnamed': 'ما يجلبه وما يكلّفه',
+  'legal.scenario.effect.of.group': 'أثره على الشركات معاً',
+  'legal.scenario.effect.in': '{what}، {place}',
+  'legal.scenario.effect.paid.one_off': 'مرة واحدة، {stated}',
+  'legal.scenario.effect.paid.yearly': 'كل سنة، {stated}',
+  'legal.scenario.effect.statedBy.author': 'كما افتُرض هنا',
+  'legal.scenario.effect.statedBy.research': 'كما بُحث',
+  'legal.scenario.effect.statedBy.rule': 'بموجب قاعدة معتمدة',
+  'legal.scenario.effect.rulesOf': 'بموجب قواعد {place}',
+  'legal.scenario.effect.taxed': '{rate}: {rule}',
+  'legal.scenario.effect.taxedOn': '{rate} من {amount}: {rule}',
+  'legal.scenario.effect.rate.typed': 'حُسب {one} على أنه {other}، كما افتُرض هنا.',
+  'legal.scenario.effect.rate.on_file':
+      'حُسب {one} على أنه {other}، وهو السعر المحفوظ في أودو بتاريخ {date}.',
+  'legal.scenario.effect.later.year':
+      'في كل سنة بعد الأولى: {profit} ربحاً قبل الضريبة، و{left} بعدها.',
+  'legal.scenario.effect.later.yearProfit': 'في كل سنة بعد الأولى: {profit} ربحاً قبل الضريبة.',
+  'legal.scenario.effect.later.change':
+      'في كل سنة بعد الأولى يتغيّر الربح قبل الضريبة بمقدار {profit}، وما يبقى بعدها بمقدار '
+      '{left}.',
+  'legal.scenario.effect.later.changeProfit':
+      'في كل سنة بعد الأولى يتغيّر الربح قبل الضريبة بمقدار {profit}.',
+  'legal.scenario.effect.later.same':
+      'في كل سنة بعد الأولى يكون الربح وما يبقى منه كما لو لم يحدث هذا.',
+  'legal.scenario.effect.waits': 'حيث لا يُعطى رقم فجزء منه غير معروف. وما ينقص مذكور أدناه.',
+  'legal.scenario.effect.booksOf': 'أرقام اليوم هي ما في الدفاتر للمدة {period}.',
+  'legal.scenario.effect.withheld': '{what}: {why}',
+  'legal.scenario.effect.unknown': 'ما لم يُعرف بعد',
+  'legal.scenario.effect.unknownNote':
+      'متى ذُكرت هذه تستطيع الصفحة أن تقول بالكامل ما يفعله بالمبيعات وبالربح وبما يبقى بعد '
+      'الضريبة.',
   'legal.scenario.onCashFlow': 'عرض هذه الدفعات على التدفق النقدي',
   'legal.scenario.risks': 'لو أُخِلّ بهذه الواجبات',
   'legal.scenario.risksNote': 'لم يحدث شيء من هذا. ولا يُذكر احتمال، لأن لا شيء هنا مقيس.',
@@ -25631,9 +25728,22 @@ const Map<String, String> _ar = {
   'legal.scenario.different.charge.hiring': 'ما يدفعه صاحب العمل فوقها',
   'legal.scenario.different.charge.dividends': 'المستقطَع',
   'legal.scenario.different.charge.import': 'المحصَّل عند الحدود',
+  'legal.scenario.different.charge.change': 'التغيّر في الضريبة',
+  'legal.scenario.different.charge.together': 'التغيّر في ضريبة الشركتين',
+  'legal.scenario.different.charge.customers': 'الضريبة المحصَّلة من العملاء',
   'legal.scenario.different.steadyBetween':
       '{what}: من {low} إلى {high}، لا يتغيّر شيء في هذه الصفحة.',
   'legal.scenario.different.withheld': 'ما يفعله تغيّر هذا بالمبالغ محجوب كما هي محجوبة: {what}.',
+  'legal.scenario.different.profit.change': 'التغيّر في الربح',
+  'legal.scenario.different.profit.planned': 'الربح قبل الضريبة',
+  'legal.scenario.different.profit.together': 'التغيّر في ربح الشركتين',
+  'legal.scenario.different.left.change': 'التغيّر فيما يبقى',
+  'legal.scenario.different.left.planned': 'ما يبقى بعد الضريبة',
+  'legal.scenario.different.left.together': 'التغيّر فيما يبقى للشركتين',
+  'legal.scenario.different.unsaid':
+      'ما يفعله تغيّر هذا بما يبقى غير معروف ما دام شيء مما سبق ناقصاً: {what}.',
+  'legal.scenario.different.several':
+      'ما يفعله تغيّر هذا بالربح لا يُعرض عند المقارنة بين عدة أماكن: {what}.',
   'legal.scenario.reliefs.title': 'ما قد يخفّضه',
   'legal.scenario.reliefs.full': 'يُسقطه بالكامل.',
   'legal.scenario.reliefs.reduced': 'يجعل النسبة {rate}.',
@@ -25673,6 +25783,9 @@ const Map<String, String> _ar = {
   'legal.scenario.runs.of': 'هذا ما قاله في {date}',
   'legal.scenario.runs.same': 'أُعيد احتسابه مما حُفظ حينها، فجاء الجواب نفسه.',
   'legal.scenario.runs.different': 'أُعيد احتسابه مما حُفظ حينها، فلم يأتِ الجواب نفسه.',
+  'legal.scenario.runs.earlierForm':
+      'أُعيد احتسابه مما حُفظ حينها. وكان ذلك قبل أن يذكر الجواب ما يحدث للربح ولما يبقى منه، '
+      'فلا يُقارن الاثنان كلمة بكلمة.',
   'legal.scenario.runs.now': 'عرض ما يقوله الآن',
   'legal.scenario.runs.earlier': '{n} مرة سابقة',
   'legal.scenario.runs.earlierOne': 'مرة سابقة',
