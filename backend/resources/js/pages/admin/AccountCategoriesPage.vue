@@ -46,7 +46,7 @@ const ui = useUiStore();
 /*
  * The sides of the same mapping. `expenses` first: it is the one with a disclosure in it. `roles` is
  * the rest of the chart, which has its own sheet: those accounts have no category to fall back on.
- * The audit sends its reader straight to it, about the company it was reading.
+ * The audit and the budget for legal costs send their reader here about the company they were reading.
  */
 const SIDES = ['expenses', 'revenues', 'roles'];
 const { query } = useRoute();
@@ -55,7 +55,7 @@ const sideOptions = computed(() => SIDES.map((value) => ({ value, label: t(`acco
 const askedAbout = /^\d+$/.test(query.company ?? '') ? Number(query.company) : null;
 
 const sheet = useResource(
-    (signal) => (side.value === 'expenses' ? classification.expenses({}, signal) : classification.revenues({}, signal)),
+    (signal) => (side.value === 'expenses' ? classification.expenses : classification.revenues)({ company_id: askedAbout }, signal),
     { immediate: side.value !== 'roles' },
 );
 watch(side, () => { if (side.value !== 'roles') sheet.load(); });
@@ -144,7 +144,7 @@ async function discover() {
     discovering.value = true;
     try {
         const call = side.value === 'expenses' ? classification.discoverExpenses : classification.discoverRevenues;
-        const result = await call({});
+        const result = await call(askedAbout === null ? {} : { company_id: askedAbout });
         const added = Number(result?.data?.added ?? 0);
         const corrected = Number(result?.data?.corrected ?? 0);
 
