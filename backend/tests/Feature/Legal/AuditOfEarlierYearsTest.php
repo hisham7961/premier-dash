@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Audit\AuditSubject;
 use App\Domain\Legal\Audit\ComparedLine;
 use App\Domain\Legal\Audit\DutiesOnRecord;
@@ -20,6 +21,7 @@ use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
+use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalObligation;
@@ -37,6 +39,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\KeepsBooks;
 use Tests\Support\LooksForAFigure;
+use Tests\Support\RecordsALegalEntity;
 use Tests\Support\RunsATaxLedger;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
@@ -53,6 +56,7 @@ final class AuditOfEarlierYearsTest extends TestCase
     use BuildsAnApprovedRule;
     use KeepsBooks;
     use LooksForAFigure;
+    use RecordsALegalEntity;
     use RefreshDatabase;
     use RunsATaxLedger;
     use SignsInAfresh;
@@ -193,6 +197,42 @@ final class AuditOfEarlierYearsTest extends TestCase
         [$found] = $this->found($run, FindingType::NOTHING_ON_RECORD_OF_A_TAX);
         self::assertSame('2016.000', self::figure($found, 'tax_estimated'));
         self::assertArrayNotHasKey('tax_recorded', $found['figures']);
+    }
+
+    #[Test]
+    public function the_profit_of_a_company_that_is_not_on_odoo_is_judged_by_its_own_entries(): void
+    {
+        $this->isNotOnOdoo();
+        $this->aYearOfProfit();
+        $run = $this->audited(AuditSubject::PROFIT_TAX);
+
+        // Nine in every hundred of 20,000 less 4,000. The documents on Odoo are of a company that is not its.
+        self::assertSame([ComparedLine::NOTHING_ON_RECORD, null], self::line($run));
+        [$found] = $this->found($run, FindingType::NOTHING_ON_RECORD_OF_A_TAX);
+        self::assertSame('1440.000', self::figure($found, 'tax_estimated'));
+
+        $this->assessed(TaxType::CORPORATE_INCOME, '1440.000', isOnOdoo: false);
+        self::assertSame([ComparedLine::ON_RECORD, 'returns'], self::line($this->audited(AuditSubject::PROFIT_TAX)));
+
+        // An entry says neither what was taxed nor whom an expense was paid to. No year is called clean for that.
+        foreach ([AuditSubject::PURCHASE_TAX, AuditSubject::WITHHOLDING_TAX] as $subject) {
+            $years = $this->audited($subject, by: 'year')['periods'];
+            self::assertSame(['not_checked'], array_unique(array_column($years, 'state')), $subject);
+            self::assertSame([Unavailable::NOT_SAID_BY_OWN_ENTRIES], array_unique(array_column($years, 'unavailable_reason')), $subject);
+        }
+    }
+
+    #[Test]
+    public function what_was_recorded_before_a_company_came_to_odoo_is_not_said_to_be_missing(): void
+    {
+        $this->isNotOnOdoo();
+        $this->aYearOfProfit();
+        $this->assessed(TaxType::WITHHOLDING, '90.000', isOnOdoo: false);
+        $this->assessed(TaxType::CORPORATE_INCOME, '2016.000', isOnOdoo: false);
+        $this->link($this->entity, $this->company);
+
+        self::assertSame([ComparedLine::ON_RECORD, 'returns'], self::line($this->audited(AuditSubject::WITHHOLDING_TAX, by: 'year')));
+        self::assertSame([ComparedLine::ON_RECORD, 'returns'], self::line($this->audited(AuditSubject::PROFIT_TAX)));
     }
 
     #[Test]
@@ -354,14 +394,37 @@ final class AuditOfEarlierYearsTest extends TestCase
         $this->journalEntry($this->company, '2025-04-30', [['5000', '3000', '0'], ['1200', '0', '3000']]);
     }
 
+    /** It keeps its own entries: 20,000 earned and 4,000 spent in 2025, and somebody's word that nothing else was booked. */
+    private function isNotOnOdoo(): void
+    {
+        LegalEntityCompany::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->entity->id)->delete();
+        $books = '/api/v1/legal/entities/'.$this->entity->id.'/books/';
+
+        foreach ([$this->owner, $this->second] as $person) {
+            $this->let($person, $this->entity);
+        }
+
+        foreach ([['2025-03-10', '20000', 'Bank', 'asset', 'Fees', 'income'], ['2025-04-10', '4000', 'Rent', 'expense', 'Bank', 'asset']] as [$on, $amount, $debit, $itsType, $credit, $type]) {
+            $this->callAs($this->owner, 'POST', $books.'entries', [
+                'entry_date' => $on, 'amount' => $amount, 'debit_name' => $debit, 'debit_type' => $itsType, 'credit_name' => $credit, 'credit_type' => $type,
+                'description' => 'Fixture entry', 'source_note' => 'Written for this test',
+            ])->assertCreated();
+        }
+
+        foreach (['2025-01' => '2025-02', '2025-05' => '2025-12'] as $from => $until) {
+            $this->callAs($this->owner, 'POST', $books.'quiet-months', ['from' => $from, 'until' => $until, 'source_note' => 'Nothing was booked'])->assertCreated();
+        }
+    }
+
     /** Set by a letter of the authority, which one person wrote down and a second agreed to. */
-    private function assessed(string $tax, string $amount): void
+    private function assessed(string $tax, string $amount, bool $isOnOdoo = true): void
     {
         $letter = LegalDocument::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $this->entity->id, 'classification' => 'tax_certificate', 'title' => 'Fixture letter', 'title_ar' => 'خطاب تجريبي', 'state' => LegalDocument::ACTIVE,
         ]);
         $asked = $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-liability-events', [
-            'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'tax' => $tax, 'period_from' => '2025-01-01', 'period_to' => '2025-12-31',
+            ...($isOnOdoo ? ['company_id' => $this->company->id] : []),
+            'jurisdiction_id' => $this->jurisdiction->id, 'tax' => $tax, 'period_from' => '2025-01-01', 'period_to' => '2025-12-31',
             'kind' => 'assessed', 'amount' => $amount, 'currency' => 'KWD', 'happened_on' => '2026-05-08', 'reason' => 'Written in the letter of the invented authority.', 'document_id' => $letter->id,
         ])->assertCreated();
         $waiting = Approval::query()->withoutGlobalScopes()->findOrFail($asked->json('data.approval.id'));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Audit;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Filings\FilingFigures;
@@ -22,10 +23,11 @@ use App\Models\LegalEntity;
 /**
  * The tax on the profit of one of the company's own years, beside what is on record of it.
  *
- * Worked out as the tax report works it out: from the books of one company, by the rules in force on the
- * last day of the year, for each place that taxed the profit then. Two companies of one business, and two
- * places, are two lines and are never added together. A line that could not be worked out says why, and
- * the year is said to have been compared only where at least one could.
+ * Worked out as the tax report works it out: from the books of one company on Odoo, or from its own entries
+ * where it is not there, by the rules in force on the last day of the year, for each place that taxed the
+ * profit then. Two companies of one business, and two places, are two lines and are never added together. A
+ * line that could not be worked out says why, and the year is said to have been compared only where at least
+ * one could.
  */
 final readonly class ProfitTaxOfThen implements PeriodCheck
 {
@@ -63,11 +65,12 @@ final readonly class ProfitTaxOfThen implements PeriodCheck
             ]);
         }
 
+        $books = $run->companyIds() === [] ? [$entity] : Company::query()->whereKey($run->companyIds())->orderBy('id')->get()->all();
         $items = [];
         $findings = [];
         $versions = [];
 
-        foreach (Company::query()->whereKey($run->companyIds())->orderBy('id')->get() as $book) {
+        foreach ($books as $book) {
             foreach ($places as $place) {
                 [$item, $behind, $finding] = $this->line($entity, $book, $place, $period, $scope);
                 $items[] = $item;
@@ -92,10 +95,12 @@ final readonly class ProfitTaxOfThen implements PeriodCheck
      * @param  array<string, mixed>  $scope
      * @return array{0: array<string, mixed>, 1: list<int>, 2: ?AuditFinding}
      */
-    private function line(LegalEntity $entity, Company $book, Jurisdiction $place, AuditPeriod $period, array $scope): array
+    private function line(LegalEntity $entity, Company|LegalEntity $book, Jurisdiction $place, AuditPeriod $period, array $scope): array
     {
         [$from, $to] = [$period->start->toDateString(), $period->end->toDateString()];
-        $about = ['company_id' => (int) $book->id, 'jurisdiction_id' => (int) $place->id];
+        // A company that is not on Odoo has no number there to be named by.
+        $about = [...($book instanceof Company ? ['company_id' => (int) $book->id] : []), 'jurisdiction_id' => (int) $place->id];
+        $recordOf = fn (Book $of): RecordOfATax => RecordOfATax::of($this->known, $entity, $of, [(int) $place->id], TaxType::CORPORATE_INCOME, $from, $to);
         $worked = $this->figures->of(array_map(static fn (string $part): string => Working::KIND.'.'.$part, self::PARTS), $book, $from, $to, $place);
         $asked = $worked['figures'][self::figure()]->money();
 
@@ -109,9 +114,10 @@ final readonly class ProfitTaxOfThen implements PeriodCheck
             ], [], null];
         }
 
+        $record = $recordOf(Book::of($book));
         $compared = TaxBesideItsRecord::of(
             $asked,
-            RecordOfATax::of($this->known, $entity, (int) $book->id, [(int) $place->id], TaxType::CORPORATE_INCOME, $from, $to),
+            $book instanceof Company ? $record->orFromBefore(static fn (): RecordOfATax => $recordOf(Book::ofEntity($entity))) : $record,
             null,
             TaxType::CORPORATE_INCOME,
             RatesInForce::in($this->rules, (int) $place->id, TaxType::CORPORATE_INCOME, $from, $to)->listed(),
