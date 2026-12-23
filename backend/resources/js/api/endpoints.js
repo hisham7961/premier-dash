@@ -970,6 +970,8 @@ export const duties = {
     /** One old answer, worked out again from what was kept with it. */
     again: (duty, evaluation) => api.get(`/legal/obligations/${duty}/evaluations/${evaluation}/replay`),
     addEvidence: (duty, body) => api.post(`/legal/obligations/${duty}/evidence`, body),
+    /** What was paid and billed in the books of its companies, to name one as evidence. */
+    transactions: (duty, words) => api.get(`/legal/obligations/${duty}/transactions`, { params: { q: words } }),
     /** `act` is accept, reject, withdraw, hold or release. */
     decideEvidence: (duty, evidence, act, body = {}) => api.post(`/legal/obligations/${duty}/evidence/${evidence}/${act}`, body),
     judge: (duty, body) => api.post(`/legal/obligations/${duty}/overrides`, body),

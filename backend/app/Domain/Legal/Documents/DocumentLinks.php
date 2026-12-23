@@ -10,6 +10,7 @@ use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\RecordPage;
 use App\Models\ComplianceControl;
+use App\Models\Invoice;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
@@ -20,6 +21,7 @@ use App\Models\LegalGovernanceAct;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalRisk;
+use App\Models\Payment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -90,42 +92,100 @@ final class DocumentLinks
             if ($asEvidence && $target instanceof LegalObligation) {
                 // Offered, and it proves nothing until somebody accepts it. The file goes with it by
                 // its hash, so that one replaced later can be told from the one that was read.
-                [, $problems] = $this->obligations->recordEvidence($target, [
-                    'kind' => LegalObligationEvidence::DOCUMENT,
-                    // The document by number. Its title may name somebody.
-                    'reference' => sprintf('Document %1$d, version %2$d / المستند %1$d، الإصدار %2$d', $document->id, $document->version),
-                    'legal_document_id' => (int) $document->id,
-                    'occurred_on' => $document->issued_on?->toDateString(),
-                    'valid_until' => $document->expires_on?->toDateString(),
-                ], $by);
+                [, $problems] = $this->obligations->recordEvidence($target, self::asProof($document), $by);
 
                 if ($problems !== []) {
                     return [null, $problems];
                 }
             }
 
-            return [LegalDocumentLink::query()->create([
-                'legal_entity_id' => (int) $document->legal_entity_id,
-                'legal_document_id' => (int) $document->id,
-                $column => (int) $target->getKey(),
-                'note' => $note === null || trim($note) === '' ? null : trim($note),
-                'linked_by' => $by->id,
-                'linked_at' => CarbonImmutable::now(),
-            ]), []];
+            return [$this->keep($document, $kind, (int) $target->getKey(), $note, $asEvidence, $by), []];
         });
 
-        if ($link === null) {
+        return [$link, $problems];
+    }
+
+    /**
+     * A paper on file put forward for a duty from the duty's own page, with what was said about it there.
+     *
+     * The same claim as linking it as evidence from the paper, so the file is checked the same way and
+     * the paper says from then on what it is relied on for.
+     *
+     * @param  array<string, mixed>  $said  what the form holds; whatever it leaves open is read off the paper
+     * @param  Payment|Invoice|null  $entry  the entry of the books it is about, where it is one of a transaction
+     * @return array{0: LegalObligationEvidence|null, 1: list<string>}
+     */
+    public function putForward(LegalDocument $document, LegalObligation $duty, array $said, User $by, Payment|Invoice|null $entry = null): array
+    {
+        if ((int) $document->legal_entity_id !== (int) $duty->legal_entity_id) {
+            return [null, ['document_not_found']];
+        }
+
+        [$intact, $problems] = $this->documents->verifyBytes($document);
+
+        if (! $intact) {
             return [null, $problems];
         }
+
+        return DB::transaction(function () use ($document, $duty, $said, $by, $entry): array {
+            LegalDocument::query()->whereKey($document->id)->lockForUpdate()->first();
+            $said = array_filter($said, static fn (mixed $value): bool => $value !== null && $value !== '');
+            [$evidence, $problems] = $this->obligations->recordEvidence($duty, $said + self::asProof($document), $by, $entry);
+
+            if ($evidence === null) {
+                return [null, $problems];
+            }
+
+            [$column] = LegalDocumentLink::KINDS['obligation'];
+
+            if (! LegalDocumentLink::query()->where('legal_document_id', $document->id)->where($column, $duty->id)->exists()) {
+                $this->keep($document, 'obligation', (int) $duty->id, null, true, $by);
+            }
+
+            return [$evidence, []];
+        });
+    }
+
+    /** What a paper is called where nobody typed a reference: by its number. Its title may name somebody. */
+    public static function numbered(LegalDocument $document): string
+    {
+        return sprintf('Document %1$d, version %2$d / المستند %1$d، الإصدار %2$d', $document->id, $document->version);
+    }
+
+    /** @return array<string, mixed> what a paper says of itself as evidence */
+    private static function asProof(LegalDocument $document): array
+    {
+        return [
+            'kind' => LegalObligationEvidence::DOCUMENT,
+            'reference' => self::numbered($document),
+            'legal_document_id' => (int) $document->id,
+            'occurred_on' => $document->issued_on?->toDateString(),
+            // A date that was only read in the file decides nothing until a person has confirmed it.
+            'valid_until' => $document->expiryIsAuthoritative() ? $document->expires_on?->toDateString() : null,
+        ];
+    }
+
+    private function keep(LegalDocument $document, string $kind, int $recordId, ?string $note, bool $asEvidence, User $by): LegalDocumentLink
+    {
+        [$column] = LegalDocumentLink::KINDS[$kind];
+
+        $link = LegalDocumentLink::query()->create([
+            'legal_entity_id' => (int) $document->legal_entity_id,
+            'legal_document_id' => (int) $document->id,
+            $column => $recordId,
+            'note' => $note === null || trim($note) === '' ? null : trim($note),
+            'linked_by' => $by->id,
+            'linked_at' => CarbonImmutable::now(),
+        ]);
 
         $this->audit->log('legal.document.linked', $document, [], [
             'legal_entity_id' => (int) $document->legal_entity_id,
             'kind' => $kind,
-            'record_id' => (int) $target->getKey(),
+            'record_id' => $recordId,
             'as_evidence' => $asEvidence,
         ], $by);
 
-        return [$link, []];
+        return $link;
     }
 
     /** @return array{0: bool, 1: list<string>} */
