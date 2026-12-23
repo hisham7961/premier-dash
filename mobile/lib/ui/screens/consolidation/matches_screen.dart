@@ -259,7 +259,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
           _word('showAll'),
           onTap: () => openAndReturn(context, GroupMatchesScreen(desk: desk)),
         ),
-        RefusalNote(_left),
+        if (_left.isNotEmpty) RefusalNote(_left),
         Card(clipBehavior: Clip.antiAlias, child: _pair(desk, answer, alone: true)),
       ],
     ),
@@ -304,7 +304,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
         onMore: () => _narrowIt(desk),
         onDrop: (name) => _narrow({..._narrowed, name: ''}),
       ),
-      RefusalNote(_left),
+      if (_left.isNotEmpty) RefusalNote(_left),
       if (_state == _alone)
         LoneDocuments(
           key: ValueKey(_span),
