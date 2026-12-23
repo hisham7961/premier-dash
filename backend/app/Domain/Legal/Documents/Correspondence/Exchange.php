@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents\Correspondence;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Calendar\WorkingDays;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
@@ -162,10 +163,11 @@ final class Exchange
      */
     public function next(Collection $letters, ?CarbonImmutable $now = null): ?array
     {
+        $days = new WorkingDays;
         $open = $letters
             ->map(static fn (LegalCorrespondence $letter): array => [
                 'correspondence_id' => (int) $letter->id,
-                'deadline' => ResponseDeadline::of($letter, $letter->isAnswered(), $now),
+                'deadline' => ResponseDeadline::of($letter, $letter->isAnswered(), $now, $days),
             ]);
 
         return $open

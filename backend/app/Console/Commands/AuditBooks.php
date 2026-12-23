@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Analytics\Support\FirstReading;
 use App\Domain\Intelligence\Audit\BooksSweep;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\CapabilityStates;
@@ -18,9 +19,11 @@ use Illuminate\Support\Facades\DB;
  * Open today's run of the checks on the books for each company, and pick up any that stopped.
  *
  * Which companies: those a legal entity answers for with a verified link, on an Odoo account that is
- * read and has been read once in full, where the financial audit is turned on. What a run finds is shown on the entity's own page, so a
- * company nobody has linked has nowhere to show it. And a run over books that are still arriving
- * would be what every later one is compared with, so all that arrived after it would be news.
+ * read and whose first reading has ended, where the financial audit is turned on. What a run finds is
+ * shown on the entity's own page, so a company nobody has linked has nowhere to show it. And a run over
+ * books that are still arriving would be what every later one is compared with, so all that arrived
+ * after it would be news. A dataset Odoo never gave holds up nothing here: the checks that need it say
+ * that they could not run.
  *
  * Running it twice in a day queues what is left of the first run and opens nothing more.
  */
@@ -69,13 +72,8 @@ final class AuditBooks extends Command
     {
         return Company::query()
             ->whereIn('id', DB::table('legal_entity_companies')->where('link_state', 'verified')->select('company_id'))
-            ->whereHas('connection', static fn ($connection) => $connection
-                ->where('is_active', true)
-                // As the notifications wait: an account with no checkpoint is not one being read,
-                // its mirror was filled another way.
-                ->where(static fn ($read) => $read
-                    ->whereNotNull('initial_sync_completed_at')
-                    ->orWhereDoesntHave('checkpoints', static fn ($step) => $step->where('backfill_complete', false))))
+            ->whereHas('connection', static fn ($connection) => $connection->where('is_active', true))
+            ->whereNotIn('id', FirstReading::companiesOnTheirWay())
             ->when($this->option('company') !== null, fn ($query) => $query->whereKey((int) $this->option('company')))
             ->orderBy('id')
             ->get();

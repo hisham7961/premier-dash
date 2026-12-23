@@ -35,6 +35,8 @@ return [
         'rolling_12_months' => 'any twelve months',
         'calendar_year' => 'a calendar year',
         'fiscal_year' => 'a financial year',
+        'fiscal_half_year' => 'half of the financial year',
+        'fiscal_quarter' => 'a quarter of the financial year',
         'since_inception' => 'the whole time since it began',
         'per_transaction' => 'one transaction',
     ],

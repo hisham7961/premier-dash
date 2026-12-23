@@ -31,6 +31,7 @@ final class MissingPermission extends AccessDeniedHttpException
     /** @return array{en: string, ar: string} */
     public function inBoth(): array
     {
+        // @redaction-exempt — composed in of() from the name of a permission.
         return ['en' => $this->getMessage(), 'ar' => $this->arabic];
     }
 

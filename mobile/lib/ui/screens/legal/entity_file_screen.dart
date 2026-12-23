@@ -2,7 +2,8 @@
 /// file.
 ///
 /// The file is looked at first and nothing of it is kept: each row is shown as the record it would
-/// become, beside everything that is wrong with it. It is taken in whole or not at all.
+/// become, beside everything that is wrong with it. Where a column goes by a name nobody here knows,
+/// whoever has the file says what it holds. It is taken in whole or not at all.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'choosing.dart' show Choice, chooseOne;
 import 'company_pieces.dart';
 import 'company_words.dart';
 import 'legal_links.dart';
@@ -37,6 +39,12 @@ const _held = <String, String>{
 
 /// What the server reads.
 const _formats = ['csv', 'xlsx'];
+
+/// What is said of a column that has nothing to do with the records.
+const _leftOut = 'left_out';
+
+/// What is wrong with a column, and is put right by saying what it holds.
+const _ofAColumn = {'no_such_heading', 'no_heading', 'twice'};
 
 /// What a file has to say and, for records, the kinds their fields are named after.
 typedef _Asked = ({Json needs, List<Json> kinds});
@@ -75,6 +83,9 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
   /// What was read in it. Nothing of that is kept yet.
   Json? _looked;
 
+  /// What this reader says of the columns whose heading does not tell, by the letter above each.
+  Map<String, String> _told = const {};
+
   /// What became of it once it was taken in.
   Json? _taken;
 
@@ -94,13 +105,18 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
   void _choose(ChosenFile? file, {String? holds}) => setState(() {
     _holds = holds ?? _holds;
     _file = file;
+    _told = const {};
     _looked = _taken = null;
     refusals = const [];
   });
 
-  /// What there is to do with the file as it stands.
+  /// What there is to do with the file as it stands. What was said of a column since it was looked at
+  /// is not what was seen, so the file is read again before it is taken in.
   (String, Future<void> Function())? get _next => switch ((_file, _looked)) {
     (final file?, null) => (_t('look'), () => _look(file)),
+    (final file?, final looked?)
+        when rowsOf(looked['columns']).any((one) => _told[one['letter']] != one['read_as']) =>
+      (_t('columns.again'), () => _look(file)),
     (final file?, final looked?) when looked['may_be_taken_in'] == true => (
       _t('take'),
       () => _take(file, '${looked['file_sha256']}'),
@@ -109,14 +125,14 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
   };
 
   Future<void> _look(ChosenFile file) async {
-    final looked = await _record.lookAtFile(_holds!, file);
+    final looked = await _record.lookAtFile(_holds!, file, _told);
     if (mounted) setState(() => _looked = looked);
   }
 
   Future<void> _take(ChosenFile file, String digest) async {
     final Json taken;
     try {
-      taken = await _record.takeFile(_holds!, file, digest);
+      taken = await _record.takeFile(_holds!, file, digest, _told);
     } on ApiException catch (cause) {
       // The file or the record is not what was looked at any more, so it is looked at once again.
       if (cause.problems.isNotEmpty && mounted) setState(() => _looked = null);
@@ -186,7 +202,7 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
                       children: [
                         ?_done(holds),
                         _choosing(asked),
-                        if (_looked case final looked?) ..._found(holds, looked, asked.kinds),
+                        if (_looked case final looked?) ..._found(holds, looked, asked),
                         _whatItSays(holds, asked.needs),
                       ],
                     ),
@@ -256,7 +272,7 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
 
   // ─── What the file says ───
 
-  List<Widget> _found(String holds, Json looked, List<Json> kinds) {
+  List<Widget> _found(String holds, Json looked, _Asked asked) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final counts = mapOf(looked['counts']);
@@ -267,6 +283,9 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
         if (rowsOf(row['problems']) case final all when all.isNotEmpty)
           {'line': row['line'], 'problems': all},
     ];
+    final isAsking = wrong.any(
+      (row) => rowsOf(row['problems']).any((problem) => _ofAColumn.contains(problem['code'])),
+    );
     final (fresh, refused) = (countOf(counts['new']), countOf(counts['refused']));
 
     return [
@@ -285,7 +304,13 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
           answer: [
             if (wrong.isNotEmpty || looked['may_be_taken_in'] == true)
               ProseText(
-                _t(wrong.isNotEmpty ? 'whole' : 'takeBody.$holds'),
+                _t(
+                  isAsking
+                      ? 'columns.body'
+                      : wrong.isNotEmpty
+                      ? 'whole'
+                      : 'takeBody.$holds',
+                ),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
           ],
@@ -301,6 +326,8 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
           ],
         ),
       ),
+      if (rowsOf(looked['columns']) case final columns when columns.isNotEmpty)
+        _whichColumns(columns, asked.needs),
       if (wrong.isNotEmpty)
         FileRows(
           key: ObjectKey((looked, 'wrong')),
@@ -316,10 +343,76 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
             for (final row in read)
               if (row['shown'] != null) row,
           ],
-          row: (row) => RecordFold(_asRecord(holds, row, kinds)),
+          row: (row) => RecordFold(_asRecord(holds, row, asked.kinds)),
         ),
     ];
   }
+
+  /// What each column holds that its heading does not tell. Only whoever has the file knows.
+  Widget _whichColumns(List<Json> columns, Json needs) {
+    final strings = Strings.of(context);
+    // What every file can have, and what its kinds of record say. Two of those can share a name.
+    final names = {
+      for (final one in [
+        ...rowsOf(needs['columns']),
+        for (final kind in rowsOf(needs['kinds'])) ...[
+          ...rowsOf(kind['needs']),
+          ...rowsOf(kind['may_have']),
+        ],
+      ])
+        ?nameOf(strings, one),
+    };
+    final choices = <Choice>[
+      (_leftOut, _t('columns.leaveOut'), null),
+      for (final name in names) (name, name, null),
+    ];
+
+    return SectionCard(
+      title: _t('columns.title'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          for (final {'letter': String letter, 'heading': String heading} in columns)
+            _whichColumn(
+              letter,
+              _t(heading.isEmpty ? 'columns.unnamed' : 'columns.one', {
+                'letter': letter,
+                'heading': named(heading),
+              }),
+              choices,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _whichColumn(String letter, String called, List<Choice> choices) => MergeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        // A heading can be as long as somebody made it, so it is no label of the field.
+        ProseText(called, style: Theme.of(context).textTheme.titleSmall),
+        PressField(
+          label: _t('columns.holds'),
+          value: _told[letter] == _leftOut ? _t('columns.leaveOut') : _told[letter],
+          onTap: busy
+              ? null
+              : () async {
+                  final chosen = await chooseOne(
+                    context,
+                    title: called,
+                    choices: choices,
+                    chosen: _told[letter],
+                  );
+                  if (chosen == null || !mounted) return;
+                  setState(() => _told = {..._told, letter: chosen.$1});
+                },
+        ),
+      ],
+    ),
+  );
 
   RecordRow _asRecord(String holds, Json row, List<Json> kinds) {
     final strings = Strings.of(context);

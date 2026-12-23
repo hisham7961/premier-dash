@@ -70,6 +70,15 @@ final class RiskProblems
         'the_evidence_has_moved' => ['The evidence has changed since this was approved, so the approval no longer covers it. Ask again.', 'تغيّر الدليل منذ الموافقة، فلم تعد تشمله. اطلبها من جديد.'],
         'the_risk_has_moved' => ['The risk itself has changed since this was approved, so the approval no longer covers it. Ask again.', 'تغيّرت المخاطرة نفسها منذ الموافقة، فلم تعد تشملها. اطلبها من جديد.'],
 
+        'missing:reason' => ['Say why it is being corrected.', 'اذكر سبب التصحيح.'],
+        'nothing_was_changed' => ['Nothing here differs from what is on record.', 'لا شيء هنا يختلف عن المسجَّل.'],
+        'unknown:legal_obligation_id' => ['That duty could not be found among this company\'s duties.', 'لم يُعثر على هذا الالتزام بين التزامات هذه الشركة.'],
+        'not_shown_to_you' => ['Part of this is not shown to you, so you cannot correct it.', 'جزء من هذا لا يظهر لك، فلا يمكنك تصحيحه.'],
+        'an_imposed_penalty_moves_by_a_decision' => ['An authority set this amount. Record its later decision to change it.', 'حدّدت جهة رسمية هذا المبلغ. سجّل قرارها اللاحق لتغييره.'],
+        'an_imposed_penalty_has_its_paper' => ['A penalty an authority imposed is recorded with its decision: the day, the amount and the paper.', 'الغرامة التي فرضتها جهة رسمية تُسجَّل مع قرارها: اليوم والمبلغ والمستند.'],
+        'an_estimate_comes_from_its_rule' => ['An estimate from a rule is worked out from that rule and is not typed in.', 'التقدير المستند إلى قاعدة يُحسب من تلك القاعدة ولا يُكتب يدوياً.'],
+        'whoever_lowered_it_does_not_close_it' => ['You lowered this confirmed breach from critical, so somebody else has to close it.', 'خفّضتَ هذه المخالفة المؤكَّدة عن الدرجة الحرجة، فيلزم أن يغلقها شخص آخر.'],
+
         'the_risk_is_closed' => ['This risk is closed.', 'هذه المخاطرة مغلقة.'],
         'title_is_blank' => ['Say what has to be done.', 'اذكر ما يجب عمله.'],
         'blocked_states_no_reason' => ['Say what is holding it up.', 'اذكر ما يعطّله.'],

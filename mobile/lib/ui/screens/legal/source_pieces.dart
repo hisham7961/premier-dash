@@ -176,9 +176,19 @@ List<(String, String, String?)> choicesOf(Strings strings, Object? rows) => [
   for (final row in rowsOf(rows)) ('${row['code']}', saidOf(strings, row) ?? '', null),
 ];
 
-/// The form that adds a source, and the one that corrects it. [worded] is what a source can be, and
-/// [places] the ones it may speak for.
-List<FormAsk> sourceAsks(Strings strings, Json worded, List<Json> places) {
+/// The form that adds a source, and the one that corrects it. [worded] is what a source can be,
+/// [places] the ones it may speak for, and [authorities] every one on record. Which of them can be
+/// chosen follows from the place among the [answers].
+List<FormAsk> sourceAsks(
+  Strings strings,
+  Json worded,
+  List<Json> places,
+  List<Json> authorities,
+  Json answers,
+) {
+  final place = places
+      .where((one) => '${one['id']}' == '${answers['jurisdiction_id']}')
+      .firstOrNull;
   final names = [
     FormAsk.words('name', strings('legal.source.nameEn'), required: true),
     FormAsk.words('name_ar', strings('legal.source.nameAr'), required: true),
@@ -189,6 +199,16 @@ List<FormAsk> sourceAsks(Strings strings, Json worded, List<Json> places) {
     FormAsk.choice('jurisdiction_id', strings('legal.source.place'), [
       for (final place in places) ('${place['id']}', isolated(nameOf(strings, place) ?? ''), null),
     ], required: true),
+    FormAsk.choice('authority_id', strings('legal.source.authority'), [
+      for (final one in authoritiesFor(place, authorities))
+        (
+          '${one['id']}',
+          isolated(nameOf(strings, one) ?? ''),
+          mapOf(one['jurisdiction'])['id'] == place?['id']
+              ? null
+              : nameOf(strings, one['jurisdiction']),
+        ),
+    ], hint: strings('legal.source.authorityHint')),
     FormAsk.choice(
       'kind',
       strings('legal.source.kind'),
@@ -225,13 +245,50 @@ List<FormAsk> sourceAsks(Strings strings, Json worded, List<Json> places) {
   ];
 }
 
-/// The form that records a text.
+/// One place's authorities are not another's, so the choice is made again.
+void settleSource(String name, Json answers) {
+  if (name == 'jurisdiction_id') answers.remove('authority_id');
+}
+
+/// Which original a text was held beside, and when. Where its source is not itself the original, the
+/// official text is named, or nobody could look it up again.
+List<FormAsk> _comparedWith(Strings strings, {required bool authoritative}) => [
+  FormAsk.words(
+    'compared_with',
+    strings('legal.source.comparedWith'),
+    hint: strings(
+      authoritative ? 'legal.source.comparedWithHint' : 'legal.source.comparedWithNeeded',
+    ),
+    required: !authoritative,
+  ),
+  FormAsk.words('compared_with_url', strings('legal.source.comparedWithUrl')),
+  FormAsk.day(
+    'compared_on',
+    strings('legal.source.comparedOn'),
+    hint: strings('legal.source.comparedOnHint'),
+  ),
+];
+
+/// The form in which somebody who held a text beside the original says how it came out.
+List<FormAsk> comparisonAsks(Strings strings, Json answers, {required bool authoritative}) => [
+  FormAsk.choice('outcome', strings('legal.source.cameOut'), [
+    for (final how in const ['same', 'differs']) (how, strings('legal.source.outcomes.$how'), null),
+  ], required: true),
+  if (answers['outcome'] == 'differs')
+    FormAsk.words('note', strings('legal.source.whatDiffers'), required: true, lines: 3),
+  ..._comparedWith(strings, authoritative: authoritative),
+];
+
+/// The form that records a text, given what was answered so far.
 ///
 /// [kinds] is what sort of text it can be, unless a change has said so already, and [earlier] the
-/// texts it can replace. Where [wordsKept], its words are on record and are not asked for again.
+/// texts it can replace. Where [wordsKept], its words are on record and are not asked for again. A
+/// translation is a copy in other words, so it is asked for only where a copy may be kept.
 List<FormAsk> textAsks(
-  Strings strings, {
+  Strings strings,
+  Json answers, {
   required bool mayCopy,
+  required bool authoritative,
   required Object? states,
   Object? kinds,
   List<Json> earlier = const [],
@@ -273,6 +330,42 @@ List<FormAsk> textAsks(
     strings('legal.source.comparedState'),
     choicesOf(strings, states),
   ),
+  ...switch (answers['verification_state']) {
+    'human_verified' => _comparedWith(strings, authoritative: authoritative),
+    'machine_checked' => [
+      FormAsk.words(
+        'confidence',
+        strings('legal.source.confidence'),
+        hint: strings('legal.source.confidenceHint'),
+        number: true,
+      ),
+    ],
+    _ => const [],
+  },
+  FormAsk.words(
+    'applicability_note',
+    strings('legal.source.conditions'),
+    hint: strings('legal.source.conditionsHint'),
+    lines: 3,
+  ),
+  FormAsk.words(
+    'exceptions_note',
+    strings('legal.source.exceptions'),
+    hint: strings('legal.source.exceptionsHint'),
+    lines: 3,
+  ),
+  if (mayCopy || wordsKept) ...[
+    FormAsk.words(
+      'translation',
+      strings('legal.source.translation'),
+      hint: strings('legal.source.translationHint'),
+      lines: 4,
+    ),
+    if ('${answers['translation'] ?? ''}'.trim().isNotEmpty)
+      FormAsk.choice('translation_language', strings('legal.source.translationLanguage'), [
+        for (final code in lawLanguages) (code, languageName(strings, code), null),
+      ], required: true),
+  ],
   FormAsk.words(
     'interpretation',
     strings('legal.source.interpretation'),
@@ -281,13 +374,18 @@ List<FormAsk> textAsks(
   ),
 ];
 
-/// What that form sends.
+/// What that form sends. How sure a machine was is typed as a percentage and kept as a part of one.
 Json textBody(List<FormAsk> asks, Json answers) {
   final body = filledIn([for (final ask in asks) ask.name], answers);
 
   return {
     ...body,
     if (body['supersedes_id'] case final earlier?) 'supersedes_id': int.parse('$earlier'),
+    if (body['confidence'] case final sure?)
+      'confidence': switch (double.tryParse(plainNumber(sure))) {
+        final percent? => percent / 100,
+        null => sure,
+      },
   };
 }
 
@@ -400,14 +498,23 @@ class Pick extends StatelessWidget {
 /// The words of one text, opened to be read: a copy the server keeps, or a text on record.
 ///
 /// They are shown as they came, in their own direction. A copy that is no longer what was read has
-/// no words to show, and says so.
+/// no words to show, and says so. What somebody wrote beside them stands under its own name, so that
+/// nobody takes it for the law itself.
 class TextScreen extends StatelessWidget {
-  const TextScreen({super.key, required this.title, required this.load, this.when});
+  const TextScreen({
+    super.key,
+    required this.title,
+    required this.load,
+    this.when,
+    this.parts = const [],
+  });
 
   final String title;
 
   /// When it came in, for a copy.
   final String? when;
+
+  final List<TextPart> parts;
 
   /// The text with its `words`, and what the server says of the copy they are in.
   final Future<Json> Function() load;
@@ -436,7 +543,7 @@ class TextScreen extends StatelessWidget {
             ),
             if (when case final day?) Text(isolated(day), style: theme.textTheme.bodySmall),
             for (final note in notes) ProseText(note, style: theme.textTheme.bodyMedium),
-            if (words.isEmpty && notes.isEmpty)
+            if (words.isEmpty && notes.isEmpty && parts.isEmpty)
               ProseText(
                 saidOf(strings, copy['state']) ?? strings('legal.source.noWords'),
                 style: theme.textTheme.bodyMedium,
@@ -444,20 +551,28 @@ class TextScreen extends StatelessWidget {
           ];
           // A law can run to hundreds of pages, so it is laid out line by line as it is reached.
           final lines = words.isEmpty ? const <String>[] : words.split('\n');
+          Widget line(String words) =>
+              Text(words, textDirection: directionOf(words), style: theme.textTheme.bodyLarge);
+          final beside = [
+            for (final part in parts) ...[
+              const Divider(height: 24),
+              Semantics(header: true, child: Text(part.title, style: theme.textTheme.titleMedium)),
+              if (part.note case final note?) ProseText(note, style: theme.textTheme.bodySmall),
+              for (final words in part.words.split('\n')) line(words),
+            ],
+          ];
 
           return SelectionArea(
             child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(18, 14, 18, 32),
-              itemCount: head.length + lines.length,
+              itemCount: head.length + lines.length + beside.length,
               itemBuilder: (context, index) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: index < head.length
-                    ? head[index]
-                    : Text(
-                        lines[index - head.length],
-                        textDirection: directionOf(lines[index - head.length]),
-                        style: theme.textTheme.bodyLarge,
-                      ),
+                child: switch (index - head.length) {
+                  < 0 => head[index],
+                  final at when at < lines.length => line(lines[at]),
+                  final at => beside[at - lines.length],
+                },
               ),
             ),
           );

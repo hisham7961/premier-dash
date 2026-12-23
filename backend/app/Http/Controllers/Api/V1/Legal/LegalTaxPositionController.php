@@ -12,6 +12,7 @@ use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
+use App\Providers\Legal\TaxesAbroad;
 use App\Providers\Legal\TaxMissingData;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -68,6 +69,8 @@ class LegalTaxPositionController extends Controller
         return response()->json([
             'data' => [
                 ...$position,
+                // Its figures are of the entity's own country. The others are worked out at an address of their own.
+                'registered_abroad' => TaxesAbroad::registered($entity, $period['from'], $period['to']),
                 'missing_data' => $this->missing->of($entity, $period['from'], $period['to'], $position, $disclosure),
                 'in_your_currency' => $book === null ? null : $this->readers->of(
                     $position['figures'], $request->user()->effectiveReportingCurrency(), $period['to'], $book,

@@ -56,6 +56,31 @@ final class RecordHistory
     }
 
     /**
+     * Everything recorded about the rows of one kind an entity has, for a reader who asks about many
+     * days and wants to read it once.
+     *
+     * @return Collection<int, LegalEntityChange>
+     */
+    public static function changesOf(int $entityId, string $subject): Collection
+    {
+        return LegalEntityChange::query()
+            ->where('legal_entity_id', $entityId)->where('subject', $subject)
+            ->orderBy('effective_on')->orderBy('id')
+            ->get()->toBase();
+    }
+
+    /**
+     * The fields of one row that read differently on a day, from its changes in the order they took effect.
+     *
+     * @param  Collection<int, LegalEntityChange>  $changes
+     * @return array<string, mixed>
+     */
+    public static function differencesAmong(Collection $changes, string $date): array
+    {
+        return self::undo($changes->filter(static fn (LegalEntityChange $change): bool => $change->effective_on->toDateString() > $date));
+    }
+
+    /**
      * What is wrong with dating a change on this day, given what has changed since.
      *
      * Written under a later change of the same field, it would leave the row saying one thing and its

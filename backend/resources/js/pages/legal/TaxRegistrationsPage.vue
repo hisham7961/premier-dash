@@ -2,9 +2,11 @@
 /*
  * Every tax registration of the entity, each for one tax in one place, and what does not agree with
  * what Odoo holds. A registration is recorded on the company's file; here it is read as the tax
- * pages read it.
+ * pages read it. Over every company at once the registrations are read and not compared with Odoo,
+ * because each company is compared with its own books.
  */
 import { computed } from 'vue';
+import EachCompany from '../../components/legal/EachCompany.vue';
 import EarlierRegistrations from '../../components/legal/tax/EarlierRegistrations.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -14,10 +16,13 @@ import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
+import TablePager from '../../components/TablePager.vue';
 import TaxRegisterTabs from '../../components/legal/tax/TaxRegisterTabs.vue';
 import { taxRegister as api } from '../../api/endpoints.js';
-import { useEntityResource, useLegalEntity, useLegalView } from '../../composables/useLegalScope.js';
+import { useLegalEntity } from '../../composables/useLegalScope.js';
+import { useLegalList } from '../../composables/useLegalList.js';
 import { asWritten, inLocale, saidIn } from '../../lib/bilingual.js';
+import { companyOf } from '../../lib/everyCompany.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
@@ -28,10 +33,16 @@ const { t, tn, locale } = useI18n();
 const opens = useOpenable();
 const settings = opens({ name: 'legal.tax' });
 const { entityId } = useLegalEntity();
-const { view, viewed } = useLegalView(['place', 'day']);
-const register = useEntityResource((entity, signal) => api.all(entity, signal, view.value), () => JSON.stringify(view.value));
-const found = computed(() => register.data.value.data);
+const list = useLegalList((entity, params, signal) => api.all(entity, signal, params), [], ['place', 'day', 'form'], { several: true });
+const { resource: register, viewed, every } = list;
+/** One company's answer holds more than the registrations. Of several, a line each and nothing beside. */
+const found = computed(() => (every.value ? { registrations: register.data.value.data, companies: [], findings: null } : register.data.value.data));
 const meta = computed(() => register.data.value.meta);
+const each = computed(() => [
+    { key: 'standing', label: t('legal.taxRegister.stands.in_force') },
+    { key: 'unverified', label: t('legal.taxRegister.uncheckedCount'), tone: 'warning' },
+    { key: 'count', label: t('legal.taxRegister.list') },
+]);
 const file = computed(() => opens({ name: 'legal.entity', params: { entity: entityId.value, part: 'who' } }));
 
 const day = (on) => formatDate(on, locale.value);
@@ -57,8 +68,9 @@ function numbered({ number, authority }) {
 const rowOf = (row) => ({
     key: row.id,
     name: [inLocale(row, 'label', locale.value), row.jurisdiction && inLocale(row.jurisdiction, 'name', locale.value)].filter(Boolean).join(comma.value),
-    to: file.value,
+    to: every.value ? opens({ name: 'legal.entity', params: { entity: row.legal_entity_id, part: 'who' } }) : file.value,
     about: [
+        every.value && companyOf(row, locale.value),
         numbered(row),
         when(row),
         // A missing number is said already, and is not one that Odoo disagrees with.
@@ -113,24 +125,27 @@ const facts = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="t('legal.taxRegister.title')" :subtitle="t('legal.taxRegister.subtitle')" entity :follows="['place', 'day']">
+  <LegalPage :title="t('legal.taxRegister.title')" :subtitle="t('legal.taxRegister.subtitle')" entity several :follows="['place', 'day', 'form']">
     <TaxRegisterTabs />
-    <RegisterAtRest register="taxRegistrations" />
+    <RegisterAtRest v-if="!every" register="taxRegistrations" />
 
     <ResourceState :resource="register" :rows="6">
-      <StandingLead :label="t('legal.taxRegister.lead')" :standing="standing.word" :why="standing.why" :tone="standing.tone"><FactList :facts="facts" /></StandingLead>
+      <EachCompany v-if="every" :meta="meta" :address="list.address" :figures="each" />
+      <StandingLead v-else :label="t('legal.taxRegister.lead')" :standing="standing.word" :why="standing.why" :tone="standing.tone"><FactList :facts="facts" /></StandingLead>
 
       <PageSection :title="t('legal.taxRegister.list')">
-        <template v-if="file && found.registrations.length > 0" #actions><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></template>
+        <template v-if="file && !every && found.registrations.length > 0" #actions><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></template>
         <RowList v-if="rows.length > 0" :rows="rows" />
-        <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : inactive.length > 0 ? 'legal.taxRegister.none' : 'legal.taxRegister.listNone')"><router-link v-if="file && inactive.length === 0" class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></NothingYet>
+        <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : inactive.length > 0 ? 'legal.taxRegister.none' : 'legal.taxRegister.listNone')"><router-link v-if="file && !every && inactive.length === 0" class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></NothingYet>
       </PageSection>
 
       <PageSection v-if="inactive.length > 0" :title="t('legal.taxRegister.inactive')" :subtitle="t('legal.taxRegister.inactiveNote')"><RowList :rows="inactive" /></PageSection>
 
       <PageSection v-if="before.length > 0" :title="t('legal.taxRegister.before.title')" :subtitle="t('legal.taxRegister.before.note')"><EarlierRegistrations :registrations="before" /></PageSection>
 
-      <PageSection :title="t('legal.taxRegister.findings.title')" :subtitle="found.findings === null ? null : note">
+      <TablePager v-if="every && meta.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
+      <p v-if="every" class="rest">{{ t('legal.taxRegister.findings.oneByOne') }}</p>
+      <PageSection v-else :title="t('legal.taxRegister.findings.title')" :subtitle="found.findings === null ? null : note">
         <RowList v-if="differences.length > 0" :rows="differences">
           <template #acts="{ row }"><router-link v-if="row.settings && settings" class="go" :to="settings">{{ t('legal.taxRegister.findings.settings') }}</router-link></template>
         </RowList>
@@ -143,4 +158,5 @@ const facts = computed(() => [
 
 <style scoped>
 .go { color: var(--brand-ink); font-size: 14px; font-weight: 600; }
+.rest { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 </style>

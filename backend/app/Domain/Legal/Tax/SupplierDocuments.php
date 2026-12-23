@@ -20,16 +20,18 @@ interface SupplierDocuments
      *
      * @param  list<int>  $companies
      * @param  string|null  $leavingOut  a country whose suppliers are not wanted
+     * @param  list<int>|null  $documents  the documents that are meant and no other, or null for all of them
      * @return Collection<int, \stdClass> each document with its `amount` before tax and its `code`, its
      *                                    `supplier_id`, `supplier` and `country`, how many `tax_lines` it has and
      *                                    what those of a withheld tax come to as `held_back`
      */
-    public function of(array $companies, string $from, string $to, ?string $leavingOut = null): Collection;
+    public function of(array $companies, string $from, string $to, ?string $leavingOut = null, ?array $documents = null): Collection;
 
     /**
      * How many of them are from suppliers in this country.
      *
      * @param  list<int>  $companies
+     * @param  list<int>|null  $documents  as above
      */
-    public function howManyFrom(string $country, array $companies, string $from, string $to): int;
+    public function howManyFrom(string $country, array $companies, string $from, string $to, ?array $documents = null): int;
 }

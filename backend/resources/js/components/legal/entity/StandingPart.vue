@@ -66,6 +66,9 @@ const parts = computed(() => data.value.sections.map((section) => ({
 /* ── What its books say ───────────────────────────────────────────────────────────────── */
 
 const position = computed(() => data.value.position);
+/** A company that is not on Odoo is read from the entries of its own books. */
+const ownEntries = computed(() => position.value.books?.read_from === 'own_entries');
+const saidOfBooks = computed(() => (locale.value === 'ar' ? position.value.books?.said_ar : position.value.books?.said));
 const figures = computed(() => [
     ...position.value.figures.map((figure) => ({
         key: `${figure.key}-${figure.window}`,
@@ -121,9 +124,10 @@ const dutyFacts = computed(() => [
       </OpeningRows>
     </PageSection>
 
-    <PageSection :title="t('legal.twin.books')" :subtitle="position.companies_to_confirm > 0 ? tn('legal.twin.toConfirm', position.companies_to_confirm) : null">
-      <FigureStrip v-if="position.companies_counted > 0" :figures="figures" />
+    <PageSection :title="t(ownEntries ? 'legal.twin.booksOwn' : 'legal.twin.books')" :subtitle="position.companies_to_confirm > 0 ? tn('legal.twin.toConfirm', position.companies_to_confirm) : null">
+      <FigureStrip v-if="position.companies_counted > 0 || ownEntries" :figures="figures" />
       <p v-else class="twin__none">{{ t('legal.twin.noBooks') }}</p>
+      <p v-if="saidOfBooks && (ownEntries || position.companies_counted > 0)" class="twin__also">{{ saidOfBooks }}</p>
     </PageSection>
     <OwnBooks :books="position.own_books" />
 

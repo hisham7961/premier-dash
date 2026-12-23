@@ -1,5 +1,6 @@
 /*
- * A list about the chosen legal entity whose filters live in the address.
+ * A list about the chosen legal entity, or about every one the reader may open, whose filters live
+ * in the address.
  *
  * In the address, so that a link from a colleague opens on the same rows and the back button returns
  * to them. What is true of the whole list, such as how many letters are overdue, stays on screen
@@ -7,18 +8,25 @@
  */
 import { computed, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useEntityResource, useLegalEntity, useLegalView } from './useLegalScope.js';
+import { followed, useEveryEntity, useLegalEntity, useLegalView } from './useLegalScope.js';
+import { EVERY } from '../lib/everyCompany.js';
 
 /**
- * @param {(entity: number, params: object, signal: AbortSignal) => Promise<object>} loader
+ * @param {(entity: number|'all', params: object, signal: AbortSignal) => Promise<object>} loader
  * @param {string[]} names the filters this list understands
- * @param {Array<'place'|'activity'|'day'>} follows what the whole center is narrowed to that this list follows
+ * @param {Array<'place'|'activity'|'day'|'form'>} follows what the whole center is narrowed to that this list follows
+ * @param {object} [more]
+ * @param {boolean} [more.several] it can be read over every company at once, as `LegalPage` is told with the same word
+ * @param {() => unknown} [more.also] whatever else its answer depends on, such as the filing period
  */
-export function useLegalList(loader, names, follows = []) {
+export function useLegalList(loader, names, follows = [], { several = false, also = () => null } = {}) {
     const route = useRoute();
     const router = useRouter();
     const { entityId } = useLegalEntity();
-    const { view, viewed, forget } = useLegalView(follows);
+    const over = useEveryEntity();
+    const every = computed(() => several && over.every.value);
+    const whose = computed(() => (every.value ? EVERY : entityId.value));
+    const { view, viewed, forget } = useLegalView(follows, () => every.value);
 
     const here = route.path;
     const known = [...names, 'page', 'per_page'];
@@ -29,9 +37,10 @@ export function useLegalList(loader, names, follows = []) {
         ? before
         : Object.fromEntries(known.filter((name) => route.query[name]).map((name) => [name, String(route.query[name])]))));
 
-    const resource = useEntityResource(
-        (entity, signal) => loader(entity, { ...view.value, ...asked.value }, signal),
-        () => JSON.stringify([view.value, asked.value]),
+    const resource = followed(
+        () => whose.value !== null,
+        (signal) => loader(whose.value, { ...view.value, ...asked.value }, signal),
+        [whose, () => JSON.stringify([view.value, asked.value]), also],
     );
 
     // The third page of one country's letters is no page of another's.
@@ -39,7 +48,7 @@ export function useLegalList(loader, names, follows = []) {
 
     const meta = shallowRef(null);
     watch(resource.data, (answer) => { if (answer) meta.value = answer.meta; });
-    watch(entityId, () => { meta.value = null; });
+    watch(whose, () => { meta.value = null; });
 
     /** The address with these filters changed. Another filter starts again from the first page. */
     function address(changes, { alone = false } = {}) {
@@ -53,6 +62,8 @@ export function useLegalList(loader, names, follows = []) {
 
     return {
         resource,
+        /** It is of every company the reader may open: each row names its own, and nothing is counted for all of them. */
+        every,
         /** What the whole center is narrowed to, for what else the page asks. */
         view,
         viewed,

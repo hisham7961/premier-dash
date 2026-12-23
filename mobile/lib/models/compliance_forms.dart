@@ -27,6 +27,7 @@ class Question {
     this.recordKind,
     this.when,
     this.lines = 3,
+    this.permission,
   });
 
   /// A field as its register declares it.
@@ -63,6 +64,9 @@ class Question {
   /// Leaves the question out until another answer asks for it.
   final bool Function(Answers answers)? when;
   final int lines;
+
+  /// What somebody needs for their answer to be taken. Whoever lacks it is not asked.
+  final String? permission;
 }
 
 /// What a form starts from, or a line of an entry: `{key, value, withheld}`.
@@ -249,7 +253,15 @@ List<Question> entryQuestions(Strings strings, Json kind, {Json? under}) {
     ...fields,
     Question('owner_user_id', 'person', word('owner')),
     Question('legal_document_id', 'document', word('document')),
-    if (kind['extractable'] == true) Question('citation', 'note', word('citation'), lines: 2),
+    // The words of a paper are for whoever may read the names in them, and so is writing them down.
+    if (kind['extractable'] == true)
+      Question(
+        'citation',
+        'note',
+        word('citation'),
+        lines: 2,
+        permission: 'legal.view_sensitive_parties',
+      ),
     if (kind['holds_personal_data'] == true)
       Question(
         'retain_until',
@@ -269,9 +281,9 @@ List<Json> entryHeld(Json record) => [
     'jurisdiction_id': mapOf(record['jurisdiction'])['id'],
     'owner_user_id': mapOf(record['owner'])['id'],
     'legal_document_id': mapOf(record['document'])['id'],
-    'citation': record['citation'],
     'retain_until': record['retain_until'],
   }),
+  {'key': 'citation', 'value': record['citation'], 'withheld': record['citation_withheld'] == true},
   ...rowsOf(record['fields']),
 ];
 

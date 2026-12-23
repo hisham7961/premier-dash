@@ -7,7 +7,6 @@ namespace App\Domain\Reporting;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
-use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Grain;
@@ -15,7 +14,6 @@ use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\TaxPresentation;
-use App\Domain\Money\Money;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RecordSource;
 use App\Domain\Reporting\Definition\ReportAvailability;
@@ -358,17 +356,25 @@ final class ReportFile
             $headers[] = $arabic ? $definitionOf->labelAr : $definitionOf->label;
         }
 
+        $states = FigureStates::of($result, $result->totalGroups > count($result->rows), $arabic);
+
         foreach ($result->metrics as $metric) {
             $columns[] = $metric;
             $metricOf = MetricRegistry::get($metric);
             $types[] = $metricOf->valueType;
-            $headers[] = $arabic ? $metricOf->labelAr : $metricOf->label;
+            $headers[] = $name = $arabic ? $metricOf->labelAr : $metricOf->label;
+
+            if ($states->told($metric)) {
+                $columns[] = $metric.'.state';
+                $types[] = 'text';
+                $headers[] = $states->heading($name);
+            }
         }
 
         $engine = $this->engine;
 
         $rows = (static function () use (
-            $result, $definition, $effective, $arabic, $user, $context, $engine, $page, $ceiling
+            $result, $definition, $effective, $states, $user, $context, $engine, $page, $ceiling
         ): Generator {
             $written = 0;
             $batch = $result;
@@ -376,7 +382,7 @@ final class ReportFile
 
             while (true) {
                 foreach ($batch->rows as $row) {
-                    yield self::analysisLine($row, $effective->dimensions, $batch->metrics, $arabic);
+                    yield self::analysisLine($row, $effective->dimensions, $batch->metrics, $states);
 
                     if (++$written >= $ceiling) {
                         return;
@@ -400,7 +406,7 @@ final class ReportFile
             'types' => $types,
             'headers' => $headers,
             'rows' => $rows,
-            'notes' => $this->notes($report, $filters, $arabic, $check),
+            'notes' => [...$this->notes($report, $filters, $arabic, $check), ...$states->notes()],
         ];
     }
 
@@ -438,17 +444,13 @@ final class ReportFile
     }
 
     /**
-     * One analytical row, flattened.
-     *
-     * An unavailable figure writes its reason into the cell rather than a zero or a blank.
-     * The brief forbids presenting unavailable data as zero, and a spreadsheet is exactly
-     * where a blank would be read as one.
+     * One analytical row, flattened: what it is about, then each figure as `FigureStates` writes it.
      *
      * @param  list<string>  $dimensions
      * @param  list<string>  $metrics
      * @return list<string>
      */
-    private static function analysisLine(ResultRow $row, array $dimensions, array $metrics, bool $arabic): array
+    private static function analysisLine(ResultRow $row, array $dimensions, array $metrics, FigureStates $states): array
     {
         $line = [];
 
@@ -462,22 +464,7 @@ final class ReportFile
         }
 
         foreach ($metrics as $id) {
-            $metric = $row->metrics[$id] ?? null;
-
-            if ($metric === null) {
-                $line[] = '';
-
-                continue;
-            }
-
-            if ($metric->isAvailable()) {
-                $line[] = (string) ($metric->value instanceof Money ? $metric->value->toResponseString() : $metric->value);
-
-                continue;
-            }
-
-            $described = Unavailable::describe((string) $metric->reason, $metric->detail);
-            $line[] = $arabic ? $described['ar'] : $described['en'];
+            array_push($line, ...$states->cells($id, $row->metrics[$id] ?? null));
         }
 
         return $line;

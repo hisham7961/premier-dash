@@ -292,6 +292,17 @@ return [
             // the only way back out is the download route, behind the reader's own
             // ownership check.
             'disk' => env('AI_ATTACHMENT_DISK', 'local'),
+
+            // Where ClamAV listens, as host:port. Empty, as shipped, means that nothing looks at a
+            // file and every screen says so. With an address every file is held until the scanner
+            // has looked at it, so an address nobody answers at holds them all.
+            'clamav' => [
+                'address' => env('CLAMAV_ADDRESS', ''),
+                // How long an upload waits for the answer. What takes longer is held and looked at
+                // by `premier:scan-files`, which has more time.
+                'seconds' => (int) env('CLAMAV_SECONDS', 30),
+            ],
+
             'max_bytes' => (int) env('AI_ATTACHMENT_MAX_BYTES', 10 * 1024 * 1024),
             'max_per_conversation' => (int) env('AI_ATTACHMENT_MAX_PER_CONVERSATION', 20),
             'max_per_question' => (int) env('AI_ATTACHMENT_MAX_PER_QUESTION', 4),

@@ -19,6 +19,7 @@ import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiTextArea from '../../components/UiTextArea.vue';
+import WorkOn from '../../components/legal/work/WorkOn.vue';
 import { answersTo, isAReason } from '../../lib/guardrails.js';
 import { formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
 import { guardrails as api } from '../../api/endpoints.js';
@@ -150,6 +151,7 @@ async function takeBack() {
                 <UiButton v-if="release.standing && mayTakeBack" size="sm" variant="secondary" @click="askToTakeBack(release)">{{ t('legal.guardrail.takeBack') }}</UiButton>
               </li>
             </ul>
+            <WorkOn v-if="decision.work.length > 0" class="asked" :work="decision.work" @changed="resource.load()" />
             <div v-if="waits && (isOwn || mayAskMore || next(decision))" class="next">
               <p v-if="isOwn">{{ t('legal.guardrail.yourOwn') }}</p>
               <p v-if="next(decision)">{{ isolateFigures(next(decision)) }}</p>
@@ -206,6 +208,7 @@ async function takeBack() {
 .events__said { color: var(--text); }
 .next { display: grid; justify-items: start; gap: 6px; padding-block: 12px; border-block-start: 1px solid var(--border); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .next p { margin: 0; }
+.asked { border-block-start: 1px solid var(--border); }
 @media (min-width: 960px) {
     .two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }

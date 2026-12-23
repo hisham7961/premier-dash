@@ -77,6 +77,7 @@ final class FilingSubmissions
         $receipt = $input['receipt_document_id'] ?? null;
         $reference = self::textOrNull($input['submission_reference'] ?? null);
         $onTheirWord = $receipt === null && $reference === null;
+        $saidSo = ($input['nothing_to_show'] ?? false) === true;
         $approved = FilingApproval::approvedDocuments($filing);
         $document = isset($input['document_id']) ? $approved->firstWhere('id', (int) $input['document_id']) : $approved->first();
 
@@ -86,7 +87,7 @@ final class FilingSubmissions
             $document !== null && FilingApproval::hashInStorage($document) !== $document->content_sha256 ? 'file_not_as_approved' : null,
             $at->isFuture() ? 'submitted_in_the_future' : null,
             $receipt !== null && ! self::isOnFile($filing, (int) $receipt) ? 'unknown:document' : null,
-            $onTheirWord && ($input['nothing_to_show'] ?? false) !== true ? 'nothing_to_show_for_it' : null,
+            $onTheirWord && ! $saidSo ? 'nothing_to_show_for_it' : null,
         ]));
 
         if ($problems !== [] || $document === null) {

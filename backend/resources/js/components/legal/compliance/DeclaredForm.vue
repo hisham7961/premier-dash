@@ -12,6 +12,7 @@ import DeclaredField from './DeclaredField.vue';
 import ResourceState from '../../ResourceState.vue';
 import { loadChoices, optionsFor } from './choices.js';
 import { useAct } from '../../../composables/useAct.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useResource } from '../../../composables/useResource.js';
 import { useI18n } from '../../../i18n/index.js';
 import { besideFields, formPayload, formValues, leftEmpty, said } from '../../../lib/compliance.js';
@@ -22,8 +23,9 @@ const props = defineProps({
     title: { type: String, required: true },
     entity: { type: Number, default: null },
     /**
-     * `{ key, type, label, label_ar?, help?, help_ar?, required?, wide?, options?, when? }`.
-     * `when(values)` leaves a field out until another one asks for it.
+     * `{ key, type, label, label_ar?, help?, help_ar?, required?, wide?, options?, when?, permission? }`.
+     * `when(values)` leaves a field out until another one asks for it. `permission` leaves it out for
+     * somebody whose answer would be refused.
      */
     fields: { type: Array, required: true },
     /** What an entry's `fields` say, or `{ key, value }` lines of the same shape. */
@@ -38,6 +40,7 @@ const emit = defineEmits(['close', 'saved']);
 
 const { t, locale } = useI18n();
 const { busy, refusals, error, run, forget } = useAct();
+const auth = useAuthStore();
 
 const body = ref(null);
 const values = reactive({});
@@ -50,7 +53,7 @@ watch(() => props.open, (open) => {
     if (!open) return;
 
     for (const key of Object.keys(values)) delete values[key];
-    Object.assign(values, formValues(props.fields, props.held));
+    Object.assign(values, formValues(props.fields.filter((field) => !field.permission || auth.can(field.permission)), props.held));
     forget();
     empty.value = [];
     lists.load();

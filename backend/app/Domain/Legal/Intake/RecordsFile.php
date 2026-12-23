@@ -37,6 +37,9 @@ final class RecordsFile
     /** Each row goes through the registers one at a time, as if a person had typed it. */
     public const MOST_ROWS = 500;
 
+    /** What somebody says of a column that has nothing to do with the records. */
+    public const LEFT_OUT = 'left_out';
+
     /** An official text is evidence by its version in the library, which a file has no way to name. */
     public const PROOFS = [
         LegalObligationEvidence::FILING_RECEIPT, LegalObligationEvidence::DOCUMENT, LegalObligationEvidence::TRANSACTION,
@@ -75,13 +78,23 @@ final class RecordsFile
     }
 
     /**
-     * @return array{rows: list<array{line: int, said: array<string, mixed>, problems: list<string>}>, problems: list<array{line: ?int, problem: string}>}
-     *                                                                                                                                                     a problem is a code, a colon and the column it is about
+     * What the file says. A problem in it is a code, a colon and the column it is about.
+     *
+     * Where a heading does not tell what a column is, `columns` asks: by the letter a spreadsheet
+     * writes above it, with what was `$told` of it. That is the heading it should have had, or
+     * {@see LEFT_OUT}.
+     *
+     * @param  array<string, string>  $told  the letter of a column => what somebody said of it
+     * @return array{
+     *     rows: list<array{line: int, said: array<string, mixed>, problems: list<string>}>,
+     *     problems: list<array{line: ?int, problem: string}>,
+     *     columns: list<array{letter: string, heading: string, read_as: ?string}>,
+     * }
      */
-    public static function read(string $path, string $format, string $holds): array
+    public static function read(string $path, string $format, string $holds, array $told = []): array
     {
         $found = ['rows' => [], 'problems' => []];
-        $columns = null;
+        [$columns, $named, $asked] = [null, [], []];
         $sheetRead = null;
 
         try {
@@ -91,44 +104,67 @@ final class RecordsFile
                 }
 
                 if ($columns === null) {
-                    $sheetRead = $sheet;
-                    [$columns, $problems] = self::headings($cells, $holds);
+                    [$sheetRead, $named] = [$sheet, $cells];
+                    [$columns, $problems, $asked] = self::headings($cells, $holds, $told);
 
                     if ($problems !== []) {
-                        return ['rows' => [], 'problems' => array_map(static fn (string $problem): array => ['line' => $line, 'problem' => $problem], $problems)];
+                        return [
+                            'rows' => [],
+                            'problems' => array_map(static fn (string $problem): array => ['line' => $line, 'problem' => $problem], $problems),
+                            'columns' => self::asked($asked, $named),
+                        ];
                     }
 
                     continue;
                 }
 
                 if (count($found['rows']) === self::MOST_ROWS) {
-                    return ['rows' => [], 'problems' => [['line' => null, 'problem' => 'too_many:file']]];
+                    return ['rows' => [], 'problems' => [['line' => null, 'problem' => 'too_many:file']], 'columns' => []];
                 }
 
                 $found['rows'][] = ['line' => $line, ...self::row($cells, $columns, $holds)];
             }
         } catch (NotATable $file) {
-            return ['rows' => [], 'problems' => [['line' => null, 'problem' => $file->problem]]];
+            return ['rows' => [], 'problems' => [['line' => null, 'problem' => $file->problem]], 'columns' => []];
         }
 
         if ($found['rows'] === []) {
             $found['problems'][] = ['line' => null, 'problem' => 'nothing_in_it:file'];
         }
 
-        return $found;
+        // A column without a heading is one only where something stands in it.
+        foreach (array_merge([], ...array_column($found['rows'], 'problems')) as $problem) {
+            if (str_starts_with($problem, 'no_heading:')) {
+                $asked[self::placeOf(substr($problem, strlen('no_heading:')))] = null;
+            }
+        }
+
+        return [...$found, 'columns' => self::asked($asked, $named)];
     }
 
     /**
-     * What each column is, and what is wrong with the line that names them.
+     * What each column is, what is wrong with the line that names them, and what was said of those
+     * whose heading does not settle it, by where each stands.
      *
      * A column nobody here knows is told and not passed over. What stands under it would otherwise
-     * be left out with nobody noticing.
+     * be left out with nobody noticing. What somebody said of a column counts, and not its heading.
      *
-     * @param  list<string>  $cells
-     * @return array{0: array{fixed: array<string, int>, fields: array<int, string>, names: array<int, string>}, 1: list<string>}
+     * @param  list<string>  $written
+     * @param  array<string, string>  $told
+     * @return array{0: array{fixed: array<string, int>, fields: array<int, string>, names: array<int, string>}, 1: list<string>, 2: array<int, ?string>}
      */
-    private static function headings(array $cells, string $holds): array
+    private static function headings(array $written, string $holds, array $told): array
     {
+        [$cells, $names, $asked] = [$written, $written, []];
+
+        foreach ($told as $letter => $said) {
+            $at = self::placeOf($letter);
+            $cells[$at] = $said === self::LEFT_OUT ? '' : $said;
+            $names[$at] = ($written[$at] ?? '') === '' ? $letter : $written[$at];
+            $asked[$at] = $said;
+        }
+
+        ksort($cells);
         $fixed = TableFile::headings($cells, self::names($holds));
         $fields = $holds === self::FACTS ? self::fieldNames() : [];
         $known = array_unique(array_merge([], ...array_map(static fn (array $of): array => array_merge([], ...array_values($of)), array_values($fields))));
@@ -142,12 +178,17 @@ final class RecordsFile
                 continue;
             }
 
-            if (isset($seen[$said]) || self::isFixed($said, $holds)) {
-                $problems[] = 'twice:'.$cell;
-            } elseif (in_array($said, $known, true)) {
+            $problem = match (true) {
+                isset($seen[$said]) || self::isFixed($said, $holds) => 'twice',
+                in_array($said, $known, true) => null,
+                default => 'no_such_heading',
+            };
+
+            if ($problem === null) {
                 $others[$at] = $said;
             } else {
-                $problems[] = 'no_such_heading:'.$cell;
+                $problems[] = $problem.':'.$names[$at];
+                $asked[$at] ??= null;
             }
 
             $seen[$said] = true;
@@ -159,7 +200,24 @@ final class RecordsFile
             }
         }
 
-        return [['fixed' => $fixed, 'fields' => $others, 'names' => $cells], $problems];
+        return [['fixed' => $fixed, 'fields' => $others, 'names' => $names], $problems, $asked];
+    }
+
+    /**
+     * The columns to ask about, in the order they stand.
+     *
+     * @param  array<int, ?string>  $asked
+     * @param  list<string>  $written
+     * @return list<array{letter: string, heading: string, read_as: ?string}>
+     */
+    private static function asked(array $asked, array $written): array
+    {
+        ksort($asked);
+
+        return array_map(
+            static fn (int $at, ?string $said): array => ['letter' => self::letterOf($at), 'heading' => $written[$at] ?? '', 'read_as' => $said],
+            array_keys($asked), array_values($asked),
+        );
     }
 
     private static function isFixed(string $said, string $holds): bool
@@ -443,5 +501,11 @@ final class RecordsFile
         }
 
         return $letters;
+    }
+
+    /** Where the column with these letters stands, the first being 0. */
+    private static function placeOf(string $letters): int
+    {
+        return array_reduce(str_split($letters), static fn (int $before, string $letter): int => $before * 26 + ord($letter) - 64, 0) - 1;
     }
 }

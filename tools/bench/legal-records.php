@@ -395,6 +395,11 @@ foreach ($filled as $table) {
     $bench->statement("select setval(pg_get_serial_sequence('public.{$table}', 'id'), (select max(id) from public.{$table}))");
 }
 
+// An adviser from outside is one by the role they hold, and those roles are in every database.
+foreach ($world->select('select u.id, r.key from users u join roles r on r.id = u.role_id') as $person) {
+    $bench->update('update public.users set role_id = (select id from public.roles where key = ?) where id = ? and role_id is null', [$person->key, $person->id]);
+}
+
 $bench->statement('drop schema world cascade');
 $bench->commit();
 $bench->statement('vacuum analyze');

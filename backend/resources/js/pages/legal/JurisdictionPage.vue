@@ -8,6 +8,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import ActForm from '../../components/legal/ActForm.vue';
+import AlertBanner from '../../components/AlertBanner.vue';
 import Authorities from '../../components/legal/law/Authorities.vue';
 import DraftsFromTexts from '../../components/legal/law/DraftsFromTexts.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
@@ -29,11 +30,12 @@ import { isolateFigures } from '../../components/figureText.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatNumber } from '../../lib/format.js';
 import { counted, inOneLine, said } from '../../lib/legalDuty.js';
-import { inTree, placeBody, placeFields, SUPPORT_TONES } from '../../lib/legalLaw.js';
+import { howSwitchedOff, inTree, placeBody, placeFields, SUPPORT_TONES, yearOpens } from '../../lib/legalLaw.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useLegalView, useRecordId } from '../../composables/useLegalScope.js';
 import { useLegalPlaceStore } from '../../stores/legalPlaces.js';
 import { useResource } from '../../composables/useResource.js';
+import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
@@ -65,6 +67,7 @@ const facts = computed(() => [
     { key: 'code', label: t('legal.place.code'), value: place.value.code },
     { key: 'currency', label: t('legal.place.currency'), value: place.value.currency_code },
     { key: 'zone', label: t('legal.place.timezone'), value: place.value.timezone },
+    { key: 'year', label: t('legal.place.yearOpens'), value: yearOpens(place.value, locale.value) },
     // Whether anything filed there was ever accepted. What was invented for trying the software says so.
     ...(held.value?.published ? [
         { key: 'forms', label: t('legal.place.itsForms'), value: said(held.value.published.forms, locale.value), sentence: true },
@@ -72,6 +75,9 @@ const facts = computed(() => [
     ] : []),
     { key: 'notes', label: t('legal.place.notes'), value: place.value.notes },
 ]);
+
+/** Why nothing new comes from it, while it or a place around it is switched off. */
+const off = computed(() => howSwitchedOff(place.value?.switched_off, { t, locale: locale.value }));
 
 /* ── Keeping it ────────────────────────────────────────────────────────────────────────── */
 
@@ -100,8 +106,26 @@ const form = computed(() => {
             action: t('app.save'),
             size: 'lg',
             fields: placeFields(list.data.value.meta.levels, places, { t, locale: locale.value }),
-            held: { ...place.value, parent_id: place.value.parent_id ? String(place.value.parent_id) : '' },
+            held: {
+                ...place.value,
+                parent_id: place.value.parent_id ? String(place.value.parent_id) : '',
+                fiscal_year_start_month: String(place.value.fiscal_year_start_month ?? ''),
+            },
             send: (body) => api.correct(id.value, placeBody(body, places)),
+        }),
+        off: () => ({
+            title: t('legal.place.off.of', { name: asWritten(title.value) }),
+            action: t('legal.place.off.act'),
+            danger: true,
+            body: t('legal.place.off.body'),
+            fields: [{ key: 'switched_off_because', type: 'long', label: t('legal.place.off.why'), required: true }],
+            send: (body) => api.correct(id.value, { is_active: false, ...body }),
+        }),
+        on: () => ({
+            title: t('legal.place.on.of', { name: asWritten(title.value) }),
+            action: t('legal.place.on.act'),
+            body: t('legal.place.on.body'),
+            send: () => api.correct(id.value, { is_active: true }),
         }),
         remove: () => ({
             title: t('legal.place.removeOf', { name: asWritten(title.value) }),
@@ -113,11 +137,21 @@ const form = computed(() => {
     }[doing.value]();
 });
 
-function done() {
+function done(answer) {
     if (doing.value === 'remove') {
         useLegalPlaceStore().load();
         router.push({ name: 'legal.jurisdictions' });
-    } else changed();
+
+        return;
+    }
+
+    if (doing.value === 'on') {
+        const asked = answer?.meta?.entities_asked_again ?? 0;
+
+        useUiStore().toast(asked > 0 ? tn('legal.place.on.asked', asked) : t('legal.place.on.nobody'), 'success');
+    }
+
+    changed();
 }
 </script>
 
@@ -125,11 +159,16 @@ function done() {
   <LegalPage :title="title" :follows="['day']">
     <template v-if="mayKeep && place" #actions>
       <UiButton variant="ghost" @click="begin('correct')">{{ t('legal.source.correct') }}</UiButton>
+      <UiButton v-if="place.is_active" variant="ghost" @click="begin('off')">{{ t('legal.place.off.act') }}</UiButton>
+      <UiButton v-else variant="secondary" @click="begin('on')">{{ t('legal.place.on.act') }}</UiButton>
       <UiButton v-if="isFree" variant="ghost" @click="begin('remove')">{{ t('legal.place.remove') }}</UiButton>
     </template>
 
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.place.notHere')" :body="t('legal.place.notHereBody')" :retryable="false" />
     <template v-else>
+      <AlertBanner v-if="off.length > 0" class="off" :title="t('legal.place.off.is')">
+        <p v-for="line in off" :key="line" class="off__line">{{ isolateFigures(line) }}</p>
+      </AlertBanner>
       <ResourceState :resource="law" :rows="8">
         <LeadFigure :label="t('legal.place.withRules')" :metric="counted(held.summary.in_force)" kind="count">
           <ul class="lines"><li v-for="line in scope" :key="line">{{ isolateFigures(line) }}</li></ul>
@@ -176,6 +215,8 @@ function done() {
 </template>
 
 <style scoped>
+.off { margin-block-end: 20px; }
+.off__line { margin: 2px 0 0; font-size: 14px; line-height: 1.7; color: var(--text); }
 .lines { margin: 0; padding: 0; list-style: none; }
 .support { margin: 6px 0 0; }
 .means { margin: 6px 0 0; max-width: 34rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }

@@ -140,6 +140,8 @@ final class DerivedFigure
         'rolling_12_months',
         'calendar_year',
         'fiscal_year',
+        'fiscal_half_year',
+        'fiscal_quarter',
         'quarter',
         'month',
         'since_inception',

@@ -16,7 +16,7 @@ import UiButton from '../../UiButton.vue';
 import { legalChanges as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatDateRange } from '../../../lib/format.js';
+import { formatDateRange, formatList } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
 import { rateText } from '../../../lib/legalSources.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
@@ -29,6 +29,9 @@ const { t, locale } = useI18n();
 const concerned = useCompanyResource((signal) => api.impact(props.change.id, {}, signal), () => props.change.entities_concerned);
 const rows = computed(() => concerned.data.value?.data.entities ?? []);
 const nameOf = (entity) => inLocale(entity, 'name', locale.value);
+/** What a company does that the rules quoting this text name. */
+const activities = (named) => named?.length > 0 && t('legal.change.activities', { activities: formatList(named.map((one) => asWritten(nameOf(one))), locale.value) });
+const inAll = computed(() => (rows.value.length > 1 ? activities(concerned.data.value?.data.activities) : null));
 
 /* ── What it would cost ────────────────────────────────────────────────────────────────── */
 
@@ -55,13 +58,14 @@ const columns = computed(() => [
 </script>
 
 <template>
-  <PageSection :title="t('legal.change.concerned')">
+  <PageSection :title="t('legal.change.concerned')" :subtitle="inAll || null">
     <ResourceState :resource="concerned" :rows="3">
       <ul v-if="rows.length > 0" class="whom">
         <li v-for="row in rows" :key="row.entity.id">
           <div class="whom__who">
             <h3><bdi>{{ nameOf(row.entity) }}</bdi></h3>
             <p v-for="reason in row.reasons" :key="reason.code">{{ said(reason, locale) }}</p>
+            <p v-if="activities(row.activities)">{{ activities(row.activities) }}</p>
           </div>
           <UiButton v-if="rules.size > 0" size="sm" :aria-label="t('legal.change.costOf', { name: nameOf(row.entity) })" @click="price(row.entity)">{{ t('legal.change.cost') }}</UiButton>
         </li>

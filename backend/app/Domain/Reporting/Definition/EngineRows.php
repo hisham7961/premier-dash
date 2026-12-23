@@ -520,7 +520,7 @@ final class EngineRows
             $rows[] = [
                 'id' => 'h:'.($point['bucket'] ?? count($rows)),
                 'bucket' => $point['bucket'] ?? null,
-                'basis' => 'measured',
+                'basis' => ($point['state'] ?? null) === 'estimated' ? 'estimated' : 'measured',
                 'value' => $point['value'] ?? null,
                 'low' => null,
                 'high' => null,

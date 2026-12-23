@@ -35,6 +35,8 @@ return [
         'rolling_12_months' => 'أي اثني عشر شهراً متتالية',
         'calendar_year' => 'سنة ميلادية',
         'fiscal_year' => 'سنة مالية',
+        'fiscal_half_year' => 'نصف السنة المالية',
+        'fiscal_quarter' => 'ربع السنة المالية',
         'since_inception' => 'كامل المدة منذ البداية',
         'per_transaction' => 'معاملة واحدة',
     ],

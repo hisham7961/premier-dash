@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Odoo;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Sync\AccountCheck;
 use App\Jobs\RunOdooSyncCycle;
@@ -50,7 +49,6 @@ final class AccountSetupJourneyTest extends TestCase
 
         $this->seedPermissions();
         config(['odoo.resolve_dns' => false, 'odoo.allowed_hosts' => []]);
-        AuthorizedHosts::forget();
 
         $owner = $this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_ODOO, Permissions::ADMIN_RUN_SYNC, Permissions::ADMIN_VIEW_SYNC_HEALTH], isOwner: true);
         $owner->forceFill(['password' => Hash::make(self::PASSWORD), 'two_factor_secret' => 'unused', 'two_factor_confirmed_at' => now()])->save();

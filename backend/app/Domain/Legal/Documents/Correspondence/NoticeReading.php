@@ -79,7 +79,7 @@ final class NoticeReading
                 $facts,
                 self::day($known['received_on'] ?? null),
                 self::day($out['issued_on'] ?? $known['issued_on'] ?? null),
-                self::zoneOf($known['jurisdiction_id'] ?? $paper->jurisdiction_id),
+                $known['jurisdiction_id'] ?? $paper->jurisdiction_id,
             );
         }
 
@@ -154,8 +154,9 @@ final class NoticeReading
      * @param  Collection<int, LegalEntityFact>  $facts
      * @return array<string, mixed>
      */
-    private function deadline(Collection $facts, ?string $receivedOn, ?string $issuedOn, string $zone): array
+    private function deadline(Collection $facts, ?string $receivedOn, ?string $issuedOn, ?int $jurisdictionId): array
     {
+        $zone = self::zoneOf($jurisdictionId);
         $days = $this->ofKind($facts, LegalFactKey::DOCUMENT_DATE, ['response_due'])->unique(static fn (LegalEntityFact $fact): string => (string) $fact->value['date']);
         $periods = $this->ofKind($facts, LegalFactKey::DOCUMENT_PERIOD, ['response'])->unique(static fn (LegalEntityFact $fact): string => json_encode($fact->value, JSON_THROW_ON_ERROR));
 
@@ -183,6 +184,7 @@ final class NoticeReading
                 $receivedOn,
                 $issuedOn,
                 $zone,
+                $jurisdictionId,
             );
 
         $counted = $columns['response_due_state'] === CorrespondenceVocabulary::DEADLINE_COMPUTED;

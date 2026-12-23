@@ -370,8 +370,9 @@ class AnalyticsController extends Controller
      * deterministic: given the same history, the same projection, every time.
      *
      * A metric the reader may not see is refused by the engine before any of this runs, and an
-     * estimated or unavailable bucket is dropped from the series rather than read as zero —
-     * a month the mirror could not measure is not a month the business did not trade.
+     * unavailable bucket is dropped from the series rather than read as zero — a month the mirror
+     * could not measure is not a month the business did not trade. An estimated one stays in and is
+     * said to be one, and where most of the history may hold the cost of a sale nothing is projected.
      */
     public function forecast(ForecastRequest $request): JsonResponse
     {

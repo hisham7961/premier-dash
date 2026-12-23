@@ -11,6 +11,7 @@ use App\Domain\Legal\Expansion\PlaceResearch;
 use App\Domain\Legal\Expansion\ResearchProblems;
 use App\Domain\Legal\Expansion\StudyLibrary;
 use App\Domain\Legal\Expansion\StudyProblems;
+use App\Domain\Legal\Modules\ProblemWords;
 use App\Domain\Legal\Risk\PenaltyEstimates;
 use App\Domain\Legal\Risk\PenaltySchedule;
 use App\Domain\Legal\Risk\RiskClosure;
@@ -61,6 +62,35 @@ final class RefusalsAreSentencesTest extends TestCase
             self::assertMatchesRegularExpression('/\p{Arabic}/u', $said['ar'], '"'.$code.'" has no Arabic sentence');
             self::assertStringNotContainsString('{of}', $said['en'].$said['ar']);
         }
+    }
+
+    /** What a register turns away is about one of its fields, which has to be named in words too. */
+    #[Test]
+    public function every_refusal_of_a_register_names_its_field_in_words(): void
+    {
+        $otherwise = ProblemWords::explain(['no_such_code'])[0]['en'];
+        $asked = 0;
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path('Domain/Legal/Modules'), \FilesystemIterator::SKIP_DOTS)) as $file) {
+            /** @var class-string $writer */
+            $writer = 'App\\'.strtr(substr($file->getPathname(), strlen(app_path()) + 1, -4), '/', '\\');
+
+            foreach ($this->codesRefusedBy($writer) as $code) {
+                [$said] = ProblemWords::explain([$code]);
+
+                // Written as `'required:'.$column`, it is given its field only when it is answered.
+                if ($said['en'] === $otherwise) {
+                    [$said] = ProblemWords::explain([$code.':title']);
+                }
+
+                self::assertNotSame($otherwise, $said['en'], $writer.' '.$code.' has no sentence');
+                self::assertMatchesRegularExpression('/\p{Arabic}/u', $said['ar'], $writer.' '.$code);
+                self::assertDoesNotMatchRegularExpression('/[a-z]+_[a-z]+/', $said['en'].$said['ar'], $writer.' '.$code.' names a field by its key');
+                $asked++;
+            }
+        }
+
+        self::assertGreaterThan(40, $asked);
     }
 
     /**
