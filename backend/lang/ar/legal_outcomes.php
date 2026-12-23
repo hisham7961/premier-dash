@@ -24,6 +24,7 @@ return [
         'entity_form' => 'شكل قانوني للشركة',
         'event_duty' => 'التزام ينشأ عن حدث',
         'renewal_cycle' => 'تجديد',
+        'profit_division' => 'تقسيم الربح',
     ],
 
     'over' => [

@@ -169,6 +169,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxesAbroadController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLatenessController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLiabilityController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxPlaceFigureController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxReconciliationController;
@@ -3487,6 +3488,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('adjustment')
                     ->middleware('permission:tax.prepare_calculations')
                     ->name('tax-adjustments.destroy');
+                // What was earned, sold, paid or owned in one of the places that tax the same profit.
+                Route::post('entities/{entity}/tax-place-figures', [LegalTaxPlaceFigureController::class, 'store'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:tax.prepare_calculations')
+                    ->name('entities.tax-place-figures.store');
+                Route::delete('tax-place-figures/{figure}', [LegalTaxPlaceFigureController::class, 'destroy'])
+                    ->whereNumber('figure')
+                    ->middleware('permission:tax.prepare_calculations')
+                    ->name('tax-place-figures.destroy');
 
                 /*
                  * §11's continuous financial audit, walked through history.
