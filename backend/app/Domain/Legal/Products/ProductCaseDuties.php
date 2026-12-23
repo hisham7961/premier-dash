@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Products;
 
 use App\Domain\Legal\Documents\Reading\Folded;
+use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Models\Jurisdiction;
@@ -40,6 +41,7 @@ final readonly class ProductCaseDuties
         $note = match (true) {
             ! $this->isWorkedOut($case) => 'it_is_still_being_worked_out',
             $asked->isNotEmpty() => null,
+            $case->state === ProductSafetyVocabulary::RECALL_NOT_NEEDED => 'a_case_found_not_needed_begins_nothing',
             $begun->isNotEmpty() => 'the_rules_that_speak_of_it_do_not_reach_it',
             default => 'no_approved_rule_names_an_authority_or_a_day',
         };
@@ -65,7 +67,12 @@ final readonly class ProductCaseDuties
             ->first(static fn (LegalAuthority $one): bool => array_intersect($names, array_filter([$plain($one->name), $plain($one->name_ar)])) !== []);
     }
 
-    /** @return Collection<int, LegalObligation> */
+    /**
+     * The duties that stand on this case. One that was taken back, because the report was put right or
+     * the recall was not needed after all, stays in the list of duties with why, and is not asked for here.
+     *
+     * @return Collection<int, LegalObligation>
+     */
     public function begunBy(ProductAdverseEvent|ProductRecall $case): Collection
     {
         return LegalObligation::query()
@@ -73,6 +80,7 @@ final readonly class ProductCaseDuties
             ->where('recurrence', 'event_driven')
             ->where('applicability_reason->event->record->table', self::TABLES[$case::class])
             ->where('applicability_reason->event->record->id', (string) $case->getKey())
+            ->whereNot(static fn ($duty) => $duty->where('lifecycle_state', LegalObligation::CLOSED)->where('closure_reason', ObligationRegistry::DID_NOT_HAPPEN))
             ->with(['rule:id,key,title,title_ar', 'determinedByVersion', 'jurisdiction'])
             ->orderByRaw('due_on is null, due_on')
             ->orderBy('id')
