@@ -58,7 +58,8 @@ return new class extends Migration
     public function down(): void
     {
         // What was found about another subject has no place in the tables as they were.
-        DB::table('legal_audit_runs')->where('subject', '!=', 'sales_tax')->delete();
+        DB::table('legal_audit_runs')->where('subject', '!=', 'sales_tax')->orWhere('period_frequency', 'financial_year')->delete();
+        DB::table('legal_audit_findings')->whereIn('finding_type', self::NEW_TYPES)->delete();
         DB::statement('ALTER TABLE legal_audit_runs DROP CONSTRAINT IF EXISTS legal_audit_runs_only_an_open_one_stopped');
         DB::statement('ALTER TABLE legal_audit_runs DROP CONSTRAINT IF EXISTS legal_audit_runs_subject_known');
 

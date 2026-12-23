@@ -95,6 +95,8 @@ $plain = static function (string $table, string $name, array $c) use (&$number, 
         $c['data_type'] === 'inet' => '127.0.0.1',
         // A rate is one of two currencies.
         $name === 'of_currency' => 'USD',
+        // The older release never wrote another, though its database would have taken any word.
+        $name === 'format' => 'csv',
         str_contains($name, 'currency') => 'KWD',
         in_array($name, ['country_code', 'jurisdiction_code', 'jurisdiction'], true) => 'KW',
         preg_match('/hash|sha256|digest|fingerprint/', $name) === 1 => hash('sha256', (string) $number),

@@ -17,7 +17,8 @@
 # your own, restored from a backup under another name. Only a copy of that one is written to. It then needs
 # the APP_KEY that database was written with, in backend/.env.
 #
-# It takes some minutes and needs git and psql. PGHOST, PGPORT, PGUSER and PGPASSWORD name an
+# It takes some ten minutes, seven of them for the demonstration of the older release, which FROM spares. It
+# needs git and psql. PGHOST, PGPORT, PGUSER and PGPASSWORD name an
 # account that may create databases: `postgres` at 127.0.0.1 where nothing is said. The one database it
 # makes is called premier_rehearsal and is gone afterwards. KEEP=1 leaves it, and the folder with the logs.
 #
