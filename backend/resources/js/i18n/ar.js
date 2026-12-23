@@ -13061,7 +13061,7 @@ export default {
         against: 'مقارنةً بـ{period}',
         trend: 'الإيراد خلال المدة',
         buyers: 'من يشتريه',
-        ofCustomers: '{count} عميل إجمالًا',
+        ofCustomers: { zero: 'لا عملاء', one: 'عميل واحد إجمالاً', two: 'عميلان إجمالاً', few: '{count} عملاء إجمالاً', many: '{count} عميلاً إجمالاً', other: '{count} عميل إجمالاً' },
         noBuyers: 'لم يشتره أحد في هذه المدة.',
         unitsSold: {
             zero: 'لا وحدات',
@@ -15112,7 +15112,7 @@ export default {
             fault: 'العطل',
             surface: 'الموضع',
             occurrences: 'المرات والأشخاص',
-            people: '{count} أشخاص',
+            people: { zero: 'لا أحد معروف', one: 'شخص واحد', two: 'شخصان', few: '{count} أشخاص', many: '{count} شخصاً', other: '{count} شخص' },
             state: 'الحالة',
             lastSeen: 'آخر ظهور',
             firstSeen: 'أول ظهور',
@@ -16956,7 +16956,8 @@ export default {
         unknownTitle: 'غير معروف بعد',
         unknownBody: 'ينقص شيء لازم للإجابة، وهذا لا يعني أن كل شيء على ما يرام.',
         offlineTitle: 'لا يوجد اتصال',
-        offlineBody: 'متصفحك غير متصل. الأرقام المعروضة حُمّلت سابقاً.',
+        offlineBody: 'متصفحك غير متصل. أعد المحاولة بعد عودة الاتصال.',
+        offlineFigures: 'متصفحك غير متصل. الأرقام المعروضة حُمّلت سابقاً.',
         notFound: 'هذه الصفحة غير موجودة.',
     },
     table: {
