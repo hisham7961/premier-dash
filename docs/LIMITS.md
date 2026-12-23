@@ -289,6 +289,11 @@ These are in the files of `infrastructure/`, and an installation built another w
 A file larger than 12 MB never reaches the program, whatever the sections above allow. That concerns only
 a recording, and one of two minutes is far smaller.
 
+What is not finished yet lies in memory: an upload on its way in, a page that is printed, a package that
+is put together. Each container of the application has 1 GB for it (`tmpfs` in
+`infrastructure/docker-compose.prod.yml`), which is taken only as far as something lies there. What does
+not fit is not made, and says so.
+
 ## 11. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which

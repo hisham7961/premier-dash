@@ -10,9 +10,13 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalFiling;
+use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingSubmission;
+use App\Models\LegalFormDefinition;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceVersion;
+use App\Models\LegalTaxonomy;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * How far a place is supported, in one of five words and never in more than the record earns.
@@ -22,7 +26,9 @@ use App\Models\LegalSourceVersion;
  * nothing is held, and with invented rules it is that the software was tried. The highest needs all
  * three of a qualified signature that still covers the file, an approved rule that is really in
  * force, and a filing the authority there accepted with its own paper on record. The filing is
- * looked for among those the reader can open, because that somebody filed there is their record.
+ * looked for among those the reader can open, because that somebody filed there is their record. One
+ * that was made on an invented form or in an invented taxonomy counts for nothing here, whoever
+ * wrote down that it was accepted.
  */
 final readonly class PlaceSupport
 {
@@ -38,6 +44,15 @@ final readonly class PlaceSupport
 
     /** @var list<string> The lowest first. */
     public const LEVELS = [self::NOTHING_HELD, self::SOFTWARE_TESTED, self::TEXTS_HELD, self::RULES_APPROVED, self::CERTIFIED];
+
+    /** How far a form or a taxonomy of an authority is known to be right, the lowest first. Only the last is verified. */
+    private const NONE = 'none';
+
+    private const INVENTED = 'invented';
+
+    private const DESCRIBED = 'described';
+
+    private const PROVEN = 'proven';
 
     public function __construct(private RulesInForce $rules, private SourceCoverage $coverage) {}
 
@@ -98,6 +113,37 @@ final readonly class PlaceSupport
         ];
     }
 
+    /**
+     * Whether what is filed with the authorities of a place was ever taken by one of them.
+     *
+     * Said apart from the word for its law, and forms apart from taxonomies: a form that was accepted
+     * says nothing about a document written for a program to read. An approval here verifies neither.
+     *
+     * @return array{forms: array{code: string, verified: bool, en: string, ar: string}, taxonomies: array{code: string, verified: bool, en: string, ar: string}}
+     */
+    public static function published(int $jurisdictionId): array
+    {
+        $said = static function (string $kind, string $model) use ($jurisdictionId): array {
+            $versions = $model::query()->approved()->where('jurisdiction_id', '=', $jurisdictionId)->get(['id', 'test_only', 'proven_on']);
+            $own = $versions->reject(static fn (LegalFormDefinition|LegalTaxonomy $version): bool => $version->isInvented());
+            $code = match (true) {
+                $own->contains(static fn (LegalFormDefinition|LegalTaxonomy $version): bool => $version->proven_on !== null) => self::PROVEN,
+                $own->isNotEmpty() => self::DESCRIBED,
+                $versions->isNotEmpty() => self::INVENTED,
+                default => self::NONE,
+            };
+
+            return [
+                'code' => $code,
+                'verified' => $code === self::PROVEN,
+                'en' => (string) __("legal_modules.published.{$kind}.{$code}", locale: 'en'),
+                'ar' => (string) __("legal_modules.published.{$kind}.{$code}", locale: 'ar'),
+            ];
+        };
+
+        return ['forms' => $said('forms', LegalFormDefinition::class), 'taxonomies' => $said('taxonomies', LegalTaxonomy::class)];
+    }
+
     /** @return list<int> the approved rule versions that govern today, from packs that are not invented */
     private function rulesOf(int $jurisdictionId): array
     {
@@ -116,7 +162,7 @@ final readonly class PlaceSupport
 
     /**
      * Filings an authority said yes to in writing, by place. What a person only wrote down counts
-     * for nothing here.
+     * for nothing here, and neither does what was made on something invented.
      *
      * @return array<int, int>
      */
@@ -126,7 +172,13 @@ final readonly class PlaceSupport
             ->whereIn('id', LegalFilingSubmission::query()
                 ->where('outcome', LegalFilingSubmission::ACCEPTED)
                 ->where('outcome_source', LegalFilingSubmission::EVIDENCE)
+                ->whereNotIn('artifact_id', LegalFilingArtifact::query()
+                    ->whereIn('taxonomy_id', LegalTaxonomy::query()->where('test_only', '=', true)->select('id'))
+                    ->select('id'))
                 ->select('legal_filing_id'))
+            ->where(static fn (Builder $filing): Builder => $filing
+                ->whereNull('form_definition_id')
+                ->orWhereIn('form_definition_id', LegalFormDefinition::query()->real()->select('id')))
             ->whereNotNull('jurisdiction_id')
             ->groupBy('jurisdiction_id')
             ->selectRaw('jurisdiction_id, count(*) as filings')

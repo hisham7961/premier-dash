@@ -9,32 +9,21 @@ use App\Models\CalculationArtifact;
 use App\Models\ReportExport;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
-use Illuminate\Support\Facades\Storage;
-use ZipArchive;
 
 /**
  * Opens the file of a kept tax working and does its sums with nothing but what is in it.
  */
 trait OpensAWorkpaper
 {
+    use OpensPackages;
+
     /** @return array<string, string> the files of a package, by name */
     private function filesOf(int $export): array
     {
         $row = ReportExport::query()->withoutGlobalScopes()->findOrFail($export);
-        $path = Storage::disk((string) config('premier.exports.disk', 'local'))->path((string) $row->file_path);
-        self::assertSame(hash_file('sha256', $path), $row->content_sha256);
+        self::assertSame($row->file()?->digest(), $row->content_sha256);
 
-        $zip = new ZipArchive;
-        self::assertTrue($zip->open($path));
-        $files = [];
-
-        for ($at = 0; $at < $zip->numFiles; $at++) {
-            $files[(string) $zip->getNameIndex($at)] = (string) $zip->getFromIndex($at);
-        }
-
-        $zip->close();
-
-        return $files;
+        return $this->filesIn($row);
     }
 
     /** @return list<array<string, string>> the rows of one table, by its headings */

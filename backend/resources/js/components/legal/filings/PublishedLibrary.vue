@@ -58,20 +58,21 @@ const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
     <FilingsTabs />
 
     <ResourceState :resource="library" :rows="6">
-      <p v-if="rows.some(({ status }) => status === 'approved')" class="proof">{{ t(`legal.filing.${kind}.proof`) }}</p>
+      <p v-if="rows.some(({ status, test_only: invented }) => status === 'approved' && !invented)" class="proof">{{ t(`legal.filing.${kind}.proof`) }}</p>
       <div v-if="rows.length > 0" class="framed">
         <DataTable :columns="columns" :rows="rows" :row-to="(row) => acts.page(row.id)">
           <template #cell-title="{ row }">
             <router-link :to="acts.page(row.id)" class="what" @click.stop><bdi>{{ said(row, 'title') }}</bdi></router-link>
             <span class="under"><bdi>{{ row.code }}</bdi></span>
             <span class="under">{{ t('legal.filing.versionOf', { n: row.version }) }}</span>
+            <span v-if="row.test_only" class="under">{{ t('legal.filing.published.invented') }}</span>
           </template>
           <template #cell-authority="{ row }"><bdi>{{ said(row, 'authority') }}</bdi></template>
           <template #cell-covers="{ row }">{{ periodsOf(row, { t, locale }) }}</template>
           <template #cell-status="{ row }">
             <StatusChip :tone="row.request_id === null ? TONES[row.status] : 'info'" :label="said(row, 'status_label')" />
             <span v-if="row.proven_on" class="under">{{ t('legal.filing.published.provenOn', { date: formatDate(row.proven_on, locale) }) }}</span>
-            <span v-else-if="row.status === 'approved'" class="under">{{ t('legal.filing.published.notProvenYet') }}</span>
+            <span v-else-if="row.status === 'approved' && !row.test_only" class="under">{{ t('legal.filing.published.notProvenYet') }}</span>
           </template>
         </DataTable>
       </div>

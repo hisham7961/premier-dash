@@ -433,6 +433,8 @@ class CountryPackController extends Controller
                 ],
                 'on' => $on,
                 'support' => PlaceSupport::worded($support->ofAll()[(int) $row->id]['level']),
+                // The authorities' forms are not among what an engagement opens, nor is what was filed on one.
+                'published' => $request->user()?->isFromOutside() === false ? PlaceSupport::published((int) $row->id) : null,
                 ...PlaceCoverage::of($row, $on),
             ],
             'meta' => ['note' => __('legal.country_pack_coverage_is_derived')],

@@ -142,8 +142,13 @@ final class GuardrailVocabularyTest extends TestCase
             }
         }
 
-        $key = 'guardrails.reason.held.violation_of_no_named_rule';
-        $this->isSaid(['en' => (string) __($key, [], 'en'), 'ar' => (string) __($key, [], 'ar')], $key);
+        foreach ([
+            'guardrails.reason.held.violation_of_no_named_rule',
+            'guardrails.reason.warned.violation_with_no_policy',
+            'guardrails.who_can_say_more',
+        ] as $key) {
+            $this->isSaid(['en' => (string) __($key, [], 'en'), 'ar' => (string) __($key, [], 'ar')], $key);
+        }
 
         foreach (['approval', ...LegalGuardrailRelease::KINDS] as $how) {
             $key = 'guardrails.reason.released.'.$how;

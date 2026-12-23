@@ -181,9 +181,13 @@ final class AttachmentApiTest extends TestCase
         $this->actingAs($user)->post('/api/v1/ai/conversations/attachments', ['file' => $this->csv()]);
         $attachment = AiAttachment::query()->sole();
         $address = '/api/v1/ai/conversations/attachments/'.$attachment->id.'/download';
-        Storage::disk($attachment->disk())->put((string) $attachment->path, 'another file in its place');
+        self::assertStringNotContainsString('Amount', (string) Storage::disk($attachment->disk())->get((string) $attachment->path));
 
-        $this->actingAs($user)->getJson($address)->assertConflict()->assertJsonPath('problems', ['integrity:hash_mismatch']);
+        // Bytes nobody sealed here, and then another file that this application did seal.
+        foreach (['another file in its place' => 'integrity:seal_broken', AiAttachment::seal('another file') => 'integrity:hash_mismatch'] as $bytes => $why) {
+            Storage::disk($attachment->disk())->put((string) $attachment->path, $bytes);
+            $this->actingAs($user)->getJson($address)->assertConflict()->assertJsonPath('problems', [$why]);
+        }
 
         Storage::disk($attachment->disk())->delete((string) $attachment->path);
         $this->actingAs($user)->getJson($address)->assertNotFound();

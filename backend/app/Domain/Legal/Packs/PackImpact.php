@@ -133,7 +133,7 @@ final readonly class PackImpact
                 continue;
             }
 
-            $old = $before === null ? null : self::answer($before, self::record($entity, $today));
+            $old = $before === null ? null : self::answer($before, self::record($entity, $today, $before));
             [$new, $kept] = $after === null ? [null, []] : self::underTheDraft($after, $before, $entity, $today, $draft);
             [$dueWas, $dueNow] = [null, null];
 
@@ -177,12 +177,12 @@ final readonly class PackImpact
     private static function underTheDraft(LegalRuleVersion $version, ?LegalRuleVersion $inForce, LegalEntity $entity, CarbonImmutable $today, DraftEvidence $draft): array
     {
         if ($inForce?->asking() === $version->asking()) {
-            return [self::answer($version, self::record($entity, $today)), []];
+            return [self::answer($version, self::record($entity, $today, $version)), []];
         }
 
         $kept = [];
-        $verdict = self::answer($version, static function (array $declared) use ($draft, $entity, $today, &$kept): array {
-            [$told, $kept] = $draft->for($entity, $declared, $today);
+        $verdict = self::answer($version, static function (array $declared) use ($draft, $entity, $today, $version, &$kept): array {
+            [$told, $kept] = $draft->for($entity, $declared, $today, $version);
 
             return $told;
         });
@@ -191,9 +191,9 @@ final readonly class PackImpact
     }
 
     /** @return Closure(array<string, mixed>): array<string, mixed> everything on record that a rule asks */
-    private static function record(LegalEntity $entity, CarbonImmutable $today): Closure
+    private static function record(LegalEntity $entity, CarbonImmutable $today, LegalRuleVersion $asking): Closure
     {
-        return static fn (array $declared): array => FactEvidence::gather($entity, $declared, $today)[0];
+        return static fn (array $declared): array => FactEvidence::gather($entity, $declared, $today, place: $asking)[0];
     }
 
     /** @param  Closure(array<string, mixed>): array<string, mixed>  $told  what it is told of what it asks */

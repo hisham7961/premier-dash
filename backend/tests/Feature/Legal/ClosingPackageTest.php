@@ -30,8 +30,8 @@ use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ClosesBooks;
 use Tests\Support\KeepsBooks;
+use Tests\Support\OpensPackages;
 use Tests\TestCase;
-use ZipArchive;
 
 /**
  * The file an accountant is handed at the end of a close.
@@ -43,6 +43,7 @@ final class ClosingPackageTest extends TestCase
 {
     use ClosesBooks;
     use KeepsBooks;
+    use OpensPackages;
     use RefreshDatabase;
 
     private const URL = '/api/v1/legal/closing/periods/';
@@ -230,7 +231,7 @@ final class ClosingPackageTest extends TestCase
     {
         $id = $this->november();
         $package = $this->make($id, 'audit_package');
-        $before = Storage::disk('local')->get((string) ReportExport::query()->sole()->file_path);
+        $before = ReportExport::query()->sole()->file()?->contents();
 
         $this->travel(1)->hours();
         $this->reopenPeriod($this->owner, $id, 'A late invoice.');
@@ -472,18 +473,7 @@ final class ClosingPackageTest extends TestCase
      */
     private function opened(array $package): array
     {
-        $export = ClosingPackage::query()->withoutGlobalScopes()->with('export')->findOrFail($package['id'])->export;
-        $zip = new ZipArchive;
-        self::assertTrue($zip->open(Storage::disk('local')->path((string) $export?->file_path)));
-        $files = [];
-
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $files[(string) $zip->getNameIndex($i)] = (string) $zip->getFromIndex($i);
-        }
-
-        $zip->close();
-
-        return $files;
+        return $this->filesIn(ClosingPackage::query()->withoutGlobalScopes()->with('export')->findOrFail($package['id'])->export);
     }
 
     /**

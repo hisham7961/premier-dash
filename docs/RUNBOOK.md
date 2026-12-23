@@ -401,16 +401,17 @@ instead of calling them good.
 `APP_KEY` encrypts what nobody should read in a copy of the database or of the disk: the Odoo API key,
 the keys of the other services, each account's second factor, the names and contact details in
 compliance records, notices, contracts and reports about products, what a rule read when an
-obligation was worked out, and the original files of legal documents. Nothing else in the database is
-encrypted by the platform. That includes the words read out of those documents, because they are
-searched. What keeps them from somebody who takes the disk is the encryption of the disk, which the
-server or its provider has to turn on.
+obligation was worked out, and every stored file: the papers that arrived, the files attached to a
+question to the assistant, and every report, return, package and export the platform made. Nothing
+else in the database is encrypted by the platform. That includes the words read out of those papers,
+because they are searched. What keeps them from somebody who takes the disk is the encryption of the
+disk, which the server or its provider has to turn on.
 
 **Who holds the key.** It is one line of `.env.prod`, which only the account that runs the containers
 can read. The owner keeps one copy of it off the server, in a password manager or a sealed envelope,
 and **never beside the backups**: a backup or the key alone is of no use to whoever finds it. If the
 key is lost and there is no copy, the API keys have to be entered again and every account has to set
-up its second factor again, and the original files and the personal details are gone.
+up its second factor again, and every stored file and the personal details are gone.
 
 **When to replace it.** At once, when somebody who should not have `.env.prod` may have seen it, or
 when somebody who had it leaves. Otherwise when the owner decides.
@@ -436,7 +437,8 @@ compose run --rm php php artisan premier:reencrypt
 
 It answers 0 when everything is under the new key, and 1 when something could not be opened or could
 not be written again. Whatever that was is left as it was. Keep the old key where it is until the
-reason is known.
+reason is known. A file is written beside the old one before it takes its place, so the disk needs
+room for the largest one once more.
 
 When it answers 0, move the old key from `APP_PREVIOUS_KEYS` to `AUDIT_PREVIOUS_SEAL_KEYS`, and run
 `compose up -d --no-build` once more. In that place it opens nothing. It is only what older marks are
@@ -456,6 +458,32 @@ What to expect of it:
 **If the key got out**, replacing it is half of the work. Whoever has the old key and an older copy
 of the database still reads what was in that copy. So replace that as well: the Odoo API key
 (SECURITY.md §4), the key of every other service from its own page, and each account's second factor.
+
+### Files from before every stored file was encrypted
+
+Until this release only the papers that arrived were encrypted on the disk. What the platform made and
+what was attached to a question to the assistant lay there as it is. Everything new is encrypted. What
+is older is still read as it lies, and one command encrypts it. It is run once after the upgrade, when
+a backup has been taken, and nobody has to stop working:
+
+```bash
+compose run --rm php php artisan premier:seal-files --check
+compose run --rm php php artisan premier:seal-files
+```
+
+Each file is compared with the one that was recorded, written encrypted beside itself, read back, and
+only then put in its place. So it can be stopped at any moment and started again, it does nothing twice,
+and the disk needs room for the largest file once more. Files that no record names are encrypted too:
+a stopped worker left them, or a database from before them was put back. It answers 0 when every
+stored file is encrypted, and 1 when one was left: a file that is not the one on record, which nobody
+is given either, or one there was no room for.
+
+The backups from before keep the files as they were. They are encrypted for the key that is not on this
+server, and they go as newer ones take their place.
+
+While a file is being made, printed or read it lies in the temporary directory of its container, which
+is memory and not a disk. On a host without containers that is `/tmp`: mount it in memory as well,
+with `tmpfs /tmp tmpfs size=1g,mode=1777 0 0` in `/etc/fstab`.
 
 ---
 

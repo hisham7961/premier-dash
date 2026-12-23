@@ -107,7 +107,8 @@ class NotificationServiceProvider extends ServiceProvider
                 new BooksAuditDetector($app->make(BooksAudit::class)),
                 new ComplianceDateDetector(static fn ($now): array => array_map(
                     static fn (DueNotice $notice): array => [
-                        'key' => $notice->key, 'entity' => $notice->legalEntityId, 'days' => $notice->item->daysLeft,
+                        'key' => $notice->key, 'matter' => $notice->matter,
+                        'entity' => $notice->legalEntityId, 'days' => $notice->item->daysLeft,
                         'title' => $notice->title, 'title_ar' => $notice->titleAr,
                         'body' => $notice->body, 'body_ar' => $notice->bodyAr,
                         'link' => $notice->link, 'data' => $notice->data(), 'requires' => $notice->requires,
@@ -115,7 +116,7 @@ class NotificationServiceProvider extends ServiceProvider
                     $app->make(DueNotices::class)->worthSaying($now),
                 )),
                 $app->make(ClosingDeadlineDetector::class),
-                new GuardrailDetector,
+                $app->make(GuardrailDetector::class),
                 new TargetDetector($app->make(TargetMetrics::class)),
                 new BudgetDetector($app->make(BudgetProgress::class)),
                 new DailySummaryDetector(

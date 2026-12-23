@@ -2,6 +2,7 @@
  * How a filing is put into words and colours. A colour only ever repeats the word beside it.
  */
 import { formatDate, formatDateRange } from './format.js';
+import { inLocale } from './bilingual.js';
 
 /** Where a filing stands in the register. */
 export const STATUS_TONES = { draft: 'neutral', in_review: 'info', approved: 'info', submitted: 'info', accepted: 'positive', rejected: 'danger' };
@@ -17,6 +18,13 @@ export const formatName = (format) => ({ ixbrl: 'iXBRL' }[format] ?? String(form
 export const periodsOf = ({ effective_from: from, effective_to: to }, { t, locale }) => (to
     ? formatDateRange(from, to, locale)
     : t('legal.filing.published.since', { date: formatDate(from, locale) }));
+
+/** One version of a form or a taxonomy among others to choose from. One that was made up says so with its name. */
+export function versionName(row, { t, locale }) {
+    const name = t('legal.filing.formVersion', { form: inLocale(row, 'title', locale), version: row.version });
+
+    return row.test_only ? t('legal.filing.published.inventedName', { name }) : name;
+}
 
 /** The two stages as the addresses name them. */
 export const stageOf = (operation) => (operation === APPROVAL ? 'approval' : 'review');

@@ -557,6 +557,8 @@ final class CountryPackApiTest extends TestCase
             'original_text' => $body,
             'original_language' => 'ar',
             'effective_from' => '2026-01-01',
+            // A rule enters into force only on a text somebody compared with the original.
+            'verification_state' => LegalSourceVersion::HUMAN_VERIFIED,
             'reviewed_by' => $this->curator()->id,
             'reviewed_at' => now(),
             'recorded_by' => $this->curator()->id,

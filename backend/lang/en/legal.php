@@ -198,6 +198,7 @@ return [
     // Why a rule's question could not be answered from what is recorded.
     'rule_gap_nobody_recorded_it' => 'Nobody has recorded this yet.',
     'rule_gap_recorded_but_not_verified' => 'It is recorded, and nobody has verified it yet.',
+    'rule_gap_it_is_recorded_only_for_another_place' => 'It is recorded for another place only, and not for the one this rule belongs to.',
     'rule_gap_nobody_supplied_it' => 'It was not given with the question.',
     'rule_gap_this_question_is_not_asked_of_a_sale' => 'This asks about a single sale, and there is no sale here to read it from.',
     'rule_gap_this_question_is_asked_of_a_record' => 'This asks about a single record, and there is no record here to read it from.',

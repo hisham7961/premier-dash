@@ -3,8 +3,9 @@
  * A scenario of the compliance simulator laid beside the bills of the cash-flow statement: what it
  * would have the business pay, on which day, and what of it this statement counts.
  *
- * What is counted is in the balances with assumptions and in no other. A payment without a day is
- * listed with the reason it has none.
+ * What is counted is in the balances with assumptions and in no other. What is in none of them has a
+ * line of its own with its amount and the reason: a payment without a day, and whatever the scenario
+ * is about and says no payment for.
  */
 import { computed } from 'vue';
 import FigureTable from './FigureTable.vue';
@@ -27,20 +28,28 @@ const props = defineProps({
 });
 defineEmits(['leave']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 sayFiguresAreSupposed();
 
-const items = computed(() => props.supposed.items.map((item) => ({ ...item, what: inLanguage(locale.value, item.label, item.label_ar) })));
+const items = computed(() => [
+    ...props.supposed.items.map((item) => ({ ...item, why: item.on === null && inLanguage(locale.value, item.why_undated, item.why_undated_ar) })),
+    ...(props.supposed.left_out ?? []).map((part) => ({ ...part, on: null, placement: 'left_out', why: inLanguage(locale.value, part.why, part.why_ar) })),
+].map((item) => ({ ...item, what: inLanguage(locale.value, item.label, item.label_ar) })));
 const counted = computed(() => items.value.filter(({ placement }) => placement === 'in_window'));
 const isConverted = computed(() => counted.value.some(({ amount }) => amount.currency && amount.currency !== props.currency));
 const isARange = computed(() => counted.value.some((item) => item.counted_at_the_top_of_its_range));
-/** The amount supposed and the amount counted are two figures only where a rate or a range parts them. */
-const isApart = computed(() => isConverted.value || isARange.value);
+/**
+ * The amount supposed and the amount counted are two figures where a rate, a range or a part of a
+ * year parts them, and where a line that is not counted stands beside one that is.
+ */
+const isApart = computed(() => isConverted.value || isARange.value || counted.value.some(({ every }) => every)
+    || (counted.value.length > 0 && counted.value.length < items.value.length));
 
-function whenOf({ on, placement }) {
+function whenOf({ on, placement, every, times }) {
     if (on === null) return t('legal.scenario.noDate');
     const date = formatDate(on, locale.value);
+    if (every && placement === 'in_window') return t(`cashFlow.supposed.every.${every}`, { date, times: tn('cashFlow.supposed.times', times) });
 
     return { beyond_the_horizon: t('cashFlow.supposed.after', { date }), before_the_statement_begins: t('cashFlow.supposed.before', { date }) }[placement] ?? date;
 }
@@ -59,7 +68,7 @@ const table = computed(() => ({
         what: t('cashFlow.supposed.total'), when: '', amount: null, [isApart.value ? 'counted' : 'amount']: props.supposed.expected_out,
     } : null,
     notes: [
-        ...sayOnce(items.value.map((item) => ({ what: item.what, why: item.on === null && inLanguage(locale.value, item.why_undated, item.why_undated_ar) })), locale.value),
+        ...sayOnce(items.value, locale.value),
         isARange.value && t('cashFlow.supposed.highest'),
         isConverted.value && t('cashFlow.supposed.rate', { date: formatDate(props.supposed.converted_on, locale.value) }),
     ],

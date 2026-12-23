@@ -2111,9 +2111,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::patch('{entity}/lifecycle/stages/{stage}', [EntityLifecycleController::class, 'assign'])->name('assign');
                             Route::post('{entity}/lifecycle/stages/{stage}/outcome', [EntityLifecycleController::class, 'settle'])->name('settle');
                             Route::post('{entity}/promotion', [EntityLifecycleController::class, 'promote'])->name('promote');
-                            Route::post('{entity}/bank-openings', [EntityLifecycleController::class, 'askBank'])->name('bank-openings.store');
-                            Route::patch('{entity}/bank-openings/{opening}', [EntityLifecycleController::class, 'changeRequest'])->name('bank-openings.update');
-                            Route::post('{entity}/bank-openings/{opening}/answer', [EntityLifecycleController::class, 'answer'])->name('bank-openings.answer');
+
+                            // Which bank it is and what it said are hidden from whoever may not see
+                            // parties. Nobody answers or changes a request they cannot read.
+                            Route::middleware('permission:legal.view_sensitive_parties')->group(function (): void {
+                                Route::post('{entity}/bank-openings', [EntityLifecycleController::class, 'askBank'])->name('bank-openings.store');
+                                Route::patch('{entity}/bank-openings/{opening}', [EntityLifecycleController::class, 'changeRequest'])->name('bank-openings.update');
+                                Route::post('{entity}/bank-openings/{opening}/answer', [EntityLifecycleController::class, 'answer'])->name('bank-openings.answer');
+                            });
                         });
 
                         /*

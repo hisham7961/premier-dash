@@ -52,7 +52,7 @@ test('a record is a link only where it has a page, and a word nobody knows has n
 test('a policy starts by watching, and nothing is stopped because something else is out of order', () => {
     const { posture, trigger, on_outage: outage, on_stale_rule: stale, on_missing_evidence: gap, on_integration_unavailable: accounts } = wordsOf();
 
-    assert.deepEqual([posture, trigger, outage, stale, gap, accounts], ['observe', 'on_finding', 'proceed', 'proceed', 'proceed', 'proceed']);
+    assert.deepEqual([posture, trigger, outage, stale, gap, accounts], ['warn', 'on_finding', 'proceed', 'proceed', 'proceed', 'proceed']);
     assert.equal(wordsOf({ posture: 'hold', escalate_after_hours: 8, on_outage: 'hold' }).escalate_after_hours, '8');
     assert.equal(wordsOf({ posture: 'hold', on_outage: 'hold' }).on_outage, 'hold');
 });

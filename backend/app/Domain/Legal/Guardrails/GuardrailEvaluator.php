@@ -28,6 +28,12 @@ use Throwable;
  *   suspicions, so that somebody settles them.
  * - What the assistant suggested counts for nothing until somebody confirms it.
  *
+ * ## Where nobody wrote a policy
+ *
+ * The platform advises over one thing: a breach that a person or an authority confirmed, and where
+ * it names a rule, one that is approved and still stands. A suspicion, a gap in the file, a question
+ * nobody could answer and a suggestion are written down, and nobody is alerted over them.
+ *
  * ## When the registers cannot be read
  *
  * The policies that would have been asked each say what they do then, and the firmest of those is
@@ -107,13 +113,17 @@ final class GuardrailEvaluator
 
         $mode = ModeResolver::resolve($live, $context->about($finding));
         $policy = $mode->policy;
+        $stale = $finding->ruleVersionId === null ? null : ($staleRules[$finding->ruleVersionId] ?? null);
+
+        if ($policy === null) {
+            return self::withoutAPolicy($finding, $mode, $stale);
+        }
+
         $posture = $mode->posture;
         $kind = $finding->kind;
         $detail = null;
 
-        $stale = $finding->ruleVersionId === null ? null : ($staleRules[$finding->ruleVersionId] ?? null);
-
-        if ($policy !== null && $stale !== null && $kind !== FindingKind::UNKNOWN) {
+        if ($stale !== null && $kind !== FindingKind::UNKNOWN) {
             $posture = $policy->postureWhen(Degradation::STALE_RULE);
             $detail = $stale;
 
@@ -124,9 +134,7 @@ final class GuardrailEvaluator
 
         $posture = match ($finding->kind) {
             FindingKind::UNKNOWN => GuardrailMode::gentler($posture, GuardrailMode::WARN),
-            FindingKind::EVIDENCE_MISSING => $policy === null
-                ? $posture
-                : GuardrailMode::gentler($posture, $policy->postureWhen(Degradation::MISSING_EVIDENCE)),
+            FindingKind::EVIDENCE_MISSING => GuardrailMode::gentler($posture, $policy->postureWhen(Degradation::MISSING_EVIDENCE)),
             FindingKind::SUSPECTED => GuardrailMode::gentler($posture, GuardrailMode::HOLD),
             default => $posture,
         };
@@ -141,6 +149,20 @@ final class GuardrailEvaluator
     }
 
     /**
+     * What the platform answers of its own accord.
+     *
+     * @return array<string, mixed>
+     */
+    private static function withoutAPolicy(Finding $finding, EffectiveMode $mode, ?string $stale): array
+    {
+        return match (true) {
+            $finding->kind !== FindingKind::VIOLATION => self::answer($finding->kind, GuardrailMode::OBSERVE, $mode, $finding, null),
+            $stale !== null => self::answer(FindingKind::RULE_STALE, GuardrailMode::OBSERVE, $mode, $finding, $stale),
+            default => self::answer(FindingKind::VIOLATION, $mode->posture, $mode, $finding, null),
+        };
+    }
+
+    /**
      * @param  list<LivePolicy>  $live
      * @return array<string, mixed>
      */
@@ -148,13 +170,10 @@ final class GuardrailEvaluator
     {
         $mode = ModeResolver::resolve($live, $context);
 
-        return self::answer(
-            FindingKind::NONE,
-            GuardrailMode::gentler($mode->posture, GuardrailMode::HOLD),
-            $mode,
-            null,
-            $mode->policy === null ? null : Assessment::EVERY_TIME,
-        );
+        // Nothing is on record, so without a policy that speaks every time there is nothing to advise.
+        return $mode->policy === null
+            ? self::answer(FindingKind::NONE, GuardrailMode::OBSERVE, $mode, null, null)
+            : self::answer(FindingKind::NONE, GuardrailMode::gentler($mode->posture, GuardrailMode::HOLD), $mode, null, Assessment::EVERY_TIME);
     }
 
     /**

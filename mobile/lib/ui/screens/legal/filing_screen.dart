@@ -633,12 +633,15 @@ class _Authority extends StatelessWidget {
               'format': isolated(formatName(made['format'])),
               'language': strings('legal.filing.documents.in.${made['language']}'),
             }),
-          row['reference'] == null
-              ? said('noReference')
-              : said('under', {'reference': named(row['reference'])}),
-          row['receipt'] == null
-              ? said('noReceipt')
-              : said('receipt', {'paper': paper(row['receipt'])}),
+          if (row['nothing_to_show'] == true) said('hadNeither'),
+          if (row['reference'] case final reference?)
+            said('under', {'reference': named(reference)})
+          else if (row['nothing_to_show'] != true)
+            said('noReference'),
+          if (row['receipt'] case final receipt?)
+            said('receipt', {'paper': paper(receipt)})
+          else if (row['nothing_to_show'] != true)
+            said('noReceipt'),
           if (row['note'] != null) written('${row['note']}'),
           ...answer(row),
         ],

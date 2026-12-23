@@ -90,6 +90,7 @@ final class MissingFacts
     public const GAPS = [
         'nobody_recorded_it' => self::RECORD,
         'recorded_but_not_verified' => self::VERIFY,
+        'it_is_recorded_only_for_another_place' => self::RECORD,
         'the_recorded_fact_does_not_answer_this_input' => self::COMPLETE,
         'the_recorded_figure_is_not_exact' => self::COMPLETE,
         'the_entity_has_several_and_the_rule_reads_one' => self::CORRECT_RULE,

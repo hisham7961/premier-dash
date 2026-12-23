@@ -129,6 +129,8 @@ final class Filings implements OfficerStep
 
         $ids = array_map(static fn ($authority): int => (int) $authority->id, $authorities->of((int) $duty->jurisdiction_id));
         $forms = LegalFormDefinition::query()
+            // The form a rule names is the authority's own. One that was made up under its name is not it.
+            ->real()
             ->whereIn('authority_id', $ids)
             ->where('code', '=', trim($named))
             ->orderByDesc('id')

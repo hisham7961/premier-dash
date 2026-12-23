@@ -110,7 +110,7 @@ class CustomReportTest extends TestCase
 
         $made = $this->postJson($this->acrossCompanies("/api/v1/legal/custom-reports/{$id}/export"))->assertCreated();
         $export = ReportExport::query()->findOrFail($made->json('data.id'));
-        $file = (string) Storage::disk((string) config('premier.exports.disk'))->get((string) $export->file_path);
+        $file = (string) $export->file()?->contents();
 
         self::assertSame('draft', $export->artifact_class);
         self::assertStringContainsString('submitted to nobody', $file);
