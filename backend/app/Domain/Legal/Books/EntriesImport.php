@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Accounting entries from a file, for a company whose books are kept somewhere else.
  *
- * A file is read, shown and then accepted or not. Accepting takes the whole file: part of a ledger
+ * A file is read, shown, handed in and then taken in or not, by two others ({@see BooksInTurn}). It is
+ * taken in whole: part of a ledger
  * reads as all of it to whoever comes next, so one bad line sends the file back. Lines that are
  * already here from another file are left out and counted.
  *
@@ -62,7 +63,7 @@ final class EntriesImport
                 return [null, array_column($found['problems'], 'problem')];
             }
 
-            $repeated = $this->alreadyHere((int) $entity->id, array_column($found['lines'], 'digest'));
+            $repeated = self::alreadyHere((int) $entity->id, array_column($found['lines'], 'digest'));
             $new = array_values(array_filter($found['lines'], static fn (array $line): bool => ! isset($repeated[$line['digest']])));
             $days = array_column($found['lines'], 'entry_date');
 
@@ -82,7 +83,7 @@ final class EntriesImport
                 'problems' => $found['problems'],
                 'source_note' => is_string($input['source_note'] ?? null) && trim($input['source_note']) !== '' ? trim($input['source_note']) : null,
                 'evidence_document_id' => $paper,
-                'read_by' => $by->id,
+                'read_by' => $by->id, 'prepared_by' => $by->id, 'worked_on_by' => [(int) $by->id],
             ]);
 
             foreach (array_chunk($new, 500) as $some) {
@@ -96,42 +97,52 @@ final class EntriesImport
     }
 
     /**
-     * Take the file in, whole.
+     * Make a file ready to be handed in: what came in with another one since it was read is left out of it.
      *
-     * @return array{0: ?LegalAccountingImport, 1: list<string>}
+     * @return list<string> why it cannot be
      */
-    public function accept(int $entityId, int $importId, User $by): array
+    public static function makeReady(LegalAccountingImport $import): array
     {
-        return $this->onImport($entityId, $importId, function (LegalAccountingImport $import) use ($entityId, $by): array {
-            // Somebody may have taken in another file between this one being read and now.
-            $lines = LegalAccountingEntry::query()->where('legal_accounting_import_id', $import->id);
-            $repeated = array_keys($this->alreadyHere($entityId, (clone $lines)->pluck('digest')->all()));
+        $repeated = self::repeatedIn($import);
 
-            $problem = match (true) {
-                $import->state !== LegalAccountingImport::READ => 'not_the_next_state:import',
-                $import->rows_refused > 0 => 'some_lines_cannot_be_read:import',
-                (int) $import->rows_new === count($repeated) => 'nothing_new_in_it:import',
-                LegalAccountingImport::query()->where('legal_entity_id', $entityId)->where('state', LegalAccountingImport::ACCEPTED)->where('file_sha256', $import->file_sha256)->exists() => 'this_file_is_already_in:import',
-                self::sourceOf($entityId) === null => 'say_where_the_books_are_first:import',
-                SignedDays::hold($import) => 'some_of_it_is_in_a_closed_period:import',
-                default => null,
-            };
-
-            if ($problem !== null) {
-                return [null, [$problem]];
-            }
-
+        if ((int) $import->rows_refused === 0 && $repeated !== [] && count($repeated) < (int) $import->rows_new) {
             foreach (array_chunk($repeated, 500) as $some) {
                 LegalAccountingEntry::query()->where('legal_accounting_import_id', $import->id)->whereIn('digest', $some)->delete();
             }
 
-            $import->forceFill([
-                'state' => LegalAccountingImport::ACCEPTED, 'accepted_by' => $by->id, 'accepted_at' => now(),
-                'rows_new' => $import->rows_new - count($repeated), 'rows_repeated' => $import->rows_repeated + count($repeated),
-            ])->save();
+            $import->forceFill(['rows_new' => $import->rows_new - count($repeated), 'rows_repeated' => $import->rows_repeated + count($repeated)])->save();
+        }
 
-            return [$import->refresh(), []];
-        });
+        return self::whyNotTakenIn($import);
+    }
+
+    /**
+     * Why a file cannot be taken in now, or nothing.
+     *
+     * @return list<string>
+     */
+    public static function whyNotTakenIn(LegalAccountingImport $import): array
+    {
+        $entityId = (int) $import->legal_entity_id;
+        $repeated = count(self::repeatedIn($import));
+
+        $problem = match (true) {
+            (int) $import->rows_refused > 0 => 'some_lines_cannot_be_read:import',
+            (int) $import->rows_new === $repeated => 'nothing_new_in_it:import',
+            LegalAccountingImport::query()->where('legal_entity_id', $entityId)->where('state', LegalAccountingImport::ACCEPTED)->where('file_sha256', $import->file_sha256)->exists() => 'this_file_is_already_in:import',
+            $repeated > 0 => 'some_of_it_came_in_since:import',
+            self::sourceOf($entityId) === null => 'say_where_the_books_are_first:import',
+            SignedDays::hold($import) => 'some_of_it_is_in_a_closed_period:import',
+            default => null,
+        };
+
+        return $problem === null ? [] : [$problem];
+    }
+
+    /** @return list<string> the digests of its lines that count already from another file */
+    private static function repeatedIn(LegalAccountingImport $import): array
+    {
+        return array_map(strval(...), array_keys(self::alreadyHere((int) $import->legal_entity_id, LegalAccountingEntry::query()->where('legal_accounting_import_id', $import->id)->pluck('digest')->all())));
     }
 
     /**
@@ -148,7 +159,7 @@ final class EntriesImport
 
             $problem = match (true) {
                 $import->kind === LegalAccountingImport::TYPED => 'a_typed_entry_is_reversed:import',
-                ! $counted && $import->state !== LegalAccountingImport::READ => 'not_the_next_state:import',
+                ! $counted && ! in_array($import->state, LegalAccountingImport::IN_HAND, true) => 'not_the_next_state:import',
                 $counted && $reason === null => 'missing:reason',
                 $counted && SignedDays::hold($import) => 'some_of_it_is_in_a_closed_period:import',
                 default => null,
@@ -191,7 +202,7 @@ final class EntriesImport
      * @param  list<string>  $digests
      * @return array<string, true>
      */
-    private function alreadyHere(int $entityId, array $digests): array
+    private static function alreadyHere(int $entityId, array $digests): array
     {
         $here = [];
 

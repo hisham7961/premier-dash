@@ -13,7 +13,6 @@ use App\Domain\Legal\Closing\FiscalAnchor;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
-use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Http\Support\OwnBooksDoor;
@@ -30,8 +29,7 @@ use Illuminate\Http\Request;
  *
  * Both are worked out when they are asked for, over days the reader names, and kept nowhere. A closing
  * is where they are kept, with whoever approved them. Where nobody said anything of a month, the answer
- * names it and draws nothing in its place. A statement asks for what the same one of a company on Odoo
- * asks for in the reports: it puts income beside expenses.
+ * names it and draws nothing in its place. Who may read them is said by {@see OwnBooksDoor}.
  */
 final class EntityStatementsController extends EntityRecordController
 {
@@ -57,15 +55,15 @@ final class EntityStatementsController extends EntityRecordController
             return $this->notFound();
         }
 
+        OwnBooksDoor::demandAny($this->actor($request), $entity);
         [$from, $to, $problems] = self::days($request, $owner);
 
         if ($problems !== []) {
             return $this->refused($problems);
         }
 
-        $lacks = ReportCatalogue::get($statement)->whatIsMissing($this->actor($request));
-        $why = $lacks === null ? self::whyNotRead($owner) : TaxDisclosure::withheld($lacks, $this->actor($request));
-        $made = $why === null ? $this->statements->of($statement, $owner, $from, $to) : null;
+        $why = OwnBooksDoor::whyNotTheStatement($statement, $this->actor($request), $owner) ?? self::whyNotRead($owner);
+        $made = $why === null ? OwnBooksDoor::drawnFor($this->actor($request), $owner, $this->statements->of($statement, $owner, $from, $to)) : null;
         $said = $made?->withheldBecause;
 
         return response()->json([
@@ -95,6 +93,7 @@ final class EntityStatementsController extends EntityRecordController
             return $this->notFound();
         }
 
+        OwnBooksDoor::demandAny($this->actor($request), $entity);
         [$from, $to, $problems] = self::days($request, $owner);
 
         if ($problems !== []) {
@@ -102,7 +101,8 @@ final class EntityStatementsController extends EntityRecordController
         }
 
         // A finding names single entries, so it opens where those do.
-        $why = self::whyNotRead($owner) ?? OwnBooksDoor::whyNotTheEntries($this->actor($request));
+        $why = OwnBooksDoor::whyNotTheEntries($this->actor($request), $owner)
+            ?? OwnBooksDoor::whyNotTheClosed($this->actor($request), $owner, null, $to) ?? self::whyNotRead($owner);
         $made = $why === null ? $this->checks->over($owner, $from, $to) : null;
         $read = $made['read'] ?? null;
 
@@ -110,14 +110,14 @@ final class EntityStatementsController extends EntityRecordController
             'data' => [
                 'from' => $from, 'to' => $to,
                 // Only where every check was made of every month: a month nobody said anything of was not looked at.
-                'clean' => $made !== null && $made['clean'] && $read?->isWhole() === true,
+                'clean' => $made !== null && $made['clean'] && $read?->hasSomethingInEveryMonth() === true,
                 'checks_run' => $made['checks_run'] ?? 0,
                 'lines' => $read === null ? 0 : $read->lines,
                 'findings' => array_map(
                     static fn (array $row): array => ClosingReadiness::toPrint(BooksLedgerReview::finding($row), null), $made['findings'] ?? [],
                 ),
                 'not_checked' => array_map(BooksLedgerReview::unchecked(...), $made['not_checked'] ?? []),
-                'months_missing' => $read === null || $read->isWhole() ? null : [
+                'months_missing' => $read === null || $read->hasSomethingInEveryMonth() ? null : [
                     'months' => $read->without, 'en' => $read->saidOfTheRest('en'), 'ar' => $read->saidOfTheRest('ar'),
                 ],
                 'why_not' => $why,

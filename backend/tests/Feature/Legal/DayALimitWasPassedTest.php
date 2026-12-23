@@ -39,6 +39,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\HoldsTwoEntities;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\MirroredBooks;
 use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
@@ -50,6 +51,7 @@ use Tests\TestCase;
 final class DayALimitWasPassedTest extends TestCase
 {
     use HoldsTwoEntities;
+    use KeepsBooksByHand;
     use RefreshDatabase;
     use SupersedesAnApprovedRule;
 
@@ -363,10 +365,10 @@ final class DayALimitWasPassedTest extends TestCase
         // A month later than the one they begin in has documents of its own to speak for it.
         self::assertStringContainsString('booked', (string) $say('2025-10', '2026-07')->assertUnprocessable()->getContent());
 
-        $say('2025-10', '2026-05')->assertCreated();
+        $this->counted($say('2025-10', '2026-05'), $this->both);
         self::assertStringContainsString('begin on 20 June 2026', $this->row()['because'], 'the nineteen days before the first document are still open');
 
-        $say('2026-06', '2026-06')->assertCreated();
+        $this->counted($say('2026-06', '2026-06'), $this->both);
         $this->night();
         self::assertSame(['no', 'below', false], [$this->duty()->applicability, $this->row()['position'], $this->row()['crossed']]);
         // Its books are the ones on Odoo, as before.

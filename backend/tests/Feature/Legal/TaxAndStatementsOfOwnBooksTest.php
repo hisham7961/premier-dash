@@ -35,6 +35,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\RecordsALegalEntity;
 use Tests\Support\WritesDatedLegalRecords;
 use Tests\TestCase;
@@ -49,6 +50,7 @@ use Tests\TestCase;
 final class TaxAndStatementsOfOwnBooksTest extends TestCase
 {
     use BuildsAnApprovedRule;
+    use KeepsBooksByHand;
     use RecordsALegalEntity;
     use RefreshDatabase;
     use WritesDatedLegalRecords;
@@ -144,7 +146,7 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
         $this->assertSame([ChecksOfOwnBooks::NOT_HERE], array_column($made['not_checked'], 'key'));
 
         $this->nothingWasBookedInNovember();
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries/'.$rent.'/reverse'), ['reason' => 'There was no receipt'])->assertCreated();
+        $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries/'.$rent.'/reverse'), ['reason' => 'There was no receipt']), $this->clerk);
         $made = $this->checks();
         $this->assertSame([true, null, []], [$made['clean'], $made['months_missing'], $this->found($made)]);
     }
@@ -328,7 +330,7 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
             ['entry_date' => '2026-12-13', 'amount' => '700'] + $fees + $paper,
             ['entry_date' => '2026-12-14', 'amount' => '200', 'source_note' => 'Paid in cash'] + $rent,
         ] as $entry) {
-            $id = (int) $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries'), $entry)->assertCreated()->json('data.id');
+            $id = (int) $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries'), $entry), $this->clerk)->json('data.id');
         }
 
         return $id;
@@ -336,7 +338,7 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
 
     private function nothingWasBookedInNovember(): void
     {
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), ['from' => '2026-11', 'source_note' => 'The office was closed'])->assertCreated();
+        $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), ['from' => '2026-11', 'source_note' => 'The office was closed']), $this->clerk);
     }
 
     /** @return array<string, mixed> */

@@ -15,6 +15,7 @@ use App\Domain\Legal\Simulation\ScenarioInput;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxEntryTies;
 use App\Domain\Legal\Tax\TaxLiabilityEvents;
+use App\Http\Support\Words;
 use App\Models\Approval;
 use App\Models\CrossBorderDetermination;
 use App\Models\Jurisdiction;
@@ -44,6 +45,8 @@ final class AboutFigures implements SaysWhatIsAsked
             ApprovalOperation::TAX_PERIOD_RESULT_APPROVE => $this->tax('tax_period_result', $asked, $said),
             ApprovalOperation::TAX_LEDGER_RELEASE => $this->takenOff($asked, $said),
             ApprovalOperation::TAX_LIABILITY_RESOLVE => $this->liability($asked, $said),
+            ApprovalOperation::OWN_BOOKS_RECORD => $this->booked($asked, $said),
+            ApprovalOperation::OWN_BOOKS_COMPLETE => $this->complete($asked, $said),
             ApprovalOperation::CLOSING_REVIEW, ApprovalOperation::CLOSING_APPROVE => $this->close($asked, $said),
             ApprovalOperation::CLOSING_REOPEN => $this->openedAgain($asked, $said),
             ApprovalOperation::CLOSING_EXCEPTION => $this->missingFromAClose($asked, $said),

@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Derived;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Books\Completeness;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\ExchangeRates;
@@ -121,6 +122,7 @@ final class OwnBooks
             months: count($months),
             without: $without,
             quiet: $quiet,
+            standings: Completeness::of($entity, $from, $to, [$months, $without, $quiet]),
         );
     }
 
