@@ -3,6 +3,7 @@
  * became of each check.
  */
 import { formatDateRange, formatList, formatNumber } from './format.js';
+import { lengthOf } from './recoveries.js';
 
 export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
 
@@ -73,6 +74,62 @@ export function periodLabel(key, { t, locale }) {
     if (part.startsWith('Q')) return t('legal.tax.periodQuarter', { quarter: part.slice(1), year });
 
     return monthLabel(key, locale);
+}
+
+/** What the past can be compared for, in the order somebody is asked. */
+export const SUBJECTS = ['sales_tax', 'purchase_tax', 'withholding_tax', 'profit_tax', 'duties'];
+
+/** How long a period of one may be. Nothing to choose where there is one length only. */
+export const lengthsFor = (subject) => (['profit_tax', 'duties'].includes(subject) ? [] : ['month', 'quarter', 'year']);
+
+/** The tax on sales goes forward while somebody looks at it. The server carries the others by itself. */
+export const goesOnAlone = (subject) => subject !== 'sales_tax';
+
+/**
+ * What the periods of one comparison are called: `(key) => string`.
+ *
+ * The key of a company's own financial year names no days, and two companies begin theirs on different
+ * ones, so such a year is called by its first and last day.
+ */
+export function periodNames({ period_frequency: by, periods }, { t, locale }) {
+    const own = new Map(by === 'financial_year' ? periods.map(({ key, start, end }) => [key, stretchLabel({ from: start, to: end }, locale)]) : []);
+
+    return (key) => own.get(key) ?? periodLabel(key, { t, locale });
+}
+
+const dayAfter = (day) => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+const monthOf = (day) => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1;
+
+/** The days a duty was about: a month, a quarter or a year by its name where they are a whole one. */
+export function daysLabel({ from, to }, { t, locale }) {
+    const next = dayAfter(to);
+    const months = from.endsWith('-01') && next.endsWith('-01') ? monthOf(next) - monthOf(from) : null;
+
+    if (months === 1) return monthLabel(from.slice(0, 7), locale);
+    if (months === 3 && monthOf(from) % 3 === 0) return periodLabel(`${from.slice(0, 4)}-Q${(monthOf(from) % 12) / 3 + 1}`, { t, locale });
+
+    return stretchLabel({ from, to }, locale);
+}
+
+/** How a duty of a past year can stand, what wants a look first. */
+export const STANDS = ['nothing_on_record', 'not_met', 'after_its_day', 'not_settled', 'on_record', 'not_due_yet', 'excused', 'not_reached'];
+
+export const STANDS_TONES = { nothing_on_record: 'warning', not_met: 'danger', after_its_day: 'warning', on_record: 'positive' };
+
+const TO_LOOK_AT = STANDS.slice(0, 4);
+
+export const wantsALook = ({ compared }) => TO_LOOK_AT.some((state) => (compared?.counts[state] ?? 0) > 0);
+
+/** How long the work has taken, and while it goes on, about how long it still needs. */
+export function timeLines({ state, time: { spent_seconds: spent, left_seconds: left } }, { t, tn }) {
+    const time = spent < 60 ? t('legal.audit.law.time.short') : lengthOf(Math.round(spent / 60), tn);
+
+    return state === 'open'
+        ? [
+            t('legal.audit.law.time.spent', { time }),
+            ...(left === null ? [] : [t('legal.audit.law.time.left', { time: lengthOf(Math.max(1, Math.ceil(left / 60)), tn) })]),
+        ]
+        : [t('legal.audit.law.time.took', { time })];
 }
 
 /** How many periods could not be compared, or that none could, where there is anything to say of it. */
