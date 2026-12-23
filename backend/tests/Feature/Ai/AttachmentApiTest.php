@@ -174,6 +174,22 @@ final class AttachmentApiTest extends TestCase
     }
 
     #[Test]
+    public function a_stored_file_that_is_no_longer_the_one_that_was_uploaded_is_not_handed_back(): void
+    {
+        $user = $this->reader([$this->alpha->id]);
+
+        $this->actingAs($user)->post('/api/v1/ai/conversations/attachments', ['file' => $this->csv()]);
+        $attachment = AiAttachment::query()->sole();
+        $address = '/api/v1/ai/conversations/attachments/'.$attachment->id.'/download';
+        Storage::disk($attachment->disk())->put((string) $attachment->path, 'another file in its place');
+
+        $this->actingAs($user)->getJson($address)->assertConflict()->assertJsonPath('problems', ['integrity:hash_mismatch']);
+
+        Storage::disk($attachment->disk())->delete((string) $attachment->path);
+        $this->actingAs($user)->getJson($address)->assertNotFound();
+    }
+
+    #[Test]
     public function a_file_that_a_scan_set_aside_is_not_handed_back(): void
     {
         $user = $this->reader([$this->alpha->id]);

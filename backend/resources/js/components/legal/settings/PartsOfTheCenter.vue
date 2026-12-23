@@ -5,6 +5,7 @@
  * The nearest decision holds. Turning a part off hides its page and stops what it does by itself,
  * and what was recorded in it is kept, so turning it on again brings everything back. A tax register
  * that is off is read as before, and turning one off takes a reason and shows first what stays owed.
+ * It is turned off or on once somebody else who may approve tax settings agrees, and waits below until then.
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
@@ -12,6 +13,7 @@ import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
+import WaitingChanges from '../WaitingChanges.vue';
 import WhatStaysOwed from './WhatStaysOwed.vue';
 import { legalParts as api } from '../../../api/endpoints.js';
 import { useResource } from '../../../composables/useResource.js';
@@ -42,6 +44,7 @@ const rows = computed(() => store.parts.filter((part) => part.may_be_turned_off)
     state: t(part.on ? 'legal.switches.on' : 'legal.switches.off'),
     tone: part.on ? 'positive' : 'neutral',
 })));
+const waiting = computed(() => store.parts.flatMap((part) => part.waiting ?? []));
 const always = computed(() => store.parts.filter((part) => !part.may_be_turned_off).map(named));
 
 const changing = ref(null);
@@ -108,7 +111,7 @@ const send = ({ on, where: _, estimates, ...about }) => store.decide(changing.va
       v-if="changing"
       open
       :title="named(changing)"
-      :body="t('legal.switches.changeBody')"
+      :body="[t('legal.switches.changeBody'), keeps && t('legal.switches.waitsFor')].filter(Boolean).join(' ')"
       :action="t('app.save')"
       :said="t('app.saved')"
       :fields="fields"
@@ -120,6 +123,7 @@ const send = ({ on, where: _, estimates, ...about }) => store.decide(changing.va
       <template #after><ResourceState v-if="stays.state.value !== 'idle'" :resource="stays" :rows="3"><WhatStaysOwed :answer="stays.data.value.data" /></ResourceState></template>
     </ActForm>
   </PageSection>
+  <WaitingChanges :changes="waiting" @changed="store.changed()" />
 </template>
 
 <style scoped>

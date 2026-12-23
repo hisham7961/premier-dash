@@ -66,33 +66,41 @@ class TaxMattersScreen extends StatelessWidget {
 /// may not open, has none here.
 Widget? pageOfMatter(TaxDesk desk, Object? matter) {
   final TaxDesk(:auth, :filters) = desk;
-  Widget register(TaxRegister register) =>
-      TaxRegisterScreen(auth: auth, filters: filters, register: register);
-
-  // The part of the center each is read in, where it is not the taxes themselves.
-  final area = switch (matter) {
-    'treaties' => 'rules',
-    'permanent_establishment' => 'corporate',
-    'filing' => 'filings',
-    _ => 'tax',
-  };
-  if (!desk.desk.opens(area)) return null;
+  // Behind one of the leading pages, and open to whoever may open that one.
+  Widget? behind(LegalModule module, [Widget Function()? page]) =>
+      auth.opens(module) ? page?.call() ?? module.screen(auth, filters) : null;
+  Widget? register(TaxRegister register) => behind(
+    LegalModule.taxLedger,
+    () => TaxRegisterScreen(auth: auth, filters: filters, register: register),
+  );
 
   return switch (matter) {
-    'vat' || 'gst' || 'sales_tax' => LegalModule.taxPosition.screen(auth, filters),
+    'vat' || 'gst' || 'sales_tax' => behind(LegalModule.taxPosition),
     'corporate_income' ||
     'digital_services' ||
     'customs' ||
-    'payroll' => LegalModule.otherTaxes.screen(auth, filters),
-    'withholding' => TaxWithholdingScreen(auth: auth, filters: filters),
-    'residency' || 'economic_nexus' => TaxStandingScreen(auth: auth, filters: filters),
-    'treaties' => TreatiesScreen(auth: auth, filters: filters),
-    'permanent_establishment' => PresenceScreen(auth: auth, filters: filters),
-    'registration_monitoring' => LegalModule.thresholds.screen(auth, filters),
-    'filing' => LegalModule.filings.screen(auth, filters),
-    'payments' || 'refunds' || 'penalties' => LegalModule.taxLedger.screen(auth, filters),
-    _ when !desk.mayReadModelled => null,
-    'optimization' => TaxAlternativesScreen(auth: auth, filters: filters),
+    'payroll' => behind(LegalModule.otherTaxes),
+    'withholding' => behind(
+      LegalModule.otherTaxes,
+      () => TaxWithholdingScreen(auth: auth, filters: filters),
+    ),
+    'residency' || 'economic_nexus' => behind(
+      LegalModule.taxRegistrations,
+      () => TaxStandingScreen(auth: auth, filters: filters),
+    ),
+    // Two that are read in another part of the center than the taxes.
+    'treaties' when desk.desk.opens('rules') => TreatiesScreen(auth: auth, filters: filters),
+    'permanent_establishment' when desk.desk.opens('corporate') => PresenceScreen(
+      auth: auth,
+      filters: filters,
+    ),
+    'registration_monitoring' => behind(LegalModule.thresholds),
+    'filing' => behind(LegalModule.filings),
+    'payments' || 'refunds' || 'penalties' => behind(LegalModule.taxLedger),
+    'optimization' when desk.mayReadModelled => behind(
+      LegalModule.taxPosition,
+      () => TaxAlternativesScreen(auth: auth, filters: filters),
+    ),
     'credits' => register(TaxRegister.credits),
     'losses' => register(TaxRegister.results),
     'provisions' => register(TaxRegister.provisions),
@@ -136,7 +144,7 @@ class _Matters extends StatelessWidget {
               Fact(said('state.$state'), count(state)),
           ],
         ),
-        if (desk.subject.entity['country_code'] == 'US')
+        if (meta['asks_us_classification'] == true)
           Panel(
             title: said('us'),
             rows: [_American(mapOrNull(data['us_classification']), viewed: desk.subject.viewed)],

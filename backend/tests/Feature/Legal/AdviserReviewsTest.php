@@ -171,7 +171,8 @@ final class AdviserReviewsTest extends TestCase
         $this->callAs($this->adviser, 'POST', $rule.'/activation')->assertForbidden();
         $this->callAs($this->adviser, 'POST', $rule.'/activate', ['approval_id' => $kept->approval_id])->assertForbidden();
         $this->callAs($this->ruleCurator(), 'POST', $rule.'/activation')->assertForbidden();
-        $this->callAs($this->colleague(), 'POST', $rule.'/activate', ['approval_id' => $kept->approval_id])->assertUnprocessable();
+        // Their yes to the wording is no approval of that act, so it is answered as one that is not there.
+        $this->callAs($this->colleague(), 'POST', $rule.'/activate', ['approval_id' => $kept->approval_id])->assertNotFound()->assertJsonPath('problems', ['unknown:approval']);
         self::assertSame(LegalRuleVersion::REVIEWED, $version->fresh()->status);
 
         $asked = $this->callAs($this->owner, 'POST', $rule.'/activation')->assertCreated()->json('data');

@@ -33,7 +33,7 @@ final class KpiDefinitionController extends Controller
                 'count' => count($definitions),
                 'reporting_currency' => $user->effectiveReportingCurrency(),
                 'timezone' => $user->effectiveTimezone(),
-                'permissions' => Permissions::namesOf(array_column($definitions, 'permission')) + KpiDefinitions::withNoPermissionOfItsOwn(),
+                'permissions' => Permissions::namesForFigures(array_column($definitions, 'permission')) + KpiDefinitions::withNoPermissionOfItsOwn(),
                 'note' => 'Every figure is read from a local mirror of Odoo. Nothing here is written back to Odoo.',
                 'note_ar' => 'كل رقم يُقرأ من نسخة محلية من أودو. لا يُكتب أي شيء هنا إلى أودو.',
             ],

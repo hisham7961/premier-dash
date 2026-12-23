@@ -72,6 +72,7 @@ final readonly class PaperDesk
                 $number => (int) $model::query()->where('consolidation_group_id', $group->id)->max($number) + 1,
                 'status' => ConsolidationStructure::DRAFT,
                 'prepared_by' => $by->id,
+                'written_by' => [(int) $by->id],
                 ...$also,
             ]);
             $kind->write($paper, $given);
@@ -202,10 +203,12 @@ final readonly class PaperDesk
         });
     }
 
-    /** Whoever changed it last prepared it, and does not approve it. */
+    /** Whoever changed it last prepared it. Nobody who ever wrote in it approves it. */
     private function touched(Paper $kind, Model $paper, User $by): void
     {
-        $paper->forceFill(['prepared_by' => $by->id, 'status' => ConsolidationStructure::DRAFT, 'approval_id' => null, 'digest' => null])->save();
+        $paper->forceFill([
+            'prepared_by' => $by->id, 'written_by' => $paper->preparers($by), 'status' => ConsolidationStructure::DRAFT, 'approval_id' => null, 'digest' => null,
+        ])->save();
         $paper->unsetRelations();
         $this->note('finance.consolidation.paper_changed', $kind, $paper, $by);
     }

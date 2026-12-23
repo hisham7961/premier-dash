@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\EntityVerdict;
@@ -299,7 +300,8 @@ final class UsTaxFormsTest extends TestCase
     {
         $this->rule();
         $this->classified($this->entityInTheUs(), UsClassification::FOREIGN_OWNED_DISREGARDED);
-        $body = $this->ask($this->reader, 'GET', "entities/{$this->entity->id}/tax-registrations")->assertOk()->json('data');
+        $reader = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_REGISTRATIONS], [(int) $this->company->id]);
+        $body = $this->ask($reader, 'GET', "entities/{$this->entity->id}/tax-registrations")->assertOk()->assertJsonPath('meta.asks_us_classification', true)->json('data');
 
         self::assertSame(UsClassification::FOREIGN_OWNED_DISREGARDED, $body['us_classification']['classification']);
         self::assertFalse($body['us_classification']['verified'], 'Recorded, and nobody has checked it.');

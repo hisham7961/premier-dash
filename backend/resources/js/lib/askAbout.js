@@ -30,6 +30,9 @@
  *        the global filter, as the store holds it
  */
 export function askContext(subject, filters) {
+    // What is in a contract does not depend on the period or the currency of the page behind.
+    if (subject.kind === 'agreement') return { kind: subject.kind, id: String(subject.id) };
+
     const range = { preset: filters.range };
 
     if (filters.range === 'custom') {

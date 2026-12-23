@@ -252,7 +252,7 @@ final class TaxReconciliationTest extends TestCase
     public function each_half_costs_its_own_grant_and_the_difference_costs_both(): void
     {
         $sees = function (string ...$grants): array {
-            $reader = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, ...$grants], [(int) $this->company->id]);
+            $reader = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::TAX_VIEW_EXPOSURE, ...$grants], [(int) $this->company->id]);
             $charged = array_column($this->book(by: $reader)['measures'], null, 'key')[TaxMeasures::CHARGED];
 
             return [$charged['recorded']['value'], $charged['modelled']['value'], $charged['difference']['value'], $charged['difference']['reason'] ?? null];
@@ -262,7 +262,12 @@ final class TaxReconciliationTest extends TestCase
         self::assertSame([null, '45.000', null, Unavailable::NOT_PERMITTED], $sees(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE));
         self::assertSame(['45.000', '45.000', '0.000', null], $sees(Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE));
 
-        $this->callAs($this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id]), 'GET', $this->url())->assertForbidden();
+        // Neither half opens without the grant for amounts of tax, whatever else is held.
+        $bothAndNotIt = [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
+
+        foreach ([[Permissions::LEGAL_VIEW], $bothAndNotIt, [Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_EXPOSURE]] as $held) {
+            $this->callAs($this->userWith($held, [(int) $this->company->id]), 'GET', $this->url())->assertForbidden();
+        }
     }
 
     /** What the parts of the purchases, the accounts and the periods hold are figures too. */

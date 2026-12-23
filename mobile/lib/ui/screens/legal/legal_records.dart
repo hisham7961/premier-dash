@@ -16,6 +16,7 @@ import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
 import 'case_screen.dart';
 import 'change_screen.dart';
+import 'closing_people_screen.dart';
 import 'closing_period_screen.dart';
 import 'company_life_screen.dart';
 import 'company_pieces.dart';
@@ -75,8 +76,15 @@ final _access = RegExp(r'^/legal/entities/(\d+)/access$');
 final _life = RegExp(r'^/legal/entities/(\d+)/lifecycle$');
 final _engagement = RegExp(r'^/legal/advisors/(\d+)/engagements/(\d+)$');
 
-/// A page of the tax centre behind one of its leading pages. Null where this reader may not see
-/// figures worked out from rules and the page holds nothing else.
+/// How a figure was worked out states the rule's side of it and the books', so it takes both.
+bool _readsWorkings(AuthController auth) => const [
+  'legal.view_financial_exposure',
+  'finance.view_tax',
+].every((permission) => auth.user?.canSomewhere(permission) ?? false);
+
+/// A page of the tax centre behind one of its leading pages. Null where this reader may see no
+/// figures worked out from rules and the page holds nothing else. Whoever may not open the leading
+/// page is not sent to one behind it either: the link asks that first.
 Widget? _ofTax(Uri address, AuthController auth, FiltersController filters) {
   final register = TaxRegister.values
       .where((one) => address.path == '/legal/tax-ledger/${one.name}')
@@ -87,8 +95,11 @@ Widget? _ofTax(Uri address, AuthController auth, FiltersController filters) {
     '/legal/other-taxes/withholding' => TaxWithholdingScreen(auth: auth, filters: filters),
     '/legal/tax-registrations/standing' => TaxStandingScreen(auth: auth, filters: filters),
     '/legal/tax-registrations/matters' => TaxMattersScreen(auth: auth, filters: filters),
-    _ when !(auth.user?.can('legal.view_financial_exposure') ?? false) => null,
-    '/legal/tax-position/workings' => TaxWorkingsScreen(auth: auth, filters: filters),
+    '/legal/tax-position/workings' when _readsWorkings(auth) => TaxWorkingsScreen(
+      auth: auth,
+      filters: filters,
+    ),
+    _ when !(auth.user?.canSomewhere('legal.view_financial_exposure') ?? false) => null,
     '/legal/tax-position/alternatives' => TaxAlternativesScreen(auth: auth, filters: filters),
     _ when register != null => TaxRegisterScreen(auth: auth, filters: filters, register: register),
     _ => null,
@@ -124,6 +135,10 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
 
   if (asked('document') case final paper? when address.path == LegalModule.dataRoom.address) {
     return DataRoomsScreen(auth: auth, filters: filters, document: paper);
+  }
+
+  if (address.path == '${LegalModule.closing.address}/people') {
+    return ClosingPeopleScreen(auth: auth, filters: filters);
   }
 
   if (address.path == '${LegalModule.discovery.address}/duties') {
@@ -232,8 +247,11 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     ),
     '/legal/filings' => FilingScreen(desk: desk, id: id, view: address.queryParameters['view']),
     '/legal/filings/reports' => CustomReportScreen(desk: desk, id: id),
-    '/legal/tax-position/workings' when auth.user?.can('legal.view_financial_exposure') ?? false =>
-      TaxWorkingScreen(auth: auth, filters: filters, id: id),
+    '/legal/tax-position/workings' when _readsWorkings(auth) => TaxWorkingScreen(
+      auth: auth,
+      filters: filters,
+      id: id,
+    ),
     '/legal/audit/findings' => withItsNumber(
       (entity) => AuditFindingScreen(
         books: AuditBooks(auth: auth, filters: filters, entityId: entity),

@@ -52,6 +52,10 @@ final class Minimiser
         'legal_entity' => 'L',
         'counterparty' => 'K',
         'authority' => 'A',
+        // A public register opens on the number an authority gave, and on the name of a branch, as it
+        // does on the name of the company.
+        'registration' => 'R',
+        'establishment' => 'E',
     ];
 
     /** @var array<string, array{string, string}> lowercased name => the name as it was learned, and its token */
@@ -118,14 +122,23 @@ final class Minimiser
         usort($spellings, static fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
 
         foreach ($spellings as $spelling) {
-            $text = (string) preg_replace(
-                '/'.preg_quote($spelling, '/').'/iu',
-                $written[$spelling],
-                $text,
-            );
+            $text = (string) preg_replace(self::whereItStands($spelling), $written[$spelling], $text);
         }
 
         return $text;
+    }
+
+    /**
+     * One spelling of a name, as it is looked for in a text.
+     *
+     * One without a letter, such as the number of a registration, is taken only where it stands by
+     * itself. Looked for anywhere, it would be found in the middle of a figure and break it.
+     */
+    private static function whereItStands(string $spelling): string
+    {
+        $name = preg_quote($spelling, '/');
+
+        return preg_match('/\p{L}/u', $spelling) === 1 ? '/'.$name.'/iu' : '/(?<![\p{N}.,])'.$name.'(?!\p{N}|[.,]\p{N})/u';
     }
 
     /**
@@ -222,7 +235,7 @@ final class Minimiser
             }
 
             foreach (self::spellings((string) $name) as $spelling) {
-                if (mb_stripos($text, $spelling) !== false) {
+                if (preg_match(self::whereItStands($spelling), $text) === 1) {
                     $found[] = (string) $name;
 
                     break;

@@ -12,6 +12,7 @@ use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingReadiness;
+use App\Domain\Legal\Closing\ClosingReopening;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\Closing\LedgerReview;
@@ -369,10 +370,10 @@ final class ClosingWorkspaceTest extends TestCase
     {
         $period = $this->openMonth();
 
-        // Holds the obligation key and the company, and not `finance.view_tax`. The tax item costs
+        // May prepare the books and holds the company, and not `finance.view_tax`. The tax item costs
         // what tax costs on every other screen.
         $reader = $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING],
             [(int) $this->company->id],
         );
         $this->resolveScopesFor($reader);
@@ -403,7 +404,7 @@ final class ClosingWorkspaceTest extends TestCase
         $period = $this->openMonth();
 
         $stranger = $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::FINANCE_VIEW],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING, Permissions::FINANCE_VIEW],
             [(int) $this->other->id],
         );
         $this->resolveScopesFor($stranger);
@@ -531,7 +532,8 @@ final class ClosingWorkspaceTest extends TestCase
     }
 
     /**
-     * R12.13: reopening invalidates, keeps and marks — it never deletes.
+     * R12.13: reopening invalidates, keeps and marks — it never deletes. Two approvers agree to it, and
+     * until the second has, the period is signed.
      */
     #[Test]
     public function reopening_keeps_the_approval_and_marks_it_as_no_longer_binding(): void
@@ -546,9 +548,16 @@ final class ClosingWorkspaceTest extends TestCase
 
         $digestWhenApproved = (string) $approval->fresh()?->payload_digest;
 
-        [$reopened, $problems] = $workspace->reopen($approved, $this->approver(), 'A supplier invoice arrived late.');
+        [$asked, $problems] = app(ClosingReopening::class)->ask($approved, $this->approver(), 'A supplier invoice arrived late.');
 
         self::assertSame([], $problems);
+        self::assertInstanceOf(Approval::class, $asked);
+        $this->decide($asked, $this->approver());
+        self::assertSame(ClosingLifecycle::APPROVED, $period->fresh()?->status);
+
+        $this->decide($this->waitingBeside($asked), $this->secondApprover());
+
+        $reopened = $period->fresh();
         self::assertInstanceOf(ClosingPeriod::class, $reopened);
         self::assertSame(ClosingLifecycle::REOPENED, $reopened->status);
 
@@ -566,7 +575,7 @@ final class ClosingWorkspaceTest extends TestCase
     }
 
     #[Test]
-    public function reopening_needs_the_approval_grant_and_a_reason(): void
+    public function reopening_needs_a_reason_and_two_who_may_approve(): void
     {
         [$period, $workspace] = $this->reviewedPeriod();
 
@@ -575,11 +584,26 @@ final class ClosingWorkspaceTest extends TestCase
         $this->decide($approval, $this->secondApprover());
         $approved = $this->signedOff($period);
 
-        [, $noReason] = $workspace->reopen($approved, $this->approver(), '  ');
+        $reopening = app(ClosingReopening::class);
+
+        [, $noReason] = $reopening->ask($approved, $this->approver(), '  ');
         self::assertSame(['missing:reason'], $noReason);
 
-        [, $noGrant] = $workspace->reopen($approved, $this->closer(), 'Because.');
+        // Reviewing it is no part of opening it again.
+        [, $noGrant] = $reopening->ask($approved, $this->reviewer(), 'Because.');
         self::assertSame(['not_permitted'], $noGrant);
+
+        // Whoever prepared it may ask, and has no say in the answer.
+        [$asked, $problems] = $reopening->ask($approved, $this->closer(), 'Because.');
+        self::assertSame([], $problems);
+        self::assertInstanceOf(Approval::class, $asked);
+
+        [$decided, $refused] = app(ApprovalGate::class)->approve(
+            (int) $asked->id, $this->closer(), (string) $asked->payload_digest, null, 'Chartered accountant',
+        );
+        self::assertNull($decided);
+        self::assertSame(['not_permitted', 'you_prepared_it'], $refused);
+        self::assertSame(ClosingLifecycle::APPROVED, $period->fresh()?->status);
     }
 
     /** An approved close is read-only until somebody reopens it, which is an act with a reason. */
@@ -751,7 +775,7 @@ final class ClosingWorkspaceTest extends TestCase
         [$review, $problems] = $workspace->requestStage($period, ClosingApproval::REVIEW, $this->closer());
         self::assertInstanceOf(Approval::class, $review, implode(',', $problems));
 
-        $this->decide($review, $this->secondCloser());
+        $this->decide($review, $this->reviewer());
         $this->resolveScopesFor($this->closer());
 
         // Asking for the review is what put the period in review. Nobody has to move it by hand.
@@ -788,6 +812,16 @@ final class ClosingWorkspaceTest extends TestCase
         self::assertInstanceOf(Approval::class, $decided, implode(',', $problems));
     }
 
+    /** The second signature, asked for by the first. */
+    private function waitingBeside(Approval $first): Approval
+    {
+        $second = ClosingApproval::secondOf($first);
+        self::assertInstanceOf(Approval::class, $second);
+        self::assertTrue($second->isPending());
+
+        return $second;
+    }
+
     private function completeEveryItem(ClosingPeriod $period): void
     {
         foreach (array_keys(ChecklistRegistry::forScope((string) $period->scope)) as $key) {
@@ -810,18 +844,18 @@ final class ClosingWorkspaceTest extends TestCase
 
     private ?User $closerUser = null;
 
-    private ?User $secondCloserUser = null;
+    private ?User $reviewerUser = null;
 
     private ?User $approverUser = null;
 
     private ?User $secondApproverUser = null;
 
-    /** Holds every figure permission the checklist asks for, plus the obligation key. */
+    /** Prepares the period: every figure permission the checklist asks for, and the work on a close. */
     private function closer(): User
     {
         $this->closerUser ??= $this->userWith([
             Permissions::LEGAL_VIEW,
-            Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::LEGAL_PREPARE_CLOSING,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
             Permissions::TAX_VIEW_EXPOSURE,
@@ -837,21 +871,21 @@ final class ClosingWorkspaceTest extends TestCase
         return $this->closerUser;
     }
 
-    private function secondCloser(): User
+    private function reviewer(): User
     {
-        $this->secondCloserUser ??= $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS],
+        $this->reviewerUser ??= $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_REVIEW_CLOSING],
             [(int) $this->company->id],
         );
 
-        return $this->secondCloserUser;
+        return $this->reviewerUser;
     }
 
     private function approver(): User
     {
         $this->approverUser ??= $this->userWith([
             Permissions::LEGAL_VIEW,
-            Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::LEGAL_PREPARE_CLOSING,
             Permissions::LEGAL_APPROVE_CLOSING,
         ], [(int) $this->company->id]);
 

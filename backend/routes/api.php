@@ -66,6 +66,7 @@ use App\Http\Controllers\Api\V1\Legal\ClosingDecisionController;
 use App\Http\Controllers\Api\V1\Legal\ClosingDocumentController;
 use App\Http\Controllers\Api\V1\Legal\ClosingFiguresController;
 use App\Http\Controllers\Api\V1\Legal\ClosingPackageController;
+use App\Http\Controllers\Api\V1\Legal\ClosingRecordController;
 use App\Http\Controllers\Api\V1\Legal\CompanyMailboxController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceEntityController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
@@ -569,7 +570,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             | purchase order anywhere. Reading a decision rides on `inventory.view` with the rest of
             | the module; taking one needs `inventory.decide_reorder` as well, because looking at a
             | recommendation and committing somebody's money to it are different acts and an owner
-            | may well want a buyer who can do the first and not the second.
+            | may well want a buyer who can do the first and not the second. It is an approval like
+            | every other, so it asks for the password again and meets the same policies.
             |
             | Registered before nothing and after `reorder`, which is an exact path: these cannot
             | shadow it and it cannot shadow these.
@@ -583,7 +585,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->name('reorder.decisions.history');
 
             Route::post('reorder/decisions', [ReorderController::class, 'decide'])
-                ->middleware(['permission:inventory.decide_reorder', 'throttle:analytics'])
+                ->middleware(['permission:inventory.decide_reorder', 'throttle:analytics', 'reauth', 'guardrail:approval.grant,'.ApprovalOperation::REORDER_APPROVE])
                 ->name('reorder.decisions.store');
 
             /*
@@ -624,7 +626,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             | Reading the list needs the same grant the statement needs. Putting a figure into a
             | cash forecast is a different act from reading one, so entering, approving, rejecting
             | and withdrawing all need `finance.plan_cash` as well, which no system role but the
-            | owner's carries.
+            | owner's carries. Deciding asks for the password again, as every approval does.
             |
             | Registered after `cash-flow`, which is an exact path, so neither can shadow the other.
             */
@@ -638,7 +640,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
             Route::patch('cash-flow/assumptions/{assumption}', [CashFlowController::class, 'decide'])
                 ->whereNumber('assumption')
-                ->middleware(['permission:finance.plan_cash', 'throttle:analytics'])
+                ->middleware(['permission:finance.plan_cash', 'throttle:analytics', 'reauth', 'guardrail:approval.grant,'.ApprovalOperation::PLANNED_CASH_APPROVE])
                 ->name('cash-flow.assumptions.decide');
 
             /*
@@ -2734,6 +2736,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('approval')->name('reject');
                     Route::post('{approval}/withdrawal', [LegalApprovalController::class, 'withdraw'])
                         ->whereNumber('approval')->name('withdraw');
+                    // A yes that was given, taken back with effect at once. It undoes what somebody signed,
+                    // so it asks for the password as the signature did.
+                    Route::post('{approval}/taking-back', [LegalApprovalController::class, 'takeBack'])
+                        ->whereNumber('approval')->middleware('reauth')->name('take-back');
                 });
 
                 // The legal officer: what it may do by itself, on whose authority and when, what each
@@ -3555,8 +3561,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  * period outside this reader's company scope was never in the query, so `show`
                  * answers 404 — the shape the directory and the obligations already use.
                  *
-                 *   `legal.view`                  read the catalogue, the periods and one
-                 *                                 workspace. What a close asks for is a declared
+                 *   `legal.view`                  read the catalogue, the periods, one workspace,
+                 *                                 its history and its versions, and who may take
+                 *                                 which part. What a close asks for is a declared
                  *                                 list, not anybody's data.
                  *   the item's own permission     record a checklist item complete. Checked in
                  *                                 `ClosingWorkspace` against the registry, not as
@@ -3564,15 +3571,24 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *                                 balance costs on every other screen and the tax
                  *                                 item what tax costs, so a close cannot be a
                  *                                 cheaper address for either.
-                 *   `legal.manage_obligations`    open a period, raise and settle a missing-data
-                 *                                 entry, move the lifecycle, ask for a review.
-                 *   `legal.approve_closing`       give or refuse the final approval, and reopen an
-                 *                                 approved period. Undoing a sign-off costs what
-                 *                                 making it cost, and `reauth` sits on both. No
-                 *                                 role ships with it.
-                 *   the reviewer named            record this one review. Checked by the approval
-                 *                                 gate, which also lets in whoever holds the
-                 *                                 obligation key, so there is no middleware here.
+                 *   `legal.prepare_closing`       open a period, raise and settle a missing-data
+                 *                                 entry, answer for a finding, attach a document,
+                 *                                 name the reviewer, move the lifecycle, ask for a
+                 *                                 review and for the approval. Opening one names
+                 *                                 its company in the body, so there it is checked
+                 *                                 in `ClosingWorkspace`.
+                 *   `legal.review_closing`, or    record the review. Checked by the approval gate,
+                 *   the reviewer named            so there is no middleware here.
+                 *   `legal.approve_closing`       give or refuse the final approval, with the
+                 *                                 password typed again. No role ships with it: it
+                 *                                 is the owner's, and theirs to give for a company.
+                 *   either of the first and last  ask that a period be opened again, or that
+                 *                                 something be accepted as missing. Two approvers
+                 *                                 answer, on the approvals routes.
+                 *
+                 * The three are held for one company at a time where they were given so, and one
+                 * person never takes two of them on the same period, the owner included: that is
+                 * asked of the person and the period (`ClosingDuties`) and not of the permission.
                  *
                  * Nothing here submits anything. The stages are decided on the shared approval gate
                  * whichever address is used: these, or the approvals page.
@@ -3583,14 +3599,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('periods', [ClosingController::class, 'index'])->name('periods.index');
                     Route::get('periods/{period}', [ClosingController::class, 'show'])
                         ->whereNumber('period')->name('periods.show');
+                    Route::get('periods/{period}/history', [ClosingRecordController::class, 'history'])
+                        ->whereNumber('period')->name('periods.history');
+                    Route::get('periods/{period}/versions/{number}', [ClosingRecordController::class, 'version'])
+                        ->whereNumber('period')->whereNumber('number')->name('periods.version');
+                    Route::get('authority', [ClosingRecordController::class, 'authority'])->name('authority');
+
+                    // The company is in the body, so the permission is asked for it and not here.
+                    Route::post('periods', [ClosingController::class, 'store'])->name('periods.store');
 
                     Route::put('periods/{period}/checklist/{item}', [ClosingController::class, 'completeItem'])
                         ->whereNumber('period')->name('checklist.complete');
                     Route::delete('periods/{period}/checklist/{item}', [ClosingController::class, 'withdrawItem'])
                         ->whereNumber('period')->name('checklist.withdraw');
 
-                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
-                        Route::post('periods', [ClosingController::class, 'store'])->name('periods.store');
+                    Route::middleware('permission:legal.prepare_closing')->group(function (): void {
                         Route::patch('periods/{period}', [ClosingController::class, 'moveState'])
                             ->whereNumber('period')->middleware('guardrail:closing.advance')->name('periods.state');
                         Route::post('periods/{period}/missing-data', [ClosingController::class, 'raiseMissingData'])
@@ -3624,7 +3647,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('documents/{document}/download', [ClosingDocumentController::class, 'download'])
                         ->whereNumber('document')->name('documents.download');
 
-                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                    Route::middleware('permission:legal.prepare_closing')->group(function (): void {
                         Route::get('periods/{period}/reviewers', [ClosingDecisionController::class, 'reviewers'])
                             ->whereNumber('period')->name('reviewers');
                         Route::put('periods/{period}/reviewer', [ClosingDecisionController::class, 'assignReviewer'])
@@ -3646,11 +3669,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('period')->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::CLOSING_REVIEW])->name('review.decide');
 
                     // The grant no shipped role carries, and the password typed again.
-                    Route::middleware(['permission:legal.approve_closing', 'reauth'])->group(function (): void {
-                        Route::post('periods/{period}/approval/decision', [ClosingDecisionController::class, 'decideApproval'])
-                            ->whereNumber('period')->middleware('guardrail:approval.grant,'.ApprovalOperation::CLOSING_APPROVE)->name('approval.decide');
+                    Route::post('periods/{period}/approval/decision', [ClosingDecisionController::class, 'decideApproval'])
+                        ->whereNumber('period')->middleware(['permission:legal.approve_closing', 'reauth', 'guardrail:approval.grant,'.ApprovalOperation::CLOSING_APPROVE])
+                        ->name('approval.decide');
+
+                    // Asked for by whoever finds the mistake, and answered by two approvers.
+                    Route::middleware('permission:legal.prepare_closing|legal.approve_closing')->group(function (): void {
                         Route::post('periods/{period}/reopening', [ClosingController::class, 'reopen'])
-                            ->whereNumber('period')->middleware('guardrail:closing.reopen')->name('reopen');
+                            ->whereNumber('period')->middleware(['reauth', 'guardrail:closing.reopen'])->name('reopen');
+                        Route::post('periods/{period}/exceptions', [ClosingDecisionController::class, 'askException'])
+                            ->whereNumber('period')->name('exceptions.ask');
                     });
                 });
 

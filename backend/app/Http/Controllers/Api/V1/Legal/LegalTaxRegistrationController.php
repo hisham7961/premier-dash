@@ -83,6 +83,7 @@ final class LegalTaxRegistrationController extends Controller
                 'may_ask' => $reader->hasPermission(Permissions::TAX_PREPARE_CALCULATIONS),
                 'may_conclude' => $reader->hasPermission(Permissions::TAX_REVIEW_CALCULATIONS),
                 'rules_contested' => $forms['ambiguous'],
+                'asks_us_classification' => UsClassification::isAskedOf($entity),
                 'us_classifications' => array_map(static fn (string $one): array => [
                     'key' => $one, 'label' => UsClassification::label($one), 'label_ar' => UsClassification::labelAr($one),
                 ], UsClassification::ALL),

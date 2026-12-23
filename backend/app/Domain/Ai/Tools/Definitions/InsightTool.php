@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -34,7 +35,7 @@ use App\Domain\Support\Redactor;
  * claim and no threshold. The thresholds are the detectors' own, stated in each `method`, and
  * a model cannot lower one to find something to say.
  */
-final class InsightTool implements AiTool
+final class InsightTool implements AiTool, OpensMore
 {
     public function __construct(private readonly InsightEngine $engine) {}
 
@@ -87,6 +88,11 @@ final class InsightTool implements AiTool
         // margins gets the other findings and `margin_compression` in `withheld` — but a reader
         // who may see no figures at all is not told this tool exists.
         return Permissions::DASHBOARD_VIEW;
+    }
+
+    public function opens(array $arguments): array
+    {
+        return $this->engine->permissions();
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

@@ -7,12 +7,13 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/portal_screen.dart';
 
 import 'layout_fit.dart';
 import 'legal_advice.dart';
-import 'legal_papers.dart' show Reading;
+import 'legal_papers.dart' show Reading, fileHere, handsOver;
 import 'legal_screen.dart';
 
 const _portal = '/legal/portal/entities/1';
@@ -77,7 +78,7 @@ void main() {
     expect(page.reads([en('legal.portal.lead.label'), whatAVerdictIs]), isTrue);
     expect(page.says('Value added tax of the third quarter'), isTrue);
     // One part of the center was opened, and every other one is said to be closed.
-    expect(page.lines, contains(en('legal.modules.documents')));
+    expect(page.lines, contains(en('legal.modules.correspondence')));
     expect(page.lines, isNot(contains(en('legal.modules.risks'))));
     expect(page.reads([en('legal.adviser.opens'), 'Documents and letters']), isTrue);
     expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
@@ -140,7 +141,7 @@ void main() {
 
     expect(page.says(en('legal.portal.closed.title')), isTrue);
     expect(page.says(en('legal.portal.closed.kept')), isTrue);
-    expect(page.lines, isNot(contains(en('legal.modules.documents'))));
+    expect(page.lines, isNot(contains(en('legal.modules.correspondence'))));
   });
 
   testWidgets('somebody with no engagement yet is told so', (tester) async {
@@ -165,14 +166,14 @@ void main() {
       engagements: [engagement(), second],
       answers: {'/legal/portal/entities/2': start(terms: second)},
     );
-    expect(page.lines, contains(en('legal.modules.documents')));
+    expect(page.lines, contains(en('legal.modules.correspondence')));
 
     await page.tap(en('legal.portal.which'));
     await page.tap('Second Trading Company W.L.L.');
 
     expect(page.didAsk('/legal/portal/entities/2'), isTrue);
     expect(page.lines, contains(en('legal.modules.risks')));
-    expect(page.lines, isNot(contains(en('legal.modules.documents'))));
+    expect(page.lines, isNot(contains(en('legal.modules.correspondence'))));
   });
 
   // ─── What they are asked ───
@@ -308,6 +309,98 @@ void main() {
     );
   });
 
+  testWidgets('what was answered is closed by whoever asked for it', (tester) async {
+    final answered = request({
+      'state': 'answered',
+      'state_label': named('Answered', 'رُدَّ عليه'),
+      'answer': 'They came with the last shipment.',
+      'answered_by': 'Reem Example',
+      'answered_at': '2026-12-21T10:00:00Z',
+    });
+    final page = await _start(
+      tester,
+      answers: {
+        _portal: start(requests: [answered]),
+        '$_portal/requests': {
+          'data': [answered],
+          'meta': <String, Object?>{},
+        },
+        'POST $_portal/requests/21/closure': {'data': <String, Object?>{}},
+      },
+    );
+
+    await page.tap('The customs papers of July');
+    expect(page.says('They came with the last shipment.'), isTrue);
+    await page.tap(en('legal.portal.requests.close'));
+
+    expect(page.sent('POST', '$_portal/requests/21/closure'), isEmpty);
+  });
+
+  testWidgets('a paper they bring goes to the business, and one it had already is not kept twice', (
+    tester,
+  ) async {
+    final scan = fileHere('declaration.pdf');
+    final files = handsOver(ChosenFile(path: scan.path, name: 'declaration.pdf', bytes: 17));
+    final page = await _start(
+      tester,
+      answers: {
+        '$_portal/documents': {
+          'data': const <Json>[],
+          'meta': {
+            'accepted_extensions': ['pdf', 'png'],
+            'max_bytes': 1048576,
+          },
+        },
+        'POST $_portal/documents': {
+          'data': <String, Object?>{'id': 51},
+          'meta': {'was_here_already': true},
+        },
+      },
+    );
+    await page.tap(en('legal.portal.tabs.papers'));
+
+    await page.tap(en('legal.portal.papers.bring'));
+    await page.tap(en('legal.document.upload.files'));
+    expect(files.offered, ['pdf', 'png']);
+    await page.enter(en('legal.portal.papers.name'), 'Customs declaration of July');
+    await page.send(en('legal.portal.papers.bring'));
+
+    expect(page.sent('POST', '$_portal/documents'), {
+      'file': 'declaration.pdf',
+      'title': 'Customs declaration of July',
+    });
+    expect(page.says(en('legal.portal.papers.again')), isTrue);
+  });
+
+  testWidgets('a note is marked privileged only by whoever may read what is marked', (
+    tester,
+  ) async {
+    for (final may in [false, true]) {
+      final page = await _start(
+        tester,
+        answers: {
+          '$_portal/notes': {
+            'data': const <Json>[],
+            'meta': {'may_mark': may},
+          },
+          'POST $_portal/notes': {'data': <String, Object?>{}},
+        },
+      );
+      await page.tap(en('legal.portal.tabs.notes'));
+      await page.tap(en('legal.adviser.note.write'));
+      await page.enter(en('legal.adviser.note.body'), 'Read the lease again before it is renewed.');
+
+      expect(page.says(en('legal.adviser.note.privileged')), may);
+      if (may) await page.tap(en('legal.adviser.note.privileged'));
+      await page.tap(en('legal.adviser.note.add'));
+
+      expect(page.sent('POST', '$_portal/notes'), {
+        'body': 'Read the lease again before it is renewed.',
+        'privileged': may,
+      });
+    }
+  });
+
   testWidgets('a paper they may not copy is named and offers no copy', (tester) async {
     final page = await _start(
       tester,
@@ -334,6 +427,104 @@ void main() {
     expect(page.says('Customs declaration of July'), isTrue);
     expect(page.says(en('legal.portal.papers.noCopies')), isTrue);
     expect(page.lines, isNot(contains(en('legal.portal.papers.take'))));
+  });
+
+  testWidgets('what is theirs to do, or was done by them, is said to them as theirs', (
+    tester,
+  ) async {
+    final answered = review({
+      'id': 6,
+      'state': 'answered',
+      'verdict': 'reviewed',
+      'verdict_label': named('Read, with nothing against it', 'قُرئ ولا مأخذ عليه'),
+      'answered_at': '2026-12-21T08:00:00Z',
+      'may_answer': false,
+    });
+    final page = await _start(
+      tester,
+      answers: {
+        _portal: start(reviews: [review()]),
+        '$_portal/reviews': {
+          'data': [review(), answered],
+          'meta': {'verdicts': worded(whatAVerdictIs, '')},
+        },
+      },
+    );
+    // The business reads that it waits for the adviser, and the adviser that it waits for them.
+    expect(page.lines, contains(en('legal.portal.reviews.yours')));
+    expect(page.says('Waits for an answer'), isFalse);
+    // And the period has the name it has on every other page.
+    expect(page.says('A return, version\u00a02, Q3 2026'), isTrue);
+
+    await page.tap(en('legal.portal.tabs.reviews'));
+
+    final sentence = en('legal.portal.reviews.answered', {'date': '|'}).split('|').first;
+    expect(page.lines.where((line) => line.startsWith(sentence)), hasLength(1));
+    expect(page.says('Answered by'), isFalse);
+  });
+
+  testWidgets('a note is laid out in the language it was written in, whatever the page is in', (
+    tester,
+  ) async {
+    const body = 'The customs papers are still missing.\nWe look for them this week.';
+    final page = await _start(
+      tester,
+      locale: 'ar',
+      answers: {
+        '$_portal/notes': {
+          'data': [
+            {
+              'id': 3,
+              'body': body,
+              'by_the_adviser': false,
+              'written_by': 'Reem Example',
+              'written_at': '2026-12-21T08:00:00Z',
+              'privileged': false,
+              'mine': false,
+            },
+          ],
+          'meta': {'may_mark': false},
+        },
+      },
+    );
+    await page.tap(ar('legal.portal.tabs.notes'));
+
+    expect(tester.widget<Text>(find.text(body)).textDirection, TextDirection.ltr);
+    // Whose eyes it is for is said to the adviser, and not about them.
+    expect(page.says(ar('legal.portal.notesBody')), isTrue);
+  });
+
+  testWidgets('every step of theirs has a name in the log', (tester) async {
+    final page = await _start(
+      tester,
+      answers: {
+        '$_portal/activity': {
+          'data': [
+            for (final (at, action) in const [
+              'advisor.request_opened',
+              'legal.task.opened',
+              'legal.document.recorded',
+              'legal.document.downloaded',
+              'legal.guardrail.held',
+            ].indexed)
+              {
+                'id': 90 - at,
+                'action': action,
+                'by': 'Reader',
+                'at': '2026-12-21T08:00:00Z',
+                'area': null,
+                'area_label': null,
+                'why': null,
+              },
+          ],
+          'meta': {'total': 5, 'per_page': 50, 'current_page': 1, 'last_page': 1},
+        },
+      },
+    );
+    await page.tap(en('legal.portal.tabs.log'));
+
+    expect(page.lines, contains(en('admin.audit.actions.legal.task.opened')));
+    expect(page.says(en('legal.adviser.log.other')), isFalse);
   });
 
   // ─── In both languages, and in large type ───

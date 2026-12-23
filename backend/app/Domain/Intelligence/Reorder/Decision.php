@@ -48,6 +48,8 @@ final class Decision implements JsonSerializable
         public readonly ?int $decidedBy,
         public readonly ?string $decidedByName,
         public readonly CarbonImmutable $decidedAt,
+        /** The request this answers. Nothing for a withdrawal, and for what was decided before there was one. */
+        public readonly ?int $approvalId = null,
     ) {}
 
     public static function fromRow(object $row): self
@@ -67,6 +69,7 @@ final class Decision implements JsonSerializable
             decidedBy: $row->decided_by === null ? null : (int) $row->decided_by,
             decidedByName: ($row->decided_by_name ?? null) === null ? null : (string) $row->decided_by_name,
             decidedAt: CarbonImmutable::parse((string) $row->decided_at),
+            approvalId: ($row->approval_id ?? null) === null ? null : (int) $row->approval_id,
         );
     }
 
@@ -125,6 +128,26 @@ final class Decision implements JsonSerializable
     }
 
     /**
+     * What it was taken against, at the places it was shown with.
+     *
+     * @return array{quantity: string|null, reorder_point: string|null, cost: string|null, cost_currency: string|null, risk: string|null}
+     */
+    public function figures(): array
+    {
+        return self::shown($this->quantity, $this->reorderPoint, $this->cost, $this->costCurrency, $this->risk);
+    }
+
+    /**
+     * What a decision on this recommendation would be taken against. Nothing where there is none.
+     *
+     * @return array{quantity: string|null, reorder_point: string|null, cost: string|null, cost_currency: string|null, risk: string|null}
+     */
+    public static function figuresOf(?ReorderRecommendation $now): array
+    {
+        return self::shown($now?->suggestedQuantity, $now?->reorderPoint, $now?->estimatedCost, $now?->costCurrency, $now?->risk);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function jsonSerialize(): array
@@ -139,19 +162,7 @@ final class Decision implements JsonSerializable
             'open' => $this->isOpen(),
             'note' => $this->note,
             'reference' => $this->reference,
-            'decided_against' => [
-                'quantity' => $this->quantity === null
-                    ? null
-                    : (string) $this->quantity->toScale(self::SHOWN, RoundingMode::HalfUp),
-                'reorder_point' => $this->reorderPoint === null
-                    ? null
-                    : (string) $this->reorderPoint->toScale(self::SHOWN, RoundingMode::HalfUp),
-                'cost' => $this->cost === null
-                    ? null
-                    : (string) $this->cost->toScale(self::SHOWN, RoundingMode::HalfUp),
-                'cost_currency' => $this->costCurrency,
-                'risk' => $this->risk,
-            ],
+            'decided_against' => $this->figures(),
             'decided_by' => $this->decidedBy,
             'decided_by_name' => $this->decidedByName,
             'decided_at' => $this->decidedAt->toIso8601String(),
@@ -183,6 +194,20 @@ final class Decision implements JsonSerializable
             ReorderDecision::ORDERED => 'مُعلَّم كمطلوب',
             default => 'مُلغى',
         };
+    }
+
+    /** @return array{quantity: string|null, reorder_point: string|null, cost: string|null, cost_currency: string|null, risk: string|null} */
+    private static function shown(?BigDecimal $quantity, ?BigDecimal $reorderPoint, ?BigDecimal $cost, ?string $currency, ?string $risk): array
+    {
+        $at = static fn (?BigDecimal $figure): ?string => $figure === null ? null : (string) $figure->toScale(self::SHOWN, RoundingMode::HalfUp);
+
+        return [
+            'quantity' => $at($quantity),
+            'reorder_point' => $at($reorderPoint),
+            'cost' => $at($cost),
+            'cost_currency' => $currency,
+            'risk' => $risk,
+        ];
     }
 
     private static function decimal(mixed $value): ?BigDecimal

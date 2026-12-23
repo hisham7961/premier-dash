@@ -28,6 +28,7 @@ use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
 use App\Models\AiRoutingStep;
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -449,6 +450,13 @@ final class AiBenchmarkTest extends TestCase
             ->where('ai_routing_profile_id', $profile->id)
             ->where('ai_model_id', $this->localModel->id)
             ->value('position'));
+
+        // Who decided it, of which profile, and on which run: a score decides nothing.
+        $entry = AuditLog::query()->where('action', 'ai.routing_promoted')->sole();
+        self::assertSame([$this->owner()->id, (string) $profile->id], [(int) $entry->user_id, (string) $entry->subject_id]);
+        self::assertSame([$run->id, 'bench-local-second', $run->corpus_version], [$entry->context['run_id'], $entry->context['model'], $entry->context['corpus_version']]);
+        self::assertSame(['bench-local-second', $this->localModel->gateway_name], $entry->changes['models']['to']);
+        self::assertSame([$this->localModel->gateway_name], $entry->changes['models']['from']);
     }
 
     #[Test]
@@ -462,6 +470,8 @@ final class AiBenchmarkTest extends TestCase
             ->postJson("/api/v1/ai/benchmarks/{$run->id}/promote", ['profile' => $profile->id])
             ->assertStatus(422)
             ->assertJsonValidationErrors('approve');
+
+        self::assertSame(0, AuditLog::query()->where('action', 'ai.routing_promoted')->count());
     }
 
     // ── Who may look ──────────────────────────────────────────────────────────────────

@@ -11,10 +11,12 @@ import FinishWork from '../work/FinishWork.vue';
 import PageSection from '../../PageSection.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
+import { calledApart } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { isOver } from '../../../lib/letterSteps.js';
+import { noDeadlineOf } from '../../../lib/legalWork.js';
 import { isolateFigures } from '../../figureText.js';
-import { legal as api } from '../../../api/endpoints.js';
+import { legal as api, legalWork } from '../../../api/endpoints.js';
 import { useLetterActs } from './useLetterActs.js';
 import { useResource } from '../../../composables/useResource.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -35,13 +37,16 @@ const lines = (task) => [
     task.completed_at && t('legal.letter.tasks.done', { when: date(task.completed_at) }),
 ].filter(Boolean);
 
+/** They are all about this letter, so why it gives no day is said once. */
+const noDeadline = computed(() => rows.value.filter((task) => !task.is_settled).map(noDeadlineOf).find(Boolean));
+
 /* ── Giving one ───────────────────────────────────────────────────────────────────────── */
 
-const people = useResource((signal) => api.letterPeople(...here(), signal));
+const people = useResource((signal) => legalWork.holders({ kind: 'correspondence_action', entity: props.letter.legal_entity_id, company: props.letter.company_id }, signal));
 const giving = ref(false);
 const fields = computed(() => [
     { key: 'title', type: 'text', label: t('legal.letter.tasks.name'), required: true, wide: true },
-    { key: 'assign_to', type: 'choice', label: t('legal.letter.tasks.who'), placeholder: t('legal.letter.tasks.nobody'), options: (people.data.value?.data ?? []).map((person) => ({ value: person.id, label: person.name })) },
+    { key: 'assign_to', type: 'choice', label: t('legal.letter.tasks.who'), placeholder: t('legal.letter.tasks.nobody'), options: (people.data.value?.data ?? []).map((person) => ({ value: person.id, label: calledApart(person) })) },
     { key: 'target_on', type: 'date', label: t('legal.letter.tasks.target') },
     { key: 'detail', type: 'long', label: t('legal.letter.tasks.detail') },
 ]);
@@ -58,7 +63,7 @@ const finish = async (body) => answered(await api.updateTask(finishing.value.id,
 </script>
 
 <template>
-  <PageSection :title="t('legal.letter.tasks.title')">
+  <PageSection :title="t('legal.letter.tasks.title')" :subtitle="noDeadline ? t(`legal.shared.noDeadline.${noDeadline}`) : null">
     <template #actions>
       <UiButton v-if="mayOblige && !letter.masked && !isOver(letter)" size="sm" variant="ghost" @click="give">{{ t('legal.letter.tasks.add') }}</UiButton>
     </template>

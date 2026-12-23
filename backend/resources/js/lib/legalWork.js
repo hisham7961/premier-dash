@@ -1,6 +1,7 @@
 /*
  * What the page of one's own work says and offers, from what the server sends.
  */
+import { calledApart } from './bilingual.js';
 import { weekdayName } from './legalCalendar.js';
 
 /** What is late first, and what has no date last. */
@@ -16,12 +17,23 @@ export const byDue = (items) => DUE_STATES
 export const STEP_STATES = { start: 'in_progress', resume: 'in_progress', stop: 'blocked', done: 'done' };
 
 /** What usually comes next, first. Work that ends with a decision elsewhere is not finished from a list. */
-export function stepsFor({ kind, state, closes_here: closesHere }) {
+export function stepsFor({ kind, state, closes_here: closesHere, may_hand_on: mayHandOn }) {
     if (kind.code !== 'task') return [];
 
-    return ({ open: ['start', 'done'], in_progress: ['done', 'stop'], blocked: ['resume', 'done'] }[state.code] ?? [])
-        .filter((step) => step !== 'done' || closesHere);
+    return [
+        ...({ open: ['start', 'done'], in_progress: ['done', 'stop'], blocked: ['resume', 'done'] }[state.code] ?? []).filter((step) => step !== 'done' || closesHere),
+        ...(mayHandOn ? ['handOn'] : []),
+    ];
 }
+
+/** Where the law may still name a day that is not here. */
+const LEAVES_IT_OPEN = ['the_subject_states_no_date', 'the_date_was_read_and_nobody_confirmed_it', 'the_subject_is_out_of_this_callers_reach'];
+
+/**
+ * Why a piece of work shows no legal deadline, by the server's word for it. Work given for a day,
+ * about something that has none of its own, leaves nothing to explain.
+ */
+export const noDeadlineOf = ({ deadline_absence: why, target_on: target }) => (why && (!target || LEAVES_IT_OPEN.includes(why)) ? why : null);
 
 /* ── Work that comes round ─────────────────────────────────────────────────────────────── */
 
@@ -54,7 +66,7 @@ export function recurringFields({ cadences, people, changing = false }, { t, loc
     return [
         { key: 'title', type: 'text', label: words('what'), required: true, wide: true },
         { key: 'detail', type: 'long', label: words('how') },
-        { key: 'assigned_to', type: 'choice', label: words('who'), required: true, options: people.map(({ id, name }) => ({ value: String(id), label: name })) },
+        { key: 'assigned_to', type: 'choice', label: words('who'), required: true, options: people.map((person) => ({ value: String(person.id), label: calledApart(person) })) },
         { key: 'cadence', type: 'choice', label: words('cadence'), required: true, options: cadences.map((one) => ({ value: one.code, label: said(one, locale) })) },
         { key: 'weekday', type: 'choice', label: words('weekday'), required: true, when: ({ cadence }) => cadence === 'weekly', options: count(7, 0).map((day) => ({ value: String(day), label: weekdayName(day || 7, locale) })) },
         { key: 'month', type: 'choice', label: words('quarterMonth'), required: true, when: ({ cadence }) => cadence === 'quarterly', options: count(3).map((month) => ({ value: String(month), label: words(`quarterMonths.${month}`) })) },

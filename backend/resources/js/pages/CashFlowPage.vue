@@ -16,10 +16,10 @@
  *   - **scenario** — conservative, base, optimistic. Shifts the expected timing, never invents
  *     a document.
  *
- * Owner assumptions are separate from both: a planned hire, a planned purchase. They are the
- * owner's own figures, they never touch Odoo, and the statement reports its minimum twice — with
- * and without them — because mixing a measured figure with a typed one and showing one number
- * is how a plan stops being evidence.
+ * What somebody plans is separate from both: a planned hire, a planned purchase. They are typed
+ * figures, they never touch Odoo and are counted once approved, and the statement reports its minimum
+ * twice — with and without them — because mixing a measured figure with a typed one and showing one
+ * number is how a plan stops being evidence.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -27,12 +27,13 @@ import AlertBanner from '../components/AlertBanner.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import MoneyText from '../components/MoneyText.vue';
-import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import TrendChart from '../components/TrendChart.vue';
 import DataTable from '../components/DataTable.vue';
 import LegalPayments from '../components/legal/LegalPayments.vue';
+import PlannedCash from '../components/planning/PlannedCash.vue';
+import ResourceState from '../components/ResourceState.vue';
 import ScenarioPayments from '../components/legal/scenario/ScenarioPayments.vue';
 import TaxPayments from '../components/legal/tax/TaxPayments.vue';
 import UiButton from '../components/UiButton.vue';
@@ -42,7 +43,6 @@ import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { isolateFigures } from '../components/figureText.js';
-import { inLocale } from '../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../lib/format.js';
 import { refusalsOf } from '../lib/refusals.js';
 
@@ -70,8 +70,6 @@ const statement = useResource((signal) =>
         signal,
     ),
 );
-
-const assumptions = useResource((signal) => api.assumptions({}, signal));
 
 const plan = computed(() => statement.data.value?.data ?? null);
 const meta = computed(() => statement.data.value?.meta ?? null);
@@ -165,29 +163,12 @@ const bucketColumns = computed(() => [
     ...(supposed.value ? [{ key: 'closing_with_assumptions', label: t('cashFlow.closingWithAssumptions'), numeric: true }] : []),
 ]);
 
-const assumptionRows = computed(() => assumptions.data.value?.data ?? []);
-
-/** A plan that says which tax it pays is left out where the statement counts that tax, and says so. */
-const leftOut = computed(() => new Map((plan.value?.inputs?.planning_assumptions?.approved ?? [])
-    .filter(({ placement }) => placement === 'counted_as_a_tax')
-    .map((row) => [row.id, inLocale(row, 'why', locale.value)])));
-
-const assumptionColumns = computed(() => [
-    { key: 'label', label: t('cashFlow.column.assumption') },
-    { key: 'direction', label: t('cashFlow.column.direction') },
-    { key: 'amount', label: t('cashFlow.column.amount'), numeric: true },
-    { key: 'starts_on', label: t('cashFlow.column.starts') },
-    { key: 'status', label: t('cashFlow.column.status') },
-]);
-
-function reload() {
+onMounted(() => statement.load());
+// Another question: the figures of the last one do not stand under its name while it is answered.
+watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
+    statement.clear();
     statement.load();
-    assumptions.load();
-}
-
-onMounted(reload);
-watch([horizon, basis, scenario, supposedId], () => statement.load());
-watch(() => filters.currency, reload);
+});
 </script>
 
 <template>
@@ -212,9 +193,7 @@ watch(() => filters.currency, reload);
                 <UiButton variant="secondary" size="sm" @click="withoutIt">{{ t('cashFlow.supposed.without') }}</UiButton>
             </template>
         </AlertBanner>
-        <StateBlock v-else-if="statement.state.value !== 'ready'" :state="statement.state.value" :rows="4" @retry="statement.load()" />
-
-        <template v-else-if="plan">
+        <ResourceState v-else :resource="statement">
             <ScenarioPayments
                 v-if="supposed"
                 class="supposed"
@@ -338,47 +317,13 @@ watch(() => filters.currency, reload);
             <TaxPayments v-if="taxes" :taxes="taxes" :said="sentences('taxes')" />
             <LegalPayments v-if="legalCosts" :costs="legalCosts" :said="sentences('legal')" />
 
-            <!-- Owner assumptions, kept visibly apart from everything measured. -->
-            <UiCard :title="t('cashFlow.assumptionsTitle')" :subtitle="t('cashFlow.assumptionsSubtitle')" padded>
-                <StateBlock
-                    v-if="assumptions.state.value !== 'ready'"
-                    :state="assumptions.state.value"
-                    :rows="2"
-                    @retry="assumptions.load()"
-                />
-                <template v-else>
-                    <DataTable
-                        :columns="assumptionColumns"
-                        :rows="assumptionRows"
-                        row-key="id"
-                        :empty-text="t('cashFlow.noAssumptions')"
-                    >
-                        <template #cell-label="{ row }">
-                            <bdi>{{ row.label }}</bdi>
-                            <span v-if="leftOut.get(row.id)" class="left-out">{{ isolateFigures(leftOut.get(row.id)) }}</span>
-                        </template>
-                        <template #cell-amount="{ row }">
-                            <MoneyText :value="row.amount" :currency="row.currency" />
-                        </template>
-                        <template #cell-direction="{ row }">
-                            {{ t(`cashFlow.direction.${row.direction}`, {}, row.direction) }}
-                        </template>
-                        <template #cell-status="{ row }">
-                            <StatusChip :tone="row.status === 'active' ? 'positive' : 'neutral'" :label="t(`cashFlow.status.${row.status}`, {}, row.status)" />
-                        </template>
-                    </DataTable>
-                    <p class="definition">
-                        {{ locale === 'ar'
-                            ? assumptions.data.value?.meta?.local_only_ar
-                            : assumptions.data.value?.meta?.local_only }}
-                    </p>
-                </template>
-            </UiCard>
+            <!-- What somebody plans, kept apart from everything measured. -->
+            <PlannedCash :statement="plan" @changed="statement.load()" />
 
             <p v-if="meta?.synced" class="synced">
                 {{ t('cashFlow.synced', { at: formatDateTime(meta.synced, locale) }) }}
             </p>
-        </template>
+        </ResourceState>
     </PageBody>
 </template>
 
@@ -397,8 +342,6 @@ watch(() => filters.currency, reload);
     flex-wrap: wrap;
     gap: 0.75rem;
 }
-
-.left-out { display: block; font-size: 0.8125rem; line-height: 1.6; color: var(--text-muted); }
 
 .definition {
     margin: 0.625rem 0 0;

@@ -5,6 +5,7 @@
  */
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import ClosingTabs from '../../components/legal/closing/ClosingTabs.vue';
 import DataTable from '../../components/DataTable.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import FactList from '../../components/legal/FactList.vue';
@@ -20,7 +21,7 @@ import { closing as api } from '../../api/endpoints.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { bySoonest, STAGE_TONES, stillOpen } from '../../lib/closing.js';
+import { bySoonest, someOf, STAGE_TONES, stillOpen } from '../../lib/closing.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { counted, today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -47,6 +48,12 @@ const shown = computed(() => (every.value ? signed.value : signed.value.slice(0,
 const several = computed(() => new Set(periods.value.map((row) => row.company_id)).size > 1);
 const name = (row) => inLocale(row, 'name', locale.value);
 const open = (row) => ({ name: 'legal.closing.period', params: { period: row.id } });
+
+/** What stands under the name of a period: whose it is, and which time it is being closed. */
+const about = (row) => [several.value && row.company, row.version > 1 && t('legal.closing.versions.one', { n: formatNumber(row.version, { locale: locale.value }) })].filter(Boolean);
+const waits = (row) => (row.waiting ? t(`legal.closing.waits.${row.waiting.stage}`) : null);
+/** One name, or the two that a year takes. */
+const approvedBy = ({ approved }) => (approved ? someOf([approved.by, approved.with].filter(Boolean), { t, locale: locale.value }) : '—');
 
 /* ── The filing that waits ─────────────────────────────────────────────────────────────── */
 
@@ -78,11 +85,11 @@ const signedColumns = computed(() => [
 
 /* ── Opening one ───────────────────────────────────────────────────────────────────────── */
 
-const mayOpen = computed(() => auth.can('legal.manage_obligations'));
 const dialog = useDialog((made) => router.push({ name: 'legal.closing.period', params: { period: made.data.id } }));
 
-/** The books being looked at: a period can only be opened in one of them. */
-const books = computed(() => auth.companies.filter(({ id }) => chosen.companies.length === 0 || chosen.companies.includes(id)));
+/** The books being looked at that this reader prepares: a period can only be opened in one of them. */
+const books = computed(() => auth.companies.filter(({ id }) => (chosen.companies.length === 0 || chosen.companies.includes(id)) && meta.value.may_open_for?.includes(id)));
+const mayOpen = computed(() => books.value.length > 0);
 
 function lastMonth() {
     const [year, month] = today().split('-').map(Number);
@@ -96,6 +103,7 @@ async function openForm() {
     return {
         title: t('legal.closing.open.title'),
         action: t('legal.closing.open.action'),
+        body: t('legal.closing.open.body'),
         said: t('legal.closing.open.said'),
         fields: [
             ...(books.value.length > 1
@@ -115,6 +123,7 @@ async function openForm() {
       <UiButton variant="primary" :loading="dialog.opening.value !== null" @click="dialog.ask(openForm)">{{ t('legal.closing.open.title') }}</UiButton>
     </template>
 
+    <ClosingTabs />
     <ResourceState :resource="list" :rows="6">
       <NothingYet v-if="periods.length === 0" :text="t('legal.closing.none')">
         <UiButton v-if="mayOpen" variant="primary" :loading="dialog.opening.value !== null" @click="dialog.ask(openForm)">{{ t('legal.closing.open.title') }}</UiButton>
@@ -132,9 +141,14 @@ async function openForm() {
           <DataTable :columns="columns" :rows="unfinished" :row-to="open">
             <template #cell-period="{ row }">
               <router-link :to="open(row)" class="period" @click.stop>{{ name(row) }}</router-link>
-              <span v-if="several" class="under"><bdi>{{ row.company }}</bdi></span>
+              <span v-for="line in about(row)" :key="line" class="under"><bdi>{{ line }}</bdi></span>
             </template>
-            <template #cell-stage="{ row }"><StatusChip :tone="STAGE_TONES[row.status]" :label="inLocale(row, 'status_label', locale)" /></template>
+            <template #cell-stage="{ row }">
+              <span class="cell">
+                <StatusChip :tone="STAGE_TONES[row.status]" :label="inLocale(row, 'status_label', locale)" />
+                <span v-if="waits(row)" class="under">{{ waits(row) }}</span>
+              </span>
+            </template>
             <template #cell-left="{ row }">
               <span :class="{ quiet: !stillOpen(row.open_work, { tn, locale }) }">{{ stillOpen(row.open_work, { tn, locale }) ?? t('legal.closing.nothingLeft') }}</span>
             </template>
@@ -152,9 +166,14 @@ async function openForm() {
           <DataTable :columns="signedColumns" :rows="shown" :row-to="open">
             <template #cell-period="{ row }">
               <router-link :to="open(row)" class="period" @click.stop>{{ name(row) }}</router-link>
-              <span v-if="several" class="under"><bdi>{{ row.company }}</bdi></span>
+              <span v-for="line in about(row)" :key="line" class="under"><bdi>{{ line }}</bdi></span>
             </template>
-            <template #cell-by="{ row }"><bdi>{{ row.approved?.by ?? '—' }}</bdi></template>
+            <template #cell-by="{ row }">
+              <span class="cell">
+                <bdi>{{ approvedBy(row) }}</bdi>
+                <span v-if="waits(row)" class="under">{{ waits(row) }}</span>
+              </span>
+            </template>
             <template #cell-on="{ row }"><bdi>{{ formatDate(row.approved?.at, locale) }}</bdi></template>
           </DataTable>
           <div v-if="shown.length < signed.length" class="rest">

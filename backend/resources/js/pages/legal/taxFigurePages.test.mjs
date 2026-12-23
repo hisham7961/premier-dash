@@ -8,7 +8,7 @@ import { openPage } from '../../testing/openPage.mjs';
 import { estimate, legalEntities, money, unavailable } from '../../testing/legal.mjs';
 
 const BOOKS = [{ id: 1, name: 'First Trading', currency_code: 'KWD' }, { id: 2, name: 'Second Trading', currency_code: 'KWD' }];
-const NO_MODELLED_FIGURES = ['legal.view', 'finance.view', 'finance.view_tax'];
+const NO_MODELLED_FIGURES = ['legal.view', 'finance.view', 'finance.view_tax', 'tax.view_exposure'];
 
 /** Opens a page about entity 1 with these answers, reads it, and closes it. */
 async function read(path, answers, options = {}, look = () => {}) {

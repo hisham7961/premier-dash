@@ -303,22 +303,7 @@ final class GuardrailController extends Controller
     /** @return array<string, array<string, int>> */
     private function countsFor(int $legalEntityId): array
     {
-        $counts = [];
-
-        $rows = LegalGuardrailDecision::query()
-            ->where('legal_entity_id', $legalEntityId)
-            ->where('decided_at', '>=', now()->subDays(self::DAYS))
-            ->selectRaw('operation, effect, count(*) as n')
-            ->groupBy('operation', 'effect')
-            ->toBase()
-            ->get();
-
-        foreach ($rows as $row) {
-            $counts[(string) $row->operation] ??= array_fill_keys(LegalGuardrailDecision::EFFECTS, 0);
-            $counts[(string) $row->operation][(string) $row->effect] = (int) $row->n;
-        }
-
-        return $counts;
+        return LegalGuardrailDecision::countedSince($legalEntityId, now()->subDays(self::DAYS));
     }
 
     /**

@@ -57,6 +57,12 @@ return [
         ],
     ],
 
+    // To an adviser, who is not told which policy spoke or what is on record.
+    'outside' => [
+        'held' => 'The business wants somebody there to look at this before it goes on. It is waiting for them.',
+        'blocked' => 'The business does not allow this at present. Ask whoever engaged you.',
+    ],
+
     // Said outside the page, so neither names whose operation it was nor what was on record.
     'alert' => [
         'warned' => [

@@ -9,6 +9,8 @@ import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../models/records.dart' show Company;
+import '../../widgets/primitives.dart' show isolated;
 import 'act_sheet.dart';
 import 'choosing.dart' show yesNoAsk;
 import 'common_asks.dart' show today;
@@ -20,23 +22,48 @@ extension Closings on Desk {
   ClosingRepository get closing => ClosingRepository(auth.api);
 }
 
+const _signing = 'legal.closing.signing';
+
+/// What each waiting decision is called when it is signed, and what signing it says.
+const _signedAs = {
+  'review': ('doReview', 'reviewBody'),
+  'approval': ('doApproval', 'approvalBody'),
+  'second_approval': ('doSecond', 'approvalBody'),
+  'reopening': ('doReopening', 'reopeningBody'),
+  'second_reopening': ('doReopening', 'reopeningBody'),
+};
+
+/// What follows when a signature is taken back, by what it was put to.
+const _takenBack = {
+  'legal.closing_period.review': '$_signing.takeBackReview',
+  'legal.closing_period.approve': '$_signing.takeBackApproval',
+  'legal.closing_period.reopen': '$_signing.takeBackReopening',
+  'legal.closing_exception.accept': 'legal.closing.exceptions.takeBackBody',
+};
+
 /// What was written, without the boxes that were left empty.
 Json _written(Json answers, List<String> names) => {
   for (final name in names)
     if ('${answers[name] ?? ''}'.trim().isNotEmpty) name: '${answers[name]}'.trim(),
 };
 
-/// A period is opened in one company's books, by its length and any day inside it.
-FormSheet openPeriodSheet(Strings strings, Desk desk, Json catalogue) {
-  final books = [
-    for (final company in desk.filters.available)
-      if (desk.filters.companyIds.isEmpty || desk.filters.companyIds.contains(company.id)) company,
-  ];
+/// The books being looked at that this reader prepares, [mayOpenFor] being all of theirs as the
+/// server names them. A permission for one company opens no period in another.
+List<Company> booksToOpen(Desk desk, List<Object?> mayOpenFor) => [
+  for (final company in desk.filters.available)
+    if (mayOpenFor.contains(company.id) &&
+        (desk.filters.companyIds.isEmpty || desk.filters.companyIds.contains(company.id)))
+      company,
+];
+
+/// A period is opened in one of these [books], by its length and any day inside it.
+FormSheet openPeriodSheet(Strings strings, Desk desk, List<Company> books, Json catalogue) {
   String said(String key) => strings('legal.closing.open.$key');
 
   return FormSheet(
     title: said('title'),
     action: said('action'),
+    body: said('body'),
     held: {
       if (books.length == 1) 'company_id': '${books.single.id}',
       'scope': 'month',
@@ -81,77 +108,152 @@ class ClosingActs {
   ClosingRepository get _api => desk.closing;
   Json get _may => mapOf(one['may']);
   Json? get _waiting => mapOrNull(one['waiting']);
-
-  SigningActs get signing => SigningActs(
-    strings,
-    'legal.closing.signing',
-    ask: (stage) => _api.ask(_id, stage),
-    decide: (stage, body) => _api.decide(_id, stage, body),
-  );
+  bool get _isYear => one['scope'] == 'year';
+  String _signs(String key) => strings('$_signing.$key');
 
   // ─── Signing ───
 
   /// The one thing this period waits for from this reader, or null.
   RecordAct? get next {
-    if (_waiting case final request? when request['may_decide'] == true) {
-      return request['overtaken'] == true
-          ? null
-          : signing.signing('${request['stage']}', '${request['digest']}');
+    if (_waiting case final request?
+        when request['may_decide'] == true && request['overtaken'] != true) {
+      return sign(request);
     }
 
+    // One that was overtaken can be asked again as the period stands: that replaces it.
     return switch (stageToAsk(one)) {
-      final stage? when nothingHolds(one) => signing.asking(stage),
+      final stage? when nothingHolds(one) => _ask(stage),
       _ => null,
     };
   }
 
-  /// What else may be done about how it stands.
+  /// What else may be done about how it stands. Turning a request down signs nothing, so it is open to
+  /// somebody whose yes would not count.
   List<RecordAct> get others => [
-    if (_waiting case final request? when request['may_decide'] == true)
-      signing.sendingBack('${request['stage']}', '${request['digest']}')
-    else if (_may['reopen'] == true)
-      reopen,
+    if (_waiting case final request?
+        when request['may_decide'] == true || request['may_send_back'] == true)
+      turnDown(request),
+    if (_may['reopen'] == true) reopen,
   ];
 
-  RecordAct get reopen {
-    String said(String key) => strings('legal.closing.signing.$key');
+  RecordAct _ask(String stage) {
+    final name = _signs(stage == 'review' ? 'askReview' : 'askApproval');
 
     return RecordAct.asking(
-      said('reopen'),
+      name,
       () => FormSheet(
-        title: said('reopen'),
-        action: said('reopen'),
-        body: said('reopenBody'),
-        danger: true,
-        asks: (_) => [FormAsk.words('reason', said('whyReopen'), required: true, lines: 3)],
-        send: (answers) => _api.reopen(_id, '${answers['reason']}'.trim()),
+        title: name,
+        action: name,
+        body: [
+          _signs('${stage}Asked'),
+          if (stage == 'approval' && _isYear) _signs('yearAsked'),
+        ].join(' '),
+        send: (_) => _api.ask(_id, stage),
+      ),
+      primary: true,
+    );
+  }
+
+  /// Signs what [request] was asked about, and nothing it has become since.
+  RecordAct sign(Json request) {
+    final stage = '${request['stage']}';
+    final (name, body) = _signedAs[stage]!;
+
+    return RecordAct.asking(
+      _signs(name),
+      () => FormSheet(
+        title: _signs(name),
+        action: _signs(name),
+        body: _signs(stage == 'approval' && _isYear ? 'yearBody' : body),
+        asks: (_) => signatureAsks(strings, _signing),
+        send: (answers) => _decide(request, signatureOf(answers), agrees: true),
+      ),
+      primary: true,
+    );
+  }
+
+  /// Sends the period back to work, or leaves an approved one as it is.
+  RecordAct turnDown(Json request) {
+    final reopens = '${request['stage']}'.endsWith('reopening');
+    final name = _signs(reopens ? 'refuseReopening' : 'sendBack');
+
+    return RecordAct.asking(
+      name,
+      () => FormSheet(
+        title: name,
+        action: name,
+        body: _signs(reopens ? 'refuseReopeningBody' : 'sendBackBody'),
+        asks: (_) => [
+          FormAsk.words(
+            'note',
+            _signs(reopens ? 'whyRefuse' : 'whyBack'),
+            required: true,
+            lines: 3,
+          ),
+        ],
+        send: (answers) => _decide(request, _written(answers, const ['note']), agrees: false),
       ),
     );
   }
 
+  /// A review and a first approval are decided on the period. The rest are decided where every request
+  /// is.
+  Future<bool> _decide(Json request, Json typed, {required bool agrees}) {
+    final stage = '${request['stage']}';
+    final seen = {'seen_digest': request['digest'], ...typed};
+
+    return stage == 'review' || stage == 'approval'
+        ? _api.decide(_id, stage, {'decision': agrees ? 'approve' : 'refuse', ...seen})
+        : _api.answer(idOf(request['id']), seen, agrees: agrees);
+  }
+
+  /// Takes back the signature with that number. [about] is what it was put to.
+  RecordAct takeBack(int signature, Object? about) => RecordAct.asking(
+    _signs('takeBack'),
+    () => FormSheet(
+      title: _signs('takeBack'),
+      action: _signs('takeBack'),
+      body: strings(_takenBack['$about']!),
+      danger: true,
+      asks: (_) => [FormAsk.words('reason', _signs('whyTakeBack'), required: true, lines: 3)],
+      send: (answers) => _api.takeBack(signature, '${answers['reason']}'.trim()),
+    ),
+    quiet: true,
+  );
+
+  bool mayTakeBack(Json signature) => listOf(_may['take_back']).contains(signature['id']);
+
+  /// Asks two approvers for it. Until both have agreed the period stays approved.
+  RecordAct get reopen => RecordAct.asking(
+    _signs('reopen'),
+    () => FormSheet(
+      title: _signs('reopen'),
+      action: _signs('reopen'),
+      body: _signs('reopenBody'),
+      danger: true,
+      asks: (_) => [FormAsk.words('reason', _signs('whyReopen'), required: true, lines: 3)],
+      send: (answers) => _api.reopen(_id, '${answers['reason']}'.trim()),
+    ),
+  );
+
   /// Offers the people who may review it, by name.
   RecordAct get nameReviewer {
     final named = mapOrNull(mapOf(mapOf(one['readiness'])['approval'])['reviewer']);
-    String said(String key) => strings('legal.closing.signing.$key');
 
     return RecordAct(
-      said(named == null ? 'nameOne' : 'change'),
+      _signs(named == null ? 'nameOne' : 'change'),
       () => sheetOf(
         context,
         () => _api.reviewers(_id),
         (people) => FormSheet(
-          title: said('nameOne'),
-          action: said('nameOne'),
-          held: {if (named != null) 'reviewer': '${named['id']}'},
+          title: _signs('nameOne'),
+          action: _signs('nameOne'),
+          held: {'reviewer': '${named?['id'] ?? ''}'},
           asks: (_) => [
-            FormAsk.choice('reviewer', said('reviewer'), [
-              for (final person in people)
-                (
-                  '${person['id']}',
-                  '${person['name']}',
-                  person['name'] == person['sign_in'] ? null : '${person['sign_in']}',
-                ),
-            ], hint: said('nobodyNote')),
+            FormAsk.choice('reviewer', _signs('reviewer'), [
+              ('', _signs('nobodyChoice'), null),
+              ...peopleChoices(people),
+            ]),
           ],
           send: (answers) => _api.nameReviewer(_id, int.tryParse('${answers['reviewer']}')),
         ),
@@ -159,16 +261,109 @@ class ClosingActs {
     );
   }
 
+  // ─── What it may be closed without ───
+
+  String _without(String key, [Json? args]) => strings('legal.closing.exceptions.$key', args);
+
+  /// Asks for one of [holds] to be accepted as missing until a day.
+  RecordAct askException(List<Json> holds) => RecordAct.asking(
+    _without('ask'),
+    () => FormSheet(
+      title: _without('ask'),
+      action: _without('action'),
+      body: _without('note'),
+      held: {if (holds.length == 1) 'hold_digest': '${holds.single['digest']}'},
+      asks: (_) => [
+        FormAsk.choice('hold_digest', _without('what'), [
+          for (final hold in holds)
+            (
+              '${hold['digest']}',
+              inLanguage(strings, hold['detail'], hold['detail_ar']) ?? '',
+              null,
+            ),
+        ], required: true),
+        FormAsk.words('because', _without('because'), required: true, lines: 3),
+        FormAsk.day('until', _without('until'), hint: _without('untilHint'), required: true),
+      ],
+      send: (answers) =>
+          _api.askException(_id, _written(answers, const ['hold_digest', 'because', 'until'])),
+    ),
+  );
+
+  /// The answers to one that waits, for whoever may give them.
+  List<RecordAct> answers(Json exception) {
+    final waiting = mapOf(exception['waiting']);
+    final until = isolated(formatsOf(context).date('${exception['until'] ?? ''}'));
+    Future<bool> decide(Json typed, {required bool agrees}) => _api.answer(
+      idOf(waiting['approval_id']),
+      {'seen_digest': waiting['digest'], ...typed},
+      agrees: agrees,
+    );
+
+    return [
+      if (waiting['may_decide'] == true)
+        RecordAct.asking(
+          _without('accept'),
+          () => FormSheet(
+            title: _without('accept'),
+            action: _without('accept'),
+            body: _without('acceptBody', {'until': until}),
+            asks: (_) => signatureAsks(strings, _signing),
+            send: (answers) => decide(signatureOf(answers), agrees: true),
+          ),
+        ),
+      if (waiting['may_send_back'] == true)
+        RecordAct.asking(
+          _without('refuse'),
+          () => FormSheet(
+            title: _without('refuse'),
+            action: _without('refuse'),
+            body: _without('refuseBody'),
+            asks: (_) => [FormAsk.words('note', _without('whyRefuse'), required: true, lines: 3)],
+            send: (answers) => decide(_written(answers, const ['note']), agrees: false),
+          ),
+          quiet: true,
+        ),
+      if (listOf(exception['may_take_back']).firstOrNull case final signature?)
+        takeBack(idOf(signature), 'legal.closing_exception.accept'),
+    ];
+  }
+
+  // ─── What was approved before ───
+
+  /// Makes the file for an auditor from what was signed as [version], and says that it is there.
+  RecordAct packVersion(int version, String name) => RecordAct.asking(
+    strings('legal.closing.versions.make'),
+    () => FormSheet(
+      title: strings('legal.closing.versions.make'),
+      action: strings('legal.closing.versions.make'),
+      body: strings('legal.closing.versions.makeBody', {'version': name}),
+      send: (_) async {
+        await _api.makePackage(_id, 'audit_package', version: version);
+        if (context.mounted) sayDone(context, strings('legal.closing.packages.ready'));
+
+        return true;
+      },
+    ),
+  );
+
   // ─── The work ───
 
   /// The form a step is marked as done on.
   FormSheet complete(Json step) {
     String said(String key) => strings('legal.closing.work.$key');
+    // Somebody who could still review or approve the period gives that up by working on it, and is told
+    // so first.
+    final givesUp = rowsOf(one['steps'])
+        .any((part) => part['step'] != 'prepare' && part['why_not'] == null);
 
     return FormSheet(
       title: inLanguage(strings, step['label'], step['label_ar']) ?? '',
       action: said('markDone'),
-      body: inLanguage(strings, step['evidence'], step['evidence_ar']),
+      body: [
+        ?inLanguage(strings, step['evidence'], step['evidence_ar']),
+        if (givesUp) said('countsAsPreparing'),
+      ].join(' '),
       asks: (_) => [
         FormAsk.words('evidence_reference', said('reference'), hint: said('referenceHint')),
         FormAsk.words('note', said('note'), lines: 2),

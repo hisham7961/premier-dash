@@ -80,7 +80,16 @@ export const registration = (over = {}) => ({
     id: next++, kind: 'vat', kind_name: word('vat', 'Value added tax'), is_tax: true, number: 'EXAMPLE-VAT-1', status: 'active', status_name: word('active', 'Active'),
     jurisdiction_id: 1, jurisdiction: { id: 1, code: 'KW', level: 'country', name: 'Kuwait', name_ar: 'الكويت' }, authority_id: null, authority: null,
     registered_on: '2023-01-01', effective_from: '2023-01-01', effective_to: null, filing_period_days: null, filing_cycle: 'unknown',
-    group_registration: false, mirror: null, notes: null, ...behind, ...over,
+    group_registration: false, mirror: null, notes: null, masked: false, withheld_because: null, ...behind, ...over,
+});
+
+/** `GET /legal/entities/{entity}/registrations`, read by somebody who keeps every kind of them unless a test says otherwise. */
+export const registrations = (rows = [], over = {}) => ({
+    data: rows,
+    meta: {
+        as_of: null, kinds: ['trade_licence', 'vat', 'withholding'], taxes: ['vat', 'withholding'], statuses: ['active', 'pending', 'suspended', 'deregistered', 'expired'],
+        may: { keep: true, keep_taxes: true }, taxes_withheld_because: null, waiting: [], ...over,
+    },
 });
 
 /* ── Decisions ───────────────────────────────────────────────────────────────────────── */
@@ -161,7 +170,7 @@ export function recordOf({ company = {}, facts = [], ...over } = {}) {
         '/legal/fact-keys': factKinds(),
         '/legal/governance-act-kinds': decisionKinds(),
         [`${at}/facts`]: { data: facts, meta: { as_of: null, history: true } },
-        [`${at}/registrations`]: none,
+        [`${at}/registrations`]: registrations(),
         [`${at}/form-of-company`]: { data: { as_of: '2026-12-22', recorded: null, place: null, asks: [], offered: [], unsettled: [] } },
         [`${at}/establishments`]: { data: [], meta: { warehouses: [] } },
         [`${at}/ownership`]: { data: { as_of: '2026-12-22', withheld: false, state: 'unknown', classes: [], chain: [], beneficial_owners: { state: 'unknown', owners: [] } } },
@@ -171,7 +180,7 @@ export function recordOf({ company = {}, facts = [], ...over } = {}) {
         [`${at}/governance-standing`]: { data: { existence: { ready: false, supported: false, act_id: null, proof_id: null, problems: ['no_incorporation_act'] }, lifecycle: {} }, meta: {} },
         [`${at}/calendar`]: { data: [], meta: { is_recorded: false, today: null, text: 'Nobody has recorded when the financial year opens.', text_ar: 'لم يدوّن أحد متى تبدأ السنة المالية.' } },
         [`${at}/lifecycle`]: { data: { kind: 'registered', status: 'active', formation: null, closing: null, cases: [], bank_openings: [] }, meta: { plans: [], note: null } },
-        [`${at}/lifecycle/people`]: { data: [{ id: 5, name: 'Test clerk' }] },
+        '/legal/tasks/people': { data: [{ id: 5, name: 'Test clerk' }] },
         [`${at}/successions`]: { data: [], meta: { structures: [] } },
         [`${at}/timeline`]: { data: { events: [], undated: [] }, meta: { total: 0, shown: 0 } },
         [`${at}/twin`]: twin(),

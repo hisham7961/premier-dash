@@ -13,6 +13,7 @@ import CenterAlerts from '../../components/legal/work/CenterAlerts.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FinishWork from '../../components/legal/work/FinishWork.vue';
+import HandOver from '../../components/legal/work/HandOver.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
@@ -79,6 +80,14 @@ const { busy, refusals, run, forget } = useAct();
 const doing = ref(null);
 const asking = (step) => doing.value?.step === step;
 
+/** The row that goes to somebody else. Everything on this page is the reader's own. */
+const handing = computed(() => {
+    if (!asking('handOn')) return null;
+    const { id, what, entity, company, title } = doing.value.item;
+
+    return { id, kind: what.code, entity: entity?.id, company: company?.id, title: said(title, locale.value), holder: auth.user?.id };
+});
+
 const say = (body = {}) => api.progress(doing.value.item.id, { state: STEP_STATES[doing.value.step], ...body });
 
 async function take(item, step) {
@@ -102,7 +111,7 @@ function settled() {
 }
 
 /** A refusal of something said without a question stands under its own row. */
-const refusedOn = (item) => (doing.value?.item.key === item.key && !asking('done') && !asking('stop') ? refusals.value : []);
+const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('start') || asking('resume')) ? refusals.value : []);
 </script>
 
 <template>
@@ -198,6 +207,7 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && !asking('done
     >
       <p class="subject"><bdi>{{ asWritten(said(doing?.item.title, locale) ?? t('legal.calendar.withheld')) }}</bdi></p>
     </FinishWork>
+    <HandOver :work="handing" @close="doing = null" @done="settled" />
   </LegalPage>
 </template>
 

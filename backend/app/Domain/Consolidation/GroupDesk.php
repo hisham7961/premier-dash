@@ -64,8 +64,15 @@ final readonly class GroupDesk
         });
     }
 
-    public function rename(ConsolidationGroup $group, User $by, string $name, ?string $nameAr): ConsolidationGroup
+    /** @return list<string> */
+    public function rename(ConsolidationGroup $group, User $by, string $name, ?string $nameAr): array
     {
+        $problems = $this->holding->stopsChanging($group);
+
+        if ($problems !== []) {
+            return $problems;
+        }
+
         $before = $group->getAttributes();
         $group->forceFill(['name' => $name, 'name_ar' => $nameAr])->save();
 
@@ -73,7 +80,7 @@ final readonly class GroupDesk
             $this->audit->logChange('finance.consolidation.group_renamed', $group, $before, $by);
         }
 
-        return $group;
+        return [];
     }
 
     /** @return list<string> */
@@ -124,15 +131,19 @@ final readonly class GroupDesk
         return [];
     }
 
-    /** Put away with everything in it. Nothing is deleted, and its head may have another. */
-    public function archive(ConsolidationGroup $group, User $by): ConsolidationGroup
+    /** Put away with everything in it. Nothing is deleted, and its head may have another. @return list<string> */
+    public function archive(ConsolidationGroup $group, User $by): array
     {
+        if (! $this->holding->whole($group)) {
+            return ['unknown:consolidation_group'];
+        }
+
         if ($group->archived_at === null) {
             $group->forceFill(['archived_at' => now()])->save();
             $this->audit->log('finance.consolidation.group_archived', $group, [], [], $by, (int) $group->company_id);
         }
 
-        return $group;
+        return [];
     }
 
     private function isNamed(ConsolidationGroup $group, int $company): bool

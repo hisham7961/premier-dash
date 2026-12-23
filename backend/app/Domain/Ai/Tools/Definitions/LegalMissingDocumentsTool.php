@@ -61,8 +61,9 @@ final class LegalMissingDocumentsTool implements AiTool, OpensMore
 
     public function opens(array $arguments): array
     {
-        // Which tax a registration is for. Without it the answer says only that there is one.
-        return [Permissions::TAX_VIEW_REGISTRATIONS];
+        // Which tax a registration is for. Without it the answer says only that there is one. And each part
+        // of the center is asked for its papers where its page opens.
+        return [Permissions::TAX_VIEW_REGISTRATIONS, ...PapersReading::permissions()];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

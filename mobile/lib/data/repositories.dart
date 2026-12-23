@@ -33,6 +33,7 @@ import '../models/planning.dart';
 import '../models/records.dart';
 import '../models/stock_items.dart';
 import '../models/json.dart';
+import 'legal_choices.dart';
 
 class AuthRepository {
   AuthRepository(this._api);
@@ -105,7 +106,9 @@ class AuthRepository {
     await _api.delete('/auth/federated/$provider');
   }
 
-  Future<SessionUser> me() async => SessionUser.from(await _api.get('/auth/me'));
+  /// Whoever is signed in. [onShow] is as in [SessionUser.onShow].
+  Future<SessionUser> me({List<Set<int>> Function()? onShow}) async =>
+      SessionUser.from(await _api.get('/auth/me'), onShow: onShow);
 
   /// Proves, mid-session, that the person holding this token still holds the credentials.
   ///
@@ -1150,10 +1153,26 @@ class PlanningRepository {
     ),
   );
 
-  /// What is running down, how fast, and what would cover it.
-  ///
-  /// A watch list, not an order. Nothing in this repository writes to Odoo and nothing here
-  /// creates a purchase order — V3 §36 forbids both, and the server enforces it.
+  /// What somebody expects to come in or to go out before any document shows it, with what became of
+  /// each and what waits for an answer.
+  Future<Map<String, dynamic>> plans() => _api.get('/analytics/cash-flow/assumptions');
+
+  /// Enters one: `{company, direction, label, amount, amount_currency, expected_on, note, pays_for}`.
+  Future<Map<String, dynamic>> plan(Map<String, dynamic> plan) =>
+      _api.post('/analytics/cash-flow/assumptions', body: plan);
+
+  /// `status` is `approved`, `rejected` or `withdrawn`. An answer to a request carries the fingerprint
+  /// of what was read.
+  Future<Map<String, dynamic>> decidePlan(
+    int id, {
+    required String status,
+    String? note,
+    String? seenDigest,
+  }) => _api.patch(
+    '/analytics/cash-flow/assumptions/$id',
+    body: {'status': status, 'note': ?note, 'seen_digest': ?seenDigest},
+  );
+
   /// What may be supposed, how far, and which levers this engine does not model at all.
   Future<LeverCatalogue> levers(Map<String, dynamic> query) async =>
       LeverCatalogue.from(await _api.get('/analytics/what-if/levers', query: query));
@@ -1171,22 +1190,39 @@ class PlanningRepository {
     await _api.post('/analytics/what-if', body: {...query, 'assumptions': assumptions}),
   );
 
-  Future<ReorderList> reorder(Map<String, dynamic> query, {String? risk}) async =>
-      ReorderList.from(await _api.get('/analytics/reorder', query: {...query, 'risk': ?risk}));
+  /// What is running down, how fast, and what would cover it. [product] is the one somebody came for,
+  /// which need not be on the watch list.
+  ///
+  /// A watch list, not an order. Nothing in this repository writes to Odoo and nothing here
+  /// creates a purchase order — V3 §36 forbids both, and the server enforces it.
+  Future<ReorderList> reorder(Map<String, dynamic> query, {String? risk, int? product}) async =>
+      ReorderList.from(
+        await _api.get(
+          '/analytics/reorder',
+          query: {
+            ...query,
+            'risk': ?risk,
+            if (product != null) 'products': [product],
+          },
+        ),
+      );
 
-  /// Files the owner's own decision about one product against the quantity they saw.
+  /// Files a decision about one product against the quantity that was seen, or answers one that waits.
   ///
   /// `against_quantity` is the figure that was on screen when they decided, sent as the
   /// decimal string it was printed from: the server compares it exactly, so a reader can be
   /// told later that the position moved since they decided rather than silently acting on a
   /// stale number. Nothing is ordered — this records what the owner chose, in Premier.
-  Future<void> decideReorder({
+  ///
+  /// The answer has `waiting` where somebody else has to approve it first.
+  Future<Map<String, dynamic>> decideReorder({
     required int company,
     required int product,
     required String status,
     String? note,
     String? reference,
     String? againstQuantity,
+    String? seenDigest,
   }) => _api.post(
     '/analytics/reorder/decisions',
     body: {
@@ -1196,6 +1232,7 @@ class PlanningRepository {
       'note': ?note,
       'reference': ?reference,
       'against_quantity': ?againstQuantity,
+      'seen_digest': ?seenDigest,
     },
   );
 }
@@ -1503,6 +1540,10 @@ class LegalRepository {
   Future<Map<String, dynamic>> withdrawRequest(int id, {String? note}) =>
       _api.post('/legal/approvals/$id/withdrawal', body: {'note': ?note});
 
+  /// Takes an approval back that was given and may still be undone.
+  Future<Map<String, dynamic>> takeBackApproval(int id, {required String reason}) =>
+      _api.post('/legal/approvals/$id/taking-back', body: {'reason': reason});
+
   /// Where one entity stands against each registration threshold in force, as at today.
   ///
   /// No period is sent. A threshold has none of its own: each rule states its window and the only
@@ -1798,7 +1839,8 @@ class ComplianceRepository {
 
   Future<Map<String, dynamic>> jurisdictions() => _api.get('/legal/jurisdictions');
 
-  Future<Map<String, dynamic>> people() => _api.get('$_entity/responsible-people');
+  Future<List<Map<String, dynamic>>> people() =>
+      LegalChoices(_api).holders('compliance_review', entity: entityId);
 
   Future<Map<String, dynamic>> documents() => _api.get('$_entity/documents');
 

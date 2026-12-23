@@ -8,6 +8,9 @@
  * reported on) groups figures and never changes one. Where the two disagree the server says so and
  * settles nothing.
  *
+ * What a change to the declaration asks for waits until somebody else who may approve it agrees, and
+ * is shown beside what holds now. Who may change which part is said company by company.
+ *
  * Four settings left this page on 2026-12-19, because nothing read them: a default presentation,
  * "prices are entered including tax", "show tax columns in reports" and a reporting currency of a
  * company's own. The server takes them no longer, and their columns keep what was answered.
@@ -27,9 +30,11 @@ import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
+import WaitingChanges from '../../components/legal/WaitingChanges.vue';
 import { tax as taxApi } from '../../api/endpoints.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
-import { inLocale } from '../../lib/bilingual.js';
+import { asWritten, inLocale, saidIn } from '../../lib/bilingual.js';
+import { isolateFigures } from '../../components/figureText.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
@@ -50,6 +55,12 @@ const meta = computed(() => settings.data.value?.meta ?? {});
 const selected = ref(null);
 const current = computed(() => companies.value.find(({ company_id }) => company_id === selected.value) ?? companies.value[0] ?? null);
 const tab = computed({ get: () => current.value?.company_id ?? null, set: (id) => { selected.value = id; } });
+const may = computed(() => current.value?.may ?? {});
+const mayChange = computed(() => may.value.registrations === true || may.value.settings === true);
+/** Companies whose tax settings are not for this reader, named beside those that are, with what it takes. */
+const notShown = computed(() => (meta.value.withheld?.length > 0 ? t('admin.tax.notShown', {
+    companies: formatList(meta.value.withheld.map(({ company }) => asWritten(company)), locale.value), why: saidIn(meta.value.withheld_because, locale.value),
+}) : null));
 
 const categories = computed(() => (meta.value.categories ?? []).map((one) => ({ value: one.id, label: inLocale(one, 'label', locale.value) })));
 const categoryName = (id) => categories.value.find(({ value }) => value === id)?.label ?? id;
@@ -104,7 +115,7 @@ const columns = computed(() => [
     { key: 'rate', label: t('admin.tax.rate'), align: 'end' },
     { key: 'classification', label: t('admin.tax.odooSays') },
     { key: 'category', label: t('admin.tax.category') },
-    { key: 'actions', label: '' },
+    ...(may.value.settings === true ? [{ key: 'actions', label: '' }] : []),
 ]);
 
 const findings = computed(() => (checks.data.value?.data ?? []).map((finding, at) => ({
@@ -115,34 +126,48 @@ const findings = computed(() => (checks.data.value?.data ?? []).map((finding, at
     says: inLocale(finding, 'detail', locale.value),
 })));
 
+/** A change was agreed to, refused or taken back, and what holds now is the server's to say. */
+function changed() {
+    settings.load();
+    checks.load();
+}
+
 // Both answer with all of the settings, so the page shows what was saved and not what was typed.
 const dialog = useDialog((fresh) => { settings.data.value = fresh; checks.load(); });
 
 const changeSettings = () => {
-    const { company_id: company, settings: held } = current.value;
+    const { company_id: company, settings } = current.value;
+    const held = { ...settings, registration_state: settings.registration_state ?? 'unknown', reports_visible: settings.reports_visible ?? true };
+    /** The registration is one permission, and how the tax is divided and shown is another. */
+    const [registration, division] = [may.value.registrations === true, may.value.settings === true];
 
     dialog.ask({
         title: t('admin.tax.title'),
-        body: current.value.company,
+        body: `${current.value.company}. ${t('admin.tax.waitsFor')}`,
         size: 'lg',
-        held: { ...held, registration_state: held.registration_state ?? 'unknown', reports_visible: held.reports_visible ?? true },
+        held,
         fields: [
-            { key: 'registration_state', type: 'choice', label: t('admin.tax.registration'), options: states.value, required: true },
-            { key: 'registration_number', type: 'text', label: t('admin.tax.registrationNumber') },
-            { key: 'registered_from', type: 'date', label: t('admin.tax.registeredFrom') },
-            { key: 'registered_until', type: 'date', label: t('admin.tax.registeredUntil') },
-            { key: 'enabled_categories', type: 'several', label: t('admin.tax.enabledCategories'), options: categories.value },
-            { key: 'reports_visible', type: 'yes_no', label: t('admin.tax.reportsVisible'), required: true },
+            ...(registration ? [
+                { key: 'registration_state', type: 'choice', label: t('admin.tax.registration'), options: states.value, required: true },
+                { key: 'registration_number', type: 'text', label: t('admin.tax.registrationNumber') },
+                { key: 'registered_from', type: 'date', label: t('admin.tax.registeredFrom') },
+                { key: 'registered_until', type: 'date', label: t('admin.tax.registeredUntil') },
+            ] : []),
+            ...(division ? [
+                { key: 'enabled_categories', type: 'several', label: t('admin.tax.enabledCategories'), options: categories.value },
+                { key: 'reports_visible', type: 'yes_no', label: t('admin.tax.reportsVisible'), required: true },
+            ] : []),
             { key: 'note', type: 'long', label: t('admin.tax.note'), placeholder: t('admin.tax.notePlaceholder') },
         ],
-        send: (body) => taxApi.updateSettings(company, body),
+        // Both are always asked for, and the one that is not theirs goes back as it is.
+        send: (body) => taxApi.updateSettings(company, { registration_state: held.registration_state, reports_visible: held.reports_visible, ...body }),
     });
 };
 
 /** Only the lines Odoo's own record leaves open: the server works them out, and checks the answer against them. */
 const decide = (row) => dialog.ask({
     title: t('admin.tax.assignTitle'),
-    body: `${row.name}. ${t('admin.tax.assignHint')}`,
+    body: `${row.name}. ${t('admin.tax.assignHint')} ${t('admin.tax.waitsFor')}`,
     held: { category: row.category },
     fields: [
         {
@@ -159,11 +184,12 @@ const decide = (row) => dialog.ask({
 <template>
   <LegalPage :title="t('admin.tax.title')" :subtitle="t('admin.tax.lead')">
     <template #actions>
-      <UiButton v-if="current" variant="primary" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
+      <UiButton v-if="mayChange" variant="primary" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
     </template>
 
     <ResourceState :resource="settings" :rows="8">
-      <StateBlock v-if="!current" state="empty" />
+      <StateBlock v-if="!current && notShown" state="forbidden" :body="isolateFigures(notShown)" :retryable="false" />
+      <StateBlock v-else-if="!current" state="empty" />
       <template v-else>
         <SegmentedTabs v-if="companies.length > 1" v-model="tab" :options="companies.map((one) => ({ value: one.company_id, label: one.company }))" :aria-label="t('admin.tax.company')" />
 
@@ -176,6 +202,7 @@ const decide = (row) => dialog.ask({
             <p v-if="!current.settings.configured" class="note">{{ t('admin.tax.notConfigured') }}</p>
           </div>
         </PageSection>
+        <WaitingChanges :changes="current.waiting" :desk="taxApi.changes" @changed="changed" />
 
         <PageSection v-if="current.on_record" :title="t('admin.tax.kept.title')" :subtitle="inLocale(current.on_record, 'text', locale)">
           <div class="declared"><FactList :facts="kept" /></div>
@@ -205,6 +232,7 @@ const decide = (row) => dialog.ask({
             </template>
           </DataTable>
         </PageSection>
+        <p v-if="notShown" class="note">{{ isolateFigures(notShown) }}</p>
       </template>
     </ResourceState>
 

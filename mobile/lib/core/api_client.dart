@@ -78,6 +78,11 @@ class ApiException implements Exception {
   /// has ended, for one. Null for every other failure.
   String? get saidAtTheDoor => _doors.contains(code) ? message : null;
 
+  /// What the server says about something it keeps closed: which permission is missing, or why an
+  /// adviser was turned away. Null where it said nothing that a reader could act on.
+  String? get whyClosed =>
+      saidAtTheDoor ?? (isForbidden && payload['message_ar'] != null ? message : null);
+
   /// The token is good; its holder has not proved who they are lately.
   ///
   /// `EnsureRecentAuthentication` answers 403 with this code before an administrative act,
@@ -136,6 +141,13 @@ typedef ContractMismatch = void Function(ApiException error);
 /// behaviour this app had before the prompt existed: the 403 reaches the screen as itself.
 typedef ReauthRequired = Future<bool> Function(ApiException error);
 
+/// Told that the server refused what was asked for, before whoever asked is.
+///
+/// What somebody from outside may open can end while they have a page open, and being refused is how
+/// this app hears of it. The session is read again first, so that no page says that a permission is
+/// missing where an engagement has ended.
+typedef Forbidden = Future<void> Function(String path);
+
 /// Told what a policy of this platform had to say about something that went ahead.
 ///
 /// It is said beside the answer, which may be a file with no room in it for a sentence, so it is
@@ -154,6 +166,7 @@ class ApiClient {
     this.onUnauthenticated,
     this.onContractMismatch,
     this.onReauthRequired,
+    this.onForbidden,
     this.onAdvised,
     http.Client? inner,
   }) : _http = inner ?? http.Client();
@@ -166,6 +179,7 @@ class ApiClient {
 
   /// Raises the password prompt in front of an administrative act. See [ReauthRequired].
   final ReauthRequired? onReauthRequired;
+  final Forbidden? onForbidden;
   final Advised? onAdvised;
   final http.Client _http;
 
@@ -224,7 +238,7 @@ class ApiClient {
   /// The token goes in a header and never in the URL, so nothing that leaves the app through
   /// a share sheet can carry it.
   Future<DownloadHandle> openDownload(String path) =>
-      _guarded(() => _withReauth(() => _openDownload(path)));
+      _guarded(path, () => _withReauth(() => _openDownload(path)));
 
   Future<DownloadHandle> _openDownload(String path) async {
     final uri = _uri(path);
@@ -287,6 +301,7 @@ class ApiClient {
     required String filename,
     Map<String, String> fields = const {},
   }) => _guarded(
+    path,
     () => _withReauth(
       () => _upload(path, field: field, filePath: filePath, filename: filename, fields: fields),
     ),
@@ -335,6 +350,7 @@ class ApiClient {
     Map<String, dynamic>? body,
   }) async {
     return _guarded(
+      path,
       () => _withReauth(() async => _check(await _raw(method, path, query: query, body: body))),
     );
   }
@@ -381,10 +397,14 @@ class ApiClient {
   /// A declared contract that holds on the happy path and not on the unhappy one is not a
   /// contract, so this is the terminal wrap: an ApiException passes through as itself, and
   /// anything else leaves as `client` — the shape `AsyncViewState.refresh` already uses.
-  Future<T> _guarded<T>(Future<T> Function() body) async {
+  ///
+  /// A refusal passes through once everybody else who has to know of it does. One that only asks
+  /// for a password is not a refusal, whether or not the password was typed.
+  Future<T> _guarded<T>(String path, Future<T> Function() body) async {
     try {
       return await body();
-    } on ApiException {
+    } on ApiException catch (failure) {
+      if (failure.isForbidden && !failure.needsReauth) await onForbidden?.call(path);
       rethrow;
     } catch (cause) {
       throw ApiException(status: 500, code: 'client', message: '$cause');

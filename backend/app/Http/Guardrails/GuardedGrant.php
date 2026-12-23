@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Guardrails;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
@@ -20,6 +21,7 @@ use App\Domain\Legal\Status\EvidenceRegister;
 use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Support\AskedEngagement;
 use App\Models\Approval;
+use App\Models\CashFlowAssumption;
 use App\Models\ClosingPeriod;
 use App\Models\ConsolidationGroup;
 use App\Models\LegalAdviceReview;
@@ -28,7 +30,10 @@ use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
+use App\Models\ReorderDecision;
 use App\Models\User;
+use App\Providers\Intelligence\BuyingDecisions;
+use App\Providers\Intelligence\PlannedCashDecisions;
 use Illuminate\Http\Request;
 use LogicException;
 
@@ -38,8 +43,8 @@ use LogicException;
  * Most are granted on the approvals page. A few are granted on the page of the record they are
  * about, because that is what the person deciding is looking at: the evidence for a duty, a status
  * put by hand, the two signatures on a close and on a filing, an adviser's engagement, their name
- * under a version, the papers of a room, how a company's tax is set up and what the reports of a
- * group rest on. It is the same grant, so it meets the same policy.
+ * under a version, the papers of a room, how a company's tax is set up, what the reports of a group
+ * rest on, money somebody plans for and what to buy. It is the same grant, so it meets the same policy.
  *
  * Null where nothing would be granted, or not by this person. The controller then answers.
  */
@@ -51,6 +56,8 @@ final class GuardedGrant
         private readonly RoomReleases $rooms,
         private readonly ReadableBooks $books,
         private readonly Papers $papers,
+        private readonly CompanyContext $companies,
+        private readonly BuyingDecisions $buying,
     ) {}
 
     /** @param  string|null  $operation  what is granted, where the route is about a record and not an approval */
@@ -66,6 +73,14 @@ final class GuardedGrant
 
         if ($operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL) {
             return $this->ofARoom($request, $user);
+        }
+
+        if ($operation === ApprovalOperation::PLANNED_CASH_APPROVE) {
+            return $this->ofAPlan($request, $user);
+        }
+
+        if ($operation === ApprovalOperation::REORDER_APPROVE) {
+            return $this->ofAPurchase($request, $user);
         }
 
         $approval = match ($operation) {
@@ -212,6 +227,55 @@ final class GuardedGrant
         );
     }
 
+    /**
+     * Read from the plan and not from its request, which one entered before plans were asked for has
+     * not got: approving it raises that and grants it.
+     */
+    private function ofAPlan(Request $request, User $user): ?GuardrailAttempt
+    {
+        $plan = $request->input('status') !== CashFlowAssumption::APPROVED ? null : CashFlowAssumption::query()
+            ->whereIn('company_id', $this->companies->ids())->where('status', CashFlowAssumption::PROPOSED)
+            ->find((int) $request->route('assumption'));
+        $asked = $plan?->approval_id === null ? null : Approval::query()->pending()->find($plan->approval_id);
+
+        return $plan === null || ! $this->mayGrant($user, ApprovalOperation::PLANNED_CASH_APPROVE, $asked) ? null : self::grant(
+            $user,
+            ApprovalOperation::PLANNED_CASH_APPROVE,
+            'planned_cash:'.$plan->id,
+            ApprovalDigest::of(PlannedCashDecisions::asked($plan)),
+            [(int) $plan->company_id],
+            [],
+            $asked === null ? null : (int) $asked->id,
+        );
+    }
+
+    /**
+     * What waits on this product, or what was typed where nothing does: whoever decides alone asks and
+     * grants in one act. Marking something as ordered approves it too, where nobody did before.
+     */
+    private function ofAPurchase(Request $request, User $user): ?GuardrailAttempt
+    {
+        $typed = $request->only(['company', 'product', 'status', 'against_quantity', 'reference']);
+        [$company, $product] = [(int) ($typed['company'] ?? 0), (int) ($typed['product'] ?? 0)];
+
+        if (! in_array($typed['status'] ?? null, [ReorderDecision::APPROVED, ReorderDecision::ORDERED], true)
+            || $product < 1 || ! in_array($company, $this->companies->ids(), true)) {
+            return null;
+        }
+
+        $asked = $this->buying->waitingAt([$company], [$product])->first();
+
+        return ! $this->mayGrant($user, ApprovalOperation::REORDER_APPROVE, $asked) ? null : self::grant(
+            $user,
+            ApprovalOperation::REORDER_APPROVE,
+            $asked === null ? 'reorder:'.$company.':'.$product : 'approval:'.$asked->id,
+            $asked === null ? ApprovalDigest::of(array_map(static fn (mixed $one): string => is_scalar($one) ? (string) $one : '', $typed)) : (string) $asked->payload_digest,
+            [$company],
+            [],
+            $asked === null ? null : (int) $asked->id,
+        );
+    }
+
     /** The signature an adviser was asked for, which waits on the question itself. */
     private static function behindAReview(Request $request, string $operation): ?Approval
     {
@@ -254,13 +318,15 @@ final class GuardedGrant
             : null;
     }
 
-    /** With no request there yet, whoever grants it is also the one who asks. */
+    /**
+     * Whoever could not say yes to it is told what stops them, and nothing of a policy. With no request
+     * there yet, whoever grants it is also the one who asks.
+     */
     private function mayGrant(User $user, string $operation, ?Approval $asked): bool
     {
-        $may = $asked === null ? $this->approvals->mayDecide($user, $operation) : $this->approvals->mayDecideThis($user, $asked);
-        $askedByThem = $asked === null || (int) $asked->requested_by === (int) $user->id;
-
-        return $may && ! ($askedByThem && ApprovalOperation::needsASecondPerson($operation));
+        return $asked === null
+            ? $this->approvals->mayDecide($user, $operation) && ! ApprovalOperation::needsASecondPerson($operation)
+            : $this->approvals->mayAnswer($user, $asked);
     }
 
     /**

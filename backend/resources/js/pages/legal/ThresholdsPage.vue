@@ -23,6 +23,7 @@ import { legal as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { formatBucket, formatDateRange } from '../../lib/format.js';
 import { formatPercent } from '../../lib/money.js';
@@ -30,6 +31,7 @@ import { windowText } from '../../lib/measuredOver.js';
 import { limitRows, nearestLimit } from '../../lib/thresholds.js';
 
 const { t, tn, locale } = useI18n();
+const registrations = useOpenable()({ name: 'legal.taxRegistrations' });
 
 const position = useEntityResource((entity, signal) => api.thresholds(entity, signal));
 const forecast = useEntityResource((entity, signal) => api.thresholdForecast(entity, signal));
@@ -145,7 +147,7 @@ const method = computed(() => {
           <p v-if="nearest.crossed" class="limit__line">{{ meta.crossing_note }}</p>
           <p v-else-if="nearest.state === 'near'" class="limit__line">{{ isolateFigures(meta.near_note) }}</p>
           <p v-else-if="reasonFor(nearest) && !saidByFigure(nearest)" class="limit__line">{{ reasonFor(nearest) }}</p>
-          <p class="limit__line"><router-link class="limit__link" :to="{ name: 'legal.taxRegistrations' }">{{ t('legal.threshold.openRegistrations') }}</router-link></p>
+          <p v-if="registrations" class="limit__line"><router-link class="limit__link" :to="registrations">{{ t('legal.threshold.openRegistrations') }}</router-link></p>
         </LeadFigure>
 
         <PageSection v-if="others.length > 0" :title="t('legal.threshold.others')" framed>

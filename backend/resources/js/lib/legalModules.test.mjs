@@ -70,14 +70,18 @@ test('a reader is offered what they may open and nothing else', () => {
     const offered = reader.flatMap((g) => g.pages).map((p) => p.key);
 
     assert.ok(offered.includes('entities'));
-    assert.ok(!offered.includes('tax'), 'the tax settings ask for the administration pair');
+    for (const page of ['tax', 'taxPosition', 'otherTaxes', 'taxLedger', 'taxRegistrations']) assert.ok(!offered.includes(page), `${page} asks for a permission on tax`);
 
-    // Half of the pair is not the pair.
-    assert.deepEqual(legalNavigation((key) => key === 'admin.manage_settings', '/legal/tax'), []);
+    // One of the three it asks for is not the three, and neither are two.
+    const settings = ['finance.view', 'finance.view_tax', 'tax.view_registrations'];
+    for (const one of settings) {
+        assert.deepEqual(legalNavigation((key) => key === one, '/legal/tax'), []);
+        assert.deepEqual(legalNavigation((key) => key !== one && settings.includes(key), '/legal/tax'), []);
+    }
 
     // A group is entered by the first page inside it that opens.
-    const admin = legalNavigation((key) => key.startsWith('admin.'), '/legal/tax');
-    assert.deepEqual(admin.map((g) => [g.key, g.to]), [['tax', '/legal/tax']]);
+    const finance = legalNavigation((key) => settings.includes(key), '/legal/tax');
+    assert.deepEqual(finance.map((g) => [g.key, g.to]), [['tax', '/legal/tax']]);
 });
 
 test('a part that is turned off is not offered, and neither is a group with nothing left in it', () => {
@@ -108,4 +112,15 @@ test('the main navigation has one way in, and no second place for tax or audit w
 
     // Inside the center there is one page for the books and one for each tax question.
     assert.deepEqual(LEGAL_MODULES.filter((m) => m.group === 'audit' && m.key === 'audit').map((m) => m.to), ['/legal/audit']);
+});
+
+test('the main navigation has one assistant, and the legal one is a page inside the center', () => {
+    const sideNav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
+    const entries = [...sideNav.matchAll(/\{ to: '([^']+)'/g)].map((m) => m[1]);
+
+    assert.deepEqual(entries.filter((to) => /assist|workspace|\/ask|\/ai$|chat|review/.test(to)), ['/assistant', '/admin/ai']);
+    assert.match(router, /path: '\/assistant',\s*name: 'assistant',[^}]*AssistantPage\.vue/);
+
+    // Its reviews and its history are tabs of the one page, which the test above holds to the routes.
+    assert.deepEqual(LEGAL_MODULES.filter(({ to }) => /assist|workspace|ask|chat/.test(to)).map(({ to }) => to), ['/legal/workspace']);
 });

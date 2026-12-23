@@ -120,7 +120,7 @@ final readonly class StatusOverrides
                 return [null, $problems];
             }
 
-            [$approval, $problems] = $this->gate->consume($approval->id, $by, self::payload($row), 'override:'.$row->id);
+            [$approval, $problems] = $this->gate->consume(ApprovalOperation::STATUS_OVERRIDE, $approval->id, $by, self::payload($row), 'override:'.$row->id);
 
             if (! $approval instanceof Approval) {
                 return [null, $problems];

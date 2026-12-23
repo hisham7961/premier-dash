@@ -118,6 +118,12 @@ class LegalEntity extends Model
         return $query->where('kind', self::KIND_PLANNED);
     }
 
+    /** By the name of its legal form, however it was capitalised when it was written down. */
+    public function scopeOfForm(Builder $query, string $form): Builder
+    {
+        return $query->whereRaw('lower(entity_form) = ?', [mb_strtolower(trim($form))]);
+    }
+
     /** Still a going concern: not dissolved, not a draft nobody finished entering. */
     public function scopeLive(Builder $query): Builder
     {

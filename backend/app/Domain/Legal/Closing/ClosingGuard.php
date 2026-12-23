@@ -6,12 +6,15 @@ namespace App\Domain\Legal\Closing;
 
 use App\Domain\Access\CompanyContext;
 use App\Models\ClosingPeriod;
+use App\Models\ClosingVersion;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Whether a period may be written to, and what a write does to its state.
+ * Whether a period may be written to and by whom, and what a write does to its state.
  *
  * Shared by everything that records something against a close, so that no way in forgets that a
- * signed period is read-only.
+ * signed period is read-only, or that whoever reviews or approves a period does not work on it.
  */
 final readonly class ClosingGuard
 {
@@ -24,20 +27,37 @@ final readonly class ClosingGuard
      * The problems common to every write against a period.
      *
      * An approved period is read-only: work recorded against it would change the thing the approval
-     * describes. Reopen it first, which is an act with a reason. The exception is an approval the
-     * books have already moved out from under. Nobody has to reopen what is no longer signed.
+     * describes. Have it opened again first, which is an act with a reason. The exception is an
+     * approval the books have already moved out from under. Nobody has to reopen what is no longer
+     * signed.
      *
+     * @param  User|null  $worker  whoever is about to do some of the work, and null for an act that is
+     *                             none of it
      * @return list<string>
      */
-    public function problemsWriting(ClosingPeriod $period): array
+    public function problemsWriting(ClosingPeriod $period, ?User $worker = null): array
     {
         if (! $this->companies->isGranted((int) $period->company_id)) {
             return ['unknown:company'];
         }
 
-        return $period->isApproved() && $this->readiness->approvalStillStands($period)
-            ? ['period_is_approved']
-            : [];
+        if ($period->isApproved() && $this->readiness->approvalStillStands($period)) {
+            return ['period_is_approved'];
+        }
+
+        return array_values(array_filter([$worker === null ? null : ClosingDuties::whyNotPrepare($period, $worker)]));
+    }
+
+    /**
+     * Put this person among those who prepared the period, and move it along with what they did.
+     *
+     * @return array<string, mixed> what to add to the act's audit entry
+     */
+    public function worked(ClosingPeriod $period, User $by, string $towards = ClosingLifecycle::IN_PROGRESS): array
+    {
+        $this->remember($period, $by);
+
+        return $this->carry($period, $towards);
     }
 
     /**
@@ -56,8 +76,13 @@ final readonly class ClosingGuard
 
         if ($period->isApproved()) {
             $period->forceFill(['status' => ClosingLifecycle::LAPSED_APPROVAL_RETURNS_TO])->save();
+            $ended = ClosingVersions::end($period, ClosingVersion::FIGURES_MOVED);
 
-            return ['period_status' => ClosingLifecycle::LAPSED_APPROVAL_RETURNS_TO, 'approval_lapsed' => true];
+            return [
+                'period_status' => ClosingLifecycle::LAPSED_APPROVAL_RETURNS_TO,
+                'approval_lapsed' => true,
+                'ended_version' => $ended?->number,
+            ];
         }
 
         $from = $towards === ClosingLifecycle::IN_PROGRESS
@@ -71,5 +96,27 @@ final readonly class ClosingGuard
         $period->forceFill(['status' => $towards])->save();
 
         return ['period_status' => $towards];
+    }
+
+    /**
+     * Among those who prepared it from now on. Added where the list stands, so that two people who work
+     * at the same moment are both on it.
+     */
+    public function remember(ClosingPeriod $period, User $by): void
+    {
+        $person = (int) $by->id;
+
+        if (in_array($person, $period->preparers(), true)) {
+            return;
+        }
+
+        DB::table('legal_closing_periods')
+            ->where('company_id', $period->company_id)
+            ->where('id', $period->id)
+            ->whereRaw('not prepared_by @> to_jsonb(?::bigint)', [$person])
+            ->update(['prepared_by' => DB::raw("prepared_by || to_jsonb({$person}::bigint)")]);
+
+        // As it is in the table now, so that saving the row for another reason does not write a list back.
+        $period->forceFill(['prepared_by' => [...$period->preparers(), $person]])->syncOriginalAttribute('prepared_by');
     }
 }

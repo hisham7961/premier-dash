@@ -98,13 +98,14 @@ class _Room {
         ],
       ),
       _standing(context),
-      _papers(context),
+      // Above what is shared, so that it was read before a paper is put in or a link is made.
       if (_live)
         NoteBox(
           tone: Urgency.warning,
           title: t('limits'),
           lines: [?saidIn(strings, _meta['limits'])],
         ),
+      _papers(context),
       _links(context),
       FoldedParts([
         (
@@ -129,6 +130,17 @@ class _Room {
           note: t('end.note'),
           foot: ActRow([RecordAct.asking(t('end.title'), () => endRoomSheet(strings, desk, room))]),
         ),
+    ];
+  }
+
+  /// What was released stays open while more is asked for: more papers, a later day, or both.
+  List<String> _alsoAsked(Json? waiting) {
+    if (waiting == null || !_released) return const [];
+    final later = waiting['until'] != null && waiting['until'] != room['until'];
+
+    return [
+      if (!later || notReleased(room).isNotEmpty) 'lead.waitingAgain',
+      if (later) 'lead.waitingLater',
     ];
   }
 
@@ -171,9 +183,13 @@ class _Room {
               child: roomState(strings, room, waits: waiting != null),
             ),
             ProseText(why),
-            // What was released stays open while more is asked for.
-            if (waiting != null && _released)
-              ProseText(t('lead.waitingAgain', whoAndAt(waiting['asked_by'], waiting['asked_at']))),
+            for (final asked in _alsoAsked(waiting))
+              ProseText(
+                t(asked, {
+                  ...whoAndAt(waiting?['asked_by'], waiting?['asked_at']),
+                  'date': day(waiting?['until']),
+                }),
+              ),
             if (room['ended_reason'] case final reason?) QuoteText('$reason'),
           ],
         ),

@@ -1,9 +1,11 @@
-/// The documents one closing rests on, who reviews and signs it, and the file for an auditor.
+/// The documents one closing rests on, who takes which part of it, what was signed, and the file for an
+/// auditor.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../models/closing.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
@@ -76,7 +78,7 @@ class ClosingPapers extends StatelessWidget {
   }
 }
 
-/// Who reviews it, everything that was asked and signed on it, and the package.
+/// Who takes which part, everything that was asked and signed on it, and the package.
 class ClosingSignatures extends StatelessWidget {
   const ClosingSignatures({super.key, required this.desk, required this.one});
 
@@ -86,36 +88,15 @@ class ClosingSignatures extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final approval = mapOf(mapOf(one['readiness'])['approval']);
-    final reviewer = mapOrNull(approval['reviewer']);
-    final chain = rowsOf(approval['chain']);
-    String said(String key, [Json? args]) => strings('legal.closing.signing.$key', args);
+    final chain = chainOf(mapOf(one['readiness']));
+    final acts = ClosingActs(context, desk, one);
+    String said(String key) => strings('legal.closing.signing.$key');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        Panel(
-          title: said('reviewer'),
-          rows: [
-            RecordRow(
-              title: reviewer == null ? said('nobody') : named(reviewer['name']),
-              quiet: reviewer == null,
-              lines: [
-                reviewer == null
-                    ? said('nobodyNote')
-                    : said('named', {
-                        'name': named(reviewer['assigned_by']),
-                        'date': isolated(formats.dateTime('${reviewer['assigned_at'] ?? ''}')),
-                      }),
-              ],
-            ),
-          ],
-          foot: mapOf(one['may'])['work'] == true
-              ? ActRow([ClosingActs(context, desk, one).nameReviewer])
-              : null,
-        ),
+        _Shares(one, acts: acts),
         Panel(
           title: said('chain'),
           rows: [
@@ -124,8 +105,9 @@ class ClosingSignatures extends StatelessWidget {
               SignatureRow(
                 row,
                 words: 'legal.closing.signing',
-                name: said('${row['operation']}'.endsWith('approve') ? 'approval' : 'review'),
-                stands: row['binds_current_state'] == true,
+                name: inLanguage(strings, row['label'], row['label_ar']) ?? '${row['operation']}',
+                stands: coversTheFigures(row) ? row['binds_current_state'] == true : null,
+                acts: [if (acts.mayTakeBack(row)) acts.takeBack(idOf(row['id']), row['about'])],
               ),
           ],
         ),
@@ -138,6 +120,83 @@ class ClosingSignatures extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// Who prepares, reviews and approves one period: who did it, who could, and why this reader may not.
+///
+/// A name here is an answer to "whom do I ask", so the parts still to come name everybody who could
+/// take them, and one that nobody is left for says that instead.
+class _Shares extends StatelessWidget {
+  const _Shares(this.one, {required this.acts});
+
+  final Json one;
+  final ClosingActs acts;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Panel(
+      title: strings('legal.closing.parts.title'),
+      note: strings('legal.closing.parts.note'),
+      rows: [for (final part in rowsOf(one['steps'])) _share(context, strings, part)],
+    );
+  }
+
+  Widget _share(BuildContext context, Strings strings, Json part) {
+    String said(String key, [Json? args]) => strings('legal.closing.parts.$key', args);
+    final step = '${part['step']}';
+    final state = '${part['state']}';
+    final done = state == 'done';
+    final by = [for (final who in rowsOf(part['done_by'])) who['name']];
+
+    return RecordRow(
+      title: said(step),
+      end: StateChip(said('state.$state'), switch (state) {
+        'done' => Signal.positive,
+        'now' => Signal.info,
+        _ => Signal.none,
+      }),
+      lines: [
+        if (by.isNotEmpty)
+          said(step == 'approve' && !done ? 'first' : 'done.$step', {'names': someOf(strings, by)}),
+        if (!done) ...[
+          if (((part['takes'] as num?) ?? 1) > 1 && by.isEmpty) said('takesTwo'),
+          _whoIsLeft(context, strings, part),
+          _kept(strings, part),
+        ],
+      ],
+      children: [
+        if (step == 'review' && !done && mapOf(one['may'])['work'] == true)
+          ActRow([acts.nameReviewer]),
+      ],
+    );
+  }
+
+  String _whoIsLeft(BuildContext context, Strings strings, Json part) {
+    String said(String key, [Json? args]) => strings('legal.closing.parts.$key', args);
+    final reviewer = mapOrNull(mapOf(mapOf(one['readiness'])['approval'])['reviewer']);
+    final could = listOf(part['could']);
+
+    if (part['step'] == 'review' && reviewer != null) {
+      return said('named', {
+        'name': named(reviewer['name']),
+        'by': named(reviewer['assigned_by']),
+        'date': isolated(formatsOf(context).date('${reviewer['assigned_at'] ?? ''}')),
+      });
+    }
+
+    return could.isEmpty ? said('nobody') : said('could', {'names': someOf(strings, could)});
+  }
+
+  /// What keeps this reader from it. That they have another part in the period is told beforehand; that
+  /// they lack the permission only once it is somebody's turn.
+  String? _kept(Strings strings, Json part) {
+    final why = mapOrNull(part['why_not']);
+    final told = part['state'] == 'now' || '${why?['code']}'.startsWith('you_');
+
+    return why == null || !told ? null : inLanguage(strings, why['en'], why['ar']);
   }
 }
 
@@ -157,6 +216,13 @@ class _Packages extends StatelessWidget {
     final made = rowsOf(answer['packages']);
     String said(String key, [Json? args]) => strings('legal.closing.packages.$key', args);
     String label(Json row) => inLanguage(strings, row['label'], row['label_ar']) ?? '';
+    // Which version of the period its figures are, once there has been more than one.
+    String name(Json row) => row['version'] == null || ((one['version'] as num?) ?? 1) <= 1
+        ? label(row)
+        : said('ofVersion', {
+            'what': label(row),
+            'n': isolated(formatsOf(context).count(row['version'] as num)),
+          });
 
     // A close of a month is no annual report, and nobody has to be told that.
     final not = [
@@ -183,7 +249,7 @@ class _Packages extends StatelessWidget {
       note: said('note'),
       rows: [
         if (made.isEmpty) NothingYet(said('none')),
-        for (final row in made) _package(context, strings, row, label(row)),
+        for (final row in made) _package(context, strings, row, name(row)),
       ],
       foot: not.isEmpty && ready.isEmpty
           ? null
@@ -219,7 +285,8 @@ class _Packages extends StatelessWidget {
         inLanguage(strings, row['overtaken_because'], row['overtaken_because_ar']),
         if (stands && row['made_from_approved_figures'] != true) said('unapproved'),
         if (row['kept'] != true) said('gone'),
-        if (row['withheld'] == true) said('withheld'),
+        if (row['withheld'] == true)
+          [said('withheld'), ?wordsIn(strings, row['withheld_because'])].join('. '),
       ],
       children: [
         if (row['download_url'] != null)

@@ -25,6 +25,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ClosesBooks;
@@ -92,7 +93,9 @@ final class ClosingPackageTest extends TestCase
 
         self::assertSame($package['content_digest'], $manifest['content_digest']);
         self::assertSame($package['figures_digest'], $manifest['made_from']['figures']);
-        self::assertSame($this->owner->name, $manifest['approval']['decided_by']);
+        // Whoever prepared it is not whose name is on it.
+        self::assertSame($this->closer($id, Permissions::LEGAL_APPROVE_CLOSING)->name, $manifest['approval']['decided_by']);
+        self::assertSame(['number' => 1, 'stands' => true], $manifest['version']);
         self::assertSame(
             ['contents', 'checklist', 'ledger-checks', 'data-asked-for', 'trial-balance', 'balance-sheet', 'profit-and-loss',
                 'cash-flow-statement', 'bank-and-cash', 'tax', 'tax-working-paper', 'rules-in-force', 'how-the-tax-was-worked-out',
@@ -210,7 +213,6 @@ final class ClosingPackageTest extends TestCase
     {
         $id = $this->november();
         $package = $this->make($id, 'audit_package');
-        $before = Storage::disk('local')->get((string) ReportExport::query()->sole()->file_path);
 
         $this->document($this->company, '2026-11-20', '400.000', '20.000');
         $this->booksRead($this->company, '2026-12-10 05:00:00');
@@ -219,8 +221,19 @@ final class ClosingPackageTest extends TestCase
         self::assertFalse($listed['stands']);
         self::assertSame('The books or the checklist changed after this was made.', $listed['overtaken_because']);
 
+        // The next one is made from the figures as they are now.
+        self::assertNotSame($package['figures_digest'], $this->make($id, 'audit_package')['figures_digest']);
+    }
+
+    #[Test]
+    public function a_package_is_marked_once_its_period_is_opened_again(): void
+    {
+        $id = $this->november();
+        $package = $this->make($id, 'audit_package');
+        $before = Storage::disk('local')->get((string) ReportExport::query()->sole()->file_path);
+
         $this->travel(1)->hours();
-        $this->callAs($this->owner, 'POST', self::URL.$id.'/reopening', ['reason' => 'A late invoice.'])->assertOk();
+        $this->reopenPeriod($this->owner, $id, 'A late invoice.');
 
         $listed = $this->listed($id)['packages'][0];
         self::assertFalse($listed['stands']);
@@ -233,8 +246,19 @@ final class ClosingPackageTest extends TestCase
         $sent = $this->callAs($this->owner, 'GET', (string) $listed['download_url'])->assertOk();
         self::assertSame($before, $sent->streamedContent());
 
-        // The next one is made from the figures as they are now.
+        // And one can still be made of what was signed then. It says that it is that, on every file.
+        $this->document($this->company, '2026-11-20', '400.000', '20.000');
+        $then = $this->callAs($this->owner, 'POST', self::URL.$id.'/packages', ['kind' => 'audit_package', 'version' => 1])->assertCreated()->json('data');
+        self::assertSame($package['figures_digest'], $then['figures_digest']);
+        self::assertSame([1, false], [$then['version'], $then['stands']]);
+
+        foreach ($this->opened($then) as $name => $contents) {
+            self::assertStringContainsString($name === 'manifest.json' ? '"stands": false' : 'This is version 1 of the period as it was approved on', $contents, $name);
+        }
+
         self::assertNotSame($package['figures_digest'], $this->make($id, 'audit_package')['figures_digest']);
+        $this->callAs($this->owner, 'POST', self::URL.$id.'/packages', ['kind' => 'audit_package', 'version' => 2])
+            ->assertStatus(422)->assertJsonPath('problems', ['unknown:version']);
     }
 
     #[Test]
@@ -360,6 +384,40 @@ final class ClosingPackageTest extends TestCase
         self::assertSame($package['content_digest'], $this->make($id, 'annual_report')['content_digest']);
     }
 
+    /** The rest of the report is theirs. What is not in it, and which permission it takes, is said in it. */
+    #[Test]
+    public function an_annual_report_leaves_tax_numbers_out_for_whoever_may_not_take_them_along(): void
+    {
+        $this->entityOnRecord();
+        $entity = (int) LegalEntity::query()->withoutLegalEntityScope()->sole()->id;
+        LegalEntity::query()->withoutLegalEntityScope()->whereKey($entity)->update(['tax_identification_number' => 'TAX-778']);
+
+        foreach (['vat' => 'VAT-779', 'commercial_licence' => 'LIC-780'] as $kind => $number) {
+            DB::table('legal_entity_registrations')->insert([
+                'legal_entity_id' => $entity, 'kind' => $kind, 'number' => $number, 'status' => 'active', 'provenance' => 'asserted', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $this->travelTo(CarbonImmutable::parse('2027-02-10 09:00:00', 'Asia/Kuwait'));
+        $this->booksRead($this->company, '2027-02-09 22:00:00');
+        $id = $this->openedPeriod($this->owner, $this->company, ClosingScope::YEAR, '2026-11-15');
+        $says = fn (User $by): string => implode("\n", $this->opened($this->make($id, 'annual_report', $by)));
+        $whole = $says($this->owner);
+
+        foreach (['TAX-778', 'VAT-779', 'LIC-780'] as $number) {
+            self::assertStringContainsString($number, $whole);
+        }
+
+        foreach ([Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_EXPORT] as $permission) {
+            $part = $says($this->userWith(array_values(array_diff(Permissions::all(), [$permission])), [(int) $this->company->id]));
+
+            self::assertStringNotContainsString('TAX-778', $part, $permission);
+            self::assertStringNotContainsString('VAT-779', $part, $permission);
+            self::assertStringContainsString('LIC-780', $part, $permission);
+            self::assertStringContainsString(Permissions::catalogue()[$permission][1], $part);
+        }
+    }
+
     #[Test]
     public function part_of_a_year_is_not_an_annual_report(): void
     {
@@ -397,9 +455,9 @@ final class ClosingPackageTest extends TestCase
     }
 
     /** @return array<string, mixed> */
-    private function make(int $period, string $kind): array
+    private function make(int $period, string $kind, ?User $by = null): array
     {
-        return $this->callAs($this->owner, 'POST', self::URL.$period.'/packages', ['kind' => $kind])->assertCreated()->json('data');
+        return $this->callAs($by ?? $this->owner, 'POST', self::URL.$period.'/packages', ['kind' => $kind])->assertCreated()->json('data');
     }
 
     /** @return array<string, mixed> */

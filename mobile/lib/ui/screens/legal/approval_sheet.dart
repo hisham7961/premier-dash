@@ -25,6 +25,37 @@ import 'paper_pieces.dart';
 /// Whether a request is about sending one of our letters, which has a page of its own.
 bool isAboutLetter(Json request) => request['operation'] == 'legal.correspondence.send';
 
+/// How a request stands. An approval somebody took back was given and no longer counts.
+Object? standingOf(Json request) =>
+    request['taken_back'] == null ? request['status'] : 'taken_back';
+
+/// Why a request that waits is not this reader's to decide: what the act itself says, or whichever of
+/// the two general reasons it is.
+String whyNotYours(Strings strings, Json request) {
+  final why = mapOrNull(request['why_not_yours']);
+
+  return inLanguage(strings, why?['en'], why?['ar']) ??
+      strings(
+        request['is_mine'] == true && request['needs_a_second_person'] == true
+            ? 'legal.approval.needsSomebodyElse'
+            : 'legal.approval.notYours',
+      );
+}
+
+/// Who took an approval back and when, or null where it still counts.
+String? takenBackBy(BuildContext context, Json request) {
+  final undone = mapOrNull(request['taken_back']);
+  if (undone == null) return null;
+  final when = isolated(formatsOf(context).dateTime('${undone['at'] ?? ''}'));
+
+  return undone['by'] == null
+      ? Strings.of(context)('legal.approval.closed.taken_backPlain', {'when': when})
+      : Strings.of(context)('legal.approval.closed.taken_back', {
+          'who': named(undone['by']),
+          'when': when,
+        });
+}
+
 class ApprovalChip extends StatelessWidget {
   const ApprovalChip(this.status, {super.key, this.strayed = false});
 
@@ -52,7 +83,8 @@ class ApprovalChip extends StatelessWidget {
 
 typedef _Asked = ({Json request, Desk? desk, Json? authority});
 
-/// Answers true once a decision was recorded.
+/// Answers true once a decision was recorded, or the address of what the request is about where the
+/// reader goes on to that. Whoever opened it takes them there.
 class ApprovalSheet extends StatefulWidget {
   const ApprovalSheet({
     super.key,
@@ -66,7 +98,7 @@ class ApprovalSheet extends StatefulWidget {
   final FiltersController filters;
   final int id;
 
-  /// Whose request it is, where the page it is opened from knows.
+  /// Whose request it is, where it is opened from the page of what it is about.
   final Desk? desk;
 
   @override
@@ -104,6 +136,26 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
     if (await act(() => decision(gate, widget.id)) && mounted) Navigator.of(context).pop(true);
   }
 
+  /// Asks why first: the reason stays on record beside the approval it ends.
+  Future<void> _takeBack() async {
+    final strings = Strings.of(context);
+    final gate = LegalRepository(widget.auth.api);
+    final done = await showSheet<Object>(
+      context,
+      FormSheet(
+        title: strings('legal.approval.takeBack'),
+        action: strings('legal.approval.takeBack'),
+        body: strings('legal.approval.takeBackBody'),
+        danger: true,
+        asks: (_) => [
+          FormAsk.words('reason', strings('legal.approval.whyTakeBack'), required: true, lines: 3),
+        ],
+        send: (answers) => gate.takeBackApproval(widget.id, reason: '${answers['reason']}'.trim()),
+      ),
+    );
+    if (done != null && mounted) Navigator.of(context).pop(true);
+  }
+
   String? _typed(String words) => words.trim().isEmpty ? null : words.trim();
 
   @override
@@ -114,6 +166,7 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
     final waits = request?['status'] == 'pending';
     final mayDecide = waits && request?['may_decide'] == true;
     final isMine = waits && request?['is_mine'] == true;
+    final mayTakeBack = request?['may_take_back'] == true;
     final seen = '${request?['payload_digest']}';
 
     return Padding(
@@ -137,8 +190,12 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
                   AsyncSection<_Asked>(
                     load: _ask,
                     rows: 4,
-                    builder: (context, asked) =>
-                        _Asking(asked, auth: widget.auth, filters: widget.filters),
+                    builder: (context, asked) => _Asking(
+                      asked,
+                      auth: widget.auth,
+                      filters: widget.filters,
+                      fromRecord: widget.desk != null,
+                    ),
                   ),
                   if (mayDecide || isMine) ...[
                     const SizedBox(height: 16),
@@ -158,19 +215,20 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
                   ],
                   if (waits && !mayDecide) ...[
                     const SizedBox(height: 12),
-                    ProseText(
-                      strings(
-                        isMine && request?['needs_a_second_person'] == true
-                            ? 'legal.approval.needsSomebodyElse'
-                            : 'legal.approval.notYours',
-                      ),
-                      style: theme.textTheme.bodyMedium,
-                    ),
+                    ProseText(whyNotYours(strings, request!), style: theme.textTheme.bodyMedium),
                   ],
                   if (refusals.isNotEmpty) ...[const SizedBox(height: 12), RefusalNote(refusals)],
                 ],
               ),
             ),
+            if (mayTakeBack)
+              ReachBar(
+                onSheet: true,
+                child: TextButton(
+                  onPressed: _takeBack,
+                  child: Text(strings('legal.approval.takeBack')),
+                ),
+              ),
             if (mayDecide || isMine)
               ReachBar(
                 onSheet: true,
@@ -243,11 +301,14 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
 
 /// Who asked, what for, and what became of it so far.
 class _Asking extends StatelessWidget {
-  const _Asking(this.asked, {required this.auth, required this.filters});
+  const _Asking(this.asked, {required this.auth, required this.filters, required this.fromRecord});
 
   final _Asked asked;
   final AuthController auth;
   final FiltersController filters;
+
+  /// The page of what it is about is the one beneath.
+  final bool fromRecord;
 
   @override
   Widget build(BuildContext context) {
@@ -257,11 +318,15 @@ class _Asking extends StatelessWidget {
     final (:request, :desk, :authority) = asked;
     final payload = mapOrNull(request['payload']);
     final letter = desk == null ? null : payload;
+    final record = fromRecord ? null : request['record'] as String?;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(alignment: AlignmentDirectional.centerStart, child: ApprovalChip(request['status'])),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ApprovalChip(standingOf(request)),
+        ),
         const SizedBox(height: 8),
         ProseText(
           strings('legal.letter.approval.askedBy', {
@@ -270,9 +335,19 @@ class _Asking extends StatelessWidget {
           }),
           style: theme.textTheme.bodyMedium,
         ),
+        if (legalLink(context, record, auth: auth, filters: filters) != null)
+          LinkText(
+            strings(isAboutLetter(request) ? 'legal.letter.openOne' : 'legal.approval.openRecord'),
+            onTap: () => Navigator.of(context).pop(record),
+          ),
         if (request['request_note'] case final note?) ...[
           const SizedBox(height: 8),
           QuoteText('$note'),
+        ],
+        if (takenBackBy(context, request) case final words?) ...[
+          const SizedBox(height: 8),
+          ProseText(words, style: theme.textTheme.bodyMedium),
+          if (mapOf(request['taken_back'])['reason'] case final reason?) QuoteText('$reason'),
         ],
         const SizedBox(height: 16),
         if (letter != null)
@@ -316,6 +391,9 @@ class _Asking extends StatelessWidget {
               ),
               if (event['note'] case final note?)
                 Text(named(note), style: theme.textTheme.bodyMedium),
+              for (final why in rowsOf(event['because']))
+                if (inLanguage(strings, why['en'], why['ar']) case final said?)
+                  ProseText(said, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 10),
             ],
             Text(strings('legal.letter.approval.digest'), style: theme.textTheme.labelLarge),

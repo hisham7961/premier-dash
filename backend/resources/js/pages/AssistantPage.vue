@@ -727,18 +727,13 @@ watch(locale, loadStatus);
                                         :disabled="!file.readable"
                                         @change="toggleCarried(file)"
                                     />
-                                    <span class="file__name" dir="auto">{{ file.name }}</span>
+                                    <span class="file__name" dir="auto">{{ file.name ?? t('assistant.fileNameWithheld') }}</span>
                                 </label>
 
                                 <span class="file__meta">{{ fileRead(file) }}</span>
 
-                                <span class="file__actions">
-                                    <button
-                                        v-if="file.state !== 'withheld'"
-                                        type="button"
-                                        class="file__action"
-                                        @click="download(file)"
-                                    >
+                                <span v-if="file.state !== 'withheld'" class="file__actions">
+                                    <button type="button" class="file__action" @click="download(file)">
                                         {{ t('assistant.fileDownload') }}
                                     </button>
                                     <button type="button" class="file__action" @click="detach(file)">

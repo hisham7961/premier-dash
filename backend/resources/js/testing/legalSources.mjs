@@ -59,12 +59,11 @@ export const lawText = ({ status = 'accepted', verification_state = 'human_verif
 });
 
 /** `GET /legal/sources/{id}` */
-export const wholeSource = ({ versions = [lawText()], people = [{ id: 1, name: 'Example owner' }, { id: 2, name: 'Example reader' }], ...over } = {}) => ({
+export const wholeSource = ({ versions = [lawText()], ...over } = {}) => ({
     data: { ...source(over), versions, versions_count: versions.length },
     meta: {
         worded: WORDED, verification_states: all(CHECKED),
         version_kinds: [worded('initial', 'The first text of it'), worded('amendment', 'An amendment')],
-        possible_readers: people,
     },
 });
 

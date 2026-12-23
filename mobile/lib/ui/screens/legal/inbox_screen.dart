@@ -8,6 +8,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/legal_choices.dart';
 import '../../../data/repositories.dart';
 import '../../../data/work_repository.dart';
 import '../../../l10n/strings.dart';
@@ -29,6 +30,7 @@ import '../notifications_screen.dart';
 import 'act_sheet.dart';
 import 'duty_pieces.dart';
 import 'finish_work.dart';
+import 'hand_over.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -254,6 +256,7 @@ class _InboxState extends State<_Inbox> {
         legalLink(context, address as String?, auth: widget.auth, filters: widget.filters);
     _Item row(Json item) => _Item(
       item,
+      auth: widget.auth,
       whose: whose,
       work: _work,
       desk: switch (mapOrNull(item['entity'])) {
@@ -314,6 +317,7 @@ class _InboxState extends State<_Inbox> {
 class _Item extends StatelessWidget {
   const _Item(
     this.item, {
+    required this.auth,
     required this.whose,
     required this.work,
     required this.desk,
@@ -323,6 +327,7 @@ class _Item extends StatelessWidget {
   });
 
   final Json item;
+  final AuthController auth;
 
   /// More than one legal entity is in reach, so each line says whose it is.
   final bool whose;
@@ -432,6 +437,7 @@ class _Item extends StatelessWidget {
               )
             else if (since != null)
               ProseText(strings('legal.inbox.since', {'date': since}), style: small),
+            if (noDeadlineOf(strings, item) case final why?) Text(why, style: small),
           ],
         ),
         if (acts.isNotEmpty)
@@ -448,6 +454,25 @@ class _Item extends StatelessWidget {
   RecordAct _act(Strings strings, String step, String title, {required bool quiet}) {
     final label = strings('legal.inbox.step.$step');
     final id = idOf(item['id']);
+
+    if (step == 'handOn') {
+      // Everything on this page is the reader's own.
+      return RecordAct.asking(
+        label,
+        () => handOverSheet(
+          strings,
+          auth,
+          task: id,
+          kind: mapOf(item['what'])['code'],
+          title: title.isEmpty ? null : title,
+          holder: auth.user?.id,
+          entity: mapOf(item['entity'])['id'],
+          company: mapOf(item['company'])['id'],
+        ),
+        quiet: quiet,
+      );
+    }
+
     final state = stepStates[step]!;
 
     return switch (step) {
@@ -682,7 +707,7 @@ class _Recurring extends StatelessWidget {
 
   Widget _form(Strings strings, List<Json> cadences, int owner, [Json? row]) =>
       LoadedSheet<List<Json>>(
-        load: () => _work.people(owner),
+        load: () => LegalChoices(auth.api).holders('general', entity: owner),
         builder: (context, people) {
           final title = '${row?['title'] ?? ''}';
           String? held(String name) => row?[name] == null ? null : '${row![name]}';
@@ -745,9 +770,12 @@ class _Recurring extends StatelessWidget {
     return [
       FormAsk.words('title', strings('legal.inbox.recurring.what'), required: true),
       FormAsk.words('detail', strings('legal.inbox.recurring.how'), lines: 3),
-      FormAsk.choice('assigned_to', strings('legal.inbox.recurring.who'), [
-        for (final person in people) ('${person['id']}', named(person['name']), null),
-      ], required: true),
+      FormAsk.choice(
+        'assigned_to',
+        strings('legal.inbox.recurring.who'),
+        peopleChoices(people),
+        required: true,
+      ),
       FormAsk.choice('cadence', strings('legal.inbox.recurring.cadence'), [
         for (final one in cadences) ('${one['code']}', saidOf(strings, one) ?? '', null),
       ], required: true),

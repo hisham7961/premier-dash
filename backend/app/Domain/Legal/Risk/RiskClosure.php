@@ -122,6 +122,7 @@ final class RiskClosure
 
         return DB::transaction(function () use ($risk, $approvalId, $to, $note, $by): array {
             [$spent, $problems] = $this->approvals->consume(
+                ApprovalOperation::RISK_CLOSE,
                 $approvalId,
                 $by,
                 $this->payload($risk, $to, $note),

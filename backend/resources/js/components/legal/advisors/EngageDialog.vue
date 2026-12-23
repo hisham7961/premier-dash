@@ -49,9 +49,13 @@ watch(() => props.open, (open) => {
 }, { immediate: true });
 
 const named = (rows) => rows.map((row) => ({ value: row.key, label: inLocale(row, 'name', locale.value), body: inLocale(row, 'means', locale.value) }));
+const beyondThem = (key) => props.meta.beyond_you.includes(key);
+const ticks = (rows) => named(rows).map((row) => ({ ...row, disabled: beyondThem(row.value) }));
+/** What a list of choices is for and, where some of it cannot be ticked, why. */
+const hint = (name, rows, why = 'beyond') => [name, ...(rows.some(({ key }) => beyondThem(key)) ? [why] : [])].map((one) => t(`legal.adviser.engage.${one}`)).join(' ');
 const whom = computed(() => (people.data.value?.data ?? []).filter(({ active }) => active));
 const usual = computed(() => props.meta.choices.disciplines.find(({ key }) => key === asked.value.discipline)?.usual_areas ?? []);
-watch(usual, (areas) => { if (!chosen.value) asked.value.areas = [...areas]; });
+watch(usual, (areas) => { if (!chosen.value) asked.value.areas = areas.filter((area) => !beyondThem(area)); });
 
 const setAreas = (areas) => {
     chosen.value = true;
@@ -115,11 +119,11 @@ async function send() {
             <UiInput id="engage-until" v-model="asked.until" type="date" :min="asked.from" :max="meta.latest_end" />
           </UiField>
         </div>
-        <TickList :model-value="asked.areas" :legend="t('legal.adviser.engage.parts')" :hint="t('legal.adviser.engage.partsHint')" :options="named(meta.choices.areas)" @update:model-value="setAreas" />
-        <TickList v-model="asked.opens" :legend="t('legal.adviser.engage.kinds')" :hint="t('legal.adviser.engage.kindsHint')" :options="named(meta.choices.categories)" />
+        <TickList :model-value="asked.areas" :legend="t('legal.adviser.engage.parts')" :hint="hint('partsHint', meta.choices.areas)" :options="ticks(meta.choices.areas)" @update:model-value="setAreas" />
+        <TickList v-model="asked.opens" :legend="t('legal.adviser.engage.kinds')" :hint="hint('kindsHint', meta.choices.categories)" :options="ticks(meta.choices.categories)" />
         <p v-if="asked.opens.includes('accounting')" class="note">{{ inLocale(meta.notes.accounts, 'text', locale) }}</p>
-        <UiField :label="t('legal.adviser.engage.copies')" for-id="engage-copies" :hint="t('legal.adviser.engage.copiesHint')">
-          <UiSelect id="engage-copies" v-model="asked.copies" :options="[{ value: 'no', label: t('legal.adviser.engage.readOnly') }, { value: 'yes', label: t('legal.adviser.engage.mayCopy') }]" />
+        <UiField :label="t('legal.adviser.engage.copies')" for-id="engage-copies" :hint="hint('copiesHint', [{ key: 'copies' }], 'noCopies')">
+          <UiSelect id="engage-copies" v-model="asked.copies" :options="[{ value: 'no', label: t('legal.adviser.engage.readOnly') }, { value: 'yes', label: t('legal.adviser.engage.mayCopy'), disabled: beyondThem('copies') }]" />
         </UiField>
         <p v-if="meta.needs_a_second_person" class="note">{{ t('legal.adviser.engage.second') }}</p>
       </template>

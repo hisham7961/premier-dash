@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\LegalGround;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
@@ -45,7 +46,7 @@ use Illuminate\Support\Collection;
  *
  * A list of what is to be done with nobody's name on it is one entity's work read as another's.
  */
-final class LegalRemediationTool implements AiTool
+final class LegalRemediationTool implements AiTool, OpensMore
 {
     /** As many as an answer lists. The payload holds them all. */
     private const MOST_ROWS = 40;
@@ -98,8 +99,15 @@ final class LegalRemediationTool implements AiTool
         return Permissions::LEGAL_VIEW;
     }
 
+    public function opens(array $arguments): array
+    {
+        // Which tax a lapsed registration is for. Without it the proposal says only that there is one.
+        return [Permissions::TAX_VIEW_REGISTRATIONS];
+    }
+
     public function run(array $arguments, ToolContext $context): ToolResult
     {
+        LegalGround::oneOrTogether();
         $standing = $this->standing->read(taxes: RegistrationDisclosure::visibleTo($context->user));
         $obligations = $this->obligations->read();
         $proposed = $this->remediation->propose($standing, $obligations);

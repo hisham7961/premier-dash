@@ -6,10 +6,12 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\Determinations;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxStanding;
+use App\Models\Approval;
 use App\Models\CrossBorderDetermination;
 use App\Models\Jurisdiction;
 use App\Models\User;
@@ -119,7 +121,11 @@ final class TaxStandingTest extends TestCase
         // The words go to whoever will record them, and nobody types them again.
         self::assertEquals(['id' => $approval, 'status' => 'pending', 'asked' => $said], $waitsFor($adviser));
         self::assertSame(['id' => $approval, 'status' => 'pending'], $waitsFor($this->clerk));
-        $this->decided((int) $approval, $adviser);
+
+        // Whoever asked for it is not the one who agrees, though they hold the permission.
+        $row = Approval::query()->withoutGlobalScopes()->findOrFail($approval);
+        self::assertSame([null, ['needs_a_second_person']], app(ApprovalGate::class)->approve((int) $approval, $adviser, (string) $row->payload_digest, null, 'a qualified reviewer'));
+        $this->decided((int) $approval, $this->approverOf());
         $this->ask($adviser, 'POST', $path.'/conclusion', [...$said, 'why' => 'Other words.', 'approval_id' => $approval])->assertUnprocessable();
 
         $concluded = $this->ask($adviser, 'POST', $path.'/conclusion', [...$said, 'approval_id' => $approval])->assertOk()->json('data');
@@ -128,6 +134,22 @@ final class TaxStandingTest extends TestCase
         // The rule still says what it said. The conclusion stands beside it and is somebody's.
         self::assertSame('residence_indicated', $concluded['outcome']);
         self::assertSame('legal.tax_standing.concluded', DB::table('audit_logs')->latest('id')->value('action'));
+    }
+
+    /** Whoever put the question prepared what is concluded, and somebody else asking for the answer does not change that. */
+    #[Test]
+    public function whoever_put_the_question_does_not_agree_to_the_conclusion(): void
+    {
+        $this->treatmentRule($this->there, CrossBorderVocabulary::RESIDENCE, 'residence_indicated');
+        $this->clerk = $this->approverOf([Permissions::TAX_PREPARE_CALCULATIONS]);
+        $answer = $this->askAbout(CrossBorderVocabulary::RESIDENCE, $this->there);
+        $approval = (int) $this->ask($this->approverOf(), 'POST', "entities/{$this->entity->id}/tax-standing/{$answer['id']}/conclusion-request", [
+            'conclusion' => CrossBorderVocabulary::NOT_ESTABLISHED, 'why' => 'On synthetic advice.',
+        ])->assertStatus(202)->json('data.approval_id');
+        $digest = (string) Approval::query()->withoutGlobalScopes()->findOrFail($approval)->payload_digest;
+
+        self::assertSame([null, ['you_prepared_it']], app(ApprovalGate::class)->approve($approval, $this->clerk, $digest, null, 'a qualified reviewer'));
+        $this->decided($approval, $this->approverOf());
     }
 
     #[Test]
@@ -246,7 +268,7 @@ final class TaxStandingTest extends TestCase
         $this->claimFor((int) $this->party('AE', 'Synthetic Name To Hide')->id);
 
         $seen = $this->registrations($this->clerk)['determinations'][0]['supplier'];
-        $hidden = $this->registrations($this->reader)['determinations'][0]['supplier'];
+        $hidden = $this->registrations($this->readerOfRegistrations())['determinations'][0]['supplier'];
 
         self::assertSame(['Synthetic Name To Hide', false], [$seen['name'], $seen['name_withheld']]);
         self::assertSame([null, true], [$hidden['name'], $hidden['name_withheld']]);
@@ -257,7 +279,7 @@ final class TaxStandingTest extends TestCase
     {
         $this->ask($this->reader, 'POST', "entities/{$this->entity->id}/tax-standing")->assertForbidden();
 
-        $outsider = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->otherCompany->id]);
+        $outsider = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_PREPARE_CALCULATIONS], [(int) $this->otherCompany->id]);
         $this->ask($outsider, 'POST', "entities/{$this->entity->id}/tax-standing")->assertNotFound();
         $this->ask($outsider, 'GET', "entities/{$this->entity->id}/tax-registrations")->assertNotFound();
     }
@@ -267,7 +289,8 @@ final class TaxStandingTest extends TestCase
     {
         $this->treatmentRule($this->there, CrossBorderVocabulary::RESIDENCE, 'residence_indicated');
         $answer = $this->askAbout(CrossBorderVocabulary::RESIDENCE, $this->there);
-        $state = fn (): string => array_column($this->registrations($this->reader)['domains'], 'state', 'domain')[TaxDomain::RESIDENCY];
+        $reader = $this->readerOfRegistrations();
+        $state = fn (): string => array_column($this->registrations($reader)['domains'], 'state', 'domain')[TaxDomain::RESIDENCY];
 
         self::assertSame('nothing_recorded', $state());
 
@@ -303,8 +326,14 @@ final class TaxStandingTest extends TestCase
         $path = "entities/{$this->entity->id}/tax-standing/{$answer}";
         $approval = (int) $this->ask($adviser, 'POST', $path.'/conclusion-request', $said)->assertStatus(202)->json('data.approval_id');
 
-        $this->decided($approval, $adviser);
+        $this->decided($approval, $this->approverOf());
         $this->ask($adviser, 'POST', $path.'/conclusion', [...$said, 'approval_id' => $approval])->assertOk();
+    }
+
+    /** Somebody who reads where it is registered and may do nothing about it. */
+    private function readerOfRegistrations(): User
+    {
+        return $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_REGISTRATIONS], [(int) $this->company->id]);
     }
 
     /** @return array<string, mixed> */

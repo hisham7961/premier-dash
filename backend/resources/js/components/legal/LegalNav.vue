@@ -35,9 +35,9 @@ const sheet = ref(null);
 const groups = computed(() => (auth.isFromOutside
     ? [
         { key: 'yours', to: '/legal/portal', current: Boolean(route.meta.fromOutside), pages: [{ to: '/legal/portal', key: 'yours', current: Boolean(route.meta.fromOutside) }] },
-        ...legalNavigation(auth.can, route.path, auth.user.legal_parts_off, auth.user.legal_parts_resting, ({ to }) => opensPage(auth.engagement, router.resolve(to).name)),
+        ...legalNavigation(auth.canSomewhere, route.path, auth.user.legal_parts_off, auth.user.legal_parts_resting, ({ to }) => opensPage(auth.engagement, router.resolve(to).name)),
     ]
-    : legalNavigation(auth.can, route.path, auth.user?.legal_parts_off, auth.user?.legal_parts_resting)));
+    : legalNavigation(auth.canSomewhere, route.path, auth.user?.legal_parts_off, auth.user?.legal_parts_resting)));
 const current = computed(() => groups.value.find((group) => group.current) ?? null);
 const pageCount = computed(() => groups.value.reduce((n, group) => n + group.pages.length, 0));
 

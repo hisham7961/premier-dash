@@ -3,11 +3,8 @@
  * Smart Reorder — V3 §33 and §34.
  *
  * §58: *"Never automatically create purchase orders."* Nothing on this screen writes to Odoo and
- * nothing here can. What it does is record what the owner decided — ordered, deferred, declined —
- * against the recommendation they were looking at, and against the quantity that recommendation
- * suggested at the time. A decision taken against a suggestion of 400 is not evidence about a
- * later suggestion of 900, so the server says when the figure has moved since and this page shows
- * that beside the decision rather than quietly refreshing it.
+ * nothing here can. What it does is record what somebody decided against the recommendation they were
+ * looking at (`BuyingDecision.vue`), and ask a second person where the business wants two.
  *
  * The default list is the configured low-stock watch list, and its limitation is on the screen:
  * a product nobody set a threshold for never appears, which is exactly the thing §34 argues a
@@ -15,9 +12,13 @@
  * means "nothing to order" and one that means "nobody has told us what to watch".
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import BuyingDecision from '../components/planning/BuyingDecision.vue';
+import LegalDialog from '../components/legal/LegalDialog.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import MoneyText from '../components/MoneyText.vue';
+import ResourceState from '../components/ResourceState.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
@@ -26,30 +27,35 @@ import UiCard from '../components/UiCard.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import MetricNotes from '../components/MetricNotes.vue';
 import { reorder as api } from '../api/endpoints.js';
+import { useDialog } from '../composables/useDialog.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
-import { useUiStore } from '../stores/ui.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { formatDate } from '../lib/format.js';
-import { reasonOf } from '../lib/refusals.js';
 
 const { t, locale } = useI18n();
 const filters = useFilterStore();
-const ui = useUiStore();
+const route = useRoute();
+const router = useRouter();
 
 const risk = ref('all');
-const saving = ref(null);
+/** The one product somebody came for, from a request about it. It need not be on the watch list. */
+const only = computed(() => (/^\d+$/.test(route.query.product ?? '') ? Number(route.query.product) : null));
+const showAll = () => router.replace({ query: { ...route.query, product: undefined } });
 
 const list = useResource((signal) =>
     api.list(
         {
-            risk: risk.value === 'all' ? undefined : risk.value,
+            products: only.value === null ? undefined : [only.value],
+            risk: risk.value === 'all' ? undefined : [risk.value],
             currency: filters.currency ?? undefined,
         },
         signal,
     ),
 );
+/** The one form of the page. The list is read again once it is done. */
+const dialog = useDialog(() => list.load());
 
 const rows = computed(() => list.data.value?.data ?? []);
 const meta = computed(() => list.data.value?.meta ?? null);
@@ -76,21 +82,18 @@ const { showCompanyChips } = useCompanyChips();
  */
 const RISKS = ['out_of_stock', 'critical', 'at_risk', 'adequate', 'not_assessable'];
 
+/** How many there are of each, kept while another list is fetched: the tab somebody pressed stays where it is. */
+const counts = ref({});
+watch(meta, (now) => { if (now) counts.value = now.by_risk ?? {}; });
+
 const riskOptions = computed(() => {
-    const counts = meta.value?.by_risk ?? {};
-    const present = RISKS.filter((key) => Number(counts[key] ?? 0) > 0);
+    const present = RISKS.filter((key) => Number(counts.value[key] ?? 0) > 0);
 
     return [
         { value: 'all', label: t('reorder.risk.all') },
         ...present.map((key) => ({ value: key, label: t(`reorder.risk.${key}`, {}, key) })),
     ];
 });
-
-/*
- * `ReorderDecision::STATUSES` less `cleared`, which withdraws a decision rather than taking one
- * and so belongs beside the decision it withdraws, not in a row of three buttons.
- */
-const DECISIONS = ['approved', 'ordered', 'rejected'];
 
 const RISK_TONE = {
     out_of_stock: 'danger',
@@ -109,43 +112,25 @@ function reason(row) {
     return locale.value === 'ar' ? (row.reason_ar ?? row.reason) : row.reason;
 }
 
-/*
- * Record a decision. The quantity sent is the one the reader is looking at, so a later
- * recommendation cannot be mistaken for the one they acted on.
- */
-async function decide(row, decision) {
-    saving.value = `${row.company_id}:${row.product_id}:${decision}`;
-
-    try {
-        await api.decide({
-            company_id: row.company_id,
-            product_id: row.product_id,
-            decision,
-            quantity: row.suggested_quantity?.value ?? row.suggested_quantity,
-        });
-        ui.toast(t(`reorder.recorded.${decision}`), 'success');
-        await list.load();
-    } catch (cause) {
-        ui.toast(reasonOf(cause, t('reorder.decisionFailed')), 'danger');
-    } finally {
-        saving.value = null;
-    }
-}
-
 onMounted(() => list.load());
-watch(risk, () => list.load());
-watch(() => filters.currency, () => list.load());
+// Another list: the last one does not stand under its name while it is fetched.
+watch([risk, only, () => filters.currency], () => {
+    list.clear();
+    list.load();
+});
 </script>
 
 <template>
     <PageBody>
         <PageHeader :title="t('reorder.title')" :subtitle="t('reorder.subtitle')" />
 
-        <SegmentedTabs v-if="riskOptions.length > 1" v-model="risk" :options="riskOptions" :aria-label="t('reorder.riskLabel')" />
+        <p v-if="only !== null" class="only">
+            {{ t('reorder.onlyThis') }}
+            <UiButton size="sm" variant="ghost" @click="showAll">{{ t('reorder.showAll') }}</UiButton>
+        </p>
+        <SegmentedTabs v-else-if="riskOptions.length > 1" v-model="risk" :options="riskOptions" :aria-label="t('reorder.riskLabel')" />
 
-        <StateBlock v-if="list.state.value !== 'ready'" :state="list.state.value" :rows="4" @retry="list.load()" />
-
-        <template v-else>
+        <ResourceState :resource="list">
             <!-- What was asked and what came back, before the list. An empty list means nothing
                  until a reader knows how many products were looked at. -->
             <p v-if="meta" class="ledger">
@@ -167,13 +152,13 @@ watch(() => filters.currency, () => list.load());
                     <UiCard padded>
                         <div class="card__top">
                             <StatusChip :tone="RISK_TONE[row.risk] ?? 'neutral'" :label="t(`reorder.risk.${row.risk}`, {}, row.risk)" />
-                            <h3 class="card__name">{{ row.product }}</h3>
+                            <h3 class="card__name"><bdi>{{ row.product }}</bdi></h3>
                             <CompanyChip v-if="showCompanyChips" :company-id="row.company_id" />
                         </div>
 
                         <!-- The figure the screen is about, set alone. -->
                         <p class="card__quantity">
-                            <span dir="ltr">{{ row.suggested_quantity?.value ?? row.suggested_quantity ?? '—' }}</span>
+                            <span dir="ltr">{{ row.suggested_quantity ?? '—' }}</span>
                             <span v-if="row.suggested_quantity != null" class="card__unit">{{ row.unit }}</span>
                         </p>
 
@@ -182,7 +167,7 @@ watch(() => filters.currency, () => list.load());
                         <dl class="card__figures">
                             <div class="card__pair">
                                 <dt>{{ t('reorder.onHand') }}</dt>
-                                <dd dir="ltr">{{ row.on_hand?.value ?? row.on_hand ?? '—' }}</dd>
+                                <dd dir="ltr">{{ row.on_hand ?? '—' }}</dd>
                             </div>
                             <div class="card__pair">
                                 <dt>{{ t('reorder.coverDays') }}</dt>
@@ -193,7 +178,7 @@ watch(() => filters.currency, () => list.load());
                             </div>
                             <div class="card__pair">
                                 <dt>{{ t('reorder.reorderPoint') }}</dt>
-                                <dd dir="ltr">{{ row.reorder_point?.value ?? row.reorder_point ?? '—' }}</dd>
+                                <dd dir="ltr">{{ row.reorder_point ?? '—' }}</dd>
                             </div>
                             <div class="card__pair">
                                 <dt>{{ t('reorder.depletes') }}</dt>
@@ -201,7 +186,7 @@ watch(() => filters.currency, () => list.load());
                             </div>
                             <div v-if="row.estimated_cost" class="card__pair">
                                 <dt>{{ t('reorder.estimatedCost') }}</dt>
-                                <dd><MoneyText :value="row.estimated_cost?.value ?? row.estimated_cost" :currency="row.cost_currency" /></dd>
+                                <dd><MoneyText :value="row.estimated_cost" :currency="row.cost_currency" /></dd>
                             </div>
                         </dl>
 
@@ -209,25 +194,13 @@ watch(() => filters.currency, () => list.load());
                             <li v-for="(warning, index) in row.warnings" :key="index">{{ bilingual(warning) }}</li>
                         </ul>
 
-                        <!-- The decision the owner took, and whether the figure has moved since. -->
-                        <p v-if="row.decision" class="card__decision">
-                            <StatusChip tone="info" :label="t(`reorder.decision.${row.decision.decision}`, {}, row.decision.decision)" />
-                            <span dir="ltr">{{ formatDate(row.decision.decided_on ?? row.decision.created_at, locale) }}</span>
-                            <StatusChip v-if="row.decision_moved" tone="warning" :label="t('reorder.movedSince')" />
-                        </p>
-
-                        <div class="card__actions">
-                            <UiButton
-                                v-for="decision in DECISIONS"
-                                :key="decision"
-                                variant="ghost"
-                                size="sm"
-                                :disabled="saving === `${row.company_id}:${row.product_id}:${decision}`"
-                                @click="decide(row, decision)"
-                            >
-                                {{ t(`reorder.record.${decision}`) }}
-                            </UiButton>
-                        </div>
+                        <BuyingDecision
+                            :row="row"
+                            :may-decide="meta?.can_decide === true"
+                            :takes-two="meta?.needs_somebody_else === true"
+                            :dialog="dialog"
+                            @changed="list.load()"
+                        />
                     </UiCard>
                 </li>
             </ol>
@@ -251,11 +224,23 @@ watch(() => filters.currency, () => list.load());
                     :summary="t('stock.whatTheseMean')"
                 />
             </UiCard>
-        </template>
+        </ResourceState>
+
+        <LegalDialog :dialog="dialog" />
     </PageBody>
 </template>
 
 <style scoped>
+.only {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
 .ledger {
     display: flex;
     flex-wrap: wrap;
@@ -340,23 +325,6 @@ watch(() => filters.currency, () => list.load());
     font-size: 0.8125rem;
     line-height: 1.7;
     color: var(--warning-text);
-}
-
-.card__decision {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    margin: 0.75rem 0 0;
-    font-size: 0.8125rem;
-    color: var(--text-muted);
-}
-
-.card__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    margin-block-start: 0.75rem;
 }
 
 .definition {

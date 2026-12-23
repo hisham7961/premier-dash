@@ -16,11 +16,11 @@ import StandingLead from '../../components/legal/StandingLead.vue';
 import TaxRegisterTabs from '../../components/legal/tax/TaxRegisterTabs.vue';
 import { taxRegister as api } from '../../api/endpoints.js';
 import { useEntityResource, useLegalEntity, useLegalView } from '../../composables/useLegalScope.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { oftenText } from '../../lib/measuredOver.js';
 import { pageOfMatter } from '../../lib/taxMatters.js';
-import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
 const GROUPS = ['taxes', 'levels', 'reliefs', 'standing', 'afterwards'];
@@ -28,8 +28,8 @@ const TONES = { rule_in_force: 'positive', on_record: 'positive', no_source: 'wa
 const APPLIES = { yes: 'info', no: 'neutral', unknown: 'warning' };
 
 const { t, tn, locale } = useI18n();
-const auth = useAuthStore();
-const { entity, entityId } = useLegalEntity();
+const opens = useOpenable();
+const { entityId } = useLegalEntity();
 const { view, viewed } = useLegalView(['day']);
 const register = useEntityResource((id, signal) => api.all(id, signal, view.value), () => JSON.stringify(view.value));
 const found = computed(() => register.data.value.data);
@@ -51,7 +51,7 @@ const groups = computed(() => GROUPS.map((key) => ({
     rows: found.value.domains.filter(({ group }) => group === key).map((matter) => ({
         key: matter.domain,
         name: inLocale(matter, 'label', locale.value),
-        to: pageOfMatter(matter.domain, { mayReadModelled: auth.can('legal.view_financial_exposure') }),
+        to: opens(pageOfMatter(matter.domain)),
         about: [inLocale(matter, 'why', locale.value)],
         rules: matter.rules.map(ruleLine),
         state: word(`state.${matter.state}`),
@@ -70,7 +70,6 @@ const forms = computed(() => found.value.forms.map((form) => ({
     tone: APPLIES[form.applies],
 })));
 
-const isAmerican = computed(() => entity.value?.country_code === 'US');
 const us = computed(() => {
     const said = found.value.us_classification;
 
@@ -93,7 +92,7 @@ const facts = computed(() => [
     <ResourceState :resource="register" :rows="8">
       <StandingLead :label="word('lead')" :standing="word('some', { n: count(covered), all: count(found.domains.length) })" :why="inLocale(meta, 'coverage_note', locale)"><FactList :facts="facts" /></StandingLead>
 
-      <PageSection v-if="isAmerican" :title="word('us')">
+      <PageSection v-if="meta.asks_us_classification" :title="word('us')">
         <RowList :rows="[us]"><template #acts><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></template></RowList>
       </PageSection>
 

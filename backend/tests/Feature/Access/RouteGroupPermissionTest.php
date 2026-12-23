@@ -8,10 +8,10 @@ use App\Domain\Access\Permissions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route as RoutingRoute;
-use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\KnocksOnDoors;
 use Tests\TestCase;
 
 /**
@@ -27,6 +27,7 @@ use Tests\TestCase;
  */
 final class RouteGroupPermissionTest extends TestCase
 {
+    use KnocksOnDoors;
     use RefreshDatabase;
 
     /** @return array<string, array{string}> */
@@ -70,9 +71,11 @@ final class RouteGroupPermissionTest extends TestCase
         'api.v1.legal.approvals.reject' => 'Saying no is always possible. The gate asks whether this person may decide.',
         'api.v1.legal.approvals.withdraw' => 'Taking back one\'s own request. The gate asks whose it was.',
         'api.v1.legal.approvals.approve' => 'Each operation names its own authority, and the gate asks for it.',
+        'api.v1.legal.approvals.take-back' => 'Whoever gave an approval takes it back. The gate asks whose it was, and the route for the password.',
+        'api.v1.legal.closing.periods.store' => 'Preparing the books can be given for one company alone, so it is asked for the company that the request names.',
         'api.v1.legal.closing.checklist.complete' => 'Each step of a close belongs to a different person, and the step names whose it is.',
         'api.v1.legal.closing.checklist.withdraw' => 'The same steps, taken back.',
-        'api.v1.legal.closing.review.decide' => 'Only the reviewer somebody named decides it, whatever else they may do.',
+        'api.v1.legal.closing.review.decide' => 'The reviewer somebody named decides it with nothing but that. The gate asks everybody else for the permission.',
         'api.v1.legal.closing.packages.store' => 'Each kind of package names its own authority, and whoever makes one is asked for it.',
         'api.v1.legal.inbox.tasks.progress' => 'Whoever holds a task says how far along it is. Nobody else may.',
         'api.v1.legal.obligations.escalations.answer' => 'Only the person asked to step in answers, and they need not manage obligations.',
@@ -108,7 +111,11 @@ final class RouteGroupPermissionTest extends TestCase
     ];
 
     /** The authorities whose use is worth a password: what is in force, what leaves, who may look. */
-    private const SERIOUS = ['legal.approve_rules', 'legal.approve_actions', 'legal.manage_settings', 'legal.manage_advisors'];
+    private const SERIOUS = [
+        'legal.approve_rules', 'legal.approve_actions', 'legal.manage_settings', 'legal.manage_advisors',
+        // Taken out of the second one when tax was given permissions of its own.
+        'tax.review_calculations', 'tax.approve_returns', 'tax.approve_settings',
+    ];
 
     /**
      * Every legal door, whatever is behind it, with nobody at it and then with somebody who holds
@@ -219,27 +226,6 @@ final class RouteGroupPermissionTest extends TestCase
     /** @return list<array{0: string, 1: string, 2: RoutingRoute}> */
     private function legalDoors(): array
     {
-        $doors = [];
-
-        foreach (Route::getRoutes() as $route) {
-            if (! str_starts_with($route->uri(), 'api/v1/legal/')) {
-                continue;
-            }
-
-            // The number 1, a year, or a letter, whichever the route takes: an address it does not
-            // answer to is nobody's door, and knocking on it says nothing.
-            $address = preg_replace_callback(
-                '/\{(\w+)\??\}/',
-                static fn (array $part): string => array_values(preg_grep('/^(?:'.($route->wheres[$part[1]] ?? '.+').')$/', ['1', '2026', 'x']))[0]
-                    ?? self::fail($route->uri().' takes a '.$part[1].' this test has none of. Add one.'),
-                $route->uri(),
-            );
-
-            foreach (array_diff($route->methods(), ['HEAD']) as $verb) {
-                $doors[] = [$verb, '/'.$address, $route];
-            }
-        }
-
-        return $doors;
+        return self::doorsUnder('legal/');
     }
 }
