@@ -317,12 +317,13 @@ class ActSheet extends StatelessWidget {
 
 // ─── What a form asks for ───
 
-/// Whether the name of a field is longer than the field, for somebody whose text is large. It is then
-/// written over the field, on as many lines as it takes: in the field it would be cut.
-bool _outgrows(BuildContext context, String label, double room) {
-  final scaler = MediaQuery.textScalerOf(context);
-  if (scaler.scale(16) < 18) return false;
+/// Where the name of a field goes when the field is empty.
+enum _NameGoes { inside, onEdge, above }
 
+/// In the field a name longer than it would be cut. On its edge there is a third more room, and for
+/// somebody whose text is large it is written over the field, on as many lines as it takes.
+_NameGoes _nameGoes(BuildContext context, String label, double room) {
+  final scaler = MediaQuery.textScalerOf(context);
   final line = TextPainter(
     text: TextSpan(text: label, style: Theme.of(context).textTheme.bodyLarge),
     textDirection: Directionality.of(context),
@@ -331,7 +332,10 @@ bool _outgrows(BuildContext context, String label, double room) {
   final width = line.width;
   line.dispose();
 
-  return width > room - 60;
+  // The room the field keeps free at its two ends, and the sign at one of them.
+  if (width <= room - 84) return _NameGoes.inside;
+
+  return scaler.scale(16) < 18 ? _NameGoes.onEdge : _NameGoes.above;
 }
 
 /// A field under its name. The field itself still says it to somebody who listens.
@@ -372,12 +376,13 @@ class PressField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (context, room) => _drawn(context, _outgrows(context, label, room.maxWidth)),
+      builder: (context, room) => _drawn(context, _nameGoes(context, label, room.maxWidth)),
     );
   }
 
-  Widget _drawn(BuildContext context, bool isOver) {
+  Widget _drawn(BuildContext context, _NameGoes name) {
     final strings = Strings.of(context);
+    final isOver = name == _NameGoes.above;
     final field = Semantics(
       button: true,
       label: isOver ? label : null,
@@ -388,6 +393,7 @@ class PressField extends StatelessWidget {
           isEmpty: value == null,
           decoration: InputDecoration(
             labelText: isOver ? null : label,
+            floatingLabelBehavior: name == _NameGoes.onEdge ? FloatingLabelBehavior.always : null,
             helperText: switch (hint) {
               null => null,
               final words => strings.isArabic ? isolateFiguresInProse(words) : words,
@@ -554,18 +560,20 @@ class _WordsFieldState extends State<WordsField> {
         );
 
   Widget _field() => LayoutBuilder(
-    builder: (context, room) => !_outgrows(context, widget.label, room.maxWidth)
-        ? _typed(widget.label)
-        : _under(
-            context,
-            widget.label,
-            MergeSemantics(
-              child: Semantics(label: widget.label, child: _typed(null)),
-            ),
-          ),
+    builder: (context, room) => switch (_nameGoes(context, widget.label, room.maxWidth)) {
+      _NameGoes.inside => _typed(widget.label),
+      _NameGoes.onEdge => _typed(widget.label, onEdge: true),
+      _NameGoes.above => _under(
+        context,
+        widget.label,
+        MergeSemantics(
+          child: Semantics(label: widget.label, child: _typed(null)),
+        ),
+      ),
+    },
   );
 
-  Widget _typed(String? label) => ValueListenableBuilder(
+  Widget _typed(String? label, {bool onEdge = false}) => ValueListenableBuilder(
     valueListenable: _words,
     builder: (context, written, _) => TextField(
       controller: _words,
@@ -580,6 +588,7 @@ class _WordsFieldState extends State<WordsField> {
       textDirection: written.text.trim().isEmpty ? null : directionOf(written.text),
       decoration: InputDecoration(
         labelText: label,
+        floatingLabelBehavior: onEdge ? FloatingLabelBehavior.always : null,
         alignLabelWithHint: widget.lines > 1,
         helperText: widget.hint,
         helperMaxLines: 6,

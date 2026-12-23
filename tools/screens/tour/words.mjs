@@ -118,6 +118,9 @@ export const isSaid = (text, texts) => texts.has(clean(text)) || [...texts.keys(
 /** Addresses, names of files and of machines, and lists of the kinds of files, are in no language. */
 const NO_LANGUAGE = /^[a-z]+:\/\/\S+$|^(?:[\w-]+\.)+[\w-]+\.?$|^(?:[\s,.]*\b(?:csv|tsv|txt|md|json|xml|xlsx?|ods|docx?|pdf|png|jpe?g|gif|webp|tiff?|bmp)\b)+$/i;
 
+/** What is pressed to read a letter or a contract in one of its languages. What is read then is in it. */
+export const READ_IN = /^(?:Arabic|English|العربية|الإنجليزية)$/;
+
 /**
  * What is wrong with a text in the other language, or null where nothing is.
  *

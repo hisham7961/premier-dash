@@ -282,6 +282,8 @@ class _ReauthSheetState extends State<ReauthSheet> {
                     helperText: _useRecovery
                         ? strings('reauth.recoveryHint')
                         : strings('reauth.codeHint'),
+                    helperMaxLines: 3,
+                    errorMaxLines: 3,
                     // Both names, because the server validates whichever field was sent and
                     // a message under the wrong one would read as a second, mysterious fault.
                     errorText: _fieldError(_useRecovery ? 'recovery_code' : 'code'),

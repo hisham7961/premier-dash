@@ -37,6 +37,7 @@ import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/legal_links.dart';
@@ -142,26 +143,34 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
       // that cannot be read is an error with a retry, and one the server refuses is forbidden
       // with none, because offering to ask again teaches a reader the product is broken rather
       // than that this part of it is not theirs.
-      body: AsyncView<Map<String, dynamic>>(
-        key: _view,
-        skeleton: const PanelSkeleton(rows: 4),
-        load: () =>
-            QualityRepository(widget.auth.api)
-                .report(companies: widget.filters.companyIds.toList()),
-        onLoaded: (_) {
-          if (!mounted) return;
-          setState(() => _refreshedAt = DateTime.now().toUtc());
-        },
-        builder: (context, payload, state) => _Body(
-          report: mapOf(payload['data']),
-          meta: mapOf(payload['meta']),
-          group: _group,
-          severity: _severity,
-          refreshedAt: _refreshedAt,
-          onFilters: _openFilters,
-          open: (link) =>
-              legalLink(context, link, auth: widget.auth, filters: widget.filters) ??
-              accountLink(context, link ?? '', widget.auth),
+      body: MetricDictionaryScope(
+        load: () => widget.auth.intelligence.metricCatalogue(
+          widget.filters.companyIds.isEmpty
+              ? const {}
+              : {'companies': widget.filters.companyIds.toList()..sort()},
+        ),
+        reader: '${widget.auth.user?.id}:${widget.filters.signature}',
+        child: AsyncView<Map<String, dynamic>>(
+          key: _view,
+          skeleton: const PanelSkeleton(rows: 4),
+          load: () =>
+              QualityRepository(widget.auth.api)
+                  .report(companies: widget.filters.companyIds.toList()),
+          onLoaded: (_) {
+            if (!mounted) return;
+            setState(() => _refreshedAt = DateTime.now().toUtc());
+          },
+          builder: (context, payload, state) => _Body(
+            report: mapOf(payload['data']),
+            meta: mapOf(payload['meta']),
+            group: _group,
+            severity: _severity,
+            refreshedAt: _refreshedAt,
+            onFilters: _openFilters,
+            open: (link) =>
+                legalLink(context, link, auth: widget.auth, filters: widget.filters) ??
+                accountLink(context, link ?? '', widget.auth),
+          ),
         ),
       ),
     );
@@ -607,7 +616,14 @@ class _FindingCard extends StatelessWidget {
                     runSpacing: 6,
                     children: [
                       for (final key in metrics)
-                        StatusChip(strings.or('kpi.$key', key), tone: colors.subtle),
+                        StatusChip(
+                          MetricDictionaryScope.entryOf(
+                                context,
+                                key,
+                              )?.titleIn(strings.locale.languageCode) ??
+                              strings.or('kpi.$key', key),
+                          tone: colors.subtle,
+                        ),
                     ],
                   ),
                 ],
