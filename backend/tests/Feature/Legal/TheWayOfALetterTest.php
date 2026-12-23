@@ -161,10 +161,10 @@ final class TheWayOfALetterTest extends TestCase
         $this->workWaits();
 
         $this->actingAs($this->writer)->postJson($this->documentsUrl().'/'.$letter['legal_document_id'].'/readings')->assertAccepted();
-        self::assertSame(['ReadLegalDocument'], $this->waitingWork());
+        self::assertSame(['ReadLegalDocument'], $this->waitingWork('reading'));
         self::assertSame('not_read', $this->letter($letter['id'], $this->reader)['response_due_state']);
 
-        $this->aWorkerComes();
+        $this->aWorkerComes('reading');
 
         $read = $this->letter($letter['id'], $this->reader);
         self::assertSame(
