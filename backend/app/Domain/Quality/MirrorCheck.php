@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Quality;
 
+use App\Domain\Analytics\Support\AccountInWords;
 use App\Domain\Analytics\Support\ProvenanceLine;
 use Carbon\CarbonImmutable;
 
@@ -128,6 +129,26 @@ abstract class MirrorCheck implements QualityCheck
             null,
             $lastVerifiedAt,
         );
+    }
+
+    /**
+     * What a step of the synchronisation reads, called what an alert and the page about it call it. The
+     * step's own name stands in the evidence, for whoever has to look it up.
+     *
+     * @return array{en: string, ar: string}
+     */
+    protected static function called(string $step): array
+    {
+        return AccountInWords::dataset($step);
+    }
+
+    /**
+     * A moment out of a table, with its zone. Without one a client takes it for a time of its own, and
+     * says of a reading at noon that it was made in the morning.
+     */
+    protected static function moment(mixed $at): ?string
+    {
+        return $at === null ? null : CarbonImmutable::parse((string) $at)->toIso8601String();
     }
 
     /** The condition in words, for the titles this class writes. */

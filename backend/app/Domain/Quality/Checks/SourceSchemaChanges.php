@@ -130,7 +130,7 @@ final class SourceSchemaChanges extends MirrorCheck
 
             $evidence = [
                 'model' => $model,
-                'changed_at' => (string) $row->shape_changed_at,
+                'changed_at' => self::moment($row->shape_changed_at),
                 'fields_appeared' => count($appeared),
                 'fields_disappeared' => count($disappeared),
                 'fields_this_platform_needs_that_went' => $lost,
@@ -147,11 +147,11 @@ final class SourceSchemaChanges extends MirrorCheck
                         'ar' => 'فقد '.$model.' '.count($lost).' حقلاً تقرؤها هذه المنصة',
                     ],
                     [
-                        'en' => 'Gone since '.$row->shape_changed_at.': '.implode(', ', $lost)
+                        'en' => 'Gone since '.CarbonImmutable::parse((string) $row->shape_changed_at)->toDateString().': '.implode(', ', $lost)
                             .'. Odoo renames fields between versions, so this is most often an '
                             .'upgrade rather than a deletion — but until the new name is '
                             .'registered, every figure that needed the field is unavailable.',
-                        'ar' => 'غاب منذ '.$row->shape_changed_at.': '.implode('، ', $lost)
+                        'ar' => 'غاب منذ '.CarbonImmutable::parse((string) $row->shape_changed_at)->toDateString().': '.implode('، ', $lost)
                             .'. ويغيّر أودو أسماء الحقول بين الإصدارات، فهذا في الغالب ترقية لا '
                             .'حذف — لكن إلى أن تُسجَّل التسمية الجديدة، يبقى كل رقم احتاج الحقل غير متاح.',
                     ],

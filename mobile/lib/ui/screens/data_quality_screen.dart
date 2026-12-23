@@ -663,10 +663,11 @@ class _FindingCard extends StatelessWidget {
   ///
   /// A list went through `toString()` on the web and came out as `[object Object]` ten times
   /// across two lines in the middle of a financial screen. Here a list is its length, a
-  /// boolean is yes or no in the reader's language, and a date is read as a date rather than
-  /// as a string of digits.
+  /// boolean is yes or no in the reader's language, and a date or a moment is read as one rather
+  /// than as a string of digits.
   List<(String, String)> _evidence(Map<String, dynamic> row, Strings strings, Formats formats) {
     final iso = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+    final moment = RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}');
 
     return [
       for (final entry in mapOf(row['evidence']).entries)
@@ -695,6 +696,7 @@ class _FindingCard extends StatelessWidget {
             final Map _ => strings.plural('quality.examples', 1, {'n': isolated(formats.count(1))}),
             final num count => formats.count(count),
             final Object value when iso.hasMatch('$value') => formats.date('$value'),
+            final Object value when moment.hasMatch('$value') => formats.dateTime('$value'),
             final Object value => '$value',
           },
         ),
