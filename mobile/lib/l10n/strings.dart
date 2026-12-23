@@ -2838,6 +2838,7 @@ const Map<String, String> _en = {
   'legal.adviser.invite.open': 'The link works until {at}. A new one stops it.',
   'legal.adviser.invite.expired': 'The link stopped working on {at} and was never used.',
   'legal.adviser.invite.withdrawn': 'The link was taken back, and the account was never opened.',
+  'legal.adviser.invite.ended': 'The link no longer opens the account. A new one is needed.',
   'legal.adviser.invite.title': 'Invite an adviser',
   'legal.adviser.invite.body': 'This makes an account that sees nothing until its owner is engaged. The link to it works once, for {days}.',
   'legal.adviser.invite.act': 'Make the invitation',
@@ -14534,6 +14535,7 @@ const Map<String, String> _ar = {
   'legal.adviser.invite.open': 'يعمل الرابط حتى {at}. وإنشاء رابط جديد يوقفه.',
   'legal.adviser.invite.expired': 'توقف الرابط في {at} ولم يُستخدم.',
   'legal.adviser.invite.withdrawn': 'سُحب الرابط، ولم يُفتح الحساب.',
+  'legal.adviser.invite.ended': 'لم يعد الرابط يفتح الحساب، ويلزم رابط جديد.',
   'legal.adviser.invite.title': 'دعوة مستشار',
   'legal.adviser.invite.body':
       'تُنشئ الدعوة حساباً لا يرى صاحبه شيئاً قبل تكليفه. ويعمل رابطها مرة واحدة، لمدة {days}.',

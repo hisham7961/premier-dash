@@ -5335,6 +5335,7 @@ export default {
                 open: 'The link works until {at}. A new one stops it.',
                 expired: 'The link stopped working on {at} and was never used.',
                 withdrawn: 'The link was taken back, and the account was never opened.',
+                ended: 'The link no longer opens the account. A new one is needed.',
             },
             notFound: 'This adviser is not on record',
             notFoundBody: 'The link may be old, or this adviser works for entities you cannot open.',
