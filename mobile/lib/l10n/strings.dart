@@ -7869,6 +7869,7 @@ const Map<String, String> _en = {
   'assistant.ask': 'Your question',
   // What a legal answer stands on, the specialist who gave it, and a file it offers to make.
   'assistant.answeredBy': 'Answered by: {who}',
+  'assistant.givenAt': 'Answered on {when}',
   'assistant.offer.kicker': 'Can be made for you',
   'assistant.offer.period': 'For {from} to {to}',
   'assistant.offer.make': 'Make the file',
@@ -20189,6 +20190,7 @@ const Map<String, String> _ar = {
   'assistant.ask': 'سؤالك',
   // What a legal answer stands on, the specialist who gave it, and a file it offers to make.
   'assistant.answeredBy': 'أجاب: {who}',
+  'assistant.givenAt': 'أُجيب عنه في {when}',
   'assistant.offer.kicker': 'يمكن إعداده لك',
   'assistant.offer.period': 'عن الفترة من {from} إلى {to}',
   'assistant.offer.make': 'إعداد الملف',

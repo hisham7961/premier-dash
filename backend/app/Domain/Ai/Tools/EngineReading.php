@@ -9,6 +9,7 @@ use App\Domain\Intelligence\DimensionDefinition;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\ResultRow;
+use App\Domain\Reporting\FigureStates;
 use App\Domain\Support\Redactor;
 use Carbon\CarbonImmutable;
 use JsonSerializable;
@@ -374,6 +375,37 @@ final class EngineReading
         }
 
         return $columns;
+    }
+
+    /**
+     * What has to be said of figures nobody measured, for the reader and for the model.
+     *
+     * Each figure brings its state and its reason with it. With nothing more than that, whether the
+     * reader hears of them is the model's choice, so they are the tool's own remark too: it is drawn on
+     * the answer whatever the model writes.
+     *
+     * @param  callable(bool): FigureStates  $states  in Arabic, or in English
+     * @param  array{en: string, ar: string}|null  $note  what the tool has to say besides
+     * @return array{note: array{en: string, ar: string}|null, direction: string|null, doubted: list<string>}
+     */
+    public static function remark(callable $states, ?array $note = null): array
+    {
+        $en = $states(false);
+
+        if ($en->notes() === []) {
+            return ['note' => $note, 'direction' => null, 'doubted' => []];
+        }
+
+        return [
+            'note' => [
+                'en' => implode(' ', array_filter([$note['en'] ?? null, ...$en->notes()])),
+                'ar' => implode(' ', array_filter([$note['ar'] ?? null, ...$states(true)->notes()])),
+            ],
+            'direction' => 'In the same sentence as such a figure, say that it is an estimate and why. Never state it, '
+                .'or a change worked out from it, as something that was measured. Where a figure is missing, say so '
+                .'and why, and put no other number in its place.',
+            'doubted' => $en->doubted(),
+        ];
     }
 
     /**

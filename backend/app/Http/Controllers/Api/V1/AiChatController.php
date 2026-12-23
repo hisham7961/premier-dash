@@ -608,7 +608,8 @@ class AiChatController extends Controller
             'role' => $message->role,
             'state' => $message->state,
             'failure' => $message->failure,
-            'blocks' => $message->blocks ?? [],
+            // What has to be known of it today stands before what it said then.
+            'blocks' => [...($message->remark === null ? [] : [$message->remark]), ...($message->blocks ?? [])],
             // The user's own words go back verbatim; an assistant turn is read from its blocks,
             // so the raw model text never has to be rendered by anything.
             'content' => $message->role === AiMessage::USER ? $message->content : null,

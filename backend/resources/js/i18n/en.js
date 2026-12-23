@@ -11786,6 +11786,7 @@ export default {
         },
 
         answeredBy: 'Answered by: {who}',
+        givenAt: 'Answered on {when}',
         // A file an answer offers to make. The reader makes it, as a request of their own.
         offer: {
             kicker: 'Can be made for you',
