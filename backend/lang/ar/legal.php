@@ -166,6 +166,7 @@ return [
     // Why a rule's question could not be answered from what is recorded.
     'rule_gap_nobody_recorded_it' => 'لم يسجّل أحد هذه المعلومة بعد.',
     'rule_gap_recorded_but_not_verified' => 'سُجّلت هذه المعلومة ولم يتحقق منها أحد بعد.',
+    'rule_gap_it_is_recorded_only_for_another_place' => 'سُجّلت هذه المعلومة لمكان آخر فقط، وليس للمكان الذي تتبعه هذه القاعدة.',
     'rule_gap_nobody_supplied_it' => 'لم تُذكر هذه المعلومة مع السؤال.',
     'rule_gap_this_question_is_not_asked_of_a_sale' => 'يخص هذا السؤال عملية بيع بعينها، ولا توجد هنا عملية بيع يُقرأ منها.',
     'rule_gap_this_question_is_asked_of_a_record' => 'يخص هذا السؤال سجلاً بعينه، ولا يوجد هنا سجل يُقرأ منه.',
@@ -188,7 +189,10 @@ return [
     'rule_gap_the_holdings_are_in_several_classes' => 'الحصص موزعة على فئات أسهم متعددة، وكل نسبة تخص فئتها وحدها.',
     'rule_gap_a_holder_has_no_country_on_record' => 'أحد المالكين بلا دولة مسجَّلة.',
     'rule_gap_the_recorded_holdings_do_not_come_to_a_hundred' => 'لا يبلغ مجموع الحصص المسجَّلة 100%.',
-    'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا توجد شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
+    'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا توجد شركة على أودو مرتبطة بهذا الكيان القانوني برابط موثَّق، ولم تُضف قيود من دفاتره الخاصة.',
+    'rule_gap_some_months_have_no_entry_in_its_own_books' => 'لا تذكر قيود دفاتره الخاصة شيئاً عن بعض هذه الأشهر، فقد يكون هناك أكثر.',
+    'rule_gap_its_own_entries_are_in_several_currencies' => 'قيود دفاتره الخاصة بأكثر من عملة، ولم تُذكر له عملة خاصة به.',
+    'rule_gap_an_entry_of_its_own_books_does_not_say_this' => 'ليس على أودو، ولا تذكر قيود دفاتره الخاصة هذا.',
     'rule_gap_not_every_company_of_this_entity_is_open_to_the_reader' => 'يجمع الرقم دفاتر كل شركات الكيان القانوني، وليست كلها ضمن صلاحيتك.',
     'rule_gap_the_books_of_this_entity_are_in_several_odoo_accounts' => 'دفاتر هذا الكيان القانوني في أكثر من حساب على أودو، ولا تُجمع مبالغها معاً.',
     'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'لا يحدد هذا الكيان عملة، وشركاته تمسك دفاترها بعملات مختلفة.',
@@ -197,7 +201,11 @@ return [
     'rule_gap_no_document_of_this_side_carries_a_tax' => 'لا يحمل شيء في الدفاتر ضريبة، فلا يُعرف كم منها خاضع للضريبة.',
     'rule_gap_the_reader_may_not_see_this_part_of_the_books' => 'هذا الجزء من الدفاتر ليس ضمن صلاحيتك.',
     'rule_gap_the_rule_does_not_say_which_country' => 'لا تحدد القاعدة أي دولة تقصد.',
+    'rule_gap_the_rule_does_not_say_which_state' => 'لا تحدد القاعدة أي ولاية تقصد.',
+    'rule_gap_the_state_is_not_on_the_register_of_places' => 'الولاية التي تسمّيها القاعدة ليست بين الأماكن المدوَّنة.',
     'rule_gap_some_customers_have_no_country_on_record' => 'بعض العملاء بلا دولة في أودو، فقد يكون جزء من هذه المبيعات هناك.',
+    'rule_gap_some_customers_have_no_state_on_record' => 'بعض العملاء في تلك الدولة بلا ولاية أو محافظة في أودو، فقد يكون جزء من هذه المبيعات هناك.',
+    'rule_gap_odoo_does_not_say_of_some_customers_whether_they_are_businesses' => 'لا يبيّن أودو عن بعض العملاء ما يكفي للتمييز بين المنشأة والفرد، فقد يدخل جزء من هذه المبيعات هنا.',
     'rule_gap_only_payments_recorded_in_odoo_are_counted' => 'لا تُحتسب إلا المدفوعات المسجَّلة في أودو، ولم يُفحص الحساب البنكي نفسه.',
     'rule_gap_odoo_does_not_say_which_payments_are_transfers' => 'لا يبيّن أودو أيّ هذه المدفوعات تحويلات بين حسابات الشركة نفسها.',
     'rule_gap_the_statement_lines_do_not_say_where_a_transfer_came_from' => 'سطور كشف البنك المقروءة من أودو لا تذكر من أي بنك أو دولة جاء التحويل.',
@@ -273,6 +281,9 @@ return [
         .'احتُسبت عليه صفوف الضريبة في أودو نفسها، وهو لا يوجد إلا حيث طُبِّقت ضريبة. ووعاء '
         .'المبيعات يُقرأ من سطور البيع ويغطّي البيع سواء فُرضت عليه ضريبة أم لا، ولذلك فالفرق '
         .'بينهما نتيجةٌ لا خطأ.',
+    'taxes_abroad_note' => 'يُحتسب كل مكان بقواعده المعتمدة وبعملته، من المستندات التي تخضع له. وما لا تحدد مكانه قاعدة معتمدة '
+        .'ولا السجل يُعدّ غير محسوم، ولا يدخل في أرقام أي من المكانين. وأرقام دولة هذا الكيان أعلاه مقروءة من الدفاتر نفسها كما '
+        .'كانت، ولا يُضاف إليها شيء مما هنا.',
     'tax_position_period_is_too_long' => 'يغطّي الموقف الضريبي فترة إقرار. وما زاد على ثلاث سنوات '
         .'يكون غالباً سنةً كُتبت خطأً، فيُرفض بدل الإجابة عنه ببطء.',
     'threshold_crossing_is_not_an_obligation' => 'تجاوز الرقم للحدّ يعني أن الرقم تجاوز الحدّ. '
@@ -299,6 +310,9 @@ return [
         .'منها.',
     'threshold_already_crossed_so_no_forecast' => 'بُلغ هذا الحدّ فعلاً، فلا تاريخ يُسقَط. وما '
         .'تسجّله الدفاتر وموعد بلوغه مذكوران في شاشة الحدود.',
+    'threshold_known_in_part' => 'ما تبلغه القيود أقل من الحدّ، وبعض هذه الأشهر بلا قيود، فلا يُعرف هل جرى تجاوزه.',
+    'threshold_known_apart_from_some_sales' => 'المؤكد أقل من الحدّ، وقد يزيد مع المبيعات التي لا يُعرف مكانها، فلا يُعرف هل تجاوزه.',
+    'threshold_is_in_another_unit' => 'أحدهما عدد مبيعات والآخر مبلغ، فلا يُقارَن بينهما.',
     'threshold_not_comparable_so_no_forecast' => 'تعذّرت مقارنة هذا الحدّ بالدفاتر، فتعذّر كذلك '
         .'الإسقاط منها. وسبب رفض المقارنة مذكور في شاشة الحدود وينطبق هنا كما هو.',
     'threshold_forecast_has_no_series' => 'تعذّر بناء تاريخ شهري لهذا الرقم، فلا شيء يُسقَط منه. '
@@ -332,6 +346,7 @@ return [
         'legal.country_pack.publish' => 'نشر نسخة حزمة دولة',
         'legal.obligation.close' => 'إغلاق التزام',
         'legal.risk.close' => 'إغلاق خطر',
+        'legal.risk_fine.lower' => 'خفض غرامة مفروضة أو إسقاطها',
         'legal.obligation_evidence.accept' => 'قبول دليل على الوفاء بالتزام أو عدم الوفاء به',
         'legal.obligation_status.override' => 'إحلال تقدير شخص محل حالة الالتزام المحسوبة',
         'legal.filing.submit_external' => 'تقديم إقرار إلى جهة',
@@ -535,6 +550,10 @@ return [
             'change_in_sales' => 'التغيّر في المبيعات',
             'change_in_profit' => 'التغيّر في الربح',
             'change_in_tax' => 'التغيّر في ضريبته',
+            'profit_in_a_year' => 'الربح في سنتها الأولى قبل الضريبة',
+            'left_in_a_year' => 'ما يبقى بعد الضريبة في سنتها الأولى',
+            'tax_together' => 'التغيّر في الضريبة، للشركات معاً',
+            'left_together' => 'التغيّر في ما يبقى، للشركات معاً',
             'employing' => 'ما يكلّفه توظيفهم في سنة',
             'salaries' => 'الرواتب',
             'employer_contributions' => 'ما يدفعه صاحب العمل فوقها',

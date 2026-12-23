@@ -18,6 +18,8 @@ final class ClosingProblems
         'unknown:closing_period' => ['There is no such period.', 'لا توجد فترة بهذا المعرّف.'],
         'unknown:scope' => ['Choose a month, a quarter or a year.', 'اختر شهراً أو ربعاً أو سنة.'],
         'missing:fiscal_period_fact' => ['Nobody has recorded when this company\'s financial year begins, so its quarters and years cannot be told apart. Record it on the legal entity first.', 'لم يُسجَّل بدء السنة المالية لهذه الشركة، فلا تُعرف أرباعها وسنواتها. سجّله في الكيان القانوني أولاً.'],
+        'books_are_on_odoo' => ['This company\'s books are read from Odoo. Open the period of its Odoo company instead.', 'تُقرأ دفاتر هذه الشركة من أودو. افتح فترة شركتها على أودو بدلاً من هذا.'],
+        'not_formed_yet' => ['This company has not been formed yet, so it has no period to close.', 'لم تُؤسَّس هذه الشركة بعد، فلا فترة لها تُقفل.'],
         'unresolvable:period' => ['No period could be worked out from that date.', 'تعذّر تحديد فترة من هذا التاريخ.'],
         'unknown:state' => ['That is not a state a period can be in.', 'هذه ليست حالة تكون عليها الفترة.'],
         'cannot_move' => ['The period cannot move there from where it is now.', 'لا يمكن نقل الفترة إلى هذه الحالة من حالتها الحالية.'],
@@ -41,6 +43,7 @@ final class ClosingProblems
         // The checklist, and what the accountant still needs.
         'unknown:item_key' => ['That item is not on this period\'s checklist.', 'هذا البند ليس في قائمة هذه الفترة.'],
         'unknown:completion' => ['This item was not marked as done.', 'لم يُسجَّل إنجاز هذا البند.'],
+        'held_by_a_check' => ['A check of the books found something about this and nobody has answered for it. It is listed with the figures of the period. Explain it there, or ask for it to be accepted, and then mark the step as done.', 'وجد فحص الدفاتر أمراً يخص هذه الخطوة ولم يفسّره أحد بعد، وهو مذكور مع أرقام الفترة. فسّره هناك أو اطلب قبوله، ثم سجّل إتمام الخطوة.'],
         'missing:subject' => ['Say what is missing.', 'اذكر ما ينقص.'],
         'missing:subject_ar' => ['Say what is missing in Arabic as well.', 'اذكر ما ينقص بالعربية أيضاً.'],
         'missing:affects' => ['Say what it affects.', 'اذكر ما يتأثر به.'],
@@ -74,7 +77,7 @@ final class ClosingProblems
         // What is accepted as missing.
         'hold_gone' => ['This no longer holds the close, or it changed after you read it. Read the period again.', 'لم يعد هذا يعطّل الإقفال، أو تغيّر بعد أن قرأته. اقرأ الفترة من جديد.'],
         'cannot_be_accepted' => ['Nobody can accept this. A period that is not over, or books that were never read, leave nothing to sign.', 'لا يملك أحد قبول هذا، ففترة لم تنتهِ أو دفاتر لم تُقرأ لا تترك ما يُوقَّع عليه.'],
-        'cannot_read_what_is_missing' => ['What is missing here is a finding of the ledger checks, and reading it takes permission to see financial figures.', 'النقص هنا مما وجدته فحوص دفتر الأستاذ، والاطلاع عليه يحتاج صلاحية رؤية الأرقام المالية.'],
+        'cannot_read_what_is_missing' => ['What is missing here is a finding of the ledger checks, and reading it takes permission to see the figures it is about.', 'النقص هنا مما وجدته فحوص دفتر الأستاذ، والاطلاع عليه يحتاج صلاحية رؤية الأرقام التي يتعلق بها.'],
         'accepted_already' => ['This was accepted already.', 'سبق قبول هذا.'],
         'exception_over' => ['Nobody asks for this exception any more.', 'لم يعد هذا الاستثناء مطلوباً.'],
         'missing:because' => ['Say why the period is closed without it.', 'اذكر سبب إقفال الفترة من دونه.'],

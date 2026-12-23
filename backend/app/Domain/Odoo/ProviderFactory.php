@@ -111,12 +111,6 @@ class ProviderFactory
      */
     public function breakerFor(OdooConnection $connection): CircuitBreaker
     {
-        return new CircuitBreaker(
-            cache: $this->cache,
-            key: (string) $connection->id,
-            failureThreshold: (int) config('odoo.circuit.failure_threshold', 5),
-            cooldownSeconds: (int) config('odoo.circuit.cooldown_seconds', 60),
-            maxCooldownSeconds: (int) config('odoo.circuit.max_cooldown_seconds', 900),
-        );
+        return CircuitBreaker::of($connection, $this->cache);
     }
 }

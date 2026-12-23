@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Business\RelatedDocuments;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Tax\TaxRate;
@@ -256,6 +257,8 @@ final class InvoiceController extends Controller
                     'sku' => $item->resolved_sku === null ? null : (string) $item->resolved_sku,
                     'description' => $item->name,
                     'quantity' => (string) $item->quantity,
+                    // Goods, a down payment, or which of the two questions Odoo has not answered.
+                    'counts_as' => $item->countsAs(),
                     // Null only where neither the line nor its product names a unit, which is a
                     // gap in the mirror and is reported as one rather than guessed at.
                     'unit' => $item->resolved_unit === null ? null : (string) $item->resolved_unit,
@@ -277,6 +280,13 @@ final class InvoiceController extends Controller
 
                 return $line;
             })->all();
+
+        $states = $lines->countBy(static fn (InvoiceItem $item): string => $item->countsAs());
+        $detail['items_remarks'] = CommercialBasis::remarks(
+            $lines->count(),
+            $states[InvoiceItem::KIND_NOT_SAID] ?? 0,
+            $states[InvoiceItem::DOWN_PAYMENT_NOT_SAID] ?? 0,
+        );
 
         // V3 §23: credit notes, both ways round. Odoo points from the reversal to the thing
         // reversed, so a document in hand may be either end of that pair.

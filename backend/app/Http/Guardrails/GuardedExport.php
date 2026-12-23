@@ -185,7 +185,7 @@ final class GuardedExport
             return null;
         }
 
-        return self::file($user, $kind, ReportDefinition::PACKAGE_FORMAT, self::between($period->period_start, $period->period_end), [(int) $period->company_id], [], [
+        return self::file($user, $kind, ReportDefinition::PACKAGE_FORMAT, self::between($period->period_start, $period->period_end), $period->book()->companyIds(), $period->book()->entityIds(), [
             'period' => (int) $period->id, 'language' => app()->getLocale(),
             // Named only where one was asked for: what is released for the period as it is, is that.
             ...($request->filled('version') ? ['version' => $request->integer('version')] : []),
@@ -207,7 +207,7 @@ final class GuardedExport
             return null;
         }
 
-        return self::file($user, self::FILING_DOCUMENT, $format, self::between($filing->period_from, $filing->period_to), [(int) $filing->company_id], [(int) $filing->legal_entity_id], [
+        return self::file($user, self::FILING_DOCUMENT, $format, self::between($filing->period_from, $filing->period_to), $filing->book()->companyIds(), [(int) $filing->legal_entity_id], [
             'filing' => (int) $filing->id, 'taxonomy' => $writtenIn instanceof LegalTaxonomy ? (int) $writtenIn->id : null, 'language' => app()->getLocale(),
             // Named only where one was asked for, so what was released before there were any is still that.
             ...($writtenIn instanceof LegalFormLayout ? ['layout' => (int) $writtenIn->id] : []),
@@ -225,7 +225,7 @@ final class GuardedExport
 
         $asked = $found['artifact']->inputs;
 
-        return self::file($user, self::TAX_WORKPAPER, ReportDefinition::PACKAGE_FORMAT, [$asked['from'], $asked['to']], [(int) $found['artifact']->company_id], [(int) $found['entity']->id], [
+        return self::file($user, self::TAX_WORKPAPER, ReportDefinition::PACKAGE_FORMAT, [$asked['from'], $asked['to']], $found['artifact']->book()->companyIds(), [(int) $found['entity']->id], [
             'working' => (int) $found['artifact']->id, 'language' => app()->getLocale(),
         ]);
     }

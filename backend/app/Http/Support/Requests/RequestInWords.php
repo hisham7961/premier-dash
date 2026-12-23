@@ -36,6 +36,7 @@ final readonly class RequestInWords
         ApprovalOperation::EVIDENCE_ACCEPT => AboutARecord::class,
         ApprovalOperation::STATUS_OVERRIDE => AboutARecord::class,
         ApprovalOperation::RISK_CLOSE => AboutARecord::class,
+        ApprovalOperation::RISK_FINE_LOWER => AboutARecord::class,
         ApprovalOperation::COMPLIANCE_RECORD_DECIDE => AboutARecord::class,
         ApprovalOperation::COMPLIANCE_NOTICE_RELEASE => AboutARecord::class,
         ApprovalOperation::WORKFLOW_STEP_APPROVE => AboutARecord::class,

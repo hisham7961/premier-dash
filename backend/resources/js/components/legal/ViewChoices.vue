@@ -1,8 +1,8 @@
 <script setup>
 /*
  * What the registers of the Legal & Compliance Center are narrowed to: a country and, where parts of
- * it are on record, one of them; an activity; and the day they are read on. A part of the filter
- * sheet, which offers those the page behind it follows.
+ * it are on record, one of them; an activity; the legal form of the companies; and the day they are
+ * read on. A part of the filter sheet, which offers those the page behind it follows.
  */
 import { computed, useId } from 'vue';
 import StateBlock from '../StateBlock.vue';
@@ -15,9 +15,9 @@ import { toApiDate } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
-    /** `{ jurisdiction, activity, asOf }`, each null where nothing is chosen. */
+    /** `{ jurisdiction, activity, asOf, legalForm }`, each null where nothing is chosen. */
     modelValue: { type: Object, required: true },
-    follows: { type: Array, required: true }, // place | activity | day
+    follows: { type: Array, required: true }, // place | activity | day | form
 });
 const emit = defineEmits(['update:modelValue']);
 
@@ -63,6 +63,11 @@ const activities = computed(() => [
     ...directory.activities.map((one) => ({ value: one.code, label: inLocale(one, 'label', locale.value) })).sort(byName),
 ]);
 
+const forms = computed(() => [
+    { value: '', label: t('legal.view.everyForm') },
+    ...directory.forms.map((form) => ({ value: form, label: form })),
+]);
+
 const failed = computed(() => (['error', 'forbidden', 'offline'].includes(directory.state) ? directory.state : null));
 const waits = computed(() => directory.state !== 'ready');
 </script>
@@ -91,7 +96,7 @@ const waits = computed(() => directory.state !== 'ready');
           />
         </UiField>
       </div>
-      <div v-if="follows.includes('activity') || follows.includes('day')" class="view__row">
+      <div v-if="['activity', 'day', 'form'].some((part) => follows.includes(part))" class="view__row">
         <UiField v-if="follows.includes('activity')" :label="t('legal.view.activity')" :for-id="`${id}-activity`">
           <UiSelect
             :id="`${id}-activity`"
@@ -99,6 +104,15 @@ const waits = computed(() => directory.state !== 'ready');
             :options="activities"
             :disabled="waits"
             @update:model-value="set({ activity: $event || null })"
+          />
+        </UiField>
+        <UiField v-if="follows.includes('form')" :label="t('legal.view.form')" :hint="directory.forms.length === 0 && !waits ? t('legal.view.noForms') : null" :for-id="`${id}-form`">
+          <UiSelect
+            :id="`${id}-form`"
+            :model-value="modelValue.legalForm ?? ''"
+            :options="forms"
+            :disabled="waits || directory.forms.length === 0"
+            @update:model-value="set({ legalForm: $event || null })"
           />
         </UiField>
         <UiField v-if="follows.includes('day')" :label="t('legal.view.day')" :hint="t('legal.view.dayHint')" :for-id="`${id}-day`">

@@ -21,6 +21,9 @@ const isDay = (value) => {
     return day !== null && !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value);
 };
 
+/** A legal form is written down in words, as somebody recorded it. */
+const isForm = (value) => typeof value === 'string' && value.trim() !== '' && value.length <= 120;
+
 /*
  * Every period the server can answer, in the order a person reads them: the recent past
  * first, then the named calendar windows. "All available history" is not in this list
@@ -155,11 +158,13 @@ function restore() {
         if (saved.range && saved.range !== 'custom' && !RANGE_PRESETS.includes(saved.range)) delete saved.range;
         if (saved.tax && !TAX_PRESENTATIONS.includes(saved.tax)) delete saved.tax;
         if (!Number.isInteger(saved.entity)) delete saved.entity;
+        if (saved.everyEntity !== true) delete saved.everyEntity;
         if (typeof saved.filingPeriod !== 'string') delete saved.filingPeriod;
         if (!Number.isInteger(saved.booksCompany)) delete saved.booksCompany;
         if (!Number.isInteger(saved.jurisdiction)) delete saved.jurisdiction;
         if (!ACTIVITY_CODE.test(saved.activity ?? '')) delete saved.activity;
         if (!isDay(saved.asOf)) delete saved.asOf;
+        if (!isForm(saved.legalForm)) delete saved.legalForm;
 
         return saved;
     } catch {
@@ -225,19 +230,26 @@ export const useFilterStore = defineStore('filters', {
         entity: null,
         filingPeriod: null,
         /*
+         * A list was asked for over every company its reader may open, in place of the one above. The
+         * one above stays what it was: a page that reads one company at a time goes on showing it.
+         */
+        everyEntity: false,
+        /*
          * Whose books are being read, where the entity answers for more than one company. Two
          * companies' books are never read as one, so this is one of them and not a selection. Null
          * is the entity's first.
          */
         booksCompany: null,
         /*
-         * What the center's registers are narrowed to: a country or a part of one, an activity, and
-         * the day they are read on. Null is every place, every activity and today. A place is a view
-         * and never a grant: the companies above decide what may be seen, wherever it is.
+         * What the center's registers are narrowed to: a country or a part of one, an activity, the
+         * day they are read on, and the legal form of the companies where several are read. Null is
+         * every place, every activity, today and every form. A place is a view and never a grant: the
+         * companies above decide what may be seen, wherever it is.
          */
         jurisdiction: null,
         activity: null,
         asOf: null,
+        legalForm: null,
         ...(restore() ?? {}),
         // A period named in the link wins over the one saved from an earlier page.
         ...(fromUrl() ?? {}),
@@ -270,6 +282,7 @@ export const useFilterStore = defineStore('filters', {
             ...(state.jurisdiction === null ? {} : { jurisdiction_id: state.jurisdiction }),
             ...(state.activity === null ? {} : { activity_code: state.activity }),
             ...(state.asOf === null ? {} : { as_of: state.asOf }),
+            ...(state.legalForm === null ? {} : { legal_form: state.legalForm }),
         }),
 
         isCustom: (state) => state.range === 'custom',
@@ -353,8 +366,16 @@ export const useFilterStore = defineStore('filters', {
             this.persist();
         },
 
+        /** One company, which ends the reading of them all. */
         setEntity(id) {
             this.entity = Number.isInteger(id) ? id : null;
+            this.everyEntity = false;
+            this.persist();
+        },
+
+        /** Every company the reader may open, where a list can be read so. */
+        setEveryEntity() {
+            this.everyEntity = true;
             this.persist();
         },
 
@@ -368,11 +389,12 @@ export const useFilterStore = defineStore('filters', {
             this.persist();
         },
 
-        /** Any of the three, and the others stay as they are. What is not one is "not chosen". */
-        setLegalView({ jurisdiction = this.jurisdiction, activity = this.activity, asOf = this.asOf }) {
+        /** Any of the four, and the others stay as they are. What is not one is "not chosen". */
+        setLegalView({ jurisdiction = this.jurisdiction, activity = this.activity, asOf = this.asOf, legalForm = this.legalForm }) {
             this.jurisdiction = Number.isInteger(jurisdiction) ? jurisdiction : null;
             this.activity = ACTIVITY_CODE.test(activity ?? '') ? activity : null;
             this.asOf = isDay(asOf) ? asOf : null;
+            this.legalForm = isForm(legalForm) ? legalForm : null;
             this.persist();
         },
 
@@ -450,11 +472,13 @@ export const useFilterStore = defineStore('filters', {
                     taxBasis: this.taxBasis,
                     tax: this.tax,
                     entity: this.entity,
+                    everyEntity: this.everyEntity,
                     filingPeriod: this.filingPeriod,
                     booksCompany: this.booksCompany,
                     jurisdiction: this.jurisdiction,
                     activity: this.activity,
                     asOf: this.asOf,
+                    legalForm: this.legalForm,
                 }),
             );
         },

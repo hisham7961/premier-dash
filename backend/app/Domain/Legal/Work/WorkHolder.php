@@ -72,6 +72,22 @@ final class WorkHolder
         return $companyId !== null && ! $person->canAccessCompany($companyId) ? [self::NOT_THIS_COMPANY] : [];
     }
 
+    /**
+     * What is wrong with an account a form named by its number. Naming nobody is nothing wrong.
+     *
+     * @return list<string>
+     */
+    public static function problemsWith(mixed $userId, int $legalEntityId): array
+    {
+        if ($userId === null) {
+            return [];
+        }
+
+        $person = User::query()->find((int) $userId);
+
+        return $person instanceof User ? self::problems($person, $legalEntityId) : [self::NO_ACCOUNT];
+    }
+
     /** The same question about an account a form named by its number. */
     public static function mayBe(int $userId, int $legalEntityId): bool
     {
@@ -133,5 +149,25 @@ final class WorkHolder
         return $kind !== Task::ADVISER_REVIEW
             && $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS)
             && $reader->hasPermission(self::givenWith($kind));
+    }
+
+    /**
+     * What giving this piece of work to somebody else takes: whose it is, so that a page can ask who could
+     * have it, and who has it now. Null once it is settled and for a reader who may not, and the page then
+     * offers nothing.
+     *
+     * @return array{id: int, kind: string, holder: ?int, entity: ?int, company: ?int}|null
+     */
+    public static function handOn(Task $task, User $reader): ?array
+    {
+        $number = static fn (mixed $id): ?int => $id === null ? null : (int) $id;
+
+        return $task->isSettled() || ! self::mayHandOn($reader, (string) $task->kind) ? null : [
+            'id' => (int) $task->id,
+            'kind' => (string) $task->kind,
+            'holder' => $number($task->assigned_to),
+            'entity' => $number($task->legal_entity_id),
+            'company' => $number($task->company_id),
+        ];
     }
 }

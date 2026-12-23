@@ -60,7 +60,9 @@ const _next = {
   'salesperson': 'customer',
   'sales_team': 'salesperson',
   'country': 'customer',
+  'customer_state': 'customer',
   'city': 'customer',
+  'customer_kind': 'customer',
   'warehouse': 'product',
   'product': 'customer',
 };

@@ -21,12 +21,20 @@ declare(strict_types=1);
  * run with 1.
  */
 
+use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Legal\Derived\DealingLine;
+use App\Domain\Legal\Tax\TaxType;
+use App\Http\Support\OutwardRecords;
+use App\Models\LegalDocumentLink;
+use App\Models\Task;
 use App\Models\User;
+use App\Providers\Legal\RuleWorkings;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
-use Illuminate\Database\QueryException;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route as Address;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -61,78 +69,171 @@ $one = static fn (string $sql): mixed => ((array) (DB::selectOne($sql) ?? ['x' =
 $entity = (int) $one('select min(legal_entity_id) as x from legal_entity_companies');
 $company = (int) $one("select min(company_id) as x from legal_entity_companies where legal_entity_id = {$entity}");
 
-/** What stands for each name in an address: a table, or the statement that finds the record. */
-$of = static fn (string $table, string $more = ''): string => "select id as x from {$table} where legal_entity_id = {$entity} {$more} order by id desc limit 1";
-$any = static fn (string $table): string => "select id as x from {$table} order by id desc limit 1";
+/** Which table each foreign key leads to: `keys[table][column] = table`. A key of two columns is told by its own. */
+$keys = [];
 
-$records = [
-    'entity' => "select {$entity} as x",
-    'legalEntity' => "select {$entity} as x",
-    'approval' => $of('approvals'),
-    'arrangement' => $of('intercompany_arrangements'),
-    'case' => $of('legal_cases'),
-    'change' => $any('legal_source_changes'),
-    'check' => "select check_key as x from financial_audit_checks where company_id = {$company} order by id desc limit 1",
-    'class' => "select 'goods' as x",
-    'correspondence' => $of('legal_correspondence'),
-    'dataset' => "select 'evidence' as x",
-    'decision' => $of('legal_guardrail_decisions'),
-    'document' => $of('legal_documents', 'and superseded_by_id is null'),
-    'engagement' => $of('advisor_engagements'),
-    'evaluation' => "select id as x from legal_obligation_evaluations where legal_entity_id = {$entity} order by id desc limit 1",
-    'filing' => $of('legal_filings'),
-    'form' => $any('filing_form_definitions'),
-    'import' => $of('entity_book_imports'),
-    'jurisdiction' => "select jurisdiction_id as x from legal_entities where id = {$entity}",
-    'module' => "select module_key as x from compliance_records where legal_entity_id = {$entity} order by id desc limit 1",
-    'notice' => $of('compliance_notices'),
-    'obligation' => $of('legal_obligations', "and rule_kind <> 'manual'"),
-    'pack' => $any('country_packs'),
-    'party' => $of('related_parties'),
-    'period' => "select id as x from legal_closing_periods where company_id = {$company} and status = 'approved' order by id desc limit 1",
-    'policy' => $any('legal_guardrail_policies'),
-    'presence' => $of('legal_entity_establishments'),
-    'product' => "select id as x from products where company_id = {$company} or company_id is null order by id limit 1",
-    'record' => $of('compliance_records'),
-    'registration' => $of('legal_entity_registrations'),
-    'requirement' => $of('compliance_requirements'),
-    'risk' => $of('legal_risks'),
-    'rule' => $any('legal_rules'),
-    'run' => null,
-    'scenario' => $any('legal_simulation_scenarios'),
-    'source' => 'select legal_source_id as x from legal_source_versions order by id desc limit 1',
-    'study' => $any('expansion_studies'),
-    'taxonomy' => $any('filing_taxonomies'),
-    'version' => $any('legal_rule_versions'),
-    'working' => $of('tax_workings'),
-    'workpaper' => $of('transfer_pricing_workpapers'),
+foreach (DB::select("select c.conrelid::regclass::text as of, a.attname as by, c.confrelid::regclass::text as to from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey) join pg_attribute t on t.attrelid = c.confrelid and t.attnum = c.confkey[array_position(c.conkey, a.attnum)] where c.contype = 'f' and t.attname = 'id'") as $key) {
+    $keys[$key->of][$key->by] = $key->to;
+}
+
+$columns = static function (string $table): array {
+    static $known = [];
+
+    return $known[$table] ??= DB::getSchemaBuilder()->getColumnListing($table);
+};
+
+/** The records a name in an address may stand for: those of the first legal entity, and where it has none, anybody's. */
+$candidates = static function (string $table) use ($columns, $entity, $company): array {
+    $of = array_filter(['legal_entity_id' => $entity, 'company_id' => $company], static fn (string $column): bool => in_array($column, $columns($table), true), ARRAY_FILTER_USE_KEY);
+    $newest = static fn (array $where): array => DB::table($table)->where($where)->orderByDesc('id')->limit(6)->get()->all();
+
+    return $newest(array_slice($of, 0, 1, true)) ?: $newest([]);
+};
+
+/** The record of one table that another one hangs from, however many steps up. */
+$above = static function (string $table, object $row, string $wanted) use ($keys): mixed {
+    $steps = [[$table, $row]];
+
+    for ($far = 0; $steps !== [] && $far < 4; $far++) {
+        $next = [];
+
+        foreach ($steps as [$at, $held]) {
+            foreach ($keys[$at] ?? [] as $column => $to) {
+                if (($held->{$column} ?? null) === null) {
+                    continue;
+                }
+
+                if ($to === $wanted) {
+                    return $held->{$column};
+                }
+
+                $next[] = [$to, DB::table($to)->find($held->{$column})];
+            }
+        }
+
+        $steps = array_values(array_filter($next, static fn (array $step): bool => $step[1] !== null));
+    }
+
+    return null;
+};
+
+/**
+ * What a name stands for where the action takes a number or a word and looks it up itself: a table, a
+ * column of one, or a word as it is. Where a name has several meanings, the piece of the address it
+ * stands in goes first.
+ */
+$looked = [
+    'advisor' => 'user_legal_entity_access.user_id', 'dataset' => '=evidence', '/stays|module' => '=taxLedger',
+    'engagement' => 'user_legal_entity_access', 'entity' => 'legal_entities', 'legalEntity' => 'legal_entities',
+    'jurisdiction' => 'jurisdictions', 'source' => 'legal_sources', 'text' => 'legal_source_texts', 'pack' => 'country_packs',
+    'packs|version' => 'country_pack_versions', 'rule' => 'legal_rules', 'rule-versions|version' => 'legal_rule_versions',
+    'obligation' => 'legal_obligations', 'evaluation' => 'legal_obligation_evaluations', 'registration' => 'legal_entity_registrations',
+    'drafts|version' => 'legal_correspondence_drafts.version', 'periods|number' => 'legal_closing_versions.number',
+    'closing|document' => 'legal_closing_documents', 'import' => 'legal_accounting_imports', 'working' => 'calculation_artifacts',
+    'study' => 'expansion_studies', 'scenario' => 'what_if_scenarios', 'simulations|run' => 'what_if_scenario_runs',
+    'check' => 'books_audit_findings.check_key', 'finding' => 'books_audit_findings', 'sweep' => 'books_audit_sweeps',
+    'module' => 'compliance_records.module_key', 'invoice' => 'invoices',
 ];
 
-$found = [];
+/**
+ * What may stand in an address, one set of values after another, or the name nothing was found for.
+ *
+ * Which kind of record a name is, the method that answers says. The last one is chosen first and the
+ * others are what it hangs from, so that a version is asked for under its own pack.
+ *
+ * @return list<array<string, mixed>>|string
+ */
+$fillings = static function (Address $route) use ($candidates, $above, $looked, $entity): array|string {
+    $kinds = [];
+    $action = new ReflectionMethod($route->getControllerClass(), str_contains($route->getActionName(), '@') ? $route->getActionMethod() : '__invoke');
 
-foreach ($records as $name => $sql) {
-    try {
-        $found[$name] = $sql === null ? null : $one($sql);
-    } catch (QueryException) {
-        $found[$name] = null;
+    foreach ($action->getParameters() as $parameter) {
+        $type = $parameter->getType();
+        $class = $type instanceof ReflectionNamedType && is_subclass_of($type->getName(), Model::class) ? $type->getName() : null;
+        $kinds[$parameter->getName()] = $class === null ? null : (new $class)->getTable();
     }
-}
+
+    $sets = [[]];
+
+    foreach (array_reverse($route->parameterNames()) as $name) {
+        $told = $kinds[$name] ?? null;
+
+        foreach ($looked as $where => $stands) {
+            [$piece, $of] = str_contains($where, '|') ? explode('|', $where) : ['', $where];
+            $told ??= $of === $name && str_contains($route->uri(), $piece) ? $stands : null;
+        }
+
+        if ($told === null) {
+            return $name;
+        }
+
+        if (str_starts_with($told, '=')) {
+            $sets = array_map(static fn (array $set): array => [...$set, $name => ['', null, substr($told, 1)]], $sets);
+
+            continue;
+        }
+
+        [$table, $column] = [...explode('.', $told), 'id'];
+        $grown = [];
+
+        foreach ($sets as $set) {
+            $rows = [];
+
+            foreach ($set as [$of, $row]) {
+                $id = $rows === [] && $row !== null ? $above($of, $row, $table) : null;
+                $rows = $id === null ? $rows : [DB::table($table)->find($id)];
+            }
+
+            // The company itself where nothing further along says whose it is, and its own country.
+            $rows = array_filter($rows) ?: match ($table) {
+                'legal_entities' => [DB::table($table)->find($entity)],
+                'jurisdictions' => [DB::table($table)->find(DB::table('legal_entities')->where('id', $entity)->value('jurisdiction_id'))],
+                default => $candidates($table),
+            };
+
+            foreach ($rows as $row) {
+                $grown[] = [...$set, $name => [$table, $row, $row->{$column}]];
+            }
+        }
+
+        if ($grown === []) {
+            return $name;
+        }
+
+        $sets = array_slice($grown, 0, 6);
+    }
+
+    return array_map(static fn (array $set): array => array_map(static fn (array $chosen): mixed => $chosen[2], $set), $sets);
+};
 
 // What an address will not answer without. The period is the last year there is trading in.
 $until = new DateTimeImmutable((string) ($one('select max(invoice_date) as x from invoices') ?? 'today'));
+[$first, $last] = [$until->modify('first day of january')->format('Y-m-d'), $until->format('Y-m-d')];
+$place = (int) $one("select jurisdiction_id as x from legal_entities where id = {$entity}");
 $asked = [
-    'from' => $until->modify('first day of january')->format('Y-m-d'), 'to' => $until->format('Y-m-d'),
-    'period_from' => $until->modify('first day of january')->format('Y-m-d'), 'period_to' => $until->format('Y-m-d'),
-    'start' => $until->modify('first day of january')->format('Y-m-d'), 'end' => $until->format('Y-m-d'),
-    'year' => $until->format('Y'), 'jurisdiction_id' => $found['jurisdiction'], 'company_id' => $company,
-    'q' => 'licence', 'country' => 'KW', 'date' => $until->format('Y-m-d'), 'on' => $until->format('Y-m-d'),
+    'from' => $first, 'to' => $last, 'period_from' => $first, 'period_to' => $last, 'start' => $first, 'end' => $last,
+    'year' => $until->format('Y'), 'date' => $last, 'on' => $last, 'as_of' => $last, 'q' => 'licence', 'search' => 'customer',
+    'jurisdiction_id' => $place, 'jurisdiction_ids' => [$place], 'country' => 'KW', 'company_id' => $company, 'entity' => $entity,
+    'ids' => array_column(DB::select("select id from what_if_scenarios where legal_entity_id = {$entity} order by id limit 2"), 'id'),
+    'tax_type' => TaxType::CORPORATE_INCOME, 'askable|kind' => array_key_first(AdviceSubject::AREA), 'link-targets|kind' => array_key_first(LegalDocumentLink::KINDS),
+    'outward|kind' => OutwardRecords::kinds()[0], 'tax-working|kind' => RuleWorkings::KINDS[0], 'tasks|kind' => Task::OBLIGATION_EVIDENCE,
+    'of' => DealingLine::OF[0],
 ];
+// Several companies by number, where every one of them is not taken for an answer.
+$several = implode(',', array_column(DB::select("select distinct legal_entity_id as id from legal_entity_companies where link_state = 'verified' order by 1 limit 4"), 'id'));
 
 $user = User::query()->findOrFail($options['user']);
-$token = $user->createToken('every-address')->plainTextToken;
+// The pages an outside adviser has are nobody else's, so they are asked as one who was let in.
+$adviser = User::query()->find($one("select user_id as x from user_legal_entity_access where kind = 'advisor' and revoked_at is null and expires_at > now() order by (legal_entity_id = {$entity}) desc, id desc limit 1"));
+$tokens = [];
+
+foreach (array_filter([$user, $adviser]) as $reader) {
+    $tokens[$reader->id] = $reader->createToken('every-address')->plainTextToken;
+}
+
 $kernel = $app->make(HttpKernel::class);
 
-$ask = static function (string $uri, array $query) use ($app, $kernel, $token): array {
+$ask = static function (string $uri, array $query, string $token) use ($app, $kernel): array {
     $app->forgetScopedInstances();
     Auth::forgetGuards();
     DB::flushQueryLog();
@@ -165,28 +266,47 @@ foreach (Route::getRoutes()->getRoutes() as $route) {
         continue;
     }
 
-    $missing = null;
-    $address = preg_replace_callback('/\{(\w+)\??\}/', static function (array $name) use ($found, &$missing): string {
-        $missing ??= ($found[$name[1]] ?? null) === null ? $name[1] : null;
+    $short = substr($uri, strlen('api/v1/legal/'));
+    $filled = $fillings($route);
 
-        return (string) ($found[$name[1]] ?? '');
-    }, $uri);
-
-    if ($missing !== null) {
-        $notAsked[$missing][] = substr($uri, strlen('api/v1/legal/'));
+    if (is_string($filled)) {
+        $notAsked[$filled][] = $short;
 
         continue;
     }
 
-    $query = str_contains($uri, '{entity}') || str_contains($uri, '{legalEntity}') ? ['companies' => 'all'] : ['companies' => 'all', 'entities' => 'all'];
-    $answer = $ask($address, $query);
+    $outside = str_starts_with($short, 'portal/') && $adviser !== null;
+    $query = match (true) {
+        // An adviser is held to one company already, and may not put several together.
+        $outside => [],
+        str_contains($uri, '{entity}') || str_contains($uri, '{legalEntity}') => ['companies' => 'all'],
+        default => ['companies' => 'all', 'entities' => 'all'],
+    };
+    $as = $tokens[$outside ? $adviser->id : $user->id];
 
-    // An address that says what it needs is asked again with it.
-    if ($answer['status'] === 422 && is_array($errors = json_decode($answer['body'], true)['errors'] ?? null)) {
-        $answer = $ask($address, $query + array_intersect_key($asked, $errors));
+    // The next record where the first is not there for the reader, or not in the state the address is about.
+    foreach ($filled as $values) {
+        $address = preg_replace_callback('/\{(\w+)\??\}/', static fn (array $name): string => rawurlencode((string) $values[$name[1]]), $uri);
+        $answer = $ask($address, $query, $as);
+
+        // An address that says what it needs is asked again with it.
+        if ($answer['status'] === 422 && is_array($errors = json_decode($answer['body'], true)['errors'] ?? null)) {
+            foreach (array_unique(array_map(static fn (string $field): string => explode('.', $field)[0], array_keys($errors))) as $field) {
+                $here = array_values(array_filter(array_keys($asked), static fn (string $of): bool => str_ends_with($of, '|'.$field) && str_contains($uri, explode('|', $of)[0])))[0] ?? $field;
+                $query = isset($asked[$here]) ? [$field => $asked[$here]] + $query : $query;
+            }
+
+            $answer = $ask($address, $query, $as);
+        }
+
+        if (in_array($answer['status'], [404, 422], true) && ($query['entities'] ?? null) === 'all') {
+            $answer = $ask($address, ['entities' => $several] + $query, $as);
+        }
+
+        if (! in_array($answer['status'], [403, 404, 409], true)) {
+            break;
+        }
     }
-
-    $short = substr($uri, strlen('api/v1/legal/'));
 
     // Said at once, because one that takes minutes is why the rest is not there yet.
     if ($answer['ms'] > 3000) {
@@ -199,13 +319,17 @@ foreach (Route::getRoutes()->getRoutes() as $route) {
         $told = json_decode($answer['body'], true)['debug'] ?? [];
         printf("BROKEN  %s\n        %s: %s\n", $short, $told['exception'] ?? $answer['status'], mb_substr((string) ($told['message'] ?? ''), 0, 200));
     } elseif ($answer['status'] >= 400) {
-        $refused[$answer['status']][] = $short;
+        $told = json_decode($answer['body'], true);
+        $refused[$answer['status']][] = $short.(is_array($told['errors'] ?? null) ? ' ('.implode(', ', array_keys($told['errors'])).')' : '');
     } else {
         $lines[] = [$answer['queries'], strlen($answer['body']) / 1024, $answer['ms'], $answer['most'], $answer['which'], $short];
     }
 }
 
-$user->tokens()->where('name', 'every-address')->delete();
+foreach (array_filter([$user, $adviser]) as $reader) {
+    $reader->tokens()->where('name', 'every-address')->delete();
+}
+
 usort($lines, static fn (array $a, array $b): int => $b[0] <=> $a[0]);
 
 printf("\n%8s %8s %8s %8s  %s\n", 'queries', 'one of', 'KB', 'ms', 'address');

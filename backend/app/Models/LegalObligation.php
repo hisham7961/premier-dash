@@ -9,7 +9,9 @@ use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Obligations\Happening;
 use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\ObligationMerge;
+use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Status\StatusJudgement;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -165,6 +167,9 @@ class LegalObligation extends Model
     /** And under this, beside it, what a rule answered that did not find it. */
     public const RULE_ANSWERED = 'the_rule_answered';
 
+    /** Which registration its period was read off, where an authority gave that one periods of its own. */
+    public const PERIOD_GIVEN = 'period_given';
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -177,7 +182,9 @@ class LegalObligation extends Model
             'due_moved_from' => 'date',
             'determined_at' => 'datetime',
             'status_since' => 'immutable_datetime',
+            'assigned_at' => 'immutable_datetime',
             'indicated_for' => 'date',
+            'looked_back_on' => 'date',
         ];
     }
 
@@ -268,6 +275,12 @@ class LegalObligation extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    /** Whoever gave it to its holder. Null where the holder took it on, or was given it before that was kept. */
+    public function assigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_by')->withTrashed();
     }
 
     /** The paper that states the date. Nobody who may not open it is told that there is one. */
@@ -412,6 +425,44 @@ class LegalObligation extends Model
         ];
     }
 
+    /** Why it was closed: in the words of whoever closed it, or in the reader's language where this platform did. */
+    public function closedBecause(): ?string
+    {
+        return match ($this->closure_reason) {
+            ObligationRegistry::DID_NOT_HAPPEN => (string) __('legal_duties.closed.did_not_happen'),
+            ObligationRegistry::OTHER_PERIODS => (string) __('legal_duties.closed.other_periods'),
+            ObligationRegistry::NOT_ASKED_THEN => (string) __('legal_duties.closed.not_asked_then'),
+            default => $this->closure_reason,
+        };
+    }
+
+    /**
+     * What an authority said of the periods this return is asked for, or null where they are the rule's own.
+     *
+     * @return array{registration_id: int, every: string|null, days: int|null, from: string|null, en: string, ar: string, link: string}|null
+     */
+    public function periodGiven(): ?array
+    {
+        $given = $this->applicability_reason[self::PERIOD_GIVEN] ?? null;
+
+        if (! is_array($given)) {
+            return null;
+        }
+
+        [$every, $days, $from] = [$given['every'] ?? null, $given['days'] ?? null, $given['from'] ?? null];
+        $say = static fn (string $language): string => implode(' ', [
+            (string) __('legal_duties.period_given.'.($every ?? 'days'), ['days' => (string) $days], $language),
+            (string) __('legal_duties.period_given.'.($from === null && $every !== 'month' ? 'no_first_day' : 'on_the_registration'), [], $language),
+        ]);
+
+        return [
+            'registration_id' => (int) ($given['registration_id'] ?? 0),
+            'every' => $every, 'days' => $days, 'from' => $from,
+            'en' => $say('en'), 'ar' => $say('ar'),
+            'link' => RecordPage::PAGES[LegalEntity::class].$this->legal_entity_id.'/who',
+        ];
+    }
+
     /** The law reaches this entity. */
     public function appliesTo(): bool
     {
@@ -433,6 +484,17 @@ class LegalObligation extends Model
     public function wasFiled(): bool
     {
         return in_array($this->lifecycle_state, self::FILED_STATES, true);
+    }
+
+    /**
+     * A duty of a period that was over when it was found, and nobody has said a word about it since.
+     *
+     * It is neither done nor let pass here, so nothing calls it late and nobody is asked about it one
+     * by one. Taken up by somebody, or with anything on file, it is a duty like any other.
+     */
+    public function isUntold(): bool
+    {
+        return $this->status_because === StatusJudgement::NOTHING_RECORDED && $this->compliance_status === self::UNKNOWN;
     }
 
     /**
@@ -497,6 +559,18 @@ class LegalObligation extends Model
             : [];
     }
 
+    /** Those a word is part of the name of, in either language: the title of their rule, or what somebody called them. */
+    public function scopeCalledWith(Builder $query, string $words): Builder
+    {
+        $like = '%'.addcslashes($words, '%_\\').'%';
+
+        return $query->where(static fn (Builder $duty) => $duty
+            ->where('manual_title', 'ilike', $like)
+            ->orWhere('manual_title_ar', 'ilike', $like)
+            ->orWhereHas('rule', static fn (Builder $rule) => $rule
+                ->where(static fn (Builder $title) => $title->where('title', 'ilike', $like)->orWhere('title_ar', 'ilike', $like))));
+    }
+
     /** Obligations whose applicability was decided either way. Never `where('applicability', '!=', 'no')`. */
     public function scopeDecided(Builder $query): Builder
     {
@@ -508,11 +582,40 @@ class LegalObligation extends Model
      *
      * Compared in the database, row by row, because one list can hold a filing due in Dubai and one
      * due in Kuwait, and at eleven at night in one of them it is already tomorrow.
+     *
+     * What nothing is recorded about is not late, and is left out unless it is asked for.
      */
-    public function scopePastDueAt(Builder $query, CarbonInterface $instant): Builder
+    public function scopePastDueAt(Builder $query, CarbonInterface $instant, bool $withUntold = false): Builder
     {
         return $query->whereNotNull('due_on')
-            ->whereRaw('due_on < (cast(? as timestamptz) at time zone due_timezone)::date', [$instant->toIso8601String()]);
+            ->whereRaw('due_on < (cast(? as timestamptz) at time zone due_timezone)::date', [$instant->toIso8601String()])
+            ->when(! $withUntold, static fn (Builder $q): Builder => $q->exceptUntold());
+    }
+
+    /** {@see self::isUntold()}, asked of the database. */
+    public function scopeUntold(Builder $query): Builder
+    {
+        return $query->where('status_because', StatusJudgement::NOTHING_RECORDED)->where('compliance_status', self::UNKNOWN);
+    }
+
+    public function scopeExceptUntold(Builder $query): Builder
+    {
+        return $query->whereRaw(
+            '(status_because is distinct from ? or compliance_status <> ?)',
+            [StatusJudgement::NOTHING_RECORDED, self::UNKNOWN],
+        );
+    }
+
+    /**
+     * Those come after what somebody still has to do: they are years of returns that were over before
+     * anybody looked.
+     */
+    public function scopeUntoldLast(Builder $query): Builder
+    {
+        return $query->orderByRaw(
+            'coalesce(status_because = ? and compliance_status = ?, false)',
+            [StatusJudgement::NOTHING_RECORDED, self::UNKNOWN],
+        );
     }
 
     /** Due from today to `$days` days from now, each on its own calendar. */

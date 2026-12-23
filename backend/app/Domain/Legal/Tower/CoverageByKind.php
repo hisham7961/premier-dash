@@ -67,8 +67,9 @@ final class CoverageByKind
      */
     private function places(TowerScope $scope, array $places): array
     {
+        $switchedOff = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
         $found = array_map(static fn (Jurisdiction $place): array => [
-            'state' => $place->hasCoverage() ? self::COVERED : self::UNCOVERED,
+            'state' => $place->hasCoverage() && ! isset($switchedOff[(int) $place->id]) ? self::COVERED : self::UNCOVERED,
             'place' => TowerScope::placed($place),
         ], array_values($places));
 

@@ -134,6 +134,7 @@ final class FindingReader implements ReadsFindings
                     ->where('applicability', 'yes')
                     ->whereNotNull('due_on')
                     ->whereDate('due_on', '<', $today)
+                    ->exceptUntold()
                     ->whereNotIn('lifecycle_state', LegalObligation::FILED_STATES)))
             ->with(['rule', 'determinedByVersion.rule', 'contributions'])
             ->withCount('evidence')
@@ -202,6 +203,7 @@ final class FindingReader implements ReadsFindings
             $entity,
             is_array($version->inputs) ? $version->inputs : [],
             $day,
+            place: $version,
         );
 
         try {

@@ -44,7 +44,19 @@ return [
         'unfinished' => 'What should have been read after the last test has not arrived. Check that the background work of this platform is running, then test the connection again.',
     ],
 
+    // Who says yes to an address for the whole installation, for whoever looks at one account.
+    'installation_allows' => [
+        'person' => ':name has authorised this address for the installation.',
+        'person_unnamed' => 'This address was authorised for the installation by somebody whose account is gone.',
+        'server' => 'The settings of the server itself allow this address (ODOO_ALLOWED_HOSTS). Nobody has authorised it here by name.',
+        'nobody' => 'Nobody has authorised this address for the installation. Until somebody does, nothing is sent to it.',
+        'still_the_server' => 'Withdrawn here. The settings of the server still allow this address (ODOO_ALLOWED_HOSTS), so it goes on being read until it is taken out there as well.',
+    ],
+
     'setup' => [
+        // Said over the steps of an account that was being read before the last upgrade.
+        'carried_over' => 'This account was read before the last upgrade and goes on being read. What is still open below does not stop it: the platform asks for it by itself with the next readings. It stops only if Odoo refuses the account.',
+
         'state' => [
             'done' => 'Done',
             'waiting' => 'Next',
@@ -70,7 +82,9 @@ return [
             // Each of these is the *answer* to "why is this step not done". A reason a reader
             // cannot act on is a reason worth rewriting.
             'the_base_url_names_no_host' => 'This account has no server address yet.',
-            'the_host_is_not_on_this_installations_list' => 'This installation has not been told it may reach that address. Authorise it here — no server file needs editing.',
+            'somebody_authorised_this_host_here' => 'Somebody has authorised this address for the installation by name.',
+            'the_server_itself_allows_this_host' => 'The settings of the server itself allow this address. Nobody has authorised it here by name.',
+            'the_host_is_not_on_this_installations_list' => 'This installation has not been told it may reach that address. Authorise it on the Odoo accounts page. No file on the server needs editing.',
             'nobody_has_approved_this_host_for_this_account' => 'The address is allowed on this installation, and nobody has approved it for this particular account. Both have to say yes before anything is read.',
             'no_api_key_is_installed' => 'No API key has been installed for this account.',
             'the_installed_key_has_expired' => 'The installed key has expired. Odoo 19 issues keys for at most three months; install a new one.',
@@ -95,6 +109,56 @@ return [
             'the_connection_has_not_been_probed' => 'Nobody has tested this connection yet, so it has not been shown able to do anything. Test it before the first synchronisation: thirty datasets failing is one problem told thirty times.',
             'a_step_before_this_one_is_not_done' => 'An earlier step has to be done first.',
         ],
+    ],
+
+    // What each dataset of a synchronisation is called, in the words of its page.
+    'dataset' => [
+        'companies' => 'Companies',
+        'currencies' => 'Currencies',
+        'currency_rates' => 'Exchange rates',
+        'accounts' => 'Chart of accounts',
+        'journals' => 'Journals',
+        'tax_groups' => 'Tax groups',
+        'taxes' => 'Taxes',
+        'fiscal_positions' => 'Fiscal positions',
+        'partners' => 'Customers and suppliers',
+        'units_of_measure' => 'Units of measure',
+        'product_categories' => 'Product categories',
+        'products' => 'Products',
+        'subscription_plans' => 'Subscription plans',
+        'warehouses' => 'Warehouses',
+        'locations' => 'Stock locations',
+        'lots' => 'Batches',
+        'sales_orders' => 'Sales orders',
+        'sales_order_lines' => 'Sales order lines',
+        'purchase_orders' => 'Purchase orders',
+        'purchase_order_lines' => 'Purchase order lines',
+        'invoices' => 'Invoices and bills',
+        'accounting_entries' => 'Journal entries',
+        'ledger_lines' => 'Ledger lines',
+        'invoice_items' => 'Invoice lines',
+        'invoice_taxes' => 'Invoice tax lines',
+        'payments' => 'Payments',
+        'reconciliations' => 'Reconciliations',
+        'shipments' => 'Deliveries and receipts',
+        'stock_moves' => 'Stock moves',
+        'quants' => 'Stock on hand',
+        'bank_statements' => 'Bank statements',
+        'bank_statement_lines' => 'Bank statement lines',
+        'document_papers' => 'Files attached to documents',
+    ],
+
+    // Alerts that wait for an account, for whoever would have been told.
+    'waiting' => [
+        'arriving' => 'Alerts about :companies begin when their books have arrived from Odoo. :arrived of :datasets datasets are here.',
+        'lacking' => 'These alerts about :companies are not sent, because Odoo does not give what they are worked out from: :lacking.',
+    ],
+
+    // A synchronisation or a comparison somebody asked for and that was not started.
+    'refused' => [
+        'setup_incomplete' => 'Nothing was read from :account. :reason',
+        'comparison_running' => 'A comparison of :account is already running. It goes on from where it stopped, so wait for it to end.',
+        'being_read' => ':account is being read right now. A comparison begun now would compare books that are still being written.',
     ],
 
     'failure' => [

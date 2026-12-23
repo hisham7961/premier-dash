@@ -6,8 +6,11 @@ namespace App\Domain\Legal\Filings;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Closing\FilingDraft;
+use App\Domain\Legal\Derived\OwnBooks;
+use App\Domain\Legal\Tax\PositionAbroad;
 use App\Domain\Legal\Tax\TaxDisclosure;
-use App\Domain\Legal\Tax\TaxPosition;
+use App\Domain\Money\Money;
+use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFormDefinition;
@@ -18,6 +21,10 @@ use App\Models\LegalTaxonomy;
  * Puts a filing's lines together: the authority's form where one is described here, and otherwise
  * the tax position of the period.
  *
+ * The entries of a company's own books do not say everything a return asks for. What they leave out is
+ * typed by a person from the company's papers, and the line says that it was. What they do say is never
+ * typed over.
+ *
  * The same whoever asks. Who may read the figures is asked by whoever shows them.
  */
 final class FilingContents
@@ -25,9 +32,11 @@ final class FilingContents
     /** The figures of the tax statement, by the name a form or a taxonomy would use for them. */
     public const POSITION = 'tax_position.';
 
+    /** The lines of the statement a person types where the books are a company's own. The net follows from the first two. */
+    private const FROM_PAPERS = ['output_tax_recorded', 'input_tax_recorded', 'taxable_base_recorded'];
+
     public function __construct(
         private readonly FilingFigures $figures,
-        private readonly TaxPosition $position = new TaxPosition,
         private readonly FilingDraft $drafts = new FilingDraft,
     ) {}
 
@@ -84,15 +93,15 @@ final class FilingContents
         ))));
 
         $worked = $asked === []
-            ? ['figures' => [], 'currency' => strtoupper((string) $filing->company->currency_code), 'rule_version_ids' => [], 'days' => []]
-            : $this->figures->of($asked, $filing->company, $filing->period_from->toDateString(), $filing->period_to->toDateString(), $filing->jurisdiction);
+            ? ['figures' => [], 'currency' => self::currencyOf($filing), 'rule_version_ids' => [], 'days' => []]
+            : $this->figures->of($asked, $filing->whose(), $filing->period_from->toDateString(), $filing->period_to->toDateString(), $filing->jurisdiction);
 
         return new FilingContent(
             kind: LegalFilingArtifact::FORM,
             lines: array_map(fn (FormField $field): FilingLine => match (true) {
                 $field->source === FormField::FIGURE && ! isset($worked['figures'][$field->from]) => $this->line($field, FilingLine::UNMAPPED,
                     why: ['This figure is no longer worked out here.', 'لم يعد هذا الرقم يُحتسب هنا.']),
-                $field->source === FormField::FIGURE => $this->figure($field, $worked['figures'][$field->from], $worked['days'][$field->from] ?? null),
+                $field->source === FormField::FIGURE => $this->figure($field, $filing, $worked['figures'][$field->from], $worked['currency'], $worked['days'][$field->from] ?? null),
                 $field->source === FormField::FACT => $this->fact($field, $filing),
                 $field->source === FormField::ANSWER => $this->answer($field, $filing),
                 default => $this->line($field, FilingLine::UNMAPPED,
@@ -106,13 +115,17 @@ final class FilingContents
 
     private function statement(LegalFiling $filing): FilingContent
     {
-        $draft = $this->drafts->from($this->position->for(
+        $position = app(PositionAbroad::class)->statedTo(
+            $filing->jurisdiction,
             $filing->legalEntity,
             $filing->period_from->toDateString(),
             $filing->period_to->toDateString(),
             new TaxDisclosure(recorded: true, modelled: true),
             $filing->company,
-        ));
+        );
+        $ownBooks = self::isOfOwnBooks($filing);
+        [$position, $instead] = $ownBooks ? self::withWhatWasTyped($filing, $position) : [$position, []];
+        $draft = $this->drafts->from($position, ownBooks: $ownBooks);
 
         return new FilingContent(
             kind: LegalFilingArtifact::STATEMENT,
@@ -129,6 +142,9 @@ final class FilingContents
                 currency: $line['currency'],
                 why: $line['reason'],
                 whyAr: $line['reason_ar'],
+                basis: $instead[$line['key']]['en'] ?? null,
+                basisAr: $instead[$line['key']]['ar'] ?? null,
+                mayBeTyped: $ownBooks && in_array($line['key'], self::FROM_PAPERS, true) && ($line['amount'] === null || isset($instead[$line['key']])),
             ), $draft['lines']),
             currency: $draft['provenance']['currency'],
             ruleVersionIds: array_values(array_unique(array_map(
@@ -139,18 +155,88 @@ final class FilingContents
         );
     }
 
+    /** Whether it is filled in from the own books of a company that is not on Odoo. */
+    public static function isOfOwnBooks(LegalFiling $filing): bool
+    {
+        return $filing->whose() instanceof LegalEntity;
+    }
+
+    /** What its amounts are in where nothing worked out here says so, or null where the company never said. */
+    public static function currencyOf(LegalFiling $filing): ?string
+    {
+        $whose = $filing->whose();
+
+        return $whose instanceof LegalEntity ? OwnBooks::currencyOf($whose) : strtoupper((string) $whose->currency_code);
+    }
+
+    /**
+     * The position of own books with what a person typed where their entries say nothing. The net is the
+     * tax charged less the tax paid, so nobody types it.
+     *
+     * @param  array<string, mixed>  $position
+     * @return array{0: array<string, mixed>, 1: array<string, array{en: string, ar: string}>} and by line, how it came to be there
+     */
+    private static function withWhatWasTyped(LegalFiling $filing, array $position): array
+    {
+        $names = FilingDraft::lines();
+        $instead = [];
+
+        foreach (self::FROM_PAPERS as $line) {
+            $figure = $position['figures'][$names[$line]['figure']];
+            $typed = $figure->isAvailable() ? null : self::typed($filing, $line, $position['currency'] ?? self::currencyOf($filing));
+
+            if ($typed !== null) {
+                $position['figures'][$names[$line]['figure']] = Metric::ok($typed);
+                $instead[$line] = self::becauseItWasTyped($figure);
+            }
+        }
+
+        [$charged, $paid] = [$position['figures']['tax_collected']->money(), $position['figures']['tax_paid']->money()];
+
+        if ($instead !== [] && $charged !== null && $paid !== null && ! $position['figures']['tax_net']->isAvailable()) {
+            $position['figures']['tax_net'] = Metric::ok($charged->minus($paid));
+            $instead['net_tax_recorded'] = ['en' => (string) __('legal_books.returns.net', [], 'en'), 'ar' => (string) __('legal_books.returns.net', [], 'ar')];
+        }
+
+        return [$position, $instead];
+    }
+
+    private static function typed(LegalFiling $filing, string $key, ?string $currency): ?Money
+    {
+        $said = trim((string) ($filing->answers[$key] ?? ''));
+
+        return $said === '' || $currency === null ? null : Money::of($said, $currency);
+    }
+
+    /** @return array{en: string, ar: string} */
+    private static function becauseItWasTyped(Metric $missing): array
+    {
+        $why = FilingDraft::whyNoAmount($missing);
+
+        return [
+            'en' => (string) __('legal_books.returns.typed', ['why' => $why['en']], 'en'),
+            'ar' => (string) __('legal_books.returns.typed', ['why' => $why['ar']], 'ar'),
+        ];
+    }
+
     /** @param  array{from: string, to: string}|null  $days  what it is of, where that is not the filing's own period */
-    private function figure(FormField $field, Metric $figure, ?array $days): FilingLine
+    private function figure(FormField $field, LegalFiling $filing, Metric $figure, ?string $currency, ?array $days): FilingLine
     {
         $money = $figure->money()?->rounded();
+        $basis = [$figure->basis, $figure->basisAr];
+        $byHand = $money === null && self::isOfOwnBooks($filing);
+
+        if ($byHand && ($money = self::typed($filing, $field->key, $currency)?->rounded()) !== null) {
+            $basis = array_values(self::becauseItWasTyped($figure));
+        }
 
         if ($money === null) {
             $because = FilingDraft::whyNoAmount($figure);
 
-            return $this->line($field, FilingLine::UNAVAILABLE, why: [$because['en'], $because['ar']], days: $days);
+            return $this->line($field, FilingLine::UNAVAILABLE, why: [$because['en'], $because['ar']], days: $days, mayBeTyped: $byHand);
         }
 
-        return $this->line($field, FilingLine::FILLED, $money->toDecimalString(), $money->currency, basis: [$figure->basis, $figure->basisAr], days: $days);
+        return $this->line($field, FilingLine::FILLED, $money->toDecimalString(), $money->currency, basis: $basis, days: $days, mayBeTyped: $byHand);
     }
 
     private function fact(FormField $field, LegalFiling $filing): FilingLine
@@ -167,7 +253,7 @@ final class FilingContents
         $value = trim((string) ($filing->answers[$field->key] ?? ''));
 
         return $value !== ''
-            ? $this->line($field, FilingLine::FILLED, $value, $field->type === FormField::MONEY ? strtoupper((string) $filing->company->currency_code) : null)
+            ? $this->line($field, FilingLine::FILLED, $value, $field->type === FormField::MONEY ? self::currencyOf($filing) : null)
             : $this->line($field, FilingLine::UNANSWERED, why: ['Somebody has to fill this in.', 'على أحدهم تعبئة هذه الخانة.']);
     }
 
@@ -176,14 +262,15 @@ final class FilingContents
      * @param  array{0: ?string, 1: ?string}  $basis
      * @param  array{from: string, to: string}|null  $days
      */
-    private function line(FormField $field, string $state, ?string $value = null, ?string $currency = null, ?array $why = null, array $basis = [null, null], ?array $days = null): FilingLine
-    {
+    private function line(
+        FormField $field, string $state, ?string $value = null, ?string $currency = null, ?array $why = null, array $basis = [null, null], ?array $days = null, bool $mayBeTyped = false,
+    ): FilingLine {
         return new FilingLine(
             key: $field->key, label: $field->label, labelAr: $field->labelAr, type: $field->type,
             state: $state, source: $field->source, from: $field->from, required: $field->required,
             value: $value, currency: $currency, why: $why[0] ?? null, whyAr: $why[1] ?? null,
             section: $field->section, sectionAr: $field->sectionAr, basis: $basis[0], basisAr: $basis[1],
-            firstDay: $days['from'] ?? null, lastDay: $days['to'] ?? null,
+            firstDay: $days['from'] ?? null, lastDay: $days['to'] ?? null, mayBeTyped: $mayBeTyped,
         );
     }
 }

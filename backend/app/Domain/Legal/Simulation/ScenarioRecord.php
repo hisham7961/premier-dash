@@ -6,10 +6,13 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\KnownAmount;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Rules\RulePlace;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -50,11 +53,16 @@ final class ScenarioRecord
      * Read something once. It has to be something JSON can hold.
      *
      * @param  Closure(): mixed  $now
+     * @param  string|null  $formerly  the name an earlier version of this product kept it under
      */
-    public function remember(string $key, Closure $now): mixed
+    public function remember(string $key, Closure $now, ?string $formerly = null): mixed
     {
         if (array_key_exists($key, $this->read)) {
             return $this->read[$key];
+        }
+
+        if ($this->recorded !== null && $formerly !== null && ! array_key_exists($key, $this->recorded) && array_key_exists($formerly, $this->recorded)) {
+            return $this->read[$key] = $this->recorded[$formerly];
         }
 
         if ($this->recorded !== null && array_key_exists($key, $this->recorded)) {
@@ -68,13 +76,32 @@ final class ScenarioRecord
         return $this->read[$key] = $now();
     }
 
-    /** A figure from an entity's books over a window. */
-    public function figure(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf): Metric
+    /** A figure from an entity's books over a window, and of one country or state where it is of one. */
+    public function figure(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country = null, ?string $state = null): Metric
     {
         return self::toMetric($this->remember(
-            implode('|', ['figure', $entity->id, $figure, $window, $asOf->toDateString()]),
-            fn (): array => self::fromMetric($this->figures->for($entity, $figure, $window, $asOf)['metric']),
+            implode('|', ['figure', $entity->id, $figure, $window, $asOf->toDateString(), ...array_filter([$country, $state])]),
+            fn (): array => self::fromMetric(self::whole($this->figures->for($entity, $figure, $window, $asOf, $country, $state))),
         ));
+    }
+
+    /**
+     * A figure with both its ends, where some of the sales behind it cannot be placed. One end alone
+     * would be held against a limit as if it were all of it.
+     *
+     * @param  array<string, mixed>  $computed  as {@see DerivedFigures::for()} answers
+     */
+    private static function whole(array $computed): Metric
+    {
+        $known = $computed['known'] ?? null;
+
+        if (! $known instanceof KnownAmount || $known->upTo === null) {
+            return $computed['metric'];
+        }
+
+        $why = static fn (string $locale): string => (string) __('legal.rule_gap_'.$known->because, [], $locale);
+
+        return Metric::range($known->amount->value, $known->upTo, $why('en'), [], $why('ar'));
     }
 
     /**
@@ -82,13 +109,13 @@ final class ScenarioRecord
      *
      * @return array{buckets: array<string, string>, currency: string|null}
      */
-    public function series(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to): array
+    public function series(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to, ?string $country = null, ?string $state = null): array
     {
         /** @var array{buckets: array<string, string>, currency: string|null} */
         return $this->remember(
-            implode('|', ['series', $entity->id, $figure, $from->toDateString(), $to->toDateString()]),
-            function () use ($entity, $figure, $from, $to): array {
-                $series = $this->figures->seriesFor($entity, $figure, $from, $to, $this->figures->importedFromFor($entity));
+            implode('|', ['series', $entity->id, $figure, $from->toDateString(), $to->toDateString(), ...array_filter([$country, $state])]),
+            function () use ($entity, $figure, $from, $to, $country, $state): array {
+                $series = $this->figures->seriesFor($entity, $figure, $from, $to, $this->figures->importedFromFor($entity), $country, $state);
 
                 return ['buckets' => $series['buckets'], 'currency' => $series['currency']];
             },
@@ -99,12 +126,13 @@ final class ScenarioRecord
      * What is on file about an entity that answers one input of a rule.
      *
      * @param  array<string, mixed>  $spec
+     * @param  LegalRuleVersion  $asking  the rule, whose place the facts are read for
      * @return array{0: mixed, 1: string|null} the evidence, why there is none, or both where part of it is not certain
      */
-    public function evidence(LegalEntity $entity, array $spec, CarbonImmutable $asOf): array
+    public function evidence(LegalEntity $entity, array $spec, CarbonImmutable $asOf, LegalRuleVersion $asking): array
     {
-        $now = function () use ($entity, $spec, $asOf): array {
-            [$found, $missing] = FactEvidence::gather($entity, ['asked' => $spec], $asOf, derived: $this->figures);
+        $now = function () use ($entity, $spec, $asOf, $asking): array {
+            [$found, $missing] = FactEvidence::gather($entity, ['asked' => $spec], $asOf, derived: $this->figures, place: $asking);
 
             return [$found['asked'] ?? null, $missing['asked'] ?? (array_key_exists('asked', $found) ? null : 'nothing_on_record')];
         };
@@ -116,14 +144,20 @@ final class ScenarioRecord
         }
 
         // Everything that decides the answer, and none of the wording around it.
-        $asked = array_intersect_key($spec, array_flip(['type', 'source', 'fact_key', 'derived_key', 'country', 'period', 'reads', 'unit', 'order_unit']));
+        $asked = array_intersect_key($spec, array_flip(['type', 'source', 'fact_key', 'derived_key', 'country', 'state', 'period', 'reads', 'unit', 'order_unit']));
         ksort($asked);
 
+        $named = static fn (array $asked): string => implode('|', [
+            'evidence', $entity->id, $asOf->toDateString(), hash('sha256', (string) json_encode($asked)),
+        ]);
+
+        // A fact recorded for one place is a different reading for a rule of another.
+        $place = FactEvidence::readsByPlace($spec) ? RulePlace::of($asking)?->code() : null;
+
         /** @var array{0: mixed, 1: string|null} */
-        return $this->remember(
-            implode('|', ['evidence', $entity->id, $asOf->toDateString(), hash('sha256', (string) json_encode($asked))]),
-            $now,
-        );
+        return $place === null
+            ? $this->remember($named($asked), $now)
+            : $this->remember($named([...$asked, 'place' => $place]), $now, $named($asked));
     }
 
     /** @return array<string, mixed> */

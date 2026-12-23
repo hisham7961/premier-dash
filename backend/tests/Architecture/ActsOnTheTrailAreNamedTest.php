@@ -9,12 +9,14 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Advisers\AdviceRequests;
 use App\Domain\Legal\Advisers\EngagementDecision;
 use App\Domain\Legal\Advisers\EngagementDesk;
+use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingDocuments;
 use App\Domain\Legal\Closing\ClosingExceptions;
 use App\Domain\Legal\Closing\ClosingExplanations;
 use App\Domain\Legal\Closing\ClosingReopening;
 use App\Domain\Legal\Closing\ClosingWorkspace;
+use App\Domain\Legal\Corrections;
 use App\Domain\Legal\CrossBorder\ArrangementEvidence;
 use App\Domain\Legal\CrossBorder\Arrangements;
 use App\Domain\Legal\CrossBorder\EstablishmentConclusions;
@@ -24,9 +26,14 @@ use App\Domain\Legal\CrossBorder\Workpapers;
 use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Legal\Governance\GovernanceRegistry;
+use App\Domain\Legal\Modules\Records\PaperReadings;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\Officer\OfficerProposals;
 use App\Domain\Legal\Outward\OutwardDoor;
+use App\Domain\Legal\Risk\FinePayments;
+use App\Domain\Legal\Risk\RiskFines;
+use App\Domain\Legal\Risk\RiskRegister;
+use App\Domain\Legal\Tax\FinesOnTaxes;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
@@ -69,7 +76,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         ClosingReopening::class => [ClosingWorkspace::REOPENED],
         ClosingDecision::class => [ClosingExceptions::ENDED, ClosingReopening::REFUSED],
         UserAdminController::class => ['admin.company_access_changed', 'admin.permissions_changed'],
-        EntityBooksController::class => ['legal.books.read', 'legal.books.accepted', 'legal.books.discarded', 'legal.books.withdrawn'],
+        EntityBooksController::class => ['legal.books.read', 'legal.books.accepted', 'legal.books.discarded', 'legal.books.withdrawn', 'legal.books.nothing_booked_withdrawn'],
         TaskTrail::class => ['legal.task.opened', 'legal.task.assigned', 'legal.task.updated'],
         Checklist::class => ['legal.correspondence.requirement_added', 'legal.correspondence.requirement_decided', 'legal.correspondence.requirement_removed'],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
@@ -92,6 +99,14 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         ],
         OutwardDoor::class => [OutwardDoor::BLOCKED, OutwardDoor::HANDED_OVER, OutwardDoor::NO_ANSWER],
         OfficerProposals::class => [OfficerProposals::ACCEPTED, OfficerProposals::DECLINED],
+        Corrections::class => [RiskRegister::CORRECTED, CaseFile::CORRECTED],
+        RiskFines::class => [
+            RiskRegister::FINE_RECORDED, RiskRegister::FINE_LOWERING_ASKED, RiskRegister::FINE_LOWERED,
+            RiskRegister::FINE_LOWERING_REFUSED, RiskRegister::FINE_TAKEN_BACK,
+        ],
+        FinePayments::class => [RiskRegister::FINE_PAID, RiskRegister::FINE_PAYMENT_LOOSENED],
+        FinesOnTaxes::class => [RiskRegister::FINE_ON_ITS_TAX],
+        PaperReadings::class => ['legal.record.reading_taken', 'legal.record.reading_left'],
         ApprovalGate::class => [
             'legal.approval.requested', 'legal.approval.granted', 'legal.approval.refused', 'legal.approval.withdrawn',
             'legal.approval.superseded', 'legal.approval.used', 'legal.approval.decision_refused', 'legal.approval.taken_back',

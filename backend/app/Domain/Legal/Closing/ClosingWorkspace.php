@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Closing;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\EntityBooks;
 use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 
@@ -91,7 +94,8 @@ final class ClosingWorkspace
     }
 
     /**
-     * Open the close of the period containing `$asOf`, for this company and scope.
+     * Open the close of the period containing `$asOf`, for these books and scope: an Odoo company's, or
+     * the own books of a legal entity that has none.
      *
      * Idempotent by the unique index: opening a period that already exists returns the existing row
      * rather than a second one. Two rows for one November would be two checklists and two review
@@ -99,25 +103,33 @@ final class ClosingWorkspace
      *
      * @return array{0: ClosingPeriod|null, 1: list<string>}
      */
-    public function open(Company $company, string $scope, CarbonImmutable $asOf, User $by): array
+    public function open(Book|Company $book, string $scope, CarbonImmutable $asOf, User $by): array
     {
-        if (! $this->companies->isGranted((int) $company->id)) {
+        $book = $book instanceof Company ? Book::ofCompany($book) : $book;
+
+        if (! $book->isHeld()) {
             // The same key as for a company that does not exist. To say that it is there and not
             // theirs is itself a disclosure, and the entity directory follows the same rule.
             return [null, ['unknown:company']];
         }
 
-        // Asked for this company and not on the road here: a permission given for one company opens the
+        // Asked for these books and not on the road here: a permission given for one company opens the
         // close of that one, whichever others its holder is looking at.
-        if (! CompanyAuthority::holds($by, Permissions::LEGAL_PREPARE_CLOSING, (int) $company->id)) {
+        if (! CompanyAuthority::holdsAt($by, Permissions::LEGAL_PREPARE_CLOSING, $book)) {
             return [null, ['not_a_preparer']];
+        }
+
+        $notTheirs = $book->isOwn() ? $this->whyNotOwnBooks((int) $book->entityId) : null;
+
+        if ($notTheirs !== null) {
+            return [null, [$notTheirs]];
         }
 
         if (! ClosingScope::exists($scope)) {
             return [null, ['unknown:scope']];
         }
 
-        $anchor = FiscalAnchor::for($company, $asOf);
+        $anchor = FiscalAnchor::of($book, $asOf);
 
         if ($anchor === null && ClosingScope::needsAnAnchor($scope)) {
             /*
@@ -135,8 +147,7 @@ final class ClosingWorkspace
             return [null, ['unresolvable:period']];
         }
 
-        $existing = ClosingPeriod::query()
-            ->where('company_id', '=', $company->id)
+        $existing = $book->narrow(ClosingPeriod::query())
             ->where('scope', '=', $scope)
             ->whereDate('period_start', '=', $bounds['start']->toDateString())
             ->first();
@@ -147,7 +158,7 @@ final class ClosingWorkspace
 
         /** @var ClosingPeriod $period */
         $period = ClosingPeriod::query()->create([
-            'company_id' => $company->id,
+            ...$book->columns(),
             'scope' => $scope,
             'period_start' => $bounds['start']->toDateString(),
             'period_end' => $bounds['end']->toDateString(),
@@ -167,7 +178,7 @@ final class ClosingWorkspace
             'period_start' => $bounds['start']->toDateString(),
             'period_end' => $bounds['end']->toDateString(),
             'label' => $bounds['label'],
-        ], actor: $by, companyId: (int) $company->id);
+        ], actor: $by, companyId: $book->companyId);
 
         return [$period, []];
     }
@@ -207,11 +218,15 @@ final class ClosingWorkspace
             return [null, $problems];
         }
 
+        if ($definition->check !== null && $this->readiness->isHeld($period, $itemKey)) {
+            return [null, ['held_by_a_check']];
+        }
+
         /** @var ClosingChecklistItem $row */
         $row = ClosingChecklistItem::query()->updateOrCreate(
             ['closing_period_id' => $period->id, 'item_key' => $itemKey],
             [
-                'company_id' => $period->company_id,
+                ...$period->book()->columns(),
                 'completed_by' => $by->id,
                 'completed_at' => now(),
                 'evidence_reference' => $evidenceReference,
@@ -223,7 +238,7 @@ final class ClosingWorkspace
             'closing_period_id' => (int) $period->id,
             'item_key' => $itemKey,
             ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         return [$row, []];
     }
@@ -266,7 +281,7 @@ final class ClosingWorkspace
             'closing_period_id' => (int) $period->id,
             'item_key' => $itemKey,
             ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         $row->delete();
 
@@ -309,7 +324,7 @@ final class ClosingWorkspace
 
         /** @var ClosingBlocker $row */
         $row = ClosingBlocker::query()->create([
-            'company_id' => $period->company_id,
+            ...$period->book()->columns(),
             'closing_period_id' => $period->id,
             'subject' => trim((string) $attributes['subject']),
             'subject_ar' => trim((string) $attributes['subject_ar']),
@@ -329,7 +344,7 @@ final class ClosingWorkspace
             'closing_period_id' => (int) $period->id,
             'blocking' => (bool) $row->blocking,
             ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         return [$row, []];
     }
@@ -382,7 +397,7 @@ final class ClosingWorkspace
             'closing_period_id' => (int) $period->id,
             'status' => $status,
             ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         return [$blocker->fresh(), []];
     }
@@ -473,7 +488,8 @@ final class ClosingWorkspace
             operation: $operation,
             by: $by,
             payload: $payload,
-            companyId: (int) $period->company_id,
+            companyId: $period->book()->companyId,
+            legalEntityId: $period->book()->entityId,
             subjectType: $period->approvalSubjectType(),
             subjectId: (int) $period->id,
             subjectVersion: $fingerprint,
@@ -493,7 +509,7 @@ final class ClosingWorkspace
             ...($handsItIn
                 ? $this->guard->worked($period, $by, ClosingLifecycle::IN_REVIEW)
                 : $this->guard->carry($period, ClosingLifecycle::IN_REVIEW)),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         return [$approval, []];
     }
@@ -512,7 +528,7 @@ final class ClosingWorkspace
     {
         $problems = [];
 
-        if (! $this->companies->isGranted((int) $period->company_id)) {
+        if (! $period->book()->isHeld()) {
             $problems[] = 'unknown:company';
         }
 
@@ -557,7 +573,7 @@ final class ClosingWorkspace
         $this->audit->log(self::STATE_MOVED, $period, [
             'from' => $from,
             'to' => $state,
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         return [$period->fresh(), []];
     }
@@ -579,7 +595,7 @@ final class ClosingWorkspace
         $this->audit->log(self::APPROVAL_LAPSED, $period, [
             'because' => 'the figures of the period changed after it was approved',
             ...$this->guard->carry($period),
-        ], companyId: (int) $period->company_id);
+        ], companyId: $period->book()->companyId);
 
         return true;
     }
@@ -604,7 +620,7 @@ final class ClosingWorkspace
 
         return [
             'closing_period_id' => (int) $period->id,
-            'company_id' => (int) $period->company_id,
+            ...$period->book()->named(),
             'scope' => (string) $period->scope,
             'label' => (string) $period->label,
             'period_start' => $period->period_start?->toDateString(),
@@ -624,6 +640,20 @@ final class ClosingWorkspace
             // rather than something a screen said at the time and a stored record does not hold.
             'disclaimer' => ClosingReadiness::disclaimer()['en'],
         ];
+    }
+
+    /** Why this entity has no close over books of its own, or null where it has. */
+    private function whyNotOwnBooks(int $entityId): ?string
+    {
+        $entity = LegalEntity::query()->find($entityId);
+
+        return match (true) {
+            $entity === null => 'unknown:company',
+            $entity->isPlanned() => 'not_formed_yet',
+            // One company's books are closed in one place, where they are read from.
+            EntityBooks::verifiedCompanies($entity) !== [] => 'books_are_on_odoo',
+            default => null,
+        };
     }
 
     /**

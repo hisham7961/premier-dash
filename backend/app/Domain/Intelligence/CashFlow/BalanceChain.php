@@ -152,6 +152,8 @@ final class BalanceChain
                 'A figure earlier in this statement could not be valued, so every balance after it '
                     .'is unknown. A balance carried past a hole would be wrong by exactly the '
                     .'amount that could not be read.',
+                detailAr: 'تعذّر تحديد مبلغ سابق في هذا البيان، فكل رصيد بعده غير معروف. ولو احتُسب الرصيد رغم ذلك لأخطأ '
+                    .'بمقدار المبلغ الذي تعذّرت قراءته.',
             );
         }
 

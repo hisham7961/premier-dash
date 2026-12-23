@@ -333,6 +333,12 @@ final class ApprovalOperation
     public const RISK_CLOSE = 'legal.risk.close';
 
     /**
+     * An authority asks for less of a fine than what counts as imposed, or for nothing any more. Whoever
+     * records it is not the one who agrees to it.
+     */
+    public const RISK_FINE_LOWER = 'legal.risk_fine.lower';
+
+    /**
      * What is owed on a tax changes by something other than a payment: the authority set it, or it was
      * reversed, cancelled or settled another way. Also taking back a penalty or an assessment that is
      * on record, which lowers what is owed just as much.
@@ -443,6 +449,14 @@ final class ApprovalOperation
              * meanwhile, which is the safe direction for it to be wrong in.
              */
             self::RISK_CLOSE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
+            ],
+            // The same two people as for closing it: a fine recorded as nought is a way out of the figures.
+            self::RISK_FINE_LOWER => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'second_person' => true,
                 'single_use' => true,
@@ -785,7 +799,6 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
             self::FILING_APPROVE => [
                 'permission' => Permissions::TAX_APPROVE_RETURNS,
@@ -793,7 +806,6 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
             // Returns are made from all three, so nobody takes into use what they wrote or asked for.
             self::FILING_FORM_ADOPT => [

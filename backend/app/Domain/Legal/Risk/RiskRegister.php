@@ -6,13 +6,19 @@ namespace App\Domain\Legal\Risk;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Corrections;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\Approval;
+use App\Models\LegalObligation;
 use App\Models\LegalPenaltyEstimate;
 use App\Models\LegalRisk;
+use App\Models\LegalRiskChange;
 use App\Models\LegalRiskEvidence;
+use App\Models\LegalRiskFine;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 /**
@@ -58,6 +64,8 @@ final class RiskRegister
      */
     public const RECORDED = 'legal.risk_recorded';
 
+    public const CORRECTED = 'legal.risk_corrected';
+
     public const EVIDENCE_ATTACHED = 'legal.risk_evidence_attached';
 
     public const PROMOTED = 'legal.risk_promoted';
@@ -72,9 +80,28 @@ final class RiskRegister
 
     public const CLOSED = 'legal.risk_closed';
 
+    /** What an authority decided about its fine, and what became of that. Written by {@see RiskFines}. */
+    public const FINE_RECORDED = 'legal.risk_fine_recorded';
+
+    public const FINE_LOWERING_ASKED = 'legal.risk_fine_lowering_asked';
+
+    public const FINE_LOWERED = 'legal.risk_fine_lowered';
+
+    public const FINE_LOWERING_REFUSED = 'legal.risk_fine_lowering_refused';
+
+    public const FINE_TAKEN_BACK = 'legal.risk_fine_taken_back';
+
+    public const FINE_ON_ITS_TAX = 'legal.risk_fine_on_its_tax';
+
+    public const FINE_PAID = 'legal.risk_fine_paid';
+
+    /** A payment turned out to have been of something else. */
+    public const FINE_PAYMENT_LOOSENED = 'legal.risk_fine_payment_loosened';
+
     /** Every action above, for the dictionaries and for a reader filtering the history. */
     public const ACTIONS = [
         self::RECORDED,
+        self::CORRECTED,
         self::EVIDENCE_ATTACHED,
         self::PROMOTED,
         self::RULE_CHECKED,
@@ -82,6 +109,27 @@ final class RiskRegister
         self::REMEDIATION_MOVED,
         self::CLOSURE_REQUESTED,
         self::CLOSED,
+        self::FINE_RECORDED,
+        self::FINE_LOWERING_ASKED,
+        self::FINE_LOWERED,
+        self::FINE_LOWERING_REFUSED,
+        self::FINE_TAKEN_BACK,
+        self::FINE_ON_ITS_TAX,
+        self::FINE_PAID,
+        self::FINE_PAYMENT_LOOSENED,
+    ];
+
+    /** What somebody wrote about it. Named wherever a correction is told of, and never repeated there. */
+    public const SENTENCES = ['title', 'title_ar', 'description', 'description_ar', 'remediation_plan'];
+
+    private const PENALTY = ['penalty_basis', 'penalty_amount', 'penalty_low', 'penalty_high', 'penalty_currency'];
+
+    /** Its money, which is read and corrected by whoever may see the exposure. */
+    public const MONEY = ['financial_impact', 'financial_impact_currency', ...self::PENALTY];
+
+    /** The rest of what is corrected while a risk is open. */
+    public const PARTICULARS = [
+        'severity', 'likelihood', 'confidence', 'statutory_deadline', 'responsible_user_id', 'legal_obligation_id', 'required_closure_documents',
     ];
 
     public function __construct(
@@ -365,7 +413,7 @@ final class RiskRegister
      */
     public function record(array $attributes, ?User $by): array
     {
-        $problems = $this->problemsWith($attributes);
+        $problems = [...$this->problemsWith($attributes), ...$this->problemsWithWhatItNames($attributes, (int) ($attributes['legal_entity_id'] ?? 0))];
 
         if ($problems !== []) {
             return [null, $problems];
@@ -374,6 +422,7 @@ final class RiskRegister
         $risk = new LegalRisk;
         $risk->forceFill([
             ...$this->writable($attributes),
+            ...self::putInCharge($attributes['responsible_user_id'] ?? null, $by),
             'penalty_exclusivity_group' => $this->exclusivityGroup($attributes),
             'determination' => RiskVocabulary::POSSIBLE,
             'remediation_state' => RiskVocabulary::OPEN,
@@ -406,6 +455,214 @@ final class RiskRegister
         ], $by);
 
         return [$risk, []];
+    }
+
+    /**
+     * Correct or complete a risk that is still open, with why.
+     *
+     * What is left out stays as it was. What kind of claim it is, how it is being dealt with, its rule
+     * and an amount an authority set have acts of their own and are not reached from here.
+     *
+     * @param  array<string, mixed>  $given
+     * @return array{0: LegalRisk|null, 1: list<string>}
+     */
+    public function correct(LegalRisk $risk, array $given, string $reason, User $by): array
+    {
+        $given = array_intersect_key($given, array_flip([...self::SENTENCES, ...self::PARTICULARS, ...self::MONEY]));
+
+        if (blank($reason)) {
+            return [null, ['missing:reason']];
+        }
+
+        return DB::transaction(function () use ($risk, $given, $reason, $by): array {
+            // Two people correcting one risk are judged one after the other, each on what it then says.
+            $held = LegalRisk::query()->whereKey($risk->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($held->isClosed()) {
+                return [null, ['the_risk_is_closed']];
+            }
+
+            $given = self::settled($given, $held);
+            $problems = [
+                ...$this->problemsWith($given, $held),
+                ...$this->problemsWithWhatItNames($given, (int) $held->legal_entity_id),
+                ...self::problemsWithItsMoney($given, $held),
+            ];
+
+            if ($problems !== []) {
+                return [null, array_values(array_unique($problems))];
+            }
+
+            $changes = Corrections::put($held, $given, self::SENTENCES);
+
+            if ($changes === []) {
+                return [null, ['nothing_was_changed']];
+            }
+
+            if (isset($changes['responsible_user_id'])) {
+                $held->forceFill(self::putInCharge($given['responsible_user_id'], $by));
+            }
+
+            if (array_intersect_key($changes, array_flip(self::PENALTY)) !== []) {
+                // No longer what a rule came to, and no longer nothing. What the rule came to stays among
+                // the estimates.
+                $held->forceFill([
+                    'penalty_rule_version_id' => null,
+                    'amount_unavailable_reason' => $held->hasPenalty() ? null : $held->amount_unavailable_reason,
+                ]);
+            }
+
+            if (isset($changes['legal_obligation_id']) && (string) $held->determination === RiskVocabulary::POSSIBLE) {
+                // The day a rule is read on can be the day that duty was due.
+                $held->forceFill($this->conditions->weighAgain($held) ?? []);
+            }
+
+            $held->save();
+
+            $change = LegalRiskChange::query()->create([
+                'legal_risk_id' => $held->id,
+                'legal_entity_id' => $held->legal_entity_id,
+                'changes' => self::withWhatGoesTogether($changes, $held),
+                'reason' => trim($reason),
+                'left_critical' => ($changes['severity']['from'] ?? null) === RiskVocabulary::CRITICAL,
+                'recorded_by' => $by->id,
+                'recorded_at' => CarbonImmutable::now(),
+            ]);
+
+            Corrections::say($this->audit, self::CORRECTED, $held, $changes, self::MONEY, ['legal_risk_change_id' => (int) $change->id], $by);
+
+            return [$held->fresh() ?? $held, []];
+        });
+    }
+
+    /**
+     * An amount is read with its currency and with what it rests on, so where one of them moved the
+     * others are kept beside it as they stood.
+     *
+     * @param  array<string, array{from: mixed, to: mixed}|null>  $changes
+     * @return array<string, array{from: mixed, to: mixed}|null>
+     */
+    private static function withWhatGoesTogether(array $changes, LegalRisk $risk): array
+    {
+        foreach ([self::PENALTY, ['financial_impact', 'financial_impact_currency']] as $together) {
+            if (array_intersect_key($changes, array_flip($together)) !== []) {
+                foreach ($together as $field) {
+                    $changes[$field] ??= ['from' => $risk->{$field}, 'to' => $risk->{$field}];
+                }
+            }
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Whoever took a confirmed breach out of what is critical, while it still is.
+     *
+     * They do not close it as well: what nobody may do without is otherwise done in two steps by one
+     * person.
+     */
+    public function whoLowered(LegalRisk $risk): ?int
+    {
+        if (! $risk->isSettled() || (string) $risk->severity === RiskVocabulary::CRITICAL) {
+            return null;
+        }
+
+        $by = LegalRiskChange::query()->where('legal_risk_id', $risk->id)->where('left_critical', true)->latest('id')->value('recorded_by');
+
+        return $by === null ? null : (int) $by;
+    }
+
+    /**
+     * What is wrong with whom or what a risk names: a duty of this entity, and a person who can open it.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    private function problemsWithWhatItNames(array $attributes, int $entityId): array
+    {
+        $duty = $attributes['legal_obligation_id'] ?? null;
+
+        return [
+            ...($duty === null || LegalObligation::query()->whereKey((int) $duty)->where('legal_entity_id', $entityId)->exists()
+                ? [] : ['unknown:legal_obligation_id']),
+            ...WorkHolder::problemsWith($attributes['responsible_user_id'] ?? null, $entityId),
+        ];
+    }
+
+    /**
+     * What a correction does not do to an amount.
+     *
+     * An amount an authority set is kept with its paper and moves by a later decision. One a rule
+     * came to is worked out again and not typed over as though it still were.
+     *
+     * @param  array<string, mixed>  $given
+     * @return list<string>
+     */
+    private static function problemsWithItsMoney(array $given, LegalRisk $risk): array
+    {
+        if (array_intersect_key($given, array_flip(self::PENALTY)) === []) {
+            return [];
+        }
+
+        return match (true) {
+            $risk->isImposedPenalty() => ['an_imposed_penalty_moves_by_a_decision'],
+            $given['penalty_basis'] === RiskVocabulary::IMPOSED => ['an_imposed_penalty_has_its_paper'],
+            $given['penalty_basis'] === RiskVocabulary::ESTIMATED_FROM_A_RULE => ['an_estimate_comes_from_its_rule'],
+            default => [],
+        };
+    }
+
+    /**
+     * What was given, with what goes with it, and without what the risk says already.
+     *
+     * An amount taken out takes its currency along. A penalty is one amount or a range, so giving
+     * either takes the other out, and giving neither leaves no penalty on record.
+     *
+     * @param  array<string, mixed>  $given
+     * @return array<string, mixed>
+     */
+    private static function settled(array $given, LegalRisk $risk): array
+    {
+        foreach (['responsible_user_id', 'legal_obligation_id'] as $named) {
+            if (array_key_exists($named, $given) && (int) $given[$named] === (int) $risk->{$named}) {
+                // Whoever holds it already may have lost sight of it since. That is no reason to refuse
+                // the correction of something else.
+                unset($given[$named]);
+            }
+        }
+
+        if (array_key_exists('required_closure_documents', $given)) {
+            $given['required_closure_documents'] = array_values((array) $given['required_closure_documents']);
+        }
+
+        if (array_key_exists('financial_impact', $given) && blank($given['financial_impact'])) {
+            $given['financial_impact_currency'] = null;
+        }
+
+        if (array_intersect_key($given, array_flip(self::PENALTY)) === []) {
+            return $given;
+        }
+
+        $kept = array_combine(self::PENALTY, array_map(static fn (string $field): mixed => $risk->{$field}, self::PENALTY));
+        $now = [...$kept, ...array_intersect_key($given, $kept)];
+        $isPoint = filled($given['penalty_amount'] ?? null);
+        $isRange = ! $isPoint && (filled($given['penalty_low'] ?? null) || filled($given['penalty_high'] ?? null));
+
+        return [...$given, ...match (true) {
+            $isPoint => [...$now, 'penalty_low' => null, 'penalty_high' => null],
+            $isRange => [...$now, 'penalty_amount' => null],
+            // Only its basis or its currency was given, and the amount stays.
+            array_intersect_key($given, ['penalty_amount' => 0, 'penalty_low' => 0, 'penalty_high' => 0]) === [] => $now,
+            default => array_fill_keys(self::PENALTY, null),
+        }];
+    }
+
+    /** @return array<string, mixed> when and by whom somebody was put in charge, which is what they are told on */
+    private static function putInCharge(mixed $person, ?User $by): array
+    {
+        return $person === null
+            ? ['responsible_named_at' => null, 'responsible_named_by' => null]
+            : ['responsible_named_at' => CarbonImmutable::now(), 'responsible_named_by' => $by?->id];
     }
 
     /**
@@ -448,6 +705,7 @@ final class RiskRegister
             // around the protection it exists to give.
             'legal_entity_id' => $risk->legal_entity_id,
             'kind' => $kind,
+            'legal_document_id' => $attributes['legal_document_id'] ?? null,
             'reference' => trim((string) $attributes['reference']),
             'description' => $attributes['description'] ?? null,
             'content_digest' => $attributes['content_digest'] ?? null,
@@ -468,9 +726,74 @@ final class RiskRegister
             // makes the set checkable a year later.
             'content_digest' => $evidence->content_digest,
             'provenance' => (string) $evidence->provenance,
+            'document_id' => $evidence->legal_document_id === null ? null : (int) $evidence->legal_document_id,
         ], $by);
 
         return [$evidence, []];
+    }
+
+    /**
+     * What a risk says of its penalty, as it is kept where a decision takes over from it.
+     *
+     * @return array<string, mixed>
+     */
+    public static function priced(LegalRisk $risk): array
+    {
+        return [
+            'basis' => $risk->penalty_basis,
+            'amount' => $risk->penalty_amount,
+            'low' => $risk->penalty_low,
+            'high' => $risk->penalty_high,
+            'currency' => $risk->penalty_currency,
+            'rule_version_id' => $risk->penalty_rule_version_id === null ? null : (int) $risk->penalty_rule_version_id,
+            'unavailable_reason' => $risk->amount_unavailable_reason,
+            'imposed_on' => $risk->penalty_imposed_on?->toDateString(),
+        ];
+    }
+
+    /** Put on the risk what an authority decided. What it said before is on the decision. */
+    public function impose(LegalRisk $risk, LegalRiskFine $fine): void
+    {
+        $this->price($risk, [
+            'basis' => RiskVocabulary::IMPOSED,
+            'amount' => $fine->amount,
+            'currency' => $fine->currency,
+            'imposed_on' => $fine->decided_on->toDateString(),
+        ]);
+    }
+
+    /**
+     * Leave the penalty as it was before a decision that turned out not to have been made.
+     *
+     * @param  array<string, mixed>  $was  as {@see self::priced()} gave it
+     */
+    public function putBack(LegalRisk $risk, array $was): void
+    {
+        $this->price($risk, $was);
+    }
+
+    /** @param  array<string, mixed>  $as */
+    private function price(LegalRisk $risk, array $as): void
+    {
+        $risk->forceFill(self::pricedAs($as))->save();
+    }
+
+    /**
+     * @param  array<string, mixed>  $as  as {@see self::priced()} gives it
+     * @return array<string, mixed> the same on the columns of a risk
+     */
+    public static function pricedAs(array $as): array
+    {
+        return [
+            'penalty_basis' => $as['basis'] ?? null,
+            'penalty_amount' => $as['amount'] ?? null,
+            'penalty_low' => $as['low'] ?? null,
+            'penalty_high' => $as['high'] ?? null,
+            'penalty_currency' => $as['currency'] ?? null,
+            'penalty_rule_version_id' => $as['rule_version_id'] ?? null,
+            'amount_unavailable_reason' => $as['unavailable_reason'] ?? null,
+            'penalty_imposed_on' => $as['imposed_on'] ?? null,
+        ];
     }
 
     /**
@@ -714,6 +1037,11 @@ final class RiskRegister
 
         if (! RiskVocabulary::mayMoveTo($from, $to)) {
             return ['cannot_move:'.$from.':'.$to];
+        }
+
+        if ($to === RiskVocabulary::WITHDRAWN && LegalRiskFine::query()->standing()->where('legal_risk_id', $risk->id)->where('amount', '>', 0)->exists()) {
+            // Withdrawn says that it was never a risk, and an authority has said otherwise.
+            return ['a_fine_stands_on_it'];
         }
 
         $required = is_array($risk->required_closure_documents) ? $risk->required_closure_documents : [];

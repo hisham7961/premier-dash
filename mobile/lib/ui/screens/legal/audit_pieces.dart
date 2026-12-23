@@ -27,7 +27,8 @@ import '../record_detail_screens.dart';
 import 'act_sheet.dart';
 import 'document_screen.dart';
 import 'finish_work.dart';
-import 'paper_pieces.dart' show Desk;
+import 'paper_pieces.dart' show ActRow, Desk, LinkText;
+import 'work_pieces.dart';
 
 export 'act_sheet.dart' show ActSheet, Acts, DayField, RefusalNote, formatsOf;
 
@@ -630,7 +631,7 @@ class AuditOutcomes extends StatelessWidget {
     required this.withheld,
     required this.onOpen,
     this.standing = false,
-    this.mayClassify = false,
+    this.onClassify,
     this.about,
   });
 
@@ -641,8 +642,8 @@ class AuditOutcomes extends StatelessWidget {
   /// The counts are of the findings open now, and not of the records one run named.
   final bool standing;
 
-  /// The reader may say what each account is for, which is what some checks wait for.
-  final bool mayClassify;
+  /// Says what each account is for, which some checks wait for. Null for whoever may not.
+  final VoidCallback? onClassify;
 
   /// The page's own explanation, last among what is folded away.
   final Widget? about;
@@ -759,14 +760,11 @@ class AuditOutcomes extends StatelessWidget {
                   reason: group.reason,
                 ),
               // How to settle what some of them wait for, once under them all.
-              if (mayClassify &&
+              if (onClassify != null &&
                   outcomes.notMade.any((check) => check['code'] == 'accounts_not_named'))
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                  child: ProseText(
-                    strings('legal.audit.classifyOnTheWeb'),
-                    style: small?.copyWith(color: PremierColors.of(context).text),
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: LinkText(strings('legal.audit.classify'), onTap: onClassify),
                 ),
             ],
           ),
@@ -918,13 +916,15 @@ class _FollowingState extends State<Following> {
 class RecordLink extends StatelessWidget {
   const RecordLink({
     super.key,
-    required this.books,
+    required this.auth,
+    required this.filters,
     required this.reference,
     required this.link,
     required this.companyId,
   });
 
-  final AuditBooks books;
+  final AuthController auth;
+  final FiltersController filters;
   final String reference;
 
   /// `{type, id}`, or nothing where there is no page of it.
@@ -933,7 +933,6 @@ class RecordLink extends StatelessWidget {
 
   Widget? _page() {
     final id = countOf(link?['id']);
-    final AuditBooks(:auth, :filters) = books;
 
     return switch (link?['type']) {
       'invoice' => RecordDetailScreen.invoice(
@@ -955,7 +954,7 @@ class RecordLink extends StatelessWidget {
   }
 
   void _open(BuildContext context, Widget page) {
-    if (!books.filters.companyIds.contains(companyId)) books.filters.setCompanies({companyId});
+    if (!filters.companyIds.contains(companyId)) filters.setCompanies({companyId});
     openPage<void>(context, page);
   }
 
@@ -1117,6 +1116,14 @@ class RequestList extends StatelessWidget {
                 onPressed: () => _finish(context, strings, task),
               ),
             ],
+            ActRow([
+              handOn(
+                strings,
+                books.desk.auth,
+                task['hand_on'],
+                title: request['withheld'] == true ? null : request['note'] as String?,
+              ),
+            ], done: (answer) => workDone(context, answer)),
           ],
         ],
       ),

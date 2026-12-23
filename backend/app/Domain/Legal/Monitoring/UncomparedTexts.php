@@ -37,9 +37,10 @@ final readonly class UncomparedTexts
     public static function rules(?array $texts = null): Builder
     {
         return LegalRuleVersion::query()
-            ->where('status', LegalRuleVersion::ACTIVE)
-            ->where(static fn (Builder $q) => $q->whereNull('effective_to')
-                ->orWhereDate('effective_to', '>=', BusinessTime::today()->toDateString()))
+            // Named with their table: a count by place joins the packs, which have both of these too.
+            ->where('legal_rule_versions.status', LegalRuleVersion::ACTIVE)
+            ->where(static fn (Builder $q) => $q->whereNull('legal_rule_versions.effective_to')
+                ->orWhereDate('legal_rule_versions.effective_to', '>=', BusinessTime::today()->toDateString()))
             // A rule approved in a pack nobody has published decides nothing, and the pack is not
             // published before its texts have been compared.
             ->whereHas('packVersion', static fn ($version) => $version->where('status', CountryPackVersion::ACTIVE)

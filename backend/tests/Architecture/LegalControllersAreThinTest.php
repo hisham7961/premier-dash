@@ -28,9 +28,6 @@ final class LegalControllersAreThinTest extends TestCase
     private const WRITES_ITSELF = [
         'ComplianceReportController' => 'a report somebody keeps under a name, which is a question and holds no answer',
         'CustomReportController' => 'the same, for a report of their own',
-        'ClosingDocumentController' => 'takes back a file that arrived and was then refused, which nothing points at',
-        'LegalDocumentController' => 'the same',
-        'AdviserPortalController' => 'the same, for a file an adviser sent in',
     ];
 
     /**
@@ -39,7 +36,7 @@ final class LegalControllersAreThinTest extends TestCase
      */
     private const PUBLIC_KNOWLEDGE = [
         'CountryPack', 'CountryPackVersion', 'Jurisdiction', 'LegalAuthority', 'LegalEvidenceRequest', 'LegalFormDefinition', 'LegalFormLayout', 'LegalFormLayoutFile', 'LegalHolidayYear', 'LegalRule',
-        'LegalRuleMergeReview', 'LegalRuleResearchRun', 'LegalRuleVersion', 'LegalSource', 'LegalSourceChange', 'LegalSourceCheck', 'LegalSourceText', 'LegalSourceVersion',
+        'LegalRuleMergeReview', 'LegalRuleResearchRun', 'LegalRuleVersion', 'LegalSource', 'LegalSourceChange', 'LegalSourceCheck', 'LegalSourceFind', 'LegalSourceSearch', 'LegalSourceText', 'LegalSourceVersion',
         'LegalTaxonomy', 'LegalTaxonomyFile', 'LegalTaxonomyMapping', 'TaxTreaty',
     ];
 
@@ -63,8 +60,10 @@ final class LegalControllersAreThinTest extends TestCase
         // Somebody to give work to, or the name of whoever did something on a record already open.
         'Concerns/AnswersForCompliance' => ['User' => 'asked by the board whether they may hold the work'],
         'LegalCorrespondenceWorkController' => ['User' => 'asked whether they may hold the work'],
+        'LegalInboxController' => ['User' => 'names of whoever holds the work already in the list'],
         'LegalIntercompanyController' => ['User' => 'names on links already open'],
         'LegalProductRecallController' => ['User' => 'asked whether they may hold the work'],
+        'LegalProductSafetyController' => ['User' => 'asked whether they may hold the work'],
         'LegalRiskController' => ['User' => 'asked whether they may hold the work'],
         'LegalSourceController' => ['User' => 'asked whether they may read a source for the others'],
         'LegalTaskController' => ['User' => 'asked whether they may hold the work'],

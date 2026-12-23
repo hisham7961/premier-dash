@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Closing\ClosingScope;
@@ -63,12 +64,13 @@ final class CorporateTaxComputation
     ) {}
 
     /**
-     * @param  Metric  $profit  the period's net profit, as the finance figures state it
+     * @param  Company|LegalEntity  $book  a company on Odoo, or the entity itself where its books are its own
+     * @param  Metric  $profit  the period's net profit, as the finance figures or its own entries state it
      * @param  SupposedRelief|null  $supposing  a relief to be taken another way, to see what it is worth
      */
-    public function of(Company $book, LegalEntity $entity, string $from, string $to, Metric $profit, ?SupposedRelief $supposing = null): TaxComputation
+    public function of(Company|LegalEntity $book, LegalEntity $entity, string $from, string $to, Metric $profit, ?SupposedRelief $supposing = null): TaxComputation
     {
-        $currency = strtoupper((string) $book->currency_code);
+        $currency = (string) EntityBooks::currencyOf($book);
 
         if ($entity->jurisdiction_id === null) {
             return TaxComputation::refused(
@@ -128,7 +130,7 @@ final class CorporateTaxComputation
      * @param  list<int>|null  $elsewhere
      * @return list<TaxComputationLine>
      */
-    private function inPlace(Company $book, LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $profit, ?array $elsewhere, ?SupposedRelief $supposing): array
+    private function inPlace(Company|LegalEntity $book, LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $profit, ?array $elsewhere, ?SupposedRelief $supposing): array
     {
         $accounting = new TaxComputationLine(
             self::ACCOUNTING_PROFIT, TaxComputationLine::LINE, 'Net profit in the books', 'صافي الربح في الدفاتر', $profit,
@@ -180,9 +182,9 @@ final class CorporateTaxComputation
      * @param  list<int>|null  $elsewhere
      * @return list<TaxComputationLine>
      */
-    private function adjusting(LegalEntity $entity, Company $book, int $jurisdiction, string $from, string $to, ?array $elsewhere): array
+    private function adjusting(LegalEntity $entity, Company|LegalEntity $book, int $jurisdiction, string $from, string $to, ?array $elsewhere): array
     {
-        $recorded = $this->adjustments->standing($entity, (int) $book->id, $from, $to)->filter(
+        $recorded = $this->adjustments->standing($entity, Book::of($book), $from, $to)->filter(
             static fn (LegalTaxAdjustment $row): bool => (int) $row->jurisdiction_id === $jurisdiction
                 || ($elsewhere !== null && ! in_array((int) $row->jurisdiction_id, $elsewhere, true)),
         );
@@ -245,7 +247,7 @@ final class CorporateTaxComputation
         }
 
         $working = TaxWorking::of(
-            [['amount' => $about->toDecimalString(), 'code' => $about->currency, 'date' => $row->period_to->toDateString(), 'company_id' => (int) $row->company_id]],
+            [['amount' => $about->toDecimalString(), 'code' => $about->currency, 'date' => $row->period_to->toDateString(), 'company_id' => $row->book()->companyId]],
             ['kind' => 'tax_adjustments', 'count' => 1, 'ids' => [(int) $row->id]],
             TaxCurrency::ofTheBooks($about->currency, $row->period_to->toDateString()),
             $rule['terms'], (string) $rule['rate'],
@@ -528,9 +530,9 @@ final class CorporateTaxComputation
      *
      * @return list<TaxComputationLine>
      */
-    private static function aboutThePeriod(Company $book, string $from, string $to): array
+    private static function aboutThePeriod(Company|LegalEntity $book, string $from, string $to): array
     {
-        $anchor = FiscalAnchor::for($book, CarbonImmutable::parse($to));
+        $anchor = FiscalAnchor::of(Book::of($book), CarbonImmutable::parse($to));
 
         if ($anchor === null) {
             return [new TaxComputationLine(

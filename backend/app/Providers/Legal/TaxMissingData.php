@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -43,6 +45,8 @@ final readonly class TaxMissingData
 
     public const SALES = 'sales';
 
+    public const LINE_KINDS = 'line_kinds';
+
     public const TAXES = 'taxes';
 
     public const REGISTRATION = 'registration';
@@ -72,10 +76,11 @@ final readonly class TaxMissingData
         return [
             // Nothing that is missing below would give these books one amount, so it comes first.
             ...($apart === null ? [] : [self::item(self::BOOKS, (string) $apart->reason, (string) $apart->detail, (string) $apart->detailAr)]),
-            ...$this->ofTheBooks($companies->all(), $from, $to, $disclosure),
+            ...$this->ofTheBooks($entity, $companies->all(), $from, $to, $disclosure),
             ...self::ofTheRates($position),
             ...self::ofTheRules($position),
             ...self::ofTheSales($position),
+            ...self::ofTheLines($position),
             ...$this->ofTheRegistrations($entity, $companies->all(), $from, $to, (string) ($position['tax'] ?? TaxType::VAT), $disclosure),
         ];
     }
@@ -84,13 +89,9 @@ final readonly class TaxMissingData
      * @param  list<Company>  $companies
      * @return list<array<string, mixed>>
      */
-    private function ofTheBooks(array $companies, string $from, string $to, TaxDisclosure $disclosure): array
+    private function ofTheBooks(LegalEntity $entity, array $companies, string $from, string $to, TaxDisclosure $disclosure): array
     {
-        $missing = $companies !== [] ? [] : [self::item(
-            self::BOOKS, Unavailable::NO_COMPANY_IN_SCOPE,
-            'No set of books is verified as this entity\'s, so there is nothing to work a tax out from.',
-            'لم يُتحقَّق من دفاتر تعود إلى هذا الكيان، فلا يوجد ما تُحتسب منه ضريبة.',
-        )];
+        $missing = $companies !== [] ? [] : self::withoutACompany($entity, $from, $to);
 
         foreach ($companies as $company) {
             $problem = StatementBooks::of($company, $from, $to, balances: false)->problem;
@@ -124,6 +125,30 @@ final readonly class TaxMissingData
         }
 
         return $missing;
+    }
+
+    /**
+     * For an entity with no company on Odoo: what its own entries leave unsaid, or that nothing says
+     * anything.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function withoutACompany(LegalEntity $entity, string $from, string $to): array
+    {
+        $entries = OwnBooks::over($entity, $from, $to);
+
+        if ($entries === null) {
+            return [self::item(
+                self::BOOKS, Unavailable::NO_COMPANY_IN_SCOPE,
+                'No set of books is verified as this entity\'s, so there is nothing to work a tax out from.',
+                'لم يُتحقَّق من دفاتر تعود إلى هذا الكيان، فلا يوجد ما تُحتسب منه ضريبة.',
+            )];
+        }
+
+        return array_map(
+            static fn (Metric $why): array => self::item(self::BOOKS, (string) $why->reason, (string) $why->detail, (string) $why->detailAr),
+            [...($entries->isWhole() ? [] : [$entries->whyNotWhole()]), OwnBooks::doNotSay(OwnBooks::TAXES)],
+        );
     }
 
     /**
@@ -196,6 +221,24 @@ final readonly class TaxMissingData
             'أنواع مبيعات لم تُحسم لها نسبة معتمدة: '.$undecided.'.'.($asked === [] ? '' : ' وما لم يُسجَّل عليها: '.$named(true).'.'),
             count: $undecided,
         )];
+    }
+
+    /**
+     * Lines counted among the sales of which Odoo has not said what kind they are. The tax on them comes
+     * out right, and how many sales there were may not.
+     *
+     * @param  array<string, mixed>  $position
+     * @return list<array<string, mixed>>
+     */
+    private static function ofTheLines(array $position): array
+    {
+        $shapes = $position['classification']['shapes'] ?? [];
+        $kindNotSaid = (int) array_sum(array_column($shapes, 'kind_not_said'));
+
+        return array_map(
+            static fn (array $said): array => self::item(self::LINE_KINDS, Unavailable::LINES_NOT_CLASSIFIED, $said['en'], $said['ar'], count: $kindNotSaid),
+            CommercialBasis::remarks((int) array_sum(array_column($shapes, 'lines')), $kindNotSaid),
+        );
     }
 
     /**

@@ -75,7 +75,7 @@ use InvalidArgumentException;
  * @phpstan-import-type Might from RatesInForce
  *
  * @phpstan-type Row array{amount: string, with_tax: string|null, code: string, date: string, company_id: int}
- * @phpstan-type Sale array{attributes: array<string, mixed>, lines: int, rows: list<Row>, ids: list<int>}
+ * @phpstan-type Sale array{attributes: array<string, mixed>, lines: int, kind_not_said: int, rows: list<Row>, ids: list<int>}
  * @phpstan-type Rate array{key: string, versionId: int, pack_version: string, title: string, title_ar: string, rate: string, terms: RateTerms, on_the_usual_base: bool, expression: mixed, inputs: array<string, mixed>}
  * @phpstan-type Gap array{attributes: array<string, string>, inputs_unanswered: list<string>, evidence_refused: list<string>}
  */
@@ -209,7 +209,7 @@ final class RateDecision
             ];
         }
 
-        $known = self::whatIsKnownOf($entity, [...$rates, ...array_map(get_object_vars(...), $reliefs)], $to);
+        $known = self::whatIsKnownOf($entity, [...$rates, ...array_map(get_object_vars(...), $reliefs)], $to, array_column($rules, 1));
 
         foreach ($sales as $group) {
             $answer['groups'][] = $noRate === null
@@ -268,14 +268,16 @@ final class RateDecision
      * established. That is the same for every sale of the stretch, so it is read once.
      *
      * @param  list<array<string, mixed>>  $rules
+     * @param  list<LegalRuleVersion>  $versions  the same rules as they are kept, for the place each is of
      * @return array<int, array<string, mixed>>
      */
-    private static function whatIsKnownOf(?LegalEntity $entity, array $rules, string $on): array
+    private static function whatIsKnownOf(?LegalEntity $entity, array $rules, string $on, array $versions): array
     {
         $known = [];
+        $askedBy = collect($versions)->keyBy('id');
 
         foreach ($entity === null ? [] : $rules as $rule) {
-            $known[$rule['versionId']] = FactEvidence::gather($entity, $rule['inputs'], CarbonImmutable::parse($on))[0];
+            $known[$rule['versionId']] = FactEvidence::gather($entity, $rule['inputs'], CarbonImmutable::parse($on), place: $askedBy->get($rule['versionId']))[0];
         }
 
         return $known;
@@ -340,10 +342,11 @@ final class RateDecision
             $signature = json_encode($values, JSON_THROW_ON_ERROR);
 
             if (! isset($groups[$signature])) {
-                $groups[$signature] = ['attributes' => $values, 'lines' => 0, 'rows' => [], 'ids' => []];
+                $groups[$signature] = ['attributes' => $values, 'lines' => 0, 'kind_not_said' => 0, 'rows' => [], 'ids' => []];
             }
 
             $groups[$signature]['lines'] += (int) $row->lines;
+            $groups[$signature]['kind_not_said'] += (int) $row->kind_not_said;
             $groups[$signature]['rows'][] = [
                 'amount' => (string) $row->base,
                 'with_tax' => (int) $row->without_a_total === 0 ? (string) $row->with_tax : null,
@@ -557,7 +560,7 @@ final class RateDecision
         $working = $short === []
             ? TaxWorking::of(
                 array_map(static fn (array $row): array => [...$row, 'amount' => $holdsTheTax ? (string) $row['with_tax'] : $row['amount']], $rows),
-                ['kind' => 'sale_lines', 'count' => $group['lines'], ...($group['ids'] === [] ? [] : ['ids' => $group['ids']])],
+                TaxWorking::linesOfSale($group['lines'], $group['kind_not_said'], $group['ids']),
                 $in,
                 $terms,
                 $rate,
@@ -575,6 +578,7 @@ final class RateDecision
         return [
             'attributes' => $group['attributes'],
             'lines' => $group['lines'],
+            'kind_not_said' => $group['kind_not_said'],
             'base' => $working instanceof Metric ? $working : Metric::ok($working->base),
             'tax' => $working instanceof Metric ? $working : Metric::estimated(
                 $working->tax,
@@ -604,6 +608,7 @@ final class RateDecision
         return [
             'attributes' => $group['attributes'],
             'lines' => $group['lines'],
+            'kind_not_said' => $group['kind_not_said'],
             'base' => $this->baseOf($group['rows'], $in),
             'tax' => Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $reason, [], $reasonAr),
             'working' => null,

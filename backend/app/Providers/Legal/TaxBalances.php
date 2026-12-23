@@ -13,6 +13,8 @@ use App\Domain\Legal\Tax\FiledTax;
 use App\Domain\Legal\Tax\OutstandingTax;
 use App\Domain\Legal\Tax\ProfitTaxPlaces;
 use App\Domain\Legal\Tax\RatesInForce;
+use App\Domain\Legal\Tax\RegisteredPlace;
+use App\Domain\Legal\Tax\RegisteredPlaces;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\TaxBalance;
 use App\Domain\Legal\Tax\TaxCountedOnce;
@@ -33,6 +35,7 @@ use App\Models\LegalFiling;
 use App\Models\LegalTaxLiabilityEvent;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 
 /**
  * What one entity owes on each tax for each period, what was paid of it and what is left.
@@ -85,10 +88,9 @@ final readonly class TaxBalances implements OutstandingTax
      */
     public function of(LegalEntity $entity, Company $book, string $from, string $to, User $reader, ?string $only = null, ?string $asOf = null): array
     {
-        [$named] = RatesInForce::onValueAdded($this->rules, $entity, $from, $to);
-        $rows = $this->records->of($entity, (int) $book->id, $from, $to, $named, $asOf);
+        $rows = $this->records->of($entity, (int) $book->id, $from, $to, $this->named($entity, $from, $to), $asOf);
 
-        foreach ($this->charged($entity, $named, $from, $to) as [$place, $tax]) {
+        foreach ($this->charged($entity, $from, $to) as [$place, $tax]) {
             if (array_filter($rows, static fn (TaxOnRecord $row): bool => $row->place === $place && $row->tax === $tax) === []) {
                 $row = new TaxOnRecord($place, $tax, $from, $to);
                 $rows[$row->key()] = $row;
@@ -122,7 +124,7 @@ final readonly class TaxBalances implements OutstandingTax
     {
         $since = CarbonImmutable::parse($from)->subDays(self::LOOKED_BACK)->toDateString();
         $rows = array_values($this->records->of(
-            $entity, (int) $book->id, self::SINCE_EVER, $to, RatesInForce::onValueAdded($this->rules, $entity, $since, $to)[0],
+            $entity, (int) $book->id, self::SINCE_EVER, $to, $this->named($entity, $since, $to),
         ));
         $this->rest->mark($entity, $rows);
 
@@ -160,7 +162,7 @@ final readonly class TaxBalances implements OutstandingTax
     public function recorded(LegalEntity $entity, Company $book, string $to, User $reader): array
     {
         $rows = array_filter(
-            $this->records->of($entity, (int) $book->id, self::SINCE_EVER, $to, RatesInForce::onValueAdded($this->rules, $entity, $to, $to)[0]),
+            $this->records->of($entity, (int) $book->id, self::SINCE_EVER, $to, $this->named($entity, $to, $to)),
             static fn (TaxOnRecord $row): bool => $row->isRecorded(),
         );
 
@@ -180,14 +182,13 @@ final readonly class TaxBalances implements OutstandingTax
     {
         $next = CarbonImmutable::parse($day)->addDay()->toDateString();
         $until = CarbonImmutable::parse($day)->addDays(self::LOOKED_BACK)->toDateString();
-        [$named] = RatesInForce::onValueAdded($this->rules, $entity, $next, $until);
         $asked = array_map(
             static fn (TaxOnRecord $row): array => [$row->place, $row->tax],
-            array_values(array_filter($this->records->of($entity, (int) $book->id, $next, $until, $named), static fn (TaxOnRecord $row): bool => ! $row->isRecorded())),
+            array_values(array_filter($this->records->of($entity, (int) $book->id, $next, $until, $this->named($entity, $next, $until)), static fn (TaxOnRecord $row): bool => ! $row->isRecorded())),
         );
         $found = [];
 
-        foreach ([...$asked, ...$this->charged($entity, $named, $next, $until)] as [$place, $tax]) {
+        foreach ([...$asked, ...$this->charged($entity, $next, $until)] as [$place, $tax]) {
             $found[$place.'|'.$tax] ??= new TaxOnRecord($place, $tax, $next, $next);
         }
 
@@ -199,14 +200,21 @@ final readonly class TaxBalances implements OutstandingTax
         /** @var Company $book */
         $book = Company::query()->findOrFail($companyId);
         $found = array_filter(
-            $this->records->of($entity, $companyId, $from, $to, RatesInForce::onValueAdded($this->rules, $entity, $from, $to)[0]),
+            $this->records->of($entity, $companyId, $from, $to, $this->named($entity, $from, $to)),
             static fn (TaxOnRecord $row): bool => $row->isAbout($jurisdictionId, $tax, $from, $to),
         );
 
-        $told = $this->told([array_values($found)[0] ?? new TaxOnRecord($jurisdictionId, $tax, $from, $to)], $entity, $book, $reader)[0];
+        return $this->told([array_values($found)[0] ?? new TaxOnRecord($jurisdictionId, $tax, $from, $to)], $entity, $book, $reader)[0]['outstanding'];
+    }
 
-        // What is left of a figure this reader may not see is one they may not see either, and not one nobody knows.
-        return $told['due']->reason === Unavailable::NOT_PERMITTED ? $told['due'] : $told['outstanding'];
+    /**
+     * Whether something is known to be left of a tax. What is not known is not nothing, and is not this.
+     *
+     * @param  array<string, mixed>  $row  one of the balances above
+     */
+    public static function isOwed(array $row): bool
+    {
+        return $row['outstanding']->isAvailable() && $row['outstanding']->money()?->isPositive() === true;
     }
 
     /**
@@ -260,8 +268,9 @@ final readonly class TaxBalances implements OutstandingTax
             // The day what is left of it has to be paid, which an assessment or a penalty can move.
             'owed_on' => self::owedOn($record, $balance),
             'charged_due_on' => self::chargedDueOn($record),
-            // The filing duty the day comes from, and whether it is settled that it applies.
-            'duty' => $record->duty,
+            // The filing duty the day comes from, whether it is settled that it applies, and whether it is
+            // of an earlier period that nothing is recorded about, which is not one that was late.
+            'duty' => $record->duty === null ? null : [...$record->duty, 'untold' => $record->duty['untold'] && $record->isSilent()],
             'basis' => $basis,
             'kind' => TaxRecordKind::named($kind),
             'in_books' => $record->tie === null ? null : [
@@ -476,11 +485,30 @@ final readonly class TaxBalances implements OutstandingTax
     }
 
     /**
+     * What the rules of a place call its tax on value added in these days, asked once of each.
+     *
+     * @return Closure(int): string
+     */
+    private function named(LegalEntity $entity, string $from, string $to): Closure
+    {
+        $said = [];
+
+        return function (int $place) use ($entity, $from, $to, &$said): string {
+            $where = $place === (int) $entity->jurisdiction_id ? null : Jurisdiction::query()->find($place);
+            $isAbroad = $where !== null && strtoupper((string) $where->country_code) !== RegisteredPlaces::homeOf($entity);
+
+            return $said[$isAbroad ? $place : 0] ??= RatesInForce::onValueAdded(
+                $this->rules, $isAbroad ? (new RegisteredPlace($where, TaxType::VAT, $from, $to))->seen($entity) : $entity, $from, $to,
+            )[0];
+        };
+    }
+
+    /**
      * Where an approved rule charges the entity which tax in these days.
      *
      * @return list<array{0: int, 1: string}>
      */
-    private function charged(LegalEntity $entity, string $valueAdded, string $from, string $to): array
+    private function charged(LegalEntity $entity, string $from, string $to): array
     {
         $home = $entity->jurisdiction;
 
@@ -490,7 +518,7 @@ final readonly class TaxBalances implements OutstandingTax
 
         // Both are the entity's own country's, and each is owed where a rule of these days states a rate.
         $charged = array_map(static fn (string $tax): array => [(int) $home->id, $tax], array_values(array_filter(
-            [$valueAdded, TaxType::WITHHOLDING],
+            [$this->named($entity, $from, $to)((int) $home->id), TaxType::WITHHOLDING],
             fn (string $tax): bool => RatesInForce::over($this->rules, $entity, $tax, $from, $to)->listed() !== [],
         )));
 
@@ -500,6 +528,33 @@ final readonly class TaxBalances implements OutstandingTax
 
         foreach ((new SalesTaxByPlace($this->rules))->placesCharging($home, $from, $to) as $place) {
             $charged[] = [(int) $place->id, TaxType::SALES];
+        }
+
+        return [...$charged, ...$this->chargedAbroad($entity, $from, $to)];
+    }
+
+    /**
+     * The same for the places abroad where the entity is registered, each by its own rules.
+     *
+     * @return list<array{0: int, 1: string}>
+     */
+    private function chargedAbroad(LegalEntity $entity, string $from, string $to): array
+    {
+        $charged = [];
+
+        foreach ([TaxType::VAT, TaxType::WITHHOLDING, TaxType::SALES] as $tax) {
+            foreach (RegisteredPlaces::abroad($entity, $tax, $from, $to) as $place) {
+                [$called, $rates] = match ($tax) {
+                    TaxType::VAT => RatesInForce::onValueAdded($this->rules, $place->seen($entity), $from, $to),
+                    // Charged by a place itself, and not by what it is a part of.
+                    TaxType::SALES => [$tax, RatesInForce::in($this->rules, $place->id(), $tax, $from, $to)],
+                    default => [$tax, RatesInForce::over($this->rules, $place->seen($entity), $tax, $from, $to)],
+                };
+
+                if ($rates->listed() !== []) {
+                    $charged[] = [$place->id(), $called];
+                }
+            }
         }
 
         return $charged;

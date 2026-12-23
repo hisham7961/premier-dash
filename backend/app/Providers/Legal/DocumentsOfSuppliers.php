@@ -23,11 +23,11 @@ final readonly class DocumentsOfSuppliers implements SupplierDocuments
     /** The country of the business, or of the contact where the business records none. */
     private const COUNTRY = "upper(coalesce(nullif(trim(business.country_code), ''), nullif(trim(contact.country_code), ''), ''))";
 
-    public function of(array $companies, string $from, string $to, ?string $leavingOut = null): Collection
+    public function of(array $companies, string $from, string $to, ?string $leavingOut = null, ?array $documents = null): Collection
     {
         // Odoo signs a bill negative and a credit note positive in the currency of the books, so what was
         // payable is that column turned round. What was held back is a tax line of the opposite sign.
-        return self::documents($companies, $from, $to)
+        return self::documents($companies, $from, $to, $documents)
             ->selectRaw('document.id, document.name, document.move_type, document.invoice_date, document.payment_state, document.company_id, document.amount_tax')
             ->selectRaw('document.company_currency_code as code, -document.amount_untaxed_signed as amount')
             ->selectRaw('coalesce(business.id, contact.id) as supplier_id, coalesce(business.name, contact.name, document.partner_name) as supplier')
@@ -43,13 +43,16 @@ final readonly class DocumentsOfSuppliers implements SupplierDocuments
             ->get();
     }
 
-    public function howManyFrom(string $country, array $companies, string $from, string $to): int
+    public function howManyFrom(string $country, array $companies, string $from, string $to, ?array $documents = null): int
     {
-        return self::documents($companies, $from, $to)->whereRaw(self::COUNTRY.' = ?', [$country])->count();
+        return self::documents($companies, $from, $to, $documents)->whereRaw(self::COUNTRY.' = ?', [$country])->count();
     }
 
-    /** @param  list<int>  $companies */
-    private static function documents(array $companies, string $from, string $to): Builder
+    /**
+     * @param  list<int>  $companies
+     * @param  list<int>|null  $only
+     */
+    private static function documents(array $companies, string $from, string $to, ?array $only): Builder
     {
         return DB::table('invoices as document')
             ->leftJoin('partners as contact', static fn (JoinClause $join) => $join
@@ -62,6 +65,7 @@ final readonly class DocumentsOfSuppliers implements SupplierDocuments
             ->whereIn('document.move_type', Invoice::SUPPLIER_TYPES)
             ->where('document.state', 'posted')
             ->whereNotNull('document.invoice_date')
-            ->whereBetween('document.invoice_date', [$from, $to]);
+            ->whereBetween('document.invoice_date', [$from, $to])
+            ->when($only !== null, static fn (Builder $those): Builder => $those->whereIntegerInRaw('document.id', $only));
     }
 }

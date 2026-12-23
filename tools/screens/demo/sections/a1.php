@@ -88,6 +88,7 @@ return static function (LegalDemoWorld $world): void {
     $opened = static fn (Company $of, string $scope, CarbonImmutable $day): int => $post($accountant, '/legal/closing/periods', [
         'company_id' => $of->id, 'scope' => $scope, 'as_of' => $day->toDateString(),
     ])['id'];
+    /** After what the checks found has been answered for: a step that one of them speaks against is refused. */
     $steps = static function (int $period, array $but = []) use ($get, $put, $accountant): void {
         foreach ($get($accountant, "/legal/closing/periods/{$period}")['readiness']['checklist']['items'] as $item) {
             if (! in_array($item['key'], $but, true)) {
@@ -101,7 +102,10 @@ return static function (LegalDemoWorld $world): void {
             if ($finding['status'] !== 'clean') {
                 $put($accountant, "/legal/closing/periods/{$period}/findings/{$finding['key']}/explanation", [
                     'finding_digest' => $finding['finding_digest'],
-                    'explanation' => 'These drafts were orders the customers withdrew. They will be cancelled in Odoo and none of them was issued.',
+                    'explanation' => match ($finding['key']) {
+                        'bank_statement_agreement' => 'What is apart is a charge of the bank and a statement nobody has entered yet. The bank was asked for both, and they are entered with the next month.',
+                        default => 'These drafts were orders the customers withdrew. They will be cancelled in Odoo and none of them was issued.',
+                    },
                 ]);
             }
         }
@@ -117,8 +121,8 @@ return static function (LegalDemoWorld $world): void {
     /** The quarter's books, reviewed by one person and approved by another. */
     $closed = static function (Company $of, CarbonImmutable $begins) use ($opened, $steps, $answered, $asked, $signed, $world, $reviewer, $put, $accountant): int {
         $period = $opened($of, 'quarter', $begins);
-        $steps($period);
         $answered($period);
+        $steps($period);
         $put($accountant, "/legal/closing/periods/{$period}/reviewer", ['reviewer_id' => $reviewer->id]);
         $asked($period, 'review');
         $signed($reviewer, $period, 'review', 'Outside accountant');
@@ -131,8 +135,8 @@ return static function (LegalDemoWorld $world): void {
     // Signed, and its package made.
     $at($month->subMonths(2)->addDays(11)->addHours(9), static function () use ($opened, $steps, $answered, $asked, $signed, $medical, $month, $world, $reviewer, $put, $accountant): void {
         $period = $opened($medical, 'month', $month->subMonths(3));
-        $steps($period);
         $answered($period);
+        $steps($period);
         $put($accountant, "/legal/closing/periods/{$period}/reviewer", ['reviewer_id' => $reviewer->id]);
         $asked($period, 'review');
         $signed($reviewer, $period, 'review', 'Outside accountant');
@@ -144,8 +148,8 @@ return static function (LegalDemoWorld $world): void {
     $world->afterwards[] = static function () use ($at, $opened, $steps, $answered, $asked, $signed, $medical, $month, $reviewer, $put, $accountant): void {
         $at($month->subMonths(1)->addDays(9)->addHours(10), static function () use ($opened, $steps, $answered, $asked, $signed, $medical, $month, $reviewer, $put, $accountant): void {
             $period = $opened($medical, 'month', $month->subMonths(2));
-            $steps($period);
             $answered($period);
+            $steps($period);
             $put($accountant, "/legal/closing/periods/{$period}/reviewer", ['reviewer_id' => $reviewer->id]);
             $asked($period, 'review');
             $signed($reviewer, $period, 'review', 'Outside accountant');

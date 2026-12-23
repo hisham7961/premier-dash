@@ -24,6 +24,7 @@ use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\AccountCheck;
+use App\Domain\Sync\AccountHealth;
 use App\Domain\Sync\ConnectionConcurrency;
 use App\Domain\Sync\SyncCursors;
 use App\Domain\Sync\SyncFailure;
@@ -587,7 +588,7 @@ final class OdooConnectionController extends Controller
 
         $from = $connection->provider;
         $connection->provider = $data['provider'];
-        $connection->health_state = 'unknown';
+        $connection->forceFill(AccountHealth::NOT_ASKED);
         $connection->save();
 
         // The mock's field map is not Odoo's, and Odoo's is not the mock's.
@@ -827,9 +828,10 @@ final class OdooConnectionController extends Controller
         } catch (Throwable $e) {
             $said = Redactor::string($e->getMessage());
             $connection->forceFill([
-                'health_state' => 'failing',
+                'health_state' => AccountHealth::FAILING,
                 'last_health_check_at' => CarbonImmutable::now(),
                 'last_error' => mb_substr($said, 0, 1000),
+                'last_error_code' => 'internal_error',
             ])->save();
 
             return $this->failedTest($connection, $said, 'internal_error');
@@ -865,6 +867,8 @@ final class OdooConnectionController extends Controller
                 'capabilities' => $demo ? null : $ladder->toArray(),
                 'capabilities_verified' => $demo ? null : $ladder->verified(),
                 'capabilities_failed_at' => $demo ? null : $ladder->failedAt(),
+                // A page that keeps this open says when it was shown, and not that it is so now.
+                'capabilities_checked_at' => $demo ? null : CarbonImmutable::now()->toIso8601String(),
                 'failure' => $ladder->category() === null ? null : SyncFailure::describe($ladder->category()),
             ],
         ]);
@@ -923,6 +927,7 @@ final class OdooConnectionController extends Controller
                 'capabilities' => $ladder?->toArray(),
                 'capabilities_verified' => false,
                 'capabilities_failed_at' => $ladder?->failedAt(),
+                'capabilities_checked_at' => $ladder === null ? null : CarbonImmutable::now()->toIso8601String(),
             ],
         ], 502);
     }
@@ -975,6 +980,7 @@ final class OdooConnectionController extends Controller
     public function diagnostics(OdooConnection $connection): JsonResponse
     {
         $blocking = OdooSetupGuide::blockingSynchronisation($connection);
+        $health = AccountHealth::of($connection);
 
         // A test that was signed in, or the older mark of an account that has not been tested since.
         $answeredAt = in_array(CapabilityLadder::storedFailedAt($connection), [CapabilityLadder::REACHABLE, CapabilityLadder::AUTHENTICATION], true)
@@ -1023,7 +1029,8 @@ final class OdooConnectionController extends Controller
                     'provider' => $connection->provider,
                     'is_active' => (bool) $connection->is_active,
                     'health_state' => $connection->health_state,
-                    'circuit_state' => $connection->circuit_state,
+                    'circuit_state' => $health['circuit_state'],
+                    'health' => $health,
                     'read_only_verified' => $connection->isVerified(),
                     'api_key_days_remaining' => $connection->keyDaysRemaining(),
                 ],
@@ -1134,6 +1141,8 @@ final class OdooConnectionController extends Controller
                     OdooSetupGuide::BLOCKED => __('odoo.setup.state.blocked'),
                 ],
                 'check' => self::presentCheck($connection),
+                // Why an account with open steps is being read all the same.
+                'carried_over' => $guide['carried_over'] ? __('odoo.setup.carried_over') : null,
             ],
         ]);
     }
@@ -1319,6 +1328,10 @@ final class OdooConnectionController extends Controller
      * This is the question the owner could not answer before. Adding a second Odoo account
      * failed with *"add it to ODOO_ALLOWED_HOSTS before connecting"*, which is a file on a
      * machine they have no shell on.
+     *
+     * A row can also be a record of the server's list: the host of an account that was here before
+     * this table was, with where its permission comes from. The server's list decides about that one,
+     * so every row says besides whether a request to it passes now.
      */
     public function authorizedHosts(): JsonResponse
     {
@@ -1328,22 +1341,33 @@ final class OdooConnectionController extends Controller
             ->orderBy('host')
             ->get();
 
+        $onTheServer = AuthorizedHosts::onTheServer();
+        $accounts = OdooConnection::query()->orderBy('id')->get(['id', 'name', 'base_url'])
+            ->groupBy(static fn (OdooConnection $account): string => HostApprovals::hostOf((string) $account->base_url));
+
         return response()->json([
-            'data' => $rows->map(static fn (OdooAuthorizedHost $host): array => [
-                'host' => $host->host,
-                'note' => $host->note,
-                'live' => $host->isLive(),
-                'authorized_by' => $host->authorizer?->name,
-                'authorized_at' => $host->authorized_at?->toIso8601String(),
-                'revoked_by' => $host->revoker?->name,
-                'revoked_at' => $host->revoked_at?->toIso8601String(),
-            ])->all(),
+            'data' => $rows->map(static function (OdooAuthorizedHost $host) use ($onTheServer, $accounts): array {
+                $byTheServer = AuthorizedHosts::names($onTheServer, $host->host);
+
+                return [
+                    'host' => $host->host,
+                    'note' => $host->note,
+                    'live' => $host->isLive(),
+                    'origin' => $host->origin,
+                    'on_the_server' => $byTheServer,
+                    'reachable' => $byTheServer || ($host->isLive() && $host->origin === OdooAuthorizedHost::BY_A_PERSON),
+                    // Whoever closes a host should know what stands still then.
+                    'accounts' => $accounts->get($host->host)?->pluck('name')->all() ?? [],
+                    'authorized_by' => $host->authorizer?->name,
+                    'authorized_at' => $host->authorized_at?->toIso8601String(),
+                    'revoked_by' => $host->revoker?->name,
+                    'revoked_at' => $host->revoked_at?->toIso8601String(),
+                ];
+            })->all(),
             'meta' => [
                 // Named, not merged: a reader who cannot tell which list a host is on cannot tell
                 // whether the button beside it will do anything.
-                'from_environment' => array_values(array_filter(
-                    array_map('strval', (array) config('odoo.allowed_hosts', [])),
-                )),
+                'from_environment' => $onTheServer,
                 'from_environment_note' => 'Set on the server in ODOO_ALLOWED_HOSTS. These cannot be changed from here and are not revoked by anything on this screen.',
                 'from_environment_note_ar' => 'مضبوطة على الخادم في ODOO_ALLOWED_HOSTS. ولا يمكن تغييرها من هنا ولا يُلغيها شيء في هذه الشاشة.',
                 'ports' => array_values((array) config('odoo.allowed_ports', [443])),
@@ -1423,7 +1447,11 @@ final class OdooConnectionController extends Controller
 
         $existing = OdooAuthorizedHost::query()->where('host', $host)->first();
 
+        $carriedOver = $existing?->origin === OdooAuthorizedHost::BY_THE_SERVER;
+
         $row = $existing ?? new OdooAuthorizedHost(['host' => $host]);
+        // Somebody answers for it by name from here on, whatever the server's own list says.
+        $row->origin = OdooAuthorizedHost::BY_A_PERSON;
         $row->note = $data['note'] ?? null;
         $row->authorized_by = $request->user()?->id;
         $row->authorized_at = now();
@@ -1433,12 +1461,11 @@ final class OdooConnectionController extends Controller
         $row->revoked_at = null;
         $row->save();
 
-        AuthorizedHosts::forget();
-
         $this->audit->log('admin.odoo_host_authorized', null, context: [
             'host' => $row->host,
             'note' => $row->note,
-            'reauthorized' => $existing !== null,
+            'reauthorized' => $existing !== null && ! $carriedOver,
+            ...($carriedOver ? ['allowed_by_the_server_until_now' => true] : []),
         ]);
 
         return response()->json(['data' => ['host' => $row->host, 'live' => true]], $existing === null ? 201 : 200);
@@ -1447,17 +1474,17 @@ final class OdooConnectionController extends Controller
     /**
      * Take a host off this installation's list.
      *
-     * The next outbound request to it is refused, not the next deploy: `HostGuard::fromConfig()`
-     * reads this list when it is built and {@see AuthorizedHosts} holds it no longer than the
-     * process, so a synchronisation already running stops at its next call. That is what
-     * *immediate revocation* has to mean when the alternative was editing a server environment
-     * variable and restarting.
+     * The next outbound request to it is refused, not the next deploy: {@see AuthorizedHosts} is asked
+     * before every request and keeps nothing, so a synchronisation already running stops at its next
+     * call. That is what *immediate revocation* has to mean when the alternative was editing a server
+     * environment variable and restarting.
      *
      * The row is kept. Who opened a destination and who closed it is the sort of thing an audit
      * asks about a year later, and a deleted row answers neither.
      *
      * A host the **environment** names cannot be revoked here, and the answer says so plainly
-     * rather than reporting a success that changes nothing.
+     * rather than reporting a success that changes nothing. The same where somebody authorised it here
+     * as well: their yes is taken back, and the answer says that the server still allows it.
      */
     public function revokeAuthorizedHost(Request $request): JsonResponse
     {
@@ -1465,20 +1492,15 @@ final class OdooConnectionController extends Controller
         $host = AuthorizedHosts::normalize((string) $data['host']);
 
         $row = OdooAuthorizedHost::query()->where('host', $host)->first();
+        $onTheServer = AuthorizedHosts::names(AuthorizedHosts::onTheServer(), $host);
 
-        if ($row === null || ! $row->isLive()) {
-            $inEnvironment = in_array(
-                $host,
-                array_map(static fn ($h): string => strtolower(trim((string) $h)), (array) config('odoo.allowed_hosts', [])),
-                true,
-            );
-
+        if ($row === null || ! $row->isLive() || $row->origin === OdooAuthorizedHost::BY_THE_SERVER) {
             return response()->json([
-                'error' => $inEnvironment ? 'host_is_set_on_the_server' : 'host_not_authorized',
-                'message' => $inEnvironment
+                'error' => $onTheServer ? 'host_is_set_on_the_server' : 'host_not_authorized',
+                'message' => $onTheServer
                     ? 'This host is set on the server in ODOO_ALLOWED_HOSTS and cannot be revoked from here.'
                     : 'That host is not on this installation\'s list.',
-                'message_ar' => $inEnvironment
+                'message_ar' => $onTheServer
                     ? 'هذا المضيف مضبوط على الخادم في ODOO_ALLOWED_HOSTS ولا يمكن إلغاؤه من هنا.'
                     : 'هذا المضيف ليس على قائمة هذا التثبيت.',
             ], 422);
@@ -1488,11 +1510,18 @@ final class OdooConnectionController extends Controller
         $row->revoked_at = now();
         $row->save();
 
-        AuthorizedHosts::forget();
+        $this->audit->log('admin.odoo_host_authorization_revoked', null, context: [
+            'host' => $row->host,
+            ...($onTheServer ? ['still_allowed_by_the_server' => true] : []),
+        ]);
 
-        $this->audit->log('admin.odoo_host_authorization_revoked', null, context: ['host' => $row->host]);
-
-        return response()->json(['data' => ['host' => $row->host, 'live' => false]]);
+        return response()->json([
+            'data' => ['host' => $row->host, 'live' => false, 'reachable' => $onTheServer],
+            'meta' => [
+                'note' => $onTheServer ? trans('odoo.installation_allows.still_the_server', [], 'en') : null,
+                'note_ar' => $onTheServer ? trans('odoo.installation_allows.still_the_server', [], 'ar') : null,
+            ],
+        ]);
     }
 
     public function approveHost(Request $request, OdooConnection $connection): JsonResponse
@@ -1607,17 +1636,11 @@ final class OdooConnectionController extends Controller
              * "explicit approval of custom hosts". Separate from `HostGuard`, which decides what
              * this server may reach at all and still runs first: this only narrows.
              */
-            'host' => HostApprovals::describe($connection),
+            'host' => HostApprovals::describe($connection)
+                + ['installation' => AuthorizedHosts::describe(HostApprovals::hostOf((string) $connection->base_url))],
             'server' => ServerIdentity::of($connection)->toArray(),
             'read_only_verified_at' => $connection->verified_at?->toIso8601String(),
-            'health' => [
-                'state' => $connection->health_state,
-                'checked_at' => $connection->last_health_check_at?->toIso8601String(),
-                'consecutive_failures' => $connection->consecutive_failures,
-                'circuit_state' => $connection->circuit_state,
-                'circuit_opened_at' => $connection->circuit_opened_at?->toIso8601String(),
-                'last_error' => $connection->last_error,
-            ],
+            'health' => AccountHealth::of($connection),
             'transport' => [
                 'timeout_seconds' => $connection->timeout_seconds,
                 'max_retries' => $connection->max_retries,

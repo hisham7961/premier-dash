@@ -20,6 +20,7 @@ use App\Models\LegalRisk;
 use App\Models\LegalRuleVersion;
 use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -406,12 +407,19 @@ final class LegalGround
      */
     public static function booksReadAt(array $companyIds, array $steps = ['invoices', 'invoice_taxes']): ?string
     {
-        $connections = Company::query()->whereKey($companyIds)->distinct()->pluck('odoo_connection_id')->all();
-        $read = SyncCheckpoint::query()->whereIn('odoo_connection_id', $connections)->whereIn('step_key', $steps)->pluck('last_success_at');
+        $accounts = Company::query()->whereKey($companyIds)->distinct()->pluck('odoo_connection_id')->all();
+        $read = SyncCheckpoint::query()
+            ->whereIn('odoo_connection_id', $accounts)->whereIn('step_key', $steps)
+            ->where(static fn (Builder $whose): Builder => $whose->whereNull('company_id')->orWhereIn('company_id', $companyIds))
+            ->get(['odoo_connection_id', 'step_key', 'last_success_at']);
 
-        return $connections === [] || $read->isEmpty() || $read->contains(null)
+        // A step that never ran has no row, and one account's reading says nothing of another's.
+        $ran = $read->groupBy('odoo_connection_id')->map->pluck('step_key');
+        $missed = array_any($accounts, static fn (?int $account): bool => array_diff($steps, $ran->get($account)?->all() ?? []) !== []);
+
+        return $missed || $read->isEmpty() || $read->contains('last_success_at', null)
             ? null
-            : CarbonImmutable::parse($read->min())->toIso8601String();
+            : CarbonImmutable::parse($read->min('last_success_at'))->toIso8601String();
     }
 
     /** What is said where part of the scope was left out of an answer. */

@@ -16,6 +16,7 @@ use App\Domain\Ai\Attachments\Readers\TextReader;
 use App\Domain\Ai\Attachments\Readers\WorkbookReader;
 use App\Domain\Ai\Attachments\Recognition\NoTextRecognition;
 use App\Domain\Ai\Attachments\Recognition\TextRecognition;
+use App\Domain\Ai\Attachments\Scanning\ClamAvScanner;
 use App\Domain\Ai\Attachments\Scanning\FileScanner;
 use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
 use App\Domain\Ai\Tools\Definitions\AbcTool;
@@ -155,10 +156,12 @@ class AppServiceProvider extends ServiceProvider
             new ImageReader($app->make(TextRecognition::class)),
         ], $app->make(FileScanner::class)));
 
-        // Three services this product does not have, each behind the interface it would arrive
-        // through. What is bound here says "nobody looked", "nothing was read" and "no mailbox is
-        // connected", which is what every screen then shows.
-        $this->app->bind(FileScanner::class, NoFileScanner::class);
+        // Three services that arrive through an interface. What stands in where one is not connected
+        // says "nobody looked", "nothing was read" and "no mailbox is connected", which is what every
+        // screen then shows. As shipped nothing looks at a file.
+        $this->app->bind(FileScanner::class, static fn (): FileScanner => filled($address = config('premier.ai.attachments.clamav.address'))
+            ? new ClamAvScanner((string) $address, (int) config('premier.ai.attachments.clamav.seconds', 30))
+            : new NoFileScanner);
         $this->app->bind(TextRecognition::class, NoTextRecognition::class);
         $this->app->bind(MailboxConnector::class, NoMailboxConnector::class);
 

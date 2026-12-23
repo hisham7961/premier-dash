@@ -3,6 +3,8 @@
 /// `resources/js/testing/guardrails.mjs`.
 library;
 
+import 'dart:math';
+
 import 'legal_papers.dart';
 
 /// `GET /legal/guardrail-vocabulary`, with the words a page reads and no others.
@@ -39,10 +41,14 @@ final vocabulary = {
           'صحّح ما تذكره، ثم أغلقها بما يثبت ذلك.',
         ),
       },
-      'trigger': {'on_finding': both('When something is on record', 'عند وجود شيء في السجلات')},
+      'trigger': {
+        'on_finding': both('When something is on record', 'عند وجود شيء في السجلات'),
+        'every_time': both('Every time', 'في كل مرة'),
+      },
       'behaviour': {
         'proceed': both('Let it go ahead, and say so', 'تمضي العملية مع التنبيه'),
         'hold': both('Ask for a person', 'تُطلب موافقة شخص'),
+        'block': both('Refuse', 'تُرفض'),
       },
       'situation': {
         'missing_evidence': both(
@@ -103,6 +109,18 @@ final vocabulary = {
         ...both('Moving a closing period forward', 'نقل فترة إقفال إلى المرحلة التالية'),
       },
     ],
+    'behaviours_allowed': {
+      for (final (mode, most) in const [('advisory', 1), ('approval', 2), ('enforcement', 3)])
+        mode: {
+          for (final (situation, some) in const [
+            ('missing_evidence', 2),
+            ('stale_rule', 3),
+            ('integration_unavailable', 3),
+            ('outage', 3),
+          ])
+            situation: const ['proceed', 'hold', 'block'].take(min(most, some)).toList(),
+        },
+    },
     'longest_release_hours': {'override': 168, 'correction': 720, 'emergency': 24},
   },
   'meta': {
@@ -472,6 +490,36 @@ Json policyAnswer(Json policy, [Json meta = const {}]) => {
 Json policies([List<Json>? rows, Json meta = const {}]) => {
   'data': rows ?? [policy()],
   'meta': {..._mayAll, ...meta},
+};
+
+/// `GET /legal/guardrails/policy-form`: what a new policy can be about. One of its two rules may not
+/// refuse anything.
+Json policyForm() => {
+  'data': {
+    'group': true,
+    'companies': [company],
+    'entities': [entity],
+    'places': [place],
+    'activities': <Json>[],
+    'rule_versions': [
+      {
+        'id': 13,
+        'label': rule,
+        'title': 'Keep the books',
+        'title_ar': 'الاحتفاظ بالدفاتر',
+        'may_refuse': true,
+        'why_not': <Json>[],
+      },
+      {
+        'id': 14,
+        'label': 'draft.example 2026.01.14',
+        'title': 'Not reviewed yet',
+        'title_ar': 'لم تُراجع بعد',
+        'may_refuse': false,
+        'why_not': [both('The rule is not in force.', 'القاعدة غير سارية.')],
+      },
+    ],
+  },
 };
 
 /// `GET /legal/approvals/25`: what the reader has to have seen, and what they may do about it.

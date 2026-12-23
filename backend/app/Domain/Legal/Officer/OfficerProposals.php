@@ -99,9 +99,10 @@ final class OfficerProposals
     }
 
     /**
-     * Take it up: a remedy becomes a task, and a risk goes on the register as whoever takes it up rates it.
+     * Take it up: a remedy becomes a task, and a risk goes on the register as whoever takes it up rates
+     * it, with who deals with it, by when and how.
      *
-     * @param  array{severity?: ?string, likelihood?: ?string, assigned_to?: ?User, target_on?: ?string}  $given
+     * @param  array{severity?: ?string, likelihood?: ?string, assigned_to?: ?User, target_on?: ?string, confidence?: mixed, statutory_deadline?: ?string, remediation_plan?: ?string, required_closure_documents?: list<string>}  $given
      * @return array{0: ?LegalOfficerProposal, 1: list<string>}
      */
     public function accept(LegalOfficerProposal $proposal, array $given, User $by): array
@@ -238,6 +239,11 @@ final class OfficerProposals
             // How bad and how likely are what a person says. Nothing here has worked either out.
             'severity' => $given['severity'] ?? null,
             'likelihood' => $given['likelihood'] ?? null,
+            'confidence' => $given['confidence'] ?? null,
+            'responsible_user_id' => isset($given['assigned_to']) ? (int) $given['assigned_to']->id : null,
+            'statutory_deadline' => $given['statutory_deadline'] ?? null,
+            'remediation_plan' => $given['remediation_plan'] ?? null,
+            'required_closure_documents' => $given['required_closure_documents'] ?? [],
             'provenance' => 'observed',
             'detected_on' => $this->clock->today($proposal->legalEntity)->toDateString(),
         ], $by);

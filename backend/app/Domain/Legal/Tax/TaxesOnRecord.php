@@ -12,6 +12,7 @@ use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxPayment;
 use App\Models\LegalTaxRefundClaim;
 use App\Models\LegalTaxRefundStep;
+use Closure;
 
 /**
  * Every tax of every period there is something on record about, before any figure is worked out.
@@ -33,11 +34,12 @@ final readonly class TaxesOnRecord
     ) {}
 
     /**
-     * @param  string  $named  the tax on value added of these days, for a return that could be of either
+     * @param  Closure(int): string  $named  what the rules of a place call its tax on value added in these
+     *                                       days, for a return that could be of either
      * @param  ?string  $asOf  null for today
      * @return array<string, TaxOnRecord>
      */
-    public function of(LegalEntity $entity, int $companyId, string $from, string $to, string $named, ?string $asOf = null): array
+    public function of(LegalEntity $entity, int $companyId, string $from, string $to, Closure $named, ?string $asOf = null): array
     {
         /** @var array<string, TaxOnRecord> $rows */
         $rows = [];
@@ -62,9 +64,10 @@ final readonly class TaxesOnRecord
         foreach (FiledTax::declared($entity, $companyId, $from, $to, $asOf) as $filed) {
             $filing = $filed['filing'];
             $said = self::taxOf($filing->obligation);
+            $called = $said === null && count($filed['taxes']) > 1 ? $named((int) $filing->jurisdiction_id) : null;
             $tax = match (true) {
                 $said !== null => $said,
-                in_array($named, $filed['taxes'], true) => $named,
+                in_array($called, $filed['taxes'], true) => $called,
                 default => $filed['taxes'][0] ?? null,
             };
 
@@ -87,7 +90,7 @@ final readonly class TaxesOnRecord
 
             if ($filing->obligation !== null) {
                 $row->dueOn ??= $filing->obligation->due_on?->toDateString();
-                $row->duty ??= ['id' => (int) $filing->obligation->id, 'applies' => (string) $filing->obligation->applicability];
+                $row->duty ??= ['id' => (int) $filing->obligation->id, 'applies' => (string) $filing->obligation->applicability, 'untold' => false];
             }
 
             if ($filed['stands']) {

@@ -94,7 +94,7 @@ class OdooKeyState {
   );
 }
 
-/// What the last health check said about this account, and whether its breaker is open.
+/// How the last reading or test of this account went, and until when it is left alone after failures.
 class OdooAccountHealth {
   const OdooAccountHealth({
     this.state,
@@ -102,6 +102,9 @@ class OdooAccountHealth {
     this.circuitState,
     this.consecutiveFailures = 0,
     this.lastError,
+    this.retryAt,
+    this.title = const {},
+    this.fix = const {},
   });
 
   /// The server's own word — `healthy`, `degraded`, `failing`, `unknown`. Null where the
@@ -112,6 +115,17 @@ class OdooAccountHealth {
   final String? checkedAt;
   final String? circuitState;
   final int consecutiveFailures;
+
+  /// When Odoo is asked again after a pause. Null while nothing holds it back, and while the next
+  /// request is the one that decides.
+  final String? retryAt;
+
+  /// What it met with and what to do about it, by language. Empty where nothing is known to be wrong
+  /// with the account itself.
+  final Map<String, dynamic> title;
+  final Map<String, dynamic> fix;
+
+  bool get isPaused => circuitState != null && circuitState != 'closed';
 
   /// The last failure, already through `Redactor::string` on the server — which is why it can
   /// be drawn at all. It is the owner's own diagnostic and the one thing on the card that says
@@ -124,6 +138,9 @@ class OdooAccountHealth {
     circuitState: map['circuit_state'] as String?,
     consecutiveFailures: (map['consecutive_failures'] as num?)?.toInt() ?? 0,
     lastError: map['last_error'] as String?,
+    retryAt: map['retry_at'] as String?,
+    title: mapOf(mapOf(map['reason'])['title']),
+    fix: mapOf(mapOf(map['reason'])['fix']),
   );
 }
 
@@ -178,6 +195,7 @@ class OdooAccount {
     this.readOnlyVerifiedAt,
     this.protocol,
     this.detectedProtocol,
+    this.series,
     this.configuredSeries,
   });
 
@@ -232,6 +250,9 @@ class OdooAccount {
   /// disagreeing — a pinned protocol against a server that has since learned another.
   final String? detectedProtocol;
 
+  /// The Odoo series the server reported about itself when it was last tested. Null until then.
+  final String? series;
+
   /// The Odoo series the owner pinned, against what the server reported about itself. Null is
   /// "follow the server", which is what every account means until somebody pins one.
   final String? configuredSeries;
@@ -256,6 +277,7 @@ class OdooAccount {
     host: OdooHostApproval.from(mapOf(map['host'])),
     protocol: map['protocol'] as String?,
     detectedProtocol: map['detected_protocol'] as String?,
+    series: mapOf(map['server'])['series'] as String?,
     configuredSeries: map['configured_series'] as String?,
   );
 
@@ -291,6 +313,9 @@ class OdooHostApproval {
     required this.message,
     required this.messageAr,
     this.approvedAt,
+    this.reachable,
+    this.reach = '',
+    this.reachAr = '',
   });
 
   /// The host the base URL names, or null where it names none this mirror could read.
@@ -308,14 +333,27 @@ class OdooHostApproval {
 
   final String? approvedAt;
 
-  factory OdooHostApproval.from(Map<String, dynamic> map) => OdooHostApproval(
-    host: map['host'] as String?,
-    approved: map['approved'] == true,
-    approvedByAPerson: map['approved_by_a_person'] == true,
-    message: '${map['message'] ?? ''}',
-    messageAr: '${map['message_ar'] ?? ''}',
-    approvedAt: map['approved_at'] as String?,
-  );
+  /// The other yes: whether this installation may reach the host at all, and the server's sentence
+  /// about who said so. Null where the server did not answer it.
+  final bool? reachable;
+  final String reach;
+  final String reachAr;
+
+  factory OdooHostApproval.from(Map<String, dynamic> map) {
+    final installation = mapOf(map['installation']);
+
+    return OdooHostApproval(
+      host: map['host'] as String?,
+      approved: map['approved'] == true,
+      approvedByAPerson: map['approved_by_a_person'] == true,
+      message: '${map['message'] ?? ''}',
+      messageAr: '${map['message_ar'] ?? ''}',
+      approvedAt: map['approved_at'] as String?,
+      reachable: installation['allowed'] as bool?,
+      reach: '${installation['message'] ?? ''}',
+      reachAr: '${installation['message_ar'] ?? ''}',
+    );
+  }
 }
 
 /// What one account's key is about to do, from that account's own block.

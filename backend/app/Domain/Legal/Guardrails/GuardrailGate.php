@@ -35,9 +35,10 @@ use Throwable;
  * racing for the same one waits, finds it spent and is held again, so what one person agreed to
  * happens once. An operation that turns out to be invalid spends nothing, because nothing happened.
  *
- * ## Watching never costs anybody their work
+ * ## Advice never costs anybody their work
  *
- * Where a policy only advises, a failure to write the note is reported and the operation stands.
+ * Where a policy only advises, or nobody wrote one, a failure to write the note is reported and the
+ * operation stands.
  * Where a policy stops something, a failure to write the hold fails the request.
  */
 final class GuardrailGate

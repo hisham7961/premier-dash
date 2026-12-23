@@ -8,6 +8,8 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\CustomerKind;
+use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
@@ -31,9 +33,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Whom an entity dealt with, out of the mirrored books.
  *
- * Sales by country are the registered `invoiced_total` cut by the registered `country`, so that the
- * same question put to the Data Explorer gives the same answer. Payments have no such cut there,
- * because the engine's payments are what customers paid and nothing else, so they are added up here.
+ * Sales by country are the registered `invoiced_total` cut by the registered `country`, and by who the
+ * customer is or the state it is in, so that the same question put to the Data Explorer gives the same
+ * answer. Payments have no such cut there, because the engine's payments are what customers paid and
+ * nothing else, so they are added up here.
  *
  * What a rule asks is asked on nobody's behalf and over exactly the books behind the entity
  * ({@see RecordSets}). A reader's permission is settled first and the sum is the same one.
@@ -44,12 +47,22 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
 
     private const HOW_MANY = 'invoice_count';
 
+    /** The engine's grouping for each way of setting the rows apart. */
+    private const CUTS = [self::BY_CUSTOMER => 'customer_kind', self::BY_STATE => 'customer_state'];
+
+    /** Who the customer is, in this module's words. */
+    private const CUSTOMERS = [
+        CustomerKind::BUSINESS => DealingFigure::A_BUSINESS,
+        CustomerKind::INDIVIDUAL => DealingFigure::AN_INDIVIDUAL,
+        CustomerKind::NOT_KNOWN => DealingFigure::NOT_KNOWN,
+    ];
+
     /** Whose country it is: the business's own, and its contact's where the business has none. */
     private const COUNTRY = "nullif(upper(trim(coalesce(nullif(business.country_code, ''), contact.country_code, ''))), '')";
 
     public function __construct(private QueryEngine $engine, private RecordSets $books) {}
 
-    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader): array|Metric
+    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader, ?string $by = null, bool $byMonth = false): array|Metric
     {
         if ($reader !== null && MetricRegistry::readableBy($reader, [self::SOLD]) === []) {
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
@@ -57,7 +70,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
 
         $result = $this->books->ask(
             $companies, $from, $to,
-            fn (MetricContext $over): QueryResult => $this->engine->run(AnalyticsQuery::forTheBooks(self::panel(), $over), $over),
+            fn (MetricContext $over): QueryResult => $this->engine->run(AnalyticsQuery::forTheBooks(self::panel($by, $byMonth), $over)->overWholeSet(), $over),
             $currency,
         );
 
@@ -72,13 +85,20 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
             return Metric::unavailable(Unavailable::RESULT_TOO_LARGE);
         }
 
-        $byCountry = [];
+        $lines = [];
 
         foreach ($result->rows as $row) {
             $code = strtoupper(trim((string) ($row->keys['country'] ?? '')));
-            $line = &$byCountry[$code];
+            $state = trim((string) ($row->keys['customer_state'] ?? ''));
+            $about = [
+                'country' => $code === '' ? null : $code,
+                ...($by === self::BY_STATE ? ['state' => $state === '' ? null : $state] : []),
+                ...($by === self::BY_CUSTOMER ? ['customer' => self::CUSTOMERS[$row->keys['customer_kind'] ?? CustomerKind::NOT_KNOWN]] : []),
+                ...($byMonth ? ['month' => substr((string) $row->bucket, 0, 7)] : []),
+            ];
+            $line = &$lines[implode('|', $about)];
             $line ??= [
-                'country' => $code === '' ? null : $code, 'invoices' => 0, 'credit_notes' => 0,
+                ...$about, 'invoices' => 0, 'credit_notes' => 0,
                 'invoiced' => Metric::ok(Money::zero($currency)), 'credited' => Metric::ok(Money::zero($currency)),
             ];
             $isCredit = ($row->keys['document_type'] ?? null) === 'out_refund';
@@ -87,7 +107,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
             unset($line);
         }
 
-        return array_values($byCountry);
+        return array_values($lines);
     }
 
     public function payments(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): array
@@ -178,7 +198,12 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
                 ->selectRaw("'document' as what, moved.id, moved.name, moved.ref as reference, moved.invoice_date as on_day, 'sold' as side")
                 ->selectRaw("moved.move_type = 'out_refund' as reverses, moved.company_id, moved.currency_code, moved.amount_untaxed as amount")
                 ->selectRaw('moved.partner_name as party, null::bigint as party_id, upper(business.country_code) as country')
-                ->when($line->country !== null, static fn (Builder $q) => self::in($q, "nullif(upper(trim(coalesce(business.country_code, ''))), '')", (string) $line->country)),
+                ->selectRaw("nullif(trim(business.state_name), '') as state, ".CustomerKind::sql('business').' as customer')
+                ->when($line->country !== null, static fn (Builder $q) => self::in($q, "nullif(upper(trim(coalesce(business.country_code, ''))), '')", (string) $line->country))
+                ->when($line->state !== null, static fn (Builder $q) => $line->state === DealingLine::NOWHERE
+                    ? $q->whereRaw("nullif(trim(business.state_name), '') is null")
+                    : $q->whereRaw('trim(business.state_name) = ?', [$line->state]))
+                ->when($line->customer !== null, static fn (Builder $q) => $q->whereRaw(CustomerKind::sql('business').' = ?', [array_search($line->customer, self::CUSTOMERS, true)])),
             DealingFigure::FROM_PAYMENTS => self::settled($companies, $from, $to)
                 ->where('moved.is_internal_transfer', false)
                 ->selectRaw("'payment' as what, moved.id, moved.name, moved.memo as reference, moved.date as on_day, ".self::side().' as side')
@@ -198,12 +223,14 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
     }
 
     /** By country and by kind of document, because a credit note may have been for a sale of another period. */
-    private static function panel(): StatisticsPanel
+    private static function panel(?string $by, bool $byMonth): StatisticsPanel
     {
         return new StatisticsPanel(
             id: 'legal_sales_by_country', section: 'legal', label: 'Sales by country', labelAr: 'المبيعات حسب الدولة',
             description: 'What customers in each country were invoiced.', descriptionAr: 'ما فُوتر على العملاء في كل دولة.',
-            metrics: [self::SOLD, self::HOW_MANY], dimensions: ['country', 'document_type'], limit: AnalyticsQuery::MAX_LIMIT,
+            metrics: [self::SOLD, self::HOW_MANY],
+            dimensions: ['country', ...($by === null ? [] : [self::CUTS[$by]]), 'document_type'],
+            grain: $byMonth ? Grain::MONTH : null, limit: AnalyticsQuery::MAX_LIMIT,
         );
     }
 
@@ -217,7 +244,7 @@ final readonly class BooksOfDealings implements DealingsInTheBooks
         return DB::table('invoices as moved')
             ->leftJoin('partners as business', static fn ($join) => $join
                 ->whereRaw('business.odoo_id = coalesce(moved.commercial_partner_odoo_id, moved.partner_odoo_id)')
-                ->on('business.odoo_connection_id', '=', 'moved.odoo_connection_id'))
+                ->on('business.odoo_connection_id', '=', 'moved.odoo_connection_id')->whereNull('business.removed_at'))
             ->whereIn('moved.company_id', $companies)
             ->whereNull('moved.removed_at')
             ->where('moved.state', 'posted')

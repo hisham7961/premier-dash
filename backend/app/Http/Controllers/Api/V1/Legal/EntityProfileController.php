@@ -138,6 +138,7 @@ class EntityProfileController extends EntityRecordController
                 'reporting_grain' => $calendar->reportingGrain($today),
                 'is_recorded' => $calendar->isKnown($today),
                 'today' => $calendar->periodOf($today, $grain)?->toArray(),
+                'years_of_places' => EntityTwin::yearsOfPlaces($row, $today),
                 ...($periods === [] ? Words::text('legal_entities.period.not_recorded') : []),
             ],
         ]);

@@ -40,6 +40,9 @@ final class ToolResult
      *                                  imperative — *"say this plainly rather than reporting
      *                                  zeros."* Model-facing only. It is appended to the note
      *                                  in `payload()` and never shown to a reader.
+     * @param  list<string>|null  $doubted  The figures in it that are estimates or could not be
+     *                                      given, by their id, and none where all were measured.
+     *                                      Null where the tool does not say it of its figures.
      */
     public function __construct(
         public readonly array $data,
@@ -48,6 +51,7 @@ final class ToolResult
         public readonly array $sources = [],
         public readonly ?array $note = null,
         public readonly ?string $direction = null,
+        public readonly ?array $doubted = null,
     ) {}
 
     /**

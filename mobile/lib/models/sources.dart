@@ -58,6 +58,54 @@ String daysCovered(Strings strings, Object? from, Object? to) {
       : strings('legal.source.appliesFrom', {'date': named(formats.date(from))});
 }
 
+/// Who held a text beside the original, which one that was, and what they found.
+String howCompared(Strings strings, Json comparison) {
+  final place = comparison['compared_with'];
+  final found = comparison['outcome'] == 'differs' ? 'foundDifferent' : 'comparedBy';
+
+  return strings('legal.source.$found${place == null ? 'Itself' : ''}', {
+    'name': comparison['by'] == null ? strings('legal.source.somebody') : named(comparison['by']),
+    'what': named(place),
+    'date': named(Formats(strings.locale.languageCode).date(comparison['compared_on'] as String?)),
+  });
+}
+
+/// How far a text was checked: who compared it and when, or that nobody has.
+String howChecked(Strings strings, Json text) => switch (mapOrNull(text['comparison'])) {
+  final comparison? when text['is_verified'] == true || comparison['outcome'] == 'differs' =>
+    howCompared(strings, comparison),
+  _ => saidOf(strings, mapOf(text['worded'])['verification_state']) ?? '',
+};
+
+/// A part of what stands beside the words of a text, under its own name.
+typedef TextPart = ({String title, String? note, String words});
+
+/// What stands beside the words of a text: where it is found when no copy is kept, what it says of
+/// itself, a translation, and somebody's reading of it. None of them is the law itself.
+List<TextPart> besideTheWords(Strings strings, Json text) {
+  String w(String key, [Map<String, Object?>? args]) => strings('legal.source.$key', args);
+
+  return [
+    if (text['original_text'] == null)
+      if (text['evidence_reference'] case final String where)
+        (title: w('whereFound'), note: null, words: where),
+    if (text['applicability_note'] case final String conditions)
+      (title: w('conditions'), note: null, words: conditions),
+    if (text['exceptions_note'] case final String exceptions)
+      (title: w('exceptions'), note: null, words: exceptions),
+    if (text['translation'] case final String translated)
+      (
+        title: w('translationIn', {
+          'language': languageName(strings, text['translation_language']),
+        }),
+        note: w('translationHint'),
+        words: translated,
+      ),
+    if (text['interpretation'] case final String meaning)
+      (title: w('interpretation'), note: w('interpretationHint'), words: meaning),
+  ];
+}
+
 /// The place a source speaks for, or its country where nobody named a place. [places] are the ones
 /// on record, whose countries have a name; one that is not among them stands as its code.
 String placeOfSource(Strings strings, Json source, [List<Json> places = const []]) {
@@ -133,6 +181,16 @@ Json filledIn(Iterable<String> names, Json answers, [Json held = const {}]) => {
       name: null,
 };
 
+/// The authorities that can publish the law of a place: those of its country, and those of a union
+/// it belongs to.
+List<Json> authoritiesFor(Json? place, List<Json> authorities) => [
+  if (place != null)
+    for (final one in authorities)
+      if (mapOf(one['jurisdiction']) case final of
+          when of['level'] == 'economic_bloc' || of['country_code'] == place['country_code'])
+        one,
+];
+
 /// What the form about a source sends: a place brings its country with it.
 Json sourceBody(Json answers, List<Json> places) {
   final place = places
@@ -143,6 +201,7 @@ Json sourceBody(Json answers, List<Json> places) {
   return {
     ...answers,
     if (place != null) ...{'jurisdiction_id': place['id'], 'country_code': place['country_code']},
+    if (answers['authority_id'] case final String authority) 'authority_id': int.parse(authority),
     'staleness_days': ?(int.tryParse(plainNumber(days)) ?? days),
   };
 }

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/api_client.dart';
 import '../../../data/industries_repository.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/legal_industries.dart';
 import '../../../models/papers.dart';
@@ -20,6 +21,8 @@ import 'choosing.dart';
 import 'common_asks.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'dated_records.dart';
+import 'jurisdiction_screen.dart';
+import 'legal_modules.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
 
@@ -115,12 +118,14 @@ class ActivityScreen extends StatelessWidget {
   const ActivityScreen({
     super.key,
     required this.auth,
+    required this.filters,
     required this.entity,
     required this.code,
     required this.label,
   });
 
   final AuthController auth;
+  final FiltersController filters;
   final int entity;
 
   /// Null for one known only by the words of a licence, and then [label] is those words.
@@ -133,7 +138,9 @@ class ActivityScreen extends StatelessWidget {
 
     for (final one in rowsOf(scope['activities'])) {
       if (one['code'] == code && (code != null || one['label'] == label)) {
-        return {...one, 'scope': scope, 'listed': mapOf(answer['meta'])['activities']};
+        final meta = mapOf(answer['meta']);
+
+        return {...one, 'scope': scope, 'listed': meta['activities'], 'named': meta['topics']};
       }
     }
 
@@ -269,7 +276,77 @@ class ActivityScreen extends StatelessWidget {
               ),
           ],
         ),
+      if (listOf(activity['topics']).isNotEmpty) _topics(context, activity, said),
+      if ([
+            for (final module in LegalModule.values)
+              if (listOf(activity['pages']).contains(module.name) && auth.opens(module)) module,
+          ]
+          case final pages when pages.isNotEmpty)
+        Panel(
+          title: said('pages'),
+          foot: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final module in pages)
+                LinkText(
+                  strings('legal.modules.${module.name}'),
+                  onTap: () => openPage<void>(context, module.screen(auth, filters)),
+                ),
+            ],
+          ),
+        ),
     ];
+  }
+
+  /// What the law of a country often covers for this kind of business: subjects to research, and
+  /// never a statement that one of them applies.
+  Widget _topics(BuildContext context, Json activity, String Function(String key) said) {
+    final strings = Strings.of(context);
+    final text = Theme.of(context).textTheme;
+    final formats = formatsOf(context);
+    final names = mapOf(activity['named']);
+    final places = rowsOf(mapOf(activity['scope'])['jurisdictions']);
+
+    String spokenOn(Object? topic) => [
+      for (final (held, key) in const [(true, 'topicHeld'), (false, 'topicOpen')])
+        if ([
+              for (final place in places)
+                if (listOf(place['topics_in_force']).contains(topic) == held)
+                  nameOf(strings, place) ?? '',
+            ]
+            case final found when found.isNotEmpty)
+          strings('legal.industries.$key', {'places': named(formats.list(found))}),
+    ].join(' ');
+
+    return Panel(
+      title: said('topics'),
+      note: said('topicsNote'),
+      rows: [
+        for (final topic in listOf(activity['topics']))
+          PanelRow(
+            children: [
+              ProseText(saidOf(strings, names['$topic']) ?? '', style: text.bodyLarge),
+              if (places.isNotEmpty) ProseText(spokenOn(topic), style: text.bodySmall),
+            ],
+          ),
+      ],
+      foot: auth.fromOutside || places.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ProseText(said('researchedAt'), style: text.bodySmall),
+                for (final place in places)
+                  LinkText(
+                    isolated(nameOf(strings, place) ?? ''),
+                    onTap: () => openPage<void>(
+                      context,
+                      JurisdictionScreen(auth: auth, filters: filters, id: idOf(place['id'])),
+                    ),
+                  ),
+              ],
+            ),
+    );
   }
 
   Widget _records(

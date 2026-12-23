@@ -1,7 +1,7 @@
 /*
  * What the pages about duties, dates and official texts say in words, from what the server sends.
  */
-import { formatBucket, formatDate } from './format.js';
+import { formatBucket, formatDate, formatDateRange, formatMonthRange } from './format.js';
 
 /** `{ en, ar }` as the server words it, in the reader's language, or the other where that one is missing. */
 export const said = (words, locale) => (words ? (locale === 'ar' ? words.ar || words.en : words.en || words.ar) || null : null);
@@ -26,21 +26,30 @@ export const STATUS_TONES = {
 /** Statuses whose reason adds nothing to the status itself. */
 const SAYS_IT_ALL = ['compliant', 'not_applicable', 'under_review', 'pending'];
 
+/** Of a period that was over before anybody looked, with nothing recorded about it since. Nobody says that it was missed. */
+export const isUntold = (row) => row.status === 'unknown' && row.because?.code === 'nothing_is_recorded_about_it';
+
 /** Why a duty stands as it does, where the status alone does not say it. */
 export const reasonOf = (row, locale) => (SAYS_IT_ALL.includes(row.status) ? null : said(row.because, locale));
 
 /**
- * The period a duty is for, as a reader names it: `2026-Q3`, `2026-07`, `2026-H1`, `2026`, `FY2026`.
+ * The period a duty is for, as a reader names it: `2026-Q3`, `2026-07`, `2026-H1`, `2026`, `FY2026`,
+ * a part of the company's own year (`FY2026-Q3`), or days an authority chose (`2026-02-to-2026-04`).
  *
  * A key nobody foresaw is printed as it is. Guessing at it would name the wrong period.
  */
 export function periodName(key, { t, locale }) {
     const text = String(key ?? '');
     const [, year, part] = text.match(/^(\d{4})-(Q[1-4]|H[12]|\d{2})$/) ?? [];
+    const [, own, half, quarter] = text.match(/^FY(\d{4})-(?:H([12])|Q([1-4]))$/) ?? [];
+    const [, from, to] = text.match(/^(\d{4}-\d{2}(?:-\d{2})?)-to-(\d{4}-\d{2}(?:-\d{2})?)$/) ?? [];
 
     if (text === 'once') return t('legal.duty.period.once');
     if (/^\d{4}$/.test(text)) return text;
     if (/^FY\d{4}$/.test(text)) return t('legal.duty.period.fiscal', { year: text.slice(2) });
+    if (quarter) return t('legal.duty.period.fiscalQuarter', { quarter, year: own });
+    if (half) return t(`legal.duty.period.fiscalHalf${half}`, { year: own });
+    if (from && from.length === to.length) return from.length === 7 ? formatMonthRange(from, to, locale) : formatDateRange(from, to, locale);
     if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return formatDate(text, locale);
     if (part?.startsWith('Q')) return t('legal.tax.periodQuarter', { quarter: part.slice(1), year });
     if (part?.startsWith('H')) return t(`legal.duty.period.half${part.slice(1)}`, { year });

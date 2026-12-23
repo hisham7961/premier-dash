@@ -148,10 +148,11 @@ then the old containers may already have been replaced. That is why section 2 ru
 
 ## 5. What is left for a person
 
-- **Odoo accounts.** From this release on an account synchronises only after its user was asked what it
-  may do, for every kind of record. `premier:upgrade` names each account that stands still for it. One
-  press of Test the connection brings it back, with the workers running:
-  [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
+- **Odoo accounts.** An account that was being read goes on being read, also where its host is named only
+  in `ODOO_ALLOWED_HOSTS`. What this release wants to know of it besides, above all what its user may do
+  with every kind of record, the platform asks by itself with the next readings, with the workers running.
+  It stops only if Odoo refuses it. `premier:upgrade` names each account that stands still and the step
+  that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
 - **Invoice lines that were copied before quantities were corrected.** Whether they have to be read
   again, and with which command, `php artisan odoo:invoice-lines --all` says for each account. Until then
   the quantities counted from them are shown as not available. The same document, §6.
@@ -254,9 +255,10 @@ compose run --rm --no-deps php php artisan migrate:rollback --batch=<n> --force
 
 This removes every table that is new with what is in it. What the older release had is left as it was,
 apart from the files. An older release does not open a stored file that this one has encrypted: every
-report made since the upgrade, and the older ones too where `premier:seal-files` was run. It says that
-such a file is not the one that was made. Make the report again, or put the files back from the backup of
-step 1. When this release comes back they open as before.
+report made and every file sent to the assistant since the upgrade, and the older ones too where
+`premier:seal-files` was run. `main` hands such a file out as it lies, without a word, and no program
+opens it. Make the report again, or put the files back from the backup of step 1, which leaves a file
+that is there as it is: delete the encrypted one first. When this release comes back they open as before.
 
 On a host the same two commands follow `php artisan down` and `systemctl stop premier-horizon`, and
 `php artisan config:clear && php artisan route:clear && php artisan view:clear` comes after them.
@@ -291,11 +293,13 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_01_31_092000` | The extension `btree_gist` | Nothing. Unused, it does nothing |
 | `2027_01_29_090000`, `2027_02_01_091000`, `2027_02_08_092000` | Stored files whose records went with the legal tables | They stay on the disk, sealed, with nothing naming them. Restore the backup to have both |
 | `2027_04_03_090000` | Files that were encrypted since, which now say nothing of it | The older release does not open them. This one knows them by how they begin, and `premier:seal-files` writes it down again |
+| `2027_04_03_091000` | A file a scanner found something in and whoever brought it had let go of. Its record is deleted, because the older release knows no file that belongs to nobody | Nothing. The file stays on the disk with nothing naming it |
+| `2027_04_07_090000` | Nothing: an address the settings of the server allow is no longer named on the page. The settings go on allowing it | Nothing |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet is deleted, because the older release would open it at once | Record it again after coming forward |
 | `2027_02_07_096000`, `2027_02_13_090000` | Conversations with the assistant about a legal entity, which no longer say so | An older release shows them to whoever asked, also where that person has lost the company since. Delete them first: `delete from ai_conversations where legal_entity_ids <> '[]'` |
 | `2027_02_14_090000` | Tasks that the legal officer opened, which no longer say who opened them | Nothing |
-| `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000`, `2027_02_12_093000`, `2027_02_14_091000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |
+| `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000`, `2027_02_12_093000`, `2027_02_14_091000`, `2027_03_27_090000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |
 
 Four lists of allowed words in the older legal tables may also stay as long as this release made them: the
 kinds of task, the kinds of rule, what a look at a source came to, and what happens to an approval. The

@@ -6,16 +6,23 @@
  * to a record goes unsaid.
  */
 import { formatDateTime } from '../../lib/format.js';
+import { said } from '../../lib/legalDuty.js';
+import { written } from '../../lib/legalRequests.js';
 import { useI18n } from '../../i18n/index.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 
 const props = defineProps({
-    /** Rows of a `history` answer. One may also say what it was `about`, and `why` in the words of whoever did it. */
+    /**
+     * Rows of a `history` answer. One may also say what it was `about`, `why` in the words of whoever did it,
+     * the `papers` it rests on, and in `said` each particular that changed: `{ label, now, was }`.
+     */
     rows: { type: Array, required: true },
     /** `(field, value) => string|null`: a stored value in words. */
     words: { type: Function, default: () => null },
 });
 
 const { t, locale } = useI18n();
+const opens = useOpenable();
 
 const act = (row) => t(`admin.audit.actions.${row.action}`, {}, row.action);
 
@@ -33,6 +40,13 @@ function became(row) {
 }
 
 const told = (row) => [...(row.about ?? []), ...became(row)].join(locale.value === 'ar' ? '، ' : ', ');
+
+/** A line for each particular, with what it is now and what it was. What was taken out says so. */
+const particulars = (row) => (row.said ?? []).filter(({ now, was }) => now || was).map(({ label, now, was }) => {
+    const is = now ? written(now, locale.value) : t('legal.frame.takenOut');
+
+    return { label: said(label, locale.value), is: was ? t('legal.frame.was', { now: is, before: written(was, locale.value) }) : is };
+});
 </script>
 
 <template>
@@ -40,7 +54,14 @@ const told = (row) => [...(row.about ?? []), ...became(row)].join(locale.value =
     <li v-for="row in rows" :key="row.id" class="trail__act">
       <div>
         <p class="trail__what">{{ act(row) }}<template v-if="told(row)">: {{ told(row) }}</template></p>
+        <p v-for="one in particulars(row)" :key="one.label" class="trail__line">{{ one.label }}: {{ one.is }}</p>
         <p v-if="row.why" class="trail__why"><bdi>{{ row.why }}</bdi></p>
+        <p v-else-if="row.why_withheld" class="trail__why">{{ t('legal.frame.whyWithheld') }}</p>
+        <p v-for="(paper, index) in row.papers ?? []" :key="index" class="trail__line">
+          {{ t('legal.frame.paper') }}:
+          <router-link v-if="opens(paper.href)" :to="paper.href"><bdi>{{ said(paper, locale) }}</bdi></router-link>
+          <bdi v-else>{{ said(paper, locale) }}</bdi>
+        </p>
       </div>
       <p class="trail__who"><bdi>{{ row.actor_name ?? t('legal.frame.byItself') }}</bdi><bdi>{{ formatDateTime(row.at, locale) }}</bdi></p>
     </li>
@@ -53,6 +74,8 @@ const told = (row) => [...(row.about ?? []), ...became(row)].join(locale.value =
 .trail__act:last-child { border-block-end: 0; }
 .trail__act > div { min-width: 0; overflow-wrap: anywhere; }
 .trail__what { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.trail__line { margin: 2px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
+.trail__line a { font-weight: 600; color: var(--brand-ink); }
 .trail__why { margin: 2px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .trail__who { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--text-muted); }
 @container (min-width: 40rem) {

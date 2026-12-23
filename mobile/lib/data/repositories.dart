@@ -33,6 +33,7 @@ import '../models/planning.dart';
 import '../models/records.dart';
 import '../models/stock_items.dart';
 import '../models/json.dart';
+import 'every_company.dart';
 import 'legal_choices.dart';
 
 class AuthRepository {
@@ -1427,9 +1428,13 @@ class BrandsRepository {
 /// currency or tax basis would imply a period these figures do not have, and a reader who saw the
 /// range pill above them would reasonably take the score for a score over that range.
 class LegalRepository {
-  LegalRepository(this._api);
+  LegalRepository(this._api, {this.requests = '/legal/approvals'});
 
   final ApiClient _api;
+
+  /// Where a request is read and decided. A change of the tax settings has an address of its own, for
+  /// whoever works with tax and not in this center.
+  final String requests;
 
   /// §4's Control Tower: every figure, each in its own envelope with its own state.
   ///
@@ -1520,7 +1525,7 @@ class LegalRepository {
   Future<Map<String, dynamic>> approvals({String? status}) =>
       _api.get('/legal/approvals', query: {'status': ?status});
 
-  Future<Map<String, dynamic>> approval(int id) => _api.get('/legal/approvals/$id');
+  Future<Map<String, dynamic>> approval(int id) => _api.get('$requests/$id');
 
   /// Decide. `seenDigest` is echoed back from what the screen rendered and is never read from the
   /// row: reading it from the row would compare the payload with itself and prove nothing.
@@ -1530,19 +1535,19 @@ class LegalRepository {
     String? note,
     String? qualification,
   }) => _api.post(
-    '/legal/approvals/$id/approval',
+    '$requests/$id/approval',
     body: {'seen_digest': seenDigest, 'note': ?note, 'qualification': ?qualification},
   );
 
   Future<Map<String, dynamic>> rejectRequest(int id, {required String seenDigest, String? note}) =>
-      _api.post('/legal/approvals/$id/refusal', body: {'seen_digest': seenDigest, 'note': ?note});
+      _api.post('$requests/$id/refusal', body: {'seen_digest': seenDigest, 'note': ?note});
 
   Future<Map<String, dynamic>> withdrawRequest(int id, {String? note}) =>
-      _api.post('/legal/approvals/$id/withdrawal', body: {'note': ?note});
+      _api.post('$requests/$id/withdrawal', body: {'note': ?note});
 
   /// Takes an approval back that was given and may still be undone.
   Future<Map<String, dynamic>> takeBackApproval(int id, {required String reason}) =>
-      _api.post('/legal/approvals/$id/taking-back', body: {'reason': reason});
+      _api.post('$requests/$id/taking-back', body: {'reason': reason});
 
   /// Where one entity stands against each registration threshold in force, as at today.
   ///
@@ -1565,14 +1570,18 @@ class ComplianceRepository {
   ComplianceRepository(this._api, this.entityId);
 
   final ApiClient _api;
-  final int entityId;
 
-  String get _entity => '/legal/entities/$entityId';
+  /// Null for the lists that are read over every company the reader may open: what is on a register,
+  /// and what is asked. Everything else is of one.
+  final int? entityId;
 
-  /// The areas of one workspace, `controls` or `technology`, and whether each of them applies.
+  String get _entity => '/legal/entities/${entityId!}';
+
+  /// The areas of one workspace, `controls` or `technology`, and whether each of them applies. Over
+  /// every company they are only named: whether one applies is a question about one company.
   Future<Map<String, dynamic>> areas(String workspace) => _api.get(
     '/legal/compliance-modules',
-    query: {'legal_entity_id': entityId, 'workspace': workspace},
+    query: {'legal_entity_id': ?entityId, 'workspace': workspace},
   );
 
   Future<Map<String, dynamic>> area(String key) => _api.get('$_entity/compliance-modules/$key');
@@ -1588,23 +1597,36 @@ class ComplianceRepository {
     }.values.toList();
   }
 
-  /// Every date somebody has to meet within [withinDays], and those already missed.
-  Future<Map<String, dynamic>> due({String? workspace, String? area, int withinDays = 90}) =>
-      _api.get(
-        '$_entity/compliance-due-items',
-        query: {'within_days': withinDays, 'workspace': ?workspace, 'module': ?area},
-      );
+  /// Every date somebody has to meet within [withinDays], and those already missed. [view] is the
+  /// country and the activity a page is narrowed to.
+  Future<Map<String, dynamic>> due({
+    String? workspace,
+    String? area,
+    int withinDays = 90,
+    Map<String, String> view = const {},
+  }) => _api.get(
+    '$_entity/compliance-due-items',
+    query: {'within_days': withinDays, 'workspace': ?workspace, 'module': ?area, ...view},
+  );
 
   // ─── What is asked ───
 
+  /// What is asked. Of one company it is answered whole, and of every one [most] at a time.
   Future<Map<String, dynamic>> requirements({
     String? workspace,
     String? area,
     bool withEnded = false,
-  }) => _api.get(
-    '$_entity/compliance-requirements',
-    query: {'workspace': ?workspace, 'module': ?area, if (withEnded) 'include_retired': 1},
-  );
+    String? status,
+    int? most,
+    Map<String, String> view = const {},
+  }) => listOver(_api, entityId, 'compliance-requirements', {
+    'workspace': ?workspace,
+    'module': ?area,
+    if (withEnded) 'include_retired': 1,
+    'status': ?status,
+    'per_page': ?most,
+    ...view,
+  });
 
   Future<Map<String, dynamic>> requirement(int id) =>
       _api.get('$_entity/compliance-requirements/$id');
@@ -1632,20 +1654,30 @@ class ComplianceRepository {
 
   // ─── The registers ───
 
+  /// The entries of one register. [status] is the state of an entry, and [chosen] what each of the
+  /// register's own closed lists was answered with, by the key of its field.
   Future<Map<String, dynamic>> records(
     String kind, {
     String search = '',
     bool withEnded = false,
+    String? status,
+    Map<String, String> chosen = const {},
     int most = 25,
-  }) => _api.get(
-    '$_entity/compliance-records',
-    query: {
-      'kind': kind,
-      if (search.isNotEmpty) 'search': search,
-      if (withEnded) 'include_ended': 1,
-      'per_page': most,
-    },
-  );
+    Map<String, String> view = const {},
+  }) => listOver(_api, entityId, 'compliance-records', {
+    'kind': kind,
+    if (search.isNotEmpty) 'search': search,
+    if (withEnded) 'include_ended': 1,
+    'status': ?status,
+    for (final MapEntry(key: field, :value) in chosen.entries) 'filter[$field]': value,
+    'per_page': most,
+    ...view,
+  });
+
+  /// What an area is, its registers as they are declared, and how much each company has on them, for
+  /// a page of every company.
+  Future<Map<String, dynamic>> held(String area, [Map<String, String> view = const {}]) =>
+      listOver(_api, entityId, 'compliance-records', {'module': area, 'per_page': 1, ...view});
 
   Future<Map<String, dynamic>> record(int id) => _api.get('$_entity/compliance-records/$id');
 
@@ -1663,6 +1695,15 @@ class ComplianceRepository {
 
   Future<Map<String, dynamic>> confirmRecord(int id) =>
       _api.post('$_entity/compliance-records/$id/confirmation');
+
+  /// One thing read in its document: `{about, reading, outcome: 'taken' | 'left'}`, and for a clause
+  /// what its own entry says.
+  Future<Map<String, dynamic>> compareWithPaper(int id, Map<String, dynamic> compared) =>
+      _api.post('$_entity/compliance-records/$id/readings', body: compared);
+
+  /// What an entry of the register of contracts would begin with, from the paper of one.
+  Future<Map<String, dynamic>> contractFrom(int document) =>
+      _api.get('$_entity/documents/$document/contract-entry');
 
   Future<Map<String, dynamic>> askForDecision(int id, Map<String, dynamic> asked) =>
       _api.post('$_entity/compliance-records/$id/decision-request', body: asked);

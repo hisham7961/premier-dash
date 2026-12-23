@@ -20,6 +20,7 @@ import RatesTable from '../../components/legal/RatesTable.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
+import TaxAbroad from '../../components/legal/tax/TaxAbroad.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
 import TaxReports from '../../components/legal/tax/TaxReports.vue';
 import { legal as api } from '../../api/endpoints.js';
@@ -147,6 +148,7 @@ function remarksOn(shape) {
         shape.relief && t(`legal.tax.treatment.${shape.relief.treatment ?? 'unsaid'}`, { title: inLocale(shape.relief, 'title', locale.value) }),
         inThisLanguage(shape.reason, shape.reason_ar),
         !isAvailable(shape.base) && unavailableText(shape.base, t, locale.value),
+        shape.kind_not_said > 0 && tn('legal.tax.linesOfNoKind', shape.kind_not_said, { n: count(shape.kind_not_said) }),
         shape.agreed_with?.length > 0 && t('legal.tax.agreedWith', { rules: formatList(shape.agreed_with, locale.value) }),
     ].filter(Boolean);
 }
@@ -205,6 +207,8 @@ function remarksOn(shape) {
           <template #cell-lines="{ value }">{{ count(value) }}</template>
         </DataTable>
       </PageSection>
+
+      <TaxAbroad v-if="payload.registered_abroad?.length > 0" />
 
       <!-- They are run in the report centre, which an adviser is not let into. -->
       <TaxReports v-if="!isFromOutside" />

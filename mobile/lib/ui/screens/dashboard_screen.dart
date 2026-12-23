@@ -383,10 +383,15 @@ class _Hero extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Text(
-              strings('freshness.asOf', {
-                'age': FreshnessBanners.ageLabel(strings, meta.freshness.ageSeconds),
-              }),
+            FactsLine(
+              [
+                strings('freshness.asOf', {
+                  'age': FreshnessBanners.ageLabel(strings, meta.freshness.ageSeconds),
+                }),
+                // Over several accounts it is the age of the oldest, and says so.
+                if (meta.freshness.accounts.length > 1)
+                  strings.plural('freshness.oldestOf', meta.freshness.accounts.length),
+              ],
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: PremierColors.of(context).subtle),
             ),

@@ -2,6 +2,7 @@
 /* What an adviser asked the business for, and what they were answered. The same rows on both sides of it. */
 import { computed } from 'vue';
 import RowList from '../RowList.vue';
+import WorkOn from '../work/WorkOn.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -16,6 +17,7 @@ const props = defineProps({
     /** On the adviser's own pages, where a paper given in answer is among their papers. */
     own: { type: Boolean, default: false },
 });
+defineEmits(['changed']);
 
 const { t, locale } = useI18n();
 const day = (value) => formatDate(value, locale.value);
@@ -61,6 +63,7 @@ const rows = computed(() => props.requests.map((request) => ({
           <router-link :to="paperPage(request.document)"><bdi>{{ titleOf(request.document, locale) ?? t('legal.document.nameWithheld') }}</bdi></router-link>
         </p>
       </div>
+      <WorkOn v-if="request.work" :work="[request.work]" bare @changed="$emit('changed')" />
     </template>
     <template v-if="$slots.acts" #acts="{ row }"><slot name="acts" :request="row.of" /></template>
   </RowList>

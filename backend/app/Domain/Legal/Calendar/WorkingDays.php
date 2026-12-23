@@ -62,6 +62,42 @@ final class WorkingDays
         return $this->firstWorkingDay($jurisdiction, $date, -1);
     }
 
+    /**
+     * The day on which a number of working days after a date ends. The date itself is not counted.
+     *
+     * Counting stops at the first day nobody can place, and what is missing there is named. A day guessed
+     * past it would be a deadline that is early by a weekend or late by a holiday.
+     *
+     * @return array{on: ?string, passed_over: list<WorkingDay>, missing: array{what: 'weekend'|'holidays', year: int}|null}
+     */
+    public function after(Jurisdiction $jurisdiction, string $date, int $days): array
+    {
+        $passed = [];
+        $counted = 0;
+        $day = CarbonImmutable::parse($date);
+
+        // A week has a working day at least, and no list has more holidays than a year has days.
+        for ($i = $days * 7 + 366; $i > 0; $i--) {
+            $day = $day->addDay();
+            $found = $this->dayIn($jurisdiction, $day->toDateString());
+
+            if ($found->state === WorkingDay::UNKNOWN) {
+                break;
+            }
+
+            if ($found->state !== WorkingDay::WORKING) {
+                $passed[] = $found;
+            } elseif (++$counted === $days) {
+                return ['on' => $found->on, 'passed_over' => $passed, 'missing' => null];
+            }
+        }
+
+        return ['on' => null, 'passed_over' => $passed, 'missing' => [
+            'what' => $this->places[(int) $jurisdiction->id]['weekend'] === null ? 'weekend' : 'holidays',
+            'year' => $day->year,
+        ]];
+    }
+
     /** @return array{on: ?string, coverage: 'known'|'unknown', passed_over: list<WorkingDay>} */
     private function firstWorkingDay(Jurisdiction $jurisdiction, string $date, int $step): array
     {

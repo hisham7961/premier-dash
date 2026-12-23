@@ -83,6 +83,34 @@ final class TaxWorkpaperTest extends TestCase
         self::assertEqualsCanonicalizing(DB::table('invoice_items')->pluck('odoo_id')->map(strval(...))->all(), $records);
     }
 
+    /**
+     * A line counted as a sale may have been the cost of one. The file says so where it gives the number
+     * and where it lists the lines, and once Odoo has been asked it says which of them were.
+     */
+    #[Test]
+    public function a_line_of_no_known_kind_is_not_passed_on_as_a_sale(): void
+    {
+        $this->aQuarterOfSales();
+        DB::table('invoice_items')->where('price_subtotal', '400.000')->update(['display_type' => null]);
+        $working = $this->kept();
+        $files = $this->filesOf($this->made($working)['id']);
+
+        self::assertSame(['0', '0', '1'], collect(self::rowsOf($files, '02-steps.csv'))->where('Read from', 'Sales lines')
+            ->pluck('Of them of no known kind')->sort()->values()->all());
+        self::assertStringContainsString('1 of these 3 lines', $files['02-steps.csv']);
+
+        $said = static fn (array $files): array => array_count_values(array_column(self::rowsOf($files, '04-records.csv'), 'What Odoo says of it now'));
+        self::assertSame(2, $said($files)['A line of the document']);
+        self::assertSame(1, $said($files)['It has not said what kind of line this is, and it may be the cost of a sale']);
+
+        // Asked again, Odoo leaves the cost of a sale out of the lines of its documents.
+        DB::table('invoice_items')->whereNull('display_type')->update(['removed_at' => now()]);
+        $later = $this->filesOf($this->made($working)['id']);
+
+        self::assertSame(1, $said($later)['Not a line of the document: it was the cost of a sale, or it was deleted']);
+        self::assertSame('57.813', $this->assertOpensAsItWasKept($later, $working)['output_tax']);
+    }
+
     #[Test]
     public function it_is_a_working_paper_on_every_file_and_in_both_languages(): void
     {

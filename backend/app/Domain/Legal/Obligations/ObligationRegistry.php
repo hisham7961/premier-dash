@@ -10,6 +10,7 @@ use App\Domain\Legal\Status\EvidenceRegister;
 use App\Domain\Legal\Status\EvidenceStanding;
 use App\Domain\Legal\Status\ObligationJudge;
 use App\Domain\Legal\Status\RuleStanding;
+use App\Models\Invoice;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
@@ -17,9 +18,12 @@ use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
+use App\Models\LegalRule;
 use App\Models\LegalSourceVersion;
+use App\Models\Payment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -59,6 +63,16 @@ use Illuminate\Support\Facades\DB;
  */
 final class ObligationRegistry
 {
+    /** Why this platform closes a duty itself. {@see LegalObligation::closedBecause()} says it to a reader. */
+    public const DID_NOT_HAPPEN = 'The record it began with was replaced or taken back.';
+
+    public const OTHER_PERIODS = 'Its return is asked for in other periods now.';
+
+    public const NOT_ASKED_THEN = 'By the law and the records as they stand now, it was not asked for then.';
+
+    /** Closed by the platform because something else is right now, so that nobody dealt with it. */
+    public const GAVE_WAY = [self::DID_NOT_HAPPEN, self::OTHER_PERIODS, self::NOT_ASKED_THEN];
+
     public function __construct(
         private readonly ObligationJudge $judge,
         private readonly EvidenceRegister $evidence,
@@ -149,6 +163,8 @@ final class ObligationRegistry
                 return [$this->judge->judge($obligation, LegalObligationEvaluation::FIRST, on: $on), [], 'recorded'];
             }
 
+            $isBack = in_array($existing->closure_reason, [self::OTHER_PERIODS, self::NOT_ASKED_THEN], true);
+
             if ($this->mayNotStayClosed($existing, $contribution)) {
                 $this->openAgain($existing);
             }
@@ -178,7 +194,12 @@ final class ObligationRegistry
 
             $judged = $this->refresh($existing, $derived, $cause, $on);
 
-            return [$judged, [], $judged->wasChanged() ? 'refreshed' : 'unchanged'];
+            // A period that is asked for again is new to the list, whatever the row was before.
+            return [$judged, [], match (true) {
+                $isBack => 'recorded',
+                $judged->wasChanged() => 'refreshed',
+                default => 'unchanged',
+            }];
         });
     }
 
@@ -270,7 +291,8 @@ final class ObligationRegistry
     }
 
     /**
-     * Whether a rule has just found a duty that somebody added and then took off the list again.
+     * Whether a rule has just found a duty that somebody added and then took off the list again, or
+     * asks once more for a period that had given way to another.
      *
      * Closing it was a word about their own entry. No rule had found it then, so it may not keep out
      * of sight what one finds now.
@@ -279,9 +301,9 @@ final class ObligationRegistry
      */
     private function mayNotStayClosed(LegalObligation $existing, ?array $contribution): bool
     {
-        return $existing->lifecycle_state === LegalObligation::CLOSED
-            && $existing->origin !== LegalObligation::DERIVED
-            && ($contribution['applicability'] ?? null) === 'yes';
+        return $existing->lifecycle_state === LegalObligation::CLOSED && ($existing->closure_reason === self::OTHER_PERIODS
+            || (($existing->origin !== LegalObligation::DERIVED || $existing->closure_reason === self::NOT_ASKED_THEN)
+                && ($contribution['applicability'] ?? null) === 'yes'));
     }
 
     private function openAgain(LegalObligation $duty): void
@@ -428,7 +450,72 @@ final class ObligationRegistry
             ->get();
 
         foreach ($rows as $row) {
-            [, $problems] = $this->close($row, 'The record it began with was replaced or taken back.');
+            [, $problems] = $this->close($row, self::DID_NOT_HAPPEN);
+            $closed += $problems === [] ? 1 : 0;
+        }
+
+        return $closed;
+    }
+
+    /**
+     * Close the open returns for periods that have given way to others: an authority gave the
+     * registration its own, or the law changed how often it asks.
+     *
+     * Each is asked about on its own last day, or on today where that has not come, so a month that ended
+     * before the change stays a month. One that was filed keeps its period, and so does one with
+     * anything on file about it. Where several rules ask for one return, it stays while one of them
+     * still asks for it by this period.
+     */
+    public function closeOtherPeriods(LegalEntity $entity, int $jurisdictionId, string $key, FilingCycles $cycles, CarbonImmutable $today): int
+    {
+        $closed = 0;
+        $rows = LegalObligation::query()
+            ->where('legal_entity_id', $entity->id)->where('jurisdiction_id', $jurisdictionId)
+            ->where('obligation_key', $key)->where('trigger_key', '')->where('origin', LegalObligation::DERIVED)
+            ->whereNotNull('period_end')
+            ->whereNotIn('lifecycle_state', LegalObligation::FILED_STATES)
+            ->whereDoesntHave('evidence')
+            ->with('contributions.rule')
+            ->orderBy('id')->get();
+
+        foreach ($rows as $row) {
+            $day = CarbonImmutable::parse(min($row->period_end->toDateString(), $today->toDateString()));
+            $rules = $row->contributions->pluck('rule')->filter();
+
+            if ($rules->isNotEmpty() && $rules->every(static fn (LegalRule $rule): bool => $cycles->hasAnother($rule, $jurisdictionId, $day, (string) $row->period_key))) {
+                [, $problems] = $this->close($row, self::OTHER_PERIODS);
+                $closed += $problems === [] ? 1 : 0;
+            }
+        }
+
+        return $closed;
+    }
+
+    /**
+     * Close what an earlier look back put on the list and the last one, over the same days, did not ask
+     * for again.
+     *
+     * Only where nobody has taken it up. What rests on a rule nothing could be concluded from, or on a
+     * place that is switched off, stays as it is: that it was not asked for now says nothing about it.
+     *
+     * @param  list<int>  $seen  duties the look came to
+     * @param  list<int>  $unsettled  rules it could conclude nothing from
+     * @param  list<int>  $switchedOff  places it passed over
+     */
+    public function closeWhatWasNotAskedThen(LegalEntity $entity, CarbonImmutable $from, array $seen, array $unsettled, array $switchedOff): int
+    {
+        $closed = 0;
+        $rows = LegalObligation::query()
+            ->where('legal_entity_id', $entity->id)->whereNotNull('looked_back_on')->untold()
+            ->whereNull('owner_id')->where('lifecycle_state', LegalObligation::DRAFT)
+            ->whereRaw('coalesce(period_end, due_on) >= ?', [$from->toDateString()])
+            ->whereNotIn('id', $seen)
+            ->whereNotIn('jurisdiction_id', $switchedOff)
+            ->whereDoesntHave('contributions', static fn (Builder $line): Builder => $line->whereIn('legal_rule_id', $unsettled))
+            ->orderBy('id')->get();
+
+        foreach ($rows as $row) {
+            [, $problems] = $this->close($row, self::NOT_ASKED_THEN);
             $closed += $problems === [] ? 1 : 0;
         }
 
@@ -549,6 +636,9 @@ final class ObligationRegistry
      * month's return is not among those, nor is a duty whose rule was taken back, and their dates
      * pass and their evidence expires all the same.
      *
+     * One of an earlier period that nothing is recorded about has no date left to pass, and is judged
+     * again when somebody takes it up or puts evidence to it.
+     *
      * @param  list<int>  $seen
      * @return int how many of them read differently now
      */
@@ -560,6 +650,7 @@ final class ObligationRegistry
             ->where('legal_entity_id', $entity->id)
             ->where('lifecycle_state', '!=', LegalObligation::CLOSED)
             ->whereNotIn('id', $seen)
+            ->where(static fn (Builder $one): Builder => $one->exceptUntold()->orWhereNotNull('owner_id')->orWhere('lifecycle_state', '!=', LegalObligation::DRAFT))
             ->chunkById(200, function (Collection $duties) use (&$moved, $on, $cause): void {
                 foreach ($duties as $duty) {
                     $moved += $this->judge->judge($duty, $cause, on: $on)->wasChanged() ? 1 : 0;
@@ -584,7 +675,7 @@ final class ObligationRegistry
      * The row is never deleted and the obligation never is either. R15.11 says so outright, and §9
      * requires the status to be reproducible from what is stored.
      *
-     * @param  array<string, mixed>  $identity  entity, jurisdiction and obligation key
+     * @param  array<string, mixed>  $identity  entity, jurisdiction and obligation key, with the period and what set it off
      * @param  array<string, mixed>  $exemption  the rule, its version, scope, fullness and period
      * @return array{0: LegalObligation|null, 1: list<string>, 2: string}
      */
@@ -597,6 +688,8 @@ final class ObligationRegistry
         return DB::transaction(function () use ($identity, $exemption, $on, $cause): array {
             $obligation = LegalObligation::query()
                 ->where($identity)
+                // Of several periods of one duty, the latest: an older one was excused by what held then.
+                ->orderByDesc('period_start')->orderByDesc('id')
                 ->lockForUpdate()
                 ->first();
 
@@ -907,10 +1000,13 @@ final class ObligationRegistry
      * same reason, and its digest is copied so that a file replaced later can be told from the one
      * somebody read.
      *
+     * An entry of the books is taken as the entry and never as a number, because which books belong to
+     * this entity and to whoever is asking is settled where it is looked up ({@see DutyTransactions::find()}).
+     *
      * @param  array<string, mixed>  $attributes
      * @return array{0: LegalObligationEvidence|null, 1: list<string>}
      */
-    public function recordEvidence(LegalObligation $obligation, array $attributes, ?User $by = null): array
+    public function recordEvidence(LegalObligation $obligation, array $attributes, ?User $by = null, Payment|Invoice|null $entry = null): array
     {
         $kind = (string) ($attributes['kind'] ?? '');
         $reference = trim((string) ($attributes['reference'] ?? ''));
@@ -944,6 +1040,10 @@ final class ObligationRegistry
             $problems[] = 'source_version_not_found';
         }
 
+        if ($entry !== null && $kind !== LegalObligationEvidence::TRANSACTION) {
+            $problems[] = 'only_a_transaction_names_an_entry';
+        }
+
         $occurred = $attributes['occurred_on'] ?? null;
         $until = $attributes['valid_until'] ?? null;
 
@@ -962,7 +1062,7 @@ final class ObligationRegistry
 
         return DB::transaction(function () use (
             $obligation, $attributes, $by, $kind, $reference, $provenance, $shows,
-            $sourceVersionId, $occurred, $until, $document, $digest, $replaces,
+            $sourceVersionId, $occurred, $until, $document, $digest, $replaces, $entry,
         ): array {
             $evidence = new LegalObligationEvidence;
             $evidence->forceFill([
@@ -975,6 +1075,8 @@ final class ObligationRegistry
                 'shows' => $shows,
                 'legal_source_version_id' => $sourceVersionId,
                 'legal_document_id' => $document?->id,
+                'payment_id' => $entry instanceof Payment ? $entry->id : null,
+                'invoice_id' => $entry instanceof Invoice ? $entry->id : null,
                 'sha256' => $digest,
                 'occurred_on' => $occurred,
                 'valid_until' => $until,

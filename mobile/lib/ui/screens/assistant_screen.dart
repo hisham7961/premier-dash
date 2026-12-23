@@ -202,6 +202,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   /// The files on this conversation, and which of them the next question is about.
   List<Attachment> _files = const [];
+  Timer? _askAgain;
   final Set<int> _carried = {};
   AttachmentLimits _limits = AttachmentLimits.none;
   bool _uploading = false;
@@ -275,6 +276,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
      * listened to when they are not — and a voice still reading an answer they have navigated
      * away from is the same defect with sound.
      */
+    _askAgain?.cancel();
     _clock?.cancel();
     _microphone?.cancel();
     _microphone?.dispose();
@@ -468,6 +470,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         _loading = false;
         _loadFailure = null;
       });
+      _followFiles();
     } on ApiException catch (failure) {
       if (!mounted) return;
       setState(() {
@@ -572,6 +575,27 @@ class _ConversationScreenState extends State<ConversationScreen> {
   /// Picks a file and sends it. The picker is limited to what the server said it accepts,
   /// which is the only list that can be right: the server refuses by extension and by the
   /// bytes it finds, and a handset offering more would be offering a refusal.
+  /// A file nothing has read yet is asked about until it has been, so that it can be ticked without
+  /// leaving the page. The question is asked again only after an answer: one that fails ends it.
+  void _followFiles() {
+    _askAgain?.cancel();
+    if (!_files.any((file) => file.waits)) return;
+
+    _askAgain = Timer(const Duration(seconds: 15), () async {
+      final id = _id;
+      if (id == null) return;
+
+      try {
+        final conversation = await widget.auth.assistant.conversation(id);
+        if (!mounted || _id != id) return;
+        setState(() => _files = conversation.attachments);
+        _followFiles();
+      } on ApiException {
+        // The list stands as it was, and the next time the page is opened asks again.
+      }
+    });
+  }
+
   Future<void> _attach() async {
     if (_uploading || !_limits.usable) return;
 
@@ -604,6 +628,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         if (result.attachment.readable) _carried.add(result.attachment.id);
         _uploading = false;
       });
+      _followFiles();
 
       // A file that gave nothing is said out loud, not left to be noticed in the list: the
       // reader is about to ask a question about a document Premier cannot see.
@@ -1220,6 +1245,10 @@ class AnswerTurn extends StatelessWidget {
       if (message.toolCalls > 0)
         strings.plural('assistant.lookups', message.toolCalls, {'n': '${message.toolCalls}'}),
       ?message.model,
+      if (message.givenAt case final at?)
+        strings('assistant.givenAt', {
+          'when': isolated(Formats(strings.locale.languageCode).dateTime(at)),
+        }),
     ];
 
     return Padding(

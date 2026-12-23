@@ -12,6 +12,7 @@ import '../../../models/json.dart';
 import '../../../models/law.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -144,10 +145,13 @@ class _PlacesState extends State<_Places> {
     return RowTile(
       title: isolated(nameOf(strings, place) ?? ''),
       chips: [
-        StatusChip(
-          saidOf(strings, place['support']) ?? '',
-          tone: supportTone(context, mapOf(place['support'])['code']),
-        ),
+        if (place['is_switched_off'] == true)
+          StatusChip(strings('legal.place.off.is'), tone: PremierColors.of(context).warning)
+        else
+          StatusChip(
+            saidOf(strings, place['support']) ?? '',
+            tone: supportTone(context, mapOf(place['support'])['code']),
+          ),
       ],
       lines: [
         together(strings, [
