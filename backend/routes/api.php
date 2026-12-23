@@ -108,6 +108,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceWorkController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalCrossingController;
+use App\Http\Controllers\Api\V1\Legal\LegalDealingController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentLinkController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
@@ -173,6 +174,7 @@ use App\Http\Controllers\Api\V1\Legal\PackVersionController;
 use App\Http\Controllers\Api\V1\Legal\PlaceCoverageController;
 use App\Http\Controllers\Api\V1\Legal\RedactedCopyController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
+use App\Http\Controllers\Api\V1\Legal\RuleResearchController;
 use App\Http\Controllers\Api\V1\Legal\RuleSheetController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SanctionsController;
@@ -2121,6 +2123,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('jurisdiction')->name('show');
                     Route::get('{jurisdiction}/forms-of-company', FormsOfCompanyController::class)
                         ->whereNumber('jurisdiction')->name('forms-of-company');
+                    Route::get('{jurisdiction}/rule-research', [RuleResearchController::class, 'index'])
+                        ->whereNumber('jurisdiction')->name('rule-research.index');
+                    Route::get('{jurisdiction}/rule-research/{run}', [RuleResearchController::class, 'show'])
+                        ->whereNumber('jurisdiction')->whereNumber('run')->name('rule-research.show');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [JurisdictionController::class, 'store'])->name('store');
@@ -2130,6 +2136,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('jurisdiction')->name('update');
                         Route::delete('{jurisdiction}', [JurisdictionController::class, 'destroy'])
                             ->whereNumber('jurisdiction')->name('destroy');
+
+                        // A model drafts the rules of one subject from the official texts held for the place.
+                        // It is a use of the assistant as well, and is paid for by whoever asks.
+                        Route::post('{jurisdiction}/rule-research', [RuleResearchController::class, 'store'])
+                            ->whereNumber('jurisdiction')->middleware('permission:ai.use')->name('rule-research.store');
 
                         // What somebody found out about a place on one of the advisor's subjects.
                         Route::put('{jurisdiction}/research/{subject}', [ExpansionResearchController::class, 'record'])
@@ -3834,6 +3845,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('classifications/{classification}/confirmation', [LegalCrossingController::class, 'confirmClassification'])->name('classifications.confirm');
                         });
                     });
+
+                // Sales and payments by country, and dealings with the owner's other entities. Each part
+                // costs its own `finance` permission, which the answer says part by part.
+                Route::get('entities/{entity}/dealings', [LegalDealingController::class, 'index'])->whereNumber('entity')->name('entities.dealings.index');
+                Route::get('entities/{entity}/dealings/records', [LegalDealingController::class, 'records'])->whereNumber('entity')->name('entities.dealings.records');
 
                 Route::prefix('entities/{entity}/related-parties')->name('entities.related-parties.')
                     ->whereNumber(['entity', 'party', 'fact', 'link'])

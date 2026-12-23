@@ -116,6 +116,7 @@ return [
         'this_is_not_waiting_for_an_answer' => 'This request is no longer waiting for an answer.',
         'it_was_already_taken_back' => 'This link was already taken back.',
         'say_why_it_is_taken_back' => 'Say why the link is being taken back.',
+        'this_part_of_the_books_is_not_open' => 'You do not have access to this part of the books.',
         'the_other_side_is_not_open' => 'The two sides can be put together only while the two entities have an approved link and you can open both of them.',
         'the_period_holds_too_many_documents' => 'There are too many documents in this period to compare at once. Choose a shorter one.',
         'that_row_is_not_between_these_two' => 'One of these is not between the two entities.',
@@ -190,6 +191,7 @@ return [
         'each_owes_its_own' => 'Each entity owes what stands under its own name. There is no total, because nobody owes one, and what they owe each other has not been taken out.',
         'one_entity_alone' => 'This is what one entity owes. Where you can open several, each stands beside the others with its own.',
         'an_estimate_is_not_owed_yet' => 'What is called an estimate was worked out from the books and the approved rules. No return says it, and nobody has assessed it.',
+        'a_country_as_odoo_has_it' => 'The country is the one on the contact in Odoo. A party without one stands on a line of its own and is counted with no country.',
         'what_a_link_allows' => 'A link lets somebody who can open both entities read them side by side. It does not join their accounts or give anybody access to either.',
     ],
 
@@ -245,6 +247,12 @@ return [
 
     /** What the reports on related parties say about a dealing, and about how it was priced. */
     'dealings' => [
+        // What the sales, the payments and the dealings of a page are read from.
+        'source' => [
+            'sales' => 'Posted customer invoices less credit notes, before tax.',
+            'payments' => 'Payments recorded in Odoo. The bank account itself was not examined.',
+            'own_entities' => 'Posted invoices, bills and credit notes in this entity\'s own books, before tax. An entity is listed once it is named among the related parties, and only to somebody who can open it.',
+        ],
         'withheld' => 'Name withheld (entry :entry on the register)',
         'somebody' => 'a related party whose name is withheld',
         'nobody_declared' => 'Nobody was declared as a related party for this period, so there is nothing to list. That does not mean there were none: somebody has to add them to the register.',
@@ -281,6 +289,8 @@ return [
         'theirs_has_no_books' => 'No company\'s books are linked to the other entity, so there is nothing of its own to compare.',
         'ours_names_nobody' => 'Nobody has said which contact in this entity\'s books is the other one, so its side cannot be read.',
         'theirs_names_nobody' => 'Nobody has said which contact in the other entity\'s books is this one, so the other side cannot be read.',
+        'ours_is_read_in_part' => 'Part of this entity\'s books has not been read from Odoo to the end, so some of what they hold may be missing here.',
+        'theirs_is_read_in_part' => 'Part of the other entity\'s books has not been read from Odoo to the end, so some of what they hold may be missing here.',
         'ours_was_read_before_the_end' => 'This entity\'s books were last read on :date, before the end of the period.',
         'theirs_was_read_before_the_end' => 'The other entity\'s books were last read on :date, before the end of the period.',
         'kept_in_two_accounts' => 'One side is kept in more than one Odoo account. Each account is totalled on its own, so there is no single difference.',

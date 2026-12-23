@@ -22,6 +22,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show LinkLine, RowTile, RowsCard;
+import 'drafts_from_texts.dart';
 import 'forms_of_company.dart';
 import 'law_pieces.dart';
 import 'legal_modules.dart';
@@ -182,6 +183,7 @@ class _Place extends StatelessWidget {
             FormsOfPlace(desk: desk, place: idOf(place['id']), day: day),
           ],
         ),
+        DraftsFromTexts(desk: desk, place: idOf(place['id'])),
         if (parts.isNotEmpty)
           Panel(
             title: strings('legal.place.partsOfIt'),

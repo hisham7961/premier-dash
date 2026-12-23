@@ -1,6 +1,7 @@
 /// Countries and places, the rules written for them, and how a rule answers what it is asked.
 ///
-/// This app reads them. They are written, approved and published at a computer.
+/// This app reads them. They are written, approved and published at a computer. A model can be asked
+/// for drafts from here, because what it writes waits for that.
 library;
 
 import '../core/api_client.dart';
@@ -23,6 +24,17 @@ class RulesRepository {
   /// One place's law, subject by subject, on the day in [view].
   Future<Json> lawOf(int id, Map<String, String> view) =>
       _api.get('$_places/$id/coverage', query: view);
+
+  /// The times a model was asked to draft its rules, and in `meta` whether and over what it can be.
+  Future<Json> drafting(int place) => _api.get('$_places/$place/rule-research');
+
+  Future<Json> draftsOf(int place, int run) => _api.get('$_places/$place/rule-research/$run');
+
+  /// Over every accepted text of the place where [texts] names none.
+  Future<Json> askForDrafts(int place, String subject, List<int> texts) => _api.post(
+    '$_places/$place/rule-research',
+    body: {'topic': subject, if (texts.isNotEmpty) 'source_version_ids': texts},
+  );
 
   /// The rules that govern a place on [day], or today.
   Future<Json> inForce(int place, {String? day}) =>

@@ -119,9 +119,9 @@ return [
         .'مخزَّن لها لم يعد قاعدة صحيحة، فلم يُبتّ في شيء بشأن هذا الالتزام. وهو غير معروف لا محسوم، '
         .'وقد أُبلغ القيّم.',
 
-    // عدد السجلات حدٌّ أدنى هو الآخر، فللمقارنة به المفارقة نفسها.
-    'rule_trace_an_unrecorded_row_would_change_this' => 'تقارن هذه الخطوة عدد المُدخلات المسجَّلة '
-        .'بالعدد المذكور، ومُدخل واحد غير مسجَّل يقلب الجواب، فالخطوة غير معروفة لا محسومة.',
+    // عدد السجلات حدٌّ أدنى هو الآخر، فللمقارنة به المفارقة نفسها. وكذلك مجموعٌ قد يزيده ما لم يُسجَّل.
+    'rule_trace_an_unrecorded_row_would_change_this' => 'تقارن هذه الخطوة المسجَّل بالعدد المذكور، '
+        .'وشيء واحد لم يسجّله أحد قد يقلب الجواب، فالخطوة غير معروفة لا محسومة.',
 
     // أسباب أسئلة المجموعات الستة: زوج يُجيب ممّا هو مسجَّل وحده، وزوج يمتنع.
     'rule_trace_a_member_is_in_the_list' => 'أحد المُدخلات المسجَّلة على الأقل من المذكورات، وهذا '
@@ -195,6 +195,14 @@ return [
     'rule_gap_the_figures_could_not_be_stated_in_one_currency' => 'تعذّر التعبير عن كل الأرقام بعملة واحدة.',
     'rule_gap_part_of_the_window_has_not_been_read' => 'لم يُقرأ من أودو جزء من الفترة التي ترجع إليها القاعدة.',
     'rule_gap_no_document_of_this_side_carries_a_tax' => 'لا يحمل شيء في الدفاتر ضريبة، فلا يُعرف كم منها خاضع للضريبة.',
+    'rule_gap_the_reader_may_not_see_this_part_of_the_books' => 'هذا الجزء من الدفاتر ليس ضمن صلاحيتك.',
+    'rule_gap_the_rule_does_not_say_which_country' => 'لا تحدد القاعدة أي دولة تقصد.',
+    'rule_gap_some_customers_have_no_country_on_record' => 'بعض العملاء بلا دولة في أودو، فقد يكون جزء من هذه المبيعات هناك.',
+    'rule_gap_only_payments_recorded_in_odoo_are_counted' => 'لا تُحتسب إلا المدفوعات المسجَّلة في أودو، ولم يُفحص الحساب البنكي نفسه.',
+    'rule_gap_odoo_does_not_say_which_payments_are_transfers' => 'لا يبيّن أودو أيّ هذه المدفوعات تحويلات بين حسابات الشركة نفسها.',
+    'rule_gap_the_statement_lines_do_not_say_where_a_transfer_came_from' => 'سطور كشف البنك المقروءة من أودو لا تذكر من أي بنك أو دولة جاء التحويل.',
+    'rule_gap_no_other_entity_is_named_among_the_related_parties' => 'لم يُذكر أي كيان قانوني آخر للمالك ضمن الأطراف ذات العلاقة بهذا الكيان.',
+    'rule_gap_only_entities_named_among_the_related_parties_are_counted' => 'لا تُحتسب إلا الكيانات المذكورة ضمن الأطراف ذات العلاقة، وقد يوجد غيرها.',
     'rule_gap_no_formation_date_is_recorded_for_this_entity' => 'لم يُسجَّل تاريخ تأسيس لهذا الكيان القانوني.',
     'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'لم تُسجَّل سنة مالية لهذا الكيان القانوني.',
     'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'تطلب القاعدة معلومة لا مكان لها في هذا السجل.',

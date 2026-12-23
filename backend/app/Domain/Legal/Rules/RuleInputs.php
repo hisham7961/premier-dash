@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
@@ -31,8 +32,8 @@ use Brick\Math\Exception\MathException;
  * A rule asks about a company, about one of its sales or about one record somebody keeps here, and
  * the answer comes from one of five places. `fact` reads a dated row in `legal_entity_facts` under
  * a declared `LegalFactKey`. `derived` is computed from recorded figures — turnover over a rolling twelve months, say — by
- * `DerivedFigures`, naming which figure it means with a `derived_key` from that catalogue and which
- * window with a `period`. `supplied` is given by the caller, which
+ * `DerivedFigures`, naming which figure it means with a `derived_key` from that catalogue, which
+ * window with a `period` and, for a figure that is of one country, which with a `country`. `supplied` is given by the caller, which
  * is what a simulator does. `sale` is a property of the sale being taxed, read off the mirror
  * under a declared `SaleAttribute`, which is how a rate rule asks what was sold. `record` is a
  * field of one recorded row - a product's file in a market, a supply that crosses a border - under
@@ -236,7 +237,7 @@ final class RuleInputs
         }
 
         $problems = [];
-        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'record_key', 'derived_key', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit'];
+        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'record_key', 'derived_key', 'country', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit'];
 
         if (array_diff(array_keys($spec), $known) !== []) {
             $problems[] = 'unknown_keys:'.$name;
@@ -336,7 +337,7 @@ final class RuleInputs
             // and a validator that newly rejects what it previously stored makes those rows throw
             // rather than answer — which `RuleEvaluator` documents as meaning "changed outside the
             // registry". One without a key is answered with a named gap instead.
-            if ($key !== null && (! is_string($key) || ! (DerivedFigure::exists($key) || OwnershipFigure::exists($key)))) {
+            if ($key !== null && (! is_string($key) || ! (DerivedFigure::exists($key) || OwnershipFigure::exists($key) || DealingFigure::exists($key)))) {
                 $problems[] = 'unknown_derived_key:'.$name;
             } elseif (is_string($key) && OwnershipFigure::exists($key) && ($type !== self::DECIMAL || ($spec['unit'] ?? null) !== OwnershipFigure::UNIT)) {
                 // A share of an entity is a percentage, and a rule comparing it with anything else
@@ -346,6 +347,8 @@ final class RuleInputs
         } elseif (array_key_exists('derived_key', $spec)) {
             $problems[] = 'derived_key_without_a_derived_source:'.$name;
         }
+
+        $problems = array_merge($problems, self::problemsWithCountry($name, $spec, (string) $source));
 
         $problems = array_merge($problems, self::problemsWithReading($name, $spec, $type, (string) $source));
 
@@ -361,6 +364,28 @@ final class RuleInputs
         }
 
         return $problems;
+    }
+
+    /**
+     * Whether a figure that is of one country says which, and nothing else names one.
+     *
+     * On any other input a country would be taken by its author to narrow it, and nothing would.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return list<string>
+     */
+    private static function problemsWithCountry(string $name, array $spec, string $source): array
+    {
+        $key = $spec['derived_key'] ?? null;
+        $needed = $source === self::FROM_DERIVED && is_string($key) && DealingFigure::namesACountry($key);
+
+        if (! $needed) {
+            return array_key_exists('country', $spec) ? ['unknown_keys:'.$name] : [];
+        }
+
+        $country = $spec['country'] ?? null;
+
+        return is_string($country) && preg_match('/^[A-Z]{2}$/', $country) === 1 ? [] : ['not_a_country_code:'.$name];
     }
 
     /**

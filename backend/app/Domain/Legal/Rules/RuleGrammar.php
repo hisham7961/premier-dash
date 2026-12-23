@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
@@ -155,19 +157,17 @@ final class RuleGrammar
         return $offered;
     }
 
-    /** @return list<array<string, mixed>> what the platform works out, and whether it is over a window */
+    /** @return list<array<string, mixed>> what the platform works out, whether it is over a window, and whether it is of one country */
     private static function figures(): array
     {
-        $over = static fn (string $key, array $figure): array => [
-            'code' => $key, 'en' => $figure['label'], 'ar' => $figure['label_ar'], 'type' => RuleInputs::DECIMAL,
+        $one = static fn (string $key, bool $over, ?string $unit): array => [
+            'code' => $key, ...(array) FigureName::of($key), 'type' => RuleInputs::DECIMAL,
+            'over' => $over, 'unit' => $unit, 'country' => DealingFigure::namesACountry($key),
         ];
 
         return [
-            ...array_map(static fn (string $key): array => [...$over($key, DerivedFigure::catalogue()[$key]), 'over' => true, 'unit' => null], DerivedFigure::all()),
-            ...array_map(
-                static fn (string $key): array => [...$over($key, OwnershipFigure::catalogue()[$key]), 'over' => false, 'unit' => OwnershipFigure::UNIT],
-                array_keys(OwnershipFigure::catalogue()),
-            ),
+            ...array_map(static fn (string $key): array => $one($key, true, null), [...DerivedFigure::all(), ...array_keys(DealingFigure::catalogue())]),
+            ...array_map(static fn (string $key): array => $one($key, false, OwnershipFigure::UNIT), array_keys(OwnershipFigure::catalogue())),
         ];
     }
 

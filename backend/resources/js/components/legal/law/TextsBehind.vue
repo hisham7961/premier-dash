@@ -14,6 +14,7 @@ import { legalRules as api } from '../../../api/endpoints.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
+import { toCompare } from '../../../lib/legalLaw.js';
 import { useChoices } from '../../../composables/useChoices.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -27,6 +28,10 @@ const { t, locale } = useI18n();
 const choices = useChoices();
 const of = computed(() => [props.sheet.pack.id, props.sheet.rule.id, props.sheet.version.id]);
 
+/** The words a model said it took the rule from, under the text they stand in. */
+const copied = (source) => (props.sheet.stands_on?.source_version_id === source.version_id ? props.sheet.stands_on : null);
+const taken = (source) => (copied(source) ? [toCompare(copied(source), { t, locale: locale.value }), t('legal.drafting.took')] : []);
+
 const rows = computed(() => props.sheet.trust.sources.map((source) => ({
     key: source.version_id,
     name: inLocale(source, 'name', locale.value),
@@ -37,7 +42,9 @@ const rows = computed(() => props.sheet.trust.sources.map((source) => ({
         inOneLine([asWritten(source.version_label), source.article && asWritten(source.article)], locale.value),
         source.last_read_at ? t('legal.place.readOn', { date: formatDate(source.last_read_at, locale.value) }) : t('legal.law.neverRead'),
         source.undecided_change_id && { text: t('legal.law.textChanged'), tone: 'danger' },
+        ...taken(source),
     ].filter(Boolean),
+    quote: copied(source)?.passage,
     ...(source.is_stale ? { state: said(source.health, locale.value), tone: 'warning' } : {}),
     source,
 })));

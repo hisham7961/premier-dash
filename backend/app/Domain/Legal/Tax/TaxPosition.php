@@ -93,6 +93,17 @@ final class TaxPosition
         return $metric->state === Metric::OK;
     }
 
+    /**
+     * Whether a figure is missing for a reason that holds for whatever is worked out of it.
+     *
+     * Kept from this reader, or kept in two Odoo accounts: neither is a half that somebody could
+     * supply, and "it takes both" in its place would send them looking for one.
+     */
+    private static function holdsForWhatIsMadeOfIt(Metric $figure): bool
+    {
+        return in_array($figure->reason, [Unavailable::NOT_PERMITTED, Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS], true);
+    }
+
     public function __construct(
         private readonly RulesInForce $rules = new RulesInForce,
         private readonly RateDecision $decision = new RateDecision,
@@ -335,8 +346,7 @@ final class TaxPosition
      */
     private function net(Metric $collected, Metric $paid, ?string $currency): Metric
     {
-        // Kept from this reader is not the same as missing, and what is worked out of it is kept too.
-        if ($collected->reason === Unavailable::NOT_PERMITTED) {
+        if (self::holdsForWhatIsMadeOfIt($collected)) {
             return $collected;
         }
 
@@ -733,7 +743,7 @@ final class TaxPosition
      */
     private function difference(Metric $estimated, Metric $collected, array $classified, ?string $currency): Metric
     {
-        if ($collected->reason === Unavailable::NOT_PERMITTED) {
+        if (self::holdsForWhatIsMadeOfIt($collected)) {
             return $collected;
         }
 
