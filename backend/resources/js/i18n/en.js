@@ -10128,6 +10128,8 @@ export default {
         sales_team: 'Sales team',
         country: 'Country',
         supplier_country: 'Supplier country',
+        customer_state: 'State or governorate',
+        customer_kind: 'Business or individual',
         city: 'City',
         currency: 'Currency',
         invoice_status: 'Invoicing status',

@@ -137,6 +137,14 @@ final class DimensionRegistry
                 .' and dim_partner.removed_at is null',
         ];
 
+        // Whom a sale was made to, by the source it is read from: the business, not whichever contact of it.
+        $soldTo = [
+            FactSource::SALES_LINES => 'coalesce(h.commercial_partner_odoo_id, h.partner_odoo_id)',
+            FactSource::SALES_ORDERS => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)',
+            FactSource::SUBSCRIPTIONS => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)',
+            FactSource::INVOICES => 'coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)',
+        ];
+
         /*
          * The partner the key names, which is not always the partner the row names.
          *
@@ -464,6 +472,23 @@ final class DimensionRegistry
                     FactSource::SALES_ORDERS => ['key' => 'dim_partner.city', 'label' => 'dim_partner.city', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                     FactSource::SUBSCRIPTIONS => ['key' => 'dim_partner.city', 'label' => 'dim_partner.city', 'joins' => [$partnerJoin('coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)')]],
                 ],
+            ),
+            /*
+             * The state, emirate or governorate on the customer's address, in Odoo's words and with
+             * the country it writes behind each: "Wyoming (US)".
+             */
+            new DimensionDefinition(
+                id: 'customer_state', label: 'Customer state', labelAr: 'ولاية العميل أو محافظته', group: 'geography',
+                expressions: array_map(static fn (string $partner): array => [
+                    'key' => 'dim_partner.state_name', 'label' => 'dim_partner.state_name', 'joins' => [$partnerJoin($partner)],
+                ], $soldTo),
+            ),
+            new DimensionDefinition(
+                id: 'customer_kind', label: 'Business or individual', labelAr: 'منشأة أو فرد', group: 'business',
+                expressions: array_map(static fn (string $partner): array => [
+                    'key' => CustomerKind::sql('dim_partner'), 'label' => CustomerKind::sql('dim_partner'), 'joins' => [$partnerJoin($partner)],
+                ], $soldTo),
+                valueLabels: $words(CustomerKind::ALL, CustomerKind::class),
             ),
             new DimensionDefinition(
                 id: 'currency', label: 'Transaction currency', labelAr: 'عملة المعاملة', group: 'finance',
