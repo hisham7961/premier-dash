@@ -593,7 +593,7 @@ answer whoever decides about files is told. `compose ps clamav` and `compose log
 and the memory of the server is the first thing to look at. When it answers again it goes through what waited
 by itself.
 
-**Going back.** Empty `CLAMAV_ADDRESS` in `.env.prod`, then:
+**Switching it off.** Empty `CLAMAV_ADDRESS` in `.env.prod`, then:
 
 ```bash
 compose up -d --no-build
@@ -604,7 +604,8 @@ What waited opens again and says that it was not scanned. What was set aside sta
 
 On a host without containers: `clamav-daemon` and `clamav-freshclam` from the distribution, with
 `TCPSocket 3310` and `TCPAddr 127.0.0.1` in `clamd.conf`, and `CLAMAV_ADDRESS=127.0.0.1:3310`. It asks
-nobody who they are, and files travel to it as they are. So its port is never opened to a network.
+nobody who they are, and files travel to it as they are. So its port is never opened to a network, and the
+platform sends nothing to a scanner with a public address: every file waits then, and the log says why.
 
 **What was tried.** The platform against ClamAV 1.5.5, started by hand on one machine with a definition of its
 own making: clean, found, silent and answering again. Not tried: the container, the full definitions and the

@@ -106,6 +106,8 @@ inflates without end, a macro, a page whose type is a lie.
 - `backend/app/Domain/Ai/Attachments/Readers/PdfReader.php` stops a stream that would inflate past its ceiling.
 - `backend/app/Domain/Ai/Attachments/Limits.php` holds the ceilings on size, rows, columns and text.
 - `backend/app/Domain/Ai/Attachments/Scanning/FileScanner.php` is asked before anything is read out of a file, and a file it has not answered about waits. `backend/app/Domain/Ai/Attachments/Scanning/SetAside.php` keeps what it stopped shut for everybody.
+- `backend/app/Http/Middleware/ScanUploads.php` does the same for a file that is read once and never kept.
+- `backend/app/Domain/Ai/Attachments/Recognition/BoundedProgram.php` starts the programs that read photographs and scans without a shell, in an empty folder, with none of the settings and keys of the platform and a limit on time and memory.
 
 **Tests**
 - `AttachmentReaderTest::an_external_entity_in_a_word_document_resolves_to_nothing`
@@ -115,10 +117,14 @@ inflates without end, a macro, a page whose type is a lie.
 - `AttachmentApiTest::a_macro_enabled_workbook_is_refused_with_a_reason_that_says_what_to_do`
 - `UploadedFilesAreScannedTest::every_way_a_file_comes_in_is_scanned`
 - `UploadedFilesAreScannedTest::a_file_that_was_not_scanned_is_held_and_is_read_once_it_was`
+- `UploadedFilesAreScannedTest::a_file_that_is_not_kept_is_scanned_before_anything_reads_it`
+- `TextRecognitionTest::a_program_is_given_no_key_of_ours_and_no_more_time_and_memory_than_it_may_have`
 
-**What is left.** The files are parsed inside the application and not in a separate process. As shipped
-no scanner is connected, and until one is, nothing looks for malware and every screen says so. A scanner
-finds what it knows and nothing else.
+**What is left.** Files with text in them are parsed inside the application and not in a separate process.
+The programs that read photographs and scans are separate ones, and run as the user the workers run as: a
+file that took one of them over could read what that user can read, the settings file among it. As shipped
+no malware scanner is connected, and until one is, nothing looks for malware and every screen says so. A
+scanner finds what it knows and nothing else.
 
 ### 5. SSRF
 

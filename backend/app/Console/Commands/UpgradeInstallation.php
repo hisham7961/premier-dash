@@ -263,6 +263,11 @@ final class UpgradeInstallation extends Command
             $lines[] = "{$unsealed} stored files are from before every stored file was encrypted. They stay readable. Take a backup, and then premier:seal-files encrypts them.";
         }
 
+        // This also runs before the migrations, when the tables may still be those of an older release.
+        if (Schema::hasColumn('ai_attachments', 'set_aside_decision') && ($unread = ReadScans::keptUnread()) > 0) {
+            $lines[] = "{$unread} photographs and scans were kept unread, or read without some of their pages. premier:read-scans has them read, and says so where the programs it needs are missing.";
+        }
+
         // An account that stands still says why here, or it would do so without a word. One that was read
         // before the upgrade goes on being read, and what this release asks of it besides is asked with
         // its next reading. Which those are is known only once the tables are this release's.
