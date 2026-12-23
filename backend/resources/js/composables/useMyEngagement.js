@@ -2,8 +2,8 @@
  * The engagement one of an adviser's own pages is about, and answers that follow it.
  *
  * Nothing is asked for one that does not stand today: the page says what became of it instead. One
- * that ends while its page is open is refused by the server, and the reader's own list is then read
- * again, so that the page can say that it ended and when.
+ * that ends while its page is open is refused by the server, and the auth store has then read the
+ * reader's own list again, so that the page can say that it ended and when.
  */
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -26,15 +26,6 @@ export function useMyEngagement() {
 
     watch(entityId, (id) => { if (id !== null) filters.setEntity(id); }, { immediate: true });
 
-    async function heldTo(ask) {
-        try {
-            return await ask();
-        } catch (error) {
-            if (String(error?.error ?? '').startsWith('engagement_')) await auth.refresh().catch(() => {});
-            throw error;
-        }
-    }
-
     return {
         all,
         engagement,
@@ -44,7 +35,7 @@ export function useMyEngagement() {
         /** `loader(entityId, signal)`, asked while the engagement stands and again when another is chosen. */
         asks: (loader, also = () => null) => followed(
             () => stands.value,
-            (signal) => heldTo(() => loader(entityId.value, signal)),
+            (signal) => loader(entityId.value, signal),
             [entityId, stands, also],
         ),
     };

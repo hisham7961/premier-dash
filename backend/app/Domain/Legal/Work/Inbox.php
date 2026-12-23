@@ -173,6 +173,7 @@ final class Inbox
                 'period_key' => $duty?->period_key,
                 // Some work ends with what it is about, or with what proves it, and is finished there.
                 'closes_here' => ! in_array($task->kind, [...Task::CLOSES_WITH_ITS_SUBJECT, ...Task::CLOSES_ON_EVIDENCE], true),
+                'may_hand_on' => WorkHolder::mayHandOn($reader, (string) $task->kind),
                 'detail' => $withheld ? null : $task->detail,
                 'what' => Worded::of('task_kind', (string) $task->kind),
                 'state' => (string) $task->state,
@@ -180,6 +181,7 @@ final class Inbox
                 'on' => self::earlier($target, $statutory),
                 'target_on' => $target,
                 'statutory_due_on' => $statutory,
+                'deadline_absence' => $task->deadlineAbsence(),
                 'since' => ($task->assigned_at ?? $task->created_at)?->toIso8601String(),
                 'from' => $task->assigner?->only(['id', 'name']),
                 'entity_id' => $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
@@ -216,6 +218,7 @@ final class Inbox
                 'about' => null,
                 'period_key' => null,
                 'closes_here' => false,
+                'may_hand_on' => false,
                 'detail' => $request->request_note,
                 'what' => null,
                 'state' => self::WAITING,
@@ -223,6 +226,8 @@ final class Inbox
                 'on' => null,
                 'target_on' => null,
                 'statutory_due_on' => null,
+                // A request waits for its answer. No law gives it a day of its own.
+                'deadline_absence' => null,
                 'since' => $request->requested_at?->toIso8601String(),
                 'from' => $request->requester?->only(['id', 'name']),
                 'entity_id' => $request->legal_entity_id === null ? null : (int) $request->legal_entity_id,
@@ -259,6 +264,7 @@ final class Inbox
                 'about' => null,
                 'period_key' => $duty?->period_key,
                 'closes_here' => false,
+                'may_hand_on' => false,
                 'detail' => $escalation->reason,
                 'what' => null,
                 'state' => self::WAITING,
@@ -266,6 +272,11 @@ final class Inbox
                 'on' => $duty?->due_on?->toDateString(),
                 'target_on' => null,
                 'statutory_due_on' => $duty?->due_on?->toDateString(),
+                'deadline_absence' => match (true) {
+                    $duty === null => Task::DEADLINE_OUT_OF_REACH,
+                    $duty->due_on === null => Task::DEADLINE_UNDATED,
+                    default => null,
+                },
                 'since' => $escalation->raised_at?->toIso8601String(),
                 'from' => $escalation->raiser?->only(['id', 'name']),
                 'entity_id' => (int) $escalation->legal_entity_id,
@@ -302,6 +313,8 @@ final class Inbox
                 'period_key' => $item['period_key'],
                 // Whether its holder may say here that it is done, or has to on the page it leads to.
                 'closes_here' => $item['closes_here'],
+                // Whether they may give it to somebody else.
+                'may_hand_on' => $item['may_hand_on'],
                 'detail' => $item['detail'],
                 // What a request for a decision is about, beside the request itself.
                 'record' => $item['record'] ?? null,
@@ -313,6 +326,8 @@ final class Inbox
                     ->diffInDays(CarbonImmutable::parse($item['on']), false),
                 'target_on' => $item['target_on'],
                 'statutory_due_on' => $item['statutory_due_on'],
+                // Why the law's day is not there: it gives none, nobody knows it, or this reader may not.
+                'deadline_absence' => $item['deadline_absence'],
                 'since' => $item['since'],
                 'from' => $item['from'],
                 'entity' => $entity === null ? null : [

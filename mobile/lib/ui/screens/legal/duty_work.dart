@@ -1,16 +1,17 @@
-/// Who has a duty in hand, whom somebody asked to step in, and the status a person asked for.
+/// Who has a duty in hand and each piece of work on it, whom somebody asked to step in, and the
+/// status a person asked for.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/duties_repository.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'duty_pieces.dart';
-import 'paper_pieces.dart';
 import 'duty_part.dart';
+import 'duty_pieces.dart';
+import 'hand_over.dart';
+import 'paper_pieces.dart';
 
 class DutyWork extends DutyPart {
   DutyWork(super.page) : super.of();
@@ -35,16 +36,11 @@ class DutyWork extends DutyPart {
               duty['owner'] == null ? w('nobody') : isolated('${duty['owner']}'),
               quiet: duty['owner'] == null,
             ),
-            for (final task in rowsOf(duty['assignees']))
-              Fact(
-                isolated('${task['title']}'),
-                isolated('${task['name']}'),
-                note: task['target_on'] == null ? null : dayOf(task['target_on']),
-              ),
             if (duty['closure_reason'] != null)
               Fact(w('stages.closed'), isolated('${duty['closure_reason']}')),
           ],
         ),
+        for (final task in rowsOf(duty['assignees'])) _task(task),
         for (final call in calls) _call(call),
       ],
       foot: mayWork
@@ -92,6 +88,53 @@ class DutyWork extends DutyPart {
             ])
           : null,
     );
+  }
+
+  /// One piece of the work: who does it and by when, and giving it to somebody.
+  Widget _task(Json task) {
+    final title = task['title'] as String?;
+    final held = task['name'] != null;
+
+    return PanelRow(
+      children: [
+        Text(
+          title == null ? strings('legal.calendar.withheld') : isolated(title),
+          style: textTheme.bodyMedium?.copyWith(color: colors.text),
+        ),
+        quiet(
+          together(strings, [
+            held ? named(task['name']) : w('work.unheld'),
+            if (task['target_on'] != null) w('work.by', {'date': dayOf(task['target_on'])}),
+          ]),
+        ),
+        if (task['may_hand_on'] == true)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: ActRow([
+              RecordAct.asking(
+                held ? strings('legal.handOver.act') : w('work.give'),
+                () => handOverSheet(
+                  strings,
+                  desk.auth,
+                  task: task['task_id'],
+                  kind: task['kind'],
+                  title: title,
+                  holder: task['assigned_to'],
+                  entity: duty['legal_entity_id'],
+                ),
+                quiet: held,
+              ),
+            ], done: _handed),
+          ),
+      ],
+    );
+  }
+
+  /// Says whose it is now, and reads the duty again.
+  Future<void> _handed(Object answer) {
+    if (answer is String) sayDone(context, answer);
+
+    return RecordPage.of(context).again();
   }
 
   Widget _call(Json call) {
@@ -147,17 +190,13 @@ class DutyWork extends DutyPart {
     String? action,
     bool needed = true,
   }) => LoadedSheet<List<Json>>(
-    load: () => DutiesRepository(desk.auth.api).people(id),
+    load: () => desk.holders('obligation_filing'),
     builder: (_, people) => askWhy(
       title: title,
       body: body,
       action: action,
       needed: needed,
-      before: [
-        FormAsk.choice(name, w('work.to'), [
-          for (final person in people) ('${person['id']}', isolated('${person['name']}'), null),
-        ], required: true),
-      ],
+      before: [FormAsk.choice(name, w('work.to'), peopleChoices(people), required: true)],
       send: (answers) => onDuty(act, {...answers, name: int.parse('${answers[name]}')}),
     ),
   );

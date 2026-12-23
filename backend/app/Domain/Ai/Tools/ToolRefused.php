@@ -40,6 +40,9 @@ final class ToolRefused extends \RuntimeException
 
     public const NOT_TURNED_ON = 'not_turned_on';
 
+    /** The question reaches several legal persons, and this reader may not have one answer for all of them. */
+    public const SEVERAL_ENTITIES = 'several_legal_entities';
+
     public function __construct(
         public readonly string $reason,
         string $message,
@@ -122,6 +125,19 @@ final class ToolRefused extends \RuntimeException
         return new self(self::NOT_TURNED_ON, 'That part of the compliance centre is not turned on here.', [
             'en' => 'That part of the compliance center is not turned on here.',
             'ar' => 'ذلك القسم من مركز الالتزام غير مفعَّل هنا.',
+        ]);
+    }
+
+    /** Said to the reader as well: only they can choose which of them the question is about. */
+    public static function severalEntities(?User $reader = null): self
+    {
+        [$needs, $needsAr] = MissingPermission::said(Permissions::REPORTS_VIEW_COMBINED, $reader);
+
+        return new self(self::SEVERAL_ENTITIES, 'Several legal entities are in scope and the signed-in user may not combine them.', [
+            'en' => 'This question reaches several legal entities, and one answer about all of them was not given. '.$needs
+                .' Choose one entity in the legal assistant and ask there.',
+            'ar' => 'يشمل هذا السؤال عدة كيانات قانونية، ولم يُعطَ عنها جواب واحد. '.$needsAr
+                .' اختر كياناً واحداً في المساعد القانوني واسأل عنه هناك.',
         ]);
     }
 

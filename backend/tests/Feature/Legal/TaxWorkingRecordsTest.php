@@ -49,7 +49,7 @@ final class TaxWorkingRecordsTest extends TestCase
         $this->openTheBooks();
         $this->booksRead($this->book, '2026-04-19 22:00:00');
         $this->reader = $this->staffOf(self::READS);
-        $this->keeper = $this->staffOf([...self::READS, P::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->keeper = $this->staffOf([...self::READS, P::TAX_PREPARE_CALCULATIONS]);
 
         $this->vatRate('5', key: 'vat.standard', category: 'Services', more: ['publish' => false]);
         $this->relief(['full' => true, 'treatment' => TaxRelief::EXEMPT], category: 'Bread');
@@ -219,7 +219,7 @@ final class TaxWorkingRecordsTest extends TestCase
     public function another_entitys_staff_reach_neither_the_working_nor_a_kept_one(): void
     {
         $kept = $this->ask($this->keeper, 'POST', $this->workings(), $this->question())->json('data.id');
-        $stranger = $this->userWith([...self::READS, P::LEGAL_MANAGE_OBLIGATIONS], [$this->notItsBook()]);
+        $stranger = $this->userWith([...self::READS, P::TAX_PREPARE_CALCULATIONS], [$this->notItsBook()]);
 
         $this->ask($stranger, 'GET', $this->working())->assertNotFound();
         $this->ask($stranger, 'GET', $this->workings())->assertNotFound();

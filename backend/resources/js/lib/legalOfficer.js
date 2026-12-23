@@ -1,6 +1,7 @@
 /*
  * What the pages of the legal officer say and ask for, from what the server sends.
  */
+import { calledApart } from './bilingual.js';
 import { clockTime } from './legalWork.js';
 import { said } from './legalDuty.js';
 import { weekdayName } from './legalCalendar.js';
@@ -43,7 +44,7 @@ export function acceptFields(suggestion, { severities, likelihoods, people }, { 
             { key: 'likelihood', type: 'choice', label: words('likelihood'), required: true, options: from(likelihoods, 'likelihood') },
         ]
         : [
-            { key: 'assigned_to', type: 'choice', label: words('who'), options: people.map(({ id, name }) => ({ value: String(id), label: name })) },
+            { key: 'assigned_to', type: 'choice', label: words('who'), options: people.map((person) => ({ value: String(person.id), label: calledApart(person) })) },
             { key: 'target_on', type: 'date', label: words('by') },
         ];
 }

@@ -121,6 +121,7 @@ final class LegalStandingTool implements AiTool, OpensMore
 
     public function run(array $arguments, ToolContext $context): ToolResult
     {
+        LegalGround::oneOrTogether();
         $day = LegalGround::day($arguments, 'as_of');
         $reading = $this->standing->read($day === null ? null : CarbonImmutable::parse($day), RegistrationDisclosure::visibleTo($context->user));
         $arabic = $context->isArabic();

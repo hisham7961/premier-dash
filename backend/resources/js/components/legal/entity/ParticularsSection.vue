@@ -8,11 +8,13 @@ import UiButton from '../../UiButton.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { placeName } from '../../../lib/legalPlaces.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRecordActs } from '../../../composables/useRecordActs.js';
 
 const { t, locale } = useI18n();
+const auth = useAuthStore();
 const { company, may } = useEntityRecord();
 const { dialog, blanksOf, fillIn, changeParticulars } = useRecordActs();
 
@@ -52,7 +54,8 @@ const facts = computed(() => {
     <div class="who">
       <FactList :facts="facts" />
       <p v-if="unsaid.length > 0" class="who__blank">{{ t('legal.record.particulars.blank', { fields: formatList(unsaid, locale) }) }}</p>
-      <FormOfCompany v-if="company.entity_form" />
+      <!-- What the rules ask of its form is not among what an engagement opens. -->
+      <FormOfCompany v-if="company.entity_form && !auth.isFromOutside" />
     </div>
   </PageSection>
 </template>

@@ -165,6 +165,42 @@ void main() {
     expect(page.says(en('legal.adviser.engage.waits')), isTrue);
   });
 
+  testWidgets('what somebody may not see themselves is not theirs to open to an adviser', (
+    tester,
+  ) async {
+    final page = await _advisers(
+      tester,
+      people: [adviser()],
+      more: {
+        _engaged: engagedHere(const [], {
+          'beyond_you': ['cases', 'accounting', 'copies'],
+        }),
+      },
+    );
+
+    await page.tap(en('legal.adviser.engage.title'));
+    // Beneath each of the two lists it is about, and in place of the answer about copies.
+    expect(page.times(en('legal.adviser.engage.beyond')), 2);
+    expect(page.says(en('legal.adviser.engage.noCopies')), isTrue);
+    expect(
+      tester
+          .widget<SwitchListTile>(
+            find.widgetWithText(SwitchListTile, en('legal.adviser.engage.mayCopy')),
+          )
+          .onChanged,
+      isNull,
+    );
+
+    // Such an adviser usually reads the cases as well. They are not filled in here, nor offered.
+    await page.tap(en('legal.adviser.engage.field'));
+    await page.tap('Law');
+    expect(page.says('Documents and letters'), isTrue);
+    expect(page.says('Cases and risks'), isFalse);
+    await page.tap(en('legal.adviser.engage.parts'));
+    expect(page.says('Returns'), isTrue);
+    expect(page.says('Cases and risks'), isFalse);
+  });
+
   testWidgets('who waits for us leads the list, and one that has ended is folded away', (
     tester,
   ) async {
@@ -323,6 +359,54 @@ void main() {
 
     expect(page.lines, contains(en('legal.room.release.again')));
     expect(page.lines, isNot(contains(en('legal.room.release.title'))));
+  });
+
+  testWidgets('a later day that waits is said beside the day that stands', (tester) async {
+    final page = await _room(
+      tester,
+      room({
+        'waiting': {
+          'asked_by': 'Reem Example',
+          'asked_at': '2026-12-21T08:00:00Z',
+          'until': '2027-02-20',
+        },
+      }),
+    );
+
+    expect(page.says('for its last day to be 20 Feb 2027'), isTrue);
+    expect(page.lines, contains('20 Jan 2027'));
+    // Nothing was put in, so nothing is said to have been asked for besides.
+    expect(page.says('asked for more to be released on'), isFalse);
+  });
+
+  testWidgets('letting more out does not say that the room was closed until now', (tester) async {
+    final whole = room();
+    final papers = (whole['data'] as Json)['documents'] as List;
+    final more = room({
+      'documents': [
+        ...papers,
+        {...papers.first as Json, 'id': 12, 'document_id': 2, 'released': false},
+      ],
+    });
+
+    for (final (waits, said) in const [(true, 'stays'), (false, 'added')]) {
+      final page = await _room(
+        tester,
+        more,
+        more: {
+          'POST $_rooms/3/release': {
+            ...more,
+            'meta': {...more['meta'] as Json, 'waits_for_approval': waits},
+          },
+        },
+      );
+      await page.tap(en('legal.room.release.again'));
+      await page.tap(en('legal.room.release.ask'));
+
+      expect(page.says(en('legal.room.release.$said')), isTrue, reason: said);
+      expect(page.says(en('legal.room.release.done')), isFalse, reason: said);
+      expect(page.says(en('legal.room.release.waits')), isFalse, reason: said);
+    }
   });
 
   testWidgets('nobody is given a link to a room that was not agreed to', (tester) async {

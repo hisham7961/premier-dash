@@ -401,10 +401,10 @@ final class Unavailable
             ],
             self::LINES_NOT_CLASSIFIED => [
                 'en' => 'The invoice lines behind this figure record no kind of line, so a sale '
-                    .'cannot be told from the cost of that sale. A full synchronisation of the '
-                    .'invoice lines settles it.',
+                    .'cannot be told from the cost of that sale. A reconciliation of the invoice '
+                    .'lines settles it.',
                 'ar' => 'سطور الفواتير التي خلف هذا الرقم لا تسجّل نوع السطر، فلا يمكن تمييز البيع '
-                    .'من تكلفته. والمزامنة الكاملة لسطور الفواتير تحسم ذلك.',
+                    .'من تكلفته. ومطابقة سطور الفواتير تحسم ذلك.',
             ],
             self::ACCOUNTS_NOT_CLASSIFIED => [
                 'en' => 'Your chart of accounts does not classify the accounts this figure needs.',

@@ -78,11 +78,7 @@ final class MonitoringRunController extends Controller
 
         // The latest look at each subject, one that failed included: that is what a reader must know.
         $latest = LegalMonitoringRun::query()
-            ->whereIn('id', LegalMonitoringRun::query()
-                ->where('legal_entity_id', $entity->id)
-                ->whereIn('subject', MonitoringSubjects::all())
-                ->selectRaw('distinct on (subject) id')
-                ->orderBy('subject')->orderByDesc('started_at')->orderByDesc('id'))
+            ->latestOfEach((int) $entity->id, MonitoringSubjects::all())
             ->with(['legalEntity:id,name,name_ar,short_name', 'findings'])
             ->get()
             ->keyBy('subject');

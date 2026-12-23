@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Closing;
+
+use App\Models\Approval;
+use App\Models\ClosingPeriod;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Whose part of a close is whose, and why somebody may not take another.
+ *
+ * Preparing a period, reviewing it and approving it are three people's work. That is asked of the
+ * person and of the one period, for as long as the period exists: whoever reviewed its first version
+ * does not approve its second. What somebody may do at all is a permission, and none of them lifts
+ * this, the owner's neither.
+ *
+ * Answers are the keys of the sentences that say it, so the page can tell somebody beforehand and the
+ * act can refuse them in the same words.
+ */
+final class ClosingDuties
+{
+    public const PREPARE = 'prepare';
+
+    public const REVIEW = 'review';
+
+    public const APPROVE = 'approve';
+
+    /** @var list<string> */
+    public const ALL = [self::PREPARE, self::REVIEW, self::APPROVE];
+
+    public static function whyNot(string $part, ClosingPeriod $period, User $person): ?string
+    {
+        return match ($part) {
+            self::PREPARE => self::whyNotPrepare($period, $person),
+            self::REVIEW => self::whyNotReview($period, $person),
+            default => self::whyNotApprove($period, $person),
+        };
+    }
+
+    /**
+     * Whoever prepares it already goes on doing it. Anybody else may begin, unless the review or the
+     * approval of this period is theirs: the reviewer named on it is waited for and has not yet
+     * reviewed, and is kept from the work all the same.
+     */
+    public static function whyNotPrepare(ClosingPeriod $period, User $person): ?string
+    {
+        return match (true) {
+            self::prepared($period, $person) => null,
+            (int) $period->reviewer_id === (int) $person->id => 'you_are_to_review_it',
+            default => self::reviewed($period, $person) ? 'you_reviewed_it' : (self::approved($period, $person) ? 'you_approved_it' : null),
+        };
+    }
+
+    public static function whyNotReview(ClosingPeriod $period, User $person): ?string
+    {
+        return self::prepared($period, $person) ? 'you_prepared_it' : (self::approved($period, $person) ? 'you_approved_it' : null);
+    }
+
+    public static function whyNotApprove(ClosingPeriod $period, User $person): ?string
+    {
+        return self::prepared($period, $person) ? 'you_prepared_it' : (self::reviewed($period, $person) ? 'you_reviewed_it' : null);
+    }
+
+    public static function prepared(ClosingPeriod $period, User $person): bool
+    {
+        return in_array((int) $person->id, $period->preparers(), true);
+    }
+
+    /** Whether they gave a review of it that they still stand behind, of this version or an earlier one. */
+    public static function reviewed(ClosingPeriod $period, User $person): bool
+    {
+        return self::given($period, $person)->where('operation', '=', ClosingApproval::REVIEW)->exists();
+    }
+
+    /** Whether their name is on an approval of it, as the first or the second. */
+    public static function approved(ClosingPeriod $period, User $person): bool
+    {
+        return self::given($period, $person)->where(static fn (Builder $signed) => $signed
+            ->where('operation', '=', ClosingApproval::APPROVE)
+            ->orWhere(static fn (Builder $beside) => $beside
+                ->where('operation', '=', ClosingApproval::COUNTERSIGN)
+                ->where('payload->signs_operation', '=', ClosingApproval::APPROVE)))->exists();
+    }
+
+    /** @return Builder<Approval> */
+    private static function given(ClosingPeriod $period, User $person): Builder
+    {
+        return Approval::query()
+            ->forSubject($period->approvalSubjectType(), (int) $period->id)
+            ->where('decided_by', '=', $person->id)
+            ->standing();
+    }
+}

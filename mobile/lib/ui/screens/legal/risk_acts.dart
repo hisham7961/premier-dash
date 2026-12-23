@@ -74,7 +74,7 @@ FormSheet recordRiskSheet(
     FormAsk.choice(
       'responsible_user_id',
       strings('legal.risk.form.responsible'),
-      byNumber(strings, people),
+      peopleChoices(people),
     ),
     FormAsk.yes('more', strings('legal.risk.form.more')),
     if (answers['more'] == true) ...[
@@ -253,7 +253,7 @@ FormSheet giveTaskSheet(Strings strings, Desk desk, Json risk, List<Json> people
     FormAsk.choice(
       'responsible_user_id',
       strings('legal.risk.work.who'),
-      byNumber(strings, people),
+      peopleChoices(people),
       required: true,
     ),
     FormAsk.day('target_on', strings('legal.risk.work.by')),

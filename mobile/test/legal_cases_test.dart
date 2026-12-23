@@ -65,7 +65,7 @@ final Map<String, Object> _choices = {
     ],
   },
   risksPath: register([riskRow()]),
-  '$risksPath/people': {
+  '/legal/tasks/people': {
     'data': [
       {'id': 5, 'name': 'Second reader'},
     ],

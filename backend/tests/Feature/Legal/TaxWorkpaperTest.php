@@ -24,6 +24,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsASale;
+use Tests\Support\EngagesAnAdviser;
 use Tests\Support\KeepsBooks;
 use Tests\Support\OpensAWorkpaper;
 use Tests\Support\SupersedesAnApprovedRule;
@@ -35,7 +36,7 @@ use Tests\TestCase;
  */
 final class TaxWorkpaperTest extends TestCase
 {
-    use BuildsASale, KeepsBooks, OpensAWorkpaper, RefreshDatabase, SupersedesAnApprovedRule, WorksOutATax;
+    use BuildsASale, EngagesAnAdviser, KeepsBooks, OpensAWorkpaper, RefreshDatabase, SupersedesAnApprovedRule, WorksOutATax;
 
     private const READS = [
         P::LEGAL_VIEW, P::REPORTS_VIEW, P::REPORTS_EXPORT, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE, P::TAX_EXPORT,
@@ -51,7 +52,7 @@ final class TaxWorkpaperTest extends TestCase
         Storage::fake((string) config('premier.exports.disk', 'local'));
         $this->openTheBooks();
         $this->booksRead($this->book, '2026-04-19 22:00:00');
-        $this->keeper = $this->staffOf([...self::READS, P::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->keeper = $this->staffOf([...self::READS, P::TAX_PREPARE_CALCULATIONS]);
     }
 
     #[Test]
@@ -250,6 +251,21 @@ final class TaxWorkpaperTest extends TestCase
         $onlyReads = $this->staffOf(array_values(array_diff(self::READS, [P::REPORTS_EXPORT])));
         self::assertFalse($this->ask($onlyReads, 'GET', "tax-workings/{$working}")->assertOk()->json('data.may_export'));
         self::assertTrue($this->ask($this->keeper, 'GET', "tax-workings/{$working}")->assertOk()->json('data.may_export'));
+    }
+
+    #[Test]
+    public function an_adviser_reads_a_kept_working_and_is_offered_no_file_of_it(): void
+    {
+        $this->aQuarterOfSales();
+        $working = $this->kept();
+        $adviser = $this->adviserFromOutside();
+        $this->engage($adviser, $this->entity, ['areas' => ['tax'], 'opens_accounting' => true, 'may_take_copies' => true]);
+        $adviser = $adviser->fresh();
+        self::assertNull(TaxWorkpapers::whatIsMissing('vat_return', $adviser), 'they hold every permission it asks for');
+
+        self::assertFalse($this->ask($adviser, 'GET', "tax-workings/{$working}")->assertOk()->json('data.may_export'));
+        $this->ask($adviser, 'POST', "tax-workings/{$working}/workpaper")->assertForbidden()->assertJsonPath('error', 'outside_engagement');
+        self::assertSame(0, ReportExport::query()->withoutGlobalScopes()->count());
     }
 
     #[Test]

@@ -83,6 +83,8 @@ final class GuardrailBoundaryTest extends TestCase
         'app/Domain/Legal/DataRooms/RoomReleases.php' => ['api.v1.legal.entities.data-rooms.release' => ApprovalOperation::DOCUMENT_SHARE_EXTERNAL],
         'app/Domain/Legal/Status/StatusOverrides.php' => ['api.v1.legal.obligations.overrides.approve' => ApprovalOperation::STATUS_OVERRIDE],
         'app/Domain/Legal/Status/EvidenceRegister.php' => ['api.v1.legal.obligations.evidence.accept' => ApprovalOperation::EVIDENCE_ACCEPT],
+        'app/Providers/Intelligence/PlannedCashDecisions.php' => ['api.v1.analytics.cash-flow.assumptions.decide' => ApprovalOperation::PLANNED_CASH_APPROVE],
+        'app/Providers/Intelligence/BuyingDecisions.php' => ['api.v1.analytics.reorder.decisions.store' => ApprovalOperation::REORDER_APPROVE],
     ];
 
     /**

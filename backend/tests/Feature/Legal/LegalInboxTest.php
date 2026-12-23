@@ -342,6 +342,35 @@ final class LegalInboxTest extends TestCase
     }
 
     #[Test]
+    public function work_is_handed_on_by_whoever_may_give_it_out_and_offered_to_nobody_else(): void
+    {
+        $manager = $this->person([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $me = $this->person();
+        $duty = $this->owedOn('2027-01-10');
+        $mine = $this->given($duty, $me, $manager, 'Prepare the return');
+        $theirs = $this->given($duty, $manager, $manager, 'Find the receipt', kind: Task::OBLIGATION_EVIDENCE);
+        app(LegalEntityContext::class)->runUnscoped(
+            fn (): array => app(TaskBoard::class)->openFor($duty, Task::OBLIGATION_REVIEW, ['title' => 'Look at it again'], $manager),
+        );
+
+        self::assertSame([(int) $mine->id, false], [$this->inbox($me)['data'][0]['id'], $this->inbox($me)['data'][0]['may_hand_on']]);
+        self::assertTrue($this->inbox($manager)['data'][0]['may_hand_on']);
+        // The day of the law is there, so no reason stands in its place.
+        self::assertSame(['2027-01-10', null], [$this->inbox($me)['data'][0]['statutory_due_on'], $this->inbox($me)['data'][0]['deadline_absence']]);
+
+        // The page of the duty says the same of each piece of its work, one nobody has among them.
+        $on = fn (User $who): array => $this->actingAs($who)->getJson("/api/v1/legal/obligations/{$duty->id}")->assertOk()->json('data.assignees');
+        self::assertSame([false, false, false], array_column($on($me), 'may_hand_on'));
+        self::assertSame([true, true, true], array_column($on($manager), 'may_hand_on'));
+        self::assertSame([(int) $me->id, (int) $manager->id, null], array_column($on($me), 'assigned_to'));
+
+        // What is not offered is refused as well.
+        $this->actingAs($me)->postJson("/api/v1/legal/tasks/{$theirs->id}/assignment", ['assigned_to' => $me->id])->assertForbidden();
+        $this->actingAs($manager)->postJson("/api/v1/legal/tasks/{$theirs->id}/assignment", ['assigned_to' => $me->id])->assertOk();
+        self::assertSame([[], 2], [$this->inbox($manager)['data'], count($this->inbox($me)['data'])]);
+    }
+
+    #[Test]
     public function the_board_leaves_the_same_trail_with_the_company_and_what_it_said_before(): void
     {
         $manager = $this->person([Permissions::LEGAL_MANAGE_OBLIGATIONS]);

@@ -104,9 +104,6 @@ class PapersRepository {
 
   Future<Json> sources(int id) => _api.get('$_letters/$id/sources');
 
-  Future<List<Json>> people(int id) async =>
-      rowsOf((await _api.get('$_letters/$id/people'))['data']);
-
   /// A task belongs to the shared board; the letter it came from is read again.
   Future<Json> finishTask(int id, int task, Json told) async {
     await _api.patch('/legal/tasks/$task', body: {'state': 'done', ...told});

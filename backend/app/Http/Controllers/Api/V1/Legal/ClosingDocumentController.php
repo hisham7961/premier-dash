@@ -39,7 +39,7 @@ class ClosingDocumentController extends Controller
 
         $user = $this->user($request);
         $itemKey = $data['item_key'] ?? null;
-        $problems = $this->documents->problemsAttaching($period, $itemKey);
+        $problems = $this->documents->problemsAttaching($period, $itemKey, $user);
 
         if ($problems !== []) {
             return $this->refused($problems);

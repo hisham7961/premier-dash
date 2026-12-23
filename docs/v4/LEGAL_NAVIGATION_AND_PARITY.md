@@ -48,12 +48,12 @@ name further down.
 | 6 | Country builder | Countries & places, Rules | `/legal/jurisdictions`, `/legal/jurisdictions/:place`, `/legal/rules`, `/legal/rules/packs/:pack`, `/legal/rules/packs/:pack/write` | yes | yes | writing the law |
 | 7 | Legal intelligence engine | Rules, Official sources | `/legal/rules/versions/:version`, `/legal/sources`, `/legal/sources/:source` | yes | yes | writing the law |
 | 8 | Watching the law for changes | Official sources, Monitoring | `/legal/sources`, `/legal/sources/changes/:change`, `/legal/monitoring` | yes | yes | how the center is run |
-| 9 | Finding what a company owes | Compliance status | `/legal/status`, `/legal/status/:duty` | yes | yes | |
+| 9 | Finding what a company owes | What applies, Compliance status | `/legal/discovery`, `/legal/discovery/duties`, `/legal/status`, `/legal/status/:duty` | yes | yes | |
 | 10 | Tax compliance | Tax position, Other taxes, Tax ledger, Tax registrations, Registration limits, Tax settings | `/legal/tax-position`, `/legal/tax-position/reconciliation`, `/legal/tax-position/workings`, `/legal/tax-position/workings/:working`, `/legal/tax-position/alternatives`, `/legal/other-taxes`, `/legal/other-taxes/withholding`, `/legal/tax-ledger`, `/legal/tax-ledger/:register`, `/legal/tax-registrations`, `/legal/tax-registrations/standing`, `/legal/tax-registrations/matters`, `/legal/thresholds`, `/legal/tax` | yes | yes | tax settings |
 | 11 | Continuous audit | Financial audit | `/legal/audit`, `/legal/audit/checks/:check`, `/legal/audit/findings/:finding`, `/legal/audit/years/:year`, `/legal/audit/periods/:run` | yes | yes | |
 | 12 | Tax readiness and closing | Financial closing | `/legal/closing`, `/legal/closing/:period` | yes | yes | |
 | 13 | Filing and regulatory reports | Government filings | `/legal/filings`, `/legal/filings/:filing`, `/legal/filings/reports`, `/legal/filings/reports/:report`, `/legal/filings/adjustments`, `/legal/filings/forms`, `/legal/filings/forms/:form`, `/legal/filings/taxonomies`, `/legal/filings/taxonomies/:taxonomy`, `/legal/filings/connections` | yes | yes | setting up filing |
-| 14 | Across borders and between companies | Cross-border | `/legal/cross-border`, `/legal/cross-border/documents/:id`, `/legal/cross-border/classes/:id`, `/legal/cross-border/classifications`, `/legal/cross-border/presence`, `/legal/cross-border/related-parties`, `/legal/cross-border/related-parties/:id`, `/legal/cross-border/agreements`, `/legal/cross-border/agreements/:id`, `/legal/cross-border/transfer-pricing`, `/legal/cross-border/transfer-pricing/:id`, `/legal/cross-border/entities`, `/legal/cross-border/treaties` | yes | yes | |
+| 14 | Across borders and between companies | Cross-border | `/legal/cross-border`, `/legal/cross-border/documents/:id`, `/legal/cross-border/classes/:id`, `/legal/cross-border/classifications`, `/legal/cross-border/by-country`, `/legal/cross-border/by-country/records`, `/legal/cross-border/presence`, `/legal/cross-border/related-parties`, `/legal/cross-border/related-parties/:id`, `/legal/cross-border/agreements`, `/legal/cross-border/agreements/:id`, `/legal/cross-border/transfer-pricing`, `/legal/cross-border/transfer-pricing/:id`, `/legal/cross-border/entities`, `/legal/cross-border/treaties` | yes | yes | |
 | 15 | Industries | Industries | `/legal/industries`, `/legal/industries/coverage` | yes | yes | |
 | 16 | Products | Products & markets | `/legal/products`, `/legal/products/:id`, `/legal/products/files/:file`, `/legal/products/recalls`, `/legal/products/recalls/:recall`, `/legal/products/reports`, `/legal/products/reports/:report`, `/legal/products/parties` | yes | yes | |
 | 17 | Digital and technology | Digital & technology | `/legal/technology`, `/legal/technology/:module`, `/legal/technology/:module/records/:record`, `/legal/technology/:module/requirements/:requirement` | yes | yes | |
@@ -66,10 +66,10 @@ name further down.
 | 24 | Further areas of compliance | Controls & registers | `/legal/controls`, `/legal/controls/:module`, `/legal/controls/:module/records/:record`, `/legal/controls/:module/requirements/:requirement` | yes | yes | uploading a sanctions list |
 | 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/monitoring` | yes | yes | writing the law |
 | 26 | Status and evidence | Compliance status | `/legal/status`, `/legal/status/:duty` | yes | yes | |
-| 27 | AI legal workspace and memory | | No page yet: the server answers, neither client shows it | not yet | not yet | |
-| 28 | Advisers and the data room | Entities | `/legal/entities/:entity/access` says who may open a company. The pages for advisers, engagements and data rooms are not there yet | not yet | not yet | |
+| 27 | AI legal workspace and memory | Legal assistant | `/legal/workspace`, `/legal/workspace/history` | yes | yes | |
+| 28 | Advisers and the data room | Advisers, Data rooms | `/legal/advisors`, `/legal/advisors/:advisor`, `/legal/advisors/engagements`, `/legal/advisors/:entity/engagements/:engagement`, `/legal/data-room`, `/legal/data-room/:room`, `/legal/documents/:document/redacted-copy`, `/legal/portal`, `/legal/portal/reviews`, `/legal/portal/reviews/:review`, `/legal/portal/requests`, `/legal/portal/notes`, `/legal/portal/papers`, `/legal/portal/reports`, `/legal/portal/log`. Whoever has a link and no account opens `/invitation` or `/room` | yes | yes | redacting a document, opening an invitation, reading a room |
 | 29 | Guardrails | Guardrails | `/legal/guardrails`, `/legal/guardrails/decisions/:decision`, `/legal/guardrails/policies/:policy`, `/legal/guardrails/policies/:policy/write` | yes | yes | writing a policy |
-| 30 | The assistants working together | | No page yet: the server answers, neither client shows it | not yet | not yet | |
+| 30 | The assistants working together | Legal assistant | `/legal/workspace/reviews`, `/legal/workspace/reviews/:review` | yes | yes | |
 | 31 | Integration with the application | | No page of its own: alerts, tasks, search, dashboards, reports and records lead into the center | yes | yes | |
 | 32 | Security and separation of companies | Entities | `/legal/entities/:entity/access` | yes | yes | |
 | 33 | Reliability and watching over it | Monitoring | `/legal/monitoring`. What went wrong in the platform itself is under administration, at `/admin/errors`, on both clients | yes | yes | |
@@ -88,6 +88,8 @@ amounts they see there, the server decides for each.
 | `/legal` | `ControlTowerPage.vue` | `control_tower_screen.dart` | `legal.view` |
 | `/legal/status` | `StatusPage.vue` | `status_screen.dart` | `legal.view` |
 | `/legal/status/:duty` | `DutyPage.vue` | `duty_screen.dart` | `legal.view` |
+| `/legal/discovery` | `DiscoveryPage.vue` | `discovery_screen.dart` | `legal.view` |
+| `/legal/discovery/duties` | `WhatAppliesPage.vue` | `what_applies_screen.dart` | `legal.view` |
 
 ### Companies & governance
 
@@ -184,6 +186,8 @@ amounts they see there, the server decides for each.
 | `/legal/cross-border/documents/:id` | `CrossingPage.vue` | `crossing_screen.dart` | `legal.view` |
 | `/legal/cross-border/classes/:id` | `CrossingPage.vue` | `crossing_screen.dart` | `legal.view` |
 | `/legal/cross-border/classifications` | `SupplyKindsPage.vue` | `supply_kinds_screen.dart` | `legal.view` |
+| `/legal/cross-border/by-country` | `DealingsPage.vue` | `dealings_screen.dart` | `legal.view` |
+| `/legal/cross-border/by-country/records` | `DealingRecordsPage.vue` | `dealings_screen.dart` | `legal.view` |
 | `/legal/cross-border/presence` | `PresencePage.vue` | `presence_screen.dart` | `legal.view` |
 | `/legal/cross-border/related-parties` | `RelatedPartiesPage.vue` | `related_parties_screen.dart` | `legal.view` |
 | `/legal/cross-border/related-parties/:id` | `RelatedPartyPage.vue` | `related_party_screen.dart` | `legal.view` |
@@ -231,10 +235,34 @@ amounts they see there, the server decides for each.
 | `/legal/approvals/outside` | `OutsidePage.vue` | `outside_screen.dart` | `legal.view` |
 | `/legal/monitoring` | `MonitoringPage.vue` | `monitoring_screen.dart` | `legal.view` |
 
+### Advisors & data room
+
+| Address | On the web | On the phone | Asks for |
+|---|---|---|---|
+| `/legal/documents/:document/redacted-copy` | `RedactedCopyPage.vue` | web only: redacting a document | `legal.view`, `legal.manage_documents` |
+| `/legal/advisors` | `AdvisorsPage.vue` | `advisers_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/advisors/:advisor` | `AdvisorPage.vue` | `adviser_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/advisors/engagements` | `EngagementsPage.vue` | `advisers_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/advisors/:entity/engagements/:engagement` | `EngagementPage.vue` | `engagement_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/data-room` | `DataRoomsPage.vue` | `data_rooms_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/data-room/:room` | `DataRoomPage.vue` | `data_room_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/portal` | `PortalPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/reviews` | `PortalReviewsPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/reviews/:review` | `PortalReviewPage.vue` | `advice_screens.dart` |  |
+| `/legal/portal/requests` | `PortalRequestsPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/notes` | `PortalNotesPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/papers` | `PortalPapersPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/reports` | `PortalReportsPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/log` | `PortalLogPage.vue` | `portal_screen.dart` |  |
+
 ### AI legal workspace
 
 | Address | On the web | On the phone | Asks for |
 |---|---|---|---|
+| `/legal/workspace` | `WorkspacePage.vue` | `workspace_screen.dart` | `legal.view` |
+| `/legal/workspace/reviews` | `ReviewsPage.vue` | `executive_reviews_screen.dart` | `legal.view` |
+| `/legal/workspace/reviews/:review` | `ReviewPage.vue` | `executive_review_screen.dart` | `legal.view` |
+| `/legal/workspace/history` | `HistoryPage.vue` | `legal_history_screen.dart` | `legal.view` |
 | `/legal/officer` | `OfficerPage.vue` | `officer_screen.dart` | `legal.view` |
 | `/legal/officer/runs/:run` | `OfficerRunPage.vue` | `officer_run_screen.dart` | `legal.view` |
 
@@ -251,9 +279,9 @@ amounts they see there, the server decides for each.
 ## Only on the web
 
 The owner leaves room for the administration of sources and of credentials (§35). The first six are that, or
-the running of the center itself. The last is desk work, with a stack of papers and a spreadsheet. The second
-column is the name under which the phone's own list gives the same reason (`legalWebOnly` in
-`legal_modules.dart`).
+the running of the center itself. Entering a company and redacting a document are desk work, with papers
+and a spreadsheet at hand. The last two are for people who have a link and no account here. The second column
+is the name under which the phone's own list gives the same reason (`legalWebOnly` in `legal_modules.dart`).
 
 | Name | In `legalWebOnly` | What stays there | Why | What the phone has |
 |---|---|---|---|---|
@@ -264,6 +292,9 @@ column is the name under which the phone's own list gives the same reason (`lega
 | writing a policy | | Writing a guardrail policy, putting it in force, ending it, going back to an earlier version | It stops or lets through what everybody does | Every policy and decision, trying a version on past days, exceptions and their end |
 | uploading a sanctions list | | The list itself | It is a source, and a file from its publisher | Comparing names with the lists, and settling what was found |
 | entering a company | `onboarding` | Entering a company part by part, and taking in records, evidence or an accountant's books from a file | It is done with the documents at hand and a spreadsheet open | Every part of a company, what it lacks, and changes to it |
+| redacting a document | | Marking what is taken out of a document, and making the copy | The words are marked on the page itself, and what is left is read through once more before anybody else gets it | The copy with who made it, from which version and why, and putting it into a room |
+| opening an invitation | `invitation` | Choosing the password of an account nobody has signed in to yet | It is opened once, from a link somebody passed on. A browser asks nobody to install an app before they have an account | Inviting an adviser, the link to pass on, and taking it back |
+| reading a room | `room` | Reading the documents of a room with a link and no account | Whoever reads it has no account here and never will have, and the app begins with signing in | Making a room, releasing it, its links, its log and its end |
 
 ## Not on the phone yet
 

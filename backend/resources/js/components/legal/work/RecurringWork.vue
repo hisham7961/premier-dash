@@ -56,7 +56,7 @@ function lastOf({ last }) {
 const writing = ref(null);
 /** Whose it is. Chosen before anything else, because it decides who may be given the work. */
 const owner = ref('');
-const people = useResource((signal) => api.people(owner.value, signal));
+const people = useResource((signal) => api.holders({ kind: 'general', entity: owner.value }, signal));
 watch(owner, (id) => { if (id) people.load(); });
 
 function open(row = null) {

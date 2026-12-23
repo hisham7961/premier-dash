@@ -12,6 +12,7 @@ use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\ConsolidationGroup;
 use App\Models\Jurisdiction;
+use App\Models\Scopes\ConsolidationScope;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -265,7 +266,7 @@ final class ApprovalGate
             return [null, ['not_permitted']];
         }
 
-        return [$this->settle($row, Approval::WITHDRAWN, ApprovalEvent::WITHDRAWN, $by, $note, null), []];
+        return $this->settle($row, Approval::WITHDRAWN, ApprovalEvent::WITHDRAWN, $by, $note, null);
     }
 
     /**
@@ -295,7 +296,7 @@ final class ApprovalGate
             return [null, ['not_pending']];
         }
 
-        return [$this->settle($row, Approval::SUPERSEDED, ApprovalEvent::SUPERSEDED, $by, $note, null), []];
+        return $this->settle($row, Approval::SUPERSEDED, ApprovalEvent::SUPERSEDED, $by, $note, null);
     }
 
     /**
@@ -352,6 +353,21 @@ final class ApprovalGate
 
             return [$row->fresh(), []];
         });
+    }
+
+    /**
+     * Whether taking this one back would be let through now. For the page of the one approval: the
+     * module that owns the record may have to read a good deal to say so.
+     */
+    public function letsTakeBack(User $actor, Approval $given): bool
+    {
+        $rule = $this->rules->for($given->operation);
+
+        return $rule instanceof MayBeTakenBack
+            && ! $given->wasTakenBack()
+            && ! $given->wasConsumed()
+            && $this->mayTakeBack($actor, $given)
+            && $rule->mustStay($given) === [];
     }
 
     /** Whether this approval is this person's to take back: they gave it and could still, or they own the business. */
@@ -493,7 +509,9 @@ final class ApprovalGate
 
         $permission = ApprovalOperation::permissionFor($operation);
 
-        return $permission !== null && CompanyAuthority::holdsSomewhere($actor, $permission);
+        return $permission !== null
+            && CompanyAuthority::holdsSomewhere($actor, $permission)
+            && $actor->firstMissing(ApprovalOperation::alsoCosts($operation)) === null;
     }
 
     /**
@@ -547,11 +565,16 @@ final class ApprovalGate
 
     /**
      * Whether this person holds the permission this one request needs: everywhere, for the company it
-     * is about, or for every company behind its legal entity. Reading what is asked takes the same.
+     * is about, or for every company behind its legal entity. Reading what is asked takes the same, and
+     * where the request states figures that have a price of their own it takes that as well.
      */
     public function holdsItsPermission(User $actor, Approval $request): bool
     {
         $permission = ApprovalOperation::permissionFor($request->operation);
+
+        if (! $actor->is_owner && $actor->firstMissing(ApprovalOperation::alsoCosts($request->operation)) !== null) {
+            return false;
+        }
 
         return $actor->is_owner || ($permission !== null && match (true) {
             in_array($permission, $actor->grantedPermissionKeys(), true) => true,
@@ -618,6 +641,9 @@ final class ApprovalGate
             $problems[] = 'needs_a_stated_qualification';
         }
 
+        // Whoever prepared it may be named by both of the module's answers.
+        $problems = array_values(array_unique($problems));
+
         // Asked last and only of a request that could otherwise be decided: reading the record
         // again can mean reading a month of books.
         if ($problems === []) {
@@ -632,11 +658,16 @@ final class ApprovalGate
 
         $action = $status === Approval::APPROVED ? ApprovalEvent::APPROVED : ApprovalEvent::REJECTED;
 
-        return [$this->settle($row, $status, $action, $by, $note, $qualification), []];
+        return $this->settle($row, $status, $action, $by, $note, $qualification);
     }
 
     /**
      * Move a pending row to a decided status, and write its event, in one transaction.
+     *
+     * Two people answering at the same moment meet here. The first of them answers it, and the other
+     * is told that it waits no longer.
+     *
+     * @return array{0: Approval|null, 1: list<string>}
      */
     private function settle(
         Approval $row,
@@ -645,10 +676,14 @@ final class ApprovalGate
         ?User $by,
         ?string $note,
         ?string $qualification,
-    ): Approval {
+    ): array {
         $ttl = $status === Approval::APPROVED ? ApprovalOperation::ttlMinutes($row->operation) : null;
 
-        return DB::transaction(function () use ($row, $status, $action, $by, $note, $qualification, $ttl): Approval {
+        return DB::transaction(function () use ($row, $status, $action, $by, $note, $qualification, $ttl): array {
+            if (Approval::query()->whereKey($row->id)->lockForUpdate()->value('status') !== Approval::PENDING) {
+                return [null, ['not_pending']];
+            }
+
             $from = $row->status;
 
             $row->forceFill([
@@ -670,7 +705,7 @@ final class ApprovalGate
                 $rule->dropped($row, $by);
             }
 
-            return $row;
+            return [$row, []];
         });
     }
 
@@ -722,7 +757,13 @@ final class ApprovalGate
                 // What they had in front of them, where it is not what the request says: both are on record.
                 + ($digest === null || $digest === $row->payload_digest ? [] : ['seen_digest' => $digest]),
             actor: $actor,
-            companyId: $row->company_id === null ? null : (int) $row->company_id,
+            companyId: match (true) {
+                $row->company_id !== null => (int) $row->company_id,
+                // Under the company at its head, like everything else about a group. Under no company it
+                // would be told to everybody who may read the trail.
+                $row->consolidation_group_id !== null => (int) ConsolidationGroup::query()->withoutGlobalScope(ConsolidationScope::class)->whereKey($row->consolidation_group_id)->value('company_id'),
+                default => null,
+            },
         );
     }
 }

@@ -271,6 +271,7 @@ Json paper([Json over = const {}]) => {
     'clauses': <Json>[],
     'clauses_looked_for': <String>[],
     'links': <Json>[],
+    'relied_on_for': {'entries': <Json>[], 'withheld': 0},
     'same_file_as': <Json>[],
     'access_history': <Json>[],
     ...over,

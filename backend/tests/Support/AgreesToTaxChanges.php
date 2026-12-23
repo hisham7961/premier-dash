@@ -7,6 +7,7 @@ namespace Tests\Support;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Models\Approval;
+use App\Models\LegalEntityCompany;
 use App\Models\User;
 use Illuminate\Testing\TestResponse;
 
@@ -24,6 +25,11 @@ trait AgreesToTaxChanges
         Permissions::TAX_MANAGE_SETTINGS, Permissions::TAX_MANAGE_REGISTRATIONS,
     ];
 
+    /** What somebody needs who keeps an entity's registrations for tax. */
+    private const KEEPS_TAX_REGISTRATIONS = [
+        Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_MANAGE_REGISTRATIONS,
+    ];
+
     /**
      * Asked by one and agreed to by another. Whoever asked is signed in again afterwards.
      *
@@ -38,6 +44,20 @@ trait AgreesToTaxChanges
         return $asked;
     }
 
+    /** Somebody else who holds that permission for the entity's companies agrees to the last registration that waits. */
+    private function agreeToTheRegistration(): TestResponse
+    {
+        $waiting = Approval::query()->withoutGlobalScopes()->forOperation(ApprovalOperation::TAX_REGISTRATION_CHANGE)
+            ->where('status', Approval::PENDING)->latest('id')->firstOrFail();
+        $companies = LegalEntityCompany::query()->withoutLegalEntityScope()
+            ->where('legal_entity_id', $waiting->legal_entity_id)->pluck('company_id')->map(static fn (mixed $id): int => (int) $id)->all();
+        $colleague = $this->userWith([
+            Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_APPROVE_SETTINGS,
+        ], $companies);
+
+        return $this->sayYes($colleague, '/api/v1/legal/approvals/'.$waiting->id.'/approval', $waiting);
+    }
+
     /** Somebody else who holds that permission for the company agrees to the last change that waits. */
     private function agreeToWhatWaits(): TestResponse
     {
@@ -47,7 +67,12 @@ trait AgreesToTaxChanges
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_APPROVE_SETTINGS,
         ], [(int) $waiting->company_id]);
 
-        $answer = $this->callAs($colleague, 'POST', '/api/v1/tax/changes/'.$waiting->id.'/approval', ['seen_digest' => $waiting->payload_digest])->assertOk();
+        return $this->sayYes($colleague, '/api/v1/tax/changes/'.$waiting->id.'/approval', $waiting);
+    }
+
+    private function sayYes(User $colleague, string $at, Approval $waiting): TestResponse
+    {
+        $answer = $this->callAs($colleague, 'POST', $at, ['seen_digest' => $waiting->payload_digest])->assertOk();
 
         // The next call is made by whoever the test says, and not by whoever agreed.
         $this->withoutHeader('Authorization');

@@ -98,6 +98,8 @@ return static function (LegalDemoWorld $world): void {
         $clerk = $this->person('Example tax accountant', 'tax.accountant@example.test', [
             Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_MANAGE_ENTITIES,
             Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::REPORTS_VIEW, Permissions::REPORTS_VIEW_COMBINED, Permissions::REPORTS_EXPORT,
+            Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_MANAGE_REGISTRATIONS,
+            Permissions::TAX_PREPARE_CALCULATIONS, Permissions::TAX_PREPARE_RETURNS, Permissions::TAX_EXPORT,
         ]);
         $clerk->legalEntities()->sync(array_map(static fn (LegalEntity $one): int => (int) $one->id, array_values($this->entities)));
         /** Somebody who has just typed their password. */

@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api_client.dart';
+import '../../../data/legal_choices.dart';
 import '../../../l10n/country_names.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
@@ -619,7 +620,7 @@ class RecordForms {
 
     final [places, people, decisions, formsOfCompany] = await Future.wait([
       desk.record.jurisdictions(),
-      desk.record.people(),
+      LegalChoices(desk.auth.api).holders('lifecycle_stage', entity: desk.company['id']),
       desk.record.decisions(state: 'recorded'),
       _formsOfCompany(),
     ]);
@@ -707,7 +708,10 @@ class RecordForms {
           if (company['id'] != desk.company['id']) _record(strings, company),
       ], when: saysWhether ? (answers) => (answers['is_entity'] as Choice?)?.sent == true : null),
       'user' when offered.people.isEmpty => null,
-      'user' => choice([for (final person in offered.people) _record(strings, person)]),
+      'user' => choice([
+        for (final (id, name, signIn) in peopleChoices(offered.people))
+          Choice(id, name, detail: signIn, sent: int.parse(id)),
+      ]),
       'rule_version' => null,
       _ => Box.words(key, label, required: required),
     };

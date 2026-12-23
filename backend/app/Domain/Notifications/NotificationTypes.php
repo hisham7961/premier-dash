@@ -314,8 +314,8 @@ final class NotificationTypes
             self::LEGAL_CLOSING_UNFINISHED => [
                 'name' => 'Closing not finished',
                 'name_ar' => 'إقفال لم يكتمل',
-                // The key that runs a close: who opens a period, asks for what is missing and records it.
-                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                // Whoever prepares a close: who opens a period, asks for what is missing and records it.
+                'permission' => Permissions::LEGAL_PREPARE_CLOSING,
                 'configurable' => true,
                 'thresholds' => ['threshold_days'],
                 'description' => 'A filing is due within 30 days, or fewer if you say so, and the closing it is made from still has open steps or missing information.',

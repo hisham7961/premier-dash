@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/legal_choices.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
@@ -424,27 +425,26 @@ class _Source {
 
   Widget _reader() {
     final reader = mapOf(source['reader']);
-    final people = rowsOf(meta['possible_readers']);
 
     return _decided(
       _w('reader'),
       reader['name'] == null ? _w('nobody') : named(reader['name']),
       acts: [
-        if (desk.keepsSources && people.isNotEmpty)
+        if (desk.keepsSources)
           RecordAct.asking(
             _w('nameReader'),
-            () => FormSheet(
-              title: _w('nameReader'),
-              body: _w('nameReaderBody'),
-              action: strings('app.save'),
-              held: {'person': reader['id'] == null ? null : '${reader['id']}'},
-              asks: (_) => [
-                FormAsk.choice('person', _w('person'), [
-                  for (final one in people) ('${one['id']}', named(one['name']), null),
-                ]),
-              ],
-              send: (answers) =>
-                  desk.law.nameReader(id, int.tryParse('${answers['person']}')).then((_) => true),
+            // Whoever is told of a change decides what becomes of it, so only they can be named.
+            () => LoadedSheet<List<Json>>(
+              load: () => LegalChoices(desk.auth.api).holders('source_review'),
+              builder: (_, people) => FormSheet(
+                title: _w('nameReader'),
+                body: _w('nameReaderBody'),
+                action: strings('app.save'),
+                held: {'person': reader['id'] == null ? null : '${reader['id']}'},
+                asks: (_) => [FormAsk.choice('person', _w('person'), peopleChoices(people))],
+                send: (answers) =>
+                    desk.law.nameReader(id, int.tryParse('${answers['person']}')).then((_) => true),
+              ),
             ),
           ),
       ],

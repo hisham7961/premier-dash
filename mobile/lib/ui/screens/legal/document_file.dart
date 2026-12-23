@@ -48,6 +48,33 @@ class PaperFile extends PaperPart {
     );
   }
 
+  /// The copies made of it with words taken out. Making one stays at a desk, where they are marked
+  /// in the text.
+  ({String title, String? said, List<Widget> children}) redactedCopies() => (
+    title: strings('legal.redaction.copies'),
+    said: null,
+    children: [
+      for (final copy in rowsOf(paper['redacted_copies']))
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LinkText(
+                titleOf(strings, copy) ?? w('nameWithheld'),
+                onTap: () =>
+                    openPage<void>(context, DocumentScreen(desk: desk, id: idOf(copy['id']))),
+              ),
+              ProseText(
+                strings('legal.redaction.madeOn', {'date': dayOf(copy['made_at'])}),
+                style: textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
+
   /// What each hold that has ended was for, and what ended it. That a reason is withheld is said
   /// once.
   List<Widget> _pastHolds() {

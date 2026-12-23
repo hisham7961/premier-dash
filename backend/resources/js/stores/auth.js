@@ -8,7 +8,7 @@
 
 import { defineStore } from 'pinia';
 import { auth as authApi } from '../api/endpoints.js';
-import { setToken, getToken, setRequestEntity, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
+import { setToken, getToken, setForbiddenHandler, setRequestEntity, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
 import { setLocale } from '../i18n/index.js';
 import { remainingMs } from '../lib/session.js';
 import { engagementFor } from '../lib/outsider.js';
@@ -17,6 +17,9 @@ import { useFilterStore } from './filters.js';
 
 /** How old the number beside the legal center may grow before the way to another page asks for it again. */
 const WAITING_KEEPS_MS = 15 * 60_000;
+
+/** The reading of an adviser's engagements that is under way, if any. */
+let rereading = null;
 
 export const useAuthStore = defineStore('auth', {
     /*
@@ -93,6 +96,8 @@ export const useAuthStore = defineStore('auth', {
         async bootstrap() {
             setUnauthenticatedHandler(() => this.forceSignOut('expired'));
             setRequestEntity(() => (this.engagement?.state === 'standing' ? this.engagement.entity.id : null));
+            // Reading them can be refused too, and must not wait for its own end: no page would ever be told.
+            setForbiddenHandler((error, path) => (path === '/auth/me' ? null : this.rereadEngagements()));
             this.endsAt = tokenExpiresAt();
 
             if (!getToken()) {
@@ -118,6 +123,21 @@ export const useAuthStore = defineStore('auth', {
             if (this.user?.preferences?.locale) setLocale(this.user.preferences.locale);
             this.confineSelection();
             return this.user;
+        },
+
+        /**
+         * An engagement can end, or open less, while its adviser reads, and a refusal is how that is
+         * heard of. The requests of one page are refused together, so one reading answers for them all.
+         */
+        rereadEngagements() {
+            if (!this.isFromOutside) return null;
+            rereading ??= authApi.me()
+                // Whoever signed out meanwhile is not brought back by an answer that was on its way.
+                .then(({ user }) => { if (user?.id === this.user?.id) this.user = user; })
+                .catch(() => {})
+                .finally(() => { rereading = null; });
+
+            return rereading;
         },
 
         /** The pages that list what waits are told how much it is, so the menu takes it from them. */
