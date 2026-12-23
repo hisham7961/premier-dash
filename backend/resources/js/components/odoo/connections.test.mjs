@@ -140,7 +140,8 @@ test('every call from the Odoo page addresses the selected account', () => {
     /*
      * The ten calls that used to pass the constant. Each is matched with whatever it is
      * given, and the argument has to be the selected account's id — not a literal, and not
-     * something computed from the list's position.
+     * something computed from the list's position. `asked` is that id as it was when the reader
+     * pressed: the answer belongs to it, whichever account they have opened since.
      */
     const calls = [
         'updateOdoo', 'installKey', 'clearKey', 'switchProvider', 'testOdoo', 'capabilities',
@@ -152,6 +153,13 @@ test('every call from the Odoo page addresses the selected account', () => {
         assert.ok(found.length > 0, `the page no longer calls ${call} at all`);
 
         for (const [, argument] of found) {
+            if (argument.trim() === 'asked') {
+                const before = ODOO_PAGE.slice(0, ODOO_PAGE.indexOf(`admin.${call}(asked`));
+                assert.match(before.slice(before.lastIndexOf('async function')), /const asked = selectedId\.value;/);
+
+                continue;
+            }
+
             assert.match(
                 argument.trim(),
                 /^selectedId\.value$/,

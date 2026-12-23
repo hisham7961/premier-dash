@@ -129,9 +129,9 @@ test('a place is signed for by somebody who says what qualifies them, and only w
     const places = { data: [placeOnRecord(), unread, placeOnRecord({ state: 'unknown', jurisdiction: { id: 3, code: 'AE-DU', level: 'emirate', name: 'Dubai', name_ar: 'دبي', country_code: 'AE' }, sources: { total: 0, accepted: 0 }, texts: { unverified: 0, human_verified: 0 } })] };
 
     await list({ '/legal/sources/coverage': places, 'POST /legal/sources/coverage/1/certify': { data: {} } }, { permissions: ['legal.view', 'legal.approve_rules'] }, async (page) => {
-        assert.match(page.text(), /Kuwait\n2 sources\n1 of 2\nNot signed/);
-        assert.match(page.text(), /United Arab Emirates\n2 sources\n0 of 2\nNot signed/);
-        assert.match(page.text(), /Dubai\nNo source\nNo text\nNothing on record/);
+        assert.match(page.text(), /Kuwait\nRules approved[^\n]*\n2 sources\n1 of 2\nNot signed/);
+        assert.match(page.text(), /United Arab Emirates\nRules approved[^\n]*\n2 sources\n0 of 2\nNot signed/);
+        assert.match(page.text(), /Dubai\nRules approved[^\n]*\nNo source\nNo text\nNothing on record/);
         assert.equal(page.all('button').filter((piece) => piece.text() === 'Sign').length, 1);
 
         await page.click('Sign for Kuwait');
@@ -144,6 +144,7 @@ test('a place is signed for by somebody who says what qualifies them, and only w
 test('a source is added for a place, which brings its country with it, and a refusal is said in words', async () => {
     let tries = 0;
     await list({
+        '/legal/authorities': { data: [] },
         'POST /legal/sources': () => ((tries += 1) === 1
             ? refused(422, [{ code: 'address_not_public', en: 'This address is not a public one.', ar: 'هذا العنوان ليس عامًا.' }])
             : { data: source({ id: 30 }) }),
@@ -344,7 +345,7 @@ test('each step is followed or left with a reason, and one that was decided says
 
     await opened(whole, { 'POST /legal/changes/5/recommendations/2/reject': { data: {} } }, { permissions: ['legal.view', 'legal.approve_rules'] }, async (page) => {
         assert.match(page.text(), /Standard rate of sales tax \(example\)\nRead this rule again\. It quotes Article 2\. Its rate is 5%\./);
-        assert.match(page.text(), /Followed\nChange this rule\.[^\n]*\nThe rate becomes 7 percent\.\nIt asks for a rate of 7%\.\nDecided by Example owner on Dec 22, 2026, [^\n]*2027\.04/);
+        assert.match(page.text(), /Followed\nChange this rule\.[^\n]*\nThe rate becomes 7 percent\.\nIt asks for a rate of 7%\.\nDecided by Example owner on Dec 22, 2026\nWritten as draft 2027\.04\./);
 
         await page.click('Leave it: Standard rate of sales tax (example)');
         await page.fill('Why', 'The rule says so already.');
@@ -507,7 +508,7 @@ test('a change that was refused leaves nothing to do, and one that is not there 
     assert.match(text, /Refused by Example owner on Dec 22, 2026\nOnly the layout moved\./);
     assert.doesNotMatch(text, /Propose something else|Record the new text\n|Follow\n/);
 
-    assert.match(await opened(() => refused(404)), /Official sources\nThis change is not on record/);
+    assert.match(await opened(() => refused(404)), /Official sources\nChanged text\nThis change is not on record/);
 });
 
 /* ── In Arabic ─────────────────────────────────────────────────────────────────────────── */

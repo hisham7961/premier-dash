@@ -229,14 +229,14 @@ test('a colleague is asked by name, and a bank is not asked for the same thing a
     await visit('/legal/closing/11', { [at]: whole(november), [`${at}/missing-data/people`]: people, [`POST ${at}/missing-data`]: { data: {} } }, {}, async (page) => {
         await page.click('Ask for something');
         inOrder(page.text(), 'Ask a colleague', 'Example colleague (second@example.test)', 'Or who else has it');
-        await page.fill('Ask a colleague', 3);
+        await page.fill('Ask a colleague', '3');
         assert.ok(!page.text().includes('Or who else has it'), 'one question is asked of one of them');
         await sayWhat(page);
         await page.fill('Needed by', '2099-01-10');
         await press(page, 'Add to the list');
 
         assert.deepEqual(written(page), [[`POST ${at}/missing-data`, {
-            subject: 'A statement', subject_ar: 'كشف', affects: 'The balance', affects_ar: 'الرصيد', asked_of: 3, due_on: '2099-01-10', blocking: true,
+            subject: 'A statement', subject_ar: 'كشف', affects: 'The balance', affects_ar: 'الرصيد', asked_of: '3', due_on: '2099-01-10', blocking: true,
         }]]);
     });
 });

@@ -110,7 +110,7 @@ test('what nothing is recorded about is in no share, is not called late, and is 
 
     await status(report, {}, async (page) => {
         assert.match(page.text(), /1 of the 2 duties that apply/);
-        assert.match(page.text(), /Looked back on Dec 21, 2026 as far as Dec 1, 2024/);
+        assert.match(page.text(), /Looked back on Dec 21, 2026 as far as Dec 01, 2024/);
         assert.match(page.text(), /Nothing is recorded about 1 duty of an earlier period\./);
         assert.match(page.text(), /For 3 more, nobody can say whether they were asked for\./);
         assert.ok(!page.text().includes('Q1 2025'));

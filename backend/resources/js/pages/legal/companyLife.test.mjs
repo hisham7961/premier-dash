@@ -15,6 +15,7 @@ const named = (key, name, name_ar = `${name} بالعربية`) => ({ key, name,
 const NEEDS = {
     paper: ['A document that shows it was done', 'مستند يثبت إتمامها', []], registered_decision: ['A decision the registrar entered', 'قرار قيَّده السجل', ['incorporation']],
     ended_registration: ['A registration that was ended', 'تسجيل انتهى', []], open_account: ['The account the bank opened', 'الحساب الذي فتحه البنك', []],
+    registration: ['A registration that stands', 'تسجيل قائم', []],
 };
 const STATUS = {
     waiting: ['Not started', 'لم تبدأ'], in_progress: ['Under way', 'قيد التنفيذ'], blocked: ['Held up', 'متوقفة'], awaiting_proof: ['Waiting for its paper', 'بانتظار مستندها'],

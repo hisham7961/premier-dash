@@ -390,7 +390,7 @@ test('books kept outside Odoo keep their own currency and what could not be read
     // An adviser reads its files. No engagement opens its months, and asking for them would go on the
     // log of what somebody from outside tried to reach.
     const adviser = await visit('/legal/entities/1/money?entity=1', { ...answers, '/auth/me': fromOutside(['corporate'], 'finance.view') }, {}, (page) => {
-        assert.deepEqual(page.asked.map(({ path }) => path).filter((path) => path.includes('/books')), ['/legal/entities/1/books']);
+        assert.deepEqual(page.asked.map(({ path }) => path).filter((path) => path.includes('/books')), ['/legal/entities/1/books', '/legal/entities/1/books/2']);
     });
     assert.match(adviser, /Books kept outside Odoo/);
 });

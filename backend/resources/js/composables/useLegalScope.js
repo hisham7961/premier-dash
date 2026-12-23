@@ -16,6 +16,12 @@ import { useResource } from './useResource.js';
 export const fromTheFirstPage = (query) => Object.fromEntries(Object.entries(query).filter(([name]) => !/(^|\.)page$/.test(name)));
 
 /**
+ * Choices whose address has not arrived yet. Until it has, the address names the entity just left, and a
+ * part of the page that is drawn in the meantime would choose that one again.
+ */
+let onTheirWay = 0;
+
+/**
  * The entity being read, kept from page to page.
  *
  * `?entity=7` in the address chooses it, so a link from a task or an alert opens on the entity it
@@ -37,7 +43,7 @@ export function useLegalEntity() {
 
     // Following a link out of the page changes the address before the page is gone. The record it
     // leads to chooses its own company.
-    watch(() => route.query.entity, (named) => { if (route.path === here) take(named); }, { immediate: true, flush: 'sync' });
+    watch(() => route.query.entity, (named) => { if (route.path === here && onTheirWay === 0) take(named); }, { immediate: true, flush: 'sync' });
 
     directory.ensure();
     watch(() => filters.companies, () => directory.ensure());
@@ -48,7 +54,9 @@ export function useLegalEntity() {
         /** One of them by its number, or `all`. Another company's list starts again from its first page. */
         choose(chosen) {
             take(String(chosen));
-            router.replace({ query: { ...fromTheFirstPage(route.query), entity: chosen } });
+            onTheirWay += 1;
+
+            return router.replace({ query: { ...fromTheFirstPage(route.query), entity: chosen } }).finally(() => { onTheirWay -= 1; });
         },
     };
 }

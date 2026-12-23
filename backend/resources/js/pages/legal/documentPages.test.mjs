@@ -189,7 +189,7 @@ test('a clause is quoted with its place, what was not found is named, and only a
     const clauses = [readClause(), readClause({ id: 9, clause: 'penalty', risky: true, review_state: 'confirmed', stated_on: null, stated_days: null, quote: 'Damages of 2% a week.' }),
         readClause({ id: 10, clause: 'termination', found: false, quote: null })];
 
-    const text = await record(paper({ classification: 'contract', expiry: ends(), expires_on: null, clauses }));
+    const text = await record(paper({ classification: 'contract', expiry: ends(), expires_on: null, clauses }), {}, undefined, { '/ai/capabilities': { data: {} } });
 
     assert.match(text, /Automatic renewal\nThis Agreement renews[^\n]*\nClause 1\.2: Page 1, line 8\nDate in the clause: Jul 10, 2027\nPeriod in the clause: 90 days/);
     assert.match(text, /Penalty\nPossible risk/);
