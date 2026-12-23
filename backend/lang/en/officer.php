@@ -339,6 +339,8 @@ return [
         'ReevaluateLegalEntity' => 'Working out duties again under a new rule',
         'RenewLicences' => 'Looking at licences that are about to end',
         'RunBooksAudit' => 'Going through the books',
+        'CarryLegalAudit' => 'Looking back over past years',
+        'LookBackAtDuties' => 'Placing the duties of earlier periods',
         'WatchLegalEntity' => 'A scheduled look at an entity',
         'CarryOutwardAct' => 'Doing something outside that was approved',
         'RunLegalOfficer' => 'The legal officer\'s run',

@@ -8,9 +8,11 @@ use App\Domain\Access\LinkSecret;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\Reauthentication;
 use App\Domain\Access\StrongReauthentication;
+use App\Domain\Access\TwoPeople;
 use App\Models\AccountRecovery;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -62,20 +64,37 @@ final class Recoveries
     }
 
     /**
-     * How many people could be the second person: neither the one who opens it nor the one it is about.
+     * How many people could be the second person: neither the one who opens it nor the one it is about,
+     * and nobody whose account whoever opens it could sign in to.
      */
     private function couldAgree(User $subject, User $by): int
     {
-        return count(array_diff($this->whoCan(), [(int) $subject->id, (int) $by->id]));
+        return $this->whoCan()
+            ->reject(static fn (User $one): bool => $one->is($subject) || $one->is($by) || TwoPeople::whyNot($one, [(int) $by->id]) !== null)
+            ->count();
+    }
+
+    /**
+     * How many others could let this one back in: one opens it and another agrees. Two accounts of
+     * which one is the other's to sign in to are one person here as well.
+     */
+    public function couldLetBackIn(User $person): int
+    {
+        $others = $this->whoCan()->reject(static fn (User $one): bool => $one->is($person));
+        $twoOfThem = $others->contains(static fn (User $opens): bool => $others->contains(
+            static fn (User $agrees): bool => ! $agrees->is($opens) && TwoPeople::whyNot($agrees, [(int) $opens->id]) === null,
+        ));
+
+        return $twoOfThem ? $others->count() : min(1, $others->count());
     }
 
     /**
      * Everybody who can let somebody back in or agree to it now: they have the permission, and a second
      * factor to prove themselves with.
      *
-     * @return list<int>
+     * @return Collection<int, User>
      */
-    public function whoCan(): array
+    private function whoCan(): Collection
     {
         return User::query()
             ->where('is_active', true)
@@ -84,9 +103,7 @@ final class Recoveries
             ->with(['role.permissions', 'permissionOverrides'])
             ->get()
             ->filter(self::may(...))
-            ->map(static fn (User $one): int => (int) $one->id)
-            ->values()
-            ->all();
+            ->values();
     }
 
     /** Whether this person can let somebody back in now. */

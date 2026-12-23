@@ -9,6 +9,7 @@ use App\Domain\Access\Recovery\IdentityCheck;
 use App\Domain\Access\Recovery\Recoveries;
 use App\Domain\Access\Recovery\RecoveryTerms;
 use App\Domain\Access\Recovery\SecondPerson;
+use App\Domain\Access\TwoPeople;
 use App\Models\AccountRecovery;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -62,6 +63,8 @@ final readonly class RecoveryView
     {
         $against = $this->recoveries->againstALink($recovery, $reader);
         $waits = $recovery->stateNow() === AccountRecovery::WAITING;
+        $isTheirs = $waits && ! in_array((int) $reader->id, [(int) $recovery->opened_by, (int) $recovery->user_id], true);
+        $samePerson = $isTheirs ? TwoPeople::whyNot($reader, [(int) $recovery->opened_by]) : null;
 
         return $this->row($recovery) + [
             'identity' => [
@@ -80,8 +83,11 @@ final readonly class RecoveryView
             'may' => [
                 'make_link' => $against === null,
                 'withdraw' => $recovery->isOpen(),
-                'answer' => $waits && ! in_array((int) $reader->id, [(int) $recovery->opened_by, (int) $recovery->user_id], true),
+                'answer' => $isTheirs,
+                'agree' => $isTheirs && $samePerson === null,
             ],
+            // Why it is not theirs to agree to. Turning it down stays open to them.
+            'no_agreement_because' => $samePerson === null ? null : Refusal::sentences([$samePerson], self::WORDS)[0],
             // Only where it says something to do about it. That it is over is said by the state.
             'no_link_because' => $against === null || $against === 'already_over' ? null : Refusal::sentences([$against], self::WORDS)[0],
             'digest' => $waits ? $this->digest($recovery) : null,
@@ -124,7 +130,7 @@ final readonly class RecoveryView
             'words' => ['least' => IdentityCheck::LEAST_WORDS, 'most' => IdentityCheck::MOST_WORDS],
             // Without one of their own they can open nothing, and the page says so before the form does.
             'has_second_factor' => $reader->hasTwoFactorEnabled(),
-            'others_who_can' => count(array_diff($this->recoveries->whoCan(), [(int) $reader->id])),
+            'others_who_can' => $this->recoveries->couldLetBackIn($reader),
         ];
     }
 

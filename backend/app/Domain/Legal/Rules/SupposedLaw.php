@@ -26,7 +26,7 @@ use Closure;
  */
 final class SupposedLaw
 {
-    private const ABOUT = [RuleOutcome::RATE, RuleOutcome::EXEMPTION, RuleOutcome::PROFIT_DIVISION];
+    private const ABOUT = [RuleOutcome::RATE, RuleOutcome::EXEMPTION, RuleOutcome::PROFIT_DIVISION, RuleOutcome::DOUBLE_TAX_RELIEF];
 
     private static ?self $supposed = null;
 

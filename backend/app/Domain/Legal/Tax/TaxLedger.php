@@ -149,7 +149,18 @@ abstract class TaxLedger
      * @param  array<string, mixed>  $input
      * @return list<string>
      */
-    protected function furtherProblemsWith(array $input): array
+    protected function furtherProblemsWith(array $input, LegalEntity $entity): array
+    {
+        return [];
+    }
+
+    /**
+     * What an entry of this register holds beside its claim, as its columns keep it.
+     *
+     * @param  array<string, mixed>  $input  already found to have no problems
+     * @return array<string, mixed>
+     */
+    protected function besides(array $input): array
     {
         return [];
     }
@@ -681,6 +692,7 @@ abstract class TaxLedger
             $figure => (string) BigDecimal::of(trim((string) $input[$figure]))->toScale(self::DECIMAL_PLACES),
             'currency_code' => strtoupper(trim((string) $input['currency_code'])),
             ...$claim,
+            ...$this->besides($input),
             'supersedes_id' => $supersedes,
             'status' => $class::PROPOSED,
             'proposed_by' => (int) $by->id,
@@ -808,12 +820,12 @@ abstract class TaxLedger
             ...$problems,
             ...$this->figureProblemsWith($figure, trim((string) $input[$figure])),
             ...$this->periodProblemsWith($entity, (string) $input['period_from'], (string) $input['period_to']),
-            ...$this->furtherProblemsWith($input),
+            ...$this->furtherProblemsWith($input, $entity),
         ];
     }
 
     /** @return list<string> */
-    private function figureProblemsWith(string $column, string $written): array
+    protected function figureProblemsWith(string $column, string $written): array
     {
         // Plain digits, checked as text before anything parses it: `1e999999999` is a readable
         // number to a decimal library and an exhausted process to the server that expands it.

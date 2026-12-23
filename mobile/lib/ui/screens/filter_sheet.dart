@@ -122,10 +122,10 @@ class ScopePill extends StatelessWidget {
             icon: const UprightIcon(Icons.business_rounded, size: 18),
             style: TextButton.styleFrom(
               padding: EdgeInsetsDirectional.symmetric(horizontal: compact ? 6 : 8),
-              visualDensity: VisualDensity.compact,
+              visualDensity: const VisualDensity(horizontal: -2, vertical: -1),
             ),
+            // No node of its own: the button is what has to say it.
             label: Semantics(
-              container: true,
               label: spoken,
               child: ExcludeSemantics(
                 child: ConstrainedBox(

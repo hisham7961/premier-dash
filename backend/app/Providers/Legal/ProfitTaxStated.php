@@ -33,6 +33,7 @@ final readonly class ProfitTaxStated implements TaxOnProfit
         private RuleWorkings $workings,
         private ReadableBooks $books,
         private CreditsApplied $credits,
+        private CorporateTaxComputation $onProfit,
     ) {}
 
     /**
@@ -106,7 +107,7 @@ final readonly class ProfitTaxStated implements TaxOnProfit
             'rule_version_ids' => $working->ruleVersionIds(),
             'credits' => $this->credits->against(
                 $entity, TaxType::CORPORATE_INCOME, $from, $to, $charge, $working->currency, new TaxDisclosure(recorded: true, modelled: true),
-                (int) $own->id, array_slice($places->ids(), 1),
+                (int) $own->id, array_slice($places->ids(), 1), $this->onProfit->abroad($working, $places, $own, $entity, $book),
             ),
             'places' => array_map(static fn (Jurisdiction $place): array => [
                 'jurisdiction' => ['id' => (int) $place->id, 'name' => (string) $place->name, 'name_ar' => $place->name_ar],

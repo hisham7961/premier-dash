@@ -91,6 +91,7 @@ class ReviewScreen extends StatelessWidget {
           lines: [subjectLine(context, review['subject'])],
         ),
         ?_moved(strings, review),
+        ?_closed(strings, review),
         _asked(context, review),
         _said(context, review),
         FoldedParts([
@@ -150,6 +151,16 @@ class ReviewScreen extends StatelessWidget {
       title: strings(title),
       lines: [if (body != null) strings(body)],
     );
+  }
+
+  /// Why it is no longer theirs to answer: the engagement it was asked under is over, or the one they
+  /// have now does not open what it is about.
+  Widget? _closed(Strings strings, Json review) {
+    final why = [for (final one in rowsOf(review['cannot_answer'])) ?saidIn(strings, one)];
+
+    return why.isEmpty
+        ? null
+        : NoteBox(tone: Urgency.warning, title: strings('legal.portal.review.closed'), lines: why);
   }
 
   Widget _asked(BuildContext context, Json review) {
@@ -254,6 +265,9 @@ class ReviewScreen extends StatelessWidget {
                 )
                 case final line?)
               ProseText(line, style: Theme.of(context).textTheme.bodySmall),
+            // Why it was taken back, or that nothing opened the record to them when they answered.
+            for (final note in [review['taken_back_because'], review['given_outside']])
+              if (saidIn(strings, note) case final said?) ProseText(said),
             if (open)
               for (final why in cannot) ProseText(why),
           ],
@@ -420,7 +434,7 @@ class RequestScreen extends StatelessWidget {
 
     return Panel(
       title: t('answerIs'),
-      note: answered ? null : t('noAnswer'),
+      note: answered ? null : saidIn(strings, request['taken_back_because']) ?? t('noAnswer'),
       rows: [
         if (answered)
           PanelRow(

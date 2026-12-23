@@ -66,7 +66,7 @@ final class TaxPeriodResults extends TaxLedger
         return ['basis', 'basis_ar'];
     }
 
-    protected function furtherProblemsWith(array $input): array
+    protected function furtherProblemsWith(array $input, LegalEntity $entity): array
     {
         $tax = (string) $input['tax_type'];
 
