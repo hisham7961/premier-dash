@@ -24,6 +24,7 @@ return [
         'the_company_is_not_linked_to_this_entity_by_a_verified_link' => 'That company is not linked to this legal entity, or the link has not been verified yet.',
         'the_product_is_not_in_this_company_s_books' => 'That product is not in this company\'s books.',
         'the_market_is_not_on_record' => 'That country is not on record. Add it under countries first.',
+        'another_company_keeps_this_file' => 'This product already has a file for that country in that role, kept by another company of the same legal entity. Open it from that company, or ask somebody who can.',
         'the_role_is_not_one_of_ours' => 'Choose a role from the list.',
         'the_document_is_not_in_this_entity_s_file' => 'That document does not belong to this legal entity.',
         'the_authority_is_not_on_record' => 'That authority is not on record. Add it under the country first.',
@@ -233,6 +234,35 @@ return [
         'stock_never_read' => 'Stock has not been read from Odoo yet, so what is running low is not known.',
         'not_ranked' => 'The products could not be put in order of what they sell.',
         'low_too_many' => 'More than :count products are at or below their stock threshold, too many to look at here. What has to be ordered is not taken into account.',
+    ],
+
+    // What each paper, role and limit of a product is called away from its file
+    'paper' => [
+        'market_registration' => 'Market registration',
+        'health_licence' => 'Health licence',
+        'conformity_certificate' => 'Certificate of conformity',
+        'safety_assessment' => 'Safety assessment',
+        'safety_data_sheet' => 'Safety data sheet',
+        'stability_report' => 'Stability report',
+        'challenge_test' => 'Preservation test',
+        'clinical_evidence' => 'Clinical evidence',
+        'hazard_and_warning_data' => 'Hazards and warnings',
+        'product_information_file' => 'Product information file',
+        'manufacturer' => 'Manufacturer',
+        'importer' => 'Importer',
+        'distributor' => 'Distributor',
+        'authorised_representative' => 'Authorised representative',
+        'classification' => 'Classification',
+        'prohibited' => 'Import prohibited',
+        'restricted' => 'Import restricted',
+        'quota' => 'Import quota',
+        'pre_import_approval' => 'Approval before import',
+        // Of a site where products are made
+        'good_manufacturing_practice' => 'Good manufacturing practice',
+        'quality_management' => 'Quality management',
+        'factory_licence' => 'Factory licence',
+        'halal_site' => 'Halal production',
+        'other' => 'Certificate of a production site',
     ],
 
     // What is sold and held of a product, beside its files

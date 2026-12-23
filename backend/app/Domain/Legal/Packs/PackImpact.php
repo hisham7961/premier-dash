@@ -57,7 +57,7 @@ final readonly class PackImpact
     /** The kinds of rule that say what is paid, or what has to be paid once something else has happened. */
     private const BEARS_ON_MONEY = [
         RuleOutcome::RATE, RuleOutcome::EXEMPTION, RuleOutcome::REGISTRATION_THRESHOLD, RuleOutcome::PENALTY,
-        RuleOutcome::DEDUCTIBLE_COST, RuleOutcome::LOSS_RELIEF, RuleOutcome::PROFIT_DIVISION,
+        RuleOutcome::DEDUCTIBLE_COST, RuleOutcome::LOSS_RELIEF, RuleOutcome::PROFIT_DIVISION, RuleOutcome::DOUBLE_TAX_RELIEF,
     ];
 
     public function __construct(

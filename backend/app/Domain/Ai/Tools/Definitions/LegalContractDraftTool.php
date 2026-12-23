@@ -201,7 +201,7 @@ final class LegalContractDraftTool implements AiTool
                     self::listed('open', $places['open']),
                     self::both('offer.holds_review'),
                 ])),
-                'path' => '/legal/entities/'.$entity->id.'/contract-texts',
+                'path' => RecordPage::about($entity).'/contract-texts',
                 'parameters' => ['kind' => ContractVocabulary::DRAFT, 'template_id' => (int) $template->id, 'record_id' => $contract?->id, 'language' => $language],
                 'can_make' => $mayNot === null,
                 'why_not' => $mayNot,
@@ -229,7 +229,7 @@ final class LegalContractDraftTool implements AiTool
         return [
             [
                 'key' => 'contract_draft', 'of' => 'none', 'label' => self::both('offer.label'), 'about' => $entity->displayName($say), 'holds' => [],
-                'path' => '/legal/entities/'.$entity->id.'/contract-texts', 'parameters' => [], 'can_make' => false, 'why_not' => $why,
+                'path' => RecordPage::about($entity).'/contract-texts', 'parameters' => [], 'can_make' => false, 'why_not' => $why,
             ],
             ['entity' => $entity->displayName($say), 'can_be_begun_by_this_reader' => false, 'why_not' => $why[$say]],
         ];

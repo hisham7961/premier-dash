@@ -110,6 +110,10 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
         $this->assertSame(['Total income' => '1200.2500', 'Total expenses' => '200.0000', 'Net profit' => '1000.2500'], $this->totals('profit_and_loss', 'amount'));
         $this->assertSame(['1000.2500', '1000.2500'], array_values(array_intersect_key($this->totals('balance_sheet', 'amount'), ['Total assets' => 1, 'Total liabilities and equity' => 1])));
         $this->assertSame([['Total' => '1400.2500'], ['Total' => '1400.2500']], [$this->totals('trial_balance', 'debit'), $this->totals('trial_balance', 'credit')]);
+        // A profit of nought for a year in which there was no company would stand on a return as a fact.
+        $before = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'books/statements/profit_and_loss', 'from=2025-10-01&to=2025-12-31'))->assertOk()->json('data');
+        $this->assertSame([[], Unavailable::MONTHS_WITHOUT_ENTRIES], [$before['rows'], $before['why_not']['reason']]);
+
         // An entry does not say which account is a bank, so nobody is shown where the cash went.
         $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'books/statements/cash_flow', self::QUARTER))->assertNotFound();
 

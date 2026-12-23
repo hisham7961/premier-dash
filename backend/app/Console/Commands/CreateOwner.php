@@ -79,10 +79,10 @@ class CreateOwner extends Command
             return self::FAILURE;
         }
 
-        $user = User::create([
+        // Typed at the server's own keyboard, so nobody on the platform is named beside the password.
+        $user = (new User)->givePassword(Hash::make($password), null)->fill([
             'name' => $name,
             'email' => $email,
-            'password' => Hash::make($password),
             'is_owner' => true,
             'role_id' => $role->id,
             'locale' => config('app.locale', 'ar'),
@@ -90,8 +90,8 @@ class CreateOwner extends Command
             'reporting_currency' => config('premier.default_reporting_currency', 'KWD'),
             'theme' => 'system',
             'email_verified_at' => now(),
-            'must_change_password' => false,
         ]);
+        $user->save();
 
         $password = str_repeat("\0", strlen($password));
         unset($password, $confirm);

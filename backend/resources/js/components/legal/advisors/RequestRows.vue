@@ -73,6 +73,7 @@ const rows = computed(() => props.requests.map((request) => ({
           <router-link :to="paperPage(request.document)"><bdi>{{ titleOf(request.document, locale) ?? t('legal.document.nameWithheld') }}</bdi></router-link>
         </p>
       </div>
+      <p v-else-if="request.taken_back_because" class="ended">{{ inLocale(request.taken_back_because, 'text', locale) }}</p>
       <WorkOn v-if="request.work" :work="[request.work]" bare @changed="$emit('changed')" />
     </template>
     <template v-if="$slots.acts" #acts="{ row }"><slot name="acts" :request="row.of" /></template>
@@ -80,7 +81,7 @@ const rows = computed(() => props.requests.map((request) => ({
 </template>
 
 <style scoped>
-.closing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.closing, .ended { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .closing a { font-weight: 600; color: var(--brand-ink); }
 .reply { margin-block-start: 8px; }
 .reply p { max-width: 46rem; margin: 0; font-size: 13.5px; line-height: 1.7; }

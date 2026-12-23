@@ -23,6 +23,7 @@ use App\Models\LegalContractText;
 use App\Models\LegalContractTextVersion;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
@@ -230,7 +231,7 @@ final readonly class ContractTextView
                 'taken_over_at' => $clause['taken_over']['at'] ?? null,
                 'rests_on' => $clause['rests_on'] === null ? null : [
                     ...$clause['rests_on'],
-                    'to' => RecordPage::of('/legal/rules/versions/'.$clause['rests_on']['rule_version_id'], null),
+                    'to' => RecordPage::PAGES[LegalRuleVersion::class].$clause['rests_on']['rule_version_id'],
                     'in_force' => ! isset($old[$clause['key']]),
                 ],
             ], $clauses),

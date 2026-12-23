@@ -91,10 +91,10 @@ final class FilingSheet
                 (string) ($line->isFilled() ? ($arabic ? $line->basisAr : $line->basis) : ($arabic ? $line->whyAr : $line->why)),
             ], $content->lines),
             'notes' => [
-                // Where it is published, which is an address and no day.
+                // Where it is published: an address as a rule, and at times a day.
                 $arabic
-                    ? 'النموذج: '.$form->named()['ar'].'، كما وُصف هنا من '.$form->published_at
-                    : 'Form: '.$form->named()['en'].', as described here from '.$form->published_at,
+                    ? 'النموذج: '.$form->named()['ar'].'، كما وُصف هنا من '.PeriodName::dayOrWords((string) $form->published_at, 'ar')
+                    : 'Form: '.$form->named()['en'].', as described here from '.PeriodName::dayOrWords((string) $form->published_at, 'en'),
                 ...($content->in(FilingLine::UNMAPPED) === [] ? [] : [$arabic
                     ? 'خانات لا مصدر لها هنا: '.count($content->in(FilingLine::UNMAPPED)).'. وكل منها مبيَّن في مكانه.'
                     : 'Fields with no source here: '.count($content->in(FilingLine::UNMAPPED)).'. Each one says so in its place.']),

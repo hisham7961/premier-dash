@@ -76,6 +76,17 @@ final class NoWayRoundTheSecondFactorTest extends TestCase
         self::assertSame(self::CHANGES_IT, $this->filesWith("/'two_factor_confirmed_at'\\s*=>\\s*+(?!'datetime')/"));
     }
 
+    /**
+     * Whether two accounts are two people rests on who knows a password, so there is one way of writing
+     * one, and it asks for that.
+     */
+    #[Test]
+    public function a_password_is_written_in_one_place_which_says_who_knows_it(): void
+    {
+        self::assertSame(['app/Models/User.php'], $this->filesWith("/'password_set_by'\\s*=>|->password_set_by\\s*=[^=]/"));
+        self::assertSame([], $this->filesWith("/->password\\s*=[^=]|'password'\\s*=>\\s*(?:Hash::|bcrypt\\()/"));
+    }
+
     /** No column, setting or list says of anybody that they need none. */
     #[Test]
     public function nothing_excuses_anybody(): void

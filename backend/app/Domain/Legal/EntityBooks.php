@@ -210,6 +210,23 @@ final class EntityBooks
     }
 
     /**
+     * Why there is no one currency to say something in, where {@see self::currencyFor()} names none.
+     *
+     * @param  list<int>  $companies
+     * @return array{en: string, ar: string}
+     */
+    public static function whyNoCurrency(LegalEntity $entity, array $companies): array
+    {
+        $why = 'legal.no_one_currency.'.match (true) {
+            $companies !== [] => 'of_its_companies',
+            OwnBooks::areKept($entity) => 'of_its_own_entries',
+            default => 'no_books',
+        };
+
+        return ['en' => (string) __($why, [], 'en'), 'ar' => (string) __($why, [], 'ar')];
+    }
+
+    /**
      * Whose exchange rates turn an amount into `$currency`, or null where there is no company.
      *
      * Odoo keeps its rates per company, so a rate asked for on nobody's behalf is found only on a

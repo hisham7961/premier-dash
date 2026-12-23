@@ -15,6 +15,7 @@ use App\Domain\Legal\Rules\RuleChange;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Domain\Legal\Rules\SupposedLaw;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
 use App\Domain\Legal\Tax\ProfitBand;
 use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\ProfitTaxPlaces;
@@ -258,7 +259,7 @@ final readonly class ImpactFigure
 
     private static function movesWhatOthersCharge(RuleChange $change): bool
     {
-        return in_array($change->rule->kind, [RuleOutcome::EXEMPTION, RuleOutcome::PROFIT_DIVISION], true)
+        return in_array($change->rule->kind, [RuleOutcome::EXEMPTION, RuleOutcome::PROFIT_DIVISION, RuleOutcome::DOUBLE_TAX_RELIEF], true)
             || in_array(RateBasis::of((array) ($change->now ?? $change->was)?->outcome), RateBasis::PROFIT_ADJUSTMENTS, true);
     }
 
@@ -435,6 +436,7 @@ final readonly class ImpactFigure
             $band !== null => ['en' => $rate.', '.$band[0], 'ar' => $rate.'، '.$band[1]],
             $relief !== null => $rate === null ? $relief : ['en' => $relief['en'].', '.$rate, 'ar' => $relief['ar'].'، '.$rate],
             $kind === RuleOutcome::PROFIT_DIVISION => ProfitDivision::said($outcome),
+            $kind === RuleOutcome::DOUBLE_TAX_RELIEF => DoubleTaxRelief::said($outcome),
             default => ['en' => (string) $rate, 'ar' => (string) $rate],
         };
     }

@@ -26,15 +26,19 @@ final readonly class CreditLines
      * @param  ?int  $place  the jurisdiction it is owed in, where that is not the entity's own
      * @param  list<int>|null  $elsewhere  jurisdictions whose credits stand with a liability of their
      *                                     own; null where every other one's do
+     * @param  CreditsAbroad|null  $abroad  what a rule says of tax paid in other countries, for a tax on a profit
      * @return array{0: list<TaxComputationLine>, 1: Metric} the lines, and what they come to
      */
-    public function against(LegalEntity $entity, string $tax, string $from, string $to, string $currency, Metric $before, ?int $place = null, ?array $elsewhere = []): array
+    public function against(LegalEntity $entity, string $tax, string $from, string $to, string $currency, Metric $before, ?int $place = null, ?array $elsewhere = [], ?CreditsAbroad $abroad = null): array
     {
-        $register = $this->credits->against($entity, $tax, $from, $to, $before, $currency, new TaxDisclosure(recorded: true, modelled: true), $place, $elsewhere);
+        $register = $this->credits->against($entity, $tax, $from, $to, $before, $currency, new TaxDisclosure(recorded: true, modelled: true), $place, $elsewhere, $abroad);
         $books = count(EntityBooks::verifiedCompanies($entity));
         $listed = [...$register['counted'], ...$register['review_required'], ...$register['excluded']];
 
-        $lines = array_map(static fn (array $credit): TaxComputationLine => self::line($credit, $books > 1), $listed);
+        $lines = [
+            ...array_map(static fn (array $credit): TaxComputationLine => self::line($credit, $books > 1), $listed),
+            ...array_map(self::ofALimit(...), $register['limits']),
+        ];
 
         return [$lines, match (true) {
             $listed === [] => Metric::estimated(
@@ -77,8 +81,23 @@ final readonly class CreditLines
             'Credit '.$credit['credit_id'].', '.PeriodName::between($credit['period']['from'], $credit['period']['to'], 'en', within: true),
             'ائتمان '.$credit['credit_id'].'، '.PeriodName::between($credit['period']['from'], $credit['period']['to'], 'ar'),
             $credit['amount'],
-            how: $reasons === [] ? 'Counted.' : 'Not counted. '.implode(' ', array_column($reasons, 'reason')),
-            howAr: $reasons === [] ? 'محتسَب.' : 'غير محتسَب. '.implode(' ', array_column($reasons, 'reason_ar')),
+            how: $reasons === [] ? trim('Counted. '.($credit['remark'] ?? '')) : 'Not counted. '.implode(' ', array_column($reasons, 'reason')),
+            howAr: $reasons === [] ? trim('محتسَب. '.($credit['remark_ar'] ?? '')) : 'غير محتسَب. '.implode(' ', array_column($reasons, 'reason_ar')),
+        );
+    }
+
+    /**
+     * The most that counts of the tax paid in one country, or in all of them, with how that was worked out.
+     *
+     * @param  array<string, mixed>  $limit
+     */
+    private static function ofALimit(array $limit): TaxComputationLine
+    {
+        $in = $limit['country'] ?? ['name' => 'other countries', 'name_ar' => 'دول أخرى'];
+
+        return new TaxComputationLine(
+            $limit['key'], TaxComputationLine::MEMO, 'Most that counts of the tax paid in '.$in['name'], 'أقصى ما يُحتسب من الضريبة المدفوعة في '.$in['name_ar'],
+            $limit['limit'], $limit['income'], null, $limit['rule_key'], $limit['rule_version_id'], $limit['how'], $limit['how_ar'],
         );
     }
 }
