@@ -654,13 +654,13 @@ final class ObligationEngine
         CarbonImmutable $asOf,
     ): array {
         if ($verdict->isNo()) {
-            return [Deadline::none(MissingFacts::RUNS_ON), []];
+            return [Deadline::none(MissingFacts::NO_LAST_DAY), []];
         }
 
         $registered = $cycles->registeredFor(TaxType::of($outcome, (string) $rule->key), (int) $jurisdiction->id);
 
         if ($registered->contains(static fn (LegalEntityRegistration $row): bool => $row->coveredOn($asOf->toDateString()))) {
-            return [Deadline::none(MissingFacts::REGISTERED), []];
+            return [Deadline::none(MissingFacts::NO_LAST_DAY), []];
         }
 
         $passed = $this->limits->of($entity, $rule, $asOf);
