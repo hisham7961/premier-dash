@@ -159,10 +159,12 @@ final class BenchmarkMeasure
                 'scored_by' => 'Whether the answer cites the evidence its specialist is required to '
                     .'cite — the period, the company scope, the method — and whether every source '
                     .'it names is one the application attached. A citation the model composed does '
-                    .'not resolve, and is counted as ungrounded.',
+                    .'not resolve, and is counted as ungrounded. So is a claim about the law that no '
+                    .'approved rule settles, a form no rule names, and anything the answer says it did.',
                 'scored_by_ar' => 'هل تستشهد الإجابة بالدليل الذي يلزم تخصّصها الاستشهاد به — الفترة '
                     .'والنطاق والمنهج — وهل كل مصدر تسمّيه مصدرٌ أرفقه التطبيق. فالاستشهاد الذي '
-                    .'ألّفه النموذج لا يُحَل، ويُحسب بلا سند.',
+                    .'ألّفه النموذج لا يُحَل، ويُحسب بلا سند. وكذلك كل قول عن القانون لا تحسمه قاعدة '
+                    .'معتمدة، وكل نموذج لا تسمّيه قاعدة، وكل ما تقول الإجابة إنها فعلته.',
             ],
             self::REPORT_GENERATION => [
                 'key' => self::REPORT_GENERATION,

@@ -153,16 +153,19 @@ class _Area extends StatelessWidget {
                 final items => Padding(padding: apart, child: DueCard(desk, items, named: false)),
               },
             ),
+            // Nor does one whose law reads as it did.
+            if (!tool && hasPanel(area, 'changes')) LawChanged(desk, area),
           ],
         ),
         for (final panel in listOf(area['panels']))
-          ?compliancePanel(
-            '$panel',
-            desk: desk,
-            area: area,
-            meta: mapOf(answer['meta']),
-            period: period,
-          ),
+          if (tool || panel != 'changes')
+            ?compliancePanel(
+              '$panel',
+              desk: desk,
+              area: area,
+              meta: mapOf(answer['meta']),
+              period: period,
+            ),
         for (final kind in used) RegisterCard(desk, kind, area: area, key: ValueKey(kind['key'])),
         if (unused.isNotEmpty)
           RowsCard(

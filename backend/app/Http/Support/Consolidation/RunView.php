@@ -6,6 +6,7 @@ namespace App\Http\Support\Consolidation;
 
 use App\Domain\Consolidation\Governing;
 use App\Domain\Consolidation\Papers\ChartDesk;
+use App\Domain\Consolidation\Working\Part;
 use App\Models\ConsolidationMember;
 use App\Models\ConsolidationPolicy;
 use App\Models\ConsolidationRun;
@@ -61,6 +62,8 @@ final readonly class RunView
         return self::short($run) + [
             'group' => ['id' => (int) $run->consolidation_group_id, 'name' => $run->group->name('en'), 'name_ar' => $run->group->name('ar')],
             'chosen' => self::chosen($run, $companies),
+            // As they were sent, so that the same can be asked again.
+            'chosen_ids' => array_map(intval(...), $run->reach_ids ?? []),
             'failure' => Worded::one('failure', $run->failure),
             'withheld' => $reasons->of($run->withheld ?? []),
             'rests_on' => $this->restsOn($run),
@@ -141,10 +144,16 @@ final readonly class RunView
                 'amount' => $figures->of($step['amount'], $currency, $part->missing),
             ], $part->steps),
             // What can be opened behind it: the entries of the account, the two documents, or the entry of the group.
-            'has_entries' => $part->kind === 'account' && $part->account_odoo_id !== null,
+            'has_entries' => self::hasEntries($part),
             'match_id' => $part->consolidation_match_id === null ? null : (int) $part->consolidation_match_id,
             'entry_id' => $part->consolidation_adjustment_id === null ? null : (int) $part->consolidation_adjustment_id,
         ];
+    }
+
+    /** Whether the amount is what one account of one company comes to. Behind any other part stands a match, an entry or a sum. */
+    public static function hasEntries(ConsolidationRunPart $part): bool
+    {
+        return $part->kind === Part::ACCOUNT && $part->company_id !== null && $part->account_odoo_id !== null;
     }
 
     /** @return list<list<array{code: string, with: array<string, scalar|null>}>> every reason anywhere in the answer */

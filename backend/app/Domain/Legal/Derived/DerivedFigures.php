@@ -11,14 +11,12 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Profile\FiscalCalendar;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\PostedTax;
+use App\Domain\Legal\Tax\TradeLines;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
-use App\Models\Invoice;
-use App\Models\InvoiceItem;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * What a legal entity's books add up to over a window — the `derived` half of a rule's evidence.
@@ -338,10 +336,9 @@ final class DerivedFigures
         }
 
         $declared = DerivedFigure::catalogue()[$figure];
-        $moveTypes = $declared['customer'] ? Invoice::CUSTOMER_TYPES : Invoice::SUPPLIER_TYPES;
 
         if ($declared['from_tax_rows']) {
-            $incomplete = PostedTax::whyIncomplete($companies, $from->toDateString(), $to->toDateString(), $moveTypes);
+            $incomplete = PostedTax::whyIncomplete($companies, $from->toDateString(), $to->toDateString(), $declared['customer']);
 
             // The documents missing their tax lines fall in some month, and that month would enter
             // the series as a dip the business never had.
@@ -351,10 +348,10 @@ final class DerivedFigures
         }
 
         $rows = $declared['from_tax_rows']
-            ? PostedTax::rows($companies, $from->toDateString(), $to->toDateString(), $moveTypes)
-            : $this->lineRows($companies, $from->toDateString(), $to->toDateString(), $moveTypes);
+            ? PostedTax::rows($companies, $from->toDateString(), $to->toDateString(), $declared['customer'])
+            : self::lineRows($companies, $from->toDateString(), $to->toDateString(), $declared['customer']);
 
-        if ($declared['from_tax_rows'] && $rows->isEmpty() && $this->lineRows($companies, $from->toDateString(), $to->toDateString(), $moveTypes)->isNotEmpty()) {
+        if ($declared['from_tax_rows'] && $rows->isEmpty() && self::lineRows($companies, $from->toDateString(), $to->toDateString(), $declared['customer'])->isNotEmpty()) {
             return $empty + ['unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE];
         }
 
@@ -576,19 +573,17 @@ final class DerivedFigures
     private function sum(string $figure, array $companies, string $from, string $to, string $currency): Metric
     {
         $declared = DerivedFigure::catalogue()[$figure];
-        $moveTypes = $declared['customer'] ? Invoice::CUSTOMER_TYPES : Invoice::SUPPLIER_TYPES;
-
-        $incomplete = $declared['from_tax_rows'] ? PostedTax::whyIncomplete($companies, $from, $to, $moveTypes) : null;
+        $incomplete = $declared['from_tax_rows'] ? PostedTax::whyIncomplete($companies, $from, $to, $declared['customer']) : null;
 
         if ($incomplete !== null) {
             return $incomplete;
         }
 
         $rows = $declared['from_tax_rows']
-            ? PostedTax::rows($companies, $from, $to, $moveTypes)
-            : $this->lineRows($companies, $from, $to, $moveTypes);
+            ? PostedTax::rows($companies, $from, $to, $declared['customer'])
+            : self::lineRows($companies, $from, $to, $declared['customer']);
 
-        if ($declared['from_tax_rows'] && $rows->isEmpty() && $this->lineRows($companies, $from, $to, $moveTypes)->isNotEmpty()) {
+        if ($declared['from_tax_rows'] && $rows->isEmpty() && self::lineRows($companies, $from, $to, $declared['customer'])->isNotEmpty()) {
             return self::untaxed($declared['customer']);
         }
 
@@ -618,26 +613,14 @@ final class DerivedFigures
     }
 
     /**
+     * What was traded before tax, as rows of the shape {@see PostedTax::rows()} answers in.
+     *
      * @param  list<int>  $companies
-     * @param  list<string>  $moveTypes
      * @return Collection<int, \stdClass>
      */
-    private function lineRows(array $companies, string $from, string $to, array $moveTypes)
+    private static function lineRows(array $companies, string $from, string $to, bool $ofSales): Collection
     {
-        $query = DB::table('invoice_items as li')
-            ->whereIn('li.company_id', $companies)
-            ->whereNull('li.removed_at')
-            ->whereIn('li.move_type', $moveTypes)
-            ->where('li.move_state', 'posted')
-            ->whereNotNull('li.invoice_date')
-            ->whereBetween('li.invoice_date', [$from, $to]);
-
-        InvoiceItem::commercialLineCondition($query, 'li.display_type');
-
-        return $query
-            ->selectRaw('li.company_id, li.currency_code as code, li.invoice_date as date, sum(li.price_subtotal * li.sign) as base')
-            ->groupBy('li.company_id', 'li.currency_code', 'li.invoice_date')
-            ->get();
+        return app(TradeLines::class)->of($ofSales, $companies, $from, $to);
     }
 
     /**

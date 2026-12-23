@@ -964,6 +964,23 @@ final class MetricRegistry
                 taxBasis: 'net',
                 drilldown: 'invoices',
             ),
+            // The same lines with the tax Odoo put on each, which is what a law reads that takes the
+            // price to hold the tax already. No rate is applied to anything.
+            new MetricDefinition(
+                id: 'invoiced_revenue_incl_tax',
+                label: 'Invoiced revenue including tax',
+                labelAr: 'الإيراد المفوتر شاملاً الضريبة',
+                description: 'What the lines of posted customer documents charged with the tax Odoo put on each, with credit notes subtracted once through Odoo\'s own sign.',
+                descriptionAr: 'ما حمّلته بنود مستندات العملاء المرحَّلة مع الضريبة التي وضعها أودو على كل بند، مع طرح إشعارات الدائن مرة واحدة عبر الإشارة التي يضعها أودو.',
+                source: FactSource::INVOICE_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW,
+                group: 'finance',
+                expression: 'SUM(f.price_total * f.sign)',
+                taxBasis: 'gross',
+                drilldown: 'invoices',
+            ),
             new MetricDefinition(
                 id: 'invoiced_qty',
                 label: 'Invoiced quantity (net of returns)',

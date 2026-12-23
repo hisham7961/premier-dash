@@ -38,6 +38,9 @@ class ApprovalEvent extends Model
     /** An attempt that was turned down. The note says why. */
     public const REFUSED = 'refused';
 
+    /** Given, and taken back afterwards. The approval itself still says that it was given. */
+    public const TAKEN_BACK = 'taken_back';
+
     public const ACTIONS = [
         self::REQUESTED,
         self::APPROVED,
@@ -46,6 +49,7 @@ class ApprovalEvent extends Model
         self::SUPERSEDED,
         self::CONSUMED,
         self::REFUSED,
+        self::TAKEN_BACK,
     ];
 
     public $timestamps = false;

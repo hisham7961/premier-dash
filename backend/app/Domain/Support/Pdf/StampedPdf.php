@@ -179,7 +179,7 @@ final class StampedPdf
         $does = $from->resolve($of['S'] ?? null);
 
         // A part of the document's own outline is named by the same letter, and always says whose part it is.
-        if ((is_string($does) && in_array($does, self::NOT_DONE, true) && ! isset($of['P'])) || isset($of['ByteRange'])) {
+        if ((is_string($does) && in_array(PdfFile::name($does), self::NOT_DONE, true) && ! isset($of['P'])) || isset($of['ByteRange'])) {
             return 'null';
         }
 

@@ -269,10 +269,10 @@ final class TaxReconciliationTest extends TestCase
     #[Test]
     public function nothing_recorded_or_worked_out_reaches_a_reader_beside_the_columns(): void
     {
-        $modelledOnly = $this->book(by: $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->company->id]));
+        $modelledOnly = $this->book(by: $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]));
         self::assertSame([[], []], [$modelledOnly['on_purchases'], $modelledOnly['accounts']]);
 
-        $recordedOnly = $this->book(by: $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX], [(int) $this->company->id]));
+        $recordedOnly = $this->book(by: $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]));
         self::assertSame([], $recordedOnly['periods']);
         self::assertNotSame([], $recordedOnly['accounts']);
     }

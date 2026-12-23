@@ -1710,8 +1710,6 @@ class ComplianceRepository {
 
   Future<Map<String, dynamic>> cases() => _api.get('$_entity/cases', query: {'open': 1});
 
-  Future<Map<String, dynamic>> changesInTheLaw() => _api.get('/legal/sources/pending-changes');
-
   Future<Map<String, dynamic>> invoiceReadiness({required String from, required String to}) =>
       _api.get('$_entity/invoice-readiness', query: {'from': from, 'to': to});
 

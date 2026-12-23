@@ -10,6 +10,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Profile\ExistingCompanies;
+use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Platform\Upgrade\DatabaseNeeds;
 use App\Domain\Platform\Upgrade\Finding;
 use App\Domain\Platform\Upgrade\InstallationNeeds;
@@ -18,6 +19,7 @@ use App\Domain\Support\Redactor;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
+use App\Models\OdooConnection;
 use App\Providers\HealthServiceProvider;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -253,6 +255,15 @@ final class UpgradeInstallation extends Command
 
         if ($gone !== []) {
             $lines[] = 'Turned on or off, and no longer a part of the centre: '.implode(', ', array_unique($gone)).'. It has no effect.';
+        }
+
+        // An upgrade asks no Odoo anything, and an account that was live on an earlier release may lack
+        // an answer this one waits for. It would stand still without a word.
+        foreach (OdooConnection::query()->where('is_active', true)->where('provider', 'json2')->orderBy('id')->get() as $account) {
+            if (($step = OdooSetupGuide::blockingSynchronisation($account)) !== null) {
+                $lines[] = "The Odoo account {$account->name} is not synchronised until its setup is finished. First: "
+                    .__('odoo.setup.step.'.$step['key'], [], 'en').'. '.__('odoo.setup.reason.'.$step['reason'], [], 'en');
+            }
         }
 
         if ($lines !== []) {

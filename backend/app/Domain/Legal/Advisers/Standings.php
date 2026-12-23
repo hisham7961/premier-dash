@@ -83,13 +83,17 @@ final class Standings
         return [];
     }
 
-    /** The one a signature given today would rest on: of this discipline, and the last to end. */
-    public function reliedOn(User $adviser, string $discipline): ?AdvisorStanding
+    /**
+     * The one a signature given today would rest on: of this discipline, and the last to end. Under
+     * something named, one from the country that thing is about.
+     */
+    public function reliedOn(User $adviser, string $discipline, ?AdviceSubject $signed = null): ?AdvisorStanding
     {
         return AdvisorStanding::query()
             ->with('jurisdiction')
             ->where('user_id', $adviser->id)
             ->where('discipline', $discipline)
+            ->when($signed !== null, static fn ($rows) => $rows->whereIn('jurisdiction_id', (array) $signed?->licensedFrom()))
             ->currentOn(EngagementTerms::today())
             ->orderByRaw('valid_until is not null, valid_until desc')
             ->orderByDesc('id')

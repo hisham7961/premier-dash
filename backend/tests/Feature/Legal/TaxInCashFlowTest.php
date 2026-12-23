@@ -351,7 +351,7 @@ final class TaxInCashFlowTest extends TestCase
     public function saying_it_and_taking_it_off_take_the_grant_and_leave_a_trace(): void
     {
         $this->owedInTheBooks('TAX/2026/11', '39.000', '2026-12-28');
-        $reads = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->company->id]);
+        $reads = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]);
         $this->tied('TAX/2026/11', by: $reads)->assertForbidden();
         $elsewhere = $this->userWithEverything([(int) Company::query()->withoutGlobalScopes()->whereKeyNot($this->company->id)->value('id')]);
         $this->tied('TAX/2026/11', by: $elsewhere)->assertNotFound();

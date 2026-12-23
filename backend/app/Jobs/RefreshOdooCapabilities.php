@@ -10,6 +10,7 @@ use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\SubscriptionSource;
 use App\Domain\Support\Redactor;
+use App\Domain\Sync\AccountCheck;
 use App\Domain\Sync\SyncCursors;
 use App\Domain\Sync\SyncLane;
 use App\Models\OdooConnection;
@@ -37,6 +38,11 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
     public function __construct(
         public readonly int $connectionId,
         public readonly ?int $syncRunId = null,
+        /**
+         * Queued by a test of the account. Then an account that is not switched on is read as well,
+         * from its own server, with its companies and what its user may do.
+         */
+        public readonly bool $behindATest = false,
     ) {
         // This account's own lane, so a long chain on one account does not hold up another.
         $this->onQueue(SyncLane::forId($this->connectionId));
@@ -44,7 +50,8 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
 
     public function uniqueId(): string
     {
-        return "capabilities:{$this->connectionId}";
+        // A lock of its own, or a nightly refresh in the queue would swallow what a test asked for.
+        return "capabilities:{$this->connectionId}".($this->behindATest ? ':tested' : '');
     }
 
     /**
@@ -66,13 +73,19 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
         $connection = OdooConnection::find($this->connectionId);
         $run = $this->syncRunId !== null ? SyncRun::find($this->syncRunId) : null;
 
-        if ($connection === null || ! $connection->is_active) {
+        if ($connection === null || (! $connection->is_active && ! ($this->behindATest && $connection->hasApiKey()))) {
             $run?->forceFill(['status' => 'failed', 'finished_at' => now()])->save();
 
             return;
         }
 
-        $discovery = new CapabilityDiscovery(app(ProviderFactory::class)->for($connection), $connection);
+        $provider = app(ProviderFactory::class)->for($this->behindATest ? $connection->towardsItsServer() : $connection);
+
+        if ($this->behindATest) {
+            AccountCheck::readBehind($connection, $provider);
+        }
+
+        $discovery = new CapabilityDiscovery($provider, $connection);
         $models = array_keys(ModelRegistry::all());
         $failed = 0;
 
