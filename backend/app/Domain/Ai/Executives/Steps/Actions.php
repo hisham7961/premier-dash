@@ -131,7 +131,8 @@ final readonly class Actions implements ExecutiveStep
     }
 
     /**
-     * The duties the tax adviser found money still owed on, and whether a return says how much.
+     * The duties the tax adviser found money still owed on, and whether a return or an assessment
+     * says how much.
      *
      * @return array<int, string>
      */
@@ -141,7 +142,7 @@ final readonly class Actions implements ExecutiveStep
 
         foreach ($at->before->get('taxes')?->findings ?? [] as $finding) {
             if (in_array($finding['code'], ['tax_owed', 'tax_overdue'], true) && ($finding['about']['kind'] ?? null) === ActsWanted::DUTY) {
-                $owed[(int) $finding['about']['id']] = ($finding['with']['standing'] ?? null) === 'filed' ? 'recorded' : 'worked_out';
+                $owed[(int) $finding['about']['id']] = in_array($finding['with']['standing'] ?? null, ['filed', 'assessed'], true) ? 'recorded' : 'worked_out';
             }
         }
 
