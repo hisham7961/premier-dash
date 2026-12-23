@@ -65,6 +65,7 @@ final class ReuseInventoryTest extends TestCase
         preg_match_all('/^### Gaps in this area$(.*?)(?=^## |\z)/ms', $this->start(), $areas);
         $missing = array_map(static fn (string $area): int => (int) preg_match_all('/^\*\*/m', $area), $areas[1]);
         self::assertNotEmpty($missing);
+        self::assertSame(count($missing), preg_match_all('/^### What a careless implementer would duplicate here$/m', $this->start()));
 
         $answers = array_slice(explode("\n### ", $this->part('What was missing at the start')), 1);
         self::assertSame($missing, array_map(static fn (string $area): int => count(self::rowsIn($area, 3)), $answers));
