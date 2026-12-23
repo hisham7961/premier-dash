@@ -17,6 +17,10 @@ use Illuminate\Support\Facades\DB;
  * entry says, a loan, a dividend or interest. Left out are the money itself with the accounts a payment
  * waits on, the tax of an invoice, which is owed to an authority, and what goods cost their seller.
  *
+ * Odoo writes the contact by itself on some entries that are the company's own, and those are left out
+ * as well: what goods are worth as they go in and out of the stock, what equipment loses in worth, and
+ * what currencies did to an amount that was owed. A bill that is spread over months is not one of them.
+ *
  * Posted lines only, one company at a time, in the currency its books are kept in. A line that names
  * no contact is not found here, and cannot be.
  */
@@ -30,6 +34,12 @@ final class PartnerBalances
     private const SALES = ['out_invoice', 'out_refund', 'out_receipt'];
 
     private const PURCHASES = ['in_invoice', 'in_refund', 'in_receipt'];
+
+    /** Equipment is told by the type of its account, and what currencies did to an amount is nought in the currency of the amount. */
+    private const NOT_ITS_OWN = <<<'SQL'
+        coalesce(l.account_type, '') not in ('asset_fixed', 'expense_depreciation')
+        and not (coalesce(l.internal_group, '') in ('income', 'expense') and coalesce(l.currency_code, l.company_currency_code) <> l.company_currency_code and coalesce(l.amount_currency, 1) = 0)
+        SQL;
 
     /**
      * @param  list<int>  $contacts  the numbers Odoo gives them
@@ -153,11 +163,16 @@ final class PartnerBalances
             ->whereRaw("coalesce(l.account_type, '') not in ({$marks(self::MONEY)})", self::MONEY)
             ->when($entries !== [], static fn (Builder $one): Builder => $one->whereRaw('l.move_odoo_id <> all (?::bigint[])', ['{'.implode(',', $entries).'}']))
             ->whereRaw(
-                "case when l.move_type in ({$marks(self::SALES)}) then l.internal_group = 'income' when l.move_type in ({$marks(self::PURCHASES)}) then l.internal_group = 'expense' else true end",
+                "case when l.move_type in ({$marks(self::SALES)}) then l.internal_group = 'income' when l.move_type in ({$marks(self::PURCHASES)}) then l.internal_group = 'expense' else ".self::NOT_ITS_OWN.' end',
                 [...self::SALES, ...self::PURCHASES],
             )
             ->whereNotExists(static fn (Builder $tax): Builder => $tax->selectRaw('1')->from('invoice_taxes as t')
                 ->whereColumn('t.odoo_connection_id', 'l.odoo_connection_id')->whereColumn('t.odoo_id', 'l.odoo_id'))
+            // A line that says what goods are worth names them after the number of their delivery.
+            ->whereNotExists(static fn (Builder $goods): Builder => $goods->selectRaw('1')->from('shipments as s')
+                ->whereColumn('s.odoo_connection_id', 'l.odoo_connection_id')->where('s.company_id', $companyId)
+                ->where('l.move_type', 'entry')->whereNotNull('l.product_odoo_id')
+                ->whereRaw("s.name = split_part(l.name, ' - ', 1)"))
             // The other half of a payment waits on an account of its own until the bank statement comes.
             ->whereNotExists(static fn (Builder $waits): Builder => $waits->selectRaw('1')->from('accounting_entry_lines as m')
                 ->join('payments as p', static fn ($join) => $join->on('p.odoo_connection_id', '=', 'm.odoo_connection_id')->on('p.move_odoo_id', '=', 'm.move_odoo_id'))
