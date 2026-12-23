@@ -64,6 +64,9 @@ final class LegalClaims
     /** An article or a section by number. */
     private const ARTICLE = '/(?:article|articles|section|clause|art\.|الماده|ماده|المواد|البند) (?:no\.? ?|رقم )?\(?(\d{1,4})\)?/u';
 
+    /** A form by its code: a number, with or without letters before it. */
+    private const FORM = '/(?:form|forms|النموذج|نموذج|الاستماره|استماره) (?:no\.? ?|number |رقم )?["“«(]?((?:(?!(?:of|to|in|for|and|or|at|on|by|with|within) )[a-z]{1,6}[- ]?)?\d{1,4}(?:[-.\/][a-z0-9]{1,6})?)(?![a-z0-9])/u';
+
     /**
      * The sentences that settle a question of law, as they were written.
      *
@@ -76,7 +79,7 @@ final class LegalClaims
         foreach (self::sentences((string) $text) as $sentence) {
             $folded = self::fold($sentence);
 
-            if (str_ends_with(trim($sentence), '?') || str_ends_with(trim($sentence), '؟')) {
+            if (self::asks($sentence)) {
                 continue;
             }
 
@@ -119,6 +122,38 @@ final class LegalClaims
         return array_map(strval(...), array_keys($out));
     }
 
+    /**
+     * The forms the text tells somebody to use, by code, that nothing given to the model names.
+     *
+     * A sentence that says a form is not known here sends nobody to fill one in, and is left alone.
+     *
+     * @param  string  $given  everything the tools handed over, as text
+     * @return list<string> each form as it was written
+     */
+    public static function unknownForms(?string $text, string $given): array
+    {
+        $known = str_replace('\/', '/', self::fold($given));
+        $out = [];
+
+        foreach (self::sentences((string) $text) as $sentence) {
+            $folded = self::fold($sentence);
+
+            if (self::asks($sentence) || self::holds($folded, self::LEAVES_IT_OPEN)) {
+                continue;
+            }
+
+            preg_match_all(self::FORM, $folded, $found, PREG_SET_ORDER);
+
+            foreach ($found as $match) {
+                if (preg_match('/(?<![a-z0-9])'.preg_quote($match[1], '/').'(?![a-z0-9])/u', $known) !== 1) {
+                    $out[trim($match[0], ' "“«(')] = true;
+                }
+            }
+        }
+
+        return array_map(strval(...), array_keys($out));
+    }
+
     /** @return list<array{kind: string, number: string, year: ?string, words: string}> */
     private static function citationsIn(string $folded): array
     {
@@ -140,12 +175,17 @@ final class LegalClaims
         return $out;
     }
 
+    private static function asks(string $sentence): bool
+    {
+        return str_ends_with(trim($sentence), '?') || str_ends_with(trim($sentence), '؟');
+    }
+
     /**
      * One sentence at a time. A full stop inside a figure or after "No" does not end one.
      *
      * @return list<string>
      */
-    private static function sentences(string $text): array
+    public static function sentences(string $text): array
     {
         $parts = preg_split('/(?<=[.!?؟؛;])(?<!\b[Nn]o\.)(?<!\b[Aa]rt\.)\s+|\R+/u', $text) ?: [];
 
@@ -158,9 +198,9 @@ final class LegalClaims
      * A Latin word is matched whole. An Arabic one is not, because the article and the conjunction are
      * written onto the front of it.
      *
-     * @param  list<string>  $words
+     * @param  list<string>  $words  each folded already
      */
-    private static function holds(string $sentence, array $words): bool
+    public static function holds(string $sentence, array $words): bool
     {
         foreach ($words as $word) {
             if (preg_match('/^[a-z\']/', $word) !== 1) {

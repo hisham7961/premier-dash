@@ -109,21 +109,34 @@ final class SyncFailure
         'redirected' => [self::PERMANENT, OdooSetupGuide::CREDENTIAL],
         // The other protocol's shape, which used to become an empty page the same way.
         'jsonrpc_envelope' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
+        'not_a_jsonrpc_reply' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
+        'not_an_xmlrpc_reply' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
         'not_a_field_map' => [self::PERMANENT, null],
         'not_a_count' => [self::PERMANENT, null],
         'not_a_page' => [self::PERMANENT, null],
-        'endpoint_missing' => [self::PERMANENT, OdooSetupGuide::CAPABILITIES],
+        // The address, the name of the database and the version all end here, and the account's own
+        // form is where each of them is put right.
+        'endpoint_missing' => [self::PERMANENT, OdooSetupGuide::DATABASE_NAME],
         'invalid_field' => [self::PERMANENT, OdooSetupGuide::CAPABILITIES],
         'invalid_order' => [self::PERMANENT, null],
         'invalid_domain' => [self::PERMANENT, null],
         'odoo_orm_error' => [self::PERMANENT, null],
         'odoo_server_error' => [self::PERMANENT, null],
+        // The same over the two older protocols, which do not say whether asking again could help.
+        'odoo_error' => [self::TRANSIENT, null],
+
+        // ── What the server turned out to have, before a dataset is asked for ──────────
+        'capability_empty' => [self::TRANSIENT, OdooSetupGuide::CAPABILITIES],
+        'missing_required_fields' => [self::PERMANENT, OdooSetupGuide::CAPABILITIES],
+        'invalid_domain_field' => [self::PERMANENT, OdooSetupGuide::CAPABILITIES],
+        'invalid_order_field' => [self::PERMANENT, OdooSetupGuide::CAPABILITIES],
 
         // ── What this platform did with it ────────────────────────────────────────────
         'mapping' => [self::PERMANENT, null],
         // This platform's own fault, and the distinction matters for retries: a bug does not get
         // better by being asked again, and a lock might.
         'internal_error' => [self::PERMANENT, null],
+        'unencodable_argument' => [self::PERMANENT, null],
         'mirror_write_failed' => [self::TRANSIENT, null],
         'unknown' => [self::TRANSIENT, null],
     ];

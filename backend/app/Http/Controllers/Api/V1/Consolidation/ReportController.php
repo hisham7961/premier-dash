@@ -24,6 +24,7 @@ use App\Models\ConsolidationRun;
 use App\Models\ConsolidationRunCompany;
 use App\Models\ConsolidationRunLine;
 use App\Models\ConsolidationRunPart;
+use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -106,7 +107,7 @@ final class ReportController extends ConsolidationController
 
         return response()->json([
             'data' => $parts->map(static fn (ConsolidationRunPart $part): array => RunView::part($part, $figures, $companies, $run->currency_code))->values()->all(),
-            'meta' => self::pages($page) + ['line' => RunView::line($line, $figures, $run->currency_code)],
+            'meta' => self::pages($page) + ['line' => RunView::line($line, $figures, $run->currency_code), 'report' => RunView::short($run->loadMissing(RunView::WITH))],
         ]);
     }
 
@@ -115,7 +116,7 @@ final class ReportController extends ConsolidationController
     {
         $asked = $request->validate(['page' => ['sometimes', 'integer', 'min:1']]);
 
-        if ($part->company_id === null || $part->account_odoo_id === null) {
+        if (! RunView::hasEntries($part)) {
             return self::refused(['part_has_no_entries']);
         }
 
@@ -124,7 +125,8 @@ final class ReportController extends ConsolidationController
         $from = in_array($line->section, Sections::OF_THE_PERIOD, true) ? (string) ($of->coverage['counted_from'] ?? $run->period_from->toDateString()) : null;
         $page = (int) ($asked['page'] ?? 1);
         $found = $entries->of((int) $part->company_id, (int) $part->account_odoo_id, $part->account_code, $part->account_type, $from, $run->period_to->toDateString(), $page, self::PARTS_PER_PAGE);
-        $currency = (string) $part->local_currency;
+        // The way round the report states it: what is owed or earned without a minus sign.
+        $net = BigDecimal::of($found['net'])->multipliedBy(Sections::signIn($line->section));
 
         return response()->json([
             'data' => array_map(static fn (array $row): array => [
@@ -133,9 +135,11 @@ final class ReportController extends ConsolidationController
             'meta' => [
                 'total' => $found['total'], 'per_page' => self::PARTS_PER_PAGE, 'current_page' => $page, 'last_page' => max(1, (int) ceil($found['total'] / self::PARTS_PER_PAGE)),
                 'from' => $from, 'to' => $run->period_to->toDateString(),
-                // What the entries come to now, beside what the report took. They part where the books changed since.
-                'net' => (new Figures(ReasonsInWords::among()))->of($found['net'], $currency),
+                // What the entries come to now, and whether that is still what the report took of them.
+                'net' => (new Figures(ReasonsInWords::among()))->of((string) $net, (string) $part->local_currency),
+                'agrees' => $part->local_amount !== null && $net->isEqualTo((string) $part->local_amount),
                 'part' => RunView::part($part, new Figures(ReasonsInWords::among($part->missing)), CompaniesNamed::of([$part->company_id]), $run->currency_code),
+                'report' => RunView::short($run->loadMissing(RunView::WITH)),
             ],
         ]);
     }

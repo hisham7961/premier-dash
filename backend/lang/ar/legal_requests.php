@@ -191,6 +191,11 @@ return [
         'counts_from' => 'يُحتسب من',
         'reverses_entry' => 'يعكس القيد رقم',
         'entry_lines' => 'المدين والدائن',
+        'expected_on' => 'متوقَّع في',
+        'quantity' => 'الكمية',
+        'reorder_point' => 'نقطة إعادة الطلب',
+        'expected_cost' => 'التكلفة المتوقعة',
+        'stock' => 'المخزون',
     ],
 
     'says' => [
@@ -254,6 +259,7 @@ return [
         'every_company' => 'كل الشركات',
         'estimates_stop' => 'يتوقف تقدير كل ضريبة سُجِّل أن تسجيلها انتهى.',
         'what_is_owed_stays' => 'كل مستحق وإقرار وتسجيل يبقى مقروءاً، ويبقى المستحق مستحقاً.',
+        'no_quantity_worked_out' => 'لم تُحتسب له كمية',
     ],
 
     'word' => [
@@ -434,6 +440,21 @@ return [
             'advisory' => 'تنبّه أو تراقب ولا توقف شيئاً',
             'approval' => 'توقف العملية حتى يسمح بها أحد',
             'enforcement' => 'ترفض العملية عند ثبوت المخالفة',
+        ],
+        'planned_cash' => [
+            'inflow' => 'مبلغ متوقَّع تحصيله',
+            'outflow' => 'مبلغ متوقَّع دفعه',
+        ],
+        'buying' => [
+            'approved' => 'الشراء',
+            'ordered' => 'الشراء، وقد صدر الطلب فعلاً.',
+        ],
+        'stock' => [
+            'out_of_stock' => 'نفد',
+            'critical' => 'حرج',
+            'at_risk' => 'معرّض للنفاد',
+            'adequate' => 'كافٍ',
+            'not_assessable' => 'تعذّر تقييمه',
         ],
     ],
 ];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Derived;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -56,7 +57,18 @@ interface DealingsInTheBooks
     public function ownEntities(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): array;
 
     /**
-     * The records one of those lines was added up from, newest first.
+     * What a period came to with each related party, by what kind of movement and currency.
+     *
+     * A party is one contact of one Odoo account, so nothing here is added across accounts, and the books
+     * may lie in several. A credit note takes away from what was invoiced.
+     *
+     * @param  list<int>  $companies
+     * @return array<int, list<array{flow: string, currency: string, count: int, amount: Money}>>
+     */
+    public function withRelated(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to): array;
+
+    /**
+     * The records one line of those figures was added up from, newest first.
      *
      * @param  list<int>  $companies
      * @return LengthAwarePaginator<int, object>

@@ -1,0 +1,2 @@
+# d1p: the consolidation of a group on the phone
+Row R36.18 (phone half) and what of R36.1 to R36.17 a person meets on the phone. `left/d1.md` is your brief: addresses, payloads, screens in order, words. `$S/left/d1-answers/*.json` holds a real answer of every address and state (all invented), `$S/left/d1-words.dart` every word in the form of `strings.dart`. The web's pages (`backend/resources/js/pages/consolidation/`) say how each behaves. Everything the web has is to be on the phone; the placing of accounts one at a time is enough.

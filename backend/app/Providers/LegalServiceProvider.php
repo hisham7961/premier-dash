@@ -56,8 +56,11 @@ use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
 use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Domain\Legal\Tax\OutstandingTax;
+use App\Domain\Legal\Tax\PostedTaxLines;
+use App\Domain\Legal\Tax\SupplierDocuments;
 use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
+use App\Domain\Legal\Tax\TradeLines;
 use App\Domain\Legal\Work\WorkFailures;
 use App\Domain\Legal\Workspace\Acts\ProposalDecision;
 use App\Domain\Legal\Workspace\LegalSearch;
@@ -83,13 +86,16 @@ use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\CompanyTaxChanges;
+use App\Providers\Legal\DocumentsOfSuppliers;
 use App\Providers\Legal\LegalCostsInCash;
 use App\Providers\Legal\LegalReportRows;
+use App\Providers\Legal\LinesOfTrade;
 use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
+use App\Providers\Legal\TaxLinesOfTheBooks;
 use App\Providers\Legal\WhatIsThere;
 use App\Providers\Legal\WhatRecordsLack;
 use Illuminate\Contracts\Foundation\Application;
@@ -234,8 +240,11 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
         $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
         $this->app->bind(DraftsFromLaw::class, RuleDrafter::class);
-        // Whom an entity dealt with. Sales by country are the analytics engine's own figure.
+        // What the mirrored books come to. Every amount is the analytics engine's own figure of them.
         $this->app->bind(DealingsInTheBooks::class, BooksOfDealings::class);
+        $this->app->bind(PostedTaxLines::class, TaxLinesOfTheBooks::class);
+        $this->app->bind(TradeLines::class, LinesOfTrade::class);
+        $this->app->bind(SupplierDocuments::class, DocumentsOfSuppliers::class);
 
         // What the centre has to tell anybody, for the one place that tells people.
         $this->app->bind(LegalNotices::class, CentreNotices::class);

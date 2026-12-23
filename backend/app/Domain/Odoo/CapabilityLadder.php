@@ -14,6 +14,7 @@ use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\Support\RedirectDestination;
 use App\Domain\Support\Redactor;
 use App\Models\OdooConnection;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * What a connection has actually been shown to be able to do, rung by rung.
@@ -103,7 +104,7 @@ final class CapabilityLadder
     private const BUSINESS_MODEL = 'res.partner';
 
     /**
-     * @param  array<string, array{state: string, detail: ?string, detail_ar: ?string}>  $rungs
+     * @param  array<string, array{state: string, detail: ?string, detail_ar: ?string, category?: string}>  $rungs
      */
     private function __construct(private readonly array $rungs) {}
 
@@ -278,6 +279,24 @@ final class CapabilityLadder
         return null;
     }
 
+    /** What kind of refusal stopped it, by the name `SyncFailure` has advice for, or null where nothing refused. */
+    public function category(): ?string
+    {
+        return $this->rungs[$this->failedAt() ?? '']['category'] ?? null;
+    }
+
+    /** What was said at the first required rung that is not passing. */
+    public function said(): ?string
+    {
+        return $this->rungs[$this->failedAt() ?? '']['detail'] ?? null;
+    }
+
+    /** Whether Odoo answered and accepted the key, whatever it withheld afterwards. */
+    public function signedIn(): bool
+    {
+        return $this->stateOf(self::AUTHENTICATION) === self::PASSED;
+    }
+
     /** The state of one rung, for a caller that needs to ask about one. */
     public function stateOf(string $rung): string
     {
@@ -301,6 +320,8 @@ final class CapabilityLadder
                 'title' => self::titleOf($rung),
                 'detail' => $this->rungs[$rung]['detail'],
                 'detail_ar' => $this->rungs[$rung]['detail_ar'],
+                // What to look up the advice by. Only a refusal has one.
+                'category' => $this->rungs[$rung]['category'] ?? null,
             ];
         }
 
@@ -426,7 +447,7 @@ final class CapabilityLadder
          * `not_configured` is this platform having nothing to send.
          */
         $authentication = [
-            'auth', 'permission', 'not_configured',
+            'auth', 'permission', 'not_configured', 'database_unknown',
             ...RedirectDestination::ALL,
             // Rows written before the destination was read.
             'redirected',
@@ -445,7 +466,7 @@ final class CapabilityLadder
      * setting.
      *
      * @param  array<string, array{state: string, detail: ?string, detail_ar: ?string}>  $rungs
-     * @return array<string, array{state: string, detail: ?string, detail_ar: ?string}>
+     * @return array<string, array{state: string, detail: ?string, detail_ar: ?string, category?: string}>
      */
     private static function stopAt(array $rungs, string $failed, OdooException $e): array
     {
@@ -466,7 +487,14 @@ final class CapabilityLadder
             );
         }
 
-        $rungs[$failed] = self::fail($message, $message);
+        // Odoo's own words come in one language. An Arabic reader is given the name this platform has
+        // for the refusal, and the words only where it has none.
+        $named = 'odoo.failure.'.$e->kind().'.title';
+
+        $rungs[$failed] = [
+            ...self::fail($message, Lang::hasForLocale($named, 'ar') ? (string) __($named, [], 'ar') : $message),
+            'category' => $e->kind(),
+        ];
 
         return $rungs;
     }

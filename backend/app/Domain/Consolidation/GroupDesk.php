@@ -83,6 +83,10 @@ final readonly class GroupDesk
             return ['unknown:company'];
         }
 
+        if ($group->archived_at !== null) {
+            return ['group_is_put_away'];
+        }
+
         if (in_array($company, $group->companyIds(), true)) {
             return ['already_in_the_group'];
         }
@@ -100,6 +104,10 @@ final readonly class GroupDesk
     {
         if (! $this->holding->whole($group) || ! in_array($company, $group->companyIds(), true)) {
             return ['unknown:company'];
+        }
+
+        if ($group->archived_at !== null) {
+            return ['group_is_put_away'];
         }
 
         if ($company === (int) $group->company_id) {

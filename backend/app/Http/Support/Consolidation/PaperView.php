@@ -92,8 +92,12 @@ final readonly class PaperView
         $isDraft = $stands === ConsolidationStructure::DRAFT;
         $isWaiting = $stands === ConsolidationStructure::WAITING;
         $prepares = $reader->hasPermission(Permissions::FINANCE_PREPARE_CONSOLIDATION);
-        $wroteIt = in_array((int) $reader->id, [(int) $paper->prepared_by, (int) $paper->approval?->requested_by], true);
-        $decides = $isWaiting && $this->gate->mayDecide($reader, $this->papers->of($paper)->operation());
+        // Nothing is added to a group that was put away. A request still waiting there can be taken back.
+        $isKept = $paper->group->archived_at === null;
+        $decides = $isWaiting && $isKept && $this->gate->mayDecideThis($reader, $paper->approval);
+        $mayAnswer = $decides && $this->gate->mayAnswer($reader, $paper->approval);
+        // A request is taken back by whoever made it, or by somebody who could decide it.
+        $takesBack = $isWaiting && $prepares && ((int) $paper->approval->requested_by === (int) $reader->id || $this->gate->holdsItsPermission($reader, $paper->approval));
 
         return [
             'approval' => ! $isWaiting ? null : [
@@ -104,13 +108,16 @@ final readonly class PaperView
                 'note' => $paper->approval?->request_note,
             ],
             'may' => [
-                'change' => $isDraft && $prepares,
-                'put_up' => $isDraft && $prepares,
-                'drop' => ($isDraft || $isWaiting) && $prepares,
-                'decide' => $decides && ! $wroteIt,
+                'change' => $isDraft && $prepares && $isKept,
+                'put_up' => $isDraft && $prepares && $isKept,
+                'take_back' => $takesBack,
+                'drop' => ($isDraft && $prepares) || $takesBack,
+                'decide' => $mayAnswer,
             ],
+            // Whoever prepared it is owed what was said when it was decided.
+            'decision_note' => in_array($stands, [ConsolidationStructure::APPROVED, ConsolidationStructure::REFUSED], true) ? $paper->approval?->decision_note : null,
             // Somebody who could decide it and may not decide this one is told why.
-            'decided_by_another' => $decides && $wroteIt ? Refusal::sentences(['you_prepared_it'], 'consolidation')[0] : null,
+            'decided_by_another' => $decides && ! $mayAnswer ? Refusal::sentences(['you_prepared_it'], 'consolidation')[0] : null,
             'still_missing' => $isDraft ? Refusal::sentences($this->papers->of($paper)->missing($paper), 'consolidation') : [],
         ];
     }

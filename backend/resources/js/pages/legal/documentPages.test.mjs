@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
+import { fromOutside } from '../../testing/legal.mjs';
 import { aroundPapers, ends, paper, paperRow, papers, readClause, readValue } from '../../testing/legalPapers.mjs';
 
 const LIST = '/legal/entities/1/documents';
@@ -211,6 +212,16 @@ test('somebody who may not see parties reads no name, no value and no quotation,
     assert.ok(!text.includes('•••'));
     assert.ok(!text.includes('Confirm\n'), 'nobody settles a value they were not shown');
     assert.ok(!text.includes('Download'));
+});
+
+test('somebody from outside is given a copy on their own pages, and the register is not asked for one', async () => {
+    const reader = { '/auth/me': fromOutside(['documents'], 'legal.view_sensitive_parties', 'reports.export') };
+    const theirs = '/legal/portal/entities/1/documents/1/download';
+
+    await read('/legal/documents/1?entity=1', { [ONE]: paper(), [theirs]: () => new Response('a file'), ...reader }, {}, async (page) => {
+        await page.click('Download');
+        assert.deepEqual(page.asked.map(({ path }) => path).filter((path) => path.endsWith('/download')), [theirs]);
+    });
 });
 
 test('a file that was set aside offers no download and no second reading, and one never scanned is not called safe', async () => {

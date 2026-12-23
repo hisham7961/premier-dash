@@ -21,15 +21,16 @@ final class BooksOfTwoAccountsAreKeptApartTest extends TestCase
     private const NEED_NOT_ASK = [
         'Domain/Ai/Tools/Definitions/LegalTaxDueTool.php' => 'It counts filings. Its amounts are the tax position\'s own.',
         'Domain/Legal/CrossBorder/IntercompanyLedgers.php' => 'It totals each account by itself and sets no two against each other.',
-        'Domain/Legal/CrossBorder/RelatedDealings.php' => 'A related party is one contact of one account.',
         'Domain/Legal/Modules/Cost/LegalCostLedger.php' => 'Its amounts are those people typed on the register of legal costs.',
         'Domain/Legal/Risk/PenaltyExposure.php' => 'Its amounts are those of the risk register.',
-        'Domain/Legal/Tax/PostedTax.php' => self::HANDED,
-        'Domain/Legal/Tax/RateDecision.php' => self::HANDED,
         'Domain/Legal/Tax/TaxProvisions.php' => 'Its amounts are those of the register of tax provisions.',
         'Domain/Legal/Tax/VatReturn.php' => self::ONE_BOOK,
         'Domain/Legal/Tower/TaxInScope.php' => 'It adds the taxes of one entity, and each of them has asked.',
         'Providers/Legal/BooksOfDealings.php' => self::HANDED,
+        'Providers/Legal/DocumentsOfSuppliers.php' => self::HANDED,
+        'Providers/Legal/LinesOfTrade.php' => self::HANDED,
+        'Providers/Legal/TaxLinesOfTheBooks.php' => self::HANDED,
+        'Providers/Legal/WhatStaysOwed.php' => self::ONE_BOOK,
     ];
 
     private const HANDED = 'It is handed the companies by a reader that has asked.';
@@ -37,14 +38,18 @@ final class BooksOfTwoAccountsAreKeptApartTest extends TestCase
     private const ONE_BOOK = 'It reads one set of books at a time.';
 
     /** What calling one of those that are handed the companies looks like. */
-    private const CALLS_ONE = '/PostedTax::(?:rows|whyIncomplete|onPurchases)\(|\$this->decision->over\(|\bDealingsInTheBooks \$/';
+    private const CALLS_ONE = '/PostedTax::(?:rows|whyIncomplete|onPurchases)\(|\$this->decision->over\('
+        .'|\b(?:DealingsInTheBooks|PostedTaxLines|SupplierDocuments|TradeLines)(?: \$|::class\))/';
 
     /** Those of its callers that hold one set of books, or stand between it and a reader that asks. */
     private const CALLS_WITHOUT_ASKING = [
         'Domain/Legal/Derived/Dealings.php' => 'It is asked by `DerivedFigures`, which has asked.',
+        'Domain/Legal/Tax/PostedTax.php' => self::HANDED,
+        'Domain/Legal/Tax/RateDecision.php' => self::HANDED,
         'Domain/Legal/Tax/ReliefOnSales.php' => self::ONE_BOOK,
         'Domain/Legal/Tax/SalesTaxByPlace.php' => self::ONE_BOOK,
         'Domain/Legal/Tax/VatReturn.php' => self::ONE_BOOK,
+        'Http/Controllers/Api/V1/Legal/LegalRelatedPartyController.php' => 'It shows one total for each related party, and a party is one contact of one account.',
         'Providers/Legal/TaxMeasures.php' => self::ONE_BOOK,
     ];
 

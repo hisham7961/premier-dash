@@ -149,6 +149,7 @@ final readonly class RunDesk
             $copied = isset($rests['copies'][$company]) ? Reason::of('counted_through_the_other', ['company' => $company, 'other' => $rests['copies'][$company]]) : null;
             $out = $copied ?? match (true) {
                 ! $isFormal => null,
+                $rests['structure'] === null => Reason::of('no_structure'),
                 $member === null => Reason::of('not_in_the_structure', ['company' => $company]),
                 default => Prerequisites::whyLeftOut($member, $to),
             };

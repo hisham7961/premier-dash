@@ -736,7 +736,9 @@ final class ApprovalGate
             $row,
             context: ['operation' => (string) $row->operation, 'payload_digest' => (string) $row->payload_digest]
                 + ($row->consolidation_group_id === null ? [] : ['consolidation_group_id' => (int) $row->consolidation_group_id])
-                + ($action === ApprovalEvent::REFUSED ? ['attempted' => $to ?? 'used', 'problems' => explode(' ', (string) $note)] : []),
+                + ($action === ApprovalEvent::REFUSED ? ['attempted' => $to ?? 'used', 'problems' => explode(' ', (string) $note)] : [])
+                // What they had in front of them, where it is not what the request says: both are on record.
+                + ($digest === null || $digest === $row->payload_digest ? [] : ['seen_digest' => $digest]),
             actor: $actor,
             companyId: $row->company_id === null ? null : (int) $row->company_id,
         );

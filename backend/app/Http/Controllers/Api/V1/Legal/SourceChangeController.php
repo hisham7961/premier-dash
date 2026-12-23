@@ -8,6 +8,8 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Legal\Monitoring\ChangeImpact;
 use App\Domain\Legal\Monitoring\ChangeRecommendations;
 use App\Domain\Legal\Monitoring\ChangeView;
 use App\Domain\Legal\Monitoring\ImpactFigure;
@@ -48,16 +50,19 @@ final class SourceChangeController extends Controller
 
     public function __construct(private readonly SourceChanges $changes, private readonly AuditLogger $audit) {}
 
-    /** The queue, and what was decided before it. */
-    public function index(Request $request): JsonResponse
+    /** The queue, and what was decided before it. One part of compliance can ask for what its own rules quote. */
+    public function index(Request $request, ChangeImpact $impact): JsonResponse
     {
         $only = $request->validate([
             'state' => ['sometimes', 'nullable', Rule::in([...LegalSourceChange::STATES, 'all'])],
             'source_id' => ['sometimes', 'nullable', 'integer'],
             'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
             'mine' => ['sometimes', 'boolean'],
+            'module' => ['sometimes', 'nullable', Rule::in(array_keys(ComplianceModuleRegistry::every()))],
         ]);
         $state = $only['state'] ?? LegalSourceChange::OPEN;
+        $module = ComplianceModuleRegistry::get((string) ($only['module'] ?? ''));
+        $sources = $module === null ? null : $impact->sourcesBehind($module);
 
         /** @var User $user */
         $user = $request->user();
@@ -65,6 +70,7 @@ final class SourceChangeController extends Controller
         $found = LegalSourceChange::query()
             ->when($state !== 'all', fn ($q) => $q->where('state', $state))
             ->when($only['source_id'] ?? null, fn ($q, $id) => $q->where('legal_source_id', (int) $id))
+            ->when($sources !== null, fn ($q) => $q->whereIn('legal_source_id', $sources))
             ->when($only['jurisdiction_id'] ?? null, fn ($q, $id) => $q->whereHas('source', fn ($s) => $s->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id))))
             ->when($request->boolean('mine'), fn ($q) => $q->whereIn('id', Task::query()
                 ->select('subject_id')->where('subject_type', (new LegalSourceChange)->getMorphClass())->where('assigned_to', $user->id)));
@@ -73,6 +79,8 @@ final class SourceChangeController extends Controller
             'data' => ChangeView::many((clone $found)->with(ChangeView::LOADS)->orderByDesc('detected_at')->orderByDesc('id')->limit(self::LIMIT)->get()),
             'meta' => [
                 'total' => $found->count(),
+                // Of those: what nobody has read again. The rest was read and waits for a decision.
+                'unread' => (clone $found)->open()->where('change_kind', LegalSourceChange::UNCLASSIFIED)->count(),
                 'limit' => self::LIMIT,
                 'waiting' => LegalSourceChange::query()->open()->count(),
                 'kinds' => Worded::all('change_kind', LegalSourceChange::KINDS),
