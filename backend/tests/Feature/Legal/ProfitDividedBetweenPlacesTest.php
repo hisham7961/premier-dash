@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Research\RulesInBrief;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\RuleGrammar;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\CorporateTaxComputation as Tax;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
 use App\Domain\Legal\Tax\PlaceMeasure;
 use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateBasis;
@@ -282,6 +285,29 @@ final class ProfitDividedBetweenPlacesTest extends TestCase
         $liability = $plan()->json('data.tax.liability');
         self::assertSame([Metric::UNAVAILABLE, null, Unavailable::RULES_DO_NOT_SETTLE_IT], [$liability['state'], $liability['value'], $liability['reason']]);
         self::assertStringContainsString('only a part of the profit', $liability['detail']);
+    }
+
+    /** A proposal whose answers do not go together is thrown away, so a model that drafts rules is told which do. */
+    #[Test]
+    public function a_model_that_drafts_rules_is_told_which_answers_go_together(): void
+    {
+        $offered = RuleGrammar::offered();
+        $told = RulesInBrief::said();
+
+        foreach ([RuleOutcome::PROFIT_DIVISION => ProfitDivision::SHARES, RuleOutcome::DOUBLE_TAX_RELIEF => DoubleTaxRelief::EXEMPTION] as $kind => $way) {
+            self::assertSame(1, preg_match('/^A '.$kind.' by "'.$way.'" .*$/m', $told, $found), $kind);
+
+            // Nothing is named that the form for the same rule does not have.
+            $fields = array_column($offered['kinds'], 'fields', 'code')[$kind];
+            $names = array_column($fields, 'field');
+
+            foreach (array_filter(array_column($fields, 'list')) as $list) {
+                $names = [...$names, ...array_column($offered['lists'][$list], 'code')];
+            }
+
+            preg_match_all('/"([a-z_]+)"/', $found[0], $named);
+            self::assertSame([], array_values(array_diff($named[1], $names)), $kind);
+        }
     }
 
     // ───────────────────────────────────── the invented world ─────────────────────────────────────
