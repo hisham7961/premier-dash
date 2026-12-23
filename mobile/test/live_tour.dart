@@ -45,6 +45,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/list_screens.dart' show PagedListState;
 import 'package:premier_dashboard/ui/screens/notice_pieces.dart';
 import 'package:premier_dashboard/ui/widgets/states.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -382,6 +383,7 @@ class _Tour {
     }
 
     final called = (name: stop.name, address: stop.address, pressed: const <String>[], by: null);
+    final isTab = _layers.open.length == 1;
     final page = await _look(called);
     if (_env['TOUR_PRESS'] != '0') await _pressAll(stop, called, _layers.open.length, 0);
 
@@ -393,11 +395,21 @@ class _Tour {
         ..held = 0
         ..hold = state;
       try {
+        if (isTab) await _anew();
         if (await stop.open()) await _look(called, state: state);
       } finally {
         _client.hold = null;
       }
     }
+    if (isTab) await _anew();
+  }
+
+  /// A tab keeps its last answer for as long as the app is open, so the app is begun anew.
+  Future<void> _anew() async {
+    _shown.value = AuthStage.starting;
+    await _settle();
+    _shown.value = null;
+    await _settle();
   }
 
   /// Presses what has not been pressed yet on the page that is open, and looks at what comes of it.
@@ -583,6 +595,8 @@ class _Tour {
     return found ?? (file: null, at: null);
   }
 
+  static final _ownCode = '${Directory.current.path}/lib/';
+
   /// The line of the app's own code a part was made at. A part of the framework has none.
   ({String file, String at})? _lineOf(Element one) {
     final widget = one.widget;
@@ -595,13 +609,11 @@ class _Tour {
               ),
             )['creationLocation']
             as Map<String, Object?>?;
-    final path = '${place?['file'] ?? ''}';
-    final start = path.lastIndexOf('/lib/');
-    final isElsewhere = start < 0 || path.contains('/packages/') || path.contains('.pub-cache');
-    final line = isElsewhere
+    final path = Uri.tryParse('${place?['file'] ?? ''}')?.path ?? '';
+    final line = !path.startsWith(_ownCode)
         ? null
         : (
-            file: 'mobile${path.substring(start)}',
+            file: 'mobile/lib/${path.substring(_ownCode.length)}',
             at: '${widget.runtimeType}:${place!['line']}:${place['column']}',
           );
     _madeAt[widget] = (line: line);
@@ -832,8 +844,10 @@ class _Tour {
   static bool _isLaidOut(RenderBox box) => box.attached && box.hasSize && !box.debugNeedsLayout;
 
   static bool _isWaiting(Element element) => switch (element.widget) {
-    PanelSkeleton() => true,
-    ProgressIndicator(:final value) => value == null,
+    PanelSkeleton() || Skeleton() => true,
+    // More of a long list is asked for as somebody scrolls, and nobody does here.
+    ProgressIndicator(:final value) =>
+      value == null && element.findAncestorStateOfType<PagedListState<dynamic>>() == null,
     _ => false,
   };
 
@@ -1185,8 +1199,9 @@ class _Tour {
     final told = details.toString();
     final line = details.exceptionAsString().split('\n').first.trim();
     final over = RegExp(r'overflowed by ([\d.]+|Infinity) pixels on the (\w+)').firstMatch(line);
-    final place = RegExp(r'(\w+(?:<[^>]*>)?):?\s*file://\S*(/lib/\S+?\.dart):(\d+):(\d+)')
-        .firstMatch(told);
+    final place = RegExp(
+      '(\\w+(?:<[^>]*>)?):?\\s*file://${RegExp.escape(_ownCode)}(\\S+?\\.dart):(\\d+):(\\d+)',
+    ).firstMatch(told);
     _wrong.add({
       'kind': over == null
           ? 'broken'
@@ -1196,7 +1211,7 @@ class _Tour {
       'what': over == null
           ? _short(line, 300)
           : 'runs ${over[1]} points out of its box, ${over[2] == 'bottom' ? 'below' : 'to the ${over[2]}'}',
-      'file': place == null ? null : 'mobile${place[2]}',
+      'file': place == null ? null : 'mobile/lib/${place[2]}',
       'at': place == null ? null : '${place[1]}:${place[3]}:${place[4]}',
     });
   }
