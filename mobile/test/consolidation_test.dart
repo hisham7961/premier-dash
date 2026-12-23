@@ -382,6 +382,7 @@ void main() {
         'stock_may_hold_a_profit': GroupPart.entries,
         'entry_on_no_account': GroupPart.entries,
         'paid_out_of_its_equity': GroupPart.entries,
+        'entry_takes_too_much': GroupPart.entries,
         'dealings_left_in': GroupPart.matches,
         'year_end_not_known': null,
       };

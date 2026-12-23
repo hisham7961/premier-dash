@@ -222,14 +222,19 @@ then the old containers may already have been replaced. That is why section 2 ru
   decide, that is chosen under Legal, Settings, and from then on each decision waits for somebody else.
   A plan that waited before the upgrade goes on waiting, now also in the list of approvals.
 - **Who reads a change on the audit trail.** A change of a budget, a plan, a target, a limit for stock or a
-  rule for notices is filed under the company it belongs to from this release on, and is read there by whoever
-  was given that company. What is on the trail already is not changed, and such a change names no company.
+  rule for notices is filed under the company it belongs to from this release on, and so is a change of the
+  company itself: what it is called here, what it does, and whether it is counted. Whoever was given that
+  company reads it. What is on the trail already is not changed, and such a change names no company.
 - **Groups of companies.** The release before has none. An installation that ran an earlier state of this one
   may hold some, and there four things wait for a person. A pair of documents that was verified is verified
   once more, because a pair keeps whom each of the two is with. An entry of the group that waits for approval
   is taken back and put up again, because what is approved now says what its accounts are called. A company
   that joined inside a period needs an exchange rate of that day on record, and every day of a period needs an
-  approved structure. Until then a report says which of these it lacks, and it is not called complete.
+  approved structure. Until then a report says which of these it lacks, and it is not called complete. An entry
+  that is approved already is given the names its accounts had when it was written. Where one of them is another
+  account by now, the report names the entry, which is then taken back and entered again. An entry that takes
+  out what one company owes another counts for that only where it names both. A report lists one that does
+  not, and it is entered again as well.
 - **Tax on a profit that is set in bands.** The release before works out no tax on profit. An earlier state of
   this one charged the whole profit at the rate of the band it reached, which was too much. From this release on
   each part of it is charged at the rate approved for it, and nobody has to do anything for that. A return whose

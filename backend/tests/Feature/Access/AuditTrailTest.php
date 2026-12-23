@@ -9,6 +9,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\AuditTrail;
 use App\Domain\Access\AuditTrailCheck;
 use App\Domain\Access\Permissions;
+use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -387,6 +388,34 @@ final class AuditTrailTest extends TestCase
         // Nor by asking for the other company by its number.
         Sanctum::actingAs($this->userWith($permissions, [$this->one->id]));
         self::assertSame([], $this->getJson('/api/v1/admin/audit-log?company_id='.$this->two->id)->assertOk()->json('data'));
+    }
+
+    /** What a company is called here, what it does and whether it is counted, for those who were given it. */
+    #[Test]
+    public function what_is_changed_about_a_company_itself_is_read_by_those_who_were_given_it(): void
+    {
+        $change = function (array $sent, string $at = ''): void {
+            $admin = $this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_COMPANIES], [], isOwner: true);
+            $admin->forceFill(['two_factor_secret' => 'unused', 'two_factor_confirmed_at' => now()])->save();
+            Sanctum::actingAs($admin);
+            $this->json($at === '' ? 'PATCH' : 'PUT', '/api/v1/admin/companies/'.$this->two->id.$at, $sent)->assertOk();
+        };
+        $read = function (array $companyIds, bool $isOwner = false): array {
+            Sanctum::actingAs($this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_AUDIT_LOG], $companyIds, $isOwner));
+
+            return array_column($this->getJson('/api/v1/admin/audit-log?action=admin.')->assertOk()->json('data'), 'action');
+        };
+
+        $change(['display_name_override' => 'The second one']);
+        $change(['preset' => ActivityRegistry::presets()[0]], '/profile');
+
+        self::assertEqualsCanonicalizing(['admin.company_presentation_updated', 'admin.company_profile_set'], $read([$this->two->id]));
+        self::assertSame([], $read([$this->one->id]));
+
+        $change(['is_selected' => false]);
+
+        self::assertSame([], $read([$this->one->id]));
+        self::assertContains('admin.company_deselected', $read([], isOwner: true));
     }
 
     /** @param array<string, mixed> $changes */

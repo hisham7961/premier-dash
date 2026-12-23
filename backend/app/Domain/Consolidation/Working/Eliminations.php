@@ -71,7 +71,7 @@ final readonly class Eliminations
             // Sold before both were in the group it was sold to somebody else, and what each earned and spent on it stands.
             if ($seller->from === $buyer->from || $sold['on'] >= max($seller->from, $buyer->from)) {
                 $this->result(
-                    $sheet, $match, [$seller, $results[$sold['company']][$sold['move']] ?? []], [$buyer, $results[$bought['company']][$bought['move']] ?? []],
+                    $sheet, $out, $match, [$seller, $results[$sold['company']][$sold['move']] ?? []], [$buyer, $results[$bought['company']][$bought['move']] ?? []],
                     $rates, $placing, $to,
                 );
             }
@@ -132,13 +132,13 @@ final readonly class Eliminations
      * @param  array{0: Taken, 1: list<DocumentPosting>}  $sold
      * @param  array{0: Taken, 1: list<DocumentPosting>}  $bought
      */
-    private function result(Sheet $sheet, int $match, array $sold, array $bought, Rates $rates, Placing $placing, string $to): void
+    private function result(Sheet $sheet, TakenOut $out, int $match, array $sold, array $bought, Rates $rates, Placing $placing, string $to): void
     {
         $left = Total::nought();
         $goods = Placing::own('goods_bought_inside', ConsolidationAccount::COST_OF_SALES);
         $count = 0;
 
-        foreach ([[$sold, Part::SOLD], [$bought, Part::BOUGHT]] as [[$taken, $postings], $kind]) {
+        foreach ([[$sold, Part::SOLD, $bought[0]], [$bought, Part::BOUGHT, $sold[0]]] as [[$taken, $postings], $kind, $other]) {
             foreach ($postings as $posting) {
                 $place = $placing->of($taken->company, $posting->account);
 
@@ -163,6 +163,7 @@ final readonly class Eliminations
 
                 $part = $this->takenOut($kind, $taken, $posting, $place, self::share($sold[0], $bought[0], $posting->on), $rates->flow($taken, $posting->on), $match);
                 $sheet->add($place, $part);
+                $out->dealtOn[$taken->company.':'.$other->company.':'.$place->code] = true;
                 $count++;
                 // What income loses the difference gains, and what a cost loses it gives up.
                 $left = $left->plus(Total::of([$part])->times(BigDecimal::of($place->class === ConsolidationAccount::INCOME ? -1 : 1)));

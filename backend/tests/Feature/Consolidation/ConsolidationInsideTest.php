@@ -205,6 +205,187 @@ final class ConsolidationInsideTest extends TestCase
         self::assertContains('In the books of Beta Second Company, 10.500 KWD with First Company stands under Liabilities, and nothing takes it out.', $this->said($run, $this->dollars));
     }
 
+    /**
+     * One entry moves 32 of the first to another line, and the next is for a customer who will not pay.
+     * Both are on the account the loan is on. The assets lose 32 to the second of them, and the loan is
+     * where it was.
+     */
+    #[Test]
+    public function an_entry_that_names_one_of_two_companies_takes_out_nothing_between_them(): void
+    {
+        $this->loanAndDividend();
+        $this->basisWithInvestments();
+        $named = [$this->said($this->report(), $this->head), $this->said($this->report(), $this->dollars)];
+        self::assertSame([2, 2], array_map(count(...), $named));
+
+        $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-31', [['asset_cash', $this->head, '32', '0'], ['asset_current', $this->head, '0', '32']]));
+        $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-31', [['expense', $this->head, '32', '0'], ['asset_current', $this->head, '0', '32']]));
+        $run = $this->report();
+
+        $this->assertTotals(['assets' => '5682.35', 'liabilities' => '30.5', 'income' => '865.2', 'expenses' => '264', 'result' => '601.2'], $run);
+        self::assertSame($named, [$this->said($run, $this->head), $this->said($run, $this->dollars)]);
+        self::assertContains($notAboutTheTwo = 'These group entries are on an account where First Company and Beta Second Company hold something with each other, and do not name both: 4. '
+            .'They take nothing of it out. If one was meant to, reverse it and enter it again with both companies.', $this->noted($run));
+
+        // The one that names both takes the loan out, and nothing is left there that the other could have been about.
+        $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-31', [
+            ['liability_current', $this->dollars, '30.5', '0'], ['equity', null, '1.5', '0'], ['asset_current', $this->head, '0', '32'],
+        ]));
+        $run = $this->report();
+        $this->assertTotals(['assets' => '5650.35', 'liabilities' => '0'], $run);
+        self::assertSame([array_slice($named[0], 1), array_slice($named[1], 1)], [$this->said($run, $this->head), $this->said($run, $this->dollars)]);
+        self::assertNotContains($notAboutTheTwo, $this->noted($run));
+    }
+
+    /**
+     * The first lent the second 32 dinars, and the second lent the first 20 dollars, which are 6.4 on the
+     * day and 6.1 at the last. An entry takes out the first of the two loans, and the other is named in
+     * the books it is in: 5683.1 and the 30.5 and 6.4 that came in, less the 32.
+     */
+    #[Test]
+    public function what_two_companies_lent_each_other_is_told_apart(): void
+    {
+        [$there, $here] = [$this->contact($this->headBooks, 'Beta Second Company'), $this->contact($this->dollarBooks, 'First Company')];
+        [$bank, $lent, $borrowed] = [['asset_cash', 'Bank'], ['asset_current', 'Lent to companies of the group'], ['liability_current', 'Borrowed from companies of the group']];
+        $this->withContact($this->headBooks, $there, '2026-02-03', $lent, $bank, '32');
+        $this->withContact($this->dollarBooks, $here, '2026-02-03', $bank, $borrowed, '100');
+        $this->withContact($this->dollarBooks, $here, '2026-02-10', $lent, $bank, '20');
+        $this->withContact($this->headBooks, $there, '2026-02-10', $bank, $borrowed, '6.4');
+        $this->basisWithInvestments();
+        $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-31', [
+            ['liability_current', $this->dollars, '30.5', '0'], ['equity', null, '1.5', '0'], ['asset_current', $this->head, '0', '32'],
+        ]));
+        $run = $this->report();
+
+        $this->assertTotals(['assets' => '5688', 'liabilities' => '6.4'], $run);
+        self::assertSame(['In the books of First Company, 6.400 KWD with Beta Second Company stands under Liabilities, and nothing takes it out.'], $this->said($run, $this->head));
+        self::assertSame(['In the books of Beta Second Company, 6.100 KWD with First Company stands under Assets, and nothing takes it out.'], $this->said($run, $this->dollars));
+
+        $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-31', [
+            ['liability_current', $this->head, '6.4', '0'], ['equity', null, '0', '0.3'], ['asset_current', $this->dollars, '0', '6.1'],
+        ]));
+        $run = $this->report();
+        $this->assertTotals(['assets' => '5681.9', 'liabilities' => '0'], $run);
+        self::assertSame([[], [], true], [$this->said($run, $this->head), $this->said($run, $this->dollars), $run->is_complete]);
+    }
+
+    // -------------------------------------------------------------- an entry that takes out what is gone
+
+    /**
+     * At the end of February 100 dollars are 32, and an entry takes the loan out on both sides. In March
+     * 40 dollars are paid back, 12.8 of the first, so 19.2 are left on the one side and 60 dollars on the
+     * other, 18.3. The entry goes on taking 32 from each: 12.8 and 13.7 too much.
+     */
+    #[Test]
+    public function an_entry_that_takes_out_more_than_is_left_makes_the_report_incomplete(): void
+    {
+        [$there, $here] = [$this->contact($this->headBooks, 'Beta Second Company'), $this->contact($this->dollarBooks, 'First Company')];
+        [$bank, $lent, $borrowed] = [['asset_cash', 'Bank'], ['asset_current', 'Lent to companies of the group'], ['liability_current', 'Borrowed from the first company']];
+        $this->withContact($this->headBooks, $there, '2026-02-03', $lent, $bank, '32');
+        $this->withContact($this->dollarBooks, $here, '2026-02-03', $bank, $borrowed, '100');
+        $this->basisWithInvestments();
+        $loan = $this->approved(ConsolidationAdjustment::class, $this->lines('2026-02-28', [['liability_current', $this->dollars, '32', '0'], ['asset_current', $this->head, '0', '32']]));
+        $run = $this->report(to: '2026-02-28');
+        self::assertSame([[], []], [$this->said($run, $this->head), $this->said($run, $this->dollars)]);
+
+        $this->withContact($this->dollarBooks, $here, '2026-03-20', $borrowed, $bank, '40');
+        $this->withContact($this->headBooks, $there, '2026-03-20', $bank, $lent, '12.8');
+        $run = $this->report();
+
+        $this->assertTotals(['assets' => '5669.4', 'liabilities' => '-13.7'], $run);
+        self::assertFalse($run->is_complete);
+        self::assertSame([$this->takesTooMuch(3, '12.800 KWD', 'Assets')], $this->said($run, $this->head));
+        self::assertSame([$this->takesTooMuch(3, '13.700 KWD', 'Liabilities')], $this->said($run, $this->dollars));
+
+        $this->reversed($loan, '2026-03-31');
+        $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-31', [
+            ['liability_current', $this->dollars, '18.3', '0'], ['equity', null, '0.9', '0'], ['asset_current', $this->head, '0', '19.2'],
+        ]));
+        $run = $this->report();
+        $this->assertTotals(['assets' => '5682.2', 'liabilities' => '0'], $run);
+        self::assertSame([[], [], true], [$this->said($run, $this->head), $this->said($run, $this->dollars), $run->is_complete]);
+    }
+
+    /**
+     * A sale of 62 that cost the other 200 dollars, 64 in February and 61 still owed at the last day. An
+     * entry took all of it out, and then somebody verified the two documents. It is out twice now: 849.2
+     * of income less another 62, and 232 of costs less another 64.
+     */
+    #[Test]
+    public function a_dealing_that_an_entry_and_a_pair_both_take_out_is_out_twice_and_says_so(): void
+    {
+        $this->oneInvoicesTheOther();
+        $this->basisWithInvestments();
+        $entry = $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-31', [
+            ['income', $this->head, '62', '0'], ['liability_payable', $this->dollars, '61', '0'], ['equity', null, '3', '0'],
+            ['expense', $this->dollars, '0', '64'], ['asset_receivable', $this->head, '0', '62'],
+        ]));
+        self::assertSame(['dealings_left_in'], $this->lacking($this->report(), $this->head));
+
+        $this->decided($this->proposed(), ConsolidationMatch::VERIFIED);
+        $run = $this->report();
+        $this->assertTotals(['assets' => '5622.1', 'liabilities' => '-61', 'income' => '787.2', 'expenses' => '168', 'result' => '617.2'], $run);
+        self::assertFalse($run->is_complete);
+        self::assertSame([$this->takesTooMuch(3, '62.000 KWD', 'Assets'), $this->takesTooMuch(3, '62.000 KWD', 'Income')], $this->said($run, $this->head));
+        self::assertSame([$this->takesTooMuch(3, '61.000 KWD', 'Liabilities'), $this->takesTooMuch(3, '64.000 KWD', 'Expenses')], $this->said($run, $this->dollars));
+
+        $this->reversed($entry, '2026-03-31');
+        $run = $this->report();
+        $this->assertTotals(['assets' => '5684.1', 'liabilities' => '0', 'income' => '849.2', 'expenses' => '232', 'result' => '615.2'], $run);
+        self::assertTrue($run->is_complete);
+    }
+
+    /**
+     * The first borrowed 100 dollars and entered 32, which are 30.5 by now. The entry takes the 32 off what
+     * is owed and gives the 1.5 back to the costs of the first. Those hold 6.4 of interest to the second,
+     * and the 1.5 is no part of that. The assets are 5683.1 and the 32 that came in, less the 30.5, and
+     * the interest is 6.4 less in one bank and 20 dollars more in the other, which are 6.1: 5684.3.
+     */
+    #[Test]
+    public function what_currencies_made_of_a_loan_is_no_dealing_that_is_taken_out_twice(): void
+    {
+        [$there, $here] = [$this->contact($this->headBooks, 'Beta Second Company'), $this->contact($this->dollarBooks, 'First Company')];
+        $this->withContact($this->dollarBooks, $here, '2026-02-03', ['asset_current', 'Lent to the first company'], ['asset_cash', 'Bank'], '100');
+        $this->withContact($this->headBooks, $there, '2026-02-03', ['asset_cash', 'Bank'], ['liability_current', 'Borrowed from the second company'], '32');
+        $this->withContact($this->headBooks, $there, '2026-02-20', ['expense', 'Interest'], ['asset_cash', 'Bank'], '6.4');
+        $this->withContact($this->dollarBooks, $here, '2026-02-20', ['asset_cash', 'Bank'], ['income_other', 'Interest received'], '20');
+        $this->basisWithInvestments();
+        $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-31', [['income_other', $this->dollars, '6.4', '0'], ['expense', $this->head, '0', '6.4']]));
+        $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-31', [
+            ['liability_current', $this->head, '32', '0'], ['expense', $this->head, '0', '1.5'], ['asset_current', $this->dollars, '0', '30.5'],
+        ]));
+        $run = $this->report();
+
+        $this->assertTotals(['assets' => '5684.3', 'liabilities' => '0', 'income' => '849.2', 'expenses' => '230.5', 'result' => '618.7'], $run);
+        self::assertSame([[], [], true], [$this->said($run, $this->head), $this->said($run, $this->dollars), $run->is_complete]);
+        self::assertNotContains('entries_set_against_nothing', array_column($run->coverage['notes'], 'code'));
+    }
+
+    /**
+     * A loan of 32 dinars and 100 dollars, entered in Odoo on lines without a contact. The entry takes 32 and 30.5 out, and
+     * nothing in the books says that they were between the two. Nobody can tell whether that is wrong. A
+     * profit in the stock is no dealing between them, and is not asked about.
+     */
+    #[Test]
+    public function an_entry_about_what_the_books_do_not_show_between_the_two_is_to_be_looked_at(): void
+    {
+        $this->booked($this->headBooks, '2026-02-03', ['asset_current', 'Lent to companies of the group'], ['asset_cash', 'Bank'], '32');
+        $this->booked($this->dollarBooks, '2026-02-03', ['asset_cash', 'Bank'], ['liability_current', 'Borrowed from the first company'], '100');
+        $this->basisWithInvestments();
+        $this->approved(ConsolidationAdjustment::class, $this->lines('2026-03-31', [
+            ['liability_current', $this->dollars, '30.5', '0'], ['equity', null, '1.5', '0'], ['asset_current', $this->head, '0', '32'],
+        ]));
+        $this->approved(ConsolidationAdjustment::class, ['kind' => ConsolidationAdjustment::UNREALISED] + $this->lines('2026-03-31', [
+            ['expense', $this->head, '5', '0'], ['asset_current', $this->dollars, '0', '5'],
+        ]));
+        $run = $this->report();
+
+        $this->assertTotals(['assets' => '5676.6', 'liabilities' => '0'], $run);
+        self::assertSame([[], [], true], [$this->said($run, $this->head), $this->said($run, $this->dollars), $run->is_complete]);
+        self::assertContains('These group entries take out amounts between companies that their books do not show with each other: 3. '
+            .'An entry in Odoo without a contact is not found, so check that each of them still holds.', $this->noted($run));
+    }
+
     // -------------------------------------------------------------- a company that is only influenced
 
     /**
@@ -394,6 +575,12 @@ final class ConsolidationInsideTest extends TestCase
     {
         $this->withContact($this->dollarBooks, $here, '2026-03-20', ['expense', 'Interest'], ['asset_cash', 'Bank'], '10');
         $this->withContact($this->headBooks, $there, '2026-03-20', ['asset_cash', 'Bank'], ['income_other', 'Interest received'], '3.05');
+    }
+
+    private function takesTooMuch(int $number, string $amount, string $section): string
+    {
+        return "Group entry {$number} takes {$amount} more off {$section} than the books of First Company and Beta Second Company still show between them. "
+            .'Reverse it and enter what is left, or name the contact in Odoo if a line there lacks it.';
     }
 
     private function mayBePaidOut(string $amount): string

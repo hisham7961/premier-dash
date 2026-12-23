@@ -11,6 +11,9 @@ use Brick\Math\BigDecimal;
 /** The lines of a report while it is worked out, each with every part it is made of. */
 final class Sheet
 {
+    /** The share of what a company earned that is only influenced. It is income of the group, and nobody's sale. */
+    private const INFLUENCED = 'own:share_of_result';
+
     /** @var array<string, array{place: Place, parts: list<Part>}> */
     private array $lines = [];
 
@@ -119,10 +122,36 @@ final class Sheet
      */
     private function gross(Total $margin, string $side): Total
     {
-        $influenced = self::side($this->lines['own:share_of_result']['parts'] ?? [], $side);
-        $costs = array_filter($this->lines, static fn (array $line): bool => $line['place']->section === Sections::COST_OF_SALES
-            && array_filter($line['parts'], static fn (Part $part): bool => $part->side === ConsolidationRunPart::COMPANIES) !== []);
+        $influenced = self::side($this->lines[self::INFLUENCED]['parts'] ?? [], $side);
+        $isUnknown = $side === ConsolidationRunPart::COMPANIES && $this->companiesUnder(Sections::COST_OF_SALES) === [];
 
-        return $margin->minus($influenced)->plus($side === ConsolidationRunPart::COMPANIES && $costs === [] ? new Total(BigDecimal::zero(), [Reason::of('no_cost_basis')]) : Total::nought());
+        return $margin->minus($influenced)->plus($isUnknown ? new Total(BigDecimal::zero(), [Reason::of('no_cost_basis')]) : Total::nought());
+    }
+
+    /**
+     * Companies with income and no cost of sales, where others have entered one. There is a gross profit
+     * then, and all of their income is in it.
+     *
+     * @return list<int>
+     */
+    public function withoutCostOfSales(): array
+    {
+        $entered = $this->companiesUnder(Sections::COST_OF_SALES);
+
+        return $entered === [] ? [] : array_values(array_diff($this->companiesUnder(Sections::INCOME), $entered));
+    }
+
+    /** @return list<int> the companies that have accounts of their own there */
+    private function companiesUnder(string $section): array
+    {
+        $found = [];
+
+        foreach ($this->lines as $key => $line) {
+            if ($line['place']->section === $section && $key !== self::INFLUENCED) {
+                array_push($found, ...array_column(array_filter($line['parts'], static fn (Part $part): bool => $part->side === ConsolidationRunPart::COMPANIES), 'company'));
+            }
+        }
+
+        return array_values(array_unique($found));
     }
 }
