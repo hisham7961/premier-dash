@@ -93,8 +93,8 @@ It draws with the letters of an Android handset, reads the contrast off the pain
 part without a name, one that is too small for a finger, a line that runs out of its box and words that
 are cut off, at the ordinary size of text and at one and a half. A page that breaks the app is written
 down, and the walk goes on behind it. A page nothing led to is a fault of its own, as in the browser.
-Each phone takes a processor and more than a gigabyte, so three at once are the most this machine's
-kind carries; `live_shots.dart` still takes a picture of a page somebody names.
+Each phone takes a processor and more than a gigabyte: three at once are enough for a machine of four
+processors. `live_shots.dart` still takes a picture of a page somebody names.
 
 ## The fixtures
 

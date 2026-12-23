@@ -271,12 +271,16 @@ async function frame(due) {
     await through(queue, async (lane, view) => { const { asked: paths } = await open(lane, view); asked.push({ reader: view.reader, name: view.name, paths }); });
 }
 
-/** Writes what was found, and says with a number whether anything was. */
+let ended = null;
+
+/** Writes what was found, once, and says with a number whether anything was. */
 function finish(cut = false) {
+    if (ended !== null) return ended; // What fails after a stop by hand fails because of it.
+    ended = cut ? 2 : Number(faults.length > 0);
     const groups = write(OUT, { faults, views, cut, corners: CORNERS, minutes: minutes(), command: `node tools/screens/tour.mjs ${process.argv.slice(2).join(' ')}`.trim() });
     console.log(`${views.length} openings of ${new Set(views.filter(({ opened }) => opened).map(({ page }) => page)).size} pages in ${minutes()} minutes. ${groups.length} different faults, seen ${faults.length} times: ${join(OUT, 'faults.md')}`);
 
-    return cut ? 2 : Number(faults.length > 0);
+    return ended;
 }
 
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
@@ -292,8 +296,8 @@ try {
     await tour();
     code = finish();
 } catch (error) {
+    if (ended === null) console.error(error);
     code = finish(true);
-    console.error(error);
 }
 await browser.close().catch(() => {});
 stopServer();

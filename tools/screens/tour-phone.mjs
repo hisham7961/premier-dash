@@ -178,13 +178,16 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
 }
 
 /** Reads what one share wrote, look by look: an answer is told once, and holds for every look at that page. */
-function read(job, world) {
-    let [answers, page, known] = [new Map(), null, new Set()];
+function read(job) {
+    const start = join(job.folder, `start-${job.part.split('/')[0]}.json`);
+    const atStart = Object.entries((existsSync(start) ? parsed(readFileSync(start, 'utf8')) : null) ?? {}).map(([path, body]) => [path, parsed(body)]);
+    let [answers, page, known] = [new Map(atStart), null, new Set()];
     const number = (file) => Number(/-(\d+)\.json$/.exec(file)[1]);
     const mine = readdirSync(job.folder).filter((file) => file.startsWith(`look-${job.part.split('/')[0]}-`)).sort((a, b) => number(a) - number(b));
     for (const file of mine) {
-        const look = JSON.parse(readFileSync(join(job.folder, file), 'utf8'));
-        if (look.anew) answers = new Map();
+        const look = parsed(readFileSync(join(job.folder, file), 'utf8'));
+        if (look === null) continue; // The app was stopped while it wrote this one.
+        if (look.anew) answers = new Map(atStart);
         for (const [path, body] of Object.entries(look.answers)) answers.set(path, parsed(body));
         const own = look.classes.find((one) => CLASSES.has(one)) ?? null;
         if (look.pressed.length === 0) [page, known] = [own, new Set()];
@@ -214,14 +217,24 @@ function finish(cut = false) {
     return cut ? 2 : Number(faults.length > 0);
 }
 
+/** What a sentence is judged by, and the shares that are being walked. */
+let world = null;
+const underWay = new Set();
+
 const stopAll = () => { for (const child of running) kill(child); };
 process.on('exit', stopAll);
-for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(finish(true)));
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.on(signal, () => {
+        stopAll();
+        for (const job of underWay) read(job);
+        process.exit(finish(true));
+    });
+}
 
 async function tour() {
     const router = await theRouter();
     const { fileOf } = await theServer();
-    const world = { fileOf, book: await vocabulary(dictionariesOf(readFileSync(join(MOBILE, 'lib/l10n/strings.dart'), 'utf8'))) };
+    world = { fileOf, book: await vocabulary(dictionariesOf(readFileSync(join(MOBILE, 'lib/l10n/strings.dart'), 'utf8'))) };
     const again = flags.again ? JSON.parse(readFileSync(join(out, 'faults.json'), 'utf8')).views.filter((view) => view.faults > 0 && fits(view)) : null;
     rmSync(LOOKS, { recursive: true, force: true });
 
@@ -267,8 +280,10 @@ async function tour() {
     await Promise.all(Array.from({ length: Math.min(workers, jobs.length) }, async (_, lane) => {
         if (lane > 0) await built;
         for (let job = queue.shift(); job; job = queue.shift()) {
+            underWay.add(job);
             try { await share(job); } finally { isBuilt(); }
-            read(job, world);
+            underWay.delete(job);
+            read(job);
         }
     })).finally(() => { clearInterval(tell); clearInterval(soon); });
 

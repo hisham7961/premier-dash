@@ -136,6 +136,7 @@ class _Tour {
   final _directory = _env['TOUR_DIR'] ?? Directory.systemTemp.createTempSync('tour').path;
   final _reader = _env['SHOT_AS'] ?? 'owner';
   final _only = _env['TOUR_ONLY'] == null ? null : RegExp(_env['TOUR_ONLY']!);
+  final _share = (_env['TOUR_PART'] ?? '0/1').split('/').map(int.parse).toList();
 
   late final AuthController _auth;
   late final FiltersController _filters;
@@ -180,13 +181,24 @@ class _Tour {
         ]),
       );
       if (_env['TOUR_LIST'] == '1') return _say('done');
-      final [part, parts] = (_env['TOUR_PART'] ?? '0/1').split('/').map(int.parse).toList();
+      final [part, parts] = _share;
       final from = int.parse(_env['TOUR_FROM'] ?? '0');
 
       for (final (at, stop) in stops.indexed) {
         if (at < from || at % parts != part) continue;
         _say('at $at ${stop.address ?? stop.name}');
-        await _visit(stop);
+        try {
+          await _visit(stop);
+        } catch (error, stack) {
+          _wrong.clear();
+          broke(error, stack);
+          _write(
+            (name: stop.name, address: stop.address, pressed: const <String>[], by: null),
+            faults: [
+              for (final fault in _wrong) {...fault, 'theme': null, 'width': null},
+            ],
+          );
+        }
       }
       _say('done');
     } finally {
@@ -201,7 +213,7 @@ class _Tour {
 
   /// A line for whoever started this, who reads what is written as it comes.
   void _say(String words) =>
-      File('$_directory/progress-${(_env['TOUR_PART'] ?? '0/1').split('/').first}')
+      File('$_directory/progress-${_share.first}')
           .writeAsStringSync('${_clock.elapsed.inSeconds} $words\n', mode: FileMode.append);
 
   Future<void> _start() async {
@@ -244,6 +256,8 @@ class _Tour {
       ),
     );
     await _settle();
+    // Who reads, whose companies they are and the like is asked once, and drawn on every page.
+    File('$_directory/start-${_share.first}.json').writeAsStringSync(jsonEncode(_client.answers));
   }
 
   /// Every tab, every row of the menu, and every address that is known: the app says itself which
@@ -646,38 +660,58 @@ class _Tour {
       }
     }
 
-    File('$_directory/look-${(_env['TOUR_PART'] ?? '0/1').split('/').first}-${_looks++}.json')
-        .writeAsStringSync(
-          jsonEncode({
-            'name': called.name,
-            'address': called.address,
-            'pressed': called.pressed,
-            'by': called.by,
-            'page': classes.firstOrNull,
-            'classes': classes,
-            'reader': _reader,
-            'language': _language,
-            'state': state,
-            'held': _client.held,
-            'refused': _client.refused,
-            'wrote': _client.wrote,
-            'texts': texts,
-            'faults': faults,
-            'said': _saidOfItself(),
-            'waits': _parts.any(_isWaiting),
-            // Those that came since the look before, which begins anew where a page is opened.
-            'answers': {..._client.answers},
-            'anew': _isAnew,
-          }),
-        );
-    _client
-      ..refused.clear()
-      ..answers.clear();
-    _isAnew = false;
+    _write(
+      called,
+      state: state,
+      classes: classes,
+      texts: texts,
+      faults: faults,
+      said: _saidOfItself(),
+      waits: _parts.any(_isWaiting),
+    );
     await _dress(height: _high, scale: 1);
     _wrong.clear();
 
     return classes.join(' ');
+  }
+
+  /// One look, for whoever reads the files.
+  void _write(
+    _Called called, {
+    required List<Json> faults,
+    String state = 'ordinary',
+    List<String> classes = const [],
+    List<Json> texts = const [],
+    List<Json> said = const [],
+    bool waits = false,
+  }) {
+    File('$_directory/look-${_share.first}-${_looks++}.json').writeAsStringSync(
+      jsonEncode({
+        'name': called.name,
+        'address': called.address,
+        'pressed': called.pressed,
+        'by': called.by,
+        'page': classes.firstOrNull,
+        'classes': classes,
+        'reader': _reader,
+        'language': _language,
+        'state': state,
+        'held': _client.held,
+        'refused': _client.refused,
+        'wrote': _client.wrote,
+        'texts': texts,
+        'faults': faults,
+        'said': said,
+        'waits': waits,
+        // Those that came since the look before, which begins anew where a page is opened.
+        'answers': {..._client.answers},
+        'anew': _isAnew,
+      }),
+    );
+    _client
+      ..refused.clear()
+      ..answers.clear();
+    _isAnew = false;
   }
 
   static bool _isWaiting(Element element) => switch (element.widget) {

@@ -83,6 +83,9 @@ export async function vocabulary(dictionaries = null) {
         ofDictionary: { ar: bookOf(sentences(words.ar)), en: bookOf(sentences(words.en)) },
         ofServer: bookOf(Object.entries(server)),
         ofPeople: bookOf(Object.entries(typed), { whole: true }),
+        typed: new Set(Object.keys(typed)),
+        // A word alone is looked up however it is written: "light" on a button is "Light" of the dictionary.
+        folded: Object.fromEntries(Object.entries(words).map(([language, dictionary]) => [language, new Map([...dictionary].map(([key, value]) => [clean(value).toLowerCase(), key]))])),
         labels,
     };
 }
@@ -139,8 +142,10 @@ export function faultOf({ text: words, within, alone }, locale, texts, book) {
     const given = places.length > 0 ? [places[0].text] : [...texts.keys()].filter((one) => one.includes(text));
     if (few) {
         const label = alone ? places.find(({ path }) => /(^|[._])(label|title|status|state|kind|type|subject|unit)$/.test(path)) : null;
+        // A record can be called by a word that the server has too.
+        if (label && /(^|[._])(label|title)$/.test(label.path) && book.typed.has(text)) return null;
         if (label && book.labels[text]) return { kind: 'language', what: `${called[foreign]} from the server: ${quoted} (${label.path}, and ${book.labels[text]} has the word)` };
-        const key = given.length === 0 && alone ? book.values[foreign].get(text) : null;
+        const key = given.length === 0 && alone ? book.folded[foreign].get(text.toLowerCase()) : null;
 
         return key ? { kind: 'language', what: `${called[foreign]} of the dictionary, ${key}: ${quoted}` } : null;
     }

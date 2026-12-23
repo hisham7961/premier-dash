@@ -5,6 +5,7 @@
 /** The kind of fault, the sign of it, and what is said about it. The first that fits is told. */
 export const SIGNS = [
     ['nothing', /\b(undefined|NaN|Infinity|Invalid Date)\b|\[object |(^|\s)null(\s|$)/, 'says'],
+    ['code', /[{[]\s*"[\w-]+"\s*:/, 'a record as a machine writes it'],
     ['dictionary', /(^|\s)[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9_]*){1,6}(\s|$)/, 'a word that is in no dictionary'],
     ['code', /(^|[\s("'])[a-z][a-z0-9]*(_[a-z0-9]+)+($|[\s.,:;)"'])/, 'a code where a person reads'],
     ['code', /(^|\s)[A-Z][A-Z0-9]*(_[A-Z0-9]+)+($|[\s.,:;)])/, 'a code where a person reads'],
