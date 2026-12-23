@@ -239,6 +239,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EngagesAnAdviser;
@@ -1342,6 +1343,59 @@ final class LegalEntityIsolationTest extends TestCase
 
             $lines = $reader->getJson("{$list}?entities={$chosen}&from=2026-01-01&to=2026-12-31")->assertOk()->json('data');
             self::assertSame([$chosen], array_values(array_unique(array_column($lines, 'legal_entity_id'))), $list);
+        }
+    }
+
+    /**
+     * A legal form chooses which companies such a list is of. That somebody else's company has it is
+     * told no differently from a form no company has.
+     */
+    #[Test]
+    public function a_legal_form_keeps_a_list_to_the_companies_that_have_it(): void
+    {
+        [$mine, $theirs, $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        [$partnership, $limited] = array_keys($mine);
+
+        foreach ([$partnership => 'General Partnership', $limited => 'Limited Liability', $theirs->id => 'Holding'] as $entity => $form) {
+            LegalEntity::query()->withoutLegalEntityScope()->whereKey($entity)->update(['entity_form' => $form]);
+        }
+
+        $reader = $this->actingAs($this->userWithEverything($books));
+
+        foreach (self::listsOverSeveral() as $list) {
+            $of = static fn (string $form): array => $reader->getJson("{$list}?companies=all&entities=all&legal_form={$form}&from=2026-01-01&to=2026-12-31")->assertOk()->json();
+            $answer = $of('limited%20LIABILITY');
+
+            self::assertSame([$limited], array_column($answer['meta']['companies'], 'legal_entity_id'), $list);
+            self::assertSame([$limited], array_values(array_unique(array_column($answer['data'], 'legal_entity_id'))), $list);
+            self::assertSame([[], []], [$of('Holding')['data'], $of('Holding')['meta']['companies']], $list);
+            self::assertSame($of('Trust'), $of('Holding'), $list);
+        }
+    }
+
+    /** A register over several companies is narrowed by its own closed lists, and by nothing it does not declare as one. */
+    #[Test]
+    public function a_register_over_several_companies_is_narrowed_by_its_own_closed_lists(): void
+    {
+        [$mine, $theirs, $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        [$both, $english] = array_keys($mine);
+
+        foreach ([[$both, 'ar'], [$both, 'en'], [$english, 'en'], [(int) $theirs->id, 'ar']] as [$entity, $language]) {
+            ComplianceRecord::query()->withoutLegalEntityScope()->create([
+                'legal_entity_id' => $entity, 'module_key' => 'e_commerce', 'kind' => 'published_policy',
+                'label' => 'A policy in '.$language, 'data' => ['policy_type' => 'privacy', 'locale' => $language],
+            ]);
+        }
+
+        $reader = $this->actingAs($this->userWithEverything($books));
+        $ask = static fn (string $by): TestResponse => $reader->getJson('/api/v1/legal/compliance-records?companies=all&entities=all&kind=published_policy&'.$by);
+
+        self::assertSame([$both], array_column($ask('filter[locale]=ar')->assertOk()->json('data'), 'legal_entity_id'));
+        self::assertEqualsCanonicalizing([$both, $english], array_column($ask('filter[locale]=en&filter[policy_type]=privacy')->assertOk()->json('data'), 'legal_entity_id'));
+        self::assertSame([], $ask('filter[locale]=en&filter[policy_type]=terms')->assertOk()->json('data'));
+
+        foreach (['filter[locale]=fr', 'filter[approved_by]=Somebody', 'filter[of]=ar'] as $no) {
+            $ask($no)->assertUnprocessable();
         }
     }
 
