@@ -6,7 +6,6 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Tax\TaxDomain;
-use App\Http\Support\NamedAsProof;
 use App\Models\AiAttachment;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -151,23 +150,10 @@ final class PapersNamedAsProofTest extends TestCase
         self::assertSame('new', $says($this->paper('Of the one they were given', $this->given))['state']);
     }
 
-    /** What is no number is for the form to refuse, and what is called alike and is no paper is left as it was sent. */
+    /** What is no number is for the form to refuse. */
     #[Test]
-    public function only_numbers_of_papers_and_letters_are_read(): void
+    public function a_paper_is_named_by_its_number(): void
     {
-        [$open, $closed] = [$this->paper('Open', $this->given), $this->paper('Closed', $this->kept)];
-        $this->actingAs($this->clerk)->getJson('/api/v1/legal/entities/'.$this->entity->id)->assertOk();
-
-        $sent = [
-            'document_id' => (string) $open, 'legal_document_id' => 'the lease', 'evidence_document_id' => null, 'amount' => $closed, 'document' => $closed,
-            'lines' => [['document_id' => $closed, 'note' => 'As written'], ['document_id' => $open]],
-        ];
-        $read = app(NamedAsProof::class)->read($sent);
-        self::assertSame(NamedAsProof::NOBODY_HAS_IT, $read['lines'][0]['document_id']);
-        $read['lines'][0]['document_id'] = $closed;
-        self::assertSame($sent, $read);
-
-        self::assertSame($sent, app(NamedAsProof::class)->read($sent, ['document_id']));
         $this->send('tax-payments', [...self::forms()['a payment of a tax'][1], 'document_id' => 'the receipt'])->assertUnprocessable()->assertJsonValidationErrors(['document_id']);
     }
 

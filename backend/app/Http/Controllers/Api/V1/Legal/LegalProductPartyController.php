@@ -11,6 +11,7 @@ use App\Domain\Legal\Products\ProductSupplyChain;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\Refusal;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\ProductParty;
 use App\Models\ProductSite;
@@ -45,7 +46,7 @@ final class LegalProductPartyController extends Controller
         $searching = $request->filled('search');
 
         $query = ProductParty::query()
-            ->with(['sites.certificates.document', 'legalEntity'])
+            ->with(['sites.certificates.document.'.LegalDocument::FILED_UNDER, 'legalEntity'])
             ->when($request->filled('legal_entity_id'), fn ($query) => $query->where('legal_entity_id', $request->integer('legal_entity_id')))
             // A search that matched a withheld name would hand the name over one letter at a time.
             ->when($searching && $shown, fn ($query) => $query->where(
@@ -79,7 +80,7 @@ final class LegalProductPartyController extends Controller
         }
 
         return response()->json([
-            'data' => self::present($party->load('sites.certificates.document'), $request->user()),
+            'data' => self::present($party->load('sites.certificates.document.'.LegalDocument::FILED_UNDER), $request->user()),
             'meta' => ['already_recorded' => ! $party->wasRecentlyCreated],
         ], 201);
     }
@@ -99,7 +100,7 @@ final class LegalProductPartyController extends Controller
             return Refusal::because($problems, self::CATALOGUE);
         }
 
-        return response()->json(['data' => self::present($party->load('sites.certificates.document'), $request->user())], 201);
+        return response()->json(['data' => self::present($party->load('sites.certificates.document.'.LegalDocument::FILED_UNDER), $request->user())], 201);
     }
 
     public function storeCertificate(Request $request, ProductSite $site, ProductSupplyChain $chain): JsonResponse

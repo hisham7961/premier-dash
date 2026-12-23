@@ -75,7 +75,7 @@ final readonly class DividendPayments
                     mb_strlen($reference) > self::LONGEST_REFERENCE => 'too_long:reference',
                     default => null,
                 },
-                $paper !== null && ! LegalDocument::query()->where('legal_entity_id', $entity->id)->whereKey($paper)->exists() ? 'unknown:evidence_document_id' : null,
+                $paper !== null && ! LegalDocument::query()->openToWhoeverAsks()->where('legal_entity_id', $entity->id)->whereKey($paper)->exists() ? 'unknown:evidence_document_id' : null,
             ]));
 
             if ($problems !== [] || $owner === null) {

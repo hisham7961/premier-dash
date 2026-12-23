@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentPrivilege;
+use App\Models\Concerns\CanBeNamedAsProof;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Scopes\PrivilegeScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,6 +45,7 @@ use RuntimeException;
  */
 class LegalDocument extends Model
 {
+    use CanBeNamedAsProof;
     use LegalEntityScoped;
 
     /** Current. The version a filing made today would cite. */
@@ -92,6 +94,9 @@ class LegalDocument extends Model
      * @var list<string>
      */
     public const AUTHORITATIVE = [self::OBSERVED, self::ASSERTED, self::VERIFIED];
+
+    /** Its file, for a list that needs no more of it than the companies it arrived under. */
+    public const FILED_UNDER = 'attachment:id,company_ids,legal_entity_id';
 
     protected $table = 'legal_documents';
 
@@ -285,6 +290,40 @@ class LegalDocument extends Model
     {
         return $this->expires_on !== null
             && in_array((string) $this->expiry_provenance, self::AUTHORITATIVE, true);
+    }
+
+    /**
+     * Whether whoever may open these companies still has this paper. Its file arrived under particular
+     * ones, and who loses one of them has lost the paper, whatever they still hold of the entity
+     * ({@see AiAttachment::stillReadableBy()}). One that has no file goes by its entity alone.
+     *
+     * @param  list<int>  $companies
+     */
+    public function stillReachedBy(array $companies): bool
+    {
+        if ($this->ai_attachment_id === null) {
+            return true;
+        }
+
+        // Asked for by itself where nobody brought it along, and not kept: whoever reads the paper
+        // next may want more of its file than this needs.
+        $file = $this->relationLoaded('attachment')
+            ? $this->attachment
+            : AiAttachment::query()->whereKey($this->ai_attachment_id)->first(['id', 'company_ids', 'legal_entity_id']);
+
+        return $file === null || $file->stillReadableBy($companies);
+    }
+
+    /**
+     * The same, asked of the database.
+     *
+     * @param  list<int>  $companies
+     */
+    public function scopeStillReachedWith(Builder $query, array $companies): Builder
+    {
+        return $query->where(static fn (Builder $either): Builder => $either
+            ->whereNull($query->qualifyColumn('ai_attachment_id'))
+            ->orWhereHas('attachment', static fn (Builder $file): Builder => $file->stillReadableWith($companies)));
     }
 
     /**

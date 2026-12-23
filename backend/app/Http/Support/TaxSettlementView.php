@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
-use App\Domain\Access\Permissions;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Documents\CorrespondenceThread;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Models\Approval;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxPayment;
@@ -38,24 +41,65 @@ final class TaxSettlementView
     }
 
     /**
-     * The paper behind it. One this reader may not open is said to be there and to be closed to them.
+     * The paper behind it. One this reader may not open is said to be there and to be closed to them: a
+     * privileged one, and one whose file came under a company they do not hold. A title that may name
+     * somebody they are not to be told of is masked, as it is on the paper's own page.
      *
      * @return array{id: ?int, title: ?string, title_ar: ?string, withheld: bool}|null
      */
-    public static function paper(?int $id, ?LegalDocument $document): ?array
+    public static function paper(?int $id, ?LegalDocument $document, ?User $reader = null): ?array
     {
-        return $id === null ? null : [
-            'id' => $document === null ? null : (int) $document->id,
-            'title' => $document?->title,
-            'title_ar' => $document?->title_ar,
-            'withheld' => $document === null,
+        if ($id === null) {
+            return null;
+        }
+
+        $shown = self::shown($reader);
+        $theirs = $document !== null && $shown !== null && $shown->reaches($document) ? $document : null;
+        $words = $theirs !== null && $shown->showsWordsOf($theirs);
+
+        return [
+            'id' => $theirs === null ? null : (int) $theirs->id,
+            'title' => $words ? $theirs->title : ($theirs === null ? null : DocumentDisclosure::MASK),
+            'title_ar' => $words ? $theirs->title_ar : ($theirs === null ? null : DocumentDisclosure::MASK),
+            'withheld' => $theirs === null,
         ];
     }
 
     /**
+     * The letter behind it. What it says of itself is for whoever may read letters and still holds the
+     * company it came under. Everybody else is told that it is there, by the number the list of letters
+     * gives them too.
+     *
+     * @return array{id: ?int, subject: ?string, subject_ar: ?string, reference: ?string, withheld: bool}|null
+     */
+    public static function letter(?int $id, ?LegalCorrespondence $letter, ?User $reader = null): ?array
+    {
+        if ($id === null) {
+            return null;
+        }
+
+        $told = $letter !== null && self::shown($reader)?->parties === true && app(CorrespondenceThread::class)->reaches($letter) ? $letter : null;
+
+        return [
+            'id' => $letter === null ? null : (int) $letter->id,
+            'subject' => $told?->subject,
+            'subject_ar' => $told?->subject_ar,
+            'reference' => $told?->authority_reference,
+            'withheld' => $told === null,
+        ];
+    }
+
+    /** What the reader may be shown of a paper: whoever is named, or else whoever is asking. Nothing where that is nobody. */
+    private static function shown(?User $reader): ?DocumentDisclosure
+    {
+        $reader ??= app(LegalEntityContext::class)->user();
+
+        return $reader === null ? null : DocumentDisclosure::visibleTo($reader);
+    }
+
+    /**
      * What changed a liability without being a payment, with everything that became of it since. One that
-     * was refused or taken back stays on the list and says so. A letter is named to whoever may read
-     * letters, and is said to be there to everybody else.
+     * was refused or taken back stays on the list and says so.
      *
      * @return array<string, mixed>
      */
@@ -63,7 +107,6 @@ final class TaxSettlementView
     {
         [$kind, $kindAr] = LegalTaxLiabilityEvent::describe((string) $row->kind);
         [$state, $stateAr] = LegalTaxLiabilityEvent::describeState((string) $row->state);
-        $letters = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) ? $row->correspondence : null;
 
         return [
             ...self::about($row),
@@ -75,14 +118,8 @@ final class TaxSettlementView
             'due_on' => $row->due_on?->toDateString(),
             'reference' => $row->reference,
             'reason' => $row->reason,
-            'paper' => self::paper($row->document_id === null ? null : (int) $row->document_id, $row->document),
-            'correspondence' => $row->correspondence_id === null ? null : [
-                'id' => $letters === null ? null : (int) $letters->id,
-                'subject' => $letters?->subject,
-                'subject_ar' => $letters?->subject_ar,
-                'reference' => $letters?->authority_reference,
-                'withheld' => $letters === null,
-            ],
+            'paper' => self::paper($row->document_id === null ? null : (int) $row->document_id, $row->document, $reader),
+            'correspondence' => self::letter($row->correspondence_id === null ? null : (int) $row->correspondence_id, $row->correspondence, $reader),
             'approval' => self::decision($row->approval),
             'withdrawn' => $row->withdrawn_at === null ? null : [
                 'by' => $row->withdrawer?->name, 'at' => $row->withdrawn_at->toIso8601String(), 'reason' => $row->withdrawal_reason,
