@@ -743,7 +743,7 @@ final class Answerer implements Answers
             toolCalls: count($evidence),
             task: $class,
             movements: self::movements($measured),
-            legal: $isLegal ? $legal->toArray($weighed['withdrawn']) : null,
+            legal: $isLegal ? $legal->toArray($weighed['withdrawn'], $weighed['unsettled']) : null,
         );
     }
 

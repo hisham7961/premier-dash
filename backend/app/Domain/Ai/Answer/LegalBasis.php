@@ -125,10 +125,11 @@ final class LegalBasis
     }
 
     /**
-     * What becomes of the model's words.
+     * What becomes of the model's words, and how many of its claims were let through with a doubt beside
+     * them.
      *
      * @param  bool  $isLegal  whether the legal specialist answered, or a legal tool ran for another one
-     * @return array{text: ?string, withdrawn: bool, notes: list<array{en: string, ar: string}>}
+     * @return array{text: ?string, withdrawn: bool, unsettled: int, notes: list<array{en: string, ar: string}>}
      */
     public function weigh(?string $text, bool $isLegal, bool $arabic): array
     {
@@ -144,13 +145,14 @@ final class LegalBasis
                 default => self::nothingBehindIt(),
             };
 
-            return ['text' => $why[$arabic ? 'ar' : 'en'], 'withdrawn' => true, 'notes' => []];
+            return ['text' => $why[$arabic ? 'ar' : 'en'], 'withdrawn' => true, 'unsettled' => 0, 'notes' => []];
         }
 
         $notes = [];
+        $unsettled = $this->touched && $standing === GroundingGate::GROUNDED ? [] : $claims;
 
-        if ($claims !== [] && ($standing !== GroundingGate::GROUNDED || ! $this->touched)) {
-            $notes[] = self::notSettled($claims);
+        if ($unsettled !== []) {
+            $notes[] = self::notSettled($unsettled);
         }
 
         if ([...$invented, ...$forms] !== []) {
@@ -160,7 +162,7 @@ final class LegalBasis
             ];
         }
 
-        return ['text' => $text, 'withdrawn' => false, 'notes' => $notes];
+        return ['text' => $text, 'withdrawn' => false, 'unsettled' => count($unsettled), 'notes' => $notes];
     }
 
     /**
@@ -170,14 +172,16 @@ final class LegalBasis
      * answers for the position has read it. Where its words were withdrawn there is no draft left, since
      * the sentence in their place is the application's own.
      *
-     * @return array{draft: bool, standing: string, withdrawn: bool, readings: list<array<string, mixed>>, readings_left_out: int, statement: array{en: string, ar: string}}
+     * @param  int  $unsettled  how many of its claims no approved rule and evidence settle
+     * @return array{draft: bool, standing: string, withdrawn: bool, unsettled: int, readings: list<array<string, mixed>>, readings_left_out: int, statement: array{en: string, ar: string}}
      */
-    public function toArray(bool $withdrawn): array
+    public function toArray(bool $withdrawn, int $unsettled = 0): array
     {
         return [
             'draft' => ! $withdrawn,
             'standing' => $this->standing(),
             'withdrawn' => $withdrawn,
+            'unsettled' => $unsettled,
             'readings' => array_slice(array_values($this->readings), 0, self::MOST_READINGS),
             'readings_left_out' => max(0, count($this->readings) - self::MOST_READINGS),
             'statement' => LegalDisclosure::statement(),

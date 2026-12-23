@@ -1880,8 +1880,8 @@ final class ReportCatalogue
                 requires: ['benchmarks'],
                 sort: 'ran_at',
                 respondsToCurrency: false,
-                methodology: 'One row per case per model, read from the stored run rather than re-answered. "Figures grounded" counts the figures in an answer that this platform could match to a figure it had computed; a stated figure that could not be matched is what a hallucinated number looks like from here. Only runs whose companies are all inside your scope are listed.',
-                methodologyAr: 'صف واحد لكل حالة لكل نموذج، مقروء من التشغيل المخزَّن لا مُعاد سؤاله. و«أرقام مستندة» يعدّ الأرقام في الإجابة التي استطاعت المنصة مطابقتها برقم حسبته؛ والرقم المذكور الذي تعذّرت مطابقته هو ما يبدو عليه الرقم المُختلَق من هنا. ولا تُدرج إلا التشغيلات التي تقع شركاتها كلها ضمن نطاقك.',
+                methodology: 'One row per case per model, read from the stored run rather than re-answered. "Figures grounded" counts the figures in an answer that this platform could match to a figure it had computed; a stated figure that could not be matched is what a hallucinated number looks like from here. Models agreeing with one another is no evidence of what the law says: only an approved version of a rule, with its source, states that. Only runs whose companies are all inside your scope are listed.',
+                methodologyAr: 'صف واحد لكل حالة لكل نموذج، مقروء من التشغيل المخزَّن لا مُعاد سؤاله. و«أرقام مستندة» يعدّ الأرقام في الإجابة التي استطاعت المنصة مطابقتها برقم حسبته؛ والرقم المذكور الذي تعذّرت مطابقته هو ما يبدو عليه الرقم المُختلَق من هنا. واتفاق النماذج على جواب ليس دليلاً على ما يقوله القانون، فلا يقرّر ذلك إلا نسخة معتمدة من قاعدة مع مصدرها. ولا تُدرج إلا التشغيلات التي تقع شركاتها كلها ضمن نطاقك.',
             ),
 
             // ------------------------------------------------- purchasing partners

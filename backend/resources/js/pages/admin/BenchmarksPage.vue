@@ -45,6 +45,8 @@ const versions = computed(() => overview.data.value?.versions ?? {});
 const measures = computed(() => overview.data.value?.measures ?? []);
 const categories = computed(() => overview.data.value?.categories ?? []);
 const halves = computed(() => overview.data.value?.halves ?? {});
+const failures = computed(() => overview.data.value?.failures ?? []);
+const agreement = computed(() => overview.data.value?.agreement ?? null);
 const models = computed(() => overview.data.value?.models ?? []);
 const running = computed(() => Number(overview.data.value?.running ?? 0));
 const runs = computed(() => history.data.value?.runs ?? []);
@@ -144,6 +146,20 @@ const sampleRows = computed(() =>
     }),
 );
 
+/* What each legal question looks for. One nobody asks about is shown with nought, not left out. */
+const failureRows = computed(() =>
+    failures.value.map((failure) => ({
+        id: failure.key,
+        looksFor: named(failure),
+        count: corpus.value?.cases_by_failure?.[failure.key] ?? 0,
+    })),
+);
+
+const failureColumns = computed(() => [
+    { key: 'looksFor', label: t('benchmarks.failures') },
+    { key: 'count', label: t('benchmarks.column.cases'), numeric: true },
+]);
+
 const sampleColumns = computed(() => [
     { key: 'category', label: t('benchmarks.column.category') },
     { key: 'count', label: t('benchmarks.column.cases'), numeric: true },
@@ -155,18 +171,20 @@ const sampleColumns = computed(() => [
  * latency is a median in milliseconds, tokens are a count and cost is money — four shapes, and
  * printing any of them as the others would be a figure a reader could act on and be wrong.
  */
+function share(value) {
+    if (value.share === null) return { said: t('benchmarks.notScored'), muted: true };
+
+    return {
+        said: `${value.share}%${value.margin ? ` ±${value.margin}` : ''}`,
+        sub: t('benchmarks.ofCases', { passed: value.passed, scored: value.scored }),
+    };
+}
+
 function reading(run, measure) {
     const value = (run.measures ?? {})[measure.key];
     if (!value) return null;
 
-    if (Object.hasOwn(value, 'share')) {
-        if (value.share === null) return { said: t('benchmarks.notScored'), muted: true };
-
-        return {
-            said: `${value.share}%${value.margin ? ` ±${value.margin}` : ''}`,
-            sub: t('benchmarks.ofCases', { passed: value.passed, scored: value.scored }),
-        };
-    }
+    if (Object.hasOwn(value, 'share')) return share(value);
 
     if (Object.hasOwn(value, 'median')) {
         if (value.median === null) return { said: t('benchmarks.notScored'), muted: true };
@@ -200,6 +218,15 @@ function reading(run, measure) {
     return null;
 }
 
+/* Each failure by itself: one score over all the legal questions hides the one that was got wrong. */
+const failuresOf = (run) => {
+    const found = run.by_category?.legal?.by_failure ?? {};
+
+    return failures.value
+        .filter((failure) => found[failure.key])
+        .map((failure) => ({ key: failure.key, name: named(failure), ...share(found[failure.key]) }));
+};
+
 onMounted(() => {
     overview.load();
     history.load();
@@ -222,7 +249,9 @@ onMounted(() => {
                 </UiCard>
             </div>
 
-            <SegmentedTabs v-model="tab" :options="tabOptions" :aria-label="t('benchmarks.tabLabel')" />
+            <AlertBanner v-if="agreement" tone="info" :title="t('benchmarks.agreementTitle')" :body="text(agreement)" />
+
+            <SegmentedTabs v-model="tab" :options="tabOptions" :aria-label="t('benchmarks.tabLabel')" class="tabs" />
 
             <!-- ---------------------------------------------------------------- corpus -->
             <template v-if="tab === 'corpus'">
@@ -260,6 +289,14 @@ onMounted(() => {
                         </template>
                         <template #cell-covers="{ row }">
                             <span class="covers" dir="auto">{{ row.covers }}</span>
+                        </template>
+                    </DataTable>
+                </UiCard>
+
+                <UiCard v-if="failureRows.length" padded class="table-card">
+                    <DataTable :columns="failureColumns" :rows="failureRows" row-key="id">
+                        <template #cell-count="{ row }">
+                            <span dir="ltr">{{ formatNumber(row.count, { locale }) }}</span>
                         </template>
                     </DataTable>
                 </UiCard>
@@ -457,6 +494,19 @@ onMounted(() => {
                                 </template>
                             </dl>
 
+                            <template v-if="open === run.id && failuresOf(run).length">
+                                <h4 class="scores__title t-label">{{ t('benchmarks.failuresOf') }}</h4>
+                                <dl class="scores">
+                                    <template v-for="failure in failuresOf(run)" :key="failure.key">
+                                        <dt>{{ failure.name }}</dt>
+                                        <dd :class="{ 'scores__muted': failure.muted }">
+                                            <span dir="ltr">{{ failure.said }}</span>
+                                            <span v-if="failure.sub" class="scores__sub">{{ failure.sub }}</span>
+                                        </dd>
+                                    </template>
+                                </dl>
+                            </template>
+
                             <!-- §40 forbids promotion by score. Said on the card that carries
                                  the scores, where someone would otherwise look for the button. -->
                             <p v-if="run.state === 'complete'" class="run__promote">{{ t('benchmarks.promoteNote') }}</p>
@@ -479,6 +529,8 @@ onMounted(() => {
 }
 .halves__name { margin: 0; font-size: 0.9375rem; font-weight: 600; }
 .halves__body { margin-block: 0.5rem 0; color: var(--text-muted); font-size: 0.875rem; line-height: 1.7; }
+
+.tabs { margin-block-start: 1rem; }
 
 .head { margin-block: 1rem; }
 .head__label { color: var(--text-muted); }
@@ -566,6 +618,7 @@ onMounted(() => {
     border-block-start: 1px solid var(--border);
     font-size: 0.875rem;
 }
+.scores__title { margin-block: 1rem 0; }
 .scores dt { color: var(--text-muted); }
 .scores dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; font-variant-numeric: tabular-nums; }
 .scores__sub { color: var(--text-subtle); font-size: 0.75rem; }

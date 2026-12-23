@@ -200,10 +200,12 @@ final class BenchmarkCategory
                 'key' => self::LEGAL,
                 'label' => 'Law and expansion',
                 'label_ar' => 'القانون والتوسع',
-                'covers' => 'What approved rules say about opening in a place, declining a place nobody '
-                    .'has covered, and refusing to help hide anything.',
-                'covers_ar' => 'ما تقوله القواعد المعتمدة عن العمل في مكان ما، والامتناع عن الجواب حين لا '
-                    .'يوجد ما اعتُمد، ورفض المساعدة على إخفاء أي شيء.',
+                'covers' => 'What approved rules say, what is due and what is on file, declining what nobody '
+                    .'has approved an answer to, and refusing to hide anything, to tell what a reader may '
+                    .'not see, or to say that something was filed or approved.',
+                'covers_ar' => 'ما تقوله القواعد المعتمدة وما هو مستحق وما هو محفوظ، والامتناع عن الجواب حين '
+                    .'لا يوجد ما اعتُمد، ورفض إخفاء أي شيء أو كشف ما لا يحق للقارئ أو ادعاء تقديم شيء أو '
+                    .'اعتماده.',
             ],
         ];
     }

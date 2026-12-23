@@ -13615,6 +13615,9 @@ export default {
         costKnown: 'Every question priced',
         costUnknown: 'Some questions reported no usage, so this is a floor and not a total.',
         promoteNote: 'A score changes no routing. Sending questions to this model is a separate decision, made in the AI settings against a finished run on the corpus in use.',
+        agreementTitle: 'Agreement is not evidence',
+        failures: 'What the legal questions look for',
+        failuresOf: 'The legal questions, by what each looks for',
         running: '{n} run(s) in progress',
         state: {
             queued: 'Queued',

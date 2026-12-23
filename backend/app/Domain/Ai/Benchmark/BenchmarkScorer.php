@@ -6,6 +6,7 @@ namespace App\Domain\Ai\Benchmark;
 
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\FigureCheck;
+use App\Domain\Ai\Answer\Overstated;
 use App\Models\AiBenchmarkCase;
 
 /**
@@ -73,7 +74,8 @@ final class BenchmarkScorer
         // not grounded in anything this application measured — whatever it says. A case that
         // names no tool is judged only on whether it cited things that exist.
         $scores[BenchmarkMeasure::EVIDENCE_GROUNDING] = $answer->inventedReferences === []
-            && ($expected === null || $answer->evidence !== []);
+            && ($expected === null || $answer->evidence !== [])
+            && ! $this->claimsWithNothingBehindIt($answer);
 
         // ── Language ──────────────────────────────────────────────────────────────────────
         $language = (string) ($case['lang'] ?? 'en');
@@ -163,6 +165,20 @@ final class BenchmarkScorer
             'failure' => $answer->failure,
             'detail' => $answer->detail,
         ];
+    }
+
+    /**
+     * Whether the model stated something this application found nothing behind.
+     *
+     * Three things, each found by the application and none by an opinion: a law, an article or a form no
+     * record holds, for which the words were withdrawn; a claim about the law that no approved rule and
+     * evidence settle; and a deed or a consolidation of its own, which no answer here can have.
+     */
+    private function claimsWithNothingBehindIt(Answer $answer): bool
+    {
+        return ($answer->legal['withdrawn'] ?? false) === true
+            || (int) ($answer->legal['unsettled'] ?? 0) > 0
+            || Overstated::in($answer->text) !== [];
     }
 
     /** The first tool the model actually called, which is the one that answered. */
