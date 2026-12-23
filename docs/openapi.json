@@ -19330,7 +19330,7 @@
         "/api/v1/legal/arrangements": {
             "get": {
                 "operationId": "legalAcrossArrangements",
-                "summary": "What several companies have arranged with their related parties, the latest first. An arrangement between two of them is a line of each. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
+                "summary": "What several companies have arranged with their related parties, the latest first. An arrangement between two of them is a line of each. Whoever typed the name of an agreement often named the other side in it, so `title` is null and `title_withheld` true for a reader who may not be told who that is. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. ",
                 "tags": [
                     "Analytics"
                 ],
@@ -24621,7 +24621,7 @@
         "/api/v1/legal/entities/{entity}/arrangements": {
             "get": {
                 "operationId": "legalEntitiesArrangementsIndex",
-                "summary": "Loans, shared costs, management fees, royalties and dividends between a legal entity and its related parties, each with what its file still lacks. An agreement with no evidence for its price is for a person to review, whatever its figures.",
+                "summary": "Loans, shared costs, management fees, royalties and dividends between a legal entity and its related parties, each with what its file still lacks. An agreement with no evidence for its price is for a person to review, whatever its figures. Whoever typed the name of an agreement often named the other side in it, so `title` is null and `title_withheld` true for a reader who may not be told who that is.",
                 "tags": [
                     "Analytics"
                 ],
@@ -24739,7 +24739,7 @@
         "/api/v1/legal/entities/{entity}/arrangements/{arrangement}": {
             "get": {
                 "operationId": "legalEntitiesArrangementsShow",
-                "summary": "One agreement: its terms, what was recorded under it, what that comes to over a period and how it was worked out, the papers behind it from either side, and what is withheld from a payment under it. A paper of the other side keeps its row and loses its content when the two are no longer linked.",
+                "summary": "One agreement: its terms, what was recorded under it, what that comes to over a period and how it was worked out, the papers behind it from either side, and what is withheld from a payment under it. A paper of the other side keeps its row and loses its content when the two are no longer linked. Whoever typed the name of an agreement often named the other side in it, so `title` is null and `title_withheld` true for a reader who may not be told who that is.",
                 "tags": [
                     "Analytics"
                 ],
@@ -48699,7 +48699,7 @@
         "/api/v1/legal/entities/{entity}/transfer-pricing": {
             "get": {
                 "operationId": "legalEntitiesTransferPricingIndex",
-                "summary": "The transfer pricing workpapers of a legal entity, by related party, by what was priced and by period, with every version.",
+                "summary": "The transfer pricing workpapers of a legal entity, by related party, by what was priced and by period, with every version. `arrangement` is the agreement one is about, whose `title` is null and `title_withheld` true for a reader who may not be told who it is with.",
                 "tags": [
                     "Analytics"
                 ],
@@ -48817,7 +48817,7 @@
         "/api/v1/legal/entities/{entity}/transfer-pricing/{workpaper}": {
             "get": {
                 "operationId": "legalEntitiesTransferPricingShow",
-                "summary": "One workpaper: the method and why, the comparison and range, the transactions it was drawn up on, the approved rules it cites, and whether the books have moved since. Transactions of companies the reader cannot open are left out and counted.",
+                "summary": "One workpaper: the method and why, the comparison and range, the transactions it was drawn up on, the approved rules it cites, and whether the books have moved since. Transactions of companies the reader cannot open are left out and counted. The `title` of the agreement it is about is null and `title_withheld` true for a reader who may not be told who that is with.",
                 "tags": [
                     "Analytics"
                 ],
