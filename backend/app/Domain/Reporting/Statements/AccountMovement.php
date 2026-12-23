@@ -13,8 +13,8 @@ final readonly class AccountMovement
         public string $account,
         /** A day, or a month as `2026-03`. */
         public string $stretch,
-        /** Whether it is of the span that was asked about, or came before it. */
-        public bool $within,
+        /** How many of the days it was cut at had come: 0 before the first of them, 1 from it on, and so forth. */
+        public int $span,
         public BigDecimal $net,
     ) {}
 }

@@ -32,11 +32,13 @@ final readonly class Prerequisites
 
     /**
      * @param  list<int>  $companyIds  the companies asked about
-     * @return array{structure: ConsolidationStructure|null, policy: ConsolidationPolicy|null, chart: ConsolidationChart|null, copies: array<int, int>, missing: list<array{code: string, with: array<string, scalar|null>}>}
+     * @param  string|null  $from  the first day of the report, or null to ask about its last day alone
+     * @return array{structure: ConsolidationStructure|null, versions: list<array{from: string, to: string, structure: ConsolidationStructure|null}>, policy: ConsolidationPolicy|null, chart: ConsolidationChart|null, copies: array<int, int>, missing: list<array{code: string, with: array<string, scalar|null>}>} with every version of the structure that governed on a day of the report
      */
-    public function of(int $groupId, int $headId, string $kind, array $companyIds, string $to): array
+    public function of(int $groupId, int $headId, string $kind, array $companyIds, string $to, ?string $from = null): array
     {
-        $structure = $this->governing->structure($groupId, $to);
+        $versions = $this->governing->structuresOver($groupId, $from ?? $to, $to);
+        $structure = $versions[count($versions) - 1]['structure'];
         $policy = $this->governing->policy($groupId, $to);
         $chart = $this->governing->chart($groupId, $to);
         $isFormal = $kind === ConsolidationRun::FORMAL;
@@ -50,7 +52,7 @@ final readonly class Prerequisites
         ];
 
         if ($isFormal && $structure !== null) {
-            $missing = [...$missing, ...$this->ofTheGroup($structure, $policy, $companyIds, $groupId, $to)];
+            $missing = [...$missing, ...$this->ofTheGroup($structure, $versions, $policy, $companyIds, $groupId, $to)];
         }
 
         if ($policy?->period_alignment === ConsolidationPolicy::SAME_YEAR_END) {
@@ -58,7 +60,7 @@ final readonly class Prerequisites
             $missing = [...$missing, ...$this->yearEnds($counted, in_array($headId, $counted, true) ? $headId : ($counted[0] ?? $headId), $to)];
         }
 
-        return ['structure' => $structure, 'policy' => $policy, 'chart' => $chart, 'copies' => $copies, 'missing' => $missing];
+        return ['structure' => $structure, 'versions' => $versions, 'policy' => $policy, 'chart' => $chart, 'copies' => $copies, 'missing' => $missing];
     }
 
     /**
@@ -118,10 +120,11 @@ final readonly class Prerequisites
     }
 
     /**
+     * @param  list<array{from: string, to: string, structure: ConsolidationStructure|null}>  $versions
      * @param  list<int>  $companyIds
      * @return list<array{code: string, with: array<string, scalar|null>}>
      */
-    private function ofTheGroup(ConsolidationStructure $structure, ?ConsolidationPolicy $policy, array $companyIds, int $groupId, string $to): array
+    private function ofTheGroup(ConsolidationStructure $structure, array $versions, ?ConsolidationPolicy $policy, array $companyIds, int $groupId, string $to): array
     {
         $members = $structure->members->keyBy(static fn (ConsolidationMember $one): int => (int) $one->company_id);
         $missing = [];
@@ -130,7 +133,9 @@ final readonly class Prerequisites
             $missing[] = Reason::of('not_in_the_structure', ['company' => $company]);
         }
 
-        $shared = $members->contains(static fn (ConsolidationMember $one): bool => $one->method === ConsolidationMember::FULL && BigDecimal::of((string) $one->ownership)->isLessThan(100));
+        // On any day of the report: what others had of a company until it was bought out is theirs too.
+        $shared = collect($versions)->flatMap(static fn (array $one): iterable => $one['structure']?->members ?? [])
+            ->contains(static fn (ConsolidationMember $one): bool => $one->method === ConsolidationMember::FULL && BigDecimal::of((string) $one->ownership)->isLessThan(100));
 
         if ($policy !== null && $policy->minority_method === null && $shared) {
             $missing[] = Reason::of('no_way_to_measure_other_owners');

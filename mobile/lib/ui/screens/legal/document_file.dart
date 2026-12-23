@@ -220,12 +220,16 @@ class PaperFile extends PaperPart {
     // A file the malware scan holds is what the note at the top of the page is about.
     final shut = isShut(paper);
     final recognition = mapOrNull(file?['recognition']);
+    // Something looked for words in it and proposes what it found. The words of a draft were there
+    // before its paper.
+    final wasRead = draft == null;
+    final proposes = wasRead && file?['readable'] == true;
     final sentences = file == null
         ? [w('about.none')]
         : [
             // Words that came out of a picture are announced at the top of the page.
-            if (file!['readable'] == true && recognition == null) '${file!['sentence']}',
-            if (file!['readable'] == true && listOf(paper['values']).isEmpty) w('values.none'),
+            if (proposes && recognition == null) '${file!['sentence']}',
+            if (proposes && listOf(paper['values']).isEmpty) w('values.none'),
             for (final remark in listOf(file!['remarks'])) '$remark',
             if (!shut) ?mapOrNull(file!['scan'])?['sentence'] as String?,
           ];
@@ -251,7 +255,7 @@ class PaperFile extends PaperPart {
             Fact(w('about.size'), isolated(formatsOf(context).fileSize(bytes.toInt()))),
           if (reading?['pages'] case final num pages)
             Fact(w('about.pages'), formatsOf(context).count(pages)),
-          if (reader != null)
+          if (reader != null && wasRead)
             Fact(
               w('about.readBy'),
               w('about.reader', {
@@ -259,7 +263,7 @@ class PaperFile extends PaperPart {
                 'version': reading?['recogniser_version'] ?? reading?['reader_version'] ?? '',
               }),
             ),
-          if (reading != null) Fact(w('about.readAt'), dayOf(reading['read_at'])),
+          if (reading != null && wasRead) Fact(w('about.readAt'), dayOf(reading['read_at'])),
           // A file that was removed is not stored in any way.
           if (paper['encrypted_at_rest'] case final bool sealed)
             Fact(w('about.storage'), w(sealed ? 'about.sealed' : 'about.unsealed')),
@@ -279,6 +283,7 @@ class PaperFile extends PaperPart {
         if (desk.mayFile &&
             paper['bytes_available'] == true &&
             !shut &&
+            wasRead &&
             file?['state'] != 'waiting') ...[
           const SizedBox(height: 10),
           ActRow([RecordAct(w('about.again'), () => onPaper('readings'))]),

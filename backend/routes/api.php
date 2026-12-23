@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\V1\CashFlowController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CompanySelectionController;
 use App\Http\Controllers\Api\V1\Consolidation\ChartController as ConsolidationChartController;
+use App\Http\Controllers\Api\V1\Consolidation\ContactController as ConsolidationContactController;
 use App\Http\Controllers\Api\V1\Consolidation\EntryController as ConsolidationEntryController;
 use App\Http\Controllers\Api\V1\Consolidation\GroupController as ConsolidationGroupController;
 use App\Http\Controllers\Api\V1\Consolidation\MatchController as ConsolidationMatchController;
@@ -1086,8 +1087,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::prefix('matches')->name('matches.')->middleware($figures)->group(function () use ($prepare): void {
                         Route::get('/', [ConsolidationMatchController::class, 'index'])->name('index');
                         Route::get('alone', [ConsolidationMatchController::class, 'alone'])->middleware('throttle:analytics')->name('alone');
+                        Route::get('contacts', [ConsolidationContactController::class, 'index'])->middleware('throttle:analytics')->name('contacts.index');
                         Route::get('{match}', [ConsolidationMatchController::class, 'show'])->name('show');
                         Route::middleware($prepare)->group(function (): void {
+                            Route::post('contacts', [ConsolidationContactController::class, 'settle'])->middleware('throttle:analytics')->name('contacts.settle');
                             Route::post('/', [ConsolidationMatchController::class, 'store'])->name('store');
                             Route::post('find', [ConsolidationMatchController::class, 'find'])->middleware('throttle:analytics')->name('find');
                             Route::post('decisions', [ConsolidationMatchController::class, 'decideMany'])->name('decide-many');
@@ -2116,7 +2119,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('/', [LegalContractTextController::class, 'store'])->name('store');
                             Route::post('{text}/versions', [LegalContractTextController::class, 'save'])->name('versions.store');
                             Route::post('{text}/places', [LegalContractTextController::class, 'fill'])->name('places');
-                            Route::post('{text}/wording', [LegalContractTextController::class, 'word'])->name('wording');
+                            // A model is asked, so it is a use of the assistant as well, and is paid for by whoever asks.
+                            Route::post('{text}/wording', [LegalContractTextController::class, 'word'])
+                                ->middleware('permission:ai.use')->name('wording');
                             Route::post('{text}/wording-accepted', [LegalContractTextController::class, 'takeOver'])->name('wording-accepted');
                             Route::post('{text}/paper', [LegalContractTextController::class, 'paper'])->name('paper');
                             Route::post('{text}/approval-request', [LegalContractTextController::class, 'requestApproval'])->name('approval-request');
@@ -3374,6 +3379,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->name($register.'.'.$step);
                     }
                 }
+
+                /*
+                 * Tax that customers in another country held back, as the books show it, waiting to be put on
+                 * the register of credits. Reading it takes the grants for recorded tax; putting a country's
+                 * documents on the register takes the one for preparing besides, and the paper that proves them.
+                 */
+                Route::get('entities/{entity}/tax-withheld-abroad', [LegalTaxCreditController::class, 'withheldAbroad'])
+                    ->whereNumber('entity')->middleware('permission:tax.view_exposure')->name('entities.tax-withheld-abroad.index');
+                Route::post('entities/{entity}/tax-withheld-abroad', [LegalTaxCreditController::class, 'storeWithheldAbroad'])
+                    ->whereNumber('entity')->middleware('permission:tax.prepare_calculations')->name('entities.tax-withheld-abroad.store');
 
                 /*
                  * R10.17's loss schedule: what the recorded results add up to under the approved

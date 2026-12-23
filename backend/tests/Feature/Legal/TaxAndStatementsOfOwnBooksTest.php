@@ -10,9 +10,16 @@ use App\Domain\Ai\Tools\Definitions\LegalTaxDueTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Audit\AuditSubject;
+use App\Domain\Legal\Audit\ComparedLine;
+use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Books\ChecksOfOwnBooks;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Monitoring\Watch\AuditWatcher;
 use App\Domain\Legal\Monitoring\Watch\LedgerWatcher;
+use App\Domain\Legal\Monitoring\Watch\Look;
 use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
+use App\Domain\Legal\Monitoring\Watch\Sighting;
 use App\Domain\Legal\Monitoring\Watch\Watcher;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\TaxType;
@@ -194,6 +201,62 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
         // Ten in a hundred of 1000.250. What tax was charged on a sale stands in no entry.
         $this->assertSame([[Unavailable::NOT_SAID_BY_OWN_ENTRIES, null], [null, '100.025']], array_map(
             static fn (array $row): array => [$row['metrics']['worked_out']['reason'] ?? null, $row['metrics']['worked_out']['value']], $told->data['rows'],
+        ));
+    }
+
+    /** The entries say what the profit was, and what was paid over them is on record. Neither says what was charged on a sale. */
+    #[Test]
+    public function the_year_that_ended_is_audited_over_its_own_entries(): void
+    {
+        $this->bookTheQuarter();
+        $this->nothingWasBookedInNovember();
+        $this->factOn($this->entity, LegalFactKey::FISCAL_PERIOD, ['start_month' => 1, 'start_day' => 1]);
+        $place = $this->placeOnTheMap('KW', 'KW');
+        $this->approvedRule($place, RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME], key: 'corporate_income.standard', packCode: 'KW.profit', topic: 'corporate_tax', publish: false);
+        $this->approvedRule($place, RuleOutcome::FILING_REQUIREMENT, ['form' => 'Synthetic return', 'frequency' => 'year', 'tax' => TaxType::CORPORATE_INCOME], key: 'corporate_income.return', packCode: 'KW.profit', topic: 'corporate_tax');
+        CarbonImmutable::setTestNow('2027-01-03 10:00:00');
+
+        $this->assertSame([AuditWatcher::NOT_AUDITED], $this->seenOfTheYear());
+        $run = $this->audited(AuditSubject::PROFIT_TAX);
+
+        // Ten in a hundred of 1000.250, and nothing on record to set it beside.
+        $this->assertSame([ComparedLine::NOTHING_ON_RECORD => 1], $run['periods'][0]['compared']['counts']);
+        $this->assertSame([[FindingType::NOTHING_ON_RECORD_OF_A_TAX, 100.025]], array_map(
+            static fn (array $one): array => [$one['finding_type'], (float) $one['figures']['tax_estimated']], $run['findings'],
+        ));
+        $this->assertSame([], $this->seenOfTheYear());
+
+        $bought = $this->audited(AuditSubject::PURCHASE_TAX, ['frequency' => 'year']);
+        $this->assertSame([Unavailable::NOT_SAID_BY_OWN_ENTRIES], array_column($bought['periods'], 'unavailable_reason'));
+
+        // What was paid over these books keeps the return of the year from being called missing altogether.
+        $this->assertSame([ComparedLine::NOTHING_ON_RECORD => 1], $this->audited(AuditSubject::DUTIES)['periods'][0]['compared']['counts']);
+        $this->pay(['tax' => TaxType::CORPORATE_INCOME])->assertCreated();
+        $this->assertSame([ComparedLine::NOT_SETTLED => 1], $this->audited(AuditSubject::DUTIES)['periods'][0]['compared']['counts']);
+
+        $stranger = $this->userWithEverything();
+        $this->let($stranger, $this->entityOf(null, ['name' => 'Example Components']));
+        $this->actingAs($stranger)->getJson($this->entityUrl($this->entity, 'audit-runs/'.$run['id']))->assertNotFound();
+    }
+
+    /**
+     * @param  array<string, string>  $more
+     * @return array<string, mixed> an audit of the year that ended, which the queue of a test carries to its end at once
+     */
+    private function audited(string $subject, array $more = []): array
+    {
+        $id = $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'audit-runs'), $more + ['subject' => $subject, 'to' => '2026-12-31'])->assertCreated()->json('data.id');
+
+        return $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'audit-runs/'.$id))->assertOk()->assertJsonPath('data.state', 'complete')->json('data');
+    }
+
+    /** @return list<string> what the look of each year says of the one that ended */
+    private function seenOfTheYear(): array
+    {
+        $look = new Look($this->entity->refresh(), [], '2027-01-03', '2026-01-01', '2026-12-31');
+
+        return app(LegalEntityContext::class)->runOnly((int) $this->entity->id, static fn (): array => array_map(
+            static fn (Sighting $one): string => $one->code, (new AuditWatcher)->look($look)->found(),
         ));
     }
 

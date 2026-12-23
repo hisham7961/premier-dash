@@ -28,15 +28,15 @@ final class PaperPages
         };
     }
 
+    /** @throws PdfRefused */
     private static function picture(string $mime, string $bytes): string
     {
-        $measured = getimagesizefromstring($bytes);
-
-        if ($measured === false) {
-            throw PdfRefused::damaged();
+        if (($why = PaperFitness::whyNotDrawn($bytes)) !== null) {
+            throw $why;
         }
 
-        $page = $measured[0] > $measured[1] ? 'A4 landscape' : 'A4';
+        [$wide, $high] = (array) getimagesizefromstring($bytes);
+        $page = $wide > $high ? 'A4 landscape' : 'A4';
         $source = 'data:'.e($mime).';base64,'.base64_encode($bytes);
 
         return <<<HTML

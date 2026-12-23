@@ -185,7 +185,7 @@ final class GivenNotices
                 continue;
             }
 
-            $page = $task->kind === Task::ADVISER_REVIEW && $entity !== null ? RecordPage::portal((int) $entity->id) : RecordPage::about($task->subject);
+            $page = $task->kind === Task::ADVISER_REVIEW && $entity !== null ? RecordPage::portal((int) $entity->id) : RecordPage::ofWork($task);
 
             // Nothing leads to a page of a part that is turned off, and the work comes back with it.
             if (! $this->pages->isOpen($page, $entity === null ? null : (int) $entity->id, $task->company_id === null ? null : (int) $task->company_id)) {

@@ -1063,7 +1063,7 @@ void main() {
       /*
        * P2. The owner's report was that there is no way to see which protocol an account speaks
        * or which Odoo it is talking to. One line saying "Odoo 17" would hide whether that was
-       * detected or pinned — and this account is pinned to 17.0 while the server answered a
+       * detected or entered — and 17.0 is entered for this account while the server answered a
        * different protocol from the one it is set to, which is exactly the state worth seeing.
        */
       final auth = await _session(_Client());
@@ -1076,7 +1076,7 @@ void main() {
 
       expect(texts.any((text) => text.contains('يتحدث الآن')), isTrue);
       expect(texts.any((text) => text.contains('البروتوكول الذي أجاب به الخادم')), isTrue);
-      expect(texts.any((text) => text.contains('الإصدار الذي ثبّتّه')), isTrue);
+      expect(texts.any((text) => text.contains('الإصدار المُدخَل هنا')), isTrue);
 
       // What it speaks and what answered are both named, and they are not the same.
       expect(find.text('XML-RPC'), findsOneWidget);
@@ -1120,7 +1120,8 @@ void main() {
       final texts = _allText(tester);
 
       expect(texts.any((text) => text.contains('لم يُسأل بعد')), isTrue);
-      expect(texts.any((text) => text.contains('اتبع الخادم')), isTrue);
+      // And no version is entered, which is not the same as one nobody knows.
+      expect(texts.any((text) => text == 'لا شيء'), isTrue);
     });
   });
 }

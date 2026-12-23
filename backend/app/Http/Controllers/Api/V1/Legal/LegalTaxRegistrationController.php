@@ -11,6 +11,7 @@ use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\DeterminationView;
 use App\Domain\Legal\CrossBorder\EstablishmentConclusions;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\DomainCoverage;
 use App\Domain\Legal\Tax\FormsAskedFor;
@@ -63,6 +64,8 @@ final class LegalTaxRegistrationController extends Controller
         $reader = $request->user();
         // What Odoo posted costs what every amount in the books costs, on this page as on the others.
         $may = TaxDisclosure::visibleTo($reader);
+        // Nothing found is said only where there was something to look in.
+        $onOdoo = EntityBooks::verifiedCompanies($entity) !== [];
         $forms = $this->forms->of($entity, $on);
 
         return response()->json([
@@ -74,13 +77,16 @@ final class LegalTaxRegistrationController extends Controller
                 'us_classification' => UsClassification::of($entity, $on),
                 'forms' => $forms['forms'],
                 'determinations' => $this->answers($entity, $reader),
-                'findings' => $may->recorded ? $only($this->findings($entity, $consistency, $on), $countries, static fn (array $row): ?string => $row['evidence']['country'] ?? null) : null,
+                'findings' => $may->recorded && $onOdoo ? $only($this->findings($entity, $consistency, $on), $countries, static fn (array $row): ?string => $row['evidence']['country'] ?? null) : null,
             ],
             'meta' => [
                 'as_of' => $on->toDateString(),
                 'reads_every_book' => $this->registrations->readsEveryBook($entity),
                 'may_read_recorded' => $may->recorded,
-                'recorded_withheld_because' => $may->whyNotTheRecord(),
+                'recorded_withheld_because' => $may->whyNotTheRecord() ?? ($onOdoo ? null : [
+                    'en' => (string) __('legal_books.read_from.nothing_to_compare', locale: 'en'),
+                    'ar' => (string) __('legal_books.read_from.nothing_to_compare', locale: 'ar'),
+                ]),
                 'may_ask' => $reader->hasPermission(Permissions::TAX_PREPARE_CALCULATIONS),
                 'may_conclude' => $reader->hasPermission(Permissions::TAX_REVIEW_CALCULATIONS),
                 'rules_contested' => $forms['ambiguous'],

@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\Insights;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\InsightDecision;
 use App\Models\OdooConnection;
@@ -104,8 +105,8 @@ final class InsightPresenter
             'subject' => $insight->subject,
             'severity' => $insight->severity,
             'direction' => $insight->direction,
-            'title' => $arabic ? $insight->title['ar'] : $insight->title['en'],
-            'body' => $arabic ? $insight->body['ar'] : $insight->body['en'],
+            'title' => $this->sentence($insight->title, $arabic),
+            'body' => $this->sentence($insight->body, $arabic),
             'method' => $this->sentence($insight->method, $arabic),
             // §39's "possible management action". A next step, never a cause - §39 forbids
             // inventing those, and the detector that wrote this knows only what it measured.
@@ -116,7 +117,7 @@ final class InsightPresenter
             // §39's "data quality limitations", stated by the detector that knows them rather than
             // written once for the screen. An empty list means the detector claims none.
             'limitations' => array_map(
-                fn (array $said): string => $arabic ? $said['ar'] : $said['en'],
+                fn (array $said): string => (string) $this->sentence($said, $arabic),
                 $insight->limitations,
             ),
             'period' => $period,
@@ -135,15 +136,20 @@ final class InsightPresenter
     }
 
     /**
+     * What a detector said, with every day in it as a person writes one. The detectors keep it as the
+     * record has it, set off from the sentence round it, which a day in words needs no longer.
+     *
      * @param  array{en: string, ar: string}|null  $said
      */
     private function sentence(?array $said, bool $arabic): ?string
     {
-        if ($said === null) {
-            return null;
-        }
+        $locale = $arabic ? 'ar' : 'en';
 
-        return $arabic ? $said['ar'] : $said['en'];
+        return $said === null ? null : preg_replace_callback(
+            '/\x{2066}?(?<![\d-])(\d{4}-\d{2}-\d{2})(?![\d-])\x{2069}?/u',
+            static fn (array $day): string => PeriodName::day($day[1], $locale),
+            $said[$locale],
+        );
     }
 
     /**

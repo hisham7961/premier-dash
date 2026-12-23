@@ -26,6 +26,8 @@ final readonly class Payment
      * @param  array<string, mixed>  $values  verified values only, keyed by `RecordAttribute`
      * @param  array<string, array{table: string, id: int}>  $sources  where each was read
      * @param  list<string>  $unverified  recorded, and nobody has checked it
+     * @param  bool  $isOurs  whether this business receives it
+     * @param  string|null  $costs  what it cost to earn, where somebody gave it
      */
     private function __construct(
         public int $arrangementId,
@@ -36,9 +38,11 @@ final readonly class Payment
         public array $values,
         public array $sources,
         public array $unverified,
+        public bool $isOurs,
+        public ?string $costs,
     ) {}
 
-    public static function under(IntercompanyArrangement $arrangement, LegalEntity $entity, string $gross, CarbonImmutable $on): self
+    public static function under(IntercompanyArrangement $arrangement, LegalEntity $entity, string $gross, CarbonImmutable $on, ?string $costs = null): self
     {
         $wePay = self::isPaidByUs($arrangement);
         $kind = CrossBorderVocabulary::PAYMENT_OF[$arrangement->kind];
@@ -87,7 +91,7 @@ final readonly class Payment
 
         return new self(
             (int) $arrangement->id, $kind, $on, $gross, (string) $arrangement->currency_code,
-            $values, $sources, $unverified,
+            $values, $sources, $unverified, ! $wePay, $wePay ? null : $costs,
         );
     }
 

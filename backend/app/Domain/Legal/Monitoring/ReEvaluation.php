@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Monitoring;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Jobs\ReevaluateAfterChange;
 use App\Jobs\ReevaluateLegalEntity;
 use App\Models\CountryPackVersion;
+use App\Models\CrossBorderPresence;
 use App\Models\Jurisdiction;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalEntity;
@@ -77,6 +79,31 @@ final readonly class ReEvaluation
             [(int) $entity->id],
             LegalMonitoringRun::BY_FACT,
             'fact:'.$factId.':'.now()->format('YmdHisv'),
+            $by,
+        );
+    }
+
+    /**
+     * What it has on the ground abroad was recorded, confirmed or ended, and a rule may ask how many
+     * places or warehouses there are. What a model proposed answers no rule until somebody confirms it.
+     */
+    public function afterPresence(LegalEntity $entity, CrossBorderPresence $presence, User $by): int
+    {
+        return $entity->isPlanned() || $presence->isProposal() ? 0 : $this->ask(
+            [(int) $entity->id],
+            LegalMonitoringRun::BY_FACT,
+            'presence:'.$presence->id.':'.now()->format('YmdHisv'),
+            $by,
+        );
+    }
+
+    /** The tax settings of a company say something else of its registration, which a rule may ask about. */
+    public function afterTaxSettings(int $companyId, User $by): int
+    {
+        return $this->ask(
+            EntityBooks::ownersOf($companyId),
+            LegalMonitoringRun::BY_FACT,
+            'tax_settings:'.$companyId.':'.now()->format('YmdHisv'),
             $by,
         );
     }

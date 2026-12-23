@@ -21,6 +21,7 @@ use App\Domain\Intelligence\Forecast\Outlook;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Intelligence\MetricRegistry;
+use App\Domain\Support\Figures;
 use App\Domain\Support\Redactor;
 
 /**
@@ -359,7 +360,7 @@ final class ForecastTool implements AiTool, OpensMore
                     .'had nothing on the shelf, so '.($flagged === 1 ? 'it records' : 'they record')
                     .' what could be sold rather than what was wanted. The projection is a floor.'
                     .($holes > 0 ? ' The history is also not complete.' : ''),
-                'ar' => $flagged.' فترة من هذا التاريخ لم يكن فيها شيء على الرف، فهي تسجّل ما '
+                'ar' => ($flagged === 2 ? 'فترتان' : Figures::periods($flagged)).' من هذا التاريخ لم يكن فيها شيء على الرف، فهي تسجّل ما '
                     .'أمكن بيعه لا ما كان مطلوباً. والإسقاط حدٌّ أدنى.'
                     .($holes > 0 ? ' كما أن التاريخ غير مكتمل.' : ''),
             ];

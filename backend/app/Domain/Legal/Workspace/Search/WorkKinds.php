@@ -144,7 +144,7 @@ final readonly class WorkKinds
         $entity = $task->legal_entity_id === null ? null : (int) $task->legal_entity_id;
         // What passes between the business and its adviser is read by whoever may engage one.
         $between = $task->subject instanceof LegalAdviceReview || $task->subject instanceof LegalAdviceRequest;
-        $about = $between && ! $reader->hasPermission(Permissions::LEGAL_MANAGE_ADVISORS) ? null : RecordPage::about($task->subject);
+        $about = $between && ! $reader->hasPermission(Permissions::LEGAL_MANAGE_ADVISORS) ? null : RecordPage::ofWork($task);
 
         return match (true) {
             (int) $task->assigned_to === (int) $reader->id && $task->isLive() => (string) RecordPage::about($task),

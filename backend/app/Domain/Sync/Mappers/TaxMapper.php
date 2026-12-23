@@ -53,7 +53,11 @@ final class TaxMapper extends BaseMapper
             ...$this->envelope($record, $connection),
             'company_id' => $companyId,
             'name' => OdooValue::string($record['name'] ?? null, 'Tax '.$record['id']),
-            'invoice_label' => OdooValue::string($record['invoice_label'] ?? null),
+            // Up to 16.0 the label is called `description`, a name that has meant a longer text since.
+            // It is only asked for where there is no `invoice_label`.
+            'invoice_label' => array_key_exists('invoice_label', $record)
+                ? OdooValue::string($record['invoice_label'])
+                : OdooValue::string($record['description'] ?? null),
             'type_tax_use' => OdooValue::string($record['type_tax_use'] ?? null, 'none'),
             'amount_type' => OdooValue::string($record['amount_type'] ?? null, 'percent'),
             'tax_scope' => OdooValue::string($record['tax_scope'] ?? null),

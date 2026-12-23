@@ -79,7 +79,7 @@ final class TaxDoorsTest extends TestCase
         P::TAX_VIEW_EXPOSURE => [
             'legal.entities.tax-adjustments.index', 'legal.entities.tax-alternatives', 'legal.entities.tax-credits.index', 'legal.entities.tax-lateness',
             'legal.entities.tax-loss-schedule', 'legal.entities.tax-period-results.index', 'legal.entities.tax-provisions.index', 'legal.entities.tax-settlements.index',
-            'legal.entities.taxes-abroad', 'legal.modules.stays',
+            'legal.entities.tax-withheld-abroad.index', 'legal.entities.taxes-abroad', 'legal.modules.stays',
         ],
         P::TAX_VIEW_REGISTRATIONS.' + '.P::TAX_VIEW_EXPOSURE => ['tax.consistency'],
         P::TAX_VIEW_REGISTRATIONS.' + '.P::TAX_APPROVE_SETTINGS => ['tax.changes.approve'],
@@ -91,7 +91,7 @@ final class TaxDoorsTest extends TestCase
             'legal.entities.arrangements.withholding', 'legal.entities.audit-runs.advance', 'legal.entities.audit-runs.store', 'legal.entities.tax-adjustments.store',
             'legal.entities.tax-book-entries.store', 'legal.entities.tax-credits.store', 'legal.entities.tax-liability-events.store', 'legal.entities.tax-payments.store',
             'legal.entities.tax-period-results.store', 'legal.entities.tax-place-figures.store', 'legal.entities.tax-provisions.store', 'legal.entities.tax-refund-claims.store', 'legal.entities.tax-standing.ask',
-            'legal.entities.tax-workings.store', 'legal.entities.transfer-pricing.approval.request', 'legal.entities.transfer-pricing.store', 'legal.entities.transfer-pricing.update',
+            'legal.entities.tax-withheld-abroad.store', 'legal.entities.tax-workings.store', 'legal.entities.transfer-pricing.approval.request', 'legal.entities.transfer-pricing.store', 'legal.entities.transfer-pricing.update',
             'legal.tax-adjustments.destroy', 'legal.tax-book-entries.destroy', 'legal.tax-credits.approval', 'legal.tax-credits.release-approval', 'legal.tax-credits.supersede',
             'legal.tax-credits.withdraw', 'legal.tax-liability-events.destroy', 'legal.tax-payments.destroy', 'legal.tax-payments.document', 'legal.tax-period-results.approval',
             'legal.tax-period-results.release-approval', 'legal.tax-period-results.supersede', 'legal.tax-period-results.withdraw', 'legal.tax-place-figures.destroy', 'legal.tax-provisions.approval',

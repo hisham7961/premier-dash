@@ -10,8 +10,6 @@
  * | type | what it asks for |
  * |---|---|
  * | `text`, `long`, `date` | words, several lines of them, a day; a text may suggest `options` |
- * | `password` | a password, sent exactly as it was typed; `autocomplete` where it is not the one in use |
- * | `code` | the digits an authenticator shows, sent without the spaces somebody reads them with |
  * | `both`, `bothLong` | the same in English and in Arabic: `key` and `key_ar`; a needed one is `required` in both, or says `'english'` where the Arabic may wait and `'either'` where one of them is enough |
  * | `number` | a figure, sent as the plain decimal the server reads |
  * | `share` | a percentage, sent as a part of one |

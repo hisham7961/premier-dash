@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\Derived\StateInTheBooks;
+use App\Domain\Support\ReadOnce;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalRule;
@@ -120,9 +121,10 @@ final class RulePlace
     /** Read beside the version and not onto it: a relation loaded here would be served with it. */
     private static function ofItsPack(LegalRuleVersion $version): ?Jurisdiction
     {
-        return Jurisdiction::query()->whereIn('id', CountryPack::query()->select('jurisdiction_id')->whereIn(
-            'id', LegalRule::query()->select('country_pack_id')->whereKey($version->legal_rule_id),
-        ))->first();
+        return ReadOnce::of('the place of rule '.$version->legal_rule_id, static fn (): ?Jurisdiction => Jurisdiction::query()
+            ->whereIn('id', CountryPack::query()->select('jurisdiction_id')->whereIn(
+                'id', LegalRule::query()->select('country_pack_id')->whereKey($version->legal_rule_id),
+            ))->first());
     }
 
     /** @return array{0: string|null, 1: bool}|null null for a code that is not on the register */

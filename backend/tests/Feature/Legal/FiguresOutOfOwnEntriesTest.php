@@ -103,6 +103,11 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
         $this->assertSame([Metric::UNAVAILABLE, Unavailable::NOT_SAID_BY_OWN_ENTRIES], [$purchases->state, $purchases->reason]);
         $this->assertNotSame('', (string) $purchases->detailAr);
         $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'twin'))->assertOk()->assertJsonPath('data.position.books.read_from', OwnBooks::OWN_ENTRIES);
+
+        // Where in Odoo it would be read is no answer to a company that is not there.
+        $traded = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'dealings/traded', 'from=2026-06-01&to='.self::TODAY))->assertOk()->assertJsonPath('meta.note', null);
+        $readFrom = array_map(static fn (array $line): ?string => $line['source']['code'] ?? null, array_column([...$traded->json('data.sold'), ...$traded->json('data.bought')], null, 'key'));
+        $this->assertSame([DerivedFigure::TURNOVER => 'own_entries'], array_filter($readFrom));
     }
 
     /** One entity, two sets of books over the same days. Together they would count its sales twice. */

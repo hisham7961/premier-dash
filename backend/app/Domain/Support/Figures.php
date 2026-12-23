@@ -137,4 +137,18 @@ final class Figures
 
         return implode('', $parts);
     }
+
+    /**
+     * A number of periods as Arabic counts them after a preposition: one and two by the noun alone, three to
+     * ten in the plural, and from eleven on in the singular.
+     */
+    public static function periods(int $count): string
+    {
+        return match (true) {
+            $count === 1 => 'فترة واحدة',
+            $count === 2 => 'فترتين',
+            $count % 100 >= 3 && $count % 100 <= 10 => $count.' فترات',
+            default => $count.' فترة',
+        };
+    }
 }

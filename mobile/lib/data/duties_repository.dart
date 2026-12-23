@@ -30,6 +30,11 @@ class DutiesRepository {
   Future<Json> whatApplies([Map<String, String> view = const {}]) =>
       _api.get('/legal/discovery', query: view);
 
+  /// What each thing the companies in view do brings them in each place, and what no approved rule
+  /// speaks about.
+  Future<Json> byActivity([Map<String, String> view = const {}]) =>
+      _api.get('/legal/obligations/matrix', query: view);
+
   /// One company's duties, each with its answer and the rule and the readings behind it.
   Future<Json> whatAppliesTo(int entity, Map<String, String> filters, {int page = 1}) =>
       _api.get('/legal/discovery/$entity', query: {...filters, 'page': '$page'});

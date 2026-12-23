@@ -19,6 +19,7 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Obligations\LimitDuties;
 use App\Domain\Legal\Tax\RateTerms;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Support\PeriodName;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
@@ -63,6 +64,10 @@ use Illuminate\Http\Request;
  * It is read out of the documents and shown with the figure it came to. By when the company has to
  * register is another matter: an approved rule counts it, on the duty that stands on the limit, and
  * what is shown here is that duty's own day or its own reason for having none.
+ *
+ * Whether the company is registered already for the tax of a limit, and since when, is its registration
+ * with an authority and is told to whoever may see one. Anybody else is told that it is not said here,
+ * whether there is one or not.
  */
 class LegalThresholdController extends Controller
 {
@@ -83,7 +88,10 @@ class LegalThresholdController extends Controller
 
         $asOf = $this->clock->date($entity);
         $everyBookIsOpen = EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) === null;
-        $position = $this->thresholds->for($entity, $asOf, $mayReadFigures, sinceWhen: $mayReadFigures && $everyBookIsOpen);
+        $kept = RegistrationDisclosure::visibleTo($request->user())->why((int) $entity->id);
+        $position = $this->thresholds->for(
+            $entity, $asOf, $mayReadFigures, sinceWhen: $mayReadFigures && $everyBookIsOpen, maySeeRegistrations: $kept === null,
+        );
 
         // The last day to register is the duty's own, read from it. It says that the limit was passed as
         // plainly as the figure does, so it is told to whoever may read the figure.
@@ -93,6 +101,10 @@ class LegalThresholdController extends Controller
         $position['thresholds'] = array_map(static fn (array $row): array => $row + [
             'duty' => isset($duties[$row['rule_id']]) ? LimitDuties::told($duties[$row['rule_id']]) : null,
         ], $position['thresholds']);
+        $position['registrations_withheld'] = $kept === null || $position['thresholds'] === [] ? null : [
+            'en' => __('legal.threshold_registration_is_not_said', [], 'en').' '.$kept['en'],
+            'ar' => __('legal.threshold_registration_is_not_said', [], 'ar').' '.$kept['ar'],
+        ];
 
         return response()->json([
             'data' => $position,

@@ -33,6 +33,19 @@ class WhatItNeeds extends StatelessWidget {
   final AuthController auth;
   final FiltersController filters;
 
+  Json? _partIn(Json? answer) =>
+      rowsOf(answer?['data']).where((part) => part['key'] == module.name).firstOrNull;
+
+  /// The answer in hand, unless something this page needs was missing in it. That may have come since:
+  /// an entry was typed, a rule was approved.
+  Json? get _kept {
+    final kept = filters.legal.parts;
+    final lacks = rowsOf(_partIn(kept)?['needs'])
+        .any((need) => mapOf(need['standing'])['code'] == 'missing');
+
+    return lacks ? null : kept;
+  }
+
   @override
   Widget build(BuildContext context) => Card(
     clipBehavior: Clip.antiAlias,
@@ -48,12 +61,10 @@ class WhatItNeeds extends StatelessWidget {
       ),
       // Built when it is opened, and so asked for then: one answer for every page of the center.
       children: [
-        AsyncSection<Map<String, dynamic>>(
-          initial: filters.legal.parts,
+        AsyncSection<Json>(
+          initial: _kept,
           load: () async => filters.legal.parts = await LegalRepository(auth.api).parts(),
-          builder: (context, answer) => _Needs(
-            rowsOf(answer['data']).where((part) => part['key'] == module.name).firstOrNull,
-          ),
+          builder: (context, answer) => _Needs(_partIn(answer)),
         ),
       ],
     ),
@@ -63,7 +74,7 @@ class WhatItNeeds extends StatelessWidget {
 class _Needs extends StatelessWidget {
   const _Needs(this.part);
 
-  final Map<String, dynamic>? part;
+  final Json? part;
 
   @override
   Widget build(BuildContext context) {

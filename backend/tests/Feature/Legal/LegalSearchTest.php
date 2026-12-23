@@ -93,7 +93,7 @@ final class LegalSearchTest extends TestCase
         // The licence and not the contract, the plain resolution and not the share transfer.
         self::assertSame(['legal_entity' => 1, 'legal_document' => 1, 'legal_governance_act' => 1], array_column($answer['data']['groups'], 'total', 'type'));
         self::assertEqualsCanonicalizing(
-            ['legal_case', 'legal_risk', 'legal_correspondence', 'legal_related_party'],
+            ['legal_case', 'legal_risk', 'legal_correspondence', 'legal_related_party', 'legal_agreement', 'legal_pricing_file'],
             array_values(array_filter(array_column($answer['meta']['skipped'], 'type'), static fn (string $type): bool => str_starts_with($type, 'legal'))),
         );
         self::assertStringNotContainsString('contract', json_encode($answer['data']));
@@ -163,7 +163,7 @@ final class LegalSearchTest extends TestCase
         self::assertSame($this->look($officer, 'falcon')['data']['groups'], $answer['data']['groups'], 'one search, asked from two places');
         self::assertSame(['legal_entity', 'legal_place', 'legal_obligation', 'legal_filing', 'legal_document', 'legal_governance_act'], array_slice($answer['meta']['searched'], 0, 6));
         self::assertSame([], array_filter($answer['meta']['searched'], static fn (string $kind): bool => ! str_starts_with($kind, 'legal_')));
-        self::assertEqualsCanonicalizing(['legal_correspondence', 'legal_case', 'legal_risk', 'legal_related_party'], array_column($answer['meta']['skipped'], 'type'));
+        self::assertEqualsCanonicalizing(['legal_correspondence', 'legal_case', 'legal_risk', 'legal_related_party', 'legal_agreement', 'legal_pricing_file'], array_column($answer['meta']['skipped'], 'type'));
         // Whom somebody let in from outside is not even said to be kept back.
         self::assertStringNotContainsString('legal_adviser', json_encode($answer));
 

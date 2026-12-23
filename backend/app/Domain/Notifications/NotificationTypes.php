@@ -61,6 +61,9 @@ final class NotificationTypes
 
     public const LEGAL_APPROVAL_PENDING = 'legal_approval_pending';
 
+    /** The same, of what is decided on a page of the business: planned cash, a purchase, how tax is set up, a group of companies. */
+    public const DECISION_WAITING = 'decision_waiting';
+
     /** What a scheduled look at the business found, one subject at a time. */
     public const LEGAL_MONITORING = 'legal_monitoring';
 
@@ -137,10 +140,14 @@ final class NotificationTypes
      * `urgent` goes out at any hour, by every channel that is connected and past the daily limit. For
      * what somebody has to be able to stop while it is still going on.
      *
+     * `any_of` stands where a kind tells of things that each have a permission of their own. Whoever
+     * holds one of them can be told, and every notice names the one it asks for.
+     *
      * @return array<string, array{
      *     name: string, name_ar: string, permission: ?string, configurable: bool,
      *     thresholds: list<string>, description: string, description_ar: string,
-     *     push_body: string, push_body_ar: string, escalates_to?: string, about?: string, urgent?: bool
+     *     push_body: string, push_body_ar: string, escalates_to?: string, about?: string, urgent?: bool,
+     *     any_of?: list<string>
      * }>
      */
     public static function catalogue(): array
@@ -302,6 +309,22 @@ final class NotificationTypes
                 'description_ar' => 'قرار ينتظر من يملك صلاحية إصداره، وأنت منهم.',
                 'push_body' => 'An approval is waiting for a decision.',
                 'push_body_ar' => 'اعتماد ينتظر القرار.',
+            ],
+            self::DECISION_WAITING => [
+                'name' => 'Business decision waiting',
+                'name_ar' => 'قرار يخص أعمال الشركة ينتظر من يصدره',
+                // Each of these decisions has a permission of its own. Whoever holds none of them is never told.
+                'permission' => null,
+                'any_of' => [
+                    Permissions::FINANCE_PLAN_CASH, Permissions::INVENTORY_DECIDE_REORDER,
+                    Permissions::TAX_APPROVE_SETTINGS, Permissions::FINANCE_APPROVE_CONSOLIDATION,
+                ],
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'A planned receipt or payment, a purchase, a change to how a company’s tax is set up or something a group of companies is added up by is waiting for a decision, and you may give it.',
+                'description_ar' => 'مبلغ مخطَّط لتحصيله أو دفعه، أو شراء، أو تغيير في إعدادات ضريبة شركة، أو ما تُوحَّد به قوائم مجموعة شركات ينتظر قراراً، ولديك صلاحية إصداره.',
+                'push_body' => 'A decision about the business is waiting for you.',
+                'push_body_ar' => 'قرار يخص أعمال الشركة ينتظرك.',
             ],
             self::LEGAL_MONITORING => [
                 'name' => 'Monitoring finding',

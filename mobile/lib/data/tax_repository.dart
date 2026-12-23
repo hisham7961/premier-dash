@@ -72,6 +72,11 @@ class TaxRepository {
   Future<Json> step(TaxRegister register, int entry, String step, [Json body = const {}]) =>
       _api.post('/legal/${register.path}/$entry/$step', body: body);
 
+  /// Tax that customers in other countries held back, from the documents of one period, and putting one
+  /// country's on the register.
+  Future<Json> heldBackAbroad(Json about) => _get('tax-withheld-abroad', about);
+  Future<Json> putHeldBackAbroad(Json body) => _post('tax-withheld-abroad', body);
+
   /// How the losses of one tax in one place were carried on and used.
   Future<Json> losses({required String tax, required int place}) =>
       _get('tax-loss-schedule', {'tax_type': tax, 'jurisdiction_id': place});

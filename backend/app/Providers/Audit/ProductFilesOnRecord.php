@@ -7,6 +7,8 @@ namespace App\Providers\Audit;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Intelligence\Audit\ProductOnFile;
 use App\Domain\Intelligence\Audit\ProductPapers;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Products\FileReach;
 use App\Domain\Legal\Products\MarketStatusResolver;
 use App\Domain\Legal\Products\ProductComplianceVocabulary;
@@ -28,13 +30,24 @@ use Illuminate\Support\Collection;
  */
 final readonly class ProductFilesOnRecord implements ProductPapers
 {
-    public function __construct(private LegalEntityContext $entities, private MarketStatusResolver $resolver) {}
+    public function __construct(
+        private LegalEntityContext $entities,
+        private MarketStatusResolver $resolver,
+        private CapabilityStates $parts,
+    ) {}
 
-    public function of(int $companyId): array
+    public function of(int $companyId): ?array
     {
+        $linked = $this->entities->entityIdsForCompanies([$companyId]);
+        $kept = $this->parts->readable(CapabilityRegister::PRODUCTS, $linked);
+
+        if ($linked !== [] && $kept === []) {
+            return null;
+        }
+
         $products = [];
 
-        foreach ($this->entities->entityIdsForCompanies([$companyId]) as $entityId) {
+        foreach ($kept as $entityId) {
             $files = $this->entities->runOnly($entityId, static fn (): Collection => self::files($companyId));
             $reach = FileReach::countries($files->pluck('jurisdiction'));
 

@@ -61,6 +61,9 @@ return [
         'amount' => 'المبلغ',
         'result' => 'النتيجة الخاضعة للضريبة',
         'may_be_taken' => 'هل يجوز استخدامه',
+        'taxed_in' => 'دُفعت في',
+        'taxed_on' => 'ما خضع للضريبة هناك',
+        'taken_from' => 'الدخل الذي أُخذت منه',
         'replaces' => 'يحل محل',
         'asked_for_now' => 'المطلوب الآن',
         'asked_for_before' => 'المحتسَب حتى الآن',
@@ -399,6 +402,10 @@ return [
             'eligible' => 'يجوز استخدامه',
             'uncertain' => 'غير محسوم',
             'ineligible' => 'لا يجوز استخدامه',
+        ],
+        'taxed_on' => [
+            'branch_profit' => 'ربح تحقّق من وجود هناك',
+            'income_received' => 'مبالغ وردت من هناك',
         ],
         'audience' => [
             'authority' => 'الجهة الرسمية',

@@ -51,6 +51,7 @@ final class EntityEntriesController extends EntityRecordController
         $years = OwnBooks::years($owner, $today);
         $asked = $request->integer('year');
         $year = in_array($asked, $years, true) ? $asked : $years[0];
+        [$accounts, $inAll] = OwnBooks::accounts($owner);
 
         return response()->json([
             'data' => array_map(static fn (array $month): array => [
@@ -64,7 +65,8 @@ final class EntityEntriesController extends EntityRecordController
                 'quiet' => $this->quietMonths($request, $entity),
                 'accounts' => array_map(static fn (array $account): array => [
                     ...$account, 'type_name' => Words::name('legal_books.types.'.$account['type']),
-                ], OwnBooks::accounts($owner)),
+                ], $accounts),
+                'accounts_in_all' => $inAll,
                 'account_types' => array_map(static fn (string $type): array => ['key' => $type, ...Words::name('legal_books.types.'.$type)], LegalAccountingEntry::TYPES),
             ],
         ]);

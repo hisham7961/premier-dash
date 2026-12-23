@@ -118,7 +118,7 @@ final class ForecastEngine
                         .'fitted across a hole reads the distance between its neighbours as shorter '
                         .'than it is. A coarser grain may close the holes, and a figure this mirror '
                         .'can measure in every bucket would not have them.',
-                    'لا يوجد رقم مقاس لـ '.$holes.' فترة ('.$namedAr.')، وأطول سلسلة فترات متتالية تُنهي '
+                    'لا يوجد رقم مقاس لـ '.Figures::periods($holes).' ('.$namedAr.')، وأطول سلسلة فترات متتالية تُنهي '
                         .'هذا التاريخ طولها '.$usable->count().' والمطلوب '.self::FLOOR.'. الفترة التي '
                         .'تعذّر قياسها ليست فترة لم يتاجر فيها النشاط، والطريقة المركَّبة عبر فجوة تقرأ '
                         .'المسافة بين جارَيها أقصر مما هي. قد يغلق تفصيلٌ أخشن هذه الفجوات، ومؤشرٌ '
@@ -196,11 +196,11 @@ final class ForecastEngine
                         .'strongest bucket as an ordinary one, so this question is refused rather than '
                         .'answered from the tail. Narrow the period to a continuous run, or choose a '
                         .'coarser grain that closes the holes.',
-                    'لا يوجد رقم مقاس لـ '.$holes.' فترة ('.$namedAr.'). الطريقة المركَّبة عبر فجوة تقرأ '
+                    'لا يوجد رقم مقاس لـ '.Figures::periods($holes).' ('.$namedAr.'). الطريقة المركَّبة عبر فجوة تقرأ '
                         .'المسافة بين جارَيها أقصر مما هي، فينتقل التركيب إلى سلسلة الفترات المتتالية '
-                        .'التي تُنهي هذا التاريخ — غير أن طولها '.$usable->count().' فقط مقابل '.$count
-                        .' فترة مقاسة في هذه المدة، وهو أقصر من أن تُركَّب عليه وتُختبر على مدى '
-                        .$horizon.' فترة: '.$lostAr.'. والتاريخ المُسقَط دون الطريقة التي يدعمها طوله '
+                        .'التي تُنهي هذا التاريخ — غير أن طولها '.$usable->count().' فقط مقابل '.Figures::periods($count)
+                        .' مقاسة في هذه المدة، وهو أقصر من أن تُركَّب عليه وتُختبر على مدى '
+                        .Figures::periods($horizon).': '.$lostAr.'. والتاريخ المُسقَط دون الطريقة التي يدعمها طوله '
                         .'يقرأ أقوى فتراته فترةً عادية، لذلك يُرفض هذا السؤال بدل الإجابة عنه من '
                         .'الذيل. ضيّق المدة إلى سلسلة متصلة، أو اختر تفصيلاً أخشن يغلق الفجوات.',
                     needs: $shortfall,
@@ -217,11 +217,11 @@ final class ForecastEngine
                     .'business did not trade — and a method fitted across a hole reads the distance '
                     .'between its neighbours as shorter than it is, so the '.count($excluded).' measured '
                     .(count($excluded) === 1 ? 'bucket' : 'buckets').' behind it take no part.',
-                'ar' => 'لا يمكن التركيب إلا على '.$usable->count().' فترة متتالية تُنهي هذا التاريخ. '
+                'ar' => 'لا يمكن التركيب إلا على '.Figures::periods($usable->count()).' متتالية تُنهي هذا التاريخ. '
                     .'لا يوجد رقم مقاس لـ '
-                    .$holes.' فترة أسبق ('.$namedAr.') — والفترة التي تعذّر قياسها ليست فترة لم يتاجر فيها '
-                    .'النشاط — والطريقة المركَّبة عبر فجوة تقرأ المسافة بين جارَيها أقصر مما هي، فلا تدخل '
-                    .count($excluded).' فترة مقاسة خلفها في التركيب.',
+                    .Figures::periods($holes).' أسبق ('.$namedAr.') — والفترة التي تعذّر قياسها ليست فترة لم يتاجر فيها '
+                    .'النشاط — والطريقة المركَّبة عبر فجوة تقرأ المسافة بين جارَيها أقصر مما هي، فلا يدخل '
+                    .'في التركيب ما خلفها من فترات مقاسة، وعددها '.count($excluded).'.',
             ];
 
             $history = $usable;
@@ -253,7 +253,7 @@ final class ForecastEngine
                     .'so there is no rate here to project — an average over the buckets would be '
                     .'an artefact of where the window was cut. A second demand, or a coarser grain '
                     .'that puts two inside one bucket, would give the spacing this needs.',
-                'يسجّل هذا التاريخ طلباً واحداً في '.$count.' فترة مقاسة. والطلب الواحد يعطي حجماً '
+                'يسجّل هذا التاريخ طلباً واحداً في '.Figures::periods($count).' مقاسة. والطلب الواحد يعطي حجماً '
                     .'بلا فاصل، وكمية ما يصل في الفترة هي حجم مقسوم على فاصل، فلا معدّل هنا '
                     .'لإسقاطه — وأي متوسط على الفترات سيكون أثراً لموضع قطع النافذة لا أكثر. '
                     .'طلبٌ ثانٍ، أو تفصيلٌ أخشن يضع طلبين في فترة واحدة، يعطي التباعد المطلوب.',
@@ -401,8 +401,8 @@ final class ForecastEngine
                 .'error figures beside this chart are errors in that total. A band drawn around a '
                 .'single bucket would be a spread of a different quantity, and this method projects '
                 .'a rate rather than a schedule: it says how much, not when.',
-            'ar' => 'لا يُرسم نطاق. فعلى سلسلة بهذا التناثر قُورنت الطرق على كم يصل خلال '.$span
-                .' فترة لا على أي فترة يصل فيها، فأرقام الخطأ بجانب هذا الرسم أخطاء في ذلك الإجمالي. '
+            'ar' => 'لا يُرسم نطاق. فعلى سلسلة بهذا التناثر قُورنت الطرق على كم يصل خلال '.Figures::periods($span)
+                .' لا على أي فترة يصل فيها، فأرقام الخطأ بجانب هذا الرسم أخطاء في ذلك الإجمالي. '
                 .'والنطاق المرسوم حول فترة واحدة تشتّتٌ لكمية أخرى، وهذه الطريقة تُسقِط معدّلاً لا '
                 .'جدولاً: تقول كم لا متى.',
         ];
@@ -613,7 +613,7 @@ final class ForecastEngine
 
         $basis = $total ? [
             'en' => 'Each figure is the error in the TOTAL over a held-out window of '.$window.' buckets, not in a single bucket. This series records demand in fewer than three buckets in four, and over one bucket a method with the rate exactly right and one predicting nothing score alike — so the methods were compared on the quantity the series supports, which is how much arrives over a stretch rather than which bucket it arrives in.',
-            'ar' => 'كل رقم هو الخطأ في الإجمالي على نافذة محجوزة من '.$window.' فترة، لا في فترة واحدة. فهذه السلسلة تسجّل طلباً في أقل من ثلاث فترات من أربع، وعلى فترة واحدة تتساوى طريقةٌ معدّلها صحيح تماماً وأخرى لا تتوقّع شيئاً — لذا قُورنت الطرق على الكمية التي تدعمها السلسلة، وهي كم يصل خلال مدة لا في أي فترة يصل.',
+            'ar' => 'كل رقم هو الخطأ في الإجمالي على نافذة محجوزة من '.Figures::periods($window).'، لا في فترة واحدة. فهذه السلسلة تسجّل طلباً في أقل من ثلاث فترات من أربع، وعلى فترة واحدة تتساوى طريقةٌ معدّلها صحيح تماماً وأخرى لا تتوقّع شيئاً — لذا قُورنت الطرق على الكمية التي تدعمها السلسلة، وهي كم يصل خلال مدة لا في أي فترة يصل.',
         ] : null;
 
         $pairs = [];
@@ -674,7 +674,7 @@ final class ForecastEngine
                             .$window.' '.($window === 1 ? 'bucket' : 'buckets').' are needed, which takes '
                             .$needs.' observations, and this history has '.$count.'.',
                         'تعذّر اختبارها تاريخياً على هذا التاريخ: المطلوب '.self::MIN_FOLDS.' نافذة محجوزة '
-                            .'من '.$window.' فترة، أي '.$needs.' قياساً، وهذا التاريخ لديه '.$count.'.',
+                            .'من '.Figures::periods($window).'، أي '.$needs.' قياساً، وهذا التاريخ لديه '.$count.'.',
                         $folds,
                         $needs,
                     ),
@@ -697,7 +697,7 @@ final class ForecastEngine
                         .'quoted, which takes '.$needs.' observations, and this history has '.$count.'. '
                         .'One origin says how wrong the method was on a single occasion and leaves no '
                         .'spread at any step to draw a band from.',
-                    'قيست على '.$folds.' نافذة محجوزة من '.$window.' فترة وقورنت بها، دون نشرها: المطلوب '
+                    'قيست على '.$folds.' نافذة محجوزة من '.Figures::periods($window).' وقورنت بها، دون نشرها: المطلوب '
                         .self::MIN_FOLDS.' نافذة قبل ذكر رقم خطأ، أي '.$needs.' قياساً، وهذا التاريخ لديه '
                         .$count.'. الأصل الواحد يقول كم أخطأت الطريقة في مناسبة واحدة، ولا يترك عند أي '
                         .'خطوة تشتّتاً يُرسم منه نطاق.',

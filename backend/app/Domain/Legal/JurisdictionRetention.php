@@ -6,6 +6,7 @@ namespace App\Domain\Legal;
 
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -181,6 +182,16 @@ final class JurisdictionRetention
         // nulling it loses only a filter, where nulling an approval's rewrites a decision. It is
         // still counted: an owner removing a country should be told that work is open against it.
         'tasks',
+    ];
+
+    /**
+     * Tables that name a second place beside the one they are under, and the column it stands in.
+     *
+     * @var array<string, string>
+     */
+    public const SECOND_PLACE = [
+        // Where the tax was paid that is claimed against one here.
+        'legal_tax_credits' => 'taxed_in_id',
     ];
 
     /**
@@ -396,6 +407,15 @@ final class JurisdictionRetention
         ));
     }
 
+    /** The rows of one of these tables that name this place or authority, in whichever of their columns. */
+    public static function naming(string $table, string $column, int $id): Builder
+    {
+        $second = $column === 'jurisdiction_id' ? self::SECOND_PLACE[$table] ?? null : null;
+
+        return DB::table($table)->where(static fn (Builder $either): Builder => $either->where($column, $id)
+            ->when($second !== null, static fn (Builder $or): Builder => $or->orWhere((string) $second, $id)));
+    }
+
     /**
      * @param  list<string>  $tables
      * @return array<string, int>
@@ -405,7 +425,7 @@ final class JurisdictionRetention
         $counts = [];
 
         foreach ($tables as $table) {
-            $count = (int) DB::table($table)->where($column, $id)->count();
+            $count = (int) self::naming($table, $column, $id)->count();
 
             if ($count > 0) {
                 $counts[$table] = $count;

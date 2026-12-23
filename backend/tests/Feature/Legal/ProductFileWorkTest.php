@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Models\Company;
+use App\Models\LegalEntityCompany;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,7 +15,7 @@ use Tests\Support\KeepsProductFiles;
 use Tests\TestCase;
 
 /**
- * Work a product's papers ask for: a registration to renew, a label to put right.
+ * Work a product's papers ask for: a registration to renew, a label to put right. And work on a recall.
  *
  * What is guarded is who may give it, who may be given it, and that another company learns nothing of
  * it. Giving it changes no paper: the file goes on showing what is on record.
@@ -49,7 +51,7 @@ final class ProductFileWorkTest extends TestCase
         self::assertSame([$before['status'], $before['documents']], [$after['status'], $after['documents']], 'Asking for a renewal renews nothing.');
 
         $waits = $this->ask($this->holder, 'GET', 'inbox')->assertOk()->json('data');
-        self::assertSame([['Renew the registration', '2027-12-01', "/legal/products/files/{$this->file}?entity={$this->entity->id}"]], array_map(
+        self::assertSame([['Renew the registration', '2027-12-01', $this->page()]], array_map(
             static fn (array $item): array => [$item['title']['en'], $item['on'], $item['link']],
             $waits,
         ));
@@ -78,6 +80,54 @@ final class ProductFileWorkTest extends TestCase
         }
 
         self::assertSame(0, Task::query()->withoutGlobalScopes()->count());
+    }
+
+    /** Work stays on the list of whoever has it when they turn to another company, and still leads to a page that opens. */
+    #[Test]
+    public function it_names_the_product_and_the_company_that_keeps_the_file_whichever_company_its_holder_looks_at(): void
+    {
+        $this->entityFor($this->otherCompany, 'Synthetic Second Trading', $this->there);
+        $both = $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id, (int) $this->otherCompany->id]);
+        $this->ask($this->clerk, 'POST', "product-files/{$this->file}/tasks", $this->renewal(['responsible_user_id' => $both->id]))->assertCreated();
+
+        foreach ([$this->company, $this->otherCompany] as $looksAt) {
+            $waits = $this->ask($both, 'GET', 'inbox?companies='.$looksAt->id)->assertOk()->json('data');
+            self::assertSame([[$this->product->name.' (Kuwait)', $this->page()]], array_map(static fn (array $item): array => [$item['about']['en'], $item['link']], $waits));
+        }
+
+        $file = fn (Company $company): string => "product-files/{$this->file}?companies={$company->id}";
+        $this->ask($both, 'GET', $file($this->company))->assertOk();
+        $this->ask($both, 'GET', $file($this->otherCompany))->assertNotFound();
+    }
+
+    /** A recall opens for whoever holds the company that keeps it, and what is to be done about it goes with it. */
+    #[Test]
+    public function work_on_a_recall_is_not_read_by_another_company_of_the_same_entity_nor_given_to_it(): void
+    {
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->otherCompany->id, 'odoo_connection_id' => $this->otherCompany->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->userWith([], [], true)->id, 'verified_at' => now(),
+        ]);
+        $theirs = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->otherCompany->id]);
+
+        $recall = (int) $this->ask($this->clerk, 'POST', 'product-recalls', [
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->company->id, 'product_id' => $this->product->id,
+            'kind' => 'recall', 'title' => 'A torn seal', 'reason' => 'Two buyers saw it.', 'jurisdiction_ids' => [$this->here->id],
+        ])->assertCreated()->json('data.id');
+        $task = (int) $this->ask($this->clerk, 'POST', "product-recalls/{$recall}/tasks", ['title' => 'Quarantine what is left', 'responsible_user_id' => $this->holder->id])
+            ->assertCreated()->json('data.tasks.0.id');
+
+        $listed = fn (User $reader): array => array_column($this->ask($reader, 'GET', 'inbox/everybody')->assertOk()->json('data'), 'id');
+        self::assertSame([[$task], []], [$listed($this->clerk), $listed($theirs)]);
+
+        $this->ask($this->clerk, 'POST', "tasks/{$task}/assignment", ['assigned_to' => $theirs->id])
+            ->assertUnprocessable()->assertJsonPath('problems.0', 'the_person_does_not_reach_this_company');
+    }
+
+    /** The address says whose file it is, because it opens on no other company. */
+    private function page(): string
+    {
+        return "/legal/products/files/{$this->file}?company={$this->company->id}&entity={$this->entity->id}";
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\Places;
 use App\Domain\Legal\Rules\CodedValue;
 use App\Domain\Legal\Rules\EntityAttribute;
+use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleWords;
@@ -244,6 +245,7 @@ final class SuppositionName
      */
     public static function called(string $name, array $spec): array
     {
+        $spec = FirstPeriod::declared($name) ?? $spec;
         $own = $spec['label'] ?? null;
         $ownAr = $spec['label_ar'] ?? null;
 

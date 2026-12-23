@@ -14,6 +14,7 @@ use App\Domain\Legal\Rules\AskedPlace;
 use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RulePlace;
+use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxRegistrations;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\Company;
@@ -63,9 +64,42 @@ final class CompanyEvidence
             // A day before it was formed is in no month of its life, and not in a negative one.
             $key === EntityAttribute::MONTHS_SINCE_FORMATION => self::formed($entity, static fn (CarbonImmutable $on): int => max(0, (int) floor($on->diffInMonths($asOf->startOfDay())))),
             $key === EntityAttribute::COUNTRY_OF_FORMATION => self::country($entity, $asOf->toDateString()),
-            $key === EntityAttribute::IS_REGISTERED => self::registered($entity, $input, $asOf, AskedPlace::of($input, $entity, $asking)),
+            $key === EntityAttribute::IS_REGISTERED => self::registered($entity, self::meantBy((string) ($input['registration'] ?? '')), $asOf, AskedPlace::of($input, $entity, $asking)),
             EntityAttribute::counts($key) => self::places($entity, $key, $asOf->toDateString(), AskedPlace::of($input, $entity, $asking)),
             default => [null, 'nothing_on_record_answers_this_of_a_company'],
+        };
+    }
+
+    /**
+     * Whether it was registered for a tax in a place on some day of a period.
+     *
+     * Asked of the days on which the answer can be another one: the last, the first, and each between
+     * them on which a registration began. One yes is a yes, and it takes a no on all of them to say no.
+     *
+     * @return array{0: bool|null, 1: string|null}
+     */
+    public static function registeredWithin(LegalEntity $entity, string $tax, Jurisdiction $place, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $kinds = in_array($tax, TaxType::VALUE_ADDED, true) ? TaxType::VALUE_ADDED : TaxDomain::kindsFor($tax);
+        $where = AskedPlace::of(['where' => EntityAttribute::HERE], $entity, $place);
+        $asked = static fn (string $day): array => self::registered($entity, $kinds, CarbonImmutable::parse($day), $where);
+        [$first, $last] = [$from->toDateString(), $to->toDateString()];
+        $answers = [$asked($last)];
+
+        if ($answers[0][0] !== true) {
+            $between = array_filter(self::beganOn($entity, $kinds, $last), static fn (string $day): bool => $day > $first && $day < $last);
+            $answers = [...$answers, ...array_map($asked, array_values(array_diff(array_unique([$first, ...$between]), [$last])))];
+        }
+
+        $is = array_column($answers, 0);
+        $why = array_values(array_filter(array_column($answers, 1)));
+
+        return match (true) {
+            in_array(true, $is, true) => [true, null],
+            ! in_array(null, $is, true) => [false, null],
+            // Said of some days of the period, and nothing is on record about the others.
+            in_array(false, $is, true) && array_unique($why) === ['nobody_recorded_it'] => [null, 'it_is_recorded_only_for_a_part_of_the_period'],
+            default => [null, $why[0]],
         };
     }
 
@@ -187,14 +221,13 @@ final class CompanyEvidence
     /**
      * Whether it is registered, by the register first and by what else was said after it.
      *
-     * @param  array<string, mixed>  $input
+     * @param  list<string>  $kinds
      * @return array{0: bool|null, 1: string|null}
      */
-    private static function registered(LegalEntity $entity, array $input, CarbonImmutable $asOf, AskedPlace $where): array
+    private static function registered(LegalEntity $entity, array $kinds, CarbonImmutable $asOf, AskedPlace $where): array
     {
         $on = $asOf->toDateString();
-        $kinds = self::meantBy((string) ($input['registration'] ?? ''));
-        $why = [];
+        [$why, $around] = [[], []];
 
         foreach (self::registrations($entity, $kinds, $on) as $row) {
             $isThere = $where->holds($row->jurisdiction?->code, $row->jurisdiction?->country_code);
@@ -202,6 +235,10 @@ final class CompanyEvidence
 
             if ($isThere && $isInForce) {
                 return [true, null];
+            }
+
+            if ($isThere === null && $isInForce) {
+                $around[] = [$row->jurisdiction?->code, $row->jurisdiction?->country_code];
             }
 
             $why[] = match (true) {
@@ -218,10 +255,12 @@ final class CompanyEvidence
 
         return match (true) {
             in_array('its_registration_is_suspended', $why, true) => [null, 'its_registration_is_suspended'],
-            in_array('none', $why, true) => $isStated === true ? [null, 'the_register_and_the_tax_settings_disagree'] : [false, null],
-            $isStated !== null => [$isStated, null],
-            self::saidToBeNone($entity, $kinds, $on, $where) => [false, null],
-            in_array('it_is_recorded_only_for_a_wider_place', $why, true) => [null, 'it_is_recorded_only_for_a_wider_place'],
+            in_array('none', $why, true) && $isStated === true => [null, 'the_register_and_the_tax_settings_disagree'],
+            // One that ended there says nothing against one that stands for the whole country.
+            in_array('none', $why, true) && $around === [] => [false, null],
+            $isStated === true || ($isStated === false && $around === []) => [$isStated, null],
+            self::saidToBeNone($entity, $kinds, $on, $where, $around) => [false, null],
+            $around !== [] => [null, 'it_is_recorded_only_for_a_wider_place'],
             in_array('it_is_recorded_only_for_another_place', $why, true) => [null, 'it_is_recorded_only_for_another_place'],
             default => [null, 'nobody_recorded_it'],
         };
@@ -264,6 +303,27 @@ final class CompanyEvidence
     }
 
     /**
+     * The days on which a registration of these kinds began, by the register and by the tax settings.
+     *
+     * @param  list<string>  $kinds
+     * @return list<string>
+     */
+    private static function beganOn(LegalEntity $entity, array $kinds, string $on): array
+    {
+        $days = array_map(
+            static fn (LegalEntityRegistration $row): ?string => ($row->effective_from ?? $row->registered_on)?->toDateString(),
+            self::registrations($entity, $kinds, $on),
+        );
+
+        foreach (array_intersect($kinds, TaxType::VALUE_ADDED) === [] ? [] : EntityBooks::verifiedCompanies($entity) as $company) {
+            $settings = CompanyTaxSetting::forCompany((int) $company);
+            array_push($days, $settings->registered_from?->toDateString(), ...array_column(CompanyTaxSettingVersion::registrationsBefore((int) $company, $settings), 'from'));
+        }
+
+        return array_values(array_unique(array_filter($days)));
+    }
+
+    /**
      * How many places it keeps there: what is on record, and that there may be more.
      *
      * A place abroad may stand on the list of what it has abroad as well. The two lists are not added
@@ -273,11 +333,11 @@ final class CompanyEvidence
      */
     private static function places(LegalEntity $entity, string $key, string $on, AskedPlace $where): array
     {
-        [$count, $isWider, $isElsewhere] = self::countedIn($where, self::openPlaces($entity, $on), EntityAttribute::kindsOfPlace($key));
-        [$abroad, $isWiderAbroad, $isElsewhereAbroad] = self::countedIn($where, self::premisesAbroad($entity, $key, $on), null);
+        [$count, $around, $isElsewhere] = self::countedIn($where, self::openPlaces($entity, $on), EntityAttribute::kindsOfPlace($key));
+        [$abroad, $aroundAbroad, $isElsewhereAbroad] = self::countedIn($where, self::premisesAbroad($entity, $key, $on), null);
 
         $count = max($count, $abroad);
-        $isWider = $isWider || $isWiderAbroad;
+        $around = [...$around, ...$aroundAbroad];
         $isElsewhere = $isElsewhere || $isElsewhereAbroad;
 
         if ($count > 0) {
@@ -289,8 +349,8 @@ final class CompanyEvidence
                 EntityAttribute::BRANCHES => EntityAttribute::A_BRANCH,
                 EntityAttribute::WAREHOUSES => EntityAttribute::A_WAREHOUSE,
                 default => EntityAttribute::A_PLACE,
-            }, EntityAttribute::A_PLACE], $on, $where) => [0, null],
-            $isWider => [null, 'it_is_recorded_only_for_a_wider_place'],
+            }, EntityAttribute::A_PLACE], $on, $where, $around) => [0, null],
+            $around !== [] => [null, 'it_is_recorded_only_for_a_wider_place'],
             $isElsewhere => [null, 'it_is_recorded_only_for_another_place'],
             default => [null, 'nobody_recorded_it'],
         };
@@ -318,11 +378,11 @@ final class CompanyEvidence
     /**
      * @param  iterable<LegalEntityEstablishment|CrossBorderPresence>  $places
      * @param  list<string>|null  $kinds
-     * @return array{0: int, 1: bool, 2: bool} how many lie there, whether one names only what lies around it, and whether one lies elsewhere
+     * @return array{0: int, 1: list<array{0: string|null, 1: string|null}>, 2: bool} how many lie there, those that name only what lies around it, and whether one lies elsewhere
      */
     private static function countedIn(AskedPlace $where, iterable $places, ?array $kinds): array
     {
-        [$count, $isWider, $isElsewhere] = [0, false, false];
+        [$count, $around, $isElsewhere] = [0, [], false];
 
         foreach ($places as $place) {
             if ($kinds !== null && ! in_array($place->kind, $kinds, true)) {
@@ -333,25 +393,36 @@ final class CompanyEvidence
             $country = $place->jurisdiction->country_code ?? ($place instanceof LegalEntityEstablishment ? $place->country_code : null);
             $isThere = $where->holds($place->jurisdiction?->code, $country);
             $count += $isThere === true ? 1 : 0;
-            $isWider = $isWider || $isThere === null;
             $isElsewhere = $isElsewhere || $isThere === false;
+
+            if ($isThere === null) {
+                $around[] = [$place->jurisdiction?->code, $country];
+            }
         }
 
-        return [$count, $isWider, $isElsewhere];
+        return [$count, $around, $isElsewhere];
     }
 
     /**
      * Whether somebody said that it has none of these there.
      *
+     * That there is none in a country says nothing any more once one stands on record for the country,
+     * and leaves open which part of it that one is in.
+     *
      * @param  list<string>  $what
+     * @param  list<array{0: string|null, 1: string|null}>  $around  what is on record for a wider place: its code and its country
      */
-    private static function saidToBeNone(LegalEntity $entity, array $what, string $on, AskedPlace $where): bool
+    private static function saidToBeNone(LegalEntity $entity, array $what, string $on, AskedPlace $where, array $around): bool
     {
         return LegalEntityFact::query()->where('legal_entity_id', $entity->id)
             ->ofKind(LegalFactKey::HAS_NONE)->conclusive(LegalFactKey::HAS_NONE)->effectiveOn($on)
             ->get()
-            ->contains(static fn (LegalEntityFact $fact): bool => in_array($fact->value['what'] ?? null, $what, true)
-                && AskedPlace::stated((array) $fact->value, $entity)->covers($where));
+            ->contains(static function (LegalEntityFact $fact) use ($what, $where, $around, $entity): bool {
+                $said = AskedPlace::stated((array) $fact->value, $entity);
+
+                return in_array($fact->value['what'] ?? null, $what, true) && $said->covers($where)
+                    && array_filter($around, static fn (array $one): bool => $said->holds(...$one) === true) === [];
+            });
     }
 
     /**

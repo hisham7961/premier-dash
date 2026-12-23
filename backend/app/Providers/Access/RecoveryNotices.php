@@ -154,7 +154,7 @@ final class RecoveryNotices implements RecoveryNews
             ageExempt: true,
             announceOnFirstRun: true,
             alsoRequires: $yours ? [] : [Permissions::ADMIN_RECOVER_ACCOUNTS],
-            notForUserId: $yours ? null : (int) $recovery->user_id,
+            notForUserIds: $yours ? [] : [(int) $recovery->user_id],
         );
     }
 }

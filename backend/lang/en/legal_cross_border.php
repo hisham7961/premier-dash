@@ -68,6 +68,15 @@ return [
         'nothing_shows_the_service_was_rendered' => 'Nothing on file shows that the service was rendered.',
         'nothing_shows_how_the_shares_were_counted' => 'Nothing on file shows how the shares were counted.',
         'its_price_has_no_approved_workpaper' => 'No approved transfer pricing file covers its price.',
+        'no_approved_rule_gives_it_back' => 'No approved rule of this entity\'s own country says what comes back of tax held back abroad on money it receives.',
+        'the_treaty_leaves_it_out_and_no_rule_says_how' => 'The treaty names an exemption, and no approved rule of this entity\'s own country says what that leaves out of its profit.',
+        'what_is_given_back_is_not_settled' => 'The approved rules of this entity\'s own country do not settle what comes back. The page of the tax on profit says why.',
+        'no_approved_rate_on_profit_at_home' => 'No approved rule states a rate on profit in this entity\'s own country.',
+        'the_rate_on_profit_is_not_settled' => 'The rate on profit in this entity\'s own country is not settled. The page of the tax on profit says why.',
+        'the_rate_turns_on_the_whole_profit' => 'The tax on profit in this entity\'s own country is charged in bands, so what is due on one payment turns on how large the whole profit is.',
+        'the_costs_of_earning_it_are_not_given' => 'The approved rule counts what is left after costs. Give what this payment cost to earn, and work it out again.',
+        'the_treaty_names_an_exemption_and_the_rule_a_credit' => 'The treaty names an exemption, and the approved rule gives a credit for tax held back on money received. The credit is what is worked out here. Have somebody check that the exemption does not cover this payment.',
+        'a_rule_keeps_some_income_out' => 'Some income is kept out of the profit here: :names. Where that covers this payment, no tax is due on it here and nothing comes back.',
     ],
 
     'problems' => [
@@ -208,6 +217,12 @@ return [
         'price_cost_plus' => 'The recorded cost plus :rate%.',
         'price_share_of_revenue' => ':rate% of the recorded revenue.',
         'price_share_of_sales' => ':rate% of the recorded sales.',
+    ],
+
+    /** What the tax at home on one payment was worked out from. */
+    'at_home' => [
+        'before_costs' => 'Taken as part of a profit taxed at one rate, before any cost of earning it.',
+        'after_costs' => 'Taken as part of a profit taxed at one rate, after the costs that were given.',
     ],
 
     /** The words of a transfer pricing file when it is saved. */

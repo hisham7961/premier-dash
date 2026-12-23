@@ -188,6 +188,8 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         return heard.get(el);
     }
 
+    /** No standard names a size. Under this one an Arabic letter loses its dots. */
+    const SMALLEST = 9;
     const boxes = [];
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const line = document.createRange();
@@ -204,6 +206,8 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         const style = styleOf(el);
         const css = el.closest('svg') ? style.fill : style.webkitTextFillColor || style.color;
         if (style.backgroundClip !== 'text' && !(el.closest('svg') && css === 'none')) contrast(el, text, css, style);
+        const high = parseFloat(style.fontSize) * (el.ownerSVGElement ? Math.abs(el.getScreenCTM()?.d ?? 1) : 1);
+        if (high < SMALLEST && /[\p{L}\p{N}]/u.test(text)) say('cut', `${Math.round(high * 10) / 10}px high, too small to read: "${cut(text, 50)}"`, el);
         if (!isDrawnOnly(el)) for (const box of rects) boxes.push({ el, text, box, style });
     }
 
@@ -217,7 +221,9 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
     }
     for (const el of document.querySelectorAll('[aria-label], [title], [alt]')) {
         if (!shown(el)) continue;
-        for (const name of ['aria-label', 'title', 'alt']) if (el.getAttribute(name)?.trim()) words(clean(el.getAttribute(name)), el);
+        // The exact name of a thing in the hint of its words is there for whoever has to look it up.
+        const isLookedUp = /^[\w.:-]+$/.test(el.getAttribute('title')?.trim() ?? '') && clean(el.textContent) !== '';
+        for (const name of ['aria-label', 'title', 'alt']) if (el.getAttribute(name)?.trim() && !(name === 'title' && isLookedUp)) words(clean(el.getAttribute(name)), el);
     }
 
     /* ── Words that cannot be read where they stand ─────────────────────────────────────── */

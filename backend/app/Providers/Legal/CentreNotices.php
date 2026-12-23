@@ -49,10 +49,24 @@ final class CentreNotices implements LegalNotices
             return;
         }
 
+        if ($type === NotificationTypes::DECISION_WAITING) {
+            // Of companies and of groups of them, and of no legal entity. A group is looked at with every
+            // company there is, because one of its companies can be out of use.
+            $companyIds = self::companiesInUse();
+
+            yield from $this->companies->runOver($companyIds, fn (): array => $this->waiting->onTheirPages($companyIds));
+            yield from $this->companies->runOver(
+                Company::query()->orderBy('id')->pluck('id')->map(intval(...))->all(),
+                fn (): array => $this->waiting->ofGroups(),
+            );
+
+            return;
+        }
+
         if (in_array($type, [NotificationTypes::LEGAL_APPROVAL_PENDING, NotificationTypes::LEGAL_WORK_GIVEN], true)) {
             // A rule or a source belongs to no entity and is decided once for all of them, and a
             // company can have something to decide or to do before any entity is linked to it.
-            $companyIds = Company::query()->where('is_active', true)->orderBy('id')->pluck('id')->map(intval(...))->all();
+            $companyIds = self::companiesInUse();
             $given = $type === NotificationTypes::LEGAL_WORK_GIVEN;
 
             yield from $given ? $this->given->ofTheLaw() : $this->waiting->decisions(null);
@@ -102,6 +116,12 @@ final class CentreNotices implements LegalNotices
                 default => $this->found->stands($data),
             });
         });
+    }
+
+    /** @return list<int> */
+    private static function companiesInUse(): array
+    {
+        return Company::query()->where('is_active', true)->orderBy('id')->pluck('id')->map(intval(...))->all();
     }
 
     /** @return list<Candidate> */

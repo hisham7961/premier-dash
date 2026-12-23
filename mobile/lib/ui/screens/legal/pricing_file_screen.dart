@@ -108,9 +108,7 @@ class PricingFileScreen extends StatelessWidget {
         facts: [
           Fact(
             said('about'),
-            file['arrangement'] == null
-                ? said('onDealings')
-                : named(mapOf(file['arrangement'])['title']),
+            file['arrangement'] == null ? said('onDealings') : pricingName(strings, file),
           ),
           Fact(
             said('period'),

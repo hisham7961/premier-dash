@@ -91,7 +91,9 @@ final class StockMoveMapper extends BaseMapper
             'product_odoo_id' => $productOdooId,
             'date' => $date,
             'state' => OdooValue::string($record['state'] ?? null, 'draft'),
-            'quantity' => OdooValue::decimal($record['quantity'] ?? null),
+            // `quantity_done` up to 16.0. Null where this Odoo has neither: that nothing is known about
+            // what was moved is not that nothing was moved.
+            'quantity' => OdooValue::nullableDecimal($record['quantity'] ?? $record['quantity_done'] ?? null),
             'product_uom_qty' => OdooValue::decimal($record['product_uom_qty'] ?? null),
             // The unit this line was written in. Odoo keeps it on the line, not only on the
             // product, so the same product can be sold in Units on one line and Dozens on the
@@ -112,16 +114,16 @@ final class StockMoveMapper extends BaseMapper
     }
 
     /**
-     * The Odoo id of the unit this line was written in.
+     * The Odoo id of the unit this movement was written in, or null where this Odoo names none.
      *
-     * Odoo 18 renamed `product_uom` to `product_uom_id`; both are requested and whichever came
-     * back is read, so one mirror serves both versions and a database that exposes neither
-     * leaves the unit unknown rather than assumed.
+     * `product_uom` up to 19.0 and `uom_id` from 20.0. Whichever came back is read.
      *
      * @param  array<string, mixed>  $record
      */
     private static function unitOf(array $record): ?int
     {
-        return OdooValue::id($record['product_uom'] ?? null) ?? OdooValue::id($record['product_uom_id'] ?? null);
+        return OdooValue::id($record['uom_id'] ?? null)
+            ?? OdooValue::id($record['product_uom'] ?? null)
+            ?? OdooValue::id($record['product_uom_id'] ?? null);
     }
 }

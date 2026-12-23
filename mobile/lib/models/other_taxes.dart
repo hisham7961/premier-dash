@@ -139,30 +139,45 @@ class TaxInAPlace {
       _row['after_credits'] == null ? null : Metric.from(_row['after_credits']);
 }
 
+/// How a credit stands before one tax, in the order they are read. [key] is the server's list of them.
+enum CreditStanding {
+  counted('counted'),
+  review('review_required'),
+  aside('excluded');
+
+  const CreditStanding(this.key);
+
+  final String key;
+}
+
 /// What the credits on the register do to an estimate.
 class TaxCredits {
-  const TaxCredits._(this.applied, this.after, this.unused);
+  const TaxCredits._(this._held);
 
+  /// Null where no credit has a part in this tax.
   static TaxCredits? from(Object? node) {
     final credits = mapOf(node);
-    final held = [
-      'counted',
-      'review_required',
-      'excluded',
-    ].any((list) => listOf(credits[list]).isNotEmpty);
+    final held = CreditStanding.values.any((one) => listOf(credits[one.key]).isNotEmpty);
 
-    return held
-        ? TaxCredits._(
-            Metric.from(credits['credits_applied']),
-            Metric.from(credits['liability_after_credits']),
-            Metric.from(credits['credit_unused']),
-          )
-        : null;
+    return held ? TaxCredits._(credits) : null;
   }
 
-  final Metric applied;
-  final Metric after;
-  final Metric unused;
+  final Json _held;
+
+  Metric get applied => Metric.from(_held['credits_applied']);
+  Metric get after => Metric.from(_held['liability_after_credits']);
+  Metric get unused => Metric.from(_held['credit_unused']);
+
+  /// Each credit that was looked at. One without an amount is left out: an older server names some by
+  /// their number alone.
+  List<(CreditStanding, Json)> get each => [
+    for (final standing in CreditStanding.values)
+      for (final credit in rowsOf(_held[standing.key]))
+        if (credit['amount'] != null) (standing, credit),
+  ];
+
+  /// The most a rule lets come off for tax paid in other countries, and how it was worked out.
+  List<Json> get limits => rowsOf(_held['limits']);
 }
 
 /// The suppliers left out of a withholding base because nothing says which country they are in.

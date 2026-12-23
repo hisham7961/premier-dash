@@ -73,8 +73,11 @@ class LegalDocumentPrivilegeController extends Controller
         ));
     }
 
-    /** @param  list<string>  $problems */
-    private function answer(?LegalDocument $document, array $problems): JsonResponse
+    /**
+     * @param  list<string>  $problems
+     * @param  int|null  $copies  how many redacted copies were marked with it
+     */
+    private function answer(?LegalDocument $document, array $problems, ?int $copies = null): JsonResponse
     {
         if ($document === null) {
             return response()->json([
@@ -84,7 +87,10 @@ class LegalDocumentPrivilegeController extends Controller
             ], 422);
         }
 
-        return response()->json(['data' => $this->marked($document->load('privilegedBy:id,name'))]);
+        return response()->json(['data' => [
+            ...$this->marked($document->load('privilegedBy:id,name')),
+            ...($copies === null ? [] : ['redacted_copies_marked' => $copies]),
+        ]]);
     }
 
     /** @return array<string, mixed> */
@@ -102,6 +108,7 @@ class LegalDocumentPrivilegeController extends Controller
             'classification_label' => $kind['en'] ?? null,
             'classification_label_ar' => $kind['ar'] ?? null,
             'version' => (int) $document->version,
+            'is_redacted_copy' => $document->redacted_from_id !== null,
             'is_privileged' => $document->privileged_at !== null,
             'privileged_at' => $document->privileged_at?->toIso8601String(),
             'privileged_by' => $document->privilegedBy?->name,

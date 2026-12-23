@@ -16,6 +16,7 @@ use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Rules\SupposedLaw;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
 use App\Domain\Legal\Tax\PlaceFigures;
 use App\Domain\Legal\Tax\PlaceMeasure;
 use App\Domain\Legal\Tax\ProfitDivision;
@@ -259,6 +260,47 @@ final class CostOfAChangeTest extends TestCase
         $gone = $this->cost([new RuleChange($division->rule, $division, null, [], ends: true)]);
         self::assertSame([Unavailable::RULES_DO_NOT_SETTLE_IT, null], [$gone['total']->reason, $gone['total']->money()]);
         self::assertStringContainsString('North State', (string) $gone['total']->detail);
+    }
+
+    /** What was earned abroad and stays out of the profit moves the tax. What comes off a finished tax does not. */
+    #[Test]
+    public function a_changed_exemption_is_worked_out_twice_and_a_credit_is_only_named(): void
+    {
+        $this->journalEntry($this->company, '2026-04-30', [['5000', '300', '0'], ['1200', '0', '300']]);
+        $this->taxed($this->home, 'corporate_tax', ['profit.standard' => ['rate' => '10', 'tax' => TaxType::CORPORATE_INCOME]]);
+        $exemption = $this->whole($this->pack($this->home, 'accounting_and_audit', ['profit.relief' => [RuleOutcome::DOUBLE_TAX_RELIEF, [
+            'tax' => TaxType::CORPORATE_INCOME, 'relief_method' => DoubleTaxRelief::EXEMPTION, 'left_out_percent' => '100',
+        ]]])['profit.relief']);
+        LegalEntityEstablishment::query()->withoutGlobalScopes()->create([
+            'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $this->other->id, 'name' => 'Synthetic office abroad',
+            'kind' => 'branch', 'country_code' => $this->other->country_code, 'opened_on' => self::FROM,
+        ]);
+        [$row, $problems] = app(PlaceFigures::class)->record($this->entity, [
+            'company_id' => (int) $this->company->id, 'period_from' => self::FROM, 'period_to' => self::TO, 'jurisdiction_id' => (int) $this->other->id,
+            'measure' => PlaceMeasure::PROFIT, 'here' => '200', 'everywhere' => null, 'basis' => 'Written for this test.',
+        ], $this->owner);
+        self::assertNotNull($row, implode(', ', $problems));
+
+        // Of 700, 200 were earned abroad: 500 at ten, and with half of it left out 600 at ten.
+        $half = $this->cost([RuleChange::worded($exemption, ['outcome' => ['left_out_percent' => '50']])]);
+        self::assertSame(['50.000', '60.000', '10.000'], array_map(fn (string $of): ?string => $this->said($half['taxes'][0][$of]), ['now', 'then', 'difference']));
+        self::assertSame(['profit.relief', '10.000'], [$half['rules'][0]['rule_key'], $this->said($half['rules'][0]['difference'])]);
+        self::assertSame('20.000', $this->said($this->cost([new RuleChange($exemption->rule, $exemption, null, [], ends: true)])['total']));
+
+        // The tax here stays what it is, whatever of the tax paid there comes off it afterwards.
+        $credit = $this->supersedeApprovedRule($exemption, [
+            'tax' => TaxType::CORPORATE_INCOME, 'relief_method' => DoubleTaxRelief::CREDIT, 'credit_limit' => DoubleTaxRelief::WITHOUT_LIMIT,
+        ], '2.0', '2.0', effectiveFrom: self::FROM);
+        $credit = $this->whole($credit);
+
+        foreach ([
+            'credit_for_tax_abroad' => ['credit_limit' => DoubleTaxRelief::LIMITED, 'income_counted' => DoubleTaxRelief::AFTER_COSTS, 'limited_for' => DoubleTaxRelief::EACH_COUNTRY],
+            'credit_or_exemption' => ['relief_method' => DoubleTaxRelief::EXEMPTION, 'credit_limit' => null, 'left_out_percent' => '100'],
+        ] as $why => $outcome) {
+            $named = $this->cost([RuleChange::worded($credit, ['outcome' => $outcome])]);
+            self::assertSame([null, [$why]], [$named['total']->money(), array_column(array_column($named['without_an_amount'], 'why'), 'code')]);
+            self::assertNotSame($named['without_an_amount'][0]['why']['en'], $named['without_an_amount'][0]['why']['ar']);
+        }
     }
 
     #[Test]
