@@ -97,7 +97,7 @@ const kinds = computed(() => classes.value.map((one) => ({
     key: one.id,
     name: one.title,
     about: periodText(one, say.value),
-    to: `/legal/cross-border/classes/${one.id}`,
+    to: { path: `/legal/cross-border/classes/${one.id}`, query: { entity: entityId.value } },
     state: t(`legal.crossBorder.direction.${one.direction}`),
     tone: directionTone(one.direction),
     says: missingText(one.missing, say.value) ?? routeText(one.countries, say.value),
