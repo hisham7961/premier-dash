@@ -743,7 +743,7 @@ class _Tour {
         .where((name) => RegExp(r'(Screen|Sheet|Dialog)$').hasMatch(name))
         .toSet()
         .toList();
-    await _stretch();
+    final tall = await _stretch();
     _wrong.clear(); // A window as tall as this one is nobody's.
 
     // The theme it was opened in comes first and the next page is opened in the last, so that a page
@@ -794,6 +794,7 @@ class _Tour {
       faults: faults,
       said: _saidOfItself(),
       waits: _parts.any(_isWaiting),
+      tall: tall,
     );
     await _dress(height: _high, scale: 1);
     _wrong.clear();
@@ -810,6 +811,7 @@ class _Tour {
     List<Json> texts = const [],
     List<Json> said = const [],
     bool waits = false,
+    double? tall,
   }) {
     File('$_directory/look-${_share.first}-${_looks++}.json').writeAsStringSync(
       jsonEncode({
@@ -829,6 +831,7 @@ class _Tour {
         'faults': faults,
         'said': said,
         'waits': waits,
+        'tall': tall?.round(),
         // Those that came since the look before, which begins anew where a page is opened.
         'answers': {..._client.answers},
         'anew': _isAnew,
@@ -855,8 +858,10 @@ class _Tour {
     (:final file, :final at) => {'file': file, 'at': at},
   };
 
-  /// Makes the window as tall as what is in it, so that all of it is drawn.
-  Future<void> _stretch() async {
+  /// Makes the window as tall as what is in it, so that all of it is drawn. Hands back how tall
+  /// that is, whatever the window came to.
+  Future<double> _stretch() async {
+    var tall = _height;
     for (var round = 0; round < 3; round++) {
       var more = 0.0;
       for (final element in _parts) {
@@ -866,9 +871,12 @@ class _Tour {
           more = math.max(more, position.maxScrollExtent);
         }
       }
-      if (more < 1 || _height >= _longest) return;
-      await _dress(height: math.min(_longest, _height + more + 24));
+      tall = _height + more;
+      if (more < 1 || _height >= _longest) break;
+      await _dress(height: math.min(_longest, tall + 24));
     }
+
+    return tall;
   }
 
   /// The page as it is painted, one pixel for each point.

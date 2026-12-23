@@ -186,7 +186,7 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
     const fresh = faults.splice(mark).filter((fault) => pressed.length === 0 || !known.has(alike(fault)));
     for (const fault of fresh) known.add(alike(fault));
     faults.push(...fresh);
-    views.push({ address: address ?? name, page: page ?? name, name, reader, language, width: null, themes, state, from: pressed.at(-1) ?? null, opened: true, classes: look.classes, faults: faults.length - mark });
+    views.push({ address: address ?? name, page: page ?? name, name, reader, language, width: null, themes, state, from: pressed.at(-1) ?? null, opened: true, classes: look.classes, tall: look.tall, faults: faults.length - mark });
 }
 
 /** Reads what one share wrote, look by look: an answer is told once, and holds for every look at that page. */

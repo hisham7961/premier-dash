@@ -51,8 +51,9 @@ node tools/screens/tour.mjs --serve=8099 --again                          # only
 The head of `demo/legal.php` says how the world and its file of tokens are made, and the head of
 `tour.mjs` says what every option does. `SHOT_DIR/faults.md` is for whoever mends the pages: each
 fault once, under the file it is thought to be in, with where it was seen. `SHOT_DIR/faults.json`
-has every opening and every fault for a machine. It ends with 0 where nothing was found, with 1
-where something was, and with 2 where the tour could not be made or was stopped.
+has every opening and every fault for a machine. Both say which pages are the longest, which is no
+fault by itself. It ends with 0 where nothing was found, with 1 where something was, and with 2
+where the tour could not be made or was stopped.
 
 Some of what a machine faults is right as it is. A technical name that is shown on purpose is marked
 where it stands, with `<code>`, `class="mono"` or `data-code`. What cannot be marked is in

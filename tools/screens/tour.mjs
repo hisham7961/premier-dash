@@ -104,7 +104,7 @@ async function visit(lane, view, options) {
     const isNotTheirs = !owners.has(reader) && from !== null && !/^\/|^the router$|^an address/.test(from) && found.some(isRefused);
     const mine = isNotTheirs ? found.filter((fault) => !isRefused(fault)) : found;
     for (const fault of mine) faults.push({ ...fault, address, page, name, reader, language, width, state });
-    views.push({ address, page, name, reader, language, width, themes, state, from, opened: result.opened, led: result.led, heading: result.heading, window: result.window, faults: mine.length, ...(isNotTheirs ? { refused: true } : {}) });
+    views.push({ address, page, name, reader, language, width, themes, state, from, opened: result.opened, led: result.led, heading: result.heading, window: result.window, tall: result.tall, faults: mine.length, ...(isNotTheirs ? { refused: true } : {}) });
     if (state === 'ordinary' && result.opened) asked.push({ reader, name, paths: result.asked });
 
     return isNotTheirs ? { ...result, links: [] } : result;

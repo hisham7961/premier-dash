@@ -46,6 +46,9 @@ const KNOWN = JSON.parse(readFileSync(new URL('./known.json', import.meta.url), 
 /** Why what was found is right as it is, or null where nobody has said so. */
 export const whyRight = ({ kind, what, file }) => KNOWN.find((one) => one.kinds.includes(kind) && file?.endsWith(one.file) && one.what.test(what))?.why ?? null;
 
+/** From how many points on a page is told to be long. */
+const LONG = { desktop: 4000, phone: 8000 };
+
 /** The kinds whose fault is in how something is drawn or written, whatever it says. */
 const SAYS_WHICH = ['width', 'contrast', 'keyboard', 'hand', 'cut', 'time', 'code', 'digits', 'style', 'plural'];
 
@@ -121,6 +124,13 @@ export function write(folder, { faults: found, views, pageless = [], corners, mi
         lines.push('');
     }
 
+    const long = [...Map.groupBy(views.filter(({ tall, width }) => tall > LONG[width ?? 'phone']), ({ page, width }) => `${page} ${width}`).values()]
+        .map((mine) => mine.reduce((most, one) => (one.tall > most.tall ? one : most))).sort((a, b) => b.tall - a.tall);
+    if (long.length > 0) {
+        lines.push('## The longest pages', '', `Above ${LONG.desktop} points at a desk and ${LONG.phone} on a phone, which is no fault by itself.`, '');
+        for (const { address, width, tall, from } of long) lines.push(`- ${tall} at \`${address}\`${width ? `, ${width}` : ''}${from && width === null ? `, after pressing "${from}"` : ''}`);
+        lines.push('');
+    }
     if (right.size > 0) {
         lines.push('## Looked at before, and right as it is', '');
         for (const [key, mine] of right) lines.push(`- ${key.split('\n')[0]} \`${key.split('\n')[1]}\`, ${mine.length === 1 ? 'once' : `${mine.length} times`}.`);
