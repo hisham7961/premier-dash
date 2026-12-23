@@ -10090,6 +10090,7 @@ const Map<String, String> _en = {
   'consolidation.drafting.debit': 'Debit',
   'consolidation.drafting.credit': 'Credit',
   'consolidation.drafting.forCompany': 'About a company',
+  'consolidation.drafting.forCompanyHint': 'Whose net worth or result this line changes. On the line of the shares, the company that holds them.',
   'consolidation.drafting.description': 'Description',
   'consolidation.drafting.reason': 'Reason',
   'consolidation.drafting.reasonHint': 'Why the group needs this entry.',
@@ -24436,6 +24437,8 @@ const Map<String, String> _ar = {
   'consolidation.drafting.debit': 'مدين',
   'consolidation.drafting.credit': 'دائن',
   'consolidation.drafting.forCompany': 'يخص شركة',
+  'consolidation.drafting.forCompanyHint':
+      'الشركة التي يغيّر هذا السطر صافي أصولها أو نتيجتها. وفي سطر الأسهم، الشركة التي تملكها.',
   'consolidation.drafting.description': 'البيان',
   'consolidation.drafting.reason': 'السبب',
   'consolidation.drafting.reasonHint': 'لماذا تحتاج المجموعة إلى هذا القيد.',
